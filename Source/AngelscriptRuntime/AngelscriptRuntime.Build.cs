@@ -183,7 +183,9 @@ namespace UnrealBuildTool.Rules
 			if (BindingSettings.Method == FunctionBindingMethod.NativeRuntimeLinked)
 			{
 				AddConfiguredRuntimeLinkedDependencies(BindingSettings.RuntimeLinkedModules, Target);
-				AddGeneratedFunctionBindingWrappers(BindingSettings.RuntimeLinkedModules);
+				// UBT 5.8 compiles the exporter's generated sources directly. Rules
+				// FilesToGenerate are added after its inline-generated-code scan, so
+				// an additional aggregator would compile the same definitions twice.
 			}
 
             //var PluginPath = "../Plugins/Angelscript";
