@@ -941,6 +941,8 @@ namespace asPostfixSema
 		TArray<asCExpr*> Converted;
 		TArray<int32> Ordinals;
 		asCFunctionDecl* Constructor = nullptr;
+		asCScriptFunction* ExternalConstructor = nullptr;
+		asSStableKey ExternalConstructorKey;
 		if (asCBuiltinType* Builtin = dyn_cast<asCBuiltinType>(Type.GetType()))
 		{
 			if (Builtin->GetPrimitive() == asEPrimitiveType::Void || Arguments.Num() != 1
@@ -953,7 +955,23 @@ namespace asPostfixSema
 		else
 		{
 			asCRecordDecl* Record = ResolveRecord(Type.GetType());
-			if (!Record) return ActOnRecoveryExpression(Range, TEXT("missing-construction-definition"));
+			if (!Record)
+			{
+				const auto* Nominal = dyn_cast<asCNominalType>(Type.GetType());
+				asSNominalTypeDescriptor Descriptor;
+				if (!Nominal || !ExternalCallableLookup
+					|| Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded)
+					return ActOnRecoveryExpression(Range, TEXT("missing-construction-definition"));
+				TArray<asSExternalCallable> Constructors;
+				for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
+					if (Candidate.OwnerKey == Nominal->GetDeclarationIdentity() && Candidate.Function
+						&& Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor) Constructors.Add(Candidate);
+				const asSExternalCallable* Selected = ResolveExternalCall(Constructors, Arguments, Converted, Ordinals, Range);
+				if (!Selected) return ActOnRecoveryExpression(Range, TEXT("no-matching-constructor"));
+				ExternalConstructor = Selected->Function; ExternalConstructorKey = Selected->Key;
+			}
+			else
+			{
 			TArray<asCDecl*> Candidates;
 
 			LookupMembers(Record, Record->GetName(), Candidates);
@@ -982,6 +1000,7 @@ namespace asPostfixSema
 				Converted.Add(Value);
 			}
 			else if (!Arguments.IsEmpty()) return ActOnRecoveryExpression(Range, TEXT("no-matching-constructor"));
+			}
 		}
 		auto* Construction = Context.Create<asCConstructExpr>(MoveTemp(TypeSyntax), MoveTemp(Converted), Constructor, Range);
 		if (Ordinals.Num() != Construction->GetArguments().Num())
@@ -989,6 +1008,8 @@ namespace asPostfixSema
 			Ordinals.Reset();
 			for (int32 Index = 0; Index < Construction->GetArguments().Num(); ++Index) Ordinals.Add(Index);
 		}
+		if (ExternalConstructor && !Construction->SetExternalConstructor(ExternalConstructor, ExternalConstructorKey))
+			return ActOnRecoveryExpression(Range, TEXT("invalid-host-constructor"));
 		Construction->SetArgumentSourceOrdinals(MoveTemp(Ordinals));
 		Construction->SetExpressionQualType(Type, asEValueCategory::PRValue);
 		return Construction;

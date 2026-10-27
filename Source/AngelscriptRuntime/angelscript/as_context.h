@@ -57,7 +57,7 @@ class asCExecutableSnapshot;
 class asCExecutableFunction;
 struct FScriptExecution;
 struct asSStableKey;
-ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void*, asCObjectType*);
+ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void*, asCObjectType*, asCScriptEngine*);
 
 // Call-scoped exception payload shared by direct JIT calls. Context-mediated
 // calls copy their first public exception into the caller's record exactly
@@ -105,7 +105,7 @@ public:
 
 	// Execution
 private:
-	friend ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void*, asCObjectType*);
+	friend ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void*, asCObjectType*, asCScriptEngine*);
 	int PrepareForVmCleanup(asCScriptFunction* Function);
 	bool m_vmCleanup = false;
 public:

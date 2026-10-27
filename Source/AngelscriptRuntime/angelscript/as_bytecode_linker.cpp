@@ -933,6 +933,14 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 		{
 			return Candidate.FunctionKey == Body.FunctionKey;
 		});
+		if (Lifetime)
+			for (const auto& Buffer : Lifetime->ReturnBuffers)
+			{
+				asCScriptFunction* Callee = Engine.FindRegisteredFunction(Image.Requirements[Buffer.FunctionSlot].Key);
+				if (!Callee || !Callee->DoesReturnOnStack() || !Callee->returnType.GetTypeInfo()
+					|| Callee->returnType.GetTypeInfo()->GetStableKey() != Image.Requirements[Buffer.TypeSlot].Key)
+				{ Snapshot->Release(); return asEByteCodeLinkStatus::SchemaMismatch; }
+			}
 		const asEByteCodeLinkStatus Lowered = Lifetime
 			? LowerFunction(Body, *Executable, Engine, Image, *Lifetime) : asEByteCodeLinkStatus::Unverified;
 		if (Lowered != asEByteCodeLinkStatus::Succeeded)

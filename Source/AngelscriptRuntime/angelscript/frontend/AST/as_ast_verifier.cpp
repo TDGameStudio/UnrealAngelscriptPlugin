@@ -1057,6 +1057,15 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::ConstructExpr:
 			{
 				const auto& Construct = static_cast<const asCConstructExpr&>(Stmt);
+				if (const asCScriptFunction* External = Construct.GetExternalConstructor())
+				{
+					const auto* Type = dyn_cast<asCNominalType>(Construct.GetExpressionType());
+					if (Construct.GetConstructor() || !Type || !External->objectType
+						|| Type->GetDeclarationIdentity() != External->objectType->GetStableKey()
+						|| External->GetStableKey() != Construct.GetExternalConstructorIdentity()
+						|| External->GetDeclarationKind() != asEFunctionIdentityKind::Constructor)
+						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid external constructor target"));
+				}
 				if (!ValidateTypeSyntax(Context, Construct.GetTypeSyntax())
 					|| !IsContainedRange(Stmt.GetSourceRange(), Construct.GetTypeSyntax().Range))
 				{
@@ -1316,7 +1325,8 @@ BEGIN_AS_NAMESPACE
 				if (const asCScriptFunction* Function = Reference.ExternalFunction)
 				{
 					const asCDefinitions* Owner = Function->GetDefinitions();
-					return (Reference.Kind == asEASTCrossReferenceKind::Declaration || Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration)
+					return (Reference.Kind == asEASTCrossReferenceKind::Declaration || Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
+						|| (Reference.Kind == asEASTCrossReferenceKind::Constructor && Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor))
 						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
 						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
 						&& Function->GetStableKey() == Reference.Identity && Owner->FindFunction(Reference.Identity) == Function;

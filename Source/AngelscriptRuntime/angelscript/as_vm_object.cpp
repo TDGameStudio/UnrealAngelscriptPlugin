@@ -107,10 +107,10 @@ asCObjectType* asVmTypeFromPayload(void* Payload)
 	return Header ? Header->Type : nullptr;
 }
 
-void asVmInvokeDestruct(void* Payload, asCObjectType* Type)
+void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* OwningEngine)
 {
 	if (!Payload || !Type) return;
-	asCScriptEngine* Engine = static_cast<asCScriptEngine*>(Type->GetEngine());
+	asCScriptEngine* Engine = OwningEngine ? OwningEngine : static_cast<asCScriptEngine*>(Type->GetEngine());
 	if (!Engine)
 	{
 		if (asSVmObjectHeader* Header = asVmHeaderFromPayload(Payload))
@@ -130,10 +130,12 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type)
 		}
 	} Cleanup{Engine, GVmCleanupEngine};
 	GVmCleanupEngine = Engine;
+	bool bMetadataDestructor = false;
 	for (asUINT Index = 0; Index < Type->metadataBehaviours.GetLength(); ++Index)
 	{
 		const asCObjectType::asSMetadataBehaviour& Behaviour = Type->metadataBehaviours[Index];
 		if (Behaviour.kind != asBEHAVE_DESTRUCT || !Behaviour.function) continue;
+		bMetadataDestructor = true;
 		asCScriptFunction* Function = Behaviour.function;
 		if (Function->funcType == asFUNC_SYSTEM)
 		{
@@ -154,6 +156,8 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type)
 
 		Context->Release();
 	}
+	if (!bMetadataDestructor && !(Type->flags & asOBJ_SCRIPT_OBJECT) && Type->beh.destruct)
+		Engine->CallObjectMethod(Payload, Type->beh.destruct);
 	if (Type->flags & asOBJ_SCRIPT_OBJECT)
 	{
 		// Non-handle reference members own their allocated values. Release local

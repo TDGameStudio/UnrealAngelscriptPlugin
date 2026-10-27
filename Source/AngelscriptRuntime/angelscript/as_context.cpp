@@ -3501,10 +3501,9 @@ void asCContext::ExecuteNext()
 				}
 				else
 				{
-					if( beh->destruct )
-						m_engine->CallObjectMethod((void*)(asPWORD)*a, beh->destruct);
-					else if( objType->flags & asOBJ_LIST_PATTERN )
+					if (!beh->destruct && (objType->flags & asOBJ_LIST_PATTERN))
 						m_engine->DestroyList((asBYTE*)(asPWORD)*a, objType);
+					else asVmInvokeDestruct((void*)(asPWORD)*a, objType, m_engine);
 
 					m_engine->CallFree((void*)(asPWORD)*a);
 				}
@@ -5771,17 +5770,11 @@ void asCContext::CleanReturnObject()
 	{
 		// If function returns on stack we need to call the destructor on the returned object
 		auto* retType = CastToObjectType(m_initialFunction->returnType.GetTypeInfo());
-		if (retType->beh.destruct)
+		if (retType->GetFlags() & asOBJ_SCRIPT_OBJECT)
 		{
-			if (retType->GetFlags() & asOBJ_SCRIPT_OBJECT)
-			{
-				((asIScriptObject*)GetReturnObject())->CallDestructor(retType);
-			}
-			else
-			{
-				m_engine->CallObjectMethod(GetReturnObject(), retType->beh.destruct);
-			}
+			if (retType->beh.destruct) ((asIScriptObject*)GetReturnObject())->CallDestructor(retType);
 		}
+		else asVmInvokeDestruct(GetReturnObject(), retType, m_engine);
 
 		return;
 	}
@@ -6130,8 +6123,7 @@ void asCContext::CleanArgsOnStack()
 				}
 				else
 				{
-					if( beh->destruct )
-						m_engine->CallObjectMethod((void*)*(asPWORD*)&m_regs.stackPointer[offset], beh->destruct);
+					asVmInvokeDestruct((void*)*(asPWORD*)&m_regs.stackPointer[offset], CastToObjectType(func->parameterTypes[n].GetTypeInfo()), m_engine);
 
 					// Free the memory
 					m_engine->CallFree((void*)*(asPWORD*)&m_regs.stackPointer[offset]);
@@ -6373,10 +6365,9 @@ bool asCContext::CleanStackFrame(bool catchException)
 					else
 					{
 						asSTypeBehaviour *beh = &CastToObjectType(variableType)->beh;
-						if( beh->destruct )
-							m_engine->CallObjectMethod((void*)*(asPWORD*)&m_regs.stackFramePointer[-pos], beh->destruct);
-						else if( variableType->flags & asOBJ_LIST_PATTERN )
+						if (!beh->destruct && (variableType->flags & asOBJ_LIST_PATTERN))
 							m_engine->DestroyList((asBYTE*)*(asPWORD*)&m_regs.stackFramePointer[-pos], CastToObjectType(variableType));
+						else asVmInvokeDestruct((void*)*(asPWORD*)&m_regs.stackFramePointer[-pos], CastToObjectType(variableType), m_engine);
 
 						// Free the memory
 						m_engine->CallFree((void*)*(asPWORD*)&m_regs.stackFramePointer[-pos]);
@@ -6400,8 +6391,7 @@ bool asCContext::CleanStackFrame(bool catchException)
 					else
 					{
 						asSTypeBehaviour *beh = &CastToObjectType(objType)->beh;
-						if( beh->destruct )
-							m_engine->CallObjectMethod((void*)(asPWORD*)&m_regs.stackFramePointer[-pos], beh->destruct);
+						asVmInvokeDestruct((void*)(asPWORD*)&m_regs.stackFramePointer[-pos], CastToObjectType(objType), m_engine);
 					}
 				}
 			}

@@ -2031,7 +2031,8 @@ namespace
 		return *Cursor == ')';
 	}
 	bool MakeHostMethodIdentity(asCDefinitions& Graph, asCObjectType* Owner, const asCString& Name,
-		const asCDataType& Return, TConstArrayView<asSDefinitionParameter> Parameters, const char* Declaration, asSStableKey& Out)
+		const asCDataType& Return, TConstArrayView<asSDefinitionParameter> Parameters, const char* Declaration, asSStableKey& Out,
+		AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method)
 	{
 		using namespace AS_NAMESPACE_QUALIFIER asCallAssessment;
 		const auto Context = Graph.GetIdentityContext();
@@ -2042,11 +2043,11 @@ namespace
 		AS_NAMESPACE_QUALIFIER asSFunctionIdentityDescriptor Descriptor;
 		Descriptor.StableScope = TEXT("host-process");
 		Descriptor.Owner = Owner->GetStableKey();
-		Descriptor.Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method;
+		Descriptor.Kind = Kind;
 		Descriptor.Name = UTF8_TO_TCHAR(Name.AddressOf());
 		const auto ReturnType = QualTypeFromHost(Types, Return);
 		if (!ReturnType.IsValid() || ReturnType.GetStableIdentity(Registry, Descriptor.ReturnType) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
-		if (Descriptor.Name == TEXT("opConv") || Descriptor.Name == TEXT("opImplConv"))
+		if (Kind == AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method && (Descriptor.Name == TEXT("opConv") || Descriptor.Name == TEXT("opImplConv")))
 		{
 			Descriptor.Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Conversion;
 			Descriptor.ConversionDestination = Descriptor.ReturnType;
@@ -2863,8 +2864,19 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternBehaviour(asEBehaviours B
 			RecordRegistrationFailure(TEXT("host object behaviour"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		asSStableKey FunctionKey = MakeHostBindKey("behaviour", Signature.ToCString());
+		if (Beh == asBEHAVE_CONSTRUCT && !Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0)
+		{
+			Name = Type->GetName();
+			if (!MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey,
+				AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor))
+			{
+				RecordRegistrationFailure(TEXT("host constructor identity"), Signature, asINVALID_DECLARATION);
+				return FAngelscriptBoundFunction(TargetEngine, asERROR);
+			}
+		}
 		asCScriptFunction* Function = nullptr;
-		if (HostDefinitions->CreateFunction(MakeHostBindKey("behaviour", Signature.ToCString()),
+		if (HostDefinitions->CreateFunction(FunctionKey,
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
 			|| ((Beh == asBEHAVE_CONSTRUCT || Beh == asBEHAVE_DESTRUCT)

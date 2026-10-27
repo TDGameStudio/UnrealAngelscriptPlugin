@@ -499,6 +499,20 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 						ProducedSlot = *Slot;
 					}
 				}
+				if (Callee && (Callee->CallableTraits & 64u))
+				{
+					const int32 Receiver = !Callee->OwnerKey.IsZero() && (Callee->CallableTraits & 1u) == 0 ? AS_PTR_SIZE : 0;
+					const int32 Pointer = OutStack.Num() - Receiver - 1;
+					if (Pointer >= 0)
+						if (const int32* Slot = ObjectIndex.Find(OutStack[Pointer].ObjectLocal))
+						{
+							if (OutObjects[*Slot] != asEByteCodeObjectState::Allocated)
+								return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+							ProducedSlot = *Slot;
+							for (const auto& Operand : Instruction.Operands)
+								if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot) Lifetime.ReturnBuffers.Add({Operand.Slot, Lifetime.TypeSlots[*Slot]});
+						}
+				}
 				if (Instruction.Opcode == asBC_COPY && !OutStack.IsEmpty())
 					if (const int32* Slot = ObjectIndex.Find(OutStack.Last().ObjectLocal)) ProducedSlot = *Slot;
 				if (Instruction.Opcode == asBC_FREE)

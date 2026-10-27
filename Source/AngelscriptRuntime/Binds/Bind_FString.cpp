@@ -404,6 +404,8 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 
 	// Handling as string
 	FString_.Method("int Len() const", METHOD_TRIVIAL(FString, Len));
+	FString_.Method("FString ToUpper() const", &FAngelscriptFStringBinds::ToUpper);
+	FString_.Method("FString ToLower() const", &FAngelscriptFStringBinds::ToLower);
 	if (Binds.IsHostTarget())
 	{
 		return;
@@ -462,10 +464,6 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 
 	FString_.Method("bool Equals(const FString& Other, ESearchCase SearchCase = ESearchCase::CaseSensitive) const",
 		METHODPR_TRIVIAL(bool, FString, Equals, (const FString&, ESearchCase::Type)const));
-
-	// Case handling
-	FString_.Method("FString ToUpper() const", &FAngelscriptFStringBinds::ToUpper);
-	FString_.Method("FString ToLower() const", &FAngelscriptFStringBinds::ToLower);
 
 	// Whitespace handling
 	FString_.Method("FString LeftPad(int Count) const", METHOD_TRIVIAL(FString, LeftPad));

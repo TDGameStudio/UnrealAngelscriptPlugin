@@ -24,6 +24,7 @@ struct asSByteCodeEmitFrame
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
 	TSet<int32> PointerValueLocals;
+	TMap<int32, asUINT> ConstructionSites;
 	TMap<asSStableKey, asCScriptFunction*> Functions;
 	TMap<asSStableKey, asCObjectType*> Types;
 	TMap<asSStableKey, asCGlobalProperty*> Globals;
@@ -45,6 +46,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt);
 bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt);
 bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal);
+bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Constructor, TConstArrayView<asCExpr*> Arguments, int32 Destination);
 bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* Record);
 bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member);
 bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construct, int32 DestLocal);

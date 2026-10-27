@@ -97,8 +97,12 @@ bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectTyp
 	Init.Path = asEByteCodeCleanupPath::Exception;
 	Init.FrameOffset = Local;
 	Init.TypeSlot = TypeSlot;
-	Init.InstructionIndex = Frame.Builder->GetInstructionCount();
-	if (Init.InstructionIndex > 0) --Init.InstructionIndex;
+	if (const asUINT* Site = Frame.ConstructionSites.Find(Local)) Init.InstructionIndex = *Site;
+	else
+	{
+		Init.InstructionIndex = Frame.Builder->GetInstructionCount();
+		if (Init.InstructionIndex > 0) --Init.InstructionIndex;
+	}
 	return Frame.Builder->AddCleanupAction(Init) == asEByteCodeImageStatus::Succeeded;
 }
 
@@ -217,12 +221,24 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
 		asSByteCodeOperand Allocation[2];
 		Allocation[0].Kind = asEByteCodeOperandKind::TypeSlot; Allocation[0].Slot = Slot;
 		Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
-		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded || !asEmitCallDefaultConstructor(Frame, Type, DestLocal)) return false;
+		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 		Frame.PointerValueLocals.Add(DestLocal);
-		if (Construct->GetArguments().IsEmpty()) return true;
-		if (Construct->GetArguments().Num() != 1) return false;
-		int32 Source = 0;
-		return asEmitExpr(Frame, Construct->GetArguments()[0], Source) && asEmitNativeValueCopy(Frame, Type, DestLocal, Source);
+		if (asCScriptFunction* Constructor = Construct->GetExternalConstructor())
+		{
+			if (!asEmitConstructorCall(Frame, *Constructor, Construct->GetArguments(), DestLocal)) return false;
+		}
+		else if (Construct->GetArguments().IsEmpty())
+		{
+			if (!asEmitCallDefaultConstructor(Frame, Type, DestLocal)) return false;
+		}
+		else
+		{
+			if (Construct->GetArguments().Num() != 1) return false;
+			int32 Source = 0;
+			if (!asEmitExpr(Frame, Construct->GetArguments()[0], Source) || !asEmitNativeValueCopy(Frame, Type, DestLocal, Source, true)) return false;
+		}
+		Frame.ConstructionSites.Add(DestLocal, Frame.Builder->GetInstructionCount() - 1);
+		return true;
 	}
 	asUINT TypeSlot = 0;
 	if (Frame.Builder->AddTypeRequirement(*Type, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;

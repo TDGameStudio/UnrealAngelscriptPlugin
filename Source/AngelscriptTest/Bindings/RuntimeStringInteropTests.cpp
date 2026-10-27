@@ -177,5 +177,128 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(AreEqual(FString(TEXT("read-only")), Parameters.Value));
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
 	}
+	TEST_METHOD(ScriptCallsKeepIndependentStringReturnsAcrossNestedFrames)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringNestedCalls\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" FString Decorate(const FString& Value, const FString& Suffix)\n"
+			" { FString Result = Value; Result.Append(Suffix); return Result; }\n"
+			" UFUNCTION()\n FString Compose(const FString& Suffix)\n"
+			" { FString First = Decorate(Text, Suffix); return Decorate(First, Suffix); }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringNestedCalls"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Compose = Class->FindFunctionByName(TEXT("Compose"));
+		ASSERT_THAT(IsNotNull(Compose));
+		struct FParameters { FString Suffix; FString ReturnValue; } Parameters{TEXT("-tail"), TEXT("old-output")};
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Object->ProcessEvent(Compose, &Parameters);
+			ASSERT_THAT(AreEqual(FString(TEXT("seed-tail-tail")), Parameters.ReturnValue));
+			ASSERT_THAT(AreEqual(FString(TEXT("-tail")), Parameters.Suffix));
+			ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Object.Get())));
+			Parameters.ReturnValue.Append(TEXT("!"));
+		}
+		Runtime.Stop();
+		ASSERT_THAT(AreEqual(FString(TEXT("seed-tail-tail!")), Parameters.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(ExplicitDefaultAndCopyConstructionOwnTheirStorage)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringExplicitConstruction\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" UFUNCTION()\n FString Construct(const FString& Suffix)\n"
+			" { FString Empty = FString(); FString Copy = FString(Text); Empty.Append(Copy); Empty.Append(Suffix); return Empty; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringExplicitConstruction"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Construct = Class->FindFunctionByName(TEXT("Construct"));
+		ASSERT_THAT(IsNotNull(Construct));
+		struct FParameters { FString Suffix; FString ReturnValue; } Parameters{TEXT("-copy"), TEXT("old-output")};
+		Object->ProcessEvent(Construct, &Parameters);
+		ASSERT_THAT(AreEqual(FString(TEXT("seed-copy")), Parameters.ReturnValue));
+		Parameters.ReturnValue.Append(TEXT("!"));
+		ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Object.Get())));
+		ASSERT_THAT(AreEqual(FString(TEXT("-copy")), Parameters.Suffix));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(NativeStringReturnCanFeedAnotherNativeCall)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringNativeReturn\n{\n UPROPERTY()\n FString Text = \"mixed\";\n"
+			" UFUNCTION()\n FString Upper(const FString& Suffix)\n"
+			" { FString Result = Text.ToUpper(); Result.Append(Suffix); return Result; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringNativeReturn"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Upper = Class->FindFunctionByName(TEXT("Upper"));
+		ASSERT_THAT(IsNotNull(Upper));
+		struct FParameters { FString Suffix; FString ReturnValue; } Parameters{TEXT("-tail"), TEXT("old-output")};
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Object->ProcessEvent(Upper, &Parameters);
+			ASSERT_THAT(AreEqual(FString(TEXT("MIXED-tail")), Parameters.ReturnValue));
+			ASSERT_THAT(AreEqual(FString(TEXT("mixed")), Text->GetPropertyValue_InContainer(Object.Get())));
+		}
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+
+	void VerifyNativeStringReferenceReturn(bool bAsArgument)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringReferenceReturn\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" int ReadLength(const FString& Value) { return Value.Len(); }\n"
+			" UFUNCTION()\n int Receiver(const FString& Suffix) { return Text.Append(Suffix).Len(); }\n"
+			" UFUNCTION()\n int Argument(const FString& Suffix) { return ReadLength(Text.Append(Suffix)); }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReferenceReturn"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		TStrongObjectPtr<UObject> Other(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Function = Class->FindFunctionByName(bAsArgument ? TEXT("Argument") : TEXT("Receiver"));
+		ASSERT_THAT(IsNotNull(Function));
+		struct FParameters { FString Suffix; int32 ReturnValue; } Parameters{TEXT("-tail"), MIN_int32};
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			Text->SetPropertyValue_InContainer(Object.Get(), FString(TEXT("seed")));
+			Parameters.ReturnValue = MIN_int32;
+			Object->ProcessEvent(Function, &Parameters);
+			ASSERT_THAT(AreEqual(9, Parameters.ReturnValue));
+			ASSERT_THAT(AreEqual(FString(TEXT("seed-tail")), Text->GetPropertyValue_InContainer(Object.Get())));
+			ASSERT_THAT(AreEqual(FString(TEXT("-tail")), Parameters.Suffix));
+			ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Other.Get())));
+			ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Class->GetDefaultObject())));
+		}
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+	TEST_METHOD(NativeReferenceReturnRemainsAReceiver) { VerifyNativeStringReferenceReturn(false); }
+	TEST_METHOD(NativeReferenceReturnRemainsAReferenceArgument) { VerifyNativeStringReferenceReturn(true); }
+
 };
 #endif

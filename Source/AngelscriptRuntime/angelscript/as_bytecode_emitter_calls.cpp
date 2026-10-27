@@ -250,6 +250,29 @@ namespace
 	}
 }
 
+bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Constructor, TConstArrayView<asCExpr*> Arguments, int32 Destination)
+{
+ if (Constructor.GetDeclarationKind() != asEFunctionIdentityKind::Constructor || Constructor.GetParamCount() != static_cast<asUINT>(Arguments.Num())) return false;
+ TArray<int32> Locals; TArray<uint8> Pointers;
+ Locals.SetNum(Arguments.Num()); Pointers.SetNumZeroed(Arguments.Num());
+ for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
+ {
+  bool Pointer = false;
+  if (ParameterNeedsAddress(Constructor, Index)) { if (!EmitRefArgument(Frame, Arguments[Index], Locals[Index], Pointer)) return false; Pointers[Index] = Pointer; }
+  else if (!asEmitExpr(Frame, Arguments[Index], Locals[Index])) return false;
+ }
+ for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
+ {
+  const asEBCInstr Push = ParameterNeedsAddress(Constructor, Index) ? (Pointers[Index] ? asBC_PshVPtr : asBC_PSF)
+   : Constructor.parameterTypes[Index].GetSizeOnStackDWords() >= 2 ? asBC_PshV8 : asBC_PshV4;
+  if (!EmitLocal(Frame, Push, Locals[Index])) return false;
+ }
+ asUINT Slot = 0;
+ if (!EmitLocal(Frame, asBC_PshVPtr, Destination) || Frame.Builder->AddFunctionRequirement(Constructor, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+ asSByteCodeOperand Function; Function.Kind = asEByteCodeOperandKind::FunctionSlot; Function.Slot = Slot;
+ return Frame.Builder->Emit(Constructor.funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL, MakeArrayView(&Function, 1)) == asEByteCodeImageStatus::Succeeded;
+}
+
 bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 {
 	if (!Frame.Builder || !Call) return false;
@@ -464,6 +487,21 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		if (Frame.Builder->Emit(asBC_JZ, MakeArrayView(&JumpSkip, 1)) != asEByteCodeImageStatus::Succeeded)
 			return false;
 	}
+	const bool bReturnOnStack = Target->DoesReturnOnStack();
+	asCObjectType* ReturnType = bReturnOnStack ? CastToObjectType(Target->returnType.GetTypeInfo()) : nullptr;
+	int32 ReturnLocal = MAX_int32;
+	if (bReturnOnStack)
+	{
+		if (!ReturnType || SkipUnbound != 0 || (ReturnType->flags & asOBJ_SCRIPT_OBJECT)) return false;
+		ReturnLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		asUINT TypeSlot = 0;
+		if (!EmitLocal(Frame, asBC_PSF, ReturnLocal) || Frame.Builder->AddTypeRequirement(*ReturnType, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand Allocation[2];
+		Allocation[0].Kind = asEByteCodeOperandKind::TypeSlot; Allocation[0].Slot = TypeSlot;
+		Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
+		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+		Frame.PointerValueLocals.Add(ReturnLocal);
+	}
 	const TConstArrayView<asCExpr*> Arguments = Call->GetArguments();
 	TArray<int32> ArgLocals;
 	TArray<uint8> ArgPointerValue;
@@ -517,6 +555,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 			}
 		}
 	}
+	if (bReturnOnStack && !EmitLocal(Frame, asBC_PshVPtr, ReturnLocal)) return false;
 	if (ThisLocal != MAX_int32 && !EmitLocal(Frame, bThisPointerValue ? asBC_PshVPtr : asBC_PSF, ThisLocal)) return false;
 	if (IndirectLocal != MAX_int32)
 	{
@@ -535,6 +574,11 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		const asEBCInstr CallOpcode = Target->funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL;
 		if (Frame.Builder->Emit(CallOpcode, MakeArrayView(&CallOp, 1)) != asEByteCodeImageStatus::Succeeded) return false;
 	}
+	if (bReturnOnStack)
+	{
+		OutLocal = ReturnLocal;
+		return asEmitNoteLiveObject(Frame, ReturnLocal, ReturnType);
+	}
 	if (Target->returnType.GetTokenType() == ttVoid)
 	{
 		OutLocal = 0;
@@ -550,6 +594,9 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	const asEBCInstr Receive = Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
 		: ReturnWidth >= 2 ? asBC_CpyRtoV8 : asBC_CpyRtoV4;
 	if (!EmitLocal(Frame, Receive, OutLocal)) return false;
+	// A native value reference already contains the receiver/argument address.
+	if (Target->returnType.IsReference() && Target->returnType.GetTypeInfo()
+		&& (Target->returnType.GetTypeInfo()->flags & asOBJ_VALUE) != 0) Frame.PointerValueLocals.Add(OutLocal);
 	if (SkipUnbound != 0
 		&& Frame.Builder->BindLabel(SkipUnbound) != asEByteCodeImageStatus::Succeeded)
 	{

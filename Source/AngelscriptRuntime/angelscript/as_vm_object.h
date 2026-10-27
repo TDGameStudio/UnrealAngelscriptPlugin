@@ -29,7 +29,7 @@ ANGELSCRIPTRUNTIME_API void* asVmAllocateObject(asCObjectType* Type);
 ANGELSCRIPTRUNTIME_API void asVmFreeObject(void* Payload);
 ANGELSCRIPTRUNTIME_API asSVmObjectHeader* asVmHeaderFromPayload(void* Payload);
 ANGELSCRIPTRUNTIME_API asCObjectType* asVmTypeFromPayload(void* Payload);
-ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void* Payload, asCObjectType* Type);
+ANGELSCRIPTRUNTIME_API void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* OwningEngine = nullptr);
 // Internal runtime authority scoped to an owning destructor on this thread.
 ANGELSCRIPTRUNTIME_API bool asVmHasCleanupAuthority(const asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API int asVmAddRef(void* Payload);
