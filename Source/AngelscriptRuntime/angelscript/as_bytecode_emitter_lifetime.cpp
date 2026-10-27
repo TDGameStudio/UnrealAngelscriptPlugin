@@ -153,6 +153,17 @@ bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Ty
 	return Frame.Builder->Emit(asBC_CALL, MakeArrayView(&CallOp, 1)) == asEByteCodeImageStatus::Succeeded;
 }
 
+bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame)
+{
+	if (!Frame.bConstructor) return true;
+	if (!Frame.Function || !Frame.Function->objectType || !EmitLocalOp(Frame, asBC_PshVPtr, 0)) return false;
+	asUINT TypeSlot = 0;
+	if (Frame.Builder->AddTypeRequirement(*Frame.Function->objectType, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;
+	asSByteCodeOperand Type;
+	Type.Kind = asEByteCodeOperandKind::TypeSlot; Type.Slot = TypeSlot;
+	return Frame.Builder->Emit(asBC_FinConstruct, MakeArrayView(&Type, 1)) == asEByteCodeImageStatus::Succeeded;
+}
+
 bool asEmitDestroyLive(asSByteCodeEmitFrame& Frame)
 {
 	return asEmitDestroyFrom(Frame, 0);

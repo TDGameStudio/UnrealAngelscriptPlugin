@@ -20,6 +20,8 @@ struct asSVmObjectHeader
 	bool InGc = false;
 	asCLockableSharedBool* WeakFlag = nullptr;
 	asCObjectType* Type = nullptr;
+	// Most-derived constructor that has returned successfully for this payload.
+	asCObjectType* LastCompletedConstructorType = nullptr;
 	asCScriptEngine* Engine = nullptr;
 };
 
@@ -37,6 +39,7 @@ ANGELSCRIPTRUNTIME_API void asVmSetGcFlag(void* Payload, bool Flag);
 ANGELSCRIPTRUNTIME_API bool asVmGetGcFlag(void* Payload);
 ANGELSCRIPTRUNTIME_API void asVmEnumReferences(void* Payload, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine);
+ANGELSCRIPTRUNTIME_API void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type);
 ANGELSCRIPTRUNTIME_API void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount);
 ANGELSCRIPTRUNTIME_API asCLockableSharedBool* asVmGetWeakFlag(void* Payload);
 

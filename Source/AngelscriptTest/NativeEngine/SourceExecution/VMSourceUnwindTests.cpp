@@ -3,6 +3,7 @@
 #include "as_bytecode_image_codec.h"
 #include "as_datatype.h"
 #include "as_generic.h"
+#include "Misc/ScopeExit.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
@@ -117,7 +118,65 @@ namespace VMSourceUnwindPrivate
 TEST_CLASS_WITH_FLAGS(VMSourceUnwind, "Angelscript.UnitTest.NativeEngine.SourceExecution",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	void CheckConstructorFailure(const FString& Declarations, const TArray<int32>& Expected, const FString& RunBody = TEXT("Derived Value;"))
+	{
+		VMSourceUnwindPrivate::ResetTrace();
+		VMSourceUnwindPrivate::FUnwindHost Host;
+		ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(Declarations + TEXT(" int Run() { ") + RunBody + TEXT(" return 0; } int Recovery() { return 97; }"), Host.Fixture.Context, Host.Fixture.Set.Get());
+		asCBuilder Builder(Input.Sources, Input.Options);
+		TUniquePtr<asCByteCodeImage> Image;
+		ASSERT_THAT(IsTrue(VMSourceUnwindPrivate::EmitImage(Builder, Image), VMSourceUnwindPrivate::GLastError));
+		asCScriptFunction* Run = FindSourceFunction(Builder, "Run");
+		asCScriptFunction* Recovery = FindSourceFunction(Builder, "Recovery");
+		FNativeEngineOwner Engine;
+		ASSERT_THAT(IsTrue(VMSourceUnwindPrivate::SetupEngine(*Engine.Ptr, Host, Builder), VMSourceUnwindPrivate::GLastError));
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded, asLinkByteCodeImage(*Engine.Ptr, *Image, Snapshot)));
+		asIScriptContext* Context = Engine.Ptr->CreateContext();
+		ON_SCOPE_EXIT { if (Context) Context->Release(); if (Snapshot) Snapshot->Release(); };
+		ASSERT_THAT(IsNotNull(Context));
+		ASSERT_THAT(AreEqual(0, Context->Prepare(Run)));
+		ASSERT_THAT(AreEqual(asEXECUTION_EXCEPTION, Context->Execute()));
+		ASSERT_THAT(AreEqual(Expected.Num(), VMSourceUnwindPrivate::GMarkTrace.Num()));
+		for (int32 Index = 0; Index < Expected.Num(); ++Index)
+			ASSERT_THAT(AreEqual(Expected[Index], VMSourceUnwindPrivate::GMarkTrace[Index]));
+		ASSERT_THAT(IsTrue(VMSourceUnwindPrivate::RecoverNinetySeven(Context, Recovery)));
+		ASSERT_THAT(AreEqual(Expected.Num(), VMSourceUnwindPrivate::GMarkTrace.Num(), TEXT("Context reuse must not repeat destruction")));
+	}
 public:
+	TEST_METHOD(DerivedBodyFailureDestroysCompletedBaseAfterDerivedMember)
+	{
+		CheckConstructorFailure(TEXT("class BaseMember { ~BaseMember() { Host::Mark(10); } } class DerivedMember { ~DerivedMember() { Host::Mark(30); } } class Base { BaseMember B; ~Base() { Host::Mark(20); } } class Derived : Base { DerivedMember D; Derived() { Host::Fail(); } ~Derived() { Host::Mark(99); } }"), {30, 20, 10});
+	}
+	TEST_METHOD(BaseBodyFailureDestroysItsMembersWithoutIncompleteDestructors)
+	{
+		CheckConstructorFailure(TEXT("class BaseMember { ~BaseMember() { Host::Mark(10); } } class DerivedMember { ~DerivedMember() { Host::Mark(30); } } class Base { BaseMember B; Base() { Host::Fail(); } ~Base() { Host::Mark(20); } } class Derived : Base { DerivedMember D; ~Derived() { Host::Mark(99); } }"), {10});
+	}
+	TEST_METHOD(IntermediateFailureDestroysOnlyItsCompletedAncestor)
+	{
+		CheckConstructorFailure(TEXT("class RootMember { ~RootMember() { Host::Mark(1); } } class MiddleMember { ~MiddleMember() { Host::Mark(3); } } class Root { RootMember R; ~Root() { Host::Mark(2); } } class Middle : Root { MiddleMember M; Middle() { Host::Fail(); } ~Middle() { Host::Mark(4); } } class Derived : Middle { ~Derived() { Host::Mark(5); } }"), {3, 2, 1});
+	}
+	TEST_METHOD(EmptyDerivedFailurePreservesBothCompletedBaseDestructors)
+	{
+		CheckConstructorFailure(TEXT("class RootMember { ~RootMember() { Host::Mark(1); } } class Root { RootMember R; ~Root() { Host::Mark(2); } } class Middle : Root { ~Middle() { Host::Mark(4); } } class Derived : Middle { Derived() { Host::Fail(); } ~Derived() { Host::Mark(5); } }"), {4, 2, 1});
+	}
+	TEST_METHOD(EarlyConstructorReturnCommitsTheCompletedBase)
+	{
+		CheckConstructorFailure(TEXT("class BaseMember { ~BaseMember() { Host::Mark(10); } } class Base { BaseMember B; Base() { return; } ~Base() { Host::Mark(20); } } class Derived : Base { Derived() { Host::Fail(); } ~Derived() { Host::Mark(99); } }"), {20, 10});
+	}
+	TEST_METHOD(NestedDerivedFailureKeepsCompletionStatePerObject)
+	{
+		CheckConstructorFailure(TEXT("class FirstMember { ~FirstMember() { Host::Mark(1); } } class BaseMember { ~BaseMember() { Host::Mark(10); } } class DerivedMember { ~DerivedMember() { Host::Mark(30); } } class Base { BaseMember B; ~Base() { Host::Mark(20); } } class Derived : Base { DerivedMember D; Derived() { Host::Fail(); } ~Derived() { Host::Mark(99); } } class Outer { FirstMember F; Derived D; ~Outer() { Host::Mark(100); } }"), {30, 20, 10, 1}, TEXT("Outer Value;"));
+	}
+	TEST_METHOD(CompletedLocalStillRunsTheFullDestructorChainOnce)
+	{
+		CheckConstructorFailure(TEXT("class BaseMember { ~BaseMember() { Host::Mark(10); } } class DerivedMember { ~DerivedMember() { Host::Mark(30); } } class Base { BaseMember B; ~Base() { Host::Mark(20); } } class Derived : Base { DerivedMember D; ~Derived() { Host::Mark(99); } }"), {99, 30, 20, 10}, TEXT("Derived Value; Host::Fail();"));
+	}
+	TEST_METHOD(FirstBaseFailureDoesNotInventACompletedAncestor)
+	{
+		CheckConstructorFailure(TEXT("class Base { Base() { Host::Fail(); } ~Base() { Host::Mark(20); } } class Derived : Base { ~Derived() { Host::Mark(99); } }"), {});
+	}
 	TEST_METHOD(IntegerControlStillSeven)
 	{
 		FSourceExecutionInput Input(TEXT("int Run() { return 1+2*3; }"));

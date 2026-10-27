@@ -18,6 +18,7 @@ struct asSByteCodeEmitFrame
 	asCByteCodeImageBuilder* Builder = nullptr;
 	const asCCompilationSession* Session = nullptr;
 	asCScriptFunction* Function = nullptr;
+	bool bConstructor = false;
 	asUINT NextLocal = 4;
 	asUINT MaxFrameDWords = 64;
 	asUINT ParameterDwords = 0;
@@ -47,6 +48,7 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member);
 bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construct, int32 DestLocal);
 bool asEmitDestroyLive(asSByteCodeEmitFrame& Frame);
+bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame);
 bool asEmitDestroyFrom(asSByteCodeEmitFrame& Frame, int32 FirstLive, bool bPopLive = true, bool bRecordCleanup = true);
 bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectType* Type);
 bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 DestLocal);

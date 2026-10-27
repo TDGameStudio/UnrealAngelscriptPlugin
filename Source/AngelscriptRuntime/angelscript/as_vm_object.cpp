@@ -63,6 +63,7 @@ void* asVmAllocateObject(asCObjectType* Type)
 	Header->InGc = false;
 	Header->WeakFlag = nullptr;
 	Header->Type = Type;
+	Header->LastCompletedConstructorType = nullptr;
 	Header->Engine = Engine;
 	char* Payload = static_cast<char*>(AlignPointer(static_cast<char*>(Base) + Prefix, Align));
 	void** BackPointer = reinterpret_cast<void**>(Payload - sizeof(void*));
@@ -275,39 +276,55 @@ void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine)
 	});
 }
 
+void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type)
+{
+	asSVmObjectHeader* Header = asVmHeaderFromPayload(Payload);
+	if (!Header || !Type || !Header->Type || Type->GetEngine() != Header->Engine) return;
+	if (Type != Header->Type && !Header->Type->DerivesFrom(Type)) return;
+	asCObjectType* Previous = Header->LastCompletedConstructorType;
+	if (Previous && Previous != Type && !Type->DerivesFrom(Previous)) return;
+	Header->LastCompletedConstructorType = Type;
+}
+
 void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount)
 {
 	asSVmObjectHeader* Header = asVmHeaderFromPayload(Payload);
 	if (!Header || !Header->Type) return;
 	asCObjectType* Type = Header->Type;
-	const asCArray<asCObjectProperty*>& Properties =
-		Type->localProperties.GetLength() ? Type->localProperties : Type->properties;
-	TArray<asCObjectProperty*> ValueMembers;
-	for (asUINT Index = 0; Index < Properties.GetLength(); ++Index)
+	asCObjectType* Completed = Header->LastCompletedConstructorType;
+	asCScriptEngine* Engine = Header->Engine;
+	Header->LastCompletedConstructorType = nullptr;
+	// Unfinished layers have no destructor body. Their populated owned fields
+	// are completed members, retained only after successful construction.
+	for (asCObjectType* Layer = Type; Layer && Layer != Completed && (Layer->flags & asOBJ_SCRIPT_OBJECT); Layer = Layer->derivedFrom)
 	{
-		asCObjectProperty* Property = Properties[Index];
-		if (!Property || !Property->type.IsObject() || Property->type.IsObjectHandle()
-			|| Property->type.IsReference() || Property->type.IsCallableType()) continue;
-		ValueMembers.Add(Property);
-	}
-	const asUINT Limit = FMath::Min(ConstructedMemberCount, static_cast<asUINT>(ValueMembers.Num()));
-	for (asUINT Index = Limit; Index > 0; --Index)
-	{
-		asCObjectProperty* Property = ValueMembers[Index - 1];
-		asCObjectType* MemberType = static_cast<asCObjectType*>(Property->type.GetTypeInfo());
-		if (!MemberType) continue;
-		void* Address = static_cast<char*>(Payload) + Property->byteOffset;
-		if (MemberType->flags & asOBJ_REF)
+		TArray<asCObjectProperty*> ValueMembers;
+		for (asUINT Index = 0; Index < Layer->localProperties.GetLength(); ++Index)
 		{
-			// Fields are populated only after the member constructor returns. A
-			// failed member remains solely in its caller's uninitialized local.
-			void* Owned = *static_cast<void**>(Address);
-			*static_cast<void**>(Address) = nullptr;
-			if (Owned && Header->Engine) Header->Engine->ReleaseScriptObject(Owned, MemberType);
+			asCObjectProperty* Property = Layer->localProperties[Index];
+			if (!Property || !Property->type.IsObject() || Property->type.IsObjectHandle()
+				|| Property->type.IsReference() || Property->type.IsCallableType()) continue;
+			ValueMembers.Add(Property);
 		}
-		else asVmInvokeDestruct(Address, MemberType);
+		const asUINT Limit = FMath::Min(Layer == Type ? ConstructedMemberCount : MAX_uint32, static_cast<asUINT>(ValueMembers.Num()));
+		for (asUINT Index = Limit; Index > 0; --Index)
+		{
+			asCObjectProperty* Property = ValueMembers[Index - 1];
+			asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
+			if (!MemberType) continue;
+			void* Address = static_cast<char*>(Payload) + Property->byteOffset;
+			if (MemberType->flags & asOBJ_REF)
+			{
+				void* Owned = *static_cast<void**>(Address);
+				*static_cast<void**>(Address) = nullptr;
+				if (Owned && Engine) Engine->ReleaseScriptObject(Owned, MemberType);
+			}
+			else asVmInvokeDestruct(Address, MemberType);
+		}
 	}
-	asVmReleaseAllReferences(Payload, Header->Engine);
+	// Exactly one complete ancestor owns its whole member/base destructor chain.
+	if (Completed) asVmInvokeDestruct(Payload, Completed);
+	asVmReleaseAllReferences(Payload, Engine);
 	asVmFreeObject(Payload);
 }
 

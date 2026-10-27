@@ -90,7 +90,15 @@ namespace
 
 bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 {
-	if (!Stmt || !Stmt->GetValue()) return false;
+	if (!Stmt) return false;
+	if (!Stmt->GetValue())
+	{
+		if (!Frame.Function || Frame.Function->returnType.GetTokenType() != ttVoid
+			|| !asEmitDestroyFrom(Frame, 0, false, true) || !asEmitFinishConstructor(Frame)) return false;
+		asSByteCodeOperand Ret;
+		Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = Frame.ParameterDwords;
+		return Frame.Builder->Emit(asBC_RET, MakeArrayView(&Ret, 1)) == asEByteCodeImageStatus::Succeeded;
+	}
 	int32 Local = 0;
 	if (!asEmitExpr(Frame, Stmt->GetValue(), Local)) return false;
 	asSByteCodeOperand Copy;

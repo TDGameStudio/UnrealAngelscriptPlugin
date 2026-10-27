@@ -5476,6 +5476,11 @@ void asCContext::ExecuteNext()
 			if( m_status != asEXECUTION_ACTIVE )
 				return;
 
+			asCObjectType* CompletedType = (asCObjectType*)asBC_PTRARG(l_bc);
+			if (m_currentFunction && m_currentFunction->objectType == CompletedType
+				&& m_currentFunction->traits.GetTrait(asTRAIT_CONSTRUCTOR))
+				asVmRecordConstructorCompletion((void*)Object, CompletedType);
+
 			l_bc += 1+AS_PTR_SIZE;
 			break;
 		}

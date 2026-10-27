@@ -275,7 +275,8 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		Frame.Types = TypesByKey;
 		Frame.Globals = GlobalsByKey;
 		const asCFunctionDecl* Declaration = Fragment.GetWorkItem().Function;
-		if (Declaration && Declaration->GetFunctionKind() == asEFunctionKind::Constructor)
+		Frame.bConstructor = Declaration && Declaration->GetFunctionKind() == asEFunctionKind::Constructor;
+		if (Frame.bConstructor)
 		{
 			const asCRecordDecl* Record = Declaration->GetDeclContext()
 				? dyn_cast<asCRecordDecl>(Declaration->GetDeclContext()->GetOwnerDecl()) : nullptr;
@@ -301,7 +302,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 				return Result;
 			}
 		}
-		if (!asEmitDestroyLive(Frame))
+		if (!asEmitDestroyLive(Frame) || !asEmitFinishConstructor(Frame))
 		{
 			FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, CurrentBody, TEXT("live-destroy"));
 			return Result;
