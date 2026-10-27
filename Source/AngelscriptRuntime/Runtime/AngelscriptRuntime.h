@@ -11,6 +11,10 @@ enum class EAngelscriptRuntimeState : uint8
 	WaitingForHost,
 	PreparingHost,
 	HostReady,
+	LoadingSources,
+	Preprocessing,
+	Compiling,
+	Publishing,
 	Ready,
 	Failed,
 	Stopping,
@@ -21,6 +25,8 @@ struct FAngelscriptRuntimeStartupRequest
 	// Readiness facts supplied by the UE lifecycle adapter, not enable switches.
 	bool bHostModulesReady = false;
 	bool bEngineInitialized = false;
+	TArray<FString> SourceRoots;
+	FString ScriptPackageName = TEXT("/Script/Angelscript");
 };
 
 /** Owns the reconstructed runtime. HostReady does not claim script publication. */
@@ -42,6 +48,9 @@ public:
 	EAngelscriptRuntimeState GetState() const { return State; }
 	const FString& GetDiagnostic() const { return Diagnostic; }
 	asIScriptEngine* GetScriptEngine() const;
+	UClass* FindScriptClass(const FString& Name) const;
+	int32 GetDiscoveredSourceCount() const { return DiscoveredSourceCount; }
+	int32 GetPublishedModuleCount() const { return PublishedModuleCount; }
 	bool IsReady() const { return State == EAngelscriptRuntimeState::Ready; }
 	bool HasEngineInitialization() const { return bEngineInitialized; }
 	bool CanTick() const { return IsReady() && bEngineInitialized; }
@@ -50,6 +59,7 @@ public:
 
 #if WITH_DEV_AUTOMATION_TESTS
 	void FailHostPreparationForTesting(FString Message) { InjectedHostFailure = MoveTemp(Message); }
+	void FailTypePublicationForTesting(FString Message) { InjectedPublicationFailure = MoveTemp(Message); }
 #endif
 
 private:
@@ -62,6 +72,12 @@ private:
 	uint32 NativeEngineReleaseCount = 0;
 #if WITH_DEV_AUTOMATION_TESTS
 	FString InjectedHostFailure;
+	FString InjectedPublicationFailure;
 #endif
+	FAngelscriptRuntimeStartupRequest StartupRequest;
+	int32 DiscoveredSourceCount = 0;
+	int32 PublishedModuleCount = 0;
 	void PrepareHost();
+	void LoadInitialSources();
+	void FailStartup(FString Message);
 };

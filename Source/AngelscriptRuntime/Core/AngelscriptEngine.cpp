@@ -1,4 +1,5 @@
 #include "AngelscriptEngine.h"
+#include "Misc/Guid.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptBindsInternal.h"
 #include "AngelscriptBindDatabase.h"
@@ -635,7 +636,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules,
 		const bool bReplaceExisting,
 		int32& TempNameIndex,
-		FString& OutError)
+		FString& OutError,
+		FString* OutFailureFilename = nullptr)
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Pending;
 		TSet<FString> SeenNames;
@@ -701,6 +703,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				TempNameIndex,
 				OutError))
 			{
+				if (OutFailureFilename && !Module->Code.IsEmpty()) *OutFailureFilename = Module->Code[0].AbsoluteFilename;
 				return false;
 			}
 			if (asCDefinitions* Set = ScriptSetFromHost(*Module))
@@ -2080,6 +2083,212 @@ ANGELSCRIPTRUNTIME_API bool GAngelscriptRunThreadedInitializationResultTransport
 }
 #endif
 
+
+// Compatibility state for retained preprocessor/ClassGen/call algorithms.
+// It borrows the new Runtime's SDK Engine and never runs legacy initialization.
+FAngelscriptEngine::FAngelscriptEngine(FRuntimeContextConstruction)
+	: LifetimeToken(MakeShared<FAngelscriptEngineLifetimeToken>())
+{
+	bRuntimeContext = true;
+}
+
+namespace
+{
+	void CaptureRuntimeCompilerMessage(asSMessageInfo* Message, void* UserData)
+	{
+		auto& Context = *static_cast<FAngelscriptEngine*>(UserData);
+		FAngelscriptEngine::FDiagnostic Diagnostic;
+		Diagnostic.Message = ANSI_TO_TCHAR(Message->message);
+		Diagnostic.Row = Message->row;
+		Diagnostic.Column = Message->col;
+		Diagnostic.bIsError = Message->type == asMSGTYPE_ERROR;
+		Diagnostic.bIsInfo = Message->type == asMSGTYPE_INFORMATION;
+		Context.ScriptCompileError(ANSI_TO_TCHAR(Message->section), Diagnostic);
+	}
+}
+
+TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateRuntimeContext(
+	asIScriptEngine& BorrowedEngine, FString& OutDiagnostic)
+{
+	auto Context = TUniquePtr<FAngelscriptEngine>(new FAngelscriptEngine(FRuntimeContextConstruction{}));
+	Context->Engine = static_cast<asCScriptEngine*>(&BorrowedEngine);
+	Context->Engine->SetUserData(Context.Get(), GetAngelscriptRuntimeEngineOwnerUserDataType());
+	Context->ConfigSettings = GetMutableDefault<UAngelscriptSettings>();
+	Context->RuntimeConfig.bUseCanonicalStagedCompiler = true;
+	Context->RuntimeConfig.bIsEditor = GIsEditor;
+	Context->RuntimeConfig.bRunningCommandlet = IsRunningCommandlet();
+	Context->bUseEditorScripts = WITH_EDITOR && GIsEditor && !IsRunningCommandlet();
+	Context->bUseAutomaticImportMethod = Context->ConfigSettings->bAutomaticImports;
+	Context->TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
+	Context->BindState = MakeUnique<FAngelscriptBindState>();
+	Context->ToStringList = MakeUnique<TArray<FToStringType>>();
+	Context->BindDatabase = MakeUnique<FAngelscriptBindDatabase>();
+	Context->BlueprintEventSignatureRegistry = MakeUnique<FBlueprintEventSignatureRegistry>();
+	Context->DocumentationState = MakeUnique<FAngelscriptDocumentationState>();
+	if (!Context->Engine->SetCompilerPipeline(asCOMPILER_PIPELINE_CANONICAL))
+	{
+		OutDiagnostic = TEXT("Runtime requires the canonical compiler pipeline.");
+		Context->Engine = nullptr;
+		BorrowedEngine.SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
+		return {};
+	}
+	struct FProperty { asEEngineProp Name; asPWORD Value; } Properties[] = {
+		{asEP_ALLOW_UNSAFE_REFERENCES, 1}, {asEP_USE_CHARACTER_LITERALS, 1},
+		{asEP_ALLOW_MULTILINE_STRINGS, 1}, {asEP_SCRIPT_SCANNER, 1},
+		{asEP_OPTIMIZE_BYTECODE, 1}, {asEP_AUTO_GARBAGE_COLLECT, 0},
+		{asEP_ALTER_SYNTAX_NAMED_ARGS, 1}, {asEP_DISALLOW_VALUE_ASSIGN_FOR_REF_TYPE, 1},
+		{asEP_ALLOW_IMPLICIT_HANDLE_TYPES, 1}, {asEP_REQUIRE_ENUM_SCOPE, 1},
+		{asEP_ALWAYS_IMPL_DEFAULT_CONSTRUCT, 1}, {asEP_ALWAYS_IMPL_DEFAULT_COPY, 1},
+		{asEP_ALWAYS_IMPL_DEFAULT_COPY_CONSTRUCT, 1}, {asEP_MEMBER_INIT_MODE, 0},
+		{asEP_TYPECHECK_SWITCH_ENUMS, 1},
+		{asEP_FLOAT_IS_FLOAT64, Context->ConfigSettings->bScriptFloatIsFloat64 ? 1u : 0u},
+	};
+	for (const FProperty& Property : Properties) BorrowedEngine.SetEngineProperty(Property.Name, Property.Value);
+	BorrowedEngine.SetMessageCallback(asFUNCTION(CaptureRuntimeCompilerMessage), Context.Get(), asCALL_CDECL);
+	BorrowedEngine.SetContextCallbacks(&AngelscriptRequestContext, &AngelscriptReturnContext, nullptr);
+	// These are the shared UObject allocation hooks, not a legacy startup service.
+	asSetAllocScriptObjectFunction(&UASClass::AllocScriptObject, &UASClass::FinishConstructObject);
+	asSetAbortConstructObjectFunction(&UASClass::AbortConstructObject);
+	GameThreadTLD = asCThreadManager::GetLocalData();
+	{
+		FAngelscriptEngineScope Scope(*Context);
+		if (!Context->BindScriptTypes())
+		{
+			OutDiagnostic = TEXT("Runtime host type adapter preparation failed.");
+			BorrowedEngine.ClearMessageCallback();
+			Context->Engine = nullptr;
+			BorrowedEngine.SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
+			return {};
+		}
+	}
+	return Context;
+}
+
+bool FAngelscriptEngine::CompileRuntimeModules(
+	const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules,
+	const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic)
+{
+	check(bRuntimeContext && Engine);
+	FAngelscriptEngineScope Scope(*this);
+	FMemMark MemoryMark(FMemStack::Get());
+	// Compile the complete SDK candidate before creating any reflected UObject.
+	Engine->BeginTemplateInstanceBuildTracking();
+	Engine->deferValidationOfTemplateTypes = true;
+	Engine->deferCalculatingTemplateSize = true;
+	Engine->RequestBuild();
+	Engine->PrepareEngine();
+	FString FailureFilename;
+	const bool bBuilt = AngelscriptEngineBuilderJoin_Private::CompileInitialModulesThroughBuilder(
+		*Engine, Modules, false, TempNameIndex, OutDiagnostic, &FailureFilename);
+	Engine->deferValidationOfTemplateTypes = false;
+	Engine->deferCalculatingTemplateSize = false;
+	Engine->BuildCompleted();
+	Engine->EndTemplateInstanceBuildTracking();
+	if (!bBuilt)
+	{
+		if (!FailureFilename.IsEmpty()) OutDiagnostic = FailureFilename + TEXT(": ") + OutDiagnostic;
+		return false;
+	}
+
+	OnPublishing();
+	const FString CandidatePackageName = PackageName + TEXT("_Candidate_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	AngelscriptPackage = CreatePackage(*CandidatePackageName);
+	if (!AngelscriptPackage)
+	{
+		OutDiagnostic = TEXT("Could not create the Runtime script package: ") + PackageName;
+		return false;
+	}
+	bRuntimePackageRooted = !AngelscriptPackage->IsRooted();
+	if (bRuntimePackageRooted) AngelscriptPackage->AddToRoot();
+	AngelscriptPackage->SetFlags(RF_Transient);
+	TArray<TSharedRef<FAngelscriptModuleDesc>> Published;
+	// Reuse the existing ClassGen handoff on the already compiled module shells.
+	// The Builder join skips these shells; no legacy Engine initialization runs.
+	const ECompileResult Result = CompileModules(ECompileType::Initial, Modules, Published);
+	if (Result != ECompileResult::FullyHandled || Published.Num() != Modules.Num())
+	{
+		OutDiagnostic = TEXT("Runtime type publication failed: ") + FormatDiagnostics();
+		return false;
+	}
+	for (const TSharedRef<FAngelscriptModuleDesc>& Module : Published)
+	{
+		if (Module->bCompileError || !Module->ScriptModule)
+		{
+			OutDiagnostic = TEXT("Runtime module was not usable after type publication: ") + Module->ModuleName;
+			return false;
+		}
+	}
+#if WITH_DEV_AUTOMATION_TESTS
+	if (!RuntimePublicationFailureForTesting.IsEmpty())
+	{
+		OutDiagnostic = RuntimePublicationFailureForTesting;
+		return false;
+	}
+#endif
+	if (!AngelscriptPackage->Rename(*PackageName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional))
+	{
+		OutDiagnostic = TEXT("Could not publish the Runtime package: ") + PackageName;
+		return false;
+	}
+	AngelscriptPackage->ClearFlags(RF_Transient);
+	AngelscriptPackage->SetPackageFlags(PKG_CompiledIn);
+	bIsInitialCompileFinished = true;
+	bReadyForPublication = true;
+	return true;
+}
+
+void FAngelscriptEngine::RetireRuntimeContext()
+{
+	if (!Engine) return;
+	bReadyForPublication = false;
+	FunctionRouteState.Reset();
+	ReleaseContextsForScriptEngine(GAngelscriptContextPool.FreeContexts, Engine);
+	ReleaseContextsForScriptEngine(GlobalContextPool, Engine);
+	InterfaceMethodSignatures.Reset();
+	// A surviving UE instance must lose every route into SDK-owned memory first.
+	for (UClass* ClassObject : TObjectRange<UClass>())
+	{
+		auto* Class = Cast<UASClass>(ClassObject);
+		if (!Class || Class->OwnerScriptEngine != Engine) continue;
+		Class->ScriptTypePtr = nullptr;
+		Class->OwnerScriptEngine = nullptr;
+		Class->ConstructFunction = nullptr;
+		Class->DefaultsFunction = nullptr;
+		for (TFieldIterator<UFunction> It(Class, EFieldIteratorFlags::ExcludeSuper); It; ++It)
+		{
+			if (auto* Function = Cast<UASFunction>(*It))
+			{
+				Function->ScriptFunction = nullptr;
+				Function->ValidateFunction = nullptr;
+			}
+		}
+		if (Class->IsRooted()) Class->RemoveFromRoot();
+		Class->ClearFlags(RF_Standalone);
+	}
+	if (AngelscriptPackage)
+	{
+		ForEachObjectWithPackage(AngelscriptPackage, [](UObject* Object)
+		{
+			if (auto* Struct = Cast<UASStruct>(Object))
+			{
+				Struct->ScriptType = nullptr;
+				Struct->UpdateScriptType();
+			}
+			if (Object->IsRooted()) Object->RemoveFromRoot();
+			Object->ClearFlags(RF_Standalone);
+			return true;
+		}, false);
+		if (bRuntimePackageRooted) AngelscriptPackage->RemoveFromRoot();
+	}
+	bRuntimePackageRooted = false;
+	FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);
+	ActiveClassesByName.Reset();
+	ActiveEnumsByName.Reset();
+	ActiveDelegatesByName.Reset();
+	ActiveModules.Reset();
+	ModulesByScriptModule.Reset();
+}
+
 bool FAngelscriptEngine::Initialize()
 {
 	NextCompileASTRetentionPolicy = RuntimeConfig.InitialASTRetentionPolicy;
@@ -2747,6 +2956,7 @@ void FAngelscriptEngine::WriteRequestedCacheV2ProcessReport() const
 
 void FAngelscriptEngine::Shutdown()
 {
+	if (bRuntimeContext) { RetireRuntimeContext(); return; }
 	if (bBindingOnly)
 	{
 		ShutdownBindings(); return;
@@ -8404,6 +8614,7 @@ void FAngelscriptEngine::ResetDiagnostics()
 
 void FAngelscriptEngine::EmitDiagnostics(class FSocket* Client)
 {
+	if (bRuntimeContext) return;
 	// Output captured diagnostic messages to debugger
 	for (auto Iterator = Diagnostics.CreateIterator(); Iterator; ++Iterator)
 	{
@@ -8874,6 +9085,7 @@ void FAngelscriptEngine::ScriptCompileError(const FString& AbsoluteFilename, con
 	auto& FileDiagnostics = Diagnostics.FindOrAdd(AbsoluteFilename);
 	FileDiagnostics.Filename = AbsoluteFilename;
 	FileDiagnostics.Diagnostics.Add(Diagnostic);
+	if (bRuntimeContext) return; // Candidate callers receive structured diagnostics before deciding how to display them.
 
 	if (Diagnostic.bIsError)
 	{

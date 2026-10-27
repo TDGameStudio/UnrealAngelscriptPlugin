@@ -1,7 +1,11 @@
 #include "Runtime/AngelscriptRuntime.h"
-
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptBindsInternal.h"
+#include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptSourceProvider.h"
+#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
 #include "StartAngelscriptHeaders.h"
 #include "as_definitions.h"
 #include "as_scriptengine.h"
@@ -10,9 +14,14 @@
 struct FAngelscriptRuntime::FResources
 {
 	asCScriptEngine* Engine = nullptr;
+	TUniquePtr<FAngelscriptEngine> Context;
 	~FResources()
 	{
+		if (Context) Context->RetireRuntimeContext();
 		if (Engine) Engine->ShutDownAndRelease();
+		// The compatibility state borrowed the SDK. Its destructor cannot release it.
+		if (Context) Context->Engine = nullptr;
+		Context.Reset();
 	}
 };
 
@@ -28,6 +37,9 @@ void FAngelscriptRuntime::Start(const FAngelscriptRuntimeStartupRequest& Request
 		return;
 	}
 	Diagnostic.Reset();
+	StartupRequest = Request;
+	DiscoveredSourceCount = 0;
+	PublishedModuleCount = 0;
 	bEngineInitialized = Request.bEngineInitialized;
 	State = EAngelscriptRuntimeState::WaitingForHost;
 	if (Request.bHostModulesReady) NotifyHostModulesLoaded(true);
@@ -39,61 +51,101 @@ void FAngelscriptRuntime::NotifyHostModulesLoaded(bool bSucceeded)
 	if (State != EAngelscriptRuntimeState::WaitingForHost) return;
 	if (!bSucceeded)
 	{
-		Diagnostic = TEXT("Required PostDefault modules did not finish loading successfully.");
-		State = EAngelscriptRuntimeState::Failed;
+		FailStartup(TEXT("Required PostDefault modules did not finish loading successfully."));
 		return;
 	}
 	PrepareHost();
+}
+
+void FAngelscriptRuntime::FailStartup(FString Message)
+{
+	Diagnostic = MoveTemp(Message);
+	State = EAngelscriptRuntimeState::Failed;
+	PublishedModuleCount = 0;
+	if (Resources)
+	{
+		Resources.Reset();
+		++NativeEngineReleaseCount;
+	}
 }
 
 void FAngelscriptRuntime::PrepareHost()
 {
 	State = EAngelscriptRuntimeState::PreparingHost;
 #if WITH_DEV_AUTOMATION_TESTS
-	if (!InjectedHostFailure.IsEmpty())
-	{
-		Diagnostic = InjectedHostFailure;
-		State = EAngelscriptRuntimeState::Failed;
-		return;
-	}
+	if (!InjectedHostFailure.IsEmpty()) { FailStartup(InjectedHostFailure); return; }
 #endif
 	if (!FAngelscriptBind::EnsureProcessHostCollection(Diagnostic))
-	{
-		State = EAngelscriptRuntimeState::Failed;
-		return;
-	}
+	{ FailStartup(Diagnostic); return; }
 	const auto* Host = FAngelscriptBind::GetProcessHostCollection();
 	const asCDefinitions* Definitions = Host ? Host->GetHostDefinitions() : nullptr;
 	if (!Definitions || Definitions->GetState() != asEDefinitionState::Frozen)
-	{
-		Diagnostic = TEXT("Runtime startup requires frozen Host definitions.");
-		State = EAngelscriptRuntimeState::Failed;
-		return;
-	}
+	{ FailStartup(TEXT("Runtime startup requires frozen Host definitions.")); return; }
 	auto Candidate = MakeUnique<FResources>();
 	Candidate->Engine = static_cast<asCScriptEngine*>(asCreateScriptEngine());
 	if (!Candidate->Engine)
-	{
-		Diagnostic = TEXT("Could not create the Runtime-owned native Engine.");
-		State = EAngelscriptRuntimeState::Failed;
-		return;
-	}
+	{ FailStartup(TEXT("Could not create the Runtime-owned native Engine.")); return; }
 	++NativeEngineCreateCount;
 	const asERegistrationResult Registered = Candidate->Engine->InjectDefinitions(*Definitions);
 	if (Registered != asERegistrationResult::Succeeded && Registered != asERegistrationResult::AlreadyRegistered)
 	{
-		Diagnostic = FString::Printf(TEXT("Host definition injection failed: %d"), int32(Registered));
 		Candidate.Reset();
 		++NativeEngineReleaseCount;
-		State = EAngelscriptRuntimeState::Failed;
+		FailStartup(FString::Printf(TEXT("Host definition injection failed: %d"), int32(Registered)));
 		return;
 	}
-	// InjectDefinitions retains the graph's real definition leases. The Engine
-	// is owned here; no ambient legacy owner or legacy startup factory is used.
 	Resources = MoveTemp(Candidate);
 	State = EAngelscriptRuntimeState::HostReady;
-	// Script compilation and UE type publication follow in the next slice.
-	// Never report Ready or permit Tick merely because Host injection succeeded.
+	if (!StartupRequest.SourceRoots.IsEmpty()) LoadInitialSources();
+}
+
+void FAngelscriptRuntime::LoadInitialSources()
+{
+	State = EAngelscriptRuntimeState::LoadingSources;
+	TArray<FAngelscriptSourceRoot> Roots;
+	for (const FString& Input : StartupRequest.SourceRoots)
+	{
+		const FString Root = FPaths::ConvertRelativePathToFull(Input);
+		if (!IFileManager::Get().DirectoryExists(*Root))
+		{ FailStartup(TEXT("Source directory does not exist: ") + Root); return; }
+		Roots.Add(FAngelscriptSourceRoot::FromGameRoot(Root));
+	}
+	FAngelscriptDiskSourceProvider Provider;
+	TArray<FAngelscriptSource> Sources;
+	Provider.FindSources(Roots, false, false, Sources);
+	Sources.Sort([](const FAngelscriptSource& A, const FAngelscriptSource& B) { return A.Path < B.Path; });
+	DiscoveredSourceCount = Sources.Num();
+	if (Sources.IsEmpty()) { State = EAngelscriptRuntimeState::HostReady; return; }
+	Resources->Context = FAngelscriptEngine::CreateRuntimeContext(*Resources->Engine, Diagnostic);
+	if (!Resources->Context) { FailStartup(Diagnostic); return; }
+#if WITH_DEV_AUTOMATION_TESTS
+	Resources->Context->RuntimePublicationFailureForTesting = InjectedPublicationFailure;
+#endif
+	// Scope retained callbacks to this borrowed context; never publish an ambient
+	// primary Engine or route through the legacy initialization methods.
+	bool bPublished = false;
+	{
+		FAngelscriptEngineScope Scope(*Resources->Context);
+		bPublished = [&]()
+		{
+			State = EAngelscriptRuntimeState::Preprocessing;
+			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+			Preprocessor.SetSourceProvider(&Provider);
+			for (const FAngelscriptSource& Source : Sources) Preprocessor.AddSource(Source);
+			if (!Preprocessor.Preprocess())
+			{
+				Diagnostic = TEXT("Preprocess failed: ") + Resources->Context->FormatDiagnostics();
+				return false;
+			}
+			auto Modules = Preprocessor.GetModulesToCompile();
+			State = EAngelscriptRuntimeState::Compiling;
+			if (!Resources->Context->CompileRuntimeModules(Modules, StartupRequest.ScriptPackageName, [this]() { State = EAngelscriptRuntimeState::Publishing; }, Diagnostic)) return false;
+			PublishedModuleCount = Modules.Num();
+			State = EAngelscriptRuntimeState::Ready;
+			return true;
+		}();
+	}
+	if (!bPublished) FailStartup(Diagnostic);
 }
 
 void FAngelscriptRuntime::NotifyEngineInitialized()
@@ -102,9 +154,8 @@ void FAngelscriptRuntime::NotifyEngineInitialized()
 	if (State != EAngelscriptRuntimeState::Stopped && State != EAngelscriptRuntimeState::Stopping
 		&& State != EAngelscriptRuntimeState::Failed) bEngineInitialized = true;
 }
-
 void FAngelscriptRuntime::NotifyEngineShutdown() { bEngineInitialized = false; }
-void FAngelscriptRuntime::Tick(float DeltaTime) { /* No script generation is published in HostReady. */ }
+void FAngelscriptRuntime::Tick(float DeltaTime) { /* World services are integrated in the next milestone. */ }
 
 void FAngelscriptRuntime::Stop()
 {
@@ -112,15 +163,14 @@ void FAngelscriptRuntime::Stop()
 	if (State == EAngelscriptRuntimeState::Stopped || State == EAngelscriptRuntimeState::Stopping) return;
 	State = EAngelscriptRuntimeState::Stopping;
 	bEngineInitialized = false;
-	if (Resources)
-	{
-		Resources.Reset();
-		++NativeEngineReleaseCount;
-	}
+	PublishedModuleCount = 0;
+	if (Resources) { Resources.Reset(); ++NativeEngineReleaseCount; }
 	State = EAngelscriptRuntimeState::Stopped;
 }
-
-asIScriptEngine* FAngelscriptRuntime::GetScriptEngine() const
+asIScriptEngine* FAngelscriptRuntime::GetScriptEngine() const { return Resources ? Resources->Engine : nullptr; }
+UClass* FAngelscriptRuntime::FindScriptClass(const FString& Name) const
 {
-	return Resources ? Resources->Engine : nullptr;
+	if (!IsReady() || !Resources || !Resources->Context) return nullptr;
+	auto Class = Resources->Context->GetClass(Name);
+	return Class ? Class->Class : nullptr;
 }

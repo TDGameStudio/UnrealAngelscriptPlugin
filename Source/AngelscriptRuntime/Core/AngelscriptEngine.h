@@ -988,6 +988,17 @@ private:
 	// MakeUnique-d during initialization. Teardown releases these in
 	// Shutdown().
 	TUniquePtr<FAngelscriptTypeDatabase> TypeDatabase;
+	friend class FAngelscriptRuntime;
+	struct FRuntimeContextConstruction {};
+	explicit FAngelscriptEngine(FRuntimeContextConstruction);
+	static TUniquePtr<FAngelscriptEngine> CreateRuntimeContext(asIScriptEngine& BorrowedEngine, FString& OutDiagnostic);
+	bool CompileRuntimeModules(const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic);
+	void RetireRuntimeContext();
+	bool bRuntimeContext = false;
+	bool bRuntimePackageRooted = false;
+#if WITH_DEV_AUTOMATION_TESTS
+	FString RuntimePublicationFailureForTesting;
+#endif
 	struct FBindingConstruction {};
 	explicit FAngelscriptEngine(FBindingConstruction);
 	void ShutdownBindings();
