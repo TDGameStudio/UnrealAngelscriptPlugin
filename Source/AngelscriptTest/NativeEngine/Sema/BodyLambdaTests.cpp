@@ -27,7 +27,7 @@ namespace BodyLambdaTests
 
 		TEST_METHOD(ContextualDelegateDoesNotAdmitAnonymousFunction)
 		{
-			FSessionRun Run({{TEXT("Contextual.as"), TEXT("delegate int Transform(int Value); int F() { Transform Op = function(Value) { return Value + 1; }; return Op(41); }")}});
+			FSessionRun Run({{TEXT("Contextual.as"), TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, Transform, int); int F() { Transform Op = function(Value) { return Value + 1; }; return Op(41); }")}});
 			Run.ResolveDeclarations();
 			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(2)));
 			ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));
@@ -59,7 +59,7 @@ namespace BodyLambdaTests
 
 		TEST_METHOD(StoredCapturedAnonymousFunctionIsRejected)
 		{
-			FSessionRun Run({{TEXT("Escaping.as"), TEXT("delegate int Read(); int F() { int Value = 42; Read Op = function() { return Value; }; return Op(); }")}});
+			FSessionRun Run({{TEXT("Escaping.as"), TEXT("DECLARE_DELEGATE_RetVal(int, Read); int F() { int Value = 42; Read Op = function() { return Value; }; return Op(); }")}});
 			Run.ResolveDeclarations();
 			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(2)));
 			ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));
@@ -107,7 +107,7 @@ namespace BodyLambdaTests
 
 		TEST_METHOD(DefaultAndNestedAnonymousOriginsAreRejected)
 		{
-			const FString Script = TEXT("delegate int Read(); int F(Read First = function() { return 1; }, Read Second = function() { return 2; }) { return function() { return function() { return 3; }(); }(); }");
+			const FString Script = TEXT("DECLARE_DELEGATE_RetVal(int, Read); int F(Read First = function() { return 1; }, Read Second = function() { return 2; }) { return function() { return function() { return 3; }(); }(); }");
 			FSessionRun Run({{TEXT("NestedOrigins.as"), Script}});
 			Run.ResolveDeclarations();
 			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(2)));
@@ -124,7 +124,7 @@ namespace BodyLambdaTests
 
 		TEST_METHOD(TypedAnonymousFunctionIsRejected)
 		{
-			FSessionRun Run({{TEXT("SignatureMismatch.as"), TEXT("delegate int Read(int Value); void F() { Read Op = function(bool Value) { return 1; }; }")}});
+			FSessionRun Run({{TEXT("SignatureMismatch.as"), TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, Read, int); void F() { Read Op = function(bool Value) { return 1; }; }")}});
 			Run.ResolveDeclarations();
 			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(2)));
 			ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));

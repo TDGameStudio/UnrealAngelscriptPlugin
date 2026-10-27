@@ -54,7 +54,7 @@ public:
 
 	TEST_METHOD(StoredAnonymousFunctionCannotPublish)
 	{
-		FSessionRun Run({{TEXT("Stored.as"), TEXT("delegate int Read(); int F(){Read Op=function(){return 42;}; return Op();}")}});
+		FSessionRun Run({{TEXT("Stored.as"), TEXT("DECLARE_DELEGATE_RetVal(int, Read); int F(){Read Op=function(){return 42;}; return Op();}")}});
 		ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
 		const bool Analyzed = Run.Session->AnalyzeBodies(1);
 		ASSERT_THAT(IsTrue(HasAnonymousDiagnostic(Run)));
@@ -79,7 +79,7 @@ public:
 	TEST_METHOD(DefaultAndNestedAnonymousFunctionsCannotEscapeTheBoundary)
 	{
 		for (const TCHAR* Source : {
-			TEXT("delegate int Read(); int F(Read Value=function(){return 42;}){return Value();}"),
+			TEXT("DECLARE_DELEGATE_RetVal(int, Read); int F(Read Value=function(){return 42;}){return Value();}"),
 			TEXT("int F(){return function(){return function(){return 42;}();}();}")})
 		{
 			FSessionRun Run({{TEXT("Nested.as"), Source}});

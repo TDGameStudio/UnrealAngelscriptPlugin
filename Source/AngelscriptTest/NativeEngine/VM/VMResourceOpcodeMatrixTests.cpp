@@ -348,9 +348,11 @@ public:
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_TrackRef, MakeArrayView(&Track, 1))));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_UntrackRef, MakeArrayView(&Track, 1))));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ValidateRef, MakeArrayView(&Track, 1))));
-		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ResolveObjectPtr, TConstArrayView<asSByteCodeOperand>())));
 		asSByteCodeOperand NullLocal = Loc(12);
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ClrVPtr, MakeArrayView(&NullLocal, 1))));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PSF, MakeArrayView(&NullLocal, 1))));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ResolveObjectPtr, TConstArrayView<asSByteCodeOperand>())));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PopPtr, TConstArrayView<asSByteCodeOperand>())));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_FreeNullV8, MakeArrayView(&NullLocal, 1))));
 		asSByteCodeOperand CmpNull = Loc(12);
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_CmpPtrNull, MakeArrayView(&CmpNull, 1))));

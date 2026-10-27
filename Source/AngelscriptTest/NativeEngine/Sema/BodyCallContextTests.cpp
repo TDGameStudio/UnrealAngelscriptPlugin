@@ -18,7 +18,7 @@ namespace BodyCallContextTests
 		TEST_METHOD(EscapingLambdaDoesNotKeepDefaultsPrivilege)
 		{
 			FSessionRun Run({{TEXT("EscapingDefaults.as"),
-				TEXT("delegate void Work(); void Edit() defaults; void F() defaults { Work Op = function() { Edit(); }; }")}});
+				TEXT("DECLARE_DELEGATE(Work); void Edit() defaults; void F() defaults { Work Op = function() { Edit(); }; }")}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
 			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(1)));
 		}

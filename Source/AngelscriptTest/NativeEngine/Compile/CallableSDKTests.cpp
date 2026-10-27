@@ -95,7 +95,7 @@ public:
 	TEST_METHOD(NominalDelegateAndEventShareOnlyTheirStructuralSignature)
 	{
 		AngelscriptNativeEngineTest::FFrontendSessionRun Run({{TEXT("CallableTypes.as"),
-			TEXT("delegate void Callback(int Value); event void Changed(int Value);")}});
+			TEXT("DECLARE_DELEGATE_OneParam(Callback, int); DECLARE_MULTICAST_DELEGATE_OneParam(Changed, int);")}});
 		ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
 		ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));
 		ASSERT_THAT(IsTrue(Run.Session->VerifyAST()));
@@ -181,7 +181,7 @@ public:
 		asCCallableType* Retained = nullptr;
 		asSStableKey TypeKey, SignatureKey;
 		{
-			AngelscriptNativeEngineTest::FFrontendSessionRun Run({{TEXT("Retained.as"), TEXT("delegate int Callback(int Value);")}});
+			AngelscriptNativeEngineTest::FFrontendSessionRun Run({{TEXT("Retained.as"), TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, Callback, int);")}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
 			ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));
 			ASSERT_THAT(IsTrue(Run.Session->VerifyAST()));
