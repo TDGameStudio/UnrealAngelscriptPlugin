@@ -3,6 +3,7 @@
 #include "Core/AngelscriptRuntimeModule.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptSubsystem.h"
+#include "Core/AngelscriptSettings.h"
 #include "Features/IModularFeatures.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
@@ -52,8 +53,16 @@ bool FAngelscriptRuntimeDormantByDefaultTest::RunTest(const FString& Parameters)
 	if (Subsystem && Runtime)
 	{
 		TestTrue(TEXT("Subsystem borrows the module Runtime"), Subsystem->GetRuntime() == Runtime);
-		TestTrue(TEXT("Host preparation is not script publication"), Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
-		TestFalse(TEXT("An unpublished generation cannot tick"), Subsystem->IsAllowedToTick());
+		if (GetDefault<UAngelscriptSettings>()->RuntimeSourceRoots.IsEmpty())
+		{
+			TestTrue(TEXT("Empty source configuration only prepares the Host"), Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+			TestFalse(TEXT("An unpublished generation cannot tick"), Subsystem->IsAllowedToTick());
+		}
+		else
+		{
+			TestTrue(TEXT("Configured startup is usable or explicitly empty"), Runtime->IsReady() || Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+			TestTrue(TEXT("Ready is tied to real published modules"), Runtime->IsReady() == (Runtime->GetPublishedModuleCount() > 0));
+		}
 	}
 
 	TestNull(

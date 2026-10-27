@@ -2,6 +2,7 @@
 
 #if WITH_ANGELSCRIPT_TESTS
 #include "Framework/Catalog/AngelscriptTestCode.h"
+#include "Bindings/RuntimeAutomaticStartupProbe.h"
 #include "CoreGlobals.h"
 #include "Misc/CoreDelegates.h"
 #endif
@@ -29,6 +30,7 @@ DEFINE_LOG_CATEGORY(LogPreprocessorDump);
 void FAngelscriptTestModule::StartupModule()
 {
 #if WITH_ANGELSCRIPT_TESTS
+	AngelscriptTest::InstallRuntimeStartupProbe();
 	TestCodeActivationBarrier = MakeUnique<AngelscriptTest::FAngelscriptTestCodeActivationBarrier>(
 		[this]() { ActivateTestCode(); });
 	TestCodeActivationBarrier->Install(
@@ -45,6 +47,7 @@ void FAngelscriptTestModule::StartupModule()
 void FAngelscriptTestModule::ShutdownModule()
 {
 #if WITH_ANGELSCRIPT_TESTS
+	AngelscriptTest::ShutdownRuntimeStartupProbe();
 	if (TestCodeActivationBarrier.IsValid())
 	{
 		TestCodeActivationBarrier->Shutdown();

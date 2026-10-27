@@ -1,6 +1,8 @@
 #include "Core/AngelscriptRuntimeModule.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptSettings.h"
+#include "Engine/Engine.h"
 #include "Interfaces/IPluginManager.h"
 #include "Interfaces/IProjectManager.h"
 #include "ModuleDescriptor.h"
@@ -38,7 +40,9 @@ FAngelscriptRuntimeModule::~FAngelscriptRuntimeModule() = default;
 void FAngelscriptRuntimeModule::StartupModule()
 {
 	Runtime = MakeUnique<FAngelscriptRuntime>();
-	Runtime->Start();
+	FAngelscriptRuntimeStartupRequest Request;
+	Request.SourceRoots = GetDefault<UAngelscriptSettings>()->RuntimeSourceRoots;
+	Runtime->Start(Request);
 	LoadingPhaseHandle = IPluginManager::Get().OnLoadingPhaseComplete().AddLambda(
 		[this](ELoadingPhase::Type Phase, bool bSucceeded)
 		{
@@ -46,7 +50,9 @@ void FAngelscriptRuntimeModule::StartupModule()
 			if (Phase == ELoadingPhase::PostDefault)
 			{
 				Runtime->NotifyHostModulesLoaded(bSucceeded);
-				UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] New Runtime state=%d: %s"), int32(Runtime->GetState()), *Runtime->GetDiagnostic());
+				UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] PostDefault state=%d sources=%d modules=%d engineInitialized=%d GEngine=%s: %s"),
+					int32(Runtime->GetState()), Runtime->GetDiscoveredSourceCount(), Runtime->GetPublishedModuleCount(),
+					Runtime->HasEngineInitialization(), GEngine ? TEXT("present") : TEXT("null"), *Runtime->GetDiagnostic());
 			}
 			if (Phase == ELoadingPhase::PostEngineInit && bSucceeded) Runtime->NotifyEngineInitialized();
 		});

@@ -43,6 +43,11 @@ class ANGELSCRIPTRUNTIME_API UAngelscriptSettings : public UObject
 {
 	GENERATED_BODY()
 public:
+	/** Source directories for automatic Runtime startup. Relative paths use the project directory.
+	 * Empty input prepares the Host without scanning retained legacy script roots. */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Runtime", Meta = (ConfigRestartRequired = true))
+	TArray<FString> RuntimeSourceRoots;
+
 	// Additional preprocessor flags which will be defined when preprocessing angelscript files.
 	// Add them e.g. to BaseEngine.ini:
 	//   [/Script/AngelscriptRuntime.AngelscriptSettings]

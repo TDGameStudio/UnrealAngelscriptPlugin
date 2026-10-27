@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Templates/UniquePtr.h"
+#include "Delegates/Delegate.h"
 
 class asIScriptEngine;
 
@@ -44,6 +45,8 @@ public:
 	void NotifyEngineShutdown();
 	void Tick(float DeltaTime);
 	void Stop();
+	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
+	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
 
 	EAngelscriptRuntimeState GetState() const { return State; }
 	const FString& GetDiagnostic() const { return Diagnostic; }
@@ -74,6 +77,7 @@ private:
 	FString InjectedHostFailure;
 	FString InjectedPublicationFailure;
 #endif
+	FSimpleMulticastDelegate InitialGenerationReady;
 	FAngelscriptRuntimeStartupRequest StartupRequest;
 	int32 DiscoveredSourceCount = 0;
 	int32 PublishedModuleCount = 0;

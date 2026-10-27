@@ -6,6 +6,7 @@
 #include "Preprocessor/AngelscriptPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
+#include "Misc/PackageName.h"
 #include "StartAngelscriptHeaders.h"
 #include "as_definitions.h"
 #include "as_scriptengine.h"
@@ -37,6 +38,19 @@ void FAngelscriptRuntime::Start(const FAngelscriptRuntimeStartupRequest& Request
 		return;
 	}
 	Diagnostic.Reset();
+	for (const FString& Root : Request.SourceRoots)
+	{
+		if (Root.TrimStartAndEnd().IsEmpty())
+		{
+			FailStartup(TEXT("A Runtime source root cannot be empty."));
+			return;
+		}
+	}
+	if (!FPackageName::IsValidLongPackageName(Request.ScriptPackageName, true) || !FPackageName::IsScriptPackage(Request.ScriptPackageName))
+	{
+		FailStartup(TEXT("Runtime requires a valid /Script/ package: ") + Request.ScriptPackageName);
+		return;
+	}
 	StartupRequest = Request;
 	DiscoveredSourceCount = 0;
 	PublishedModuleCount = 0;
@@ -105,7 +119,7 @@ void FAngelscriptRuntime::LoadInitialSources()
 	TArray<FAngelscriptSourceRoot> Roots;
 	for (const FString& Input : StartupRequest.SourceRoots)
 	{
-		const FString Root = FPaths::ConvertRelativePathToFull(Input);
+		const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
 		if (!IFileManager::Get().DirectoryExists(*Root))
 		{ FailStartup(TEXT("Source directory does not exist: ") + Root); return; }
 		Roots.Add(FAngelscriptSourceRoot::FromGameRoot(Root));
@@ -145,7 +159,8 @@ void FAngelscriptRuntime::LoadInitialSources()
 			return true;
 		}();
 	}
-	if (!bPublished) FailStartup(Diagnostic);
+	if (!bPublished) { FailStartup(Diagnostic); return; }
+	InitialGenerationReady.Broadcast();
 }
 
 void FAngelscriptRuntime::NotifyEngineInitialized()

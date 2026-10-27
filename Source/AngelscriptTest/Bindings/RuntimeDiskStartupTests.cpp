@@ -229,5 +229,27 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(RetiredClasses > 0, TEXT("The failure must follow real UE class materialization")));
 	}
 
+	TEST_METHOD(InputValidationRejectsBlankRoot)
+	{
+		FAngelscriptRuntimeStartupRequest Request;
+		Request.SourceRoots.Add(TEXT(" \t "));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Request);
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("empty"))));
+		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
+	}
+
+	TEST_METHOD(InputValidationRejectsInvalidPackage)
+	{
+		FAngelscriptRuntimeStartupRequest Request;
+		Request.ScriptPackageName = TEXT("invalid package");
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Request);
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("package"))));
+		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
+	}
+
 };
 #endif

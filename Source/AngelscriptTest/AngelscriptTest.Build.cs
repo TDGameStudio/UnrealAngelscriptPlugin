@@ -80,6 +80,7 @@ namespace UnrealBuildTool.Rules
 
 			if (bCompileReplacementTests)
 			{
+				PrivateDependencyModuleNames.Add("Projects");
 				// Replacement frontend tests deserialize stage dumps independently.
 				PrivateDependencyModuleNames.AddRange(new string[]
 				{

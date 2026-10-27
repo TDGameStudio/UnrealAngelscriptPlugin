@@ -42,6 +42,33 @@ Legacy and replacement tests use separate gates. In Editor builds, `bCompileAnge
 
 Host overrides live in `Config/DefaultAngelscriptCompileOptions.ini`, under `[/Script/AngelscriptRuntime.AngelscriptCompileOptions]`. Choose tests for the changed area and use the host project's supported verification tools.
 
+## Reconstructed startup
+
+The reconstructed Runtime can load supported script classes from explicitly configured source directories. It publishes the first usable type generation after PostDefault modules finish, then reports readiness independently of engine initialization. Empty configuration prepares Host definitions; it does not scan the retained legacy script roots.
+
+Create a dedicated source directory, for example `Scripts/` beside the host `.uproject`, and configure `Config/DefaultEngine.ini`:
+
+```ini
+[/Script/AngelscriptRuntime.AngelscriptSettings]
++RuntimeSourceRoots="Scripts"
+```
+
+Relative paths use the host project directory. Absolute paths are also accepted. The same list is exposed as **Runtime Source Roots** in the Angelscript project settings and takes effect after restarting the host. An empty entry is an input error.
+
+A minimal verified source shape is:
+
+```cpp
+class UStartupExample
+{
+    UFUNCTION()
+    int Transform(int Value) { return Value * 3 + 7; }
+}
+```
+
+Published classes use `/Script/Angelscript` by default. Startup diagnostics report source/module counts and the engine-initialization fact. C++ consumers can subscribe to `FAngelscriptRuntime::OnInitialGenerationReady()`; the notification runs after type publication and after the retained compiler context has ended.
+
+Editor startup and a first Blueprint import have cold-process acceptance coverage. Broader property/GC, World/PIE, editor reload and packaged-target integration remain under reconstruction. The validation host keeps GameplayTags/GAS disabled while their lifecycle migration is deferred.
+
 ## Tools and retained references
 
 - [Binding inspection](Tools/BindingInspection/README.md): validate and compare exported binding manifests without starting Unreal.
