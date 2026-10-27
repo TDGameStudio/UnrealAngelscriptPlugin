@@ -2285,6 +2285,12 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 			OutDiagnostic = TEXT("Runtime module was not usable after type publication: ") + Module->ModuleName;
 			return false;
 		}
+		for (const auto& ClassDesc : Module->Classes)
+			if (const auto* Class = Cast<UASClass>(ClassDesc->Class); Class && !Class->DefaultObjectConstructorError.IsEmpty())
+			{
+				OutDiagnostic = Class->DefaultObjectConstructorError;
+				return false;
+			}
 	}
 #if WITH_DEV_AUTOMATION_TESTS
 	if (!RuntimePublicationFailureForTesting.IsEmpty())

@@ -43,6 +43,52 @@ namespace
 TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	TEST_METHOD(CdoConstructorFailureRollsBackAndCanRetry)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeFailingConstructor\n{\n UPROPERTY()\n int Value = 7;\n"
+			" URuntimeFailingConstructor() { int Zero = 0; Value = 100 / Zero; }\n"
+			" UFUNCTION()\n int Read() { return Value; }\n}\n"))));
+		// Preserve the actual script exception logs while requiring failure to
+		// propagate through the Runtime transaction, rather than only logging it.
+		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("URuntimeFailingConstructor::URuntimeFailingConstructor()"), EAutomationExpectedErrorFlags::Contains, 1);
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing script CDO constructor must not publish a ready generation")));
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.Request().ScriptPackageName)));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeFailingConstructor"))));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("URuntimeFailingConstructor")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeFailingConstructor\n{\n UPROPERTY()\n int Value = 19;\n"
+			" URuntimeFailingConstructor() {}\n UFUNCTION()\n int Read() { return Value; }\n}\n"))));
+		Runtime.Stop();
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().IsEmpty()));
+		ASSERT_THAT(AreEqual(uint32(2), Runtime.GetNativeEngineCreateCount()));
+		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(AreEqual(1, Runtime.GetPublishedModuleCount()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeFailingConstructor"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Read = Class->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(19, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
 	TEST_METHOD(DefaultsConstructorAndReflectedWritesShareInstanceStorage)
 	{
 		FRuntimeObjectFixture Fixture;

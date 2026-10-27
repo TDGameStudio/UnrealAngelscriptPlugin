@@ -351,16 +351,36 @@ void UASClass::ApplyScriptDefaults(UObject* Object)
 	ExecuteDefaultsFunctions(Object, this);
 }
 
-static FORCEINLINE_DEBUGGABLE void ExecuteConstructFunction(UObject* Object, UASClass* Class)
+static FORCEINLINE_DEBUGGABLE bool ExecuteConstructFunction(UObject* Object, UASClass* Class)
 {
+	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
+	if (bScriptCDO) Class->DefaultObjectConstructorError.Reset();
 	if (Class->ConstructFunction != nullptr && Class->OwnerScriptEngine != nullptr)
 	{
 		FAngelscriptContext Context(Object, Class->ConstructFunction->GetEngine());
 		if (!PrepareAngelscriptContext(Context, Class->ConstructFunction, *Class->GetPathName()))
-			return;
+		{
+			if (bScriptCDO) Class->DefaultObjectConstructorError = FString::Printf(TEXT("Could not prepare script CDO constructor for %s"), *Class->GetPathName());
+			return false;
+		}
 		Context->SetObject(Object);
-		Context->Execute();
+		const int32 Result = Context->Execute();
+		if (Result != asEXECUTION_FINISHED)
+		{
+			if (bScriptCDO)
+			{
+				const char* Reason = Context->GetExceptionString();
+				Class->DefaultObjectConstructorError = FString::Printf(TEXT("Script CDO constructor failed for %s (status %d): %s"),
+					*Class->GetPathName(), Result, Reason ? UTF8_TO_TCHAR(Reason) : TEXT("execution did not finish"));
+				int32 Column = 0;
+				const char* Section = nullptr;
+				const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
+				if (Section && *Section) Class->DefaultObjectConstructorError += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
+			}
+			return false;
+		}
 	}
+	return true;
 }
 
 void UASClass::FinishConstructObject(class asIScriptObject* ScriptObject, class asITypeInfo* ScriptType)
@@ -696,11 +716,10 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 	CreateDefaultComponents(Initializer, Actor, Class);
 
 	// Call the script constructor function
-	if (!bIsScriptAllocation)
-		ExecuteConstructFunction(Object, Class);
+	const bool bConstructorSucceeded = bIsScriptAllocation || ExecuteConstructFunction(Object, Class);
 
-	// Apply any default statements to the object
-	if (bApplyDefaults && !bIsScriptAllocation)
+	// Apply defaults only after successful script construction.
+	if (bApplyDefaults && !bIsScriptAllocation && bConstructorSucceeded)
 		ExecuteDefaultsFunctions(Object, Class);
 
 	if (!bIsScriptAllocation)
@@ -738,11 +757,10 @@ void UASClass::StaticComponentConstructor(const FObjectInitializer& Initializer)
 #endif
 
 	// Call the script constructor function
-	if (!bIsScriptAllocation)
-		ExecuteConstructFunction(Object, Class);
+	const bool bConstructorSucceeded = bIsScriptAllocation || ExecuteConstructFunction(Object, Class);
 
-	// Apply any default statements to the object
-	if (bApplyDefaults && !bIsScriptAllocation)
+	// Apply defaults only after successful script construction.
+	if (bApplyDefaults && !bIsScriptAllocation && bConstructorSucceeded)
 		ExecuteDefaultsFunctions(Object, Class);
 }
 
@@ -777,8 +795,7 @@ void UASClass::StaticObjectConstructor(const FObjectInitializer& Initializer)
 	{
 		auto Construct = [Object, Class, bApplyDefaults]()
 		{
-			ExecuteConstructFunction(Object, Class);
-			if (bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
 		};
 		// UE initializes newly declared script properties after the native C++
 		// constructor. Build the script CDO after that initialization so instances
