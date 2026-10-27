@@ -504,8 +504,14 @@ void asIScriptObject::CallDestructor(class asCObjectType* objType)
 
 	// Call the destructor for this class and all the super classes
 	asCObjectType *ot = objType;
-	int funcIndex = ot->beh.destruct;
-	if( funcIndex )
+	asIScriptFunction* Destructor = nullptr;
+	for (asUINT Index = 0; Index < ot->metadataBehaviours.GetLength(); ++Index)
+	{
+		const auto& Behaviour = ot->metadataBehaviours[Index];
+		if (Behaviour.kind == asBEHAVE_DESTRUCT) { Destructor = Behaviour.function; break; }
+	}
+	if (!Destructor && ot->beh.destruct != 0) Destructor = ot->engine->GetFunctionById(ot->beh.destruct);
+	if (Destructor)
 	{
 		if( ctx == 0 )
 		{
@@ -532,7 +538,7 @@ void asIScriptObject::CallDestructor(class asCObjectType* objType)
 			}
 		}
 
-		int r = ctx->Prepare(objType->engine->scriptFunctions[funcIndex]);
+		int r = ctx->Prepare(Destructor);
 		if( r >= 0 )
 		{
 			ctx->SetObject(this);

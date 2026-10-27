@@ -328,6 +328,16 @@ namespace
 					asCGlobalProperty* Global = nullptr;
 					if (Variable->GetResolvedQualType().GetStableIdentity(TypeContext->GetIdentityRegistry(), TypeKey) != asETypeIdentityStatus::Succeeded)
 						Status = asEDefinitionResult::InvalidSignature;
+					else if (!Type.IsReadOnly() && !Type.IsHandleToConst())
+					{
+						if (Variable->GetInitializer())
+						{
+							Fail(asEDefinitionConsumerStatus::InvalidDefinition, Decl, TEXT("Script global initializers require an initialization phase that is not available yet."));
+							return Result;
+						}
+						Status = Set->CreateScriptGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
+							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
+					}
 					else Status = Set->CreateGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 						TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
 				}

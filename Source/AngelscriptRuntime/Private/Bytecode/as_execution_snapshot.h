@@ -10,6 +10,7 @@
 #include "Containers/Map.h"
 #include "Templates/UniquePtr.h"
 #include <atomic>
+#include <memory>
 
 BEGIN_AS_NAMESPACE
 
@@ -44,6 +45,8 @@ public:
 	TMap<asSStableKey, asCTypeInfo*> Types;
 	TMap<asSStableKey, TUniquePtr<asCExecutableFunction>> Executables;
 	void* NativeBindings[1] = {};
+	TMap<asSStableKey, void*> GlobalStorage;
+	TArray<std::shared_ptr<void>> GlobalStorageLeases;
 
 	asCExecutableSnapshot() { RefCount.set(0); }
 	~asCExecutableSnapshot();

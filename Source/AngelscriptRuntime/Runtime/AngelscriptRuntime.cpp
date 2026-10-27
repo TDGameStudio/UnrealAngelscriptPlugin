@@ -3,6 +3,10 @@
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSourceProvider.h"
+#include "ClassGenerator/ASClass.h"
+#include "UObject/ObjectKey.h"
+#include "UObject/UObjectIterator.h"
+#include "UObject/UObjectGlobals.h"
 #include "Preprocessor/AngelscriptPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -16,8 +20,33 @@ struct FAngelscriptRuntime::FResources
 {
 	asCScriptEngine* Engine = nullptr;
 	TUniquePtr<FAngelscriptEngine> Context;
+	FDelegateHandle PostReachabilityHandle;
+	TSet<FObjectKey> DestructedInstances;
+	void AttachObjectLifecycle()
+	{
+		check(Context && !PostReachabilityHandle.IsValid());
+		PostReachabilityHandle = FCoreUObjectDelegates::PostReachabilityAnalysis.AddLambda([this]()
+		{
+			check(IsInGameThread());
+			for (auto It = DestructedInstances.CreateIterator(); It; ++It)
+				if (!It->ResolveObjectPtrEvenIfUnreachable()) It.RemoveCurrent();
+			FAngelscriptEngineScope Scope(*Context);
+			for (FRawObjectIterator It(true); It; ++It)
+			{
+				UObject* Object = static_cast<UObject*>(It->GetObject());
+				if (!Object->IsUnreachable() || Object->HasAnyFlags(RF_ClassDefaultObject)) continue;
+				UASClass* Class = UASClass::GetFirstASClass(Object);
+				if (!Class || !Class->ScriptTypePtr || Class->OwnerScriptEngine != Engine) continue;
+				const FObjectKey Key(Object);
+				if (DestructedInstances.Contains(Key)) continue;
+				DestructedInstances.Add(Key);
+				Class->RuntimeDestroyObject(Object);
+			}
+		});
+	}
 	~FResources()
 	{
+		FCoreUObjectDelegates::PostReachabilityAnalysis.Remove(PostReachabilityHandle);
 		if (Context) Context->RetireRuntimeContext();
 		if (Engine) Engine->ShutDownAndRelease();
 		// The compatibility state borrowed the SDK. Its destructor cannot release it.
@@ -160,6 +189,7 @@ void FAngelscriptRuntime::LoadInitialSources()
 		}();
 	}
 	if (!bPublished) { FailStartup(Diagnostic); return; }
+	Resources->AttachObjectLifecycle();
 	InitialGenerationReady.Broadcast();
 }
 

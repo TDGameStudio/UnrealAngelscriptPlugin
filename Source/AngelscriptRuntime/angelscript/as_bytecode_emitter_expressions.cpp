@@ -81,8 +81,8 @@ namespace
 		if (From == asEPrimitiveType::Int16 && To == asEPrimitiveType::Int32) return asBC_swTOi;
 		if (From == asEPrimitiveType::UInt8 && To == asEPrimitiveType::Int32) return asBC_ubTOi;
 		if (From == asEPrimitiveType::UInt16 && To == asEPrimitiveType::Int32) return asBC_uwTOi;
-		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Int8) return asBC_iTOb;
-		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Int16) return asBC_iTOw;
+		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int8 || To == asEPrimitiveType::UInt8)) return asBC_iTOb;
+		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int16 || To == asEPrimitiveType::UInt16)) return asBC_iTOw;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Int64) return asBC_iTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::Int64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;
@@ -175,6 +175,14 @@ namespace
 			return b64 ? asBC_BOR64 : asBC_BOR;
 		case asEBinaryOperator::BitwiseAnd:
 			return b64 ? asBC_BAND64 : asBC_BAND;
+		case asEBinaryOperator::BitwiseXor:
+			return b64 ? asBC_BXOR64 : asBC_BXOR;
+		case asEBinaryOperator::ShiftLeft:
+			return b64 ? asBC_BSLL64 : asBC_BSLL;
+		case asEBinaryOperator::ShiftRight:
+			return b64 ? asBC_BSRL64 : asBC_BSRL;
+		case asEBinaryOperator::ShiftRightArithmetic:
+			return b64 ? asBC_BSRA64 : asBC_BSRA;
 		default:
 			return asBC_ADDi;
 		}
@@ -344,6 +352,100 @@ bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member)
 
 namespace
 {
+	bool CompoundOperator(asEBinaryOperator Operator, asEBinaryOperator& Arithmetic)
+	{
+		switch (Operator)
+		{
+		case asEBinaryOperator::AddAssign: Arithmetic = asEBinaryOperator::Add; return true;
+		case asEBinaryOperator::SubtractAssign: Arithmetic = asEBinaryOperator::Subtract; return true;
+		case asEBinaryOperator::MultiplyAssign: Arithmetic = asEBinaryOperator::Multiply; return true;
+		case asEBinaryOperator::DivideAssign: Arithmetic = asEBinaryOperator::Divide; return true;
+		case asEBinaryOperator::ModuloAssign: Arithmetic = asEBinaryOperator::Modulo; return true;
+		case asEBinaryOperator::PowerAssign: Arithmetic = asEBinaryOperator::Power; return true;
+		case asEBinaryOperator::BitwiseAndAssign: Arithmetic = asEBinaryOperator::BitwiseAnd; return true;
+		case asEBinaryOperator::BitwiseOrAssign: Arithmetic = asEBinaryOperator::BitwiseOr; return true;
+		case asEBinaryOperator::BitwiseXorAssign: Arithmetic = asEBinaryOperator::BitwiseXor; return true;
+		case asEBinaryOperator::ShiftLeftAssign: Arithmetic = asEBinaryOperator::ShiftLeft; return true;
+		case asEBinaryOperator::ShiftRightAssign: Arithmetic = asEBinaryOperator::ShiftRight; return true;
+		case asEBinaryOperator::ShiftRightArithmeticAssign: Arithmetic = asEBinaryOperator::ShiftRightArithmetic; return true;
+		default: return false;
+		}
+	}
+
+	bool EmitLocalOperand(asSByteCodeEmitFrame& Frame, asEBCInstr Opcode, int32 Local)
+	{
+		asSByteCodeOperand Operand;
+		Operand.Kind = asEByteCodeOperandKind::Local;
+		Operand.Immediate = Local;
+		return Frame.Builder->Emit(Opcode, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
+	}
+
+	bool EmitNumericLValueAddress(asSByteCodeEmitFrame& Frame, asCExpr* Expr)
+	{
+		while (auto* Paren = dyn_cast<asCParenExpr>(Expr)) Expr = Paren->GetSubExpr();
+		if (auto* Member = dyn_cast<asCMemberExpr>(Expr)) return asEmitMemberAddress(Frame, Member);
+		auto* Reference = dyn_cast<asCDeclRefExpr>(Expr);
+		auto* Variable = Reference ? dyn_cast<asCVarDecl>(Reference->GetDecl()) : nullptr;
+		if (!Variable) return false;
+		if (asCGlobalProperty* Global = Frame.Globals.FindRef(Variable->GetStableIdentity()))
+		{
+			asUINT GlobalSlot = 0;
+			if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;
+			asSByteCodeOperand Operand;
+			Operand.Kind = asEByteCodeOperandKind::GlobalSlot;
+			Operand.Slot = GlobalSlot;
+			return Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
+		}
+		int32 Slot = MAX_int32;
+		if (const int32* Existing = Frame.Locals.Find(Variable)) Slot = *Existing;
+		else if (Frame.Function && Variable->GetKind() == asEDeclKind::ParmVar)
+		{
+			Slot = ParameterLocal(*Frame.Function, Variable->GetName());
+			if (Slot != MAX_int32) Frame.Locals.Add(Variable, Slot);
+		}
+		if (Slot == MAX_int32) return false;
+		if (Variable->GetKind() == asEDeclKind::ParmVar && Variable->GetResolvedQualType().IsReference())
+		{
+			return EmitLocalOperand(Frame, asBC_PshVPtr, Slot)
+				&& Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
+		}
+		return EmitLocalOperand(Frame, asBC_LDV, Slot);
+	}
+
+	asUINT NumericStorageBytes(asEPrimitiveType Primitive)
+	{
+		if (Primitive == asEPrimitiveType::Int8 || Primitive == asEPrimitiveType::UInt8) return 1;
+		if (Primitive == asEPrimitiveType::Int16 || Primitive == asEPrimitiveType::UInt16) return 2;
+		return DwordWidth(Primitive) * 4;
+	}
+
+	bool EmitNumericCompound(asSByteCodeEmitFrame& Frame, asCBinaryOperator* Binary, asEBinaryOperator Arithmetic, int32& OutLocal)
+	{
+		// Assignment evaluates its right operand first. Snapshot a local result
+		// before the receiver can mutate it, then evaluate the target exactly once.
+		int32 RightValue = 0;
+		if (!asEmitExpr(Frame, Binary->GetRight(), RightValue)) return false;
+		const asEPrimitiveType Primitive = PrimitiveOf(Binary);
+		int32 Right = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
+		if (!EmitTwoLocal(Frame, CopyVtoV(Primitive), Right, RightValue)) return false;
+		if (!EmitNumericLValueAddress(Frame, Binary->GetLeft())) return false;
+		const asUINT Bytes = NumericStorageBytes(Primitive);
+		const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
+		const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+		int32 Left = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
+		if (!EmitLocalOperand(Frame, Read, Left)) return false;
+		const asEPrimitiveType Calculation = Bytes < 4 ? asEPrimitiveType::Int32 : Primitive;
+		if (Bytes < 4)
+		{
+			if (!EmitNumericConversion(Frame, Left, Primitive, Calculation, Left)
+				|| !EmitNumericConversion(Frame, Right, Primitive, Calculation, Right)) return false;
+		}
+		const int32 Value = static_cast<int32>(Frame.AllocLocal(DwordWidth(Calculation)));
+		if (!EmitThreeLocal(Frame, ArithOpcode(Arithmetic, Calculation), Value, Left, Right)) return false;
+		if (!EmitNumericConversion(Frame, Value, Calculation, Primitive, OutLocal)) return false;
+		return EmitLocalOperand(Frame, Write, OutLocal);
+	}
+
 	bool EmitJump(asSByteCodeEmitFrame& Frame, asEBCInstr Opcode, asUINT Label)
 	{
 		asSByteCodeOperand Operand;
@@ -359,6 +461,42 @@ namespace
 		Operand.Immediate = Local;
 		return Frame.Builder->Emit(asBC_CpyVtoR4, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
+}
+
+
+bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* Record)
+{
+	if (!Record || !Frame.Function || !Frame.Function->objectType) return false;
+	for (asCDecl* Declaration : Record->GetDecls())
+	{
+		auto* Variable = dyn_cast<asCVarDecl>(Declaration);
+		if (!Variable || !Variable->GetInitializer()) continue;
+		const int16 Offset = PropertyOffset(Frame.Function->objectType, Variable->GetName());
+		if (Offset < 0) return false;
+		int32 Value = 0;
+		if (!asEmitExpr(Frame, Variable->GetInitializer(), Value)) return false;
+		asSByteCodeOperand Address[2];
+		Address[0].Kind = asEByteCodeOperandKind::Local;
+		Address[0].Immediate = 0; // The constructor's explicit this argument.
+		Address[1].Kind = asEByteCodeOperandKind::ImmediateS16;
+		Address[1].Immediate = Offset;
+		if (Frame.Builder->Emit(asBC_LoadRObjR, MakeArrayView(Address, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+		asCObjectProperty* Property = nullptr;
+		for (asUINT Index = 0; Index < Frame.Function->objectType->localProperties.GetLength(); ++Index)
+		{
+			auto* Candidate = Frame.Function->objectType->localProperties[Index];
+			if (Candidate && FString(UTF8_TO_TCHAR(Candidate->name.AddressOf())) == Variable->GetName()) { Property = Candidate; break; }
+		}
+		if (!Property || Property->type.IsCallableType()) return false;
+		const bool bPointer = Property->type.IsObjectHandle() || Property->type.IsReference()
+			|| (Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_REF));
+		if (Property->type.IsObject() && !bPointer) return false;
+		const asUINT Bytes = bPointer ? AS_PTR_SIZE * 4 : Property->type.GetSizeOfVariableBytes();
+		if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+		const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+		if (!EmitLocalOperand(Frame, Write, Value)) return false;
+	}
+	return true;
 }
 
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
@@ -532,17 +670,16 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			else if (asCGlobalProperty* Global = Frame.Globals.FindRef(Var->GetStableIdentity()))
 			{
 				asUINT GlobalSlot = 0;
-				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded)
-				{
-					return false;
-				}
-				OutLocal = static_cast<int32>(Frame.AllocLocal(DwordWidth(PrimitiveOf(DeclRef))));
-				asSByteCodeOperand Ops[2];
-				Ops[0].Kind = asEByteCodeOperandKind::Local;
-				Ops[0].Immediate = static_cast<int64>(OutLocal);
-				Ops[1].Kind = asEByteCodeOperandKind::GlobalSlot;
-				Ops[1].Slot = GlobalSlot;
-				return Frame.Builder->Emit(asBC_CpyGtoV4, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
+				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;
+				const int32 Bytes = Global->type.GetSizeOfVariableBytes();
+				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+				asSByteCodeOperand Address;
+				Address.Kind = asEByteCodeOperandKind::GlobalSlot;
+				Address.Slot = GlobalSlot;
+				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+				OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
+				const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
+				return EmitLocalOperand(Frame, Read, OutLocal);
 			}
 		}
 		else if (auto* EnumConstant = dyn_cast<asCEnumConstantDecl>(Decl))
@@ -610,6 +747,9 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* Binary = dyn_cast<asCBinaryOperator>(Expr))
 	{
+		asEBinaryOperator Arithmetic;
+		if (CompoundOperator(Binary->GetOperator(), Arithmetic))
+			return EmitNumericCompound(Frame, Binary, Arithmetic, OutLocal);
 		if (Binary->GetOperator() == asEBinaryOperator::Assign)
 		{
 			int32 Right = 0;
@@ -666,15 +806,18 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			{
 				asUINT GlobalSlot = 0;
 				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;
-				asSByteCodeOperand Ops[2];
-				Ops[0].Kind = asEByteCodeOperandKind::Local;
-				Ops[0].Immediate = Right;
-				Ops[1].Kind = asEByteCodeOperandKind::GlobalSlot;
-				Ops[1].Slot = GlobalSlot;
-				if (Frame.Builder->Emit(asBC_CpyVtoG4, MakeArrayView(Ops, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+				const int32 Bytes = Global->type.GetSizeOfVariableBytes();
+				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+				asSByteCodeOperand Address;
+				Address.Kind = asEByteCodeOperandKind::GlobalSlot;
+				Address.Slot = GlobalSlot;
+				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+				const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+				if (!EmitLocalOperand(Frame, Write, Right)) return false;
 				OutLocal = Right;
 				return true;
 			}
+
 			int32 Dest = 0;
 			if (!asEmitExpr(Frame, DestRef, Dest)) return false;
 			OutLocal = Dest;

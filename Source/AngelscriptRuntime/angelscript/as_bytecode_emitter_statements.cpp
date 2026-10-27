@@ -99,7 +99,21 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 	const asEPrimitiveType Primitive = StmtPrimitive(Stmt->GetValue()->GetExpressionType());
 	// A return ends this path; sibling branches still own the lexical locals.
 	if (!asEmitDestroyFrom(Frame, 0, false, true)) return false;
-	if (Frame.Builder->Emit(StmtCopyVtoR(Primitive), MakeArrayView(&Copy, 1)) != asEByteCodeImageStatus::Succeeded)
+	asEBCInstr Return = StmtCopyVtoR(Primitive);
+	if (Frame.Function && Frame.Function->returnType.IsObjectHandle())
+	{
+		// LOADOBJ moves its operand. Preserve a borrowed receiver/parameter slot.
+		const int32 Result = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		asSByteCodeOperand Preserve[2];
+		Preserve[0] = Copy;
+		Preserve[0].Immediate = Result;
+		Preserve[1] = Copy;
+		if (Frame.Builder->Emit(asBC_CpyVtoV8, MakeArrayView(Preserve, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+		Copy.Immediate = Result;
+		Return = asBC_LOADOBJ;
+	}
+	else if (Frame.Function && Frame.Function->returnType.GetSizeOnStackDWords() >= 2) Return = asBC_CpyVtoR8;
+	if (Frame.Builder->Emit(Return, MakeArrayView(&Copy, 1)) != asEByteCodeImageStatus::Succeeded)
 	{
 		return false;
 	}

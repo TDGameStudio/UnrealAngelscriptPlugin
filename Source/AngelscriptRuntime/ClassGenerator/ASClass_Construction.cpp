@@ -773,11 +773,18 @@ void UASClass::StaticObjectConstructor(const FObjectInitializer& Initializer)
 	if (!bIsScriptAllocation && ScriptType != nullptr)
 		new(Object) asCScriptObject(ScriptType);
 
-	// Call the script constructor function
 	if (!bIsScriptAllocation)
-		ExecuteConstructFunction(Object, Class);
-
-	// Apply any default statements to the object
-	if (bApplyDefaults && !bIsScriptAllocation)
-		ExecuteDefaultsFunctions(Object, Class);
+	{
+		auto Construct = [Object, Class, bApplyDefaults]()
+		{
+			ExecuteConstructFunction(Object, Class);
+			if (bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+		};
+		// UE initializes newly declared script properties after the native C++
+		// constructor. Build the script CDO after that initialization so instances
+		// can copy its defaults, including authored Blueprint overrides.
+		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(MoveTemp(Construct));
+		else Construct();
+	}
 }

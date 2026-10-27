@@ -895,7 +895,18 @@ void FAngelscriptClassGenerator::UpdateConstructAndDefaultsFunctions(TSharedPtr<
 	asCObjectType* ObjType = (asCObjectType*)Class->ScriptTypePtr;
 	if (ObjType != nullptr)
 	{
-		Class->ConstructFunction = ObjType->GetEngine()->GetFunctionById(ObjType->beh.construct);
+		Class->ConstructFunction = nullptr;
+		for (asUINT Index = 0; Index < ObjType->metadataBehaviours.GetLength(); ++Index)
+		{
+			const auto& Behaviour = ObjType->metadataBehaviours[Index];
+			if (Behaviour.kind == asBEHAVE_CONSTRUCT && Behaviour.function && Behaviour.function->GetParamCount() == 0)
+			{
+				Class->ConstructFunction = Behaviour.function;
+				break;
+			}
+		}
+		if (!Class->ConstructFunction && ObjType->beh.construct != 0)
+			Class->ConstructFunction = ObjType->GetEngine()->GetFunctionById(ObjType->beh.construct);
 		
 		// Definition-graph types keep methods in metadataMethods; GetMethodByDecl
 		// only walks the legacy methods[] id table and misses __InitDefaults.

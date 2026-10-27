@@ -33,7 +33,8 @@ struct asSByteCodeEmitFrame
 	TArray<int32> ContinueLiveStarts;
 	asUINT AllocLocal(asUINT Count = 1)
 	{
-		const asUINT Result = NextLocal;
+		// VM slots address the high offset of storage below the frame pointer.
+		const asUINT Result = NextLocal + Count - 1;
 		NextLocal += Count;
 		return Result;
 	}
@@ -42,6 +43,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt);
 bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt);
 bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal);
+bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* Record);
 bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member);
 bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construct, int32 DestLocal);
 bool asEmitDestroyLive(asSByteCodeEmitFrame& Frame);

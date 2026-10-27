@@ -531,8 +531,11 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		}
 		return true;
 	}
-	OutLocal = static_cast<int32>(Frame.AllocLocal());
-	if (!EmitLocal(Frame, asBC_CpyRtoV4, OutLocal)) return false;
+	const asUINT ReturnWidth = FMath::Max(1, Target->returnType.GetSizeOnStackDWords());
+	OutLocal = static_cast<int32>(Frame.AllocLocal(ReturnWidth));
+	const asEBCInstr Receive = Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
+		: ReturnWidth >= 2 ? asBC_CpyRtoV8 : asBC_CpyRtoV4;
+	if (!EmitLocal(Frame, Receive, OutLocal)) return false;
 	if (SkipUnbound != 0
 		&& Frame.Builder->BindLabel(SkipUnbound) != asEByteCodeImageStatus::Succeeded)
 	{

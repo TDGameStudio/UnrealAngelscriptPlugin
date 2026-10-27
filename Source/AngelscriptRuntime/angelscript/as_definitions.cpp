@@ -166,6 +166,17 @@ asEDefinitionResult asCDefinitions::CreateGlobalProperty(const asSStableKey& Key
 	return CreateGlobalPropertyInternal(Key, TypeUseKey, Name, Namespace, Type, Out, false);
 }
 
+asEDefinitionResult asCDefinitions::CreateScriptGlobalProperty(const asSStableKey& Key,
+	const asSStableKey& TypeUseKey, const char* Name, const char* Namespace,
+	const asCDataType& Type, asCGlobalProperty*& Out)
+{
+	Out = nullptr;
+	if (Options.Kind != asETypeInfoKind::ScriptEngine || !Type.IsPrimitive() || Type.GetTokenType() == ttVoid
+		|| Type.IsReference() || Type.IsReadOnly() || Type.GetSizeOfVariableBytes() > 8)
+		return asEDefinitionResult::InvalidSignature;
+	return CreateGlobalPropertyInternal(Key, TypeUseKey, Name, Namespace, Type, Out, false, true);
+}
+
 asEDefinitionResult asCDefinitions::CreateNativeGlobalProperty(const asSStableKey& Key,
 	const asSStableKey& TypeUseKey, const char* Name, const char* Namespace,
 	const asCDataType& Type, asCGlobalProperty*& Out)
@@ -175,14 +186,14 @@ asEDefinitionResult asCDefinitions::CreateNativeGlobalProperty(const asSStableKe
 
 asEDefinitionResult asCDefinitions::CreateGlobalPropertyInternal(const asSStableKey& Key,
 	const asSStableKey& TypeUseKey, const char* Name, const char* Namespace,
-	const asCDataType& Type, asCGlobalProperty*& Out, bool Native)
+	const asCDataType& Type, asCGlobalProperty*& Out, bool Native, bool Script)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	Out = nullptr;
 	const auto Status = ValidateNew(Key, Name, Namespace, false);
 	if (Status != asEDefinitionResult::Succeeded) return Status;
 	if (GlobalsByName.Contains(QualifiedName(Namespace, Name))) return asEDefinitionResult::DuplicateName;
-	if ((!Native && !Type.IsReadOnly() && !Type.IsHandleToConst()) || Type.IsReference() ||
+	if ((!Native && !Script && !Type.IsReadOnly() && !Type.IsHandleToConst()) || Type.IsReference() ||
 		ValidateDataType(Type, false) != asEDefinitionResult::Succeeded) return asEDefinitionResult::InvalidSignature;
 	asCGlobalProperty Candidate;
 	asSNameSpace TemporaryNamespace;
@@ -212,7 +223,8 @@ bool asCDefinitions::ValidateGlobalIdentity(const asCGlobalProperty& Global) con
 			&& !Global.module && !Global.initFunc && !Global.type.IsReference();
 	}
 if (!IdentityContext || Global.definitions != this || !Global.nameSpace || Global.module || Global.initFunc || Global.realAddress || Global.memory || Global.memoryAllocated ||
-		(!Global.metadataNativeDeclaration && !Global.type.IsReadOnly() && !Global.type.IsHandleToConst()) || Global.type.IsReference()) return false;
+		(!Global.metadataNativeDeclaration && !Global.type.IsReadOnly() && !Global.type.IsHandleToConst()
+		&& (Options.Kind != asETypeInfoKind::ScriptEngine || !Global.type.IsPrimitive() || Global.type.GetTokenType() == ttVoid || Global.type.GetSizeOfVariableBytes() > 8)) || Global.type.IsReference()) return false;
 	const auto& Registry = IdentityContext->GetIdentityRegistry();
 	asSDeclarationIdentityDescriptor Decl;
 	if (Registry.ResolveDeclaration(Global.stableKey, Decl) != asETypeIdentityStatus::Succeeded ||

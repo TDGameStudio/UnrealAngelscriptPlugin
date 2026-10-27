@@ -278,11 +278,15 @@ public:
 		Snapshot->Release();
 	}
 
-	TEST_METHOD(MutableModuleGlobalRejectsPublication)
+	TEST_METHOD(MutableModuleGlobalPublishesEngineOwnedStorage)
 	{
 		FSourceExecutionInput Input(TEXT("int Counter; int Run(){ Counter = 1; return Counter; }"));
 		asCBuilder Builder(Input.Sources, Input.Options);
-		ASSERT_THAT(IsFalse(Builder.RunThrough()));
+		const bool bBuilt = Builder.RunThrough();
+		ASSERT_THAT(IsTrue(bBuilt, DescribeBuilderFailure(Builder)));
+		int32 Value = 0;
+		ASSERT_THAT(IsTrue(ExecuteRun(Builder, Value)));
+		ASSERT_THAT(AreEqual(1, Value));
 	}
 };
 

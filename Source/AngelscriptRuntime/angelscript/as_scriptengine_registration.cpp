@@ -250,6 +250,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 		if (!Item->ValidateFrozenIdentity()) return asERegistrationResult::InvalidIdentity;
 		if (!Item->ValidateAccessSnapshot()) return asERegistrationResult::InvalidState;
 	}
+
 	// Prepare a complete replacement index, including IDs, without touching any
 	// visible Engine or Set state. Failure leaves the prior snapshot intact.
 	auto TypesByKey = typesByKey;
@@ -261,6 +262,8 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	auto GlobalsByName = globalsByName;
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
+	auto GlobalBindings = globalBindings;
+	TMap<asSStableKey, std::shared_ptr<asQWORD>> NewScriptStorage;
 	asUINT UnpublishedTypes = 0;
 	asUINT UnpublishedFunctions = 0;
 	for (asCDefinitions* Item : Closure)
@@ -356,6 +359,14 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			const FString Name = MetadataName(Global->nameSpace->name.AddressOf(), Global->name.AddressOf());
 			if (GlobalsByName.Contains(Name) || TypesByName.Contains(Name)) return asERegistrationResult::NameConflict;
 			GlobalsByKey.Add(Key, Global); GlobalsByName.Add(Name, Global);
+			if (Item->Options.Kind == asETypeInfoKind::ScriptEngine && !Global->IsNativeDeclaration()
+				&& !Global->type.IsReadOnly() && !Global->type.IsHandleToConst())
+			{
+				if (!Global->type.IsPrimitive() || Global->type.GetSizeOfVariableBytes() > 8) return asERegistrationResult::InvalidLayout;
+				auto Storage = std::make_shared<asQWORD>(0);
+				GlobalBindings.Add(Key, Storage.get());
+				NewScriptStorage.Add(Key, MoveTemp(Storage));
+			}
 		}
 	}
 	for (asCDefinitions* Item : Closure)
@@ -379,6 +390,8 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	typesByKey = MoveTemp(TypesByKey); typesByName = MoveTemp(TypesByName); typesById = MoveTemp(TypesById);
 	functionsByKey = MoveTemp(FunctionsByKey); functionsById = MoveTemp(FunctionsById);
 	globalsByKey = MoveTemp(GlobalsByKey); globalsByName = MoveTemp(GlobalsByName);
+	globalBindings = MoveTemp(GlobalBindings);
+	for (auto& Pair : NewScriptStorage) scriptGlobalStorage.Add(Pair.Key, MoveTemp(Pair.Value));
 	nextTypeId = NextType; nextFunctionId = NextFunction;
 	for (asCDefinitions* Item : Closure)
 	{
@@ -442,6 +455,7 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 					continue;
 				}
 				globalsByKey.Remove(Global->GetStableKey());
+				if (scriptGlobalStorage.Remove(Global->GetStableKey()) > 0) globalBindings.Remove(Global->GetStableKey());
 				if (Global->nameSpace)
 				{
 					globalsByName.Remove(MetadataName(Global->nameSpace->name.AddressOf(), Global->name.AddressOf()));
@@ -547,6 +561,7 @@ void asCScriptEngine::RetireExternalDefinitions()
 		functionsByKey.Empty(); functionsById.Empty();
 		globalsByKey.Empty(); globalsByName.Empty();
 		globalBindings.Empty();
+		scriptGlobalStorage.Empty();
 		defaultArrayObjectType = nullptr;
 		stringFactory = nullptr;
 		stringType = asCDataType();

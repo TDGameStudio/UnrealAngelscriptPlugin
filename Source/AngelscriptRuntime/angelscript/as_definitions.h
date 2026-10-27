@@ -170,6 +170,9 @@ public:
 	asCGlobalProperty* FindGlobalProperty(const asSStableKey& Key) const;
 	asEDefinitionResult CreateGlobalProperty(const asSStableKey& Key, const asSStableKey& TypeUseKey,
 		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out);
+	// Mutable script scalar declarations remain storage-free until Engine admission.
+	asEDefinitionResult CreateScriptGlobalProperty(const asSStableKey& Key, const asSStableKey& TypeUseKey,
+		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out);
 	asEDefinitionResult CreateNativeGlobalProperty(const asSStableKey& Key, const asSStableKey& TypeUseKey,
 		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out);
 	asCDataType Primitive(eTokenType Token, bool IsConst = false) const;
@@ -280,7 +283,7 @@ private:
 	bool ValidateListPattern(const asSMetadataListPattern& Pattern, asUINT GenericArity, int Depth, int& NodeBudget) const;
 	bool ValidateGlobalIdentity(const asCGlobalProperty& Global) const;
 	asEDefinitionResult CreateGlobalPropertyInternal(const asSStableKey& Key, const asSStableKey& TypeUseKey,
-		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out, bool Native);
+		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out, bool Native, bool Script = false);
 	bool ValidateTypeUse(const asSStableKey& Key, const asCDataType& Actual, int Depth = 0) const;
 	bool ValidateFrozenLayout() const;
 	bool CanUseAccessSpecifier(const asCObjectType& Owner, const asSAccessSpecifier* Policy) const;

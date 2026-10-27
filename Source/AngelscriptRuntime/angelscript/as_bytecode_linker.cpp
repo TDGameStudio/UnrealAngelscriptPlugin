@@ -49,19 +49,19 @@ namespace
 		return CastToObjectType(Engine.FindType(Requirement.Key));
 	}
 
-	void* ResolveGlobalAddress(asCScriptEngine& Engine, const asCByteCodeImage& Image, asUINT Slot)
+	void* ResolveGlobalAddress(const asCExecutableSnapshot& Snapshot, const asCByteCodeImage& Image, asUINT Slot)
 	{
 		if (Slot >= static_cast<asUINT>(Image.Requirements.Num())) return nullptr;
 		const asSByteCodeRequirement& Requirement = Image.Requirements[Slot];
 		if (Requirement.Role != asEByteCodeRequirementRole::Global) return nullptr;
-		return Engine.FindBoundGlobalStorage(Requirement.Key);
+		return Snapshot.GlobalStorage.FindRef(Requirement.Key);
 	}
 
 	asEByteCodeLinkStatus LowerInstruction(
 		const asSByteCodeInstruction& Instruction,
 		TArray<asDWORD>& Code,
 		asCScriptEngine& Engine,
-		const asCByteCodeImage& Image)
+		const asCByteCodeImage& Image, const asCExecutableSnapshot& Snapshot)
 	{
 		asDWORD Words[4] = {};
 		Words[0] = static_cast<asDWORD>(Instruction.Opcode);
@@ -284,7 +284,7 @@ namespace
 		case asBC_LDG:
 		{
 			if (Instruction.Operands.Num() == 0) return asEByteCodeLinkStatus::InvalidArgument;
-			void* Address = ResolveGlobalAddress(Engine, Image, Instruction.Operands[0].Slot);
+			void* Address = ResolveGlobalAddress(Snapshot, Image, Instruction.Operands[0].Slot);
 			if (!Address) return asEByteCodeLinkStatus::MissingBinding;
 			EmitDword(Code, Words[0]);
 			EmitPointer(Code, reinterpret_cast<asPWORD>(Address));
@@ -296,7 +296,7 @@ namespace
 		{
 			if (Instruction.Operands.Num() < 2) return asEByteCodeLinkStatus::InvalidArgument;
 			reinterpret_cast<short*>(Words)[1] = static_cast<short>(Instruction.Operands[0].Immediate);
-			void* Address = ResolveGlobalAddress(Engine, Image, Instruction.Operands[1].Slot);
+			void* Address = ResolveGlobalAddress(Snapshot, Image, Instruction.Operands[1].Slot);
 			if (!Address) return asEByteCodeLinkStatus::MissingBinding;
 			EmitDword(Code, Words[0]);
 			EmitPointer(Code, reinterpret_cast<asPWORD>(Address));
@@ -305,7 +305,7 @@ namespace
 		case asBC_SetG4:
 		{
 			if (Instruction.Operands.Num() < 2) return asEByteCodeLinkStatus::InvalidArgument;
-			void* Address = ResolveGlobalAddress(Engine, Image, Instruction.Operands[0].Slot);
+			void* Address = ResolveGlobalAddress(Snapshot, Image, Instruction.Operands[0].Slot);
 			if (!Address) return asEByteCodeLinkStatus::MissingBinding;
 			EmitDword(Code, Words[0]);
 			EmitPointer(Code, reinterpret_cast<asPWORD>(Address));
@@ -465,7 +465,7 @@ namespace
 		for (const asSByteCodeInstruction& Instruction : Instructions)
 		{
 			TArray<asDWORD> Part;
-			const asEByteCodeLinkStatus Status = LowerInstruction(Instruction, Part, Engine, Image);
+			const asEByteCodeLinkStatus Status = LowerInstruction(Instruction, Part, Engine, Image, *Executable.Owner);
 			if (Status != asEByteCodeLinkStatus::Succeeded) return Status;
 			Parts.Add(MoveTemp(Part));
 		}
@@ -859,11 +859,15 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 				Snapshot->Release();
 				return asEByteCodeLinkStatus::MissingDeclaration;
 			}
-			if (!Engine.FindBoundGlobalStorage(Requirement.Key))
+			void* Storage = nullptr;
+			auto Lease = Engine.AcquireBoundGlobalStorage(Requirement.Key, Storage);
+			if (!Storage)
 			{
 				Snapshot->Release();
 				return asEByteCodeLinkStatus::MissingBinding;
 			}
+			Snapshot->GlobalStorage.Add(Requirement.Key, Storage);
+			if (Lease) Snapshot->GlobalStorageLeases.Add(MoveTemp(Lease));
 		}
 	}
 	for (const asSByteCodeFunctionBody& Body : Image.Functions)
@@ -1007,6 +1011,14 @@ asEByteCodeLinkStatus asCScriptEngine::BindGlobalStorage(const asSStableKey& Dec
 	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
 	globalBindings.Add(DeclarationKey, Storage);
 	return asEByteCodeLinkStatus::Succeeded;
+}
+
+std::shared_ptr<void> asCScriptEngine::AcquireBoundGlobalStorage(const asSStableKey& DeclarationKey, void*& OutStorage) const
+{
+	std::lock_guard<std::mutex> Lock(registrationMutex);
+	OutStorage = globalBindings.FindRef(DeclarationKey);
+	if (const auto* Owned = scriptGlobalStorage.Find(DeclarationKey); Owned && Owned->get() == OutStorage) return *Owned;
+	return {};
 }
 
 void* asCScriptEngine::FindBoundGlobalStorage(const asSStableKey& DeclarationKey) const

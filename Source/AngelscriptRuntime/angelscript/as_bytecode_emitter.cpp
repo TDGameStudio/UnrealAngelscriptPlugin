@@ -274,6 +274,17 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		Frame.Functions = FunctionsByKey;
 		Frame.Types = TypesByKey;
 		Frame.Globals = GlobalsByKey;
+		const asCFunctionDecl* Declaration = Fragment.GetWorkItem().Function;
+		if (Declaration && Declaration->GetFunctionKind() == asEFunctionKind::Constructor)
+		{
+			const asCRecordDecl* Record = Declaration->GetDeclContext()
+				? dyn_cast<asCRecordDecl>(Declaration->GetDeclContext()->GetOwnerDecl()) : nullptr;
+			if (!asEmitMemberInitializers(Frame, Record))
+			{
+				FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, Declaration, TEXT("member-initializers"));
+				return Result;
+			}
+		}
 		for (asCStmt* Stmt : CurrentBody->GetStatements())
 		{
 			if (!asEmitStmt(Frame, Stmt))

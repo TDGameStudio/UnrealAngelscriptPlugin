@@ -153,6 +153,7 @@ public:
 	~asCGlobalProperty();
 	const asSStableKey& GetStableKey() const { return stableKey; }
 	asCDefinitions* GetDefinitions() const { return definitions; }
+	bool IsNativeDeclaration() const { return metadataNativeDeclaration; }
 
 	void AddRef();
 	void Release();
