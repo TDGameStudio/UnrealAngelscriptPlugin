@@ -2355,6 +2355,22 @@ void FAngelscriptBinds::RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type)
 	FAngelscriptType::Register(GetTargetTypeDatabase(), Type);
 }
 
+void FAngelscriptBinds::SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&))
+{
+	if (!HostDefinitions) return;
+	asCObjectType* Template = ScriptType ? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType)) : nullptr;
+	if (!Template || HostDefinitions->SetNativeTemplateFactory(*Template, Factory) != asEDefinitionResult::Succeeded)
+	{
+		RecordRegistrationFailure(TEXT("host native template factory"), ClassName, asINVALID_ARG);
+		return;
+	}
+	TArray<asCTypeInfo*> Existing;
+	Existing.Append(HostDefinitions->GetTypes());
+	for (asCTypeInfo* Info : Existing)
+		if (asCObjectType* Instance = CastToObjectType(Info); Instance && Instance->GetTemplateDefinition() == Template)
+			if (!Factory(*HostDefinitions, *Instance)) RecordRegistrationFailure(TEXT("host native template instance"), ClassName, asINVALID_DECLARATION);
+}
+
 void FAngelscriptBinds::ConfigureTemplateContainerForTarget(EAngelscriptTemplateContainerKind Kind) const
 {
 	if (!IsRecording() || RecordingType.Store != RecordingStore) return;
@@ -2865,7 +2881,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternBehaviour(asEBehaviours B
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
 		asSStableKey FunctionKey = MakeHostBindKey("behaviour", Signature.ToCString());
-		if (Beh == asBEHAVE_CONSTRUCT && !Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0)
+		if (Beh == asBEHAVE_CONSTRUCT && (Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0))
 		{
 			Name = Type->GetName();
 			if (!MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey,
@@ -2949,8 +2965,8 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethod(FBindString Signature, a
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
 		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
-		// Template instances own TypeUse keys; their existing bindings stay on that contract.
-		if (!Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0
+		// Closed instances retain their canonical type-use identity as the member owner.
+		if ((Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0)
 			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
 		{
 			RecordRegistrationFailure(TEXT("host object method identity"), Signature, asINVALID_DECLARATION);
@@ -3008,8 +3024,8 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
 		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
-		// Template instances own TypeUse keys; their existing bindings stay on that contract.
-		if (!Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0
+		// Closed instances retain their canonical type-use identity as the member owner.
+		if ((Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0)
 			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
 		{
 			RecordRegistrationFailure(TEXT("host object method identity"), Signature, asINVALID_DECLARATION);

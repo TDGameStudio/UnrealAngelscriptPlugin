@@ -488,7 +488,60 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 						ProducedSlot = *Slot;
 					}
 				}
-				const asSByteCodeRequirement* Callee = CallRequirement(Image, Instruction);
+				const asSByteCodeRequirement* Callee = Info.CallEffect == 0xFFFF ? CallRequirement(Image, Instruction) : nullptr;
+				TArray<asSAbstractDword> AfterCallStack;
+				if (Callee)
+				{
+					AfterCallStack = OutStack;
+					const auto ContractStatus = ApplyCallContract(*Callee, AfterCallStack);
+					if (ContractStatus != asEByteCodeVerifyStatus::Succeeded) return MakeFault(ContractStatus, Function.FunctionKey, Index, -1);
+				}
+				// Clearing a constructed slot moves its one stack argument to the next call.
+				const bool bHasTransfer = OutObjects.Contains(asEByteCodeObjectState::Transferred);
+				if (bHasTransfer && Instruction.Opcode != asBC_ClrVPtr && !Callee)
+					return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+				if (Instruction.Opcode == asBC_ClrVPtr)
+				{
+					const int32 Local = static_cast<int32>(Instruction.Operands[0].Immediate);
+					if (const int32* Slot = ObjectIndex.Find(Local))
+					{
+						if (OutObjects[*Slot] == asEByteCodeObjectState::Constructed)
+						{
+							int32 Copies = 0;
+							for (const auto& Dword : OutStack) if (Dword.ObjectLocal == Local) ++Copies;
+							if (Copies != AS_PTR_SIZE) return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+							OutObjects[*Slot] = asEByteCodeObjectState::Transferred;
+						}
+						else if (OutObjects[*Slot] != asEByteCodeObjectState::Uninitialized)
+							return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+					}
+				}
+				if (Callee)
+				{
+					asUINT FunctionSlot = MAX_uint32;
+					for (const auto& Operand : Instruction.Operands) if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot) FunctionSlot = Operand.Slot;
+					int32 Cursor = OutStack.Num() - (!Callee->OwnerKey.IsZero() && !(Callee->CallableTraits & 1u) ? AS_PTR_SIZE : 0)
+						- (Callee->CallableTraits & 64u ? AS_PTR_SIZE : 0);
+					for (int32 ParameterIndex = 0; ParameterIndex < Callee->Parameters.Num(); ++ParameterIndex)
+					{
+						const auto& Parameter = Callee->Parameters[ParameterIndex];
+						Cursor -= static_cast<int32>(Parameter.StorageDwords);
+						if (Cursor < 0) return MakeFault(asEByteCodeVerifyStatus::StackUnderflow, Function.FunctionKey, Index, -1);
+						if (Parameter.PassingMode != 0 || Parameter.StorageKind != asEByteCodeStorageKind::Address) continue;
+						asUINT TypeSlot = MAX_uint32;
+						if (const int32* Slot = ObjectIndex.Find(OutStack[Cursor].ObjectLocal))
+							if (OutObjects[*Slot] == asEByteCodeObjectState::Transferred)
+							{
+								TypeSlot = Lifetime.TypeSlots[*Slot];
+								OutObjects[*Slot] = asEByteCodeObjectState::Uninitialized;
+							}
+						Lifetime.OwnedArguments.Add({FunctionSlot, static_cast<asUINT>(ParameterIndex), TypeSlot});
+					}
+					if (OutObjects.Contains(asEByteCodeObjectState::Transferred))
+						return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+				}
+
+
 				if (Callee && (Callee->CallableTraits & 32u) && !OutStack.IsEmpty())
 				{
 					if (const int32* Slot = ObjectIndex.Find(OutStack.Last().ObjectLocal))
@@ -540,8 +593,8 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 						if (State != asEByteCodeObjectState::Uninitialized)
 							return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
 				asEByteCodeVerifyStatus StackStatus = asEByteCodeVerifyStatus::Succeeded;
-				if (Info.CallEffect == 0xFFFF && CallRequirement(Image, Instruction))
-					StackStatus = ApplyCallContract(*CallRequirement(Image, Instruction), OutStack);
+				if (Callee)
+					OutStack = MoveTemp(AfterCallStack);
 				else
 					StackStatus = ApplyStackEffect(Instruction, Info, OutStack);
 				if (StackStatus != asEByteCodeVerifyStatus::Succeeded)

@@ -43,6 +43,7 @@
 #include "as_scriptfunction.h"
 #include "as_texts.h"
 #include "as_context.h"
+#include "Misc/ScopeExit.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -440,6 +441,8 @@ int CallSystemFunction(asCScriptFunction *function, asCContext *context)
 {
 	if( !context )
 		return 0;
+	asDWORD* Arguments = context->m_regs.stackPointer;
+	ON_SCOPE_EXIT { context->CleanNativeValueArguments(function, Arguments); };
 	auto sysFunc = context->m_engine ? context->m_engine->AcquireSystemInterface(function) : std::shared_ptr<asSSystemFunctionInterface>();
 	if( !function || !sysFunc )
 	{

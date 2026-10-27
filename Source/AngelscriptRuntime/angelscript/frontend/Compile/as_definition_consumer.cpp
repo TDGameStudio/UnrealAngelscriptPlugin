@@ -132,6 +132,11 @@ namespace
 				return Result;
 			}
 		}
+		if (!Session.RetainNativeTemplateDependencies(*Set))
+		{
+			Fail(asEDefinitionConsumerStatus::InvalidDependency, TranslationUnit, TEXT("Native template dependencies must retain their owning graph leases."));
+			return Result;
+		}
 		TArray<const asCDecl*> Declarations;
 		TFunction<void(const asCDeclContext&)> Collect = [&](const asCDeclContext& Scope)
 		{
@@ -245,8 +250,9 @@ namespace
 					if (!ResolveType(Argument, Converted)) return false;
 					Arguments.Add(Converted);
 				}
-				asCObjectType* Instance = nullptr;
-				if (Set->CreateTemplateInstance(*static_cast<asCObjectType*>(Definition), Generic->GetStableIdentity(), Arguments, Instance) != asEDefinitionResult::Succeeded) return false;
+				asCObjectType* Instance = CastToObjectType(FindType(Set.Get(), Generic->GetStableIdentity()));
+				if (Instance && Instance->GetTemplateDefinition() != Definition) return false;
+				if (!Instance && Set->CreateTemplateInstance(*static_cast<asCObjectType*>(Definition), Generic->GetStableIdentity(), Arguments, Instance) != asEDefinitionResult::Succeeded) return false;
 				Out = asCDataType::CreateType(Instance, false);
 			}
 			else return false; // Never reparse printed type names or infer host template layout.

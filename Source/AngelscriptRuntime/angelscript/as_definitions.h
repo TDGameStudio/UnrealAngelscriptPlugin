@@ -228,6 +228,12 @@ public:
 	asEDefinitionResult SetAlias(asCTypedefType& Type, const asCDataType& Alias);
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
+	using asFNativeTemplateFactory = bool (*)(asCDefinitions&, asCObjectType&);
+	asEDefinitionResult SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory);
+	bool HasNativeTemplateFactory(const asCObjectType& Template) const;
+	asEDefinitionResult RetainNativeResource(TSharedPtr<void, ESPMode::ThreadSafe> Resource);
+	asEDefinitionResult MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
+		TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out) const;
 	asEDefinitionResult SetFixedTemplateLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
 	asEDefinitionResult CreateTemplateInstance(asCObjectType& Template, const asSStableKey& TypeUseKey,
 		TConstArrayView<asCDataType> Arguments, asCObjectType*& Out);
@@ -325,6 +331,16 @@ private:
 	TMap<asSStableKey, asCScriptFunction*> FunctionsByKey;
 	TMap<FString, asCTypeInfo*, FDefaultSetAllocator, asTNameKeyFuncs<asCTypeInfo*>> TypesByName;
 	TMap<asCObjectType*, TPair<asUINT, asUINT>> NativeLayouts;
+	TMap<const asCObjectType*, asFNativeTemplateFactory> NativeTemplateFactories;
+	TArray<TSharedPtr<void, ESPMode::ThreadSafe>> NativeResources;
+	struct asSNativeTemplateInstanceCache
+	{
+		asSStableKey Key;
+		TArray<const asCTypeInfo*> ArgumentTypes;
+		TWeakPtr<asCDefinitions, ESPMode::ThreadSafe> Graph;
+	};
+	mutable std::mutex NativeTemplateMutex;
+	mutable TArray<asSNativeTemplateInstanceCache> NativeTemplateInstances;
 	TMap<const asCObjectType*, asSMetadataListInitializer> ListInitializers;
 	asCObjectType* DefaultArrayType = nullptr;
 	bool bLayoutsFinalized = false;

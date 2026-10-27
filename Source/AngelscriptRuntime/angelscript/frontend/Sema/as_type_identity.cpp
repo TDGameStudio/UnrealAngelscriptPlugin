@@ -840,7 +840,13 @@ namespace
 		if (Descriptor.Kind != asEFunctionIdentityKind::Global
 			&& !HasIdentityRoleLocked(Descriptor.Owner, asEStableIdentityRole::NominalType))
 		{
-			return asETypeIdentityStatus::InvalidOwner;
+			const asUINT* OwnerIndex = IdentityRecordByKey.Find(Descriptor.Owner);
+			if (!OwnerIndex || IdentityRecords[*OwnerIndex].Role != asEStableIdentityRole::TypeUse)
+				return asETypeIdentityStatus::InvalidOwner;
+			const auto& Owner = IdentityRecords[*OwnerIndex].TypeUse;
+			if (Owner.Kind != asETypeUseKind::Nominal || Owner.Arguments.IsEmpty()
+				|| Owner.Qualifiers != asETypeUseQualifiers::None)
+				return asETypeIdentityStatus::InvalidOwner;
 		}
 		const asETypeIdentityStatus ReturnStatus = ValidateIdentityRoleLocked(
 			Descriptor.ReturnType, asEStableIdentityRole::TypeUse);

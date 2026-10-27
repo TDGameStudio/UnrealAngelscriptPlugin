@@ -50,6 +50,8 @@ namespace
 		}
 		if (asCTypeInfo* Info = Type.GetTypeInfo())
 		{
+			if (const auto* Object = CastToObjectType(Info); Object && Object->GetTemplateDefinition())
+				return Context->GetIdentityRegistry().InternQualifiedTypeUse(Info->GetStableKey(), Descriptor.Qualifiers, OutKey) == asETypeIdentityStatus::Succeeded;
 			Descriptor.Kind = asETypeUseKind::Nominal;
 			Descriptor.Declaration = Info->GetStableKey();
 		}

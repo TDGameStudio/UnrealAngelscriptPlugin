@@ -585,6 +585,8 @@ namespace
 		}
 		if (asCTypeInfo* Info = Type.GetTypeInfo())
 		{
+			if (const auto* Object = CastToObjectType(Info); Object && Object->GetTemplateDefinition())
+				return Context->GetIdentityRegistry().InternQualifiedTypeUse(Info->GetStableKey(), Descriptor.Qualifiers, OutKey) == asETypeIdentityStatus::Succeeded;
 			Descriptor.Kind = asETypeUseKind::Nominal;
 			Descriptor.Declaration = Info->GetStableKey();
 		}
@@ -940,6 +942,17 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 				if (!Callee || !Callee->DoesReturnOnStack() || !Callee->returnType.GetTypeInfo()
 					|| Callee->returnType.GetTypeInfo()->GetStableKey() != Image.Requirements[Buffer.TypeSlot].Key)
 				{ Snapshot->Release(); return asEByteCodeLinkStatus::SchemaMismatch; }
+			}
+		if (Lifetime)
+			for (const auto& Argument : Lifetime->OwnedArguments)
+			{
+				auto* Callee = Engine.FindRegisteredFunction(Image.Requirements[Argument.FunctionSlot].Key);
+				if (!Callee || Argument.ParameterIndex >= Callee->parameterTypes.GetLength()) { Snapshot->Release(); return asEByteCodeLinkStatus::SchemaMismatch; }
+				const auto& Parameter = Callee->parameterTypes[Argument.ParameterIndex];
+				auto* Type = CastToObjectType(Parameter.GetTypeInfo());
+				const bool bOwnedNativeValue = Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Parameter.IsReference() && !Parameter.IsObjectHandle();
+				if ((bOwnedNativeValue && (Argument.TypeSlot == MAX_uint32 || Image.Requirements[Argument.TypeSlot].Key != Type->GetStableKey()))
+					|| (!bOwnedNativeValue && Argument.TypeSlot != MAX_uint32)) { Snapshot->Release(); return asEByteCodeLinkStatus::SchemaMismatch; }
 			}
 		const asEByteCodeLinkStatus Lowered = Lifetime
 			? LowerFunction(Body, *Executable, Engine, Image, *Lifetime) : asEByteCodeLinkStatus::Unverified;

@@ -306,6 +306,11 @@ int asCDefinitions::GetBoundFunctionId(const asCScriptFunction* Function) const
 
 int asCDefinitions::GetBoundDataTypeId(const asCDataType& Type) const
 {
+	if (auto* Info = Type.GetTypeInfo(); Info && Info->GetDefinitions() != this)
+	{
+		{ std::lock_guard<std::mutex> Lock(MutationMutex); if (!CanReference(Info)) return -1; }
+		return Info->GetDefinitions()->GetBoundDataTypeId(Type);
+	}
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	int Id = -1;
 	if (Type.GetTypeInfo())
@@ -1174,6 +1179,92 @@ asEDefinitionResult asCDefinitions::SetNativeLayout(asCObjectType& Type, asUINT 
 		return asEDefinitionResult::InvalidLayout;
 	NativeLayouts.Add(&Type, {Size, Alignment});
 	InvalidateLayouts();
+	return asEDefinitionResult::Succeeded;
+}
+
+asEDefinitionResult asCDefinitions::SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory)
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+	if (!Owns(&Template)) return asEDefinitionResult::ForeignOwner;
+	if (!Factory || !(Template.flags & asOBJ_TEMPLATE) || Template.GetTemplateDefinition() || !Template.HasFixedTemplateLayout())
+		return asEDefinitionResult::InvalidArgument;
+	if (NativeTemplateFactories.Contains(&Template)) return asEDefinitionResult::DuplicateIdentity;
+	NativeTemplateFactories.Add(&Template, Factory);
+	return asEDefinitionResult::Succeeded;
+}
+
+bool asCDefinitions::HasNativeTemplateFactory(const asCObjectType& Template) const
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	return IsFrozen() && NativeTemplateFactories.Contains(&Template);
+}
+
+asEDefinitionResult asCDefinitions::RetainNativeResource(TSharedPtr<void, ESPMode::ThreadSafe> Resource)
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+	if (!Resource.IsValid()) return asEDefinitionResult::InvalidArgument;
+	NativeResources.Add(MoveTemp(Resource));
+	return asEDefinitionResult::Succeeded;
+}
+
+asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
+	TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out) const
+{
+	Out = {};
+	asFNativeTemplateFactory Factory = nullptr;
+	{
+		std::lock_guard<std::mutex> Lock(MutationMutex);
+		if (!IsFrozen() || !IdentityContext || !Owns(&Template)) return asEDefinitionResult::InvalidState;
+		const auto* Found = NativeTemplateFactories.Find(&Template);
+		if (!Found) return asEDefinitionResult::InvalidArgument;
+		Factory = *Found;
+	}
+	// This is a process cache of weak graph leases, separate from frozen semantic data.
+	std::lock_guard<std::mutex> CacheLock(NativeTemplateMutex);
+	TArray<const asCTypeInfo*> ArgumentTypes;
+	for (const auto& Argument : Arguments) ArgumentTypes.Add(Argument.GetTypeInfo());
+	for (int32 Index = NativeTemplateInstances.Num() - 1; Index >= 0; --Index)
+	{
+		auto Graph = NativeTemplateInstances[Index].Graph.Pin();
+		if (!Graph) { NativeTemplateInstances.RemoveAt(Index); continue; }
+		if (NativeTemplateInstances[Index].Key == TypeUseKey && NativeTemplateInstances[Index].ArgumentTypes == ArgumentTypes)
+		{
+			Out = asCDefinitionGraphLease(MoveTemp(Graph));
+			return asEDefinitionResult::Succeeded;
+		}
+	}
+	asSDefinitionOptions InstanceOptions = Options;
+	for (const auto& Argument : Arguments)
+		if (const asCTypeInfo* Type = Argument.GetTypeInfo(); Type && Type->GetTypeInfoKind() != asETypeInfoKind::HostProcess)
+			InstanceOptions.Kind = asETypeInfoKind::ScriptEngine;
+	auto Candidate = asCDefinitions::Create(InstanceOptions);
+	if (!Candidate || Candidate->SetIdentityContext(IdentityContext) != asEDefinitionResult::Succeeded)
+		return asEDefinitionResult::InvalidState;
+	if (const auto Result = Candidate->AddDependency(const_cast<asCDefinitions*>(this)); Result != asEDefinitionResult::Succeeded) return Result;
+	const asCDefinitionGraphLease RootLease(Self.Pin());
+	if (!RootLease || Candidate->RetainNativeResource(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RootLease)) != asEDefinitionResult::Succeeded)
+		return asEDefinitionResult::InvalidState;
+	for (const auto& Argument : Arguments)
+		if (asCTypeInfo* Type = Argument.GetTypeInfo())
+		{
+			if (const auto Result = Candidate->AddDependency(Type->GetDefinitions()); Result != asEDefinitionResult::Succeeded) return Result;
+			const auto Lease = Type->GetDefinitions()->RetainGraph();
+			if (!Lease || Candidate->RetainNativeResource(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(Lease)) != asEDefinitionResult::Succeeded)
+				return asEDefinitionResult::InvalidState;
+		}
+	asCObjectType* Instance = nullptr;
+	if (const auto Result = Candidate->CreateTemplateInstance(Template, TypeUseKey, Arguments, Instance); Result != asEDefinitionResult::Succeeded) return Result;
+	if (!Instance || !Factory(*Candidate, *Instance) || Candidate->GetTypes().Num() != 1 || !Candidate->GetGlobals().IsEmpty())
+		return asEDefinitionResult::InvalidSignature;
+	for (const asCScriptFunction* Function : Candidate->GetFunctions())
+		if (!Function || Function->funcType != asFUNC_SYSTEM || Function->objectType != Instance) return asEDefinitionResult::InvalidSignature;
+	if (const auto Result = Candidate->FinalizeLayouts(); Result != asEDefinitionResult::Succeeded) return Result;
+	if (const auto Result = Candidate->Freeze(); Result != asEDefinitionResult::Succeeded) return Result;
+	Out = asCDefinitions::AdoptGraph(MoveTemp(Candidate));
+	if (!Out) return asEDefinitionResult::InvalidState;
+	NativeTemplateInstances.Add({TypeUseKey, MoveTemp(ArgumentTypes), Out.Graph});
 	return asEDefinitionResult::Succeeded;
 }
 

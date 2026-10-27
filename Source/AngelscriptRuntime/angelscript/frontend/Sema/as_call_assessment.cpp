@@ -7,6 +7,7 @@
 #include "as_scriptfunction.h"
 #include "as_datatype.h"
 #include "as_typeinfo.h"
+#include "as_objecttype.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -82,6 +83,21 @@ namespace asCallAssessment
 		const asETypeQualifiers Qualifiers = QualifiersFromHost(Type);
 		if (asCTypeInfo* Info = Type.GetTypeInfo())
 		{
+			if (const asCObjectType* Object = CastToObjectType(Info); Object && Object->GetTemplateDefinition())
+			{
+				const asCQualType Template = QualTypeFromHost(Context, asCDataType::CreateType(Object->GetTemplateDefinition(), false));
+				if (!Template.IsValid()) return {};
+				TArray<asCQualType> Arguments;
+				for (asUINT Index = 0; Index < Object->templateSubTypes.GetLength(); ++Index)
+				{
+					const asCQualType Argument = QualTypeFromHost(Context, Object->templateSubTypes[Index]);
+					if (!Argument.IsValid()) return {};
+					Arguments.Add(Argument);
+				}
+				asCType* Generic = Context.GetGenericType(Template.GetType(), MoveTemp(Arguments), Object->GetStableKey());
+				asCQualType::TryCreate(Generic, Qualifiers, Result);
+				return Result;
+			}
 			asSStableTypeUseDescriptor Use;
 			Use.Kind = asETypeUseKind::Nominal;
 			Use.Declaration = Info->GetStableKey();
@@ -419,8 +435,12 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			const asCType* Actual = Fact.Value->GetExpressionType();
 			if (asCTypeInfo* Info = Function->parameterTypes[ParameterIndex].GetTypeInfo())
 			{
-				const auto* Nominal = dyn_cast<asCNominalType>(Actual);
-				bMatches = Nominal && Nominal->GetDeclarationIdentity() == Info->GetStableKey();
+				if (const auto* Generic = dyn_cast<asCGenericType>(Actual)) bMatches = Generic->GetStableIdentity() == Info->GetStableKey();
+				else
+				{
+					const auto* Nominal = dyn_cast<asCNominalType>(Actual);
+					bMatches = Nominal && Nominal->GetDeclarationIdentity() == Info->GetStableKey();
+				}
 			}
 			else
 			{
@@ -597,12 +617,12 @@ asSCallAssessment asCSema::AssessCall(const asSCallAssessmentRequest& Request) c
 		}
 		else if (Candidate.Score == BestScore && Result.SelectedIndex != INDEX_NONE)
 		{
-			asCFunctionDecl* Current = Result.Candidates[Result.SelectedIndex].ScriptFunction;
-			asCFunctionDecl* Other = Candidate.ScriptFunction;
-			if (Request.bPreferNonConstOnTie && Current && Other
-				&& Current->IsConstMethod() != Other->IsConstMethod())
+			const auto& Current = Result.Candidates[Result.SelectedIndex];
+			const bool bCurrentConst = Current.ScriptFunction ? Current.ScriptFunction->IsConstMethod() : Current.HostCallable.bConstMethod;
+			const bool bOtherConst = Candidate.ScriptFunction ? Candidate.ScriptFunction->IsConstMethod() : Candidate.HostCallable.bConstMethod;
+			if (Request.bPreferNonConstOnTie && bCurrentConst != bOtherConst)
 			{
-				if (!Other->IsConstMethod())
+				if (!bOtherConst)
 				{
 					Result.SelectedIndex = Index;
 				}

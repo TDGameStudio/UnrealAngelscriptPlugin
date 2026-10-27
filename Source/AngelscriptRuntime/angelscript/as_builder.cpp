@@ -778,7 +778,7 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 	case asEBuilderStage::DefinitionsBuilt:
 		{
 			asCDefinitionConsumer Consumer;
-			const TArray<asCDefinitions*> External = State.CollectExternalSets(Success);
+			const TArray<asCDefinitions*> External = State.Session->GetExternalDefinitionDependencies();
 			if (!Success)
 			{
 				Error = TEXT("definition-set-dependency-must-be-immutable");
@@ -791,7 +791,7 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 				State.ModuleDefinitions = MoveTemp(Result.Definitions);
 				if (State.ModuleDefinitions)
 				{
-					State.ModuleDefinitions->AttachDependencies(State.Options.Dependencies);
+					State.ModuleDefinitions->AttachDependencies(External);
 				}
 				Success = State.ModuleDefinitions.IsValid();
 			}

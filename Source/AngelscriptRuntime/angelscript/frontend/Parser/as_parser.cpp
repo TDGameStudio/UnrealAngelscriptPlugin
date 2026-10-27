@@ -1063,8 +1063,7 @@ FString asCParser::Text(int32 Index) const
 				{
 					++Cursor;
 					TArray<asSParsedCallArgument> Arguments;
-					const bool bBareTarget = Name == TEXT("Bind") || Name == TEXT("Add") || Name == TEXT("Create")
-						|| Name == TEXT("BindDynamic") || Name == TEXT("AddDynamic") || Name == TEXT("BindUFunction");
+					const bool bBareTarget = Sema.UsesBareCallableTarget(Result, Name);
 					if (!ParseCallArguments(Arguments, asETokenKind::RightParen, bBareTarget)) return Sema.ActOnRecoveryExpression(NameRange, TEXT("malformed-member-call"));
 					Result = Sema.ActOnMemberCall(Result, MoveTemp(Name), MoveTemp(Arguments), NameRange, {Result->GetSourceRange().Begin, Tokens[Cursor - 1].Range.End});
 				}

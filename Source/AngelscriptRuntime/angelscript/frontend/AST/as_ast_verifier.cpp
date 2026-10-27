@@ -1029,10 +1029,13 @@ BEGIN_AS_NAMESPACE
 					&& External.Name == Member.GetExternalName()
 					&& External.Name == UTF8_TO_TCHAR(Member.GetExternalProperty()->name.AddressOf());
 				const asCScriptFunction* Function = Member.GetExternalFunction();
-				const auto* Receiver = Member.GetBase() ? dyn_cast<asCNominalType>(Member.GetBase()->GetExpressionType()) : nullptr;
-				const bool bExternalFunction = !Member.GetMember() && !Member.GetExternalProperty() && Function && Function->objectType && Receiver
+				const asCType* Receiver = Member.GetBase() ? Member.GetBase()->GetExpressionType() : nullptr;
+				asSStableKey ReceiverKey;
+				if (const auto* Nominal = dyn_cast<asCNominalType>(Receiver)) ReceiverKey = Nominal->GetDeclarationIdentity();
+				else if (const auto* Generic = dyn_cast<asCGenericType>(Receiver)) ReceiverKey = Generic->GetStableIdentity();
+				const bool bExternalFunction = !Member.GetMember() && !Member.GetExternalProperty() && Function && Function->objectType && !ReceiverKey.IsZero()
 					&& Member.GetExternalIdentity() == Function->GetStableKey() && !Member.GetExternalIdentity().IsZero()
-					&& Receiver->GetDeclarationIdentity() == Function->objectType->GetStableKey()
+					&& ReceiverKey == Function->objectType->GetStableKey()
 					&& Member.GetExternalName() == UTF8_TO_TCHAR(Function->name.AddressOf());
 				if (Member.GetBase() && (Member.GetMember() || bExternal || bExternalFunction)
 					&& IsValidRange(Context, Member.GetMemberRange())

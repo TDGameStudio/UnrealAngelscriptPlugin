@@ -31,13 +31,21 @@ enum class asEByteCodeObjectState : uint8
 {
 	Uninitialized,
 	Allocated,
-	Constructed
+	Constructed,
+	Transferred
 };
 
 struct asSByteCodeReturnBufferCheck
 {
 	asUINT FunctionSlot = 0;
 	asUINT TypeSlot = 0;
+};
+
+struct asSByteCodeOwnedArgumentCheck
+{
+	asUINT FunctionSlot = 0;
+	asUINT ParameterIndex = 0;
+	asUINT TypeSlot = MAX_uint32;
 };
 
 struct asSByteCodeFunctionLifetime
@@ -48,6 +56,7 @@ struct asSByteCodeFunctionLifetime
 	TArray<TArray<asEByteCodeObjectState>> Before;
 	TArray<bool> Reachable;
 	TArray<asSByteCodeReturnBufferCheck> ReturnBuffers;
+	TArray<asSByteCodeOwnedArgumentCheck> OwnedArguments;
 	// Maximum reachable expression/argument stack extent below the local frame.
 	asUINT TemporaryStackDwords = 0;
 };

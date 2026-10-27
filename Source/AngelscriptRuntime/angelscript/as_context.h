@@ -214,6 +214,7 @@ public:
 	void CleanStack(bool catchException = false);
 	bool CleanStackFrame(bool catchException = false);
 	void CleanArgsOnStack();
+	void CleanNativeValueArguments(asCScriptFunction* Function, asDWORD* Arguments);
 	void CleanReturnObject();
 	void ReleaseRegisteredVmPayloadsFromFrame();
 	void DetermineLiveObjects(asCArray<int> &liveObjects, asUINT stackLevel);

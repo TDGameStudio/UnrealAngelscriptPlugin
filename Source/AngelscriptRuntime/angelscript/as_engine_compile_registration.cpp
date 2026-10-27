@@ -153,6 +153,13 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 	for (int32 Index = 0; Index < Sets.Num(); ++Index)
 	{
 		TUniquePtr<asCDefinitions>& Set = Sets[Index];
+		// Native template specializations are shared frozen Host graphs, just like their root binding graph.
+		for (asCDefinitions* Dependency : Set->GetDependencies())
+		{
+			if (!Dependency || Dependency->GetOptions().Kind != asETypeInfoKind::HostProcess) continue;
+			const auto Admitted = Engine.InjectDefinitions(*Dependency);
+			if (Admitted != asERegistrationResult::Succeeded && Admitted != asERegistrationResult::AlreadyRegistered) return Admitted;
+		}
 		TArray<asCScriptFunction*> Functions;
 		for (asCScriptFunction* Function : Set->GetFunctions()) Functions.Add(Function);
 		TUniquePtr<asCByteCodeImage> ByteCode = Set->TakeEmittedByteCode();

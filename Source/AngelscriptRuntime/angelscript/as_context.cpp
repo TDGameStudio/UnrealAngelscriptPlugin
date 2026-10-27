@@ -2607,6 +2607,12 @@ void asCContext::ExecuteNext()
 	// Return to the caller, and remove the arguments from the stack
 	case asBC_RET:
 		{
+			if (!m_currentFunction->dontCleanUpOnException)
+			{
+				m_regs.programPointer = l_bc; m_regs.stackPointer = l_sp; m_regs.stackFramePointer = l_fp;
+				CleanNativeValueArguments(m_currentFunction, l_fp);
+			}
+			if (m_status != asEXECUTION_ACTIVE) return;
 			// Return if this was the first function, or a nested execution
 			if( m_callStack.GetLength() == 0 ||
 				m_callStack[m_callStack.GetLength() - CALLSTACK_FRAME_SIZE] == 0 )
@@ -6040,6 +6046,30 @@ void asCContext::DetermineLiveObjects(asCArray<int> &liveObjects, asUINT stackLe
 	}
 }
 
+void asCContext::CleanNativeValueArguments(asCScriptFunction* Function, asDWORD* Arguments)
+{
+	if (!Function || !Arguments || !m_engine) return;
+	const auto ValueRegister = m_regs.valueRegister;
+	void* ObjectRegister = m_regs.objectRegister;
+	auto* ObjectType = m_regs.objectType;
+	ON_SCOPE_EXIT { m_regs.valueRegister = ValueRegister; m_regs.objectRegister = ObjectRegister; m_regs.objectType = ObjectType; };
+	int Offset = Function->objectType && !Function->IsMetadataStatic() ? AS_PTR_SIZE : 0;
+	if (Function->DoesReturnOnStack()) Offset += AS_PTR_SIZE;
+	for (asUINT Index = 0; Index < Function->parameterTypes.GetLength(); ++Index)
+	{
+		const auto& Parameter = Function->parameterTypes[Index];
+		auto* Type = CastToObjectType(Parameter.GetTypeInfo());
+		if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT)
+			&& !Parameter.IsReference() && !Parameter.IsObjectHandle())
+		{
+			auto** Address = reinterpret_cast<void**>(Arguments + Offset);
+			void* Object = *Address; *Address = nullptr;
+			if (Object) { asVmInvokeDestruct(Object, Type, m_engine); m_engine->CallFree(Object); }
+		}
+		Offset += Parameter.GetSizeOnStackDWords();
+	}
+}
+
 void asCContext::CleanArgsOnStack()
 {
 	if( !m_needToCleanupArgs )
@@ -6596,6 +6626,7 @@ bool asCContext::CleanStackFrame(bool catchException)
 	if( m_currentFunction->dontCleanUpOnException )
 		return false;
 
+	CleanNativeValueArguments(m_currentFunction, m_regs.stackFramePointer);
 	// Clean object and parameters
 	int offset = 0;
 	if( m_currentFunction->objectType )
@@ -6929,6 +6960,7 @@ int asCContext::CallGeneric(asCScriptFunction *descr, const std::shared_ptr<asSS
 	// [UE++]: A generic by-value object parameter is moved to the call stack
 	// by the compiler. Retire it after the callback, matching the native
 	// FunctionCaller cleanup path and the selected 2.38 behavior.
+	CleanNativeValueArguments(descr, m_regs.stackPointer);
 	for (asUINT n = 0; n < sysFunc->cleanArgs.GetLength(); ++n)
 	{
 		asSSystemFunctionInterface::SClean& clean =

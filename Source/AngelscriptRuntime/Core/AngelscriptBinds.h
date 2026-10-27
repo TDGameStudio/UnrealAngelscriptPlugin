@@ -68,6 +68,7 @@ struct FAngelscriptEngine;
 struct FToStringType;
 class FBlueprintEventSignatureRegistry;
 class asCDefinitions;
+class asCObjectType;
 
 using FAngelscriptBindCallback = void (*)(FAngelscriptBinds&);
 
@@ -398,6 +399,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	FBlueprintEventSignatureRegistry& GetTargetBlueprintEventSignatureRegistry() const;
 	void RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type) const;
 	void ConfigureTemplateContainerForTarget(EAngelscriptTemplateContainerKind Kind) const;
+	void SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&));
 	void RegisterTypeFinderForTarget(FAngelscriptType::FTypeFinder Finder) const;
 	void RegisterFunctionBindingForTarget(UClass* Class, const FString& Name, const FAngelscriptFunctionBinding& Binding) const;
 	void RegisterGeneratedFunctionBindingForTarget(

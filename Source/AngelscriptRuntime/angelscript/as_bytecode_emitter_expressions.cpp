@@ -570,7 +570,19 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* Call = dyn_cast<asCCallExpr>(Expr))
 	{
-		return asEmitCall(Frame, Call, OutLocal);
+		if (!asEmitCall(Frame, Call, OutLocal)) return false;
+		if (Call->GetExpressionQualType().IsReference())
+			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Call->GetExpressionType()))
+			{
+				if (!EmitLocalOperand(Frame, asBC_PshVPtr, OutLocal)
+					|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
+				const asEPrimitiveType Primitive = Builtin->GetPrimitive();
+				const asUINT Bytes = Primitive == asEPrimitiveType::Bool ? 1 : NumericStorageBytes(Primitive);
+				const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
+				OutLocal = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
+				return EmitLocalOperand(Frame, Read, OutLocal);
+			}
+		return true;
 	}
 	if (auto* Construct = dyn_cast<asCConstructExpr>(Expr))
 	{

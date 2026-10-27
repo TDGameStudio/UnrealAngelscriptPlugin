@@ -130,8 +130,22 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes_TypeInfrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.RegisterTypeForTarget(MakeShared<FIntType>());
+			Binds.RegisterTypeForTarget(MakeShared<FUIntType>());
+			Binds.RegisterTypeForTarget(MakeShared<FInt64Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FUInt64Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FInt16Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FUInt16Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FInt8Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FUInt8Type>());
+			Binds.RegisterTypeForTarget(MakeShared<FBoolType>());
+			Binds.RegisterTypeForTarget(MakeShared<FFloatType>(TEXT("float32")));
+			Binds.RegisterTypeForTarget(MakeShared<FDoubleType>(TEXT("float64")));
+			return;
+		}
+		if (Binds.IsRecording()) return;
 		FAngelscriptTypeDatabase& TypeDatabase = Binds.GetTargetTypeDatabase();
 		const UAngelscriptSettings* ConfigSettings = Binds.GetTargetEngine().ConfigSettings;
 		check(ConfigSettings != nullptr);

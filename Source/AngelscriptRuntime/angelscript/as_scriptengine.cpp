@@ -4749,7 +4749,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, asSSystemFunctionInterface *i,
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 	}
@@ -4809,7 +4809,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, asSSystemFunctionInterface *i,
 #endif
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 	}
@@ -4844,7 +4844,7 @@ bool asCScriptEngine::CallObjectMethodRetBool(void *obj, int func) const
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(bool*)gen.GetReturnPointer();
@@ -4904,7 +4904,7 @@ bool asCScriptEngine::CallObjectMethodRetBool(void *obj, int func) const
 #endif
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(bool*)gen.GetReturnPointer();
@@ -4940,7 +4940,7 @@ int asCScriptEngine::CallObjectMethodRetInt(void *obj, int func) const
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(int*)gen.GetReturnPointer();
@@ -5000,7 +5000,7 @@ int asCScriptEngine::CallObjectMethodRetInt(void *obj, int func) const
 #endif
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(int*)gen.GetReturnPointer();
@@ -5036,7 +5036,7 @@ void *asCScriptEngine::CallObjectMethodRetPtr(void *obj, int func) const
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(void**)gen.GetReturnPointer();
@@ -5096,7 +5096,7 @@ void *asCScriptEngine::CallObjectMethodRetPtr(void *obj, int func) const
 #endif
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, 0, nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 		return *(void **)gen.GetReturnPointer();
@@ -5307,7 +5307,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, void *param, asSSystemFunction
 	else if( i->callConv == ICC_GENERIC_METHOD )
 	{
 		asPWORD paramStack[] = {0, (asPWORD)param};
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, (asDWORD*)&paramStack[0]);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, (asDWORD*)&paramStack[0], nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 	}
@@ -5373,7 +5373,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, void *param, asSSystemFunction
 	else if( i->callConv == ICC_GENERIC_METHOD )
 	{
 		asPWORD paramStack[] = {0, (asPWORD)param};
-		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, (asDWORD*)&paramStack[0]);
+		asCGeneric gen(const_cast<asCScriptEngine*>(this), s, obj, (asDWORD*)&paramStack[0], nullptr, i->auxiliary);
 		void (*f)(asIScriptGeneric *) = (void (*)(asIScriptGeneric *))(i->func);
 		f(&gen);
 	}
@@ -6320,6 +6320,40 @@ void *asCScriptEngine::CreateUninitializedScriptObject(const asITypeInfo *type)
 	return obj;
 }
 
+namespace
+{
+	bool CopyFrozenNativeValue(asCScriptEngine& Engine, void* Destination, void* Source, const asCObjectType& Type)
+	{
+		for (asUINT Index = 0; Index < Type.metadataBehaviours.GetLength(); ++Index)
+		{
+			const auto& Behaviour = Type.metadataBehaviours[Index];
+			auto* Function = Behaviour.function;
+			if (Behaviour.kind != asBEHAVE_CONSTRUCT || !Function || Function->funcType != asFUNC_SYSTEM
+				|| Function->GetParamCount() != 1 || Function->parameterTypes[0].GetTypeInfo() != &Type) continue;
+			auto Interface = Engine.AcquireSystemInterface(Function);
+			if (!Interface) return false;
+#ifndef AS_NO_EXCEPTIONS
+			try
+			{
+#endif
+				Engine.CallObjectMethod(Destination, Source, Interface.get(), Function);
+#ifndef AS_NO_EXCEPTIONS
+			}
+			catch (...)
+			{
+				if (auto* Context = static_cast<asCContext*>(asGetActiveContext()); Context && Context->GetEngine() == &Engine) Context->HandleAppException();
+				return false;
+			}
+#endif
+			auto* Context = asGetActiveContext();
+			return !Context || Context->GetEngine() != &Engine || Context->GetState() != asEXECUTION_EXCEPTION;
+		}
+		if (Type.flags & asOBJ_POD) { memcpy(Destination, Source, Type.size); return true; }
+		return false;
+	}
+
+}
+
 // interface
 void *asCScriptEngine::CreateScriptObjectCopy(void *origObj, const asITypeInfo *type)
 {
@@ -6328,6 +6362,12 @@ void *asCScriptEngine::CreateScriptObjectCopy(void *origObj, const asITypeInfo *
 	void *newObj = 0;
 
 	const asCObjectType *ot = static_cast<const asCObjectType*>(type);
+	if ((ot->flags & asOBJ_VALUE) && !(ot->flags & asOBJ_SCRIPT_OBJECT) && ot->GetDefinitions() && ot->GetDefinitions()->IsFrozen())
+	{
+		newObj = AllocScriptObject(ot);
+		if (!newObj || !CopyFrozenNativeValue(*this, newObj, origObj, *ot)) { CallFree(newObj); return nullptr; }
+		return newObj;
+	}
 	// TODO: runtime optimize: Should call copy factory for ref types too
 	if( ot->beh.copyconstruct )
 	{
@@ -6371,6 +6411,12 @@ void asCScriptEngine::ConstructScriptObjectCopy(void *mem, void *obj, asCObjectT
 
 	// This function is only meant to be used for value types
 	asASSERT( type->flags & asOBJ_VALUE );
+	if (!(type->flags & asOBJ_SCRIPT_OBJECT) && type->GetDefinitions() && type->GetDefinitions()->IsFrozen())
+	{
+		if (!CopyFrozenNativeValue(*this, mem, obj, *type))
+			if (auto* Context = asGetActiveContext(); Context && Context->GetEngine() == this) Context->SetException("Native value has no usable frozen copy constructor.");
+		return;
+	}
 
 	// Call the copy constructor if available, else call the default constructor followed by the opAssign
 	int funcIndex = type->beh.copyconstruct;
@@ -6400,6 +6446,23 @@ int asCScriptEngine::AssignScriptObject(void *dstObj, void *srcObj, const asITyp
 	// If value assign for ref types has been disabled, then don't do anything if the type is a ref type
 	if( ep.disallowValueAssignForRefType && (objType->flags & asOBJ_REF) && !(objType->flags & asOBJ_SCOPED) )
 		return asNOT_SUPPORTED;
+
+	if ((objType->flags & asOBJ_VALUE) && !(objType->flags & asOBJ_SCRIPT_OBJECT) && objType->GetDefinitions() && objType->GetDefinitions()->IsFrozen())
+	{
+		if (dstObj == srcObj) return asSUCCESS;
+		for (asUINT Index = 0; Index < objType->metadataMethods.GetLength(); ++Index)
+		{
+			auto* Method = objType->metadataMethods[Index];
+			if (!Method || Method->name != "opAssign" || Method->GetParamCount() != 1 || Method->parameterTypes[0].GetTypeInfo() != objType) continue;
+			auto Interface = AcquireSystemInterface(Method);
+			if (!Interface) return asERROR;
+			CallObjectMethod(dstObj, srcObj, Interface.get(), Method);
+			auto* Context = asGetActiveContext();
+			return Context && Context->GetEngine() == this && Context->GetState() == asEXECUTION_EXCEPTION ? asERROR : asSUCCESS;
+		}
+		if (!(objType->flags & asOBJ_POD)) return asNOT_SUPPORTED;
+		memcpy(dstObj, srcObj, objType->size); return asSUCCESS;
+	}
 
 	// Must not copy if the opAssign is not available and the object is not a POD object
 	if( objType->beh.copy )

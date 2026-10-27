@@ -184,8 +184,10 @@ bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int
 	{
 		if (!(Type->flags & asOBJ_POD) || Type->size > 32767) return false;
 		asSByteCodeOperand Size; Size.Kind = asEByteCodeOperandKind::ImmediateS16; Size.Immediate = Type->size;
-		return Frame.Builder->Emit(asBC_COPY, MakeArrayView(&Size, 1)) == asEByteCodeImageStatus::Succeeded
-			&& Frame.Builder->Emit(asBC_PopPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
+		const asUINT CopyInstruction = Frame.Builder->GetInstructionCount();
+		if (Frame.Builder->Emit(asBC_COPY, MakeArrayView(&Size, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+		if (bConstruct) Frame.ConstructionSites.Add(Destination, CopyInstruction);
+		return Frame.Builder->Emit(asBC_PopPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
 	}
 	asUINT Slot = 0;
 	if (Frame.Builder->AddFunctionRequirement(*Operation, Slot) != asEByteCodeImageStatus::Succeeded) return false;

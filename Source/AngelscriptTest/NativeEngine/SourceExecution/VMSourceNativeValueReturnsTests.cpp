@@ -6,7 +6,7 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
-	struct FReturnValueCounters { int32 Constructed = 0; int32 Destroyed = 0; int32 Alive = 0; };
+	struct FReturnValueCounters { int32 Constructed = 0; int32 Destroyed = 0; int32 Alive = 0; bool bFailDestroy = false; };
 	struct FTrackedReturnValue { int32 Value = 0; };
 	thread_local FReturnValueCounters* GReturnValueCounters = nullptr;
 	void ConstructReturnValue(asIScriptGeneric* Call)
@@ -23,6 +23,7 @@ namespace
 	{
 		static_cast<FTrackedReturnValue*>(Call->GetObject())->~FTrackedReturnValue();
 		++GReturnValueCounters->Destroyed; --GReturnValueCounters->Alive;
+		if (GReturnValueCounters->bFailDestroy) if (auto* Context = asGetActiveContext()) Context->SetException("argument-destructor-failed");
 	}
 	void AssignReturnValue(asIScriptGeneric* Call)
 	{
@@ -32,6 +33,7 @@ namespace
 	{
 		Call->SetReturnDWord(static_cast<FTrackedReturnValue*>(Call->GetObject())->Value);
 	}
+	void ReadNativeArgument(asIScriptGeneric* Call) { Call->SetReturnDWord(static_cast<FTrackedReturnValue*>(Call->GetArgObject(0))->Value); }
 	void FailReturnValue(asIScriptGeneric*) { asGetActiveContext()->SetException("return-before-construction"); }
 
 	struct FNativeValueReturnHost
@@ -63,7 +65,10 @@ namespace
 				Fixture.Set->Primitive(ttVoid), MakeArrayView(&Source, 1), Value);
 			asCScriptFunction* Read = Fixture.DefineFunction(TEXT("Read"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttInt), {}, Value);
 			asCScriptFunction* Fail = Fixture.DefineFunction(TEXT("Fail"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttVoid), {});
-			if (!Default || !Copy || !Destroy || !Assign || !Read || !Fail) return false;
+			asSDefinitionParameter Argument; Argument.Name = "Value"; Argument.Type = asCDataType::CreateType(Value, false);
+			auto* ReadNative = Fixture.DefineFunction(TEXT("ReadNative"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttInt), MakeArrayView(&Argument, 1));
+			if (!Default || !Copy || !Destroy || !Assign || !Read || !Fail || !ReadNative
+				|| Fixture.Set->BindNativeFunction(*ReadNative, asFUNCTION(ReadNativeArgument), asCALL_GENERIC) != asEDefinitionResult::Succeeded) return false;
 			if (Fixture.Set->AddBehaviour(*Value, asBEHAVE_CONSTRUCT, *Default) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->AddBehaviour(*Value, asBEHAVE_CONSTRUCT, *Copy) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->AddBehaviour(*Value, asBEHAVE_DESTRUCT, *Destroy) != asEDefinitionResult::Succeeded) return false;
@@ -112,6 +117,114 @@ namespace
 TEST_CLASS_WITH_FLAGS(VMSourceNativeValueReturns, "Angelscript.UnitTest.NativeEngine.SourceExecution",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	void VerifyNativeArgument(bool bThrow, bool bCapi, bool bRoundTrip, bool bFailArgument = false, bool bNativeCall = false, bool bFailDestroy = false)
+	{
+		FReturnValueCounters Counts; Counts.bFailDestroy = bFailDestroy; TGuardValue<FReturnValueCounters*> Guard(GReturnValueCounters, &Counts);
+		FNativeValueReturnHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FNativeEngineOwner Engine;
+		const FString Source = bFailArgument
+			? TEXT("int Left() { Fail(); return 0; } int Take(int First, NativeValue Value) { return Value.Read(); } int Run(const NativeValue& Source) { return Take(Left(), Source); }")
+			: bNativeCall ? TEXT("int Take(NativeValue Value) { return Value.Read(); } int Run(const NativeValue& Source) { return ReadNative(Source); }")
+			: FString(TEXT("int Take(NativeValue Value) { "))
+				+ (bThrow ? TEXT("Fail(); ") : TEXT(""))
+				+ TEXT("return Value.Read(); } int Run(const NativeValue& Source) { return Take(Source); }");
+		FSourceExecutionInput Input(Source, Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options);
+		ASSERT_THAT(IsTrue(Builder.RunThrough(), *DescribeBuilderFailure(Builder)));
+		auto* Take = FindSourceFunction(Builder, "Take");
+		auto* Run = FindSourceFunction(Builder, "Run");
+		ASSERT_THAT(IsNotNull(Take)); ASSERT_THAT(IsNotNull(Run));
+		auto Emitted = EmitFromSession(Builder);
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Emitted.Status));
+		ASSERT_THAT(IsTrue(bool(Emitted.Image)));
+		if (!bCapi)
+		{
+			// Guard execution until emission supplies an owned argument. Borrowed stack storage must never reach callee cleanup.
+			int32 Copies = 0;
+			for (const auto& Function : Emitted.Image->Functions)
+				for (const auto& Instruction : Function.Instructions)
+					for (const auto& Operand : Instruction.Operands)
+						if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot)
+						{
+							const auto& Requirement = Emitted.Image->Requirements[Operand.Slot];
+							if ((Requirement.CallableTraits & 32u) && Requirement.OwnerKey == Host.Value->GetStableKey()
+								&& Requirement.Parameters.Num() == 1) ++Copies;
+						}
+			ASSERT_THAT(AreEqual(1, Copies, TEXT("A native by-value argument requires an owned copy before the call.")));
+		}
+		TUniquePtr<asCByteCodeImage> Image = MoveTemp(Emitted.Image);
+		if (bRoundTrip)
+		{
+			TArray<uint8> Bytes; TUniquePtr<asCByteCodeImage> Decoded;
+			ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Encode(*Image, Bytes)));
+			ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Decode(Bytes, Decoded)));
+			Image = MoveTemp(Decoded);
+		}
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Engine.Ptr->InjectDefinitions(*Host.Graph)));
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, Builder)));
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded, asLinkByteCodeImage(*Engine.Ptr, *Image, Snapshot)));
+		FTrackedReturnValue Value{73};
+		void* OwnedCopy = nullptr;
+		asIScriptContext* Context = Engine.Ptr->CreateContext();
+		ON_SCOPE_EXIT { Context->Release(); Snapshot->Release(); if (OwnedCopy) Engine.Ptr->ReleaseScriptObject(OwnedCopy, Host.Value); };
+		ASSERT_THAT(AreEqual(0, Context->Prepare(bCapi ? Take : Run)));
+		if (bCapi)
+		{
+			OwnedCopy = Engine.Ptr->CreateScriptObjectCopy(&Value, Host.Value);
+			ASSERT_THAT(IsNotNull(OwnedCopy));
+			ASSERT_THAT(IsTrue(OwnedCopy != &Value));
+			ASSERT_THAT(AreEqual(0, Context->SetArgObject(0, OwnedCopy)));
+			OwnedCopy = nullptr;
+		}
+		else ASSERT_THAT(AreEqual(0, Context->SetArgAddress(0, &Value)));
+		const int32 Result = Context->Execute();
+		ASSERT_THAT(AreEqual(bThrow || bFailDestroy ? asEXECUTION_EXCEPTION : asEXECUTION_FINISHED, Result));
+		if (!bThrow && !bFailDestroy) ASSERT_THAT(AreEqual(73, static_cast<int32>(Context->GetReturnDWord())));
+		if (bFailDestroy) ASSERT_THAT(IsTrue(FString(UTF8_TO_TCHAR(Context->GetExceptionString())).Contains(TEXT("argument-destructor-failed"))));
+		ASSERT_THAT(AreEqual(73, Value.Value));
+		ASSERT_THAT(AreEqual(1, Counts.Constructed));
+		if (!bThrow) ASSERT_THAT(AreEqual(1, Counts.Destroyed));
+		ASSERT_THAT(AreEqual(0, Context->Unprepare()));
+		ASSERT_THAT(AreEqual(1, Counts.Destroyed)); ASSERT_THAT(AreEqual(0, Counts.Alive));
+	}
+	TEST_METHOD(ContextOwnsExplicitlyCopiedFrozenNativeArguments) { VerifyNativeArgument(false, true, false); }
+	TEST_METHOD(NestedNativeValueArgumentsCopyAndDestroyOnce) { VerifyNativeArgument(false, false, false); }
+	TEST_METHOD(NativeValueArgumentExceptionsReleaseTheOwnedCopy) { VerifyNativeArgument(true, false, false); }
+	TEST_METHOD(SerializedNativeValueArgumentsKeepTheirOwnership) { VerifyNativeArgument(false, false, true); }
+
+	TEST_METHOD(FailedLaterArgumentReleasesTheUnsentCopy) { VerifyNativeArgument(true, false, false, true); }
+	TEST_METHOD(GenericNativeValueArgumentsDestroyTheirCopyAfterTheCallback) { VerifyNativeArgument(false, false, false, false, true); }
+	TEST_METHOD(AWrongArgumentAllocationTypeCannotPublishExecutableCode)
+	{
+		FReturnValueCounters Counts; TGuardValue<FReturnValueCounters*> Guard(GReturnValueCounters, &Counts);
+		FNativeValueReturnHost Host; ASSERT_THAT(IsTrue(Host.Initialize())); FNativeEngineOwner Engine;
+		FSourceExecutionInput Input(TEXT("int Take(NativeValue Value) { return Value.Read(); } int OtherTake(OtherValue Value) { return 0; } int Run(const NativeValue& Source) { return Take(Source); }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options); ASSERT_THAT(IsTrue(Builder.RunThrough(), *DescribeBuilderFailure(Builder)));
+		auto* Take = FindSourceFunction(Builder, "Take"); auto* Other = FindSourceFunction(Builder, "OtherTake"); auto* Run = FindSourceFunction(Builder, "Run");
+		ASSERT_THAT(IsNotNull(Take)); ASSERT_THAT(IsNotNull(Other)); ASSERT_THAT(IsNotNull(Run));
+		auto Emitted = EmitFromSession(Builder); ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Emitted.Status)); ASSERT_THAT(IsTrue(bool(Emitted.Image)));
+		asUINT OtherSlot = MAX_uint32;
+		for (int32 Index = 0; Index < Emitted.Image->Requirements.Num(); ++Index) if (Emitted.Image->Requirements[Index].Key == Other->GetStableKey()) OtherSlot = Index;
+		ASSERT_THAT(AreNotEqual(MAX_uint32, OtherSlot)); bool bChanged = false;
+		for (auto& Function : Emitted.Image->Functions)
+			if (Function.FunctionKey == Run->GetStableKey())
+				for (auto& Instruction : Function.Instructions)
+					for (auto& Operand : Instruction.Operands)
+						if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot && Emitted.Image->Requirements[Operand.Slot].Key == Take->GetStableKey()) { Operand.Slot = OtherSlot; bChanged = true; }
+		ASSERT_THAT(IsTrue(bChanged));
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Engine.Ptr->InjectDefinitions(*Host.Graph)));
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, Builder)));
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::SchemaMismatch, asLinkByteCodeImage(*Engine.Ptr, *Emitted.Image, Snapshot)));
+		ASSERT_THAT(IsNull(Snapshot)); ASSERT_THAT(IsNull(Engine.Ptr->FindPublishedExecutable(Run->GetStableKey())));
+		ASSERT_THAT(AreEqual(0, Counts.Constructed)); ASSERT_THAT(AreEqual(0, Counts.Destroyed));
+	}
+
+	TEST_METHOD(NestedArgumentDestructorExceptionStopsTheCaller) { VerifyNativeArgument(false, false, false, false, false, true); }
+	TEST_METHOD(RootArgumentDestructorExceptionIsNotLost) { VerifyNativeArgument(false, true, false, false, false, true); }
+	TEST_METHOD(GenericArgumentDestructorExceptionCleansTheCopyOnce) { VerifyNativeArgument(false, false, false, false, true, true); }
+
 	void VerifyOwnedReturn(bool bRoundTrip)
 	{
 		FReturnValueCounters Counts; TGuardValue<FReturnValueCounters*> Guard(GReturnValueCounters, &Counts);

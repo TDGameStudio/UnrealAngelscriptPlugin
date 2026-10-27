@@ -5,6 +5,7 @@
 #include "frontend/Sema/as_list_initializer.h"
 #include "frontend/Sema/as_external_semantics.h"
 #include <memory>
+#include "as_definitions.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -27,6 +28,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 			FString StableScope, TSharedRef<asCTypeContext, ESPMode::ThreadSafe> TypeContext);
 		bool CollectSource(asCPreprocessor& Preprocessor, const asSDirectiveProcessResult& Input, FString LogicalSourceKey);
 		bool AddExternalDefinitions(asCDefinitions* Set);
+		TArray<asCDefinitions*> GetExternalDefinitionDependencies() const;
+		bool RetainNativeTemplateDependencies(asCDefinitions& Definitions) const;
 		asCQualType ResolveTypeSyntax(const asSTypeSyntax& Syntax, const asCDecl& Scope);
 		bool ResolveListInitializer(asCQualType Type, asSListInitialization& Out);
 		asCRecordDecl* FindRecordDeclaration(const asSStableKey& Identity) const;
@@ -64,6 +67,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		void BindFrozenDefinitions(const asCDefinitions* Set);
 
 	private:
+		bool ImportExternalDefinitions(asCDefinitions* Set);
+		bool EnsureNativeTemplateInstance(const asCGenericType& Generic);
 		bool ResolveConstantDeclarations();
 		bool ResolveInferredDeclarations();
 		bool ResolveAccessPolicies();
@@ -93,7 +98,11 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<asSStableKey, asCNamedDecl*> NominalDeclarations;
 		TMap<FString, asCType*> ExternalTypes;
 		TArray<asCDefinitions*> ExternalDefinitions;
-		TMap<FString, TArray<asSExternalCallable>> ExternalCallables;
+		TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
+		// Keep prior immutable views alive while another body imports a new closed instance.
+		TArray<TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallableStorage;
+		TArray<asCDefinitionGraphLease> GeneratedExternalDefinitions;
+		mutable std::mutex ExternalDefinitionsMutex;
 		TMap<asSStableKey, asCObjectType*> ExternalObjects;
 		TMap<asSStableKey, TMap<FString, asSExternalProperty>> ExternalProperties;
 		TArray<FString> StableProjection;

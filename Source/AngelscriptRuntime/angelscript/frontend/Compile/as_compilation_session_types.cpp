@@ -38,6 +38,84 @@ namespace
 		return Context.GetFunctionType(Return, MoveTemp(Types), Key, MoveTemp(Modes));
 	}
 }
+TArray<asCDefinitions*> asCCompilationSession::GetExternalDefinitionDependencies() const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	return ExternalDefinitions;
+}
+
+bool asCCompilationSession::RetainNativeTemplateDependencies(asCDefinitions& Definitions) const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	for (const auto& Graph : GeneratedExternalDefinitions)
+		if (Definitions.RetainNativeResource(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(Graph)) != asEDefinitionResult::Succeeded) return false;
+	return true;
+}
+
+bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& Generic)
+{
+	if (Phase == asECompilationPhase::BodiesAnalyzed || Phase == asECompilationPhase::ASTVerified || Phase == asECompilationPhase::Failed) return true;
+	const auto* Nominal = dyn_cast<asCNominalType>(Generic.GetTemplateType());
+	if (!Nominal) return true;
+	auto Find = [&](const asSStableKey& Key) -> asCTypeInfo*
+	{
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		for (asCDefinitions* Set : ExternalDefinitions)
+			if (asCTypeInfo* Info = Set->FindType(Key)) return Info;
+		return nullptr;
+	};
+	if (Find(Generic.GetStableIdentity())) return true;
+	asCObjectType* Template = CastToObjectType(Find(Nominal->GetDeclarationIdentity()));
+	if (!Template || !Template->GetDefinitions()->HasNativeTemplateFactory(*Template)) return true;
+	TArray<asCDataType> Arguments;
+	for (const asCQualType& Argument : Generic.GetArguments())
+	{
+		asCDataType Type;
+		if (const auto* Builtin = dyn_cast<asCBuiltinType>(Argument.GetType()))
+		{
+			eTokenType Token = ttUnrecognizedToken;
+			switch (Builtin->GetPrimitive())
+			{
+			case asEPrimitiveType::Bool: Token = ttBool; break;
+			case asEPrimitiveType::Int8: Token = ttInt8; break;
+			case asEPrimitiveType::Int16: Token = ttInt16; break;
+			case asEPrimitiveType::Int32: Token = ttInt; break;
+			case asEPrimitiveType::Int64: Token = ttInt64; break;
+			case asEPrimitiveType::UInt8: Token = ttUInt8; break;
+			case asEPrimitiveType::UInt16: Token = ttUInt16; break;
+			case asEPrimitiveType::UInt32: Token = ttUInt; break;
+			case asEPrimitiveType::UInt64: Token = ttUInt64; break;
+			case asEPrimitiveType::Float32: Token = ttFloat32; break;
+			case asEPrimitiveType::Float64: Token = ttFloat64; break;
+			default: return true;
+			}
+			Type = Template->GetDefinitions()->Primitive(Token);
+		}
+		else
+		{
+			const auto* Decl = dyn_cast<asCNominalType>(Argument.GetType());
+			const asSStableKey Key = Decl ? Decl->GetDeclarationIdentity() : Argument.GetType()->GetStableIdentity();
+			asCTypeInfo* Info = Find(Key);
+			// Current-source records acquire metadata later, at the definition barrier.
+			if (!Info) return true;
+			Type = asCDataType::CreateType(Info, false);
+		}
+		if (Argument.IsHandle() && Type.MakeHandle(true, true) < 0) return false;
+		if (Argument.IsConst()) { if (Type.IsObjectHandle()) Type.MakeHandleToConst(true); else Type.MakeReadOnly(true); }
+		if (Argument.IsReference()) Type.MakeReference(true);
+		Type.SetMetadataNullable(Argument.IsNullable());
+		Arguments.Add(Type);
+	}
+	asCDefinitionGraphLease Graph;
+	if (Template->GetDefinitions()->MaterializeNativeTemplate(*Template, Generic.GetStableIdentity(), Arguments, Graph)
+		!= asEDefinitionResult::Succeeded || !Graph) return false;
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	if (ExternalDefinitions.Contains(Graph.Get())) return true;
+	if (!ImportExternalDefinitions(Graph.Get())) return false;
+	GeneratedExternalDefinitions.Add(MoveTemp(Graph));
+	return true;
+}
+
 void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 	{
 		FrozenDefinitions = Set;
@@ -45,7 +123,14 @@ void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 
 bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 	{
-		if (Phase != asECompilationPhase::Collecting || !Set) return false;
+		if (Phase != asECompilationPhase::Collecting) return false;
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		return ImportExternalDefinitions(Set);
+	}
+
+bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
+	{
+		if (!Set) return false;
 		if (ExternalDefinitions.Contains(Set)) return true;
 		TArray<asCDefinitions*> Closure;
 		TSet<const asCDefinitions*> Visited;
@@ -149,13 +234,21 @@ bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 		ExternalTypes.Append(Added);
 		ExternalDefinitions.Append(Closure);
 		for (auto& Pair : Callables)
-			ExternalCallables.FindOrAdd(Pair.Key).Append(MoveTemp(Pair.Value));
+		{
+			TArray<asSExternalCallable> Combined;
+			if (const auto* Existing = ExternalCallables.Find(Pair.Key)) Combined.Append(**Existing);
+			Combined.Append(MoveTemp(Pair.Value));
+			auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
+			ExternalCallables.Add(Pair.Key, Storage);
+			ExternalCallableStorage.Add(MoveTemp(Storage));
+		}
 		return true;
 	}
 
 	TConstArrayView<asSExternalCallable> asCCompilationSession::FindExternalCallables(const FString& Name) const
 	{
-		if (const TArray<asSExternalCallable>* Found = ExternalCallables.Find(Name)) return MakeArrayView(*Found);
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		if (const auto* Found = ExternalCallables.Find(Name)) return MakeArrayView(**Found);
 		return {};
 	}
 
@@ -230,7 +323,13 @@ bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 				if (OutReason && OutReason->IsEmpty()) *OutReason = TEXT("unresolved-type");
 				return nullptr;
 			}
-			return Context.GetGenericType(Template, MoveTemp(ActualArguments), Key);
+			asCGenericType* Generic = Context.GetGenericType(Template, MoveTemp(ActualArguments), Key);
+			if (!Generic || !EnsureNativeTemplateInstance(*Generic))
+			{
+				if (OutReason && OutReason->IsEmpty()) *OutReason = TEXT("native-template-instantiation-failed");
+				return nullptr;
+			}
+			return Generic;
 		};
 		if (!Arguments.IsEmpty()) Type = Instantiate(Type, MoveTemp(Arguments));
 		else if (const auto* Nominal = dyn_cast<asCNominalType>(Type))

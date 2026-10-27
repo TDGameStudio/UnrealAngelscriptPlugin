@@ -57,6 +57,16 @@ namespace DelegateBindingTests
 TEST_CLASS_WITH_FLAGS(DelegateBinding, "Angelscript.UnitTest.NativeEngine.Sema",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	TEST_METHOD(OrdinaryMethodsDoNotCaptureBareDelegateTargets)
+	{
+		DelegateBindingTests::FSessionRun Run({{TEXT("OrdinaryMemberCalls.as"), TEXT(
+			"class Item { int Add(int Value) { return Value; } int Bind(int Value) { return Value; } int Create(int Value) { return Value; } }\n"
+			"int Run(Item@ Object, int Value) { return Object.Add(Value) + Object.Bind(Value) + Object.Create(Value); }\n")}});
+		ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
+		ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1), *Run.Session->SerializeStableBodyDiagnostics()));
+		ASSERT_THAT(IsTrue(Run.Session->VerifyAST(), *Run.Session->GetVerificationError()));
+	}
+
 	TEST_METHOD(BindIntOverload)
 	{
 		DelegateBindingTests::FSessionRun Run({{TEXT("BindInt.as"), TEXT(

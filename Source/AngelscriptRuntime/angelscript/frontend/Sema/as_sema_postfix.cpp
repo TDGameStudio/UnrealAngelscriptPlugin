@@ -239,6 +239,7 @@ namespace asPostfixSema
 		if (!Actual) return false;
 		if (asCTypeInfo* Info = Formal.GetTypeInfo())
 		{
+			if (const auto* Generic = dyn_cast<asCGenericType>(Actual)) return Generic->GetStableIdentity() == Info->GetStableKey();
 			const auto* Nominal = dyn_cast<asCNominalType>(Actual);
 			return Nominal && Nominal->GetDeclarationIdentity() == Info->GetStableKey();
 		}
@@ -258,30 +259,16 @@ namespace asPostfixSema
 
 	asCQualType QualTypeFromHost(asCASTContext& Context, const asCDataType& Type)
 	{
-		asCQualType Result;
-		const asETypeQualifiers Qualifiers = QualifiersFromHost(Type);
-		if (asCTypeInfo* Info = Type.GetTypeInfo())
-		{
-			asSStableTypeUseDescriptor Use;
-			Use.Kind = asETypeUseKind::Nominal;
-			Use.Declaration = Info->GetStableKey();
-			asSStableKey Key;
-			if (Context.GetTypeContext()->GetIdentityRegistry().InternTypeUse(Use, Key) != asETypeIdentityStatus::Succeeded) return {};
-			asCQualType::TryCreate(Context.GetNominalType(Use.Declaration, Key), Qualifiers, Result);
-			return Result;
-		}
-		const asEPrimitiveType Primitive = PrimitiveFromToken(Type.GetTokenType());
-		if (Primitive == asEPrimitiveType::Invalid) return {};
-		asCQualType::TryCreate(Context.GetBuiltinType(Primitive), Qualifiers, Result);
-		return Result;
+		return asCallAssessment::QualTypeFromHost(Context, Type);
 	}
 
 	const asSExternalCallable* asCSema::ResolveExternalCall(TConstArrayView<asSExternalCallable> Candidates,
 		TConstArrayView<asSParsedCallArgument> Arguments, TArray<asCExpr*>& OutArguments,
-		TArray<int32>& OutOrdinals, asCSourceRange Range)
+		TArray<int32>& OutOrdinals, asCSourceRange Range, bool bPreferNonConstOnTie)
 	{
 		asSCallAssessmentRequest Request;
 		Request.HostCandidates.Append(Candidates.GetData(), Candidates.Num());
+		Request.bPreferNonConstOnTie = bPreferNonConstOnTie;
 		Request.Range = Range;
 		Request.Mode = asECallAssessmentMode::Complete;
 		for (const asSParsedCallArgument& Argument : Arguments)
@@ -326,7 +313,9 @@ namespace asPostfixSema
 			{
 				return nullptr;
 			}
-			asCExpr* Value = ConvertTo(Argument, QualTypeFromHost(Context, Best->Function->parameterTypes[Index]));
+			asCQualType Target = QualTypeFromHost(Context, Best->Function->parameterTypes[Index]);
+			if (Flags == asTM_INREF) Target = asPostfixSema::ValueType(Target);
+			asCExpr* Value = ConvertTo(Argument, Target);
 			if (!Value) return nullptr;
 			OutArguments.Add(Value);
 		}
@@ -540,6 +529,13 @@ namespace asPostfixSema
 			Selected = Function;
 		}
 		return Selected;
+	}
+
+	bool asCSema::UsesBareCallableTarget(asCExpr* Receiver, const FString& Name) const
+	{
+		if (!CallableDeclFromExpr(Receiver, NominalDeclLookup)) return false;
+		return Name == TEXT("Bind") || Name == TEXT("Add") || Name == TEXT("Create")
+			|| Name == TEXT("BindDynamic") || Name == TEXT("AddDynamic") || Name == TEXT("BindUFunction");
 	}
 
 	asCExpr* asCSema::ActOnMemberCall(asCExpr* Base, FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange NameRange, asCSourceRange Range)
@@ -774,28 +770,8 @@ namespace asPostfixSema
 		asCFunctionDecl* Function = ResolveCall(Candidates, Arguments, Converted, Ordinals, Range, Base && !Base->IsReadOnly());
 		if (!Function)
 			if (asCExpr* MixinCall = TryActOnMixinCall(Base, Name, Arguments, Range)) return MixinCall;
-		if (!Function && Base && ExternalCallableLookup)
-		{
-			if (const auto* Nominal = dyn_cast<asCNominalType>(Base->GetExpressionType()))
-			{
-				asSNominalTypeDescriptor Descriptor;
-				FString Qualified = Name;
-				if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor)
-					== asETypeIdentityStatus::Succeeded)
-					Qualified = Descriptor.Name + TEXT("::") + Name;
-				TArray<asSExternalCallable> HostCandidates;
-				for (const asSExternalCallable& Candidate : ExternalCallableLookup(Qualified))
-				{
-					if (Candidate.OwnerKey != Nominal->GetDeclarationIdentity()) continue;
-					if (Base->IsReadOnly() && !Candidate.bConstMethod) continue;
-					HostCandidates.Add(Candidate);
-				}
-				TArray<asCExpr*> HostConverted;
-				TArray<int32> HostOrdinals;
-				if (const asSExternalCallable* Host = ResolveExternalCall(HostCandidates, Arguments, HostConverted, HostOrdinals, Range))
-					return ActOnExternalCall(*Host, MoveTemp(HostConverted), MoveTemp(HostOrdinals), Range, Base, NameRange);
-			}
-		}
+		if (!Function)
+			if (asCExpr* External = TryActOnExternalMemberCall(Base, Name, Arguments, Range, NameRange)) return External;
 		if (!Function) return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member-call:%s"), *Name));
 		auto* Callee = Context.Create<asCMemberExpr>(Base, Function, NameRange, Range);
 		Callee->SetExpressionSemantics(Function->GetResolvedSignature(), asEValueCategory::PRValue);
@@ -805,6 +781,33 @@ namespace asPostfixSema
 		const asCQualType Return = Function->GetResolvedSignature()->GetReturnType();
 		Call->SetExpressionQualType(Return, Return.IsReference() ? asEValueCategory::LValue : asEValueCategory::PRValue);
 		return Call;
+	}
+
+	asCExpr* asCSema::TryActOnExternalMemberCall(asCExpr* Base, const FString& Name,
+		TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range, asCSourceRange MemberRange)
+	{
+		if (!Base || !ExternalCallableLookup) return nullptr;
+		const asCType* Type = Base->GetExpressionType();
+		asSStableKey Owner;
+		if (const auto* Generic = dyn_cast<asCGenericType>(Type))
+		{
+			Owner = Generic->GetStableIdentity();
+			Type = Generic->GetTemplateType();
+		}
+		const auto* Nominal = dyn_cast<asCNominalType>(Type);
+		if (!Nominal) return nullptr;
+		if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
+		asSNominalTypeDescriptor Descriptor;
+		if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor)
+			!= asETypeIdentityStatus::Succeeded) return nullptr;
+		TArray<asSExternalCallable> Candidates;
+		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
+			if (Candidate.OwnerKey == Owner && (!Base->IsReadOnly() || Candidate.bConstMethod)) Candidates.Add(Candidate);
+		TArray<asCExpr*> Converted;
+		TArray<int32> Ordinals;
+		if (const auto* Selected = ResolveExternalCall(Candidates, Arguments, Converted, Ordinals, Range, !Base->IsReadOnly()))
+			return ActOnExternalCall(*Selected, MoveTemp(Converted), MoveTemp(Ordinals), Range, Base, MemberRange);
+		return nullptr;
 	}
 
 	asCExpr* asCSema::TryActOnMixinCall(asCExpr* Base, const FString& Name, TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range)
@@ -894,7 +897,11 @@ namespace asPostfixSema
 			TArray<asCExpr*> Converted;
 			TArray<int32> Ordinals;
 			Operator = ResolveCall(Candidates, Parsed, Converted, Ordinals, Range, !Base->IsReadOnly());
-			if (!Operator) return ActOnRecoveryExpression(Range, TEXT("unresolved-index-operator"));
+			if (!Operator)
+			{
+				if (asCExpr* External = TryActOnExternalMemberCall(Base, TEXT("opIndex"), Parsed, Range, Range)) return External;
+				return ActOnRecoveryExpression(Range, TEXT("unresolved-index-operator"));
+			}
 			Element = Operator->GetResolvedSignature()->GetReturnType();
 			Arguments = MoveTemp(Converted);
 		}

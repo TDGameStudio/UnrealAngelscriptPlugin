@@ -12,6 +12,8 @@ class asCDecl;
 class asCExpr;
 class asCFunctionDecl;
 class asCFunctionType;
+class asCDataType;
+namespace asCallAssessment { asCQualType QualTypeFromHost(asCASTContext& Context, const asCDataType& Type); }
 
 enum class asECallAssessmentMode : uint8
 {

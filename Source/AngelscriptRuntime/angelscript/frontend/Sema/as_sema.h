@@ -87,6 +87,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCNullPtrLiteral* ActOnNullLiteral(asCSourceRange Range);
 		bool FinishExpressionStatement(asCExpr* Expression);
 		asCExpr* ActOnMember(asCExpr* Base, FString Name, asCSourceRange NameRange, asCSourceRange Range);
+		bool UsesBareCallableTarget(asCExpr* Receiver, const FString& Name) const;
 		asCExpr* ActOnMemberCall(asCExpr* Base, FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange NameRange, asCSourceRange Range);
 		asCExpr* ActOnSubscript(asCExpr* Base, TArray<asCExpr*> Arguments, asCSourceRange Range);
 		asCExpr* ActOnExplicitCast(asSTypeSyntax TypeSyntax, asCExpr* Operand, asCSourceRange Range);
@@ -197,9 +198,11 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			bool bPreferNonConstOnTie = false);
 		const asSExternalCallable* ResolveExternalCall(TConstArrayView<asSExternalCallable> Candidates,
 			TConstArrayView<asSParsedCallArgument> Arguments, TArray<asCExpr*>& OutArguments,
-			TArray<int32>& OutOrdinals, asCSourceRange Range);
+			TArray<int32>& OutOrdinals, asCSourceRange Range, bool bPreferNonConstOnTie = false);
 		asCExpr* ActOnExternalCall(const asSExternalCallable& Callable, TArray<asCExpr*> Converted,
 			TArray<int32> Ordinals, asCSourceRange Range, asCExpr* Receiver = nullptr, asCSourceRange MemberRange = {});
+		asCExpr* TryActOnExternalMemberCall(asCExpr* Base, const FString& Name,
+			TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range, asCSourceRange MemberRange);
 		asCASTContext& Context;
 		asCDiagnosticsEngine& Diagnostics;
 		FString StableScope;
