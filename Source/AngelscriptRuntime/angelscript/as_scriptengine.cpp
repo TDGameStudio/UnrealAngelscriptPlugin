@@ -5841,18 +5841,14 @@ void asCScriptEngine::ForwardGCReleaseReferences(void *ref, asITypeInfo *type)
 
 int asCScriptEngine::GetTypeIdFromDataType(const asCDataType &dtIn) const
 {
-	if (dtIn.GetTypeInfo() && dtIn.GetTypeInfo()->GetDefinitions() && !dtIn.GetTypeInfo()->engine)
+	if (dtIn.GetTypeInfo() && dtIn.GetTypeInfo()->GetDefinitions())
 	{
 		std::lock_guard<std::mutex> Lock(registrationMutex);
 		auto* Type = dtIn.GetTypeInfo();
-		if (typesByKey.FindRef(Type->GetStableKey()) == Type)
-		{
-			const int BoundId = Type->GetDefinitions()->GetBoundDataTypeId(dtIn);
-			if (BoundId >= 0)
-			{
-				return BoundId;
-			}
-		}
+		// Immutable graph declarations acquire numeric views only by explicit
+		// registration in this receiving Engine, including shared Host types.
+		if (typesByKey.FindRef(Type->GetStableKey()) != Type) return -1;
+		return Type->GetDefinitions()->GetBoundDataTypeId(dtIn);
 	}
 	if( dtIn.IsNullHandle() ) return asTYPEID_VOID;
 
