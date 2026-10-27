@@ -2286,9 +2286,9 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 			return false;
 		}
 		for (const auto& ClassDesc : Module->Classes)
-			if (const auto* Class = Cast<UASClass>(ClassDesc->Class); Class && !Class->DefaultObjectConstructorError.IsEmpty())
+			if (const auto* Class = Cast<UASClass>(ClassDesc->Class); Class && !Class->DefaultObjectInitializationError.IsEmpty())
 			{
-				OutDiagnostic = Class->DefaultObjectConstructorError;
+				OutDiagnostic = Class->DefaultObjectInitializationError;
 				return false;
 			}
 	}

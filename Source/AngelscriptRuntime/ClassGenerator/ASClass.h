@@ -25,8 +25,8 @@ public:
 	int32 ScriptPropertyOffset = 0;
 	class asIScriptFunction* ConstructFunction;
 	class asIScriptFunction* DefaultsFunction;
-	// Candidate publication rejects a CDO whose script constructor failed.
-	FString DefaultObjectConstructorError;
+	// Candidate publication rejects a CDO whose script initialization failed.
+	FString DefaultObjectInitializationError;
 	UClass* ComposeOntoClass = nullptr;
 	//WILL-EDIT
 	void* ScriptTypePtr = nullptr;

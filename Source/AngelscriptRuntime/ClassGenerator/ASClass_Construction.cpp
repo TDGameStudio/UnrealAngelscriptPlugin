@@ -301,85 +301,64 @@ void* UASClass::AllocScriptObject(class asITypeInfo* ScriptType, size_t Size)
 	return Result;
 }
 
-static FORCEINLINE_DEBUGGABLE void ExecuteDefaultsFunctions(UObject* Object, UASClass* Class)
+static FORCEINLINE_DEBUGGABLE bool ExecuteInitializationFunction(
+	UObject* Object, UASClass* Class, asIScriptFunction* Function, bool bDefaults)
 {
-	if (Class->OwnerScriptEngine == nullptr)
-		return;
-
-	UASClass* DefaultsClass = Class;
-	UASClass* ParentDefaults = Cast<UASClass>(Class->GetSuperClass());
-
-	if (ParentDefaults == nullptr)
+	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
+	const TCHAR* Phase = bDefaults ? TEXT("defaults") : TEXT("constructor");
+	FAngelscriptContext Context(Object, Function->GetEngine());
+	if (!PrepareAngelscriptContext(Context, Function, *Class->GetPathName()))
 	{
-		if (Class->DefaultsFunction != nullptr)
-		{
-			FAngelscriptContext Context(Object, Class->DefaultsFunction->GetEngine());
-			if (!PrepareAngelscriptContext(Context, Class->DefaultsFunction, *Class->GetPathName()))
-				return;
-			Context->m_executeVirtualCall = false;
-			Context->SetObject(Object);
-			Context->Execute();
-		}
+		if (bScriptCDO) Class->DefaultObjectInitializationError = FString::Printf(
+			TEXT("Could not prepare script CDO %s for %s in %s"), Phase, *Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()));
+		return false;
 	}
-	else
+	if (bDefaults) Context->m_executeVirtualCall = false;
+	Context->SetObject(Object);
+	const int32 Result = Context->Execute();
+	if (Result == asEXECUTION_FINISHED) return true;
+	if (bScriptCDO)
 	{
-		TArray<asIScriptFunction*, TFixedAllocator<32>> DefaultsFunctions;
-		while (DefaultsClass != nullptr)
-		{
-			if (DefaultsClass->DefaultsFunction != nullptr && DefaultsClass->OwnerScriptEngine != nullptr)
-				DefaultsFunctions.Add(DefaultsClass->DefaultsFunction);
-			DefaultsClass = Cast<UASClass>(DefaultsClass->GetSuperClass());
-		}
-
-		for (int32 i = DefaultsFunctions.Num() - 1; i >= 0; --i)
-		{
-			FAngelscriptContext Context(Object, DefaultsFunctions[i]->GetEngine());
-			if (!PrepareAngelscriptContext(Context, DefaultsFunctions[i], *Class->GetPathName()))
-				return;
-			Context->m_executeVirtualCall = false;
-			Context->SetObject(Object);
-			Context->Execute();
-		}
+		const char* Reason = Context->GetExceptionString();
+		Class->DefaultObjectInitializationError = FString::Printf(
+			TEXT("Script CDO %s failed for %s in %s (status %d): %s"), Phase,
+			*Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()), Result,
+			Reason && *Reason ? UTF8_TO_TCHAR(Reason) : TEXT("execution did not finish"));
+		int32 Column = 0;
+		const char* Section = nullptr;
+		const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
+		if (Section && *Section) Class->DefaultObjectInitializationError += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
 	}
+	return false;
+}
+
+static FORCEINLINE_DEBUGGABLE bool ExecuteDefaultsFunctions(UObject* Object, UASClass* Class)
+{
+	if (Class->OwnerScriptEngine == nullptr) return true;
+	TArray<asIScriptFunction*, TFixedAllocator<32>> DefaultsFunctions;
+	for (UASClass* DefaultsClass = Class; DefaultsClass != nullptr; DefaultsClass = Cast<UASClass>(DefaultsClass->GetSuperClass()))
+		if (DefaultsClass->DefaultsFunction != nullptr && DefaultsClass->OwnerScriptEngine != nullptr)
+			DefaultsFunctions.Add(DefaultsClass->DefaultsFunction);
+	for (int32 Index = DefaultsFunctions.Num() - 1; Index >= 0; --Index)
+	{
+		// Each class owns its defaults body. Stop the chain on the first failure.
+		if (!ExecuteInitializationFunction(Object, Class, DefaultsFunctions[Index], true)) return false;
+	}
+	return true;
 }
 
 void UASClass::ApplyScriptDefaults(UObject* Object)
 {
-	if (Object == nullptr)
-		return;
-
+	if (Object == nullptr) return;
 	ExecuteDefaultsFunctions(Object, this);
 }
 
 static FORCEINLINE_DEBUGGABLE bool ExecuteConstructFunction(UObject* Object, UASClass* Class)
 {
 	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
-	if (bScriptCDO) Class->DefaultObjectConstructorError.Reset();
+	if (bScriptCDO) Class->DefaultObjectInitializationError.Reset();
 	if (Class->ConstructFunction != nullptr && Class->OwnerScriptEngine != nullptr)
-	{
-		FAngelscriptContext Context(Object, Class->ConstructFunction->GetEngine());
-		if (!PrepareAngelscriptContext(Context, Class->ConstructFunction, *Class->GetPathName()))
-		{
-			if (bScriptCDO) Class->DefaultObjectConstructorError = FString::Printf(TEXT("Could not prepare script CDO constructor for %s"), *Class->GetPathName());
-			return false;
-		}
-		Context->SetObject(Object);
-		const int32 Result = Context->Execute();
-		if (Result != asEXECUTION_FINISHED)
-		{
-			if (bScriptCDO)
-			{
-				const char* Reason = Context->GetExceptionString();
-				Class->DefaultObjectConstructorError = FString::Printf(TEXT("Script CDO constructor failed for %s (status %d): %s"),
-					*Class->GetPathName(), Result, Reason ? UTF8_TO_TCHAR(Reason) : TEXT("execution did not finish"));
-				int32 Column = 0;
-				const char* Section = nullptr;
-				const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
-				if (Section && *Section) Class->DefaultObjectConstructorError += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
-			}
-			return false;
-		}
-	}
+		return ExecuteInitializationFunction(Object, Class, Class->ConstructFunction, false);
 	return true;
 }
 

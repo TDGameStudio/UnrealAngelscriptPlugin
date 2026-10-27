@@ -1,6 +1,9 @@
 #include "CQTest.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
+#include "ClassGenerator/ASClass.h"
+#include "ClassGenerator/ASFunction.h"
+#include "UObject/UObjectIterator.h"
 #include "HAL/FileManager.h"
 #include "Engine/Blueprint.h"
 #include "Engine/BlueprintGeneratedClass.h"
@@ -43,6 +46,165 @@ namespace
 TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	TEST_METHOD(DefaultStatementsFollowConstructorsAndBaseToDerivedOrder)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeOrderedDefaultsBase\n{\n UPROPERTY()\n int Value = 1;\n"
+			" URuntimeOrderedDefaultsBase() { Value = Value * 10 + 2; }\n"
+			" default Value = Value * 10 + 3;\n"
+			" UFUNCTION()\n int Read() { return Value; }\n}\n"
+			"class URuntimeOrderedDefaultsChild : URuntimeOrderedDefaultsBase\n{\n"
+			" URuntimeOrderedDefaultsChild() { Value = Value * 10 + 4; }\n"
+			" default Value = Value * 10 + 5;\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Base = Runtime.FindScriptClass(TEXT("URuntimeOrderedDefaultsBase"));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeOrderedDefaultsChild"));
+		ASSERT_THAT(IsNotNull(Base));
+		ASSERT_THAT(IsNotNull(Class));
+		FIntProperty* Value = FindFProperty<FIntProperty>(Class, TEXT("Value"));
+		ASSERT_THAT(IsNotNull(Value));
+		ASSERT_THAT(AreEqual(123, Value->GetPropertyValue_InContainer(Base->GetDefaultObject())));
+		ASSERT_THAT(AreEqual(12435, Value->GetPropertyValue_InContainer(Class->GetDefaultObject()), TEXT("Construct base, construct child, then apply base and child defaults")));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Read = Class->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(12435, Result.ReturnValue));
+
+		UPackage* BlueprintPackage = CreatePackage(*(TEXT("/Temp/RuntimeDefaultsBlueprint_") + Fixture.Id));
+		BlueprintPackage->SetFlags(RF_Transient);
+		TStrongObjectPtr<UBlueprint> Blueprint(FKismetEditorUtilities::CreateBlueprint(Class, BlueprintPackage,
+			FName(*(TEXT("BP_RuntimeDefaults_") + Fixture.Id)), BPTYPE_Normal,
+			UBlueprint::StaticClass(), UBlueprintGeneratedClass::StaticClass(), TEXT("RuntimeObjectSemantics")));
+		ASSERT_THAT(IsNotNull(Blueprint.Get()));
+		FKismetEditorUtilities::CompileBlueprint(Blueprint.Get());
+		ASSERT_THAT(IsNotNull(Blueprint->GeneratedClass));
+		ASSERT_THAT(IsTrue(Blueprint->Status != BS_Error));
+		Value->SetPropertyValue_InContainer(Blueprint->GeneratedClass->GetDefaultObject(), 77);
+		TStrongObjectPtr<UObject> BlueprintObject(NewObject<UObject>(GetTransientPackage(), Blueprint->GeneratedClass));
+		Result.ReturnValue = MIN_int32;
+		BlueprintObject->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(77, Result.ReturnValue, TEXT("Authored Blueprint defaults survive script default statements")));
+		ASSERT_THAT(AreEqual(12435, Value->GetPropertyValue_InContainer(Class->GetDefaultObject())));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(CdoDefaultStatementFailureRollsBackAndCanRetry)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeFailingDefaults\n{\n UPROPERTY()\n int Value = 7;\n"
+			" int Zero = 0;\n default Value = 100 / Zero;\n"
+			" UFUNCTION()\n int Read() { return Value; }\n}\n"))));
+		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("URuntimeFailingDefaults::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing CDO default statement must reject the generation")));
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeFailingDefaults"))));
+		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.Request().ScriptPackageName)));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("URuntimeFailingDefaults")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("defaults")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeFailingDefaults\n{\n UPROPERTY()\n int Value = 7;\n"
+			" default Value = 19;\n UFUNCTION()\n int Read() { return Value; }\n}\n"))));
+		Runtime.Stop();
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().IsEmpty()));
+		ASSERT_THAT(AreEqual(uint32(2), Runtime.GetNativeEngineCreateCount()));
+		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(AreEqual(1, Runtime.GetPublishedModuleCount()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeFailingDefaults"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Read = Class->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(19, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(DerivedCdoDefaultStatementFailureRejectsAllClasses)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeDerivedDefaultsBase\n{\n UPROPERTY()\n int Value = 7;\n default Value = 8;\n}\n"
+			"class URuntimeDerivedDefaultsFailure : URuntimeDerivedDefaultsBase\n{\n"
+			" int Zero = 0;\n default Value = 100 / Zero;\n}\n"))));
+		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("URuntimeDerivedDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing derived CDO default statement must reject the generation")));
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeDerivedDefaultsBase"))));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeDerivedDefaultsFailure"))));
+		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.Request().ScriptPackageName)));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("URuntimeDerivedDefaultsFailure")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(FailedBaseDefaultsSkipDerivedDefaultsAndRetireRoutes)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeBaseDefaultsFailure\n{\n UPROPERTY()\n int Value = 7;\n"
+			" int Zero = 0;\n default Value = 100 / Zero;\n}\n"
+			"class URuntimeSkippedDerivedDefaults : URuntimeBaseDefaultsFailure\n{\n"
+			" UPROPERTY()\n int Marker = 0;\n default Marker = 99;\n"
+			" UFUNCTION()\n int Read() { return Marker; }\n}\n"))));
+		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 2);
+		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 2);
+		TestRunner->AddExpectedError(TEXT("URuntimeBaseDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 2);
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		// Inspect the private materialized CDO independently of publication status.
+		UASClass* MaterializedChild = nullptr;
+		for (UASClass* Class : TObjectRange<UASClass>())
+			if (Class->GetName() == TEXT("URuntimeSkippedDerivedDefaults")
+				&& Class->GetOutermost()->GetName().StartsWith(Fixture.Request().ScriptPackageName)) MaterializedChild = Class;
+		ASSERT_THAT(IsNotNull(MaterializedChild, TEXT("The failure must follow real class and CDO materialization")));
+		UObject* CDO = MaterializedChild->GetDefaultObject(false);
+		ASSERT_THAT(IsNotNull(CDO));
+		FIntProperty* Marker = FindFProperty<FIntProperty>(MaterializedChild, TEXT("Marker"));
+		ASSERT_THAT(IsNotNull(Marker));
+		ASSERT_THAT(AreEqual(0, Marker->GetPropertyValue_InContainer(CDO), TEXT("A base defaults exception must stop the derived defaults chain")));
+		ASSERT_THAT(IsFalse(Runtime.IsReady()));
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+		ASSERT_THAT(IsNull(MaterializedChild->ScriptTypePtr));
+		ASSERT_THAT(IsNull(MaterializedChild->OwnerScriptEngine));
+		ASSERT_THAT(IsFalse(MaterializedChild->IsRooted()));
+		ASSERT_THAT(IsFalse(MaterializedChild->GetOutermost()->IsRooted()));
+		for (TFieldIterator<UFunction> It(MaterializedChild, EFieldIteratorFlags::ExcludeSuper); It; ++It)
+			if (UASFunction* Function = Cast<UASFunction>(*It)) ASSERT_THAT(IsNull(Function->ScriptFunction));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeBaseDefaultsFailure"))));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeSkippedDerivedDefaults"))));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("URuntimeBaseDefaultsFailure")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
 	TEST_METHOD(CdoConstructorFailureRollsBackAndCanRetry)
 	{
 		FRuntimeObjectFixture Fixture;
