@@ -99,6 +99,7 @@ private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend struct FAngelscriptEditorModuleTestAccess;
 #endif
+	void StartRetainedServices();
 	void RegisterToolsMenuEntries();
 	void GenerateRefreshStaticJIT();
 	TArray<TPair<FString, FDelegateHandle>> DirectoryWatchHandles;

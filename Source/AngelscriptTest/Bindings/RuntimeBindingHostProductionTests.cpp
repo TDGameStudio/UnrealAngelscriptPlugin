@@ -3,6 +3,7 @@
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptSubsystem.h"
 #include "as_callfunc.h"
 #include "as_datatype.h"
@@ -395,10 +396,10 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(AreEqual(FString(TEXT("abc")), Text));
 		ASSERT_THAT(IsTrue(HostProductionEngineType(B->Engine, "FString") == StringType));
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
-		ASSERT_THAT(IsFalse(FAngelscriptRuntimeModule::IsLegacyRuntimeEnabled()));
+		ASSERT_THAT(IsNotNull(FAngelscriptRuntimeModule::GetRuntime()));
 		auto* Subsystem = UAngelscriptSubsystem::Get();
 		ASSERT_THAT(IsNotNull(Subsystem));
-		ASSERT_THAT(IsNull(Subsystem->GetEngine()));
+		ASSERT_THAT(IsTrue(Subsystem->GetRuntime() == FAngelscriptRuntimeModule::GetRuntime()));
 		ASSERT_THAT(IsFalse(Subsystem->IsAllowedToTick()));
 		ASSERT_THAT(IsNull(B->GetCacheService()));
 		ASSERT_THAT(IsNull(B->JITCoordinator));

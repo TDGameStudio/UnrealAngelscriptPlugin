@@ -1,0 +1,67 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Templates/UniquePtr.h"
+
+class asIScriptEngine;
+
+enum class EAngelscriptRuntimeState : uint8
+{
+	Stopped,
+	WaitingForHost,
+	PreparingHost,
+	HostReady,
+	Ready,
+	Failed,
+	Stopping,
+};
+
+struct FAngelscriptRuntimeStartupRequest
+{
+	// Readiness facts supplied by the UE lifecycle adapter, not enable switches.
+	bool bHostModulesReady = false;
+	bool bEngineInitialized = false;
+};
+
+/** Owns the reconstructed runtime. HostReady does not claim script publication. */
+class ANGELSCRIPTRUNTIME_API FAngelscriptRuntime final
+{
+public:
+	FAngelscriptRuntime();
+	~FAngelscriptRuntime();
+	FAngelscriptRuntime(const FAngelscriptRuntime&) = delete;
+	FAngelscriptRuntime& operator=(const FAngelscriptRuntime&) = delete;
+
+	void Start(const FAngelscriptRuntimeStartupRequest& Request = {});
+	void NotifyHostModulesLoaded(bool bSucceeded);
+	void NotifyEngineInitialized();
+	void NotifyEngineShutdown();
+	void Tick(float DeltaTime);
+	void Stop();
+
+	EAngelscriptRuntimeState GetState() const { return State; }
+	const FString& GetDiagnostic() const { return Diagnostic; }
+	asIScriptEngine* GetScriptEngine() const;
+	bool IsReady() const { return State == EAngelscriptRuntimeState::Ready; }
+	bool HasEngineInitialization() const { return bEngineInitialized; }
+	bool CanTick() const { return IsReady() && bEngineInitialized; }
+	uint32 GetNativeEngineCreateCount() const { return NativeEngineCreateCount; }
+	uint32 GetNativeEngineReleaseCount() const { return NativeEngineReleaseCount; }
+
+#if WITH_DEV_AUTOMATION_TESTS
+	void FailHostPreparationForTesting(FString Message) { InjectedHostFailure = MoveTemp(Message); }
+#endif
+
+private:
+	struct FResources;
+	TUniquePtr<FResources> Resources;
+	EAngelscriptRuntimeState State = EAngelscriptRuntimeState::Stopped;
+	FString Diagnostic;
+	bool bEngineInitialized = false;
+	uint32 NativeEngineCreateCount = 0;
+	uint32 NativeEngineReleaseCount = 0;
+#if WITH_DEV_AUTOMATION_TESTS
+	FString InjectedHostFailure;
+#endif
+	void PrepareHost();
+};

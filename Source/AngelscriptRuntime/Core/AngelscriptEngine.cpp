@@ -1648,10 +1648,6 @@ bool FAngelscriptEngine::IsInitialized()
 	}
 #endif
 
-	if (UAngelscriptSubsystem* Subsystem = UAngelscriptSubsystem::Get())
-	{
-		return Subsystem->GetEngine() != nullptr;
-	}
 
 	return false;
 }
@@ -1711,13 +1707,6 @@ FAngelscriptEngine* FAngelscriptEngine::TryGetCurrentEngine()
 	}
 #endif
 
-	if (UAngelscriptSubsystem* Subsystem = UAngelscriptSubsystem::Get())
-	{
-		if (FAngelscriptEngine* AttachedEngine = Subsystem->GetEngine())
-		{
-			return AttachedEngine;
-		}
-	}
 
 	return nullptr;
 }

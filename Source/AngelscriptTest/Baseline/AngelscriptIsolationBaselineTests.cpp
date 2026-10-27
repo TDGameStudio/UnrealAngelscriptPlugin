@@ -1,6 +1,7 @@
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptEngineExtensionRegistry.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptSubsystem.h"
 #include "Features/IModularFeatures.h"
 #include "HAL/IConsoleManager.h"
@@ -44,18 +45,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FAngelscriptRuntimeDormantByDefaultTest::RunTest(const FString& Parameters)
 {
-	TestFalse(
-		TEXT("The reconstruction baseline hard-disables legacy runtime activation"),
-		FAngelscriptRuntimeModule::IsLegacyRuntimeEnabled());
-
+	auto* Runtime = FAngelscriptRuntimeModule::GetRuntime();
+	TestNotNull(TEXT("The Runtime module owns the new lifecycle"), Runtime);
 	UAngelscriptSubsystem* Subsystem = UAngelscriptSubsystem::Get();
-	TestNotNull(TEXT("The AngelScript engine subsystem shell remains available"), Subsystem);
-	if (Subsystem != nullptr)
+	TestNotNull(TEXT("The UE adapter remains available"), Subsystem);
+	if (Subsystem && Runtime)
 	{
-		TestNull(TEXT("The dormant subsystem does not own or adopt an engine"), Subsystem->GetEngine());
-		TestFalse(TEXT("The dormant subsystem is not allowed to tick"), Subsystem->IsAllowedToTick());
-		Subsystem->EnsurePrimaryEngineInitialized();
-		TestNull(TEXT("Explicit subsystem initialization cannot bypass the dormant setting"), Subsystem->GetEngine());
+		TestTrue(TEXT("Subsystem borrows the module Runtime"), Subsystem->GetRuntime() == Runtime);
+		TestTrue(TEXT("Host preparation is not script publication"), Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+		TestFalse(TEXT("An unpublished generation cannot tick"), Subsystem->IsAllowedToTick());
 	}
 
 	TestNull(

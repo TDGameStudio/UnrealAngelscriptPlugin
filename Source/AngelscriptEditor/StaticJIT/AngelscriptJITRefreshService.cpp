@@ -169,22 +169,10 @@ namespace AngelscriptEditor::StaticJIT
 		FAngelscriptJITSourceAuthoritySnapshot CaptureProjectAuthority(
 			const FStringView InProjectFile)
 		{
-			UAngelscriptSubsystem* const Subsystem =
-				UAngelscriptSubsystem::Get();
-			FAngelscriptEngine* const PrimaryEngine =
-				Subsystem != nullptr ? Subsystem->GetEngine() : nullptr;
-			if (PrimaryEngine == nullptr)
-			{
-				FAngelscriptJITSourceAuthoritySnapshot Result;
-				Result.Code =
-					EAngelscriptJITSourceAuthorityCode::EngineUnavailable;
-				Result.Detail =
-					TEXT("The authoritative AngelScript Engine is unavailable.");
-				return Result;
-			}
-			return FAngelscriptJITSourceAuthority::Capture(
-				*PrimaryEngine, InProjectFile,
-				EAngelscriptJITTargetProfile::EditorDevelopment);
+			FAngelscriptJITSourceAuthoritySnapshot Result;
+			Result.Code = EAngelscriptJITSourceAuthorityCode::EngineUnavailable;
+			Result.Detail = TEXT("JIT source authority is not attached to the new Runtime yet.");
+			return Result;
 		}
 
 		FAngelscriptJITRefreshPreparation PrepareProject(
@@ -360,21 +348,10 @@ namespace AngelscriptEditor::StaticJIT
 			Result.RefreshProvider = &RefreshProjectProvider;
 			Result.RefreshRoutes = []()
 			{
-				UAngelscriptSubsystem* const Subsystem =
-					UAngelscriptSubsystem::Get();
-				FAngelscriptEngine* const PrimaryEngine =
-					Subsystem != nullptr ? Subsystem->GetEngine() : nullptr;
-				if (PrimaryEngine == nullptr)
-				{
-					FAngelscriptJITProviderRouteRefreshResult Failed;
-					Failed.Code =
-						EAngelscriptJITProviderRouteRefreshCode::InvalidEngine;
-					Failed.Detail = TEXT("The AngelScript Engine is unavailable.");
-					return Failed;
-				}
-				return FAngelscriptJITProviderRouter::Refresh(
-					*PrimaryEngine,
-					EAngelscriptJITTargetProfile::EditorDevelopment);
+				FAngelscriptJITProviderRouteRefreshResult Failed;
+				Failed.Code = EAngelscriptJITProviderRouteRefreshCode::InvalidEngine;
+				Failed.Detail = TEXT("JIT routes are not attached to the new Runtime yet.");
+				return Failed;
 			};
 			return Result;
 		}

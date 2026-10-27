@@ -1,186 +1,79 @@
-#include "AngelscriptRuntimeModule.h"
-#include "AngelscriptBinds.h"
-#include "AngelscriptEngine.h"
-#include "AngelscriptSubsystem.h"
-#include "Dump/AngelscriptCrashSnapshot.h"
-#include "Testing/AngelscriptScriptTestAutomation.h"
-#include "Testing/AngelscriptScriptTestRunner.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
-#include "StaticJIT/AngelscriptStaticJITGenerator.h"
-#if WITH_AS_COVERAGE
-#include "Extension/CodeCoverage/AngelscriptCodeCoverage.h"
-#endif
+#include "Core/AngelscriptRuntimeModule.h"
+#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
+#include "Interfaces/IPluginManager.h"
+#include "Interfaces/IProjectManager.h"
+#include "ModuleDescriptor.h"
+#include "PluginDescriptor.h"
+#include "ProjectDescriptor.h"
+#include "Misc/CoreDelegates.h"
 
 IMPLEMENT_MODULE(FAngelscriptRuntimeModule, AngelscriptRuntime);
 
-bool FAngelscriptRuntimeModule::bInitializeAngelscriptCalled = false;
-TUniquePtr<FAngelscriptEngine> FAngelscriptRuntimeModule::OwnedPrimaryEngine;
-#if WITH_DEV_AUTOMATION_TESTS
-TFunction<FAngelscriptEngine*()> FAngelscriptRuntimeModule::InitializeOverrideForTesting;
-FAngelscriptEngine* FAngelscriptRuntimeModule::InitializedOverrideEngineForTesting = nullptr;
-#endif
+namespace
+{
+	bool RequiredStartupModulesAreLoaded()
+	{
+		const auto Loaded = [](const TArray<FModuleDescriptor>& Modules)
+		{
+			for (const FModuleDescriptor& Module : Modules)
+			{
+				if (Module.LoadingPhase != ELoadingPhase::None && Module.LoadingPhase <= ELoadingPhase::PostDefault
+					&& Module.IsLoadedInCurrentConfiguration() && !FModuleManager::Get().IsModuleLoaded(Module.Name)) return false;
+			}
+			return true;
+		};
+		if (const FProjectDescriptor* Project = IProjectManager::Get().GetCurrentProject(); Project && !Loaded(Project->Modules)) return false;
+		for (const TSharedRef<IPlugin>& Plugin : IPluginManager::Get().GetEnabledPlugins())
+		{
+			if (!Loaded(Plugin->GetDescriptor().Modules)) return false;
+		}
+		return FModuleManager::Get().IsModuleLoaded(TEXT("CoreUObject")) && FModuleManager::Get().IsModuleLoaded(TEXT("Engine"));
+	}
+}
+
+FAngelscriptRuntimeModule::FAngelscriptRuntimeModule() = default;
+FAngelscriptRuntimeModule::~FAngelscriptRuntimeModule() = default;
 
 void FAngelscriptRuntimeModule::StartupModule()
 {
-	UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] StartupModule."));
-	if (!IsLegacyRuntimeEnabled())
-	{
-		UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] Legacy runtime is disabled; module remains dormant."));
-		return;
-	}
+	Runtime = MakeUnique<FAngelscriptRuntime>();
+	Runtime->Start();
+	LoadingPhaseHandle = IPluginManager::Get().OnLoadingPhaseComplete().AddLambda(
+		[this](ELoadingPhase::Type Phase, bool bSucceeded)
+		{
+			if (!Runtime) return;
+			if (Phase == ELoadingPhase::PostDefault)
+			{
+				Runtime->NotifyHostModulesLoaded(bSucceeded);
+				UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] New Runtime state=%d: %s"), int32(Runtime->GetState()), *Runtime->GetDiagnostic());
+			}
+			if (Phase == ELoadingPhase::PostEngineInit && bSucceeded) Runtime->NotifyEngineInitialized();
+		});
+	EngineInitHandle = FCoreDelegates::GetOnPostEngineInit().AddRaw(Runtime.Get(), &FAngelscriptRuntime::NotifyEngineInitialized);
+	EnginePreExitHandle = FCoreDelegates::OnEnginePreExit.AddRaw(Runtime.Get(), &FAngelscriptRuntime::Stop);
 
-	bLegacyServicesStarted = true;
-#if AS_CAN_GENERATE_JIT
-	FString StaticJITBackendError;
-	if (!RegisterAngelscriptBytecodeJITBackend(&StaticJITBackendError))
+	// Register first, then catch up. The phase ordinal alone is not readiness:
+	// verify the actual project/plugin modules before accepting a late start.
+	const ELoadingPhase::Type Completed = IPluginManager::Get().GetLastCompletedLoadingPhase();
+	if (Completed != ELoadingPhase::None && Completed >= ELoadingPhase::PostDefault)
 	{
-		UE_LOG(Angelscript, Error,
-			TEXT("[RuntimeStartup] %s"), *StaticJITBackendError);
+		Runtime->NotifyHostModulesLoaded(RequiredStartupModulesAreLoaded());
+		if (Completed >= ELoadingPhase::PostEngineInit) Runtime->NotifyEngineInitialized();
 	}
-#endif
-	FAngelscriptJITProviderRegistry::Get().StartModularFeatureDiscovery();
-	CrashSnapshotExtensionHandle = FAngelscriptCrashSnapshotExtension::Startup();
-	FAngelscriptScriptTestAutomation::Get().Startup();
-#if WITH_AS_COVERAGE
-	CodeCoverageExtensionHandle = FAngelscriptCodeCoverageExtension::Startup();
-#endif
 }
 
 void FAngelscriptRuntimeModule::ShutdownModule()
 {
-	UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] ShutdownModule ownedEngine=%s"),
-		OwnedPrimaryEngine.IsValid() ? TEXT("true") : TEXT("false"));
-	if (!bLegacyServicesStarted)
-	{
-		return;
-	}
-
-	bLegacyServicesStarted = false;
-	FAngelscriptScriptTestRunner::CancelAll(
-		TEXT("AngelscriptRuntime module shutdown"));
-	FAngelscriptJITProviderRegistry::Get().StopModularFeatureDiscovery();
-	FAngelscriptScriptTestAutomation::Get().Shutdown();
-#if WITH_AS_COVERAGE
-	FAngelscriptCodeCoverageExtension::Shutdown(CodeCoverageExtensionHandle);
-#endif
-	FAngelscriptCrashSnapshotExtension::Shutdown(CrashSnapshotExtensionHandle);
-
-	if (OwnedPrimaryEngine.IsValid())
-	{
-		FAngelscriptEngineContextStack::Pop(OwnedPrimaryEngine.Get());
-		OwnedPrimaryEngine.Reset();
-	}
+	IPluginManager::Get().OnLoadingPhaseComplete().Remove(LoadingPhaseHandle);
+	FCoreDelegates::GetOnPostEngineInit().Remove(EngineInitHandle);
+	FCoreDelegates::OnEnginePreExit.Remove(EnginePreExitHandle);
+	if (Runtime) Runtime->Stop();
+	Runtime.Reset();
 }
 
-void FAngelscriptRuntimeModule::InitializeAngelscript()
+FAngelscriptRuntime* FAngelscriptRuntimeModule::GetRuntime()
 {
-	FModuleManager::Get().LoadModuleChecked(TEXT("AngelscriptRuntime"));
-	if (!IsLegacyRuntimeEnabled())
-	{
-		UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] InitializeAngelscript ignored because the legacy runtime is disabled."));
-		return;
-	}
-
-	if (bInitializeAngelscriptCalled)
-	{
-		UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] InitializeAngelscript skipped because initialization already ran."));
-		return;
-	}
-
-	bInitializeAngelscriptCalled = true;
-	UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] InitializeAngelscript begin."));
-	#if WITH_DEV_AUTOMATION_TESTS
-	if (InitializeOverrideForTesting)
-	{
-		InitializedOverrideEngineForTesting = nullptr;
-		if (FAngelscriptEngine* OverrideEngine = InitializeOverrideForTesting())
-		{
-			if (!OverrideEngine->IsReadyForPublication())
-			{
-				UE_LOG(Angelscript, Error, TEXT("[RuntimeStartup] Automation override returned an engine that is not ready for publication."));
-				return;
-			}
-			FAngelscriptEngineContextStack::Push(OverrideEngine);
-			InitializedOverrideEngineForTesting = OverrideEngine;
-			UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] InitializeAngelscript used automation override engine=%p."), OverrideEngine);
-		}
-		return;
-	}
-	#endif
-
-	FString BindPreparationDiagnostic;
-	if (!FAngelscriptBind::PrepareForEngineInitialization(BindPreparationDiagnostic))
-	{
-		UE_LOG(Angelscript, Error, TEXT("[RuntimeStartup] Direct bind preparation failed: %s"), *BindPreparationDiagnostic);
-		return;
-	}
-	if (UAngelscriptSubsystem* EngineSubsystem = UAngelscriptSubsystem::Get())
-	{
-		UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] Routing InitializeAngelscript to EngineSubsystem=%p."), EngineSubsystem);
-		EngineSubsystem->EnsurePrimaryEngineInitialized();
-		return;
-	}
-
-	if (FAngelscriptEngine* CurrentEngine = FAngelscriptEngine::TryGetCurrentEngine())
-	{
-		// Adopt an already-initialized ambient engine instead of re-running full initialization.
-		if (CurrentEngine->GetScriptEngine() == nullptr)
-		{
-			UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] Initializing existing ambient engine=%p."), CurrentEngine);
-			if (!CurrentEngine->Initialize())
-			{
-				UE_LOG(Angelscript, Error, TEXT("[RuntimeStartup] Ambient engine binding failed; engine was not published."));
-			}
-		}
-		else if (CurrentEngine->IsReadyForPublication())
-		{
-			UE_LOG(Angelscript, Verbose, TEXT("[RuntimeStartup] Adopted initialized ambient engine=%p."), CurrentEngine);
-		}
-		else
-		{
-			UE_LOG(Angelscript, Error, TEXT("[RuntimeStartup] Ambient engine=%p is partially initialized and cannot be adopted."), CurrentEngine);
-		}
-	}
-	else
-	{
-		TUniquePtr<FAngelscriptEngine> CandidateEngine = MakeUnique<FAngelscriptEngine>();
-		UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] Creating owned primary engine=%p."), CandidateEngine.Get());
-		if (!CandidateEngine->Initialize())
-		{
-			UE_LOG(Angelscript, Error, TEXT("[RuntimeStartup] Owned primary engine binding failed; engine was not published."));
-			return;
-		}
-		OwnedPrimaryEngine = MoveTemp(CandidateEngine);
-		FAngelscriptEngineContextStack::Push(OwnedPrimaryEngine.Get());
-		UE_LOG(Angelscript, Display, TEXT("[RuntimeStartup] Published owned primary engine=%p."), OwnedPrimaryEngine.Get());
-	}
+	auto* Module = FModuleManager::GetModulePtr<FAngelscriptRuntimeModule>(TEXT("AngelscriptRuntime"));
+	return Module ? Module->Runtime.Get() : nullptr;
 }
-
-bool FAngelscriptRuntimeModule::IsLegacyRuntimeEnabled()
-{
-	return false;
-}
-
-#if WITH_DEV_AUTOMATION_TESTS
-void FAngelscriptRuntimeModule::SetInitializeOverrideForTesting(TFunction<FAngelscriptEngine*()> InOverride)
-{
-	InitializeOverrideForTesting = MoveTemp(InOverride);
-}
-
-void FAngelscriptRuntimeModule::ResetInitializeStateForTesting()
-{
-	if (InitializedOverrideEngineForTesting != nullptr)
-	{
-		FAngelscriptEngineContextStack::Pop(InitializedOverrideEngineForTesting);
-		InitializedOverrideEngineForTesting = nullptr;
-	}
-
-	if (OwnedPrimaryEngine.IsValid())
-	{
-		FAngelscriptEngineContextStack::Pop(OwnedPrimaryEngine.Get());
-		OwnedPrimaryEngine.Reset();
-	}
-	bInitializeAngelscriptCalled = false;
-	InitializeOverrideForTesting = nullptr;
-}
-#endif

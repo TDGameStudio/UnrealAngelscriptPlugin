@@ -32,14 +32,8 @@ class FAngelscriptTestJITModule final
 public:
 	virtual void StartupModule() override
 	{
-		if (!FAngelscriptRuntimeModule::IsLegacyRuntimeEnabled())
-		{
-			return;
-		}
-
-		IModularFeatures::Get().RegisterModularFeature(
-			IAngelscriptJITArtifactProvider::FeatureName(), this);
-		bRegistered = true;
+		// Generated probes remain linkable. Provider activation will be attached
+		// explicitly to the new Runtime after its JIT integration is verified.
 	}
 
 	virtual void ShutdownModule() override

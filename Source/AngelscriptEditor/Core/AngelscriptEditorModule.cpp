@@ -942,10 +942,11 @@ void FAngelscriptEditorModule::StartupModule()
 		CompileOptionsSection->OnModified().BindStatic(&ValidateFunctionBindingMethod);
 	}
 
-	if (!FAngelscriptRuntimeModule::IsLegacyRuntimeEnabled())
-	{
-		return;
-	}
+	// Retained editor runtime services are not wired into the new lifecycle yet.
+}
+
+void FAngelscriptEditorModule::StartRetainedServices()
+{
 
 	bLegacyServicesStarted = true;
 	FClassReloadHelper::Init();
