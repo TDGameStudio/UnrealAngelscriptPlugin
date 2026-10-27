@@ -23,6 +23,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 	using asFNominalDeclLookup = TFunction<asCNamedDecl*(const asSStableKey&)>;
 	struct asSDirectiveProcessResult;
 	using asFBodyInputLookup = TFunction<asSDirectiveProcessResult(const asCSourceRange&)>;
+	using asFExternalPropertyLookup = TFunction<asSExternalProperty(const asSStableKey&, const FString&)>;
 	using asFExternalCallableLookup = TFunction<TConstArrayView<asSExternalCallable>(const FString&)>;
 
 	struct asSParsedCallArgument
@@ -66,11 +67,11 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			asFBodyTypeLookup InTypeLookup,
 			asFStructuredTypeLookup InStructuredLookup = {},
 			asFNominalDeclLookup InNominalLookup = {}, asFBodyInputLookup InBodyInputLookup = {}, asFListInitializationLookup InListLookup = {},
-			asFExternalCallableLookup InExternalLookup = {});
+			asFExternalCallableLookup InExternalLookup = {}, asFExternalPropertyLookup InPropertyLookup = {});
 		void EndBody();
 		void BeginInitializer(asCVarDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 			asFStructuredTypeLookup InStructuredLookup = {}, asFNominalDeclLookup InNominalLookup = {}, asFBodyInputLookup InBodyInputLookup = {}, asFListInitializationLookup InListLookup = {},
-			asFExternalCallableLookup InExternalLookup = {});
+			asFExternalCallableLookup InExternalLookup = {}, asFExternalPropertyLookup InPropertyLookup = {});
 		void BeginConstantInitializer(asCEnumConstantDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 			asFStructuredTypeLookup InStructuredLookup = {}, asFNominalDeclLookup InNominalLookup = {});
 		bool EndInitializer();
@@ -171,7 +172,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		bool Attach(asCDecl* Decl, TConstArrayView<asCAttr*> Attrs);
 		void BeginInitializerContext(asCNamedDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 			asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup = {}, asFListInitializationLookup InListLookup = {},
-			asFExternalCallableLookup InExternalLookup = {});
+			asFExternalCallableLookup InExternalLookup = {}, asFExternalPropertyLookup InPropertyLookup = {});
 		asCExpr* ConvertInitList(asCInitListExpr& List, asCQualType Target);
 		void ReportBodyError(const asCSourceRange& Range, FString Message);
 		void ReportBodyWarning(const asCSourceRange& Range, FString Message);
@@ -215,6 +216,8 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asFBodyInputLookup BodyInputLookup;
 		asFListInitializationLookup ListInitializationLookup;
 		asFExternalCallableLookup ExternalCallableLookup;
+		asFExternalPropertyLookup ExternalPropertyLookup;
+		asSExternalProperty ResolveExternalProperty(const asCType* Type, const FString& Name, int32 Depth = 0) const;
 		TArray<TMap<FString, asCVarDecl*>> BodyScopes;
 		struct asSControlTarget
 		{

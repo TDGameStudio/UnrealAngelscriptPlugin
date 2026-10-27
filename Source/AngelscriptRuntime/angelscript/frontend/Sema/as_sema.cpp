@@ -278,7 +278,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup,
 		asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
 	{
 		CurrentBody = &Fragment;
 		BodyLookup = MoveTemp(InLookup);
@@ -288,6 +288,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		BodyInputLookup = MoveTemp(InBodyInputLookup);
 		ListInitializationLookup = MoveTemp(InListLookup);
 		ExternalCallableLookup = MoveTemp(InExternalLookup);
+		ExternalPropertyLookup = MoveTemp(InPropertyLookup);
 		CurrentInitializer = nullptr;
 		bExpressionErrors = false;
 		BodyScopes.Reset();
@@ -320,6 +321,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		NominalDeclLookup = {};
 		BodyInputLookup = {};
 		ExternalCallableLookup = {};
+		ExternalPropertyLookup = {};
 		BodyScopes.Reset();
 		ControlTargets.Reset();
 		CurrentBody = nullptr;
@@ -394,9 +396,9 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 
 	void asCSema::BeginInitializer(asCVarDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
 	{
-		BeginInitializerContext(Declaration, MoveTemp(InLookup), MoveTemp(InTypeLookup), MoveTemp(InStructuredLookup), MoveTemp(InNominalLookup), MoveTemp(InBodyInputLookup), MoveTemp(InListLookup), MoveTemp(InExternalLookup));
+		BeginInitializerContext(Declaration, MoveTemp(InLookup), MoveTemp(InTypeLookup), MoveTemp(InStructuredLookup), MoveTemp(InNominalLookup), MoveTemp(InBodyInputLookup), MoveTemp(InListLookup), MoveTemp(InExternalLookup), MoveTemp(InPropertyLookup));
 	}
 
 	void asCSema::BeginConstantInitializer(asCEnumConstantDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
@@ -407,13 +409,14 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 
 	void asCSema::BeginInitializerContext(asCNamedDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
 	{
 		CurrentBody = nullptr;
 		CurrentInitializer = &Declaration;
 		ListInitializationLookup = MoveTemp(InListLookup);
 		BodyInputLookup = MoveTemp(InBodyInputLookup);
 		ExternalCallableLookup = MoveTemp(InExternalLookup);
+		ExternalPropertyLookup = MoveTemp(InPropertyLookup);
 		bExpressionErrors = false;
 		BodyLookup = MoveTemp(InLookup);
 		BodyTypeLookup = MoveTemp(InTypeLookup);
@@ -433,6 +436,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		BodyLookup = {}; BodyTypeLookup = {}; StructuredTypeLookup = {}; NominalDeclLookup = {};
 		BodyInputLookup = {};
 		ExternalCallableLookup = {};
+		ExternalPropertyLookup = {};
 		return bSucceeded;
 	}
 
@@ -625,6 +629,11 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			LookupMembers(GetCurrentRecord(), Name, Members);
 			if (Members.Num() == 1) Referenced = Members[0];
 		}
+		if (!Referenced && !Name.Contains(TEXT("::")) && ExternalPropertyLookup)
+			if (asCRecordDecl* Record = GetCurrentRecord())
+				for (asCType* Base : Record->GetResolvedBases())
+					if (ResolveExternalProperty(Base, Name).Property)
+						return ActOnMember(ActOnThis(true, Range), Name, Range, Range);
 		if (!Referenced)
 		{
 			ReportBodyError(Range, FString::Printf(TEXT("unresolved-reference:%s"), *Name));

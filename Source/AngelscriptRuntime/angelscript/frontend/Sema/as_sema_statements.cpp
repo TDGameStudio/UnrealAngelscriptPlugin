@@ -144,8 +144,14 @@ namespace
 		}
 		else
 		{
+
 			Declaration->SetResolvedQualType(ResolvedType);
-			if (Initializer)
+			if (!Initializer && !Builtin && !ResolvedType.IsHandle() && !ResolvedType.IsReference() && ResolveRecord(Type))
+			{
+				Initializer = ActOnConstruct(Declaration->GetTypeSyntax(), {}, Range);
+				if (!Initializer || isa<asCRecoveryExpr>(Initializer)) Declaration->MarkInvalid();
+			}
+			if (Initializer && !Declaration->IsInvalid())
 			{
 				asCExpr* Converted = ConvertTo(Initializer, ResolvedType);
 				if (Converted) Initializer = Converted;

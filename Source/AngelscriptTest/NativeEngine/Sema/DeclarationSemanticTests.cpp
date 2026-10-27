@@ -55,6 +55,21 @@ namespace DeclarationSemanticTests
 			}
 		}
 
+		TArray<AS_NAMESPACE_QUALIFIER asCRecordDecl*> Records(const TCHAR* Name) const
+		{
+			TArray<AS_NAMESPACE_QUALIFIER asCRecordDecl*> Result;
+			for (auto* Declaration : Session->Lookup(Name))
+				if (auto* Record = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Declaration)) Result.Add(Record);
+			return Result;
+		}
+
+		AS_NAMESPACE_QUALIFIER asCRecordDecl* Record(const TCHAR* Name) const
+		{
+			for (auto* Declaration : Session->Lookup(Name))
+				if (auto* Record = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Declaration)) return Record;
+			return nullptr;
+		}
+
 		FString SourceText(const AS_NAMESPACE_QUALIFIER asCSourceRange& Range) const
 		{
 			TConstArrayView<uint8> Bytes;
@@ -338,7 +353,7 @@ namespace DeclarationSemanticTests
 			FSessionRun Run({{TEXT("Scopes.as"), TEXT("namespace Other { class Payload {}; } DECLARE_DELEGATE_RetVal(Payload@, Invalid); class Good {};")}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
 			ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("Invalid")).Num()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 			ASSERT_THAT(IsTrue(Run.Session->SerializeStableDiagnostics().Contains(TEXT("unresolved-callable-return:Invalid"))));
 		}
 
@@ -400,7 +415,7 @@ namespace DeclarationSemanticTests
 				FSessionRun Run({{TEXT("Recover.as"), Source}}); Run.Session->CloseDeclarationBarrier();
 				ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
 				ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("Bad")).Num()));
-				ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+				ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 				const auto Diagnostics = Run.GetDiagnostics(); ASSERT_THAT(AreEqual(1, Diagnostics.Num()));
 				ASSERT_THAT(AreEqual(static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::InvalidCallable), Diagnostics[0].DiagnosticID));
 			}
@@ -410,7 +425,7 @@ namespace DeclarationSemanticTests
 		{
 			FSessionRun Run({{TEXT("Attrs.as"), TEXT("UCLASS(Blueprintable, Meta=(Category=\"Game\", Nested=(Enabled, Count=2))) class Actor {};")}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
-			const auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Actor"))[0]);
+			const auto* Record = Run.Record(TEXT("Actor"));
 			ASSERT_THAT(AreEqual(1, Record->GetAttrs().Num()));
 			const auto* Attr = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCAnnotationAttr>(Record->GetAttrs()[0]); ASSERT_THAT(IsNotNull(Attr));
 			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEAnnotationKind::UClass, Attr->GetAnnotationKind()));
@@ -486,10 +501,15 @@ namespace DeclarationSemanticTests
 			const auto Decls = Run.Session->GetTranslationUnit()->GetDecls(); ASSERT_THAT(AreEqual(2, Decls.Num()));
 			ASSERT_THAT(IsTrue(AS_NAMESPACE_QUALIFIER isa<AS_NAMESPACE_QUALIFIER asCRecoveryDecl>(Decls[0])));
 			ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("Old")).Num()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 			for (const AS_NAMESPACE_QUALIFIER asCASTNode* Node : Run.Session->GetASTContext().GetNodes())
 			{
-				ASSERT_THAT(IsFalse(AS_NAMESPACE_QUALIFIER isa<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Node)));
+				if (const auto* Function = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Node))
+				{
+					ASSERT_THAT(IsTrue((uint16(Function->GetModifiers()) & uint16(AS_NAMESPACE_QUALIFIER asEFunctionModifiers::Generated)) != 0));
+					ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEFunctionKind::Constructor, Function->GetFunctionKind()));
+					ASSERT_THAT(IsTrue(Function->GetDeclContext()->GetOwnerDecl() == Run.Record(TEXT("Good"))));
+				}
 				ASSERT_THAT(IsFalse(AS_NAMESPACE_QUALIFIER isa<AS_NAMESPACE_QUALIFIER asCVarDecl>(Node)));
 			}
 			const auto Diagnostics = Run.GetDiagnostics(); ASSERT_THAT(AreEqual(1, Diagnostics.Num()));
@@ -513,8 +533,8 @@ namespace DeclarationSemanticTests
 		{
 			FSessionRun Run({{TEXT("Identifiers.as"), TEXT("class asset {}; class import {}; asset of; import from; int assetValue; int importValue;")}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("asset")).Num()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("import")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("asset")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("import")).Num()));
 			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("of")).Num()));
 			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("from")).Num()));
 			ASSERT_THAT(AreEqual(0, Run.GetDiagnostics().Num()));
@@ -528,7 +548,7 @@ namespace DeclarationSemanticTests
 				"UCLASS(Meta=(ToolTip=\"asset Old of Type; import F from Old\")) class Good {};\n")}}, {{TEXT("OLD"), false}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
 			ASSERT_THAT(AreEqual(1, Run.Session->GetTranslationUnit()->GetDecls().Num()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 			ASSERT_THAT(AreEqual(0, Run.GetDiagnostics().Num()));
 		}
 
@@ -541,7 +561,7 @@ namespace DeclarationSemanticTests
 				ASSERT_THAT(IsFalse(AS_NAMESPACE_QUALIFIER isa<AS_NAMESPACE_QUALIFIER asCCallableTypeDecl>(Node)));
 				ASSERT_THAT(IsFalse(AS_NAMESPACE_QUALIFIER isa<AS_NAMESPACE_QUALIFIER asCAnnotationAttr>(Node)));
 			}
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 		}
 
 		TEST_METHOD(CollectedHostOutputPrecedesResolvedSignaturesAndOwnsSyntax)
@@ -690,7 +710,7 @@ namespace DeclarationSemanticTests
 			ASSERT_THAT(IsFalse(Run.Session->IsPublishable()));
 			ASSERT_THAT(IsTrue(Run.Session->SerializeStableDiagnostics().Contains(TEXT("return-type-conflict:Value"))));
 			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Value")).Num()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 		}
 
 		TEST_METHOD(ParameterNamesAndBuiltinAliasesDoNotInventOverloads)
@@ -706,7 +726,8 @@ namespace DeclarationSemanticTests
 		{
 			FSessionRun Run({{TEXT("Owners.as"), TEXT("namespace Game { class A { class Inner {}; int F(int X); }; class B { class Inner {}; int F(int X); }; }")}});
 			Run.Session->CloseDeclarationBarrier(); ASSERT_THAT(IsTrue(Run.Session->ResolveDeclarations(1)));
-			const auto ResolvedMethods = Run.Session->Lookup(TEXT("F")), Inners = Run.Session->Lookup(TEXT("Inner"));
+			const auto ResolvedMethods = Run.Session->Lookup(TEXT("F"));
+			const auto Inners = Run.Records(TEXT("Inner"));
 			ASSERT_THAT(AreEqual(2, ResolvedMethods.Num())); ASSERT_THAT(AreEqual(2, Inners.Num()));
 			const auto* A = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(ResolvedMethods[0]);
 			const auto* B = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(ResolvedMethods[1]);
@@ -854,7 +875,7 @@ namespace DeclarationSemanticTests
 			Run.Session->CloseDeclarationBarrier();
 			ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(4)));
 			ASSERT_THAT(IsFalse(Run.Session->IsPublishable()));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Same")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Same")).Num()));
 			ASSERT_THAT(IsTrue(Run.Session->SerializeStableDiagnostics().Contains(TEXT("duplicate:Same:A.as:Z.as"))));
 		}
 
@@ -863,7 +884,7 @@ namespace DeclarationSemanticTests
 			FSessionRun Run({{TEXT("Recover.as"), TEXT("class Broken { int ; }; class Good {};\n")}});
 			Run.Session->CloseDeclarationBarrier();
 			ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
-			ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+			ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 			ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("BrokenMember")).Num()));
 			ASSERT_THAT(IsTrue(Run.Session->HasRecoveryNodes()));
 		}

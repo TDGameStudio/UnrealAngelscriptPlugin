@@ -1,4 +1,5 @@
 #include "frontend/AST/as_ast_verifier.h"
+#include "as_property.h"
 
 #include "frontend/AST/as_ast_context.h"
 #include "frontend/AST/as_ast_visitor.h"
@@ -1018,7 +1019,13 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::MemberExpr:
 			{
 				const auto& Member = static_cast<const asCMemberExpr&>(Stmt);
-				if (Member.GetBase() && Member.GetMember()
+				asSDeclarationIdentityDescriptor External;
+				const bool bExternal = !Member.GetMember() && Member.GetExternalProperty() && !Member.GetExternalIdentity().IsZero()
+					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Member.GetExternalIdentity(), External) == asETypeIdentityStatus::Succeeded
+					&& External.Kind == asEDeclarationIdentityKind::Property && !External.Owner.IsZero()
+					&& External.Name == Member.GetExternalName()
+					&& External.Name == UTF8_TO_TCHAR(Member.GetExternalProperty()->name.AddressOf());
+				if (Member.GetBase() && (Member.GetMember() || bExternal)
 					&& IsValidRange(Context, Member.GetMemberRange())
 					&& IsContainedRange(Stmt.GetSourceRange(), Member.GetMemberRange())) return true;
 				return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
@@ -1295,7 +1302,14 @@ BEGIN_AS_NAMESPACE
 			const TSet<const asCASTNode*>& Active)
 		{
 			if (!Reference.Target)
-				return !Reference.Identity.IsZero() && Reference.Kind == asEASTCrossReferenceKind::Declaration;
+				{
+				if (Reference.Identity.IsZero()) return false;
+				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;
+				asSDeclarationIdentityDescriptor Property;
+				return Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
+					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Property) == asETypeIdentityStatus::Succeeded
+					&& Property.Kind == asEDeclarationIdentityKind::Property;
+			}
 			if (!Context.Owns(Reference.Target)) return false;
 			switch (Reference.Kind)
 			{

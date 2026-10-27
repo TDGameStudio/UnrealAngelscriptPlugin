@@ -9,6 +9,14 @@ BEGIN_AS_NAMESPACE
 
 class asCFunctionType;
 class asCScriptFunction;
+class asCObjectProperty;
+
+struct asSExternalProperty
+{
+	asSStableKey Key;
+	asSStableKey OwnerKey;
+	const asCObjectProperty* Property = nullptr;
+};
 
 struct asSExternalCallable
 	{

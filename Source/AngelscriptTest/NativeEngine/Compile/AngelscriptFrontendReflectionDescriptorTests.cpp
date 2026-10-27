@@ -338,7 +338,7 @@ namespace AngelscriptFrontendReflectionDescriptorTests
 				ASSERT_THAT(IsTrue(Edge.StableSource.IsValid()));
 			}
 			ASSERT_THAT(AreEqual(24u, Edges[0].StableSource.BeginByteOffset));
-			ASSERT_THAT(AreEqual(31u, Edges[0].StableSource.EndByteOffset));
+			ASSERT_THAT(AreEqual(32u, Edges[0].StableSource.EndByteOffset));
 		}
 
 		TEST_METHOD(EnumMetaAnnotationProjectsValueMetadata)

@@ -501,44 +501,39 @@ namespace AngelscriptEngineBuilderJoin_Private
 			OutError = BuilderFailure(Builder);
 			return false;
 		}
+
 		if (asCDefinitions* Definitions = Builder.GetDefinitions())
 		{
+			TMap<asCObjectType*, int32> OriginalSizes;
+			TMap<asCObjectType*, int32> NativePrefixes;
+			for (asCTypeInfo* Type : Definitions->GetTypes())
+				if (asCObjectType* Object = CastToObjectType(Type)) OriginalSizes.Add(Object, Object->size);
 			for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Host.Classes)
 			{
-				if (!ClassDesc->bSuperIsCodeClass || ClassDesc->CodeSuperClass == nullptr)
-				{
-					continue;
-				}
-				const int32 Base = ClassDesc->CodeSuperClass->GetPropertiesSize();
-				if (Base <= 0)
-				{
-					continue;
-				}
-				for (asCTypeInfo* TypeInfo : Definitions->GetTypes())
-				{
-					asCObjectType* ObjectType = CastToObjectType(TypeInfo);
-					if (ObjectType == nullptr
-						|| FCStringAnsi::Strcmp(ObjectType->GetName(), TCHAR_TO_ANSI(*ClassDesc->ClassName)) != 0)
-					{
-						continue;
-					}
-					if (ObjectType->basePropertyOffset >= Base)
-					{
-						break;
-					}
-					const int32 Delta = Base - ObjectType->basePropertyOffset;
-					for (asUINT Index = 0; Index < ObjectType->localProperties.GetLength(); ++Index)
-					{
-						if (asCObjectProperty* Property = ObjectType->localProperties[Index])
-						{
-							Property->byteOffset += Delta;
-						}
-					}
-					ObjectType->size += Delta;
-					ObjectType->basePropertyOffset = Base;
-					break;
-				}
+				if (!ClassDesc->bSuperIsCodeClass || !ClassDesc->CodeSuperClass) continue;
+				const int32 Prefix = ClassDesc->CodeSuperClass->GetPropertiesSize();
+				for (auto& Pair : OriginalSizes)
+					if (FCStringAnsi::Strcmp(Pair.Key->GetName(), TCHAR_TO_ANSI(*ClassDesc->ClassName)) == 0) NativePrefixes.Add(Pair.Key, Prefix);
 			}
+			TSet<asCObjectType*> Rebased;
+			TFunction<void(asCObjectType*)> Rebase = [&](asCObjectType* Object)
+			{
+				if (!Object || !OriginalSizes.Contains(Object) || Rebased.Contains(Object)) return;
+				Rebased.Add(Object);
+				int32 Delta = 0;
+				if (asCObjectType* Parent = Object->derivedFrom; Parent && OriginalSizes.Contains(Parent))
+				{
+					Rebase(Parent);
+					Delta = Parent->size - OriginalSizes.FindChecked(Parent);
+				}
+				if (const int32* Prefix = NativePrefixes.Find(Object)) Delta = FMath::Max(Delta, *Prefix - Object->basePropertyOffset);
+				if (Delta <= 0) return;
+				for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
+					if (asCObjectProperty* Property = Object->localProperties[Index]) Property->byteOffset += Delta;
+				Object->size += Delta;
+				Object->basePropertyOffset += Delta;
+			};
+			for (auto& Pair : OriginalSizes) Rebase(Pair.Key);
 		}
 		if (!Builder.RunThrough(asEBuilderStage::ByteCodeEmitted))
 		{
@@ -690,6 +685,79 @@ namespace AngelscriptEngineBuilderJoin_Private
 				FAngelscriptType::Register(*TypeDatabase, MakeShared<FIntType>());
 			}
 		}
+
+		// Preserve one definitions owner per file while compiling script bases and
+		// explicit module imports before their dependents. Discovery order is not
+		// a semantic dependency order.
+		Pending.Sort([](const auto& Left, const auto& Right)
+		{
+			return Left->ModuleName.Compare(Right->ModuleName, ESearchCase::CaseSensitive) < 0;
+		});
+		TMap<FString, int32> ModuleIndices;
+		TMap<FString, int32> ClassOwners;
+		auto AddClassOwner = [&](const FString& Name, int32 Index)
+		{
+			if (int32* Previous = ClassOwners.Find(Name))
+			{
+				if (*Previous != Index) *Previous = INDEX_NONE; // Let normal name resolution diagnose ambiguity.
+			}
+			else ClassOwners.Add(Name, Index);
+		};
+		for (int32 Index = 0; Index < Pending.Num(); ++Index)
+		{
+			ModuleIndices.Add(Pending[Index]->ModuleName, Index);
+			for (const auto& Class : Pending[Index]->Classes)
+			{
+				if (Class->bIsStaticsClass) continue;
+				AddClassOwner(Class->ClassName, Index);
+				if (Class->Namespace.IsSet() && !Class->Namespace.GetValue().IsEmpty())
+					AddClassOwner(Class->Namespace.GetValue() + TEXT("::") + Class->ClassName, Index);
+			}
+		}
+		TArray<TSet<int32>> Dependencies;
+		Dependencies.SetNum(Pending.Num());
+		for (int32 Index = 0; Index < Pending.Num(); ++Index)
+		{
+			for (const FString& Import : Pending[Index]->ImportedModules)
+				if (const int32* Owner = ModuleIndices.Find(Import); Owner && *Owner != Index) Dependencies[Index].Add(*Owner);
+			for (const auto& Class : Pending[Index]->Classes)
+			{
+				if (Class->bSuperIsCodeClass || Class->SuperClass.IsEmpty()) continue;
+				const int32* Owner = nullptr;
+				if (!Class->SuperClass.Contains(TEXT("::")) && Class->Namespace.IsSet())
+					Owner = ClassOwners.Find(Class->Namespace.GetValue() + TEXT("::") + Class->SuperClass);
+				if (!Owner) Owner = ClassOwners.Find(Class->SuperClass);
+				if (Owner && *Owner != INDEX_NONE && *Owner != Index) Dependencies[Index].Add(*Owner);
+			}
+		}
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Ordered;
+		TSet<int32> Completed;
+		while (Ordered.Num() < Pending.Num())
+		{
+			bool bAdvanced = false;
+			for (int32 Index = 0; Index < Pending.Num(); ++Index)
+			{
+				if (Completed.Contains(Index)) continue;
+				bool bReady = true;
+				for (int32 Dependency : Dependencies[Index]) if (!Completed.Contains(Dependency)) { bReady = false; break; }
+				if (!bReady) continue;
+				Ordered.Add(Pending[Index]);
+				Completed.Add(Index);
+				bAdvanced = true;
+			}
+			if (!bAdvanced)
+			{
+				OutError = TEXT("Cyclic script base or module import dependency.");
+				for (int32 Index = 0; Index < Pending.Num(); ++Index)
+					if (!Completed.Contains(Index))
+					{
+						OutError += TEXT(" ") + Pending[Index]->ModuleName;
+						if (OutFailureFilename && OutFailureFilename->IsEmpty() && !Pending[Index]->Code.IsEmpty()) *OutFailureFilename = Pending[Index]->Code[0].AbsoluteFilename;
+					}
+				return false;
+			}
+		}
+		Pending = MoveTemp(Ordered);
 
 		TArray<asCDefinitions*> AttachedScriptSets;
 		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Pending)

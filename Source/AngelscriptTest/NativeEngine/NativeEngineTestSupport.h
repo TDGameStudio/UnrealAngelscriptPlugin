@@ -202,7 +202,25 @@ namespace AngelscriptNativeEngineTest
 		AS_NAMESPACE_QUALIFIER asCFunctionDecl* Function(const TCHAR* Name) const
 		{
 			const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> Found = Session->Lookup(Name);
-			return Found.IsEmpty() ? nullptr : AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Found[0]);
+			for (auto* Declaration : Found)
+				if (auto* Function = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Declaration)) return Function;
+			return nullptr;
+		}
+
+
+		TArray<AS_NAMESPACE_QUALIFIER asCRecordDecl*> Records(const TCHAR* Name) const
+		{
+			TArray<AS_NAMESPACE_QUALIFIER asCRecordDecl*> Result;
+			for (auto* Declaration : Session->Lookup(Name))
+				if (auto* Record = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Declaration)) Result.Add(Record);
+			return Result;
+		}
+
+		AS_NAMESPACE_QUALIFIER asCRecordDecl* Record(const TCHAR* Name) const
+		{
+			for (auto* Declaration : Session->Lookup(Name))
+				if (auto* Record = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Declaration)) return Record;
+			return nullptr;
 		}
 
 		const AS_NAMESPACE_QUALIFIER asCBodyFragment* BodyFragment(const TCHAR* Name) const

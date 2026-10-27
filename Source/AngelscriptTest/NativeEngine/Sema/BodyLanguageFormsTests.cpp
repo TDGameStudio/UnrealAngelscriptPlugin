@@ -16,7 +16,7 @@ namespace BodyLanguageFormsTests
 			FSessionRun Run({{TEXT("This.as"), TEXT("class Item { int Value; int Read() { return Value; } }")}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
 			ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));
-			auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Item"))[0]);
+			auto* Record = Run.Record(TEXT("Item"));
 			auto* Method = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Record->Lookup(TEXT("Read"))[0]);
 			auto* Body = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCCompoundStmt>(Method->GetBody());
 			auto* Value = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCReturnStmt>(Body->GetStatements()[0])->GetValue();

@@ -184,6 +184,35 @@ namespace
 	bool asCCompilationSession::ResolveDeclarations(int32 WorkerCount)
 	{
 		if (Phase != asECompilationPhase::DeclarationsCollected || !TranslationUnit || WorkerCount <= 0) return false;
+
+		// Materialize language-provided default constructors before identity and
+		// signature resolution. They own ordinary AST bodies and participate in
+		// the same definition, bytecode and serialization pipeline as source code.
+		TFunction<void(asCDeclContext&)> SynthesizeDefaults = [&](asCDeclContext& Owner)
+		{
+			for (asCDecl* Decl : Owner.GetDecls())
+			{
+				if (auto* Namespace = dyn_cast<asCNamespaceDecl>(Decl)) SynthesizeDefaults(*Namespace);
+				else if (auto* Record = dyn_cast<asCRecordDecl>(Decl))
+				{
+					SynthesizeDefaults(*Record);
+					if (Record->GetDeclaredTypeKind() != asETypeDeclKind::Class && Record->GetDeclaredTypeKind() != asETypeDeclKind::Struct) continue;
+					bool HasConstructor = false;
+					for (asCDecl* Member : Record->GetDecls())
+						if (auto* Function = dyn_cast<asCFunctionDecl>(Member); Function && Function->GetFunctionKind() == asEFunctionKind::Constructor) HasConstructor = true;
+					if (HasConstructor) continue;
+					const asCSourceRange Anchor{Record->GetSourceRange().End, Record->GetSourceRange().End};
+					auto* Constructor = Context.Create<asCFunctionDecl>(Record->GetName(), Anchor);
+					Constructor->SetFunctionKind(asEFunctionKind::Constructor);
+					Constructor->SetModifiers(asEFunctionModifiers::Generated);
+					asSTypeSyntax ReturnType; ReturnType.NameParts.Add(TEXT("void")); ReturnType.ComponentRanges.Add(Anchor); ReturnType.Range = Anchor;
+					Constructor->SetReturnTypeSyntax(MoveTemp(ReturnType));
+					Constructor->SetBody(Context.Create<asCCompoundStmt>(Anchor));
+					Record->AddDecl(Constructor);
+				}
+			}
+		};
+		SynthesizeDefaults(*TranslationUnit);
 		CanonicalLookup.Reset();
 		QualifiedLookup.Reset();
 		ModuleIdentities.Reset();
@@ -643,7 +672,8 @@ namespace
 				[this](const asSStableKey& Key) { return FindNominalDeclaration(Key); },
 				[this](const asCSourceRange& Range) { return GetRetainedBodyInput(Range); },
 				[this](asCQualType Type, asSListInitialization& Out) { return ResolveListInitializer(Type, Out); },
-				[this](const FString& Name) { return FindExternalCallables(Name); });
+				[this](const FString& Name) { return FindExternalCallables(Name); },
+				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); });
 			asCParser Parser(InitializerSema);
 			const bool Parsed = Parser.ParseInitializer(GetRetainedBodyInput(Variable->GetDeferredInitializerRange()), *Variable);
 			const bool Analyzed = InitializerSema.EndInitializer();
@@ -682,8 +712,11 @@ namespace
 		for (asCASTNode* Node : Context.GetNodes())
 		{
 			if (asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(Node);
-				Function && !Function->IsInvalid() && !Function->GetBody() &&
-				(Function->HasDeferredBody() || !Function->GetDeferredStatementRanges().IsEmpty()))
+
+				Function && !Function->IsInvalid() &&
+				((!Function->GetBody() && (Function->HasDeferredBody() || !Function->GetDeferredStatementRanges().IsEmpty()))
+				 || (Function->GetBody() && !Function->HasDeferredBody() && Function->GetFunctionKind() == asEFunctionKind::Constructor
+				     && (uint16(Function->GetModifiers()) & uint16(asEFunctionModifiers::Generated)) != 0)))
 			{
 				Functions.Add(Function);
 			}
@@ -710,7 +743,7 @@ namespace
 			asSDeferredBodyWorkItem Work;
 			Work.Function = Function;
 			Work.StableFunctionKey = Function->GetStableIdentity();
-			Work.BodyRange = Function->GetDeferredBodyRange();
+			Work.BodyRange = Function->GetBody() ? Function->GetBody()->GetSourceRange() : Function->GetDeferredBodyRange();
 			if (!Function->GetDeferredStatementRanges().IsEmpty())
 			{
 				const auto Ranges = Function->GetDeferredStatementRanges();
@@ -736,8 +769,10 @@ namespace
 				[this](const asSStableKey& Key) { return FindNominalDeclaration(Key); },
 				[this](const asCSourceRange& Range) { return GetRetainedBodyInput(Range); },
 				[this](asCQualType Type, asSListInitialization& Out) { return ResolveListInitializer(Type, Out); },
-				[this](const FString& Name) { return FindExternalCallables(Name); });
-			if (Function->GetFunctionKind() == asEFunctionKind::ClassDefault)
+				[this](const FString& Name) { return FindExternalCallables(Name); },
+				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); });
+			if (Function->GetBody() && !Function->HasDeferredBody()) Fragment.SetBody(cast<asCCompoundStmt>(Function->GetBody()));
+			else if (Function->GetFunctionKind() == asEFunctionKind::ClassDefault)
 			{
 				auto* Body = Context.Create<asCCompoundStmt>(Fragment.GetWorkItem().BodyRange);
 				WorkerSema.PushBodyScope();

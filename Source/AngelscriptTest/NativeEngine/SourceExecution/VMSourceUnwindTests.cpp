@@ -261,9 +261,10 @@ public:
 		VMSourceUnwindPrivate::FUnwindHost Host;
 		ASSERT_THAT(IsTrue(Host.Initialize()));
 		FSourceExecutionInput Input(
-			FString(VMSourceUnwindPrivate::BoxSource())
-			+ TEXT("class Inner { Box Completed; Inner() { Completed = Box(2); Host::Fail(); } } ")
-			+ TEXT("class Outer { Box First; Inner Nested; Outer() { First = Box(1); Nested = Inner(); } } ")
+			FString(TEXT("class FirstMember { ~FirstMember() { Host::Mark(1); } } "))
+			+ TEXT("class SecondMember { ~SecondMember() { Host::Mark(2); } } ")
+			+ TEXT("class Inner { SecondMember Completed; Inner() { Host::Fail(); } } ")
+			+ TEXT("class Outer { FirstMember First; Inner Nested; } ")
 			+ TEXT("int Run() { Outer Value(); return 0; } int Recovery() { return 97; }"),
 			Host.Fixture.Context, Host.Fixture.Set.Get());
 		asCBuilder Builder(Input.Sources, Input.Options);
@@ -282,7 +283,7 @@ public:
 		asIScriptContext* Context = Engine.Ptr->CreateContext();
 		ASSERT_THAT(AreEqual(0, Context->Prepare(Run)));
 		ASSERT_THAT(AreEqual(asEXECUTION_EXCEPTION, Context->Execute()));
-		ASSERT_THAT(IsTrue(VMSourceUnwindPrivate::GMarkTrace.Num() >= 2));
+		ASSERT_THAT(AreEqual(2, VMSourceUnwindPrivate::GMarkTrace.Num()));
 		ASSERT_THAT(AreEqual(2, VMSourceUnwindPrivate::GMarkTrace[0]));
 		ASSERT_THAT(AreEqual(1, VMSourceUnwindPrivate::GMarkTrace[1]));
 		ASSERT_THAT(IsTrue(VMSourceUnwindPrivate::RecoverNinetySeven(Context, Recovery)));

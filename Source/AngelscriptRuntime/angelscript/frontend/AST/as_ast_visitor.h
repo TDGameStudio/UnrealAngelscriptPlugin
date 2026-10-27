@@ -421,8 +421,11 @@ enum class asEASTVisitStatus : uint8
 			Out.Add({asEASTCrossReferenceKind::ContinueTarget,
 				static_cast<const asCContinueStmt&>(Node).GetTarget()}); break;
 		case asEStmtKind::MemberExpr:
-			Out.Add({asEASTCrossReferenceKind::MemberDeclaration,
-				static_cast<const asCMemberExpr&>(Node).GetMember()}); break;
+		{
+			const auto& Member = static_cast<const asCMemberExpr&>(Node);
+			Out.Add({asEASTCrossReferenceKind::MemberDeclaration, Member.GetMember(), Member.GetExternalIdentity()});
+			break;
+		}
 		case asEStmtKind::ArraySubscriptExpr:
 			if (const asCFunctionDecl* Function = static_cast<const asCArraySubscriptExpr&>(Node).GetOperatorFunction())
 				Out.Add({asEASTCrossReferenceKind::OperatorFunction, Function});

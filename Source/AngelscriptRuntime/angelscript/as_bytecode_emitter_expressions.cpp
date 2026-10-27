@@ -339,8 +339,8 @@ bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member)
 	if (!asEmitExpr(Frame, Member->GetBase(), Base)) return false;
 	asCObjectType* Type = ObjectTypeOf(Frame, Member->GetBase());
 	asCNamedDecl* Field = Member->GetMember();
-	if (!Type || !Field) return false;
-	const int16 Offset = PropertyOffset(Type, Field->GetName());
+	if (!Type || (!Field && !Member->GetExternalProperty())) return false;
+	const int16 Offset = PropertyOffset(Type, Field ? Field->GetName() : Member->GetExternalName());
 	if (Offset < 0) return false;
 	asSByteCodeOperand Ops[2];
 	Ops[0].Kind = asEByteCodeOperandKind::Local;
@@ -470,24 +470,64 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 	for (asCDecl* Declaration : Record->GetDecls())
 	{
 		auto* Variable = dyn_cast<asCVarDecl>(Declaration);
-		if (!Variable || !Variable->GetInitializer()) continue;
-		const int16 Offset = PropertyOffset(Frame.Function->objectType, Variable->GetName());
-		if (Offset < 0) return false;
-		int32 Value = 0;
-		if (!asEmitExpr(Frame, Variable->GetInitializer(), Value)) return false;
-		asSByteCodeOperand Address[2];
-		Address[0].Kind = asEByteCodeOperandKind::Local;
-		Address[0].Immediate = 0; // The constructor's explicit this argument.
-		Address[1].Kind = asEByteCodeOperandKind::ImmediateS16;
-		Address[1].Immediate = Offset;
-		if (Frame.Builder->Emit(asBC_LoadRObjR, MakeArrayView(Address, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+		if (!Variable) continue;
 		asCObjectProperty* Property = nullptr;
 		for (asUINT Index = 0; Index < Frame.Function->objectType->localProperties.GetLength(); ++Index)
 		{
 			auto* Candidate = Frame.Function->objectType->localProperties[Index];
 			if (Candidate && FString(UTF8_TO_TCHAR(Candidate->name.AddressOf())) == Variable->GetName()) { Property = Candidate; break; }
 		}
-		if (!Property || Property->type.IsCallableType()) return false;
+		if (!Property) return false;
+		const int16 Offset = PropertyOffset(Frame.Function->objectType, Variable->GetName());
+		if (Offset < 0) return false;
+		auto Address = [&]()
+		{
+			asSByteCodeOperand Operands[2];
+			Operands[0].Kind = asEByteCodeOperandKind::Local; Operands[0].Immediate = 0;
+			Operands[1].Kind = asEByteCodeOperandKind::ImmediateS16; Operands[1].Immediate = Offset;
+			return Frame.Builder->Emit(asBC_LoadRObjR, MakeArrayView(Operands, 2)) == asEByteCodeImageStatus::Succeeded;
+		};
+		asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
+		const bool bOwnedScriptMember = MemberType && (MemberType->flags & asOBJ_SCRIPT_OBJECT)
+			&& (MemberType->flags & asOBJ_REF) && !Property->type.IsObjectHandle() && !Property->type.IsReference();
+		auto AssignOwnedMember = [&](int32 Instance)
+		{
+			asUINT TypeSlot = 0;
+			if (Frame.Builder->AddTypeRequirement(*MemberType, TypeSlot) != asEByteCodeImageStatus::Succeeded
+				|| !EmitLocalOperand(Frame, asBC_PshVPtr, Instance) || !Address()
+				|| Frame.Builder->Emit(asBC_PshRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
+			asSByteCodeOperand Type;
+			Type.Kind = asEByteCodeOperandKind::TypeSlot; Type.Slot = TypeSlot;
+			// The field retains its completed value. The frame keeps the temporary
+			// reference until normal or exceptional cleanup, using the existing
+			// verified local lifetime protocol rather than an untracked allocation.
+			return Frame.Builder->Emit(asBC_REFCPY, MakeArrayView(&Type, 1)) == asEByteCodeImageStatus::Succeeded
+				&& Frame.Builder->Emit(asBC_PopPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
+		};
+		if (!Variable->GetInitializer() && bOwnedScriptMember)
+		{
+			if (MemberType->IsInterface()) return false;
+			asUINT TypeSlot = 0;
+			const int32 Instance = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+			if (Frame.Builder->AddTypeRequirement(*MemberType, TypeSlot) != asEByteCodeImageStatus::Succeeded
+				|| !EmitLocalOperand(Frame, asBC_PSF, Instance)) return false;
+			asSByteCodeOperand Allocation[2];
+			Allocation[0].Kind = asEByteCodeOperandKind::TypeSlot; Allocation[0].Slot = TypeSlot;
+			Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
+			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded
+				|| !asEmitCallDefaultConstructor(Frame, MemberType, Instance)
+				|| !asEmitNoteLiveObject(Frame, Instance, MemberType) || !AssignOwnedMember(Instance)) return false;
+			continue;
+		}
+		if (!Variable->GetInitializer()) continue;
+		int32 Value = 0;
+		if (!asEmitExpr(Frame, Variable->GetInitializer(), Value)) return false;
+		if (bOwnedScriptMember)
+		{
+			if (!AssignOwnedMember(Value)) return false;
+			continue;
+		}
+		if (!Address() || Property->type.IsCallableType()) return false;
 		const bool bPointer = Property->type.IsObjectHandle() || Property->type.IsReference()
 			|| (Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_REF));
 		if (Property->type.IsObject() && !bPointer) return false;

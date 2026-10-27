@@ -103,6 +103,178 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
 	}
 
+
+	TEST_METHOD(MemberDefaultsRunWithoutAnAuthoredConstructor)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeImplicitObject\n{\n"
+			" UPROPERTY()\n int First = 17;\n"
+			" UPROPERTY()\n int Second = First + 5;\n"
+			" UFUNCTION()\n int Read() { return First * 100 + Second; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeImplicitObject"));
+		ASSERT_THAT(IsNotNull(Class));
+		FIntProperty* First = FindFProperty<FIntProperty>(Class, TEXT("First"));
+		FIntProperty* Second = FindFProperty<FIntProperty>(Class, TEXT("Second"));
+		ASSERT_THAT(IsNotNull(First));
+		ASSERT_THAT(IsNotNull(Second));
+		const int32 DefaultFirst = First->GetPropertyValue_InContainer(Class->GetDefaultObject());
+		const int32 DefaultSecond = Second->GetPropertyValue_InContainer(Class->GetDefaultObject());
+		ASSERT_THAT(AreEqual(17, DefaultFirst, *FString::Printf(TEXT("Implicit CDO First=%d, expected 17"), DefaultFirst)));
+		ASSERT_THAT(AreEqual(22, DefaultSecond, *FString::Printf(TEXT("Implicit CDO Second=%d, expected earlier member +5"), DefaultSecond)));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		ASSERT_THAT(AreEqual(17, First->GetPropertyValue_InContainer(Object.Get())));
+		ASSERT_THAT(AreEqual(22, Second->GetPropertyValue_InContainer(Object.Get())));
+		UFunction* Read = Class->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(1722, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(CrossModulePrivateBasePropertyRejectsDerivedAccess)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimePrivateBase { private int Hidden = 7; }"))));
+		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT(
+			"class URuntimePrivateDerived : URuntimePrivateBase\n{\n UFUNCTION()\n int Read() { return Hidden; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsFalse(Runtime.IsReady()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("inaccessible-member")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimePrivateBase"))));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimePrivateDerived"))));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(CrossModuleProtectedBasePropertyIsAvailableDuringDerivedConstruction)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeProtectedBase { protected int Value = 7; URuntimeProtectedBase() { Value += 3; } }"))));
+		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT(
+			"class URuntimeProtectedDerived : URuntimeProtectedBase\n{\n"
+			" int Other = Value + 5;\n URuntimeProtectedDerived() { Value += 2; Other += 1; }\n"
+			" UFUNCTION()\n int Read() { return Value * 100 + Other; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeProtectedDerived"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Read = Class->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(1216, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(CrossModuleInheritanceUsesThePublishedBaseLayoutAndConstructor)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeFileBase\n{\n UPROPERTY()\n int Base = 7;\n"
+			" URuntimeFileBase() { Base += 3; }\n}\n"))));
+		// The dependent file sorts before Objects.as in source discovery.
+		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT(
+			"class URuntimeFileDerived : URuntimeFileBase\n{\n"
+			" UPROPERTY()\n int Derived = Base + 5;\n"
+			" URuntimeFileDerived() { Base += 2; Derived += 1; }\n"
+			" UFUNCTION()\n int Read() { return Base * 100 + Derived; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(AreEqual(2, Runtime.GetPublishedModuleCount()));
+		UClass* BaseClass = Runtime.FindScriptClass(TEXT("URuntimeFileBase"));
+		UClass* DerivedClass = Runtime.FindScriptClass(TEXT("URuntimeFileDerived"));
+		ASSERT_THAT(IsNotNull(BaseClass));
+		ASSERT_THAT(IsNotNull(DerivedClass));
+		ASSERT_THAT(IsTrue(DerivedClass->GetSuperClass() == BaseClass));
+		FIntProperty* Base = FindFProperty<FIntProperty>(DerivedClass, TEXT("Base"));
+		FIntProperty* Derived = FindFProperty<FIntProperty>(DerivedClass, TEXT("Derived"));
+		ASSERT_THAT(IsNotNull(Base));
+		ASSERT_THAT(IsNotNull(Derived));
+		ASSERT_THAT(AreEqual(10, Base->GetPropertyValue_InContainer(BaseClass->GetDefaultObject())));
+		ASSERT_THAT(AreEqual(12, Base->GetPropertyValue_InContainer(DerivedClass->GetDefaultObject())));
+		ASSERT_THAT(AreEqual(16, Derived->GetPropertyValue_InContainer(DerivedClass->GetDefaultObject())));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), DerivedClass));
+		UFunction* Read = DerivedClass->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(1216, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(InheritedConstructionRunsBaseThenDerivedDefaultsAndBody)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeConstructionBase\n{\n"
+			" UPROPERTY()\n int Base = 7;\n"
+			" URuntimeConstructionBase() { Base += 3; }\n}\n"
+			"class URuntimeConstructionDerived : URuntimeConstructionBase\n{\n"
+			" UPROPERTY()\n int Derived = Base + 5;\n"
+			" URuntimeConstructionDerived() { Base += 2; Derived += 1; }\n"
+			" UFUNCTION()\n int Read() { return Base * 100 + Derived; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* BaseClass = Runtime.FindScriptClass(TEXT("URuntimeConstructionBase"));
+		UClass* DerivedClass = Runtime.FindScriptClass(TEXT("URuntimeConstructionDerived"));
+		ASSERT_THAT(IsNotNull(BaseClass));
+		ASSERT_THAT(IsNotNull(DerivedClass));
+		ASSERT_THAT(IsTrue(DerivedClass->IsChildOf(BaseClass)));
+		FIntProperty* Base = FindFProperty<FIntProperty>(DerivedClass, TEXT("Base"));
+		FIntProperty* Derived = FindFProperty<FIntProperty>(DerivedClass, TEXT("Derived"));
+		ASSERT_THAT(IsNotNull(Base));
+		ASSERT_THAT(IsNotNull(Derived));
+		ASSERT_THAT(AreEqual(12, Base->GetPropertyValue_InContainer(DerivedClass->GetDefaultObject())));
+		ASSERT_THAT(AreEqual(16, Derived->GetPropertyValue_InContainer(DerivedClass->GetDefaultObject())));
+		ASSERT_THAT(AreEqual(10, Base->GetPropertyValue_InContainer(BaseClass->GetDefaultObject())));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), DerivedClass));
+		UFunction* Read = DerivedClass->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Object->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(1216, Result.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+
+	TEST_METHOD(InheritedScriptDestructorsRunDerivedThenBaseDuringGc)
+	{
+		FRuntimeObjectFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"int DestructionOrder;\n"
+			"class URuntimeDestructorBase { ~URuntimeDestructorBase() { DestructionOrder = DestructionOrder * 10 + 1; } }\n"
+			"class URuntimeDestructorDerived : URuntimeDestructorBase { ~URuntimeDestructorDerived() { DestructionOrder = DestructionOrder * 10 + 2; } }\n"
+			"class URuntimeDestructorReader { UFUNCTION()\n int Read() { return DestructionOrder; } }\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* TargetClass = Runtime.FindScriptClass(TEXT("URuntimeDestructorDerived"));
+		UClass* ReaderClass = Runtime.FindScriptClass(TEXT("URuntimeDestructorReader"));
+		ASSERT_THAT(IsNotNull(TargetClass));
+		ASSERT_THAT(IsNotNull(ReaderClass));
+		TStrongObjectPtr<UObject> Reader(NewObject<UObject>(GetTransientPackage(), ReaderClass));
+		TWeakObjectPtr<UObject> Target(NewObject<UObject>(GetTransientPackage(), TargetClass));
+		CollectGarbage(RF_NoFlags, true);
+		ASSERT_THAT(IsFalse(Target.IsValid()));
+		UFunction* Read = ReaderClass->FindFunctionByName(TEXT("Read"));
+		ASSERT_THAT(IsNotNull(Read));
+		struct FResult { int32 ReturnValue; } Result{MIN_int32};
+		Reader->ProcessEvent(Read, &Result);
+		ASSERT_THAT(AreEqual(21, Result.ReturnValue, TEXT("The derived destructor runs before the base destructor")));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
 	TEST_METHOD(ReflectedReferenceKeepsTargetAliveUntilCleared)
 	{
 		FRuntimeObjectFixture Fixture;

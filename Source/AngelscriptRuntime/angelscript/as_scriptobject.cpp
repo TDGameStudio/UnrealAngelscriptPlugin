@@ -588,6 +588,8 @@ void asIScriptObject::CallDestructor(class asCObjectType* objType)
 		}
 	}
 
+	if (ot->derivedFrom && (ot->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)) CallDestructor(ot->derivedFrom);
+
 	//objType->Release();
 }
 

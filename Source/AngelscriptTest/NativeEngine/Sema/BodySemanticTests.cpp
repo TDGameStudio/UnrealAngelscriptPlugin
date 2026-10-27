@@ -815,7 +815,7 @@ namespace BodySemanticTests
 			auto* Construct = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCConstructExpr>(Returned(Run));
 			ASSERT_THAT(IsNotNull(Construct));
 			ASSERT_THAT(AreEqual(0, Construct->GetArguments().Num()));
-			auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Value"))[0]);
+			auto* Record = Run.Record(TEXT("Value"));
 			ASSERT_THAT(IsTrue(Construct->GetConstructor() == AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Record->Lookup(TEXT("Value"))[0])));
 			const bool Verified = Run.Session->VerifyAST();
 			ASSERT_THAT(IsTrue(Verified, Run.Session->GetVerificationError()));

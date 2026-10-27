@@ -134,7 +134,13 @@ bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Ty
 {
 	if (!Frame.Builder || !Type) return false;
 	asCScriptFunction* Constructor = FindDefaultConstructor(Type);
-	if (!Constructor) return true;
+
+	if (!Constructor)
+	{
+		for (asUINT Index = 0; Index < Type->metadataBehaviours.GetLength(); ++Index)
+			if (Type->metadataBehaviours[Index].kind == asBEHAVE_CONSTRUCT) return false;
+		return true;
+	}
 	asUINT CtorSlot = 0;
 	if (Frame.Builder->AddFunctionRequirement(*Constructor, CtorSlot) != asEByteCodeImageStatus::Succeeded) return false;
 	asSByteCodeOperand ThisOp;

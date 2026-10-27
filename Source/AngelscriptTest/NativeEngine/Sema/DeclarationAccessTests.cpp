@@ -13,7 +13,7 @@ namespace DeclarationAccessTests
 			const FString Script = TEXT("class Item { access Friends = private, Reader(readonly, inherited), *(editdefaults, inherited); access:Friends int Value; }");
 			FSessionRun Run({{TEXT("PolicySource.as"), Script}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
-			auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Item"))[0]);
+			auto* Record = Run.Record(TEXT("Item"));
 			auto* Policy = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCAccessSpecifierDecl>(Record->Lookup(TEXT("Friends"))[0]);
 			ASSERT_THAT(IsNotNull(Policy));
 			ASSERT_THAT(IsTrue(Policy->GetStableIdentity().IsZero()));
@@ -44,7 +44,7 @@ namespace DeclarationAccessTests
 		{
 			FSessionRun Run({{TEXT("ForwardPolicy.as"), TEXT("class Item { access:Friends int Value; access:Friends int Read() const; access Friends = private, *(readonly); }")}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
-			auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Item"))[0]);
+			auto* Record = Run.Record(TEXT("Item"));
 			auto* Policy = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCAccessSpecifierDecl>(Record->Lookup(TEXT("Friends"))[0]);
 			auto* Function = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Record->Lookup(TEXT("Read"))[0]);
 			ASSERT_THAT(IsNotNull(Function->GetAuthoredAccessUse()));

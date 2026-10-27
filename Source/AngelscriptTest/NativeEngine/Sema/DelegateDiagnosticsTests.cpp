@@ -49,7 +49,7 @@ TEST_CLASS_WITH_FLAGS(DelegateDiagnostics, "Angelscript.UnitTest.NativeEngine.Se
 		ASSERT_THAT(IsTrue(Run.Session->CloseDeclarationBarrier()));
 		ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
 		ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("FOnDone")).Num()));
-		ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Good")).Num()));
+		ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Good")).Num()));
 		const auto Diagnostics = DelegateDiagnosticsTests::GetDiagnostics(Run);
 		ASSERT_THAT(IsTrue(DelegateDiagnosticsTests::HasDiagnostic(Diagnostics,
 			static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::RemovedDelegateEventKeyword))));
@@ -77,7 +77,7 @@ TEST_CLASS_WITH_FLAGS(DelegateDiagnostics, "Angelscript.UnitTest.NativeEngine.Se
 		ASSERT_THAT(IsTrue(Run.Session->CloseDeclarationBarrier()));
 		ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
 		ASSERT_THAT(AreEqual(0, Run.Session->Lookup(TEXT("FOwnerEvent")).Num()));
-		ASSERT_THAT(AreEqual(1, Run.Session->Lookup(TEXT("Next")).Num()));
+		ASSERT_THAT(AreEqual(1, Run.Records(TEXT("Next")).Num()));
 		const auto Diagnostics = DelegateDiagnosticsTests::GetDiagnostics(Run);
 		ASSERT_THAT(IsTrue(DelegateDiagnosticsTests::HasDiagnostic(Diagnostics,
 			static_cast<asUINT>(AS_NAMESPACE_QUALIFIER asEDeclarationDiagnostic::UnsupportedDelegateDeclarationForm))));

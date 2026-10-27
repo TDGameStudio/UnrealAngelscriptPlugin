@@ -44,6 +44,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TConstArrayView<asCDecl*> Lookup(const FString& Name) const;
 		TConstArrayView<asCDecl*> LookupInScope(const FString& Name, const asCDecl& Declaration) const;
 		TConstArrayView<asSExternalCallable> FindExternalCallables(const FString& Name) const;
+		asSExternalProperty FindExternalProperty(const asSStableKey& Owner, const FString& Name) const;
 		TConstArrayView<asCBodyFragment> GetBodyFragments() const { return MakeArrayView(BodyFragments); }
 		FString SerializeStableProjection() const;
 		FString SerializeStableBodyProjection() const;
@@ -93,6 +94,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<FString, asCType*> ExternalTypes;
 		TArray<asCDefinitions*> ExternalDefinitions;
 		TMap<FString, TArray<asSExternalCallable>> ExternalCallables;
+		TMap<asSStableKey, asCObjectType*> ExternalObjects;
+		TMap<asSStableKey, TMap<FString, asSExternalProperty>> ExternalProperties;
 		TArray<FString> StableProjection;
 		TArray<FString> StableDiagnostics;
 		TArray<FString> StableBodyProjection;

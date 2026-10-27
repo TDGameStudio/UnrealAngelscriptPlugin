@@ -279,6 +279,14 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		{
 			const asCRecordDecl* Record = Declaration->GetDeclContext()
 				? dyn_cast<asCRecordDecl>(Declaration->GetDeclContext()->GetOwnerDecl()) : nullptr;
+
+			if (Frame.Function->objectType && Frame.Function->objectType->derivedFrom
+				&& (Frame.Function->objectType->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)
+				&& !asEmitCallDefaultConstructor(Frame, Frame.Function->objectType->derivedFrom, 0))
+			{
+				FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, Declaration, TEXT("base-constructor"));
+				return Result;
+			}
 			if (!asEmitMemberInitializers(Frame, Record))
 			{
 				FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, Declaration, TEXT("member-initializers"));

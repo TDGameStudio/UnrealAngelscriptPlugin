@@ -33,7 +33,7 @@ namespace BodyConversionTests
 			ASSERT_THAT(IsTrue(Uses[0]->GetConversionFunction()->GetFunctionKind() == AS_NAMESPACE_QUALIFIER asEFunctionKind::Conversion));
 			ASSERT_THAT(IsTrue(Uses[0]->GetExpressionQualType() == Uses[0]->GetConversionFunction()->GetResolvedSignature()->GetReturnType()));
 			ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEPrimitiveType::Int32, AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCBuiltinType>(Uses[0]->GetExpressionType())->GetPrimitive()));
-			auto* Source = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Source"))[0]);
+			auto* Source = Run.Record(TEXT("Source"));
 			const auto Overloads = Source->Lookup(TEXT("opImplConv"));
 			ASSERT_THAT(AreEqual(2, Overloads.Num()));
 			ASSERT_THAT(IsTrue(AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Overloads[0])->GetStableIdentity() != AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Overloads[1])->GetStableIdentity()));

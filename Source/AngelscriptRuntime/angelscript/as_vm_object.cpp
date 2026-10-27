@@ -150,7 +150,29 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type)
 			Context->SetObject(Payload);
 			Context->Execute();
 		}
+
 		Context->Release();
+	}
+	if (Type->flags & asOBJ_SCRIPT_OBJECT)
+	{
+		// Non-handle reference members own their allocated values. Release local
+		// members in reverse declaration order before invoking the base destructor.
+		for (asUINT Index = Type->localProperties.GetLength(); Index > 0; --Index)
+		{
+			asCObjectProperty* Property = Type->localProperties[Index - 1];
+			if (!Property || Property->type.IsObjectHandle() || Property->type.IsReference() || Property->type.IsCallableType()) continue;
+			asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
+			if (!MemberType || !(MemberType->flags & asOBJ_SCRIPT_OBJECT)) continue;
+			char* Address = static_cast<char*>(Payload) + Property->byteOffset;
+			if (MemberType->flags & asOBJ_REF)
+			{
+				void* Owned = *reinterpret_cast<void**>(Address);
+				*reinterpret_cast<void**>(Address) = nullptr;
+				if (Owned) Engine->ReleaseScriptObject(Owned, MemberType);
+			}
+			else asVmInvokeDestruct(Address, MemberType);
+		}
+		if (Type->derivedFrom && (Type->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)) asVmInvokeDestruct(Payload, Type->derivedFrom);
 	}
 }
 
@@ -264,7 +286,8 @@ void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount)
 	for (asUINT Index = 0; Index < Properties.GetLength(); ++Index)
 	{
 		asCObjectProperty* Property = Properties[Index];
-		if (!Property || !Property->type.IsObject() || Property->type.IsObjectHandle()) continue;
+		if (!Property || !Property->type.IsObject() || Property->type.IsObjectHandle()
+			|| Property->type.IsReference() || Property->type.IsCallableType()) continue;
 		ValueMembers.Add(Property);
 	}
 	const asUINT Limit = FMath::Min(ConstructedMemberCount, static_cast<asUINT>(ValueMembers.Num()));
@@ -273,8 +296,18 @@ void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount)
 		asCObjectProperty* Property = ValueMembers[Index - 1];
 		asCObjectType* MemberType = static_cast<asCObjectType*>(Property->type.GetTypeInfo());
 		if (!MemberType) continue;
-		asVmInvokeDestruct(static_cast<char*>(Payload) + Property->byteOffset, MemberType);
+		void* Address = static_cast<char*>(Payload) + Property->byteOffset;
+		if (MemberType->flags & asOBJ_REF)
+		{
+			// Fields are populated only after the member constructor returns. A
+			// failed member remains solely in its caller's uninitialized local.
+			void* Owned = *static_cast<void**>(Address);
+			*static_cast<void**>(Address) = nullptr;
+			if (Owned && Header->Engine) Header->Engine->ReleaseScriptObject(Owned, MemberType);
+		}
+		else asVmInvokeDestruct(Address, MemberType);
 	}
+	asVmReleaseAllReferences(Payload, Header->Engine);
 	asVmFreeObject(Payload);
 }
 

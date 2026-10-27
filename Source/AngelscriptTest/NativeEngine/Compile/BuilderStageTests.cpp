@@ -66,9 +66,13 @@ namespace AngelscriptBuilderStageTests
 			asCBuilder Builder(Input.Sources, Input.Options);
 			const bool Built = Builder.RunThrough();
 			ASSERT_THAT(IsTrue(Built, Input.DescribeFailure(Builder)));
-			ASSERT_THAT(AreEqual(1, Builder.GetCompilationSession()->GetBodyFragments().Num()));
-			ASSERT_THAT(AreEqual(2, Builder.GetCompilationSession()->GetBodyFragments()[0].GetBody()->GetStatements().Num()));
-			ASSERT_THAT(AreEqual(1, Builder.GetDefinitions()->GetFunctions().Num()));
+			ASSERT_THAT(AreEqual(2, Builder.GetCompilationSession()->GetBodyFragments().Num()));
+			const AS_NAMESPACE_QUALIFIER asCBodyFragment* Defaults = nullptr;
+			for (const auto& Fragment : Builder.GetCompilationSession()->GetBodyFragments())
+				if (Fragment.GetWorkItem().Function->GetFunctionKind() == AS_NAMESPACE_QUALIFIER asEFunctionKind::ClassDefault) Defaults = &Fragment;
+			ASSERT_THAT(IsNotNull(Defaults));
+			ASSERT_THAT(AreEqual(2, Defaults->GetBody()->GetStatements().Num()));
+			ASSERT_THAT(AreEqual(2, Builder.GetDefinitions()->GetFunctions().Num()));
 		}
 
 		TEST_METHOD(MaintainedSuffixFactsSurviveActualFunctionMaterialization)
@@ -84,8 +88,10 @@ namespace AngelscriptBuilderStageTests
 			{
 				FInput Input(FString::Printf(TEXT("class C { int F() %s { return 42; } }"), Case.Spelling));
 				asCBuilder Builder(Input.Sources, Input.Options);
-				ASSERT_THAT(IsTrue(Builder.RunThrough())); ASSERT_THAT(AreEqual(1, Builder.GetDefinitions()->GetFunctions().Num()));
-				auto* Function = Builder.GetDefinitions()->GetFunctions()[0]; ASSERT_THAT(IsTrue(Function->traits.GetTrait(Case.Trait)));
+				ASSERT_THAT(IsTrue(Builder.RunThrough())); ASSERT_THAT(AreEqual(2, Builder.GetDefinitions()->GetFunctions().Num()));
+				asCScriptFunction* Function = nullptr;
+				for (auto* Candidate : Builder.GetDefinitions()->GetFunctions()) if (Candidate->name == "F") Function = Candidate;
+				ASSERT_THAT(IsNotNull(Function)); ASSERT_THAT(IsTrue(Function->traits.GetTrait(Case.Trait)));
 				ASSERT_THAT(IsTrue(Builder.GetDefinitions()->ValidateFrozenDefinitions()));
 				Function->traits.SetTrait(Case.Trait, false);
 				ASSERT_THAT(IsFalse(Builder.GetDefinitions()->ValidateFrozenDefinitions()));
@@ -110,7 +116,7 @@ namespace AngelscriptBuilderStageTests
 		{
 			FInput Input(TEXT("class A { int F(int Value) { return Value; } } class B : A { int F(int Value) override { return Value + 1; } int F() { return 0; } }"));
 			asCBuilder Builder(Input.Sources, Input.Options);
-			ASSERT_THAT(IsTrue(Builder.RunThrough())); ASSERT_THAT(AreEqual(3, Builder.GetDefinitions()->GetFunctions().Num()));
+			ASSERT_THAT(IsTrue(Builder.RunThrough())); ASSERT_THAT(AreEqual(5, Builder.GetDefinitions()->GetFunctions().Num()));
 			bool FoundOverride = false;
 			for (const auto* Function : Builder.GetDefinitions()->GetFunctions()) FoundOverride |= Function->IsOverride();
 			ASSERT_THAT(IsTrue(FoundOverride)); ASSERT_THAT(IsTrue(Builder.GetDefinitions()->ValidateFrozenDefinitions()));
@@ -215,11 +221,17 @@ namespace AngelscriptBuilderStageTests
 			ASSERT_THAT(IsTrue(Built, Input.DescribeFailure(Builder)));
 			const auto* Type = static_cast<const asCObjectType*>(Builder.GetDefinitions()->GetTypes()[0]);
 			ASSERT_THAT(AreEqual(asUINT(0), Type->GetMethodCount()));
-			ASSERT_THAT(AreEqual(1, Builder.GetDefinitions()->GetFunctions().Num()));
-			const auto* Function = Builder.GetDefinitions()->GetFunctions()[0];
+			ASSERT_THAT(AreEqual(2, Builder.GetDefinitions()->GetFunctions().Num()));
+			const asCScriptFunction* Function = nullptr;
+			for (const auto* Candidate : Builder.GetDefinitions()->GetFunctions())
+				if (Candidate->GetDeclarationKind() == AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::ClassDefault) Function = Candidate;
+			ASSERT_THAT(IsNotNull(Function));
 			ASSERT_THAT(IsTrue(Function->GetDeclarationKind() == AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::ClassDefault));
 			ASSERT_THAT(IsTrue(Function->name.GetLength() == 0 && Function->objectType == Type));
-			const auto* ASTFunction = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Builder.GetCompilationSession()->GetBodyFragments()[0].GetWorkItem().Function);
+			const AS_NAMESPACE_QUALIFIER asCFunctionDecl* ASTFunction = nullptr;
+			for (const auto& Fragment : Builder.GetCompilationSession()->GetBodyFragments())
+				if (Fragment.GetWorkItem().Function->GetFunctionKind() == AS_NAMESPACE_QUALIFIER asEFunctionKind::ClassDefault) ASTFunction = Fragment.GetWorkItem().Function;
+			ASSERT_THAT(IsNotNull(ASTFunction));
 			ASSERT_THAT(AreEqual(2, ASTFunction->GetDeferredStatementRanges().Num()));
 			ASSERT_THAT(IsTrue(ASTFunction->GetDeferredStatementRanges()[0].Begin.ByteOffset < ASTFunction->GetDeferredStatementRanges()[1].Begin.ByteOffset));
 			ASSERT_THAT(IsTrue(Builder.GetDefinitions()->ValidateFrozenDefinitions()));
@@ -361,7 +373,7 @@ namespace AngelscriptBuilderStageTests
 			ASSERT_THAT(IsNotNull(Definitions));
 			ASSERT_THAT(AreEqual(asEDefinitionState::Building, Definitions->GetState()));
 			ASSERT_THAT(AreEqual(1, Definitions->GetTypes().Num()));
-			ASSERT_THAT(AreEqual(1, Definitions->GetFunctions().Num()));
+			ASSERT_THAT(AreEqual(2, Definitions->GetFunctions().Num()));
 			ASSERT_THAT(IsNull(Definitions->GetBoundEngine()));
 			ASSERT_THAT(IsTrue(Builder.RunStage(AS_NAMESPACE_QUALIFIER asEBuilderStage::LayoutsFinalized)));
 			ASSERT_THAT(AreEqual(asEDefinitionState::Building, Definitions->GetState()));
@@ -563,9 +575,9 @@ namespace AngelscriptBuilderStageTests
 			asCBuilder Builder(Input.Sources, Input.Options);
 			ASSERT_THAT(IsTrue(Builder.RunThrough()));
 			const auto* Session = Builder.GetCompilationSession();
-			ASSERT_THAT(AreEqual(4, Session->GetBodyFragments().Num()));
+			ASSERT_THAT(AreEqual(6, Session->GetBodyFragments().Num()));
 			ASSERT_THAT(AreEqual(2, Builder.GetDefinitions()->GetTypes().Num()));
-			ASSERT_THAT(AreEqual(4, Builder.GetDefinitions()->GetFunctions().Num()));
+			ASSERT_THAT(AreEqual(6, Builder.GetDefinitions()->GetFunctions().Num()));
 		}
 
 		TEST_METHOD(UnrelatedNamespaceDeclarationsAreNotImplicitlyVisible)

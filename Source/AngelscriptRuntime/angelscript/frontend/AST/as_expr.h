@@ -7,6 +7,7 @@
 BEGIN_AS_NAMESPACE
 
 class asCScriptFunction;
+class asCObjectProperty;
 
 class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	{
@@ -137,13 +138,21 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	public:
 		asCMemberExpr(asCExpr* Base, asCNamedDecl* Member, asCSourceRange MemberRange, asCSourceRange Range)
 			: asCExpr(asEStmtKind::MemberExpr, MoveTemp(Range)), Base(Base), Member(Member), MemberRange(MemberRange) {}
+		asCMemberExpr(asCExpr* Base, const asCObjectProperty* Property, asSStableKey Identity, FString Name, asCSourceRange MemberRange, asCSourceRange Range)
+			: asCExpr(asEStmtKind::MemberExpr, MoveTemp(Range)), Base(Base), ExternalProperty(Property), ExternalIdentity(Identity), ExternalName(MoveTemp(Name)), MemberRange(MemberRange) {}
 		asCExpr* GetBase() const { return Base; }
 		asCNamedDecl* GetMember() const { return Member; }
+		const asCObjectProperty* GetExternalProperty() const { return ExternalProperty; }
+		const asSStableKey& GetExternalIdentity() const { return ExternalIdentity; }
+		const FString& GetExternalName() const { return ExternalName; }
 		const asCSourceRange& GetMemberRange() const { return MemberRange; }
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::MemberExpr); }
 	private:
 		asCExpr* Base = nullptr;
 		asCNamedDecl* Member = nullptr;
+		const asCObjectProperty* ExternalProperty = nullptr;
+		asSStableKey ExternalIdentity;
+		FString ExternalName;
 		asCSourceRange MemberRange;
 	};
 

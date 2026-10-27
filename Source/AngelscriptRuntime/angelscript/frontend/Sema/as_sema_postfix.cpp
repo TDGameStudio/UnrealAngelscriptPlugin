@@ -5,6 +5,7 @@
 #include "as_scriptfunction.h"
 #include "as_datatype.h"
 #include "as_typeinfo.h"
+#include "as_property.h"
 #include "Containers/Set.h"
 
 BEGIN_AS_NAMESPACE
@@ -104,10 +105,52 @@ namespace asPostfixSema
 		for (asCType* Base : Record->GetResolvedBases()) LookupMembers(ResolveRecord(Base), Name, Out, Depth + 1);
 	}
 
+	asCQualType QualTypeFromHost(asCASTContext& Context, const asCDataType& Type);
+
+	asSExternalProperty asCSema::ResolveExternalProperty(const asCType* Type, const FString& Name, int32 Depth) const
+	{
+		if (!Type || !ExternalPropertyLookup || Depth > 64) return {};
+		if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Type = Generic->GetTemplateType();
+		const auto* Nominal = dyn_cast<asCNominalType>(Type);
+		if (!Nominal) return {};
+		if (asCRecordDecl* Record = ResolveRecord(Type))
+		{
+			// Source members hide base members even when the base belongs to a frozen graph.
+			if (!Record->Lookup(Name).IsEmpty()) return {};
+			for (asCType* Base : Record->GetResolvedBases())
+			{
+				auto Result = ResolveExternalProperty(Base, Name, Depth + 1);
+				if (Result.Property) return Result;
+			}
+			return {};
+		}
+		return ExternalPropertyLookup(Nominal->GetDeclarationIdentity(), Name);
+	}
+
 	asCExpr* asCSema::ActOnMember(asCExpr* Base, FString Name, asCSourceRange NameRange, asCSourceRange Range)
 	{
 		TArray<asCDecl*> Members;
 		if (Base) LookupMembers(ResolveRecord(Base->GetExpressionType()), Name, Members);
+		if (Members.IsEmpty() && Base)
+		{
+			const asSExternalProperty External = ResolveExternalProperty(Base->GetExpressionType(), Name);
+			if (const asCObjectProperty* Property = External.Property)
+			{
+				asCRecordDecl* Caller = GetCurrentRecord();
+				const bool bOwner = Caller && Caller->GetStableIdentity() == External.OwnerKey;
+				bool bDerived = bOwner;
+				if (Caller) for (asCType* Parent : Caller->GetResolvedBases())
+					if (ResolveExternalProperty(Parent, Name).Key == External.Key) bDerived = true;
+				if ((Property->isPrivate && !bOwner) || (Property->isProtected && !bDerived) || Property->accessSpecifier || !Property->Readable())
+					return ActOnRecoveryExpression(Range, TEXT("inaccessible-member"));
+				const asCQualType Type = QualTypeFromHost(Context, Property->type);
+				if (!Type.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-external-property-type"));
+				auto* Result = Context.Create<asCMemberExpr>(Base, Property, External.Key, Name, NameRange, Range);
+				Result->SetExpressionQualType(Type, asEValueCategory::LValue);
+				if (Base->IsReadOnly() || !Property->Writeable()) Result->SetReadOnly(true);
+				return Result;
+			}
+		}
 		if (Members.Num() != 1)
 			return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member:%s"), *Name));
 		asCNamedDecl* Member = dyn_cast<asCNamedDecl>(Members[0]);
@@ -909,8 +952,20 @@ namespace asPostfixSema
 			asCRecordDecl* Record = ResolveRecord(Type.GetType());
 			if (!Record) return ActOnRecoveryExpression(Range, TEXT("missing-construction-definition"));
 			TArray<asCDecl*> Candidates;
+
 			LookupMembers(Record, Record->GetName(), Candidates);
-			if (!Candidates.IsEmpty())
+			const bool SameTypeCopy = Arguments.Num() == 1 && Arguments[0].Name.IsEmpty()
+				&& asPostfixSema::SameType(Arguments[0].Value->GetExpressionType(), Type.GetType());
+			bool OnlyImplicitDefault = !Candidates.IsEmpty();
+			for (asCDecl* Candidate : Candidates)
+			{
+				auto* Function = dyn_cast<asCFunctionDecl>(Candidate);
+				OnlyImplicitDefault &= Function && Function->GetFunctionKind() == asEFunctionKind::Constructor
+					&& Function->GetParameters().IsEmpty() && !Function->HasDeferredBody()
+					&& (uint16(Function->GetModifiers()) & uint16(asEFunctionModifiers::Generated)) != 0;
+			}
+			if (SameTypeCopy && OnlyImplicitDefault) Converted.Add(Arguments[0].Value);
+			else if (!Candidates.IsEmpty())
 			{
 				Constructor = ResolveCall(Candidates, Arguments, Converted, Ordinals, Range);
 				if (!Constructor) return ActOnRecoveryExpression(Range, TEXT("unresolved-constructor"));

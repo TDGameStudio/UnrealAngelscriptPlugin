@@ -4,6 +4,7 @@
 #include "as_definitions.h"
 #include "as_scriptfunction.h"
 #include "as_objecttype.h"
+#include "as_property.h"
 #include "as_typeinfo.h"
 #include "as_namespace.h"
 #include "Containers/Set.h"
@@ -90,6 +91,28 @@ bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 				Callables.FindOrAdd(Qualified).Add(Callable);
 			}
 		}
+		for (asCDefinitions* Item : Closure)
+			for (asCTypeInfo* Info : Item->GetTypes())
+			{
+				asCObjectType* Object = CastToObjectType(Info);
+				asSNominalTypeDescriptor Owner;
+				if (!Object || Registry.ResolveNominalType(Object->GetStableKey(), Owner) != asETypeIdentityStatus::Succeeded) continue;
+				ExternalObjects.Add(Object->GetStableKey(), Object);
+				for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
+				{
+					const asCObjectProperty* Property = Object->localProperties[Index];
+					if (!Property) continue;
+					asSDeclarationIdentityDescriptor Identity;
+					Identity.StableScope = Owner.StableScope;
+					Identity.Owner = Object->GetStableKey();
+					Identity.Kind = asEDeclarationIdentityKind::Property;
+					Identity.Name = UTF8_TO_TCHAR(Property->name.AddressOf());
+					asSExternalProperty View;
+					if (Registry.InternDeclaration(Identity, View.Key) != asETypeIdentityStatus::Succeeded) return false;
+					View.OwnerKey = Object->GetStableKey(); View.Property = Property;
+					ExternalProperties.FindOrAdd(View.OwnerKey).Add(Identity.Name, View);
+				}
+			}
 		ExternalTypes.Append(Added);
 		ExternalDefinitions.Append(Closure);
 		for (auto& Pair : Callables)
@@ -100,6 +123,15 @@ bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 	TConstArrayView<asSExternalCallable> asCCompilationSession::FindExternalCallables(const FString& Name) const
 	{
 		if (const TArray<asSExternalCallable>* Found = ExternalCallables.Find(Name)) return MakeArrayView(*Found);
+		return {};
+	}
+
+	asSExternalProperty asCCompilationSession::FindExternalProperty(const asSStableKey& Owner, const FString& Name) const
+	{
+		asCObjectType* Object = ExternalObjects.FindRef(Owner);
+		for (int32 Depth = 0; Object && Depth < 64; Object = Object->derivedFrom, ++Depth)
+			if (const auto* Properties = ExternalProperties.Find(Object->GetStableKey()))
+				if (const auto* Property = Properties->Find(Name)) return *Property;
 		return {};
 	}
 

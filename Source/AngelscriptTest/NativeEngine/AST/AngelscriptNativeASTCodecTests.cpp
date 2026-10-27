@@ -1032,8 +1032,7 @@ namespace TypedASTCodecTests
 			ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));
 			const bool bVerified = Run.Session->VerifyAST();
 			ASSERT_THAT(IsTrue(bVerified, Run.Session->GetVerificationError()));
-			auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(
-				Run.Session->Lookup(TEXT("Source"))[0]);
+			auto* Record = Run.Record(TEXT("Source"));
 			const TConstArrayView<AS_NAMESPACE_QUALIFIER asCDecl*> Found = Record->Lookup(TEXT("GateV7Unique"));
 			ASSERT_THAT(AreEqual(1, Found.Num()));
 			auto* Access = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCAccessSpecifierDecl>(Found[0]);

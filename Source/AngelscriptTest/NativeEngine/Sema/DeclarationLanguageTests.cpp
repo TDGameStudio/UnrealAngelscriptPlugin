@@ -30,7 +30,7 @@ namespace DeclarationLanguageTests
 		{
 			FSessionRun Run({{TEXT("EnumValues.as"), TEXT("enum Flags { A = 1 << 2, B = A | 3, C = B + 1, D }")}});
 			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
-			auto* Enum = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Flags"))[0]);
+			auto* Enum = Run.Record(TEXT("Flags"));
 			const int64 Expected[] = {4, 7, 8, 9};
 			for (int32 Index = 0; Index < UE_ARRAY_COUNT(Expected); ++Index)
 			{
@@ -103,7 +103,7 @@ namespace DeclarationLanguageTests
 			{
 				FSessionRun Run({{TEXT("Suffix.as"), FString::Printf(TEXT("class Item { int Read() %s { return 1; } }"), Case.Source)}});
 				ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
-				auto* Record = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCRecordDecl>(Run.Session->Lookup(TEXT("Item"))[0]);
+				auto* Record = Run.Record(TEXT("Item"));
 				auto* Method = AS_NAMESPACE_QUALIFIER cast<AS_NAMESPACE_QUALIFIER asCFunctionDecl>(Record->Lookup(TEXT("Read"))[0]);
 				ASSERT_THAT(IsTrue((static_cast<uint16>(Method->GetModifiers()) & static_cast<uint16>(Case.Flag)) != 0));
 				ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));

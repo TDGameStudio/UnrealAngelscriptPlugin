@@ -6256,7 +6256,7 @@ bool asCContext::CleanStackFrame(bool catchException)
 						}
 						if( asVmHeaderFromPayload(Unconstructed) )
 						{
-							asVmFreeObject(Unconstructed);
+							asVmAbortPartialConstruction(Unconstructed, MAX_uint32);
 						}
 						else
 						{
