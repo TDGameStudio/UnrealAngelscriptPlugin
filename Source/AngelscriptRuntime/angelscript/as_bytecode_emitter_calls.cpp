@@ -160,7 +160,7 @@ namespace
 		{
 			return false;
 		}
-		bPointerValue = false;
+		bPointerValue = Frame.PointerValueLocals.Contains(OutLocal);
 		return true;
 	}
 
@@ -256,9 +256,11 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	asCExpr* CalleeExpr = Call->GetCallee();
 	asCScriptFunction* Target = nullptr;
 	int32 ThisLocal = MAX_int32;
+	bool bThisPointerValue = true;
 	int32 IndirectLocal = MAX_int32;
 	if (auto* Member = dyn_cast<asCMemberExpr>(CalleeExpr))
 	{
+		Target = Member->GetExternalFunction();
 		if (asEmitCallableDecl(Frame, Member->GetBase() ? Member->GetBase()->GetExpressionType() : nullptr))
 		{
 			const FString& Operation = Call->GetCallableOperation();
@@ -282,6 +284,14 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 				{
 					int32 ArgLocal = 0;
 					if (!asEmitExpr(Frame, Call->GetArguments()[Index], ArgLocal)) return false;
+					if (Index == 1 && Frame.PointerValueLocals.Contains(ArgLocal))
+					{
+						// Dynamic binding captures the FName value in its existing inline payload.
+						if (!EmitLocal(Frame, asBC_PshVPtr, ArgLocal)
+							|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
+						ArgLocal = static_cast<int32>(Frame.AllocLocal(2));
+						if (!EmitLocal(Frame, asBC_RDR8, ArgLocal)) return false;
+					}
 					const int32 Width = (Index == 0) ? AS_PTR_SIZE : 2;
 					const asEBCInstr Push = Width == 2 ? asBC_PshV8 : asBC_PshV4;
 					if (!EmitLocal(Frame, Push, ArgLocal)) return false;
@@ -416,6 +426,10 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		{
 			// Callable field / value invoke uses CallPtr. Do not emit a this pointer.
 		}
+		else if (Target && Target->objectType && (Target->objectType->flags & asOBJ_VALUE) != 0)
+		{
+			if (!EmitRefArgument(Frame, Member->GetBase(), ThisLocal, bThisPointerValue)) return false;
+		}
 		else if (!asEmitExpr(Frame, Member->GetBase(), ThisLocal))
 		{
 			return false;
@@ -503,7 +517,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 			}
 		}
 	}
-	if (ThisLocal != MAX_int32 && !EmitLocal(Frame, asBC_PshVPtr, ThisLocal)) return false;
+	if (ThisLocal != MAX_int32 && !EmitLocal(Frame, bThisPointerValue ? asBC_PshVPtr : asBC_PSF, ThisLocal)) return false;
 	if (IndirectLocal != MAX_int32)
 	{
 		asSByteCodeOperand Indirect[2];

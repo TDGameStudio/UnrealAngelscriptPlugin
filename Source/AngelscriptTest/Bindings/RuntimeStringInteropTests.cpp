@@ -1,0 +1,181 @@
+#include "CQTest.h"
+#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
+#include "Engine/Blueprint.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "UObject/GarbageCollection.h"
+#include "UObject/Package.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UnrealType.h"
+
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace
+{
+	struct FRuntimeStringFixture
+	{
+		const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/runtime-strings") / Id);
+		bool Write(const FString& Code) const
+		{
+			return IFileManager::Get().MakeDirectory(*Root, true)
+				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("Strings.as")));
+		}
+		FAngelscriptRuntimeStartupRequest Request() const
+		{
+			FAngelscriptRuntimeStartupRequest Result{true, true};
+			Result.SourceRoots.Add(Root);
+			Result.ScriptPackageName = TEXT("/Script/AngelscriptStringTest_") + Id;
+			return Result;
+		}
+	};
+}
+
+TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+	TEST_METHOD(DefaultsReflectedWritesAndNativeArgumentsShareStorage)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringProperty\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" UFUNCTION()\n int Length() { return Text.Len(); }\n"
+			" UFUNCTION()\n void Append(const FString& Suffix) { Text.Append(Suffix); }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringProperty"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Class->GetDefaultObject())));
+		TStrongObjectPtr<UObject> First(NewObject<UObject>(GetTransientPackage(), Class));
+		TStrongObjectPtr<UObject> Second(NewObject<UObject>(GetTransientPackage(), Class));
+		ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(First.Get())));
+		Text->SetPropertyValue_InContainer(First.Get(), FString(TEXT("native-")));
+		UFunction* Append = Class->FindFunctionByName(TEXT("Append"));
+		UFunction* Length = Class->FindFunctionByName(TEXT("Length"));
+		ASSERT_THAT(IsNotNull(Append));
+		ASSERT_THAT(IsNotNull(Length));
+		struct FAppendParameters { FString Suffix; } Parameters{TEXT("\u5C3E\u5DF4")};
+		First->ProcessEvent(Append, &Parameters);
+		ASSERT_THAT(AreEqual(FString(TEXT("native-\u5C3E\u5DF4")), Text->GetPropertyValue_InContainer(First.Get())));
+		ASSERT_THAT(AreEqual(FString(TEXT("\u5C3E\u5DF4")), Parameters.Suffix));
+		struct FLengthResult { int32 ReturnValue; } Result{MIN_int32};
+		First->ProcessEvent(Length, &Result);
+		ASSERT_THAT(AreEqual(9, Result.ReturnValue));
+		ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Second.Get())));
+		ASSERT_THAT(AreEqual(FString(TEXT("seed")), Text->GetPropertyValue_InContainer(Class->GetDefaultObject())));
+
+		UPackage* BlueprintPackage = CreatePackage(*(TEXT("/Temp/RuntimeStringBlueprint_") + Fixture.Id));
+		BlueprintPackage->SetFlags(RF_Transient);
+		TStrongObjectPtr<UBlueprint> Blueprint(FKismetEditorUtilities::CreateBlueprint(Class, BlueprintPackage,
+			FName(*(TEXT("BP_RuntimeString_") + Fixture.Id)), BPTYPE_Normal,
+			UBlueprint::StaticClass(), UBlueprintGeneratedClass::StaticClass(), TEXT("RuntimeStringInterop")));
+		ASSERT_THAT(IsNotNull(Blueprint.Get()));
+		FKismetEditorUtilities::CompileBlueprint(Blueprint.Get());
+		ASSERT_THAT(IsNotNull(Blueprint->GeneratedClass));
+		ASSERT_THAT(IsTrue(Blueprint->Status != BS_Error));
+		Text->SetPropertyValue_InContainer(Blueprint->GeneratedClass->GetDefaultObject(), FString(TEXT("blueprint")));
+		TStrongObjectPtr<UObject> BlueprintObject(NewObject<UObject>(GetTransientPackage(), Blueprint->GeneratedClass));
+		Result.ReturnValue = MIN_int32;
+		BlueprintObject->ProcessEvent(Length, &Result);
+		ASSERT_THAT(AreEqual(9, Result.ReturnValue));
+		ASSERT_THAT(AreEqual(FString(TEXT("blueprint")), Text->GetPropertyValue_InContainer(BlueprintObject.Get())));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(CopyAndReturnKeepIndependentStorageAfterObjectCollection)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringReturn\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" UFUNCTION()\n FString CopyAndAppend(const FString& Suffix)\n"
+			" { FString Result = Text; Result.Append(Suffix); return Result; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReturn"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		TWeakObjectPtr<UObject> WeakObject(Object.Get());
+		Text->SetPropertyValue_InContainer(Object.Get(), FString(TEXT("origin")));
+		UFunction* CopyAndAppend = Class->FindFunctionByName(TEXT("CopyAndAppend"));
+		ASSERT_THAT(IsNotNull(CopyAndAppend));
+		struct FParameters { FString Suffix; FString ReturnValue; } Parameters{TEXT("-copy"), TEXT("replace-this")};
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Object->ProcessEvent(CopyAndAppend, &Parameters);
+			ASSERT_THAT(AreEqual(FString(TEXT("origin-copy")), Parameters.ReturnValue));
+			ASSERT_THAT(AreEqual(FString(TEXT("-copy")), Parameters.Suffix));
+			ASSERT_THAT(AreEqual(FString(TEXT("origin")), Text->GetPropertyValue_InContainer(Object.Get())));
+			Parameters.ReturnValue.Append(TEXT("!"));
+			ASSERT_THAT(AreEqual(FString(TEXT("origin")), Text->GetPropertyValue_InContainer(Object.Get())));
+		}
+		Object.Reset();
+		CollectGarbage(RF_NoFlags, true);
+		ASSERT_THAT(IsFalse(WeakObject.IsValid()));
+		ASSERT_THAT(AreEqual(FString(TEXT("origin-copy!")), Parameters.ReturnValue));
+		Runtime.Stop();
+		CollectGarbage(RF_NoFlags, true);
+		ASSERT_THAT(AreEqual(FString(TEXT("origin-copy!")), Parameters.ReturnValue));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(InOutStringAndMemberAssignmentCopyOwnedValues)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringReference\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
+			" UFUNCTION()\n void Update(FString& InOut, const FString& Suffix)\n"
+			" { InOut.Append(Suffix); Text = InOut; }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReference"));
+		ASSERT_THAT(IsNotNull(Class));
+		FStrProperty* Text = FindFProperty<FStrProperty>(Class, TEXT("Text"));
+		ASSERT_THAT(IsNotNull(Text));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Update = Class->FindFunctionByName(TEXT("Update"));
+		ASSERT_THAT(IsNotNull(Update));
+		struct FParameters { FString InOut; FString Suffix; } Parameters{TEXT("native"), TEXT("-suffix")};
+		Object->ProcessEvent(Update, &Parameters);
+		ASSERT_THAT(AreEqual(FString(TEXT("native-suffix")), Parameters.InOut));
+		ASSERT_THAT(AreEqual(FString(TEXT("-suffix")), Parameters.Suffix));
+		ASSERT_THAT(AreEqual(FString(TEXT("native-suffix")), Text->GetPropertyValue_InContainer(Object.Get())));
+		Parameters.InOut.Append(TEXT("!"));
+		ASSERT_THAT(AreEqual(FString(TEXT("native-suffix")), Text->GetPropertyValue_InContainer(Object.Get())));
+		Text->SetPropertyValue_InContainer(Object.Get(), FString(TEXT("reflected")));
+		ASSERT_THAT(AreEqual(FString(TEXT("native-suffix!")), Parameters.InOut));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+
+	TEST_METHOD(ConstStringParametersCallReadOnlyNativeMethods)
+	{
+		FRuntimeStringFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeConstStringCall\n{\n UFUNCTION()\n"
+			" int Length(const FString& Value) { return Value.Len(); }\n}\n"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeConstStringCall"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Length = Class->FindFunctionByName(TEXT("Length"));
+		ASSERT_THAT(IsNotNull(Length));
+		struct FParameters { FString Value; int32 ReturnValue; } Parameters{TEXT("read-only"), MIN_int32};
+		Object->ProcessEvent(Length, &Parameters);
+		ASSERT_THAT(AreEqual(9, Parameters.ReturnValue));
+		ASSERT_THAT(AreEqual(FString(TEXT("read-only")), Parameters.Value));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+};
+#endif

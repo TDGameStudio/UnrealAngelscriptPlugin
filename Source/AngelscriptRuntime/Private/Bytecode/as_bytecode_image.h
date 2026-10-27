@@ -86,6 +86,8 @@ ANGELSCRIPTRUNTIME_API void asEncodeByteCodeRequirementContract(
 	const asSByteCodeRequirement& Requirement,
 	TArray<uint8>& Out);
 
+ANGELSCRIPTRUNTIME_API asSStableKey asByteCodeStringLiteralKey(const asSStableKey& Type, const FString& Value);
+
 struct asSByteCodeInstruction
 {
 	asEBCInstr Opcode = asBC_MAXBYTECODE;

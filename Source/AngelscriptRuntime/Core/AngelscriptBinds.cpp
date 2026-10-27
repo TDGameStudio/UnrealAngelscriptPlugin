@@ -25,6 +25,10 @@
 #include "as_scriptfunction.h"
 #include "as_definitions.h"
 #include "as_datatype.h"
+#include "frontend/AST/as_ast_context.h"
+BEGIN_AS_NAMESPACE
+namespace asCallAssessment { asCQualType QualTypeFromHost(asCASTContext& Context, const asCDataType& Type); }
+END_AS_NAMESPACE
 
 #include "StartAngelscriptHeaders.h"
 //#include "as_scriptfunction.h"
@@ -1878,10 +1882,12 @@ namespace
 		return asCString(Start, static_cast<int>(Cursor - Start));
 	}
 
-	bool ParseHostDataType(asCDefinitions& Graph, const char*& Cursor, asCDataType& Out)
+	bool ParseHostDataType(asCDefinitions& Graph, const char*& Cursor, asCDataType& Out, asDWORD* OutFlags = nullptr)
 	{
 		SkipHostSpaces(Cursor);
-		if (FCStringAnsi::Strncmp(Cursor, "const", 5) == 0 && (Cursor[5] == ' ' || Cursor[5] == '\t'))
+		if (OutFlags) *OutFlags = asTM_NONE;
+		const bool bReadOnly = FCStringAnsi::Strncmp(Cursor, "const", 5) == 0 && (Cursor[5] == ' ' || Cursor[5] == '\t');
+		if (bReadOnly)
 		{
 			Cursor += 5;
 			SkipHostSpaces(Cursor);
@@ -1956,15 +1962,18 @@ namespace
 			if (!Type) return false;
 			Out = asCDataType::CreateType(Type, false);
 		}
+		Out.MakeReadOnly(bReadOnly);
 		SkipHostSpaces(Cursor);
 		if (*Cursor == '&')
 		{
 			++Cursor;
 			Out.MakeReference(true);
 			SkipHostSpaces(Cursor);
-			if (FCStringAnsi::Strncmp(Cursor, "in", 2) == 0) Cursor += 2;
-			else if (FCStringAnsi::Strncmp(Cursor, "out", 3) == 0) Cursor += 3;
-			else if (FCStringAnsi::Strncmp(Cursor, "inout", 5) == 0) Cursor += 5;
+			asDWORD Flags = bReadOnly ? asTM_INREF : asTM_INOUTREF;
+			if (FCStringAnsi::Strncmp(Cursor, "inout", 5) == 0 && (Cursor[5] == ' ' || Cursor[5] == '\t')) { Cursor += 5; Flags = asTM_INOUTREF; }
+			else if (FCStringAnsi::Strncmp(Cursor, "out", 3) == 0 && (Cursor[3] == ' ' || Cursor[3] == '\t')) { Cursor += 3; Flags = asTM_OUTREF; }
+			else if (FCStringAnsi::Strncmp(Cursor, "in", 2) == 0 && (Cursor[2] == ' ' || Cursor[2] == '\t')) { Cursor += 2; Flags = asTM_INREF; }
+			if (OutFlags) *OutFlags = Flags;
 		}
 		return true;
 	}
@@ -1991,7 +2000,7 @@ namespace
 		while (*Cursor && *Cursor != ')')
 		{
 			asSDefinitionParameter Parameter;
-			if (!ParseHostDataType(Graph, Cursor, Parameter.Type)) return false;
+			if (!ParseHostDataType(Graph, Cursor, Parameter.Type, &Parameter.Flags)) return false;
 			SkipHostSpaces(Cursor);
 			if (*Cursor && *Cursor != ',' && *Cursor != ')' && *Cursor != '=')
 			{
@@ -2020,6 +2029,45 @@ namespace
 			break;
 		}
 		return *Cursor == ')';
+	}
+	bool MakeHostMethodIdentity(asCDefinitions& Graph, asCObjectType* Owner, const asCString& Name,
+		const asCDataType& Return, TConstArrayView<asSDefinitionParameter> Parameters, const char* Declaration, asSStableKey& Out)
+	{
+		using namespace AS_NAMESPACE_QUALIFIER asCallAssessment;
+		const auto Context = Graph.GetIdentityContext();
+		if (!Context || !Owner) return false;
+		auto MutableContext = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
+		AS_NAMESPACE_QUALIFIER asCASTContext Types(AS_NAMESPACE_QUALIFIER asCSourceManager{}, MutableContext.ToSharedRef());
+		auto& Registry = MutableContext->GetIdentityRegistry();
+		AS_NAMESPACE_QUALIFIER asSFunctionIdentityDescriptor Descriptor;
+		Descriptor.StableScope = TEXT("host-process");
+		Descriptor.Owner = Owner->GetStableKey();
+		Descriptor.Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method;
+		Descriptor.Name = UTF8_TO_TCHAR(Name.AddressOf());
+		const auto ReturnType = QualTypeFromHost(Types, Return);
+		if (!ReturnType.IsValid() || ReturnType.GetStableIdentity(Registry, Descriptor.ReturnType) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
+		if (Descriptor.Name == TEXT("opConv") || Descriptor.Name == TEXT("opImplConv"))
+		{
+			Descriptor.Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Conversion;
+			Descriptor.ConversionDestination = Descriptor.ReturnType;
+		}
+		const char* Tail = FCStringAnsi::Strrchr(Declaration, ')');
+		if (Tail)
+		{
+			++Tail; SkipHostSpaces(Tail);
+			if (FCStringAnsi::Strncmp(Tail, "const", 5) == 0) Descriptor.Modifiers = AS_NAMESPACE_QUALIFIER asEFunctionIdentityModifiers::ConstMethod;
+		}
+		for (const auto& Parameter : Parameters)
+		{
+			const auto Type = QualTypeFromHost(Types, Parameter.Type);
+			AS_NAMESPACE_QUALIFIER asSStableParameter Edge;
+			if (!Type.IsValid() || Type.GetStableIdentity(Registry, Edge.Type) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
+			Edge.PassingMode = Parameter.Flags == asTM_INREF ? AS_NAMESPACE_QUALIFIER asEParameterPassingMode::In
+				: Parameter.Flags == asTM_OUTREF ? AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Out
+				: Parameter.Flags == asTM_INOUTREF ? AS_NAMESPACE_QUALIFIER asEParameterPassingMode::InOut : AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value;
+			Descriptor.Parameters.Add(Edge);
+		}
+		return Registry.InternFunction(Descriptor, Out) == AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded;
 	}
 }
 
@@ -2286,6 +2334,8 @@ void FAngelscriptBinds::RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type)
 {
 	if (IsHostTarget())
 	{
+		check(HostBindState);
+		HostBindState->HostTypeAdapters.FindOrAdd(Type->GetAngelscriptTypeName(), Type);
 		return;
 	}
 	if (IsRecording())
@@ -2817,6 +2867,9 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternBehaviour(asEBehaviours B
 		if (HostDefinitions->CreateFunction(MakeHostBindKey("behaviour", Signature.ToCString()),
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| ((Beh == asBEHAVE_CONSTRUCT || Beh == asBEHAVE_DESTRUCT)
+				&& HostDefinitions->SetFunctionDeclarationFacts(*Function, Beh == asBEHAVE_CONSTRUCT
+					? AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor : AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Destructor, Type) != asEDefinitionResult::Succeeded)
 			|| HostDefinitions->BindNativeFunction(*Function, Ptr, asCALL_CDECL_OBJFIRST, *(asFunctionCaller*)&Caller, UserData)
 				!= asEDefinitionResult::Succeeded
 			|| HostDefinitions->AddBehaviour(*Type, Beh, *Function) != asEDefinitionResult::Succeeded)
@@ -2883,8 +2936,16 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethod(FBindString Signature, a
 			RecordRegistrationFailure(TEXT("host object method"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
+		// Template instances own TypeUse keys; their existing bindings stay on that contract.
+		if (!Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0
+			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
+		{
+			RecordRegistrationFailure(TEXT("host object method identity"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
 		asCScriptFunction* Function = nullptr;
-		if (HostDefinitions->CreateFunction(MakeHostBindKey("method", Name.AddressOf()),
+		if (HostDefinitions->CreateFunction(FunctionKey,
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->BindNativeFunction(*Function, Ptr, asCALL_THISCALL, *(asFunctionCaller*)&Caller, UserData)
@@ -2893,6 +2954,8 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethod(FBindString Signature, a
 			RecordRegistrationFailure(TEXT("host object method"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
 		return FAngelscriptBoundFunction(TargetEngine, 0);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
@@ -2932,8 +2995,16 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 			RecordRegistrationFailure(TEXT("host object method"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
+		// Template instances own TypeUse keys; their existing bindings stay on that contract.
+		if (!Type->GetTemplateDefinition() && (Type->flags & asOBJ_TEMPLATE) == 0
+			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
+		{
+			RecordRegistrationFailure(TEXT("host object method identity"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
 		asCScriptFunction* Function = nullptr;
-		if (HostDefinitions->CreateFunction(MakeHostBindKey("method", Name.AddressOf()),
+		if (HostDefinitions->CreateFunction(FunctionKey,
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->BindNativeFunction(*Function, Ptr, asCALL_CDECL_OBJFIRST, *(asFunctionCaller*)&Caller, UserData)
@@ -2942,6 +3013,8 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 			RecordRegistrationFailure(TEXT("host object method"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
 		return FAngelscriptBoundFunction(TargetEngine, 0);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())

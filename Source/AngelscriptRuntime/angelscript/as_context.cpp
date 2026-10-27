@@ -266,9 +266,16 @@ namespace
 					FName Value;
 					if (asReadBoundNameArg(ArgBase, ArgDwords, ScriptOffset, Value))
 					{
-						asQWORD Bits = 0;
-						FMemory::Memcpy(&Bits, &Value, FMath::Min(sizeof(Bits), sizeof(Value)));
-						Nested->SetArgQWord(static_cast<asUINT>(ArgIndex), Bits);
+						const asITypeInfo* Type = static_cast<asCScriptFunction*>(Script)->parameterTypes[ArgIndex].GetTypeInfo();
+						void* Copy = Type ? Engine->CreateScriptObjectCopy(&Value, Type) : nullptr;
+						if (!Copy)
+						{
+							Nested->Release();
+							Context.SetInternalException("Could not copy native FName argument");
+							return false;
+						}
+						// By-value native arguments transfer an SDK allocation to the context.
+						Nested->SetArgObject(static_cast<asUINT>(ArgIndex), Copy);
 					}
 				}
 				else if (Width == 2)

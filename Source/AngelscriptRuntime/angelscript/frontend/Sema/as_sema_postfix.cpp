@@ -334,7 +334,7 @@ namespace asPostfixSema
 	}
 
 	asCExpr* asCSema::ActOnExternalCall(const asSExternalCallable& Callable, TArray<asCExpr*> Converted,
-		TArray<int32> Ordinals, asCSourceRange Range)
+		TArray<int32> Ordinals, asCSourceRange Range, asCExpr* Receiver, asCSourceRange MemberRange)
 	{
 		asCQualType Return = QualTypeFromHost(Context, Callable.Function->returnType);
 		if (!Return.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-host-return"));
@@ -376,7 +376,10 @@ namespace asPostfixSema
 			SignatureType = Context.GetFunctionType(Return, MoveTemp(ParameterTypes), SignatureKey, MoveTemp(Modes));
 		}
 		if (!SignatureType) return ActOnRecoveryExpression(Range, TEXT("unresolved-host-signature"));
-		auto* Callee = Context.Create<asCDeclRefExpr>(Callable.Function, Callable.Key, Range);
+		asCExpr* Callee = Receiver
+			? static_cast<asCExpr*>(Context.Create<asCMemberExpr>(Receiver, Callable.Function, Callable.Key,
+				UTF8_TO_TCHAR(Callable.Function->name.AddressOf()), MemberRange, Range))
+			: static_cast<asCExpr*>(Context.Create<asCDeclRefExpr>(Callable.Function, Callable.Key, Range));
 		Callee->SetExpressionSemantics(SignatureType, asEValueCategory::PRValue);
 		auto* Call = Context.Create<asCCallExpr>(Callee, Range);
 		for (asCExpr* Value : Converted) Call->AddArgument(Value);
@@ -790,7 +793,7 @@ namespace asPostfixSema
 				TArray<asCExpr*> HostConverted;
 				TArray<int32> HostOrdinals;
 				if (const asSExternalCallable* Host = ResolveExternalCall(HostCandidates, Arguments, HostConverted, HostOrdinals, Range))
-					return ActOnExternalCall(*Host, MoveTemp(HostConverted), MoveTemp(HostOrdinals), Range);
+					return ActOnExternalCall(*Host, MoveTemp(HostConverted), MoveTemp(HostOrdinals), Range, Base, NameRange);
 			}
 		}
 		if (!Function) return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member-call:%s"), *Name));

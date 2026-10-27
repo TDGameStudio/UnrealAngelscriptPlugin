@@ -105,6 +105,15 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 	Copy.Kind = asEByteCodeOperandKind::Local;
 	Copy.Immediate = static_cast<int64>(Local);
 	const asEPrimitiveType Primitive = StmtPrimitive(Stmt->GetValue()->GetExpressionType());
+	if (Frame.Function && Frame.Function->DoesReturnOnStack())
+	{
+		asCObjectType* Type = CastToObjectType(Frame.Function->returnType.GetTypeInfo());
+		if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & asOBJ_SCRIPT_OBJECT)) return false;
+		const int32 Destination = Frame.Function->objectType ? -AS_PTR_SIZE : 0;
+		if (!asEmitNativeValueCopy(Frame, Type, Destination, Local, true) || !asEmitDestroyFrom(Frame, 0, false, true)) return false;
+		asSByteCodeOperand Ret; Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = Frame.ParameterDwords;
+		return Frame.Builder->Emit(asBC_RET, MakeArrayView(&Ret, 1)) == asEByteCodeImageStatus::Succeeded;
+	}
 	// A return ends this path; sibling branches still own the lexical locals.
 	if (!asEmitDestroyFrom(Frame, 0, false, true)) return false;
 	asEBCInstr Return = StmtCopyVtoR(Primitive);
@@ -213,6 +222,15 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(AllocOps, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 			if (!asEmitCallDefaultConstructor(Frame, Type, Local)) return false;
 			if (!asEmitNoteLiveObject(Frame, Local, Type)) return false;
+			if ((Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT))
+			{
+				Frame.PointerValueLocals.Add(Local);
+				if (Initializer)
+				{
+					int32 Source = 0;
+					if (!asEmitExpr(Frame, Initializer, Source) || !asEmitNativeValueCopy(Frame, Type, Local, Source)) return false;
+				}
+			}
 			return true;
 		}
 		const asEPrimitiveType Primitive = StmtPrimitive(Decl->GetResolvedType());

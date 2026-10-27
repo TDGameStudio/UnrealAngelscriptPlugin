@@ -4231,6 +4231,15 @@ bool FAngelscriptEngine::BindScriptTypes()
 		{
 			FAngelscriptType::Register(*SeedDatabase, MakeShared<FIntType>());
 		}
+		// SDK graph injection does not populate UE property adapters. Install the
+		// captured native adapters in this context's own mutable lookup tables.
+		for (const auto& Entry : Host->GetHostTypeAdapters())
+		{
+			if (!SeedDatabase->TypesByAngelscriptName.Contains(Entry.Key))
+				FAngelscriptType::Register(*SeedDatabase, Entry.Value);
+			if (asIStringFactory* Factory = Entry.Value->GetStringFactory())
+				if (Engine->RegisterStringFactory(TCHAR_TO_UTF8(*Entry.Key), Factory) < 0) return false;
+		}
 	}
 	return true;
 }

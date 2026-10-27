@@ -1,5 +1,6 @@
 #include "as_engine_compile_registration.h"
 #include "as_bytecode_linker.h"
+#include "as_bytecode_verifier.h"
 #include "as_execution_snapshot.h"
 #include "as_module.h"
 #include "as_objecttype.h"
@@ -165,6 +166,10 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			const asEByteCodeLinkStatus Linked = asLinkByteCodeImage(Engine, *ByteCode, Snapshot);
 			if (Linked != asEByteCodeLinkStatus::Succeeded)
 			{
+				const asSByteCodeVerifyFault Fault = asCByteCodeVerifier::VerifyWithFault(*ByteCode);
+				const FString Message = FString::Printf(TEXT("Bytecode link failed (status=%d, verification=%d, instruction=%d, operand=%d)."),
+					int32(Linked), int32(Fault.Status), Fault.InstructionIndex, Fault.OperandIndex);
+				Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Message));
 				return asERegistrationResult::InvalidLayout;
 			}
 			if (Snapshot) Snapshot->Release();

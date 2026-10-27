@@ -199,7 +199,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			TConstArrayView<asSParsedCallArgument> Arguments, TArray<asCExpr*>& OutArguments,
 			TArray<int32>& OutOrdinals, asCSourceRange Range);
 		asCExpr* ActOnExternalCall(const asSExternalCallable& Callable, TArray<asCExpr*> Converted,
-			TArray<int32> Ordinals, asCSourceRange Range);
+			TArray<int32> Ordinals, asCSourceRange Range, asCExpr* Receiver = nullptr, asCSourceRange MemberRange = {});
 		asCASTContext& Context;
 		asCDiagnosticsEngine& Diagnostics;
 		FString StableScope;

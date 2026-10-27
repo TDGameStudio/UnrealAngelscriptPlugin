@@ -140,6 +140,9 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 			: asCExpr(asEStmtKind::MemberExpr, MoveTemp(Range)), Base(Base), Member(Member), MemberRange(MemberRange) {}
 		asCMemberExpr(asCExpr* Base, const asCObjectProperty* Property, asSStableKey Identity, FString Name, asCSourceRange MemberRange, asCSourceRange Range)
 			: asCExpr(asEStmtKind::MemberExpr, MoveTemp(Range)), Base(Base), ExternalProperty(Property), ExternalIdentity(Identity), ExternalName(MoveTemp(Name)), MemberRange(MemberRange) {}
+		asCMemberExpr(asCExpr* Base, asCScriptFunction* Function, asSStableKey Identity, FString Name, asCSourceRange MemberRange, asCSourceRange Range)
+			: asCExpr(asEStmtKind::MemberExpr, MoveTemp(Range)), Base(Base), ExternalFunction(Function), ExternalIdentity(Identity), ExternalName(MoveTemp(Name)), MemberRange(MemberRange) {}
+		asCScriptFunction* GetExternalFunction() const { return ExternalFunction; }
 		asCExpr* GetBase() const { return Base; }
 		asCNamedDecl* GetMember() const { return Member; }
 		const asCObjectProperty* GetExternalProperty() const { return ExternalProperty; }
@@ -151,6 +154,7 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 		asCExpr* Base = nullptr;
 		asCNamedDecl* Member = nullptr;
 		const asCObjectProperty* ExternalProperty = nullptr;
+		asCScriptFunction* ExternalFunction = nullptr;
 		asSStableKey ExternalIdentity;
 		FString ExternalName;
 		asCSourceRange MemberRange;

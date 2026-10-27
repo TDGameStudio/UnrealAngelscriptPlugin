@@ -268,12 +268,20 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsNull(StringType->GetEngine()));
 		ASSERT_THAT(IsNull(VectorType->GetEngine()));
 		asCScriptFunction* Len = HostProductionFindMethod(StringType, "Len", 0);
-		asCScriptFunction* CtorXyz = HostProductionFindMethod(VectorType, "f", 3);
+		asCScriptFunction* CtorXyz = nullptr;
+		for (asUINT Index = 0; Index < VectorType->metadataBehaviours.GetLength(); ++Index)
+		{
+			const auto& Behaviour = VectorType->metadataBehaviours[Index];
+			if (Behaviour.kind == asBEHAVE_CONSTRUCT && Behaviour.function && Behaviour.function->GetParamCount() == 3)
+			{ CtorXyz = Behaviour.function; break; }
+		}
 		asCScriptFunction* Add = HostProductionFindMethod(VectorType, "opAdd", 1);
 		asCScriptFunction* ArrayAdd = HostProductionFindMethod(ArrayType, "Add");
 		asCScriptFunction* ArrayNum = HostProductionFindMethod(ArrayType, "Num");
 		ASSERT_THAT(IsNotNull(Len));
 		ASSERT_THAT(IsNotNull(CtorXyz));
+		ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor, CtorXyz->GetDeclarationKind()));
+		ASSERT_THAT(IsNull(HostProductionFindMethod(VectorType, "f", 3)));
 		ASSERT_THAT(IsNotNull(Add));
 		ASSERT_THAT(IsNotNull(ArrayAdd));
 		ASSERT_THAT(IsNotNull(ArrayNum));

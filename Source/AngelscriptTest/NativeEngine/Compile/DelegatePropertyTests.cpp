@@ -1098,6 +1098,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			TEXT("    void OnName(FName NewLabel)\n")
 			TEXT("    {\n")
 			TEXT("        LastLabel = NewLabel;\n")
+			TEXT("        NewLabel = FunctionName;\n")
 			TEXT("    }\n")
 			TEXT("    void BindAndFire()\n")
 			TEXT("    {\n")
@@ -1128,6 +1129,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 		ASSERT_THAT(IsTrue(
 			DelegatePropertyTests::ReadNameProperty(Owner, TEXT("LastLabel")) == FName(TEXT("Health")),
 			TEXT("LastLabel")));
+		ASSERT_THAT(IsTrue(DelegatePropertyTests::ReadNameProperty(Owner, TEXT("Label")) == FName(TEXT("Health")), TEXT("by-value name parameter must not mutate its caller")));
 	}
 
 	TEST_METHOD(ZeroParamFires)

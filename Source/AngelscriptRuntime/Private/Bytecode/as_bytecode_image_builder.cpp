@@ -401,6 +401,29 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::AddGlobalRequirement(
 	return AddRequirement(Requirement, OutSlot);
 }
 
+asSStableKey asByteCodeStringLiteralKey(const asSStableKey& Type, const FString& Value)
+{
+	asCCanonicalEncoding Encoding(asECanonicalIdentityDomain::Declaration);
+	Encoding.WriteString(TEXT("bytecode-string-literal-v1"));
+	Encoding.WriteBytes(Type.GetBytes());
+	Encoding.WriteString(Value);
+	return Encoding.FinalizeDigest();
+}
+
+asEByteCodeImageStatus asCByteCodeImageBuilder::AddStringLiteral(const asCTypeInfo& Type, const FString& Value, asUINT& OutSlot)
+{
+	asUINT TypeSlot = 0;
+	const auto Added = AddTypeRequirement(Type, TypeSlot);
+	if (Added != asEByteCodeImageStatus::Succeeded) return Added;
+	asSByteCodeRequirement Requirement;
+	Requirement.Role = asEByteCodeRequirementRole::String;
+	Requirement.OwnerKey = Type.GetStableKey();
+	Requirement.Name = Value;
+	Requirement.Key = asByteCodeStringLiteralKey(Requirement.OwnerKey, Value);
+	Requirement.ReferencedKeys.Add(Requirement.OwnerKey);
+	return AddRequirement(Requirement, OutSlot);
+}
+
 asEByteCodeImageStatus asCByteCodeImageBuilder::AddString(const FString& Value, asUINT& OutSlot)
 {
 	for (int32 Index = 0; Index < Strings.Num(); ++Index)
@@ -577,7 +600,9 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::Finish(TUniquePtr<asCByteCodeIma
 		asEByteCodeRequirementRole Role = asEByteCodeRequirementRole::Type;
 		if (Kind == asEByteCodeOperandKind::FunctionSlot) Role = asEByteCodeRequirementRole::Function;
 		else if (Kind == asEByteCodeOperandKind::PropertySlot) Role = asEByteCodeRequirementRole::Property;
-		else if (Kind == asEByteCodeOperandKind::GlobalSlot) Role = asEByteCodeRequirementRole::Global;
+		else if (Kind == asEByteCodeOperandKind::GlobalSlot)
+			Role = Slot < static_cast<asUINT>(Requirements.Num()) && Requirements[Slot].Role == asEByteCodeRequirementRole::String
+				? asEByteCodeRequirementRole::String : asEByteCodeRequirementRole::Global;
 		else if (Kind == asEByteCodeOperandKind::StringSlot) return Slot;
 		if (Slot >= static_cast<asUINT>(Requirements.Num())) return Slot;
 		const FString KeyHex = Requirements[Slot].Key.ToHexString();

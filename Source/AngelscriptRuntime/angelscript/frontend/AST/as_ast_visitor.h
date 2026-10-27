@@ -76,6 +76,7 @@ enum class asEASTVisitStatus : uint8
 		asEASTCrossReferenceKind Kind = asEASTCrossReferenceKind::Declaration;
 		const asCASTNode* Target = nullptr;
 		asSStableKey Identity;
+		const asCScriptFunction* ExternalFunction = nullptr;
 	};
 
 	class ANGELSCRIPTRUNTIME_API asCASTVisitor
@@ -407,7 +408,7 @@ enum class asEASTVisitStatus : uint8
 		{
 			const auto& Reference = static_cast<const asCDeclRefExpr&>(Node);
 			if (Reference.GetDecl()) Out.Add({asEASTCrossReferenceKind::Declaration, Reference.GetDecl()});
-			else Out.Add({asEASTCrossReferenceKind::Declaration, nullptr, Reference.GetExternalIdentity()});
+			else Out.Add({asEASTCrossReferenceKind::Declaration, nullptr, Reference.GetExternalIdentity(), Reference.GetExternalFunction()});
 			break;
 		}
 		case asEStmtKind::Return:
@@ -423,7 +424,7 @@ enum class asEASTVisitStatus : uint8
 		case asEStmtKind::MemberExpr:
 		{
 			const auto& Member = static_cast<const asCMemberExpr&>(Node);
-			Out.Add({asEASTCrossReferenceKind::MemberDeclaration, Member.GetMember(), Member.GetExternalIdentity()});
+			Out.Add({asEASTCrossReferenceKind::MemberDeclaration, Member.GetMember(), Member.GetExternalIdentity(), Member.GetExternalFunction()});
 			break;
 		}
 		case asEStmtKind::ArraySubscriptExpr:

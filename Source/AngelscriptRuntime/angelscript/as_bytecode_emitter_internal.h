@@ -23,6 +23,7 @@ struct asSByteCodeEmitFrame
 	asUINT MaxFrameDWords = 64;
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
+	TSet<int32> PointerValueLocals;
 	TMap<asSStableKey, asCScriptFunction*> Functions;
 	TMap<asSStableKey, asCObjectType*> Types;
 	TMap<asSStableKey, asCGlobalProperty*> Globals;
@@ -52,6 +53,7 @@ bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame);
 bool asEmitDestroyFrom(asSByteCodeEmitFrame& Frame, int32 FirstLive, bool bPopLive = true, bool bRecordCleanup = true);
 bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectType* Type);
 bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 DestLocal);
+bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Destination, int32 Source, bool bConstruct = false);
 bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt);
 asCObjectType* asEmitFindObjectType(asSByteCodeEmitFrame& Frame, asCType* Type);
 inline const asCCallableTypeDecl* asEmitCallableDecl(asSByteCodeEmitFrame& Frame, asCType* Type)

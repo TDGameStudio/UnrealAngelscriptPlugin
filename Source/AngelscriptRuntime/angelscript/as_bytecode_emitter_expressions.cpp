@@ -527,6 +527,14 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (!AssignOwnedMember(Value)) return false;
 			continue;
 		}
+		if (MemberType && (MemberType->flags & asOBJ_VALUE) && !(MemberType->flags & asOBJ_SCRIPT_OBJECT)
+			&& !Property->type.IsReference() && !Property->type.IsObjectHandle())
+		{
+			if (!Address()) return false;
+			const int32 Destination = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+			if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination) || !asEmitNativeValueCopy(Frame, MemberType, Destination, Value)) return false;
+			continue;
+		}
 		if (!Address() || Property->type.IsCallableType()) return false;
 		const bool bPointer = Property->type.IsObjectHandle() || Property->type.IsReference()
 			|| (Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_REF));
@@ -622,6 +630,12 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			}
 		}
 		if (!asEmitMemberAddress(Frame, Member)) return false;
+		if (asCObjectType* Type = asEmitFindObjectType(Frame, Member->GetExpressionType()); Type && (Type->flags & asOBJ_VALUE)
+			&& !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Member->GetExpressionQualType().IsHandle())
+		{
+			OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
+			return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+		}
 		const asUINT Width = MemberLoadDwords(Frame, Member);
 		OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
 		asSByteCodeOperand Dest;
@@ -638,6 +652,19 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	if (auto* Paren = dyn_cast<asCParenExpr>(Expr))
 	{
 		return asEmitExpr(Frame, Paren->GetSubExpr(), OutLocal);
+	}
+	if (auto* Literal = dyn_cast<asCStringLiteral>(Expr))
+	{
+		asCObjectType* Type = asEmitFindObjectType(Frame, Literal->GetExpressionType());
+		if (!Type) return false;
+		asUINT Slot = 0;
+		if (Frame.Builder->AddStringLiteral(*Type, Literal->GetValue(), Slot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand String; String.Kind = asEByteCodeOperandKind::GlobalSlot; String.Slot = Slot;
+		if (Frame.Builder->Emit(asBC_PGA, MakeArrayView(&String, 1)) != asEByteCodeImageStatus::Succeeded
+			|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
+		OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		Frame.PointerValueLocals.Add(OutLocal);
+		return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
 	}
 	if (auto* Literal = dyn_cast<asCIntegerLiteral>(Expr))
 	{
@@ -734,6 +761,16 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		}
 		if (Slot == MAX_int32) return false;
 		auto* Var = dyn_cast<asCVarDecl>(Decl);
+		if (Var && Var->GetKind() == asEDeclKind::ParmVar)
+		{
+			asCObjectType* Type = asEmitFindObjectType(Frame, Var->GetResolvedType());
+			if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Var->GetResolvedQualType().IsHandle())
+			{
+				OutLocal = Slot;
+				Frame.PointerValueLocals.Add(Slot);
+				return true;
+			}
+		}
 		if (Var && Var->GetKind() == asEDeclKind::ParmVar && Var->GetResolvedQualType().IsReference())
 		{
 			asSByteCodeOperand Pointer;
@@ -794,6 +831,13 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		{
 			int32 Right = 0;
 			if (!asEmitExpr(Frame, Binary->GetRight(), Right)) return false;
+			if (asCObjectType* Type = asEmitFindObjectType(Frame, Binary->GetLeft()->GetExpressionType()); Type && (Type->flags & asOBJ_VALUE)
+				&& !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Binary->GetLeft()->GetExpressionQualType().IsHandle())
+			{
+				int32 Destination = 0;
+				if (!asEmitExpr(Frame, Binary->GetLeft(), Destination) || !asEmitNativeValueCopy(Frame, Type, Destination, Right)) return false;
+				OutLocal = Destination; return true;
+			}
 			if (auto* Member = dyn_cast<asCMemberExpr>(Binary->GetLeft()))
 			{
 				if (!asEmitMemberAddress(Frame, Member)) return false;

@@ -6,6 +6,7 @@
 struct FStringType : TAngelscriptCppPropertyType<FStrProperty>
 {
 	FString GetAngelscriptTypeName() const override;
+	asIStringFactory* GetStringFactory() const override;
 	bool DefaultValue_UnrealToAngelscript(const FAngelscriptTypeUsage& Usage, const FString& InValue, FString& OutValue) const override;
 	bool DefaultValue_AngelscriptToUnreal(const FAngelscriptTypeUsage& Usage, const FString& InValue, FString& OutValue) const override;
 	bool GetDebuggerValue(const FAngelscriptTypeUsage& Usage, void* Address, FDebuggerValue& Value) const override;

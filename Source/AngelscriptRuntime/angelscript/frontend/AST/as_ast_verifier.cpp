@@ -1,5 +1,8 @@
 #include "frontend/AST/as_ast_verifier.h"
 #include "as_property.h"
+#include "as_scriptfunction.h"
+#include "as_objecttype.h"
+#include "as_definitions.h"
 
 #include "frontend/AST/as_ast_context.h"
 #include "frontend/AST/as_ast_visitor.h"
@@ -1025,7 +1028,13 @@ BEGIN_AS_NAMESPACE
 					&& External.Kind == asEDeclarationIdentityKind::Property && !External.Owner.IsZero()
 					&& External.Name == Member.GetExternalName()
 					&& External.Name == UTF8_TO_TCHAR(Member.GetExternalProperty()->name.AddressOf());
-				if (Member.GetBase() && (Member.GetMember() || bExternal)
+				const asCScriptFunction* Function = Member.GetExternalFunction();
+				const auto* Receiver = Member.GetBase() ? dyn_cast<asCNominalType>(Member.GetBase()->GetExpressionType()) : nullptr;
+				const bool bExternalFunction = !Member.GetMember() && !Member.GetExternalProperty() && Function && Function->objectType && Receiver
+					&& Member.GetExternalIdentity() == Function->GetStableKey() && !Member.GetExternalIdentity().IsZero()
+					&& Receiver->GetDeclarationIdentity() == Function->objectType->GetStableKey()
+					&& Member.GetExternalName() == UTF8_TO_TCHAR(Function->name.AddressOf());
+				if (Member.GetBase() && (Member.GetMember() || bExternal || bExternalFunction)
 					&& IsValidRange(Context, Member.GetMemberRange())
 					&& IsContainedRange(Stmt.GetSourceRange(), Member.GetMemberRange())) return true;
 				return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
@@ -1304,6 +1313,14 @@ BEGIN_AS_NAMESPACE
 			if (!Reference.Target)
 				{
 				if (Reference.Identity.IsZero()) return false;
+				if (const asCScriptFunction* Function = Reference.ExternalFunction)
+				{
+					const asCDefinitions* Owner = Function->GetDefinitions();
+					return (Reference.Kind == asEASTCrossReferenceKind::Declaration || Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration)
+						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
+						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Function->GetStableKey() == Reference.Identity && Owner->FindFunction(Reference.Identity) == Function;
+				}
 				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;
 				asSDeclarationIdentityDescriptor Property;
 				return Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration

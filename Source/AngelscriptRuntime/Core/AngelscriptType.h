@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Class.h"
 
+class asIStringFactory;
 struct FAngelscriptTypeUsage;
 struct FDebugValuePrototype;
 struct FASDebugValue;
@@ -115,6 +116,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptType : TSharedFromThis<FAngelscriptTyp
 	 */
 	// Get the base name of the type as known to angelscript, used
 	// to construct angelscript function declarations.
+	virtual asIStringFactory* GetStringFactory() const { return nullptr; }
+
 	virtual FString GetAngelscriptTypeName() const
 	{
 		return TEXT("");

@@ -359,6 +359,12 @@ public:
 
 
 
+asIStringFactory* FStringType::GetStringFactory() const
+{
+	static FAngelscriptFStringFactory Factory;
+	return &Factory;
+}
+
 static void BindFStringCore(FAngelscriptBinds& Binds)
 {
 	auto FString_ = Binds.ExistingClassForTarget("FString");
@@ -1506,7 +1512,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_TypeInfrastructure(
 		Binds.RegisterTypeForTarget(MakeShared<FStringType>());
 		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
 		TGetStaticTypeInfo<FString>::SetForEngine(&Binds.GetTargetScriptEngine(), FString_.GetTypeInfo());
-		Binds.GetTargetScriptEngine().RegisterStringFactory("FString", new FAngelscriptFStringFactory());
+		Binds.GetTargetScriptEngine().RegisterStringFactory("FString", FStringType().GetStringFactory());
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FString_ManualBindings(

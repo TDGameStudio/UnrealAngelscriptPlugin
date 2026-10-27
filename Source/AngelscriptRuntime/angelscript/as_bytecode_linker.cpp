@@ -13,6 +13,7 @@
 #include "frontend/Sema/as_type_identity.h"
 #include "HAL/UnrealMemory.h"
 #include "Logging/LogMacros.h"
+#include "Containers/StringConv.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -53,7 +54,7 @@ namespace
 	{
 		if (Slot >= static_cast<asUINT>(Image.Requirements.Num())) return nullptr;
 		const asSByteCodeRequirement& Requirement = Image.Requirements[Slot];
-		if (Requirement.Role != asEByteCodeRequirementRole::Global) return nullptr;
+		if (Requirement.Role != asEByteCodeRequirementRole::Global && Requirement.Role != asEByteCodeRequirementRole::String) return nullptr;
 		return Snapshot.GlobalStorage.FindRef(Requirement.Key);
 	}
 
@@ -851,6 +852,18 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 				Snapshot->Release();
 				return Compared;
 			}
+		}
+		else if (Requirement.Role == asEByteCodeRequirementRole::String)
+		{
+			asCTypeInfo* Type = Engine.FindType(Requirement.OwnerKey);
+			if (!Type || !Engine.stringFactory || Engine.stringType.GetTypeInfo() != Type)
+			{ Snapshot->Release(); return asEByteCodeLinkStatus::MissingBinding; }
+			const FTCHARToUTF8 Utf8(*Requirement.Name, Requirement.Name.Len());
+			asIStringFactory* Factory = Engine.stringFactory;
+			const void* Value = Factory->GetStringConstant(Utf8.Get(), static_cast<asUINT>(Utf8.Length()));
+			if (!Value) { Snapshot->Release(); return asEByteCodeLinkStatus::ResourceFailure; }
+			Snapshot->GlobalStorage.Add(Requirement.Key, const_cast<void*>(Value));
+			Snapshot->GlobalStorageLeases.Add(std::shared_ptr<void>(const_cast<void*>(Value), [Factory](void* Address) { Factory->ReleaseStringConstant(Address); }));
 		}
 		else if (Requirement.Role == asEByteCodeRequirementRole::Global)
 		{

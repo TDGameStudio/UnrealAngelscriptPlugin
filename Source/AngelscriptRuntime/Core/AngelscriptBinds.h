@@ -270,6 +270,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 	FString DirectBindFailureDiagnostic;
 	uint32 HostIdentitySerial = 1;
 	int32 HostWriteWorkerCount = 1;
+	// Native property adapters are retained separately from frozen SDK definitions.
+	TMap<FString, TSharedRef<FAngelscriptType>> HostTypeAdapters;
 #if WITH_DEV_AUTOMATION_TESTS
 	int32 DirectCallbackExecutionCountForTesting = 0;
 #endif

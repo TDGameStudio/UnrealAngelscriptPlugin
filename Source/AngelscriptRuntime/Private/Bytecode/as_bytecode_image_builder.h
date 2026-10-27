@@ -25,6 +25,7 @@ public:
 	asEByteCodeImageStatus AddPropertyRequirement(const asCObjectType& Owner, const asCObjectProperty& Property, asUINT& OutSlot);
 	asEByteCodeImageStatus AddGlobalRequirement(const asCGlobalProperty& Global, asUINT& OutSlot);
 	asEByteCodeImageStatus AddString(const FString& Value, asUINT& OutSlot);
+	asEByteCodeImageStatus AddStringLiteral(const asCTypeInfo& Type, const FString& Value, asUINT& OutSlot);
 
 	asUINT NewLabel();
 	asEByteCodeImageStatus BeginFunction(const asSStableKey& FunctionKey, const asSStableKey& SignatureKey, asUINT FrameSize, asUINT ParameterSize);

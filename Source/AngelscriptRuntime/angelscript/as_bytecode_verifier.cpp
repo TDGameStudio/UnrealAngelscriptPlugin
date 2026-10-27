@@ -201,6 +201,10 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 	TSet<TPair<uint8, asSStableKey>> RequirementIdentities;
 	for (const asSByteCodeRequirement& Requirement : Image.Requirements)
 	{
+		if (Requirement.Role == asEByteCodeRequirementRole::String
+			&& (Requirement.OwnerKey.IsZero() || Requirement.Key != asByteCodeStringLiteralKey(Requirement.OwnerKey, Requirement.Name)
+				|| Requirement.ReferencedKeys.Num() != 1 || Requirement.ReferencedKeys[0] != Requirement.OwnerKey))
+			return MakeFault(asEByteCodeVerifyStatus::InvalidOperand, {}, -1, -1);
 		const TPair<uint8, asSStableKey> Identity(static_cast<uint8>(Requirement.Role), Requirement.Key);
 		if (RequirementIdentities.Contains(Identity))
 			return MakeFault(asEByteCodeVerifyStatus::CorruptClosure, Requirement.Key, -1, -1);
@@ -425,7 +429,9 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 					{
 						return MakeFault(asEByteCodeVerifyStatus::MissingRequirement, Function.FunctionKey, Index, OperandIndex);
 					}
-					if (!SlotRoleMatches(Operand.Kind, Image.Requirements[Operand.Slot].Role))
+					if (!(Operand.Kind == asEByteCodeOperandKind::GlobalSlot && Instruction.Opcode == asBC_PGA
+						&& Image.Requirements[Operand.Slot].Role == asEByteCodeRequirementRole::String)
+						&& !SlotRoleMatches(Operand.Kind, Image.Requirements[Operand.Slot].Role))
 					{
 						return MakeFault(asEByteCodeVerifyStatus::InvalidOperand, Function.FunctionKey, Index, OperandIndex);
 					}

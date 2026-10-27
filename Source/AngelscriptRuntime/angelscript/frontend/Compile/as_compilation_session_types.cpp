@@ -10,6 +10,34 @@
 #include "Containers/Set.h"
 
 BEGIN_AS_NAMESPACE
+namespace asCallAssessment { asCQualType QualTypeFromHost(asCASTContext& Context, const asCDataType& Type); }
+namespace
+{
+	asCFunctionType* FrozenCallableSignature(asCASTContext& Context, const asCScriptFunction& Function)
+	{
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		const asCQualType Return = asCallAssessment::QualTypeFromHost(Context, Function.returnType);
+		asSStableTypeUseDescriptor Signature;
+		Signature.Kind = asETypeUseKind::Callable;
+		if (!Return.IsValid() || Return.GetStableIdentity(Registry, Signature.ReturnType) != asETypeIdentityStatus::Succeeded) return nullptr;
+		TArray<asCQualType> Types;
+		TArray<asEParameterPassingMode> Modes;
+		for (asUINT Index = 0; Index < Function.parameterTypes.GetLength(); ++Index)
+		{
+			const asCQualType Type = asCallAssessment::QualTypeFromHost(Context, Function.parameterTypes[Index]);
+			asSStableParameter Parameter;
+			if (!Type.IsValid() || Type.GetStableIdentity(Registry, Parameter.Type) != asETypeIdentityStatus::Succeeded) return nullptr;
+			const asETypeModifiers Flags = Function.inOutFlags[Index];
+			Parameter.PassingMode = Flags == asTM_INREF ? asEParameterPassingMode::In
+				: Flags == asTM_OUTREF ? asEParameterPassingMode::Out
+				: Flags == asTM_INOUTREF ? asEParameterPassingMode::InOut : asEParameterPassingMode::Value;
+			Signature.Parameters.Add(Parameter); Types.Add(Type); Modes.Add(Parameter.PassingMode);
+		}
+		asSStableKey Key;
+		if (Registry.InternTypeUse(Signature, Key) != asETypeIdentityStatus::Succeeded) return nullptr;
+		return Context.GetFunctionType(Return, MoveTemp(Types), Key, MoveTemp(Modes));
+	}
+}
 void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 	{
 		FrozenDefinitions = Set;
@@ -69,13 +97,18 @@ bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 				asSFunctionIdentityDescriptor Descriptor;
 				if (Registry.ResolveFunction(Function->GetStableKey(), Descriptor) != asETypeIdentityStatus::Succeeded)
 				{
-					// HostProcess still writes CRC keys for most binds. Compile
-					// against that freeze must publish interned types without
-					// requiring every function to be interned first.
+					// Transport-only Host bindings have no source declaration identity.
+					if (Item->GetOptions().Kind == asETypeInfoKind::HostProcess) continue;
+					return false;
+				}
+				asCFunctionType* Signature = FrozenCallableSignature(Context, *Function);
+				if (!Signature)
+				{
 					if (Item->GetOptions().Kind == asETypeInfoKind::HostProcess) continue;
 					return false;
 				}
 				asSExternalCallable Callable;
+				Callable.Signature = Signature;
 				Callable.Key = Function->GetStableKey();
 				Callable.Function = Function;
 				Callable.OwnerKey = Descriptor.Owner;
