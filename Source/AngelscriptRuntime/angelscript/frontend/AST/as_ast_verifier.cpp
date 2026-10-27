@@ -1062,9 +1062,12 @@ BEGIN_AS_NAMESPACE
 				const auto& Construct = static_cast<const asCConstructExpr&>(Stmt);
 				if (const asCScriptFunction* External = Construct.GetExternalConstructor())
 				{
-					const auto* Type = dyn_cast<asCNominalType>(Construct.GetExpressionType());
-					if (Construct.GetConstructor() || !Type || !External->objectType
-						|| Type->GetDeclarationIdentity() != External->objectType->GetStableKey()
+					const asCType* Type = Construct.GetExpressionType();
+					asSStableKey Owner;
+					if (const auto* Nominal = dyn_cast<asCNominalType>(Type)) Owner = Nominal->GetDeclarationIdentity();
+					else if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Owner = Generic->GetStableIdentity();
+					if (Construct.GetConstructor() || Owner.IsZero() || !External->objectType
+						|| Owner != External->objectType->GetStableKey()
 						|| External->GetStableKey() != Construct.GetExternalConstructorIdentity()
 						|| External->GetDeclarationKind() != asEFunctionIdentityKind::Constructor)
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid external constructor target"));

@@ -894,7 +894,15 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		asCType* ResultType = LeftType;
 		if (Operator == asEBinaryOperator::Assign)
 		{
-			Right = ConvertTo(Right, Left->GetExpressionQualType());
+			// Assignment copies into the referred object; it does not bind the source
+			// to a mutable reference returned by an indexer or another function.
+			asCQualType Target = Left->GetExpressionQualType();
+			if (Target.IsReference())
+			{
+				const uint8 Qualifiers = static_cast<uint8>(Target.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference);
+				if (!asCQualType::TryCreateRaw(LeftType, Qualifiers, Target)) return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
+			}
+			Right = ConvertTo(Right, Target);
 			if (!Right) return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
 		}
 		else if (bLogical || (bEquality && IsBoolBodyType(LeftType) && IsBoolBodyType(RightType)))

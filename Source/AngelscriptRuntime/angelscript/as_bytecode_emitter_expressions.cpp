@@ -383,6 +383,21 @@ namespace
 	bool EmitNumericLValueAddress(asSByteCodeEmitFrame& Frame, asCExpr* Expr)
 	{
 		while (auto* Paren = dyn_cast<asCParenExpr>(Expr)) Expr = Paren->GetSubExpr();
+		if (auto* Call = dyn_cast<asCCallExpr>(Expr); Call && Call->GetExpressionQualType().IsReference())
+		{
+			int32 Address = 0;
+			if (!asEmitCall(Frame, Call, Address) || !Frame.PointerValueLocals.Contains(Address)) return false;
+			return EmitLocalOperand(Frame, asBC_PshVPtr, Address)
+				&& Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
+		}
+		if (auto* Unary = dyn_cast<asCUnaryOperator>(Expr); Unary
+			&& (Unary->GetOperator() == asEUnaryOperator::PreIncrement || Unary->GetOperator() == asEUnaryOperator::PreDecrement))
+		{
+			int32 Value = 0, Address = 0;
+			if (!asEmitNumericUpdate(Frame, Unary, Value, &Address)) return false;
+			return EmitLocalOperand(Frame, asBC_PshVPtr, Address)
+				&& Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
+		}
 		if (auto* Member = dyn_cast<asCMemberExpr>(Expr)) return asEmitMemberAddress(Frame, Member);
 		auto* Reference = dyn_cast<asCDeclRefExpr>(Expr);
 		auto* Variable = Reference ? dyn_cast<asCVarDecl>(Reference->GetDecl()) : nullptr;
@@ -414,7 +429,7 @@ namespace
 
 	asUINT NumericStorageBytes(asEPrimitiveType Primitive)
 	{
-		if (Primitive == asEPrimitiveType::Int8 || Primitive == asEPrimitiveType::UInt8) return 1;
+		if (Primitive == asEPrimitiveType::Bool || Primitive == asEPrimitiveType::Int8 || Primitive == asEPrimitiveType::UInt8) return 1;
 		if (Primitive == asEPrimitiveType::Int16 || Primitive == asEPrimitiveType::UInt16) return 2;
 		return DwordWidth(Primitive) * 4;
 	}
@@ -463,6 +478,44 @@ namespace
 	}
 }
 
+
+bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress)
+{
+	if (!Unary || !Frame.Builder) return false;
+	const asEUnaryOperator Operator = Unary->GetOperator();
+	const bool bPrefix = Operator == asEUnaryOperator::PreIncrement || Operator == asEUnaryOperator::PreDecrement;
+	const bool bIncrement = Operator == asEUnaryOperator::PreIncrement || Operator == asEUnaryOperator::PostIncrement;
+	if (!bPrefix && Operator != asEUnaryOperator::PostIncrement && Operator != asEUnaryOperator::PostDecrement) return false;
+	const asEPrimitiveType Primitive = PrimitiveOf(Unary);
+	const asUINT Bytes = NumericStorageBytes(Primitive);
+	if (!EmitNumericLValueAddress(Frame, Unary->GetOperand())) return false;
+	// Capture the same address for a prefix expression consumed as an lvalue.
+	// Neither the receiver nor the index is evaluated again.
+	if (OutAddress)
+	{
+		*OutAddress = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, *OutAddress)) return false;
+	}
+	const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
+	const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+	const int32 Original = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
+	if (!EmitLocalOperand(Frame, Read, Original)) return false;
+	const asEPrimitiveType Calculation = Bytes < 4 ? asEPrimitiveType::Int32 : Primitive;
+	int32 Left = Original;
+	if (!EmitNumericConversion(Frame, Original, Primitive, Calculation, Left)) return false;
+	int32 One = static_cast<int32>(Frame.AllocLocal());
+	asSByteCodeOperand Literal[2];
+	Literal[0].Kind = asEByteCodeOperandKind::Local; Literal[0].Immediate = One;
+	Literal[1].Kind = asEByteCodeOperandKind::ImmediateS32; Literal[1].Immediate = 1;
+	if (Frame.Builder->Emit(asBC_SetV4, MakeArrayView(Literal, 2)) != asEByteCodeImageStatus::Succeeded
+		|| !EmitNumericConversion(Frame, One, asEPrimitiveType::Int32, Calculation, One)) return false;
+	const int32 Computed = static_cast<int32>(Frame.AllocLocal(DwordWidth(Calculation)));
+	if (!EmitThreeLocal(Frame, ArithOpcode(bIncrement ? asEBinaryOperator::Add : asEBinaryOperator::Subtract, Calculation), Computed, Left, One)) return false;
+	int32 Updated = 0;
+	if (!EmitNumericConversion(Frame, Computed, Calculation, Primitive, Updated) || !EmitLocalOperand(Frame, Write, Updated)) return false;
+	OutLocal = bPrefix ? Updated : Original;
+	return true;
+}
 
 bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* Record)
 {
@@ -815,6 +868,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* Unary = dyn_cast<asCUnaryOperator>(Expr))
 	{
+		if (Unary->GetOperator() >= asEUnaryOperator::PreIncrement) return asEmitNumericUpdate(Frame, Unary, OutLocal);
 		int32 Operand = 0;
 		if (!asEmitExpr(Frame, Unary->GetOperand(), Operand)) return false;
 		const asEPrimitiveType Primitive = PrimitiveOf(Unary);
@@ -850,7 +904,24 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				if (!asEmitExpr(Frame, Binary->GetLeft(), Destination) || !asEmitNativeValueCopy(Frame, Type, Destination, Right)) return false;
 				OutLocal = Destination; return true;
 			}
-			if (auto* Member = dyn_cast<asCMemberExpr>(Binary->GetLeft()))
+			asCExpr* Target = Binary->GetLeft();
+			while (auto* Paren = dyn_cast<asCParenExpr>(Target)) Target = Paren->GetSubExpr();
+			const auto* CallTarget = dyn_cast<asCCallExpr>(Target);
+			const auto* UnaryTarget = dyn_cast<asCUnaryOperator>(Target);
+			const bool bReferenceCall = CallTarget && CallTarget->GetExpressionQualType().IsReference();
+			const bool bPrefixTarget = UnaryTarget && (UnaryTarget->GetOperator() == asEUnaryOperator::PreIncrement || UnaryTarget->GetOperator() == asEUnaryOperator::PreDecrement);
+			if ((bReferenceCall || bPrefixTarget) && isa<asCBuiltinType>(Target->GetExpressionType()))
+			{
+				// Preserve the right operand before the target call can modify its source.
+				const asEPrimitiveType Primitive = PrimitiveOf(Target);
+				const int32 Value = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
+				if (!EmitTwoLocal(Frame, CopyVtoV(Primitive), Value, Right) || !EmitNumericLValueAddress(Frame, Target)) return false;
+				const asUINT Bytes = NumericStorageBytes(Primitive);
+				const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+				if (!EmitLocalOperand(Frame, Write, Value)) return false;
+				OutLocal = Value; return true;
+			}
+			if (auto* Member = dyn_cast<asCMemberExpr>(Target))
 			{
 				if (!asEmitMemberAddress(Frame, Member)) return false;
 				asSByteCodeOperand Source;
@@ -864,7 +935,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				OutLocal = Right;
 				return true;
 			}
-			auto* DestRef = dyn_cast<asCDeclRefExpr>(Binary->GetLeft());
+			auto* DestRef = dyn_cast<asCDeclRefExpr>(Target);
 			if (!DestRef) return false;
 			auto* DestVar = dyn_cast<asCVarDecl>(DestRef->GetDecl());
 			if (DestVar && DestVar->GetKind() == asEDeclKind::ParmVar && DestVar->GetResolvedQualType().IsReference())

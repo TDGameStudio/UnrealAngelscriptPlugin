@@ -58,5 +58,25 @@ public:
 	{
 		CheckInt(TEXT("int Run() { int8 Small = 126; Small += 3; uint8 Byte = 250; Byte += 10; return int(Small) * 100 + int(Byte); }"), -12696);
 	}
+	TEST_METHOD(PrefixAndPostfixUpdatesKeepDistinctResults)
+	{
+		CheckInt(TEXT("int Run() { int Value = 7; int Old = Value++; int New = ++Value; int Down = Value--; int Last = --Value; return Value * 10000 + Old * 1000 + New * 100 + Down * 10 + Last; }"), 77997);
+	}
+	TEST_METHOD(NarrowUpdatesNormalizeAtStorageWidth)
+	{
+		CheckInt(TEXT("int Run() { uint8 Value = 255; int Old = int(Value++); int After = int(++Value); return Old * 100 + After * 10 + int(Value); }"), 25511);
+	}
+	TEST_METHOD(WideAndFloatingUpdatesKeepTheirWidth)
+	{
+		CheckInt(TEXT("int Run() { int64 Wide = 4294967296; int64 Before = Wide++; double Fraction = 9.5; double Old = Fraction--; return int(Wide - Before) * 100 + int(Old * 2.0) + int(Fraction * 2.0); }"), 136);
+	}
+	TEST_METHOD(MemberUpdatesEvaluateReceiverOnce)
+	{
+		CheckInt(TEXT("class Box { int Number; int Calls; Box(int Initial) { Number = Initial; Calls = 0; } Box@ Touch() { Calls += 1; return this; } } int Run() { Box Value(7); int Old = Value.Touch().Number++; int New = ++Value.Touch().Number; return Value.Number * 1000 + Old * 100 + New * 10 + Value.Calls; }"), 9792);
+	}
+	TEST_METHOD(PrefixUpdateRemainsAnLValueForReferenceArguments)
+	{
+		CheckInt(TEXT("void Set(int&inout Value) { Value = 40; } int Run() { int Value = 7; Set(++Value); return Value; }"), 40);
+	}
 };
 #endif

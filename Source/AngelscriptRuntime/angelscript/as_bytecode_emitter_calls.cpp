@@ -118,6 +118,14 @@ namespace
 	{
 		Expr = Unwrap(Expr);
 		bPointerValue = false;
+		if (auto* Unary = dyn_cast<asCUnaryOperator>(Expr); Unary
+			&& (Unary->GetOperator() == asEUnaryOperator::PreIncrement || Unary->GetOperator() == asEUnaryOperator::PreDecrement))
+		{
+			int32 Value = 0;
+			if (!asEmitNumericUpdate(Frame, Unary, Value, &OutLocal)) return false;
+			bPointerValue = true;
+			return true;
+		}
 		if (auto* Member = dyn_cast<asCMemberExpr>(Expr))
 		{
 			if (!asEmitMemberAddress(Frame, Member) || !StoreRegisterPointer(Frame, OutLocal))

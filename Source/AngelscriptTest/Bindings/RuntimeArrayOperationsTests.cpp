@@ -1,0 +1,216 @@
+#include "CQTest.h"
+#include "Runtime/AngelscriptRuntime.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "UObject/GarbageCollection.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UnrealType.h"
+
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace
+{
+	struct FRuntimeArrayOperationsFixture
+	{
+		const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/array-operations") / Id);
+		bool Write(const FString& Code) const
+		{
+			return IFileManager::Get().MakeDirectory(*Root, true)
+				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("ArrayOperations.as")));
+		}
+		FAngelscriptRuntimeStartupRequest Request() const
+		{
+			FAngelscriptRuntimeStartupRequest Result{true, true};
+			Result.SourceRoots.Add(Root);
+			Result.ScriptPackageName = TEXT("/Script/AngelscriptArrayOperations_") + Id;
+			return Result;
+		}
+	};
+}
+
+TEST_CLASS_WITH_FLAGS(ArrayOperations, "Angelscript.UnitTest.Runtime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+	TEST_METHOD(ExplicitIntegerArrayConstructionOwnsIndependentStorage)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeExplicitIntArray\n{\n"
+			" UFUNCTION()\n TArray<int> Copy(const TArray<int>& Source)\n"
+			" { TArray<int> Empty = TArray<int>(); Empty.Add(31);"
+			" TArray<int> Result = TArray<int>(Source); Result.Add(Empty[0]); return Result; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeExplicitIntArray")); ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Copy = Class->FindFunctionByName(TEXT("Copy")); ASSERT_THAT(IsNotNull(Copy));
+		struct FParameters { TArray<int32> Source; TArray<int32> ReturnValue; } Parameters{{17, 29}, {99}};
+		Object->ProcessEvent(Copy, &Parameters);
+		ASSERT_THAT(AreEqual(2, Parameters.Source.Num()));
+		ASSERT_THAT(AreEqual(17, Parameters.Source[0])); ASSERT_THAT(AreEqual(29, Parameters.Source[1]));
+		ASSERT_THAT(AreEqual(3, Parameters.ReturnValue.Num()));
+		ASSERT_THAT(AreEqual(17, Parameters.ReturnValue[0])); ASSERT_THAT(AreEqual(29, Parameters.ReturnValue[1]));
+		ASSERT_THAT(AreEqual(31, Parameters.ReturnValue[2]));
+		Parameters.Source[0] = -1;
+		Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+		ASSERT_THAT(AreEqual(17, Parameters.ReturnValue[0])); ASSERT_THAT(AreEqual(31, Parameters.ReturnValue[2]));
+	}
+
+	TEST_METHOD(ExplicitStringArrayCopyRetainsIndependentElements)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeExplicitStringArray\n{\n"
+			" UFUNCTION()\n TArray<FString> Copy(const TArray<FString>& Source, const FString& Extra)\n"
+			" { TArray<FString> Result = TArray<FString>(Source); Result.Add(Extra); return Result; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeExplicitStringArray")); ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Copy = Class->FindFunctionByName(TEXT("Copy")); ASSERT_THAT(IsNotNull(Copy));
+		struct FParameters { TArray<FString> Source; FString Extra; TArray<FString> ReturnValue; }
+			Parameters{{TEXT("source-\u5C3E")}, TEXT("extra-\u5DF4"), {TEXT("old")}};
+		Object->ProcessEvent(Copy, &Parameters);
+		ASSERT_THAT(AreEqual(1, Parameters.Source.Num()));
+		ASSERT_THAT(AreEqual(2, Parameters.ReturnValue.Num()));
+		Parameters.Source[0] = TEXT("changed-source"); Parameters.Extra = TEXT("changed-extra");
+		Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+		ASSERT_THAT(AreEqual(FString(TEXT("source-\u5C3E")), Parameters.ReturnValue[0]));
+		ASSERT_THAT(AreEqual(FString(TEXT("extra-\u5DF4")), Parameters.ReturnValue[1]));
+	}
+
+	TEST_METHOD(IndexedIntegerAssignmentUpdatesReflectedStorage)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeIntArrayWrite\n{\n UPROPERTY()\n TArray<int> Values;\n"
+			" UFUNCTION()\n void Write(int Index, int Value) { Values[Index] = Value; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayWrite")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<int32>>(Object.Get()); Native = {3, 5, 7};
+		UFunction* Write = Class->FindFunctionByName(TEXT("Write")); ASSERT_THAT(IsNotNull(Write));
+		struct FParameters { int32 Index; int32 Value; } Parameters{1, 29};
+		Object->ProcessEvent(Write, &Parameters);
+		ASSERT_THAT(AreEqual(3, Native.Num()));
+		ASSERT_THAT(AreEqual(3, Native[0])); ASSERT_THAT(AreEqual(29, Native[1])); ASSERT_THAT(AreEqual(7, Native[2]));
+	}
+
+	TEST_METHOD(IndexedCompoundOperationsEvaluateIndexOnce)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeIntArrayCompound\n{\n UPROPERTY()\n TArray<int> Values;\n UPROPERTY()\n int Calls = 0;\n"
+			" int NextIndex() { Calls += 1; return 0; }\n"
+			" UFUNCTION()\n int Mutate() { Values[NextIndex()] += 3; return Values[NextIndex()]++; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayCompound")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		FIntProperty* Calls = FindFProperty<FIntProperty>(Class, TEXT("Calls")); ASSERT_THAT(IsNotNull(Calls));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<int32>>(Object.Get()); Native = {10, 20};
+		UFunction* Mutate = Class->FindFunctionByName(TEXT("Mutate")); ASSERT_THAT(IsNotNull(Mutate));
+		struct FParameters { int32 ReturnValue; } Parameters{MIN_int32};
+		Object->ProcessEvent(Mutate, &Parameters);
+		ASSERT_THAT(AreEqual(13, Parameters.ReturnValue));
+		ASSERT_THAT(AreEqual(14, Native[0])); ASSERT_THAT(AreEqual(20, Native[1]));
+		ASSERT_THAT(AreEqual(2, Calls->GetPropertyValue_InContainer(Object.Get())));
+	}
+
+	TEST_METHOD(IndexedIntegerInOutArgumentUpdatesElement)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeIntArrayInOut\n{\n UPROPERTY()\n TArray<int> Values;\n"
+			" void Change(int&inout Value) { Value += 13; }\n"
+			" UFUNCTION()\n void Mutate() { Change(Values[1]); }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayInOut")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<int32>>(Object.Get()); Native = {3, 5, 7};
+		UFunction* Mutate = Class->FindFunctionByName(TEXT("Mutate")); ASSERT_THAT(IsNotNull(Mutate));
+		Object->ProcessEvent(Mutate, nullptr);
+		ASSERT_THAT(AreEqual(3, Native[0])); ASSERT_THAT(AreEqual(18, Native[1])); ASSERT_THAT(AreEqual(7, Native[2]));
+	}
+
+	TEST_METHOD(IndexedStringAssignmentOwnsInputStorage)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeStringArrayWrite\n{\n UPROPERTY()\n TArray<FString> Values;\n"
+			" UFUNCTION()\n void Write(const FString& Value) { Values[0] = Value; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayWrite")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<FString>>(Object.Get()); Native = {TEXT("old"), TEXT("neighbor")};
+		UFunction* Write = Class->FindFunctionByName(TEXT("Write")); ASSERT_THAT(IsNotNull(Write));
+		struct FParameters { FString Value; } Parameters{TEXT("owned-\u5C3E\u5DF4")};
+		Object->ProcessEvent(Write, &Parameters); Parameters.Value = TEXT("caller-changed");
+		ASSERT_THAT(AreEqual(FString(TEXT("owned-\u5C3E\u5DF4")), Native[0]));
+		ASSERT_THAT(AreEqual(FString(TEXT("neighbor")), Native[1]));
+	}
+
+	TEST_METHOD(ConstIndexedArrayWritesRejectTheCandidate)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeConstArrayWrite\n{\n"
+			" void Change(const TArray<int>& Values) { Values[0] = 99; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsFalse(Runtime.IsReady()));
+		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("assignment-requires-modifiable-lvalue")), *Runtime.GetDiagnostic()));
+		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
+		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeConstArrayWrite"))));
+		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+	}
+
+	TEST_METHOD(IndexedByteAssignmentPreservesNeighborElements)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeByteArrayWrite\n{\n UPROPERTY()\n TArray<uint8> Values;\n"
+			" UFUNCTION()\n void Write(uint8 Value) { Values[1] = Value; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeByteArrayWrite")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		ASSERT_THAT(IsNotNull(CastField<FByteProperty>(Values->Inner)));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<uint8>>(Object.Get()); Native = {11, 22, 33, 44, 55, 66, 77, 88};
+		UFunction* Write = Class->FindFunctionByName(TEXT("Write")); ASSERT_THAT(IsNotNull(Write));
+		struct FParameters { uint8 Value; } Parameters{219};
+		Object->ProcessEvent(Write, &Parameters);
+		ASSERT_THAT(AreEqual(8, Native.Num()));
+		const uint8 Expected[] = {11, 219, 33, 44, 55, 66, 77, 88};
+		for (int32 Index = 0; Index < Native.Num(); ++Index) ASSERT_THAT(AreEqual(Expected[Index], Native[Index]));
+	}
+
+	TEST_METHOD(IndexedDoubleAssignmentAndCompoundPreserveAllEightBytes)
+	{
+		FRuntimeArrayOperationsFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+			"class URuntimeDoubleArrayWrite\n{\n UPROPERTY()\n TArray<double> Values;\n"
+			" UFUNCTION()\n void Write(double Value) { Values[1] = Value; Values[1] += 1.25; }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeDoubleArrayWrite")); ASSERT_THAT(IsNotNull(Class));
+		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		auto& Native = *Values->ContainerPtrToValuePtr<TArray<double>>(Object.Get()); Native = {-13.25, 0.0, -100.125};
+		UFunction* Write = Class->FindFunctionByName(TEXT("Write")); ASSERT_THAT(IsNotNull(Write));
+		struct FParameters { double Value; } Parameters{42.625};
+		Object->ProcessEvent(Write, &Parameters);
+		ASSERT_THAT(IsTrue(Native[0] == -13.25)); ASSERT_THAT(IsTrue(Native[1] == 43.875)); ASSERT_THAT(IsTrue(Native[2] == -100.125));
+		ASSERT_THAT(IsTrue(Parameters.Value == 42.625));
+	}
+};
+#endif

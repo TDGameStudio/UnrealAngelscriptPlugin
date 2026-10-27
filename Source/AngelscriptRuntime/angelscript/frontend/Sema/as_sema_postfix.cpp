@@ -964,14 +964,22 @@ namespace asPostfixSema
 			asCRecordDecl* Record = ResolveRecord(Type.GetType());
 			if (!Record)
 			{
-				const auto* Nominal = dyn_cast<asCNominalType>(Type.GetType());
+				const asCType* OwnerType = Type.GetType();
+				asSStableKey Owner;
+				if (const auto* Generic = dyn_cast<asCGenericType>(OwnerType))
+				{
+					Owner = Generic->GetStableIdentity();
+					OwnerType = Generic->GetTemplateType();
+				}
+				const auto* Nominal = dyn_cast<asCNominalType>(OwnerType);
 				asSNominalTypeDescriptor Descriptor;
 				if (!Nominal || !ExternalCallableLookup
 					|| Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded)
 					return ActOnRecoveryExpression(Range, TEXT("missing-construction-definition"));
+				if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
 				TArray<asSExternalCallable> Constructors;
 				for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
-					if (Candidate.OwnerKey == Nominal->GetDeclarationIdentity() && Candidate.Function
+					if (Candidate.OwnerKey == Owner && Candidate.Function
 						&& Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor) Constructors.Add(Candidate);
 				const asSExternalCallable* Selected = ResolveExternalCall(Constructors, Arguments, Converted, Ordinals, Range);
 				if (!Selected) return ActOnRecoveryExpression(Range, TEXT("no-matching-constructor"));

@@ -157,7 +157,7 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 		asCVarDecl* Decl = DeclStmt->GetDeclaration();
 		if (!Decl) return false;
 		asCExpr* Initializer = DeclStmt->GetInitializer() ? DeclStmt->GetInitializer() : Decl->GetInitializer();
-		if (auto* Construct = dyn_cast<asCConstructExpr>(Initializer))
+		if (auto* Construct = dyn_cast<asCConstructExpr>(Initializer); Construct && !isa<asCBuiltinType>(Construct->GetExpressionType()))
 		{
 			if (asEmitCallableDecl(Frame, Decl->GetResolvedType(), Construct))
 			{
