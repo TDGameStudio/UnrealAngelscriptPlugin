@@ -42,7 +42,7 @@ public:
 		Context->Release();
 	}
 
-	TEST_METHOD(SameNameDifferentReturnsKeepDistinctRuntime)
+	TEST_METHOD(DuplicateModuleWithDifferentReturnKeepsPublishedRuntime)
 	{
 		FSourceExecutionInput IntInput(TEXT("int Read() { return 1; }"));
 		asCBuilder IntBuilder(IntInput.Sources, IntInput.Options);
@@ -55,9 +55,19 @@ public:
 		ASSERT_THAT(IsNotNull(Left));
 		ASSERT_THAT(IsNotNull(Right));
 		ASSERT_THAT(IsTrue(Left != Right));
+		ASSERT_THAT(IsTrue(Left->GetStableKey() == Right->GetStableKey(), TEXT("Rebuilding the same authored declaration retains its declaration key")));
 		FNativeEngineOwner Engine;
 		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, IntBuilder, true)));
-		ASSERT_THAT(AreEqual(asERegistrationResult::IdentityConflict, RegisterCompiledDefinitions(*Engine.Ptr, DoubleBuilder)));
+
+		ASSERT_THAT(AreEqual(asUINT(1), Engine.Ptr->GetModuleCount()));
+		auto* PublishedModule = Engine.Ptr->GetModuleByIndex(0);
+		const auto Before = Engine.Ptr->GetRegistrationCounts();
+		ASSERT_THAT(IsNotNull(PublishedModule));
+		// This overload publishes compile-output modules and validates their names
+		// before the inner definition-identity registration layer is reached.
+		ASSERT_THAT(AreEqual(asERegistrationResult::NameConflict, RegisterCompiledDefinitions(*Engine.Ptr, DoubleBuilder)));
+		ASSERT_THAT(IsTrue(Engine.Ptr->GetModuleByIndex(0) == PublishedModule));
+		ASSERT_THAT(IsTrue(Engine.Ptr->GetRegistrationCounts() == Before));
 		asIScriptContext* Context = Engine.Ptr->CreateContext();
 		ASSERT_THAT(AreEqual(0, Context->Prepare(Left)));
 		ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));

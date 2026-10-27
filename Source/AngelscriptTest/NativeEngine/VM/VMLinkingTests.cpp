@@ -25,7 +25,7 @@ public:
 		Context->Release();
 	}
 
-	TEST_METHOD(MissingDeclarationAndBodyConflictReject)
+	TEST_METHOD(MissingDeclarationAndDuplicateModuleReject)
 	{
 		FSourceExecutionInput Input(TEXT("int Run() { return 1; } class Dup { int V; }"));
 		asCBuilder Builder(Input.Sources, Input.Options);
@@ -42,7 +42,21 @@ public:
 		FSourceExecutionInput SecondInput(TEXT("class Dup { int V; }"));
 		asCBuilder Second(SecondInput.Sources, SecondInput.Options);
 		ASSERT_THAT(IsTrue(Second.RunThrough(), DescribeBuilderFailure(Second)));
-		ASSERT_THAT(AreEqual(asERegistrationResult::IdentityConflict, RegisterCompiledDefinitions(*Engine.Ptr, Second)));
+		asCTypeInfo* Published = Engine.Ptr->FindType("", "Dup");
+		asCTypeInfo* Candidate = nullptr;
+		for (asCTypeInfo* Type : Second.GetDefinitions()->GetTypes()) if (Type->name == "Dup") Candidate = Type;
+		ASSERT_THAT(IsNotNull(Published));
+		ASSERT_THAT(IsNotNull(Candidate));
+		ASSERT_THAT(IsTrue(Published->GetStableKey() == Candidate->GetStableKey(), TEXT("The same authored class keeps its declaration key across module changes")));
+
+		ASSERT_THAT(AreEqual(asUINT(1), Engine.Ptr->GetModuleCount()));
+		auto* PublishedModule = Engine.Ptr->GetModuleByIndex(0);
+		const auto Before = Engine.Ptr->GetRegistrationCounts();
+		ASSERT_THAT(IsNotNull(PublishedModule));
+		ASSERT_THAT(AreEqual(asERegistrationResult::NameConflict, RegisterCompiledDefinitions(*Engine.Ptr, Second)));
+		ASSERT_THAT(IsTrue(Engine.Ptr->GetModuleByIndex(0) == PublishedModule));
+		ASSERT_THAT(IsTrue(Engine.Ptr->GetRegistrationCounts() == Before));
+		ASSERT_THAT(IsTrue(Engine.Ptr->FindType("", "Dup") == Published));
 		ASSERT_THAT(AreEqual(0, Context->Prepare(Function)));
 		ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
 		ASSERT_THAT(AreEqual(1, static_cast<int32>(Context->GetReturnDWord())));

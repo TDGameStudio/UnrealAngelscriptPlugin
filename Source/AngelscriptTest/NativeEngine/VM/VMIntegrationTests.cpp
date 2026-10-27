@@ -499,7 +499,7 @@ public:
 			ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::UnknownOpcode, asCByteCodeVerifier::Verify(*Image)));
 		};
 		VerifyUnknown(asBC_STR);
-		for (int32 Value = 213; Value <= 250; ++Value)
+		for (int32 Value = static_cast<int32>(asBC_MAXBYTECODE) + 1; Value <= 250; ++Value)
 		{
 			VerifyUnknown(static_cast<asEBCInstr>(Value));
 		}

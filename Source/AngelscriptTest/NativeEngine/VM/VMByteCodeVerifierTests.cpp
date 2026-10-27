@@ -66,7 +66,7 @@ public:
 		Image->Functions[0].Instructions[0].Opcode = asBC_STR;
 		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::UnknownOpcode, asCByteCodeVerifier::Verify(*Image)));
 		Image = ConstantReturn();
-		Image->Functions[0].Instructions[0].Opcode = static_cast<asEBCInstr>(213);
+		Image->Functions[0].Instructions[0].Opcode = static_cast<asEBCInstr>(static_cast<int32>(asBC_MAXBYTECODE) + 1);
 		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::UnknownOpcode, asCByteCodeVerifier::Verify(*Image)));
 		Image = ConstantReturn();
 		Image->Functions[0].Instructions[0].Opcode = asBC_LABEL;

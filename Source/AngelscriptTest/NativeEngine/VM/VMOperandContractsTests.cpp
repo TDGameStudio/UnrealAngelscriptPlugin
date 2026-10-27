@@ -127,7 +127,7 @@ public:
 			}
 			++Described;
 		}
-		ASSERT_THAT(AreEqual(212, Described));
+		ASSERT_THAT(AreEqual(static_cast<int32>(asBC_MAXBYTECODE), Described));
 
 		asSByteCodeOpcodeInfo JumpInfo;
 		ASSERT_THAT(IsTrue(asByteCodeOpcodeGetInfo(asBC_JMP, JumpInfo)));
@@ -147,7 +147,7 @@ public:
 	TEST_METHOD(ReservedAndPseudoOpcodesReject)
 	{
 		asSByteCodeOpcodeInfo Info;
-		for (int32 Value = 213; Value <= 250; ++Value)
+		for (int32 Value = static_cast<int32>(asBC_MAXBYTECODE) + 1; Value <= 250; ++Value)
 		{
 			const asEBCInstr Opcode = static_cast<asEBCInstr>(Value);
 			ASSERT_THAT(IsFalse(asByteCodeOpcodeIsExecutable(Opcode)));
