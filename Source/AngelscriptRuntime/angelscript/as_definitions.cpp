@@ -159,6 +159,26 @@ asCGlobalProperty* asCDefinitions::FindGlobalProperty(const asSStableKey& Key) c
 	return GlobalsByKey.FindRef(Key);
 }
 
+asEDefinitionResult asCDefinitions::SetGlobalInitializer(asCGlobalProperty& Global, asCScriptFunction& Function)
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+	if (Global.GetDefinitions() != this || !Owns(&Function)) return asEDefinitionResult::ForeignOwner;
+	if (Global.IsNativeDeclaration() || Global.type.IsReadOnly() || Function.funcType != asFUNC_SCRIPT
+		|| Function.objectType || Function.parameterTypes.GetLength() != 0 || Function.returnType.GetTokenType() != ttVoid)
+		return asEDefinitionResult::InvalidSignature;
+	if (GlobalInitializers.Contains(&Global)) return asEDefinitionResult::DuplicateIdentity;
+	GlobalInitializers.Add(&Global, &Function);
+	InvalidateLayouts();
+	return asEDefinitionResult::Succeeded;
+}
+
+asCScriptFunction* asCDefinitions::GetGlobalInitializer(const asCGlobalProperty& Global) const
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	return GlobalInitializers.FindRef(&Global);
+}
+
 asEDefinitionResult asCDefinitions::CreateGlobalProperty(const asSStableKey& Key,
 	const asSStableKey& TypeUseKey, const char* Name, const char* Namespace,
 	const asCDataType& Type, asCGlobalProperty*& Out)

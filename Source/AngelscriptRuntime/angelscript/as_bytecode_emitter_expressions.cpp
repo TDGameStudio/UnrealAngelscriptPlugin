@@ -507,6 +507,16 @@ namespace
 }
 
 
+bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr)
+{
+	int32 Value = 0;
+	if (!Expr || !Global.type.IsPrimitive() || !asEmitNoteSource(Frame, Expr)
+		|| !asEmitExpr(Frame, Expr, Value) || !EmitGlobalAddress(Frame, Global)) return false;
+	const int32 Bytes = Global.type.GetSizeOfVariableBytes();
+	if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+	return EmitLocalOperand(Frame, Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4, Value);
+}
+
 bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress)
 {
 	if (!Unary || !Frame.Builder) return false;

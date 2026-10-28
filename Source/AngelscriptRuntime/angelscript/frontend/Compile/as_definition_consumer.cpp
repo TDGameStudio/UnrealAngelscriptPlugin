@@ -346,13 +346,29 @@ namespace
 						Status = asEDefinitionResult::InvalidSignature;
 					else if (!Type.IsReadOnly() && !Type.IsHandleToConst())
 					{
-						if (Variable->GetInitializer())
-						{
-							Fail(asEDefinitionConsumerStatus::InvalidDefinition, Decl, TEXT("Script global initializers require an initialization phase that is not available yet."));
-							return Result;
-						}
 						Status = Set->CreateScriptGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
+						if (Status == asEDefinitionResult::Succeeded && Variable->GetInitializer())
+						{
+							asSFunctionIdentityDescriptor Identity;
+							Identity.StableScope = TEXT("global-initializer:") + Variable->GetStableIdentity().ToHexString();
+							NamespaceOf(*Decl).ParseIntoArray(Identity.NamespacePath, TEXT("::"), true);
+							Identity.Kind = asEFunctionIdentityKind::Global;
+							Identity.Name = TEXT("__InitGlobal_") + Variable->GetName();
+							Identity.DefinitionModifiers = asEFunctionDefinitionModifiers::Generated;
+							asSStableKey Key;
+							asCScriptFunction* Initializer = nullptr;
+							if (TypeContext->InternPrimitiveTypeUse(asEPrimitiveType::Void, Identity.ReturnType) != asETypeIdentityStatus::Succeeded
+								|| TypeContext->GetIdentityRegistry().InternFunction(Identity, Key) != asETypeIdentityStatus::Succeeded)
+								Status = asEDefinitionResult::InvalidArgument;
+							else Status = Set->CreateFunction(Key, TCHAR_TO_UTF8(*Identity.Name), TCHAR_TO_UTF8(*NamespaceOf(*Decl)), asFUNC_SCRIPT, Initializer);
+							if (Status == asEDefinitionResult::Succeeded) Status = Set->DefineFunction(*Initializer, Set->Primitive(ttVoid), {});
+							if (Status == asEDefinitionResult::Succeeded)
+							{
+								Initializer->traits.SetTrait(asTRAIT_GENERATED_FUNCTION, true);
+								Status = Set->SetGlobalInitializer(*Global, *Initializer);
+							}
+						}
 					}
 					else Status = Set->CreateGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 						TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);

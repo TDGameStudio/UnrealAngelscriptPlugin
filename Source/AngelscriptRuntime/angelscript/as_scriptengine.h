@@ -342,6 +342,7 @@ public:
 	void ReleaseVmObjectLease();
 	bool BeginVmOperation(bool Cleanup = false);
 	void EndVmOperation();
+	int InitializeScriptGlobals(FString& OutDiagnostic);
 	void DrainVmRetirement();
 	bool IsVmRetirementRequested() const { return vmRetirementRequested.load(); }
 	using NativeReferenceCastCallback = void* (*)(void*, const asCObjectType*, const asCObjectType*);
@@ -742,6 +743,10 @@ private:
 	TMap<FString, asCGlobalProperty*, FDefaultSetAllocator, asCDefinitions::asTNameKeyFuncs<asCGlobalProperty*>> globalsByName;
 	TMap<asSStableKey, void*> globalBindings;
 	TMap<asSStableKey, std::shared_ptr<void>> scriptGlobalStorage;
+	std::recursive_mutex globalInitializationMutex;
+	TSet<asSStableKey> initializedScriptGlobals;
+	TSet<asSStableKey> initializingScriptGlobals;
+	TSet<asSStableKey> failedScriptGlobalInitializers;
 	TMap<asSStableKey, class asCExecutableFunction*> publishedExecutables;
 	TArray<class asCExecutableSnapshot*> publishedSnapshotLeases;
 	TMap<asSStableKey, std::shared_ptr<asSSystemFunctionInterface>> nativeInterfaces;

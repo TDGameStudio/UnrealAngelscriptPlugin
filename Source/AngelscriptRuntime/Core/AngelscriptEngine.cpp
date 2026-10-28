@@ -2294,6 +2294,8 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		if (Module->bCompileError || !Module->ScriptModule)
 		{
 			OutDiagnostic = TEXT("Runtime module was not usable after type publication: ") + Module->ModuleName;
+			const FString PublicationDiagnostics = FormatDiagnostics();
+			if (!PublicationDiagnostics.IsEmpty()) OutDiagnostic += TEXT("\n") + PublicationDiagnostics;
 			return false;
 		}
 		for (const auto& ClassDesc : Module->Classes)

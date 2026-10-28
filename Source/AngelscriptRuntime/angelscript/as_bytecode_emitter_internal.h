@@ -48,6 +48,7 @@ struct asSByteCodeEmitFrame
 	}
 };
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
+bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr);
 bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress = nullptr);
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt);
 bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt);

@@ -190,6 +190,8 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 			++BodyCount;
 		}
 	}
+	for (const asCGlobalProperty* Global : FrozenDefinitions->GetGlobals())
+		if (FrozenDefinitions->GetGlobalInitializer(*Global)) ++BodyCount;
 	if (BodyCount > Options.MaxFunctions)
 	{
 		FailEmission(Result, Session, asEByteCodeEmissionStatus::ResourceLimit, nullptr, Session->GetTranslationUnit(), TEXT("function-budget"));
@@ -255,9 +257,10 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 			continue;
 		}
 		asUINT Slot = 0;
-		if (ImageBuilder.AddFunctionRequirement(*Current, Slot) != asEByteCodeImageStatus::Succeeded)
+		const asEByteCodeImageStatus RequirementStatus = ImageBuilder.AddFunctionRequirement(*Current, Slot);
+		if (RequirementStatus != asEByteCodeImageStatus::Succeeded)
 		{
-			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, TEXT("function-requirement"));
+			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, FString::Printf(TEXT("function-requirement:%s:status=%d"), UTF8_TO_TCHAR(Current->GetName()), int32(RequirementStatus)));
 			return Result;
 		}
 		const asUINT ParamSize = ParameterDwords(*Current);
@@ -333,6 +336,50 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 			|| ImageBuilder.EndFunction() != asEByteCodeImageStatus::Succeeded)
 		{
 			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, TEXT("end-function"));
+			return Result;
+		}
+		bEmittedAny = true;
+	}
+	TMap<asSStableKey, const asCVarDecl*> GlobalDeclarations;
+	TFunction<void(const asCDeclContext&)> CollectGlobals = [&](const asCDeclContext& Scope)
+	{
+		for (const asCDecl* Decl : Scope.GetDecls())
+		{
+			if (const auto* Variable = dyn_cast<asCVarDecl>(Decl)) GlobalDeclarations.Add(Variable->GetStableIdentity(), Variable);
+			else if (const auto* Namespace = dyn_cast<asCNamespaceDecl>(Decl)) CollectGlobals(*Namespace);
+		}
+	};
+	CollectGlobals(*Session->GetTranslationUnit());
+	for (const asCGlobalProperty* Global : FrozenDefinitions->GetGlobals())
+	{
+		asCScriptFunction* Initializer = FrozenDefinitions->GetGlobalInitializer(*Global);
+		if (!Initializer) continue;
+		const asCVarDecl* Declaration = GlobalDeclarations.FindRef(Global->GetStableKey());
+		asUINT Slot = 0;
+		if (!Declaration || !Declaration->GetInitializer()
+			|| ImageBuilder.AddFunctionRequirement(*Initializer, Slot) != asEByteCodeImageStatus::Succeeded
+			|| ImageBuilder.BeginFunction(Initializer->GetStableKey(), Initializer->GetStableKey(), FMath::Max(Options.MaxFrameDWords, DefaultFrameDWords), 0) != asEByteCodeImageStatus::Succeeded)
+		{
+			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Initializer, Declaration, TEXT("global-initializer-function"));
+			return Result;
+		}
+		asSByteCodeEmitFrame Frame;
+		Frame.Builder = &ImageBuilder; Frame.Session = Session; Frame.Function = Initializer;
+		Frame.MaxFrameDWords = Options.MaxFrameDWords; Frame.Functions = FunctionsByKey;
+		Frame.Types = TypesByKey; Frame.TypeInfos = TypeInfosByKey; Frame.Globals = GlobalsByKey;
+		if (!asEmitGlobalInitializer(Frame, *Global, Declaration->GetInitializer()) || !asEmitDestroyLive(Frame))
+		{
+			FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Initializer, Declaration, TEXT("global-initializer-expression"));
+			return Result;
+		}
+		asSByteCodeFrameDescriptor Measured;
+		Measured.LocalDwords = Frame.NextLocal; Measured.InitializedObjectSlots = Frame.ConstructedSlots;
+		asSByteCodeOperand Ret; Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = 0;
+		if (Frame.NextLocal > Options.MaxFrameDWords || ImageBuilder.SetFrameDescriptor(Measured) != asEByteCodeImageStatus::Succeeded
+			|| ImageBuilder.Emit(asBC_RET, MakeArrayView(&Ret, 1)) != asEByteCodeImageStatus::Succeeded
+			|| ImageBuilder.EndFunction() != asEByteCodeImageStatus::Succeeded)
+		{
+			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Initializer, Declaration, TEXT("global-initializer-frame"));
 			return Result;
 		}
 		bEmittedAny = true;

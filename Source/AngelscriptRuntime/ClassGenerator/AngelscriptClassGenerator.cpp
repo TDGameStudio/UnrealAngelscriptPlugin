@@ -313,6 +313,19 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
 		// Update progress indicator
 		SlowTask.EnterProgressFrame(0.1f);
 
+		// All reflected types and native class-value cells are linked before
+		// globals execute; class default expressions must see initialized storage.
+		FString GlobalInitializationError;
+		if (FAngelscriptEngine::Get().Engine->InitializeScriptGlobals(GlobalInitializationError) < 0)
+		{
+			for (auto& ModuleData : Modules)
+			{
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, GlobalInitializationError);
+			}
+			return;
+		}
+
 		// Finalize all classes after reload
 		for (auto& ModuleData : Modules)
 		{

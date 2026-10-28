@@ -9,6 +9,7 @@
 #include "as_typeinfo.h"
 #include "frontend/AST/as_type_context.h"
 #include "Containers/Set.h"
+#include "Misc/ScopeExit.h"
 #include <algorithm>
 #include <functional>
 #include <vector>
@@ -34,6 +35,44 @@ namespace
 		}
 		return Scope + TEXT("::") + UTF8_TO_TCHAR(Type.GetName());
 	}
+}
+
+int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
+{
+	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+	OutDiagnostic.Reset();
+	if (!BeginVmOperation()) { OutDiagnostic = TEXT("Script global initialization requires a live SDK."); return asINIT_GLOBAL_VARS_FAILED; }
+	ON_SCOPE_EXIT { EndVmOperation(); };
+	asIScriptContext* Context = nullptr;
+	ON_SCOPE_EXIT { if (Context) Context->Release(); };
+	for (const asCDefinitions* Set : GetRegisteredDefinitions())
+	{
+		for (const asCGlobalProperty* Global : Set->GetGlobals())
+		{
+			asCScriptFunction* Initializer = Set->GetGlobalInitializer(*Global);
+			const asSStableKey Key = Global->GetStableKey();
+			if (!Initializer || initializedScriptGlobals.Contains(Key)) continue;
+			if (initializingScriptGlobals.Contains(Key) || failedScriptGlobalInitializers.Contains(Key))
+			{
+				OutDiagnostic = TEXT("Script global initialization is recursive or previously failed: ") + FString(UTF8_TO_TCHAR(Global->name.AddressOf()));
+				return asINIT_GLOBAL_VARS_FAILED;
+			}
+			initializingScriptGlobals.Add(Key);
+			if (!Context) Context = CreateContext();
+			const int Prepared = Context ? Context->Prepare(Initializer) : asERROR;
+			const int Executed = Prepared >= 0 ? Context->Execute() : Prepared;
+			initializingScriptGlobals.Remove(Key);
+			if (Executed != asEXECUTION_FINISHED)
+			{
+				failedScriptGlobalInitializers.Add(Key);
+				OutDiagnostic = FString::Printf(TEXT("Script global initializer failed for %s: %s (state=%d)"),
+					UTF8_TO_TCHAR(Global->name.AddressOf()), Context && Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("context unavailable"), Executed);
+				return asINIT_GLOBAL_VARS_FAILED;
+			}
+			initializedScriptGlobals.Add(Key);
+		}
+	}
+	return asSUCCESS;
 }
 
 asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(TUniquePtr<asCDefinitions> Set)
@@ -463,6 +502,9 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 					continue;
 				}
 				globalsByKey.Remove(Global->GetStableKey());
+				initializedScriptGlobals.Remove(Global->GetStableKey());
+				initializingScriptGlobals.Remove(Global->GetStableKey());
+				failedScriptGlobalInitializers.Remove(Global->GetStableKey());
 				if (scriptGlobalStorage.Remove(Global->GetStableKey()) > 0) globalBindings.Remove(Global->GetStableKey());
 				if (Global->nameSpace)
 				{
@@ -575,6 +617,9 @@ void asCScriptEngine::RetireExternalDefinitions()
 		globalsByKey.Empty(); globalsByName.Empty();
 		globalBindings.Empty();
 		scriptGlobalStorage.Empty();
+		initializedScriptGlobals.Empty();
+		initializingScriptGlobals.Empty();
+		failedScriptGlobalInitializers.Empty();
 		defaultArrayObjectType = nullptr;
 		stringFactory = nullptr;
 		stringType = asCDataType();

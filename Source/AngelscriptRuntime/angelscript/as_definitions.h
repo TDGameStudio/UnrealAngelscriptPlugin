@@ -172,6 +172,8 @@ public:
 	asCObjectType* FindTemplateInstance(const asCObjectType* Template, TConstArrayView<asCDataType> Arguments) const;
 	asCScriptFunction* FindFunction(const asSStableKey& Key) const;
 	asCGlobalProperty* FindGlobalProperty(const asSStableKey& Key) const;
+	asEDefinitionResult SetGlobalInitializer(asCGlobalProperty& Global, asCScriptFunction& Function);
+	asCScriptFunction* GetGlobalInitializer(const asCGlobalProperty& Global) const;
 	asEDefinitionResult CreateGlobalProperty(const asSStableKey& Key, const asSStableKey& TypeUseKey,
 		const char* Name, const char* Namespace, const asCDataType& Type, asCGlobalProperty*& Out);
 	// Mutable script scalar declarations remain storage-free until Engine admission.
@@ -333,6 +335,7 @@ private:
 		static bool Matches(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
 		static uint32 GetKeyHash(const FString& Key) { return FCrc::StrCrc32(*Key); }
 	};
+	TMap<const asCGlobalProperty*, asCScriptFunction*> GlobalInitializers;
 	TMap<asSStableKey, asCGlobalProperty*> GlobalsByKey;
 	TMap<FString, asCGlobalProperty*, FDefaultSetAllocator, asTNameKeyFuncs<asCGlobalProperty*>> GlobalsByName;
 	TArray<asSNameSpace*> Namespaces;

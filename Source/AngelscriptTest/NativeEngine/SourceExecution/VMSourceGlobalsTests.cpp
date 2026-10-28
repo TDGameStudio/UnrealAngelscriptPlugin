@@ -109,5 +109,41 @@ TEST_CLASS_WITH_FLAGS(VMSourceGlobals, "Angelscript.UnitTest.NativeEngine.Source
 		ASSERT_THAT(IsTrue(Fixture.Start(), *Fixture.Error));
 		ASSERT_THAT(AreEqual(89, Fixture.CallNext()));
 	}
+
+	TEST_METHOD(ExplicitInitializationRunsOnceForTheReceivingEngine)
+	{
+		FScriptGlobalFixture Fixture(TEXT("int Counter = 23; int Next() { Counter += 1; return Counter; }"));
+		ASSERT_THAT(IsTrue(Fixture.Start(), *Fixture.Error));
+		FString Diagnostic;
+		ASSERT_THAT(AreEqual(asSUCCESS, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(24, Fixture.CallNext()));
+		ASSERT_THAT(AreEqual(asSUCCESS, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(25, Fixture.CallNext(), TEXT("A repeated initialization phase preserves live storage")));
+	}
+	TEST_METHOD(EquivalentInitializerDefinitionsUseIndependentEngineState)
+	{
+		const FString Source(TEXT("int Counter = 23; int Next() { Counter += 1; return Counter; }"));
+		FScriptGlobalFixture A(Source), B(Source);
+		ASSERT_THAT(IsTrue(A.Start(), *A.Error));
+		ASSERT_THAT(IsTrue(B.Start(), *B.Error));
+		ASSERT_THAT(IsTrue(A.Global->GetStableKey() == B.Global->GetStableKey()));
+		FString Diagnostic;
+		ASSERT_THAT(AreEqual(asSUCCESS, A.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(24, A.CallNext()));
+		ASSERT_THAT(AreEqual(asSUCCESS, B.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(24, B.CallNext()));
+		ASSERT_THAT(AreEqual(25, A.CallNext()));
+	}
+	TEST_METHOD(FailedInitializationRemainsRejectedForTheLiveEngine)
+	{
+		FScriptGlobalFixture Fixture(TEXT("int Zero; int Counter = 100 / Zero; int Next() { return Counter; }"));
+		ASSERT_THAT(IsTrue(Fixture.Start(), *Fixture.Error));
+		FString Diagnostic;
+		ASSERT_THAT(AreEqual(asINIT_GLOBAL_VARS_FAILED, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic)));
+		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("Counter")), *Diagnostic));
+		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("Divide by zero")), *Diagnostic));
+		ASSERT_THAT(AreEqual(asINIT_GLOBAL_VARS_FAILED, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic)));
+		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("previously failed")), *Diagnostic));
+	}
 };
 #endif
