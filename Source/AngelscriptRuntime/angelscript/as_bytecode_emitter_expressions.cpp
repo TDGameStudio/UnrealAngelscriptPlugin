@@ -381,6 +381,31 @@ namespace
 		return Frame.Builder->Emit(Opcode, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
 
+	bool EmitGlobalAddress(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global)
+	{
+		asUINT Slot = 0;
+		if (Frame.Builder->AddGlobalRequirement(Global, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand Address; Address.Kind = asEByteCodeOperandKind::GlobalSlot; Address.Slot = Slot;
+		return Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) == asEByteCodeImageStatus::Succeeded;
+	}
+
+	bool EmitGlobalRead(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, int32& OutLocal)
+	{
+		if (!EmitGlobalAddress(Frame, Global)) return false;
+		const asCTypeInfo* Type = Global.type.GetTypeInfo();
+		if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Global.type.IsObjectHandle())
+		{
+			// Native value globals are borrowed lvalues. Only actual copies own a
+			// destructor; reading a constant must not retire the host's storage.
+			OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
+			return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+		}
+		const int32 Bytes = Global.type.GetSizeOfVariableBytes();
+		if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+		OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
+		return EmitLocalOperand(Frame, Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4, OutLocal);
+	}
+
 	bool EmitNumericLValueAddress(asSByteCodeEmitFrame& Frame, asCExpr* Expr)
 	{
 		while (auto* Paren = dyn_cast<asCParenExpr>(Expr)) Expr = Paren->GetSubExpr();
@@ -401,6 +426,7 @@ namespace
 		}
 		if (auto* Member = dyn_cast<asCMemberExpr>(Expr)) return asEmitMemberAddress(Frame, Member);
 		auto* Reference = dyn_cast<asCDeclRefExpr>(Expr);
+		if (Reference && Reference->GetExternalGlobal()) return EmitGlobalAddress(Frame, *Reference->GetExternalGlobal());
 		auto* Variable = Reference ? dyn_cast<asCVarDecl>(Reference->GetDecl()) : nullptr;
 		if (!Variable) return false;
 		if (asCGlobalProperty* Global = Frame.Globals.FindRef(Variable->GetStableIdentity()))
@@ -727,24 +753,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
 				return EmitLocalOperand(Frame, asBC_ClrVPtr, OutLocal);
 			}
-			if (Value.Kind == asENativeDefaultKind::Global)
-			{
-				asUINT Slot = 0;
-				if (Frame.Builder->AddGlobalRequirement(*Value.Global, Slot) != asEByteCodeImageStatus::Succeeded) return false;
-				asSByteCodeOperand Address; Address.Kind = asEByteCodeOperandKind::GlobalSlot; Address.Slot = Slot;
-				if (Type.GetTypeInfo() && !Type.IsEnumType() && !Type.IsObjectHandle())
-				{
-					if (Frame.Builder->Emit(asBC_PGA, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded
-						|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
-					OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
-					return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
-				}
-				const int32 Bytes = Value.Global->type.GetSizeOfVariableBytes();
-				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
-				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded) return false;
-				OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
-				return EmitLocalOperand(Frame, Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4, OutLocal);
-			}
+			if (Value.Kind == asENativeDefaultKind::Global) return EmitGlobalRead(Frame, *Value.Global, OutLocal);
 			const int32 Width = Type.GetSizeOnStackDWords();
 			if (Width != 1 && Width != 2) return false;
 			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
@@ -827,6 +836,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* DeclRef = dyn_cast<asCDeclRefExpr>(Expr))
 	{
+		if (const auto* Global = DeclRef->GetExternalGlobal()) return EmitGlobalRead(Frame, *Global, OutLocal);
 		asCDecl* Decl = DeclRef->GetDecl();
 		int32 Slot = MAX_int32;
 		if (const int32* Existing = Frame.Locals.Find(Decl))
@@ -1011,7 +1021,8 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				OutLocal = Right;
 				return true;
 			}
-			if (asCGlobalProperty* Global = DestVar ? Frame.Globals.FindRef(DestVar->GetStableIdentity()) : nullptr)
+			if (const asCGlobalProperty* Global = DestRef->GetExternalGlobal() ? DestRef->GetExternalGlobal()
+				: DestVar ? Frame.Globals.FindRef(DestVar->GetStableIdentity()) : nullptr)
 			{
 				asUINT GlobalSlot = 0;
 				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;

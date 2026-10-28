@@ -1269,7 +1269,7 @@ namespace
 			}
 			for (const asSASTProjectedCrossReference& Reference : Record.CrossReferences)
 			{
-				if (Reference.Kind > asEASTCrossReferenceKind::NativeDefaultFunction)
+				if (Reference.Kind > asEASTCrossReferenceKind::GlobalVariable)
 					return FailIdentity(TEXT("projection cross-reference kind is invalid"));
 				const asSASTProjectionRecord* LocalTarget = nullptr;
 				if (Reference.LocalIndex != 0)
@@ -1284,6 +1284,9 @@ namespace
 				}
 				else if (Reference.StableIdentity.IsZero())
 					return FailIdentity(TEXT("external projection cross-reference has no durable identity"));
+
+				if (Reference.Kind == asEASTCrossReferenceKind::GlobalVariable && LocalTarget)
+					return FailIdentity(TEXT("external global reference has a local target"));
 
 				if (LocalTarget)
 				{
@@ -1374,6 +1377,14 @@ namespace
 				{
 					return FailIdentity(TEXT("projection cross-reference identity is foreign or has the wrong role"));
 				}
+				if (Reference.Kind == asEASTCrossReferenceKind::GlobalVariable)
+				{
+					asSDeclarationIdentityDescriptor Global;
+					if (Actual != asEStableIdentityRole::Declaration
+						|| Registry.ResolveDeclaration(Reference.StableIdentity, Global) != asETypeIdentityStatus::Succeeded
+						|| Global.Kind != asEDeclarationIdentityKind::GlobalVariable)
+						return FailIdentity(TEXT("global reference does not resolve to a global declaration"));
+				}
 				if (Reference.Kind == asEASTCrossReferenceKind::DefaultParameter)
 				{
 					asSDeclarationIdentityDescriptor Parameter;
@@ -1403,6 +1414,12 @@ namespace
 					return FailIdentity(TEXT("projected expression semantics do not match the statement kind"));
 				switch (Kind)
 				{
+				case asEStmtKind::DeclRefExpr:
+					if (CountCrossReference(Record, asEASTCrossReferenceKind::GlobalVariable) != 0
+						&& (Record.CrossReferences.Num() != 1 || Record.CrossReferences[0].LocalIndex != 0
+							|| !Record.Children.IsEmpty() || Record.Expression.ValueCategory != asEValueCategory::LValue))
+						return FailIdentity(TEXT("projected global reference is not an external lvalue"));
+					break;
 				case asEStmtKind::UserConversionExpr:
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTUserConversionPayload>();

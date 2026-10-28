@@ -3,6 +3,7 @@
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_attr.h"
 #include "frontend/AST/as_type_context.h"
+#include "as_property.h"
 #include "Containers/Set.h"
 #include "Containers/StringConv.h"
 #include <charconv>
@@ -278,7 +279,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup,
 		asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup, asFExternalGlobalLookup InGlobalLookup)
 	{
 		CurrentBody = &Fragment;
 		BodyLookup = MoveTemp(InLookup);
@@ -289,6 +290,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		ListInitializationLookup = MoveTemp(InListLookup);
 		ExternalCallableLookup = MoveTemp(InExternalLookup);
 		ExternalPropertyLookup = MoveTemp(InPropertyLookup);
+		ExternalGlobalLookup = MoveTemp(InGlobalLookup);
 		CurrentInitializer = nullptr;
 		bExpressionErrors = false;
 		BodyScopes.Reset();
@@ -322,6 +324,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		BodyInputLookup = {};
 		ExternalCallableLookup = {};
 		ExternalPropertyLookup = {};
+		ExternalGlobalLookup = {};
 		BodyScopes.Reset();
 		ControlTargets.Reset();
 		CurrentBody = nullptr;
@@ -396,9 +399,9 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 
 	void asCSema::BeginInitializer(asCVarDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup, asFExternalGlobalLookup InGlobalLookup)
 	{
-		BeginInitializerContext(Declaration, MoveTemp(InLookup), MoveTemp(InTypeLookup), MoveTemp(InStructuredLookup), MoveTemp(InNominalLookup), MoveTemp(InBodyInputLookup), MoveTemp(InListLookup), MoveTemp(InExternalLookup), MoveTemp(InPropertyLookup));
+		BeginInitializerContext(Declaration, MoveTemp(InLookup), MoveTemp(InTypeLookup), MoveTemp(InStructuredLookup), MoveTemp(InNominalLookup), MoveTemp(InBodyInputLookup), MoveTemp(InListLookup), MoveTemp(InExternalLookup), MoveTemp(InPropertyLookup), MoveTemp(InGlobalLookup));
 	}
 
 	void asCSema::BeginConstantInitializer(asCEnumConstantDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
@@ -409,7 +412,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 
 	void asCSema::BeginInitializerContext(asCNamedDecl& Declaration, asFBodyNameLookup InLookup, asFBodyTypeLookup InTypeLookup,
 		asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup, asFListInitializationLookup InListLookup,
-		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup)
+		asFExternalCallableLookup InExternalLookup, asFExternalPropertyLookup InPropertyLookup, asFExternalGlobalLookup InGlobalLookup)
 	{
 		CurrentBody = nullptr;
 		CurrentInitializer = &Declaration;
@@ -417,6 +420,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		BodyInputLookup = MoveTemp(InBodyInputLookup);
 		ExternalCallableLookup = MoveTemp(InExternalLookup);
 		ExternalPropertyLookup = MoveTemp(InPropertyLookup);
+		ExternalGlobalLookup = MoveTemp(InGlobalLookup);
 		bExpressionErrors = false;
 		BodyLookup = MoveTemp(InLookup);
 		BodyTypeLookup = MoveTemp(InTypeLookup);
@@ -437,6 +441,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		BodyInputLookup = {};
 		ExternalCallableLookup = {};
 		ExternalPropertyLookup = {};
+		ExternalGlobalLookup = {};
 		return bSucceeded;
 	}
 
@@ -615,6 +620,25 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 				{
 					Referenced = Parameter;
 					break;
+				}
+			}
+		}
+		if (!Referenced && ExternalGlobalLookup)
+		{
+			const asSExternalGlobal Found = ExternalGlobalLookup(Name);
+			if (Found.bAmbiguous)
+			{
+				ReportBodyError(Range, FString::Printf(TEXT("unresolved-reference:%s"), *Name));
+				return Context.Create<asCRecoveryExpr>(Context.Create<asCErrorType>(), MoveTemp(Range));
+			}
+			if (Found.Property)
+			{
+				const asCQualType Type = asCallAssessment::QualTypeFromHost(Context, Found.Property->type);
+				if (Type.IsValid())
+				{
+					auto* Reference = Context.Create<asCDeclRefExpr>(Found.Property, Found.Property->GetStableKey(), MoveTemp(Range));
+					Reference->SetExpressionQualType(Type, asEValueCategory::LValue);
+					return Reference;
 				}
 			}
 		}

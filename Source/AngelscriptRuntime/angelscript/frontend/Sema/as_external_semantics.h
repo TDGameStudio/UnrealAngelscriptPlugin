@@ -18,6 +18,12 @@ struct asSExternalProperty
 	const asCObjectProperty* Property = nullptr;
 };
 
+struct asSExternalGlobal
+{
+	const asCGlobalProperty* Property = nullptr;
+	bool bAmbiguous = false;
+};
+
 struct asSExternalCallable
 	{
 		asSStableKey Key;

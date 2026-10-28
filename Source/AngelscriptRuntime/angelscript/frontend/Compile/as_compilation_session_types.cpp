@@ -231,6 +231,17 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 					ExternalProperties.FindOrAdd(View.OwnerKey).Add(Identity.Name, View);
 				}
 			}
+		for (asCDefinitions* Item : Closure)
+			for (const asCGlobalProperty* Global : Item->GetGlobals())
+			{
+				asSDeclarationIdentityDescriptor Identity;
+				if (!Global || Registry.ResolveDeclaration(Global->GetStableKey(), Identity) != asETypeIdentityStatus::Succeeded
+					|| Identity.Kind != asEDeclarationIdentityKind::GlobalVariable) continue;
+				FString Name = UTF8_TO_TCHAR(Global->name.AddressOf());
+				if (Global->nameSpace && Global->nameSpace->name.GetLength() > 0)
+					Name = FString(UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf())) + TEXT("::") + Name;
+				ExternalGlobals.FindOrAdd(Name).AddUnique(Global);
+			}
 		ExternalTypes.Append(Added);
 		ExternalDefinitions.Append(Closure);
 		for (auto& Pair : Callables)
@@ -250,6 +261,36 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
 		if (const auto* Found = ExternalCallables.Find(Name)) return MakeArrayView(**Found);
 		return {};
+	}
+
+	asSExternalGlobal asCCompilationSession::FindExternalGlobal(const FString& Name, const asCDecl& Declaration) const
+	{
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		TArray<FString> Parts;
+		for (const asCDeclContext* Scope = Declaration.GetDeclContext(); Scope; )
+		{
+			const asCDecl* Owner = Scope->GetOwnerDecl();
+			if (!Owner) break;
+			if (const auto* Named = dyn_cast<asCNamedDecl>(Owner); Named && !isa<asCFunctionDecl>(Owner) && !isa<asCCallableTypeDecl>(Owner))
+				Parts.Insert(Named->GetName(), 0);
+			Scope = Owner->GetDeclContext();
+		}
+		FString ScopeName = FString::Join(Parts, TEXT("::"));
+		FString LookupName = Name;
+		if (LookupName.StartsWith(TEXT("::"))) { LookupName.RightChopInline(2); ScopeName.Reset(); }
+		for (;;)
+		{
+			const FString Qualified = ScopeName.IsEmpty() ? LookupName : ScopeName + TEXT("::") + LookupName;
+			// Source and imported declarations share lexical precedence. An outer
+			// source variable cannot hide a global in a nearer native namespace.
+			if (QualifiedLookup.Contains(Qualified)) return {};
+			if (const auto* Found = ExternalGlobals.Find(Qualified))
+				return {Found->Num() == 1 ? (*Found)[0] : nullptr, Found->Num() != 1};
+			if (ScopeName.IsEmpty()) return {};
+			int32 Separator = INDEX_NONE;
+			if (ScopeName.FindLastChar(TEXT(':'), Separator)) ScopeName.LeftInline(FMath::Max(0, Separator - 1));
+			else ScopeName.Reset();
+		}
 	}
 
 	asSExternalProperty asCCompilationSession::FindExternalProperty(const asSStableKey& Owner, const FString& Name) const

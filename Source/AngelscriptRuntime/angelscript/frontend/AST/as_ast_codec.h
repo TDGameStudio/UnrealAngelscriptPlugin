@@ -27,7 +27,7 @@ enum class asEASTCodecStatus : uint8
 	class ANGELSCRIPTRUNTIME_API asCASTCodec
 	{
 	public:
-		static constexpr uint16 CurrentVersion = 10;
+		static constexpr uint16 CurrentVersion = 11;
 		static asEASTCodecStatus Encode(const asCASTProjection& Projection, TArray<uint8>& OutBytes);
 		static asEASTCodecStatus Decode(TConstArrayView<uint8> Bytes, asCASTProjection& OutProjection, const asSASTCodecBudgets& Budgets = {});
 	};

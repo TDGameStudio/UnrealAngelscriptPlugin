@@ -783,9 +783,20 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::Continue:
 			case asEStmtKind::RecoveryStmt:
 			case asEStmtKind::NullStmt:
-			case asEStmtKind::DeclRefExpr:
 			case asEStmtKind::RecoveryExpr:
 				return true;
+			case asEStmtKind::DeclRefExpr:
+			{
+				const auto& Reference = static_cast<const asCDeclRefExpr&>(Stmt);
+				if (const auto* Global = Reference.GetExternalGlobal())
+				{
+					const asCQualType Type = asCallAssessment::QualTypeFromHost(const_cast<asCASTContext&>(Context), Global->type);
+					if (Reference.GetDecl() || Reference.GetExternalFunction() || Reference.GetExternalIdentity() != Global->GetStableKey()
+						|| !Type.IsValid() || Reference.GetExpressionQualType() != Type || Reference.GetValueCategory() != asEValueCategory::LValue)
+						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("global reference differs from its frozen declaration"));
+				}
+				return true;
+			}
 			case asEStmtKind::IntegerLiteral:
 			{
 				const auto& Literal = static_cast<const asCIntegerLiteral&>(Stmt);
@@ -1343,6 +1354,17 @@ BEGIN_AS_NAMESPACE
 			if (!Reference.Target)
 				{
 				if (Reference.Identity.IsZero()) return false;
+				if (const asCGlobalProperty* Global = Reference.ExternalGlobal)
+				{
+					const asCDefinitions* Owner = Global->GetDefinitions();
+					asSDeclarationIdentityDescriptor Declaration;
+					return Reference.Kind == asEASTCrossReferenceKind::GlobalVariable && !Reference.ExternalFunction
+						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
+						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Global->GetStableKey() == Reference.Identity && Owner->FindGlobalProperty(Reference.Identity) == Global
+						&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Declaration) == asETypeIdentityStatus::Succeeded
+						&& Declaration.Kind == asEDeclarationIdentityKind::GlobalVariable;
+				}
 				if (const asCScriptFunction* Function = Reference.ExternalFunction)
 				{
 					const asCDefinitions* Owner = Function->GetDefinitions();

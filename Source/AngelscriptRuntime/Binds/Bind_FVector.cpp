@@ -299,6 +299,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector& opAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector&, FVector, operator=, (const FVector&)));
 
 		FVector_.Method("FVector opAdd(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator+, (const FVector&) const));
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
+			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
+			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector); }
 		if (Binds.IsHostTarget()) return;
 		FVector_.Method("FVector opSub(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator-, (const FVector&) const));
 		FVector_.Method("FVector opMul(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (const FVector&) const));
@@ -453,8 +456,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
-			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
-			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector);
+
+
 
 			Binds.BindGlobalVariableForTarget("const FVector UpVector", &FVector::UpVector);
 			Binds.BindGlobalVariableForTarget("const FVector DownVector", &FVector::DownVector);

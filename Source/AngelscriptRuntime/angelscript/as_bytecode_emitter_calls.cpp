@@ -144,6 +144,16 @@ namespace
 		}
 		if (auto* DeclRef = dyn_cast<asCDeclRefExpr>(Expr))
 		{
+			if (const auto* Global = DeclRef->GetExternalGlobal())
+			{
+				asUINT Slot = 0;
+				if (Frame.Builder->AddGlobalRequirement(*Global, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+				asSByteCodeOperand Address; Address.Kind = asEByteCodeOperandKind::GlobalSlot; Address.Slot = Slot;
+				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded
+					|| !StoreRegisterPointer(Frame, OutLocal)) return false;
+				bPointerValue = true;
+				return true;
+			}
 			if (auto* Var = dyn_cast<asCVarDecl>(DeclRef->GetDecl()))
 			{
 				if (Var->GetKind() == asEDeclKind::ParmVar && Var->GetResolvedQualType().IsReference())

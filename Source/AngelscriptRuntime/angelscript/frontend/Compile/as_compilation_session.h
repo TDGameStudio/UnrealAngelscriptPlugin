@@ -48,6 +48,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TConstArrayView<asCDecl*> LookupInScope(const FString& Name, const asCDecl& Declaration) const;
 		TConstArrayView<asSExternalCallable> FindExternalCallables(const FString& Name) const;
 		asSExternalProperty FindExternalProperty(const asSStableKey& Owner, const FString& Name) const;
+		asSExternalGlobal FindExternalGlobal(const FString& Name, const asCDecl& Declaration) const;
 		TConstArrayView<asCBodyFragment> GetBodyFragments() const { return MakeArrayView(BodyFragments); }
 		FString SerializeStableProjection() const;
 		FString SerializeStableBodyProjection() const;
@@ -97,6 +98,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<asSStableKey, asCRecordDecl*> RecordDeclarations;
 		TMap<asSStableKey, asCNamedDecl*> NominalDeclarations;
 		TMap<FString, asCType*> ExternalTypes;
+		TMap<FString, TArray<const asCGlobalProperty*>> ExternalGlobals;
 		TArray<asCDefinitions*> ExternalDefinitions;
 		TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
 		// Keep prior immutable views alive while another body imports a new closed instance.

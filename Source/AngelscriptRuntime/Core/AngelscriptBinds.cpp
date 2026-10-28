@@ -3321,10 +3321,33 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindGlobalVariableForTarget(FBindSt
 			RecordRegistrationFailure(TEXT("host global property"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
 		}
+		const auto Context = HostDefinitions->GetIdentityContext();
+		if (!Context) return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
+		auto MutableContext = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
+		AS_NAMESPACE_QUALIFIER asCASTContext Types(AS_NAMESPACE_QUALIFIER asCSourceManager{}, MutableContext.ToSharedRef());
+		auto& Registry = MutableContext->GetIdentityRegistry();
+		AS_NAMESPACE_QUALIFIER asSStableKey Owner, GlobalKey, TypeKey;
+		TArray<FString> Namespaces; HostNamespace.ParseIntoArray(Namespaces, TEXT("::"), true);
+		for (const FString& Namespace : Namespaces)
+		{
+			AS_NAMESPACE_QUALIFIER asSDeclarationIdentityDescriptor Space;
+			Space.StableScope = TEXT("host-process"); Space.Kind = AS_NAMESPACE_QUALIFIER asEDeclarationIdentityKind::Namespace;
+			Space.Name = Namespace; Space.Owner = Owner;
+			if (Registry.InternDeclaration(Space, Owner) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded)
+			{
+				RecordRegistrationFailure(TEXT("host global namespace identity"), Signature, asINVALID_DECLARATION);
+				return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
+			}
+		}
+		AS_NAMESPACE_QUALIFIER asSDeclarationIdentityDescriptor Identity;
+		Identity.StableScope = TEXT("host-process"); Identity.Kind = AS_NAMESPACE_QUALIFIER asEDeclarationIdentityKind::GlobalVariable;
+		Identity.Name = UTF8_TO_TCHAR(Name.AddressOf()); Identity.Owner = Owner;
+		const auto QualType = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Type);
 		asCGlobalProperty* Property = nullptr;
-		if (HostDefinitions->CreateNativeGlobalProperty(MakeHostBindKey("global", Name.AddressOf()),
-			MakeHostBindKey("global-use", Name.AddressOf()), Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace),
-			Type, Property) != asEDefinitionResult::Succeeded)
+		if (!QualType.IsValid() || QualType.GetStableIdentity(Registry, TypeKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+			|| Registry.InternDeclaration(Identity, GlobalKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+			|| HostDefinitions->CreateNativeGlobalProperty(GlobalKey, TypeKey, Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace),
+				Type, Property) != asEDefinitionResult::Succeeded)
 		{
 			RecordRegistrationFailure(TEXT("host global property"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundProperty(TargetEngine, asERROR, true);

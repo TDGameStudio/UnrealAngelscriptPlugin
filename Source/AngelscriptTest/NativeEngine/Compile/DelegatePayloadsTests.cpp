@@ -126,9 +126,9 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegatePayloadsTests::Compile(*Engine, TEXT("StoredOffset"),
-			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FTransform, int);\n")
+			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FStoredPayloadDelegate, int);\n")
 			TEXT("int AddOffset(int Value, int Offset) { return Value + Offset; }\n")
-			TEXT("int Run() { FTransform Handler; Handler.Create(AddOffset, 10); return Handler.Execute(5); }\n"),
+			TEXT("int Run() { FStoredPayloadDelegate Handler; Handler.Create(AddOffset, 10); return Handler.Execute(5); }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegatePayloadsTests::FindGlobal(Engine->GetScriptEngine(), "Run");
 		ASSERT_THAT(IsNotNull(Run, TEXT("Run")));
@@ -147,9 +147,9 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 		TSharedPtr<FAngelscriptModuleDesc> Module;
 		FString Error;
 		ASSERT_THAT(IsTrue(DelegatePayloadsTests::Compile(*Engine, TEXT("FactoryLocal"),
-			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FTransform, int);\n")
+			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FStoredPayloadDelegate, int);\n")
 			TEXT("int AddOffset(int Value, int Offset) { return Value + Offset; }\n")
-			TEXT("int Run() { int Offset = 10; FTransform Handler; Handler.Bind(AddOffset, Offset); Offset = 99; return Handler.Execute(5); }\n"),
+			TEXT("int Run() { int Offset = 10; FStoredPayloadDelegate Handler; Handler.Bind(AddOffset, Offset); Offset = 99; return Handler.Execute(5); }\n"),
 			Module, Error), *Error));
 		asIScriptFunction* Run = DelegatePayloadsTests::FindGlobal(Engine->GetScriptEngine(), "Run");
 		ASSERT_THAT(IsNotNull(Run, TEXT("Run")));
@@ -168,9 +168,9 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 		TArray<TSharedRef<FAngelscriptModuleDesc>> InModules;
 		InModules.Add(DelegatePayloadsTests::MakeModule(
 			TEXT("StackRef"),
-			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FTransform, int);\n")
+			TEXT("DECLARE_DELEGATE_RetVal_OneParam(int, FStoredPayloadDelegate, int);\n")
 			TEXT("int AddOffset(int Value, int& Offset) { return Value + Offset; }\n")
-			TEXT("int Run() { int Offset = 10; FTransform Handler; Handler.Bind(AddOffset, Offset); return Handler.Execute(5); }\n")));
+			TEXT("int Run() { int Offset = 10; FStoredPayloadDelegate Handler; Handler.Bind(AddOffset, Offset); return Handler.Execute(5); }\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
 		TestRunner->AddExpectedError(TEXT("Stage 5"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(

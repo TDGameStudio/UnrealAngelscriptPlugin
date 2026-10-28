@@ -8,6 +8,7 @@ BEGIN_AS_NAMESPACE
 
 class asCScriptFunction;
 class asCObjectProperty;
+class asCGlobalProperty;
 
 class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	{
@@ -103,12 +104,16 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 		asCDeclRefExpr(asCDecl* Decl, asCSourceRange Range) : asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), Decl(Decl) {}
 		asCDeclRefExpr(asCScriptFunction* ExternalFunction, asSStableKey ExternalIdentity, asCSourceRange Range)
 			: asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), ExternalFunction(ExternalFunction), ExternalIdentity(MoveTemp(ExternalIdentity)) {}
+		asCDeclRefExpr(const asCGlobalProperty* Global, asSStableKey Identity, asCSourceRange Range)
+			: asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), ExternalGlobal(Global), ExternalIdentity(MoveTemp(Identity)) {}
+		const asCGlobalProperty* GetExternalGlobal() const { return ExternalGlobal; }
 		asCDecl* GetDecl() const { return Decl; }
 		asCScriptFunction* GetExternalFunction() const { return ExternalFunction; }
 		const asSStableKey& GetExternalIdentity() const { return ExternalIdentity; }
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::DeclRefExpr); }
 	private:
 		asCDecl* Decl = nullptr;
+		const asCGlobalProperty* ExternalGlobal = nullptr;
 		asCScriptFunction* ExternalFunction = nullptr;
 		asSStableKey ExternalIdentity;
 	};

@@ -133,7 +133,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator_Type(
 	TEXT("FRotator.Type"), EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Flags.ExtraFlags |= asOBJ_BASICMATHTYPE;
@@ -144,16 +143,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator_Infrastructure(
 	TEXT("FRotator.Infrastructure"), EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FRotatorType>());
-		FToStringHelper::Register(Binds, TEXT("FRotator"), &FAngelscriptFRotatorBinds::AppendToString);
+		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FRotator"), &FAngelscriptFRotatorBinds::AppendToString);
 
 	});
 AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 	TEXT("FRotator.Functions"), EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FRotator_ = Binds.ExistingClassForTarget("FRotator");
 		FRotator_.Constructor(
 			"void f(float64 Pitch, float64 Yaw, float64 Roll)",
@@ -175,6 +172,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		FRotator_.Property("float64 Yaw", &FRotator::Yaw);
 		FRotator_.Property("float64 Roll", &FRotator::Roll);
 		FRotator_.Method("FRotator& opAssign(const FRotator& Other)", METHODPR_TRIVIAL(FRotator&, FRotator, operator=, (const FRotator&)));
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
+			Binds.BindGlobalVariableForTarget("const FRotator ZeroRotator", &FRotator::ZeroRotator); }
+		if (Binds.IsHostTarget()) return;
 		FRotator_.Method("FRotator opAdd(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator+));
 		FRotator_.Method("FRotator opAddAssign(const FRotator& R)", METHOD_TRIVIAL(FRotator, operator+=));
 		FRotator_.Method("FRotator opSub(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator-));
@@ -196,7 +196,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 
 		{
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
-		Binds.BindGlobalVariableForTarget("const FRotator ZeroRotator", &FRotator::ZeroRotator);
+
 		Binds.BindGlobalFunctionForTarget("float64 NormalizeAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::NormalizeAxis)).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("float64 ClampAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::ClampAxis)).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromEuler(const FVector& Euler)", FUNCPR_TRIVIAL(FRotator, FRotator::MakeFromEuler, (const FVector&))).NoDiscard();

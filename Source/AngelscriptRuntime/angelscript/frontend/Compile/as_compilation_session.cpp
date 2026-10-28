@@ -673,7 +673,8 @@ namespace
 				[this](const asCSourceRange& Range) { return GetRetainedBodyInput(Range); },
 				[this](asCQualType Type, asSListInitialization& Out) { return ResolveListInitializer(Type, Out); },
 				[this](const FString& Name) { return FindExternalCallables(Name); },
-				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); });
+				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); },
+				[this, Variable](const FString& Name) { return FindExternalGlobal(Name, *Variable); });
 			asCParser Parser(InitializerSema);
 			const bool Parsed = Parser.ParseInitializer(GetRetainedBodyInput(Variable->GetDeferredInitializerRange()), *Variable);
 			const bool Analyzed = InitializerSema.EndInitializer();
@@ -770,7 +771,8 @@ namespace
 				[this](const asCSourceRange& Range) { return GetRetainedBodyInput(Range); },
 				[this](asCQualType Type, asSListInitialization& Out) { return ResolveListInitializer(Type, Out); },
 				[this](const FString& Name) { return FindExternalCallables(Name); },
-				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); });
+				[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); },
+				[this, Function](const FString& Name) { return FindExternalGlobal(Name, *Function); });
 			if (Function->GetBody() && !Function->HasDeferredBody()) Fragment.SetBody(cast<asCCompoundStmt>(Function->GetBody()));
 			else if (Function->GetFunctionKind() == asEFunctionKind::ClassDefault)
 			{
