@@ -2,6 +2,8 @@
 #include "TypeOwnershipTestSupport.h"
 #include "as_datatype.h"
 #include "as_scriptfunction.h"
+#include "as_context.h"
+#include "as_thread.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
@@ -511,6 +513,10 @@ public:
 			asCExecutableSnapshot* Snapshot = nullptr;
 			asIScriptContext* Context = nullptr;
 		};
+		auto* CreatingThread = asCThreadManager::GetLocalData();
+		auto* PreviousActivation = CreatingThread->activeActivation;
+		auto* PreviousContext = CreatingThread->activeContext;
+		auto* PreviousExecution = CreatingThread->activeExecution;
 		const int32 EngineCounts[] = {1, 2, 8};
 		for (int32 EngineCount : EngineCounts)
 		{
@@ -553,7 +559,8 @@ public:
 					int32 Last = MIN_int32;
 					for (int32 Step = 0; Step < VmTimedCount; ++Step)
 					{
-						if (Programs[Index]->Context->Prepare(Programs[Index]->Function) != 0)
+						// The first execution uses preparation performed by the creating thread.
+						if (Step != 0 && Programs[Index]->Context->Prepare(Programs[Index]->Function) != 0)
 						{
 							Failures.fetch_add(1);
 							Results[Index] = MIN_int32;
@@ -561,6 +568,11 @@ public:
 						}
 						Last = ExecutePrepared(Programs[Index]->Context);
 					}
+					auto* WorkerThread = asCThreadManager::GetLocalData();
+					auto* Concrete = static_cast<asCContext*>(Programs[Index]->Context);
+					if (Concrete->m_regs.tld != WorkerThread || WorkerThread->activeActivation
+						|| WorkerThread->activeContext || WorkerThread->activeExecution)
+						Failures.fetch_add(1);
 					Results[Index] = Last;
 				}));
 			}
@@ -569,11 +581,20 @@ public:
 				Worker->join();
 			}
 			Workers.Reset();
-			ASSERT_THAT(AreEqual(0, Failures.load()));
+			ASSERT_THAT(AreEqual(0, Failures.load(), TEXT("execution must use and restore the executing thread's TLS")));
+			ASSERT_THAT(IsTrue(CreatingThread->activeActivation == PreviousActivation, TEXT("worker execution must preserve the creating thread's activation chain")));
+			ASSERT_THAT(IsTrue(CreatingThread->activeContext == PreviousContext));
+			ASSERT_THAT(IsTrue(CreatingThread->activeExecution == PreviousExecution));
 			for (int32 Index = 0; Index < EngineCount; ++Index)
 			{
 				ASSERT_THAT(AreEqual(PairSum, Results[Index]));
+				ASSERT_THAT(AreEqual(0, Programs[Index]->Context->Unprepare()));
+				ASSERT_THAT(IsTrue(static_cast<asCContext*>(Programs[Index]->Context)->m_regs.tld == CreatingThread,
+					TEXT("cleanup after a worker joins must use the calling thread's TLS")));
 			}
+			ASSERT_THAT(IsTrue(CreatingThread->activeActivation == PreviousActivation));
+			ASSERT_THAT(IsTrue(CreatingThread->activeContext == PreviousContext));
+			ASSERT_THAT(IsTrue(CreatingThread->activeExecution == PreviousExecution));
 			Samples.Add({FString::Printf(TEXT("concurrent_arithmetic_%d"), EngineCount), PairSum, VmTimedCount * EngineCount, 0, true});
 		}
 

@@ -1145,6 +1145,10 @@ int asCContext::Prepare(asIScriptFunction *func)
 		return asNO_FUNCTION;
 	}
 
+	// An inactive Context can be transferred between host threads. Cleanup
+	// and native calls must use the thread performing this operation.
+	MovedToNewThread();
+
 	// Clean the stack if not done before
 	if( m_status != asEXECUTION_FINISHED && m_status != asEXECUTION_UNINITIALIZED )
 	{
@@ -1425,6 +1429,8 @@ int asCContext::Unprepare()
 	m_vmCleanup = false;
 	if( m_status == asEXECUTION_ACTIVE || m_status == asEXECUTION_SUSPENDED )
 		return asCONTEXT_ACTIVE;
+
+	MovedToNewThread();
 
 	// Set the context as active so that any clean up code can use access it if desired
 	FScopeSetActiveContext MakeActive(m_regs.tld, this);
@@ -1822,6 +1828,9 @@ int asCContext::Execute()
 		return asCONTEXT_NOT_PREPARED;
 	}
 
+	// Preparation and execution may happen on different host threads.
+	// A suspended Context may also resume on another thread.
+	MovedToNewThread();
 	m_doSuspend = false;
 	m_status = asEXECUTION_ACTIVE;
 
