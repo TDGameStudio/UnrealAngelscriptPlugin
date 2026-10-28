@@ -72,6 +72,7 @@ public:
 	class asCContext* primaryContext = nullptr;
 	asCString string;
 	asIScriptFunction* activeFunction = nullptr;
+	void* activeNativeCallAuxiliary = nullptr;
 	FScriptExecution* activeExecution = nullptr;
 	FScriptActivation* activeActivation = nullptr;
 

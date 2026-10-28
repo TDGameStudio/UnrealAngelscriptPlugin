@@ -288,18 +288,23 @@ AS_API asIScriptEngine *asCreateScriptEngine(asDWORD version)
 struct InScriptFunction
 {
 	asIScriptFunction* PrevFun;
+	void* PrevAuxiliary;
 	asCThreadLocalData* tld;
 
-	inline InScriptFunction(const asCScriptEngine* engine, asCScriptFunction* Fun)
+	inline InScriptFunction(const asCScriptEngine* engine, asCScriptFunction* Fun, const asSSystemFunctionInterface* Binding = nullptr)
 	{
 		tld = asCThreadManager::GetLocalData();
 		PrevFun = tld->activeFunction;
+		PrevAuxiliary = tld->activeNativeCallAuxiliary;
 		tld->activeFunction = Fun;
+		const auto* Interface = Binding ? Binding : Fun ? Fun->sysFuncIntf : nullptr;
+		tld->activeNativeCallAuxiliary = Interface ? Interface->auxiliary : nullptr;
 	}
 
 	inline ~InScriptFunction()
 	{
 		tld->activeFunction = PrevFun;
+		tld->activeNativeCallAuxiliary = PrevAuxiliary;
 	}
 };
 
@@ -4747,7 +4752,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, int func) const
 
 void asCScriptEngine::CallObjectMethod(void *obj, asSSystemFunctionInterface *i, asCScriptFunction *s) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
 	{
@@ -4839,9 +4844,9 @@ void asCScriptEngine::CallObjectMethod(void *obj, asSSystemFunctionInterface *i,
 bool asCScriptEngine::CallObjectMethodRetBool(void *obj, int func) const
 {
 	asCScriptFunction *s = scriptFunctions[func];
-	InScriptFunction ScopeFunction(this, s);
 	asASSERT( s != 0 );
 	asSSystemFunctionInterface *i = s->sysFuncIntf;
+	InScriptFunction ScopeFunction(this, s, i);
 
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
@@ -4935,9 +4940,9 @@ bool asCScriptEngine::CallObjectMethodRetBool(void *obj, int func) const
 int asCScriptEngine::CallObjectMethodRetInt(void *obj, int func) const
 {
 	asCScriptFunction *s = scriptFunctions[func];
-	InScriptFunction ScopeFunction(this, s);
 	asASSERT( s != 0 );
 	asSSystemFunctionInterface *i = s->sysFuncIntf;
+	InScriptFunction ScopeFunction(this, s, i);
 
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
@@ -5031,9 +5036,9 @@ int asCScriptEngine::CallObjectMethodRetInt(void *obj, int func) const
 void *asCScriptEngine::CallObjectMethodRetPtr(void *obj, int func) const
 {
 	asCScriptFunction *s = scriptFunctions[func];
-	InScriptFunction ScopeFunction(this, s);
 	asASSERT( s != 0 );
 	asSSystemFunctionInterface *i = s->sysFuncIntf;
+	InScriptFunction ScopeFunction(this, s, i);
 
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_GENERIC_METHOD )
@@ -5128,10 +5133,10 @@ void *asCScriptEngine::CallObjectMethodRetPtr(void *obj, int param1, asCScriptFu
 {
 	asASSERT( obj != 0 );
 	asASSERT( func != 0 );
-	InScriptFunction ScopeFunction(this, func);
 	auto Binding = AcquireSystemInterface(func);
 	asSSystemFunctionInterface *i = Binding.get();
 	if (!i) return nullptr;
+	InScriptFunction ScopeFunction(this, func, i);
 
 #ifndef AS_NO_CLASS_METHODS
 	if( i->callConv == ICC_THISCALL || i->callConv == ICC_VIRTUAL_THISCALL )
@@ -5216,7 +5221,7 @@ void *asCScriptEngine::CallGlobalFunctionRetPtr(int func, void *param1) const
 
 void *asCScriptEngine::CallGlobalFunctionRetPtr(asSSystemFunctionInterface *i, asCScriptFunction *s) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 	if (i->passFirstParamMetaData != asEFirstParamMetaData::None)
 	{
 		if (i->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction)
@@ -5252,7 +5257,7 @@ void *asCScriptEngine::CallGlobalFunctionRetPtr(asSSystemFunctionInterface *i, a
 
 void *asCScriptEngine::CallGlobalFunctionRetPtr(asSSystemFunctionInterface *i, asCScriptFunction *s, void *param1) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 	if (i->passFirstParamMetaData != asEFirstParamMetaData::None)
 	{
 		if (i->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction)
@@ -5299,7 +5304,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, void *param, int func) const
 
 void asCScriptEngine::CallObjectMethod(void *obj, void *param, asSSystemFunctionInterface *i, asCScriptFunction *s) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 #if defined(__GNUC__) || defined(AS_PSVITA)
 	if( i->callConv == ICC_CDECL_OBJLAST )
 	{
@@ -5402,7 +5407,7 @@ void asCScriptEngine::CallObjectMethod(void *obj, void *param, asSSystemFunction
 
 void asCScriptEngine::CallGlobalFunction(void *param1, void *param2, asSSystemFunctionInterface *i, asCScriptFunction *s) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 	if (i->passFirstParamMetaData != asEFirstParamMetaData::None)
 	{
 		if (i->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction)
@@ -5445,7 +5450,7 @@ void asCScriptEngine::CallGlobalFunction(void *param1, void *param2, asSSystemFu
 
 bool asCScriptEngine::CallGlobalFunctionRetBool(void *param1, void *param2, asSSystemFunctionInterface *i, asCScriptFunction *s) const
 {
-	InScriptFunction ScopeFunction(this, s);
+	InScriptFunction ScopeFunction(this, s, i);
 	if (i->passFirstParamMetaData != asEFirstParamMetaData::None)
 	{
 		if (i->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction)

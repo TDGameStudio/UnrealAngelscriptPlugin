@@ -6939,6 +6939,7 @@ int asCContext::CallGeneric(asCScriptFunction *descr, const std::shared_ptr<asSS
 
 	asCGeneric gen(m_engine, descr, currentObject, args, &sysFunc->CallFrame, sysFunc->auxiliary);
 	TGuardValue<void*> NativeAuxiliaryScope(m_nativeCallAuxiliary, sysFunc->auxiliary);
+	TGuardValue<void*> ThreadNativeAuxiliaryScope(m_regs.tld->activeNativeCallAuxiliary, sysFunc->auxiliary);
 
 	auto* tld = m_regs.tld;
 	auto* prevActiveFunction = tld->activeFunction;
@@ -7020,6 +7021,7 @@ int asCContext::CallFunctionCaller(asCScriptFunction* descr, const std::shared_p
 
 	asDWORD* StackArgs = m_regs.stackPointer;
 	TGuardValue<void*> NativeAuxiliaryScope(m_nativeCallAuxiliary, sysFunc->auxiliary);
+	TGuardValue<void*> ThreadNativeAuxiliaryScope(m_regs.tld->activeNativeCallAuxiliary, sysFunc->auxiliary);
 	m_callingSystemFunction = descr;
 
 	void* FunctionArgs[32];

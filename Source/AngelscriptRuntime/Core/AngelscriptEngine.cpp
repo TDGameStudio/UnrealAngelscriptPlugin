@@ -84,6 +84,7 @@
 
 #include "StartAngelscriptHeaders.h"
 //#include "as_context.h"
+#include "as_thread.h"
 //#include "as_scriptengine.h"
 //#include "as_scriptfunction.h"
 //#include "as_objecttype.h"
@@ -8988,17 +8989,9 @@ bool FAngelscriptEngine::CheckFunctionImportsForNewModules(const TArray<TSharedR
 
 void* FAngelscriptEngine::GetCurrentFunctionUserDataPtr()
 {
-	if (auto* Context = static_cast<asCContext*>(asGetActiveContext()))
-	{
-		if (auto* Owner = TryGetByScriptEngine(Context->GetEngine()); Owner && Owner->IsBindingEngine())
-		{
-			return Context->GetNativeCallAuxiliary();
-		}
-	}
+	if (void* Auxiliary = asCThreadManager::GetLocalData()->activeNativeCallAuxiliary) return Auxiliary;
 	auto* Function = (asCScriptFunction*)asGetActiveFunction();
-	if (Function == nullptr)
-		return nullptr;
-	return Function->userData;
+	return Function ? Function->userData : nullptr;
 }
 
 asITypeInfo* FAngelscriptEngine::GetCurrentFunctionObjectType()

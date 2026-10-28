@@ -1,4 +1,6 @@
 #include "CQTest.h"
+#include "Core/AngelscriptEngine.h"
+#include "as_thread.h"
 #include "NativeVMTestSupport.h"
 #include "as_datatype.h"
 #include "as_generic.h"
@@ -961,6 +963,75 @@ public:
 			Snapshot->Release();
 		}
 	}
+};
+
+
+namespace
+{
+    struct FNativeAuxiliaryProbe
+    {
+        asCScriptEngine* Engine = nullptr;
+        asCScriptFunction* Nested = nullptr;
+        FNativeAuxiliaryProbe* NestedReceiver = nullptr;
+        void* Before = nullptr;
+        void* After = nullptr;
+        int32 Calls = 0;
+    };
+    void CaptureNativeAuxiliary(void* Self)
+    {
+        auto* Probe = static_cast<FNativeAuxiliaryProbe*>(Self);
+        ++Probe->Calls; Probe->Before = FAngelscriptEngine::GetCurrentFunctionUserDataPtr();
+        if (Probe->Nested)
+        {
+            auto Binding = Probe->Engine->AcquireSystemInterface(Probe->Nested);
+            Probe->Engine->CallObjectMethod(Probe->NestedReceiver, Binding.get(), Probe->Nested);
+        }
+        Probe->After = FAngelscriptEngine::GetCurrentFunctionUserDataPtr();
+    }
+    void CallCaptureNativeAuxiliary(asFUNCTION_t Method, void** Parameters, void*)
+    {
+        reinterpret_cast<void (*)(void*)>(Method)(Parameters[0]);
+    }
+}
+
+TEST_CLASS_WITH_FLAGS(NativeAuxiliaryScopes, "Angelscript.UnitTest.NativeEngine.VM",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+    void Verify(bool bNested)
+    {
+        FDetachedDefinitionFixture Fixture;
+        asSDefinitionOptions Options; Options.Kind = asETypeInfoKind::HostProcess;
+        Fixture.Set = asCDefinitions::Create(Options);
+        auto* Type = Fixture.DefineType(TEXT("NativeAuxiliaryReceiver"), TEXT(""), asOBJ_REF | asOBJ_NOCOUNT);
+        ASSERT_THAT(IsNotNull(Type));
+        ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->SetNativeLayout(*Type, sizeof(FNativeAuxiliaryProbe), alignof(FNativeAuxiliaryProbe))));
+        auto* Outer = Fixture.DefineFunction(TEXT("Outer"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttVoid), {}, Type);
+        auto* Inner = Fixture.DefineFunction(TEXT("Inner"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttVoid), {}, Type);
+        ASSERT_THAT(IsNotNull(Outer)); ASSERT_THAT(IsNotNull(Inner));
+        int32 OuterToken = 17, InnerToken = 29;
+        ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->BindNativeFunction(*Outer, asFUNCTION(CaptureNativeAuxiliary), asCALL_CDECL_OBJFIRST, asFunctionCaller(&CallCaptureNativeAuxiliary), &OuterToken)));
+        ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->BindNativeFunction(*Inner, asFUNCTION(CaptureNativeAuxiliary), asCALL_CDECL_OBJFIRST, asFunctionCaller(&CallCaptureNativeAuxiliary), &InnerToken)));
+        ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
+        auto Graph = asCDefinitions::AdoptGraph(MoveTemp(Fixture.Set)); ASSERT_THAT(IsTrue(bool(Graph)));
+        FNativeEngineOwner Engine; ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Engine.Ptr->InjectDefinitions(*Graph)));
+        FNativeAuxiliaryProbe InnerProbe;
+        FNativeAuxiliaryProbe Probe; Probe.Engine = Engine.Ptr;
+        if (bNested) { Probe.Nested = Inner; Probe.NestedReceiver = &InnerProbe; }
+        auto* Thread = asCThreadManager::GetLocalData();
+        void* PreviousAuxiliary = Thread->activeNativeCallAuxiliary;
+        auto* PreviousFunction = asGetActiveFunction(); auto* PreviousContext = asGetActiveContext();
+        auto Binding = Engine.Ptr->AcquireSystemInterface(Outer); ASSERT_THAT(IsNotNull(Binding.get()));
+        Engine.Ptr->CallObjectMethod(&Probe, Binding.get(), Outer);
+        ASSERT_THAT(AreEqual(1, Probe.Calls)); ASSERT_THAT(IsTrue(Probe.Before == &OuterToken)); ASSERT_THAT(IsTrue(Probe.After == &OuterToken));
+        if (bNested)
+        {
+            ASSERT_THAT(AreEqual(1, InnerProbe.Calls)); ASSERT_THAT(IsTrue(InnerProbe.Before == &InnerToken)); ASSERT_THAT(IsTrue(InnerProbe.After == &InnerToken));
+        }
+        ASSERT_THAT(IsTrue(Thread->activeNativeCallAuxiliary == PreviousAuxiliary));
+        ASSERT_THAT(IsTrue(asGetActiveFunction() == PreviousFunction)); ASSERT_THAT(IsTrue(asGetActiveContext() == PreviousContext));
+    }
+    TEST_METHOD(DirectNativeMethodSeesItsAcquiredBindingAuxiliary) { Verify(false); }
+    TEST_METHOD(NestedDirectNativeMethodsRestoreTheCallingAuxiliary) { Verify(true); }
 };
 
 #endif
