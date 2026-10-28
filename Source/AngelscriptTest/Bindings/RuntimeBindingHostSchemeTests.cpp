@@ -192,14 +192,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 		FString PrepareDiagnostic;
 		ASSERT_THAT(IsTrue(FAngelscriptBind::PrepareForEngineInitialization(PrepareDiagnostic), *PrepareDiagnostic));
 
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		TUniquePtr<FAngelscriptEngine> Owner = FAngelscriptEngine::Create(
-			Config,
-			FAngelscriptEngineDependencies::CreateDefault());
-		ASSERT_THAT(IsNotNull(Owner.Get(), TEXT("BindScriptTypes should publish a local engine")));
+		FAngelscriptBindingDiagnostic BindingDiagnostic;
+		TUniquePtr<FAngelscriptEngine> Owner = FAngelscriptEngine::CreateForBindings(BindingDiagnostic);
+		ASSERT_THAT(IsNotNull(Owner.Get(), *BindingDiagnostic.Message));
+		ASSERT_THAT(IsTrue(Owner->IsBindingEngine(), TEXT("Host injection uses an isolated binding owner")));
+		ASSERT_THAT(IsNull(Owner->GetBindingContext(), TEXT("Binding setup does not start an execution context")));
 		ASSERT_THAT(IsTrue(Owner->BindScriptTypes(), TEXT("inject-only BindScriptTypes should succeed")));
 
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
