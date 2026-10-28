@@ -41,9 +41,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SystemTimers(
 	{
 		if (Binds.IsHostTarget())
 		{
-			FBindFlags Flags;
-			Flags.bPOD = true;
-			Binds.ValueClassForTarget<FTimerHandle>("FTimerHandle", Flags);
+			// FTimerHandle layout and lifetime are supplied by UStruct.HostTypeDeclarations/HostBehaviors.
 			FAngelscriptBinds::FNamespace Namespace(Binds, "System");
 			Binds.BindGlobalFunctionForTarget(
 				"void ClearAndInvalidateTimerHandle(FTimerHandle& Handle)",

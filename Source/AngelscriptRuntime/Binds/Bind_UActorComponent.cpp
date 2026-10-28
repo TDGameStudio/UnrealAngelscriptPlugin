@@ -123,7 +123,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+
 		auto ComponentType = Binds.ExistingClassForTarget("UActorComponent");
 		ComponentType.Method(
 			"void MarkRenderStateDirty()",

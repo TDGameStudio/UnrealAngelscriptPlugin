@@ -12,6 +12,7 @@
 #include "Binds/Bind_FName.h"
 #include "Binds/Bind_UObject_Runtime.h"
 #include "Binds/Bind_UEnum.h"
+#include "Binds/Bind_UStruct.h"
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
@@ -4244,6 +4245,15 @@ bool FAngelscriptEngine::BindScriptTypes()
 		if (FAngelscriptBindDatabase* RuntimeBindDatabase = GetBindDatabase())
 		{
 			PrepareRuntimeUObjectTypeAdapters(*SeedDatabase, *RuntimeBindDatabase, *Graph);
+			for (const TObjectPtr<UScriptStruct>& Struct : Host->GetHostStructTypes())
+			{
+				const FString Name = Struct->GetStructCPPName();
+				if (SeedDatabase->TypesByAngelscriptName.Contains(Name)) continue;
+				auto Type = MakeShared<FUStructType>(Struct, Name, *RuntimeBindDatabase);
+				Type->ScriptTypeInfo = Engine->GetTypeInfoByName(TCHAR_TO_UTF8(*Name));
+				if (!Type->ScriptTypeInfo) return false;
+				FAngelscriptType::Register(*SeedDatabase, Type);
+			}
 			for (asCTypeInfo* Info : Graph->GetTypes())
 			{
 				if ((Info->GetFlags() & asOBJ_ENUM) == 0) continue;

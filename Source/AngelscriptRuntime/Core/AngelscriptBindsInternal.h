@@ -43,6 +43,7 @@ namespace UE::Angelscript::Private
 		bool ExecuteToHost(FString& OutDiagnostic);
 		const asCDefinitions* GetHostDefinitions() const;
 		const TMap<FString, TSharedRef<FAngelscriptType>>& GetHostTypeAdapters() const { return HostBindState.HostTypeAdapters; }
+		const TArray<TObjectPtr<UScriptStruct>>& GetHostStructTypes() const { return HostBindState.UStructTypeSnapshot; }
 		asCDefinitionGraphLease RetainHostGraph() const;
 		int32 GetCallbackInvocationCount(FName BindName) const;
 		void InspectHostDeclarations(TArray<FAngelscriptHostDeclarationView>& Out) const;

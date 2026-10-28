@@ -1,0 +1,382 @@
+#include "CQTest.h"
+#include "Engine/EngineTypes.h"
+#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
+#include "ClassGenerator/ASClass.h"
+#include "ClassGenerator/ASFunction.h"
+#include "Components/ActorComponent.h"
+#include "Components/SceneComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Engine/EngineBaseTypes.h"
+#include "GameFramework/Actor.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "UObject/GarbageCollection.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UnrealType.h"
+
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace
+{
+	struct FRuntimeWorldSource
+	{
+		const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+		const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/world-lifecycle") / Id);
+		bool Write(const FString& Source) const
+		{
+			return IFileManager::Get().MakeDirectory(*Root, true)
+				&& FFileHelper::SaveStringToFile(Source, *(Root / TEXT("WorldLifecycle.as")));
+		}
+		FAngelscriptRuntimeStartupRequest Request() const
+		{
+			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			Result.ScriptPackageName = TEXT("/Script/AngelscriptWorld_") + Id; return Result;
+		}
+	};
+	struct FRuntimeWorldFixture
+	{
+		TStrongObjectPtr<UGameInstance> Instance;
+		UWorld* World = nullptr;
+		bool Create()
+		{
+			if (!GEngine) return false;
+			Instance.Reset(NewObject<UGameInstance>(GEngine));
+			Instance->InitializeStandalone(FName(*(TEXT("ASRuntimeWorld_") + FGuid::NewGuid().ToString(EGuidFormats::Digits))), GetTransientPackage());
+			World = Instance->GetWorld(); if (!World) return false;
+			FURL URL; URL.AddOption(TEXT("game=/Script/Engine.GameModeBase"));
+			if (!World->SetGameMode(URL)) return false;
+			World->InitializeActorsForPlay(URL);
+			return World->AreActorsInitialized();
+		}
+		void Begin() { World->BeginPlay(); }
+		void Tick()
+		{
+			// The engine loop advances this outside UWorld::Tick; synchronous tests must advance it too.
+			++GFrameCounter;
+			World->Tick(LEVELTICK_All, 0.02f);
+		}
+		void End() { if (World && World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit); }
+		void Destroy()
+		{
+			if (!World) { Instance.Reset(); return; }
+			End(); if (!World->bIsTearingDown) World->BeginTearingDown();
+			if (Instance) Instance->Shutdown();
+			GEngine->ShutdownWorldNetDriver(World);
+			World->DestroyWorld(false); GEngine->DestroyWorldContext(World);
+			World = nullptr; Instance.Reset();
+		}
+		~FRuntimeWorldFixture() { Destroy(); }
+	};
+	int32 ReadWorldInt(const UObject* Object, const TCHAR* Name)
+	{
+		const auto* Property = Object ? FindFProperty<FIntProperty>(Object->GetClass(), Name) : nullptr;
+		return Property ? Property->GetPropertyValue_InContainer(Object) : MIN_int32;
+	}
+	double ReadWorldDouble(const UObject* Object, const TCHAR* Name)
+	{
+		const auto* Property = Object ? FindFProperty<FDoubleProperty>(Object->GetClass(), Name) : nullptr;
+		return Property ? Property->GetPropertyValue_InContainer(Object) : -1.0;
+	}
+	FString BasicActorSource()
+	{
+		return TEXT("class ARuntimeWorldActor : AActor\n{\n UPROPERTY() int Seed = 17;\n ARuntimeWorldActor() { Seed += 5; }\n}\n");
+	}
+	FString EventSource(const TCHAR* Class, const TCHAR* Base)
+	{
+		return FString::Printf(TEXT(
+			"class %s : %s\n{\n"
+			" UPROPERTY() int BeginCount = 0;\n UPROPERTY() int TickCount = 0;\n"
+			" UPROPERTY() int EndCount = 0;\n UPROPERTY() int EndReason = -1;\n UPROPERTY() float64 LastDelta = -1.0;\n"
+			" UFUNCTION(BlueprintOverride) void BeginPlay() { BeginCount += 1; }\n"
+			" UFUNCTION(BlueprintOverride) void Tick(float DeltaSeconds) { TickCount += 1; LastDelta = DeltaSeconds; }\n"
+			" UFUNCTION(BlueprintOverride) void EndPlay(EEndPlayReason Reason) { EndCount += 1; EndReason = int(Reason); }\n"
+			"}\n"), Class, Base);
+	}
+	AActor* SpawnRuntimeActor(UWorld* World, UClass* Class)
+	{
+		return Class && Class->IsChildOf(AActor::StaticClass()) ? World->SpawnActor<AActor>(Class, FTransform::Identity) : nullptr;
+	}
+}
+
+TEST_CLASS_WITH_FLAGS(WorldLifecycle, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+	TEST_METHOD(NativeFixtureRunsARealGameWorldWithoutScriptRuntime)
+	{
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Actor = Fixture.World->SpawnActor<AActor>(); ASSERT_THAT(IsNotNull(Actor));
+		ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+		Fixture.Begin(); ASSERT_THAT(IsTrue(Fixture.World->HasBegunPlay())); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+		const double Before = Fixture.World->GetTimeSeconds(); Fixture.Tick();
+		ASSERT_THAT(IsTrue(Fixture.World->GetTimeSeconds() > Before));
+		Fixture.End(); ASSERT_THAT(IsFalse(Fixture.World->HasBegunPlay())); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+	}
+	TEST_METHOD(ScriptActorPublishesAndConstructsInARealWorld)
+	{
+		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(BasicActorSource())));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeWorldActor")); ASSERT_THAT(IsNotNull(Class));
+		ASSERT_THAT(IsTrue(Class->IsChildOf(AActor::StaticClass())));
+		ASSERT_THAT(AreEqual(22, ReadWorldInt(Class->GetDefaultObject(), TEXT("Seed"))));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Actor = SpawnRuntimeActor(Fixture.World, Class); ASSERT_THAT(IsNotNull(Actor));
+		ASSERT_THAT(IsTrue(Actor->GetWorld() == Fixture.World)); ASSERT_THAT(AreEqual(22, ReadWorldInt(Actor, TEXT("Seed"))));
+		ASSERT_THAT(IsTrue(Actor->Destroy()));
+	}
+	TEST_METHOD(WorldDispatchesScriptActorBeginTickAndEnd)
+	{
+		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Actor = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"))); ASSERT_THAT(IsNotNull(Actor));
+		ASSERT_THAT(AreEqual(0, ReadWorldInt(Actor, TEXT("BeginCount"))));
+		Fixture.Begin(); ASSERT_THAT(AreEqual(1, ReadWorldInt(Actor, TEXT("BeginCount"))));
+		ASSERT_THAT(IsTrue(Actor->PrimaryActorTick.bCanEverTick)); Fixture.Tick(); ASSERT_THAT(IsTrue(ReadWorldInt(Actor, TEXT("TickCount")) > 0));
+		ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(ReadWorldDouble(Actor, TEXT("LastDelta")), double(0.02f), 0.000001)));
+		ASSERT_THAT(IsTrue(Actor->Destroy())); ASSERT_THAT(AreEqual(1, ReadWorldInt(Actor, TEXT("EndCount"))));
+		ASSERT_THAT(AreEqual(int32(EEndPlayReason::Destroyed), ReadWorldInt(Actor, TEXT("EndReason"))));
+	}
+	TEST_METHOD(DefaultRootComponentSurvivesScriptConstructionAndRegistration)
+	{
+		FRuntimeWorldSource Source;
+		ASSERT_THAT(IsTrue(Source.Write(TEXT("class ARuntimeComponentOwner : AActor\n{\n UPROPERTY(DefaultComponent, RootComponent) USceneComponent Root;\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Actor = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeComponentOwner"))); ASSERT_THAT(IsNotNull(Actor));
+		auto* Property = FindFProperty<FObjectProperty>(Actor->GetClass(), TEXT("Root")); ASSERT_THAT(IsNotNull(Property));
+		auto* Root = Cast<USceneComponent>(Property->GetObjectPropertyValue_InContainer(Actor)); ASSERT_THAT(IsNotNull(Root));
+		ASSERT_THAT(IsTrue(Root == Actor->GetRootComponent())); ASSERT_THAT(IsTrue(Root->GetOwner() == Actor)); ASSERT_THAT(IsTrue(Root->IsRegistered()));
+		Fixture.Begin(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay())); ASSERT_THAT(IsTrue(Root->HasBegunPlay()));
+	}
+	TEST_METHOD(RegisteredScriptComponentReceivesItsOwnerWorldLifecycle)
+	{
+		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("URuntimeWorldComponent"), TEXT("UActorComponent")))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeWorldComponent")); ASSERT_THAT(IsNotNull(Class)); ASSERT_THAT(IsTrue(Class->IsChildOf(UActorComponent::StaticClass())));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Actor = Fixture.World->SpawnActor<AActor>(); ASSERT_THAT(IsNotNull(Actor));
+		auto* Component = NewObject<UActorComponent>(Actor, Class); Actor->AddInstanceComponent(Component); Component->RegisterComponent();
+		ASSERT_THAT(IsTrue(Component->IsRegistered())); Fixture.Begin(); ASSERT_THAT(AreEqual(1, ReadWorldInt(Component, TEXT("BeginCount"))));
+		Fixture.Tick(); ASSERT_THAT(IsTrue(ReadWorldInt(Component, TEXT("TickCount")) > 0));
+		ASSERT_THAT(IsTrue(FMath::IsNearlyEqual(ReadWorldDouble(Component, TEXT("LastDelta")), double(0.02f), 0.000001)));
+		Component->DestroyComponent(); ASSERT_THAT(AreEqual(1, ReadWorldInt(Component, TEXT("EndCount"))));
+	}
+	TEST_METHOD(EndingOneWorldLeavesTheOtherWorldScriptActorRunning)
+	{
+		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture First, Second; ASSERT_THAT(IsTrue(First.Create())); ASSERT_THAT(IsTrue(Second.Create()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"));
+		AActor* A = SpawnRuntimeActor(First.World, Class); AActor* B = SpawnRuntimeActor(Second.World, Class); ASSERT_THAT(IsNotNull(A)); ASSERT_THAT(IsNotNull(B));
+		First.Begin(); Second.Begin(); First.Tick(); Second.Tick();
+		const int32 Before = ReadWorldInt(B, TEXT("TickCount"));
+		First.End(); ASSERT_THAT(AreEqual(1, ReadWorldInt(A, TEXT("EndCount")))); ASSERT_THAT(AreEqual(0, ReadWorldInt(B, TEXT("EndCount"))));
+		Second.Tick(); ASSERT_THAT(IsTrue(ReadWorldInt(B, TEXT("TickCount")) > Before)); ASSERT_THAT(IsTrue(Runtime.IsReady()));
+	}
+	TEST_METHOD(StopRetiresActorCallbackRoutesWhileTheNativeWorldRemainsAlive)
+	{
+		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		auto* Class = Cast<UASClass>(Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"))); ASSERT_THAT(IsNotNull(Class));
+		AActor* Actor = SpawnRuntimeActor(Fixture.World, Class); ASSERT_THAT(IsNotNull(Actor)); Fixture.Begin(); Fixture.Tick();
+		const int32 Before = ReadWorldInt(Actor, TEXT("TickCount")); Runtime.Stop();
+		ASSERT_THAT(IsNull(Class->ScriptTypePtr)); ASSERT_THAT(IsNull(Class->OwnerScriptEngine));
+		Fixture.Tick(); ASSERT_THAT(AreEqual(Before, ReadWorldInt(Actor, TEXT("TickCount")))); ASSERT_THAT(IsTrue(IsValid(Actor)));
+		ASSERT_THAT(IsTrue(Actor->Destroy())); ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+	TEST_METHOD(ScriptSpawnActorAndCurrentWorldUseTheReceiversWorld)
+	{
+		FRuntimeWorldSource Source;
+		ASSERT_THAT(IsTrue(Source.Write(TEXT(
+			"class ARuntimeWorldFactory : AActor\n{\n"
+			" UFUNCTION() AActor SpawnChild(const TSubclassOf<AActor>& Class) { return SpawnActor(Class); }\n"
+			" UFUNCTION() UWorld ReadWorld() { return GetCurrentWorld(); }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+		AActor* Factory = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeWorldFactory"))); ASSERT_THAT(IsNotNull(Factory));
+		UFunction* Spawn = Factory->FindFunction(TEXT("SpawnChild")); UFunction* Read = Factory->FindFunction(TEXT("ReadWorld")); ASSERT_THAT(IsNotNull(Spawn)); ASSERT_THAT(IsNotNull(Read));
+		struct { TSubclassOf<AActor> Class; AActor* ReturnValue = nullptr; } Parameters{AActor::StaticClass()};
+		Factory->ProcessEvent(Spawn, &Parameters); ASSERT_THAT(IsNotNull(Parameters.ReturnValue)); ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetWorld() == Fixture.World));
+		struct { UWorld* ReturnValue = nullptr; } WorldResult;
+		Factory->ProcessEvent(Read, &WorldResult); ASSERT_THAT(IsTrue(WorldResult.ReturnValue == Fixture.World));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+};
+
+
+TEST_CLASS_WITH_FLAGS(NativeWorldBindings, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+	TEST_METHOD(ScriptSpawnsIntoEachExplicitWorldWithNativeSpawnParameters)
+	{
+		FRuntimeWorldSource Source;
+		ASSERT_THAT(IsTrue(Source.Write(TEXT(
+			"class URuntimeNativeWorldFactory\n{\n"
+			" UFUNCTION() AActor Create(UWorld World, const TSubclassOf<AActor>& Class, AActor Owner)\n {\n"
+			"  FActorSpawnParameters Parameters;\n"
+			"  Parameters.SetOwner(Owner);\n"
+			"  Parameters.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn);\n"
+			"  return World.SpawnActor(Class, FTransform::Identity, Parameters);\n }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeWorldFactory")); ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* Create = Factory->FindFunction(TEXT("Create")); ASSERT_THAT(IsNotNull(Create));
+		FRuntimeWorldFixture First, Second; ASSERT_THAT(IsTrue(First.Create())); ASSERT_THAT(IsTrue(Second.Create()));
+		for (UWorld* World : {First.World, Second.World})
+		{
+			AActor* Owner = World->SpawnActor<AActor>(); ASSERT_THAT(IsNotNull(Owner));
+			struct FParameters { UWorld* World; TSubclassOf<AActor> Class; AActor* Owner; AActor* ReturnValue = nullptr; } Parameters{World, AActor::StaticClass(), Owner};
+			Factory->ProcessEvent(Create, &Parameters); ASSERT_THAT(IsNotNull(Parameters.ReturnValue));
+			ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetClass() == AActor::StaticClass()));
+			ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetWorld() == World));
+			ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetOwner() == Owner));
+			ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetActorTransform().Equals(FTransform::Identity)));
+			ASSERT_THAT(IsTrue(Parameters.ReturnValue->Destroy()));
+		}
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+	TEST_METHOD(ScriptWorldQueriesReadTheRealNativeWorld)
+	{
+		FRuntimeWorldSource Source;
+		ASSERT_THAT(IsTrue(Source.Write(TEXT(
+			"class URuntimeNativeWorldQueries\n{\n"
+			" UFUNCTION() bool IsGame(UWorld World) { return World.IsGameWorld(); }\n"
+			" UFUNCTION() float64 ReadTime(UWorld World) { return World.GetTimeSeconds(); }\n"
+			" UFUNCTION() ULevel ReadLevel(UWorld World) { return World.GetPersistentLevel(); }\n}\n"))));
+		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeWorldQueries")); ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		UFunction* IsGame = Object->FindFunction(TEXT("IsGame")); UFunction* ReadTime = Object->FindFunction(TEXT("ReadTime"));
+		UFunction* ReadLevel = Object->FindFunction(TEXT("ReadLevel"));
+		ASSERT_THAT(IsNotNull(IsGame)); ASSERT_THAT(IsNotNull(ReadTime)); ASSERT_THAT(IsNotNull(ReadLevel));
+		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create())); Fixture.Begin();
+		struct FBoolParameters { UWorld* World; bool ReturnValue = false; } Game{Fixture.World};
+		Object->ProcessEvent(IsGame, &Game); ASSERT_THAT(IsTrue(Game.ReturnValue));
+		struct FLevelParameters { UWorld* World; ULevel* ReturnValue = nullptr; } Level{Fixture.World};
+		Object->ProcessEvent(ReadLevel, &Level); ASSERT_THAT(IsTrue(Level.ReturnValue == Fixture.World->PersistentLevel));
+		struct FTimeParameters { UWorld* World; double ReturnValue = -1000.0; } Time{Fixture.World};
+		Object->ProcessEvent(ReadTime, &Time); ASSERT_THAT(IsTrue(Fixture.World->GetTimeSeconds() == Time.ReturnValue));
+		const double Before = Time.ReturnValue; Fixture.Tick(); Time.ReturnValue = -1000.0;
+		Object->ProcessEvent(ReadTime, &Time); ASSERT_THAT(IsTrue(Fixture.World->GetTimeSeconds() == Time.ReturnValue));
+		ASSERT_THAT(IsTrue(Time.ReturnValue > Before));
+		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+	}
+};
+
+
+namespace
+{
+    struct FComponentHelperFixture
+    {
+        FRuntimeWorldSource Source;
+        FAngelscriptRuntime Runtime;
+        FRuntimeWorldFixture World;
+        TStrongObjectPtr<UObject> Operations;
+        AActor* Owner = nullptr;
+        bool Create(bool bWithTypedGather = false)
+        {
+            FString Code = EventSource(TEXT("URuntimeHelperComponent"), TEXT("UActorComponent")) + TEXT(
+                "class URuntimeComponentOperations\n{\n"
+                " UFUNCTION() UActorComponent Resolve(const FComponentReference& Reference, AActor Actor) { FComponentReference Copy = Reference; return Copy.GetComponent(Actor); }\n"
+                " UFUNCTION() FComponentReference EchoReference(const FComponentReference& Reference) { FComponentReference Copy = Reference; return Copy; }\n"
+                " UFUNCTION() UActorComponent Create(AActor Actor) { return URuntimeHelperComponent::Create(Actor, n\"First\"); }\n"
+                " UFUNCTION() UActorComponent Find(AActor Actor) { return URuntimeHelperComponent::Get(Actor, n\"First\"); }\n"
+                " UFUNCTION() UActorComponent Reuse(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, n\"First\"); }\n"
+                " UFUNCTION() UActorComponent Ensure(AActor Actor) { return URuntimeHelperComponent::GetOrCreate(Actor, n\"Second\"); }\n"
+                " UFUNCTION() UActorComponent MemberCreate(AActor Actor) { return Actor.CreateComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
+                " UFUNCTION() UActorComponent MemberFind(AActor Actor) { return Actor.GetComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
+                " UFUNCTION() UActorComponent MemberReuse(AActor Actor) { return Actor.GetOrCreateComponent(URuntimeHelperComponent::StaticClass(), n\"First\"); }\n"
+                " UFUNCTION() TArray<UActorComponent> GatherMembers(AActor Actor) {\n"
+                "  TArray<UActorComponent> Items; Actor.GetAllComponents(URuntimeHelperComponent::StaticClass(), Items); return Items; }\n"
+                "");
+            if (bWithTypedGather) Code += TEXT(
+                " UFUNCTION() TArray<URuntimeHelperComponent> Gather(AActor Actor) {\n"
+                "  TArray<URuntimeHelperComponent> Items; Items.Add(URuntimeHelperComponent::Get(Actor, n\"First\"));\n"
+                "  __Actor_GetAllComponentsByClass(Actor, URuntimeHelperComponent::StaticClass(), Items); return Items; }\n"
+                "");
+            Code += TEXT("}\n");
+            if (!Source.Write(Code)) return false;
+            Runtime.Start(Source.Request()); if (!Runtime.IsReady()) return false;
+            UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeComponentOperations"));
+            if (!Class || !World.Create()) return false;
+            Operations.Reset(NewObject<UObject>(GetTransientPackage(), Class));
+            Owner = World.World->SpawnActor<AActor>(); return Operations.IsValid() && Owner;
+        }
+        UActorComponent* Call(const TCHAR* Name)
+        {
+            UFunction* Function = Operations->FindFunction(Name); if (!Function) return nullptr;
+            struct FParameters { AActor* Actor; UActorComponent* ReturnValue = nullptr; } Parameters{Owner};
+            Operations->ProcessEvent(Function, &Parameters); return Parameters.ReturnValue;
+        }
+        ~FComponentHelperFixture() { Operations.Reset(); World.Destroy(); Runtime.Stop(); }
+    };
+}
+
+TEST_CLASS_WITH_FLAGS(ComponentHelpers, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+    TEST_METHOD(ScriptCreatesFindsAndReusesNamedComponentsWithRealLifecycle)
+    {
+        FComponentHelperFixture Fixture; const bool bCreated = Fixture.Create();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        ASSERT_THAT(IsNull(Fixture.Call(TEXT("Find"))));
+        UActorComponent* First = Fixture.Call(TEXT("Create")); ASSERT_THAT(IsNotNull(First));
+        ASSERT_THAT(IsTrue(First->GetOwner() == Fixture.Owner)); ASSERT_THAT(IsTrue(First->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(AreEqual(FName(TEXT("First")), First->GetFName())); ASSERT_THAT(IsTrue(First->IsRegistered()));
+        ASSERT_THAT(IsTrue(First == Fixture.Call(TEXT("Find")))); ASSERT_THAT(IsTrue(First == Fixture.Call(TEXT("Reuse"))));
+        UActorComponent* Second = Fixture.Call(TEXT("Ensure")); ASSERT_THAT(IsNotNull(Second)); ASSERT_THAT(IsTrue(First != Second));
+        ASSERT_THAT(AreEqual(FName(TEXT("Second")), Second->GetFName())); ASSERT_THAT(IsTrue(Second == Fixture.Call(TEXT("Ensure"))));
+        ASSERT_THAT(AreEqual(2, Fixture.Owner->GetComponents().Num()));
+        Fixture.World.Begin(); ASSERT_THAT(AreEqual(1, ReadWorldInt(First, TEXT("BeginCount")))); ASSERT_THAT(AreEqual(1, ReadWorldInt(Second, TEXT("BeginCount"))));
+        Fixture.World.Tick(); ASSERT_THAT(IsTrue(ReadWorldInt(First, TEXT("TickCount")) > 0)); ASSERT_THAT(IsTrue(ReadWorldInt(Second, TEXT("TickCount")) > 0));
+        First->DestroyComponent(); ASSERT_THAT(AreEqual(1, ReadWorldInt(First, TEXT("EndCount"))));
+        ASSERT_THAT(AreEqual(0, ReadWorldInt(Second, TEXT("EndCount")))); Fixture.World.End(); ASSERT_THAT(AreEqual(1, ReadWorldInt(Second, TEXT("EndCount"))));
+    }
+    TEST_METHOD(ScriptEnumeratesTypedComponentsAndPreservesExistingArrayEntries)
+    {
+        FComponentHelperFixture Fixture; const bool bCreated = Fixture.Create(true);
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* First = Fixture.Call(TEXT("Create")); UActorComponent* Second = Fixture.Call(TEXT("Ensure"));
+        ASSERT_THAT(IsNotNull(First)); ASSERT_THAT(IsNotNull(Second));
+        UFunction* Gather = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Gather));
+        struct FParameters { AActor* Actor; TArray<UActorComponent*> ReturnValue; } Parameters{Fixture.Owner};
+        Fixture.Operations->ProcessEvent(Gather, &Parameters);
+        ASSERT_THAT(AreEqual(3, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+        Parameters.ReturnValue.RemoveAt(0); ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(First))); ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(Second)));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeHelperComponent")); ASSERT_THAT(IsNotNull(Class));
+        for (UActorComponent* Component : Parameters.ReturnValue) { ASSERT_THAT(IsTrue(Component->IsA(Class))); }
+    }
+    TEST_METHOD(ReflectedComponentReferencesCopyAndResolveThroughProcessEvent)
+    {
+        FComponentHelperFixture Fixture; const bool bCreated = Fixture.Create();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* Component = Fixture.Call(TEXT("Create")); ASSERT_THAT(IsNotNull(Component));
+        FComponentReference Reference; Reference.OverrideComponent = Component; Reference.OtherActor = Fixture.Owner;
+        Reference.PathToComponent = TEXT("A nontrivial string retained independently by the reflected struct copy");
+        UFunction* Resolve = Fixture.Operations->FindFunction(TEXT("Resolve")); ASSERT_THAT(IsNotNull(Resolve));
+        struct FResolveParameters { FComponentReference Reference; AActor* Actor; UActorComponent* ReturnValue = nullptr; } ResolveParameters{Reference, Fixture.Owner};
+        Fixture.Operations->ProcessEvent(Resolve, &ResolveParameters); ASSERT_THAT(IsTrue(ResolveParameters.ReturnValue == Component));
+        UFunction* Echo = Fixture.Operations->FindFunction(TEXT("EchoReference")); ASSERT_THAT(IsNotNull(Echo));
+        struct FEchoParameters { FComponentReference Reference; FComponentReference ReturnValue; } EchoParameters{Reference};
+        Fixture.Operations->ProcessEvent(Echo, &EchoParameters); ASSERT_THAT(IsTrue(EchoParameters.ReturnValue == Reference));
+        EchoParameters.ReturnValue.PathToComponent = TEXT("Changed copy");
+        ASSERT_THAT(AreEqual(Reference.PathToComponent, EchoParameters.Reference.PathToComponent));
+        ASSERT_THAT(IsTrue(EchoParameters.ReturnValue.OverrideComponent.Get() == Component));
+    }
+    TEST_METHOD(ActorMemberHelpersCreateFindReuseAndEnumerateComponents)
+    {
+        FComponentHelperFixture Fixture; const bool bCreated = Fixture.Create();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* First = Fixture.Call(TEXT("MemberCreate")); ASSERT_THAT(IsNotNull(First));
+        ASSERT_THAT(IsTrue(First->GetOwner() == Fixture.Owner)); ASSERT_THAT(IsTrue(First->IsRegistered()));
+        ASSERT_THAT(IsTrue(First == Fixture.Call(TEXT("MemberFind")))); ASSERT_THAT(IsTrue(First == Fixture.Call(TEXT("MemberReuse"))));
+        UFunction* Gather = Fixture.Operations->FindFunction(TEXT("GatherMembers")); ASSERT_THAT(IsNotNull(Gather));
+        struct FParameters { AActor* Actor; TArray<UActorComponent*> ReturnValue; } Parameters{Fixture.Owner};
+        Fixture.Operations->ProcessEvent(Gather, &Parameters);
+        ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+    }
+};
+
+#endif

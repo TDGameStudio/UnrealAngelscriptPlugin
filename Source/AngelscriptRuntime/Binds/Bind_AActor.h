@@ -51,7 +51,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptActorBinds
 		*(UActorComponent**)OutComponent = CreateComponent(Actor, ComponentClass.Get(), WithName);
 	}
 
-	static void GetAllComponentsGeneric(AActor* Actor, const TSubclassOf<UObject>& ComponentClass, void* OutComponentsArray, int TypeId, const FName& WithName)
+	static void GetAllComponentsGeneric(AActor* Actor, const TSubclassOf<UObject>& ComponentClass, void* OutComponentsArray, int TypeId)
 	{
 		GetAllComponents(Actor, ComponentClass.Get(), *(TArray<UActorComponent*>*)OutComponentsArray);
 	}

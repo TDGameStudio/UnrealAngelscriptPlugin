@@ -87,11 +87,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FName(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			Binds.BindGlobalVariableForTarget("const FName NAME_None", &ScriptNameNone);
-			return;
-		}
 		auto FName_ = Binds.ExistingClassForTarget("FName");
 
 		FName_.Constructor(

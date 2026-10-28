@@ -147,6 +147,23 @@ static void BindStructBehaviors(FAngelscriptBinds& Binds, const FString& TypeNam
 	}
 }
 
+static const TArray<TObjectPtr<UScriptStruct>>& GetOrCaptureHostStructTypes(FAngelscriptBinds& Binds)
+{
+    FAngelscriptBindState& State = Binds.GetTargetBindState();
+    if (!State.bUStructTypeSnapshotCaptured)
+    {
+        const FAngelscriptBindRecordingPolicy Policy;
+        for (UScriptStruct* Struct : TObjectRange<UScriptStruct>())
+        {
+            FAngelscriptReflectedTypeRecord Record;
+            UE::Angelscript::Private::DescribeReflectedStruct(Struct, Policy, Record);
+            if (Record.bEligible) State.UStructTypeSnapshot.Add(Struct);
+        }
+        State.bUStructTypeSnapshotCaptured = true;
+    }
+    return State.UStructTypeSnapshot;
+}
+
 static void DeclareStructType(
 	FAngelscriptBinds& Binds,
 	const FString& TypeName,
@@ -158,6 +175,33 @@ static void DeclareStructType(
 	if (ScriptTypeInfo != nullptr)
 		ScriptTypeInfo->SetUserData(Struct);
 }
+
+// The HostProcess path captures live reflection independently of the retained bind database.
+AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_HostTypeDeclarations(
+    TEXT("UStruct.HostTypeDeclarations"), EAngelscriptBindPhase::TypeDeclarations,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(Binds))
+        {
+            FBindFlags Flags;
+            if (Struct->StructFlags & STRUCT_IsPlainOldData) Flags.ExtraFlags |= asOBJ_POD;
+            DeclareStructType(Binds, Struct->GetStructCPPName(), Struct, Flags);
+        }
+    });
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_HostBehaviors(
+    TEXT("UStruct.HostBehaviors"), EAngelscriptBindPhase::ReflectionBindings,
+    [](FAngelscriptBinds& TargetBinds)
+    {
+        if (!TargetBinds.IsHostTarget()) return;
+        for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(TargetBinds))
+        {
+            const FString Name = Struct->GetStructCPPName();
+            auto Binds = TargetBinds.ExistingClassForTarget(Name);
+            BindStructBehaviors(Binds, Name, Struct);
+        }
+    });
 
 static void RegisterStructType(
 	FAngelscriptBinds& Binds,
