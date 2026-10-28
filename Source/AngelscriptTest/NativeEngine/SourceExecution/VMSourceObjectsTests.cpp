@@ -107,6 +107,19 @@ public:
 		ASSERT_THAT(AreEqual(7, Value));
 	}
 
+	TEST_METHOD(ClassNamespaceKeepsTypeVisibleInHelperBodies)
+	{
+		FSourceExecutionInput Input(TEXT("class Value { int Number; Value(int Initial) { Number = Initial; } } "
+			"namespace Value { int Read() { Value Local(31); return Local.Number; } } "
+			"int Run() { return Value::Read(); }"));
+		asCBuilder Builder(Input.Sources, Input.Options);
+		const bool Built = Builder.RunThrough();
+		ASSERT_THAT(IsTrue(Built, DescribeBuilderFailure(Builder)));
+		int32 Value = 0;
+		ASSERT_THAT(IsTrue(ExecuteRun(Builder, Value)));
+		ASSERT_THAT(AreEqual(31, Value));
+	}
+
 	TEST_METHOD(SourceValueLocalSevenReadsSeven)
 	{
 		FSourceExecutionInput Input(TEXT("class Value { int Number; Value(int Initial) { Number = Initial; } int Read() const { return Number; } } int Run() { Value Local(7); return Local.Read(); }"));

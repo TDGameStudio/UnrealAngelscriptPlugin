@@ -389,16 +389,34 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			else if (Name == TEXT("float32")) Primitive = asEPrimitiveType::Float32;
 			else if (Name == TEXT("double") || Name == TEXT("float64")) Primitive = asEPrimitiveType::Float64;
 			if (Primitive != asEPrimitiveType::Invalid) return Context.GetBuiltinType(Primitive);
-			const auto Found = LookupInBodyScope(Global ? TEXT("::") + Name : Name, Scope);
-			asCType* Result = nullptr;
-			for (asCDecl* Decl : Found)
-				if (const auto* Named = dyn_cast<asCNamedDecl>(Decl))
-					if (asCType* Declared = GetDeclaredType(Named->GetStableIdentity()))
-					{
-						if (Result) return nullptr;
-						Result = Declared;
-					}
-			if (Result) return Result;
+			TArray<FString> TypeScope;
+			if (!Global)
+				for (const asCDeclContext* Parent = Scope.GetDeclContext(); Parent; )
+				{
+					const asCDecl* Owner = Parent->GetOwnerDecl();
+					if (!Owner) break;
+					if (const auto* Named = dyn_cast<asCNamedDecl>(Owner); Named &&
+						(isa<asCNamespaceDecl>(Named) || isa<asCRecordDecl>(Named))) TypeScope.Insert(Named->GetName(), 0);
+					Parent = Owner->GetDeclContext();
+				}
+			for (;;)
+			{
+				const FString Qualified = TypeScope.IsEmpty() ? Name : FString::Join(TypeScope, TEXT("::")) + TEXT("::") + Name;
+				asCType* Result = nullptr;
+				if (const auto* Found = QualifiedLookup.Find(Qualified))
+					for (asCDecl* Decl : *Found)
+						if (const auto* Named = dyn_cast<asCNamedDecl>(Decl))
+							if (asCType* Declared = GetDeclaredType(Named->GetStableIdentity()))
+							{
+								if (Result && Result != Declared) return nullptr;
+								Result = Declared;
+							}
+				if (Result) return Result;
+				// A same-name namespace can contain the record's constructor.
+				// Continue type lookup past that callable to the enclosing record.
+				if (TypeScope.IsEmpty()) break;
+				TypeScope.Pop();
+			}
 			// Search explicit environment entries with the same enclosing-scope
 			// order as declarations; never scan an Engine or the global registry.
 			if (!Global)
