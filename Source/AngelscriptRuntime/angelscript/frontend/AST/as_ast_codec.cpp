@@ -470,7 +470,7 @@ namespace
 					&& !Alias->TypeSyntax.bConst && !Alias->TypeSyntax.bHandle
 					&& Alias->TypeSyntax.Reference == asETypeReferenceDirection::None
 					&& Alias->TypeSyntax.GenericArguments.IsEmpty() && Alias->TypeSyntax.ArrayDimensions.IsEmpty();
-			if (const auto* Cast = R.Payload.TryGet<asSASTImplicitCastPayload>()) return Cast->Conversion > asEImplicitConversionKind::None && CodecEnumAtMost(Cast->Conversion, asEImplicitConversionKind::ReferenceBinding);
+			if (const auto* Cast = R.Payload.TryGet<asSASTImplicitCastPayload>()) return Cast->Conversion > asEImplicitConversionKind::None && CodecEnumAtMost(Cast->Conversion, asEImplicitConversionKind::CheckedReference);
 			if (const auto* Conversion = R.Payload.TryGet<asSASTUserConversionPayload>())
 				return CodecEnumAtMost(Conversion->Mode, asEUserConversionMode::Explicit);
 			if (const auto* Unary = R.Payload.TryGet<asSASTUnaryOperatorPayload>()) return CodecEnumAtMost(Unary->Operator, asEUnaryOperator::PostDecrement) && CodecAnchorWithin(Unary->OperatorSource, R.Source);

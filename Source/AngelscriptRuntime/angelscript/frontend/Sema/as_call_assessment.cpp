@@ -278,6 +278,7 @@ asSCandidateAssessment asCSema::AssessScriptCandidate(
 			&& (!asCallAssessment::SameType(Actual.GetType(), Formal.GetType())
 				|| Formal.IsHandle() != Actual.IsHandle()))
 		{
+			if (IsReferenceUpcast(Actual, Formal)) { ++Score; continue; }
 			bool bAmbiguousConversion = false;
 			if (Request.bAllowUserConversions && Fact.Value
 				&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)
@@ -467,6 +468,8 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			if (!bMatches)
 			{
 				asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Function->parameterTypes[ParameterIndex]);
+				if (Flags != asTM_OUTREF && Flags != asTM_INOUTREF && IsReferenceUpcast(asCallAssessment::ActualType(Fact), Formal))
+				{ ++Score; continue; }
 				bool bAmbiguousConversion = false;
 				if (Request.bAllowUserConversions && Formal.IsValid()
 					&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)

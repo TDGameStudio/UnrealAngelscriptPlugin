@@ -344,6 +344,9 @@ public:
 	void EndVmOperation();
 	void DrainVmRetirement();
 	bool IsVmRetirementRequested() const { return vmRetirementRequested.load(); }
+	using NativeReferenceCastCallback = void* (*)(void*, const asCObjectType*, const asCObjectType*);
+	void SetNativeReferenceCastCallback(NativeReferenceCastCallback Callback) { nativeReferenceCast.store(Callback); }
+	void* CastReference(void* Object, const asCObjectType* From, const asCObjectType* To) const;
 	asEByteCodeLinkStatus BindNativeFunction(const asSStableKey& FunctionKey, void* Native);
 	asEByteCodeLinkStatus BindNativeFunction(TConstArrayView<asSNativeFunctionBinding> Functions, TConstArrayView<asSNativeGlobalBinding> Globals, int& FailedIndex);
 	asEByteCodeLinkStatus BindNativeFunction(const asSStableKey& FunctionKey, const asSFuncPtr& Function, asDWORD CallConv, asFunctionCaller Caller = nullptr, void* Auxiliary = nullptr, int BaseOffset = 0);
@@ -717,6 +720,7 @@ private:
 	mutable std::mutex executablePublicationMutex;
 	asQWORD executablePublicationGeneration = 0;
 	std::atomic<bool> vmRetirementRequested{false};
+	std::atomic<NativeReferenceCastCallback> nativeReferenceCast{nullptr};
 	asUINT vmObjectLeases = 0;
 	asUINT vmOperations = 0;
 	bool vmDrainActive = false;

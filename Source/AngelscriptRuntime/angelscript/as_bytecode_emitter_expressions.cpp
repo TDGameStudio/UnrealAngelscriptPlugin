@@ -628,6 +628,29 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 	return true;
 }
 
+namespace
+{
+	bool EmitCheckedReference(asSByteCodeEmitFrame& Frame, asCExpr* Operand, asCQualType Target, int32& OutLocal)
+	{
+		int32 Source = 0;
+		if (!Operand || !asEmitExpr(Frame, Operand, Source)) return false;
+		asCObjectType* From = asEmitFindObjectType(Frame, Operand->GetExpressionType());
+		asCObjectType* To = asEmitFindObjectType(Frame, Target.GetType());
+		if (!From || !To) return false;
+		if (From == To) { OutLocal = Source; return true; }
+		asUINT FromSlot = 0, ToSlot = 0;
+		if (Frame.Builder->AddTypeRequirement(*From, FromSlot) != asEByteCodeImageStatus::Succeeded
+			|| Frame.Builder->AddTypeRequirement(*To, ToSlot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand Operands[3]; Operands[0].Kind = asEByteCodeOperandKind::Local; Operands[0].Immediate = Source;
+		Operands[1].Kind = asEByteCodeOperandKind::TypeSlot; Operands[1].Slot = FromSlot;
+		Operands[2].Kind = asEByteCodeOperandKind::TypeSlot; Operands[2].Slot = ToSlot;
+		if (Frame.Builder->Emit(asBC_RefCast, MakeArrayView(Operands, 3)) != asEByteCodeImageStatus::Succeeded) return false;
+		OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		asSByteCodeOperand Result; Result.Kind = asEByteCodeOperandKind::Local; Result.Immediate = OutLocal;
+		return Frame.Builder->Emit(asBC_STOREOBJ, MakeArrayView(&Result, 1)) == asEByteCodeImageStatus::Succeeded;
+	}
+}
+
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 {
 	if (!Frame.Builder || !Expr) return false;
@@ -697,6 +720,8 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* ExplicitCast = dyn_cast<asCExplicitCastExpr>(Expr))
 	{
+		if (ExplicitCast->GetExpressionQualType().IsHandle() && ExplicitCast->GetOperand()->GetExpressionQualType().IsHandle())
+			return EmitCheckedReference(Frame, ExplicitCast->GetOperand(), ExplicitCast->GetExpressionQualType(), OutLocal);
 		int32 Source = 0;
 		if (!asEmitExpr(Frame, ExplicitCast->GetOperand(), Source)) return false;
 		return EmitNumericConversion(Frame, Source, PrimitiveOf(ExplicitCast->GetOperand()), PrimitiveOf(ExplicitCast), OutLocal);
@@ -896,17 +921,20 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			{
 				return false;
 			}
-			OutLocal = static_cast<int32>(Frame.AllocLocal());
+			const asUINT Width = Var->GetResolvedQualType().IsHandle() ? AS_PTR_SIZE : 1;
+			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
 			asSByteCodeOperand Dest;
 			Dest.Kind = asEByteCodeOperandKind::Local;
 			Dest.Immediate = OutLocal;
-			return Frame.Builder->Emit(asBC_RDR4, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
+			return Frame.Builder->Emit(Width == 2 ? asBC_RDR8 : asBC_RDR4, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
 		}
 		OutLocal = Slot;
 		return true;
 	}
 	if (auto* Cast = dyn_cast<asCImplicitCastExpr>(Expr))
 	{
+		if (Cast->GetConversionKind() == asEImplicitConversionKind::CheckedReference)
+			return EmitCheckedReference(Frame, Cast->GetOperand(), Cast->GetExpressionQualType(), OutLocal);
 		int32 Source = 0;
 		if (!asEmitExpr(Frame, Cast->GetOperand(), Source)) return false;
 		if (Cast->GetConversionKind() == asEImplicitConversionKind::Numeric)

@@ -928,6 +928,11 @@ BEGIN_AS_NAMESPACE
 						TEXT("implicit cast requires typed source and target expressions"));
 				switch (Cast.GetConversionKind())
 				{
+				case asEImplicitConversionKind::CheckedReference:
+					if (Source.IsHandle() && Target.IsHandle() && !Target.IsReference()
+						&& (!Source.IsConst() || Target.IsConst()) && Cast.GetValueCategory() == asEValueCategory::PRValue
+						&& isa<asCNominalType>(Source.GetType()) && isa<asCNominalType>(Target.GetType())) return true;
+					break;
 				case asEImplicitConversionKind::Numeric:
 					if (!Source.IsHandle() && !Source.IsReference()
 						&& !Target.IsHandle() && !Target.IsReference()

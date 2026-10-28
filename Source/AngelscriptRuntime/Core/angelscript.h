@@ -2150,7 +2150,9 @@ enum asEBCInstr
 	asBC_ClearPtr		= 216,
 	asBC_ClonePtr		= 217,
 
-	asBC_MAXBYTECODE	= 217,
+	asBC_RefCast        = 218,
+
+	asBC_MAXBYTECODE	= 218,
 
 	// Temporary tokens. Can't be output to the final program
 	asBC_VarDecl		= 251,
@@ -2465,7 +2467,7 @@ const asSBCInfo asBCInfo[256] =
 	asBCINFO(ClearPtr,	wW_ARG,		0),
 	asBCINFO(ClonePtr,	wW_rW_ARG,	0),
 
-	asBCINFO_DUMMY(218),
+	asBCINFO(RefCast, rW_DW_DW_ARG, 0),
 	asBCINFO_DUMMY(219),
 	asBCINFO_DUMMY(220),
 	asBCINFO_DUMMY(221),

@@ -3225,6 +3225,11 @@ void DescribeReflectedDelegate(UFunction* Signature, const FAngelscriptBindRecor
 void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
 	const FAngelscriptBindDatabase& BindDatabase, const asCDefinitions& Definitions)
 {
+	if (const asCTypeInfo* Object = Definitions.FindType("UObject"); Object && Object->GetUserData() == UObject::StaticClass())
+	{
+		// Script classes share the native UObject argument, result and GC contract.
+		Database.ScriptObjectType = MakeShared<FUObjectType>(nullptr, TEXT("UObject"), BindDatabase);
+	}
 	for (asCTypeInfo* Info : Definitions.GetTypes())
 	{
 		const asQWORD Flags = Info->GetFlags();

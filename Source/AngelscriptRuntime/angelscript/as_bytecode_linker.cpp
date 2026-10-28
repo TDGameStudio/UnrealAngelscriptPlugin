@@ -154,6 +154,16 @@ namespace
 			EmitDword(Code, static_cast<asDWORD>(Target->GetId()));
 			break;
 		}
+		case asBC_RefCast:
+		{
+			if (Instruction.Operands.Num() != 3) return asEByteCodeLinkStatus::InvalidArgument;
+			asCObjectType* From = ResolveTypeSlot(Engine, Image, Instruction.Operands[1].Slot);
+			asCObjectType* To = ResolveTypeSlot(Engine, Image, Instruction.Operands[2].Slot);
+			if (!From || !To || !(From->flags & asOBJ_REF) || !(To->flags & asOBJ_REF)) return asEByteCodeLinkStatus::MissingDeclaration;
+			reinterpret_cast<short*>(Words)[1] = static_cast<short>(Instruction.Operands[0].Immediate);
+			EmitDword(Code, Words[0]); EmitDword(Code, From->GetTypeId()); EmitDword(Code, To->GetTypeId());
+			break;
+		}
 		case asBC_Cast:
 		{
 			if (Instruction.Operands.Num() == 0) return asEByteCodeLinkStatus::InvalidArgument;

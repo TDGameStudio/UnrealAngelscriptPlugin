@@ -312,6 +312,40 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		}
 	}
 
+	asEReferenceTypeRelation asCCompilationSession::GetReferenceTypeRelation(const asSStableKey& From, const asSStableKey& To) const
+	{
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		auto Ancestors = [&](const asSStableKey& Start)
+		{
+			TSet<asSStableKey> Result;
+			TFunction<void(const asSStableKey&)> Visit = [&](const asSStableKey& Key)
+			{
+				if (Key.IsZero() || Result.Contains(Key)) return;
+				if (const asCRecordDecl* Record = RecordDeclarations.FindRef(Key))
+				{
+					if (Record->GetDeclaredTypeKind() != asETypeDeclKind::Class && Record->GetDeclaredTypeKind() != asETypeDeclKind::Interface) return;
+					Result.Add(Key);
+					for (const asCType* Base : Record->GetResolvedBases())
+						if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Visit(Nominal->GetDeclarationIdentity());
+				}
+				else if (const asCObjectType* Object = ExternalObjects.FindRef(Key); Object && (Object->flags & asOBJ_REF))
+				{
+					Result.Add(Key);
+					if (Object->derivedFrom) Visit(Object->derivedFrom->GetStableKey());
+					for (asUINT Index = 0; Index < Object->interfaces.GetLength(); ++Index) Visit(Object->interfaces[Index]->GetStableKey());
+				}
+			};
+			Visit(Start); return Result;
+		};
+		const auto Sources = Ancestors(From), Targets = Ancestors(To);
+		if (Sources.IsEmpty() || Targets.IsEmpty()) return asEReferenceTypeRelation::Unrelated;
+		if (From == To) return asEReferenceTypeRelation::Same;
+		if (Sources.Contains(To)) return asEReferenceTypeRelation::Upcast;
+		if (Targets.Contains(From)) return asEReferenceTypeRelation::Downcast;
+		for (const auto& Key : Sources) if (Targets.Contains(Key)) return asEReferenceTypeRelation::CommonBase;
+		return asEReferenceTypeRelation::Unrelated;
+	}
+
 	asQWORD asCCompilationSession::GetInheritedReferenceFlags(const asSStableKey& Identity) const
 	{
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);

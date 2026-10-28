@@ -4257,6 +4257,17 @@ void asCContext::ExecuteNext()
 		l_bc += 2;
 		break;
 
+	case asBC_RefCast:
+		{
+			void* Object = *reinterpret_cast<void**>(l_fp - asBC_SWORDARG0(l_bc));
+			asCObjectType* From = m_engine->GetObjectTypeFromTypeId(l_bc[1]);
+			asCObjectType* To = m_engine->GetObjectTypeFromTypeId(l_bc[2]);
+			m_regs.objectType = nullptr;
+			m_regs.objectRegister = m_engine->CastReference(Object, From, To);
+			l_bc += 3;
+		}
+		break;
+
 	case asBC_Cast:
 		// Cast the handle at the top of the stack to the type in the argument
 		{
@@ -5642,7 +5653,6 @@ void asCContext::ExecuteNext()
 
 	// Don't let the optimizer optimize for size,
 	// since it requires extra conditions and jumps
-	case 218: l_bc = (asDWORD*)218; break;
 	case 219: l_bc = (asDWORD*)219; break;
 	case 220: l_bc = (asDWORD*)220; break;
 	case 221: l_bc = (asDWORD*)221; break;

@@ -92,6 +92,9 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ActOnMemberCall(asCExpr* Base, FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange NameRange, asCSourceRange Range);
 		asCExpr* ActOnSubscript(asCExpr* Base, TArray<asCExpr*> Arguments, asCSourceRange Range);
 		asCExpr* ActOnExplicitCast(asSTypeSyntax TypeSyntax, asCExpr* Operand, asCSourceRange Range);
+		void SetReferenceTypeRelationLookup(asFReferenceTypeRelationLookup Lookup) { ReferenceTypeRelationLookup = MoveTemp(Lookup); }
+		asEReferenceTypeRelation GetReferenceTypeRelation(asCQualType From, asCQualType To) const;
+		bool IsReferenceUpcast(asCQualType From, asCQualType To) const;
 		asCExpr* ActOnConstruct(asSTypeSyntax TypeSyntax, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCExpr* ActOnCallWithArguments(FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCExpr* ActOnIndirectCall(asCExpr* Callee, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
@@ -223,6 +226,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asFExternalCallableLookup ExternalCallableLookup;
 		asFExternalPropertyLookup ExternalPropertyLookup;
 		asFExternalGlobalLookup ExternalGlobalLookup;
+		asFReferenceTypeRelationLookup ReferenceTypeRelationLookup;
 		asSExternalProperty ResolveExternalProperty(const asCType* Type, const FString& Name, int32 Depth = 0) const;
 		TArray<TMap<FString, asCVarDecl*>> BodyScopes;
 		struct asSControlTarget

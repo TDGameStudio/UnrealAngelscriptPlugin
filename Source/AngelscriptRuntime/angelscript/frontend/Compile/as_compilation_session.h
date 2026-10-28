@@ -63,6 +63,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		asSStableKey GetModuleIdentity(const FString& LogicalSourceKey) const { const auto* Key = ModuleIdentities.Find(LogicalSourceKey); return Key ? *Key : asSStableKey{}; }
 		asCType* GetDeclaredType(const asSStableKey& Identity) const { auto* Type = DeclaredTypes.Find(Identity); return Type ? *Type : nullptr; }
 		asQWORD GetInheritedReferenceFlags(const asSStableKey& Identity) const;
+		asEReferenceTypeRelation GetReferenceTypeRelation(const asSStableKey& From, const asSStableKey& To) const;
 		asCSema& GetSema() { return Sema; }
 		asCDiagnosticsEngine& GetDiagnosticsEngine() const { return Diagnostics; }
 		const asCDefinitions* GetFrozenDefinitions() const { return FrozenDefinitions; }

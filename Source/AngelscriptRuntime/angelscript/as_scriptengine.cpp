@@ -51,6 +51,8 @@
 #include "as_scriptobject.h"
 #include "as_scriptfunction.h"
 #include "as_vm_object.h"
+#include "Containers/Set.h"
+#include "Templates/Function.h"
 #include "as_debug.h"
 #include "as_type_id_registry.h"
 #include "as_property.h"
@@ -6022,6 +6024,34 @@ int asCScriptEngine::GetSizeOfPrimitiveType(int typeId) const
 }
 
 // interface
+void* asCScriptEngine::CastReference(void* Object, const asCObjectType* From, const asCObjectType* To) const
+{
+	if (!Object || !From || !To || !(From->flags & asOBJ_REF) || !(To->flags & asOBJ_REF)
+		|| shuttingDown || vmRetirementRequested || registrationRetired) return nullptr;
+	auto Ancestors = [](const asCObjectType* Type)
+	{
+		TSet<const asCObjectType*> Result;
+		TFunction<void(const asCObjectType*)> Visit = [&](const asCObjectType* Current)
+		{
+			if (!Current || Result.Contains(Current)) return;
+			Result.Add(Current); Visit(Current->derivedFrom);
+			for (asUINT Index = 0; Index < Current->interfaces.GetLength(); ++Index) Visit(Current->interfaces[Index]);
+		};
+		Visit(Type); return Result;
+	};
+	const auto Sources = Ancestors(From), Targets = Ancestors(To);
+	bool Related = false; for (const auto* Type : Sources) if (Targets.Contains(Type)) { Related = true; break; }
+	if (!Related) return nullptr;
+	if (const asSVmObjectHeader* Header = asVmHeaderFromPayload(Object))
+	{
+		if (Header->Engine && Header->Engine != this) return nullptr;
+		const auto Actual = Ancestors(Header->Type);
+		return Actual.Contains(From) && Actual.Contains(To) ? Object : nullptr;
+	}
+	const auto Callback = nativeReferenceCast.load();
+	return Callback ? Callback(Object, From, To) : nullptr;
+}
+
 int asCScriptEngine::RefCastObject(void *obj, asITypeInfo *fromType, asITypeInfo *toType, void **newPtr, bool useOnlyImplicitCast)
 {
 	if( newPtr == 0 ) return asINVALID_ARG;

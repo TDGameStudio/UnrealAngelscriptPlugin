@@ -1504,6 +1504,12 @@ namespace
 					bool bValidConversion = false;
 					switch (Payload->Conversion)
 					{
+					case asEImplicitConversionKind::CheckedReference:
+						bValidConversion = (SourceQualifiers & HandleBit) != 0 && (TargetQualifiers & HandleBit) != 0
+							&& (TargetQualifiers & ReferenceBit) == 0 && (!(SourceQualifiers & ConstBit) || (TargetQualifiers & ConstBit))
+							&& Source.Kind == asETypeUseKind::Nominal && Target.Kind == asETypeUseKind::Nominal
+							&& Record.Expression.ValueCategory == asEValueCategory::PRValue;
+						break;
 					case asEImplicitConversionKind::Numeric:
 						bValidConversion = (SourceQualifiers & (HandleBit | ReferenceBit)) == 0
 							&& (TargetQualifiers & (HandleBit | ReferenceBit)) == 0

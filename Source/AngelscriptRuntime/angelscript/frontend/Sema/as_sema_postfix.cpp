@@ -43,6 +43,25 @@ namespace asPostfixSema
 		}
 	}
 
+	asEReferenceTypeRelation asCSema::GetReferenceTypeRelation(asCQualType From, asCQualType To) const
+	{
+		if (!From.IsHandle() || !To.IsHandle() || !ReferenceTypeRelationLookup) return asEReferenceTypeRelation::Unrelated;
+		auto Key = [](const asCType* Type)
+		{
+			if (const auto* Nominal = dyn_cast<asCNominalType>(Type)) return Nominal->GetDeclarationIdentity();
+			if (const auto* Generic = dyn_cast<asCGenericType>(Type)) return Generic->GetStableIdentity();
+			return asSStableKey{};
+		};
+		return ReferenceTypeRelationLookup(Key(From.GetType()), Key(To.GetType()));
+	}
+
+	bool asCSema::IsReferenceUpcast(asCQualType From, asCQualType To) const
+	{
+		if (From.IsConst() && !To.IsConst()) return false;
+		const auto Relation = GetReferenceTypeRelation(From, To);
+		return Relation == asEReferenceTypeRelation::Same || Relation == asEReferenceTypeRelation::Upcast;
+	}
+
 	asCExpr* asCSema::ConvertTo(asCExpr* Value, asCQualType Target)
 	{
 		if (!Value || !Target.IsValid()) return nullptr;
@@ -58,6 +77,11 @@ namespace asPostfixSema
 		}
 		const asCQualType Actual = Value->GetExpressionQualType();
 		if (!Actual.IsValid()) return nullptr;
+		if (!Target.IsReference() && !asPostfixSema::SameType(Actual.GetType(), Target.GetType()) && IsReferenceUpcast(Actual, Target))
+		{
+			auto* Cast = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::CheckedReference, Value->GetSourceRange());
+			Cast->SetExpressionQualType(Target, asEValueCategory::PRValue); return Cast;
+		}
 		if (!asPostfixSema::SameType(Actual.GetType(), Target.GetType()) || Actual.IsHandle() != Target.IsHandle())
 			if (asCExpr* UserConversion = ConvertUserDefined(Value, Target, false)) return UserConversion;
 		if (Actual.IsHandle() != Target.IsHandle()) return nullptr;
@@ -936,7 +960,8 @@ namespace asPostfixSema
 			}
 		}
 		bool bCompatible = asPostfixSema::SameType(Target.GetType(), Actual.GetType())
-			|| (asPostfixSema::Numeric(Target.GetType()) && asPostfixSema::Numeric(Actual.GetType()));
+			|| (asPostfixSema::Numeric(Target.GetType()) && asPostfixSema::Numeric(Actual.GetType()))
+			|| (!Target.IsReference() && GetReferenceTypeRelation(Actual, Target) != asEReferenceTypeRelation::Unrelated);
 		if (dyn_cast<asCNullPtrLiteral>(Operand) && Target.IsHandle())
 		{
 			Operand->SetExpressionQualType(asPostfixSema::ValueType(Target), asEValueCategory::PRValue);

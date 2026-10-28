@@ -4,12 +4,16 @@
 #include "as_definitions.h"
 #include "frontend/Sema/as_type_identity.h"
 #include <memory>
+#include "Templates/Function.h"
 
 BEGIN_AS_NAMESPACE
 
 class asCFunctionType;
 class asCScriptFunction;
 class asCObjectProperty;
+
+enum class asEReferenceTypeRelation : uint8 { Unrelated, Same, Upcast, Downcast, CommonBase };
+using asFReferenceTypeRelationLookup = TFunction<asEReferenceTypeRelation(const asSStableKey&, const asSStableKey&)>;
 
 struct asSExternalProperty
 {

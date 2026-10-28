@@ -121,6 +121,7 @@ enum class asEASTNodeFamily : uint8
 		LValueToRValue,
 		NullToHandle,
 		ReferenceBinding,
+		CheckedReference,
 	};
 
 	enum class asETypeKind : uint16

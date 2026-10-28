@@ -409,6 +409,30 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return nullptr;
 	}
 
+	void* CastNativeUObjectReference(void* Address, const asCObjectType* From, const asCObjectType* To)
+	{
+		auto IsUObjectFamily = [](const asCObjectType* Type)
+		{
+			TSet<const asCObjectType*> Seen;
+			for (; Type && !Seen.Contains(Type); Type = Type->derivedFrom)
+			{
+				Seen.Add(Type);
+				if (Type->GetUserData() == UObject::StaticClass()) return true;
+			}
+			return false;
+		};
+		if (!Address || !IsUObjectFamily(From) || !IsUObjectFamily(To)) return nullptr;
+		const UClass* SourceClass = static_cast<UClass*>(From->GetUserData());
+		const UClass* TargetClass = static_cast<UClass*>(To->GetUserData());
+		if (!SourceClass || !TargetClass) return nullptr;
+		UObject* Object = static_cast<UObject*>(Address);
+		auto Matches = [Object](const UClass* Class)
+		{
+			return Class->HasAnyClassFlags(CLASS_Interface) ? Object->GetClass()->ImplementsInterface(Class) : Object->IsA(Class);
+		};
+		return Matches(SourceClass) && Matches(TargetClass) ? Object : nullptr;
+	}
+
 	bool CompileOneModuleThroughBuilder(
 		asCScriptEngine& ScriptEngine,
 		FAngelscriptModuleDesc& Host,
@@ -1840,6 +1864,7 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(
 		return {};
 	}
 	Owner->Engine->SetUserData(Owner.Get(), GetAngelscriptRuntimeEngineOwnerUserDataType());
+	Owner->Engine->SetNativeReferenceCastCallback(&AngelscriptEngineBuilderJoin_Private::CastNativeUObjectReference);
 	Owner->TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
 	Owner->BindState = MakeUnique<FAngelscriptBindState>();
 	Owner->ToStringList = MakeUnique<TArray<FToStringType>>();
@@ -1881,6 +1906,7 @@ void FAngelscriptEngine::ShutdownBindings()
 {
 	if (bShuttingDownBindings) return;
 	bShuttingDownBindings = true;
+	if (Engine) Engine->SetNativeReferenceCastCallback(nullptr);
 	bReadyForPublication = false;
 	for (auto* Context : BindingContexts)
 	{
@@ -2203,6 +2229,7 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateRuntimeContext(
 			return {};
 		}
 	}
+	Context->Engine->SetNativeReferenceCastCallback(&AngelscriptEngineBuilderJoin_Private::CastNativeUObjectReference);
 	return Context;
 }
 
@@ -2290,6 +2317,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 void FAngelscriptEngine::RetireRuntimeContext()
 {
 	if (!Engine) return;
+	Engine->SetNativeReferenceCastCallback(nullptr);
 	bReadyForPublication = false;
 	FunctionRouteState.Reset();
 	ReleaseContextsForScriptEngine(GAngelscriptContextPool.FreeContexts, Engine);
