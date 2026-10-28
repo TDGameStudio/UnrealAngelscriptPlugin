@@ -20,42 +20,41 @@
 
 namespace
 {
-	UClass* ResolveWildcardArrayElementClass(int TypeId, UClass* RequiredBaseClass, const ANSICHAR* ErrorMessage)
-	{
-		auto& Manager = FAngelscriptEngine::Get();
-		asCTypeInfo* ScriptType = (asCTypeInfo*)Manager.Engine->GetTypeInfoById(TypeId);
-		if (ScriptType == nullptr || (ScriptType->flags & asOBJ_VALUE) == 0)
-		{
-			FAngelscriptEngine::Throw(ErrorMessage);
-			return nullptr;
-		}
-
-		asCObjectType* ObjectType = (asCObjectType*)ScriptType;
-		const FAngelscriptTypeDatabase* TypeDatabase = Manager.GetTypeDatabase();
-		if (TypeDatabase == nullptr || ObjectType->templateBaseType != TypeDatabase->ArrayTemplateTypeInfo)
-		{
-			FAngelscriptEngine::Throw(ErrorMessage);
-			return nullptr;
-		}
-
-		auto* ElementTypeInfo = ObjectType->templateSubTypes[0].GetTypeInfo();
-		if (ElementTypeInfo == nullptr
-			|| (ElementTypeInfo->GetFlags() & asOBJ_REF) == 0
-			|| ElementTypeInfo->plainUserData == 0)
-		{
-			FAngelscriptEngine::Throw(ErrorMessage);
-			return nullptr;
-		}
-
-		UClass* ElementClass = (UClass*)ElementTypeInfo->plainUserData;
-		if (!ElementClass->IsChildOf(RequiredBaseClass))
-		{
-			FAngelscriptEngine::Throw(ErrorMessage);
-			return nullptr;
-		}
-
-		return ElementClass;
-	}
+    UClass* ResolveWildcardArrayElementClass(int TypeId, UClass* RequiredBaseClass, const ANSICHAR* ErrorMessage)
+    {
+        asIScriptContext* Context = asGetActiveContext();
+        FAngelscriptEngine* Runtime = FAngelscriptEngine::TryGetCurrentEngine();
+        if (!Context || !Runtime || Runtime->Engine != Context->GetEngine())
+        {
+            FAngelscriptEngine::Throw(ErrorMessage);
+            return nullptr;
+        }
+        auto* Engine = static_cast<asCScriptEngine*>(Context->GetEngine());
+        auto* Array = CastToObjectType(static_cast<asCTypeInfo*>(Engine->GetTypeInfoById(TypeId)));
+        const asCTypeInfo* Template = Engine->FindType("", "TArray");
+        if (!Array || !(Array->GetFlags() & asOBJ_VALUE) || !Template
+            || Array->GetTemplateDefinition() != Template || Array->templateSubTypes.GetLength() != 1)
+        {
+            FAngelscriptEngine::Throw(ErrorMessage);
+            return nullptr;
+        }
+        const asCDataType& Element = Array->templateSubTypes[0];
+        const asCTypeInfo* ElementInfo = Element.GetTypeInfo();
+        if (!ElementInfo || !(ElementInfo->GetFlags() & asOBJ_REF))
+        {
+            FAngelscriptEngine::Throw(ErrorMessage);
+            return nullptr;
+        }
+        // The receiving runtime owns adapters for native classes and published script classes.
+        // Resolve through that type usage rather than interpreting arbitrary reference user data.
+        UClass* ElementClass = FAngelscriptTypeUsage::FromDataType(Element).GetClass();
+        if (!ElementClass || !ElementClass->IsChildOf(RequiredBaseClass))
+        {
+            FAngelscriptEngine::Throw(ErrorMessage);
+            return nullptr;
+        }
+        return ElementClass;
+    }
 
 	ULevel* ResolveSpawnLevel(UObject* WorldContext, UWorld* World, ULevel* ExplicitLevel)
 	{

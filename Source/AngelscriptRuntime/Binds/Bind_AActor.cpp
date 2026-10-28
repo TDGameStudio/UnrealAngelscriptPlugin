@@ -140,16 +140,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			"UGameInstance GetGameInstance() const",
 			METHODPR_TRIVIAL(UGameInstance*, AActor, GetGameInstance, () const));
 
-		// The Host compiler still needs wildcard output-reference support.
-		if (!Binds.IsHostTarget())
-		{
-			AActorType.Method(
-				"void GetComponentsByClass(?& OutComponents) const",
-				&FAngelscriptActorBinds::GetComponentsByClass);
-			AActorType.Method(
-				"void GetComponentsByClass(UClass ComponentClass, ?& OutComponents) const",
-				&FAngelscriptActorBinds::GetComponentsByClassWithExplicitClass);
-		}
+		AActorType.Method(
+			"void GetComponentsByClass(?& OutComponents) const",
+			&FAngelscriptActorBinds::GetComponentsByClass);
+		AActorType.Method(
+			"void GetComponentsByClass(UClass ComponentClass, ?& OutComponents) const",
+			&FAngelscriptActorBinds::GetComponentsByClassWithExplicitClass);
 		AActorType.Method("APawn GetInstigator() const", &FAngelscriptActorBinds::GetInstigator);
 		AActorType.Method(
 			"AController GetInstigatorController() const",
@@ -159,19 +155,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		AActorType.Method("void DisableInput(APlayerController PlayerController)", &FAngelscriptActorBinds::DisableInput);
 		AActorType.Method("void SetReplicates(bool bInReplicates)", &AActor::SetReplicates);
 
-		// The Host compiler still needs wildcard output-reference support.
-		if (!Binds.IsHostTarget())
-		{
-			Binds.BindGlobalFunctionForTarget(
-				"void GetAllActorsOfClass(?& OutActors)",
-				&FAngelscriptActorBinds::GetAllActorsOfClass);
-			Binds.BindGlobalFunctionForTarget(
-				"void GetAllActorsOfClass(UClass Class, ?& OutActors)",
-				&FAngelscriptActorBinds::GetAllActorsOfClassWithExplicitClass);
-			Binds.BindGlobalFunctionForTarget(
-				"void GetAllActorsOfClassWithTag(FName TagName, ?& OutActors)",
-				&FAngelscriptActorBinds::GetAllActorsOfClassWithTag);
-		}
+		Binds.BindGlobalFunctionForTarget(
+			"void GetAllActorsOfClass(?& OutActors)",
+			&FAngelscriptActorBinds::GetAllActorsOfClass);
+		Binds.BindGlobalFunctionForTarget(
+			"void GetAllActorsOfClass(UClass Class, ?& OutActors)",
+			&FAngelscriptActorBinds::GetAllActorsOfClassWithExplicitClass);
+		Binds.BindGlobalFunctionForTarget(
+			"void GetAllActorsOfClassWithTag(FName TagName, ?& OutActors)",
+			&FAngelscriptActorBinds::GetAllActorsOfClassWithTag);
 
 		Binds.BindGlobalFunctionForTarget(
 			"AActor SpawnActor(const TSubclassOf<AActor>& Class, const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters)",

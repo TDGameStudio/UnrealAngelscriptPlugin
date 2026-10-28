@@ -390,9 +390,9 @@ namespace
         FRuntimeWorldFixture World;
         TStrongObjectPtr<UActorComponent> Operations;
         AActor* Owner = nullptr;
-        bool Create(const FString& Methods)
+        bool Create(const FString& Methods, const FString& Declarations = FString())
         {
-            if (!Source.Write(TEXT("class URuntimeNativeHelpers : UActorComponent {\n") + Methods + TEXT("}\n"))) return false;
+            if (!Source.Write(Declarations + TEXT("class URuntimeNativeHelpers : UActorComponent {\n") + Methods + TEXT("}\n"))) return false;
             Runtime.Start(Source.Request()); if (!Runtime.IsReady()) return false;
             UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeHelpers"));
             if (!Class || !World.Create()) return false;
@@ -488,6 +488,162 @@ TEST_CLASS_WITH_FLAGS(NativeTypeHelpers, "Angelscript.UnitTest.Runtime", EAutoma
         ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetWorld() == Fixture.World.World));
         ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetActorLocation().Equals(FVector::ZeroVector)));
         ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetActorRotation().Equals(FRotator::ZeroRotator)));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+};
+
+namespace
+{
+    UActorComponent* AddQueryComponent(AActor* Owner, UClass* Class, const TCHAR* Name)
+    {
+        UActorComponent* Component = NewObject<UActorComponent>(Owner, Class, FName(Name));
+        Owner->AddInstanceComponent(Component); Component->RegisterComponent(); return Component;
+    }
+    void ExpectQueryActorContext(FAutomationTestBase* Runner, const FNativeTypeHelperFixture& Fixture)
+    {
+        const FString Outer = Fixture.Owner->GetLevel() && Fixture.Owner->GetLevel()->GetOuter()
+            ? TEXT(" in ") + Fixture.Owner->GetLevel()->GetOuter()->GetName() : FString();
+    #if WITH_EDITOR
+        const FString Context = FString::Printf(TEXT("Angelscript:     (Actor: %s (Label: %s)%s)"), *Fixture.Owner->GetName(), *Fixture.Owner->GetActorLabel(), *Outer);
+    #else
+        const FString Context = FString::Printf(TEXT("Angelscript:     (Actor: %s%s)"), *Fixture.Owner->GetName(), *Outer);
+    #endif
+        Runner->AddExpectedError(Context, EAutomationExpectedErrorFlags::Exact, 1, false);
+    }
+}
+
+TEST_CLASS_WITH_FLAGS(NativeArrayQueries, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+    TEST_METHOD(ComponentQueryInfersElementClassAndAppends)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<USceneComponent> Gather(AActor Actor, USceneComponent Existing) { TArray<USceneComponent> Items; Items.Add(Existing); Actor.GetComponentsByClass(Items); return Items; }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* First = AddQueryComponent(Fixture.Owner, USceneComponent::StaticClass(), TEXT("Scene"));
+        UActorComponent* Second = AddQueryComponent(Fixture.Owner, UStaticMeshComponent::StaticClass(), TEXT("Mesh"));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { AActor* Actor; UObject* Existing; TArray<UObject*> ReturnValue; } Parameters{Fixture.Owner, First};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(3, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+        ASSERT_THAT(AreEqual(2, Parameters.ReturnValue.FilterByPredicate([First](UObject* Item){return Item == First;}).Num()));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(Second))); ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ComponentQueryExplicitClassFiltersWithinArrayBase)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<USceneComponent> Gather(AActor Actor, USceneComponent Existing) { TArray<USceneComponent> Items; Items.Add(Existing); Actor.GetComponentsByClass(UStaticMeshComponent::StaticClass(), Items); return Items; }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* First = AddQueryComponent(Fixture.Owner, USceneComponent::StaticClass(), TEXT("Scene"));
+        UActorComponent* Mesh = AddQueryComponent(Fixture.Owner, UStaticMeshComponent::StaticClass(), TEXT("Mesh"));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { AActor* Actor; UObject* Existing; TArray<UObject*> ReturnValue; } Parameters{Fixture.Owner, First};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(2, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue[1] == Mesh)); ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ComponentQueryUsesCurrentScriptElementMetadata)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<URuntimeQueryComponent> Gather(AActor Actor, URuntimeQueryComponent Existing) { TArray<URuntimeQueryComponent> Items; Items.Add(Existing); Actor.GetComponentsByClass(Items); return Items; }\n"), EventSource(TEXT("URuntimeQueryComponent"), TEXT("UActorComponent")));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeQueryComponent")); ASSERT_THAT(IsNotNull(Class));
+        UActorComponent* First = AddQueryComponent(Fixture.Owner, Class, TEXT("ScriptFirst"));
+        UActorComponent* Second = AddQueryComponent(Fixture.Owner, Class, TEXT("ScriptSecond"));
+        AddQueryComponent(Fixture.Owner, USceneComponent::StaticClass(), TEXT("NativeScene"));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { AActor* Actor; UObject* Existing; TArray<UObject*> ReturnValue; } Parameters{Fixture.Owner, First};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(3, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+        ASSERT_THAT(AreEqual(2, Parameters.ReturnValue.FilterByPredicate([First](UObject* Item){return Item == First;}).Num()));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(Second))); ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ActorQueryInfersClassAndRestrictsReceiverWorld)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<AStaticMeshActor> Gather(AStaticMeshActor Existing) { TArray<AStaticMeshActor> Items; Items.Add(Existing); GetAllActorsOfClass(Items); return Items; }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        FRuntimeWorldFixture Other; ASSERT_THAT(IsTrue(Other.Create()));
+        AStaticMeshActor* First = Fixture.World.World->SpawnActor<AStaticMeshActor>(); AStaticMeshActor* Second = Fixture.World.World->SpawnActor<AStaticMeshActor>();
+        AStaticMeshActor* Foreign = Other.World->SpawnActor<AStaticMeshActor>(); ASSERT_THAT(IsNotNull(First)); ASSERT_THAT(IsNotNull(Second)); ASSERT_THAT(IsNotNull(Foreign));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { AActor* Existing; TArray<UObject*> ReturnValue; } Parameters{Foreign};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(2, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(First)));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue.Contains(Second))); ASSERT_THAT(IsFalse(Parameters.ReturnValue.Contains(Foreign)));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ActorQueryExplicitClassFiltersWithinArrayBase)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<AActor> Gather() { TArray<AActor> Items; GetAllActorsOfClass(AStaticMeshActor::StaticClass(), Items); return Items; }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        AStaticMeshActor* Actor = Fixture.World.World->SpawnActor<AStaticMeshActor>(); ASSERT_THAT(IsNotNull(Actor));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { TArray<UObject*> ReturnValue; } Parameters;
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == Actor));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ActorTagQueryCombinesTypeTagAndReceiverWorld)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() TArray<AStaticMeshActor> Gather() { TArray<AStaticMeshActor> Items; GetAllActorsOfClassWithTag(n\"QueryTag\", Items); return Items; }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        FRuntimeWorldFixture Other; ASSERT_THAT(IsTrue(Other.Create()));
+        AStaticMeshActor* Match = Fixture.World.World->SpawnActor<AStaticMeshActor>(); AStaticMeshActor* Untagged = Fixture.World.World->SpawnActor<AStaticMeshActor>();
+        AStaticMeshActor* Foreign = Other.World->SpawnActor<AStaticMeshActor>(); ASSERT_THAT(IsNotNull(Match)); ASSERT_THAT(IsNotNull(Untagged)); ASSERT_THAT(IsNotNull(Foreign));
+        Match->Tags.Add(TEXT("QueryTag")); Foreign->Tags.Add(TEXT("QueryTag")); Fixture.Owner->Tags.Add(TEXT("QueryTag"));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Gather")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { TArray<UObject*> ReturnValue; } Parameters;
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == Match));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ComponentQueryRejectsPrimitiveArrayWithoutMutation)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() void Reject(AActor Actor, TArray<int>& Items) { Actor.GetComponentsByClass(Items); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Reject")); ASSERT_THAT(IsNotNull(Function));
+        TestRunner->AddExpectedError(TEXT("Angelscript: GetComponentsByClass must take a TArray of components as its out argument."), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("URuntimeNativeHelpers::Reject"), EAutomationExpectedErrorFlags::Contains, 1);
+        ExpectQueryActorContext(TestRunner, Fixture);
+        struct FParameters { AActor* Actor; TArray<int32> Items; } Parameters{Fixture.Owner, {71, 83}};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(2, Parameters.Items.Num())); ASSERT_THAT(AreEqual(71, Parameters.Items[0])); ASSERT_THAT(AreEqual(83, Parameters.Items[1]));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ComponentQueryRejectsUnsafeClassWithoutMutation)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() void Reject(AActor Actor, TArray<UStaticMeshComponent>& Items) { Actor.GetComponentsByClass(USceneComponent::StaticClass(), Items); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UActorComponent* Mesh = AddQueryComponent(Fixture.Owner, UStaticMeshComponent::StaticClass(), TEXT("Existing"));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Reject")); ASSERT_THAT(IsNotNull(Function));
+        TestRunner->AddExpectedError(TEXT("Angelscript: Class specified to GetComponentsByClass is not a child of array element class."), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("URuntimeNativeHelpers::Reject"), EAutomationExpectedErrorFlags::Contains, 1);
+        ExpectQueryActorContext(TestRunner, Fixture);
+        struct FParameters { AActor* Actor; TArray<UObject*> Items; } Parameters{Fixture.Owner, {Mesh}};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(1, Parameters.Items.Num())); ASSERT_THAT(IsTrue(Parameters.Items[0] == Mesh));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(ActorQueryRejectsUnsafeClassWithoutMutation)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() void Reject(TArray<AStaticMeshActor>& Items) { GetAllActorsOfClass(AActor::StaticClass(), Items); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        AStaticMeshActor* Actor = Fixture.World.World->SpawnActor<AStaticMeshActor>(); ASSERT_THAT(IsNotNull(Actor));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("Reject")); ASSERT_THAT(IsNotNull(Function));
+        TestRunner->AddExpectedError(TEXT("Angelscript: Class specified to GetAllActorsOfClass is not a child of array element class."), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+        TestRunner->AddExpectedError(TEXT("URuntimeNativeHelpers::Reject"), EAutomationExpectedErrorFlags::Contains, 1);
+        ExpectQueryActorContext(TestRunner, Fixture);
+        struct FParameters { TArray<UObject*> Items; } Parameters{{Actor}};
+        Fixture.Operations->ProcessEvent(Function, &Parameters);
+        ASSERT_THAT(AreEqual(1, Parameters.Items.Num())); ASSERT_THAT(IsTrue(Parameters.Items[0] == Actor));
         ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
     }
 };
