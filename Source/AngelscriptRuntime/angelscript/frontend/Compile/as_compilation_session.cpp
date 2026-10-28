@@ -438,6 +438,17 @@ namespace
 			return Decl->SetStableIdentity(Key);
 		};
 
+		// Reference policy follows the complete base graph, including parents
+		// declared later in the file. Resolve it before materializing signatures.
+		for (const asSDeclarationInfo& Info : Infos)
+			if (auto* Record = dyn_cast<asCRecordDecl>(Info.Declaration); Record && !Record->IsInvalid())
+				for (const FString& BaseName : Record->GetUnresolvedBases())
+				{
+					const bool Global = BaseName.StartsWith(TEXT("::"));
+					if (asCType* Type = ResolveNamedType(Global ? BaseName.Mid(2) : BaseName, Info.Scope, Global)) Record->AddResolvedBase(Type);
+					else Fail(Record, TEXT("unresolved-base:") + Info.QualifiedName + TEXT(":") + BaseName);
+				}
+
 		// Pass 2: resolve qualified type uses and callable signatures. Param names
 		// and source locations are retained on AST declarations, never hashed as
 		// a substitute for resolved types or passing modes.
@@ -447,15 +458,7 @@ namespace
 		{
 			auto* Named = dyn_cast<asCNamedDecl>(Info.Declaration);
 			if (!Named || Named->IsInvalid() || Named->GetKind() == asEDeclKind::ParmVar) continue;
-			if (auto* Record = dyn_cast<asCRecordDecl>(Named))
-			{
-				for (const FString& BaseName : Record->GetUnresolvedBases())
-				{
-					const bool Global = BaseName.StartsWith(TEXT("::"));
-					if (asCType* Type = ResolveNamedType(Global ? BaseName.Mid(2) : BaseName, Info.Scope, Global)) Record->AddResolvedBase(Type);
-					else Fail(Record, TEXT("unresolved-base:") + Info.QualifiedName + TEXT(":") + BaseName);
-				}
-			}
+			if (isa<asCRecordDecl>(Named)) { /* Base graph resolved before any callable signature. */ }
 			else if (isa<asCTypeAliasDecl>(Named)) { /* Resolved before callable signatures. */ }
 			else if (isa<asCFunctionDecl>(Named) || isa<asCCallableTypeDecl>(Named))
 			{

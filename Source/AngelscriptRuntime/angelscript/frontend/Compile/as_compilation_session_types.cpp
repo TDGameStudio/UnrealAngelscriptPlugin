@@ -312,6 +312,29 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		}
 	}
 
+	asQWORD asCCompilationSession::GetInheritedReferenceFlags(const asSStableKey& Identity) const
+	{
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		TSet<asSStableKey> Visited;
+		TFunction<asQWORD(const asSStableKey&)> Resolve = [&](const asSStableKey& Key) -> asQWORD
+		{
+			if (Key.IsZero() || Visited.Contains(Key)) return 0;
+			Visited.Add(Key);
+			if (const asCRecordDecl* Record = RecordDeclarations.FindRef(Key))
+			{
+				if (Record->GetDeclaredTypeKind() != asETypeDeclKind::Class) return 0;
+				asQWORD Flags = 0;
+				for (const asCType* Base : Record->GetResolvedBases())
+					if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Flags |= Resolve(Nominal->GetDeclarationIdentity());
+				return Flags;
+			}
+			if (const asCObjectType* Object = ExternalObjects.FindRef(Key); Object && (Object->flags & asOBJ_REF))
+				return Object->flags & (asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE);
+			return 0;
+		};
+		return Resolve(Identity);
+	}
+
 	asSExternalProperty asCCompilationSession::FindExternalProperty(const asSStableKey& Owner, const FString& Name) const
 	{
 		asCObjectType* Object = ExternalObjects.FindRef(Owner);
@@ -414,10 +437,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		bool bImplicitHandle = false;
 		if (const auto* Nominal = dyn_cast<asCNominalType>(Type))
 		{
-			std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
-			for (const asCDefinitions* Set : ExternalDefinitions)
-				if (const asCTypeInfo* Info = Set->FindType(Nominal->GetDeclarationIdentity()); Info
-					&& Info->GetTypeInfoKind() == asETypeInfoKind::HostProcess && (Info->GetFlags() & asOBJ_IMPLICIT_HANDLE)) { bImplicitHandle = true; break; }
+			bImplicitHandle = (GetInheritedReferenceFlags(Nominal->GetDeclarationIdentity()) & asOBJ_IMPLICIT_HANDLE) != 0;
 		}
 		if (Syntax.bHandle || bImplicitHandle) Qualifiers = Qualifiers | asETypeQualifiers::Handle;
 		if (Syntax.Reference != asETypeReferenceDirection::None) Qualifiers = Qualifiers | asETypeQualifiers::Reference;

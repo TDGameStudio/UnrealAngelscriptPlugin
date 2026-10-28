@@ -171,7 +171,8 @@ namespace
 				else
 				{
 					asCObjectType* Type = nullptr;
-					const asQWORD Flags = asOBJ_SCRIPT_OBJECT | (Record->GetDeclaredTypeKind() == asETypeDeclKind::Struct ? asOBJ_VALUE : asOBJ_REF);
+					const asQWORD Flags = asOBJ_SCRIPT_OBJECT | (Record->GetDeclaredTypeKind() == asETypeDeclKind::Struct ? asOBJ_VALUE : asOBJ_REF)
+						| Session.GetInheritedReferenceFlags(Record->GetStableIdentity());
 					Status = Set->CreateObjectType(Named->GetStableIdentity(), TCHAR_TO_UTF8(*Named->GetName()), TCHAR_TO_UTF8(*Namespace), Flags, Type);
 					if (Type) Types.Add(Decl, Type);
 					if (Status == asEDefinitionResult::Succeeded && Record->GetDeclaredTypeKind() == asETypeDeclKind::Interface)

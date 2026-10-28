@@ -1625,26 +1625,22 @@ void FAngelscriptPreprocessor::AnalyzeClasses(FFile& File, FChunk& Chunk)
 		return;
 	}
 
-	// If inheriting from a code class we should remove the inheritance from the script
+	// The frontend needs the native base to preserve reference semantics and layout.
+	// A class with no authored base uses the UObject parent already resolved above.
 	if (ClassDesc->bSuperIsCodeClass)
 	{
-		// Regular class inheriting from a C++ class — strip the full inheritance clause
 		static const FRegexPattern ClassPattern(TEXT("(class|struct)\\s+([A-Za-z0-9_]+)(\\s*:[^{]+)?"));
-
 		FRegexMatcher MatchClass(ClassPattern, Chunk.Content);
 		if (!ensureMsgf(MatchClass.FindNext(), TEXT("Class code chunk did not include a valid class declaration???")))
 			return;
-
-		int32 InheritBeginPos = MatchClass.GetCaptureGroupBeginning(3);
-		int32 InheritEndPos = MatchClass.GetCaptureGroupEnding(3);
-
-		if (InheritBeginPos != -1)
+		if (MatchClass.GetCaptureGroupBeginning(3) == -1)
 		{
-			for (int32 Pos = InheritBeginPos; Pos < InheritEndPos; ++Pos)
-				Chunk.Content[Pos] = ' ';
+			const int32 BodyBegin = Chunk.Content.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, MatchClass.GetCaptureGroupEnding(2));
+			if (!ensureMsgf(BodyBegin != INDEX_NONE, TEXT("Class code chunk did not include a body???"))) return;
+			ReplaceInChunk(Chunk, BodyBegin, BodyBegin, FString::Printf(TEXT(" : %s "), *ClassDesc->SuperClass));
 		}
 	}
-	else if (ClassDesc->ImplementedInterfaces.Num() > 0)
+	if (ClassDesc->ImplementedInterfaces.Num() > 0)
 	{
 		// For AS classes with a script superclass, strip only the interface parts (after the first comma)
 		// Keep ": SuperClassName" but remove ", IInterface1, IInterface2"
