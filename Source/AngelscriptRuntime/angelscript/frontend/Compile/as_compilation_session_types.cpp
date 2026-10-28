@@ -147,6 +147,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		};
 		if (!Visit(Set)) return false;
 		TMap<FString, asCType*> Added;
+		TMap<FString, asSExternalGlobal> AddedConstants;
 		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
 		for (const auto& Item : Closure)
 		for (const asCTypeInfo* Type : Item->GetTypes())
@@ -172,6 +173,21 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			asCType* Resolved = Context.GetNominalType(Use.Declaration, Key);
 			if (!Resolved) return false;
 			Added.Add(Name, Resolved);
+			if (Type->GetFlags() & asOBJ_ENUM)
+			{
+				const auto* Enum = static_cast<const asCEnumType*>(Type);
+				for (asUINT Index = 0; Index < Enum->GetEnumValueCount(); ++Index)
+				{
+					const char* ValueName = Enum->GetEnumValueByIndex(Index, nullptr);
+					if (!ValueName) return false;
+					asSDeclarationIdentityDescriptor Identity; Identity.StableScope = Decl.StableScope;
+					Identity.Owner = Enum->GetStableKey(); Identity.Kind = asEDeclarationIdentityKind::EnumConstant;
+					Identity.Name = UTF8_TO_TCHAR(ValueName);
+					asSExternalGlobal Constant; Constant.Enum = Enum; Constant.EnumIndex = Index;
+					if (Registry.InternDeclaration(Identity, Constant.EnumIdentity) != asETypeIdentityStatus::Succeeded) return false;
+					AddedConstants.Add(Name + TEXT("::") + Identity.Name, Constant);
+				}
+			}
 		}
 		TMap<FString, TArray<asSExternalCallable>> Callables;
 		for (const auto& Item : Closure)
@@ -243,6 +259,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 				ExternalGlobals.FindOrAdd(Name).AddUnique(Global);
 			}
 		ExternalTypes.Append(Added);
+		ExternalEnumConstants.Append(AddedConstants);
 		ExternalDefinitions.Append(Closure);
 		for (auto& Pair : Callables)
 		{
@@ -284,8 +301,10 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			// Source and imported declarations share lexical precedence. An outer
 			// source variable cannot hide a global in a nearer native namespace.
 			if (QualifiedLookup.Contains(Qualified)) return {};
+			const auto* Constant = ExternalEnumConstants.Find(Qualified);
 			if (const auto* Found = ExternalGlobals.Find(Qualified))
-				return {Found->Num() == 1 ? (*Found)[0] : nullptr, Found->Num() != 1};
+				return {Found->Num() == 1 && !Constant ? (*Found)[0] : nullptr, Found->Num() != 1 || Constant != nullptr};
+			if (Constant) return *Constant;
 			if (ScopeName.IsEmpty()) return {};
 			int32 Separator = INDEX_NONE;
 			if (ScopeName.FindLastChar(TEXT(':'), Separator)) ScopeName.LeftInline(FMath::Max(0, Separator - 1));

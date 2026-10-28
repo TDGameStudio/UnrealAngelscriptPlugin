@@ -555,7 +555,7 @@ namespace
 			if (R.Family == asEASTNodeFamily::Attr && !R.Children.IsEmpty()) return false;
 			for (uint32 Child : R.Children) if (Child >= Count) return false;
 			for (const auto& Ref : R.CrossReferences)
-				if (!CodecEnumAtMost(Ref.Kind, asEASTCrossReferenceKind::GlobalVariable) || (Ref.Kind >= asEASTCrossReferenceKind::ReservedAnonymousEnclosingFunction && Ref.Kind <= asEASTCrossReferenceKind::ReservedAnonymousCapturedThis) || Ref.LocalIndex > Count || (Ref.LocalIndex == 0 && Ref.StableIdentity.IsZero())) return false;
+				if (!CodecEnumAtMost(Ref.Kind, asEASTCrossReferenceKind::NativeEnumConstant) || (Ref.Kind >= asEASTCrossReferenceKind::ReservedAnonymousEnclosingFunction && Ref.Kind <= asEASTCrossReferenceKind::ReservedAnonymousCapturedThis) || Ref.LocalIndex > Count || (Ref.LocalIndex == 0 && Ref.StableIdentity.IsZero())) return false;
 			for (const auto& Ref : R.SemanticReferences)
 				if (!CodecEnumAtMost(Ref.Kind, asEASTSemanticTypeReferenceKind::ForeachIteratorType) || !CodecEnumAtMost(Ref.PassingMode, asEParameterPassingMode::InOut) || Ref.TypeIdentity.IsZero()) return false;
 			if (R.Declaration.bPresent != (R.Family == asEASTNodeFamily::Decl)
@@ -896,7 +896,7 @@ namespace
 			{
 			case asEStmtKind::DeclRefExpr:
 				return IsOnly(asEASTCrossReferenceKind::Declaration)
-					|| (IsOnly(asEASTCrossReferenceKind::GlobalVariable) && Record.CrossReferences[0].LocalIndex == 0);
+					|| ((IsOnly(asEASTCrossReferenceKind::GlobalVariable) || IsOnly(asEASTCrossReferenceKind::NativeEnumConstant)) && Record.CrossReferences[0].LocalIndex == 0);
 			case asEStmtKind::Return:
 				return Record.CrossReferences.IsEmpty() || IsOnly(asEASTCrossReferenceKind::ReturnTarget);
 			case asEStmtKind::Break: return IsOnly(asEASTCrossReferenceKind::BreakTarget);

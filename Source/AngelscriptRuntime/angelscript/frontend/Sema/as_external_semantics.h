@@ -22,6 +22,9 @@ struct asSExternalGlobal
 {
 	const asCGlobalProperty* Property = nullptr;
 	bool bAmbiguous = false;
+	const asCEnumType* Enum = nullptr;
+	asUINT EnumIndex = 0;
+	asSStableKey EnumIdentity;
 };
 
 struct asSExternalCallable

@@ -1269,7 +1269,7 @@ namespace
 			}
 			for (const asSASTProjectedCrossReference& Reference : Record.CrossReferences)
 			{
-				if (Reference.Kind > asEASTCrossReferenceKind::GlobalVariable)
+				if (Reference.Kind > asEASTCrossReferenceKind::NativeEnumConstant)
 					return FailIdentity(TEXT("projection cross-reference kind is invalid"));
 				const asSASTProjectionRecord* LocalTarget = nullptr;
 				if (Reference.LocalIndex != 0)
@@ -1285,7 +1285,7 @@ namespace
 				else if (Reference.StableIdentity.IsZero())
 					return FailIdentity(TEXT("external projection cross-reference has no durable identity"));
 
-				if (Reference.Kind == asEASTCrossReferenceKind::GlobalVariable && LocalTarget)
+				if ((Reference.Kind == asEASTCrossReferenceKind::GlobalVariable || Reference.Kind == asEASTCrossReferenceKind::NativeEnumConstant) && LocalTarget)
 					return FailIdentity(TEXT("external global reference has a local target"));
 
 				if (LocalTarget)
@@ -1384,6 +1384,19 @@ namespace
 						|| Registry.ResolveDeclaration(Reference.StableIdentity, Global) != asETypeIdentityStatus::Succeeded
 						|| Global.Kind != asEDeclarationIdentityKind::GlobalVariable)
 						return FailIdentity(TEXT("global reference does not resolve to a global declaration"));
+				}
+				if (Reference.Kind == asEASTCrossReferenceKind::NativeEnumConstant)
+				{
+					asSDeclarationIdentityDescriptor Constant; asSNominalTypeDescriptor Enum; asSStableTypeUseDescriptor Type;
+					if (Actual != asEStableIdentityRole::Declaration
+						|| Registry.ResolveDeclaration(Reference.StableIdentity, Constant) != asETypeIdentityStatus::Succeeded
+						|| Constant.Kind != asEDeclarationIdentityKind::EnumConstant
+						|| Registry.ResolveNominalType(Constant.Owner, Enum) != asETypeIdentityStatus::Succeeded || Enum.Kind != asETypeDeclKind::Enum
+						|| Registry.ResolveTypeUse(Record.Expression.TypeIdentity, Type) != asETypeIdentityStatus::Succeeded
+						|| Type.Kind != asETypeUseKind::Nominal || Type.Declaration != Constant.Owner || Type.Qualifiers != asETypeUseQualifiers::None
+						|| !Type.Arguments.IsEmpty() || Record.Family != asEASTNodeFamily::Stmt || Record.Kind != static_cast<uint16>(asEStmtKind::DeclRefExpr)
+						|| Record.CrossReferences.Num() != 1 || !Record.Children.IsEmpty() || Record.Expression.ValueCategory != asEValueCategory::PRValue)
+						return FailIdentity(TEXT("native enum reference has the wrong declaration, semantic type or value category"));
 				}
 				if (Reference.Kind == asEASTCrossReferenceKind::DefaultParameter)
 				{

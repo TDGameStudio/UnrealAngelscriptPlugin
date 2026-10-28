@@ -4,6 +4,7 @@
 #include "frontend/AST/as_attr.h"
 #include "frontend/AST/as_type_context.h"
 #include "as_property.h"
+#include "as_typeinfo.h"
 #include "Containers/Set.h"
 #include "Containers/StringConv.h"
 #include <charconv>
@@ -630,6 +631,16 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			{
 				ReportBodyError(Range, FString::Printf(TEXT("unresolved-reference:%s"), *Name));
 				return Context.Create<asCRecoveryExpr>(Context.Create<asCErrorType>(), MoveTemp(Range));
+			}
+			if (Found.Enum)
+			{
+				const asCQualType Type = asCallAssessment::QualTypeFromHost(Context, asCDataType::CreateType(const_cast<asCEnumType*>(Found.Enum), false));
+				if (Type.IsValid())
+				{
+					auto* Reference = Context.Create<asCDeclRefExpr>(Found.Enum, Found.EnumIndex, Found.EnumIdentity, MoveTemp(Range));
+					Reference->SetExpressionQualType(Type, asEValueCategory::PRValue);
+					return Reference;
+				}
 			}
 			if (Found.Property)
 			{

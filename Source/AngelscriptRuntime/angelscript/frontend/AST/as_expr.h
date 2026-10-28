@@ -9,6 +9,7 @@ BEGIN_AS_NAMESPACE
 class asCScriptFunction;
 class asCObjectProperty;
 class asCGlobalProperty;
+class asCEnumType;
 
 class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	{
@@ -106,6 +107,10 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 			: asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), ExternalFunction(ExternalFunction), ExternalIdentity(MoveTemp(ExternalIdentity)) {}
 		asCDeclRefExpr(const asCGlobalProperty* Global, asSStableKey Identity, asCSourceRange Range)
 			: asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), ExternalGlobal(Global), ExternalIdentity(MoveTemp(Identity)) {}
+		asCDeclRefExpr(const asCEnumType* Enum, asUINT Index, asSStableKey Identity, asCSourceRange Range)
+			: asCExpr(asEStmtKind::DeclRefExpr, MoveTemp(Range)), ExternalEnum(Enum), ExternalEnumIndex(Index), ExternalIdentity(MoveTemp(Identity)) {}
+		const asCEnumType* GetExternalEnum() const { return ExternalEnum; }
+		asUINT GetExternalEnumIndex() const { return ExternalEnumIndex; }
 		const asCGlobalProperty* GetExternalGlobal() const { return ExternalGlobal; }
 		asCDecl* GetDecl() const { return Decl; }
 		asCScriptFunction* GetExternalFunction() const { return ExternalFunction; }
@@ -114,6 +119,8 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	private:
 		asCDecl* Decl = nullptr;
 		const asCGlobalProperty* ExternalGlobal = nullptr;
+		const asCEnumType* ExternalEnum = nullptr;
+		asUINT ExternalEnumIndex = 0;
 		asCScriptFunction* ExternalFunction = nullptr;
 		asSStableKey ExternalIdentity;
 	};

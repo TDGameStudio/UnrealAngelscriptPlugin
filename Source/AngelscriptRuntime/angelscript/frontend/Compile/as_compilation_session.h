@@ -99,6 +99,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<asSStableKey, asCNamedDecl*> NominalDeclarations;
 		TMap<FString, asCType*> ExternalTypes;
 		TMap<FString, TArray<const asCGlobalProperty*>> ExternalGlobals;
+		TMap<FString, asSExternalGlobal> ExternalEnumConstants;
 		TArray<asCDefinitions*> ExternalDefinitions;
 		TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
 		// Keep prior immutable views alive while another body imports a new closed instance.

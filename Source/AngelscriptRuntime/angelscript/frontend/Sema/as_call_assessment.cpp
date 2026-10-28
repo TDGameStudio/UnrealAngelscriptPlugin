@@ -1,7 +1,7 @@
 /* Maintained Unreal AngelScript fork — non-mutating call candidate assessment. */
-#include "as_native_default_argument.h"
-
 #include "frontend/Sema/as_call_assessment.h"
+
+#include "as_native_default_argument.h"
 #include "frontend/Sema/as_sema.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type_context.h"

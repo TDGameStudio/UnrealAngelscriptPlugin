@@ -2,6 +2,7 @@
 #include "frontend/Sema/as_call_assessment.h"
 #include "as_native_default_argument.h"
 #include "as_property.h"
+#include "as_typeinfo.h"
 #include "as_scriptfunction.h"
 #include "as_objecttype.h"
 #include "as_definitions.h"
@@ -788,10 +789,21 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::DeclRefExpr:
 			{
 				const auto& Reference = static_cast<const asCDeclRefExpr&>(Stmt);
+				if (const auto* Enum = Reference.GetExternalEnum())
+				{
+					const char* Name = Enum->GetEnumValueByIndex(Reference.GetExternalEnumIndex(), nullptr);
+					asSDeclarationIdentityDescriptor Constant;
+					const asCQualType Type = asCallAssessment::QualTypeFromHost(const_cast<asCASTContext&>(Context), asCDataType::CreateType(const_cast<asCEnumType*>(Enum), false));
+					if (!Name || Reference.GetDecl() || Reference.GetExternalFunction() || Reference.GetExternalGlobal()
+						|| Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.GetExternalIdentity(), Constant) != asETypeIdentityStatus::Succeeded
+						|| Constant.Kind != asEDeclarationIdentityKind::EnumConstant || Constant.Owner != Enum->GetStableKey() || Constant.Name != UTF8_TO_TCHAR(Name)
+						|| !Type.IsValid() || Reference.GetExpressionQualType() != Type || Reference.GetValueCategory() != asEValueCategory::PRValue)
+						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("enum constant reference differs from its frozen declaration"));
+				}
 				if (const auto* Global = Reference.GetExternalGlobal())
 				{
 					const asCQualType Type = asCallAssessment::QualTypeFromHost(const_cast<asCASTContext&>(Context), Global->type);
-					if (Reference.GetDecl() || Reference.GetExternalFunction() || Reference.GetExternalIdentity() != Global->GetStableKey()
+					if (Reference.GetDecl() || Reference.GetExternalFunction() || Reference.GetExternalEnum() || Reference.GetExternalIdentity() != Global->GetStableKey()
 						|| !Type.IsValid() || Reference.GetExpressionQualType() != Type || Reference.GetValueCategory() != asEValueCategory::LValue)
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("global reference differs from its frozen declaration"));
 				}
@@ -1354,6 +1366,17 @@ BEGIN_AS_NAMESPACE
 			if (!Reference.Target)
 				{
 				if (Reference.Identity.IsZero()) return false;
+				if (const asCEnumType* Enum = Reference.ExternalEnum)
+				{
+					const asCDefinitions* Owner = Enum->GetDefinitions();
+					asSDeclarationIdentityDescriptor Constant;
+					return Reference.Kind == asEASTCrossReferenceKind::NativeEnumConstant && !Reference.ExternalFunction && !Reference.ExternalGlobal
+						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
+						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Owner->FindType(Enum->GetStableKey()) == Enum
+						&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Constant) == asETypeIdentityStatus::Succeeded
+						&& Constant.Kind == asEDeclarationIdentityKind::EnumConstant && Constant.Owner == Enum->GetStableKey();
+				}
 				if (const asCGlobalProperty* Global = Reference.ExternalGlobal)
 				{
 					const asCDefinitions* Owner = Global->GetDefinitions();

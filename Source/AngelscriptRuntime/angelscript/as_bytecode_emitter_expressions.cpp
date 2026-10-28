@@ -2,6 +2,7 @@
 #include "as_native_default_argument.h"
 #include "as_bytecode_opcode.h"
 #include "as_objecttype.h"
+#include "as_typeinfo.h"
 #include "as_property.h"
 #include "frontend/AST/as_type.h"
 #include "HAL/UnrealMemory.h"
@@ -836,6 +837,15 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* DeclRef = dyn_cast<asCDeclRefExpr>(Expr))
 	{
+		if (const auto* Enum = DeclRef->GetExternalEnum())
+		{
+			int Value = 0;
+			if (!Enum->GetEnumValueByIndex(DeclRef->GetExternalEnumIndex(), &Value)) return false;
+			OutLocal = static_cast<int32>(Frame.AllocLocal());
+			asSByteCodeOperand Ops[2]; Ops[0].Kind = asEByteCodeOperandKind::Local; Ops[0].Immediate = OutLocal;
+			Ops[1].Kind = asEByteCodeOperandKind::ImmediateS32; Ops[1].Immediate = Value;
+			return Frame.Builder->Emit(asBC_SetV4, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
+		}
 		if (const auto* Global = DeclRef->GetExternalGlobal()) return EmitGlobalRead(Frame, *Global, OutLocal);
 		asCDecl* Decl = DeclRef->GetDecl();
 		int32 Slot = MAX_int32;

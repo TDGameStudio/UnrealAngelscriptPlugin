@@ -71,6 +71,7 @@ enum class asEASTVisitStatus : uint8
 		ConversionFunction,
 		NativeDefaultFunction,
 		GlobalVariable,
+		NativeEnumConstant,
 	};
 
 	struct asSASTCrossReference
@@ -80,6 +81,7 @@ enum class asEASTVisitStatus : uint8
 		asSStableKey Identity;
 		const asCScriptFunction* ExternalFunction = nullptr;
 		const asCGlobalProperty* ExternalGlobal = nullptr;
+		const asCEnumType* ExternalEnum = nullptr;
 	};
 
 	class ANGELSCRIPTRUNTIME_API asCASTVisitor
@@ -410,7 +412,8 @@ enum class asEASTVisitStatus : uint8
 		case asEStmtKind::DeclRefExpr:
 		{
 			const auto& Reference = static_cast<const asCDeclRefExpr&>(Node);
-			if (Reference.GetExternalGlobal()) Out.Add({asEASTCrossReferenceKind::GlobalVariable, nullptr, Reference.GetExternalIdentity(), nullptr, Reference.GetExternalGlobal()});
+			if (Reference.GetExternalEnum()) Out.Add({asEASTCrossReferenceKind::NativeEnumConstant, nullptr, Reference.GetExternalIdentity(), nullptr, nullptr, Reference.GetExternalEnum()});
+			else if (Reference.GetExternalGlobal()) Out.Add({asEASTCrossReferenceKind::GlobalVariable, nullptr, Reference.GetExternalIdentity(), nullptr, Reference.GetExternalGlobal()});
 			else if (Reference.GetDecl()) Out.Add({asEASTCrossReferenceKind::Declaration, Reference.GetDecl()});
 			else Out.Add({asEASTCrossReferenceKind::Declaration, nullptr, Reference.GetExternalIdentity(), Reference.GetExternalFunction()});
 			break;
