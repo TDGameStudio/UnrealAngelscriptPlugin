@@ -226,6 +226,7 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			if (!Executable || !Executable->scriptData) continue;
 			Function->AllocateScriptFunctionData();
 			Function->scriptData->byteCode = Executable->scriptData->byteCode;
+            Function->scriptData->IndirectCallSignatures = Executable->IndirectCallSignatures;
 			Function->scriptData->stackNeeded = Executable->scriptData->stackNeeded;
 			Function->scriptData->variableSpace = Executable->scriptData->variableSpace;
 			Function->scriptData->objVariablePos = Executable->scriptData->objVariablePos;

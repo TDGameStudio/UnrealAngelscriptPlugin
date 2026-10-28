@@ -463,6 +463,7 @@ public:
 
 		// Bytecode for the script function
 		asCArray<asDWORD>               byteCode;
+        TMap<asUINT, asCScriptFunction*> IndirectCallSignatures;
 		asCArray<ScriptGlobalPropertyReference> globalPropertyReferences;
 
 		// The stack space needed for the local variables

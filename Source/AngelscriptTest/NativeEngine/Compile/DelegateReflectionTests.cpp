@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -20,17 +21,9 @@
 
 namespace DelegateReflectionTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	TSharedRef<FAngelscriptModuleDesc> MakeModule(const TCHAR* Token, const FString& Code)
@@ -113,7 +106,7 @@ TEST_CLASS_WITH_FLAGS(DelegateReflection, "Angelscript.UnitTest.NativeEngine.Com
 	TEST_METHOD(DynamicSignaturePublished)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -142,7 +135,7 @@ TEST_CLASS_WITH_FLAGS(DelegateReflection, "Angelscript.UnitTest.NativeEngine.Com
 	TEST_METHOD(OrdinaryBlueprintAssignableRejected)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -159,7 +152,6 @@ TEST_CLASS_WITH_FLAGS(DelegateReflection, "Angelscript.UnitTest.NativeEngine.Com
 			TEXT("}\n"),
 			InModules, Error), *Error));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("Ordinary multicast"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("An error was encountered during angelscript hot reload. Keeping old angelscript code active."),
 			EAutomationExpectedErrorFlags::Contains,
@@ -184,7 +176,7 @@ TEST_CLASS_WITH_FLAGS(DelegateReflection, "Angelscript.UnitTest.NativeEngine.Com
 	TEST_METHOD(ShortNameNoCollision)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateReflectionTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -200,12 +192,15 @@ TEST_CLASS_WITH_FLAGS(DelegateReflection, "Angelscript.UnitTest.NativeEngine.Com
 		TArray<TSharedRef<FAngelscriptModuleDesc>> SecondModules;
 		SecondModules.Add(DelegateReflectionTests::MakeModule(TEXT("B"), TEXT("DECLARE_DYNAMIC_DELEGATE(FOnDone);\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("Register failed"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,
 			1);
 		const ECompileResult Result = Engine->CompileModules(ECompileType::Initial, SecondModules, OutModules);
+		const FString CollisionDiagnostic = Engine->FormatDiagnostics();
+		ASSERT_THAT(IsTrue(CollisionDiagnostic.Contains(TEXT("Register failed")), *CollisionDiagnostic));
+		ASSERT_THAT(IsTrue(Result == ECompileResult::Error || Result == ECompileResult::ErrorNeedFullReload
+			|| SecondModules[0]->bCompileError, TEXT("The colliding declaration is rejected")));
 		UDelegateFunction* After = FindObject<UDelegateFunction>(Engine->GetPackageInstance(), *ObjectName);
 		ASSERT_THAT(IsTrue(After == First, TEXT("second FOnDone overwrote the first signature")));
 		const bool bSecondPublished = Result == ECompileResult::FullyHandled

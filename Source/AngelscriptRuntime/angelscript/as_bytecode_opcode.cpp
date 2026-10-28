@@ -26,6 +26,7 @@ namespace
 			return OperandIndex == 2 ? 4 : 8;
 		case asBC_PshVPtr: case asBC_ClrVPtr: case asBC_CallPtr: case asBC_AddPtr:
 		case asBC_RemovePtr: case asBC_ClearPtr: case asBC_ClonePtr: case asBC_RefCast:
+		case asBC_NativeCallableRead: case asBC_NativeCallableWrite: case asBC_CallableIsBound:
 		case asBC_LOADOBJ: case asBC_STOREOBJ: case asBC_FREE:
 		case asBC_GETOBJ: case asBC_GETOBJREF: case asBC_CmpPtr: case asBC_ChkNullV:
 		case asBC_LoadRObjR: case asBC_RefCpyV: case asBC_AllocMem:
@@ -405,6 +406,12 @@ bool asByteCodeOpcodeGetInfo(asEBCInstr Opcode, asSByteCodeOpcodeInfo& OutInfo)
 		OutInfo.Operands[0] = asEByteCodeOperandKind::Local;
 		OutInfo.Operands[1] = asEByteCodeOperandKind::FunctionSlot;
 	}
+    if (Opcode == asBC_NativeCallableRead || Opcode == asBC_NativeCallableWrite)
+    {
+        OutInfo.OperandCount = 2;
+        OutInfo.Operands[0] = asEByteCodeOperandKind::Local;
+        OutInfo.Operands[1] = asEByteCodeOperandKind::TypeSlot;
+    }
 	if (Opcode == asBC_RefCast)
 	{
 		OutInfo.Operands[1] = asEByteCodeOperandKind::TypeSlot;

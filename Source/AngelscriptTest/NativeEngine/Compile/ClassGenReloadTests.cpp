@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -37,17 +38,9 @@ private:
 		return Module;
 	}
 
-	static TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	static FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	static TSharedRef<FAngelscriptModuleDesc> MakeReloadModule(
@@ -106,7 +99,7 @@ public:
 	TEST_METHOD(InitialRegistersPerFileDefinitionSets)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("ClassGen needs a script package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -140,7 +133,7 @@ public:
 	TEST_METHOD(FullReloadUpdatesClassStructEnum)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("ClassGen needs a script package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -191,7 +184,7 @@ public:
 	TEST_METHOD(SoftReloadOnlyUpdatesUserData)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("ClassGen needs a script package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -219,7 +212,7 @@ public:
 	TEST_METHOD(FailedReloadKeepsLastGeneration)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("ClassGen needs a script package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -229,14 +222,12 @@ public:
 		Broken.Add(MakeReloadModule(TEXT("Keep"), TEXT("this is not valid angelscript\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
 		TestRunner->AddExpectedError(
-			TEXT("stage-3-failed"),
-			EAutomationExpectedErrorFlags::Contains,
-			1);
-		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,
 			1);
 		(void)Engine->CompileModules(ECompileType::FullReload, Broken, OutModules);
+		const FString FailedDiagnostic = Engine->FormatDiagnostics();
+		ASSERT_THAT(IsTrue(FailedDiagnostic.Contains(TEXT("stage-3-failed")), *FailedDiagnostic));
 		ASSERT_THAT(IsTrue(Broken[0]->bCompileError, TEXT("Broken FullReload must set bCompileError")));
 		asIScriptModule* LastGood = Engine->GetScriptEngine()->GetModule("ClassGen.Reload.Keep");
 		ASSERT_THAT(IsNotNull(LastGood, TEXT("Last-good asCModule must stay lookup-able")));

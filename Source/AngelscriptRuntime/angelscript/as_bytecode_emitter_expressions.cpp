@@ -616,6 +616,11 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination) || !asEmitNativeValueCopy(Frame, MemberType, Destination, Value)) return false;
 			continue;
 		}
+        if (auto* Callable = CastToCallableType(Property->type.GetTypeInfo()); Callable && Callable->GetStorageKind() != asECallableStorage::Compact)
+        {
+            if (!Address() || !asEmitNativeCallableStorage(Frame, *Callable, Value, asBC_NativeCallableWrite)) return false;
+            continue;
+        }
 		if (!Address() || Property->type.IsCallableType()) return false;
 		const bool bPointer = Property->type.IsObjectHandle() || Property->type.IsReference()
 			|| (Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_REF));
@@ -754,6 +759,14 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
 			return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
 		}
+        if (asCCallableType* Callable = asEmitNativeCallableType(Frame, Member->GetExpressionType()))
+        {
+            const int32 Address = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+            if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Address)) return false;
+            Frame.CallableMemberAddresses.Add(Member, Address);
+            OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+            return asEmitNativeCallableStorage(Frame, *Callable, OutLocal, asBC_NativeCallableRead);
+        }
 		const asUINT Width = MemberLoadDwords(Frame, Member);
 		OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
 		asSByteCodeOperand Dest;
@@ -921,7 +934,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			{
 				return false;
 			}
-			const asUINT Width = Var->GetResolvedQualType().IsHandle() ? AS_PTR_SIZE : 1;
+			const asUINT Width = (Var->GetResolvedQualType().IsHandle() || asEmitCallableDecl(Frame, Var->GetResolvedType())) ? AS_PTR_SIZE : 1;
 			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
 			asSByteCodeOperand Dest;
 			Dest.Kind = asEByteCodeOperandKind::Local;
@@ -1002,6 +1015,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			if (auto* Member = dyn_cast<asCMemberExpr>(Target))
 			{
 				if (!asEmitMemberAddress(Frame, Member)) return false;
+                if (asCCallableType* Callable = asEmitNativeCallableType(Frame, Member->GetExpressionType()))
+                {
+                    OutLocal = Right;
+                    return asEmitNativeCallableStorage(Frame, *Callable, Right, asBC_NativeCallableWrite);
+                }
 				asSByteCodeOperand Source;
 				Source.Kind = asEByteCodeOperandKind::Local;
 				Source.Immediate = Right;

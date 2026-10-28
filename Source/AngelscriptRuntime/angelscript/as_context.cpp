@@ -57,6 +57,7 @@
 #include "UObject/UObjectGlobals.h"
 #include "ClassGenerator/ASFunction.h"
 #include <math.h> // fmodf() pow()
+#include <mutex>
 
 #ifdef _MSC_VER
 #pragma warning(disable:4702) // unreachable code
@@ -66,6 +67,106 @@ BEGIN_AS_NAMESPACE
 
 namespace
 {
+    // UE's invocation list has no script handle field. Keep opaque removal tokens
+    // with the receiving SDK, and retain only weak UObject references in them.
+    constexpr asPWORD asNativeCallableHandlesKey = static_cast<asPWORD>(0x4e43414c4c505452ull);
+    struct asSNativeCallableHandle
+    {
+        TWeakObjectPtr<UObject> Object;
+        FName FunctionName;
+    };
+    struct asSNativeCallableHandles
+    {
+        std::mutex Mutex;
+        asQWORD Next = 1;
+        TMap<asQWORD, asSNativeCallableHandle> Bindings;
+    };
+    void asDestroyNativeCallableHandles(asIScriptEngine* Engine)
+    {
+        delete static_cast<asSNativeCallableHandles*>(Engine->GetUserData(asNativeCallableHandlesKey));
+    }
+    asSNativeCallableHandles& asNativeCallableHandles(asIScriptEngine& Engine)
+    {
+        static std::mutex Initialization;
+        std::lock_guard<std::mutex> Guard(Initialization);
+        auto* State = static_cast<asSNativeCallableHandles*>(Engine.GetUserData(asNativeCallableHandlesKey));
+        if (!State)
+        {
+            State = new asSNativeCallableHandles;
+            Engine.SetUserData(State, asNativeCallableHandlesKey);
+            Engine.SetEngineUserDataCleanupCallback(asDestroyNativeCallableHandles, asNativeCallableHandlesKey);
+        }
+        return *State;
+    }
+    constexpr asPWORD asNativeCallableTag = 4;
+    struct asSNativeCallableParameter
+    {
+        asSStableKey Type;
+        int Token = 0;
+        asUINT StackDwords = 0;
+        asUINT Qualifiers = 0;
+        asETypeModifiers Direction = asTM_NONE;
+        bool operator==(const asSNativeCallableParameter& Other) const
+        {
+            return Type == Other.Type && Token == Other.Token && StackDwords == Other.StackDwords
+                && Qualifiers == Other.Qualifiers && Direction == Other.Direction;
+        }
+    };
+    asSNativeCallableParameter asNativeCallableParameter(const asCDataType& Type, asETypeModifiers Direction = asTM_NONE)
+    {
+        asSNativeCallableParameter Result;
+        if (const auto* Info = Type.GetTypeInfo()) Result.Type = Info->GetStableKey();
+        Result.Token = Type.GetTokenType(); Result.StackDwords = Type.GetSizeOnStackDWords();
+        Result.Qualifiers = (Type.IsReference() ? 1u : 0u) | (Type.IsObjectHandle() ? 2u : 0u)
+            | (Type.IsReadOnly() ? 4u : 0u) | (Type.IsHandleToConst() ? 8u : 0u);
+        Result.Direction = Direction;
+        return Result;
+    }
+    struct asSNativeCallableValue
+    {
+        asECallableStorage StorageKind = asECallableStorage::Compact;
+        asSStableKey DefinitionKey;
+        FString TypeName;
+        asSNativeCallableParameter ReturnShape;
+        TArray<asSNativeCallableParameter> ParameterShapes;
+        asUINT ArgumentIndex = 0;
+        TWeakObjectPtr<UDelegateFunction> Signature;
+        asPWORD ArgumentSlot = 0;
+        void* ArgumentDestination = nullptr;
+        asCScriptFunction* ArgumentFunction = nullptr;
+        asUINT ArgumentNesting = 0;
+        FScriptDelegate Single;
+        FMulticastScriptDelegate Multicast;
+
+    };
+    // A legal protected-member accessor; no cast or guessed UE layout is used.
+    struct asFNativeMulticastAccess : FMulticastScriptDelegate
+    {
+        static auto Snapshot(const FMulticastScriptDelegate& Value)
+        {
+            return Value.*&asFNativeMulticastAccess::InvocationList;
+        }
+        static void RemoveOne(FMulticastScriptDelegate& Value, UObject* Object, FName Name)
+        {
+            auto& List = Value.*&asFNativeMulticastAccess::InvocationList;
+            for (int32 Index = 0; Index < List.Num(); ++Index)
+                if (List[Index].GetUObject() == Object && List[Index].GetFunctionName() == Name)
+                { List.RemoveAt(Index); break; }
+        }
+    };
+    bool asIsNativeCallable(asPWORD Value)
+    {
+        return Value > asPWORD(0xFFFF) && (Value & 7) == asNativeCallableTag;
+    }
+    asSNativeCallableValue* asNativeCallableFrom(asPWORD Value)
+    {
+        return reinterpret_cast<asSNativeCallableValue*>(Value & ~asPWORD(7));
+    }
+    bool asNativeCallableIsBound(const asSNativeCallableValue& Value)
+    {
+        return Value.StorageKind == asECallableStorage::NativeSingle
+            ? Value.Single.IsBound() : Value.Multicast.IsBound();
+    }
 	constexpr asPWORD asCallableListTag = 1;
 	constexpr asPWORD asCallableBindingTag = 2;
 
@@ -223,7 +324,9 @@ namespace
 		}
 		if (ExpectedDwords != ArgDwords)
 		{
-			Context.SetInternalException("Indirect call signature mismatch");
+			const FString Message = FString::Printf(TEXT("Indirect call signature mismatch: UObject function=%s native-dwords=%d script-dwords=%d"),
+                *Function->GetName(), ExpectedDwords, ArgDwords);
+            FTCHARToUTF8 Utf8(*Message); Context.SetInternalException(Utf8.Get());
 			return false;
 		}
 		if (ScriptUFunction)
@@ -372,7 +475,18 @@ namespace
 	{
 		auto AddBinding = [&](asPWORD Value)
 		{
-			if (!asIsCallableBinding(Value))
+	        if (asIsNativeCallable(Value))
+        {
+            auto* Native = asNativeCallableFrom(Value);
+            if (Native->StorageKind == asECallableStorage::NativeSingle)
+            {
+                if (UObject* Object = Native->Single.GetUObject()) OutTargets.Add({Object, Native->Single.GetFunctionName()});
+            }
+            else for (auto& Binding : asFNativeMulticastAccess::Snapshot(Native->Multicast))
+                if (UObject* Object = Binding.GetUObject()) OutTargets.Add({Object, Binding.GetFunctionName()});
+            return;
+        }
+		if (!asIsCallableBinding(Value))
 			{
 				return;
 			}
@@ -395,6 +509,17 @@ namespace
 			}
 			return;
 		}
+        if (asIsNativeCallable(Slot))
+        {
+            auto* Native = asNativeCallableFrom(Slot);
+            if (Native->StorageKind == asECallableStorage::NativeSingle)
+            {
+                if (UObject* Object = Native->Single.GetUObject()) OutTargets.Add({Object, Native->Single.GetFunctionName()});
+            }
+            else for (auto& Binding : asFNativeMulticastAccess::Snapshot(Native->Multicast))
+                if (UObject* Object = Binding.GetUObject()) OutTargets.Add({Object, Binding.GetFunctionName()});
+            return;
+        }
 		AddBinding(Slot);
 	}
 
@@ -793,6 +918,7 @@ void asCContext::MovedToNewThread()
 asCContext::~asCContext()
 {
 	DetachEngine();
+	ReleaseNativeCallableValues();
 }
 
 // interface
@@ -1211,6 +1337,88 @@ asCScriptFunction::ScriptFunctionData* asCContext::ActiveScriptData() const
 }
 
 // Free all resources
+asPWORD asCContext::CreateNativeCallableValue(const asCCallableType* Type, const void* Source)
+{
+    if (!Type || Type->GetStorageKind() == asECallableStorage::Compact) return 0;
+    auto* Value = asNEW(asSNativeCallableValue);
+    if (!Value) { SetInternalException("Could not allocate native delegate value"); return 0; }
+    Value->StorageKind = Type->GetStorageKind(); Value->DefinitionKey = Type->GetStableKey();
+    Value->TypeName = UTF8_TO_TCHAR(Type->GetName());
+    const auto* Shape = static_cast<asCScriptFunction*>(Type->GetCallableSignature());
+    if (!Shape) { asDELETE(Value, asSNativeCallableValue); SetInternalException("Native delegate has no callable signature"); return 0; }
+    Value->ReturnShape = asNativeCallableParameter(Shape->returnType);
+    for (asUINT Index = 0; Index < Shape->parameterTypes.GetLength(); ++Index)
+        Value->ParameterShapes.Add(asNativeCallableParameter(Shape->parameterTypes[Index],
+            Index < Shape->inOutFlags.GetLength() ? Shape->inOutFlags[Index] : asTM_NONE));
+    void* Signature = Type->GetUserData();
+    if (reinterpret_cast<asPWORD>(Signature) > 0xFFFF)
+        Value->Signature = Cast<UDelegateFunction>(static_cast<UObject*>(Signature));
+    if (Source)
+    {
+        if (Type->GetStorageKind() == asECallableStorage::NativeSingle) Value->Single = *static_cast<const FScriptDelegate*>(Source);
+        else Value->Multicast = *static_cast<const FMulticastScriptDelegate*>(Source);
+    }
+    m_nativeCallableValues.PushLast(Value);
+    return reinterpret_cast<asPWORD>(Value) | asNativeCallableTag;
+}
+
+bool asCContext::StoreNativeCallableValue(const asCCallableType* Type, void* Destination, asPWORD Value)
+{
+    if (!Type || !Destination || Type->GetStorageKind() == asECallableStorage::Compact)
+    { SetInternalException("Invalid native delegate destination"); return false; }
+    if (asIsNativeCallable(Value))
+    {
+        const auto* Source = asNativeCallableFrom(Value);
+        if (Source->StorageKind != Type->GetStorageKind())
+        { SetInternalException("Incompatible native delegate storage"); return false; }
+        if (Type->GetStorageKind() == asECallableStorage::NativeSingle) *static_cast<FScriptDelegate*>(Destination) = Source->Single;
+        else *static_cast<FMulticastScriptDelegate*>(Destination) = Source->Multicast;
+        return true;
+    }
+    TArray<TPair<UObject*, FName>> Targets;
+    asCollectCallPtrTargets(Value, Targets);
+    if (Value && Targets.IsEmpty() && !(asIsCallableList(Value) && asCallableListFrom(Value)->Listeners.GetLength() == 0))
+    { SetInternalException("Dynamic delegate requires a reflected UObject function"); return false; }
+    UDelegateFunction* Signature = nullptr;
+    if (reinterpret_cast<asPWORD>(Type->GetUserData()) > 0xFFFF)
+        Signature = Cast<UDelegateFunction>(static_cast<UObject*>(Type->GetUserData()));
+    FScriptDelegate Single;
+    FMulticastScriptDelegate Multi;
+    for (const auto& Target : Targets)
+    {
+        UFunction* Function = Target.Key ? Target.Key->FindFunction(Target.Value) : nullptr;
+        if (!Signature || !Function || !Function->IsSignatureCompatibleWith(Signature))
+        { SetInternalException("Dynamic delegate function signature mismatch"); return false; }
+        FScriptDelegate Binding; Binding.BindUFunction(Target.Key, Target.Value);
+        if (Type->GetStorageKind() == asECallableStorage::NativeSingle) Single = Binding;
+        else Multi.Add(Binding);
+    }
+    if (Type->GetStorageKind() == asECallableStorage::NativeSingle) *static_cast<FScriptDelegate*>(Destination) = MoveTemp(Single);
+    else *static_cast<FMulticastScriptDelegate*>(Destination) = MoveTemp(Multi);
+    return true;
+}
+
+void asCContext::CommitNativeCallableArguments()
+{
+    asUINT Nesting = 0; IsNested(&Nesting);
+    for (asUINT Index = 0; Index < m_nativeCallableValues.GetLength(); ++Index)
+    {
+        auto* Value = static_cast<asSNativeCallableValue*>(m_nativeCallableValues[Index]);
+        if (Value->ArgumentDestination && Value->ArgumentFunction == m_initialFunction && Value->ArgumentNesting == Nesting)
+        {
+            StoreNativeCallableValue(CastToCallableType(m_initialFunction->parameterTypes[Value->ArgumentIndex].GetTypeInfo()), Value->ArgumentDestination, Value->ArgumentSlot);
+            Value->ArgumentDestination = nullptr;
+        }
+    }
+}
+
+void asCContext::ReleaseNativeCallableValues()
+{
+    for (asUINT Index = 0; Index < m_nativeCallableValues.GetLength(); ++Index)
+        asDELETE(static_cast<asSNativeCallableValue*>(m_nativeCallableValues[Index]), asSNativeCallableValue);
+    m_nativeCallableValues.SetLength(0);
+}
+
 int asCContext::Unprepare()
 {
 	FScopeVmOperation Operation(m_engine, true);
@@ -1245,6 +1453,8 @@ int asCContext::Unprepare()
 		//if( obj )
 			//obj->Release();
 	}
+
+	if (!IsNested()) ReleaseNativeCallableValues();
 
 	// Release the initial function
 	if( m_initialFunction )
@@ -1472,6 +1682,22 @@ int asCContext::SetArgDouble(asUINT arg, double value)
 
 int asCContext::SetArgAddress(asUINT arg, void *value)
 {
+    if (m_initialFunction && arg < m_initialFunction->parameterTypes.GetLength())
+    {
+        auto* Type = CastToCallableType(m_initialFunction->parameterTypes[arg].GetTypeInfo());
+        if (Type && Type->GetStorageKind() != asECallableStorage::Compact)
+        {
+            const asPWORD Encoded = CreateNativeCallableValue(Type, value);
+            if (!Encoded) return asERROR;
+            auto* Native = asNativeCallableFrom(Encoded);
+            Native->ArgumentSlot = Encoded; Native->ArgumentIndex = arg;
+            Native->ArgumentFunction = m_initialFunction;
+            IsNested(&Native->ArgumentNesting);
+            if (arg >= m_initialFunction->inOutFlags.GetLength() || m_initialFunction->inOutFlags[arg] != asTM_INREF)
+                Native->ArgumentDestination = value;
+            value = &Native->ArgumentSlot;
+        }
+    }
 	// Set the value
 	*(asPWORD*)(&m_regs.stackFramePointer[
 		m_initialCallFrame.ParameterOffsets[arg]
@@ -1481,6 +1707,12 @@ int asCContext::SetArgAddress(asUINT arg, void *value)
 
 int asCContext::SetArgObject(asUINT arg, void *obj)
 {
+    if (m_initialFunction && arg < m_initialFunction->parameterTypes.GetLength())
+    {
+        auto* Type = CastToCallableType(m_initialFunction->parameterTypes[arg].GetTypeInfo());
+        if (Type && Type->GetStorageKind() != asECallableStorage::Compact)
+            return SetArgQWord(arg, CreateNativeCallableValue(Type, obj));
+    }
 	// Set the value
 	*(asPWORD*)(&m_regs.stackFramePointer[
 		m_initialCallFrame.ParameterOffsets[arg]
@@ -1772,6 +2004,7 @@ int asCContext::Execute()
 
 	if( m_status == asEXECUTION_FINISHED )
 	{
+		CommitNativeCallableArguments();
 		m_regs.objectType = m_initialFunction->returnType.GetTypeInfo();
 		return asEXECUTION_FINISHED;
 	}
@@ -1789,6 +2022,7 @@ int asCContext::Execute()
 
 	if( m_status == asEXECUTION_EXCEPTION )
 	{
+		CommitNativeCallableArguments();
 		CleanStack();
 		CleanReturnObject();
 		return asEXECUTION_EXCEPTION;
@@ -4587,6 +4821,34 @@ void asCContext::ExecuteNext()
 		}
 		break;
 
+    case asBC_NativeCallableRead:
+        {
+            const auto* Type = CastToCallableType(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(l_bc)));
+            const asPWORD Value = CreateNativeCallableValue(Type, reinterpret_cast<const void*>(m_regs.valueRegister));
+            if (m_status != asEXECUTION_ACTIVE) return;
+            *reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc)) = Value;
+            l_bc += 1 + AS_PTR_SIZE;
+        }
+        break;
+    case asBC_NativeCallableWrite:
+        {
+            const auto* Type = CastToCallableType(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(l_bc)));
+            const asPWORD Value = *reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
+            if (!StoreNativeCallableValue(Type, reinterpret_cast<void*>(m_regs.valueRegister), Value)) return;
+            l_bc += 1 + AS_PTR_SIZE;
+        }
+        break;
+    case asBC_CallableIsBound:
+        {
+            const asPWORD Value = *reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
+            bool Bound = Value != 0;
+            if (asIsNativeCallable(Value)) Bound = asNativeCallableIsBound(*asNativeCallableFrom(Value));
+            else if (asIsCallableList(Value)) Bound = asCallableListFrom(Value)->Listeners.GetLength() != 0;
+            *reinterpret_cast<int*>(&m_regs.valueRegister) = Bound ? -1 : 0;
+            ++l_bc;
+        }
+        break;
+
 	case asBC_CallPtr:
 		{
 			const asPWORD CallableValue = *(asPWORD*)(l_fp - asBC_SWORDARG0(l_bc));
@@ -4597,8 +4859,8 @@ void asCContext::ExecuteNext()
 			m_regs.stackFramePointer = l_fp;
 
 			const asUINT CallPc = static_cast<asUINT>(l_bc - ActiveScriptData()->byteCode.AddressOf());
-			asCScriptFunction* const* ExpectedEntry = m_currentExecutable
-				? m_currentExecutable->IndirectCallSignatures.Find(CallPc) : nullptr;
+            asCScriptFunction* const* ExpectedEntry = ActiveScriptData()->IndirectCallSignatures.Find(CallPc);
+            if (!ExpectedEntry && m_currentExecutable) ExpectedEntry = m_currentExecutable->IndirectCallSignatures.Find(CallPc);
 			const asCScriptFunction* Expected = ExpectedEntry ? *ExpectedEntry : nullptr;
 
 			auto CallOne = [&](asCScriptFunction* func, asUINT ExtraDwords = 0, bool bSynchronous = false) -> bool
@@ -4674,7 +4936,41 @@ void asCContext::ExecuteNext()
 				return m_status == asEXECUTION_ACTIVE;
 			};
 
-			if (asIsCallableList(CallableValue))
+            if (asIsNativeCallable(CallableValue))
+            {
+                auto* Native = asNativeCallableFrom(CallableValue);
+                bool Match = Expected && Native->ReturnShape == asNativeCallableParameter(Expected->returnType)
+                    && Expected->parameterTypes.GetLength() == static_cast<asUINT>(Native->ParameterShapes.Num());
+                for (asUINT Index = 0; Match && Index < Expected->parameterTypes.GetLength(); ++Index)
+                    Match = Native->ParameterShapes[Index] == asNativeCallableParameter(Expected->parameterTypes[Index],
+                        Index < Expected->inOutFlags.GetLength() ? Expected->inOutFlags[Index] : asTM_NONE);
+                if (!Match)
+                {
+                    const FString Message = FString::Printf(TEXT("Indirect call signature mismatch: native type=%s expected-params=%d actual-params=%d"),
+                        *Native->TypeName, Expected ? int32(Expected->parameterTypes.GetLength()) : -1, Native->ParameterShapes.Num());
+                    FTCHARToUTF8 Utf8(*Message); SetInternalException(Utf8.Get()); return;
+                }
+                int Args = 0;
+                for (asUINT Index = 0; Index < Expected->parameterTypes.GetLength(); ++Index)
+                    Args += Expected->parameterTypes[Index].GetSizeOnStackDWords();
+                if (Native->StorageKind == asECallableStorage::NativeSingle)
+                {
+                    if (!Native->Single.IsBound()) { SetInternalException(TXT_UNBOUND_FUNCTION); return; }
+                    asSCallableBinding Binding; Binding.Object = Native->Single.GetUObject(); Binding.FunctionName = Native->Single.GetFunctionName();
+                    if (!asCallBoundUFunction(*this, Binding, m_regs.stackPointer, Args)) return;
+                }
+                else
+                {
+                    auto Snapshot = asFNativeMulticastAccess::Snapshot(Native->Multicast);
+                    for (auto& Listener : Snapshot)
+                    {
+                        asSCallableBinding Binding; Binding.Object = Listener.GetUObject(); Binding.FunctionName = Listener.GetFunctionName();
+                        if (Binding.Object && !asCallBoundUFunction(*this, Binding, m_regs.stackPointer, Args)) return;
+                    }
+                }
+                m_regs.stackPointer += Args; ++m_regs.programPointer;
+            }
+            else if (asIsCallableList(CallableValue))
 			{
 				asSCallableListenerList* List = asCallableListFrom(CallableValue);
 				int ArgDwords = 0;
@@ -4863,6 +5159,26 @@ void asCContext::ExecuteNext()
 		{
 			asPWORD* Slot = reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
 			const asPWORD Callable = static_cast<asPWORD>(m_regs.valueRegister);
+            if (asIsNativeCallable(*Slot))
+            {
+                auto* Native = asNativeCallableFrom(*Slot);
+                TArray<TPair<UObject*, FName>> Targets; asCollectCallPtrTargets(Callable, Targets);
+                asQWORD Handle = 0;
+                for (const auto& Target : Targets)
+                {
+                    UFunction* Function = Target.Key ? Target.Key->FindFunction(Target.Value) : nullptr;
+                    if (!Native->Signature.IsValid() || !Function || !Function->IsSignatureCompatibleWith(Native->Signature.Get()))
+                    { SetInternalException("Dynamic delegate function signature mismatch"); return; }
+                    FScriptDelegate Binding; Binding.BindUFunction(Target.Key, Target.Value);
+                    if (Native->StorageKind == asECallableStorage::NativeSingle) Native->Single = Binding;
+                    else Native->Multicast.Add(Binding);
+                    auto& Handles = asNativeCallableHandles(*m_engine);
+                    std::lock_guard<std::mutex> Guard(Handles.Mutex);
+                    Handle = Handles.Next++;
+                    Handles.Bindings.Add(Handle, {Target.Key, Target.Value});
+                }
+                m_regs.valueRegister = Handle; ++l_bc; break;
+            }
 			if (Callable)
 			{
 				asSCallableListenerList* List = nullptr;
@@ -4926,6 +5242,19 @@ void asCContext::ExecuteNext()
 		{
 			asPWORD* Slot = reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
 			const asQWORD Handle = static_cast<asQWORD>(m_regs.valueRegister);
+            if (asIsNativeCallable(*Slot))
+            {
+                auto& Handles = asNativeCallableHandles(*m_engine);
+                asSNativeCallableHandle Binding;
+                bool Found = false;
+                {
+                    std::lock_guard<std::mutex> Guard(Handles.Mutex);
+                    if (const auto* Entry = Handles.Bindings.Find(Handle)) { Binding = *Entry; Found = true; }
+                }
+                if (Found && Binding.Object.IsValid())
+                    asFNativeMulticastAccess::RemoveOne(asNativeCallableFrom(*Slot)->Multicast, Binding.Object.Get(), Binding.FunctionName);
+                ++l_bc; break;
+            }
 			if (asIsCallableList(*Slot))
 			{
 				if (asSCallableListenerList* List = asCallableListFrom(*Slot))
@@ -4947,6 +5276,11 @@ void asCContext::ExecuteNext()
 	case asBC_ClearPtr:
 		{
 			asPWORD* Slot = reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
+            if (asIsNativeCallable(*Slot))
+            {
+                auto* Native = asNativeCallableFrom(*Slot);
+                Native->Single.Clear(); Native->Multicast.Clear(); ++l_bc; break;
+            }
 			if (asIsCallableList(*Slot))
 			{
 				if (asSCallableListenerList* List = asCallableListFrom(*Slot))
@@ -4966,6 +5300,16 @@ void asCContext::ExecuteNext()
 		{
 			asPWORD* Dest = reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG0(l_bc));
 			const asPWORD SourceValue = *reinterpret_cast<asPWORD*>(l_fp - asBC_SWORDARG1(l_bc));
+            if (asIsNativeCallable(SourceValue))
+            {
+                const auto* Source = asNativeCallableFrom(SourceValue);
+                auto* Copy = asNEW(asSNativeCallableValue)(*Source);
+                if (!Copy) { SetInternalException("Could not copy native delegate value"); return; }
+                Copy->ArgumentDestination = nullptr; Copy->ArgumentFunction = nullptr; Copy->ArgumentSlot = 0;
+                m_nativeCallableValues.PushLast(Copy);
+                *Dest = reinterpret_cast<asPWORD>(Copy) | asNativeCallableTag;
+                l_bc += 2; break;
+            }
 			asSCallableListenerList* Copy = asNEW(asSCallableListenerList);
 			if (Copy)
 			{
@@ -5653,9 +5997,6 @@ void asCContext::ExecuteNext()
 
 	// Don't let the optimizer optimize for size,
 	// since it requires extra conditions and jumps
-	case 219: l_bc = (asDWORD*)219; break;
-	case 220: l_bc = (asDWORD*)220; break;
-	case 221: l_bc = (asDWORD*)221; break;
 	case 222: l_bc = (asDWORD*)222; break;
 	case 223: l_bc = (asDWORD*)223; break;
 	case 224: l_bc = (asDWORD*)224; break;
@@ -6111,8 +6452,9 @@ void asCContext::CleanArgsOnStack()
 	else if( bc == asBC_CallPtr )
 	{
 		const asUINT CallPc = static_cast<asUINT>(prevInstr - ActiveScriptData()->byteCode.AddressOf());
-		if (m_currentExecutable)
-			if (asCScriptFunction* const* Expected = m_currentExecutable->IndirectCallSignatures.Find(CallPc)) func = *Expected;
+        if (asCScriptFunction* const* Expected = ActiveScriptData()->IndirectCallSignatures.Find(CallPc)) func = *Expected;
+        else if (m_currentExecutable)
+            if (asCScriptFunction* const* Published = m_currentExecutable->IndirectCallSignatures.Find(CallPc)) func = *Published;
 	}
 	else
 		asASSERT( false );
@@ -6140,7 +6482,10 @@ void asCContext::CleanArgsOnStack()
 				asSTypeBehaviour *beh = func->parameterTypes[n].GetBehaviour();
 				if (func->parameterTypes[n].GetTypeInfo()->flags & asOBJ_CALLABLE_TYPE)
 				{
-					(*(asCScriptFunction**)&m_regs.stackPointer[offset])->Release();
+                    // Native dynamic callable values are owned by this context, including the argument snapshots.
+                    const auto* Callable = CastToCallableType(func->parameterTypes[n].GetTypeInfo());
+                    if (!Callable || Callable->GetStorageKind() == asECallableStorage::Compact)
+                        (*(asCScriptFunction**)&m_regs.stackPointer[offset])->Release();
 				}
 				else if( (func->parameterTypes[n].GetTypeInfo()->flags & asOBJ_SCRIPT_OBJECT) &&
 					func->parameterTypes[n].GetTypeInfo()->GetUserData() == 0 )
@@ -6653,7 +6998,10 @@ bool asCContext::CleanStackFrame(bool catchException)
 				asSTypeBehaviour *beh = m_currentFunction->parameterTypes[n].GetBehaviour();
 				if (m_currentFunction->parameterTypes[n].GetTypeInfo()->flags & asOBJ_CALLABLE_TYPE)
 				{
-					(*(asCScriptFunction**)&m_regs.stackFramePointer[offset])->Release();
+                    // Native dynamic callable values are owned by this context, including the argument snapshots.
+                    const auto* Callable = CastToCallableType(m_currentFunction->parameterTypes[n].GetTypeInfo());
+                    if (!Callable || Callable->GetStorageKind() == asECallableStorage::Compact)
+                        (*(asCScriptFunction**)&m_regs.stackFramePointer[offset])->Release();
 				}
 				else if( (m_currentFunction->parameterTypes[n].GetTypeInfo()->flags & asOBJ_SCRIPT_OBJECT) &&
 					m_currentFunction->parameterTypes[n].GetTypeInfo()->GetUserData() == 0 )

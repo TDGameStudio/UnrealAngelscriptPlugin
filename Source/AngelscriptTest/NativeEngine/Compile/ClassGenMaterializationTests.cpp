@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -49,17 +50,9 @@ private:
 		return Module;
 	}
 
-	static TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	static FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	static asITypeInfo* FindType(asCModule* ScriptModule, const TCHAR* Name)
@@ -71,7 +64,7 @@ public:
 	TEST_METHOD(InitialMaterializesClassStructEnum)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("ClassGen needs a script package")));
 		FAngelscriptEngineScope Scope(*Engine);

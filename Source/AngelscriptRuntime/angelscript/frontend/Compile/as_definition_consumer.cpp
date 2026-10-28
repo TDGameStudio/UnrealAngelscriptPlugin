@@ -90,7 +90,7 @@ namespace
 	}
 
 	asSDefinitionConsumerResult asCDefinitionConsumer::Consume(const asCCompilationSession& Session,
-		TConstArrayView<asCDefinitions*> Dependencies) const
+		TConstArrayView<asCDefinitions*> Dependencies, const asSNativeCallableLayouts& NativeLayouts) const
 	{
 		asSDefinitionConsumerResult Result;
 		auto Fail = [&](asEDefinitionConsumerStatus Status, const asCASTNode* Node, const TCHAR* Message)
@@ -188,6 +188,15 @@ namespace
 				{
 					asCCallableType* Type = nullptr;
 					Status = Set->CreateCallableType(Named->GetStableIdentity(), TCHAR_TO_UTF8(*Named->GetName()), TCHAR_TO_UTF8(*Namespace), *Signature, Type);
+					if (Type && Status == asEDefinitionResult::Succeeded && NativeLayouts.IsEnabled()
+                        && Callable->GetFlavor() == asECallableFlavor::Dynamic)
+                    {
+                        const bool Multi = Callable->IsMulticast();
+                        Status = Set->SetCallableStorageLayout(*Type,
+                            Multi ? asECallableStorage::NativeMulticast : asECallableStorage::NativeSingle,
+                            Multi ? NativeLayouts.MulticastSize : NativeLayouts.SingleSize,
+                            Multi ? NativeLayouts.MulticastAlignment : NativeLayouts.SingleAlignment);
+                    }
 					if (Type) Types.Add(Decl, Type);
 					Functions.Add(Decl, Signature);
 				}

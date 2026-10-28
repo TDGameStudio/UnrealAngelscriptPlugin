@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "NativeEngine/Compile/DelegateNativeFixtures.h"
 
 #include "AngelscriptBinds.h"
@@ -7,17 +8,11 @@
 #include "as_scriptengine.h"
 #include "EndAngelscriptHeaders.h"
 
-TUniquePtr<FAngelscriptEngine> DelegateNativeFixtures::MakeHostEngine(FString& OutDiagnostic)
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+
+FAngelscriptRuntimeTestOwner DelegateNativeFixtures::MakeHostEngine(FString& OutDiagnostic)
 {
-	if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-	{
-		return {};
-	}
-	FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-	Config.bSkipInitialCompile = true;
-	Config.bOverrideCacheV2Enablement = true;
-	Config.bEnableCacheV2 = false;
-	return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+	return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 }
 
 TSharedRef<FAngelscriptModuleDesc> DelegateNativeFixtures::MakeModule(const TCHAR* Token, const FString& Code)
@@ -104,3 +99,5 @@ bool DelegateNativeFixtures::AddIntListener(
 	return FAngelscriptMulticastDelegateOperations::AddScriptIntListener(
 		Dest, Engine, Function, OutHandle, OutError, ObservedValue);
 }
+
+#endif

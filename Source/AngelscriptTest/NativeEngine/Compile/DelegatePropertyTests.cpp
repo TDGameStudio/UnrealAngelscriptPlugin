@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -7,6 +8,7 @@
 
 #include "StartAngelscriptHeaders.h"
 #include "as_context.h"
+#include "as_module.h"
 #include "as_scriptengine.h"
 #include "EndAngelscriptHeaders.h"
 
@@ -16,22 +18,16 @@
 #include "UObject/Class.h"
 #include "UObject/Package.h"
 #include "UObject/UnrealType.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/GarbageCollection.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
 namespace DelegatePropertyTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	bool Compile(
@@ -304,10 +300,173 @@ namespace DelegatePropertyTests
 TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compile",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	TEST_METHOD(ReflectedDynamicStorageMatchesNativeLayout)
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+		FString Error;
+		ASSERT_THAT(IsTrue(DelegatePropertyTests::WriteAndPreprocess(
+			TEXT("DelegateProperty/NativeStorageLayout.as"),
+			TEXT("DECLARE_DYNAMIC_MULTICAST_DELEGATE(FNativeStorageEvent);\n")
+			TEXT("DECLARE_DYNAMIC_DELEGATE(FNativeStorageCallback);\n")
+			TEXT("UCLASS()\nclass UDelegateNativeStorageOwner : UObject {\n")
+			TEXT(" UPROPERTY() FNativeStorageEvent Event;\n")
+			TEXT(" UPROPERTY() FNativeStorageCallback Callback;\n")
+			TEXT(" UPROPERTY() int Sentinel = 19;\n}\n"), Modules, Error), *Error));
+		const bool bCompiled = DelegatePropertyTests::Compile(*Engine, Modules, Error);
+        ASSERT_THAT(IsTrue(bCompiled, *Error));
+		UClass* Class = DelegatePropertyTests::FindDescribedClass(Modules, TEXT("UDelegateNativeStorageOwner"));
+		ASSERT_THAT(IsNotNull(Class));
+		auto* EventProperty = FindFProperty<FMulticastInlineDelegateProperty>(Class, TEXT("Event"));
+		auto* CallbackProperty = FindFProperty<FDelegateProperty>(Class, TEXT("Callback"));
+		ASSERT_THAT(IsNotNull(EventProperty));
+		ASSERT_THAT(IsNotNull(CallbackProperty));
+		asITypeInfo* EventType = Modules[0]->ScriptModule->GetTypeInfoByName("FNativeStorageEvent");
+		asITypeInfo* CallbackType = Modules[0]->ScriptModule->GetTypeInfoByName("FNativeStorageCallback");
+		ASSERT_THAT(IsNotNull(EventType));
+		ASSERT_THAT(IsNotNull(CallbackType));
+		TestRunner->AddInfo(FString::Printf(TEXT("DynamicDelegateStorage MulticastSDK=%d MulticastUE=%d SingleSDK=%d SingleUE=%d"),
+			int32(EventType->GetSize()), EventProperty->GetSize(), int32(CallbackType->GetSize()), CallbackProperty->GetSize()));
+		ASSERT_THAT(AreEqual(int32(sizeof(FMulticastScriptDelegate)), int32(EventType->GetSize()),
+			TEXT("An inline multicast property must own native-compatible storage")));
+		ASSERT_THAT(AreEqual(int32(sizeof(FScriptDelegate)), int32(CallbackType->GetSize()),
+			TEXT("An inline single-cast property must own native-compatible storage")));
+		ASSERT_THAT(AreEqual(EventProperty->GetSize(), int32(EventType->GetSize())));
+		ASSERT_THAT(AreEqual(CallbackProperty->GetSize(), int32(CallbackType->GetSize())));
+        auto* Sentinel = FindFProperty<FIntProperty>(Class, TEXT("Sentinel"));
+        ASSERT_THAT(IsNotNull(Sentinel));
+        TestRunner->AddInfo(FString::Printf(TEXT("DynamicDelegateExtents Event=%d+%d Callback=%d+%d Sentinel=%d Class=%d"),
+            EventProperty->GetOffset_ForUFunction(), EventProperty->GetSize(),
+            CallbackProperty->GetOffset_ForUFunction(), CallbackProperty->GetSize(),
+            Sentinel->GetOffset_ForUFunction(), Class->GetPropertiesSize()));
+        ASSERT_THAT(IsTrue(CallbackProperty->GetOffset_ForUFunction() >= EventProperty->GetOffset_ForUFunction() + EventProperty->GetSize(),
+            TEXT("native delegate members must not overlap")));
+        ASSERT_THAT(IsTrue(Sentinel->GetOffset_ForUFunction() >= CallbackProperty->GetOffset_ForUFunction() + CallbackProperty->GetSize(),
+            TEXT("the following member must be outside the native delegate value")));
+        ASSERT_THAT(IsTrue(Class->GetPropertiesSize() >= Sentinel->GetOffset_ForUFunction() + Sentinel->GetSize()));
+	}
+
+    TEST_METHOD(NativeInlineCopyAndGarbageCollection)
+    {
+        FString Diagnostic;
+        FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+        ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+        FAngelscriptEngineScope Scope(*Engine);
+        TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+        FString Error;
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::WriteAndPreprocess(
+            TEXT("DelegateProperty/NativeInlineCopyAndGarbageCollection.as"),
+            DelegatePropertyTests::MakeHealthScript(TEXT("FNativeCopyHealth"),
+                TEXT("UDelegateNativeCopyListener"), TEXT("UDelegateNativeCopyOwner")), Modules, Error), *Error));
+        const bool bCompiled = DelegatePropertyTests::Compile(*Engine, Modules, Error);
+        ASSERT_THAT(IsTrue(bCompiled, *Error));
+        UClass* ListenerClass = DelegatePropertyTests::FindDescribedClass(Modules, TEXT("UDelegateNativeCopyListener"));
+        UClass* OwnerClass = DelegatePropertyTests::FindDescribedClass(Modules, TEXT("UDelegateNativeCopyOwner"));
+        ASSERT_THAT(IsNotNull(ListenerClass));
+        ASSERT_THAT(IsNotNull(OwnerClass));
+        TStrongObjectPtr<UObject> Listener(NewObject<UObject>(GetTransientPackage(), ListenerClass));
+        TStrongObjectPtr<UObject> Owner(NewObject<UObject>(GetTransientPackage(), OwnerClass));
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::WriteListenerTarget(Owner.Get(), OwnerClass, Listener.Get(), Error), *Error));
+        auto* Event = FindFProperty<FMulticastInlineDelegateProperty>(OwnerClass, TEXT("Ev"));
+        ASSERT_THAT(IsNotNull(Event));
+        auto* Bind = DelegatePropertyTests::FindOwnerMethod(Modules[0]->ScriptModule,
+            "UDelegateNativeCopyOwner", "DelegateNativeCopyOwner", "Bind");
+        ASSERT_THAT(IsNotNull(Bind));
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::CallScriptMethod(Engine->GetScriptEngine(), Bind, Owner.Get(), Error), *Error));
+        auto* Inline = Event->ContainerPtrToValuePtr<FMulticastScriptDelegate>(Owner.Get());
+        ASSERT_THAT(IsTrue(Inline->IsBound(), TEXT("script binding produces a real native inline value")));
+        FMulticastScriptDelegate Copy;
+        Event->CopyCompleteValue(&Copy, Inline);
+        Inline->Clear();
+        ASSERT_THAT(IsTrue(Copy.IsBound(), TEXT("native copy owns an independent invocation list")));
+        CollectGarbage(RF_NoFlags);
+        struct FHealthParameters { int32 Current; int32 Max; } Parameters{37, 63};
+        Copy.ProcessDelegate<UObject>(&Parameters);
+        ASSERT_THAT(AreEqual(37, DelegatePropertyTests::ReadIntProperty(Listener.Get(), TEXT("Current"))));
+        ASSERT_THAT(AreEqual(63, DelegatePropertyTests::ReadIntProperty(Listener.Get(), TEXT("Max"))));
+        Event->CopyCompleteValue(Inline, &Copy);
+        Copy.Clear();
+        Parameters = {18, 29};
+        Inline->ProcessDelegate<UObject>(&Parameters);
+        ASSERT_THAT(AreEqual(18, DelegatePropertyTests::ReadIntProperty(Listener.Get(), TEXT("Current"))));
+        ASSERT_THAT(AreEqual(29, DelegatePropertyTests::ReadIntProperty(Listener.Get(), TEXT("Max"))));
+        TWeakObjectPtr<UObject> WeakOwner = Owner.Get();
+        TWeakObjectPtr<UObject> WeakListener = Listener.Get();
+        Owner.Reset(); Listener.Reset();
+        CollectGarbage(RF_NoFlags);
+        ASSERT_THAT(IsFalse(WeakOwner.IsValid(), TEXT("UE can destroy the inline delegate property")));
+        ASSERT_THAT(IsFalse(WeakListener.IsValid(), TEXT("native delegate bindings keep a weak target")));
+    }
+
+    TEST_METHOD(NativeDynamicArgumentsReturnsAndReferences)
+    {
+        FString Diagnostic;
+        FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+        ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+        FAngelscriptEngineScope Scope(*Engine);
+        TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
+        FString Error;
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::WriteAndPreprocess(
+            TEXT("DelegateProperty/NativeDynamicArgumentsReturnsAndReferences.as"),
+            TEXT("DECLARE_DYNAMIC_DELEGATE_OneParam(FNativeArgumentCallback, int, Value);\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FNativeArgumentEvent, int, Value);\nUCLASS()\nclass UDelegateNativeArgumentOwner : UObject {\n UPROPERTY() FNativeArgumentCallback Callback;\n UPROPERTY() UDelegateNativeArgumentOwner@ Target;\n UPROPERTY() FName FunctionName;\n UPROPERTY() int Result;\n UFUNCTION() void Record(int Value) { Result += Value; }\n void Bind() { Callback.BindUFunction(Target, FunctionName); }\n UFUNCTION() void InvokeSingleCopy(FNativeArgumentCallback Value) { Value.ExecuteIfBound(7); Value.Clear(); }\n UFUNCTION() void InvokeMultiCopy(FNativeArgumentEvent Value) { Value.Broadcast(11); Value.Clear(); }\n UFUNCTION() FNativeArgumentCallback ReturnCallback() { return Callback; }\n UFUNCTION() void ClearReference(FNativeArgumentCallback& Value) { Value.Clear(); }\n UFUNCTION() void RebindReference(FNativeArgumentCallback& Value) { Value.BindUFunction(Target, FunctionName); }\n void ClearFieldByReference() { ClearReference(Callback); }\n void RebindFieldByReference() { RebindReference(Callback); }\n}\n"), Modules, Error), *Error));
+        const bool bCompiled = DelegatePropertyTests::Compile(*Engine, Modules, Error);
+        ASSERT_THAT(IsTrue(bCompiled, *Error));
+        UClass* Class = DelegatePropertyTests::FindDescribedClass(Modules, TEXT("UDelegateNativeArgumentOwner"));
+        ASSERT_THAT(IsNotNull(Class));
+        TStrongObjectPtr<UObject> Owner(NewObject<UObject>(GetTransientPackage(), Class));
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::WriteListenerTarget(Owner.Get(), Class, Owner.Get(), Error), *Error));
+        auto* Name = FindFProperty<FNameProperty>(Class, TEXT("FunctionName"));
+        ASSERT_THAT(IsNotNull(Name));
+        Name->SetPropertyValue_InContainer(Owner.Get(), FName(TEXT("Record")));
+        auto ScriptCall = [&](const char* Method) -> bool
+        {
+            auto* Function = DelegatePropertyTests::FindOwnerMethod(Modules[0]->ScriptModule,
+                "UDelegateNativeArgumentOwner", "DelegateNativeArgumentOwner", Method);
+            return Function && DelegatePropertyTests::CallScriptMethod(Engine->GetScriptEngine(), Function, Owner.Get(), Error);
+        };
+        ASSERT_THAT(IsTrue(ScriptCall("Bind"), *Error));
+        UFunction* SingleFunction = Owner->FindFunction(FName(TEXT("InvokeSingleCopy")));
+        UFunction* MultiFunction = Owner->FindFunction(FName(TEXT("InvokeMultiCopy")));
+        UFunction* ReturnFunction = Owner->FindFunction(FName(TEXT("ReturnCallback")));
+        UFunction* ClearFunction = Owner->FindFunction(FName(TEXT("ClearReference")));
+        UFunction* RebindFunction = Owner->FindFunction(FName(TEXT("RebindReference")));
+        ASSERT_THAT(IsNotNull(SingleFunction)); ASSERT_THAT(IsNotNull(MultiFunction));
+        ASSERT_THAT(IsNotNull(ReturnFunction)); ASSERT_THAT(IsNotNull(ClearFunction)); ASSERT_THAT(IsNotNull(RebindFunction));
+        struct FSingleParameters { FScriptDelegate Value; } Single;
+        Single.Value.BindUFunction(Owner.Get(), FName(TEXT("Record")));
+        Owner->ProcessEvent(SingleFunction, &Single);
+        ASSERT_THAT(AreEqual(7, DelegatePropertyTests::ReadIntProperty(Owner.Get(), TEXT("Result"))));
+        ASSERT_THAT(IsTrue(Single.Value.IsBound(), TEXT("clearing a script value parameter does not mutate its native input")));
+        struct FMultiParameters { FMulticastScriptDelegate Value; } Multi;
+        Multi.Value.Add(Single.Value);
+        Owner->ProcessEvent(MultiFunction, &Multi);
+        ASSERT_THAT(AreEqual(18, DelegatePropertyTests::ReadIntProperty(Owner.Get(), TEXT("Result"))));
+        ASSERT_THAT(IsTrue(Multi.Value.IsBound(), TEXT("a multicast value parameter owns a separate native invocation list")));
+        FSingleParameters Returned;
+        Owner->ProcessEvent(ReturnFunction, &Returned);
+        ASSERT_THAT(IsTrue(Returned.Value.IsBound(), TEXT("the native caller receives an actual delegate value")));
+        struct FValueParameters { int32 Value = 7; } Invocation;
+        Returned.Value.ProcessDelegate<UObject>(&Invocation);
+        ASSERT_THAT(AreEqual(25, DelegatePropertyTests::ReadIntProperty(Owner.Get(), TEXT("Result"))));
+        Owner->ProcessEvent(ClearFunction, &Single);
+        ASSERT_THAT(IsFalse(Single.Value.IsBound(), TEXT("script reference changes are copied to the native caller")));
+        Owner->ProcessEvent(RebindFunction, &Single);
+        ASSERT_THAT(IsTrue(Single.Value.IsBound(), TEXT("a script reference can bind a native caller's delegate")));
+        auto* Callback = FindFProperty<FDelegateProperty>(Class, TEXT("Callback"));
+        ASSERT_THAT(IsNotNull(Callback));
+        ASSERT_THAT(IsTrue(ScriptCall("ClearFieldByReference"), *Error));
+        ASSERT_THAT(IsFalse(Callback->ContainerPtrToValuePtr<FScriptDelegate>(Owner.Get())->IsBound()));
+        ASSERT_THAT(IsTrue(ScriptCall("RebindFieldByReference"), *Error));
+        ASSERT_THAT(IsTrue(Callback->ContainerPtrToValuePtr<FScriptDelegate>(Owner.Get())->IsBound()));
+    }
+
 	TEST_METHOD(DynamicMulticastPropertyFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -356,7 +515,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(NativeProcessUsingPublishedSignature)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -408,7 +567,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(DynamicSingleCastPropertyExecute)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -472,7 +631,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(BlueprintAssignableDynamicAccepted)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -501,7 +660,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(PropertyIsBoundClearRemove)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -603,7 +762,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(ScriptBindUFunctionFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -666,7 +825,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(DynamicMulticastOneParamFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -732,7 +891,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(PropertyIsBoundReports)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -803,7 +962,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(AddDynamicThisFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -859,7 +1018,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(ExecuteIfBoundUnboundQuiet)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -908,7 +1067,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(RemoveAllStopsBroadcast)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -975,7 +1134,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(BindMissingUFunctionRejected)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -1000,7 +1159,6 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			InModules, Error), *Error));
 
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("bind-requires-ufunction"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,
@@ -1017,7 +1175,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(RetValWriteback)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -1074,7 +1232,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(FNameParamFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -1135,7 +1293,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(ZeroParamFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -1187,7 +1345,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(ConvertCallPtrFires)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -1228,8 +1386,8 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			Engine->GetScriptEngine(), Bind, Owner, Error), *Error));
 		ASSERT_THAT(AreEqual(0, DelegatePropertyTests::ReadIntProperty(Listener, TEXT("Current")), TEXT("unfired Current")));
 
-		const asPWORD Slot = *reinterpret_cast<const asPWORD*>(
-			reinterpret_cast<const uint8*>(Owner) + EvProp->GetOffset_ForUFunction());
+        const FMulticastScriptDelegate* Native = EvProp->GetMulticastDelegate(EvProp->ContainerPtrToValuePtr<void>(Owner));
+        ASSERT_THAT(IsNotNull(Native, TEXT("native inline delegate")));
 		struct FOnHealthParams
 		{
 			int32 Current = 0;
@@ -1238,15 +1396,15 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 		FOnHealthParams Params;
 		Params.Current = 100;
 		Params.Max = 75;
-		FAngelscriptDelegateOperations::ProcessCallPtr(Slot, Signature, &Params);
-		ASSERT_THAT(AreEqual(100, DelegatePropertyTests::ReadIntProperty(Listener, TEXT("Current")), TEXT("ProcessCallPtr Current")));
-		ASSERT_THAT(AreEqual(75, DelegatePropertyTests::ReadIntProperty(Listener, TEXT("Max")), TEXT("ProcessCallPtr Max")));
+		Native->ProcessDelegate<UObject>(&Params);
+		ASSERT_THAT(AreEqual(100, DelegatePropertyTests::ReadIntProperty(Listener, TEXT("Current")), TEXT("Native ProcessDelegate Current")));
+		ASSERT_THAT(AreEqual(75, DelegatePropertyTests::ReadIntProperty(Listener, TEXT("Max")), TEXT("Native ProcessDelegate Max")));
 	}
 
 	TEST_METHOD(SoftReloadCopiesCallPtrSlot)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePropertyTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 

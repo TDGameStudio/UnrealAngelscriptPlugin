@@ -1,6 +1,8 @@
 #pragma once
 #include "as_bytecode_image_builder.h"
 #include "as_objecttype.h"
+#include "as_typeinfo.h"
+#include "as_definitions.h"
 #include "as_scriptfunction.h"
 #include "frontend/AST/as_decl.h"
 #include "frontend/AST/as_expr.h"
@@ -24,6 +26,7 @@ struct asSByteCodeEmitFrame
 	asUINT MaxFrameDWords = 64;
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
+	TMap<const asCMemberExpr*, int32> CallableMemberAddresses;
 	TSet<int32> PointerValueLocals;
 	TMap<int32, asUINT> ConstructionSites;
 	TMap<asSStableKey, asCScriptFunction*> Functions;
@@ -61,6 +64,25 @@ bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Ty
 bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Destination, int32 Source, bool bConstruct = false);
 bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt);
 asCObjectType* asEmitFindObjectType(asSByteCodeEmitFrame& Frame, asCType* Type);
+inline asCCallableType* asEmitNativeCallableType(asSByteCodeEmitFrame& Frame, asCType* Type)
+{
+    const auto* Nominal = dyn_cast<asCNominalType>(Type);
+    if (!Nominal) return nullptr;
+    asCTypeInfo* Info = Frame.TypeInfos.FindRef(Nominal->GetDeclarationIdentity());
+    if (!Info && Frame.Session && Frame.Session->GetFrozenDefinitions())
+        Info = Frame.Session->GetFrozenDefinitions()->FindType(Nominal->GetDeclarationIdentity());
+    asCCallableType* Callable = CastToCallableType(Info);
+    return Callable && Callable->GetStorageKind() != asECallableStorage::Compact ? Callable : nullptr;
+}
+inline bool asEmitNativeCallableStorage(asSByteCodeEmitFrame& Frame, asCCallableType& Type, int32 Local, asEBCInstr Opcode)
+{
+    asUINT Slot = 0;
+    if (Frame.Builder->AddTypeRequirement(Type, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+    asSByteCodeOperand Ops[2]; Ops[0].Kind = asEByteCodeOperandKind::Local; Ops[0].Immediate = Local;
+    Ops[1].Kind = asEByteCodeOperandKind::TypeSlot; Ops[1].Slot = Slot;
+    return Frame.Builder->Emit(Opcode, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
+}
+
 inline const asCCallableTypeDecl* asEmitCallableDecl(asSByteCodeEmitFrame& Frame, asCType* Type)
 {
 	if (!Type || !Frame.Session) return nullptr;

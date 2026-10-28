@@ -39,6 +39,7 @@
 #define AS_TYPEINFO_H
 
 #include "as_config.h"
+#include "as_callable_storage.h"
 #include "as_string.h"
 #include "as_atomic.h"
 #include "as_datatype.h"
@@ -284,6 +285,9 @@ public:
 	~asCCallableType();
 
 	asIScriptFunction *GetCallableSignature() const;
+	asECallableStorage GetStorageKind() const { return nativeStorage; }
+	asUINT GetNativeStorageSize() const { return nativeSize; }
+	asUINT GetNativeStorageAlignment() const { return nativeAlignment; }
 	asITypeInfo       *GetParentType() const;
 
 	void DestroyInternal();
@@ -292,6 +296,8 @@ public:
 
 protected:
 	friend class asCDefinitions;
+	asECallableStorage nativeStorage = asECallableStorage::Compact;
+	asUINT nativeSize = 0, nativeAlignment = 0;
 	asCCallableType(asCDefinitions& owner, const asSStableKey& key, asCScriptFunction* func);
 	asCCallableType() : asCTypeInfo(), callableSignature(0), parentClass(0) {}
 };

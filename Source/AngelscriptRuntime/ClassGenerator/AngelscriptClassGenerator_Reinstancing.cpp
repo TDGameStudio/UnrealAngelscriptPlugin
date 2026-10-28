@@ -55,11 +55,35 @@ void FAngelscriptClassGenerator::DestructScriptObject(class asCScriptObject* Scr
 	if (NewObjectType == nullptr)
 		return;
 
+    // The SDK destructor owns script members. Reflected dynamic callable cells
+    // are actual UE values and need their native lifetime ended before clearing.
+    if (ObjectTypeToDestruct)
+        for (asUINT Index = 0; Index < ObjectTypeToDestruct->properties.GetLength(); ++Index)
+        {
+            const auto* Property = ObjectTypeToDestruct->properties[Index];
+            const auto* Callable = CastToCallableType(Property->type.GetTypeInfo());
+            if (!Callable || Property->type.IsReference() || Property->type.IsObjectHandle()) continue;
+            void* Address = reinterpret_cast<uint8*>(ScriptObject) + Property->byteOffset;
+            if (Callable->GetStorageKind() == asECallableStorage::NativeSingle)
+                static_cast<FScriptDelegate*>(Address)->~FScriptDelegate();
+            else if (Callable->GetStorageKind() == asECallableStorage::NativeMulticast)
+                static_cast<FMulticastScriptDelegate*>(Address)->~FMulticastScriptDelegate();
+        }
+
 	// Zero out the memory used for the script object, we don't want to have trash data in here still
 	UObject* Object = FAngelscriptEngine::AngelscriptToUObject(ScriptObject);
 	UASClass* ASClass = UASClass::GetFirstASClass(Object);
 	FMemory::Memzero((void*)((SIZE_T)Object + ASClass->ScriptPropertyOffset),
 		ASClass->GetPropertiesSize() - ASClass->ScriptPropertyOffset);
+    for (asUINT Index = 0; Index < NewObjectType->properties.GetLength(); ++Index)
+    {
+        const auto* Property = NewObjectType->properties[Index];
+        const auto* Callable = CastToCallableType(Property->type.GetTypeInfo());
+        if (!Callable || Property->type.IsReference() || Property->type.IsObjectHandle()) continue;
+        void* Address = reinterpret_cast<uint8*>(ScriptObject) + Property->byteOffset;
+        if (Callable->GetStorageKind() == asECallableStorage::NativeSingle) new(Address) FScriptDelegate();
+        else if (Callable->GetStorageKind() == asECallableStorage::NativeMulticast) new(Address) FMulticastScriptDelegate();
+    }
 }
 
 void FAngelscriptClassGenerator::ReinitializeScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToConstruct)

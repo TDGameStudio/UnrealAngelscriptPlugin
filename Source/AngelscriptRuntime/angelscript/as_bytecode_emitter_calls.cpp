@@ -18,6 +18,8 @@ namespace
 		return Frame.Builder->Emit(Opcode, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
 
+	int32 ParameterSlot(asCScriptFunction& Function, const FString& Name);
+
 	bool EmitWriteCallableField(asSByteCodeEmitFrame& Frame, asCExpr* Base, int32 HandlerLocal)
 	{
 		asCExpr* Unwrapped = Base;
@@ -26,7 +28,31 @@ namespace
 			Unwrapped = Paren->GetSubExpr();
 		}
 		auto* Field = dyn_cast<asCMemberExpr>(Unwrapped);
-		if (!Field) return true;
+        if (!Field)
+        {
+            auto* Ref = dyn_cast<asCDeclRefExpr>(Unwrapped);
+            auto* Var = Ref ? dyn_cast<asCVarDecl>(Ref->GetDecl()) : nullptr;
+            if (Var && Var->GetKind() == asEDeclKind::ParmVar && Var->GetResolvedQualType().IsReference())
+            {
+                int32 Slot = MAX_int32;
+                if (const int32* Found = Frame.Locals.Find(Var)) Slot = *Found;
+                else if (Frame.Function) Slot = ParameterSlot(*Frame.Function, Var->GetName());
+                if (Slot == MAX_int32 || !EmitLocal(Frame, asBC_PshVPtr, Slot)
+                    || Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+                return EmitLocal(Frame, asBC_WRTV8, HandlerLocal);
+            }
+            return true;
+        }
+        if (asCCallableType* Callable = asEmitNativeCallableType(Frame, Field->GetExpressionType()))
+        {
+            if (const int32* Address = Frame.CallableMemberAddresses.Find(Field))
+            {
+                if (!EmitLocal(Frame, asBC_PshVPtr, *Address)
+                    || Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+            }
+            else if (!asEmitMemberAddress(Frame, Field)) return false;
+            return asEmitNativeCallableStorage(Frame, *Callable, HandlerLocal, asBC_NativeCallableWrite);
+        }
 		if (!asEmitMemberAddress(Frame, Field)) return false;
 		return EmitLocal(Frame, asBC_WRTV8, HandlerLocal);
 	}
@@ -56,7 +82,7 @@ namespace
 			return false;
 		}
 		const asCDataType& Type = Target.parameterTypes[Index];
-		return Type.GetTypeInfo() != nullptr && !Type.IsEnumType() && !Type.IsObjectHandle();
+		return Type.GetTypeInfo() != nullptr && !Type.IsEnumType() && !Type.IsObjectHandle() && !Type.IsCallableType();
 	}
 
 	asEBCInstr ValueArgumentPush(const asCDataType& Type)
@@ -169,8 +195,10 @@ namespace
 			bPointerValue = true;
 			return true;
 		}
-		if (auto* Member = dyn_cast<asCMemberExpr>(Expr))
-		{
+        if (auto* Member = dyn_cast<asCMemberExpr>(Expr))
+        {
+            if (asEmitNativeCallableType(Frame, Member->GetExpressionType()))
+                return asEmitExpr(Frame, Member, OutLocal);
 			if (!asEmitMemberAddress(Frame, Member) || !StoreRegisterPointer(Frame, OutLocal))
 			{
 				return false;
@@ -370,7 +398,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 			{
 				int32 HandlerLocal = 0;
 				if (!asEmitExpr(Frame, Member->GetBase(), HandlerLocal)) return false;
-				if (!EmitLocal(Frame, asBC_CmpPtrNull, HandlerLocal)) return false;
+				if (!EmitLocal(Frame, asBC_CallableIsBound, HandlerLocal)) return false;
 				if (Frame.Builder->Emit(asBC_TNZ, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded)
 					return false;
 				OutLocal = static_cast<int32>(Frame.AllocLocal());
@@ -559,7 +587,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	asUINT SkipUnbound = 0;
 	if (Call->GetCallableOperation() == TEXT("ExecuteIfBound") && IndirectLocal != MAX_int32)
 	{
-		if (!EmitLocal(Frame, asBC_CmpPtrNull, IndirectLocal)) return false;
+		if (!EmitLocal(Frame, asBC_CallableIsBound, IndirectLocal)) return false;
 		SkipUnbound = Frame.Builder->NewLabel();
 		asSByteCodeOperand JumpSkip;
 		JumpSkip.Kind = asEByteCodeOperandKind::Label;
@@ -587,6 +615,21 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	TArray<uint8> ArgPointerValue;
 	ArgLocals.SetNum(Arguments.Num());
 	ArgPointerValue.SetNumZeroed(Arguments.Num());
+    auto WriteCallableReferences = [&]() -> bool
+    {
+        for (int32 Index = 0; Index < Arguments.Num(); ++Index)
+        {
+            if (!ParameterIsReference(*Target, Index)) continue;
+            auto* Member = dyn_cast<asCMemberExpr>(Unwrap(Arguments[Index]));
+            auto* Type = Member ? asEmitNativeCallableType(Frame, Member->GetExpressionType()) : nullptr;
+            if (!Type) continue;
+            const int32* Address = Frame.CallableMemberAddresses.Find(Member);
+            if (!Address || !EmitLocal(Frame, asBC_PshVPtr, *Address)
+                || Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
+                || !asEmitNativeCallableStorage(Frame, *Type, ArgLocals[Index], asBC_NativeCallableWrite)) return false;
+        }
+        return true;
+    };
 	TArray<int32> OwnedArguments;
 	for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
 	{
@@ -603,6 +646,15 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		if (!ParameterIsReference(*Target, Index) && Index < static_cast<int32>(Target->parameterTypes.GetLength()))
 		{
 			const auto& Parameter = Target->parameterTypes[Index];
+            if (Parameter.IsCallableType())
+            {
+                const int32 Copy = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+                asSByteCodeOperand Operands[2];
+                Operands[0].Kind = asEByteCodeOperandKind::Local; Operands[0].Immediate = Copy;
+                Operands[1].Kind = asEByteCodeOperandKind::Local; Operands[1].Immediate = ArgLocals[Index];
+                if (Frame.Builder->Emit(asBC_ClonePtr, MakeArrayView(Operands, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+                ArgLocals[Index] = Copy;
+            }
 			asCObjectType* Type = CastToObjectType(Parameter.GetTypeInfo());
 			if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Parameter.IsObjectHandle())
 			{
@@ -634,7 +686,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 				asCDataType ValueType = Target->parameterTypes[Index]; ValueType.MakeReference(false);
 				// Reference objects occupy a pointer cell even when their nominal type is not authored with @.
 				const bool bReferenceObject = ValueType.GetTypeInfo() && (ValueType.GetTypeInfo()->flags & asOBJ_REF);
-				const asUINT Width = bReferenceObject ? AS_PTR_SIZE : FMath::Max(1, (ValueType.GetSizeInMemoryBytes() + 3) / 4);
+				const asUINT Width = (bReferenceObject || ValueType.IsCallableType()) ? AS_PTR_SIZE : FMath::Max(1, (ValueType.GetSizeInMemoryBytes() + 3) / 4);
 				if (Width > 2) { Frame.FailureDetail = FString::Printf(TEXT("call-reference-width:%s:%u"), UTF8_TO_TCHAR(Target->GetName()), Width); return false; }
 				const int32 Copy = static_cast<int32>(Frame.AllocLocal(Width));
 				asSByteCodeOperand Ops[2];
@@ -688,10 +740,12 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	if (bReturnOnStack)
 	{
 		OutLocal = ReturnLocal;
+        if (!WriteCallableReferences()) return false;
 		return asEmitNoteLiveObject(Frame, ReturnLocal, ReturnType);
 	}
 	if (Target->returnType.GetTokenType() == ttVoid)
 	{
+        if (!WriteCallableReferences()) return false;
 		OutLocal = 0;
 		if (SkipUnbound != 0
 			&& Frame.Builder->BindLabel(SkipUnbound) != asEByteCodeImageStatus::Succeeded)
@@ -704,7 +758,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	OutLocal = static_cast<int32>(Frame.AllocLocal(ReturnWidth));
 	const asEBCInstr Receive = Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
 		: ReturnWidth >= 2 ? asBC_CpyRtoV8 : asBC_CpyRtoV4;
-	if (!EmitLocal(Frame, Receive, OutLocal)) return false;
+	if (!EmitLocal(Frame, Receive, OutLocal) || !WriteCallableReferences()) return false;
 	// References already contain the receiver/argument address, including primitive elements.
 	if (Target->returnType.IsReference()) Frame.PointerValueLocals.Add(OutLocal);
 	if (SkipUnbound != 0

@@ -1,5 +1,6 @@
 /* Maintained Unreal AngelScript fork — engine-independent frontend stages. */
 #pragma once
+#include "as_callable_storage.h"
 
 #include "frontend/Basic/as_diagnostics.h"
 #include "frontend/Compile/as_compilation_session.h"
@@ -30,6 +31,7 @@ class asCBuilderState;
 		TMap<FString, bool> PreprocessorFlags;
 		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext;
 		TArray<asCDefinitions*> Dependencies;
+		asSNativeCallableLayouts NativeCallableLayouts;
 	};
 
 	// An immutable observation of a completed attempt, not another AST or an

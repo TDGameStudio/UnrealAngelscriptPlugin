@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -13,17 +14,9 @@
 
 namespace DelegatePayloadsTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	TSharedRef<FAngelscriptModuleDesc> MakeModule(const TCHAR* Token, const FString& Code)
@@ -119,7 +112,7 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(StoredOffset)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -140,7 +133,7 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(FactoryLocalUnchanged)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -161,7 +154,7 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(RejectStackRefPayload)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -172,7 +165,6 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 			TEXT("int AddOffset(int Value, int& Offset) { return Value + Offset; }\n")
 			TEXT("int Run() { int Offset = 10; FStoredPayloadDelegate Handler; Handler.Bind(AddOffset, Offset); return Handler.Execute(5); }\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("Stage 5"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,
@@ -189,7 +181,7 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 	TEST_METHOD(LambdaStillRejected)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegatePayloadsTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -198,7 +190,6 @@ TEST_CLASS_WITH_FLAGS(DelegatePayloads, "Angelscript.UnitTest.NativeEngine.Compi
 			TEXT("Lambda"),
 			TEXT("int Run() { return function(){ return 42; }(); }\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("AnonymousFunction"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,

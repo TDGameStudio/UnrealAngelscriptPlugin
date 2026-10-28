@@ -1,4 +1,5 @@
 #include "AngelscriptEngine.h"
+#include "UObject/ScriptDelegates.h"
 #include "Misc/Guid.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptBindsInternal.h"
@@ -470,6 +471,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		asSBuilderOptions Options;
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
 		Options.TypeContext = TypeContext;
+		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
 		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
 		for (asCDefinitions* Set : AttachedScriptSets)
 		{

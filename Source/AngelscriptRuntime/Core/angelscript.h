@@ -2152,7 +2152,10 @@ enum asEBCInstr
 
 	asBC_RefCast        = 218,
 
-	asBC_MAXBYTECODE	= 218,
+	asBC_NativeCallableRead = 219,
+	asBC_NativeCallableWrite = 220,
+	asBC_CallableIsBound = 221,
+	asBC_MAXBYTECODE	= 221,
 
 	// Temporary tokens. Can't be output to the final program
 	asBC_VarDecl		= 251,
@@ -2468,9 +2471,9 @@ const asSBCInfo asBCInfo[256] =
 	asBCINFO(ClonePtr,	wW_rW_ARG,	0),
 
 	asBCINFO(RefCast, rW_DW_DW_ARG, 0),
-	asBCINFO_DUMMY(219),
-	asBCINFO_DUMMY(220),
-	asBCINFO_DUMMY(221),
+	asBCINFO(NativeCallableRead, wW_PTR_ARG, 0),
+	asBCINFO(NativeCallableWrite, rW_PTR_ARG, 0),
+	asBCINFO(CallableIsBound, rW_ARG, 0),
 	asBCINFO_DUMMY(222),
 	asBCINFO_DUMMY(223),
 	asBCINFO_DUMMY(224),

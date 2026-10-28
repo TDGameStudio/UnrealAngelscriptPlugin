@@ -750,6 +750,9 @@ int asCDataType::GetSizeInMemoryBytes() const
 
 int asCDataType::GetSizeOfVariableBytes() const
 {
+    const auto* Callable = CastToCallableType(typeInfo);
+    if (Callable && Callable->GetStorageKind() != asECallableStorage::Compact && !isReference && !isObjectHandle)
+        return GetSizeInMemoryBytes();
 	if (explicitFloatSpelling && (isReference || isObjectHandle || (typeInfo && (typeInfo->flags & asOBJ_REF))))
 		return metadataPointerByteSize;
 	if (typeInfo != nullptr && (typeInfo->flags & asOBJ_REF) != 0)

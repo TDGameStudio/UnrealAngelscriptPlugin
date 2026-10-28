@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -25,17 +26,9 @@
 
 namespace DelegateLifecycleTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	bool WriteAndPreprocess(
@@ -314,7 +307,7 @@ TEST_CLASS_WITH_FLAGS(DelegateLifecycle, "Angelscript.UnitTest.NativeEngine.Comp
 	TEST_METHOD(EditorBroadcastAfterLoad)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -342,7 +335,7 @@ TEST_CLASS_WITH_FLAGS(DelegateLifecycle, "Angelscript.UnitTest.NativeEngine.Comp
 	TEST_METHOD(IncompatibleReentryRejected)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -370,7 +363,7 @@ TEST_CLASS_WITH_FLAGS(DelegateLifecycle, "Angelscript.UnitTest.NativeEngine.Comp
 	TEST_METHOD(TeardownReleases)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateLifecycleTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		TDelegate<int32(int32)> Native;
 		{

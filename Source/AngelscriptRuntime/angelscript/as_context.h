@@ -50,6 +50,7 @@
 #include "AngelscriptEngine.h"
 
 BEGIN_AS_NAMESPACE
+class asCCallableType;
 
 class asCScriptFunction;
 class asCScriptEngine;
@@ -111,6 +112,11 @@ private:
 public:
 	int             Prepare(asIScriptFunction *func);
 	int             Unprepare();
+    asPWORD CreateNativeCallableValue(const asCCallableType* Type, const void* Source);
+    bool StoreNativeCallableValue(const asCCallableType* Type, void* Destination, asPWORD Value);
+    void ReleaseNativeCallableValues();
+    void CommitNativeCallableArguments();
+    asCArray<void*> m_nativeCallableValues;
 	int             Execute();
 	int             Abort();
 	int             Suspend();

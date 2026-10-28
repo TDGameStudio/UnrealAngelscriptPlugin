@@ -154,6 +154,19 @@ namespace
 			EmitDword(Code, static_cast<asDWORD>(Target->GetId()));
 			break;
 		}
+        case asBC_NativeCallableRead:
+        case asBC_NativeCallableWrite:
+        {
+            if (Instruction.Operands.Num() != 2) return asEByteCodeLinkStatus::InvalidArgument;
+            const asUINT Slot = Instruction.Operands[1].Slot;
+            if (Slot >= static_cast<asUINT>(Image.Requirements.Num())
+                || Image.Requirements[Slot].Role != asEByteCodeRequirementRole::Type) return asEByteCodeLinkStatus::InvalidArgument;
+            auto* Type = CastToCallableType(Engine.FindType(Image.Requirements[Slot].Key));
+            if (!Type || Type->GetStorageKind() == asECallableStorage::Compact) return asEByteCodeLinkStatus::MissingDeclaration;
+            reinterpret_cast<short*>(Words)[1] = static_cast<short>(Instruction.Operands[0].Immediate);
+            EmitDword(Code, Words[0]); EmitPointer(Code, reinterpret_cast<asPWORD>(Type));
+            break;
+        }
 		case asBC_RefCast:
 		{
 			if (Instruction.Operands.Num() != 3) return asEByteCodeLinkStatus::InvalidArgument;

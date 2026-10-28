@@ -2,6 +2,7 @@
 #pragma once
 
 #include "as_config.h"
+#include "as_callable_storage.h"
 #include "as_datatype.h"
 #include "as_typeinfo.h"
 #include "as_metadata_list_pattern.h"
@@ -231,6 +232,7 @@ public:
 	asEDefinitionResult SetAlias(asCTypedefType& Type, const asCDataType& Alias);
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
+	asEDefinitionResult SetCallableStorageLayout(asCCallableType& Type, asECallableStorage Kind, asUINT Size, asUINT Alignment);
 	using asFNativeTemplateFactory = bool (*)(asCDefinitions&, asCObjectType&);
 	using asFNativeTemplateDeclarations = bool (*)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
 	asEDefinitionResult SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory,

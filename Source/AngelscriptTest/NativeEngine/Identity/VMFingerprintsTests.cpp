@@ -160,7 +160,8 @@ private:
 	static TArray<uint8> IndependentPointLayout()
 	{
 		AS_NAMESPACE_QUALIFIER asCCanonicalEncoding Encoding(AS_NAMESPACE_QUALIFIER asECanonicalIdentityDomain::Layout);
-		Encoding.WriteUInt16(1);
+		// Version 2 distinguishes native dynamic callable cells from compact VM values.
+		Encoding.WriteUInt16(2);
 		Encoding.WriteUInt8(static_cast<uint8>(sizeof(void*)));
 		Encoding.WriteUInt8(1);
 		Encoding.WriteUInt8(1);

@@ -337,8 +337,9 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 		static bool IsScriptCallPtrProperty(const FAngelscriptTypeUsage& Usage)
 		{
 			const FProperty* Property = Usage.UnrealProperty;
-			return Property != nullptr
-				&& (Property->IsA<FDelegateProperty>() || Property->IsA<FMulticastDelegateProperty>());
+            const auto* Callable = CastToCallableType(static_cast<asCTypeInfo*>(Usage.ScriptClass));
+            return Property && Callable && Callable->GetStorageKind() == asECallableStorage::Compact
+                && (Property->IsA<FDelegateProperty>() || Property->IsA<FMulticastDelegateProperty>());
 		}
 
 		virtual bool CanCopy(const FAngelscriptTypeUsage& Usage) const override { return true; }
@@ -492,6 +493,12 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 
 		void Append(TArray<FLocalProperty>& Properties, const FString& Name, int Offset, const FAngelscriptTypeUsage& Type)
 		{
+            // Script and reflected lookup can describe the same cell. Saving it
+            // twice would construct and destroy one temporary native value twice.
+            const FString QualifiedName = NamePrefix + Name;
+            const int AbsoluteOffset = Offset + BaseOffset;
+            for (const FLocalProperty& Existing : Properties)
+                if (Existing.Name == QualifiedName && Existing.Offset == AbsoluteOffset) return;
 			if (UStruct* InnerStruct = Type.Type->GetUnrealStruct(Type))
 			{
 				UScriptStruct* ScriptStruct = Cast<UScriptStruct>(InnerStruct);
@@ -532,16 +539,14 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 					auto PropertyType = FAngelscriptTypeUsage::FromProperty(ScriptType, i);
 					if (PropertyType.IsValid())
 					{
-						const int32 ValueSize = PropertyType.GetValueSize();
-						if (PropertyType.CanCreateProperty()
-							&& (ValueSize == sizeof(FScriptDelegate) || ValueSize == sizeof(FMulticastScriptDelegate)))
-						{
-							PropertyType.Type = GetCallPtrSlotType();
-							if (UStruct* Owner = UnrealStruct)
-							{
-								PropertyType.UnrealProperty = Owner->FindPropertyByName(FName(ANSI_TO_TCHAR(Name)));
-							}
-						}
+                        FProperty* Property = UnrealStruct ? UnrealStruct->FindPropertyByName(FName(ANSI_TO_TCHAR(Name))) : nullptr;
+                        if (Property && (Property->IsA<FDelegateProperty>() || Property->IsA<FMulticastDelegateProperty>()))
+                        {
+                            const auto* Callable = CastToCallableType(static_cast<asCTypeInfo*>(PropertyType.ScriptClass));
+                            PropertyType.Type = Callable && Callable->GetStorageKind() == asECallableStorage::Compact
+                                ? GetCallPtrSlotType() : GetRawUnrealPropertyType();
+                            PropertyType.UnrealProperty = Property;
+                        }
 						Append(Properties, ANSI_TO_TCHAR(Name), PropertyOffset, PropertyType);
 					}
 				}

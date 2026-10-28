@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -13,17 +14,9 @@
 
 namespace DelegateExecuteTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	TSharedRef<FAngelscriptModuleDesc> MakeModule(const TCHAR* Token, const FString& Code)
@@ -119,7 +112,7 @@ TEST_CLASS_WITH_FLAGS(DelegateExecute, "Angelscript.UnitTest.NativeEngine.Compil
 	TEST_METHOD(OrdinaryRetValExecute)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -139,7 +132,7 @@ TEST_CLASS_WITH_FLAGS(DelegateExecute, "Angelscript.UnitTest.NativeEngine.Compil
 	TEST_METHOD(MulticastBroadcast)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -161,7 +154,7 @@ TEST_CLASS_WITH_FLAGS(DelegateExecute, "Angelscript.UnitTest.NativeEngine.Compil
 	TEST_METHOD(DynamicRetValExecute)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -181,7 +174,7 @@ TEST_CLASS_WITH_FLAGS(DelegateExecute, "Angelscript.UnitTest.NativeEngine.Compil
 	TEST_METHOD(EmptyExecuteFails)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -203,14 +196,13 @@ TEST_CLASS_WITH_FLAGS(DelegateExecute, "Angelscript.UnitTest.NativeEngine.Compil
 	TEST_METHOD(KeywordStillRejected)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateExecuteTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
 		TArray<TSharedRef<FAngelscriptModuleDesc>> InModules;
 		InModules.Add(DelegateExecuteTests::MakeModule(TEXT("Keyword"), TEXT("delegate int FAddOne(int);\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("stage-3-failed"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,

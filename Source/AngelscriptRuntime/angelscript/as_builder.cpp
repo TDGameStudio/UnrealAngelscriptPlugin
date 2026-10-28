@@ -784,7 +784,7 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 				Error = TEXT("definition-set-dependency-must-be-immutable");
 				break;
 			}
-			auto Result = Consumer.Consume(*State.Session, External);
+			auto Result = Consumer.Consume(*State.Session, External, State.Options.NativeCallableLayouts);
 			Success = Result.Succeeded();
 			if (Success)
 			{

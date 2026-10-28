@@ -1170,6 +1170,19 @@ asEDefinitionResult asCDefinitions::AddChildCallableType(asCObjectType& Type, as
 	return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::SetCallableStorageLayout(asCCallableType& Type, asECallableStorage Kind, asUINT Size, asUINT Alignment)
+{
+    if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+    if (!Owns(&Type)) return asEDefinitionResult::ForeignOwner;
+    if (Kind == asECallableStorage::Compact || Size == 0 || Alignment == 0
+        || (Alignment & (Alignment - 1)) != 0 || (Size % Alignment) != 0)
+        return asEDefinitionResult::InvalidArgument;
+    Type.nativeStorage = Kind;
+    Type.nativeSize = Size;
+    Type.nativeAlignment = Alignment;
+    return asEDefinitionResult::Succeeded;
+}
+
 asEDefinitionResult asCDefinitions::SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
@@ -1472,6 +1485,9 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 	{
 		Result = ValidateDataType(Type, true);
 		if (Result != asEDefinitionResult::Succeeded) return false;
+        const auto* Callable = CastToCallableType(Type.GetTypeInfo());
+        if (Callable && Callable->GetStorageKind() != asECallableStorage::Compact && !Type.IsReference() && !Type.IsObjectHandle())
+            return TypeLayout(Type.GetTypeInfo(), Out);
 		if (Type.IsReference() || Type.IsObjectHandle() || (Type.GetTypeInfo() && (Type.GetTypeInfo()->flags & asOBJ_REF)))
 		{
 			Out = {Options.PointerByteSize, Options.PointerByteSize}; return true;
@@ -1506,7 +1522,12 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 			if (!DataLayout(Alias->aliasForType, Out)) return false;
 		}
 		else if (CastToEnumType(Type)) Out = {4, 4};
-		else if (CastToCallableType(Type)) Out = {Options.PointerByteSize, Options.PointerByteSize};
+		else if (asCCallableType* Callable = CastToCallableType(Type))
+        {
+            Out = Callable->GetStorageKind() == asECallableStorage::Compact
+                ? FLayout{Options.PointerByteSize, Options.PointerByteSize}
+                : FLayout{Callable->GetNativeStorageSize(), Callable->GetNativeStorageAlignment()};
+        }
 		else if (asCObjectType* Object = CastToObjectType(Type))
 		{
 			Out = {};
@@ -2081,11 +2102,13 @@ struct asSMetadataFingerprintEncoder
 			Visiting.Add(&Type);
 		}
 		asCCanonicalEncoding Encoding(asECanonicalIdentityDomain::Layout);
-		Encoding.WriteUInt16(1);
+		Encoding.WriteUInt16(2);
 		Encoding.WriteUInt8(static_cast<uint8>(Set.Options.PointerByteSize));
 		Encoding.WriteUInt8(1);
 		Encoding.WriteUInt8(Set.Options.FloatIsFloat64 ? 1 : 0);
 		Encoding.WriteUInt8(StorageCategory(Type));
+		if (auto* Callable = CastToCallableType(const_cast<asCTypeInfo*>(&Type)))
+			Encoding.WriteUInt8(static_cast<asBYTE>(Callable->GetStorageKind()));
 		if (Type.size < 0 || Type.alignment <= 0)
 		{
 			if (bValueObject)

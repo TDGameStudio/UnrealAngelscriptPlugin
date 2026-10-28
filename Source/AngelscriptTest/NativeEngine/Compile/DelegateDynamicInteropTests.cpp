@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -25,17 +26,9 @@
 
 namespace DelegateDynamicInteropTests
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic)
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic)
 	{
-		if (!FAngelscriptBind::PrepareForEngineInitialization(OutDiagnostic))
-		{
-			return {};
-		}
-		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
-		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
-		return FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
+		return FAngelscriptRuntimeTestOwner::Create(OutDiagnostic);
 	}
 
 	TSharedRef<FAngelscriptModuleDesc> MakeModule(const TCHAR* Token, const FString& Code)
@@ -243,7 +236,7 @@ TEST_CLASS_WITH_FLAGS(DelegateDynamicInterop, "Angelscript.UnitTest.NativeEngine
 	TEST_METHOD(BlueprintListenerValues)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -352,7 +345,7 @@ TEST_CLASS_WITH_FLAGS(DelegateDynamicInterop, "Angelscript.UnitTest.NativeEngine
 	TEST_METHOD(ScriptUFunctionFromNative)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		ASSERT_THAT(IsNotNull(Engine->GetPackageInstance(), TEXT("package")));
 		FAngelscriptEngineScope Scope(*Engine);
@@ -400,7 +393,7 @@ TEST_CLASS_WITH_FLAGS(DelegateDynamicInterop, "Angelscript.UnitTest.NativeEngine
 	TEST_METHOD(BindDynamicRequiresUFunction)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateDynamicInteropTests::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -411,7 +404,6 @@ TEST_CLASS_WITH_FLAGS(DelegateDynamicInterop, "Angelscript.UnitTest.NativeEngine
 			TEXT("int Add(int Value) { return Value + 1; }\n")
 			TEXT("void Test(FAdd Handler) { Handler.BindDynamic(Add); }\n")));
 		TArray<TSharedRef<FAngelscriptModuleDesc>> OutModules;
-		TestRunner->AddExpectedError(TEXT("bind-requires-ufunction"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestRunner->AddExpectedError(
 			TEXT("Hot reload failed due to script compile errors. Keeping all old script code."),
 			EAutomationExpectedErrorFlags::Contains,

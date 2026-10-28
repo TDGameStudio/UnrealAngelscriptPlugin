@@ -140,6 +140,12 @@ bool FScriptDelegateType::CanBeReturned(const FAngelscriptTypeUsage& Usage) cons
 
 void FScriptDelegateType::GetReturnValue(const FAngelscriptTypeUsage& Usage, class asIScriptContext* Context, void* Destination) const
 {
+    auto* Type = CastToCallableType(static_cast<asCTypeInfo*>(Usage.ScriptClass));
+    if (Type && Type->GetStorageKind() != asECallableStorage::Compact)
+    {
+        static_cast<asCContext*>(Context)->StoreNativeCallableValue(Type, Destination, Context->GetReturnQWord());
+        return;
+    }
 	void* ReturnedObject = Context->GetReturnObject();
 	if (ReturnedObject == nullptr)
 		return;
@@ -414,6 +420,12 @@ bool FMulticastScriptDelegateType::CanBeReturned(const FAngelscriptTypeUsage& Us
 
 void FMulticastScriptDelegateType::GetReturnValue(const FAngelscriptTypeUsage& Usage, class asIScriptContext* Context, void* Destination) const
 {
+    auto* Type = CastToCallableType(static_cast<asCTypeInfo*>(Usage.ScriptClass));
+    if (Type && Type->GetStorageKind() != asECallableStorage::Compact)
+    {
+        static_cast<asCContext*>(Context)->StoreNativeCallableValue(Type, Destination, Context->GetReturnQWord());
+        return;
+    }
 	void* ReturnedObject = Context->GetReturnObject();
 	if (ReturnedObject == nullptr)
 		return;

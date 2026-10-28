@@ -1,10 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "AngelscriptEngine.h"
 
 class asIScriptEngine;
 class asIScriptFunction;
+
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
 struct FDelegateNativeOwner
 {
@@ -14,7 +17,7 @@ struct FDelegateNativeOwner
 
 namespace DelegateNativeFixtures
 {
-	TUniquePtr<FAngelscriptEngine> MakeHostEngine(FString& OutDiagnostic);
+	FAngelscriptRuntimeTestOwner MakeHostEngine(FString& OutDiagnostic);
 	TSharedRef<FAngelscriptModuleDesc> MakeModule(const TCHAR* Token, const FString& Code);
 	asIScriptFunction* FindGlobal(asIScriptEngine* Engine, const char* Name);
 	bool Compile(
@@ -37,3 +40,5 @@ namespace DelegateNativeFixtures
 		FString& OutError,
 		int32* ObservedValue);
 }
+
+#endif

@@ -1,3 +1,4 @@
+#include "Framework/RuntimeCompilationTestOwner.h"
 #include "CQTest.h"
 #include "AngelscriptEngine.h"
 #include "NativeEngine/Compile/DelegateNativeFixtures.h"
@@ -10,7 +11,7 @@ TEST_CLASS_WITH_FLAGS(DelegateNativeInterop, "Angelscript.UnitTest.NativeEngine.
 	TEST_METHOD(NativeRetainedCallback)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -32,7 +33,7 @@ TEST_CLASS_WITH_FLAGS(DelegateNativeInterop, "Angelscript.UnitTest.NativeEngine.
 	TEST_METHOD(SignatureMismatch)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 
@@ -54,7 +55,7 @@ TEST_CLASS_WITH_FLAGS(DelegateNativeInterop, "Angelscript.UnitTest.NativeEngine.
 	TEST_METHOD(NativeMulticastRemove)
 	{
 		FString Diagnostic;
-		TUniquePtr<FAngelscriptEngine> Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
+		FAngelscriptRuntimeTestOwner Engine = DelegateNativeFixtures::MakeHostEngine(Diagnostic);
 		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
 		FAngelscriptEngineScope Scope(*Engine);
 

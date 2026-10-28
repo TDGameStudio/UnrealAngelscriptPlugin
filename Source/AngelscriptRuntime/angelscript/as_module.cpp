@@ -3912,6 +3912,9 @@ void asCModule::UpdateReferencesInScriptBytecode(const asModuleReferenceUpdateMa
 			UpdateReferenceInDataType(UpdateMap, scriptData->variables[n]->type, false);
 		}
 
+        for (auto& Signature : scriptData->IndirectCallSignatures)
+            UpdateReferenceInFunctionPointer(UpdateMap, Signature.Value, false);
+
 		// Go through the byte code and replace references to all resources used by the function
 		asCArray<asDWORD>& bc = scriptData->byteCode;
 		for( asUINT n = 0; n < bc.GetLength(); n += asBCTypeSize[asBCInfo[*(asBYTE*)&bc[n]].type] )
@@ -3962,6 +3965,8 @@ void asCModule::UpdateReferencesInScriptBytecode(const asModuleReferenceUpdateMa
 				UpdateReferenceInTypeInfo(UpdateMap, (asCTypeInfo*&)asBC_PTRARG(&bc[n]), true);
 			break;
 
+            case asBC_NativeCallableRead:
+            case asBC_NativeCallableWrite:
 			case asBC_CopyScript:
 			case asBC_FinConstruct:
 				UpdateReferenceInTypeInfo(UpdateMap, (asCTypeInfo*&)asBC_PTRARG(&bc[n]), false);
