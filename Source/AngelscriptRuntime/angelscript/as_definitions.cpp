@@ -1210,7 +1210,8 @@ asEDefinitionResult asCDefinitions::RetainNativeResource(TSharedPtr<void, ESPMod
 }
 
 asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
-	TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out) const
+	TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out,
+	TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> CompilationContext) const
 {
 	Out = {};
 	asFNativeTemplateFactory Factory = nullptr;
@@ -1221,7 +1222,14 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 		if (!Found) return asEDefinitionResult::InvalidArgument;
 		Factory = *Found;
 	}
-	// This is a process cache of weak graph leases, separate from frozen semantic data.
+	if (!CompilationContext) CompilationContext = IdentityContext;
+	if (!CompilationContext->GetIdentityRegistry().IsBasedOn(IdentityContext->GetIdentityRegistry())) return asEDefinitionResult::ForeignOwner;
+	for (const auto& Argument : Arguments)
+		if (const asCTypeInfo* Type = Argument.GetTypeInfo())
+			if (!Type->GetDefinitions() || !Type->GetDefinitions()->GetIdentityContext()
+				|| !CompilationContext->GetIdentityRegistry().IsBasedOn(Type->GetDefinitions()->GetIdentityContext()->GetIdentityRegistry())) return asEDefinitionResult::ForeignOwner;
+	// Cache only within the same canonical registry; child compilations own their specializations.
+	// Weak graph leases avoid retaining their parent graph through this cache.
 	std::lock_guard<std::mutex> CacheLock(NativeTemplateMutex);
 	TArray<const asCTypeInfo*> ArgumentTypes;
 	for (const auto& Argument : Arguments) ArgumentTypes.Add(Argument.GetTypeInfo());
@@ -1229,7 +1237,8 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 	{
 		auto Graph = NativeTemplateInstances[Index].Graph.Pin();
 		if (!Graph) { NativeTemplateInstances.RemoveAt(Index); continue; }
-		if (NativeTemplateInstances[Index].Key == TypeUseKey && NativeTemplateInstances[Index].ArgumentTypes == ArgumentTypes)
+		if (NativeTemplateInstances[Index].Key == TypeUseKey && NativeTemplateInstances[Index].ArgumentTypes == ArgumentTypes
+			&& Graph->GetIdentityContext()->GetIdentityRegistryOwner() == CompilationContext->GetIdentityRegistryOwner())
 		{
 			Out = asCDefinitionGraphLease(MoveTemp(Graph));
 			return asEDefinitionResult::Succeeded;
@@ -1240,7 +1249,7 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 		if (const asCTypeInfo* Type = Argument.GetTypeInfo(); Type && Type->GetTypeInfoKind() != asETypeInfoKind::HostProcess)
 			InstanceOptions.Kind = asETypeInfoKind::ScriptEngine;
 	auto Candidate = asCDefinitions::Create(InstanceOptions);
-	if (!Candidate || Candidate->SetIdentityContext(IdentityContext) != asEDefinitionResult::Succeeded)
+	if (!Candidate || Candidate->SetIdentityContext(CompilationContext) != asEDefinitionResult::Succeeded)
 		return asEDefinitionResult::InvalidState;
 	if (const auto Result = Candidate->AddDependency(const_cast<asCDefinitions*>(this)); Result != asEDefinitionResult::Succeeded) return Result;
 	const asCDefinitionGraphLease RootLease(Self.Pin());

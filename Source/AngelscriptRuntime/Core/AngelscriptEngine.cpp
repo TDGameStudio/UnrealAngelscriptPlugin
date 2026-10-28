@@ -359,21 +359,13 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return true;
 	}
 
-	TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> HostTypeContext(const asCDefinitions* Graph)
+	TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> CreateCompilationTypeContext(const asCDefinitions* Graph)
 	{
-		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext =
-			MakeShared<asCTypeContext, ESPMode::ThreadSafe>();
 		if (Graph)
-		{
-			if (TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> HostContext =
-				Graph->GetIdentityContext())
-			{
-				TypeContext = TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>(
-					HostContext,
-					const_cast<asCTypeContext*>(HostContext.Get()));
-			}
-		}
-		return TypeContext;
+			if (auto HostContext = Graph->GetIdentityContext())
+				return MakeShared<asCTypeContext, ESPMode::ThreadSafe>(HostContext->GetOptions(),
+					MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(HostContext->GetIdentityRegistryOwner()));
+		return MakeShared<asCTypeContext, ESPMode::ThreadSafe>();
 	}
 
 	asCDefinitions* ScriptSetFromHost(FAngelscriptModuleDesc& Host)
@@ -437,6 +429,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		asCScriptEngine& ScriptEngine,
 		FAngelscriptModuleDesc& Host,
 		const asCDefinitions* Graph,
+		const TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>& TypeContext,
 		const TArray<asCDefinitions*>& AttachedScriptSets,
 		const bool bReplaceExisting,
 		int32& TempNameIndex,
@@ -467,7 +460,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 
 		asSBuilderOptions Options;
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
-		Options.TypeContext = HostTypeContext(Graph);
+		Options.TypeContext = TypeContext;
 		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
 		for (asCDefinitions* Set : AttachedScriptSets)
 		{
@@ -757,6 +750,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		Pending = MoveTemp(Ordered);
 
+		const auto TypeContext = CreateCompilationTypeContext(Graph);
 		TArray<asCDefinitions*> AttachedScriptSets;
 		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Pending)
 		{
@@ -764,6 +758,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				ScriptEngine,
 				*Module,
 				Graph,
+				TypeContext,
 				AttachedScriptSets,
 				bReplaceExisting,
 				TempNameIndex,

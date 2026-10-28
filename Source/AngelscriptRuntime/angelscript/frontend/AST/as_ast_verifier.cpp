@@ -1377,7 +1377,7 @@ BEGIN_AS_NAMESPACE
 					asSDeclarationIdentityDescriptor Constant;
 					return Reference.Kind == asEASTCrossReferenceKind::NativeEnumConstant && !Reference.ExternalFunction && !Reference.ExternalGlobal
 						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
-						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Owner->GetIdentityContext()->GetIdentityRegistry())
 						&& Owner->FindType(Enum->GetStableKey()) == Enum
 						&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Constant) == asETypeIdentityStatus::Succeeded
 						&& Constant.Kind == asEDeclarationIdentityKind::EnumConstant && Constant.Owner == Enum->GetStableKey();
@@ -1388,7 +1388,7 @@ BEGIN_AS_NAMESPACE
 					asSDeclarationIdentityDescriptor Declaration;
 					return Reference.Kind == asEASTCrossReferenceKind::GlobalVariable && !Reference.ExternalFunction
 						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
-						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Owner->GetIdentityContext()->GetIdentityRegistry())
 						&& Global->GetStableKey() == Reference.Identity && Owner->FindGlobalProperty(Reference.Identity) == Global
 						&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Declaration) == asETypeIdentityStatus::Succeeded
 						&& Declaration.Kind == asEDeclarationIdentityKind::GlobalVariable;
@@ -1400,7 +1400,7 @@ BEGIN_AS_NAMESPACE
 						|| (Reference.Kind == asEASTCrossReferenceKind::NativeDefaultFunction && Function->funcType == asFUNC_SYSTEM)
 						|| (Reference.Kind == asEASTCrossReferenceKind::Constructor && Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor))
 						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
-						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
+						&& Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Owner->GetIdentityContext()->GetIdentityRegistry())
 						&& Function->GetStableKey() == Reference.Identity && Owner->FindFunction(Reference.Identity) == Function;
 				}
 				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;

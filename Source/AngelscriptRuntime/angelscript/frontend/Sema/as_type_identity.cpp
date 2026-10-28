@@ -365,6 +365,36 @@ namespace
 	{
 	}
 
+	asCStableIdentityRegistry::asCStableIdentityRegistry(
+		TSharedRef<const asCStableIdentityRegistry, ESPMode::ThreadSafe> InParent)
+		: Parent(MoveTemp(InParent)), DigestProvider(Parent->DigestProvider)
+	{
+	}
+
+	bool asCStableIdentityRegistry::IsBasedOn(const asCStableIdentityRegistry& Other) const
+	{
+		for (const asCStableIdentityRegistry* Registry = this; Registry; Registry = Registry->Parent.Get())
+			if (Registry == &Other) return true;
+		return false;
+	}
+
+	bool asCStableIdentityRegistry::FindRecord(const asSStableKey& Key, asSCanonicalIdentityRecord& OutRecord) const
+	{
+		FScopeLock Lock(&Mutex);
+		return FindRecordLocked(Key, OutRecord);
+	}
+
+	bool asCStableIdentityRegistry::FindRecordLocked(const asSStableKey& Key, asSCanonicalIdentityRecord& OutRecord) const
+	{
+		if (const asUINT* Index = IdentityRecordByKey.Find(Key))
+		{
+			if (!IdentityRecords.IsValidIndex(static_cast<int32>(*Index))) return false;
+			OutRecord = IdentityRecords[*Index];
+			return true;
+		}
+		return Parent && Parent->FindRecord(Key, OutRecord);
+	}
+
 	asETypeIdentityStatus asCStableIdentityRegistry::InternNominalType(
 		const asSNominalTypeDescriptor& Descriptor,
 		asSStableKey& OutKey)
@@ -559,8 +589,8 @@ namespace
 		{
 			return IdentityStatus;
 		}
-		const asSCanonicalIdentityRecord& Existing =
-			IdentityRecords[*IdentityRecordByKey.Find(Key)];
+		asSCanonicalIdentityRecord Existing;
+		if (!FindRecordLocked(Key, Existing)) return asETypeIdentityStatus::InvalidRecord;
 		return Existing.Function.DefinitionModifiers == Descriptor.DefinitionModifiers
 			? asETypeIdentityStatus::Succeeded
 			: asETypeIdentityStatus::DescriptorMismatch;
@@ -589,92 +619,74 @@ namespace
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ResolveNominalType(
-		const asSStableKey& Key,
-		asSNominalTypeDescriptor& OutDescriptor) const
+		const asSStableKey& Key, asSNominalTypeDescriptor& OutDescriptor) const
 	{
 		OutDescriptor = {};
 		FScopeLock Lock(&Mutex);
-		const asETypeIdentityStatus RoleStatus = ValidateIdentityRoleLocked(
-			Key, asEStableIdentityRole::NominalType);
-		if (RoleStatus != asETypeIdentityStatus::Succeeded)
-		{
-			return RoleStatus;
-		}
-		OutDescriptor = IdentityRecords[*IdentityRecordByKey.Find(Key)].NominalType;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		if (Record.Role != asEStableIdentityRole::NominalType) return asETypeIdentityStatus::InvalidRole;
+		OutDescriptor = MoveTemp(Record.NominalType);
 		return asETypeIdentityStatus::Succeeded;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ResolveTypeUse(
-		const asSStableKey& Key,
-		asSStableTypeUseDescriptor& OutDescriptor) const
+		const asSStableKey& Key, asSStableTypeUseDescriptor& OutDescriptor) const
 	{
 		OutDescriptor = {};
 		FScopeLock Lock(&Mutex);
-		const asETypeIdentityStatus RoleStatus = ValidateIdentityRoleLocked(
-			Key, asEStableIdentityRole::TypeUse);
-		if (RoleStatus != asETypeIdentityStatus::Succeeded)
-		{
-			return RoleStatus;
-		}
-		OutDescriptor = IdentityRecords[*IdentityRecordByKey.Find(Key)].TypeUse;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		if (Record.Role != asEStableIdentityRole::TypeUse) return asETypeIdentityStatus::InvalidRole;
+		OutDescriptor = MoveTemp(Record.TypeUse);
 		return asETypeIdentityStatus::Succeeded;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ResolveFunction(
-		const asSStableKey& Key,
-		asSFunctionIdentityDescriptor& OutDescriptor) const
+		const asSStableKey& Key, asSFunctionIdentityDescriptor& OutDescriptor) const
 	{
 		OutDescriptor = {};
 		FScopeLock Lock(&Mutex);
-		const asETypeIdentityStatus RoleStatus = ValidateIdentityRoleLocked(
-			Key, asEStableIdentityRole::Function);
-		if (RoleStatus != asETypeIdentityStatus::Succeeded)
-		{
-			return RoleStatus;
-		}
-		OutDescriptor = IdentityRecords[*IdentityRecordByKey.Find(Key)].Function;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		if (Record.Role != asEStableIdentityRole::Function) return asETypeIdentityStatus::InvalidRole;
+		OutDescriptor = MoveTemp(Record.Function);
 		return asETypeIdentityStatus::Succeeded;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ResolveDeclaration(
-		const asSStableKey& Key,
-		asSDeclarationIdentityDescriptor& OutDescriptor) const
+		const asSStableKey& Key, asSDeclarationIdentityDescriptor& OutDescriptor) const
 	{
 		OutDescriptor = {};
 		FScopeLock Lock(&Mutex);
-		const asETypeIdentityStatus RoleStatus = ValidateIdentityRoleLocked(
-			Key, asEStableIdentityRole::Declaration);
-		if (RoleStatus != asETypeIdentityStatus::Succeeded)
-		{
-			return RoleStatus;
-		}
-		OutDescriptor = IdentityRecords[*IdentityRecordByKey.Find(Key)].Declaration;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		if (Record.Role != asEStableIdentityRole::Declaration) return asETypeIdentityStatus::InvalidRole;
+		OutDescriptor = MoveTemp(Record.Declaration);
 		return asETypeIdentityStatus::Succeeded;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ResolveIdentityRole(
-		const asSStableKey& Key,
-		asEStableIdentityRole& OutRole) const
+		const asSStableKey& Key, asEStableIdentityRole& OutRole) const
 	{
 		OutRole = asEStableIdentityRole::Invalid;
 		FScopeLock Lock(&Mutex);
-		if (Key.IsZero())
-		{
-			return asETypeIdentityStatus::InvalidRecord;
-		}
-		const asUINT* Index = IdentityRecordByKey.Find(Key);
-		if (Index == nullptr || !IdentityRecords.IsValidIndex(static_cast<int32>(*Index)))
-		{
-			return asETypeIdentityStatus::InvalidRecord;
-		}
-		OutRole = IdentityRecords[*Index].Role;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		OutRole = Record.Role;
 		return asETypeIdentityStatus::Succeeded;
 	}
 
 	asUINT asCStableIdentityRegistry::GetIdentityCount() const
 	{
 		FScopeLock Lock(&Mutex);
-		return static_cast<asUINT>(IdentityRecords.Num());
+		asUINT Count = Parent ? Parent->GetIdentityCount() : 0;
+		for (const auto& Record : IdentityRecords)
+		{
+			asEStableIdentityRole Role;
+			if (!Parent || Parent->ResolveIdentityRole(Record.Key, Role) != asETypeIdentityStatus::Succeeded) ++Count;
+		}
+		return Count;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::InternCanonicalLocked(
@@ -696,25 +708,13 @@ namespace
 			return asETypeIdentityStatus::InvalidDescriptor;
 		}
 
-		if (const asUINT* ExistingIndex = IdentityRecordByKey.Find(Key))
+		asSCanonicalIdentityRecord Existing;
+		if (FindRecordLocked(Key, Existing))
 		{
-			if (!IdentityRecords.IsValidIndex(static_cast<int32>(*ExistingIndex)))
-			{
-				return asETypeIdentityStatus::InvalidRecord;
-			}
-			const asSCanonicalIdentityRecord& Existing = IdentityRecords[*ExistingIndex];
-			if (Existing.Role != Candidate.Role
-				|| !EqualBytes(
-					MakeArrayView(Existing.CanonicalDescription),
-					MakeArrayView(Candidate.CanonicalDescription)))
-			{
+			if (Existing.Role != Candidate.Role || !EqualBytes(MakeArrayView(Existing.CanonicalDescription), MakeArrayView(Candidate.CanonicalDescription)))
 				return asETypeIdentityStatus::Collision;
-			}
-			if (Candidate.Role == asEStableIdentityRole::Function
-				&& Existing.ReturnType != Candidate.ReturnType)
-			{
+			if (Candidate.Role == asEStableIdentityRole::Function && Existing.ReturnType != Candidate.ReturnType)
 				return asETypeIdentityStatus::ReturnTypeConflict;
-			}
 			OutKey = Key;
 			return asETypeIdentityStatus::Succeeded;
 		}
@@ -737,8 +737,8 @@ namespace
 		{
 			return RoleStatus;
 		}
-		const asSCanonicalIdentityRecord& Existing =
-			IdentityRecords[*IdentityRecordByKey.Find(Key)];
+		asSCanonicalIdentityRecord Existing;
+		if (!FindRecordLocked(Key, Existing)) return asETypeIdentityStatus::InvalidRecord;
 		if (!EqualBytes(
 			MakeArrayView(Existing.CanonicalDescription), CanonicalDescription))
 		{
@@ -752,32 +752,17 @@ namespace
 		return asETypeIdentityStatus::Succeeded;
 	}
 
-	bool asCStableIdentityRegistry::HasIdentityRoleLocked(
-		const asSStableKey& Key,
-		asEStableIdentityRole Role) const
+	bool asCStableIdentityRegistry::HasIdentityRoleLocked(const asSStableKey& Key, asEStableIdentityRole Role) const
 	{
-		const asUINT* Index = IdentityRecordByKey.Find(Key);
-		return Index != nullptr
-			&& IdentityRecords.IsValidIndex(static_cast<int32>(*Index))
-			&& IdentityRecords[*Index].Role == Role;
+		asSCanonicalIdentityRecord Record;
+		return FindRecordLocked(Key, Record) && Record.Role == Role;
 	}
 
-	asETypeIdentityStatus asCStableIdentityRegistry::ValidateIdentityRoleLocked(
-		const asSStableKey& Key,
-		asEStableIdentityRole Role) const
+	asETypeIdentityStatus asCStableIdentityRegistry::ValidateIdentityRoleLocked(const asSStableKey& Key, asEStableIdentityRole Role) const
 	{
-		if (Key.IsZero())
-		{
-			return asETypeIdentityStatus::InvalidRecord;
-		}
-		const asUINT* Index = IdentityRecordByKey.Find(Key);
-		if (Index == nullptr || !IdentityRecords.IsValidIndex(static_cast<int32>(*Index)))
-		{
-			return asETypeIdentityStatus::InvalidRecord;
-		}
-		return IdentityRecords[*Index].Role == Role
-			? asETypeIdentityStatus::Succeeded
-			: asETypeIdentityStatus::InvalidRole;
+		asSCanonicalIdentityRecord Record;
+		if (!FindRecordLocked(Key, Record)) return asETypeIdentityStatus::InvalidRecord;
+		return Record.Role == Role ? asETypeIdentityStatus::Succeeded : asETypeIdentityStatus::InvalidRole;
 	}
 
 	asETypeIdentityStatus asCStableIdentityRegistry::ValidateNominalOwnerLocked(
@@ -840,10 +825,10 @@ namespace
 		if (Descriptor.Kind != asEFunctionIdentityKind::Global
 			&& !HasIdentityRoleLocked(Descriptor.Owner, asEStableIdentityRole::NominalType))
 		{
-			const asUINT* OwnerIndex = IdentityRecordByKey.Find(Descriptor.Owner);
-			if (!OwnerIndex || IdentityRecords[*OwnerIndex].Role != asEStableIdentityRole::TypeUse)
+			asSCanonicalIdentityRecord OwnerRecord;
+			if (!FindRecordLocked(Descriptor.Owner, OwnerRecord) || OwnerRecord.Role != asEStableIdentityRole::TypeUse)
 				return asETypeIdentityStatus::InvalidOwner;
-			const auto& Owner = IdentityRecords[*OwnerIndex].TypeUse;
+			const auto& Owner = OwnerRecord.TypeUse;
 			if (Owner.Kind != asETypeUseKind::Nominal || Owner.Arguments.IsEmpty()
 				|| Owner.Qualifiers != asETypeUseQualifiers::None)
 				return asETypeIdentityStatus::InvalidOwner;
@@ -856,7 +841,9 @@ namespace
 		}
 		if (Descriptor.Kind == asEFunctionIdentityKind::ClassDefault)
 		{
-			const auto& Return = IdentityRecords[*IdentityRecordByKey.Find(Descriptor.ReturnType)].TypeUse;
+			asSCanonicalIdentityRecord ReturnRecord;
+			if (!FindRecordLocked(Descriptor.ReturnType, ReturnRecord)) return asETypeIdentityStatus::InvalidRecord;
+			const auto& Return = ReturnRecord.TypeUse;
 			if (Return.Kind != asETypeUseKind::Primitive || Return.Primitive != asEPrimitiveType::Void || Return.Qualifiers != asETypeUseQualifiers::None) return asETypeIdentityStatus::InvalidDescriptor;
 		}
 		if (Descriptor.Kind == asEFunctionIdentityKind::Conversion)
@@ -867,8 +854,9 @@ namespace
 			{
 				return DestinationStatus;
 			}
-			const auto& Destination = IdentityRecords[
-				*IdentityRecordByKey.Find(Descriptor.ConversionDestination)].TypeUse;
+			asSCanonicalIdentityRecord DestinationRecord;
+			if (!FindRecordLocked(Descriptor.ConversionDestination, DestinationRecord)) return asETypeIdentityStatus::InvalidRecord;
+			const auto& Destination = DestinationRecord.TypeUse;
 			if (Destination.Kind == asETypeUseKind::Primitive
 				&& Destination.Primitive == asEPrimitiveType::Void)
 			{
@@ -903,12 +891,8 @@ namespace
 			{
 				return asETypeIdentityStatus::Succeeded;
 			}
-			const asUINT* Index = IdentityRecordByKey.Find(Descriptor.Owner);
-			if (Index == nullptr || !IdentityRecords.IsValidIndex(static_cast<int32>(*Index)))
-			{
-				return asETypeIdentityStatus::InvalidOwner;
-			}
-			const asSCanonicalIdentityRecord& Owner = IdentityRecords[*Index];
+			asSCanonicalIdentityRecord Owner;
+			if (!FindRecordLocked(Descriptor.Owner, Owner)) return asETypeIdentityStatus::InvalidOwner;
 			return Owner.Role == asEStableIdentityRole::Declaration
 				&& (Owner.Declaration.Kind == asEDeclarationIdentityKind::Module
 					|| Owner.Declaration.Kind == asEDeclarationIdentityKind::Namespace)
@@ -925,12 +909,8 @@ namespace
 		}
 		if (Descriptor.Kind == asEDeclarationIdentityKind::Parameter)
 		{
-			const asUINT* Index = IdentityRecordByKey.Find(Descriptor.Owner);
-			if (Index == nullptr || !IdentityRecords.IsValidIndex(static_cast<int32>(*Index)))
-			{
-				return asETypeIdentityStatus::InvalidOwner;
-			}
-			const asSCanonicalIdentityRecord& Owner = IdentityRecords[*Index];
+			asSCanonicalIdentityRecord Owner;
+			if (!FindRecordLocked(Descriptor.Owner, Owner)) return asETypeIdentityStatus::InvalidOwner;
 			if (Owner.Role == asEStableIdentityRole::Function)
 			{
 				return asETypeIdentityStatus::Succeeded;

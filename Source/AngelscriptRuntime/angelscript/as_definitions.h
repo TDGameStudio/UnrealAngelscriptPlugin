@@ -233,7 +233,8 @@ public:
 	bool HasNativeTemplateFactory(const asCObjectType& Template) const;
 	asEDefinitionResult RetainNativeResource(TSharedPtr<void, ESPMode::ThreadSafe> Resource);
 	asEDefinitionResult MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
-		TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out) const;
+		TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out,
+		TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> CompilationContext = nullptr) const;
 	asEDefinitionResult SetFixedTemplateLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
 	asEDefinitionResult CreateTemplateInstance(asCObjectType& Template, const asSStableKey& TypeUseKey,
 		TConstArrayView<asCDataType> Arguments, asCObjectType*& Out);

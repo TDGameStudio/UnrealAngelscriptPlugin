@@ -82,6 +82,43 @@ namespace NativeTemplateMaterializationTests
 			ASSERT_THAT(IsTrue(Second.Ptr->FindType(Fixture.InstanceKey) == Graph->FindType(Fixture.InstanceKey)));
 			ASSERT_THAT(AreEqual(1, Calls.load()));
 		}
+		TEST_METHOD(CompilationContextsKeepTheirNativeTemplateCachesIndependent)
+		{
+			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);
+			FFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Initialize()));
+			auto First = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Fixture.Context->GetOptions(), MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(Fixture.Context->GetIdentityRegistryOwner()));
+			auto Second = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Fixture.Context->GetOptions(), MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(Fixture.Context->GetIdentityRegistryOwner()));
+			asCDefinitionGraphLease A, Again, B;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), A, First)));
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), Again, First)));
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), B, Second)));
+			ASSERT_THAT(IsTrue(A.Get() == Again.Get() && A.Get() != B.Get())); ASSERT_THAT(AreEqual(2, Calls.load()));
+			ASSERT_THAT(IsTrue(A->GetIdentityContext()->GetIdentityRegistryOwner() == First->GetIdentityRegistryOwner()));
+			ASSERT_THAT(IsTrue(B->GetIdentityContext()->GetIdentityRegistryOwner() == Second->GetIdentityRegistryOwner()));
+			ASSERT_THAT(IsTrue(A->ValidateFrozenDefinitions())); ASSERT_THAT(IsTrue(B->ValidateFrozenDefinitions()));
+		}
+		TEST_METHOD(ChildOnlySpecializationIdentityDoesNotLeakToHost)
+		{
+			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);
+			FFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Initialize()));
+			auto Child = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Fixture.Context->GetOptions(), MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(Fixture.Context->GetIdentityRegistryOwner()));
+			asSStableKey Byte; ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded, Child->InternPrimitiveTypeUse(asEPrimitiveType::UInt8, Byte)));
+			asSStableTypeUseDescriptor Use; Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Fixture.Template->GetStableKey(); Use.Arguments = {Byte};
+			asSStableKey Key; ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded, Child->GetIdentityRegistry().InternTypeUse(Use, Key)));
+			asSStableTypeUseDescriptor Absent; ASSERT_THAT(AreEqual(asETypeIdentityStatus::InvalidRecord, Fixture.Context->GetIdentityRegistry().ResolveTypeUse(Key, Absent)));
+			auto Argument = Fixture.Root->Primitive(ttUInt8); asCDefinitionGraphLease Graph;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Key, MakeArrayView(&Argument, 1), Graph, Child)));
+			ASSERT_THAT(IsNotNull(Graph->FindType(Key))); ASSERT_THAT(IsTrue(Graph->ValidateFrozenDefinitions()));
+			ASSERT_THAT(AreEqual(asETypeIdentityStatus::InvalidRecord, Fixture.Context->GetIdentityRegistry().ResolveTypeUse(Key, Absent)));
+		}
+		TEST_METHOD(UnrelatedCompilationContextCannotMaterializeHostTemplate)
+		{
+			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);
+			FFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Initialize()));
+			auto Foreign = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(); asCDefinitionGraphLease Graph;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::ForeignOwner, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), Graph, Foreign)));
+			ASSERT_THAT(IsFalse(bool(Graph))); ASSERT_THAT(AreEqual(0, Calls.load()));
+		}
 		TEST_METHOD(ConcurrentRequestsPublishOneSharedFrozenInstance)
 		{
 			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);

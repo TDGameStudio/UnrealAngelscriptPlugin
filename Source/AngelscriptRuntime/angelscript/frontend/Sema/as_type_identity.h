@@ -6,6 +6,7 @@
 
 #include "Containers/Map.h"
 #include "HAL/CriticalSection.h"
+#include "Templates/SharedPointer.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -282,6 +283,9 @@ enum class asETypeIdentityStatus : uint8
 		static constexpr asUINT MaxCanonicalDescriptionBytes = 1024 * 1024;
 
 		asCStableIdentityRegistry();
+		/** A private writable layer over explicitly retained dependency identities. */
+		explicit asCStableIdentityRegistry(TSharedRef<const asCStableIdentityRegistry, ESPMode::ThreadSafe> InParent);
+		bool IsBasedOn(const asCStableIdentityRegistry& Other) const;
 		explicit asCStableIdentityRegistry(
 			const asIStableKeyDigestProvider& InDigestProvider);
 
@@ -345,6 +349,8 @@ enum class asETypeIdentityStatus : uint8
 			asSDeclarationIdentityDescriptor Declaration;
 		};
 
+		bool FindRecord(const asSStableKey& Key, asSCanonicalIdentityRecord& OutRecord) const;
+		bool FindRecordLocked(const asSStableKey& Key, asSCanonicalIdentityRecord& OutRecord) const;
 		asETypeIdentityStatus InternCanonicalLocked(
 			asSCanonicalIdentityRecord&& Candidate,
 			asSStableKey& OutKey);
@@ -371,6 +377,7 @@ enum class asETypeIdentityStatus : uint8
 		mutable FCriticalSection Mutex;
 		TArray<asSCanonicalIdentityRecord> IdentityRecords;
 		TMap<asSStableKey, asUINT> IdentityRecordByKey;
+		TSharedPtr<const asCStableIdentityRegistry, ESPMode::ThreadSafe> Parent;
 		const asIStableKeyDigestProvider* DigestProvider = nullptr;
 	};
 

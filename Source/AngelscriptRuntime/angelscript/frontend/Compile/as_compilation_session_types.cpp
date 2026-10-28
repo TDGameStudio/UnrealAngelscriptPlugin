@@ -107,7 +107,7 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 		Arguments.Add(Type);
 	}
 	asCDefinitionGraphLease Graph;
-	if (Template->GetDefinitions()->MaterializeNativeTemplate(*Template, Generic.GetStableIdentity(), Arguments, Graph)
+	if (Template->GetDefinitions()->MaterializeNativeTemplate(*Template, Generic.GetStableIdentity(), Arguments, Graph, Context.GetTypeContext())
 		!= asEDefinitionResult::Succeeded || !Graph) return false;
 	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
 	if (ExternalDefinitions.Contains(Graph.Get())) return true;
@@ -137,7 +137,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		TFunction<bool(asCDefinitions*)> Visit = [&](asCDefinitions* Item)
 		{
 			if (!Item || !Item->IsFrozen() || !Item->GetIdentityContext() ||
-				Item->GetIdentityContext()->GetIdentityRegistryOwner() != Context.GetTypeContext()->GetIdentityRegistryOwner()) return false;
+				!Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Item->GetIdentityContext()->GetIdentityRegistry())) return false;
 			if (Item->GetOptions().Kind != asETypeInfoKind::HostProcess && !Item->ValidateFrozenDefinitions()) return false;
 			if (Visited.Contains(Item) || ExternalDefinitions.Contains(Item)) return true;
 			Visited.Add(Item);
