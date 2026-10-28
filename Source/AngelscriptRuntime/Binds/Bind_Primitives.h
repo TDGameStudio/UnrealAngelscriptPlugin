@@ -279,3 +279,6 @@ struct FUnrealFloatParamExtendedToDoubleType : TNumericAngelscriptType<float, FF
 	bool GetCppForm(const FAngelscriptTypeUsage& Usage, FAngelscriptType::FCppForm& OutCppForm) const override;
 #endif
 };
+
+// Populate the owning runtime database after immutable host adapter import.
+void PrepareRuntimePrimitiveTypeAdapters(FAngelscriptTypeDatabase& Database, bool bFloatIsFloat64);

@@ -4241,6 +4241,7 @@ bool FAngelscriptEngine::BindScriptTypes()
 			if (asIStringFactory* Factory = Entry.Value->GetStringFactory())
 				if (Engine->RegisterStringFactory(TCHAR_TO_UTF8(*Entry.Key), Factory) < 0) return false;
 		}
+		PrepareRuntimePrimitiveTypeAdapters(*SeedDatabase, Engine->GetEngineProperty(asEP_FLOAT_IS_FLOAT64) != 0);
 	}
 	return true;
 }

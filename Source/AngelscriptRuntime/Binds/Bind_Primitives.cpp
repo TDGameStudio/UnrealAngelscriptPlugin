@@ -254,6 +254,27 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes_ToStringContribution(
 		});
 	});
 
+void PrepareRuntimePrimitiveTypeAdapters(FAngelscriptTypeDatabase& Database, bool bFloatIsFloat64)
+{
+	auto Find = [&Database](const TCHAR* Name) -> TSharedPtr<FAngelscriptType>
+	{
+		if (const auto* Type = Database.TypesByAngelscriptName.Find(Name)) return *Type;
+		return nullptr;
+	};
+	if (auto Type = Find(TEXT("float32"))) Database.ScriptFloatType = Type;
+	if (auto Type = Find(TEXT("float64"))) Database.ScriptDoubleType = Type;
+	if (auto Type = Find(TEXT("bool"))) Database.ScriptBoolType = Type;
+	if (Database.ScriptFloatType && Database.ScriptDoubleType)
+	{
+		if (!Database.ScriptFloatParamExtendedToDoubleType)
+			Database.ScriptFloatParamExtendedToDoubleType = MakeShared<FUnrealFloatParamExtendedToDoubleType>(bFloatIsFloat64 ? TEXT("float") : TEXT("float64"));
+		Database.TypesByAngelscriptName.Add(TEXT("float"), (bFloatIsFloat64 ? Database.ScriptDoubleType : Database.ScriptFloatType).ToSharedRef());
+		Database.TypesByAngelscriptName.Add(TEXT("double"), Database.ScriptDoubleType.ToSharedRef());
+	}
+	if (auto Type = Find(TEXT("int"))) Database.TypesByAngelscriptName.Add(TEXT("int32"), Type.ToSharedRef());
+	if (auto Type = Find(TEXT("uint"))) Database.TypesByAngelscriptName.Add(TEXT("uint32"), Type.ToSharedRef());
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes(
 	TEXT("PrimitiveTypes.Constants"),
 	EAngelscriptBindPhase::TypeInfrastructure,
