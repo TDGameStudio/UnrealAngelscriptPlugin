@@ -314,7 +314,6 @@ void FAngelscriptActorBinds::GetAllComponents(
 }
 
 UActorComponent* FAngelscriptActorBinds::GetComponentFromMeta(
-	asCScriptFunction* Meta,
 	AActor* OnActor,
 	const FName& WithName)
 {
@@ -323,7 +322,7 @@ UActorComponent* FAngelscriptActorBinds::GetComponentFromMeta(
 		FAngelscriptEngine::Throw("Actor was null.");
 		return nullptr;
 	}
-	UClass* ComponentClass = (UClass*)Meta->userData;
+	UClass* ComponentClass = static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr());
 	if (WithName == NAME_None)
 		return OnActor->FindComponentByClass(ComponentClass);
 	for (UActorComponent* Component : OnActor->GetComponents())
@@ -335,7 +334,6 @@ UActorComponent* FAngelscriptActorBinds::GetComponentFromMeta(
 }
 
 UActorComponent* FAngelscriptActorBinds::GetOrCreateComponentFromMeta(
-	asCScriptFunction* Meta,
 	AActor* OnActor,
 	const FName& WithName)
 {
@@ -344,7 +342,7 @@ UActorComponent* FAngelscriptActorBinds::GetOrCreateComponentFromMeta(
 		FAngelscriptEngine::Throw("Actor was null.");
 		return nullptr;
 	}
-	UClass* ComponentClass = (UClass*)Meta->userData;
+	UClass* ComponentClass = static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr());
 	if (WithName == NAME_None)
 	{
 		if (UActorComponent* Component = OnActor->FindComponentByClass(ComponentClass))
@@ -362,15 +360,13 @@ UActorComponent* FAngelscriptActorBinds::GetOrCreateComponentFromMeta(
 }
 
 UActorComponent* FAngelscriptActorBinds::CreateComponentFromMeta(
-	asCScriptFunction* Meta,
 	AActor* Actor,
 	const FName& WithName)
 {
-	return CreateComponent(Actor, (UClass*)Meta->userData, WithName);
+	return CreateComponent(Actor, static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr()), WithName);
 }
 
 AActor* FAngelscriptActorBinds::SpawnActorFromMeta(
-	asCScriptFunction* Meta,
 	const FVector& Location,
 	const FRotator& Rotation,
 	const FName& Name,
@@ -383,7 +379,7 @@ AActor* FAngelscriptActorBinds::SpawnActorFromMeta(
 		FAngelscriptEngine::Throw("Invalid World Context");
 		return nullptr;
 	}
-	UClass* ActorClass = (UClass*)Meta->userData;
+	UClass* ActorClass = static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr());
 	if (ActorClass == nullptr)
 	{
 		FAngelscriptEngine::Throw("Class was nullptr.");
@@ -398,7 +394,6 @@ AActor* FAngelscriptActorBinds::SpawnActorFromMeta(
 }
 
 AActor* FAngelscriptActorBinds::SpawnActorFromMetaWithParameters(
-	asCScriptFunction* Meta,
 	const FTransform& SpawnTransform,
 	const FActorSpawnParameters& SpawnParameters)
 {
@@ -409,7 +404,7 @@ AActor* FAngelscriptActorBinds::SpawnActorFromMetaWithParameters(
 		FAngelscriptEngine::Throw("Invalid World Context");
 		return nullptr;
 	}
-	UClass* ActorClass = (UClass*)Meta->userData;
+	UClass* ActorClass = static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr());
 	if (ActorClass == nullptr)
 	{
 		FAngelscriptEngine::Throw("Class was nullptr.");

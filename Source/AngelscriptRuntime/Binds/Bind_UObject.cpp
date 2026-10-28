@@ -20,6 +20,7 @@
 #include "AngelscriptEngine.h"
 #include "AngelscriptType.h"
 #include "AngelscriptBinds.h"
+#include "AngelscriptTypeBindInfoReflection.h"
 #include "AngelscriptDocs.h"
 #include "AngelscriptSettings.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
@@ -174,53 +175,65 @@
 /*
  * Binds default methods that all UObjects have
  */
+namespace
+{
+    const TArray<TObjectPtr<UClass>>& CaptureHostObjectClasses(FAngelscriptBinds& Binds)
+    {
+        FAngelscriptBindState& State = Binds.GetTargetBindState();
+        if (!State.bUObjectTypeSnapshotCaptured)
+        {
+            // These foundational types are also required when they have no Blueprint surface.
+            State.UObjectTypeSnapshot = {UObject::StaticClass(), UClass::StaticClass(), UPackage::StaticClass(),
+                AActor::StaticClass(), UActorComponent::StaticClass(), USceneComponent::StaticClass(),
+                UWorld::StaticClass(), ULevel::StaticClass(), UGameInstance::StaticClass(), APawn::StaticClass(),
+                AController::StaticClass(), APlayerController::StaticClass(), UInputComponent::StaticClass(),
+                AGameStateBase::StaticClass(), ALevelScriptActor::StaticClass()};
+            const FAngelscriptBindRecordingPolicy Policy;
+            for (UClass* Class : TObjectRange<UClass>())
+            {
+                FAngelscriptReflectedTypeRecord Record;
+                UE::Angelscript::Private::DescribeReflectedClass(Class, Policy, Record);
+                // Native interface values have a separate UE representation and acceptance milestone.
+                if (Record.bEligible && Record.Kind == EAngelscriptReflectedKind::Class) State.UObjectTypeSnapshot.AddUnique(Class);
+            }
+            State.UObjectTypeSnapshot.Sort([](const UClass& Left, const UClass& Right) { return Left.GetPathName() < Right.GetPathName(); });
+            State.bUObjectTypeSnapshotCaptured = true;
+        }
+        return State.UObjectTypeSnapshot;
+    }
+    UClass* BoundNativeStaticClass() { return static_cast<UClass*>(FAngelscriptEngine::GetCurrentFunctionUserDataPtr()); }
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeDeclarations(
-	TEXT("UObject.NativeDeclarations"),
-	EAngelscriptBindPhase::TypeDeclarations,
-	[](FAngelscriptBinds& Binds)
-	{
-		if (!Binds.IsHostTarget()) return;
-		Binds.ReferenceClassForTarget("UObject", UObject::StaticClass());
-		Binds.ReferenceClassForTarget("UClass", UClass::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("UPackage", UPackage::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		// Declare the native gameplay hierarchy before class analysis. Each runtime
-		// installs its own UObject property adapters from these frozen identities.
-		Binds.ReferenceClassForTarget("AActor", AActor::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("UActorComponent", UActorComponent::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass()).SetHostBaseTypeForTarget("UActorComponent");
-		Binds.ReferenceClassForTarget("UWorld", UWorld::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("ULevel", ULevel::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("UGameInstance", UGameInstance::StaticClass()).SetHostBaseTypeForTarget("UObject");
-		Binds.ReferenceClassForTarget("APawn", APawn::StaticClass()).SetHostBaseTypeForTarget("AActor");
-		Binds.ReferenceClassForTarget("AController", AController::StaticClass()).SetHostBaseTypeForTarget("AActor");
-		Binds.ReferenceClassForTarget("APlayerController", APlayerController::StaticClass()).SetHostBaseTypeForTarget("AController");
-		Binds.ReferenceClassForTarget("UInputComponent", UInputComponent::StaticClass()).SetHostBaseTypeForTarget("UActorComponent");
-		Binds.ReferenceClassForTarget("AGameStateBase", AGameStateBase::StaticClass()).SetHostBaseTypeForTarget("AActor");
-		Binds.ReferenceClassForTarget("ALevelScriptActor", ALevelScriptActor::StaticClass()).SetHostBaseTypeForTarget("AActor");
-	});
+    TEXT("UObject.NativeDeclarations"),
+    EAngelscriptBindPhase::TypeDeclarations,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        const auto& Classes = CaptureHostObjectClasses(Binds);
+        for (const TObjectPtr<UClass>& Class : Classes)
+            Binds.ReferenceClassForTarget(FAngelscriptType::GetBoundClassName(Class.Get()), Class.Get());
+        for (const TObjectPtr<UClass>& Class : Classes)
+        {
+            UClass* Base = Class->GetSuperClass();
+            while (Base && !Classes.Contains(Base)) Base = Base->GetSuperClass();
+            if (Base) Binds.ExistingClassForTarget(FAngelscriptType::GetBoundClassName(Class.Get()))
+                .SetHostBaseTypeForTarget(FAngelscriptType::GetBoundClassName(Base));
+        }
+    });
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
-	TEXT("UObject.NativeStaticClasses"),
-	EAngelscriptBindPhase::ExplicitBindings,
-	[](FAngelscriptBinds& Binds)
-	{
-		if (!Binds.IsHostTarget()) return;
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UObject"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UObject::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UClass"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UClass::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UPackage"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UPackage::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AActor"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AActor::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UActorComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UActorComponent::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "USceneComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(USceneComponent::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UWorld"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UWorld::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "ULevel"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(ULevel::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UGameInstance"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UGameInstance::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "APawn"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(APawn::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AController"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AController::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "APlayerController"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(APlayerController::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UInputComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UInputComponent::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AGameStateBase"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AGameStateBase::StaticClass)); }
-		{ FAngelscriptBinds::FNamespace Namespace(Binds, "ALevelScriptActor"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(ALevelScriptActor::StaticClass)); }
-	});
+    TEXT("UObject.NativeStaticClasses"),
+    EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        for (const TObjectPtr<UClass>& Class : CaptureHostObjectClasses(Binds))
+        {
+            FAngelscriptBinds::FNamespace Namespace(Binds, FAngelscriptType::GetBoundClassName(Class.Get()));
+            Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(BoundNativeStaticClass), Class.Get());
+        }
+    });
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 	TEXT("UObject.Base"),

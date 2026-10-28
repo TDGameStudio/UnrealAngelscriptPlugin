@@ -32,9 +32,9 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptActorBinds
 	static UActorComponent* GetOrCreateComponent(AActor* Actor, const TSubclassOf<UActorComponent>& ComponentClass, const FName& WithName);
 	static void GetAllComponents(AActor* Actor, UClass* ComponentClass, TArray<UActorComponent*>& OutComponents);
 
-	static UActorComponent* GetComponentFromMeta(asCScriptFunction* Meta, AActor* Actor, const FName& WithName);
-	static UActorComponent* GetOrCreateComponentFromMeta(asCScriptFunction* Meta, AActor* Actor, const FName& WithName);
-	static UActorComponent* CreateComponentFromMeta(asCScriptFunction* Meta, AActor* Actor, const FName& WithName);
+	static UActorComponent* GetComponentFromMeta(AActor* Actor, const FName& WithName);
+	static UActorComponent* GetOrCreateComponentFromMeta(AActor* Actor, const FName& WithName);
+	static UActorComponent* CreateComponentFromMeta(AActor* Actor, const FName& WithName);
 
 	static void GetComponentGeneric(AActor* Actor, const TSubclassOf<UObject>& ComponentClass, void* OutComponent, int TypeId, const FName& WithName)
 	{
@@ -56,8 +56,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptActorBinds
 		GetAllComponents(Actor, ComponentClass.Get(), *(TArray<UActorComponent*>*)OutComponentsArray);
 	}
 
-	static AActor* SpawnActorFromMeta(asCScriptFunction* Meta, const FVector& Location, const FRotator& Rotation, const FName& Name, ULevel* Level);
-	static AActor* SpawnActorFromMetaWithParameters(asCScriptFunction* Meta, const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters);
+	static AActor* SpawnActorFromMeta(const FVector& Location, const FRotator& Rotation, const FName& Name, ULevel* Level);
+	static AActor* SpawnActorFromMetaWithParameters(const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters);
 	static AActor* SpawnActor(const TSubclassOf<AActor>& Class, const FVector& Location, const FRotator& Rotation, const FName& Name, bool bDeferredSpawn, ULevel* Level);
 	static AActor* SpawnActorWithParameters(const TSubclassOf<AActor>& Class, const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters);
 	static AActor* SpawnPersistentActor(const TSubclassOf<AActor>& Class, const FVector& Location, const FRotator& Rotation, const FName& Name, bool bDeferredSpawn);

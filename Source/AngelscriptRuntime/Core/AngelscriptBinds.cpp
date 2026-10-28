@@ -1631,6 +1631,11 @@ FAngelscriptBinds FAngelscriptBinds::ReferenceClassForTarget(FBindString Name, U
 		{
 			Binds.ClassName = TypeName;
 			Binds.ScriptType = Existing;
+			if (Existing->GetUserData() != UnrealClass)
+			{
+				Binds.RecordRegistrationFailure(TEXT("host reference class name collision"), Name, asNAME_TAKEN);
+				return Binds;
+			}
 			Existing->SetUserData(UnrealClass, 0);
 			return Binds;
 		}

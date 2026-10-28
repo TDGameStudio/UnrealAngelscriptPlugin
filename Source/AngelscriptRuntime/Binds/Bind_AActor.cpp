@@ -208,7 +208,23 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            for (const TObjectPtr<UClass>& ClassPtr : Binds.GetTargetBindState().UObjectTypeSnapshot)
+            {
+                UClass* Class = ClassPtr.Get();
+                if (!Class || !Class->IsChildOf(AActor::StaticClass())) continue;
+                const FString ClassName = FAngelscriptType::GetBoundClassName(Class);
+                FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
+            Binds.BindGlobalFunctionForTarget(
+                FString::Printf(TEXT("%s Spawn(const FVector& Location = FVector::ZeroVector, const FRotator& Rotation = FRotator::ZeroRotator, const FName& Name = NAME_None, ULevel Level = nullptr)"), *ClassName),
+                FUNC(FAngelscriptActorBinds::SpawnActorFromMeta), Class);
+            Binds.BindGlobalFunctionForTarget(
+                FString::Printf(TEXT("%s Spawn(const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters)"), *ClassName),
+                FUNC(FAngelscriptActorBinds::SpawnActorFromMetaWithParameters), Class);
+            }
+            return;
+        }
 		if (Binds.IsRecording())
 		{
 			const auto& Snapshot = Binds.GetRecordingStore()->GetReflectedSnapshot();
@@ -225,10 +241,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 				FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
 				Binds.BindGlobalFunctionForTarget(
 					FString::Printf(TEXT("%s Spawn(const FVector& Location = FVector::ZeroVector, const FRotator& Rotation = FRotator::ZeroRotator, const FName& Name = NAME_None, ULevel Level = nullptr)"), *ClassName),
-					FUNC(FAngelscriptActorBinds::SpawnActorFromMeta), Class).PassScriptFunctionAsFirstParam();
+					FUNC(FAngelscriptActorBinds::SpawnActorFromMeta), Class);
 				Binds.BindGlobalFunctionForTarget(
 					FString::Printf(TEXT("%s Spawn(const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters)"), *ClassName),
-					FUNC(FAngelscriptActorBinds::SpawnActorFromMetaWithParameters), Class).PassScriptFunctionAsFirstParam();
+					FUNC(FAngelscriptActorBinds::SpawnActorFromMetaWithParameters), Class);
 			}
 			return;
 		}
@@ -252,8 +268,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 			Binds.BindGlobalFunctionForTarget(
 				FunctionDeclaration,
 				FUNC(FAngelscriptActorBinds::SpawnActorFromMeta),
-				Class)
-				.PassScriptFunctionAsFirstParam();
+				Class);
 
 			const FString SpawnWithParametersDeclaration = FString::Printf(
 				TEXT("%s Spawn(const FTransform& SpawnTransform, const FActorSpawnParameters& SpawnParameters)"),
@@ -261,7 +276,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 			Binds.BindGlobalFunctionForTarget(
 				SpawnWithParametersDeclaration,
 				FUNC(FAngelscriptActorBinds::SpawnActorFromMetaWithParameters),
-				Class)
-				.PassScriptFunctionAsFirstParam();
+				Class);
 		}
 	});

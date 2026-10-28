@@ -6,7 +6,9 @@
 #include "ClassGenerator/ASFunction.h"
 #include "Components/ActorComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/EngineBaseTypes.h"
@@ -376,6 +378,117 @@ TEST_CLASS_WITH_FLAGS(ComponentHelpers, "Angelscript.UnitTest.Runtime", EAutomat
         struct FParameters { AActor* Actor; TArray<UActorComponent*> ReturnValue; } Parameters{Fixture.Owner};
         Fixture.Operations->ProcessEvent(Gather, &Parameters);
         ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num())); ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == First));
+    }
+};
+
+namespace
+{
+    struct FNativeTypeHelperFixture
+    {
+        FRuntimeWorldSource Source;
+        FAngelscriptRuntime Runtime;
+        FRuntimeWorldFixture World;
+        TStrongObjectPtr<UActorComponent> Operations;
+        AActor* Owner = nullptr;
+        bool Create(const FString& Methods)
+        {
+            if (!Source.Write(TEXT("class URuntimeNativeHelpers : UActorComponent {\n") + Methods + TEXT("}\n"))) return false;
+            Runtime.Start(Source.Request()); if (!Runtime.IsReady()) return false;
+            UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeHelpers"));
+            if (!Class || !World.Create()) return false;
+            Owner = World.World->SpawnActor<AActor>(); if (!Owner) return false;
+            Operations.Reset(NewObject<UActorComponent>(Owner, Class));
+            Owner->AddInstanceComponent(Operations.Get()); Operations->RegisterComponent();
+            return Operations.IsValid() && Operations->GetWorld() == World.World;
+        }
+        UActorComponent* CallComponent(const TCHAR* Name)
+        {
+            UFunction* Function = Operations->FindFunction(Name); if (!Function) return nullptr;
+            struct FParameters { AActor* Actor; UActorComponent* ReturnValue = nullptr; } Parameters{Owner};
+            Operations->ProcessEvent(Function, &Parameters); return Parameters.ReturnValue;
+        }
+        ~FNativeTypeHelperFixture() { Operations.Reset(); World.Destroy(); Runtime.Stop(); }
+    };
+}
+
+TEST_CLASS_WITH_FLAGS(NativeTypeHelpers, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+    TEST_METHOD(NativeComponentClassCreatesFindsAndReusesNamedComponents)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(
+            " UFUNCTION() USceneComponent Find(AActor Actor) { return USceneComponent::Get(Actor, n\"NativeFirst\"); }\n"
+            " UFUNCTION() USceneComponent Create(AActor Actor) { return USceneComponent::Create(Actor, n\"NativeFirst\"); }\n"
+            " UFUNCTION() USceneComponent Reuse(AActor Actor) { return USceneComponent::GetOrCreate(Actor, n\"NativeFirst\"); }\n"
+            " UFUNCTION() USceneComponent Ensure(AActor Actor) { return USceneComponent::GetOrCreate(Actor, n\"NativeSecond\"); }\n"
+            " UFUNCTION() USceneComponent FindDefault(AActor Actor) { return USceneComponent::Get(Actor); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        ASSERT_THAT(IsNull(Fixture.CallComponent(TEXT("Find"))));
+        UActorComponent* First = Fixture.CallComponent(TEXT("Create")); ASSERT_THAT(IsNotNull(First));
+        ASSERT_THAT(IsTrue(First->GetClass() == USceneComponent::StaticClass()));
+        ASSERT_THAT(IsTrue(First->GetOwner() == Fixture.Owner)); ASSERT_THAT(IsTrue(First->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(IsTrue(First->IsRegistered())); ASSERT_THAT(AreEqual(FName(TEXT("NativeFirst")), First->GetFName()));
+        ASSERT_THAT(IsTrue(First == Fixture.CallComponent(TEXT("Find")))); ASSERT_THAT(IsTrue(First == Fixture.CallComponent(TEXT("Reuse"))));
+        ASSERT_THAT(IsTrue(First == Fixture.CallComponent(TEXT("FindDefault"))));
+        UActorComponent* Second = Fixture.CallComponent(TEXT("Ensure")); ASSERT_THAT(IsNotNull(Second));
+        ASSERT_THAT(IsTrue(First != Second)); ASSERT_THAT(IsTrue(Second == Fixture.CallComponent(TEXT("Ensure"))));
+        ASSERT_THAT(AreEqual(FName(TEXT("NativeSecond")), Second->GetFName()));
+        Fixture.World.Begin(); ASSERT_THAT(IsTrue(First->HasBegunPlay())); ASSERT_THAT(IsTrue(Second->HasBegunPlay()));
+        First->DestroyComponent(); ASSERT_THAT(IsNull(Fixture.CallComponent(TEXT("Find"))));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(AdditionalNativeComponentClassRetainsItsOwnBinding)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(
+            " UFUNCTION() UStaticMeshComponent Find(AActor Actor) { return UStaticMeshComponent::Get(Actor, n\"NativeMesh\"); }\n"
+            " UFUNCTION() UStaticMeshComponent Create(AActor Actor) { return UStaticMeshComponent::Create(Actor, n\"NativeMesh\"); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        ASSERT_THAT(IsNull(Fixture.CallComponent(TEXT("Find"))));
+        UActorComponent* Component = Fixture.CallComponent(TEXT("Create")); ASSERT_THAT(IsNotNull(Component));
+        ASSERT_THAT(IsTrue(Component->GetClass() == UStaticMeshComponent::StaticClass()));
+        ASSERT_THAT(IsTrue(Component->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(IsTrue(Component->GetOwner() == Fixture.Owner)); ASSERT_THAT(IsTrue(Component->IsRegistered()));
+        ASSERT_THAT(IsTrue(Component == Fixture.CallComponent(TEXT("Find"))));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(NativeActorClassSpawnOverloadsUseReceiverWorld)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(
+            " UFUNCTION() AActor SpawnAt(const FVector& Location, const FRotator& Rotation, ULevel Level) { return AStaticMeshActor::Spawn(Location, Rotation, n\"NativePosition\", Level); }\n"
+            " UFUNCTION() AActor SpawnWithParameters(const FTransform& Transform, AActor Owner, ULevel Level) { FActorSpawnParameters Parameters; Parameters.Name = n\"NativeTransform\"; Parameters.SetOwner(Owner); Parameters.SetOverrideLevel(Level); Parameters.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn); return AStaticMeshActor::Spawn(Transform, Parameters); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UFunction* SpawnAt = Fixture.Operations->FindFunction(TEXT("SpawnAt")); ASSERT_THAT(IsNotNull(SpawnAt));
+        struct FPositionParameters { FVector Location; FRotator Rotation; ULevel* Level; AActor* ReturnValue = nullptr; } Position{FVector(123.0, -45.0, 67.0), FRotator(12.0, 34.0, 56.0), Fixture.World.World->PersistentLevel};
+        Fixture.Operations->ProcessEvent(SpawnAt, &Position); ASSERT_THAT(IsNotNull(Position.ReturnValue));
+        ASSERT_THAT(IsTrue(Position.ReturnValue->GetClass() == AStaticMeshActor::StaticClass()));
+        ASSERT_THAT(IsTrue(Position.ReturnValue->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(IsNotNull(Position.ReturnValue->GetRootComponent()));
+        ASSERT_THAT(IsTrue(Position.ReturnValue->GetActorLocation().Equals(Position.Location)));
+        ASSERT_THAT(IsTrue(Position.ReturnValue->GetActorRotation().Equals(Position.Rotation)));
+        ASSERT_THAT(AreEqual(FName(TEXT("NativePosition")), Position.ReturnValue->GetFName()));
+        UFunction* SpawnWithParameters = Fixture.Operations->FindFunction(TEXT("SpawnWithParameters")); ASSERT_THAT(IsNotNull(SpawnWithParameters));
+        struct FTransformParameters { FTransform Transform; AActor* Owner; ULevel* Level; AActor* ReturnValue = nullptr; } Transform{FTransform(FRotator(5.0, 15.0, 25.0), FVector(-11.0, 22.0, 33.0), FVector(2.0, 3.0, 4.0)), Fixture.Owner, Fixture.World.World->PersistentLevel};
+        Fixture.Operations->ProcessEvent(SpawnWithParameters, &Transform); ASSERT_THAT(IsNotNull(Transform.ReturnValue));
+        ASSERT_THAT(IsTrue(Transform.ReturnValue->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(IsTrue(Transform.ReturnValue->GetOwner() == Fixture.Owner));
+        ASSERT_THAT(IsTrue(Transform.ReturnValue->GetActorTransform().Equals(Transform.Transform)));
+        ASSERT_THAT(AreEqual(FName(TEXT("NativeTransform")), Transform.ReturnValue->GetFName()));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
+    }
+    TEST_METHOD(NativeActorClassSpawnSuppliesDefaultArguments)
+    {
+        FNativeTypeHelperFixture Fixture;
+        const bool bCreated = Fixture.Create(TEXT(" UFUNCTION() AActor SpawnDefault() { return AActor::Spawn(); }\n"));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(), *Fixture.Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(bCreated));
+        UFunction* Function = Fixture.Operations->FindFunction(TEXT("SpawnDefault")); ASSERT_THAT(IsNotNull(Function));
+        struct FParameters { AActor* ReturnValue = nullptr; } Parameters;
+        Fixture.Operations->ProcessEvent(Function, &Parameters); ASSERT_THAT(IsNotNull(Parameters.ReturnValue));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetWorld() == Fixture.World.World));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetActorLocation().Equals(FVector::ZeroVector)));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue->GetActorRotation().Equals(FRotator::ZeroRotator)));
+        ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
     }
 };
 

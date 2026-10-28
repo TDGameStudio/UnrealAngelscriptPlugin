@@ -252,6 +252,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 #endif
 	TArray<TObjectPtr<UClass>> BlueprintTypeClassSnapshot;
 	bool bBlueprintTypeClassSnapshotCaptured = false;
+	TArray<TObjectPtr<UClass>> UObjectTypeSnapshot;
+	bool bUObjectTypeSnapshotCaptured = false;
 	TArray<TObjectPtr<UScriptStruct>> UStructTypeSnapshot;
 	bool bUStructTypeSnapshotCaptured = false;
 	TMap<UClass*, TSet<FString>> SkipBinds;

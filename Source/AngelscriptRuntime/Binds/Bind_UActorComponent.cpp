@@ -189,7 +189,33 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            for (const TObjectPtr<UClass>& ClassPtr : Binds.GetTargetBindState().UObjectTypeSnapshot)
+            {
+                UClass* Class = ClassPtr.Get();
+                if (!Class || !Class->IsChildOf(UActorComponent::StaticClass())) continue;
+                const FString ClassName = FAngelscriptType::GetBoundClassName(Class);
+                FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
+            Binds.BindGlobalFunctionForTarget(
+                FString::Printf(TEXT("%s Get(const AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
+                FUNC(FAngelscriptActorBinds::GetComponentFromMeta), Class);
+            bool bSpawnable = true;
+        #if WITH_EDITOR
+            bSpawnable = !Class->HasMetaData(NAME_NotAngelscriptSpawnable);
+        #endif
+            if (bSpawnable)
+            {
+                Binds.BindGlobalFunctionForTarget(
+                    FString::Printf(TEXT("%s GetOrCreate(AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
+                    FUNC(FAngelscriptActorBinds::GetOrCreateComponentFromMeta), Class);
+                Binds.BindGlobalFunctionForTarget(
+                    FString::Printf(TEXT("%s Create(AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
+                    FUNC(FAngelscriptActorBinds::CreateComponentFromMeta), Class);
+            }
+            }
+            return;
+        }
 		if (Binds.IsRecording())
 		{
 			const auto& Snapshot = Binds.GetRecordingStore()->GetReflectedSnapshot();
@@ -206,7 +232,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 				FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
 				Binds.BindGlobalFunctionForTarget(
 					FString::Printf(TEXT("%s Get(const AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
-					FUNC(FAngelscriptActorBinds::GetComponentFromMeta), Class).PassScriptFunctionAsFirstParam();
+					FUNC(FAngelscriptActorBinds::GetComponentFromMeta), Class);
 				bool bSpawnable = true;
 			#if WITH_EDITOR
 				bSpawnable = !Class->HasMetaData(NAME_NotAngelscriptSpawnable);
@@ -215,10 +241,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 				{
 					Binds.BindGlobalFunctionForTarget(
 						FString::Printf(TEXT("%s GetOrCreate(AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
-						FUNC(FAngelscriptActorBinds::GetOrCreateComponentFromMeta), Class).PassScriptFunctionAsFirstParam();
+						FUNC(FAngelscriptActorBinds::GetOrCreateComponentFromMeta), Class);
 					Binds.BindGlobalFunctionForTarget(
 						FString::Printf(TEXT("%s Create(AActor Actor, const FName& WithName = NAME_None)"), *ClassName),
-						FUNC(FAngelscriptActorBinds::CreateComponentFromMeta), Class).PassScriptFunctionAsFirstParam();
+						FUNC(FAngelscriptActorBinds::CreateComponentFromMeta), Class);
 				}
 			}
 			return;
@@ -244,8 +270,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 				ComponentType.Factory(
 					Declaration,
 					&FAngelscriptActorBinds::CreateComponentFromMeta,
-					Class)
-					.PassScriptFunctionAsFirstParam();
+					Class);
 			}
 
 			FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
@@ -255,8 +280,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 			Binds.BindGlobalFunctionForTarget(
 				GetDeclaration,
 				FUNC(FAngelscriptActorBinds::GetComponentFromMeta),
-				Class)
-				.PassScriptFunctionAsFirstParam();
+				Class);
 
 			bool bSpawnable = true;
 	#if WITH_EDITOR
@@ -271,8 +295,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 				Binds.BindGlobalFunctionForTarget(
 					GetOrCreateDeclaration,
 					FUNC(FAngelscriptActorBinds::GetOrCreateComponentFromMeta),
-					Class)
-					.PassScriptFunctionAsFirstParam();
+					Class);
 
 				const FString CreateDeclaration = FString::Printf(
 					TEXT("%s Create(AActor Actor, const FName& WithName = NAME_None)"),
@@ -280,8 +303,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 				Binds.BindGlobalFunctionForTarget(
 					CreateDeclaration,
 					FUNC(FAngelscriptActorBinds::CreateComponentFromMeta),
-					Class)
-					.PassScriptFunctionAsFirstParam();
+					Class);
 			}
 		}
 	});
