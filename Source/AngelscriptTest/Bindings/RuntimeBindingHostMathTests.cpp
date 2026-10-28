@@ -80,6 +80,19 @@ namespace
 		return nullptr;
 	}
 
+	asCScriptFunction* HostMathFindConstructor(asCObjectType* Type, asUINT ParamCount)
+	{
+		if (!Type) return nullptr;
+		for (asUINT Index = 0; Index < Type->metadataBehaviours.GetLength(); ++Index)
+		{
+			const auto& Behaviour = Type->metadataBehaviours[Index];
+			if (Behaviour.kind == asBEHAVE_CONSTRUCT && Behaviour.function
+				&& Behaviour.function->GetParamCount() == ParamCount)
+				return Behaviour.function;
+		}
+		return nullptr;
+	}
+
 	void HostMathCallVoid(asCScriptFunction& Function, void** Args)
 	{
 		const auto Interface = Function.GetProcessInterface();
@@ -113,11 +126,13 @@ TEST_CLASS_WITH_FLAGS(HostMath, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
 		asCObjectType* VectorType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FVector"));
 		ASSERT_THAT(IsNotNull(VectorType));
-		asCScriptFunction* CtorZero = HostMathFindNamed(VectorType, "f", 0);
-		asCScriptFunction* CtorXyz = HostMathFindNamed(VectorType, "f", 3);
+		asCScriptFunction* CtorZero = HostMathFindConstructor(VectorType, 0);
+		asCScriptFunction* CtorXyz = HostMathFindConstructor(VectorType, 3);
 		asCScriptFunction* Add = HostMathFindNamed(VectorType, "opAdd", 1);
 		ASSERT_THAT(IsNotNull(CtorZero));
 		ASSERT_THAT(IsNotNull(CtorXyz));
+		ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor, CtorZero->GetDeclarationKind()));
+		ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Constructor, CtorXyz->GetDeclarationKind()));
 		ASSERT_THAT(IsNotNull(Add));
 		FVector Left(ForceInitToZero);
 		FVector Right(ForceInitToZero);

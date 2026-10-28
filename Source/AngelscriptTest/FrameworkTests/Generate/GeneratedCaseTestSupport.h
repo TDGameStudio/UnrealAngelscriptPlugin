@@ -17,6 +17,8 @@ inline FString LoadGold(const TCHAR* Relative)
 {
 	FString Gold;
 	FFileHelper::LoadFileToString(Gold, *GoldPath(Relative));
+	// Git checkouts can use CRLF; generated source uses canonical LF.
+	Gold.ReplaceInline(TEXT("\r\n"), TEXT("\n"), ESearchCase::CaseSensitive);
 	return Gold;
 }
 

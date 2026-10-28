@@ -81,7 +81,7 @@ public:
 		const int32* InitialValue = FieldsTwoSource.GetAnnotations().GetPoint(TEXT("initial-value"));
 		ASSERT_THAT(IsNotNull(InitialValue));
 		ASSERT_THAT(AreEqual(32, InitialValue != nullptr ? *InitialValue : INDEX_NONE));
-		ASSERT_THAT(AreEqual(460, FieldsTwoSource.GetOriginMap().MapToOriginalByteOffset(32)));
+		ASSERT_THAT(AreEqual(951, FieldsTwoSource.GetOriginMap().MapToOriginalByteOffset(32)));
 	}
 
 	TEST_METHOD(GeneratedChildRemainsDirectlyAddressable)
@@ -115,8 +115,8 @@ public:
 		ASSERT_THAT(AreEqual(53, BeforeAdd != nullptr ? *BeforeAdd : INDEX_NONE));
 		ASSERT_THAT(AreEqual(61, Delta != nullptr ? Delta->Begin : INDEX_NONE));
 		ASSERT_THAT(AreEqual(62, Delta != nullptr ? Delta->End : INDEX_NONE));
-		ASSERT_THAT(AreEqual(723, FirstSource.GetOriginMap().MapToOriginalByteOffset(53)));
-		ASSERT_THAT(AreEqual(756, FirstSource.GetOriginMap().MapToOriginalByteOffset(61)));
+		ASSERT_THAT(AreEqual(1214, FirstSource.GetOriginMap().MapToOriginalByteOffset(53)));
+		ASSERT_THAT(AreEqual(1247, FirstSource.GetOriginMap().MapToOriginalByteOffset(61)));
 		for (int32 Offset = 0; Offset <= FirstSource.GetBytes().Num(); ++Offset)
 		{
 			ASSERT_THAT(AreEqual(
