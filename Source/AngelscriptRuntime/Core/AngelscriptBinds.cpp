@@ -3411,9 +3411,23 @@ FAngelscriptBinds::FEnumBind::FEnumBind(FAngelscriptBinds& InTargetBinds, FBindS
 			TypeId = 0;
 			return;
 		}
+		asSStableKey TypeKey = TargetBinds->MakeHostBindKey("enum", Name.ToCString());
+		if (auto Context = Graph->GetIdentityContext())
+		{
+			AS_NAMESPACE_QUALIFIER asSNominalTypeDescriptor Descriptor;
+			Descriptor.StableScope = TEXT("host-process");
+			Descriptor.Name = Name.ToFString();
+			Descriptor.Kind = AS_NAMESPACE_QUALIFIER asETypeDeclKind::Enum;
+			if (const_cast<AS_NAMESPACE_QUALIFIER asCTypeContext*>(Context.Get())->GetIdentityRegistry().InternNominalType(Descriptor, TypeKey)
+				!= AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded)
+			{
+				TargetBinds->RecordRegistrationFailure(TEXT("host enum identity"), Name, asINVALID_ARG);
+				return;
+			}
+		}
 		asCEnumType* Enum = nullptr;
 		const auto Ns = StringCast<ANSICHAR>(*TargetBinds->HostNamespace);
-		if (Graph->CreateEnumType(TargetBinds->MakeHostBindKey("enum", Name.ToCString()),
+		if (Graph->CreateEnumType(TypeKey,
 			Name.ToCString(), Ns.Get(), Enum) != asEDefinitionResult::Succeeded)
 		{
 			TargetBinds->RecordRegistrationFailure(TEXT("host enum"), Name, asINVALID_ARG);

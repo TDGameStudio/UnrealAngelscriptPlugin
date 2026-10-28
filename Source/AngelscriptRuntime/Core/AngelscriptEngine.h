@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Misc/Optional.h"
 #include "Misc/CoreDelegates.h"
 #include "UObject/WeakObjectPtr.h"
 #include "UObject/CoreNetTypes.h"
@@ -1048,6 +1049,7 @@ private:
 	friend struct FAngelscriptHotReloadTestAccess;
 	friend struct FAngelscriptCacheChangedModuleTestAccess;
 	friend struct FAngelscriptEngineScope;
+	friend struct FAngelscriptGameThreadScopeWorldContext;
 	friend class FAngelscriptCacheModuleRestorer;
 	friend class FAngelscriptJITProviderRouter;
 	friend struct FAngelscriptTestEngineScopeAccess;
@@ -1418,64 +1420,34 @@ private:
 	bool bWasNested;
 };
 
-struct FAngelscriptGameThreadScopeWorldContext
+// Bind a world to the explicit SDK owner before its context becomes active.
+struct ANGELSCRIPTRUNTIME_API FAngelscriptGameThreadScopeWorldContext
 {
-	FAngelscriptGameThreadScopeWorldContext(UObject* WorldContext)
-	{
-		PreviousWorldContext = FAngelscriptEngine::GetAmbientWorldContext();
-		FAngelscriptEngine::AssignWorldContext(WorldContext);
-	}
-
-	~FAngelscriptGameThreadScopeWorldContext()
-	{
-		FAngelscriptEngine::AssignWorldContext(PreviousWorldContext);
-	}
+	FAngelscriptGameThreadScopeWorldContext(UObject* WorldContext, asIScriptEngine* DesiredScriptEngine = nullptr);
+	~FAngelscriptGameThreadScopeWorldContext();
 private:
-	UObject* PreviousWorldContext;
+	FAngelscriptEngine* OwnerEngine = nullptr;
+	UObject* PreviousWorldContext = nullptr;
+	UObject* PreviousOwnerWorldContext = nullptr;
 };
 
 struct FAngelscriptContext : public FAngelscriptPooledContextBase
 {
-	FAngelscriptContext()
-	{
-		bChangedWorldContext = false;
-	}
-
-	explicit FAngelscriptContext(class asIScriptEngine* DesiredScriptEngine)
-		: FAngelscriptPooledContextBase(DesiredScriptEngine)
-	{
-		bChangedWorldContext = false;
-	}
-
+	FAngelscriptContext() = default;
+	explicit FAngelscriptContext(asIScriptEngine* DesiredScriptEngine)
+		: FAngelscriptPooledContextBase(DesiredScriptEngine) {}
 	FAngelscriptContext(UObject* WorldContext)
-		: FAngelscriptContext(WorldContext, nullptr)
-	{
-	}
-
-	FAngelscriptContext(UObject* WorldContext, class asIScriptEngine* DesiredScriptEngine = nullptr);
-
-	~FAngelscriptContext()
-	{
-		if (bChangedWorldContext)
-		{
-			FAngelscriptEngine::AssignWorldContext(PreviousWorldContext);
-		}
-	}
+		: FAngelscriptContext(WorldContext, nullptr) {}
+	FAngelscriptContext(UObject* WorldContext, asIScriptEngine* DesiredScriptEngine);
 private:
-	UObject* PreviousWorldContext;
-	bool bChangedWorldContext;
+	TOptional<FAngelscriptGameThreadScopeWorldContext> WorldContextScope;
 };
 
 struct FAngelscriptGameThreadContext : public FAngelscriptPooledContextBase
 {
-	FAngelscriptGameThreadContext(UObject* WorldContext, class asIScriptEngine* DesiredScriptEngine = nullptr);
-
-	~FAngelscriptGameThreadContext()
-	{
-		FAngelscriptEngine::AssignWorldContext(PreviousWorldContext);
-	}
+	FAngelscriptGameThreadContext(UObject* WorldContext, asIScriptEngine* DesiredScriptEngine = nullptr);
 private:
-	UObject* PreviousWorldContext;
+	FAngelscriptGameThreadScopeWorldContext WorldContextScope;
 };
 
 /**

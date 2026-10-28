@@ -2,6 +2,16 @@
 
 #include "Engine/Engine.h"
 #include "Components/SceneComponent.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/GameStateBase.h"
+#include "Components/InputComponent.h"
+#include "Engine/LevelScriptActor.h"
+#include "Engine/World.h"
+#include "Engine/Level.h"
+#include "Engine/GameInstance.h"
 
 #include "UObject/Package.h"
 #include "UObject/UObjectIterator.h"
@@ -173,6 +183,20 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeDeclarations(
 		Binds.ReferenceClassForTarget("UObject", UObject::StaticClass());
 		Binds.ReferenceClassForTarget("UClass", UClass::StaticClass()).SetHostBaseTypeForTarget("UObject");
 		Binds.ReferenceClassForTarget("UPackage", UPackage::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		// Declare the native gameplay hierarchy before class analysis. Each runtime
+		// installs its own UObject property adapters from these frozen identities.
+		Binds.ReferenceClassForTarget("AActor", AActor::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("UActorComponent", UActorComponent::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass()).SetHostBaseTypeForTarget("UActorComponent");
+		Binds.ReferenceClassForTarget("UWorld", UWorld::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("ULevel", ULevel::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("UGameInstance", UGameInstance::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("APawn", APawn::StaticClass()).SetHostBaseTypeForTarget("AActor");
+		Binds.ReferenceClassForTarget("AController", AController::StaticClass()).SetHostBaseTypeForTarget("AActor");
+		Binds.ReferenceClassForTarget("APlayerController", APlayerController::StaticClass()).SetHostBaseTypeForTarget("AController");
+		Binds.ReferenceClassForTarget("UInputComponent", UInputComponent::StaticClass()).SetHostBaseTypeForTarget("UActorComponent");
+		Binds.ReferenceClassForTarget("AGameStateBase", AGameStateBase::StaticClass()).SetHostBaseTypeForTarget("AActor");
+		Binds.ReferenceClassForTarget("ALevelScriptActor", ALevelScriptActor::StaticClass()).SetHostBaseTypeForTarget("AActor");
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
@@ -184,7 +208,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UObject"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UObject::StaticClass)); }
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UClass"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UClass::StaticClass)); }
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UPackage"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UPackage::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AActor"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AActor::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UActorComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UActorComponent::StaticClass)); }
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "USceneComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(USceneComponent::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UWorld"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UWorld::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "ULevel"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(ULevel::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UGameInstance"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UGameInstance::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "APawn"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(APawn::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AController"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AController::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "APlayerController"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(APlayerController::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UInputComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UInputComponent::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "AGameStateBase"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(AGameStateBase::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "ALevelScriptActor"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(ALevelScriptActor::StaticClass)); }
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(

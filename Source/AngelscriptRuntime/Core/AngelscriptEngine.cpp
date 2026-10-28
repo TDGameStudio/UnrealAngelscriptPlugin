@@ -11,6 +11,7 @@
 #include "Binds/Bind_Primitives.h"
 #include "Binds/Bind_FName.h"
 #include "Binds/Bind_UObject_Runtime.h"
+#include "Binds/Bind_UEnum.h"
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
@@ -1264,7 +1265,8 @@ FAngelscriptEngineScope::FAngelscriptEngineScope(FAngelscriptEngine& InEngine, U
 	if (InWorldContext != nullptr)
 	{
 		PreviousWorldContext = GAmbientWorldContext;
-		FAngelscriptEngine::AssignWorldContext(InWorldContext);
+		InEngine.WorldContextObject = InWorldContext;
+		SetAmbientWorldContext(InWorldContext);
 		bChangedWorldContext = true;
 	}
 	else
@@ -4012,26 +4014,35 @@ FAngelscriptPooledContextBase::FAngelscriptPooledContextBase(asIScriptEngine* De
 	Init(asCThreadManager::GetLocalData(), DesiredScriptEngine);
 }
 
+FAngelscriptGameThreadScopeWorldContext::FAngelscriptGameThreadScopeWorldContext(
+	UObject* WorldContext, asIScriptEngine* DesiredScriptEngine)
+	: OwnerEngine(DesiredScriptEngine
+		? FAngelscriptEngine::TryGetByScriptEngine(DesiredScriptEngine)
+		: FAngelscriptEngine::TryGetCurrentEngine())
+	, PreviousWorldContext(FAngelscriptEngine::GetAmbientWorldContext())
+	, PreviousOwnerWorldContext(OwnerEngine ? OwnerEngine->GetCurrentWorldContextObject() : nullptr)
+{
+	if (OwnerEngine) OwnerEngine->WorldContextObject = WorldContext;
+	SetAmbientWorldContext(WorldContext);
+}
+
+FAngelscriptGameThreadScopeWorldContext::~FAngelscriptGameThreadScopeWorldContext()
+{
+	if (OwnerEngine) OwnerEngine->WorldContextObject = PreviousOwnerWorldContext;
+	SetAmbientWorldContext(PreviousWorldContext);
+}
+
 FAngelscriptContext::FAngelscriptContext(UObject* WorldContext, asIScriptEngine* DesiredScriptEngine)
 	: FAngelscriptPooledContextBase(asCThreadManager::GetLocalData(), DesiredScriptEngine)
 {
 	if (FAngelscriptEngine::CanUseGameThreadData())
-	{
-		PreviousWorldContext = GAmbientWorldContext;
-		FAngelscriptEngine::AssignWorldContext(WorldContext);
-		bChangedWorldContext = true;
-	}
-	else
-	{
-		bChangedWorldContext = false;
-	}
+		WorldContextScope.Emplace(WorldContext, (*this)->GetEngine());
 }
 
 FAngelscriptGameThreadContext::FAngelscriptGameThreadContext(UObject* WorldContext, asIScriptEngine* DesiredScriptEngine)
 	: FAngelscriptPooledContextBase(FAngelscriptEngine::GameThreadTLD, DesiredScriptEngine)
+	, WorldContextScope(WorldContext, (*this)->GetEngine())
 {
-	PreviousWorldContext = GAmbientWorldContext;
-	FAngelscriptEngine::AssignWorldContext(WorldContext);
 }
 
 void FAngelscriptPooledContextBase::PrepareExternal(asIScriptFunction* Function)
@@ -4230,7 +4241,19 @@ bool FAngelscriptEngine::BindScriptTypes()
 	{
 		SeedHostScriptObjectType(*SeedDatabase, Graph->FindType("UObject") != nullptr);
 		if (FAngelscriptBindDatabase* RuntimeBindDatabase = GetBindDatabase())
+		{
 			PrepareRuntimeUObjectTypeAdapters(*SeedDatabase, *RuntimeBindDatabase, *Graph);
+			for (asCTypeInfo* Info : Graph->GetTypes())
+			{
+				if ((Info->GetFlags() & asOBJ_ENUM) == 0) continue;
+				UEnum* Enum = static_cast<UEnum*>(Info->GetUserData());
+				if (!Enum) continue;
+				if (!SeedDatabase->TypesByAngelscriptName.Contains(Enum->GetName()))
+					FAngelscriptType::Register(*SeedDatabase, MakeShared<FEnumType>(Enum, *RuntimeBindDatabase));
+				RuntimeBindDatabase->BoundEnums.AddUnique(Enum);
+				GetScriptEnumTypeLookup().Add(*Enum->GetName(), Info);
+			}
+		}
 		if (FAngelscriptBindDatabase* SeedBindDatabase = GetBindDatabase())
 		{
 			SeedHostScriptDelegateTypes(*SeedDatabase, *SeedBindDatabase);

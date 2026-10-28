@@ -307,7 +307,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 		P_FINISH;
 
 		asQWORD OutValue = 0;
-		FAngelscriptGameThreadScopeWorldContext WorldContext(NewWorldContext);
+		FAngelscriptGameThreadScopeWorldContext WorldContext(NewWorldContext, ScriptFunction->GetEngine());
 		FAngelscriptJITExecutionContext::InvokeVM(
 			Execution,
 			ScriptFunction->GetEngine(),
@@ -376,8 +376,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 		uint8* ArgStack = (uint8*)FMemory_Alloca(ASFunction->ArgStackSize);
 
 		const bool bInGameThread = !TThreadSafe || IsInGameThread();
-		bool bChangedWorldContext = false;
-		UObject* PrevWorldContext = nullptr;
+		TOptional<FAngelscriptGameThreadScopeWorldContext> WorldContextScope;
 
 		// Scope because FAngelscriptPooledContextBase needs to be destructed before we reset the world context
 		{
@@ -399,9 +398,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 			{
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(Object);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(Object, ScriptFunction->GetEngine());
 				}
 				Context->SetObject(Object);
 			}
@@ -413,9 +410,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(WorldContext);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(WorldContext, ScriptFunction->GetEngine());
 
 					AS_ENSURE(WorldContext != nullptr, TEXT("Null WorldContext passed into static function call '%s'"), *ASFunction->GetName());
 				}
@@ -426,9 +421,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(WorldContext);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(WorldContext, ScriptFunction->GetEngine());
 
 					AS_ENSURE(WorldContext != nullptr, TEXT("Null WorldContext passed into static function call '%s'"), *ASFunction->GetName());
 				}
@@ -476,8 +469,6 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 			}
 		}
 
-		if (!TThreadSafe || bChangedWorldContext)
-			FAngelscriptEngine::AssignWorldContext(PrevWorldContext);
 	}
 }
 
@@ -521,7 +512,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 			NewWorldContext = *(UObject**)((SIZE_T)Parms + ASFunction->WorldContextOffsetInParms);
 		}
 
-		FAngelscriptGameThreadScopeWorldContext WorldContext(NewWorldContext);
+		FAngelscriptGameThreadScopeWorldContext WorldContext(NewWorldContext, ScriptFunction->GetEngine());
 		FScriptExecution Execution(FAngelscriptEngine::GameThreadTLD);
 
 		FAngelscriptJITExecutionContext::InvokeParms(
@@ -537,8 +528,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 		AS_PERF_SCOPE_RUNTIME_CALL_PARMS_CONTEXT();
 
 		const bool bInGameThread = !TThreadSafe || IsInGameThread();
-		bool bChangedWorldContext = false;
-		UObject* PrevWorldContext = nullptr;
+		TOptional<FAngelscriptGameThreadScopeWorldContext> WorldContextScope;
 
 		// Scope because FAngelscriptPooledContextBase needs to be destructed before we reset the world context
 		{
@@ -584,9 +574,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 			{
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(Object);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(Object, ScriptFunction->GetEngine());
 				}
 				Context->SetObject(Object);
 			}
@@ -597,9 +585,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(WorldContext);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(WorldContext, ScriptFunction->GetEngine());
 
 					AS_ENSURE(WorldContext != nullptr, TEXT("Null WorldContext passed into static function call '%s'"), *ASFunction->GetName());
 				}
@@ -610,9 +596,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 
 				if (bInGameThread)
 				{
-					PrevWorldContext = (UObject*)FAngelscriptEngine::GetAmbientWorldContext();
-					FAngelscriptEngine::AssignWorldContext(WorldContext);
-					bChangedWorldContext = true;
+					WorldContextScope.Emplace(WorldContext, ScriptFunction->GetEngine());
 
 					AS_ENSURE(WorldContext != nullptr, TEXT("Null WorldContext passed into static function call '%s'"), *ASFunction->GetName());
 				}
@@ -679,10 +663,6 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 			}
 		}
 
-		if (!TThreadSafe || bChangedWorldContext)
-		{
-			FAngelscriptEngine::AssignWorldContext(PrevWorldContext);
-		}
 	}
 }
 
@@ -712,7 +692,7 @@ public:
 			return false;
 		}
 
-		FAngelscriptGameThreadScopeWorldContext WorldContext(Object);
+		FAngelscriptGameThreadScopeWorldContext WorldContext(Object, Function->GetEngine());
 		FScriptExecution Execution(FAngelscriptEngine::GameThreadTLD);
 		return FAngelscriptJITExecutionContext::InvokeRaw(
 			Execution,

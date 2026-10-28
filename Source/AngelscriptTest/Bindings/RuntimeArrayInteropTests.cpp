@@ -79,7 +79,7 @@ TEST_CLASS_WITH_FLAGS(ArrayInterop, "Angelscript.UnitTest.Runtime",
 		AS_NAMESPACE_QUALIFIER asCCompilationSession Session(Sources, Diagnostics, TEXT("array-import-control"), Context.ToSharedRef());
 		ASSERT_THAT(IsTrue(Session.AddExternalDefinitions(Graph)));
 		const auto Candidates = Session.FindExternalCallables(TEXT("TArray::Add"));
-		ASSERT_THAT(AreEqual(1, Candidates.Num()));
+		ASSERT_THAT(IsTrue(Candidates.Num() > 0));
 		AS_NAMESPACE_QUALIFIER asSCallAssessmentRequest Request;
 		Request.HostCandidates.Append(Candidates.GetData(), Candidates.Num());
 		auto& Ast = Session.GetASTContext();
@@ -87,9 +87,16 @@ TEST_CLASS_WITH_FLAGS(ArrayInterop, "Angelscript.UnitTest.Runtime",
 		Value->SetExpressionSemantics(Ast.GetBuiltinType(AS_NAMESPACE_QUALIFIER asEPrimitiveType::Int32), AS_NAMESPACE_QUALIFIER asEValueCategory::PRValue);
 		AS_NAMESPACE_QUALIFIER asSCallArgumentFact Fact; Fact.Value = Value; Request.Arguments.Add(Fact);
 		const auto Result = Session.GetSema().AssessCall(Request);
-		ASSERT_THAT(AreEqual(1, Result.Candidates.Num()));
-		ASSERT_THAT(IsTrue(Result.Candidates[0].bViable, *FString::Printf(TEXT("Candidate rejection=%d"), int32(Result.Candidates[0].Rejection))));
+		ASSERT_THAT(AreEqual(Candidates.Num(), Result.Candidates.Num()));
+		int32 Viable = 0;
+		for (const auto& Candidate : Result.Candidates) if (Candidate.bViable) ++Viable;
+		ASSERT_THAT(AreEqual(1, Viable));
 		ASSERT_THAT(IsNotNull(Result.SelectedHost()));
+		const asCScriptFunction* Selected = Result.SelectedHost()->Function; ASSERT_THAT(IsNotNull(Selected));
+		ASSERT_THAT(AreEqual(1u, Selected->GetParamCount())); ASSERT_THAT(AreEqual(ttInt, Selected->parameterTypes[0].GetTokenType()));
+		auto* Template = static_cast<asCObjectType*>(Graph->FindType("TArray")); ASSERT_THAT(IsNotNull(Template));
+		const asCDataType Int = Graph->Primitive(ttInt); auto* Instance = Graph->FindTemplateInstance(Template, MakeArrayView(&Int, 1));
+		ASSERT_THAT(IsNotNull(Instance)); ASSERT_THAT(IsTrue(Selected->objectType == Instance));
 	}
 
 	TEST_METHOD(IntArrayPropertySupportsNativeReadsAndScriptMutation)

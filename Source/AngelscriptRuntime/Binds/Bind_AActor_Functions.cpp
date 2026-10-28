@@ -377,7 +377,7 @@ AActor* FAngelscriptActorBinds::SpawnActorFromMeta(
 	ULevel* Level)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");
@@ -403,7 +403,7 @@ AActor* FAngelscriptActorBinds::SpawnActorFromMetaWithParameters(
 	const FActorSpawnParameters& SpawnParameters)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");
@@ -431,7 +431,7 @@ AActor* FAngelscriptActorBinds::SpawnActor(
 	ULevel* Level)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");
@@ -457,7 +457,7 @@ AActor* FAngelscriptActorBinds::SpawnActorWithParameters(
 	const FActorSpawnParameters& SpawnParameters)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");
@@ -483,7 +483,7 @@ AActor* FAngelscriptActorBinds::SpawnPersistentActor(
 	bool bDeferredSpawn)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");
@@ -508,7 +508,7 @@ AActor* FAngelscriptActorBinds::SpawnPersistentActorWithParameters(
 	const FActorSpawnParameters& SpawnParameters)
 {
 	UObject* WorldContext = FAngelscriptEngine::TryGetCurrentWorldContextObject();
-	UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
+	UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
 	if (World == nullptr)
 	{
 		FAngelscriptEngine::Throw("Invalid World Context");

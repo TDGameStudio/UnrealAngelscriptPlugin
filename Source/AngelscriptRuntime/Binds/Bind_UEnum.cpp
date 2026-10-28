@@ -131,7 +131,23 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Enums(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			for (UEnum* Enum : TObjectRange<UEnum>())
+			{
+				if (!ShouldBindEngineType(Enum)) continue;
+				auto EnumBind = Binds.EnumForTarget(Enum->GetName());
+				for (int32 Index = 0; Index < Enum->NumEnums(); ++Index)
+				{
+					FString Name = Enum->GetNameByIndex(Index).ToString();
+					int32 Colon;
+					if (Name.FindLastChar(TCHAR(':'), Colon)) Name.RightChopInline(Colon + 1);
+					EnumBind[Name] = Enum->GetValueByIndex(Index);
+				}
+				if (asITypeInfo* Info = EnumBind.GetTypeInfo()) Info->SetUserData(Enum);
+			}
+			return;
+		}
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
