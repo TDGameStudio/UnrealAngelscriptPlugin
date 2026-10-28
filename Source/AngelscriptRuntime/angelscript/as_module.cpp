@@ -1158,6 +1158,11 @@ void asCModule::InternalReset()
 	for( n = 0; n < scriptFunctions.GetLength(); n++ )
 	{
 		asCScriptFunction *func = scriptFunctions[n];
+		if (func->GetDefinitions())
+		{
+			func->module = 0;
+			continue;
+		}
 		func->DestroyInternal();
 		func->module = 0;
 		func->ReleaseInternal();
@@ -1180,30 +1185,25 @@ void asCModule::InternalReset()
 // interface
 asIScriptFunction *asCModule::GetFunctionByName(const char *in_name) const
 {
-	asSNameSpace *ns = defaultNamespace;
-	while( ns )
+	auto FindInModule = [in_name](const asCModule& Module, const asSNameSpace* Namespace) -> asCScriptFunction*
 	{
+		if (auto* Function = Module.globalFunctions.FindFirst(in_name, Namespace)) return Function;
+		// Immutable definitions keep their own namespace objects.
+		for (asUINT Index = 0; Index < Module.globalFunctionList.GetLength(); ++Index)
 		{
-			auto* func = globalFunctions.FindFirst(in_name, ns);
-			if( func )
-				return func;
+			auto* Function = Module.globalFunctionList[Index];
+			if (Function && Function->GetDefinitions() && Function->name == in_name
+				&& Function->nameSpace && Namespace && Function->nameSpace->name == Namespace->name) return Function;
 		}
-
-		for (int i = 0, Count = importedModules.GetLength(); i < Count; ++i)
-		{
-			auto* importModule = importedModules[i];
-			{
-				auto* func = importModule->globalFunctions.FindFirst(in_name, ns);
-				if( func )
-					return func;
-			}
-		}
-
-		// Recursively search parent namespaces
-		ns = engine->GetParentNameSpace(ns);
+		return nullptr;
+	};
+	for (asSNameSpace* Namespace = defaultNamespace; Namespace; Namespace = engine->GetParentNameSpace(Namespace))
+	{
+		if (auto* Function = FindInModule(*this, Namespace)) return Function;
+		for (asUINT Index = 0; Index < importedModules.GetLength(); ++Index)
+			if (auto* Function = FindInModule(*importedModules[Index], Namespace)) return Function;
 	}
-
-	return 0;
+	return nullptr;
 }
 
 // interface
@@ -1693,6 +1693,20 @@ int asCModule::GetNextImportedFunctionId()
 	return FUNC_IMPORTED | (asUINT)engine->importedFunctions.GetLength();
 }
 
+// Attach a borrowed declaration; its definitions retain ownership.
+int asCModule::AttachDeclaredGlobalFunction(asCScriptFunction *func)
+{
+	if (!func || !func->GetDefinitions() || func->GetEngine() != engine || func->objectType
+		|| (func->module && func->module != this)) return asINVALID_ARG;
+	if (globalFunctionList.Exists(func)) return asSUCCESS;
+	func->module = this;
+	scriptFunctions.PushLast(func);
+	globalFunctions.Add(func);
+	globalFunctionList.PushLast(func);
+	if (!engine->allScriptGlobalFunctions.Contains(func)) engine->allScriptGlobalFunctions.Add(func);
+	return asSUCCESS;
+}
+
 #ifndef AS_NO_COMPILER
 // internal
 int asCModule::AddScriptFunction(int sectionIdx, int declaredAt, int id, const asCString &funcName, const asCDataType &returnType, const asCArray<asCDataType> &params, const asCArray<asCString> &paramNames, const asCArray<asETypeModifiers> &inOutFlags, const asCArray<asCString *> &defaultArgs, bool isInterface, asCObjectType *objType, bool isGlobalFunction, asSFunctionTraits funcTraits, asSNameSpace *ns)
@@ -1916,6 +1930,21 @@ void asCModule::DetachDefinitionOwnedTypes()
 		}
 	}
 	callableTypes.SetLength(Write);
+	Write = 0;
+	for (asUINT Index = 0; Index < scriptFunctions.GetLength(); ++Index)
+	{
+		auto* Function = scriptFunctions[Index];
+		if (Function && Function->GetDefinitions())
+		{
+			globalFunctions.Remove(Function);
+			globalFunctionList.RemoveValue(Function);
+			if (engine) engine->allScriptGlobalFunctions.Remove(Function);
+			if (Function->module == this) Function->module = nullptr;
+			continue;
+		}
+		if (Function) scriptFunctions[Write++] = Function;
+	}
+	scriptFunctions.SetLength(Write);
 }
 
 void asCModule::AddEnumType(asCEnumType* type)
@@ -2443,7 +2472,15 @@ int asCModule::RemoveFunction(asIScriptFunction *func)
 		globalFunctions.Remove(f);
 		globalFunctionList.RemoveValue(f);
 		scriptFunctions.RemoveValue(f);
-		f->ReleaseInternal();
+		if (f->GetDefinitions())
+		{
+			if (f->module == this) f->module = nullptr;
+			engine->allScriptGlobalFunctions.Remove(f);
+		}
+		else
+		{
+			f->ReleaseInternal();
+		}
 		return 0;
 	}
 

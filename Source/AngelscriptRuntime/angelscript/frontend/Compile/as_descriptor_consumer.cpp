@@ -250,6 +250,13 @@ namespace
 				{
 					if (!ProjectDeclarations(Namespace->GetDecls(), Session, SourceManager, Module, bIncludeUnattributedRecords)) return false;
 				}
+				else if (const asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(Declaration))
+				{
+					TSharedRef<FAngelscriptFunctionDesc> Global = MakeShared<FAngelscriptFunctionDesc>();
+					if (!ProjectFunction(*Function, SourceManager, Module.Semantic.StableDeclarationKey, Global)) return false;
+					Global->bIsStatic = true;
+					Module.GlobalFunctions.Add(MoveTemp(Global));
+				}
 				else if (const asCRecordDecl* Record = dyn_cast<asCRecordDecl>(Declaration))
 				{
 					if (!ProjectRecord(*Record, Session, SourceManager, Module, bIncludeUnattributedRecords)) return false;

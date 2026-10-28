@@ -222,7 +222,8 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 	asITypeInfo* OldScriptType = ClassData.OldClass->ScriptType;
 	asITypeInfo* ScriptType = GetNamespacedTypeInfoForClass(ClassData.NewClass, ModuleData.NewModule);
 	Class->ScriptTypePtr = ScriptType;
-	Class->OwnerScriptEngine = ScriptType ? ScriptType->GetEngine() : nullptr;
+	// Static libraries have no script object type, but their function routes still belong to this module.
+	Class->OwnerScriptEngine = ModuleData.NewModule->ScriptModule->GetEngine();
 
 	Class->SetPropertiesSize(PropertiesSize);
 	if (ScriptType != nullptr)

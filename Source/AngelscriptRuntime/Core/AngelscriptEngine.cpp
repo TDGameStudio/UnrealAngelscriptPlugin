@@ -398,6 +398,12 @@ namespace AngelscriptEngineBuilderJoin_Private
 				return Set;
 			}
 		}
+
+		for (const TSharedRef<FAngelscriptFunctionDesc>& FunctionDesc : Host.GlobalFunctions)
+		{
+			if (auto* Function = static_cast<asCScriptFunction*>(FunctionDesc->ScriptFunction))
+				if (asCDefinitions* Set = Function->GetDefinitions()) return Set;
+		}
 		return nullptr;
 	}
 
@@ -582,6 +588,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				continue;
 			}
 			Host.ScriptModule = OutputModule->ScriptModule;
+			Host.GlobalFunctions = OutputModule->GlobalFunctions;
 			for (const TSharedRef<FAngelscriptDelegateDesc>& Projected : OutputModule->Delegates)
 			{
 				bool bExists = false;

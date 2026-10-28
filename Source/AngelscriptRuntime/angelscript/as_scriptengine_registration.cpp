@@ -504,6 +504,11 @@ void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets
 				{
 					bOwnsRetired = MarksRetired(Module->GetEnumByIndex(EnumIndex));
 				}
+				for (asUINT FunctionIndex = 0; !bOwnsRetired && FunctionIndex < Module->GetFunctionCount(); ++FunctionIndex)
+				{
+					auto* Function = static_cast<asCScriptFunction*>(Module->GetFunctionByIndex(FunctionIndex));
+					bOwnsRetired = Function && Retire.Contains(Function->GetDefinitions());
+				}
 				if (bOwnsRetired)
 				{
 					Module->DetachDefinitionOwnedTypes();

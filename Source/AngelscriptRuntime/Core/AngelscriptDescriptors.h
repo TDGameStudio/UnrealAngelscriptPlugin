@@ -352,6 +352,7 @@ struct FAngelscriptModuleDesc
 	int64 CodeHash = 0;
 	int64 CombinedDependencyHash = 0;
 	TArray<TSharedRef<FAngelscriptClassDesc>> Classes;
+	TArray<TSharedRef<FAngelscriptFunctionDesc>> GlobalFunctions;
 	TArray<TSharedRef<FAngelscriptEnumDesc>> Enums;
 	TArray<TSharedRef<FAngelscriptDelegateDesc>> Delegates;
 	TArray<FString> ImportedModules;

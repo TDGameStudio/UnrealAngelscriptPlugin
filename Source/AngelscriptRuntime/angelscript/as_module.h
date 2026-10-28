@@ -410,6 +410,7 @@ public:
 	void               AddCallableType(asCCallableType* type);
 	void               ReplaceCallableType(asCCallableType *oldType, asCCallableType *newType);
 	void               DetachDefinitionOwnedTypes();
+	int  AttachDeclaredGlobalFunction(asCScriptFunction *func);
 	//[UE--]
 
 	asCString name;

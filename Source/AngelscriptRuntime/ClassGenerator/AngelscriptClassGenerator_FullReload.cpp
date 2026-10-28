@@ -769,7 +769,8 @@ void FAngelscriptClassGenerator::DoFullReloadClass(FModuleData& ModuleData, FCla
 	NewClass->MinAlignment = MinAlignment;
 	NewClass->ScriptPropertyOffset = ParentCodeClass->GetPropertiesSize();
 	NewClass->ScriptTypePtr = ScriptType;
-	NewClass->OwnerScriptEngine = ScriptType ? ScriptType->GetEngine() : nullptr;
+	// Static libraries have no script object type, but their function routes still belong to this module.
+	NewClass->OwnerScriptEngine = ModuleData.NewModule->ScriptModule->GetEngine();
 	NewClass->CodeSuperClass = ParentCodeClass;
 
 	// Record data about the class in the descriptor for further pipeline use

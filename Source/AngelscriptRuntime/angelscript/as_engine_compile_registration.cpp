@@ -90,6 +90,12 @@ namespace
 			{
 				AttachDeclaredType(Engine, *Shell, DelegateDesc->Semantic.StableDeclarationKey);
 			}
+			for (const TSharedRef<FAngelscriptFunctionDesc>& FunctionDesc : ModuleDesc->GlobalFunctions)
+			{
+				asCScriptFunction* Function = Engine.FindFunction(FunctionDesc->Semantic.StableDeclarationKey);
+				if (Shell->AttachDeclaredGlobalFunction(Function) < 0) return asERegistrationResult::InvalidState;
+				FunctionDesc->ScriptFunction = Function;
+			}
 		}
 		return asERegistrationResult::Succeeded;
 	}
