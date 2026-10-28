@@ -204,6 +204,23 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			Ops[1].Immediate = static_cast<int64>(Value);
 			return Frame.Builder->Emit(asBC_ClonePtr, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
 		}
+		if (asCObjectType* Type = asEmitFindObjectType(Frame, Decl->GetResolvedType());
+			Type && (Type->flags & asOBJ_NOCOUNT) && Decl->GetResolvedQualType().IsHandle())
+		{
+			// No-count handles borrow host objects; evaluate the authored initializer instead of allocating an object.
+			const int32 Local = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+			Frame.Locals.Add(Decl, Local);
+			asSByteCodeOperand Clear;
+			Clear.Kind = asEByteCodeOperandKind::Local; Clear.Immediate = Local;
+			if (Frame.Builder->Emit(asBC_ClrVPtr, MakeArrayView(&Clear, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+			if (!Initializer) return true;
+			int32 Value = 0;
+			if (!asEmitExpr(Frame, Initializer, Value)) return false;
+			asSByteCodeOperand Copy[2];
+			Copy[0].Kind = asEByteCodeOperandKind::Local; Copy[0].Immediate = Local;
+			Copy[1].Kind = asEByteCodeOperandKind::Local; Copy[1].Immediate = Value;
+			return Frame.Builder->Emit(AS_PTR_SIZE == 2 ? asBC_CpyVtoV8 : asBC_CpyVtoV4, MakeArrayView(Copy, 2)) == asEByteCodeImageStatus::Succeeded;
+		}
 		if (asCObjectType* Type = asEmitFindObjectType(Frame, Decl->GetResolvedType()))
 		{
 			const int32 Local = static_cast<int32>(Frame.AllocLocal(2));
