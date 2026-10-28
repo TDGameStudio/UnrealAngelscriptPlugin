@@ -450,7 +450,7 @@ public:
 		ASSERT_THAT(AreEqual(0, GMarkTrace.Num()));
 	}
 
-	TEST_METHOD(MetadataStringDefaultOmitRejectsWithoutImage)
+	TEST_METHOD(MetadataLiteralDefaultOmitExecutesWithDeclaredValue)
 	{
 		using namespace VMSourceCallContractsPrivate;
 		ResetTraces();
@@ -460,24 +460,15 @@ public:
 			TEXT("int Run() { return Host::Scaled(3); }"),
 			Host.Fixture.Context, Host.Fixture.Set.Get());
 		asCBuilder Builder(Input.Sources, Input.Options);
-		ASSERT_THAT(IsFalse(Builder.RunThrough()));
-		FString Text = DescribeBuilderFailure(Builder);
-		if (const asCCompileOutput* Output = Builder.GetCompileOutput())
-		{
-			for (const asSDiagnosticRecord& Record : Output->GetDiagnostics())
-			{
-				for (const asSDiagnosticArgument& Argument : Record.Arguments)
-				{
-					Text += Argument.ToDisplayString();
-					Text += TEXT(" ");
-				}
-			}
-		}
-		ASSERT_THAT(IsTrue(Text.Contains(TEXT("unsupported-default"))));
-		FSessionEmission Emitted = EmitFromSession(Builder);
-		ASSERT_THAT(IsTrue(Emitted.EmissionStatus != asEByteCodeEmissionStatus::Succeeded));
-		ASSERT_THAT(IsNull(Emitted.Image.Get()));
-		ASSERT_THAT(AreEqual(0, GNativeCombineCalls));
+		const bool bBuilt = Builder.RunThrough();
+		ASSERT_THAT(IsTrue(bBuilt, DescribeBuilderFailure(Builder)));
+		FNativeEngineOwner Engine;
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, MoveTemp(Host.Fixture.Set))));
+		ASSERT_THAT(IsTrue(BindHost(*Engine.Ptr, Host)));
+		int32 Value = 0;
+		ASSERT_THAT(IsTrue(ExecuteNamed(Builder, "Run", Value, Engine.Ptr)));
+		ASSERT_THAT(AreEqual(34, Value));
+		ASSERT_THAT(AreEqual(1, GNativeCombineCalls));
 	}
 
 	TEST_METHOD(MetadataStringDefaultExplicitSucceeds)

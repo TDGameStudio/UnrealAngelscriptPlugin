@@ -69,6 +69,7 @@ enum class asEASTVisitStatus : uint8
 		ReservedAnonymousCapturedThis,
 		CustomAccessSpecifier,
 		ConversionFunction,
+		NativeDefaultFunction,
 	};
 
 	struct asSASTCrossReference
@@ -442,8 +443,13 @@ enum class asEASTVisitStatus : uint8
 				static_cast<const asCUserConversionExpr&>(Node).GetConversionFunction()});
 			break;
 		case asEStmtKind::DefaultArgumentExpr:
-			Out.Add({asEASTCrossReferenceKind::DefaultParameter,
-				static_cast<const asCDefaultArgumentExpr&>(Node).GetParameter()}); break;
+		{
+			const auto& Default = static_cast<const asCDefaultArgumentExpr&>(Node);
+			if (const auto* Function = Default.GetNativeFunction())
+				Out.Add({asEASTCrossReferenceKind::NativeDefaultFunction, nullptr, Default.GetNativeFunctionIdentity(), Function});
+			else Out.Add({asEASTCrossReferenceKind::DefaultParameter, Default.GetParameter()});
+			break;
+		}
 		case asEStmtKind::ThisExpr:
 			Out.Add({asEASTCrossReferenceKind::ThisRecord,
 				static_cast<const asCThisExpr&>(Node).GetRecord()}); break;

@@ -1354,7 +1354,7 @@ asCObjectType* asCDefinitions::FindTemplateInstance(const asCObjectType* Templat
 asEDefinitionResult asCDefinitions::CreateHostTemplateInstance(asCObjectType& Template, const asSStableKey& Key,
 	TConstArrayView<asCDataType> Arguments, asCObjectType*& Out)
 {
-	std::lock_guard<std::mutex> Lock(MutationMutex);
+	std::unique_lock<std::mutex> Lock(MutationMutex);
 	Out = nullptr;
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
 	if (!CanReference(&Template)) return asEDefinitionResult::ForeignOwner;
@@ -1425,6 +1425,10 @@ asEDefinitionResult asCDefinitions::CreateHostTemplateInstance(asCObjectType& Te
 	TypesByKey.Add(Key, Instance);
 	InvalidateLayouts();
 	Out = Instance;
+	const auto* NativeFactory = NativeTemplateFactories.Find(&Template);
+	const asFNativeTemplateFactory Factory = NativeFactory ? *NativeFactory : nullptr;
+	Lock.unlock();
+	if (Factory && !Factory(*this, *Instance)) { Out = nullptr; return asEDefinitionResult::InvalidSignature; }
 	return asEDefinitionResult::Succeeded;
 }
 

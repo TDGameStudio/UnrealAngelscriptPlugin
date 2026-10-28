@@ -10,6 +10,7 @@
 #include "Binds/BlueprintEventSignatureRegistry.h"
 #include "Binds/Bind_Primitives.h"
 #include "Binds/Bind_FName.h"
+#include "Binds/Bind_UObject_Runtime.h"
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
@@ -2111,13 +2112,13 @@ namespace
 		}
 	};
 
-	void SeedHostScriptObjectType(FAngelscriptTypeDatabase& Database)
+	void SeedHostScriptObjectType(FAngelscriptTypeDatabase& Database, bool bHasNativeUObject = false)
 	{
 		if (!Database.ScriptObjectType.IsValid())
 		{
 			Database.ScriptObjectType = MakeShared<FHostScriptObjectType>();
 		}
-		if (!Database.TypesByAngelscriptName.Contains(TEXT("UObject")))
+		if (!bHasNativeUObject && !Database.TypesByAngelscriptName.Contains(TEXT("UObject")))
 		{
 			FAngelscriptType::Register(Database, Database.ScriptObjectType.ToSharedRef());
 		}
@@ -2254,6 +2255,8 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	Engine->EndTemplateInstanceBuildTracking();
 	if (!bBuilt)
 	{
+		const FString CompileDiagnostics = FormatDiagnostics();
+		if (!CompileDiagnostics.IsEmpty()) OutDiagnostic += TEXT("\n") + CompileDiagnostics;
 		if (!FailureFilename.IsEmpty()) OutDiagnostic = FailureFilename + TEXT(": ") + OutDiagnostic;
 		return false;
 	}
@@ -4222,7 +4225,9 @@ bool FAngelscriptEngine::BindScriptTypes()
 	// adapters. Preprocess ResolveSuperClass still looks up UObject there.
 	if (FAngelscriptTypeDatabase* SeedDatabase = GetTypeDatabase())
 	{
-		SeedHostScriptObjectType(*SeedDatabase);
+		SeedHostScriptObjectType(*SeedDatabase, Graph->FindType("UObject") != nullptr);
+		if (FAngelscriptBindDatabase* RuntimeBindDatabase = GetBindDatabase())
+			PrepareRuntimeUObjectTypeAdapters(*SeedDatabase, *RuntimeBindDatabase, *Graph);
 		if (FAngelscriptBindDatabase* SeedBindDatabase = GetBindDatabase())
 		{
 			SeedHostScriptDelegateTypes(*SeedDatabase, *SeedBindDatabase);

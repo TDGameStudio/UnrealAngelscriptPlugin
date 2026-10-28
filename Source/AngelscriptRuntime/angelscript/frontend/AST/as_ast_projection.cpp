@@ -143,6 +143,7 @@ namespace
 		{
 			if (Left.GetIndex() != Right.GetIndex()) return false;
 			if (Left.TryGet<asSASTEmptyPayload>()) return true;
+			if (const auto* A = Left.TryGet<asSASTDefaultArgumentPayload>()) return A->NativeParameterIndex == Right.TryGet<asSASTDefaultArgumentPayload>()->NativeParameterIndex;
 			if (const auto* A = Left.TryGet<asSASTNamedDeclPayload>())
 				return A->Name == Right.TryGet<asSASTNamedDeclPayload>()->Name;
 			if (const auto* A = Left.TryGet<asSASTRecordDeclPayload>())
@@ -394,6 +395,7 @@ namespace
 				return FString::Printf(TEXT("initializer=%s patterns=[%s]"), *Value->InitializerIdentity.ToHexString(), *FString::Join(Patterns, TEXT(",")));
 			}
 			if (Payload.TryGet<asSASTValueInitExprPayload>()) return TEXT("value-init");
+			if (const auto* Value = Payload.TryGet<asSASTDefaultArgumentPayload>()) return FString::Printf(TEXT("native-parameter=%d"), Value->NativeParameterIndex);
 			if (const auto* Value = Payload.TryGet<asSASTDeclGroupStmtPayload>()) return FString::Printf(TEXT("declarations=%u"), Value->DeclarationCount);
 			if (const auto* Value = Payload.TryGet<asSASTClassDefaultStmtPayload>()) return FString::Printf(TEXT("keyword=%u-%u"), Value->KeywordSource.BeginByteOffset, Value->KeywordSource.EndByteOffset);
 			if (const auto* Value = Payload.TryGet<asSASTForStmtPayload>()) return FString::Printf(TEXT("initializers=%u condition=%u increments=%u header=%u-%u"), Value->InitializerCount, Value->bHasCondition ? 1 : 0, Value->IncrementCount, Value->HeaderSource.BeginByteOffset, Value->HeaderSource.EndByteOffset);
@@ -619,6 +621,7 @@ namespace
 					*Value->InitializerIdentity.ToHexString(), *Patterns);
 			}
 			if (Payload.TryGet<asSASTValueInitExprPayload>()) return TEXT("{\"type\":\"value-init-expr\"}");
+			if (const auto* Value = Payload.TryGet<asSASTDefaultArgumentPayload>()) return FString::Printf(TEXT("{\"type\":\"default-argument\",\"nativeParameterIndex\":%d}"), Value->NativeParameterIndex);
 			if (const auto* Value = Payload.TryGet<asSASTDeclGroupStmtPayload>())
 				return FString::Printf(TEXT("{\"type\":\"decl-group-stmt\",\"declarationCount\":%u}"), Value->DeclarationCount);
 			if (const auto* Value = Payload.TryGet<asSASTClassDefaultStmtPayload>())
@@ -854,6 +857,8 @@ namespace
 					Payload.ElementPatternIndices.Append(Init.GetElementPatternIndices());
 					return SetPayload(Out, MoveTemp(Payload));
 				}
+				case asEStmtKind::DefaultArgumentExpr:
+					return SetPayload(Out, asSASTDefaultArgumentPayload{static_cast<const asCDefaultArgumentExpr&>(Node).GetNativeParameterIndex()});
 				case asEStmtKind::ValueInitExpr:
 					return SetPayload(Out, asSASTValueInitExprPayload{});
 				case asEStmtKind::DeclGroupStmt:
@@ -922,7 +927,7 @@ namespace
 				case asEStmtKind::Do: case asEStmtKind::DeclRefExpr:
 				case asEStmtKind::RecoveryExpr: case asEStmtKind::ParenExpr:
 				case asEStmtKind::ConditionalOperator: case asEStmtKind::ArraySubscriptExpr:
-				case asEStmtKind::NullPtrLiteral: case asEStmtKind::DefaultArgumentExpr:
+				case asEStmtKind::NullPtrLiteral:
 					return SetPayload(Out, asSASTEmptyPayload{});
 				default: return false;
 				}
@@ -1264,7 +1269,7 @@ namespace
 			}
 			for (const asSASTProjectedCrossReference& Reference : Record.CrossReferences)
 			{
-				if (Reference.Kind > asEASTCrossReferenceKind::ConversionFunction)
+				if (Reference.Kind > asEASTCrossReferenceKind::NativeDefaultFunction)
 					return FailIdentity(TEXT("projection cross-reference kind is invalid"));
 				const asSASTProjectionRecord* LocalTarget = nullptr;
 				if (Reference.LocalIndex != 0)
@@ -1352,7 +1357,8 @@ namespace
 					|| Reference.Kind == asEASTCrossReferenceKind::ForeachNextFunction
 					|| Reference.Kind == asEASTCrossReferenceKind::ForeachValueFunction
 					|| Reference.Kind == asEASTCrossReferenceKind::ForeachKeyFunction
-					|| Reference.Kind == asEASTCrossReferenceKind::ConversionFunction;
+					|| Reference.Kind == asEASTCrossReferenceKind::ConversionFunction
+					|| Reference.Kind == asEASTCrossReferenceKind::NativeDefaultFunction;
 				const bool bNamedDeclarationReference = Reference.Kind == asEASTCrossReferenceKind::Declaration
 					|| Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration;
 				const bool bNominalReference = Reference.Kind == asEASTCrossReferenceKind::ThisRecord;
@@ -1418,6 +1424,25 @@ namespace
 						|| (Payload->Mode == asEUserConversionMode::Explicit
 							&& Function.Name != TEXT("opConv") && Function.Name != TEXT("opCast")))
 						return FailIdentity(TEXT("projected user conversion does not authenticate its selected function"));
+					break;
+				}
+				case asEStmtKind::DefaultArgumentExpr:
+				{
+					const auto* Payload = Record.TryGetPayload<asSASTDefaultArgumentPayload>();
+					if (!Payload || Payload->NativeParameterIndex < INDEX_NONE) return FailIdentity(TEXT("invalid default argument coordinate"));
+					if (Payload->NativeParameterIndex >= 0)
+					{
+						asSFunctionIdentityDescriptor Function;
+						if (Record.CrossReferences.Num() != 1 || Record.CrossReferences[0].Kind != asEASTCrossReferenceKind::NativeDefaultFunction
+							|| Record.CrossReferences[0].LocalIndex != 0
+							|| Registry.ResolveFunction(Record.CrossReferences[0].StableIdentity, Function) != asETypeIdentityStatus::Succeeded
+							|| !Function.Parameters.IsValidIndex(Payload->NativeParameterIndex)) return FailIdentity(TEXT("native default does not authenticate a formal parameter"));
+						asSStableTypeUseDescriptor Formal, Actual;
+						if (Registry.ResolveTypeUse(Function.Parameters[Payload->NativeParameterIndex].Type, Formal) != asETypeIdentityStatus::Succeeded
+							|| Registry.ResolveTypeUse(Record.Expression.TypeIdentity, Actual) != asETypeIdentityStatus::Succeeded) return FailIdentity(TEXT("native default type is unresolved"));
+						Formal.Qualifiers = static_cast<asETypeUseQualifiers>(static_cast<uint16>(Formal.Qualifiers) & ~static_cast<uint16>(asETypeUseQualifiers::Reference));
+						if (!TypeUseDescriptorsEqual(Formal, Actual)) return FailIdentity(TEXT("native default differs from its formal type"));
+					}
 					break;
 				}
 				case asEStmtKind::ImplicitCastExpr:

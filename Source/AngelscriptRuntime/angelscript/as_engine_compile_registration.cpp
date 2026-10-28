@@ -174,8 +174,28 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			if (Linked != asEByteCodeLinkStatus::Succeeded)
 			{
 				const asSByteCodeVerifyFault Fault = asCByteCodeVerifier::VerifyWithFault(*ByteCode);
-				const FString Message = FString::Printf(TEXT("Bytecode link failed (status=%d, verification=%d, instruction=%d, operand=%d)."),
+				FString Message = FString::Printf(TEXT("Bytecode link failed (status=%d, verification=%d, instruction=%d, operand=%d)."),
 					int32(Linked), int32(Fault.Status), Fault.InstructionIndex, Fault.OperandIndex);
+				for (const asSByteCodeFunctionBody& Body : ByteCode->GetFunctions())
+				{
+					if (Body.FunctionKey != Fault.FunctionKey || !Body.Instructions.IsValidIndex(Fault.InstructionIndex)) continue;
+					for (const asCScriptFunction* Function : Functions)
+						if (Function && Function->GetStableKey() == Body.FunctionKey)
+							Message += FString::Printf(TEXT("\nFunction: %s"), UTF8_TO_TCHAR(Function->GetName()));
+					for (int32 InstructionIndex = FMath::Max(0, Fault.InstructionIndex - 8); InstructionIndex <= Fault.InstructionIndex; ++InstructionIndex)
+					{
+						const asSByteCodeInstruction& Instruction = Body.Instructions[InstructionIndex];
+						const char* OpcodeName = Instruction.Opcode < asBC_MAXBYTECODE ? asBCInfo[Instruction.Opcode].name : "unknown";
+						Message += FString::Printf(TEXT("\n  %d: %s"), InstructionIndex, UTF8_TO_TCHAR(OpcodeName));
+						for (const asSByteCodeOperand& Operand : Instruction.Operands)
+						{
+							if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot && ByteCode->Requirements.IsValidIndex(Operand.Slot))
+								Message += TEXT(" ") + ByteCode->Requirements[Operand.Slot].Name;
+							else Message += FString::Printf(TEXT(" [%d]=%lld"), int32(Operand.Kind), static_cast<long long>(Operand.Immediate));
+						}
+					}
+					break;
+				}
 				Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Message));
 				return asERegistrationResult::InvalidLayout;
 			}

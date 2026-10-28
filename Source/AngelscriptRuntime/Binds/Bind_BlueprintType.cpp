@@ -20,6 +20,8 @@
 #include "Helper_FunctionSignature.h"
 #include "Binds/Bind_Helpers.h"
 #include "Binds/Bind_TSubclassOf.h"
+#include "Binds/Bind_TSubclassOf_Native.h"
+#include "Binds/Bind_UObject_Runtime.h"
 #include "Binds/BlueprintCallableReflectiveFallback.h"
 #include "Binds/Bind_BlueprintTypePrep.h"
 //#include "UObject/GarbageCollectionSchema.h"
@@ -2838,9 +2840,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bTemplate = true;
+		Flags.bPOD = Binds.IsHostTarget();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2912,7 +2914,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("TSubclassOf<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeSubclassInstance);
+			return;
+		}
 		auto TSubclassOf_ = Binds.ExistingClassForTarget("TSubclassOf<T>");
 		TSubclassOf_.Constructor(
 			"void f()",
@@ -3214,4 +3220,21 @@ void DescribeReflectedDelegate(UFunction* Signature, const FAngelscriptBindRecor
 		|| !Signature->GetOutermost()->HasAnyPackageFlags(PKG_EditorOnly | PKG_UncookedOnly);
 	if (!Out.bEligible) Out.ExclusionReason = TEXT("Delegate signature belongs to an editor-only package.");
 }
+}
+
+void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
+	const FAngelscriptBindDatabase& BindDatabase, const asCDefinitions& Definitions)
+{
+	for (asCTypeInfo* Info : Definitions.GetTypes())
+	{
+		const asQWORD Flags = Info->GetFlags();
+		if ((Flags & (asOBJ_REF | asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE)) != (asOBJ_REF | asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE)) continue;
+		UClass* Class = static_cast<UClass*>(Info->GetUserData());
+		if (!Class) continue;
+		const FString Name = UTF8_TO_TCHAR(Info->GetName());
+		if (!Database.TypesByAngelscriptName.Contains(Name))
+			FAngelscriptType::Register(Database, MakeShared<FUObjectType>(Class, Name, BindDatabase, Info));
+	}
+	if (Definitions.FindType("TSubclassOf") && !Database.TypesByAngelscriptName.Contains(TEXT("TSubclassOf")))
+		FAngelscriptType::Register(Database, MakeShared<FSubclassOfType>(BindDatabase));
 }

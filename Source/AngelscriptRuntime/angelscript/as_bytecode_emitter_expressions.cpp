@@ -1,4 +1,5 @@
 #include "as_bytecode_emitter_internal.h"
+#include "as_native_default_argument.h"
 #include "as_bytecode_opcode.h"
 #include "as_objecttype.h"
 #include "as_property.h"
@@ -709,8 +710,49 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		const asEBCInstr Read = Width >= 2 ? asBC_RDR8 : asBC_RDR4;
 		return Frame.Builder->Emit(Read, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
+	if (isa<asCNullPtrLiteral>(Expr))
+	{
+		OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		return EmitLocalOperand(Frame, asBC_ClrVPtr, OutLocal);
+	}
 	if (auto* Default = dyn_cast<asCDefaultArgumentExpr>(Expr))
 	{
+		if (asCScriptFunction* Function = Default->GetNativeFunction())
+		{
+			asSNativeDefaultArgument Value;
+			if (!asResolveNativeDefaultArgument(*Function, Default->GetNativeParameterIndex(), Value)) return false;
+			const asCDataType& Type = Function->parameterTypes[Default->GetNativeParameterIndex()];
+			if (Value.Kind == asENativeDefaultKind::NullHandle)
+			{
+				OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+				return EmitLocalOperand(Frame, asBC_ClrVPtr, OutLocal);
+			}
+			if (Value.Kind == asENativeDefaultKind::Global)
+			{
+				asUINT Slot = 0;
+				if (Frame.Builder->AddGlobalRequirement(*Value.Global, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+				asSByteCodeOperand Address; Address.Kind = asEByteCodeOperandKind::GlobalSlot; Address.Slot = Slot;
+				if (Type.GetTypeInfo() && !Type.IsEnumType() && !Type.IsObjectHandle())
+				{
+					if (Frame.Builder->Emit(asBC_PGA, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded
+						|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+					OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
+					return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+				}
+				const int32 Bytes = Value.Global->type.GetSizeOfVariableBytes();
+				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+				OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
+				return EmitLocalOperand(Frame, Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4, OutLocal);
+			}
+			const int32 Width = Type.GetSizeOnStackDWords();
+			if (Width != 1 && Width != 2) return false;
+			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
+			asSByteCodeOperand Ops[2]; Ops[0].Kind = asEByteCodeOperandKind::Local; Ops[0].Immediate = OutLocal;
+			Ops[1].Kind = Width == 2 ? asEByteCodeOperandKind::ImmediateS64 : asEByteCodeOperandKind::ImmediateS32;
+			Ops[1].Immediate = Width == 2 ? static_cast<int64>(Value.Bits) : static_cast<int32>(Value.Bits);
+			return Frame.Builder->Emit(Width == 2 ? asBC_SetV8 : asBC_SetV4, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
+		}
 		asCVarDecl* Parameter = Default->GetParameter();
 		return Parameter && Parameter->GetInitializer() && asEmitExpr(Frame, Parameter->GetInitializer(), OutLocal);
 	}

@@ -13,6 +13,7 @@
 #include "Misc/PackageName.h"
 #include "StartAngelscriptHeaders.h"
 #include "as_definitions.h"
+#include "as_property.h"
 #include "as_scriptengine.h"
 #include "EndAngelscriptHeaders.h"
 
@@ -136,6 +137,17 @@ void FAngelscriptRuntime::PrepareHost()
 		++NativeEngineReleaseCount;
 		FailStartup(FString::Printf(TEXT("Host definition injection failed: %d"), int32(Registered)));
 		return;
+	}
+	for (asCGlobalProperty* Global : Definitions->GetGlobals())
+	{
+		if (!Global || !Global->IsNativeDeclaration()) continue;
+		const auto Bound = Candidate->Engine->BindGlobalStorage(Global->GetStableKey(), Global->GetRegisteredAddress());
+		if (Bound != asEByteCodeLinkStatus::Succeeded)
+		{
+			Candidate.Reset(); ++NativeEngineReleaseCount;
+			FailStartup(FString::Printf(TEXT("Host global binding failed for %s: %d"), UTF8_TO_TCHAR(Global->name.AddressOf()), int32(Bound)));
+			return;
+		}
 	}
 	Resources = MoveTemp(Candidate);
 	State = EAngelscriptRuntimeState::HostReady;

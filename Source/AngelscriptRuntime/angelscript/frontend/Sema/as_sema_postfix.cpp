@@ -1,4 +1,5 @@
 #include "frontend/Sema/as_sema.h"
+#include "as_native_default_argument.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type_context.h"
 #include "frontend/Parser/as_type_syntax.h"
@@ -305,6 +306,15 @@ namespace asPostfixSema
 		OutOrdinals = Assessment.Selected()->FormalToSource;
 		for (int32 Index = 0; Index < OutOrdinals.Num(); ++Index)
 		{
+			if (OutOrdinals[Index] == INDEX_NONE)
+			{
+				asSNativeDefaultArgument Value;
+				if (!asResolveNativeDefaultArgument(*Best->Function, Index, Value)) return nullptr;
+				auto* Default = Context.Create<asCDefaultArgumentExpr>(Best->Function, Best->Key, Index, Range);
+				Default->SetExpressionQualType(asPostfixSema::ValueType(QualTypeFromHost(Context, Best->Function->parameterTypes[Index])), asEValueCategory::PRValue);
+				OutArguments.Add(Default);
+				continue;
+			}
 			asCExpr* Argument = Arguments[OutOrdinals[Index]].Value;
 			const asETypeModifiers Flags = Index < static_cast<int32>(Best->Function->inOutFlags.GetLength())
 				? Best->Function->inOutFlags[Index] : asTM_NONE;

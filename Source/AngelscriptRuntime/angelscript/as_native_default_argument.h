@@ -1,0 +1,92 @@
+/* Maintained Unreal AngelScript fork — defaults owned by frozen native metadata. */
+#pragma once
+
+#include "as_definitions.h"
+#include "as_namespace.h"
+#include "as_property.h"
+#include "as_scriptfunction.h"
+#include "Containers/Set.h"
+#include "String/LexFromString.h"
+#include "Math/UnrealMathUtility.h"
+
+BEGIN_AS_NAMESPACE
+
+enum class asENativeDefaultKind : asBYTE { Scalar, NullHandle, Global };
+struct asSNativeDefaultArgument
+{
+	asENativeDefaultKind Kind = asENativeDefaultKind::Scalar;
+	uint64 Bits = 0;
+	asCGlobalProperty* Global = nullptr;
+};
+
+// Only side-effect-free literals and typed, immutable native globals are admitted.
+// More complex authored defaults keep the existing unsupported-default diagnostic.
+inline bool asResolveNativeDefaultArgument(const asCScriptFunction& Function, int32 Index, asSNativeDefaultArgument& Out)
+{
+	Out = {};
+	const asCDefinitions* Owner = Function.GetDefinitions();
+	if (!Owner || !Owner->IsFrozen() || Function.funcType != asFUNC_SYSTEM
+		|| Index < 0 || Index >= static_cast<int32>(Function.parameterTypes.GetLength())
+		|| Index >= static_cast<int32>(Function.defaultArgs.GetLength()) || !Function.defaultArgs[Index]) return false;
+	if (Index < static_cast<int32>(Function.inOutFlags.GetLength())
+		&& Function.inOutFlags[Index] != asTM_NONE && Function.inOutFlags[Index] != asTM_INREF) return false;
+	const FString Spelling = FString(UTF8_TO_TCHAR(Function.defaultArgs[Index]->AddressOf())).TrimStartAndEnd();
+	if (Spelling.IsEmpty()) return false;
+	asCDataType Type = Function.parameterTypes[Index]; Type.MakeReference(false); Type.MakeReadOnly(false);
+	if (Type.IsObjectHandle() && (Spelling == TEXT("nullptr") || Spelling == TEXT("null")))
+	{ Out.Kind = asENativeDefaultKind::NullHandle; return true; }
+	if (!Type.GetTypeInfo())
+	{
+		const auto Token = Type.GetTokenType();
+		if (Token == ttBool && (Spelling == TEXT("true") || Spelling == TEXT("false")))
+		{ Out.Bits = Spelling == TEXT("true") ? 1 : 0; return true; }
+		if (Token == ttFloat || Token == ttDouble)
+		{
+			double Number = 0;
+			if (LexTryParseString(Number, *Spelling) && FMath::IsFinite(Number))
+			{
+				if (Token == ttFloat) { const float Value = static_cast<float>(Number); if (!FMath::IsFinite(Value)) return false; uint32 Bits = 0; FMemory::Memcpy(&Bits, &Value, sizeof(Bits)); Out.Bits = Bits; }
+				else FMemory::Memcpy(&Out.Bits, &Number, sizeof(Number));
+				return true;
+			}
+		}
+		const bool bSigned = Token == ttInt8 || Token == ttInt16 || Token == ttInt || Token == ttInt64;
+		const bool bUnsigned = Token == ttUInt8 || Token == ttUInt16 || Token == ttUInt || Token == ttUInt64;
+		if (bSigned || bUnsigned)
+		{
+			int64 Signed = 0; uint64 Unsigned = 0;
+			const int32 Width = Type.GetSizeInMemoryBytes() * 8;
+			if (bSigned && LexTryParseString(Signed, *Spelling)
+				&& (Width == 64 || (Signed >= -(int64(1) << (Width - 1)) && Signed < (int64(1) << (Width - 1)))))
+			{ Out.Bits = static_cast<uint64>(Signed); return true; }
+			if (bUnsigned && !Spelling.StartsWith(TEXT("-")) && LexTryParseString(Unsigned, *Spelling)
+				&& (Width == 64 || Unsigned < (uint64(1) << Width)))
+			{ Out.Bits = Unsigned; return true; }
+		}
+	}
+	const FString Scope = Function.nameSpace ? UTF8_TO_TCHAR(Function.nameSpace->name.AddressOf()) : TEXT("");
+	FString Name = Spelling; Name.RemoveFromStart(TEXT("::"));
+	TArray<const asCDefinitions*> Pending{Owner}; TSet<const asCDefinitions*> Seen;
+	for (int32 Position = 0; Position < Pending.Num(); ++Position)
+	{
+		const asCDefinitions* Set = Pending[Position];
+		if (!Set || Seen.Contains(Set)) continue;
+		Seen.Add(Set);
+		for (asCDefinitions* Dependency : Set->GetDependencies()) Pending.Add(Dependency);
+		for (asCGlobalProperty* Global : Set->GetGlobals())
+		{
+			if (!Global || !Global->IsNativeDeclaration() || !Global->type.IsReadOnly()) continue;
+			const FString Namespace = Global->nameSpace ? UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf()) : TEXT("");
+			const FString Qualified = Namespace.IsEmpty() ? UTF8_TO_TCHAR(Global->name.AddressOf())
+				: Namespace + TEXT("::") + UTF8_TO_TCHAR(Global->name.AddressOf());
+			if (Qualified != Name && (Scope.IsEmpty() || Qualified != Scope + TEXT("::") + Name)) continue;
+			asCDataType GlobalType = Global->type; GlobalType.MakeReadOnly(false); GlobalType.MakeReference(false);
+			if (GlobalType != Type) continue;
+			if (Out.Global && Out.Global != Global) return false;
+			Out.Kind = asENativeDefaultKind::Global; Out.Global = Global;
+		}
+	}
+	return Out.Global != nullptr;
+}
+
+END_AS_NAMESPACE

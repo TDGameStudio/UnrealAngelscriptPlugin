@@ -59,6 +59,13 @@ namespace
 		return Type.GetTypeInfo() != nullptr && !Type.IsEnumType() && !Type.IsObjectHandle();
 	}
 
+	asEBCInstr ValueArgumentPush(const asCDataType& Type)
+	{
+		// A handle is a pointer value, even though its storage width matches an integer.
+		if (Type.IsObjectHandle()) return asBC_PshVPtr;
+		return Type.GetSizeOnStackDWords() >= 2 ? asBC_PshV8 : asBC_PshV4;
+	}
+
 	bool ParameterNeedsAddress(const asCScriptFunction& Target, int32 Index)
 	{
 		return ParameterIsReference(Target, Index) || ParameterPassesAsAddress(Target, Index);
@@ -278,7 +285,7 @@ bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Const
  for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
  {
   const asEBCInstr Push = ParameterNeedsAddress(Constructor, Index) ? (Pointers[Index] ? asBC_PshVPtr : asBC_PSF)
-   : Constructor.parameterTypes[Index].GetSizeOnStackDWords() >= 2 ? asBC_PshV8 : asBC_PshV4;
+   : ValueArgumentPush(Constructor.parameterTypes[Index]);
   if (!EmitLocal(Frame, Push, Locals[Index])) return false;
  }
  asUINT Slot = 0;
@@ -584,10 +591,9 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		}
 		else
 		{
-			const int32 Width = (Index >= 0 && Index < static_cast<int32>(Target->parameterTypes.GetLength()))
-				? Target->parameterTypes[Index].GetSizeOnStackDWords()
-				: 1;
-			if (!EmitLocal(Frame, Width >= 2 ? asBC_PshV8 : asBC_PshV4, Local))
+			const asEBCInstr Push = Index < static_cast<int32>(Target->parameterTypes.GetLength())
+				? ValueArgumentPush(Target->parameterTypes[Index]) : asBC_PshV4;
+			if (!EmitLocal(Frame, Push, Local))
 			{
 				return false;
 			}

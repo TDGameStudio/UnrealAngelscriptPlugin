@@ -18,7 +18,7 @@ namespace
 			ThisExpr, ReservedAnonymousFunction, InitListExpr, ValueInitExpr, DeclGroupStmt,
 			ClassDefaultStmt, ForStmt, SwitchStmt, CaseStmt, DefaultStmt,
 			FallthroughStmt, ForeachStmt,
-			AccessSpecifierDecl, UserConversion,
+			AccessSpecifierDecl, UserConversion, DefaultArgument,
 		};
 
 		static constexpr uint32 CodecMaxTypeSyntaxDepth = 32;
@@ -273,6 +273,7 @@ namespace
 				case asEStmtKind::StringLiteral: return asEASTCodecPayloadTag::StringLiteral;
 				case asEStmtKind::ThisExpr: return asEASTCodecPayloadTag::ThisExpr;
 				case asEStmtKind::InitListExpr: return asEASTCodecPayloadTag::InitListExpr;
+				case asEStmtKind::DefaultArgumentExpr: return asEASTCodecPayloadTag::DefaultArgument;
 				case asEStmtKind::ValueInitExpr: return asEASTCodecPayloadTag::ValueInitExpr;
 				case asEStmtKind::DeclGroupStmt: return asEASTCodecPayloadTag::DeclGroupStmt;
 				case asEStmtKind::ClassDefaultStmt: return asEASTCodecPayloadTag::ClassDefaultStmt;
@@ -313,6 +314,7 @@ namespace
 				return asEASTCodecPayloadTag::AccessSpecifierDecl;
 			if (P.TryGet<asSASTUserConversionPayload>())
 				return asEASTCodecPayloadTag::UserConversion;
+			if (P.TryGet<asSASTDefaultArgumentPayload>()) return asEASTCodecPayloadTag::DefaultArgument;
 			const int32 VariantIndex = P.GetIndex();
 			if (VariantIndex < 7)
 				return static_cast<asEASTCodecPayloadTag>(VariantIndex);
@@ -490,7 +492,10 @@ namespace
 			if (const auto* ExplicitCast = R.Payload.TryGet<asSASTExplicitCastPayload>()) return ExplicitCast->TypeSyntax.bPresent && CodecIsValidTypeSyntaxForRecord(ExplicitCast->TypeSyntax, R);
 			if (const auto* Construct = R.Payload.TryGet<asSASTConstructExprPayload>())
 			{
-				if (!Construct->TypeSyntax.bPresent || !CodecIsValidTypeSyntaxForRecord(Construct->TypeSyntax, R)) return false;
+				const bool bImplicitNative = !Construct->TypeSyntax.bPresent && R.CrossReferences.Num() == 1
+					&& R.CrossReferences[0].Kind == asEASTCrossReferenceKind::Constructor && R.CrossReferences[0].LocalIndex == 0
+					&& !R.CrossReferences[0].StableIdentity.IsZero();
+				if ((!Construct->TypeSyntax.bPresent && !bImplicitNative) || !CodecIsValidTypeSyntaxForRecord(Construct->TypeSyntax, R)) return false;
 				if (Construct->ArgumentSourceOrdinals.Num() != R.Children.Num()) return false;
 				TSet<int32> Authored;
 				for (int32 Ordinal : Construct->ArgumentSourceOrdinals)
@@ -550,7 +555,7 @@ namespace
 			if (R.Family == asEASTNodeFamily::Attr && !R.Children.IsEmpty()) return false;
 			for (uint32 Child : R.Children) if (Child >= Count) return false;
 			for (const auto& Ref : R.CrossReferences)
-				if (!CodecEnumAtMost(Ref.Kind, asEASTCrossReferenceKind::ConversionFunction) || (Ref.Kind >= asEASTCrossReferenceKind::ReservedAnonymousEnclosingFunction && Ref.Kind <= asEASTCrossReferenceKind::ReservedAnonymousCapturedThis) || Ref.LocalIndex > Count || (Ref.LocalIndex == 0 && Ref.StableIdentity.IsZero())) return false;
+				if (!CodecEnumAtMost(Ref.Kind, asEASTCrossReferenceKind::NativeDefaultFunction) || (Ref.Kind >= asEASTCrossReferenceKind::ReservedAnonymousEnclosingFunction && Ref.Kind <= asEASTCrossReferenceKind::ReservedAnonymousCapturedThis) || Ref.LocalIndex > Count || (Ref.LocalIndex == 0 && Ref.StableIdentity.IsZero())) return false;
 			for (const auto& Ref : R.SemanticReferences)
 				if (!CodecEnumAtMost(Ref.Kind, asEASTSemanticTypeReferenceKind::ForeachIteratorType) || !CodecEnumAtMost(Ref.PassingMode, asEParameterPassingMode::InOut) || Ref.TypeIdentity.IsZero()) return false;
 			if (R.Declaration.bPresent != (R.Family == asEASTNodeFamily::Decl)
@@ -899,7 +904,13 @@ namespace
 				return Record.CrossReferences.IsEmpty() || IsOnly(asEASTCrossReferenceKind::OperatorFunction);
 			case asEStmtKind::ConstructExpr:
 				return Record.CrossReferences.IsEmpty() || IsOnly(asEASTCrossReferenceKind::Constructor);
-			case asEStmtKind::DefaultArgumentExpr: return IsOnly(asEASTCrossReferenceKind::DefaultParameter);
+			case asEStmtKind::DefaultArgumentExpr:
+			{
+				const auto* Payload = Record.TryGetPayload<asSASTDefaultArgumentPayload>();
+				return Payload && Payload->NativeParameterIndex >= INDEX_NONE
+					&& (Payload->NativeParameterIndex == INDEX_NONE ? IsOnly(asEASTCrossReferenceKind::DefaultParameter)
+						: IsOnly(asEASTCrossReferenceKind::NativeDefaultFunction) && Record.CrossReferences[0].LocalIndex == 0);
+			}
 			case asEStmtKind::ThisExpr: return IsOnly(asEASTCrossReferenceKind::ThisRecord);
 			case asEStmtKind::UserConversionExpr: return IsOnly(asEASTCrossReferenceKind::ConversionFunction);
 			case asEStmtKind::Case:
@@ -1129,6 +1140,7 @@ namespace
 			}
 			else if (const auto* StringLiteral = Payload.TryGet<asSASTStringLiteralPayload>()) W.String(StringLiteral->Value);
 			else if (const auto* This = Payload.TryGet<asSASTThisExprPayload>()) W.Bool(This->bImplicit);
+			else if (const auto* NativeDefault = Payload.TryGet<asSASTDefaultArgumentPayload>()) W.U32(static_cast<uint32>(NativeDefault->NativeParameterIndex));
 			else if (const auto* Initializer = Payload.TryGet<asSASTInitListExprPayload>()) { W.Key(Initializer->InitializerIdentity); W.U32(static_cast<uint32>(Initializer->ElementPatternIndices.Num())); for (int32 Index : Initializer->ElementPatternIndices) W.U32(static_cast<uint32>(Index)); }
 			else if (const auto* Group = Payload.TryGet<asSASTDeclGroupStmtPayload>()) W.U32(Group->DeclarationCount);
 			else if (const auto* ClassDefault = Payload.TryGet<asSASTClassDefaultStmtPayload>()) CodecWriteAnchor(W, ClassDefault->KeywordSource);
@@ -1197,7 +1209,7 @@ namespace
 
 		asEASTCodecStatus CodecReadPayload(asSASTCodecReader& R, asFASTProjectionPayload& Out, uint64& Items, const asSASTCodecBudgets& B)
 		{
-			uint8 RawTag = 0; if (!R.U8(RawTag) || RawTag > static_cast<uint8>(asEASTCodecPayloadTag::UserConversion)) return asEASTCodecStatus::InvalidPayload;
+			uint8 RawTag = 0; if (!R.U8(RawTag) || RawTag > static_cast<uint8>(asEASTCodecPayloadTag::DefaultArgument)) return asEASTCodecStatus::InvalidPayload;
 			switch (static_cast<asEASTCodecPayloadTag>(RawTag))
 			{
 			case asEASTCodecPayloadTag::Empty: CodecSetPayload(Out, asSASTEmptyPayload{}); break;
@@ -1315,6 +1327,7 @@ namespace
 				for (uint32 I = 0; I < N; ++I) { uint32 V = 0; if (!R.U32(V)) return asEASTCodecStatus::Malformed; P.ElementPatternIndices.Add(static_cast<int32>(V)); }
 				CodecSetPayload(Out, MoveTemp(P)); break;
 			}
+			case asEASTCodecPayloadTag::DefaultArgument: { uint32 Index = 0; if (!R.U32(Index)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, asSASTDefaultArgumentPayload{static_cast<int32>(Index)}); break; }
 			case asEASTCodecPayloadTag::ValueInitExpr: CodecSetPayload(Out, asSASTValueInitExprPayload{}); break;
 			case asEASTCodecPayloadTag::DeclGroupStmt: { asSASTDeclGroupStmtPayload P; if (!R.U32(P.DeclarationCount)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, P); break; }
 			case asEASTCodecPayloadTag::ClassDefaultStmt: { asSASTClassDefaultStmtPayload P; if (!CodecReadAnchor(R, P.KeywordSource)) return asEASTCodecStatus::Malformed; CodecSetPayload(Out, MoveTemp(P)); break; }

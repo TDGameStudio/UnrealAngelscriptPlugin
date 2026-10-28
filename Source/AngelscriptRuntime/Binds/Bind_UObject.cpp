@@ -1,6 +1,7 @@
 #include "Bind_UObject.h"
 
 #include "Engine/Engine.h"
+#include "Components/SceneComponent.h"
 
 #include "UObject/Package.h"
 #include "UObject/UObjectIterator.h"
@@ -163,6 +164,29 @@
 /*
  * Binds default methods that all UObjects have
  */
+AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeDeclarations(
+	TEXT("UObject.NativeDeclarations"),
+	EAngelscriptBindPhase::TypeDeclarations,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		Binds.ReferenceClassForTarget("UObject", UObject::StaticClass());
+		Binds.ReferenceClassForTarget("UClass", UClass::StaticClass()).SetHostBaseTypeForTarget("UObject");
+		Binds.ReferenceClassForTarget("UPackage", UPackage::StaticClass()).SetHostBaseTypeForTarget("UObject");
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
+	TEXT("UObject.NativeStaticClasses"),
+	EAngelscriptBindPhase::ExplicitBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UObject"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UObject::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UClass"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UClass::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "UPackage"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(UPackage::StaticClass)); }
+		{ FAngelscriptBinds::FNamespace Namespace(Binds, "USceneComponent"); Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(USceneComponent::StaticClass)); }
+	});
+
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 	TEXT("UObject.Base"),
 	EAngelscriptBindPhase::ExplicitBindings,
@@ -364,7 +388,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.BindGlobalFunctionForTarget("UPackage GetTransientPackage()", FUNC_TRIVIAL(GetTransientPackage));
+			Binds.BindGlobalFunctionForTarget(
+				"UObject NewObject(UObject Outer, const TSubclassOf<UObject>& Class, FName Name = NAME_None, bool bTransient = false)",
+				&FAngelscriptUObjectBinds::CreateObject).DeterminesOutputType(1);
+			return;
+		}
 		Binds.BindGlobalVariableForTarget("const UObject null", &GAngelscriptNullObject);
 
 		Binds.BindGlobalFunctionForTarget("UPackage GetTransientPackage()", FUNC_TRIVIAL(GetTransientPackage));

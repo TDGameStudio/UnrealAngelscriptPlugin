@@ -132,6 +132,7 @@ struct asSASTProjectedTypeSyntax
 	struct asSASTConstructExprPayload { asSASTProjectedTypeSyntax TypeSyntax; TArray<int32> ArgumentSourceOrdinals; };
 	struct asSASTStringLiteralPayload { FString Value; };
 	struct asSASTThisExprPayload { bool bImplicit = false; };
+	struct asSASTDefaultArgumentPayload { int32 NativeParameterIndex = INDEX_NONE; };
 	struct asSASTInitListExprPayload
 	{
 		asSStableKey InitializerIdentity;
@@ -232,7 +233,8 @@ struct asSASTProjectedTypeSyntax
 		asSASTCaseStmtPayload,
 		asSASTDefaultStmtPayload,
 		asSASTFallthroughStmtPayload,
-		asSASTForeachStmtPayload>;
+		asSASTForeachStmtPayload,
+		asSASTDefaultArgumentPayload>;
 
 	struct asSASTProjectedAuthoredAccessUse
 	{

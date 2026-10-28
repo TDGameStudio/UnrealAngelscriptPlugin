@@ -118,6 +118,37 @@ FORCEINLINE static bool PrepareAngelscriptContext(TContext& Context, asIScriptFu
 		return; \
 	}
 
+// UE argument adapters borrow parameter/scratch storage. Native values passed by
+// value need an SDK allocation before the script frame takes cleanup ownership.
+template<typename TContext>
+FORCEINLINE static bool CopyBorrowedNativeValueArguments(TContext& Context, asCScriptFunction* Function)
+{
+	TArray<TPair<asUINT, void*>, TInlineAllocator<8>> Borrowed;
+	for (asUINT Index = 0; Index < Function->parameterTypes.GetLength(); ++Index)
+	{
+		const asCDataType& Parameter = Function->parameterTypes[Index];
+		const asCTypeInfo* Type = Parameter.GetTypeInfo();
+		if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & asOBJ_SCRIPT_OBJECT)
+			|| Parameter.IsReference() || Parameter.IsObjectHandle()) continue;
+		void** Slot = static_cast<void**>(Context->GetAddressOfArg(Index));
+		Borrowed.Emplace(Index, *Slot);
+		// Clear all borrowed addresses before any fallible copies. Unprepare may
+		// then destroy only copies that were actually installed into the context.
+		*Slot = nullptr;
+	}
+	for (const auto& Argument : Borrowed)
+	{
+		void* Copy = Function->GetEngine()->CreateScriptObjectCopy(Argument.Value, Function->parameterTypes[Argument.Key].GetTypeInfo());
+		if (!Copy)
+		{
+			UE_LOG(Angelscript, Error, TEXT("Could not copy native value argument %u for %s."), Argument.Key, UTF8_TO_TCHAR(Function->GetName()));
+			return false;
+		}
+		Context->SetArgObject(Argument.Key, Copy);
+	}
+	return true;
+}
+
 template<bool TThreadSafe, bool TNonVirtual>
 static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFunction, UObject* Object, FFrame& Stack, RESULT_DECL)
 {
@@ -410,7 +441,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 
 			P_FINISH;
 
-			Context->Execute();
+			if (CopyBorrowedNativeValueArguments(Context, ScriptFunction)) Context->Execute();
 
 			if (ASFunction->ReturnArgument.Property != nullptr)
 			{
@@ -523,7 +554,8 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 				switch (Arg.ParmBehavior)
 				{
 				case UASFunction::EArgumentParmBehavior::Reference:
-					// Special case for references to values in the parameter struct
+				case UASFunction::EArgumentParmBehavior::ReferencePOD:
+					// Value addresses are borrowed here; the invocation copies by-value native arguments.
 					Context->SetArgAddress(i, ValuePtr);
 				break;
 				case UASFunction::EArgumentParmBehavior::Value1Byte:
@@ -591,7 +623,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 				check(false);
 			}
 
-			Context->Execute();
+			if (CopyBorrowedNativeValueArguments(Context, ScriptFunction)) Context->Execute();
 
 			if (ASFunction->ReturnArgument.Property != nullptr)
 			{

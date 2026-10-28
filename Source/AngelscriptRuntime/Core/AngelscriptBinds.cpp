@@ -1631,6 +1631,7 @@ FAngelscriptBinds FAngelscriptBinds::ReferenceClassForTarget(FBindString Name, U
 		{
 			Binds.ClassName = TypeName;
 			Binds.ScriptType = Existing;
+			Existing->SetUserData(UnrealClass, 0);
 			return Binds;
 		}
 		constexpr asQWORD ReferenceFlags = asOBJ_REF | asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE;
@@ -1673,6 +1674,7 @@ FAngelscriptBinds FAngelscriptBinds::ReferenceClassForTarget(FBindString Name, U
 		}
 		Type->size = Size;
 		Type->alignment = static_cast<int>(Alignment);
+		Type->SetUserData(UnrealClass, 0);
 		Binds.ClassName = TypeName;
 		Binds.ScriptType = Type;
 		return Binds;
@@ -1892,21 +1894,7 @@ namespace
 			Cursor += 5;
 			SkipHostSpaces(Cursor);
 		}
-		if (FCStringAnsi::Strncmp(Cursor, "TArray<", 7) == 0)
-		{
-			Cursor += 7;
-			asCDataType Inner;
-			if (!ParseHostDataType(Graph, Cursor, Inner)) return false;
-			SkipHostSpaces(Cursor);
-			if (*Cursor != '>') return false;
-			++Cursor;
-			asCObjectType* Template = CastToObjectType(Graph.FindType("TArray"));
-			if (!Template) return false;
-			asCObjectType* Instance = Graph.FindTemplateInstance(Template, MakeArrayView(&Inner, 1));
-			if (!Instance) return false;
-			Out = asCDataType::CreateType(Instance, false);
-			return true;
-		}
+
 		const asCString Token = TakeHostToken(Cursor);
 		if (Token == "int" || Token == "int32")
 		{
@@ -1960,9 +1948,50 @@ namespace
 		{
 			asCTypeInfo* Type = Graph.FindType(Token.AddressOf());
 			if (!Type) return false;
+			SkipHostSpaces(Cursor);
+			if (*Cursor == '<')
+			{
+				++Cursor;
+				TArray<asCDataType> Arguments;
+				for (;;)
+				{
+					asCDataType Argument;
+					if (!ParseHostDataType(Graph, Cursor, Argument)) return false;
+					Arguments.Add(Argument); SkipHostSpaces(Cursor);
+					if (*Cursor != ',') break;
+					++Cursor;
+				}
+				if (*Cursor != '>') return false;
+				++Cursor;
+				auto* Template = CastToObjectType(Type);
+				if (!Template || !(Template->flags & asOBJ_TEMPLATE)) return false;
+				asCObjectType* Instance = Graph.FindTemplateInstance(Template, Arguments);
+				if (!Instance)
+				{
+					const auto Context = Graph.GetIdentityContext(); if (!Context) return false;
+					auto Mutable = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
+					AS_NAMESPACE_QUALIFIER asCASTContext Types{AS_NAMESPACE_QUALIFIER asCSourceManager{}, Mutable.ToSharedRef()};
+					auto& Registry = Mutable->GetIdentityRegistry();
+					AS_NAMESPACE_QUALIFIER asSStableTypeUseDescriptor Use;
+					Use.Kind = AS_NAMESPACE_QUALIFIER asETypeUseKind::Nominal; Use.Declaration = Template->GetStableKey();
+					for (const asCDataType& Argument : Arguments)
+					{
+						AS_NAMESPACE_QUALIFIER asSStableKey Key;
+						const auto Qual = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Argument);
+						if (!Qual.IsValid() || Qual.GetStableIdentity(Registry, Key) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
+						Use.Arguments.Add(Key);
+					}
+					AS_NAMESPACE_QUALIFIER asSStableKey Key;
+					if (Registry.InternTypeUse(Use, Key) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+						|| Graph.CreateHostTemplateInstance(*Template, Key, Arguments, Instance) != asEDefinitionResult::Succeeded) return false;
+				}
+				Type = Instance;
+			}
 			Out = asCDataType::CreateType(Type, false);
+			if (Type->GetFlags() & asOBJ_IMPLICIT_HANDLE) Out.MakeHandle(true);
 		}
-		Out.MakeReadOnly(bReadOnly);
+		if (Out.IsObjectHandle()) Out.MakeHandleToConst(bReadOnly);
+		else Out.MakeReadOnly(bReadOnly);
 		SkipHostSpaces(Cursor);
 		if (*Cursor == '&')
 		{
@@ -2009,7 +2038,8 @@ namespace
 			SkipHostSpaces(Cursor);
 			if (*Cursor == '=')
 			{
-				++Cursor;
+				++Cursor; SkipHostSpaces(Cursor);
+				const char* DefaultBegin = Cursor;
 				int32 Depth = 0;
 				while (*Cursor)
 				{
@@ -2018,6 +2048,7 @@ namespace
 					else if ((*Cursor == ',' || *Cursor == ')') && Depth == 0) break;
 					++Cursor;
 				}
+				Parameter.DefaultArgument = asCString(DefaultBegin, static_cast<int>(Cursor - DefaultBegin));
 			}
 			Parameters.Add(Parameter);
 			SkipHostSpaces(Cursor);
@@ -2032,17 +2063,18 @@ namespace
 	}
 	bool MakeHostMethodIdentity(asCDefinitions& Graph, asCObjectType* Owner, const asCString& Name,
 		const asCDataType& Return, TConstArrayView<asSDefinitionParameter> Parameters, const char* Declaration, asSStableKey& Out,
-		AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method)
+		AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Method, const FString& Namespace = FString())
 	{
 		using namespace AS_NAMESPACE_QUALIFIER asCallAssessment;
 		const auto Context = Graph.GetIdentityContext();
-		if (!Context || !Owner) return false;
+		if (!Context || (!Owner && Kind != AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global)) return false;
 		auto MutableContext = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
 		AS_NAMESPACE_QUALIFIER asCASTContext Types(AS_NAMESPACE_QUALIFIER asCSourceManager{}, MutableContext.ToSharedRef());
 		auto& Registry = MutableContext->GetIdentityRegistry();
 		AS_NAMESPACE_QUALIFIER asSFunctionIdentityDescriptor Descriptor;
 		Descriptor.StableScope = TEXT("host-process");
-		Descriptor.Owner = Owner->GetStableKey();
+		if (Owner) Descriptor.Owner = Owner->GetStableKey();
+		else Namespace.ParseIntoArray(Descriptor.NamespacePath, TEXT("::"), true);
 		Descriptor.Kind = Kind;
 		Descriptor.Name = UTF8_TO_TCHAR(Name.AddressOf());
 		const auto ReturnType = QualTypeFromHost(Types, Return);
@@ -3159,7 +3191,14 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionForTarget(FBindSt
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
 		asCScriptFunction* Created = nullptr;
-		if (HostDefinitions->CreateFunction(MakeHostBindKey("global-fn", Signature.ToCString()),
+		asSStableKey FunctionKey;
+		if (!MakeHostMethodIdentity(*HostDefinitions, nullptr, Name, ReturnType, Parameters, Signature.ToCString(),
+			FunctionKey, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global, HostNamespace))
+		{
+			RecordRegistrationFailure(TEXT("host global function identity"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		if (HostDefinitions->CreateFunction(FunctionKey,
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, nullptr) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->BindNativeFunction(*Created, Function, asCALL_CDECL, *(asFunctionCaller*)&Caller, UserData)
@@ -3204,7 +3243,14 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionDirectForTarget(
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
 		asCScriptFunction* Created = nullptr;
-		if (HostDefinitions->CreateFunction(MakeHostBindKey("global-fn", Signature.ToCString()),
+		asSStableKey FunctionKey;
+		if (!MakeHostMethodIdentity(*HostDefinitions, nullptr, Name, ReturnType, Parameters, Signature.ToCString(),
+			FunctionKey, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global, HostNamespace))
+		{
+			RecordRegistrationFailure(TEXT("host global function identity"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		if (HostDefinitions->CreateFunction(FunctionKey,
 			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, nullptr) != asEDefinitionResult::Succeeded
 			|| HostDefinitions->BindNativeFunction(*Created, Function, CallConv, *(asFunctionCaller*)&Caller, UserData)
@@ -3263,18 +3309,16 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindGlobalVariableForTarget(FBindSt
 			return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
 		}
 		const char* Cursor = Signature.ToCString();
-		while (*Cursor == ' ') ++Cursor;
-		const char* Start = Cursor;
-		while (*Cursor && *Cursor != ' ') ++Cursor;
-		asCString TypeName(Start, static_cast<int>(Cursor - Start));
-		while (*Cursor == ' ') ++Cursor;
-		Start = Cursor;
-		while (*Cursor && *Cursor != ' ') ++Cursor;
-		asCString Name(Start, static_cast<int>(Cursor - Start));
-		asCDataType Type = HostDefinitions->Primitive(ttInt);
-		if (TypeName != "int" && TypeName != "int32")
+		asCDataType Type;
+		if (!ParseHostDataType(*HostDefinitions, Cursor, Type) || Type.IsReference())
 		{
 			RecordRegistrationFailure(TEXT("host global property"), Signature, asINVALID_TYPE);
+			return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
+		}
+		const asCString Name = TakeHostToken(Cursor); SkipHostSpaces(Cursor);
+		if (!Name.GetLength() || *Cursor)
+		{
+			RecordRegistrationFailure(TEXT("host global property"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
 		}
 		asCGlobalProperty* Property = nullptr;

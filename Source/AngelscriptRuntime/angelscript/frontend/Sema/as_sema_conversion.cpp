@@ -1,6 +1,8 @@
 #include "frontend/Sema/as_sema.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "Containers/Set.h"
+#include "as_scriptfunction.h"
+#include "as_objecttype.h"
 
 BEGIN_AS_NAMESPACE
 namespace asConversionSema
@@ -91,11 +93,51 @@ namespace asConversionSema
 		return bAmbiguous ? nullptr : Best;
 	}
 
+	asCScriptFunction* asCSema::SelectNativeImplicitConstructor(asCExpr* Value, asCQualType Target, bool& bAmbiguous) const
+	{
+		bAmbiguous = false;
+		if (!Value || Value->IsInvalid() || !Target.IsValid() || Target.IsHandle() || !ExternalCallableLookup) return nullptr;
+		const asCType* Type = Target.GetType(); asSStableKey Owner;
+		if (const auto* Generic = dyn_cast<asCGenericType>(Type)) { Owner = Generic->GetStableIdentity(); Type = Generic->GetTemplateType(); }
+		const auto* Nominal = dyn_cast<asCNominalType>(Type); if (!Nominal) return nullptr;
+		if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
+		asSNominalTypeDescriptor Descriptor;
+		if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return nullptr;
+		asSCallAssessmentRequest Request; Request.bAllowUserConversions = false; Request.Range = Value->GetSourceRange();
+		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
+			if (Candidate.OwnerKey == Owner && Candidate.Function && Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor
+				&& Candidate.Function->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR) && Candidate.Function->GetParamCount() == 1)
+				Request.HostCandidates.Add(Candidate);
+		if (Request.HostCandidates.IsEmpty()) return nullptr;
+		asSCallArgumentFact Argument; Argument.Value = Value; Request.Arguments.Add(Argument);
+		const auto Assessment = AssessCall(Request); bAmbiguous = Assessment.bAmbiguous;
+		const auto* Selected = Assessment.SelectedHost(); return Selected && !bAmbiguous ? Selected->Function : nullptr;
+	}
+
 	asCExpr* asCSema::ConvertUserDefined(asCExpr* Value, asCQualType Target, bool bExplicit)
 	{
 		bool Ambiguous = false;
 		asCFunctionDecl* Function = SelectUserConversion(Value, Target, bExplicit, Ambiguous);
 		if (Ambiguous) ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion"));
+		if (!Function && !Ambiguous)
+		{
+			if (asCScriptFunction* Native = SelectNativeImplicitConstructor(Value, Target, Ambiguous))
+			{
+				asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Native->parameterTypes[0]);
+				const asETypeModifiers Flags = Native->inOutFlags[0];
+				if (Flags == asTM_INREF)
+					asCQualType::TryCreateRaw(Formal.GetType(), static_cast<uint8>(Formal.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference), Formal);
+				asCExpr* Argument = ConvertTo(Value, Formal); if (!Argument) return nullptr;
+				TArray<asCExpr*> Arguments; Arguments.Add(Argument);
+				// No authored type syntax exists for an implicit constructor conversion.
+				auto* Construct = Context.Create<asCConstructExpr>(asSTypeSyntax{}, MoveTemp(Arguments), nullptr, Value->GetSourceRange());
+				if (!Construct->SetExternalConstructor(Native, Native->GetStableKey()) || !Construct->SetArgumentSourceOrdinals({0})) return nullptr;
+				asCQualType Produced;
+				asCQualType::TryCreateRaw(Target.GetType(), static_cast<uint8>(Target.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference), Produced);
+				Construct->SetExpressionQualType(Produced, asEValueCategory::PRValue); return Construct;
+			}
+			if (Ambiguous) ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion"));
+		}
 		if (!Function || !CheckCallContext(*Function, Value->GetSourceRange())) return nullptr;
 		const asCQualType Return = Function->GetResolvedSignature()->GetReturnType();
 		auto* Conversion = Context.Create<asCUserConversionExpr>(Value, Function,

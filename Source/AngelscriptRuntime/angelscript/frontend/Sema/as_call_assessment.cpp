@@ -1,4 +1,5 @@
 /* Maintained Unreal AngelScript fork — non-mutating call candidate assessment. */
+#include "as_native_default_argument.h"
 
 #include "frontend/Sema/as_call_assessment.h"
 #include "frontend/Sema/as_sema.h"
@@ -278,7 +279,9 @@ asSCandidateAssessment asCSema::AssessScriptCandidate(
 				|| Formal.IsHandle() != Actual.IsHandle()))
 		{
 			bool bAmbiguousConversion = false;
-			if (Fact.Value && SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion))
+			if (Request.bAllowUserConversions && Fact.Value
+				&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)
+					|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, asCallAssessment::ValueType(Formal), bAmbiguousConversion))))
 			{
 				Score += 2;
 				continue;
@@ -453,8 +456,9 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			{
 				asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Function->parameterTypes[ParameterIndex]);
 				bool bAmbiguousConversion = false;
-				if (Formal.IsValid()
-					&& SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion))
+				if (Request.bAllowUserConversions && Formal.IsValid()
+					&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)
+						|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, asCallAssessment::ValueType(Formal), bAmbiguousConversion))))
 				{
 					Score += 2;
 					continue;
@@ -491,8 +495,14 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			&& Function->defaultArgs[Index]
 			&& Function->defaultArgs[Index]->GetLength() > 0)
 		{
-			asCallAssessment::Reject(Out, asECandidateRejection::UnsupportedDefault);
-			return Out;
+			asSNativeDefaultArgument Default;
+			if (!asResolveNativeDefaultArgument(*Function, Index, Default))
+			{
+				asCallAssessment::Reject(Out, asECandidateRejection::UnsupportedDefault);
+				return Out;
+			}
+			Out.FormalSlots[Index] = asEArgumentSlotKind::Defaulted;
+			continue;
 		}
 		if (Request.Mode == asECallAssessmentMode::Incomplete)
 		{

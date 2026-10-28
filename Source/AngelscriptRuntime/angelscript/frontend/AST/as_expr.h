@@ -233,10 +233,18 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 	public:
 		asCDefaultArgumentExpr(asCVarDecl* Parameter, asCSourceRange Range)
 			: asCExpr(asEStmtKind::DefaultArgumentExpr, MoveTemp(Range)), Parameter(Parameter) {}
+		asCDefaultArgumentExpr(asCScriptFunction* Function, asSStableKey FunctionIdentity, int32 ParameterIndex, asCSourceRange Range)
+			: asCExpr(asEStmtKind::DefaultArgumentExpr, MoveTemp(Range)), NativeFunction(Function), NativeFunctionIdentity(FunctionIdentity), NativeParameterIndex(ParameterIndex) {}
 		asCVarDecl* GetParameter() const { return Parameter; }
+		asCScriptFunction* GetNativeFunction() const { return NativeFunction; }
+		const asSStableKey& GetNativeFunctionIdentity() const { return NativeFunctionIdentity; }
+		int32 GetNativeParameterIndex() const { return NativeParameterIndex; }
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::DefaultArgumentExpr); }
 	private:
 		asCVarDecl* Parameter = nullptr;
+		asCScriptFunction* NativeFunction = nullptr;
+		asSStableKey NativeFunctionIdentity;
+		int32 NativeParameterIndex = INDEX_NONE;
 	};
 
 

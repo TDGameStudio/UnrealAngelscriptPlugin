@@ -351,7 +351,15 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		}
 		asETypeQualifiers Qualifiers = asETypeQualifiers::None;
 		if (Syntax.bConst) Qualifiers = Qualifiers | asETypeQualifiers::Const;
-		if (Syntax.bHandle) Qualifiers = Qualifiers | asETypeQualifiers::Handle;
+		bool bImplicitHandle = false;
+		if (const auto* Nominal = dyn_cast<asCNominalType>(Type))
+		{
+			std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+			for (const asCDefinitions* Set : ExternalDefinitions)
+				if (const asCTypeInfo* Info = Set->FindType(Nominal->GetDeclarationIdentity()); Info
+					&& Info->GetTypeInfoKind() == asETypeInfoKind::HostProcess && (Info->GetFlags() & asOBJ_IMPLICIT_HANDLE)) { bImplicitHandle = true; break; }
+		}
+		if (Syntax.bHandle || bImplicitHandle) Qualifiers = Qualifiers | asETypeQualifiers::Handle;
 		if (Syntax.Reference != asETypeReferenceDirection::None) Qualifiers = Qualifiers | asETypeQualifiers::Reference;
 		if (const auto* Builtin = dyn_cast<asCBuiltinType>(Type))
 			if (Syntax.bHandle || (Builtin->GetPrimitive() == asEPrimitiveType::Void && Qualifiers != asETypeQualifiers::None))

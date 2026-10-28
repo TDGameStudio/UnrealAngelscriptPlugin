@@ -495,7 +495,7 @@ namespace
 					bParameterValid = bParameterValid && Type.GetStableIdentity(Registry, Edge.Type) == asETypeIdentityStatus::Succeeded;
 					if (bParameterValid)
 					{
-						Parameter->SetResolvedType(Type.GetType());
+						Parameter->SetResolvedQualType(Type);
 						ParameterTypes.Add(Type);
 						Signature.Parameters.Add(Edge);
 					}
@@ -588,7 +588,7 @@ namespace
 						FString TypeReason;
 						if (ResolveSyntax(Syntax, Info.Scope, Type, &TypeReason) && Type.GetStableIdentity(Registry, TypeKey) == asETypeIdentityStatus::Succeeded)
 						{
-							Variable->SetResolvedType(Type.GetType());
+							Variable->SetResolvedQualType(Type);
 						}
 						else
 						{
@@ -699,7 +699,7 @@ namespace
 			bool Valid = true;
 			asCASTVisitor::Walk(Variable->GetInitializer(), [&](const asCASTNode& Node)
 			{
-				if (const auto* Default = dyn_cast<asCDefaultArgumentExpr>(&Node))
+				if (const auto* Default = dyn_cast<asCDefaultArgumentExpr>(&Node); Default && Default->GetParameter())
 					Valid = CheckInitializer(Default->GetParameter(), Depth + 1) && Valid;
 			});
 			InitializerColors.Add(Variable, 2);

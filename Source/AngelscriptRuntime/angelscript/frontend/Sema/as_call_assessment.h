@@ -67,6 +67,7 @@ struct asSCallAssessmentRequest
 	asCSourceRange Range;
 	asECallAssessmentMode Mode = asECallAssessmentMode::Complete;
 	bool bPreferNonConstOnTie = false;
+	bool bAllowUserConversions = true;
 };
 
 struct asSCandidateAssessment

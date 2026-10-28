@@ -1,4 +1,6 @@
 #include "frontend/AST/as_ast_verifier.h"
+#include "frontend/Sema/as_call_assessment.h"
+#include "as_native_default_argument.h"
 #include "as_property.h"
 #include "as_scriptfunction.h"
 #include "as_objecttype.h"
@@ -1072,8 +1074,10 @@ BEGIN_AS_NAMESPACE
 						|| External->GetDeclarationKind() != asEFunctionIdentityKind::Constructor)
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid external constructor target"));
 				}
-				if (!ValidateTypeSyntax(Context, Construct.GetTypeSyntax())
-					|| !IsContainedRange(Stmt.GetSourceRange(), Construct.GetTypeSyntax().Range))
+				const bool bImplicitNative = !Construct.GetTypeSyntax().IsValid() && Construct.GetExternalConstructor()
+					&& Construct.GetExternalConstructor()->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR);
+				if (!bImplicitNative && (!ValidateTypeSyntax(Context, Construct.GetTypeSyntax())
+					|| !IsContainedRange(Stmt.GetSourceRange(), Construct.GetTypeSyntax().Range)))
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
 						TEXT("construction expression has invalid authored type syntax"));
@@ -1118,6 +1122,17 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::DefaultArgumentExpr:
 			{
 				const auto& Default = static_cast<const asCDefaultArgumentExpr&>(Stmt);
+				if (const asCScriptFunction* Function = Default.GetNativeFunction())
+				{
+					asSNativeDefaultArgument Value;
+					if (Default.GetParameter() || Default.GetNativeFunctionIdentity() != Function->GetStableKey() || !asResolveNativeDefaultArgument(*Function, Default.GetNativeParameterIndex(), Value))
+						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid native default parameter coordinate"));
+					const asCQualType Formal = asCallAssessment::QualTypeFromHost(const_cast<asCASTContext&>(Context), Function->parameterTypes[Default.GetNativeParameterIndex()]);
+					asCQualType Expected;
+					if (asCQualType::TryCreateRaw(Formal.GetType(), static_cast<uint8>(Formal.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference), Expected)
+						&& Default.GetExpressionQualType() == Expected && Default.GetValueCategory() == asEValueCategory::PRValue) return true;
+					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("native default has the wrong value type"));
+				}
 				const asCVarDecl* Parameter = Default.GetParameter();
 				asCQualType ExpectedValueType;
 				const asCQualType ParameterType = Parameter ? Parameter->GetResolvedQualType() : asCQualType{};
@@ -1332,6 +1347,7 @@ BEGIN_AS_NAMESPACE
 				{
 					const asCDefinitions* Owner = Function->GetDefinitions();
 					return (Reference.Kind == asEASTCrossReferenceKind::Declaration || Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
+						|| (Reference.Kind == asEASTCrossReferenceKind::NativeDefaultFunction && Function->funcType == asFUNC_SYSTEM)
 						|| (Reference.Kind == asEASTCrossReferenceKind::Constructor && Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor))
 						&& Owner && Owner->IsFrozen() && Owner->GetIdentityContext()
 						&& Owner->GetIdentityContext()->GetIdentityRegistryOwner() == Context.GetTypeContext()->GetIdentityRegistryOwner()
