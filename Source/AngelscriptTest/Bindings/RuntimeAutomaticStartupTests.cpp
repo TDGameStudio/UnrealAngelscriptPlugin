@@ -13,6 +13,7 @@
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "UObject/Package.h"
@@ -34,6 +35,10 @@ namespace AngelscriptTest
 		}
 		struct FStartupProbe
 		{
+			const FAngelscriptRuntime* PublishedRuntime = nullptr;
+			asIScriptEngine* PublishedScriptEngine = nullptr;
+			bool bAutomaticPIECompleted = false;
+			FDelegateHandle CleanupHandle;
 			FDelegateHandle PhaseHandle;
 			FDelegateHandle ReadyHandle;
 			bool bSawReadyNotification = false;
@@ -64,6 +69,8 @@ namespace AngelscriptTest
 			Probe.bEngineWasNull = GEngine == nullptr;
 			FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime();
 			if (!Runtime) { Probe.Error = TEXT("Module Runtime was unavailable at PostDefault."); return; }
+			Probe.PublishedRuntime = Runtime;
+			Probe.PublishedScriptEngine = Runtime->GetScriptEngine();
 			Probe.StateAtPublication = Runtime->GetState();
 			Probe.bEngineInitializedAtHostCompletion = Runtime->HasEngineInitialization();
 			const FString ExpectedClass = ReadProbeString(TEXT("ExpectedClass"));
@@ -90,11 +97,43 @@ namespace AngelscriptTest
 			Object->ProcessEvent(Function, &Parameters);
 			Probe.BlueprintCallResult = Parameters.ReturnValue;
 		}
+		void ReleaseStartupFixtureResources()
+		{
+			if (!StartupProbe) return;
+			StartupProbe->Blueprint.Reset();
+			if (!StartupProbe->MountDirectory.IsEmpty())
+			{
+				FPackageName::UnRegisterMountPoint(MountRoot, StartupProbe->MountDirectory);
+				StartupProbe->MountDirectory.Reset();
+			}
+		}
+	}
+
+	FRuntimeStartupObservation GetRuntimeStartupObservation()
+	{
+		if (!StartupProbe) return {};
+		const FStartupProbe& Probe = *StartupProbe;
+		return {true, Probe.StateInTestModuleStartup == EAngelscriptRuntimeState::WaitingForHost,
+			Probe.bSawHostCompletion && Probe.bHostSucceeded,
+			Probe.bSawReadyNotification && Probe.bPublicationAtPostDefault,
+			Probe.bEngineWasNull && !Probe.bEngineInitializedAtHostCompletion,
+			Probe.bExpectedClassWasAvailable, Probe.PublishedRuntime, Probe.PublishedScriptEngine};
+	}
+
+	bool MarkRuntimeAutomaticPIEComplete(const FAngelscriptRuntime* Runtime)
+	{
+		if (!StartupProbe || !Runtime || Runtime != StartupProbe->PublishedRuntime
+			|| Runtime->GetScriptEngine() != StartupProbe->PublishedScriptEngine) return false;
+		StartupProbe->bAutomaticPIECompleted = true;
+		return true;
 	}
 
 	void InstallRuntimeStartupProbe()
 	{
 		StartupProbe = MakeUnique<FStartupProbe>();
+		// Mount notifications and strong UObject references must be released while
+		// the object system and Content Browser data sources are still alive.
+		StartupProbe->CleanupHandle = FCoreDelegates::OnEnginePreExit.AddStatic(&ReleaseStartupFixtureResources);
 		if (const auto* Runtime = FAngelscriptRuntimeModule::GetRuntime()) StartupProbe->StateInTestModuleStartup = Runtime->GetState();
 		StartupProbe->MountDirectory = ReadProbeString(TEXT("BlueprintMountDirectory"));
 		if (!StartupProbe->MountDirectory.IsEmpty())
@@ -126,10 +165,18 @@ namespace AngelscriptTest
 	void ShutdownRuntimeStartupProbe()
 	{
 		if (!StartupProbe) return;
+		if (StartupProbe->bAutomaticPIECompleted)
+		{
+			const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime();
+			UE_LOG(LogTemp, Display, TEXT("AutomaticPIEShutdown SameRuntime=%d Completed=1 Creates=%u Releases=%u Stopped=%d"),
+				Runtime && Runtime == StartupProbe->PublishedRuntime,
+				Runtime ? Runtime->GetNativeEngineCreateCount() : 0, Runtime ? Runtime->GetNativeEngineReleaseCount() : 0,
+				Runtime && Runtime->GetState() == EAngelscriptRuntimeState::Stopped);
+		}
 		IPluginManager::Get().OnLoadingPhaseComplete().Remove(StartupProbe->PhaseHandle);
 		if (auto* Runtime = FAngelscriptRuntimeModule::GetRuntime()) Runtime->OnInitialGenerationReady().Remove(StartupProbe->ReadyHandle);
-		StartupProbe->Blueprint.Reset();
-		if (!StartupProbe->MountDirectory.IsEmpty()) FPackageName::UnRegisterMountPoint(MountRoot, StartupProbe->MountDirectory);
+		FCoreDelegates::OnEnginePreExit.Remove(StartupProbe->CleanupHandle);
+		ReleaseStartupFixtureResources();
 		StartupProbe.Reset();
 	}
 }

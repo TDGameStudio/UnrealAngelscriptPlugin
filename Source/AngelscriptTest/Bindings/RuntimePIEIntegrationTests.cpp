@@ -4,6 +4,11 @@
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
+#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Interfaces/IPluginManager.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Components/ActorComponent.h"
 #include "Editor.h"
 #include "Editor/EditorEngine.h"
@@ -41,7 +46,10 @@ namespace
     }
     struct FRuntimePIEState
     {
-        FAngelscriptRuntime Runtime;
+        TUniquePtr<FAngelscriptRuntime> OwnedRuntime;
+        FAngelscriptRuntime* Runtime = nullptr;
+        asIScriptEngine* InitialScriptEngine = nullptr;
+        bool bUsesModuleRuntime = false;
         TStrongObjectPtr<UObject> Probe;
         TStrongObjectPtr<ULevelEditorPlaySettings> Settings;
         TWeakObjectPtr<UWorld> EditorWorld;
@@ -77,7 +85,7 @@ namespace
             }
             EditorActor.Reset(); EditorComponent.Reset(); Probe.Reset(); Settings.Reset();
             CollectGarbage(RF_NoFlags);
-            Runtime.Stop();
+            if (OwnedRuntime) OwnedRuntime->Stop();
         }
         ~FRuntimePIEState() { Cleanup(); }
     };
@@ -133,13 +141,25 @@ namespace
                     || !Check(State->ReadProbe(TEXT("ComponentEnds")) == Session, TEXT("Component EndPlay totals match the session count"))
                     || !Check(ReadPIEInt(State->EditorActor.Get(), TEXT("BeginCount")) == 0, TEXT("PIE never dispatches BeginPlay to the editor Actor"))
                     || !Check(ReadPIEInt(State->EditorComponent.Get(), TEXT("BeginCount")) == 0, TEXT("PIE never dispatches BeginPlay to the editor Component"))
-                    || !Check(State->Runtime.IsReady() && State->Runtime.GetNativeEngineCreateCount() == 1, TEXT("Both PIE sessions share one live runtime generation"))
+                    || !Check(State->Runtime->IsReady() && State->Runtime->GetNativeEngineCreateCount() == 1
+                        && State->Runtime->GetScriptEngine() == State->InitialScriptEngine, TEXT("Both PIE sessions share one live runtime generation and SDK"))
+                    || !Check(!State->bUsesModuleRuntime || (FAngelscriptRuntimeModule::GetRuntime() == State->Runtime
+                        && UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetRuntime() == State->Runtime), TEXT("PIE preserves module and subsystem ownership"))
                     || !Check(FAngelscriptEngine::TryGetCurrentEngine() == nullptr, TEXT("PIE callbacks restore the current runtime scope"))) return Fail(TEXT("PIE teardown validation failed."));
-                Test->AddInfo(FString::Printf(TEXT("RealPIESession=%d ActorBegin=%d ActorEnd=%d ComponentBegin=%d ComponentEnd=%d WorldsReleased=1"), Session,
-                    State->ReadProbe(TEXT("ActorBegins")), State->ReadProbe(TEXT("ActorEnds")), State->ReadProbe(TEXT("ComponentBegins")), State->ReadProbe(TEXT("ComponentEnds"))));
+                Test->AddInfo(FString::Printf(TEXT("RealPIESession=%d ActorBegin=%d ActorEnd=%d ComponentBegin=%d ComponentEnd=%d WorldsReleased=1 Owner=%s SDKCreates=%u SameSDK=%d"), Session,
+                    State->ReadProbe(TEXT("ActorBegins")), State->ReadProbe(TEXT("ActorEnds")), State->ReadProbe(TEXT("ComponentBegins")), State->ReadProbe(TEXT("ComponentEnds")),
+                    State->bUsesModuleRuntime ? TEXT("module") : TEXT("fixture"), State->Runtime->GetNativeEngineCreateCount(), State->Runtime->GetScriptEngine() == State->InitialScriptEngine));
                 if (Session < 2) { StartSession(); return false; }
                 State->Cleanup();
-                Check(State->Runtime.GetNativeEngineReleaseCount() == 1, TEXT("The runtime's SDK owner is released once after PIE acceptance"));
+                if (State->bUsesModuleRuntime)
+                {
+                    Check(State->Runtime->IsReady() && State->Runtime->GetNativeEngineReleaseCount() == 0,
+                        TEXT("PIE teardown leaves the borrowed module Runtime alive"));
+                    Check(AngelscriptTest::MarkRuntimeAutomaticPIEComplete(State->Runtime), TEXT("The startup observer retains the completed module owner"));
+                    Test->AddInfo(FString::Printf(TEXT("AutomaticPIEComplete SameRuntime=%d Creates=%u Releases=%u"),
+                        FAngelscriptRuntimeModule::GetRuntime() == State->Runtime, State->Runtime->GetNativeEngineCreateCount(), State->Runtime->GetNativeEngineReleaseCount()));
+                }
+                else Check(State->Runtime->GetNativeEngineReleaseCount() == 1, TEXT("The runtime's SDK owner is released once after PIE acceptance"));
                 return true;
             }
             return Fail(TEXT("Unexpected PIE acceptance phase."));
@@ -164,30 +184,40 @@ namespace
         bool Setup()
         {
             if (!GEditor || GEditor->PlayWorld || GEditor->IsPlaySessionRequestQueued()) return Fail(TEXT("PIE acceptance needs an idle editor."));
-            const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-            const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/pie") / Id);
-            const FString Code = TEXT(
-                // Mutable VM globals start at zero and live for the owning runtime generation.
-                "int ActorBeginTotal; int ActorEndTotal; int ComponentBeginTotal; int ComponentEndTotal;\n"
-                "class ARuntimePIEActor : AActor {\n"
-                " UPROPERTY() int BeginCount = 0; UPROPERTY() int TickCount = 0; UPROPERTY() int Seed = 17;\n"
-                " UFUNCTION(BlueprintOverride) void BeginPlay() { BeginCount += 1; ActorBeginTotal += 1; }\n"
-                " UFUNCTION(BlueprintOverride) void Tick(float DeltaSeconds) { TickCount += 1; }\n"
-                " UFUNCTION(BlueprintOverride) void EndPlay(EEndPlayReason Reason) { ActorEndTotal += 1; }\n}\n"
-                "class URuntimePIEComponent : UActorComponent {\n"
-                " UPROPERTY() int BeginCount = 0; UPROPERTY() int TickCount = 0;\n"
-                " UFUNCTION(BlueprintOverride) void BeginPlay() { BeginCount += 1; ComponentBeginTotal += 1; }\n"
-                " UFUNCTION(BlueprintOverride) void Tick(float DeltaSeconds) { TickCount += 1; }\n"
-                " UFUNCTION(BlueprintOverride) void EndPlay(EEndPlayReason Reason) { ComponentEndTotal += 1; }\n}\n"
-                "class URuntimePIEProbe {\n"
-                " UFUNCTION() int ActorBegins() { return ActorBeginTotal; } UFUNCTION() int ActorEnds() { return ActorEndTotal; }\n"
-                " UFUNCTION() int ComponentBegins() { return ComponentBeginTotal; } UFUNCTION() int ComponentEnds() { return ComponentEndTotal; }\n}\n");
-            if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Code, *(Root / TEXT("RuntimePIE.as")))) return Fail(TEXT("Could not write PIE script fixtures."));
-            FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/AngelscriptPIE_") + Id;
-            State->Runtime.Start(Request);
-            if (!State->Runtime.IsReady()) { Test->AddError(State->Runtime.GetDiagnostic()); return Fail(TEXT("PIE script runtime did not become ready.")); }
-            State->ActorClass = State->Runtime.FindScriptClass(TEXT("ARuntimePIEActor")); State->ComponentClass = State->Runtime.FindScriptClass(TEXT("URuntimePIEComponent"));
-            UClass* ProbeClass = State->Runtime.FindScriptClass(TEXT("URuntimePIEProbe"));
+            GConfig->GetBool(TEXT("AngelscriptTest.RuntimeStartup"), TEXT("UseModuleRuntimeForPIE"), State->bUsesModuleRuntime, GEngineIni);
+            if (State->bUsesModuleRuntime)
+            {
+                State->Runtime = FAngelscriptRuntimeModule::GetRuntime();
+                const AngelscriptTest::FRuntimeStartupObservation Observation = AngelscriptTest::GetRuntimeStartupObservation();
+                if (!Check(State->Runtime != nullptr, TEXT("The Runtime module owns automatic PIE startup"))
+                    || !Check(Observation.bInstalled && Observation.bWaitedForHost && Observation.bHostSucceeded, TEXT("Automatic PIE observes real successful host phase completion"))
+                    || !Check(Observation.bPublishedAtPostDefault && Observation.bPublishedBeforeEngineInit && Observation.bExpectedClassAvailable,
+                        TEXT("The configured PIE types publish before the engine is initialized"))
+                    || !Check(Observation.Runtime == State->Runtime && Observation.ScriptEngine == State->Runtime->GetScriptEngine(),
+                        TEXT("PIE borrows the Runtime and SDK that published during startup"))
+                    || !Check(UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetRuntime() == State->Runtime,
+                        TEXT("The engine subsystem borrows the same module Runtime"))) return Fail(TEXT("Automatic PIE startup ownership validation failed."));
+                Test->AddInfo(FString::Printf(TEXT("AutomaticPIEStartup Owner=module BeforeEngineInit=1 SameRuntime=1 SDKCreates=%u"), State->Runtime->GetNativeEngineCreateCount()));
+            }
+            else
+            {
+                const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+                const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/pie") / Id);
+                FString Code;
+                const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Angelscript"));
+                if (!Plugin || !FFileHelper::LoadFileToString(Code, *(Plugin->GetBaseDir() / TEXT("Source/AngelscriptTest/Bindings/Fixtures/RuntimePIE.as"))))
+                    return Fail(TEXT("Could not load the shared PIE script fixture."));
+                if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Code, *(Root / TEXT("RuntimePIE.as")))) return Fail(TEXT("Could not write PIE script fixtures."));
+                FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/AngelscriptPIE_") + Id;
+                State->OwnedRuntime = MakeUnique<FAngelscriptRuntime>();
+                State->Runtime = State->OwnedRuntime.Get();
+                State->Runtime->Start(Request);
+            }
+            if (!State->Runtime->IsReady()) { Test->AddError(State->Runtime->GetDiagnostic()); return Fail(TEXT("PIE script runtime did not become ready.")); }
+            State->InitialScriptEngine = State->Runtime->GetScriptEngine();
+            if (!Check(State->InitialScriptEngine != nullptr && State->Runtime->HasEngineInitialization(), TEXT("The PIE Runtime has a live SDK and engine services"))) return Fail(TEXT("PIE runtime services are unavailable."));
+            State->ActorClass = State->Runtime->FindScriptClass(TEXT("ARuntimePIEActor")); State->ComponentClass = State->Runtime->FindScriptClass(TEXT("URuntimePIEComponent"));
+            UClass* ProbeClass = State->Runtime->FindScriptClass(TEXT("URuntimePIEProbe"));
             if (!State->ActorClass || !State->ComponentClass || !ProbeClass) return Fail(TEXT("PIE fixture classes were not published."));
             State->Probe.Reset(NewObject<UObject>(GetTransientPackage(), ProbeClass));
             if (!Check(State->ReadProbe(TEXT("ActorBegins")) == 0 && State->ReadProbe(TEXT("ActorEnds")) == 0
