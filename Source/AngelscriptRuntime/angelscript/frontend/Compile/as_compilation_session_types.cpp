@@ -97,7 +97,25 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 			const asSStableKey Key = Decl ? Decl->GetDeclarationIdentity() : Argument.GetType()->GetStableIdentity();
 			asCTypeInfo* Info = Find(Key);
 			// Current-source records acquire metadata later, at the definition barrier.
-			if (!Info) return true;
+			if (!Info)
+			{
+				std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+				if (DeclaredNativeTemplateInstances.Contains(Generic.GetStableIdentity())) return true;
+				TArray<asSExternalCallable> Declarations;
+				if (!Template->GetDefinitions()->DescribeNativeTemplate(Context, *Template, Generic, Declarations)) return false;
+				TMap<FString, TArray<asSExternalCallable>> Grouped;
+				for (auto& Declaration : Declarations) Grouped.FindOrAdd(Declaration.QualifiedName).Add(MoveTemp(Declaration));
+				for (auto& Pair : Grouped)
+				{
+					TArray<asSExternalCallable> Combined;
+					if (const auto* Existing = ExternalCallables.Find(Pair.Key)) Combined.Append(**Existing);
+					Combined.Append(MoveTemp(Pair.Value));
+					auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
+					ExternalCallables.Add(Pair.Key, Storage); ExternalCallableStorage.Add(MoveTemp(Storage));
+				}
+				DeclaredNativeTemplateInstances.Add(Generic.GetStableIdentity());
+				return true;
+			}
 			Type = asCDataType::CreateType(Info, false);
 		}
 		if (Argument.IsHandle() && Type.MakeHandle(true, true) < 0) return false;

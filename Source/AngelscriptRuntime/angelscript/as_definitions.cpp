@@ -1182,7 +1182,8 @@ asEDefinitionResult asCDefinitions::SetNativeLayout(asCObjectType& Type, asUINT 
 	return asEDefinitionResult::Succeeded;
 }
 
-asEDefinitionResult asCDefinitions::SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory)
+asEDefinitionResult asCDefinitions::SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory,
+	asFNativeTemplateDeclarations Declarations)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
@@ -1191,7 +1192,20 @@ asEDefinitionResult asCDefinitions::SetNativeTemplateFactory(asCObjectType& Temp
 		return asEDefinitionResult::InvalidArgument;
 	if (NativeTemplateFactories.Contains(&Template)) return asEDefinitionResult::DuplicateIdentity;
 	NativeTemplateFactories.Add(&Template, Factory);
+	if (Declarations) NativeTemplateDeclarations.Add(&Template, Declarations);
 	return asEDefinitionResult::Succeeded;
+}
+
+bool asCDefinitions::DescribeNativeTemplate(asCASTContext& Context, const asCObjectType& Template,
+	const asCGenericType& Generic, TArray<asSExternalCallable>& Out) const
+{
+	asFNativeTemplateDeclarations Describe = nullptr;
+	{
+		std::lock_guard<std::mutex> Lock(MutationMutex);
+		if (!IsFrozen() || !Owns(&Template)) return false;
+		if (const auto* Found = NativeTemplateDeclarations.Find(&Template)) Describe = *Found;
+	}
+	return !Describe || Describe(Context, Generic, Out);
 }
 
 bool asCDefinitions::HasNativeTemplateFactory(const asCObjectType& Template) const
@@ -1214,13 +1228,11 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 	TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> CompilationContext) const
 {
 	Out = {};
-	asFNativeTemplateFactory Factory = nullptr;
 	{
 		std::lock_guard<std::mutex> Lock(MutationMutex);
 		if (!IsFrozen() || !IdentityContext || !Owns(&Template)) return asEDefinitionResult::InvalidState;
 		const auto* Found = NativeTemplateFactories.Find(&Template);
 		if (!Found) return asEDefinitionResult::InvalidArgument;
-		Factory = *Found;
 	}
 	if (!CompilationContext) CompilationContext = IdentityContext;
 	if (!CompilationContext->GetIdentityRegistry().IsBasedOn(IdentityContext->GetIdentityRegistry())) return asEDefinitionResult::ForeignOwner;
@@ -1265,7 +1277,7 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 		}
 	asCObjectType* Instance = nullptr;
 	if (const auto Result = Candidate->CreateTemplateInstance(Template, TypeUseKey, Arguments, Instance); Result != asEDefinitionResult::Succeeded) return Result;
-	if (!Instance || !Factory(*Candidate, *Instance) || Candidate->GetTypes().Num() != 1 || !Candidate->GetGlobals().IsEmpty())
+	if (!Instance || Candidate->GetTypes().Num() != 1 || !Candidate->GetGlobals().IsEmpty())
 		return asEDefinitionResult::InvalidSignature;
 	for (const asCScriptFunction* Function : Candidate->GetFunctions())
 		if (!Function || Function->funcType != asFUNC_SYSTEM || Function->objectType != Instance) return asEDefinitionResult::InvalidSignature;
@@ -1293,7 +1305,7 @@ asEDefinitionResult asCDefinitions::SetFixedTemplateLayout(asCObjectType& Type, 
 asEDefinitionResult asCDefinitions::CreateTemplateInstance(asCObjectType& Template, const asSStableKey& TypeUseKey,
 	TConstArrayView<asCDataType> Arguments, asCObjectType*& Out)
 {
-std::lock_guard<std::mutex> Lock(MutationMutex);
+std::unique_lock<std::mutex> Lock(MutationMutex);
 	Out = nullptr;
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
 	if (!CanReference(&Template) || Owns(&Template) || !Template.GetDefinitions()->IsFrozen()) return asEDefinitionResult::ForeignOwner;
@@ -1322,7 +1334,10 @@ std::lock_guard<std::mutex> Lock(MutationMutex);
 	Types.Add(Instance); TypesByKey.Add(TypeUseKey, Instance);
 	InvalidateLayouts();
 	Out = Instance;
-	return asEDefinitionResult::Succeeded;
+	asFNativeTemplateFactory Factory = nullptr;
+	if (const auto* Found = Template.GetDefinitions()->NativeTemplateFactories.Find(&Template)) Factory = *Found;
+	Lock.unlock(); // The factory adds declarations to this same mutable definition set.
+	return !Factory || Factory(*this, *Instance) ? asEDefinitionResult::Succeeded : asEDefinitionResult::InvalidSignature;
 }
 
 namespace

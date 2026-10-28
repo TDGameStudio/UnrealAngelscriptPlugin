@@ -1067,7 +1067,23 @@ BEGIN_AS_NAMESPACE
 					&& Member.GetExternalIdentity() == Function->GetStableKey() && !Member.GetExternalIdentity().IsZero()
 					&& ReceiverKey == Function->objectType->GetStableKey()
 					&& Member.GetExternalName() == UTF8_TO_TCHAR(Function->name.AddressOf());
-				if (Member.GetBase() && (Member.GetMember() || bExternal || bExternalFunction)
+				asSFunctionIdentityDescriptor Deferred;
+				const auto* Signature = dyn_cast<asCFunctionType>(Member.GetExpressionType());
+				const auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+				bool bDeferredFunction = !Member.GetMember() && !Member.GetExternalProperty() && !Function
+					&& isa<asCGenericType>(Receiver) && Signature && !ReceiverKey.IsZero()
+					&& Registry.ResolveFunction(Member.GetExternalIdentity(), Deferred) == asETypeIdentityStatus::Succeeded
+					&& Deferred.Kind == asEFunctionIdentityKind::Method && Deferred.Owner == ReceiverKey
+					&& Deferred.Name == Member.GetExternalName();
+				if (bDeferredFunction)
+				{
+					asSStableTypeUseDescriptor Use;
+					bDeferredFunction = Registry.ResolveTypeUse(Signature->GetStableIdentity(), Use) == asETypeIdentityStatus::Succeeded
+						&& Use.Kind == asETypeUseKind::Callable && Use.ReturnType == Deferred.ReturnType && Use.Parameters.Num() == Deferred.Parameters.Num();
+					for (int32 Index = 0; bDeferredFunction && Index < Use.Parameters.Num(); ++Index)
+						bDeferredFunction = Use.Parameters[Index].Type == Deferred.Parameters[Index].Type && Use.Parameters[Index].PassingMode == Deferred.Parameters[Index].PassingMode;
+				}
+				if (Member.GetBase() && (Member.GetMember() || bExternal || bExternalFunction || bDeferredFunction)
 					&& IsValidRange(Context, Member.GetMemberRange())
 					&& IsContainedRange(Stmt.GetSourceRange(), Member.GetMemberRange())) return true;
 				return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
@@ -1404,6 +1420,10 @@ BEGIN_AS_NAMESPACE
 						&& Function->GetStableKey() == Reference.Identity && Owner->FindFunction(Reference.Identity) == Function;
 				}
 				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;
+				asSFunctionIdentityDescriptor Deferred;
+				if (Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
+					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveFunction(Reference.Identity, Deferred) == asETypeIdentityStatus::Succeeded)
+					return Deferred.Kind == asEFunctionIdentityKind::Method && !Deferred.Owner.IsZero();
 				asSDeclarationIdentityDescriptor Property;
 				return Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
 					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveDeclaration(Reference.Identity, Property) == asETypeIdentityStatus::Succeeded

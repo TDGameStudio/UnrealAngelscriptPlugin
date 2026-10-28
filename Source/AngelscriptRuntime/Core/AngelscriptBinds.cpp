@@ -2391,11 +2391,12 @@ void FAngelscriptBinds::RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type)
 	FAngelscriptType::Register(GetTargetTypeDatabase(), Type);
 }
 
-void FAngelscriptBinds::SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&))
+void FAngelscriptBinds::SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&),
+	bool (*Declarations)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&))
 {
 	if (!HostDefinitions) return;
 	asCObjectType* Template = ScriptType ? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType)) : nullptr;
-	if (!Template || HostDefinitions->SetNativeTemplateFactory(*Template, Factory) != asEDefinitionResult::Succeeded)
+	if (!Template || HostDefinitions->SetNativeTemplateFactory(*Template, Factory, Declarations) != asEDefinitionResult::Succeeded)
 	{
 		RecordRegistrationFailure(TEXT("host native template factory"), ClassName, asINVALID_ARG);
 		return;

@@ -1,4 +1,4 @@
-/* Transient read-only views of frozen host callables. Metadata remains the owner. */
+/* Read-only native callable views; template declarations can precede final metadata. */
 #pragma once
 
 #include "as_definitions.h"
@@ -40,6 +40,8 @@ struct asSExternalCallable
 		asCDefinitions* Set = nullptr;
 		FString QualifiedName;
 		bool bConstMethod = false;
+		TArray<FString> ParameterNames;
+		asEFunctionIdentityKind DeclarationKind = asEFunctionIdentityKind::Invalid;
 		bool HasTypedDefaults = false;
 	};
 

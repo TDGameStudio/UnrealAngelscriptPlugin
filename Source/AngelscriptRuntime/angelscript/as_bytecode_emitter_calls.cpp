@@ -351,6 +351,18 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	if (auto* Member = dyn_cast<asCMemberExpr>(CalleeExpr))
 	{
 		Target = Member->GetExternalFunction();
+		if (!Target && !Member->GetExternalIdentity().IsZero())
+		{
+			Target = Frame.Functions.FindRef(Member->GetExternalIdentity());
+			if (!Target)
+			{
+				Frame.FailureDetail = TEXT("missing-native-template-call:") + Member->GetExternalName() + TEXT(":") + Member->GetExternalIdentity().ToHexString();
+				for (const auto& Pair : Frame.Functions)
+					if (Pair.Value && UTF8_TO_TCHAR(Pair.Value->GetName()) == Member->GetExternalName())
+						Frame.FailureDetail += TEXT(":candidate=") + Pair.Key.ToHexString();
+				return false;
+			}
+		}
 		if (asEmitCallableDecl(Frame, Member->GetBase() ? Member->GetBase()->GetExpressionType() : nullptr))
 		{
 			const FString& Operation = Call->GetCallableOperation();
@@ -518,7 +530,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		}
 		else if (Target && Target->objectType && (Target->objectType->flags & asOBJ_VALUE) != 0)
 		{
-			if (!EmitRefArgument(Frame, Member->GetBase(), ThisLocal, bThisPointerValue)) return false;
+			if (!EmitRefArgument(Frame, Member->GetBase(), ThisLocal, bThisPointerValue)) { Frame.FailureDetail = TEXT("call-receiver-address:") + Member->GetExternalName(); return false; }
 		}
 		else if (!asEmitExpr(Frame, Member->GetBase(), ThisLocal))
 		{
@@ -528,6 +540,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	else if (auto* Ref = dyn_cast<asCDeclRefExpr>(CalleeExpr))
 	{
 		Target = Ref->GetExternalFunction();
+		if (!Target && !Ref->GetExternalIdentity().IsZero()) Target = Frame.Functions.FindRef(Ref->GetExternalIdentity());
 		if (!Target)
 		{
 			if (auto* FunctionDecl = dyn_cast<asCFunctionDecl>(Ref->GetDecl()))
@@ -542,7 +555,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		if (!Target || !asEmitExpr(Frame, CalleeExpr, IndirectLocal)) return false;
 	}
 	asUINT Slot = 0;
-	if (Frame.Builder->AddFunctionRequirement(*Target, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+	if (Frame.Builder->AddFunctionRequirement(*Target, Slot) != asEByteCodeImageStatus::Succeeded) { Frame.FailureDetail = TEXT("call-requirement:") + FString(UTF8_TO_TCHAR(Target->GetName())); return false; }
 	asUINT SkipUnbound = 0;
 	if (Call->GetCallableOperation() == TEXT("ExecuteIfBound") && IndirectLocal != MAX_int32)
 	{
@@ -580,7 +593,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		if (ParameterNeedsAddress(*Target, Index))
 		{
 			bool bPointerValue = false;
-			if (!EmitRefArgument(Frame, Arguments[Index], ArgLocals[Index], bPointerValue)) return false;
+			if (!EmitRefArgument(Frame, Arguments[Index], ArgLocals[Index], bPointerValue)) { Frame.FailureDetail = TEXT("call-argument-address:") + FString(UTF8_TO_TCHAR(Target->GetName())); return false; }
 			ArgPointerValue[Index] = bPointerValue ? 1 : 0;
 		}
 		else if (!asEmitExpr(Frame, Arguments[Index], ArgLocals[Index]))
@@ -619,8 +632,10 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 				&& ArgPointerValue[Index] == 0)
 			{
 				asCDataType ValueType = Target->parameterTypes[Index]; ValueType.MakeReference(false);
-				const asUINT Width = FMath::Max(1, (ValueType.GetSizeInMemoryBytes() + 3) / 4);
-				if (Width > 2) return false;
+				// Reference objects occupy a pointer cell even when their nominal type is not authored with @.
+				const bool bReferenceObject = ValueType.GetTypeInfo() && (ValueType.GetTypeInfo()->flags & asOBJ_REF);
+				const asUINT Width = bReferenceObject ? AS_PTR_SIZE : FMath::Max(1, (ValueType.GetSizeInMemoryBytes() + 3) / 4);
+				if (Width > 2) { Frame.FailureDetail = FString::Printf(TEXT("call-reference-width:%s:%u"), UTF8_TO_TCHAR(Target->GetName()), Width); return false; }
 				const int32 Copy = static_cast<int32>(Frame.AllocLocal(Width));
 				asSByteCodeOperand Ops[2];
 				Ops[0].Kind = asEByteCodeOperandKind::Local;
@@ -668,7 +683,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		CallOp.Kind = asEByteCodeOperandKind::FunctionSlot;
 		CallOp.Slot = Slot;
 		const asEBCInstr CallOpcode = Target->funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL;
-		if (Frame.Builder->Emit(CallOpcode, MakeArrayView(&CallOp, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+		if (Frame.Builder->Emit(CallOpcode, MakeArrayView(&CallOp, 1)) != asEByteCodeImageStatus::Succeeded) { Frame.FailureDetail = TEXT("call-instruction:") + FString(UTF8_TO_TCHAR(Target->GetName())); return false; }
 	}
 	if (bReturnOnStack)
 	{

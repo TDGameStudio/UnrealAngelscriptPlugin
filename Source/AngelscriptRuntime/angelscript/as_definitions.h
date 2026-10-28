@@ -30,6 +30,9 @@ class asCObjectProperty;
 class asCGlobalProperty;
 struct asSNameSpace;
 class asCScriptEngine;
+class asCASTContext;
+class asCGenericType;
+struct asSExternalCallable;
 class asCTypeContext;
 class asCByteCodeImage;
 class asCByteCodeEmitter;
@@ -229,7 +232,11 @@ public:
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
 	using asFNativeTemplateFactory = bool (*)(asCDefinitions&, asCObjectType&);
-	asEDefinitionResult SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory);
+	using asFNativeTemplateDeclarations = bool (*)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
+	asEDefinitionResult SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory,
+		asFNativeTemplateDeclarations Declarations = nullptr);
+	bool DescribeNativeTemplate(asCASTContext& Context, const asCObjectType& Template,
+		const asCGenericType& Generic, TArray<asSExternalCallable>& Out) const;
 	bool HasNativeTemplateFactory(const asCObjectType& Template) const;
 	asEDefinitionResult RetainNativeResource(TSharedPtr<void, ESPMode::ThreadSafe> Resource);
 	asEDefinitionResult MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
@@ -333,6 +340,7 @@ private:
 	TMap<FString, asCTypeInfo*, FDefaultSetAllocator, asTNameKeyFuncs<asCTypeInfo*>> TypesByName;
 	TMap<asCObjectType*, TPair<asUINT, asUINT>> NativeLayouts;
 	TMap<const asCObjectType*, asFNativeTemplateFactory> NativeTemplateFactories;
+	TMap<const asCObjectType*, asFNativeTemplateDeclarations> NativeTemplateDeclarations;
 	TArray<TSharedPtr<void, ESPMode::ThreadSafe>> NativeResources;
 	struct asSNativeTemplateInstanceCache
 	{

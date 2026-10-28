@@ -386,6 +386,14 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			if (Function) Function->engine = this;
 		}
 	}
+	{
+		std::lock_guard<std::mutex> PublicationLock(executablePublicationMutex);
+		for (asCDefinitions* Item : Closure)
+			if (!IsAdmitted(Item))
+				for (asCScriptFunction* Function : Item->Functions)
+					if (Function && Function->funcType == asFUNC_SYSTEM)
+						if (auto Interface = Function->GetProcessInterface()) nativeInterfaces.Add(Function->GetStableKey(), MoveTemp(Interface));
+	}
 	definitionSets.Add(MoveTemp(Set));
 	typesByKey = MoveTemp(TypesByKey); typesByName = MoveTemp(TypesByName); typesById = MoveTemp(TypesById);
 	functionsByKey = MoveTemp(FunctionsByKey); functionsById = MoveTemp(FunctionsById);

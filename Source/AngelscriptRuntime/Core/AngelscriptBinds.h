@@ -67,6 +67,9 @@ struct FAngelscriptBinds;
 struct FAngelscriptEngine;
 struct FToStringType;
 class FBlueprintEventSignatureRegistry;
+class asCASTContext;
+class asCGenericType;
+struct asSExternalCallable;
 class asCDefinitions;
 class asCObjectType;
 
@@ -399,7 +402,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	FBlueprintEventSignatureRegistry& GetTargetBlueprintEventSignatureRegistry() const;
 	void RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type) const;
 	void ConfigureTemplateContainerForTarget(EAngelscriptTemplateContainerKind Kind) const;
-	void SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&));
+	void SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&),
+		bool (*Declarations)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&) = nullptr);
 	void RegisterTypeFinderForTarget(FAngelscriptType::FTypeFinder Finder) const;
 	void RegisterFunctionBindingForTarget(UClass* Class, const FString& Name, const FAngelscriptFunctionBinding& Binding) const;
 	void RegisterGeneratedFunctionBindingForTarget(

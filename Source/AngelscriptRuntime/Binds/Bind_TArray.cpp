@@ -1151,7 +1151,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 			IntArray.Method("void Add(const int&in Value)", &HostIntArrayAdd);
 			IntArray.Method("int& opIndex(int Index)", &HostIntArrayIndex);
 			IntArray.Method("const int& opIndex(int Index) const", &HostIntArrayIndex);
-			Binds.ExistingClassForTarget("TArray<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeArrayInstance);
+			Binds.ExistingClassForTarget("TArray<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeArrayInstance,
+				&UE::Angelscript::Private::DescribeNativeArrayInstance);
 			return;
 		}
 

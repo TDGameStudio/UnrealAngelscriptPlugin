@@ -333,26 +333,28 @@ namespace asPostfixSema
 			if (OutOrdinals[Index] == INDEX_NONE)
 			{
 				asSNativeDefaultArgument Value;
-				if (!asResolveNativeDefaultArgument(*Best->Function, Index, Value)) return nullptr;
+				if (!Best->Function || !asResolveNativeDefaultArgument(*Best->Function, Index, Value)) return nullptr;
 				auto* Default = Context.Create<asCDefaultArgumentExpr>(Best->Function, Best->Key, Index, Range);
 				Default->SetExpressionQualType(asPostfixSema::ValueType(QualTypeFromHost(Context, Best->Function->parameterTypes[Index])), asEValueCategory::PRValue);
 				OutArguments.Add(Default);
 				continue;
 			}
 			asCExpr* Argument = Arguments[OutOrdinals[Index]].Value;
-			const asETypeModifiers Flags = Index < static_cast<int32>(Best->Function->inOutFlags.GetLength())
-				? Best->Function->inOutFlags[Index] : asTM_NONE;
+			const auto Mode = !Best->Function ? Best->Signature->GetParameterPassingModes()[Index] : asEParameterPassingMode::Value;
+			const asETypeModifiers Flags = Best->Function ? (Index < static_cast<int32>(Best->Function->inOutFlags.GetLength())
+				? Best->Function->inOutFlags[Index] : asTM_NONE) : Mode == asEParameterPassingMode::In ? asTM_INREF
+				: Mode == asEParameterPassingMode::Out ? asTM_OUTREF : Mode == asEParameterPassingMode::InOut ? asTM_INOUTREF : asTM_NONE;
 			if ((Flags == asTM_OUTREF || Flags == asTM_INOUTREF)
 				&& (Argument->GetValueCategory() != asEValueCategory::LValue || Argument->IsReadOnly()))
 			{
 				return nullptr;
 			}
-			if (Best->Function->parameterTypes[Index].GetTokenType() == ttQuestion)
+			if (Best->Function && Best->Function->parameterTypes[Index].GetTokenType() == ttQuestion)
 			{
 				OutArguments.Add(Argument); // Keep the actual type for the native reference's type-id argument.
 				continue;
 			}
-			asCQualType Target = QualTypeFromHost(Context, Best->Function->parameterTypes[Index]);
+			asCQualType Target = Best->Function ? QualTypeFromHost(Context, Best->Function->parameterTypes[Index]) : Best->Signature->GetParameterTypes()[Index];
 			if (Flags == asTM_INREF) Target = asPostfixSema::ValueType(Target);
 			asCExpr* Value = ConvertTo(Argument, Target);
 			if (!Value) return nullptr;
@@ -364,7 +366,7 @@ namespace asPostfixSema
 	asCExpr* asCSema::ActOnExternalCall(const asSExternalCallable& Callable, TArray<asCExpr*> Converted,
 		TArray<int32> Ordinals, asCSourceRange Range, asCExpr* Receiver, asCSourceRange MemberRange)
 	{
-		asCQualType Return = QualTypeFromHost(Context, Callable.Function->returnType);
+		asCQualType Return = Callable.Function ? QualTypeFromHost(Context, Callable.Function->returnType) : Callable.Signature->GetReturnType();
 		if (!Return.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-host-return"));
 		asSFunctionIdentityDescriptor Descriptor;
 		asCFunctionType* SignatureType = Callable.Signature;
@@ -406,7 +408,7 @@ namespace asPostfixSema
 		if (!SignatureType) return ActOnRecoveryExpression(Range, TEXT("unresolved-host-signature"));
 		asCExpr* Callee = Receiver
 			? static_cast<asCExpr*>(Context.Create<asCMemberExpr>(Receiver, Callable.Function, Callable.Key,
-				UTF8_TO_TCHAR(Callable.Function->name.AddressOf()), MemberRange, Range))
+				Callable.Function ? FString(UTF8_TO_TCHAR(Callable.Function->name.AddressOf())) : Callable.QualifiedName.RightChop(Callable.QualifiedName.Find(TEXT("::"), ESearchCase::CaseSensitive, ESearchDir::FromEnd) + 2), MemberRange, Range))
 			: static_cast<asCExpr*>(Context.Create<asCDeclRefExpr>(Callable.Function, Callable.Key, Range));
 		Callee->SetExpressionSemantics(SignatureType, asEValueCategory::PRValue);
 		auto* Call = Context.Create<asCCallExpr>(Callee, Range);

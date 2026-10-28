@@ -202,7 +202,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 	TMap<asSStableKey, asCTypeInfo*> TypeInfosByKey;
 	for (asCScriptFunction* Candidate : FrozenDefinitions->GetFunctions())
 	{
-		if (Candidate && Candidate->funcType == asFUNC_SCRIPT)
+		if (Candidate && (Candidate->funcType == asFUNC_SCRIPT || Candidate->funcType == asFUNC_SYSTEM))
 		{
 			FunctionsByKey.Add(Candidate->GetStableKey(), Candidate);
 		}
@@ -301,7 +301,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		{
 			if (!asEmitStmt(Frame, Stmt))
 			{
-				FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, Stmt, TEXT("unsupported-lowering"));
+				FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, Stmt, Frame.FailureDetail.IsEmpty() ? FString::Printf(TEXT("unsupported-lowering:stmt=%d"), int32(Stmt->GetRawKind())) : Frame.FailureDetail);
 				return Result;
 			}
 		}

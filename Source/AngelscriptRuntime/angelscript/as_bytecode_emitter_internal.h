@@ -18,6 +18,7 @@ struct asSByteCodeEmitFrame
 	asCByteCodeImageBuilder* Builder = nullptr;
 	const asCCompilationSession* Session = nullptr;
 	asCScriptFunction* Function = nullptr;
+	FString FailureDetail;
 	bool bConstructor = false;
 	asUINT NextLocal = 4;
 	asUINT MaxFrameDWords = 64;

@@ -361,12 +361,14 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 	asSCandidateAssessment Out;
 	Out.HostCallable = Candidate;
 	asCScriptFunction* Function = Candidate.Function;
-	if (!Function || !Function->GetDefinitions() || Function->GetStableKey() != Candidate.Key)
+	if ((Function && (!Function->GetDefinitions() || Function->GetStableKey() != Candidate.Key))
+		|| (!Function && (!Candidate.Signature || Candidate.Key.IsZero()
+			|| Candidate.ParameterNames.Num() != Candidate.Signature->GetParameterTypes().Num())))
 	{
 		asCallAssessment::Reject(Out, asECandidateRejection::InvalidCandidate);
 		return Out;
 	}
-	const int32 ParameterCount = static_cast<int32>(Function->parameterTypes.GetLength());
+	const int32 ParameterCount = Function ? static_cast<int32>(Function->parameterTypes.GetLength()) : Candidate.Signature->GetParameterTypes().Num();
 	Out.FormalToSource.Init(INDEX_NONE, ParameterCount);
 	Out.FormalSlots.Init(asEArgumentSlotKind::Unbound, ParameterCount);
 	Out.AuthoredToFormal.Init(INDEX_NONE, Request.Arguments.Num());
@@ -393,7 +395,7 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			bSawNamed = true;
 			for (int32 Index = 0; Index < ParameterCount; ++Index)
 			{
-				if (Function->parameterNames[Index] == TCHAR_TO_UTF8(*Fact.Name))
+				if (Function ? Function->parameterNames[Index] == TCHAR_TO_UTF8(*Fact.Name) : Candidate.ParameterNames[Index] == Fact.Name)
 				{
 					ParameterIndex = Index;
 					break;
@@ -428,8 +430,10 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 		Out.FormalSlots[ParameterIndex] = asEArgumentSlotKind::Supplied;
 		Out.AuthoredToFormal[SourceIndex] = ParameterIndex;
 
-		const asETypeModifiers Flags = ParameterIndex < static_cast<int32>(Function->inOutFlags.GetLength())
-			? Function->inOutFlags[ParameterIndex] : asTM_NONE;
+		const auto Mode = !Function ? Candidate.Signature->GetParameterPassingModes()[ParameterIndex] : asEParameterPassingMode::Value;
+		const asETypeModifiers Flags = Function ? (ParameterIndex < static_cast<int32>(Function->inOutFlags.GetLength())
+			? Function->inOutFlags[ParameterIndex] : asTM_NONE) : Mode == asEParameterPassingMode::In ? asTM_INREF
+			: Mode == asEParameterPassingMode::Out ? asTM_OUTREF : Mode == asEParameterPassingMode::InOut ? asTM_INOUTREF : asTM_NONE;
 		if ((Flags == asTM_OUTREF || Flags == asTM_INOUTREF)
 			&& (asCallAssessment::ActualCategory(Fact) != asEValueCategory::LValue
 				|| asCallAssessment::ActualReadOnly(Fact)))
@@ -438,6 +442,19 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			return Out;
 		}
 
+		if (!Function)
+		{
+			const asCQualType Formal = Candidate.Signature->GetParameterTypes()[ParameterIndex];
+			const asCQualType Actual = asCallAssessment::ActualType(Fact);
+			const bool bSame = Actual.IsValid() && asCallAssessment::SameType(Actual.GetType(), Formal.GetType())
+				&& Actual.IsHandle() == Formal.IsHandle();
+			const bool bUpcast = Flags != asTM_OUTREF && Flags != asTM_INOUTREF && IsReferenceUpcast(Actual, Formal);
+			const bool bNull = asCallAssessment::IsNull(Fact) && Formal.IsHandle() && Flags != asTM_OUTREF && Flags != asTM_INOUTREF;
+			if ((!bSame && !bUpcast && !bNull) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
+			{ asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument); return Out; }
+			Score += bSame ? 0 : 1;
+			continue;
+		}
 		if (Function->parameterTypes[ParameterIndex].GetTokenType() == ttQuestion)
 		{
 			const asCQualType Actual = asCallAssessment::ActualType(Fact);
@@ -524,7 +541,7 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 		{
 			continue;
 		}
-		if (Index < static_cast<int32>(Function->defaultArgs.GetLength())
+		if (Function && Index < static_cast<int32>(Function->defaultArgs.GetLength())
 			&& Function->defaultArgs[Index]
 			&& Function->defaultArgs[Index]->GetLength() > 0)
 		{

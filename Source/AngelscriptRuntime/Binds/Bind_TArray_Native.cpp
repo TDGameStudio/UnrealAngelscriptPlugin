@@ -10,6 +10,7 @@
 #include "frontend/Sema/as_call_assessment.h"
 #include "frontend/AST/as_type_context.h"
 #include "frontend/AST/as_ast_context.h"
+#include "frontend/AST/as_ast_cast.h"
 
 namespace UE::Angelscript::Private
 {
@@ -133,6 +134,36 @@ namespace NativeArrayBinding
 		Call->SetReturnAddress(Ops(Call).At(Self(Call), Offset));
 	}
 
+	bool DescribeArrayFunction(asCASTContext& Context, const asSStableKey& TemplateKey, const asSStableKey& OwnerKey,
+		const char* Name, asEFunctionIdentityKind Kind, asCQualType Return, TArray<asCQualType> Parameters,
+		TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst, asSExternalCallable& Out)
+	{
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		asSNominalTypeDescriptor Template;
+		if (Registry.ResolveNominalType(TemplateKey, Template) != asETypeIdentityStatus::Succeeded) return false;
+		asSFunctionIdentityDescriptor Identity;
+		Identity.StableScope = Template.StableScope; Identity.NamespacePath = Template.NamespacePath;
+		Identity.Owner = OwnerKey; Identity.Kind = Kind; Identity.Name = UTF8_TO_TCHAR(Name);
+		Identity.Modifiers = bConst ? asEFunctionIdentityModifiers::ConstMethod : asEFunctionIdentityModifiers::None;
+		if (!Return.IsValid() || Return.GetStableIdentity(Registry, Identity.ReturnType) != asETypeIdentityStatus::Succeeded
+			|| Parameters.Num() != Modes.Num() || Parameters.Num() != Names.Num()) return false;
+		for (int32 Index = 0; Index < Parameters.Num(); ++Index)
+		{
+			asSStableParameter Parameter; Parameter.PassingMode = Modes[Index];
+			if (!Parameters[Index].IsValid() || Parameters[Index].GetStableIdentity(Registry, Parameter.Type) != asETypeIdentityStatus::Succeeded) return false;
+			Identity.Parameters.Add(Parameter);
+		}
+		if (Registry.InternFunction(Identity, Out.Key) != asETypeIdentityStatus::Succeeded) return false;
+		asSStableTypeUseDescriptor Signature;
+		Signature.Kind = asETypeUseKind::Callable; Signature.ReturnType = Identity.ReturnType; Signature.Parameters = Identity.Parameters;
+		asSStableKey SignatureKey;
+		if (Registry.InternTypeUse(Signature, SignatureKey) != asETypeIdentityStatus::Succeeded) return false;
+		Out.Signature = Context.GetFunctionType(Return, MoveTemp(Parameters), SignatureKey, MoveTemp(Modes));
+		Out.ParameterNames = MoveTemp(Names); Out.OwnerKey = OwnerKey; Out.DeclarationKind = Kind; Out.bConstMethod = bConst;
+		Out.QualifiedName = Template.Name + TEXT("::") + UTF8_TO_TCHAR(Name);
+		return Out.Signature != nullptr;
+	}
+
 	bool BindArrayFunction(asCDefinitions& Definitions, asCObjectType& Owner, FNativeArrayOperations* Operations,
 		const char* Name, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind Kind, const asCDataType& Return,
 		TConstArrayView<asSDefinitionParameter> Parameters, bool bConst, asGENFUNC_t Callback, asEBehaviours Behaviour = asBEHAVE_MAX)
@@ -150,26 +181,19 @@ namespace NativeArrayBinding
 		if (!Context || !Owner.GetTemplateDefinition()) return false;
 		auto MutableContext = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Context);
 		auto& Registry = MutableContext->GetIdentityRegistry();
-		AS_NAMESPACE_QUALIFIER asSNominalTypeDescriptor Template;
-		if (Registry.ResolveNominalType(Owner.GetTemplateDefinition()->GetStableKey(), Template) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
 		AS_NAMESPACE_QUALIFIER asCASTContext Types{AS_NAMESPACE_QUALIFIER asCSourceManager(), MutableContext.ToSharedRef()};
-		AS_NAMESPACE_QUALIFIER asSFunctionIdentityDescriptor Identity;
-		Identity.StableScope = Template.StableScope; Identity.NamespacePath = Template.NamespacePath;
-		Identity.Owner = Owner.GetStableKey(); Identity.Kind = Kind; Identity.Name = UTF8_TO_TCHAR(Name);
-		Identity.Modifiers = bConst ? AS_NAMESPACE_QUALIFIER asEFunctionIdentityModifiers::ConstMethod : AS_NAMESPACE_QUALIFIER asEFunctionIdentityModifiers::None;
-		const auto ReturnType = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Return);
-		if (!ReturnType.IsValid() || ReturnType.GetStableIdentity(Registry, Identity.ReturnType) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
+		TArray<asCQualType> ParameterTypes; TArray<FString> Names; TArray<asEParameterPassingMode> Modes;
 		for (const auto& Parameter : Parameters)
 		{
-			AS_NAMESPACE_QUALIFIER asSStableParameter Formal;
-			const auto Type = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Parameter.Type);
-			if (!Type.IsValid() || Type.GetStableIdentity(Registry, Formal.Type) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
-			Formal.PassingMode = Parameter.Flags == asTM_INREF ? AS_NAMESPACE_QUALIFIER asEParameterPassingMode::In
-				: Parameter.Flags == asTM_INOUTREF ? AS_NAMESPACE_QUALIFIER asEParameterPassingMode::InOut : AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value;
-			Identity.Parameters.Add(Formal);
+			ParameterTypes.Add(asCallAssessment::QualTypeFromHost(Types, Parameter.Type)); Names.Add(UTF8_TO_TCHAR(Parameter.Name.AddressOf()));
+			Modes.Add(Parameter.Flags == asTM_INREF ? asEParameterPassingMode::In
+				: Parameter.Flags == asTM_OUTREF ? asEParameterPassingMode::Out
+				: Parameter.Flags == asTM_INOUTREF ? asEParameterPassingMode::InOut : asEParameterPassingMode::Value);
 		}
-		AS_NAMESPACE_QUALIFIER asSStableKey Key;
-		if (Registry.InternFunction(Identity, Key) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
+		asSExternalCallable Declaration;
+		if (!DescribeArrayFunction(Types, Owner.GetTemplateDefinition()->GetStableKey(), Owner.GetStableKey(), Name, Kind,
+			asCallAssessment::QualTypeFromHost(Types, Return), MoveTemp(ParameterTypes), MoveTemp(Names), MoveTemp(Modes), bConst, Declaration)) return false;
+		const asSStableKey Key = Declaration.Key;
 		asCScriptFunction* Function = nullptr;
 		if (Definitions.CreateFunction(Key, Name, Owner.nameSpace ? Owner.nameSpace->name.AddressOf() : "", asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
 			|| Definitions.DefineFunction(*Function, Return, Parameters, &Owner) != asEDefinitionResult::Succeeded
@@ -178,6 +202,40 @@ namespace NativeArrayBinding
 		Function->SetReadOnly(bConst);
 		return Behaviour == asBEHAVE_MAX || Definitions.AddBehaviour(Owner, Behaviour, *Function) == asEDefinitionResult::Succeeded;
 	}
+}
+
+bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
+{
+	using namespace NativeArrayBinding;
+	const auto* Template = dyn_cast<asCNominalType>(Generic.GetTemplateType());
+	if (!Template || Generic.GetArguments().Num() != 1) return false;
+	const auto Qualify = [](asCQualType Type, asETypeQualifiers Flags)
+	{
+		asCQualType Result; asCQualType::TryCreate(Type.GetType(), Type.GetQualifiers() | Flags, Result); return Result;
+	};
+	asCQualType Array, Void, Int;
+	asCQualType::TryCreate(const_cast<asCGenericType*>(&Generic), asETypeQualifiers::None, Array);
+	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void), asETypeQualifiers::None, Void);
+	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Int32), asETypeQualifiers::None, Int);
+	const auto Ref = asETypeQualifiers::Reference; const auto ConstRef = Ref | asETypeQualifiers::Const;
+	const auto Element = Generic.GetArguments()[0];
+	const auto AddDeclaration = [&](const char* Name, asEFunctionIdentityKind Kind, asCQualType Return,
+		TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst = false)
+	{
+		asSExternalCallable Declaration;
+		if (!DescribeArrayFunction(Context, Template->GetDeclarationIdentity(), Generic.GetStableIdentity(), Name, Kind,
+			Return, MoveTemp(Parameters), MoveTemp(Names), MoveTemp(Modes), bConst, Declaration)) return false;
+		Out.Add(MoveTemp(Declaration)); return true;
+	};
+	using Kind = asEFunctionIdentityKind; using Mode = asEParameterPassingMode;
+	return AddDeclaration("TArray", Kind::Constructor, Void, {}, {}, {})
+		&& AddDeclaration("TArray", Kind::Constructor, Void, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
+		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
+		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, ConstRef), {Int}, {TEXT("Index")}, {Mode::Value}, true);
 }
 
 bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instance)

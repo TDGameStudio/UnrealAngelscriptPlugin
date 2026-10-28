@@ -212,5 +212,24 @@ TEST_CLASS_WITH_FLAGS(ArrayOperations, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(Native[0] == -13.25)); ASSERT_THAT(IsTrue(Native[1] == 43.875)); ASSERT_THAT(IsTrue(Native[2] == -100.125));
 		ASSERT_THAT(IsTrue(Parameters.Value == 42.625));
 	}
+
+    TEST_METHOD(CurrentSourceObjectArrayCanAppendItsTypedParameter)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+            "class URuntimeArrayElement { UPROPERTY() int Number = 17; }\n"
+            "class URuntimeSourceObjectArray {\n"
+            " UFUNCTION() TArray<URuntimeArrayElement> Make(URuntimeArrayElement Value) {\n"
+            "  TArray<URuntimeArrayElement> Result; Result.Add(Value); return Result; }\n}\n"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeSourceObjectArray")); ASSERT_THAT(IsNotNull(Class));
+        UClass* ElementClass = Runtime.FindScriptClass(TEXT("URuntimeArrayElement")); ASSERT_THAT(IsNotNull(ElementClass));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<UObject> Element(NewObject<UObject>(GetTransientPackage(), ElementClass));
+        UFunction* Make = Class->FindFunctionByName(TEXT("Make")); ASSERT_THAT(IsNotNull(Make));
+        struct FParameters { UObject* Value; TArray<UObject*> ReturnValue; } Parameters{Element.Get()};
+        Object->ProcessEvent(Make, &Parameters); ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num()));
+        ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == Element.Get()));
+    }
 };
 #endif

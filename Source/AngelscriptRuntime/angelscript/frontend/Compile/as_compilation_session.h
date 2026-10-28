@@ -5,6 +5,7 @@
 #include "frontend/Sema/as_list_initializer.h"
 #include "frontend/Sema/as_external_semantics.h"
 #include <memory>
+#include "Containers/Set.h"
 #include "as_definitions.h"
 
 BEGIN_AS_NAMESPACE
@@ -106,6 +107,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
 		// Keep prior immutable views alive while another body imports a new closed instance.
 		TArray<TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallableStorage;
+		TSet<asSStableKey> DeclaredNativeTemplateInstances;
 		TArray<asCDefinitionGraphLease> GeneratedExternalDefinitions;
 		mutable std::mutex ExternalDefinitionsMutex;
 		TMap<asSStableKey, asCObjectType*> ExternalObjects;
