@@ -72,7 +72,7 @@ namespace asCallAssessment
 	asETypeQualifiers QualifiersFromHost(const asCDataType& Type)
 	{
 		asETypeQualifiers Qualifiers = asETypeQualifiers::None;
-		if (Type.IsReadOnly()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
+		if (Type.IsReadOnly() || Type.IsHandleToConst()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
 		if (Type.IsReference()) Qualifiers = Qualifiers | asETypeQualifiers::Reference;
 		if (Type.IsObjectHandle()) Qualifiers = Qualifiers | asETypeQualifiers::Handle;
 		return Qualifiers;
@@ -82,6 +82,11 @@ namespace asCallAssessment
 	{
 		asCQualType Result;
 		const asETypeQualifiers Qualifiers = QualifiersFromHost(Type);
+		if (Type.GetTokenType() == ttQuestion)
+		{
+			asCQualType::TryCreate(Context.GetWildcardType(), Qualifiers, Result);
+			return Result;
+		}
 		if (asCTypeInfo* Info = Type.GetTypeInfo())
 		{
 			if (const asCObjectType* Object = CastToObjectType(Info); Object && Object->GetTemplateDefinition())
@@ -433,6 +438,19 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			return Out;
 		}
 
+		if (Function->parameterTypes[ParameterIndex].GetTokenType() == ttQuestion)
+		{
+			const asCQualType Actual = asCallAssessment::ActualType(Fact);
+			const auto* Builtin = Actual.IsValid() ? dyn_cast<asCBuiltinType>(Actual.GetType()) : nullptr;
+			if (!Function->parameterTypes[ParameterIndex].IsReference() || !Actual.IsValid()
+				|| asCallAssessment::IsNull(Fact) || (Builtin && Builtin->GetPrimitive() == asEPrimitiveType::Void))
+			{
+				asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument);
+				return Out;
+			}
+			Score += 3; // Prefer a matching concrete overload over a wildcard reference.
+			continue;
+		}
 		if (asCallAssessment::IsNull(Fact))
 		{
 			const asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Function->parameterTypes[ParameterIndex]);

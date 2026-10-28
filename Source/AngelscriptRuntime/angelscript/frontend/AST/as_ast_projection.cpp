@@ -1800,6 +1800,10 @@ namespace
 						return FailIdentity(TEXT("projected builtin payload disagrees with its registry description"));
 					break;
 				}
+				case asETypeKind::Wildcard:
+					if (Descriptor.Kind != asETypeUseKind::Wildcard || !Record.SemanticReferences.IsEmpty())
+						return FailIdentity(TEXT("projected wildcard disagrees with its registry description"));
+					break;
 				case asETypeKind::Nominal:
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTNominalTypePayload>();

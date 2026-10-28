@@ -39,6 +39,8 @@ static std::atomic<uint64> GNextASTContextID{1};
 		if (Registry.ResolveTypeUse(Type->GetStableIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return false;
 		if (const auto* Builtin = dyn_cast<asCBuiltinType>(Type))
 			return Descriptor.Kind == asETypeUseKind::Primitive && Descriptor.Primitive == Builtin->GetPrimitive() && Descriptor.Qualifiers == asETypeUseQualifiers::None;
+		if (isa<asCWildcardType>(Type))
+			return Descriptor.Kind == asETypeUseKind::Wildcard && Descriptor.Qualifiers == asETypeUseQualifiers::None;
 		if (const auto* Nominal = dyn_cast<asCNominalType>(Type))
 			return Descriptor.Kind == asETypeUseKind::Nominal && Descriptor.Declaration == Nominal->GetDeclarationIdentity() && Descriptor.Arguments.IsEmpty() && Descriptor.Qualifiers == asETypeUseQualifiers::None;
 		if (const auto* Function = dyn_cast<asCFunctionType>(Type))
@@ -85,6 +87,20 @@ static std::atomic<uint64> GNextASTContextID{1};
 			CanonicalTypes.Add(Identity, Created);
 		}
 		else Created = nullptr;
+		return Created;
+	}
+
+	asCWildcardType* asCASTContext::GetWildcardType()
+	{
+		FScopeLock Lock(&MutationMutex);
+		asSStableTypeUseDescriptor Descriptor; Descriptor.Kind = asETypeUseKind::Wildcard;
+		asSStableKey Identity;
+		if (TypeContext->GetIdentityRegistry().InternTypeUse(Descriptor, Identity) != asETypeIdentityStatus::Succeeded) return nullptr;
+		if (asCType** Existing = CanonicalTypes.Find(Identity)) return dyn_cast<asCWildcardType>(*Existing);
+		if (bSealed || bFrozenForTooling) return nullptr;
+		auto* Created = CreateLocked<asCWildcardType>(Identity);
+		if (!Created || Created->IsInvalid()) return nullptr;
+		CanonicalTypes.Add(Identity, Created);
 		return Created;
 	}
 

@@ -1896,7 +1896,11 @@ namespace
 		}
 
 		const asCString Token = TakeHostToken(Cursor);
-		if (Token == "int" || Token == "int32")
+		if (Token == "?")
+		{
+			Out = Graph.Primitive(ttQuestion);
+		}
+		else if (Token == "int" || Token == "int32")
 		{
 			Out = Graph.Primitive(ttInt);
 		}

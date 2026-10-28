@@ -347,6 +347,11 @@ namespace asPostfixSema
 			{
 				return nullptr;
 			}
+			if (Best->Function->parameterTypes[Index].GetTokenType() == ttQuestion)
+			{
+				OutArguments.Add(Argument); // Keep the actual type for the native reference's type-id argument.
+				continue;
+			}
 			asCQualType Target = QualTypeFromHost(Context, Best->Function->parameterTypes[Index]);
 			if (Flags == asTM_INREF) Target = asPostfixSema::ValueType(Target);
 			asCExpr* Value = ConvertTo(Argument, Target);

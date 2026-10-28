@@ -60,6 +60,7 @@ namespace
 			Descriptor.Kind = asETypeUseKind::Primitive;
 			switch (Type.GetTokenType())
 			{
+			case ttQuestion: Descriptor.Kind = asETypeUseKind::Wildcard; break;
 			case ttVoid: Descriptor.Primitive = asEPrimitiveType::Void; break;
 			case ttBool: Descriptor.Primitive = asEPrimitiveType::Bool; break;
 			case ttInt8: Descriptor.Primitive = asEPrimitiveType::Int8; break;
@@ -167,6 +168,7 @@ namespace
 
 asEByteCodeStorageKind asByteCodeStorageKind(const asCDataType& Type)
 {
+	if (Type.GetTokenType() == ttQuestion && Type.IsReference()) return asEByteCodeStorageKind::WildcardReference;
 	if (Type.GetSizeOnStackDWords() == 0) return asEByteCodeStorageKind::Void;
 	if (Type.IsReference() || (Type.GetTypeInfo() && !Type.IsEnumType())) return asEByteCodeStorageKind::Address;
 	return asEByteCodeStorageKind::Value;
@@ -507,7 +509,7 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::Emit(asEBCInstr Opcode, TConstAr
 	{
 		return asEByteCodeImageStatus::UnknownOpcode;
 	}
-	if (Operands.Num() != static_cast<int32>(Info.OperandCount))
+	if (!Info.AcceptsOperandCount(Operands.Num()))
 	{
 		return asEByteCodeImageStatus::InvalidOperand;
 	}

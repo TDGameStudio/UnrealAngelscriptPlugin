@@ -88,6 +88,7 @@ namespace
 		case asEByteCodeStorageKind::Void: return bAllowVoid && Dwords == 0;
 		case asEByteCodeStorageKind::Value: return Dwords > 0 && Dwords <= 32768;
 		case asEByteCodeStorageKind::Address: return Dwords == AS_PTR_SIZE;
+		case asEByteCodeStorageKind::WildcardReference: return !bAllowVoid && Dwords == AS_PTR_SIZE + 1;
 		default: return false;
 		}
 	}
@@ -114,7 +115,7 @@ namespace
 		{
 			if (!StorageContractValid(Parameter.StorageDwords, Parameter.StorageKind, false)
 				|| Parameter.PassingMode > 3
-				|| (Parameter.PassingMode != 0 && Parameter.StorageKind != asEByteCodeStorageKind::Address))
+				|| (Parameter.PassingMode != 0 && Parameter.StorageKind != asEByteCodeStorageKind::Address && Parameter.StorageKind != asEByteCodeStorageKind::WildcardReference))
 				return asEByteCodeVerifyStatus::InvalidOperand;
 			Consumed += Parameter.StorageDwords;
 			if (Consumed > kMaxStackDwords) return asEByteCodeVerifyStatus::InvalidOperand;
@@ -132,7 +133,13 @@ namespace
 		if ((Requirement.CallableTraits & 64u) != 0 && !Consume(AS_PTR_SIZE, asEByteCodeStorageKind::Address))
 			return asEByteCodeVerifyStatus::InvalidOperand;
 		for (const asSByteCodeParameterContract& Parameter : Requirement.Parameters)
-			if (!Consume(Parameter.StorageDwords, Parameter.StorageKind)) return asEByteCodeVerifyStatus::InvalidOperand;
+		{
+			if (Parameter.StorageKind == asEByteCodeStorageKind::WildcardReference)
+			{
+				if (!Consume(AS_PTR_SIZE, asEByteCodeStorageKind::Address) || !Consume(1, asEByteCodeStorageKind::Value)) return asEByteCodeVerifyStatus::InvalidOperand;
+			}
+			else if (!Consume(Parameter.StorageDwords, Parameter.StorageKind)) return asEByteCodeVerifyStatus::InvalidOperand;
+		}
 		Stack.SetNum(Cursor);
 		return asEByteCodeVerifyStatus::Succeeded;
 	}
@@ -247,7 +254,7 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 			for (const asSByteCodeParameterContract& Parameter : Requirement.Parameters)
 			{
 				if (!StorageContractValid(Parameter.StorageDwords, Parameter.StorageKind, false)
-					|| Parameter.PassingMode > 3 || (Parameter.PassingMode != 0 && Parameter.StorageKind != asEByteCodeStorageKind::Address))
+					|| Parameter.PassingMode > 3 || (Parameter.PassingMode != 0 && Parameter.StorageKind != asEByteCodeStorageKind::Address && Parameter.StorageKind != asEByteCodeStorageKind::WildcardReference))
 					return MakeFault(asEByteCodeVerifyStatus::InvalidOperand, Function.FunctionKey, -1, -1);
 				ArgumentDwords += Parameter.StorageDwords;
 			}
@@ -377,9 +384,16 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 			{
 				return MakeFault(asEByteCodeVerifyStatus::UnknownOpcode, Function.FunctionKey, Index, -1);
 			}
-			if (Instruction.Operands.Num() != static_cast<int32>(Info.OperandCount))
+			if (!Info.AcceptsOperandCount(Instruction.Operands.Num()))
 			{
 				return MakeFault(asEByteCodeVerifyStatus::InvalidOperand, Function.FunctionKey, Index, -1);
+			}
+			if (Instruction.Opcode == asBC_TYPEID && Instruction.Operands.Num() == 2)
+			{
+				const uint64 Flags = static_cast<uint64>(Instruction.Operands[1].Immediate);
+				if ((Flags & ~uint64(asTYPEID_OBJHANDLE | asTYPEID_HANDLETOCONST)) != 0
+					|| ((Flags & asTYPEID_HANDLETOCONST) && !(Flags & asTYPEID_OBJHANDLE)))
+					return MakeFault(asEByteCodeVerifyStatus::InvalidOperand, Function.FunctionKey, Index, 1);
 			}
 			if (Instruction.Opcode == asBC_JMPP)
 			{

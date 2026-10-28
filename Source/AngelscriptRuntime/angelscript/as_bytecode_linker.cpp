@@ -164,6 +164,18 @@ namespace
 			EmitDword(Code, Words[0]); EmitDword(Code, From->GetTypeId()); EmitDword(Code, To->GetTypeId());
 			break;
 		}
+		case asBC_TYPEID:
+		{
+			if (Instruction.Operands.Num() != 1 && Instruction.Operands.Num() != 2) return asEByteCodeLinkStatus::InvalidArgument;
+			const auto Slot = Instruction.Operands[0].Slot;
+			if (Slot >= static_cast<asUINT>(Image.Requirements.Num()) || Image.Requirements[Slot].Role != asEByteCodeRequirementRole::Type) return asEByteCodeLinkStatus::InvalidArgument;
+			asCTypeInfo* Type = Engine.FindType(Image.Requirements[Slot].Key);
+			const uint32 Flags = Instruction.Operands.Num() == 2 ? static_cast<uint32>(Instruction.Operands[1].Immediate) : 0;
+			if (!Type || (Flags & ~(asTYPEID_OBJHANDLE | asTYPEID_HANDLETOCONST)) != 0
+				|| ((Flags & asTYPEID_HANDLETOCONST) && !(Flags & asTYPEID_OBJHANDLE))) return asEByteCodeLinkStatus::InvalidArgument;
+			EmitDword(Code, Words[0]); EmitDword(Code, static_cast<asDWORD>(Type->GetTypeId()) | Flags);
+			break;
+		}
 		case asBC_Cast:
 		{
 			if (Instruction.Operands.Num() == 0) return asEByteCodeLinkStatus::InvalidArgument;
@@ -605,6 +617,7 @@ namespace
 			Descriptor.Kind = asETypeUseKind::Primitive;
 			switch (Type.GetTokenType())
 			{
+			case ttQuestion: Descriptor.Kind = asETypeUseKind::Wildcard; break;
 			case ttVoid: Descriptor.Primitive = asEPrimitiveType::Void; break;
 			case ttBool: Descriptor.Primitive = asEPrimitiveType::Bool; break;
 			case ttInt8: Descriptor.Primitive = asEPrimitiveType::Int8; break;

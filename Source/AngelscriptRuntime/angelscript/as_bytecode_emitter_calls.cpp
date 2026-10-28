@@ -66,6 +66,42 @@ namespace
 		return Type.GetSizeOnStackDWords() >= 2 ? asBC_PshV8 : asBC_PshV4;
 	}
 
+	bool EmitActualTypeId(asSByteCodeEmitFrame& Frame, asCExpr* Argument)
+	{
+		const asCQualType Actual = Argument->GetExpressionQualType();
+		if (const auto* Builtin = dyn_cast<asCBuiltinType>(Actual.GetType()))
+		{
+			int32 TypeId = 0;
+			switch (Builtin->GetPrimitive())
+			{
+			case asEPrimitiveType::Bool: TypeId = asTYPEID_BOOL; break;
+			case asEPrimitiveType::Int8: TypeId = asTYPEID_INT8; break;
+			case asEPrimitiveType::Int16: TypeId = asTYPEID_INT16; break;
+			case asEPrimitiveType::Int32: TypeId = asTYPEID_INT32; break;
+			case asEPrimitiveType::Int64: TypeId = asTYPEID_INT64; break;
+			case asEPrimitiveType::UInt8: TypeId = asTYPEID_UINT8; break;
+			case asEPrimitiveType::UInt16: TypeId = asTYPEID_UINT16; break;
+			case asEPrimitiveType::UInt32: TypeId = asTYPEID_UINT32; break;
+			case asEPrimitiveType::UInt64: TypeId = asTYPEID_UINT64; break;
+			case asEPrimitiveType::Float32: TypeId = asTYPEID_FLOAT32; break;
+			case asEPrimitiveType::Float64: TypeId = asTYPEID_FLOAT64; break;
+			default: return false;
+			}
+			asSByteCodeOperand Value; Value.Kind = asEByteCodeOperandKind::ImmediateS32; Value.Immediate = TypeId;
+			return Frame.Builder->Emit(asBC_PshC4, MakeArrayView(&Value, 1)) == asEByteCodeImageStatus::Succeeded;
+		}
+		asSStableKey Key;
+		if (const auto* Nominal = dyn_cast<asCNominalType>(Actual.GetType())) Key = Nominal->GetDeclarationIdentity();
+		else if (const auto* Generic = dyn_cast<asCGenericType>(Actual.GetType())) Key = Generic->GetStableIdentity();
+		asCTypeInfo* Type = Frame.TypeInfos.FindRef(Key); if (!Type) return false;
+		asUINT Slot = 0;
+		if (Frame.Builder->AddTypeRequirement(*Type, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand Values[2]; Values[0].Kind = asEByteCodeOperandKind::TypeSlot; Values[0].Slot = Slot;
+		Values[1].Kind = asEByteCodeOperandKind::ImmediateS32;
+		Values[1].Immediate = Actual.IsHandle() ? asTYPEID_OBJHANDLE | (Actual.IsConst() ? asTYPEID_HANDLETOCONST : 0) : 0;
+		return Frame.Builder->Emit(asBC_TYPEID, MakeArrayView(Values, 2)) == asEByteCodeImageStatus::Succeeded;
+	}
+
 	bool ParameterNeedsAddress(const asCScriptFunction& Target, int32 Index)
 	{
 		return ParameterIsReference(Target, Index) || ParameterPassesAsAddress(Target, Index);
@@ -575,6 +611,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
 	{
 		int32 Local = ArgLocals[Index];
+		if (Target->parameterTypes[Index].GetTokenType() == ttQuestion && !EmitActualTypeId(Frame, Arguments[Index])) return false;
 		if (ParameterNeedsAddress(*Target, Index))
 		{
 			if (ParameterIsReference(*Target, Index)

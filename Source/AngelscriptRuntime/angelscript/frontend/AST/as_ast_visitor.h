@@ -312,7 +312,7 @@ enum class asEASTVisitStatus : uint8
 		case asEASTNodeFamily::Type:
 		{
 			const asETypeKind Kind = static_cast<const asCType&>(Node).GetKind();
-			return Kind >= asETypeKind::Builtin && Kind <= asETypeKind::Error;
+			return Kind >= asETypeKind::Builtin && Kind <= asETypeKind::Wildcard;
 		}
 		case asEASTNodeFamily::Attr:
 			return Node.GetRawKind() == static_cast<uint16>(asEAttrKind::Flag)

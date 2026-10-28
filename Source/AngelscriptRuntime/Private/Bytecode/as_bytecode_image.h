@@ -40,7 +40,8 @@ enum class asEByteCodeStorageKind : asBYTE
 	Unknown = 0,
 	Value = 1,
 	Address = 2,
-	Void = 3
+	Void = 3,
+	WildcardReference = 4 // Address followed by the actual runtime type id.
 };
 
 class asCDataType;

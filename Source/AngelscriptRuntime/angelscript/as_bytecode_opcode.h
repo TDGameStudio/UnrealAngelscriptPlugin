@@ -60,6 +60,12 @@ struct asSByteCodeOpcodeInfo
 		asEByteCodeOperandKind::None
 	};
 	asUINT OperandCount = 0;
+	bool bHasOptionalLastOperand = false;
+	bool AcceptsOperandCount(int32 Count) const
+	{
+		return Count == static_cast<int32>(OperandCount)
+			|| (bHasOptionalLastOperand && Count == static_cast<int32>(OperandCount) - 1);
+	}
 	asSByteCodeOpcodeOperandInfo OperandInfo[3];
 	asEByteCodeControlKind Control = asEByteCodeControlKind::None;
 	int16 StackEffect = 0;

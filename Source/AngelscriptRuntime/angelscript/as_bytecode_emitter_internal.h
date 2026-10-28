@@ -27,6 +27,7 @@ struct asSByteCodeEmitFrame
 	TMap<int32, asUINT> ConstructionSites;
 	TMap<asSStableKey, asCScriptFunction*> Functions;
 	TMap<asSStableKey, asCObjectType*> Types;
+	TMap<asSStableKey, asCTypeInfo*> TypeInfos;
 	TMap<asSStableKey, asCGlobalProperty*> Globals;
 	TArray<TPair<int32, asCObjectType*>> LiveObjects;
 	TArray<int32> ConstructedSlots;

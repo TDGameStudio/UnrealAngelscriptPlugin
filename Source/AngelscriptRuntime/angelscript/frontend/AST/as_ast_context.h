@@ -41,6 +41,7 @@ struct asCASTNodeHandle
 		}
 
 		asCBuiltinType* GetBuiltinType(asEPrimitiveType Primitive);
+		asCWildcardType* GetWildcardType();
 		asCNominalType* GetNominalType(
 			const asSStableKey& DeclarationIdentity,
 			const asSStableKey& TypeUseIdentity);

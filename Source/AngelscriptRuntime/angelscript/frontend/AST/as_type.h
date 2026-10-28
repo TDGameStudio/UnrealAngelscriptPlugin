@@ -120,4 +120,11 @@ enum class asETypeQualifiers : uint8
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Type && Node->GetRawKind() == static_cast<uint16>(asETypeKind::Error); }
 	};
 
+    class ANGELSCRIPTRUNTIME_API asCWildcardType final : public asCType
+    {
+    public:
+        explicit asCWildcardType(asSStableKey Identity) : asCType(asETypeKind::Wildcard, Identity) {}
+        static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Type && Node->GetRawKind() == static_cast<uint16>(asETypeKind::Wildcard); }
+    };
+
 END_AS_NAMESPACE

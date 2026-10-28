@@ -199,6 +199,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 	asCByteCodeImageBuilder ImageBuilder;
 	TMap<asSStableKey, asCScriptFunction*> FunctionsByKey;
 	TMap<asSStableKey, asCObjectType*> TypesByKey;
+	TMap<asSStableKey, asCTypeInfo*> TypeInfosByKey;
 	for (asCScriptFunction* Candidate : FrozenDefinitions->GetFunctions())
 	{
 		if (Candidate && Candidate->funcType == asFUNC_SCRIPT)
@@ -217,6 +218,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		}
 		for (asCTypeInfo* Type : TypeSet->GetTypes())
 		{
+			if (Type) TypeInfosByKey.Add(Type->GetStableKey(), Type);
 			if (asCObjectType* Object = CastToObjectType(Type))
 			{
 				TypesByKey.Add(Object->GetStableKey(), Object);
@@ -273,6 +275,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		Frame.ParameterDwords = ParamSize;
 		Frame.Functions = FunctionsByKey;
 		Frame.Types = TypesByKey;
+		Frame.TypeInfos = TypeInfosByKey;
 		Frame.Globals = GlobalsByKey;
 		const asCFunctionDecl* Declaration = Fragment.GetWorkItem().Function;
 		Frame.bConstructor = Declaration && Declaration->GetFunctionKind() == asEFunctionKind::Constructor;

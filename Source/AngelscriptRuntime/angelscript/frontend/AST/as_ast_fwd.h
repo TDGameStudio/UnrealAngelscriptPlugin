@@ -132,6 +132,7 @@ enum class asEASTNodeFamily : uint8
 		Generic,
 		Function,
 		Error,
+		Wildcard,
 	};
 
 	enum class asEAttrKind : uint16

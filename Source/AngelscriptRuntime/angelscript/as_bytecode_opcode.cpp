@@ -289,6 +289,12 @@ bool asByteCodeOpcodeGetInfo(asEBCInstr Opcode, asSByteCodeOpcodeInfo& OutInfo)
 		{
 			OutInfo.Operands[0] = asEByteCodeOperandKind::TypeSlot;
 		}
+		if (Opcode == asBC_TYPEID)
+		{
+			OutInfo.OperandCount = 2;
+			OutInfo.bHasOptionalLastOperand = true; // An omitted type-id qualifier means the unqualified type.
+			OutInfo.Operands[1] = asEByteCodeOperandKind::ImmediateS32;
+		}
 		break;
 	case asBCTYPE_wW_DW_ARG:
 	case asBCTYPE_rW_DW_ARG:
