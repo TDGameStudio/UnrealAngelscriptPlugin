@@ -348,6 +348,7 @@ public:
 	asEByteCodeLinkStatus BindNativeFunction(TConstArrayView<asSNativeFunctionBinding> Functions, TConstArrayView<asSNativeGlobalBinding> Globals, int& FailedIndex);
 	asEByteCodeLinkStatus BindNativeFunction(const asSStableKey& FunctionKey, const asSFuncPtr& Function, asDWORD CallConv, asFunctionCaller Caller = nullptr, void* Auxiliary = nullptr, int BaseOffset = 0);
 	asEByteCodeLinkStatus BindGlobalStorage(const asSStableKey& DeclarationKey, void* Storage);
+	asEByteCodeLinkStatus BindOwnedGlobalStorage(const asSStableKey& DeclarationKey, std::shared_ptr<void> Storage);
 	void* FindBoundGlobalStorage(const asSStableKey& DeclarationKey) const;
 	std::shared_ptr<void> AcquireBoundGlobalStorage(const asSStableKey& DeclarationKey, void*& OutStorage) const;
 	class asCExecutableFunction* FindPublishedExecutable(const asSStableKey& Key) const;
@@ -736,7 +737,7 @@ private:
 	TMap<asSStableKey, asCGlobalProperty*> globalsByKey;
 	TMap<FString, asCGlobalProperty*, FDefaultSetAllocator, asCDefinitions::asTNameKeyFuncs<asCGlobalProperty*>> globalsByName;
 	TMap<asSStableKey, void*> globalBindings;
-	TMap<asSStableKey, std::shared_ptr<asQWORD>> scriptGlobalStorage;
+	TMap<asSStableKey, std::shared_ptr<void>> scriptGlobalStorage;
 	TMap<asSStableKey, class asCExecutableFunction*> publishedExecutables;
 	TArray<class asCExecutableSnapshot*> publishedSnapshotLeases;
 	TMap<asSStableKey, std::shared_ptr<asSSystemFunctionInterface>> nativeInterfaces;

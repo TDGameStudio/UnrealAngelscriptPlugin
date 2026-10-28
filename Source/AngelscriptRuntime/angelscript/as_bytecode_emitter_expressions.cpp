@@ -852,19 +852,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				Frame.Locals.Add(Decl, Slot);
 			}
 			else if (asCGlobalProperty* Global = Frame.Globals.FindRef(Var->GetStableIdentity()))
-			{
-				asUINT GlobalSlot = 0;
-				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;
-				const int32 Bytes = Global->type.GetSizeOfVariableBytes();
-				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
-				asSByteCodeOperand Address;
-				Address.Kind = asEByteCodeOperandKind::GlobalSlot;
-				Address.Slot = GlobalSlot;
-				if (Frame.Builder->Emit(asBC_LDG, MakeArrayView(&Address, 1)) != asEByteCodeImageStatus::Succeeded) return false;
-				OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
-				const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
-				return EmitLocalOperand(Frame, Read, OutLocal);
-			}
+				return EmitGlobalRead(Frame, *Global, OutLocal);
 		}
 		else if (auto* EnumConstant = dyn_cast<asCEnumConstantDecl>(Decl))
 		{

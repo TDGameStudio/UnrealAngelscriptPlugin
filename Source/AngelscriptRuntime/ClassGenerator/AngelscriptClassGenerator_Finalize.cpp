@@ -41,6 +41,9 @@
 #include "as_scriptobject.h"
 #include "as_context.h"
 #include "as_generic.h"
+#include "as_definitions.h"
+#include "as_property.h"
+#include "as_namespace.h"
 #include "EndAngelscriptHeaders.h"
 
 using namespace AngelscriptClassGeneratorNames;
@@ -50,28 +53,21 @@ void FAngelscriptClassGenerator::SetScriptStaticClass(TSharedPtr<FAngelscriptCla
 	if (ClassDesc->ScriptType == nullptr)
 		return; // Statics classes don't exist in angelscript
 
-	// AngelscriptPreprocessor added a global UClass variable in script
-	// that it expects us to fill in with the class we generate,
-	// this way, ::StaticClass() works on script classes.
-	asCModule* ScriptModule = (asCModule*)static_cast<asCTypeInfo*>(ClassDesc->ScriptType)->module;
-
-	asSNameSpace* ScriptNamespace = nullptr;
-	if (ClassDesc->Namespace.IsSet())
-		ScriptNamespace = ScriptModule->engine->FindNameSpace(TCHAR_TO_ANSI(*ClassDesc->Namespace.GetValue()));
-	else
-		ScriptNamespace = ScriptModule->defaultNamespace;
-
-	asCGlobalProperty* Property = ScriptModule->scriptGlobals.FindFirst(
-		TCHAR_TO_ANSI(*ClassDesc->StaticClassGlobalVariableName),
-		ScriptNamespace
-	);
-	if (ClassDesc->StaticClassGlobalVariableName.IsEmpty() || Property == nullptr)
+	if (ClassDesc->StaticClassGlobalVariableName.IsEmpty()) return;
+	asCTypeInfo* ScriptType = static_cast<asCTypeInfo*>(ClassDesc->ScriptType);
+	asCDefinitions* Definitions = ScriptType->GetDefinitions();
+	if (!Definitions || !ScriptType->engine) return;
+	const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+	for (const asCGlobalProperty* Property : Definitions->GetGlobals())
 	{
+		if (ClassDesc->StaticClassGlobalVariableName != UTF8_TO_TCHAR(Property->name.AddressOf())
+			|| Namespace != UTF8_TO_TCHAR(Property->nameSpace->name.AddressOf())) continue;
+		void* Storage = ScriptType->engine->FindBoundGlobalStorage(Property->GetStableKey());
+		if (ensureMsgf(Storage, TEXT("Generated class value has no Engine storage: %s"), *ClassDesc->StaticClassGlobalVariableName))
+			*static_cast<TSubclassOf<UObject>*>(Storage) = Class;
 		return;
 	}
-
-	void* VarAddr = Property->GetAddressOfValue();
-	**(TSubclassOf<UObject>**)VarAddr = Class;
+	ensureMsgf(false, TEXT("Generated class value declaration was not attached: %s"), *ClassDesc->StaticClassGlobalVariableName);
 }
 
 void FAngelscriptClassGenerator::FinalizeClass(FModuleData& ModuleData, FClassData& ClassData)

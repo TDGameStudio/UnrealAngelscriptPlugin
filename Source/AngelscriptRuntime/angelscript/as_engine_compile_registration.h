@@ -9,7 +9,9 @@ BEGIN_AS_NAMESPACE
 class ANGELSCRIPTRUNTIME_API asCEngineCompileRegistration
 {
 public:
-	explicit asCEngineCompileRegistration(asCScriptEngine& InEngine) : Engine(InEngine) {}
+	explicit asCEngineCompileRegistration(asCScriptEngine& InEngine,
+		TMap<asSStableKey, std::shared_ptr<void>> InGlobalStorage = {})
+		: Engine(InEngine), OwnedGlobalStorage(MoveTemp(InGlobalStorage)) {}
 	asERegistrationResult Register(TArray<TUniquePtr<asCDefinitions>> Sets);
 	asERegistrationResult Register(
 		TArray<TUniquePtr<asCDefinitions>> Sets,
@@ -21,6 +23,7 @@ public:
 
 private:
 	asCScriptEngine& Engine;
+	TMap<asSStableKey, std::shared_ptr<void>> OwnedGlobalStorage;
 };
 
 END_AS_NAMESPACE

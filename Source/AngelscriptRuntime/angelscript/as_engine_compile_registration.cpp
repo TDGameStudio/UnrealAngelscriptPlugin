@@ -6,6 +6,7 @@
 #include "as_objecttype.h"
 #include "as_scriptfunction.h"
 #include "as_typeinfo.h"
+#include "as_property.h"
 #include "Containers/Set.h"
 #include "Logging/LogMacros.h"
 
@@ -133,9 +134,11 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 {
 	if (Sets.IsEmpty()) return asERegistrationResult::InvalidArgument;
 	TSet<FString> SubmittedNames;
+	TSet<asSStableKey> SubmittedGlobals;
 	for (const TUniquePtr<asCDefinitions>& Set : Sets)
 	{
 		if (!Set || !Set->IsImmutable()) return asERegistrationResult::InvalidArgument;
+		for (const asCGlobalProperty* Global : Set->GetGlobals()) SubmittedGlobals.Add(Global->GetStableKey());
 		for (asCTypeInfo* Type : Set->GetTypes())
 		{
 			if (!Type) continue;
@@ -150,6 +153,8 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			SubmittedNames.Add(Name);
 		}
 	}
+	for (const auto& Binding : OwnedGlobalStorage)
+		if (!Binding.Value || !SubmittedGlobals.Contains(Binding.Key)) return asERegistrationResult::InvalidArgument;
 	for (int32 Index = 0; Index < Sets.Num(); ++Index)
 	{
 		TUniquePtr<asCDefinitions>& Set = Sets[Index];
@@ -162,11 +167,18 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 		}
 		TArray<asCScriptFunction*> Functions;
 		for (asCScriptFunction* Function : Set->GetFunctions()) Functions.Add(Function);
+		TArray<asSStableKey> GlobalKeys;
+		for (const asCGlobalProperty* Global : Set->GetGlobals()) GlobalKeys.Add(Global->GetStableKey());
 		TUniquePtr<asCByteCodeImage> ByteCode = Set->TakeEmittedByteCode();
 		const asERegistrationResult Installed = (Index + 1 == Sets.Num())
 			? Engine.RegisterExternalDefinitions(MoveTemp(Set), PublishedTypeIds, PublishedFunctionIds)
 			: Engine.RegisterExternalDefinitions(MoveTemp(Set));
 		if (Installed != asERegistrationResult::Succeeded) return Installed;
+		// Declarations stay immutable; the receiving Engine and executable
+		// snapshots own the separately constructed native value cells.
+		for (const asSStableKey& Key : GlobalKeys)
+			if (const auto* Storage = OwnedGlobalStorage.Find(Key))
+				if (Engine.BindOwnedGlobalStorage(Key, *Storage) != asEByteCodeLinkStatus::Succeeded) return asERegistrationResult::InvalidLayout;
 		if (ByteCode)
 		{
 			asCExecutableSnapshot* Snapshot = nullptr;

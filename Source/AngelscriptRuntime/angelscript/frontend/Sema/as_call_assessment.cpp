@@ -432,6 +432,18 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			return Out;
 		}
 
+		if (asCallAssessment::IsNull(Fact))
+		{
+			const asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Function->parameterTypes[ParameterIndex]);
+			if (!Formal.IsValid() || !Formal.IsHandle() || Flags == asTM_OUTREF || Flags == asTM_INOUTREF)
+			{
+				asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument);
+				return Out;
+			}
+			++Score;
+			continue;
+		}
+
 		bool bMatches = false;
 		if (Fact.Value)
 		{

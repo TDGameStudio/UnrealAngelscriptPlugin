@@ -1047,6 +1047,17 @@ asEByteCodeLinkStatus asCScriptEngine::BindGlobalStorage(const asSStableKey& Dec
 	return asEByteCodeLinkStatus::Succeeded;
 }
 
+asEByteCodeLinkStatus asCScriptEngine::BindOwnedGlobalStorage(const asSStableKey& DeclarationKey, std::shared_ptr<void> Storage)
+{
+	if (DeclarationKey.IsZero() || !Storage) return asEByteCodeLinkStatus::InvalidArgument;
+	std::lock_guard<std::mutex> Lock(registrationMutex);
+	if (shuttingDown || vmRetirementRequested || registrationRetired) return asEByteCodeLinkStatus::Retired;
+	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
+	globalBindings.Add(DeclarationKey, Storage.get());
+	scriptGlobalStorage.Add(DeclarationKey, MoveTemp(Storage));
+	return asEByteCodeLinkStatus::Succeeded;
+}
+
 std::shared_ptr<void> asCScriptEngine::AcquireBoundGlobalStorage(const asSStableKey& DeclarationKey, void*& OutStorage) const
 {
 	std::lock_guard<std::mutex> Lock(registrationMutex);

@@ -97,6 +97,8 @@
 #include "as_builder.h"
 #include "as_definitions.h"
 #include "as_engine_compile_registration.h"
+#include "as_namespace.h"
+#include "as_property.h"
 #include "frontend/AST/as_type_context.h"
 #include "EndAngelscriptHeaders.h"
 
@@ -407,50 +409,6 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return nullptr;
 	}
 
-	FString CodeWithoutGeneratedKind(
-		const FAngelscriptModuleDesc::FCodeSection& Section,
-		EAngelscriptGeneratedSourceKind Kind)
-	{
-		if (Section.SourceProvenance.IsEmpty())
-		{
-			return Section.Code;
-		}
-
-		TArray<int32> Order;
-		for (int32 Index = 0; Index < Section.SourceProvenance.Num(); ++Index)
-		{
-			if (Section.SourceProvenance[Index].GeneratedKind == Kind)
-			{
-				Order.Add(Index);
-			}
-		}
-		if (Order.IsEmpty())
-		{
-			return Section.Code;
-		}
-
-		Order.Sort([&Section](const int32 Left, const int32 Right)
-		{
-			return Section.SourceProvenance[Left].ProcessedCodeUnitOffset
-				> Section.SourceProvenance[Right].ProcessedCodeUnitOffset;
-		});
-
-		FString Code = Section.Code;
-		for (const int32 Index : Order)
-		{
-			const FAngelscriptProcessedSourceProvenanceRange& Range =
-				Section.SourceProvenance[Index];
-			if (Range.ProcessedCodeUnitOffset < 0
-				|| Range.ProcessedCodeUnitLength <= 0
-				|| Range.ProcessedCodeUnitOffset + Range.ProcessedCodeUnitLength > Code.Len())
-			{
-				continue;
-			}
-			Code.RemoveAt(Range.ProcessedCodeUnitOffset, Range.ProcessedCodeUnitLength);
-		}
-		return Code;
-	}
-
 	bool CompileOneModuleThroughBuilder(
 		asCScriptEngine& ScriptEngine,
 		FAngelscriptModuleDesc& Host,
@@ -463,12 +421,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		FString Code;
 		for (const FAngelscriptModuleDesc::FCodeSection& Section : Host.Code)
 		{
-			// HostProcess TypeContext does not yet resolve TSubclassOf/UClass for
-			// the preprocessor StaticClass helper. Authored UCLASS bodies compile
-			// without it; ClassGen SetScriptStaticClass no-ops if the global is gone.
-			const FString SectionCode = CodeWithoutGeneratedKind(
-				Section,
-				EAngelscriptGeneratedSourceKind::StaticClassHelper);
+			const FString& SectionCode = Section.Code;
 			Code += SectionCode;
 			if (!SectionCode.IsEmpty() && !SectionCode.EndsWith(TEXT("\n")))
 			{
@@ -554,6 +507,26 @@ namespace AngelscriptEngineBuilderJoin_Private
 			OutError = TEXT("Builder produced no definitions.");
 			return false;
 		}
+		TMap<asSStableKey, std::shared_ptr<void>> ClassValues;
+		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Host.Classes)
+		{
+			if (ClassDesc->StaticClassGlobalVariableName.IsEmpty()) continue;
+			const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+			const asCGlobalProperty* Variable = nullptr;
+			for (const asCGlobalProperty* Global : Units[0]->GetGlobals())
+				if (ClassDesc->StaticClassGlobalVariableName == UTF8_TO_TCHAR(Global->name.AddressOf())
+					&& Namespace == UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf())) { Variable = Global; break; }
+			const asCObjectType* Type = Variable ? CastToObjectType(Variable->type.GetTypeInfo()) : nullptr;
+			if (!Type || !Variable->type.IsReadOnly() || Variable->type.IsObjectHandle()
+				|| Type->GetTemplateDefinition() != Graph->FindType("TSubclassOf") || Type->templateSubTypes.GetLength() != 1
+				|| Type->templateSubTypes[0].GetTypeInfo() != Graph->FindType("UObject")
+				|| Type->size != sizeof(TSubclassOf<UObject>))
+			{
+				OutError = TEXT("Missing or invalid generated class-value declaration: ") + ClassDesc->StaticClassGlobalVariableName;
+				return false;
+			}
+			ClassValues.Add(Variable->GetStableKey(), std::make_shared<TSubclassOf<UObject>>(nullptr));
+		}
 		asCModule* Relocated = nullptr;
 		FString RelocatedName;
 		if (bReplaceExisting)
@@ -570,7 +543,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				Relocated->SetName(TCHAR_TO_ANSI(*TrashName));
 			}
 		}
-		asCEngineCompileRegistration Registration(ScriptEngine);
+		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(ClassValues));
 		const asERegistrationResult Registered =
 			Registration.Register(MoveTemp(Units), *Output);
 		if (Registered != asERegistrationResult::Succeeded)

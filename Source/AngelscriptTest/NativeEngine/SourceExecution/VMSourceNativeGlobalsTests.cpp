@@ -9,6 +9,8 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
+	void ReadNullableNativeObject(asIScriptGeneric* Call) { Call->SetReturnDWord(Call->GetArgObject(0) ? 0 : 73); }
+	void WriteNativeObject(asIScriptGeneric*) {}
 	void ReadGlobalNativeValue(asIScriptGeneric* Call) { Call->SetReturnDWord(*static_cast<const int32*>(Call->GetArgAddress(0))); }
 	struct FNativeGlobalsHost
 	{
@@ -48,6 +50,15 @@ namespace
 			Fixture.Set = asCDefinitions::Create(Options); Fixture.Scope = TEXT("vm-source-native-globals");
 			auto* Type = Fixture.DefineType(TEXT("NativeGlobalValue"), TEXT(""), asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS);
 			if (!Type || Fixture.Set->SetNativeLayout(*Type, sizeof(int32), alignof(int32)) != asEDefinitionResult::Succeeded) return false;
+			auto* Object = Fixture.DefineType(TEXT("NativeGlobalObject"), TEXT(""), asOBJ_REF | asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE);
+			if (!Object || Fixture.Set->SetNativeLayout(*Object, sizeof(void*), alignof(void*)) != asEDefinitionResult::Succeeded) return false;
+			asSDefinitionParameter ObjectParameter; ObjectParameter.Name = "Object"; ObjectParameter.Type = asCDataType::CreateType(Object, false); ObjectParameter.Type.MakeHandle(true);
+			auto* ReadObject = Fixture.DefineFunction(TEXT("ReadNullableObject"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttInt), MakeArrayView(&ObjectParameter, 1));
+			ObjectParameter.Type.MakeReference(true); ObjectParameter.Flags = asTM_OUTREF;
+			auto* WriteObject = Fixture.DefineFunction(TEXT("WriteObject"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttVoid), MakeArrayView(&ObjectParameter, 1));
+			if (!ReadObject || !WriteObject
+				|| Fixture.Set->BindNativeFunction(*ReadObject, asFUNCTION(ReadNullableNativeObject), asCALL_GENERIC) != asEDefinitionResult::Succeeded
+				|| Fixture.Set->BindNativeFunction(*WriteObject, asFUNCTION(WriteNativeObject), asCALL_GENERIC) != asEDefinitionResult::Succeeded) return false;
 			Answer = DefineGlobal("Answer", "Native", Fixture.Set->Primitive(ttInt, true));
 			OtherAnswer = DefineGlobal("Answer", "Other", Fixture.Set->Primitive(ttInt, true));
 			Number = DefineGlobal("Number", "Native", asCDataType::CreateType(Type, true));
@@ -156,6 +167,67 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeGlobals, "Angelscript.UnitTest.NativeEngine.
 		Bytes[4] = 10; Bytes[5] = 0;
 		asCASTProjection Old;
 		ASSERT_THAT(AreEqual(asEASTCodecStatus::IncompatibleVersion, asCASTCodec::Decode(Bytes, Old)));
+	}
+	TEST_METHOD(OwnedNativeValueIsBoundBeforeAutomaticLinking)
+	{
+		FNativeGlobalsHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(TEXT("const NativeGlobalValue Cached; int Run() { return ReadNumber(Cached); }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options); const bool bBuilt = Builder.RunThrough(); ASSERT_THAT(IsTrue(bBuilt, *DescribeBuilderFailure(Builder)));
+		auto* Global = Builder.GetDefinitions()->GetGlobals()[0]; auto* Run = FindSourceFunction(Builder, "Run"); ASSERT_THAT(IsNotNull(Run));
+		ASSERT_THAT(IsNull(Global->GetAddressOfValue()));
+		FNativeEngineOwner Engine; ASSERT_THAT(IsTrue(Host.Bind(*Engine.Ptr)));
+		TMap<asSStableKey, std::shared_ptr<void>> Storage; Storage.Add(Global->GetStableKey(), std::make_shared<int32>(47));
+		asCEngineCompileRegistration Registration(*Engine.Ptr, MoveTemp(Storage));
+		TArray<TUniquePtr<asCDefinitions>> Units; Units.Add(Builder.TakeDefinitions());
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Registration.Register(MoveTemp(Units), *Builder.GetCompileOutput())));
+		auto* Context = Engine.Ptr->CreateContext(); ON_SCOPE_EXIT { Context->Release(); };
+		ASSERT_THAT(AreEqual(0, Context->Prepare(Run))); ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
+		ASSERT_THAT(AreEqual(47, static_cast<int32>(Context->GetReturnDWord())));
+		ASSERT_THAT(IsNull(Global->GetAddressOfValue(), TEXT("Runtime storage never migrates into frozen declarations")));
+	}
+	TEST_METHOD(SnapshotRetainsOwnedNativeCellAfterEngineRetirement)
+	{
+		FNativeGlobalsHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(TEXT("const NativeGlobalValue Cached; int Run() { return ReadNumber(Cached); }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options); const bool bBuilt = Builder.RunThrough(); ASSERT_THAT(IsTrue(bBuilt, *DescribeBuilderFailure(Builder)));
+		auto* Definitions = Builder.GetDefinitions(); const auto Key = Definitions->GetGlobals()[0]->GetStableKey();
+		auto* Run = FindSourceFunction(Builder, "Run"); ASSERT_THAT(IsNotNull(Run)); const auto FunctionKey = Run->GetStableKey();
+		FNativeEngineOwner Engine; ASSERT_THAT(IsTrue(Host.Bind(*Engine.Ptr)));
+		std::weak_ptr<void> Lifetime;
+		{
+			auto Cell = std::make_shared<int32>(59); Lifetime = Cell;
+			TMap<asSStableKey, std::shared_ptr<void>> Storage; Storage.Add(Key, MoveTemp(Cell));
+			asCEngineCompileRegistration Registration(*Engine.Ptr, MoveTemp(Storage));
+			TArray<TUniquePtr<asCDefinitions>> Units; Units.Add(Builder.TakeDefinitions());
+			ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Registration.Register(MoveTemp(Units), *Builder.GetCompileOutput())));
+		}
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(IsNotNull(Engine.Ptr->AcquirePublishedExecutable(FunctionKey, Snapshot))); ASSERT_THAT(IsNotNull(Snapshot));
+		asCDefinitions* Sets[] = {Definitions}; Engine.Ptr->RetireDefinitionSets(MakeArrayView(Sets));
+		ASSERT_THAT(IsNull(Engine.Ptr->FindBoundGlobalStorage(Key)));
+		Engine.Ptr->ShutDownAndRelease(); Engine.Ptr = nullptr;
+		ASSERT_THAT(IsFalse(Lifetime.expired()));
+		Snapshot->Release(); ASSERT_THAT(IsTrue(Lifetime.expired()));
+	}
+	TEST_METHOD(OwnedCellForAnUnsubmittedGlobalRejectsRegistration)
+	{
+		FNativeGlobalsHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(TEXT("int Run() { return 3; }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options); const bool bBuilt = Builder.RunThrough(); ASSERT_THAT(IsTrue(bBuilt, *DescribeBuilderFailure(Builder)));
+		FNativeEngineOwner Engine; ASSERT_THAT(IsTrue(Host.Bind(*Engine.Ptr)));
+		TMap<asSStableKey, std::shared_ptr<void>> Storage; Storage.Add(Host.Answer->GetStableKey(), std::make_shared<int32>(83));
+		asCEngineCompileRegistration Registration(*Engine.Ptr, MoveTemp(Storage));
+		auto* Run = FindSourceFunction(Builder, "Run"); ASSERT_THAT(IsNotNull(Run)); const auto FunctionKey = Run->GetStableKey();
+		TArray<TUniquePtr<asCDefinitions>> Units; Units.Add(Builder.TakeDefinitions());
+		ASSERT_THAT(AreEqual(asERegistrationResult::InvalidArgument, Registration.Register(MoveTemp(Units), *Builder.GetCompileOutput())));
+		ASSERT_THAT(IsNull(Engine.Ptr->FindFunction(FunctionKey)));
+	}
+	TEST_METHOD(NullLiteralReachesNativeHandleParameter) { VerifyExecution(TEXT("int Run() { return ReadNullableObject(nullptr); }"), 73, true); }
+	TEST_METHOD(NullLiteralCannotBindToNativeOutputReference)
+	{
+		FNativeGlobalsHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(TEXT("int Run() { WriteObject(nullptr); return 0; }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options); ASSERT_THAT(IsFalse(Builder.RunThrough()));
 	}
 	TEST_METHOD(ConstNativeGlobalRejectsAssignment)
 	{

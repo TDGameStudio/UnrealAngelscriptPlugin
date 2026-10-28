@@ -1533,7 +1533,7 @@ void FAngelscriptPreprocessor::DetectClasses(FFile& File, FChunk& Chunk)
 			{
 				AngelscriptPreprocessor_Private::AddGeneratedCode(
 					File,
-					FString::Printf(TEXT("namespace %s { const TSubclassOf<UObject> %s; namespace %s { UClass StaticClass() __generated%s { return %s; } } }"),
+					FString::Printf(TEXT("namespace %s { const TSubclassOf<UObject> %s; namespace %s { UClass StaticClass() __generated%s { return %s.Get(); } } }"),
 						*ClassDesc->Namespace.GetValue(), *ClassVar, *ClassDesc->ClassName, *FunctionSpecifiers, *ClassVar),
 					EAngelscriptGeneratedSourceKind::StaticClassHelper,
 					StaticClassGenerator,
@@ -1543,7 +1543,7 @@ void FAngelscriptPreprocessor::DetectClasses(FFile& File, FChunk& Chunk)
 			{
 				AngelscriptPreprocessor_Private::AddGeneratedCode(
 					File,
-					FString::Printf(TEXT("const TSubclassOf<UObject> %s; namespace %s { UClass StaticClass() __generated%s { return %s; } }"),
+					FString::Printf(TEXT("const TSubclassOf<UObject> %s; namespace %s { UClass StaticClass() __generated%s { return %s.Get(); } }"),
 						*ClassVar, *ClassDesc->ClassName, *FunctionSpecifiers, *ClassVar),
 					EAngelscriptGeneratedSourceKind::StaticClassHelper,
 					StaticClassGenerator,
