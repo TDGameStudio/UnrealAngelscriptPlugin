@@ -28,6 +28,7 @@ struct asSByteCodeEmitFrame
 	TMap<asCDecl*, int32> Locals;
 	TMap<const asCMemberExpr*, int32> CallableMemberAddresses;
 	TSet<int32> PointerValueLocals;
+	TSet<int32> OwnedHandleLocals;
 	TMap<int32, asUINT> ConstructionSites;
 	TMap<asSStableKey, asCScriptFunction*> Functions;
 	TMap<asSStableKey, asCObjectType*> Types;
@@ -48,6 +49,8 @@ struct asSByteCodeEmitFrame
 	}
 };
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
+bool asEmitReferenceCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Source);
+bool asEmitOwnedHandleParameters(asSByteCodeEmitFrame& Frame, const asCFunctionDecl* Declaration);
 bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr);
 bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress = nullptr);
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt);
@@ -61,6 +64,7 @@ bool asEmitDestroyLive(asSByteCodeEmitFrame& Frame);
 bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame);
 bool asEmitDestroyFrom(asSByteCodeEmitFrame& Frame, int32 FirstLive, bool bPopLive = true, bool bRecordCleanup = true);
 bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectType* Type);
+bool asEmitInitHandle(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectType* Type, bool bLexical = true);
 bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 DestLocal);
 bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Destination, int32 Source, bool bConstruct = false);
 bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt);

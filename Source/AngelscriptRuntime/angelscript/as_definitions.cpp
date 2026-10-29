@@ -23,10 +23,12 @@ namespace
 {
  bool IsMutableScriptGlobalType(const asCDataType& Type)
  {
-  if (Type.IsReference() || Type.IsReadOnly() || Type.IsObjectHandle()) return false;
+  if (Type.IsReference() || Type.IsReadOnly()) return false;
   if (Type.IsPrimitive()) return Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
   const asCObjectType* ValueType = CastToObjectType(Type.GetTypeInfo());
-  return ValueType && (ValueType->flags & asOBJ_VALUE) && !(ValueType->flags & (asOBJ_SCRIPT_OBJECT | asOBJ_REF | asOBJ_CALLABLE_TYPE));
+  if (!ValueType || (ValueType->flags & asOBJ_CALLABLE_TYPE)) return false;
+  if (ValueType->flags & asOBJ_REF) return Type.IsObjectHandle() || (ValueType->flags & asOBJ_IMPLICIT_HANDLE);
+  return !Type.IsObjectHandle() && (ValueType->flags & asOBJ_VALUE) && !(ValueType->flags & asOBJ_SCRIPT_OBJECT);
  }
 	FString QualifiedName(const char* Namespace, const char* Name)
 	{

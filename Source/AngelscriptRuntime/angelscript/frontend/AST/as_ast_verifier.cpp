@@ -928,6 +928,19 @@ BEGIN_AS_NAMESPACE
 						TEXT("implicit cast requires typed source and target expressions"));
 				switch (Cast.GetConversionKind())
 				{
+				case asEImplicitConversionKind::ObjectToHandle:
+				{
+					const asCType* Type = Source.GetType();
+					if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Type = Generic->GetTemplateType();
+					const auto* Nominal = dyn_cast<asCNominalType>(Type);
+					asSNominalTypeDescriptor Descriptor;
+					if (!Source.IsHandle() && Target.IsHandle() && !Target.IsReference()
+						&& (!Source.IsConst() || Target.IsConst()) && ControlSameUnqualifiedType(Source, Target)
+						&& Cast.GetValueCategory() == asEValueCategory::PRValue && Nominal
+						&& Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor)
+							== asETypeIdentityStatus::Succeeded && Descriptor.Kind == asETypeDeclKind::Class) return true;
+					break;
+				}
 				case asEImplicitConversionKind::CheckedReference:
 					if (Source.IsHandle() && Target.IsHandle() && !Target.IsReference()
 						&& (!Source.IsConst() || Target.IsConst()) && Cast.GetValueCategory() == asEValueCategory::PRValue

@@ -165,7 +165,15 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 		for (asUINT Index = Type->localProperties.GetLength(); Index > 0; --Index)
 		{
 			asCObjectProperty* Property = Type->localProperties[Index - 1];
-			if (!Property || Property->type.IsObjectHandle() || Property->type.IsReference() || Property->type.IsCallableType()) continue;
+			if (!Property || Property->type.IsReference()) continue;
+			if (Property->type.IsObjectHandle())
+			{
+				void*& Held = *reinterpret_cast<void**>(static_cast<char*>(Payload) + Property->byteOffset);
+				void* Object = Held; Held = nullptr;
+				if (Object) Engine->ReleaseScriptObject(Object, Property->type.GetTypeInfo());
+				continue;
+			}
+			if (Property->type.IsCallableType()) continue;
 			asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
 			if (!MemberType || !(MemberType->flags & asOBJ_SCRIPT_OBJECT)) continue;
 			char* Address = static_cast<char*>(Payload) + Property->byteOffset;
@@ -235,38 +243,55 @@ bool asVmGetGcFlag(void* Payload)
 namespace
 {
 	template <typename Callback>
+	void ForEachVmReferenceInValue(void* Payload, asCObjectType* Type, Callback& Visit)
+	{
+		if (!Payload || !Type) return;
+		for (asUINT Index = 0; Index < Type->properties.GetLength(); ++Index)
+		{
+			asCObjectProperty* Property = Type->properties[Index];
+			if (!Property || Property->type.IsReference()) continue;
+			void* Address = static_cast<char*>(Payload) + Property->byteOffset;
+			if (Property->type.IsObjectHandle() || Property->type.IsCallableType())
+			{
+				void** Slot = static_cast<void**>(Address);
+				if (*Slot) Visit(*Slot, Property, Slot);
+				continue;
+			}
+			asCObjectType* Member = CastToObjectType(Property->type.GetTypeInfo());
+			if (!Member || !(Member->flags & asOBJ_SCRIPT_OBJECT)) continue;
+			if (Member->flags & asOBJ_REF)
+			{
+				// An owned class member is a strong edge, even without @ syntax.
+				void** Slot = static_cast<void**>(Address);
+				if (*Slot) Visit(*Slot, Property, Slot);
+			}
+			else ForEachVmReferenceInValue(Address, Member, Visit);
+		}
+	}
+
+	template <typename Callback>
 	void ForEachVmHandle(void* Payload, Callback&& Visit)
 	{
-		asCObjectType* Type = asVmTypeFromPayload(Payload);
-		if (!Type) return;
-		const asCArray<asCObjectProperty*>& Properties =
-			Type->localProperties.GetLength() ? Type->localProperties : Type->properties;
-		for (asUINT Index = 0; Index < Properties.GetLength(); ++Index)
-		{
-			asCObjectProperty* Property = Properties[Index];
-			if (!Property) continue;
-			if (!Property->type.IsObjectHandle() && !Property->type.IsCallableType()) continue;
-			void** Slot = reinterpret_cast<void**>(static_cast<char*>(Payload) + Property->byteOffset);
-			if (*Slot) Visit(*Slot, Property);
-		}
+		ForEachVmReferenceInValue(Payload, asVmTypeFromPayload(Payload), Visit);
 	}
 }
 
 void asVmEnumReferences(void* Payload, asCScriptEngine* Engine)
 {
 	if (!Engine) return;
-	ForEachVmHandle(Payload, [Engine](void* Reference, asCObjectProperty*)
+	ForEachVmHandle(Payload, [Engine](void* Reference, asCObjectProperty* Property, void**)
 	{
-		Engine->GCEnumCallback(Reference);
+		if (asVmHeaderFromPayload(Reference) || (Property && Property->type.IsCallableType())
+			|| (Property && Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_GC)))
+			Engine->GCEnumCallback(Reference);
 	});
 }
 
 void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine)
 {
 	if (!Engine) return;
-	ForEachVmHandle(Payload, [Engine, Payload](void* Reference, asCObjectProperty* Property)
+	ForEachVmHandle(Payload, [Engine](void* Reference, asCObjectProperty* Property, void** Slot)
 	{
-		void** Slot = reinterpret_cast<void**>(static_cast<char*>(Payload) + Property->byteOffset);
 		*Slot = nullptr;
 		if (asCObjectType* Held = asVmTypeFromPayload(Reference))
 		{
@@ -277,6 +302,7 @@ void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine)
 		{
 			static_cast<asCScriptFunction*>(Reference)->Release();
 		}
+		else if (Property) Engine->ReleaseScriptObject(Reference, Property->type.GetTypeInfo());
 	});
 }
 

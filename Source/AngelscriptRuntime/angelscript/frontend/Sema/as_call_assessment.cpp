@@ -283,7 +283,7 @@ asSCandidateAssessment asCSema::AssessScriptCandidate(
 			&& (!asCallAssessment::SameType(Actual.GetType(), Formal.GetType())
 				|| Formal.IsHandle() != Actual.IsHandle()))
 		{
-			if (IsReferenceUpcast(Actual, Formal)) { ++Score; continue; }
+			if (IsReferenceUpcast(Actual, Formal) || IsObjectHandleBinding(Actual, Formal)) { ++Score; continue; }
 			bool bAmbiguousConversion = false;
 			if (Request.bAllowUserConversions && Fact.Value
 				&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)

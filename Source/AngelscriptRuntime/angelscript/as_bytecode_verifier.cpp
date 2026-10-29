@@ -325,6 +325,8 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 			}
 			ObjectIndex.Add(Offset, Slot);
 		}
+		TSet<int32> HandleSlots;
+		TMap<int32, asEByteCodeCleanupKind> ObjectKinds;
 		TMap<int32, TArray<int32>> InitAt;
 		TMap<int32, TArray<int32>> DestroyAt;
 		for (const asSByteCodeCleanupAction& Action : Function.Cleanup)
@@ -339,6 +341,10 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 			if (Lifetime.TypeSlots[*Slot] != MAX_uint32 && Lifetime.TypeSlots[*Slot] != Action.TypeSlot)
 				return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Action.InstructionIndex, -1);
 			Lifetime.TypeSlots[*Slot] = Action.TypeSlot;
+			if (const auto* Kind = ObjectKinds.Find(*Slot); Kind && *Kind != Action.Kind)
+				return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Action.InstructionIndex, -1);
+			ObjectKinds.Add(*Slot, Action.Kind);
+			if (Action.Kind == asEByteCodeCleanupKind::ReleaseHandle) HandleSlots.Add(*Slot);
 			const asSByteCodeInstruction& Instruction = Function.Instructions[Action.InstructionIndex];
 			TArray<int32>& Events = Action.Path == asEByteCodeCleanupPath::Normal
 				? DestroyAt.FindOrAdd(Action.InstructionIndex) : InitAt.FindOrAdd(Action.InstructionIndex);
@@ -347,8 +353,16 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 			Events.Add(*Slot);
 			if (Action.Path == asEByteCodeCleanupPath::Normal)
 			{
-				if (Instruction.Opcode != asBC_FREE || Instruction.Operands.Num() != 2
-					|| Instruction.Operands[0].Immediate != Action.FrameOffset || Instruction.Operands[1].Slot != Action.TypeSlot)
+				const bool bFree = Instruction.Opcode == asBC_FREE && Instruction.Operands.Num() == 2
+					&& Instruction.Operands[0].Immediate == Action.FrameOffset && Instruction.Operands[1].Slot == Action.TypeSlot;
+				const bool bMove = Action.Kind == asEByteCodeCleanupKind::ReleaseHandle && Instruction.Opcode == asBC_LOADOBJ
+					&& Instruction.Operands.Num() == 1 && Instruction.Operands[0].Immediate == Action.FrameOffset;
+				if (!bFree && !bMove) return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Action.InstructionIndex, -1);
+			}
+			else if (Action.Kind == asEByteCodeCleanupKind::ReleaseHandle)
+			{
+				if (Instruction.Opcode != asBC_ClrVPtr || Instruction.Operands.Num() != 1
+					|| Instruction.Operands[0].Immediate != Action.FrameOffset)
 					return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Action.InstructionIndex, -1);
 			}
 			else if (Instruction.Opcode != asBC_ALLOC && Instruction.Opcode != asBC_CALL
@@ -519,7 +533,14 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 					const int32 Local = static_cast<int32>(Instruction.Operands[0].Immediate);
 					if (const int32* Slot = ObjectIndex.Find(Local))
 					{
-						if (OutObjects[*Slot] == asEByteCodeObjectState::Constructed)
+						const auto* Initializes = InitAt.Find(Index);
+						if (HandleSlots.Contains(*Slot) && Initializes && Initializes->Contains(*Slot))
+						{
+							if (OutObjects[*Slot] != asEByteCodeObjectState::Uninitialized)
+								return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+							OutObjects[*Slot] = asEByteCodeObjectState::Allocated; ProducedSlot = *Slot;
+						}
+						else if (OutObjects[*Slot] == asEByteCodeObjectState::Constructed)
 						{
 							int32 Copies = 0;
 							for (const auto& Dword : OutStack) if (Dword.ObjectLocal == Local) ++Copies;
@@ -593,6 +614,15 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 						OutObjects[*Slot] = asEByteCodeObjectState::Uninitialized;
 					}
 				}
+				if (Instruction.Opcode == asBC_LOADOBJ)
+					if (const int32* Slot = ObjectIndex.Find(static_cast<int32>(Instruction.Operands[0].Immediate)))
+					{
+						const auto* Moves = DestroyAt.Find(Index);
+						if (!HandleSlots.Contains(*Slot) || OutObjects[*Slot] != asEByteCodeObjectState::Constructed
+							|| !Moves || !Moves->Contains(*Slot))
+							return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Index, -1);
+						OutObjects[*Slot] = asEByteCodeObjectState::Uninitialized;
+					}
 				if (const TArray<int32>* Init = InitAt.Find(Index))
 				{
 					for (int32 Slot : *Init)

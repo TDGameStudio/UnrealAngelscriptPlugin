@@ -62,6 +62,25 @@ namespace asPostfixSema
 		return Relation == asEReferenceTypeRelation::Same || Relation == asEReferenceTypeRelation::Upcast;
 	}
 
+	bool asCSema::IsObjectHandleBinding(asCQualType From, asCQualType To) const
+	{
+		if (!From.IsValid() || !To.IsValid() || From.IsHandle() || !To.IsHandle() || To.IsReference()
+			|| (From.IsConst() && !To.IsConst())) return false;
+		const asCType* Type = From.GetType();
+		if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Type = Generic->GetTemplateType();
+		const auto* Nominal = dyn_cast<asCNominalType>(Type);
+		asSNominalTypeDescriptor Descriptor;
+		if (!Nominal || Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(
+			Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded
+			|| Descriptor.Kind != asETypeDeclKind::Class) return false;
+		asCQualType Handle;
+		const uint8 Qualifiers = (static_cast<uint8>(From.GetQualifiers()) & static_cast<uint8>(asETypeQualifiers::Const))
+			| static_cast<uint8>(asETypeQualifiers::Handle);
+		return asCQualType::TryCreateRaw(From.GetType(), Qualifiers, Handle)
+			&& IsReferenceUpcast(Handle, Handle)
+			&& (asPostfixSema::SameType(From.GetType(), To.GetType()) || IsReferenceUpcast(Handle, To));
+	}
+
 	asCExpr* asCSema::ConvertTo(asCExpr* Value, asCQualType Target)
 	{
 		if (!Value || !Target.IsValid()) return nullptr;
@@ -77,6 +96,16 @@ namespace asPostfixSema
 		}
 		const asCQualType Actual = Value->GetExpressionQualType();
 		if (!Actual.IsValid()) return nullptr;
+		if (IsObjectHandleBinding(Actual, Target))
+		{
+			asCQualType Handle = Target;
+			if (!asPostfixSema::SameType(Actual.GetType(), Target.GetType()))
+				asCQualType::TryCreateRaw(Actual.GetType(), (static_cast<uint8>(Actual.GetQualifiers())
+					& static_cast<uint8>(asETypeQualifiers::Const)) | static_cast<uint8>(asETypeQualifiers::Handle), Handle);
+			auto* Binding = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::ObjectToHandle, Value->GetSourceRange());
+			Binding->SetExpressionQualType(Handle, asEValueCategory::PRValue);
+			return asPostfixSema::SameType(Actual.GetType(), Target.GetType()) ? Binding : ConvertTo(Binding, Target);
+		}
 		if (!Target.IsReference() && !asPostfixSema::SameType(Actual.GetType(), Target.GetType()) && IsReferenceUpcast(Actual, Target))
 		{
 			auto* Cast = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::CheckedReference, Value->GetSourceRange());

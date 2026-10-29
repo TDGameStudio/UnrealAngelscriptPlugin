@@ -1504,6 +1504,16 @@ namespace
 					bool bValidConversion = false;
 					switch (Payload->Conversion)
 					{
+					case asEImplicitConversionKind::ObjectToHandle:
+					{
+						asSNominalTypeDescriptor Descriptor;
+						bValidConversion = (SourceQualifiers & HandleBit) == 0 && (TargetQualifiers & HandleBit) != 0
+							&& (TargetQualifiers & ReferenceBit) == 0 && (!(SourceQualifiers & ConstBit) || (TargetQualifiers & ConstBit))
+							&& SameUnqualifiedType(Source, Target) && Record.Expression.ValueCategory == asEValueCategory::PRValue
+							&& Registry.ResolveNominalType(Source.Declaration, Descriptor) == asETypeIdentityStatus::Succeeded
+							&& Descriptor.Kind == asETypeDeclKind::Class;
+						break;
+					}
 					case asEImplicitConversionKind::CheckedReference:
 						bValidConversion = (SourceQualifiers & HandleBit) != 0 && (TargetQualifiers & HandleBit) != 0
 							&& (TargetQualifiers & ReferenceBit) == 0 && (!(SourceQualifiers & ConstBit) || (TargetQualifiers & ConstBit))

@@ -114,25 +114,34 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 		asSByteCodeOperand Ret; Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = Frame.ParameterDwords;
 		return Frame.Builder->Emit(asBC_RET, MakeArrayView(&Ret, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
-	// A return ends this path; sibling branches still own the lexical locals.
-	if (!asEmitDestroyFrom(Frame, 0, false, true)) return false;
+	// Retain a returned handle before releasing lexical locals that may own it.
+	int32 RetainedHandle = INDEX_NONE;
+	asCObjectType* RetainedType = nullptr;
 	asEBCInstr Return = StmtCopyVtoR(Primitive);
 	if (Frame.Function && Frame.Function->returnType.IsObjectHandle())
 	{
-		// LOADOBJ moves its operand. Preserve a borrowed receiver/parameter slot.
+		asCObjectType* Type = CastToObjectType(Frame.Function->returnType.GetTypeInfo());
 		const int32 Result = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
-		asSByteCodeOperand Preserve[2];
-		Preserve[0] = Copy;
-		Preserve[0].Immediate = Result;
-		Preserve[1] = Copy;
-		if (Frame.Builder->Emit(asBC_CpyVtoV8, MakeArrayView(Preserve, 2)) != asEByteCodeImageStatus::Succeeded) return false;
-		Copy.Immediate = Result;
-		Return = asBC_LOADOBJ;
+		asSByteCodeOperand Destination; Destination.Kind = asEByteCodeOperandKind::Local; Destination.Immediate = Result;
+		if (!asEmitInitHandle(Frame, Result, Type, false)
+			|| Frame.Builder->Emit(asBC_LDV, MakeArrayView(&Destination, 1)) != asEByteCodeImageStatus::Succeeded
+			|| !asEmitReferenceCopy(Frame, Type, Local)) return false;
+		Copy.Immediate = Result; Return = asBC_LOADOBJ;
+		RetainedHandle = Result; RetainedType = Type;
 	}
 	else if (Frame.Function && Frame.Function->returnType.GetSizeOnStackDWords() >= 2) Return = asBC_CpyVtoR8;
+	if (!asEmitDestroyFrom(Frame, 0, false, true)) return false;
 	if (Frame.Builder->Emit(Return, MakeArrayView(&Copy, 1)) != asEByteCodeImageStatus::Succeeded)
 	{
 		return false;
+	}
+	if (RetainedHandle != INDEX_NONE)
+	{
+		asSByteCodeCleanupAction Move;
+		Move.Kind = asEByteCodeCleanupKind::ReleaseHandle; Move.Path = asEByteCodeCleanupPath::Normal;
+		Move.FrameOffset = RetainedHandle; Move.InstructionIndex = Frame.Builder->GetInstructionCount() - 1;
+		if (Frame.Builder->AddTypeRequirement(*RetainedType, Move.TypeSlot) != asEByteCodeImageStatus::Succeeded
+			|| Frame.Builder->AddCleanupAction(Move) != asEByteCodeImageStatus::Succeeded) return false;
 	}
 	asSByteCodeOperand Ret;
 	Ret.Kind = asEByteCodeOperandKind::ImmediateS16;
@@ -203,6 +212,23 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			Ops[1].Kind = asEByteCodeOperandKind::Local;
 			Ops[1].Immediate = static_cast<int64>(Value);
 			return Frame.Builder->Emit(asBC_ClonePtr, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
+		}
+		if (asCObjectType* Type = asEmitFindObjectType(Frame, Decl->GetResolvedType());
+			Type && (Type->flags & asOBJ_REF) && Decl->GetResolvedQualType().IsHandle()
+			&& !(Type->flags & asOBJ_NOCOUNT))
+		{
+			const int32 Local = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+			Frame.Locals.Add(Decl, Local); Frame.PointerValueLocals.Add(Local);
+			asSByteCodeOperand Operand; Operand.Kind = asEByteCodeOperandKind::Local; Operand.Immediate = Local;
+			if (!asEmitInitHandle(Frame, Local, Type)) return false;
+			if (Initializer)
+			{
+				int32 Source = 0;
+				if (!asEmitExpr(Frame, Initializer, Source)
+					|| Frame.Builder->Emit(asBC_LDV, MakeArrayView(&Operand, 1)) != asEByteCodeImageStatus::Succeeded
+					|| !asEmitReferenceCopy(Frame, Type, Source)) return false;
+			}
+			return true;
 		}
 		if (asCObjectType* Type = asEmitFindObjectType(Frame, Decl->GetResolvedType());
 			Type && (Type->flags & asOBJ_NOCOUNT) && Decl->GetResolvedQualType().IsHandle())

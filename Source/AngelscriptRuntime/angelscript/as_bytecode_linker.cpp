@@ -933,6 +933,12 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 			Snapshot->Release();
 			return asEByteCodeLinkStatus::MissingDeclaration;
 		}
+		for (const auto& Cleanup : Body.Cleanup)
+			if (Cleanup.Kind == asEByteCodeCleanupKind::ReleaseHandle)
+			{
+				auto* Type = ResolveTypeSlot(Engine, Image, Cleanup.TypeSlot);
+				if (!Type || !(Type->flags & asOBJ_REF)) { Snapshot->Release(); return asEByteCodeLinkStatus::SchemaMismatch; }
+			}
 		int64 ArgumentDwords = Function->objectType && !Function->IsMetadataStatic() ? AS_PTR_SIZE : 0;
 		if (Function->DoesReturnOnStack()) ArgumentDwords += AS_PTR_SIZE;
 		for (asUINT Index = 0; Index < Function->parameterTypes.GetLength(); ++Index)
@@ -1079,6 +1085,8 @@ asEByteCodeLinkStatus asCScriptEngine::BindGlobalStorage(const asSStableKey& Dec
 	std::lock_guard<std::mutex> Lock(registrationMutex);
 	if (shuttingDown || vmRetirementRequested || registrationRetired) return asEByteCodeLinkStatus::Retired;
 	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
+	if (scriptGlobalValues.Contains(DeclarationKey) && globalBindings.FindRef(DeclarationKey) != Storage)
+		return asEByteCodeLinkStatus::InvalidArgument;
 	globalBindings.Add(DeclarationKey, Storage);
 	return asEByteCodeLinkStatus::Succeeded;
 }
@@ -1089,6 +1097,7 @@ asEByteCodeLinkStatus asCScriptEngine::BindOwnedGlobalStorage(const asSStableKey
 	std::lock_guard<std::mutex> Lock(registrationMutex);
 	if (shuttingDown || vmRetirementRequested || registrationRetired) return asEByteCodeLinkStatus::Retired;
 	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
+	if (scriptGlobalValues.Contains(DeclarationKey)) return asEByteCodeLinkStatus::InvalidArgument;
 	globalBindings.Add(DeclarationKey, Storage.get());
 	scriptGlobalStorage.Add(DeclarationKey, MoveTemp(Storage));
 	return asEByteCodeLinkStatus::Succeeded;

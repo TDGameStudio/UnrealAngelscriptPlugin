@@ -282,6 +282,11 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		Frame.Globals = GlobalsByKey;
 		const asCFunctionDecl* Declaration = Fragment.GetWorkItem().Function;
 		Frame.bConstructor = Declaration && Declaration->GetFunctionKind() == asEFunctionKind::Constructor;
+		if (!asEmitOwnedHandleParameters(Frame, Declaration))
+		{
+			FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, CurrentBody, TEXT("handle-parameters"));
+			return Result;
+		}
 		if (Frame.bConstructor)
 		{
 			const asCRecordDecl* Record = Declaration->GetDeclContext()

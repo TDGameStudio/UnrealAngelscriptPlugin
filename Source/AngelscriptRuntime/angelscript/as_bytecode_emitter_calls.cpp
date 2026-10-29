@@ -255,7 +255,9 @@ namespace
 		{
 			return false;
 		}
-		bPointerValue = Frame.PointerValueLocals.Contains(OutLocal);
+		// A handle local contains the object pointer. A reference/out argument
+		// needs the address of that pointer cell, including when its value is null.
+		bPointerValue = !Expr->GetExpressionQualType().IsHandle() && Frame.PointerValueLocals.Contains(OutLocal);
 		return true;
 	}
 

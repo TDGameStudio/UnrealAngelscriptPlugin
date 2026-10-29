@@ -404,6 +404,7 @@ namespace
 		const int32 Bytes = Global.type.GetSizeOfVariableBytes();
 		if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
 		OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
+		if (Type && (Type->flags & asOBJ_REF)) Frame.PointerValueLocals.Add(OutLocal);
 		return EmitLocalOperand(Frame, Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4, OutLocal);
 	}
 
@@ -507,13 +508,50 @@ namespace
 }
 
 
+bool asEmitOwnedHandleParameters(asSByteCodeEmitFrame& Frame, const asCFunctionDecl* Declaration)
+{
+	if (!Declaration || !Frame.Function) return true;
+	for (auto* Parameter : Declaration->GetParameters())
+	{
+		if (!Parameter || !Parameter->GetResolvedQualType().IsHandle() || Parameter->GetResolvedQualType().IsReference()) continue;
+		auto* Type = asEmitFindObjectType(Frame, Parameter->GetResolvedType());
+		if (!Type || !(Type->flags & asOBJ_REF) || (Type->flags & asOBJ_NOCOUNT)) continue;
+		const int32 Incoming = ParameterLocal(*Frame.Function, Parameter->GetName());
+		if (Incoming == MAX_int32) return false;
+		const int32 Local = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		if (!asEmitInitHandle(Frame, Local, Type)) return false;
+		Frame.Locals.Add(Parameter, Local);
+		asSByteCodeOperand Destination; Destination.Kind = asEByteCodeOperandKind::Local; Destination.Immediate = Local;
+		if (Frame.Builder->Emit(asBC_LDV, MakeArrayView(&Destination, 1)) != asEByteCodeImageStatus::Succeeded
+			|| !asEmitReferenceCopy(Frame, Type, Incoming)) return false;
+	}
+	return true;
+}
+
+bool asEmitReferenceCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Source)
+ {
+  asUINT TypeSlot = 0;
+  if (!Type || !(Type->flags & asOBJ_REF) || Frame.Builder->AddTypeRequirement(*Type, TypeSlot) != asEByteCodeImageStatus::Succeeded
+   || !EmitLocalOperand(Frame, asBC_PshVPtr, Source)
+   || Frame.Builder->Emit(asBC_PshRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+  asSByteCodeOperand Operand; Operand.Kind = asEByteCodeOperandKind::TypeSlot; Operand.Slot = TypeSlot;
+  return Frame.Builder->Emit(asBC_REFCPY, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded
+   && Frame.Builder->Emit(asBC_PopPtr, {}) == asEByteCodeImageStatus::Succeeded;
+ }
+
 bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr)
 {
  if (!Expr || !asEmitNoteSource(Frame, Expr)) return false;
  if (!Global.type.IsPrimitive())
  {
   asCObjectType* Type = CastToObjectType(Global.type.GetTypeInfo());
-  if (!Type || !(Type->flags & asOBJ_VALUE) || Global.type.IsObjectHandle() || !EmitGlobalAddress(Frame, Global)) return false;
+  if (!Type) return false;
+  if (Type->flags & asOBJ_REF)
+  {
+   int32 Value = 0;
+   return asEmitExpr(Frame, Expr, Value) && EmitGlobalAddress(Frame, Global) && asEmitReferenceCopy(Frame, Type, Value);
+  }
+  if (!(Type->flags & asOBJ_VALUE) || Global.type.IsObjectHandle() || !EmitGlobalAddress(Frame, Global)) return false;
   const int32 Destination = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
   if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination)) return false;
   asCExpr* Initializer = Expr;
@@ -802,7 +840,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		}
 		if (!asEmitMemberAddress(Frame, Member)) return false;
 		if (asCObjectType* Type = asEmitFindObjectType(Frame, Member->GetExpressionType()); Type && (Type->flags & asOBJ_VALUE)
-			&& !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Member->GetExpressionQualType().IsHandle())
+			&& !Member->GetExpressionQualType().IsHandle())
 		{
 			OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
 			return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
@@ -1063,6 +1101,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			if (auto* Member = dyn_cast<asCMemberExpr>(Target))
 			{
 				if (!asEmitMemberAddress(Frame, Member)) return false;
+				if (asCObjectType* Type = asEmitFindObjectType(Frame, Member->GetExpressionType()); Type && (Type->flags & asOBJ_REF)
+					&& (Member->GetExpressionQualType().IsHandle() || (Type->flags & asOBJ_IMPLICIT_HANDLE)))
+				{
+					OutLocal = Right; return asEmitReferenceCopy(Frame, Type, Right);
+				}
                 if (asCCallableType* Callable = asEmitNativeCallableType(Frame, Member->GetExpressionType()))
                 {
                     OutLocal = Right;
@@ -1103,6 +1146,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				{
 					return false;
 				}
+				if (asCObjectType* Type = asEmitFindObjectType(Frame, DestVar->GetResolvedType());
+					Type && (Type->flags & asOBJ_REF) && DestVar->GetResolvedQualType().IsHandle())
+				{
+					OutLocal = Right; return asEmitReferenceCopy(Frame, Type, Right);
+				}
 				asSByteCodeOperand Source;
 				Source.Kind = asEByteCodeOperandKind::Local;
 				Source.Immediate = Right;
@@ -1118,6 +1166,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			{
 				asUINT GlobalSlot = 0;
 				if (Frame.Builder->AddGlobalRequirement(*Global, GlobalSlot) != asEByteCodeImageStatus::Succeeded) return false;
+				if (asCObjectType* Type = CastToObjectType(Global->type.GetTypeInfo()); Type && (Type->flags & asOBJ_REF))
+				{
+					if (!EmitGlobalAddress(Frame, *Global) || !asEmitReferenceCopy(Frame, Type, Right)) return false;
+					OutLocal = Right; return true;
+				}
 				const int32 Bytes = Global->type.GetSizeOfVariableBytes();
 				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
 				asSByteCodeOperand Address;
@@ -1136,6 +1189,12 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			if (asEmitCallableDecl(Frame, Binary->GetExpressionType(), Binary->GetRight()))
 			{
 				return EmitTwoLocal(Frame, asBC_ClonePtr, Dest, Right);
+			}
+			if (auto* Type = asEmitFindObjectType(Frame, DestRef->GetExpressionType());
+				Type && (Type->flags & asOBJ_REF) && DestRef->GetExpressionQualType().IsHandle())
+			{
+				if (!EmitLocalOperand(Frame, asBC_LDV, Dest) || !asEmitReferenceCopy(Frame, Type, Right)) return false;
+				return true;
 			}
 			return EmitTwoLocal(Frame, CopyVtoV(PrimitiveOf(Binary)), Dest, Right);
 		}

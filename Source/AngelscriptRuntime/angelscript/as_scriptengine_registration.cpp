@@ -26,10 +26,14 @@ struct asSScriptGlobalValue
  void* Storage = nullptr;
  asCObjectType* Type = nullptr;
  bool Constructed = false;
- explicit asSScriptGlobalValue(asCObjectType* InType) : Type(InType)
+ bool Reference = false;
+ bool Retired = false;
+ explicit asSScriptGlobalValue(asCObjectType* InType, bool InReference = false) : Type(InType), Reference(InReference)
  {
-  Storage = FMemory::Malloc(FMath::Max(4, Type->size), FMath::Max(1, Type->alignment));
-  if (Storage) FMemory::Memzero(Storage, FMath::Max(4, Type->size));
+  const int32 Size = Reference ? int32(sizeof(void*)) : FMath::Max(4, Type->size);
+  const int32 Alignment = Reference ? int32(alignof(void*)) : FMath::Max(1, Type->alignment);
+  Storage = FMemory::Malloc(Size, Alignment);
+  if (Storage) FMemory::Memzero(Storage, Size);
  }
  ~asSScriptGlobalValue() { FMemory::Free(Storage); }
 };
@@ -80,7 +84,7 @@ int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
    initializingScriptGlobals.Add(Key);
    if (!Context) Context = CreateContext();
    int Executed = Context ? asEXECUTION_FINISHED : asERROR;
-   if (Value && !Initializer && !Value->Constructed && Context)
+   if (Value && !Value->Reference && !Initializer && !Value->Constructed && Context)
    {
     asCScriptFunction* Constructor = nullptr;
     bool HasConstructors = false;
@@ -105,7 +109,7 @@ int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
     const int Prepared = Context->Prepare(Initializer);
     Executed = Prepared >= 0 ? Context->Execute() : Prepared;
    }
-   if (Executed == asEXECUTION_FINISHED && Value && !Value->Constructed) Executed = asERROR;
+   if (Executed == asEXECUTION_FINISHED && Value && !Value->Reference && !Value->Constructed) Executed = asERROR;
    initializingScriptGlobals.Remove(Key);
    if (Executed != asEXECUTION_FINISHED)
    {
@@ -131,9 +135,67 @@ void asCScriptEngine::RecordScriptGlobalConstruction(void* Storage, const asCObj
  const asSStableKey* Key = scriptGlobalValueKeys.Find(Storage);
  if (!Key || !initializingScriptGlobals.Contains(*Key)) return;
  auto Value = scriptGlobalValues.FindRef(*Key);
- if (!Value || Value->Type != Type || Value->Constructed) return;
+ if (!Value || Value->Reference || Value->Type != Type || Value->Constructed) return;
  Value->Constructed = true;
  constructedScriptGlobals.Add(*Key);
+}
+
+bool asCScriptEngine::CanWriteScriptGlobalReference(void* Storage, void* Object)
+{
+ std::lock_guard<std::mutex> Lock(registrationMutex);
+ auto* Weak = scriptGlobalStorageLifetimes.Find(Storage);
+ if (!Weak) return true;
+ auto Value = Weak->lock();
+ if (!Value) { scriptGlobalStorageLifetimes.Remove(Storage); return true; }
+ return !Value->Reference || !Object || (!Value->Retired && !shuttingDown && !vmRetirementRequested);
+}
+
+void asCScriptEngine::ReleaseScriptGlobalReferences(const TSet<asSStableKey>* Keys)
+{
+ std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+ TArray<TPair<std::shared_ptr<asSScriptGlobalValue>, void*>> References;
+ {
+  std::lock_guard<std::mutex> Lock(registrationMutex);
+  for (const auto& Pair : scriptGlobalValues)
+  {
+   const auto& Value = Pair.Value;
+   if (!Value->Reference || Value->Retired || (Keys && !Keys->Contains(Pair.Key))) continue;
+   Value->Retired = true;
+   void*& Object = *static_cast<void**>(Value->Storage);
+   if (Object) References.Emplace(Value, Object);
+   Object = nullptr;
+  }
+ }
+ // Releasing an object can execute script destructors and query live globals.
+ for (const auto& Reference : References) ReleaseScriptObject(Reference.Value, Reference.Key->Type);
+}
+
+void asCScriptEngine::VisitScriptGlobalStorage(TFunctionRef<void(const asCDataType&, void*)> Visitor)
+{
+ struct FGlobalStorageView
+ {
+  asCDataType Type;
+  std::shared_ptr<void> Storage;
+  std::shared_ptr<asCTypeInfo> TypeLease;
+ };
+ TArray<FGlobalStorageView> Values;
+ {
+  // GC workers must not wait on the game thread's initializer lifecycle lock.
+  // Capture immutable type ownership and storage under the short registry lock.
+  std::lock_guard<std::mutex> Lock(registrationMutex);
+  for (const auto& Pair : scriptGlobalValues)
+  {
+   const auto& Value = Pair.Value;
+   if (Value->Retired || (!Value->Reference && !Value->Constructed)) continue;
+   const asCGlobalProperty* Global = globalsByKey.FindRef(Pair.Key);
+   if (!Global) continue;
+   asCTypeInfo* Info = Global->type.GetTypeInfo();
+   if (Info) Info->AddRef();
+   Values.Add({Global->type, std::shared_ptr<void>(Value, Value->Storage),
+    std::shared_ptr<asCTypeInfo>(Info, [](asCTypeInfo* Type) { if (Type) Type->Release(); })});
+  }
+ }
+ for (const auto& Value : Values) Visitor(Value.Type, Value.Storage.get());
 }
 
 void asCScriptEngine::DestroyScriptGlobalValues(const TSet<asSStableKey>* Keys)
@@ -504,9 +566,11 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 				else
 				{
 					asCObjectType* Type = CastToObjectType(Global->type.GetTypeInfo());
-					if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & (asOBJ_SCRIPT_OBJECT | asOBJ_REF | asOBJ_CALLABLE_TYPE))
-						|| Global->type.IsObjectHandle() || Type->size <= 0 || Type->alignment <= 0) return asERegistrationResult::InvalidLayout;
-					auto Value = std::make_shared<asSScriptGlobalValue>(Type);
+					if (!Type || (Type->flags & asOBJ_CALLABLE_TYPE)) return asERegistrationResult::InvalidLayout;
+					const bool Reference = (Type->flags & asOBJ_REF) != 0;
+					if (!Reference && (!(Type->flags & asOBJ_VALUE) || (Type->flags & asOBJ_SCRIPT_OBJECT)
+						|| Global->type.IsObjectHandle() || Type->size <= 0 || Type->alignment <= 0)) return asERegistrationResult::InvalidLayout;
+					auto Value = std::make_shared<asSScriptGlobalValue>(Type, Reference);
 					if (!Value->Storage) return asERegistrationResult::InvalidState;
 					Storage = std::shared_ptr<void>(Value, Value->Storage);
 					NewScriptValues.Add(Key, MoveTemp(Value));
@@ -550,6 +614,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	for (auto& Pair : NewScriptValues)
 	{
 		scriptGlobalValueKeys.Add(Pair.Value->Storage, Pair.Key);
+		if (Pair.Value->Reference) scriptGlobalStorageLifetimes.Add(Pair.Value->Storage, Pair.Value);
 		scriptGlobalValues.Add(Pair.Key, MoveTemp(Pair.Value));
 	}
 	nextTypeId = NextType; nextFunctionId = NextFunction;
@@ -575,6 +640,7 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 			if (Sets.Contains(Owned.Get()))
 				for (const asCGlobalProperty* Global : Owned->GetGlobals()) RetiringGlobals.Add(Global->GetStableKey());
 	}
+	ReleaseScriptGlobalReferences(&RetiringGlobals);
 	DestroyScriptGlobalValues(&RetiringGlobals);
 	TArray<asSStableKey> ExecutableKeys;
 	{
@@ -734,8 +800,14 @@ void asCScriptEngine::RetireExternalDefinitions()
 		std::lock_guard<std::mutex> PublishLock(executablePublicationMutex);
 		if (registrationRetired) return;
 		if (!vmRetirementRequested.exchange(true)) ++executablePublicationGeneration;
-		if (vmObjectLeases || vmOperations || vmDrainActive) return;
+		if (vmOperations || vmDrainActive) return;
 		vmDrainActive = true;
+	}
+	// Global references can be the final owners of objects that retain this SDK.
+	ReleaseScriptGlobalReferences();
+	{
+		std::lock_guard<std::mutex> Lock(executablePublicationMutex);
+		if (vmObjectLeases || vmOperations) { vmDrainActive = false; return; }
 	}
 	// Native destructors may query metadata or enter cleanup contexts. Keep all
 	// indexes callable and invoke them outside registration/publication locks.
@@ -758,6 +830,7 @@ void asCScriptEngine::RetireExternalDefinitions()
 		functionsByKey.Empty(); functionsById.Empty();
 		globalsByKey.Empty(); globalsByName.Empty();
 		globalBindings.Empty();
+		scriptGlobalStorageLifetimes.Empty();
 		scriptGlobalValueKeys.Empty();
 		scriptGlobalValues.Empty();
 		scriptGlobalStorage.Empty();

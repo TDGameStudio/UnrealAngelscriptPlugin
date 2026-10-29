@@ -54,6 +54,7 @@
 #include "as_tokendef.h"
 #include "as_definitions.h"
 #include "Templates/UniquePtr.h"
+#include "Templates/Function.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -345,6 +346,8 @@ public:
 	void EndVmOperation();
 	int InitializeScriptGlobals(FString& OutDiagnostic);
 	void RecordScriptGlobalConstruction(void* Storage, const asCObjectType* Type);
+	bool CanWriteScriptGlobalReference(void* Storage, void* Object);
+	void VisitScriptGlobalStorage(TFunctionRef<void(const asCDataType&, void*)> Visitor);
 	void DrainVmRetirement();
 	bool IsVmRetirementRequested() const { return vmRetirementRequested.load(); }
 	using NativeReferenceCastCallback = void* (*)(void*, const asCObjectType*, const asCObjectType*);
@@ -747,8 +750,10 @@ private:
 	TMap<asSStableKey, std::shared_ptr<void>> scriptGlobalStorage;
 	TMap<asSStableKey, std::shared_ptr<asSScriptGlobalValue>> scriptGlobalValues;
 	TMap<void*, asSStableKey> scriptGlobalValueKeys;
+	TMap<void*, std::weak_ptr<asSScriptGlobalValue>> scriptGlobalStorageLifetimes;
 	TArray<asSStableKey> constructedScriptGlobals;
 	void DestroyScriptGlobalValues(const TSet<asSStableKey>* Keys = nullptr);
+	void ReleaseScriptGlobalReferences(const TSet<asSStableKey>* Keys = nullptr);
 	std::recursive_mutex globalInitializationMutex;
 	TSet<asSStableKey> initializedScriptGlobals;
 	TSet<asSStableKey> initializingScriptGlobals;

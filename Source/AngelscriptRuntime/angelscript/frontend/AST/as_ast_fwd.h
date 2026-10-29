@@ -122,6 +122,7 @@ enum class asEASTNodeFamily : uint8
 		NullToHandle,
 		ReferenceBinding,
 		CheckedReference,
+		ObjectToHandle,
 	};
 
 	enum class asETypeKind : uint16

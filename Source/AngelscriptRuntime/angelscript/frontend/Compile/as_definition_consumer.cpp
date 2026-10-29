@@ -171,8 +171,9 @@ namespace
 				else
 				{
 					asCObjectType* Type = nullptr;
+					const asQWORD ReferenceFlags = Session.GetInheritedReferenceFlags(Record->GetStableIdentity());
 					const asQWORD Flags = asOBJ_SCRIPT_OBJECT | (Record->GetDeclaredTypeKind() == asETypeDeclKind::Struct ? asOBJ_VALUE : asOBJ_REF)
-						| Session.GetInheritedReferenceFlags(Record->GetStableIdentity());
+						| ReferenceFlags;
 					Status = Set->CreateObjectType(Named->GetStableIdentity(), TCHAR_TO_UTF8(*Named->GetName()), TCHAR_TO_UTF8(*Namespace), Flags, Type);
 					if (Type) Types.Add(Decl, Type);
 					if (Status == asEDefinitionResult::Succeeded && Record->GetDeclaredTypeKind() == asETypeDeclKind::Interface)
@@ -461,6 +462,30 @@ namespace
 				return Result;
 			}
 		}
+		// Determine GC participation from the completed private type graph. Empty
+		// classes keep immediate scope destruction; owned members and inline values
+		// propagate the need for tracing before definitions are frozen/published.
+		bool Changed;
+		do
+		{
+			Changed = false;
+			for (const auto& Pair : Types)
+			{
+				auto* Type = CastToObjectType(Pair.Value);
+				if (!Type || !(Type->flags & asOBJ_SCRIPT_OBJECT) || (Type->flags & (asOBJ_NOCOUNT | asOBJ_GC))) continue;
+				bool References = Type->derivedFrom && (Type->derivedFrom->flags & asOBJ_GC);
+				for (asUINT Index = 0; !References && Index < Type->localProperties.GetLength(); ++Index)
+				{
+					const auto* Property = Type->localProperties[Index];
+					const auto* Member = Property ? Property->type.GetTypeInfo() : nullptr;
+					if (!Member || Property->type.IsReference() || (Member->flags & asOBJ_NOCOUNT)) continue;
+					References = (Member->flags & asOBJ_GC) != 0
+						|| (Property->type.IsObjectHandle() && (Member->flags & asOBJ_REF))
+						|| Property->type.IsCallableType();
+				}
+				if (References) { Type->flags |= asOBJ_GC; Changed = true; }
+			}
+		} while (Changed);
 		Result.Status = asEDefinitionConsumerStatus::Succeeded;
 		Result.Definitions = MoveTemp(Set);
 		return Result;

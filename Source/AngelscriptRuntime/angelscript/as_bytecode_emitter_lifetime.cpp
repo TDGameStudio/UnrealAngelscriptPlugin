@@ -69,7 +69,7 @@ bool asEmitDestroyFrom(asSByteCodeEmitFrame& Frame, int32 FirstLive, bool bPopLi
 		if (bRecordCleanup)
 		{
 			asSByteCodeCleanupAction Uninit;
-			Uninit.Kind = asEByteCodeCleanupKind::DestroyObject;
+			Uninit.Kind = Frame.OwnedHandleLocals.Contains(Local) ? asEByteCodeCleanupKind::ReleaseHandle : asEByteCodeCleanupKind::DestroyObject;
 			Uninit.Path = asEByteCodeCleanupPath::Normal;
 			Uninit.FrameOffset = Local;
 			Uninit.TypeSlot = TypeSlot;
@@ -93,7 +93,7 @@ bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectTyp
 	Frame.LiveObjects.Add(TPair<int32, asCObjectType*>(Local, Type));
 	Frame.ConstructedSlots.AddUnique(Local);
 	asSByteCodeCleanupAction Init;
-	Init.Kind = asEByteCodeCleanupKind::DestroyObject;
+	Init.Kind = Frame.OwnedHandleLocals.Contains(Local) ? asEByteCodeCleanupKind::ReleaseHandle : asEByteCodeCleanupKind::DestroyObject;
 	Init.Path = asEByteCodeCleanupPath::Exception;
 	Init.FrameOffset = Local;
 	Init.TypeSlot = TypeSlot;
@@ -104,6 +104,18 @@ bool asEmitNoteLiveObject(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectTyp
 		if (Init.InstructionIndex > 0) --Init.InstructionIndex;
 	}
 	return Frame.Builder->AddCleanupAction(Init) == asEByteCodeImageStatus::Succeeded;
+}
+
+bool asEmitInitHandle(asSByteCodeEmitFrame& Frame, int32 Local, asCObjectType* Type, bool bLexical)
+{
+	if (!Type || !(Type->flags & asOBJ_REF) || !EmitLocalOp(Frame, asBC_ClrVPtr, Local)) return false;
+	Frame.PointerValueLocals.Add(Local);
+	Frame.OwnedHandleLocals.Add(Local);
+	Frame.ConstructionSites.Add(Local, Frame.Builder->GetInstructionCount() - 1);
+	if (!asEmitNoteLiveObject(Frame, Local, Type)) return false;
+	// A pending return owns an exception-protected slot outside lexical cleanup.
+	if (!bLexical) Frame.LiveObjects.Pop();
+	return true;
 }
 
 bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt)

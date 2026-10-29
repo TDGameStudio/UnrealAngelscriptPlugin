@@ -151,6 +151,46 @@ public:
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Overflow, asCByteCodeImageCodec::Decode(Overflow, Out)));
 	}
 
+	TEST_METHOD(HandleCleanupRoundtripAuthenticatesInitializationAndReturnTransfer)
+	{
+		asCByteCodeImageBuilder Builder;
+		asSByteCodeRequirement Requirement;
+		Requirement.Role = asEByteCodeRequirementRole::Type; Requirement.Key = WireKey(19);
+		const uint8 Witness[] = {1, 2, 3, 4};
+		Requirement.SchemaWitness.Append(Witness, 4); Requirement.LayoutWitness.Append(Witness, 4);
+		Requirement.Schema.Digest = DigestOf(Requirement.SchemaWitness); Requirement.Layout.Digest = DigestOf(Requirement.LayoutWitness);
+		asUINT TypeSlot = 0;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.AddRequirement(Requirement, TypeSlot)));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.BeginFunction(WireKey(11), WireKey(11), 4, 0)));
+		asSByteCodeFrameDescriptor Frame; Frame.LocalDwords = 4; Frame.InitializedObjectSlots.Add(2);
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.SetFrameDescriptor(Frame)));
+		asSByteCodeOperand Local; Local.Kind = asEByteCodeOperandKind::Local; Local.Immediate = 2;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ClrVPtr, MakeArrayView(&Local, 1))));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_LOADOBJ, MakeArrayView(&Local, 1))));
+		asSByteCodeOperand Ret = Imm16(0);
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_RET, MakeArrayView(&Ret, 1))));
+		asSByteCodeCleanupAction Init; Init.Kind = asEByteCodeCleanupKind::ReleaseHandle;
+		Init.Path = asEByteCodeCleanupPath::Exception; Init.FrameOffset = 2; Init.TypeSlot = TypeSlot; Init.InstructionIndex = 0;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.AddCleanupAction(Init)));
+		asSByteCodeCleanupAction Move = Init; Move.Path = asEByteCodeCleanupPath::Normal; Move.InstructionIndex = 1;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.AddCleanupAction(Move)));
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.EndFunction()));
+		TUniquePtr<asCByteCodeImage> Image;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Finish(Image)));
+		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::Succeeded, asCByteCodeVerifier::Verify(*Image)));
+		TArray<uint8> Bytes;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Encode(*Image, Bytes)));
+		TUniquePtr<asCByteCodeImage> Round;
+		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Decode(Bytes, Round)));
+		ASSERT_THAT(AreEqual(asEByteCodeCleanupKind::ReleaseHandle, Round->Functions[0].Cleanup[0].Kind));
+		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::Succeeded, asCByteCodeVerifier::Verify(*Round)));
+		Round->Functions[0].Cleanup[0].InstructionIndex = 1;
+		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::InvalidFrame, asCByteCodeVerifier::Verify(*Round)));
+		Round->Functions[0].Cleanup[0].InstructionIndex = 0;
+		Round->Functions[0].Cleanup.RemoveAt(1);
+		ASSERT_THAT(AreEqual(asEByteCodeVerifyStatus::InvalidFrame, asCByteCodeVerifier::Verify(*Round)));
+	}
+
 	TEST_METHOD(CanonicalOrderRoundtripPreservesContractsFrameAndCleanup)
 	{
 		asCByteCodeImageBuilder First;
@@ -192,7 +232,7 @@ public:
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, First.Emit(asBC_PSF, MakeArrayView(&ObjectLocal, 1))));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, First.Emit(asBC_ALLOC, MakeArrayView(AllocOps, 2))));
 		asSByteCodeCleanupAction Cleanup;
-		Cleanup.Kind = asEByteCodeCleanupKind::ReleaseHandle;
+		Cleanup.Kind = asEByteCodeCleanupKind::DestroyObject;
 		Cleanup.Path = asEByteCodeCleanupPath::Exception;
 		Cleanup.FrameOffset = 2;
 		Cleanup.TypeSlot = Slot;

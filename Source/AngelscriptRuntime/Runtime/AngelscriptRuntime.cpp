@@ -2,6 +2,8 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptType.h"
+#include "UObject/GCObject.h"
 #include "Core/AngelscriptSourceProvider.h"
 #include "ClassGenerator/ASClass.h"
 #include "UObject/ObjectKey.h"
@@ -15,14 +17,35 @@
 #include "as_definitions.h"
 #include "as_property.h"
 #include "as_scriptengine.h"
+#include "as_vm_object.h"
 #include "EndAngelscriptHeaders.h"
 
-struct FAngelscriptRuntime::FResources
+struct FAngelscriptRuntime::FResources : FGCObject
 {
 	asCScriptEngine* Engine = nullptr;
 	TUniquePtr<FAngelscriptEngine> Context;
 	FDelegateHandle PostReachabilityHandle;
 	TSet<FObjectKey> DestructedInstances;
+	void AddReferencedObjects(FReferenceCollector& Collector) override
+	{
+		if (!Engine || !Context || !Context->GetTypeDatabase()) return;
+		const auto& Database = *Context->GetTypeDatabase();
+		Engine->VisitScriptGlobalStorage([&](const asCDataType& Type, void* Storage)
+		{
+			asCTypeInfo* Info = Type.GetTypeInfo();
+			if (!Info || !(Info->flags & asOBJ_REF) || !*static_cast<void**>(Storage)) return;
+			bool IsUObject = false;
+			if (Info->flags & asOBJ_SCRIPT_OBJECT) IsUObject = Info->GetUserData() != nullptr;
+			else
+			{
+				const auto* Found = Database.TypesByAngelscriptName.Find(UTF8_TO_TCHAR(Info->GetName()));
+				IsUObject = Found && (*Found)->IsObjectPointer();
+			}
+			if (IsUObject && !asVmHeaderFromPayload(*static_cast<void**>(Storage)))
+				Collector.AddReferencedObject(*static_cast<UObject**>(Storage));
+		});
+	}
+	FString GetReferencerName() const override { return TEXT("FAngelscriptRuntime::FResources"); }
 	void AttachObjectLifecycle()
 	{
 		check(Context && !PostReachabilityHandle.IsValid());
@@ -47,6 +70,7 @@ struct FAngelscriptRuntime::FResources
 	}
 	~FResources()
 	{
+		UnregisterGCObject();
 		FCoreUObjectDelegates::PostReachabilityAnalysis.Remove(PostReachabilityHandle);
 		if (Context) Context->RetireRuntimeContext();
 		if (Engine) Engine->ShutDownAndRelease();

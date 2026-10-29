@@ -95,6 +95,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		void SetReferenceTypeRelationLookup(asFReferenceTypeRelationLookup Lookup) { ReferenceTypeRelationLookup = MoveTemp(Lookup); }
 		asEReferenceTypeRelation GetReferenceTypeRelation(asCQualType From, asCQualType To) const;
 		bool IsReferenceUpcast(asCQualType From, asCQualType To) const;
+		bool IsObjectHandleBinding(asCQualType From, asCQualType To) const;
 		asCExpr* ActOnConstruct(asSTypeSyntax TypeSyntax, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCExpr* ActOnCallWithArguments(FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		asCExpr* ActOnIndirectCall(asCExpr* Callee, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range);

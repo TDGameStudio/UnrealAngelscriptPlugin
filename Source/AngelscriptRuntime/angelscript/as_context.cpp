@@ -3798,8 +3798,6 @@ void asCContext::ExecuteNext()
 	case asBC_REFCPY:
 		{
 			asCObjectType *objType = (asCObjectType*)asBC_PTRARG(l_bc);
-			asSTypeBehaviour *beh = &objType->beh;
-
 			// Pop address of destination pointer from the stack
 			void **d = (void**)*(asPWORD*)l_sp;
 			l_sp += AS_PTR_SIZE;
@@ -3812,30 +3810,18 @@ void asCContext::ExecuteNext()
 			m_regs.stackPointer      = l_sp;
 			m_regs.stackFramePointer = l_fp;
 
-			// Assigning a handle to itself must not release its last ownership
-			// before retaining the same address.
-			if( *d != s && (asVmHeaderFromPayload(*d) || asVmHeaderFromPayload(s) || ((objType->flags & asOBJ_GC) && objType->GetUserData() == 0)) )
+			if (!m_engine->CanWriteScriptGlobalReference(d, s))
 			{
-				if( *d != 0 )
-					m_engine->ReleaseScriptObject(*d, objType);
-				if( s != 0 )
-					m_engine->AddRefScriptObject(s, objType);
+				SetInternalException("Cannot retain a reference in retired script global storage.");
+				return;
 			}
-			else if( *d != s && (objType->flags & asOBJ_SCRIPT_OBJECT) && objType->GetUserData() == 0 )
+			// Retain the replacement first: releasing its parent can release the
+			// borrowed child that is about to become the new root.
+			if (*d != s)
 			{
-				if( *d != 0 )
-					m_engine->ReleaseRawScriptObject(*d, objType);
-				if( s != 0 )
-					m_engine->AddRawScriptObjectReference(s, objType);
+				if (s) m_engine->AddRefScriptObject(s, objType);
+				if (*d) m_engine->ReleaseScriptObject(*d, objType);
 			}
-			else if( *d != s && !(objType->flags & (asOBJ_NOCOUNT | asOBJ_VALUE)) )
-			{
-				if( *d != 0 && beh->release )
-					m_engine->CallObjectMethod(*d, beh->release);
-				if( s != 0 && beh->addref )
-					m_engine->CallObjectMethod(s, beh->addref);
-			}
-
 			// Set the new object in the destination
 			if( *d != s )
 				*d = s;
@@ -5514,8 +5500,6 @@ void asCContext::ExecuteNext()
 		// Same as PSF v, REFCPY
 		{
 			asCObjectType *objType = (asCObjectType*)asBC_PTRARG(l_bc);
-			asSTypeBehaviour *beh = &objType->beh;
-
 			// Determine destination from argument
 			void **d = (void**)asPWORD(l_fp - asBC_SWORDARG0(l_bc));
 
@@ -5527,30 +5511,18 @@ void asCContext::ExecuteNext()
 			m_regs.stackPointer      = l_sp;
 			m_regs.stackFramePointer = l_fp;
 
-			// Assigning a handle to itself must not release its last ownership
-			// before retaining the same address.
-			if( *d != s && (asVmHeaderFromPayload(*d) || asVmHeaderFromPayload(s) || ((objType->flags & asOBJ_GC) && objType->GetUserData() == 0)) )
+			if (!m_engine->CanWriteScriptGlobalReference(d, s))
 			{
-				if( *d != 0 )
-					m_engine->ReleaseScriptObject(*d, objType);
-				if( s != 0 )
-					m_engine->AddRefScriptObject(s, objType);
+				SetInternalException("Cannot retain a reference in retired script global storage.");
+				return;
 			}
-			else if( *d != s && (objType->flags & asOBJ_SCRIPT_OBJECT) && objType->GetUserData() == 0 )
+			// Retain the replacement first: releasing its parent can release the
+			// borrowed child that is about to become the new root.
+			if (*d != s)
 			{
-				if( *d != 0 )
-					m_engine->ReleaseRawScriptObject(*d, objType);
-				if( s != 0 )
-					m_engine->AddRawScriptObjectReference(s, objType);
+				if (s) m_engine->AddRefScriptObject(s, objType);
+				if (*d) m_engine->ReleaseScriptObject(*d, objType);
 			}
-			else if( *d != s && !(objType->flags & (asOBJ_NOCOUNT | asOBJ_VALUE)) )
-			{
-				if( *d != 0 && beh->release )
-					m_engine->CallObjectMethod(*d, beh->release);
-				if( s != 0 && beh->addref )
-					m_engine->CallObjectMethod(s, beh->addref);
-			}
-
 			// Set the new object in the destination
 			if( *d != s )
 				*d = s;

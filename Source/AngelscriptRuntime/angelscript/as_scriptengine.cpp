@@ -6551,6 +6551,15 @@ void asCScriptEngine::AddRefScriptObject(void *obj, const asITypeInfo *type)
 			return;
 			// [UE--]
 		}
+		if (objType && (objType->flags & asOBJ_NOCOUNT)) return;
+		if (objType)
+			for (asUINT Index = 0; Index < objType->metadataBehaviours.GetLength(); ++Index)
+			{
+				const auto& Behaviour = objType->metadataBehaviours[Index];
+				if (Behaviour.kind != asBEHAVE_ADDREF || !Behaviour.function) continue;
+				if (auto Interface = AcquireSystemInterface(Behaviour.function)) CallObjectMethod(obj, Interface.get(), Behaviour.function);
+				return;
+			}
 		if (objType && objType->beh.addref)
 		{
 			// Call the addref behaviour
@@ -6592,7 +6601,15 @@ void asCScriptEngine::ReleaseScriptObject(void *obj, const asITypeInfo *type)
 		}
 		if (objType && objType->flags & asOBJ_REF)
 		{
-			asASSERT((objType->flags & asOBJ_NOCOUNT) || objType->beh.release);
+			if (objType->flags & asOBJ_NOCOUNT) return;
+			for (asUINT Index = 0; Index < objType->metadataBehaviours.GetLength(); ++Index)
+			{
+				const auto& Behaviour = objType->metadataBehaviours[Index];
+				if (Behaviour.kind != asBEHAVE_RELEASE || !Behaviour.function) continue;
+				if (auto Interface = AcquireSystemInterface(Behaviour.function)) CallObjectMethod(obj, Interface.get(), Behaviour.function);
+				return;
+			}
+			asASSERT(objType->beh.release);
 			if (objType->beh.release)
 			{
 				// Call the release behaviour
