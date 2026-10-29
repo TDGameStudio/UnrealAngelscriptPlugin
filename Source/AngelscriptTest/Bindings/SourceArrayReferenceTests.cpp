@@ -2,6 +2,7 @@
 #include "Core/AngelscriptBindsInternal.h"
 #include "NativeEngine/SourceExecution/NativeSourceExecutionTestSupport.h"
 #include "as_property.h"
+#include "Containers/ScriptArray.h"
 #include "as_vm_object.h"
 #include "Misc/ScopeExit.h"
 
@@ -400,6 +401,79 @@ void Clear() { Values.Empty(); }
         Fixture.Collect(); ASSERT_THAT(AreEqual(2, *Fixture.Count));
         const FString EmptyFailure = Fixture.Call("Sort"); ASSERT_THAT(IsTrue(EmptyFailure.Contains(TEXT("not sortable")), *EmptyFailure));
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(2, *Fixture.Count));
+    }
+
+    TEST_METHOD(ReserveRetainsCountedElementsNullsAndDuplicateAliases)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+int Destroyed; int Capacity;
+class Node { int Id; Node(int Value) { Id = Value; } ~Node() { Destroyed += 1; } }
+TArray<Node@> Values;
+void Defaults() { Values.Reserve(); }
+void Build() { Node@ Shared = Node(2); Values.Add(Node(3)); Values.Add(nullptr); Values.Add(Node(1)); Values.Add(Shared); Values.Add(Shared); }
+void Reserve() { Values.Reserve(Capacity); }
+void Smaller() { Values.Reserve(0); Values.Reserve(1); Values.Reserve(-1); Values.Reserve(); }
+int Read() { int Result = Values.Num(); for (int Index = 0; Index < Values.Num(); ++Index) { Result *= 10; if (Values[Index] != nullptr) Result += Values[Index].Id; } return Result; }
+void Clear() { Values.Empty(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const auto Call = [&](const char* Name) { const FString Error = Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.IsEmpty(), *Error)); };
+        const auto* Global = Fixture.Engine.Ptr->FindGlobalProperty("", "Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage = nullptr; const auto Lease = Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(), Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage));
+        auto& Native = *static_cast<FScriptArray*>(Storage);
+        Call("Defaults"); ASSERT_THAT(AreEqual(0, Native.Num())); ASSERT_THAT(AreEqual(0, Native.Max()));
+        Call("Build"); ASSERT_THAT(AreEqual(5, Native.Num()));
+        TArray<void*> Before; for (int32 Index = 0; Index < Native.Num(); ++Index) Before.Add(static_cast<void**>(Native.GetData())[Index]);
+        ASSERT_THAT(IsTrue(Before[1] == nullptr)); ASSERT_THAT(IsTrue(Before[3] == Before[4]));
+        const auto* CapacityGlobal = Fixture.Engine.Ptr->FindGlobalProperty("", "Capacity"); ASSERT_THAT(IsNotNull(CapacityGlobal));
+        void* CapacityStorage = nullptr; const auto CapacityLease = Fixture.Engine.Ptr->AcquireBoundGlobalStorage(CapacityGlobal->GetStableKey(), CapacityStorage);
+        ASSERT_THAT(IsTrue(bool(CapacityLease))); ASSERT_THAT(IsNotNull(CapacityStorage));
+        const int32 Requested = Native.Max() + 128; *static_cast<int32*>(CapacityStorage) = Requested;
+        Call("Reserve"); ASSERT_THAT(IsTrue(Native.Max() >= Requested));
+        const void* Data = Native.GetData(); const int32 Capacity = Native.Max(); Call("Smaller");
+        ASSERT_THAT(IsTrue(Data == Native.GetData())); ASSERT_THAT(AreEqual(Capacity, Native.Max())); ASSERT_THAT(AreEqual(5, Native.Num()));
+        for (int32 Index = 0; Index < Native.Num(); ++Index) ASSERT_THAT(IsTrue(Before[Index] == static_cast<void**>(Native.GetData())[Index]));
+        int32 Value = -1; const FString Read = Fixture.Call("Read", &Value);
+        ASSERT_THAT(IsTrue(Read.IsEmpty(), *Read)); ASSERT_THAT(AreEqual(530122, Value));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0, *Fixture.Count));
+        Call("Clear"); Fixture.Collect(); ASSERT_THAT(AreEqual(3, *Fixture.Count)); Fixture.Shutdown(); ASSERT_THAT(AreEqual(3, *Fixture.Count));
+    }
+
+    TEST_METHOD(ReserveDuringComparisonIsRejectedBeforeStorageRelocates)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+int Destroyed; bool Grow = true;
+class Node
+{
+    int Id; Node(int Value) { Id = Value; } ~Node() { Destroyed += 1; }
+    int opCmp(const Node@ Other) const { if (Grow) Values.Reserve(256); return Id - Other.Id; }
+}
+TArray<Node@> Values;
+void Build() { Values.Add(Node(3)); Values.Add(Node(1)); Values.Add(Node(2)); }
+void Sort() { Values.Sort(); }
+int Read() { return Values.Num() * 1000 + Values[0].Id * 100 + Values[1].Id * 10 + Values[2].Id; }
+void Recover() { Grow = false; Values.Sort(); }
+void Clear() { Values.Empty(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const FString Built = Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(), *Built));
+        const auto* Global = Fixture.Engine.Ptr->FindGlobalProperty("", "Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage = nullptr; const auto Lease = Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(), Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage));
+        auto& Native = *static_cast<FScriptArray*>(Storage); const void* Data = Native.GetData(); const int32 Capacity = Native.Max();
+        const FString Failure = Fixture.Call("Sort"); ASSERT_THAT(IsTrue(Failure.Contains(TEXT("while sorting")), *Failure));
+        ASSERT_THAT(IsTrue(Data == Native.GetData())); ASSERT_THAT(AreEqual(Capacity, Native.Max()));
+        int32 Before = -1; const FString ReadBefore = Fixture.Call("Read", &Before);
+        ASSERT_THAT(IsTrue(ReadBefore.IsEmpty(), *ReadBefore)); ASSERT_THAT(AreEqual(3312, Before));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0, *Fixture.Count));
+        const FString Recovered = Fixture.Call("Recover"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(), *Recovered));
+        int32 After = -1; const FString ReadAfter = Fixture.Call("Read", &After);
+        ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(), *ReadAfter)); ASSERT_THAT(AreEqual(3123, After));
+        const FString Cleared = Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(), *Cleared));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(3, *Fixture.Count)); Fixture.Shutdown(); ASSERT_THAT(AreEqual(3, *Fixture.Count));
     }
 
 };

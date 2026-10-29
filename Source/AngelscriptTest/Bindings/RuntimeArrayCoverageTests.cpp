@@ -396,5 +396,58 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(AreEqual(-1, Missing->GetPropertyValue_InContainer(Actor)));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayReserve.
+    TEST_METHOD(TArrayReserve)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-reserve") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayReserveActor : AActor
+			{
+				UPROPERTY()
+				TArray<int> ReservedArray;
+
+				UPROPERTY()
+				int FinalSize;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Reserve space for 100 elements
+					ReservedArray.Reserve(100);
+					
+					// Add some elements
+					for (int i = 0; i < 10; i++)
+					{
+						ReservedArray.Add(i * 10);
+					}
+					
+					FinalSize = ReservedArray.Num();
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Reserve.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArrayReserve_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayReserveActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("ReservedArray")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FIntProperty>(Property->Inner)));
+        const auto* FinalSize = FindFProperty<FIntProperty>(Class, TEXT("FinalSize")); ASSERT_THAT(IsNotNull(FinalSize));
+        const auto& Values = *Property->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(10, FinalSize->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(0, Values[0])); ASSERT_THAT(AreEqual(50, Values[5])); ASSERT_THAT(AreEqual(90, Values[9]));
+        ASSERT_THAT(AreEqual(10, Values.Num())); ASSERT_THAT(IsTrue(Values.Max() >= 100));
+        for (int32 Index = 0; Index < Values.Num(); ++Index) ASSERT_THAT(AreEqual(Index * 10, Values[Index]));
+    }
+
 };
 #endif

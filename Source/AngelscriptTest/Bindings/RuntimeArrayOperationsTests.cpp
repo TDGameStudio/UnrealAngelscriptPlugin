@@ -289,5 +289,52 @@ class URuntimeStringArrayMutation
         ASSERT_THAT(AreEqual(FString(TEXT("right")), Detached[1]));
     }
 
+    TEST_METHOD(ReservePreservesStringsAndKeepsExistingCapacityForSmallerRequests)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeStringArrayReserve
+{
+    UPROPERTY() TArray<FString> Values;
+    UFUNCTION() void Reserve(int Requested) { Values.Reserve(Requested); }
+    UFUNCTION() void Defaults() { Values.Reserve(); }
+    UFUNCTION() void Append(const FString& Value) { Values.Add(Value); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayReserve")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FStrProperty>(Property->Inner)));
+        UFunction* Reserve = Class->FindFunctionByName(TEXT("Reserve")); UFunction* Defaults = Class->FindFunctionByName(TEXT("Defaults"));
+        UFunction* Append = Class->FindFunctionByName(TEXT("Append"));
+        ASSERT_THAT(IsNotNull(Reserve)); ASSERT_THAT(IsNotNull(Defaults)); ASSERT_THAT(IsNotNull(Append));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Object->ProcessEvent(Defaults, nullptr); ASSERT_THAT(AreEqual(0, Values.Num())); ASSERT_THAT(AreEqual(0, Values.Max()));
+        const FString First(TEXT("first-long-value-\u5C3E\u5DF4")), Second(TEXT("second-independent-string"));
+        Values = {First, Second};
+        struct FReserve { int32 Requested; } Input{Values.Max() + 128};
+        Object->ProcessEvent(Reserve, &Input);
+        ASSERT_THAT(AreEqual(2, Values.Num())); ASSERT_THAT(IsTrue(Values.Max() >= Input.Requested));
+        ASSERT_THAT(AreEqual(First, Values[0])); ASSERT_THAT(AreEqual(Second, Values[1]));
+        const void* Data = Values.GetData(); const int32 Capacity = Values.Max();
+        for (const int32 Requested : {0, 1, 2, -1, MIN_int32})
+        {
+            Input.Requested = Requested; Object->ProcessEvent(Reserve, &Input);
+            ASSERT_THAT(IsTrue(Data == Values.GetData())); ASSERT_THAT(AreEqual(Capacity, Values.Max()));
+            ASSERT_THAT(AreEqual(2, Values.Num())); ASSERT_THAT(AreEqual(First, Values[0])); ASSERT_THAT(AreEqual(Second, Values[1]));
+        }
+        Object->ProcessEvent(Defaults, nullptr); ASSERT_THAT(IsTrue(Data == Values.GetData()));
+        struct FAppend { FString Value; } Added{TEXT("append-after-reserve")};
+        Object->ProcessEvent(Append, &Added); Added.Value = TEXT("caller-mutated");
+        ASSERT_THAT(IsTrue(Data == Values.GetData())); ASSERT_THAT(AreEqual(3, Values.Num()));
+        ASSERT_THAT(AreEqual(FString(TEXT("append-after-reserve")), Values[2]));
+        const TArray<FString> Detached = Values;
+        Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(First, Detached[0])); ASSERT_THAT(AreEqual(Second, Detached[1]));
+        ASSERT_THAT(AreEqual(FString(TEXT("append-after-reserve")), Detached[2]));
+    }
+
 };
 #endif

@@ -96,6 +96,15 @@ namespace NativeArrayBinding
 		{
 			return !SortingArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array while sorting it.");
 		}
+		void Reserve(asCScriptEngine& Engine, FScriptArray& Array, int32 Requested) const
+		{
+			if (!CanMutate(Engine, Array) || Requested <= Array.Max()) return;
+			const int32 ExistingNum = Array.Num(), Delta = Requested - ExistingNum;
+			// Grow raw slack without constructing values. Retire only the temporary
+			// tail count; existing values and their ownership remain untouched.
+			Array.Add(Delta, Size, Alignment);
+			Array.Remove(ExistingNum, Delta, Size, Alignment, EAllowShrinking::No);
+		}
 		template<typename T> static int32 CompareNumber(const void* Left, const void* Right)
 		{
 			const T A = *static_cast<const T*>(Left), B = *static_cast<const T*>(Right);
@@ -361,6 +370,7 @@ namespace NativeArrayBinding
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
+	void Reserve(asIScriptGeneric* Call) { Ops(Call).Reserve(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Empty(asIScriptGeneric* Call)
 	{
 		if (!Ops(Call).CanMutate(Engine(Call), Self(Call))) return;
@@ -434,6 +444,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("Sort", Kind::Method, Void, {Bool}, {TEXT("bDescendingOrder")}, {Mode::Value}, false, {true})
+		&& AddDeclaration("Reserve", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -511,6 +522,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Sort", EKind::Method, Void, MakeArrayView(&Descending, 1), false, &Sort)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reserve", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reserve)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)

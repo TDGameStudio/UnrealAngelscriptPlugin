@@ -436,5 +436,47 @@ class URuntimeInterfaceArrayMutation
         Holder->ProcessEvent(Clear, nullptr); CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(WeakThird.IsValid()));
     }
 
+    TEST_METHOD(ReservePreservesCompleteInterfaceValuesAndTheirGcRoots)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayReserve
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Reserve(int Requested) { Items.Reserve(Requested); }
+    UFUNCTION() void Clear() { Items.Empty(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayReserve")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FInterfaceProperty>(Property->Inner)));
+        UFunction* Reserve = Class->FindFunctionByName(TEXT("Reserve")); UFunction* Clear = Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Reserve)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>()), Second(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()), WeakSecond(Second.Get());
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Values = {MakeRuntimeQueryInterface(First.Get()), {}, MakeRuntimeQueryInterface(Second.Get()), MakeRuntimeQueryInterface(First.Get())};
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear, nullptr); };
+        struct FReserve { int32 Requested; } Input{Values.Max() + 128}; Holder->ProcessEvent(Reserve, &Input);
+        ASSERT_THAT(IsTrue(Values.Max() >= Input.Requested));
+        const void* Data = Values.GetData(); const int32 Capacity = Values.Max();
+        Input.Requested = -1; Holder->ProcessEvent(Reserve, &Input);
+        ASSERT_THAT(IsTrue(Data == Values.GetData())); ASSERT_THAT(AreEqual(Capacity, Values.Max()));
+        First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsTrue(WeakFirst.IsValid())); ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+        const TArray<UObject*> Expected{WeakFirst.Get(), nullptr, WeakSecond.Get(), WeakFirst.Get()};
+        ASSERT_THAT(AreEqual(Expected.Num(), Values.Num()));
+        for (int32 Index = 0; Index < Expected.Num(); ++Index)
+        {
+            ASSERT_THAT(AreEqual(Expected[Index], Values[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Expected[Index] ? Expected[Index]->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()) : nullptr,
+                static_cast<void*>(Values[Index].GetInterface())));
+        }
+        Holder->ProcessEvent(Clear, nullptr); CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
 };
 #endif
