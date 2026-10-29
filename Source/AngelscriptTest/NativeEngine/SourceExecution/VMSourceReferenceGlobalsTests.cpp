@@ -218,6 +218,50 @@ TEST_CLASS_WITH_FLAGS(VMSourceReferenceGlobals, "Angelscript.UnitTest.NativeEngi
         ASSERT_THAT(AreEqual(FString(), Fixture.Call("Clear"))); Fixture.Collect();
         ASSERT_THAT(AreEqual(11, *Fixture.CountStorage));
     }
+    TEST_METHOD(FailedGcTrackedConstructorSkipsDestructionAndReleasesGcStorage)
+    {
+        FReferenceGlobalFixture Fixture(FString(TEXT(
+            "int Destroyed; int Zero; class Node { Node@ Child; Node() { int Broken = 100 / Zero; } ~Node() { Destroyed += 1; } } "
+            "Node@ Root; void Set() { Root = Node(); }")));
+        const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        asUINT BaselineGcObjects = 0; Fixture.Engine.Ptr->GetGCStatistics(&BaselineGcObjects, nullptr, nullptr, nullptr, nullptr);
+        const FString Failure = Fixture.Call("Set");
+        ASSERT_THAT(IsFalse(Failure.IsEmpty()));
+        ASSERT_THAT(AreEqual(0, *Fixture.CountStorage));
+        void* RootStorage = Fixture.Engine.Ptr->FindBoundGlobalStorage(Fixture.Root->GetStableKey());
+        ASSERT_THAT(IsNotNull(RootStorage)); ASSERT_THAT(IsNull(*static_cast<void**>(RootStorage)));
+        Fixture.Collect();
+        asUINT RemainingGcObjects = 0; Fixture.Engine.Ptr->GetGCStatistics(&RemainingGcObjects, nullptr, nullptr, nullptr, nullptr);
+        ASSERT_THAT(AreEqual(BaselineGcObjects, RemainingGcObjects));
+        ASSERT_THAT(AreEqual(0, *Fixture.CountStorage));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(0, *Fixture.CountStorage));
+    }
+    TEST_METHOD(FailedGcTrackedConstructorReleasesCompletedHandleMembers)
+    {
+        FReferenceGlobalFixture Fixture(FString(TEXT(
+            "int Destroyed; int Zero; class Child { ~Child() { Destroyed += 1; } } "
+            "class Node { Child@ Held; Node() { Held = Child(); int Broken = 100 / Zero; } ~Node() { Destroyed += 100; } } "
+            "Node@ Root; void Set() { Root = Node(); }")));
+        const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const FString Failure = Fixture.Call("Set"); ASSERT_THAT(IsFalse(Failure.IsEmpty()));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+        asUINT RemainingGcObjects = MAX_uint32; Fixture.Engine.Ptr->GetGCStatistics(&RemainingGcObjects, nullptr, nullptr, nullptr, nullptr);
+        ASSERT_THAT(AreEqual(asUINT(0), RemainingGcObjects));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+    }
+    TEST_METHOD(FailedGcTrackedDerivedConstructorDestroysOnlyItsCompletedBase)
+    {
+        FReferenceGlobalFixture Fixture(FString(TEXT(
+            "int Destroyed; int Zero; class Base { ~Base() { Destroyed += 1; } } "
+            "class Node : Base { Node@ Child; Node() { int Broken = 100 / Zero; } ~Node() { Destroyed += 100; } } "
+            "Node@ Root; void Set() { Root = Node(); }")));
+        const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const FString Failure = Fixture.Call("Set"); ASSERT_THAT(IsFalse(Failure.IsEmpty()));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+        asUINT RemainingGcObjects = MAX_uint32; Fixture.Engine.Ptr->GetGCStatistics(&RemainingGcObjects, nullptr, nullptr, nullptr, nullptr);
+        ASSERT_THAT(AreEqual(asUINT(0), RemainingGcObjects));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+    }
     TEST_METHOD(ShutdownBreaksTheGlobalObjectSdkCycleAndSnapshotsRetainOnlyStorage)
     {
         FReferenceGlobalFixture Fixture; const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
