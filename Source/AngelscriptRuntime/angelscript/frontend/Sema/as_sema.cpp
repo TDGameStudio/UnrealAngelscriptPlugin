@@ -940,6 +940,44 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			Right = ConvertTo(Right, Target);
 			if (!Right) return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
 		}
+		else if (bEquality && (Left->GetExpressionQualType().IsHandle() || Right->GetExpressionQualType().IsHandle()
+			|| isa<asCNullPtrLiteral>(Left) || isa<asCNullPtrLiteral>(Right)
+			|| (isa<asCParenExpr>(Left) && !LeftType) || (isa<asCParenExpr>(Right) && !RightType)))
+		{
+			const auto Unwrap = [](asCExpr* Value)
+			{ while (auto* Paren = dyn_cast<asCParenExpr>(Value)) Value = Paren->GetSubExpr(); return Value; };
+			const auto IsObjectHandle = [&](asCExpr* Value)
+			{
+				const auto Type = Value->GetExpressionQualType();
+				return Type.IsHandle() && GetReferenceTypeRelation(Type, Type) == asEReferenceTypeRelation::Same;
+			};
+			const auto ValueType = [](asCQualType Type, bool bConst)
+			{
+				uint8 Flags = static_cast<uint8>(Type.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference);
+				if (bConst) Flags |= static_cast<uint8>(asETypeQualifiers::Const);
+				asCQualType Value; asCQualType::TryCreateRaw(Type.GetType(), Flags, Value); return Value;
+			};
+			const bool bLeftNull = isa<asCNullPtrLiteral>(Unwrap(Left));
+			const bool bRightNull = isa<asCNullPtrLiteral>(Unwrap(Right));
+			const bool bLeftHandle = IsObjectHandle(Left), bRightHandle = IsObjectHandle(Right);
+			if (bLeftNull && bRightNull) return ActOnBooleanLiteral(Operator == asEBinaryOperator::Equal, Range);
+			else if (bLeftHandle && bRightNull) Right = ConvertTo(Unwrap(Right), ValueType(Left->GetExpressionQualType(), false));
+			else if (bRightHandle && bLeftNull) Left = ConvertTo(Unwrap(Left), ValueType(Right->GetExpressionQualType(), false));
+			else if (bLeftHandle && bRightHandle)
+			{
+				const auto A = Left->GetExpressionQualType(), B = Right->GetExpressionQualType();
+				const bool bConst = A.IsConst() || B.IsConst();
+				if (!SameBodyType(LeftType, RightType))
+				{
+					if (GetReferenceTypeRelation(A, B) == asEReferenceTypeRelation::Upcast) Left = ConvertTo(Left, ValueType(B, bConst));
+					else if (GetReferenceTypeRelation(B, A) == asEReferenceTypeRelation::Upcast) Right = ConvertTo(Right, ValueType(A, bConst));
+					else return ActOnRecoveryExpression(Range, TEXT("invalid-binary-operand-types"));
+				}
+			}
+			else return ActOnRecoveryExpression(Range, TEXT("invalid-binary-operand-types"));
+			if (!Left || !Right) return ActOnRecoveryExpression(Range, TEXT("invalid-binary-operand-types"));
+			ResultType = Context.GetBuiltinType(asEPrimitiveType::Bool);
+		}
 		else if (bLogical || (bEquality && IsBoolBodyType(LeftType) && IsBoolBodyType(RightType)))
 		{
 			if (!CheckCondition(Left) || !CheckCondition(Right))

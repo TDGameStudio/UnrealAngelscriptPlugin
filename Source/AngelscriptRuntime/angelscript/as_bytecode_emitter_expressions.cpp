@@ -1270,7 +1270,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			Cmp[0].Immediate = static_cast<int64>(Left);
 			Cmp[1].Kind = asEByteCodeOperandKind::Local;
 			Cmp[1].Immediate = static_cast<int64>(Right);
-			if (Frame.Builder->Emit(CompareOpcode(PrimitiveOf(Binary->GetLeft())), MakeArrayView(Cmp, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+			const bool bReferenceIdentity = Binary->GetLeft()->GetExpressionQualType().IsHandle()
+				|| Binary->GetRight()->GetExpressionQualType().IsHandle()
+				|| isa<asCNullPtrLiteral>(Binary->GetLeft()) || isa<asCNullPtrLiteral>(Binary->GetRight());
+			const asEBCInstr Compare = bReferenceIdentity ? asBC_CmpPtr : CompareOpcode(PrimitiveOf(Binary->GetLeft()));
+			if (Frame.Builder->Emit(Compare, MakeArrayView(Cmp, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 			asEBCInstr Test = asBC_TZ;
 			switch (Binary->GetOperator())
 			{
