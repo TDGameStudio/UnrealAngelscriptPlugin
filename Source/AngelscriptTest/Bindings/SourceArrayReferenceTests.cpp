@@ -50,7 +50,7 @@ namespace
             Count = static_cast<int32*>(Storage);
             return Count && Engine.Ptr->InitializeScriptGlobals(Error) == asSUCCESS;
         }
-        FString Call(const char* Name)
+        FString Call(const char* Name, int32* ReturnValue = nullptr)
         {
             asCScriptFunction* Function = nullptr;
             for (auto* Candidate : Definitions->GetFunctions()) if (Candidate && Candidate->name == Name) Function = Candidate;
@@ -59,6 +59,7 @@ namespace
             const int Executed = Prepared >= 0 ? Context->Execute() : -999;
             Error = Executed == asEXECUTION_FINISHED ? FString() : FString::Printf(TEXT("%s prepare=%d execution=%d: %s"), UTF8_TO_TCHAR(Name), Prepared, Executed,
                 Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("no exception"));
+            if (Executed == asEXECUTION_FINISHED && ReturnValue) *ReturnValue = static_cast<int32>(Context->GetReturnDWord());
             Context->Release(); return Error;
         }
         void* PinRoot()
@@ -207,5 +208,84 @@ TEST_CLASS_WITH_FLAGS(SourceArrayReferences, "Angelscript.UnitTest.Bindings",
         Fixture.Collect(); ASSERT_THAT(AreEqual(11, *Fixture.Count));
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(11, *Fixture.Count));
     }
+    TEST_METHOD(InsertionAndRemovalRetainOnlyTheRemainingCountedElements)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { int Id; Node(int Value) { Id = Value; } ~Node() { Destroyed += 1; } }
+TArray<Node@> Values;
+void Build()
+{
+    Values.Add(Node(2)); Values.Add(Node(4));
+    Values.Insert(Node(3), 1); Values.Insert(Node(1)); Values.Insert(Node(5), Values.Num());
+}
+int Read() { int Result = 0; for (int Index = 0; Index < Values.Num(); ++Index) Result = Result * 10 + Values[Index].Id; return Result; }
+void RemoveMiddle() { Values.RemoveAt(2); }
+void RemoveFirst() { Values.RemoveAt(0); }
+void RemoveLast() { Values.RemoveAt(Values.Num() - 1); }
+void Clear() { Values.Empty(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const auto Call = [&](const char* Name)
+        { const FString Error = Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.IsEmpty(), *Error)); };
+        const auto State = [&](int32 Expected)
+        {
+            int32 Value = -1; const FString Error = Fixture.Call("Read", &Value);
+            ASSERT_THAT(IsTrue(Error.IsEmpty(), *Error)); ASSERT_THAT(AreEqual(Expected, Value));
+        };
+        Call("Build"); State(12345); Fixture.Collect(); ASSERT_THAT(AreEqual(0, *Fixture.Count));
+        Call("RemoveMiddle"); State(1245); Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.Count));
+        Call("RemoveFirst"); State(245); Fixture.Collect(); ASSERT_THAT(AreEqual(2, *Fixture.Count));
+        Call("RemoveLast"); State(24); Fixture.Collect(); ASSERT_THAT(AreEqual(3, *Fixture.Count));
+        Call("Clear"); Fixture.Collect(); ASSERT_THAT(AreEqual(5, *Fixture.Count));
+        Fixture.Collect(); Fixture.Shutdown(); ASSERT_THAT(AreEqual(5, *Fixture.Count));
+    }
+
+    TEST_METHOD(InvalidInsertionAndRemovalDoNotChangeStoredElements)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { int Id; Node(int Value) { Id = Value; } ~Node() { Destroyed += 1; } }
+TArray<Node@> Values;
+void Build() { Values.Add(Node(2)); Values.Add(Node(4)); }
+int Read() { return Values[0].Id * 10 + Values[1].Id; }
+void InsertNegative() { Values.Insert(Node(8), -1); }
+void InsertPastEnd() { Values.Insert(Node(8), Values.Num() + 1); }
+void RemoveNegative() { Values.RemoveAt(-1); }
+void RemovePastEnd() { Values.RemoveAt(Values.Num()); }
+void Recover() { Values.Insert(Node(3), 1); }
+void Clear() { Values.Empty(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const FString Built = Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(), *Built));
+        for (const char* Name : {"InsertNegative", "InsertPastEnd", "RemoveNegative", "RemovePastEnd"})
+        {
+            const FString Error = Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.Contains(TEXT("out of bounds")), *Error));
+            int32 Value = -1; const FString Read = Fixture.Call("Read", &Value);
+            ASSERT_THAT(IsTrue(Read.IsEmpty(), *Read)); ASSERT_THAT(AreEqual(24, Value));
+        }
+        Fixture.Collect(); ASSERT_THAT(AreEqual(2, *Fixture.Count));
+        const FString Recovered = Fixture.Call("Recover"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(), *Recovered));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(2, *Fixture.Count));
+        const FString Cleared = Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(), *Cleared));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(5, *Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(5, *Fixture.Count));
+    }
+
+    TEST_METHOD(DirectElementInsertionAliasIsRejectedBeforeStorageMoves)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(
+            "int Destroyed; TArray<int> Values; void Build() { Values.Add(1); Values.Add(2); } "
+            "void Alias() { Values.Insert(Values[1], 0); } int Read() { return Values.Num() * 100 + Values[0] * 10 + Values[1]; }"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const FString Built = Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(), *Built));
+        const FString Error = Fixture.Call("Alias"); ASSERT_THAT(IsTrue(Error.Contains(TEXT("same array")), *Error));
+        int32 Value = -1; const FString Read = Fixture.Call("Read", &Value);
+        ASSERT_THAT(IsTrue(Read.IsEmpty(), *Read)); ASSERT_THAT(AreEqual(212, Value));
+    }
+
 };
 #endif

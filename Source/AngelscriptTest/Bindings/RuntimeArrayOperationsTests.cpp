@@ -260,5 +260,34 @@ TEST_CLASS_WITH_FLAGS(ArrayOperations, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(AreEqual(FString::ChrN(128, TCHAR(0x5c3e)), Copy[0]));
         ASSERT_THAT(AreEqual(FString(TEXT("second")), Copy[1]));
     }
+    TEST_METHOD(InsertionCopiesNativeStringsAndRemovalPreservesShiftedValues)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeStringArrayMutation
+{
+    UPROPERTY() TArray<FString> Values;
+    UFUNCTION() void Mutate(const FString& Value) { Values.Insert(Value, 1); Values.RemoveAt(0); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayMutation")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FStrProperty>(Property->Inner)));
+        UFunction* Mutate = Class->FindFunctionByName(TEXT("Mutate")); ASSERT_THAT(IsNotNull(Mutate));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get()); Values = {TEXT("left"), TEXT("right")};
+        struct FInput { FString Value; } Input{TEXT("inserted-\u5C3E\u5DF4")};
+        Object->ProcessEvent(Mutate, &Input); Input.Value = TEXT("caller-changed-to-a-different-long-value");
+        ASSERT_THAT(AreEqual(2, Values.Num()));
+        ASSERT_THAT(AreEqual(FString(TEXT("inserted-\u5C3E\u5DF4")), Values[0]));
+        ASSERT_THAT(AreEqual(FString(TEXT("right")), Values[1]));
+        const TArray<FString> Detached = Values;
+        Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(FString(TEXT("inserted-\u5C3E\u5DF4")), Detached[0]));
+        ASSERT_THAT(AreEqual(FString(TEXT("right")), Detached[1]));
+    }
+
 };
 #endif

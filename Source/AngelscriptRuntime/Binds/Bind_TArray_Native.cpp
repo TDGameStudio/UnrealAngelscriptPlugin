@@ -141,6 +141,28 @@ namespace NativeArrayBinding
 			Constructed = 0;
 			return true;
 		}
+		bool Insert(asCScriptEngine& Engine, FScriptArray& Array, void* Source, int32 Index) const
+		{
+			if (Index < 0 || Index > Array.Num()) return Fail(Engine, "Array index out of bounds. Need to insert between 0 and ArraySize.");
+			const UPTRINT Begin = reinterpret_cast<UPTRINT>(Array.GetData());
+			const UPTRINT Address = reinterpret_cast<UPTRINT>(Source);
+			if (Address >= Begin && Address < Begin + SIZE_T(Array.Num()) * Size)
+				return Fail(Engine, "Cannot Insert an element from the same array by reference. Copy it to a temporary first.");
+			// Copy before moving storage. Transfer the completed native value into its new slot.
+			void* Preserved = FMemory::Malloc(Size, Alignment);
+			if (!Preserved) return Fail(Engine, "Could not allocate an array insertion value.");
+			ON_SCOPE_EXIT { FMemory::Free(Preserved); };
+			if (!CopyElement(Engine, Preserved, Source, false)) return false;
+			Array.Insert(Index, 1, Size, Alignment);
+			FMemory::Memcpy(At(Array, Index), Preserved, Size);
+			return true;
+		}
+		void RemoveAt(asCScriptEngine& Engine, FScriptArray& Array, int32 Index) const
+		{
+			if (!Array.IsValidIndex(Index)) { Fail(Engine, "Array index out of bounds."); return; }
+			DestroyElement(Engine, At(Array, Index));
+			Array.Remove(Index, 1, Size, Alignment);
+		}
 		bool Add(asCScriptEngine& Engine, FScriptArray& Array, void* Source) const
 		{
 			// A source element can point into this array; preserve it before growth relocates storage.
@@ -177,6 +199,8 @@ namespace NativeArrayBinding
 		if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject());
 	}
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
+	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
+	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Empty(asIScriptGeneric* Call)
 	{
 		const int32 ReservedSize = static_cast<int32>(Call->GetArgDWord(0));
@@ -246,6 +270,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
+		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -299,6 +325,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = ArrayReference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Value; Value.Name = "Value"; Value.Type = Operations->Element; Value.Type.MakeReadOnly(true); Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter InsertionOffset = Offset; InsertionOffset.DefaultArgument = "0";
+	const asSDefinitionParameter InsertionParameters[] = {Value, InsertionOffset};
 	asSDefinitionParameter Reserved; Reserved.Name = "ReservedSize"; Reserved.Type = Definitions.Primitive(ttInt); Reserved.DefaultArgument = "0";
 	asCDataType ElementReference = Operations->Element; ElementReference.MakeReference(true);
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
@@ -317,6 +345,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opAssign", EKind::Method, ArrayReference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)

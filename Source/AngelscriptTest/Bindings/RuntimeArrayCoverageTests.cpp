@@ -119,5 +119,172 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsNotNull(First)); ASSERT_THAT(IsNotNull(Second)); ASSERT_THAT(IsTrue(First != Second));
         ASSERT_THAT(AreEqual(Fixture.World, First->GetWorld())); ASSERT_THAT(AreEqual(Fixture.World, Second->GetWorld()));
     }
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayFind.
+    TEST_METHOD(TArrayFind)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-find") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayFindActor : AActor
+			{
+				UPROPERTY()
+				int FindIndex1;
+
+				UPROPERTY()
+				int FindIndex2;
+
+				UPROPERTY()
+				int FindIndex3;
+
+				UPROPERTY()
+				int NotFoundIndex;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TArray<int> Values;
+					Values.Add(100);
+					Values.Add(200);
+					Values.Add(300);
+					Values.Add(200);  // Duplicate
+					
+					FindIndex1 = Values.FindIndex(100);  // Should be 0
+					FindIndex2 = Values.FindIndex(200);  // Should be 1 (first occurrence)
+					FindIndex3 = Values.FindIndex(300);  // Should be 2
+					NotFoundIndex = Values.FindIndex(999);  // Should be -1
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("ArrayFind.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArrayFind_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayFindActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* First = FindFProperty<FIntProperty>(Class, TEXT("FindIndex1"));
+        const auto* Duplicate = FindFProperty<FIntProperty>(Class, TEXT("FindIndex2"));
+        const auto* Last = FindFProperty<FIntProperty>(Class, TEXT("FindIndex3"));
+        const auto* Missing = FindFProperty<FIntProperty>(Class, TEXT("NotFoundIndex"));
+        ASSERT_THAT(IsNotNull(First)); ASSERT_THAT(IsNotNull(Duplicate));
+        ASSERT_THAT(IsNotNull(Last)); ASSERT_THAT(IsNotNull(Missing));
+        ASSERT_THAT(AreEqual(0, First->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(1, Duplicate->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(2, Last->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(INDEX_NONE, Missing->GetPropertyValue_InContainer(Actor)));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayInsertAndRemoveAt.
+    TEST_METHOD(TArrayInsertAndRemoveAt)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-mutations") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayInsertActor : AActor
+			{
+				UPROPERTY()
+				TArray<int> Values;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Initial array: [10, 20, 30]
+					Values.Add(10);
+					Values.Add(20);
+					Values.Add(30);
+					
+					// Insert 15 at index 1: [10, 15, 20, 30]
+					Values.Insert(15, 1);
+					
+					// Insert 5 at index 0: [5, 10, 15, 20, 30]
+					Values.Insert(5, 0);
+					
+					// Insert 35 at end (index 5): [5, 10, 15, 20, 30, 35]
+					Values.Insert(35, 5);
+					
+					// RemoveAt index 2 (removes 15): [5, 10, 20, 30, 35]
+					Values.RemoveAt(2);
+					
+					// RemoveAt index 0 (removes 5): [10, 20, 30, 35]
+					Values.RemoveAt(0);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayInsertAndRemoveAt.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArrayMutation_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayInsertActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FIntProperty>(Property->Inner)));
+        const auto& Values = *Property->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(4, Values.Num()));
+        ASSERT_THAT(AreEqual(10, Values[0])); ASSERT_THAT(AreEqual(20, Values[1]));
+        ASSERT_THAT(AreEqual(30, Values[2])); ASSERT_THAT(AreEqual(35, Values[3]));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayFVector.
+    TEST_METHOD(TArrayFVector)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-mutations") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayVectorActor : AActor
+			{
+				UPROPERTY()
+				TArray<FVector> VectorArray;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					VectorArray.Add(FVector(1, 0, 0));
+					VectorArray.Add(FVector(0, 1, 0));
+					VectorArray.Add(FVector(0, 0, 1));
+					
+					// Insert at index 1
+					VectorArray.Insert(FVector(0.5, 0.5, 0), 1);
+					
+					// Remove last element
+					VectorArray.RemoveAt(VectorArray.Num() - 1);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayFVector.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArrayMutation_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayVectorActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("VectorArray")); ASSERT_THAT(IsNotNull(Property));
+        const auto* Element = CastField<FStructProperty>(Property->Inner); ASSERT_THAT(IsNotNull(Element));
+        ASSERT_THAT(IsTrue(Element->Struct == TBaseStructure<FVector>::Get()));
+        const auto& Values = *Property->ContainerPtrToValuePtr<TArray<FVector>>(Actor);
+        ASSERT_THAT(AreEqual(3, Values.Num()));
+        ASSERT_THAT(IsTrue(Values[0] == FVector(1.0, 0.0, 0.0)));
+        ASSERT_THAT(IsTrue(Values[1] == FVector(0.5, 0.5, 0.0)));
+        ASSERT_THAT(IsTrue(Values[2] == FVector(0.0, 1.0, 0.0)));
+    }
+
 };
 #endif

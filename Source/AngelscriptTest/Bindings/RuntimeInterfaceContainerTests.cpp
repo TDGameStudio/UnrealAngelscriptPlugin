@@ -387,5 +387,54 @@ class URuntimeInterfaceArrayAliases
         }
     }
 
+    TEST_METHOD(InsertionAndRemovalPreserveCompleteInterfaceValuesAndGcOwnership)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayMutation
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Insert(UObject Source, int Index) { Items.Insert(Cast<URuntimeQueryInterface>(Source), Index); }
+    UFUNCTION() void Remove(int Index) { Items.RemoveAt(Index); }
+    UFUNCTION() void Clear() { Items.Empty(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayMutation")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FInterfaceProperty>(Property->Inner)));
+        UFunction* Insert = Class->FindFunctionByName(TEXT("Insert"));
+        UFunction* Remove = Class->FindFunctionByName(TEXT("Remove")); UFunction* Clear = Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Insert)); ASSERT_THAT(IsNotNull(Remove)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Third(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()), WeakSecond(Second.Get()), WeakThird(Third.Get());
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Values = {MakeRuntimeQueryInterface(First.Get()), MakeRuntimeQueryInterface(Second.Get())};
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear, nullptr); };
+        const auto Check = [&](const TArray<UObject*>& Expected)
+        {
+            ASSERT_THAT(AreEqual(Expected.Num(), Values.Num()));
+            for (int32 Index = 0; Index < Expected.Num(); ++Index)
+            {
+                ASSERT_THAT(AreEqual(Expected[Index], Values[Index].GetObject()));
+                ASSERT_THAT(AreEqual(Expected[Index] ? Expected[Index]->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()) : nullptr,
+                    static_cast<void*>(Values[Index].GetInterface())));
+            }
+        };
+        struct FInsert { UObject* Source; int32 Index; } Input{Third.Get(), 1};
+        Holder->ProcessEvent(Insert, &Input); Check({First.Get(), Third.Get(), Second.Get()});
+        struct FRemove { int32 Index; } Erase{0};
+        Holder->ProcessEvent(Remove, &Erase); Check({Third.Get(), Second.Get()});
+        Input = {nullptr, 0}; Holder->ProcessEvent(Insert, &Input); Check({nullptr, Third.Get(), Second.Get()});
+        Erase.Index = 2; Holder->ProcessEvent(Remove, &Erase); Check({nullptr, Third.Get()});
+        First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+        Third.Reset(); CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(WeakThird.IsValid()));
+        Holder->ProcessEvent(Clear, nullptr); CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(WeakThird.IsValid()));
+    }
+
 };
 #endif
