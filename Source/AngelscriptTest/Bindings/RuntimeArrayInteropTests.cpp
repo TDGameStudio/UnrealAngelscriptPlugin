@@ -88,9 +88,22 @@ TEST_CLASS_WITH_FLAGS(ArrayInterop, "Angelscript.UnitTest.Runtime",
 		AS_NAMESPACE_QUALIFIER asSCallArgumentFact Fact; Fact.Value = Value; Request.Arguments.Add(Fact);
 		const auto Result = Session.GetSema().AssessCall(Request);
 		ASSERT_THAT(AreEqual(Candidates.Num(), Result.Candidates.Num()));
-		int32 Viable = 0;
-		for (const auto& Candidate : Result.Candidates) if (Candidate.bViable) ++Viable;
-		ASSERT_THAT(AreEqual(1, Viable));
+		// Numeric input conversions can admit other array specializations. The
+		// integer binding must remain the unique exact match and win selection.
+		int32 ExactMatches = 0;
+		for (const auto& Candidate : Result.Candidates)
+		{
+			if (!Candidate.bViable) continue;
+			ASSERT_THAT(IsNotNull(Candidate.HostCallable.Function));
+			ASSERT_THAT(AreEqual(1u, Candidate.HostCallable.Function->GetParamCount()));
+			if (Candidate.HostCallable.Function->parameterTypes[0].GetTokenType() == ttInt)
+			{ ++ExactMatches; ASSERT_THAT(AreEqual(0, Candidate.Score)); }
+			else ASSERT_THAT(IsTrue(Candidate.Score > 0));
+		}
+		ASSERT_THAT(AreEqual(1, ExactMatches));
+		ASSERT_THAT(IsFalse(Result.bAmbiguous));
+		ASSERT_THAT(IsNotNull(Result.Selected()));
+		ASSERT_THAT(AreEqual(0, Result.Selected()->Score));
 		ASSERT_THAT(IsNotNull(Result.SelectedHost()));
 		const asCScriptFunction* Selected = Result.SelectedHost()->Function; ASSERT_THAT(IsNotNull(Selected));
 		ASSERT_THAT(AreEqual(1u, Selected->GetParamCount())); ASSERT_THAT(AreEqual(ttInt, Selected->parameterTypes[0].GetTokenType()));

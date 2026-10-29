@@ -453,7 +453,9 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			const bool bNull = asCallAssessment::IsNull(Fact) && Formal.IsHandle() && Flags != asTM_OUTREF && Flags != asTM_INOUTREF;
 			const bool bObjectBinding = Flags != asTM_OUTREF && Flags != asTM_INOUTREF
 				&& IsObjectHandleBinding(Actual, asCallAssessment::ValueType(Formal));
-			if ((!bSame && !bUpcast && !bNull && !bObjectBinding) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
+			const bool bNumeric = Flags != asTM_OUTREF && Flags != asTM_INOUTREF && Actual.IsValid() && Formal.IsValid()
+				&& !Actual.IsHandle() && !Formal.IsHandle() && asCallAssessment::Numeric(Actual.GetType()) && asCallAssessment::Numeric(Formal.GetType());
+			if ((!bSame && !bUpcast && !bNull && !bObjectBinding && !bNumeric) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
 			{ asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument); return Out; }
 			Score += bSame ? 0 : 1;
 			continue;
@@ -482,6 +484,14 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 			++Score;
 			continue;
 		}
+
+		const asCQualType NumericFormal = asCallAssessment::QualTypeFromHost(Context, Function->parameterTypes[ParameterIndex]);
+		const asCQualType NumericActual = asCallAssessment::ActualType(Fact);
+		if (Flags != asTM_OUTREF && Flags != asTM_INOUTREF && NumericActual.IsValid() && NumericFormal.IsValid()
+			&& !NumericActual.IsHandle() && !NumericFormal.IsHandle()
+			&& !asCallAssessment::SameType(NumericActual.GetType(), NumericFormal.GetType())
+			&& asCallAssessment::Numeric(NumericActual.GetType()) && asCallAssessment::Numeric(NumericFormal.GetType()))
+		{ ++Score; continue; }
 
 		bool bMatches = false;
 		if (Fact.Value)

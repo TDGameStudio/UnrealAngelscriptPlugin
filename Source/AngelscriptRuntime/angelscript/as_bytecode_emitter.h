@@ -15,7 +15,9 @@ class asCDefinitions;
 struct asSByteCodeEmissionOptions
 {
 	asUINT PointerByteSize = sizeof(void*);
-	asUINT MaxFrameDWords = 64;
+	// Local operands are signed 16-bit offsets; allocate only the measured frame.
+	// Callers can still impose a smaller frame budget for bounded compilation.
+	asUINT MaxFrameDWords = MAX_int16;
 	asUINT MaxInstructions = 65535;
 	asUINT MaxStrings = 4096;
 	asUINT MaxFunctions = 4096;

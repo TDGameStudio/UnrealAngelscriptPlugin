@@ -218,6 +218,72 @@ TEST_CLASS_WITH_FLAGS(
 		ASSERT_THAT(IsNotNull(Callee));
 		ASSERT_THAT(IsTrue(Callee->GetExternalFunction() == Narrow));
 	}
+
+	TEST_METHOD(HostNumericInputsPreserveReferenceRulesAndExactOverloads)
+	{
+		FSessionRun Run({{TEXT("NumericAssessment.as"), TEXT("void F(int Value) {}")}});
+		ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
+		auto& Context = Run.Session->GetASTContext();
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		const AS_NAMESPACE_QUALIFIER asCQualType Int = Run.Function(TEXT("F"))->GetParameters()[0]->GetResolvedQualType();
+		AS_NAMESPACE_QUALIFIER asCQualType Bool;
+		ASSERT_THAT(IsTrue(AS_NAMESPACE_QUALIFIER asCQualType::TryCreate(Context.GetBuiltinType(AS_NAMESPACE_QUALIFIER asEPrimitiveType::Bool), AS_NAMESPACE_QUALIFIER asETypeQualifiers::None, Bool)));
+		AS_NAMESPACE_QUALIFIER asSStableKey IntKey;
+		ASSERT_THAT(IsTrue(Context.GetTypeContext()->InternPrimitiveTypeUse(AS_NAMESPACE_QUALIFIER asEPrimitiveType::Int32, IntKey) == AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded));
+		const auto Make = [&](const TCHAR* Name, AS_NAMESPACE_QUALIFIER asEPrimitiveType Primitive, AS_NAMESPACE_QUALIFIER asEParameterPassingMode Mode)
+		{
+			AS_NAMESPACE_QUALIFIER asSExternalCallable Callable;
+			AS_NAMESPACE_QUALIFIER asETypeQualifiers Qualifiers = AS_NAMESPACE_QUALIFIER asETypeQualifiers::None;
+			AS_NAMESPACE_QUALIFIER asSStableTypeUseDescriptor Parameter;
+			Parameter.Kind = AS_NAMESPACE_QUALIFIER asETypeUseKind::Primitive; Parameter.Primitive = Primitive;
+			if (Mode != AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value)
+			{ Parameter.Qualifiers = AS_NAMESPACE_QUALIFIER asETypeUseQualifiers::Reference; Qualifiers = AS_NAMESPACE_QUALIFIER asETypeQualifiers::Reference; }
+			if (Mode == AS_NAMESPACE_QUALIFIER asEParameterPassingMode::In)
+			{ Parameter.Qualifiers = Parameter.Qualifiers | AS_NAMESPACE_QUALIFIER asETypeUseQualifiers::Const; Qualifiers = Qualifiers | AS_NAMESPACE_QUALIFIER asETypeQualifiers::Const; }
+			AS_NAMESPACE_QUALIFIER asSStableKey ParameterKey;
+			if (Registry.InternTypeUse(Parameter, ParameterKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return Callable;
+			AS_NAMESPACE_QUALIFIER asSFunctionIdentityDescriptor Identity;
+			Identity.StableScope = TEXT("native-numeric-assessment"); Identity.Name = Name;
+			Identity.Kind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global; Identity.ReturnType = IntKey;
+			Identity.Parameters.Add({ParameterKey, Mode});
+			if (Registry.InternFunction(Identity, Callable.Key) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return Callable;
+			AS_NAMESPACE_QUALIFIER asSStableTypeUseDescriptor Signature;
+			Signature.Kind = AS_NAMESPACE_QUALIFIER asETypeUseKind::Callable; Signature.ReturnType = IntKey; Signature.Parameters = Identity.Parameters;
+			AS_NAMESPACE_QUALIFIER asSStableKey SignatureKey;
+			AS_NAMESPACE_QUALIFIER asCQualType Formal;
+			if (Registry.InternTypeUse(Signature, SignatureKey) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded
+				|| !AS_NAMESPACE_QUALIFIER asCQualType::TryCreate(Context.GetBuiltinType(Primitive), Qualifiers, Formal)) return Callable;
+			Callable.Signature = Context.GetFunctionType(Int, {Formal}, SignatureKey, {Mode});
+			Callable.ParameterNames.Add(TEXT("Value")); Callable.QualifiedName = Name;
+			return Callable;
+		};
+		for (const auto Mode : {AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value, AS_NAMESPACE_QUALIFIER asEParameterPassingMode::In,
+			AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Out, AS_NAMESPACE_QUALIFIER asEParameterPassingMode::InOut})
+		{
+			const auto Callable = Make(TEXT("Convert"), AS_NAMESPACE_QUALIFIER asEPrimitiveType::Float64, Mode);
+			ASSERT_THAT(IsNotNull(Callable.Signature)); ASSERT_THAT(IsFalse(Callable.Key.IsZero()));
+			AS_NAMESPACE_QUALIFIER asSCallAssessmentRequest Request; Request.Mode = AS_NAMESPACE_QUALIFIER asECallAssessmentMode::Complete;
+			Request.HostCandidates.Add(Callable);
+			auto Fact = IntFact(FString(), Int); Fact.ValueCategory = AS_NAMESPACE_QUALIFIER asEValueCategory::LValue;
+			Request.Arguments.Add(Fact);
+			const auto Result = Run.Session->GetSema().AssessCall(Request);
+			ASSERT_THAT(AreEqual(1, Result.Candidates.Num()));
+			ASSERT_THAT(AreEqual(Mode == AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value || Mode == AS_NAMESPACE_QUALIFIER asEParameterPassingMode::In, Result.Candidates[0].bViable));
+			Request.Arguments[0].QualType = Bool;
+			ASSERT_THAT(IsFalse(Run.Session->GetSema().AssessCall(Request).Candidates[0].bViable));
+		}
+		AS_NAMESPACE_QUALIFIER asSCallAssessmentRequest Request; Request.Mode = AS_NAMESPACE_QUALIFIER asECallAssessmentMode::Complete;
+		Request.HostCandidates.Add(Make(TEXT("Pick"), AS_NAMESPACE_QUALIFIER asEPrimitiveType::Float64, AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value));
+		Request.HostCandidates.Add(Make(TEXT("Pick"), AS_NAMESPACE_QUALIFIER asEPrimitiveType::Int32, AS_NAMESPACE_QUALIFIER asEParameterPassingMode::Value));
+		for (const auto& Callable : Request.HostCandidates)
+		{ ASSERT_THAT(IsNotNull(Callable.Signature)); ASSERT_THAT(IsFalse(Callable.Key.IsZero())); }
+		Request.Arguments.Add(IntFact(FString(), Int));
+		const auto Result = Run.Session->GetSema().AssessCall(Request);
+		ASSERT_THAT(AreEqual(2, Result.Candidates.Num()));
+		ASSERT_THAT(IsTrue(Result.Candidates[0].bViable)); ASSERT_THAT(IsTrue(Result.Candidates[1].bViable));
+		ASSERT_THAT(AreEqual(1, Result.SelectedIndex)); ASSERT_THAT(IsFalse(Result.bAmbiguous));
+	}
+
 };
 
 #endif

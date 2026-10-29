@@ -25,6 +25,7 @@ namespace NativeArrayBinding
 		uint32 Alignment = 1;
 		bool bHandle = false;
 		const asSNativeReferenceStorage* NativeReference = nullptr;
+		asCScriptFunction* EqualsFunction = nullptr;
 
 		void* At(FScriptArray& Array, int32 Index) const { return static_cast<uint8*>(Array.GetData()) + SIZE_T(Index) * Size; }
 		bool Failed(asCScriptEngine& Engine) const
@@ -53,6 +54,42 @@ namespace NativeArrayBinding
 		{
 			return NativeReference ? NativeReference->Read(Address, Object) : *static_cast<void**>(Address);
 		}
+		bool Equal(asCScriptEngine& Engine, void* ElementAddress, void* Value) const
+		{
+			// Array storage can use a native interface pair; the input is a VM handle cell.
+			if (bHandle) return ReadHandle(ElementAddress) == *static_cast<void**>(Value);
+			if (Object)
+			{
+				// Match the retained query contract: a non-comparable value has no match.
+				if (!EqualsFunction) return false;
+				asIScriptContext* Outer = asGetActiveContext();
+				asIScriptContext* Context = Engine.CreateContext();
+				if (!Context) return Fail(Engine, "Could not create array equality context.");
+				int Result = Context->Prepare(EqualsFunction);
+				if (Result >= 0) Result = Context->SetObject(ElementAddress);
+				if (Result >= 0) Result = Context->SetArgAddress(0, Value);
+				if (Result >= 0) Result = Context->Execute();
+				const bool bEqual = Result == asEXECUTION_FINISHED && Context->GetReturnByte() != 0;
+				const FString Error = Result == asEXECUTION_FINISHED ? FString() : FString::Printf(TEXT("Array equality failed: %s"),
+					Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("could not prepare or execute"));
+				Context->Release();
+				if (!Error.IsEmpty() && Outer && Outer->GetEngine() == &Engine) Outer->SetException(TCHAR_TO_UTF8(*Error));
+				return bEqual;
+			}
+			if (Element.GetTokenType() == ttFloat32) return *static_cast<const float*>(ElementAddress) == *static_cast<const float*>(Value);
+			if (Element.GetTokenType() == ttFloat64) return *static_cast<const double*>(ElementAddress) == *static_cast<const double*>(Value);
+			return FMemory::Memcmp(ElementAddress, Value, Size) == 0;
+		}
+		int32 FindIndex(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			for (int32 Index = 0; Index < Array.Num(); ++Index)
+			{
+				if (Equal(Engine, At(Array, Index), Value)) return Index;
+				if (Failed(Engine)) return INDEX_NONE;
+			}
+			return INDEX_NONE;
+		}
+
 		bool CopyElement(asCScriptEngine& Engine, void* Destination, void* Source, bool bNativeSource = true) const
 		{
 			if (bHandle)
@@ -166,6 +203,8 @@ namespace NativeArrayBinding
 		Self(Call).Empty(0, Ops(Call).Size, Ops(Call).Alignment);
 	}
 	void Num(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).Num()); }
+	void FindIndex(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).FindIndex(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
+	void Contains(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).FindIndex(Engine(Call), Self(Call), Call->GetArgAddress(0)) != INDEX_NONE); }
 	void Index(asIScriptGeneric* Call)
 	{
 		const int32 Offset = static_cast<int32>(Call->GetArgDWord(0));
@@ -185,10 +224,11 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 	{
 		asCQualType Result; asCQualType::TryCreate(Type.GetType(), Type.GetQualifiers() | Flags, Result); return Result;
 	};
-	asCQualType Array, Void, Int;
+	asCQualType Array, Void, Int, Bool;
 	asCQualType::TryCreate(const_cast<asCGenericType*>(&Generic), asETypeQualifiers::None, Array);
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void), asETypeQualifiers::None, Void);
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Int32), asETypeQualifiers::None, Int);
+	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Bool), asETypeQualifiers::None, Bool);
 	const auto Ref = asETypeQualifiers::Reference; const auto ConstRef = Ref | asETypeQualifiers::Const;
 	const auto Element = Generic.GetArguments()[0];
 	const auto AddDeclaration = [&](const char* Name, asEFunctionIdentityKind Kind, asCQualType Return,
@@ -208,6 +248,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
+		&& AddDeclaration("Contains", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, ConstRef), {Int}, {TEXT("Index")}, {Mode::Value}, true);
 }
@@ -241,6 +283,16 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	if (Operations->Size <= 0 || Operations->Element.IsReference() || Operations->Element.IsReadOnly()
 		|| (Operations->Element.GetTypeInfo() && !Operations->Object)
 		|| (Operations->Object && !Operations->bHandle && !(Operations->Object->flags & asOBJ_POD) && !Operations->Constructor(1))) return false;
+	if (Operations->Object && !Operations->bHandle)
+	{
+		for (asUINT Index = 0; Index < Operations->Object->metadataMethods.GetLength(); ++Index)
+		{
+			asCScriptFunction* Method = Operations->Object->metadataMethods[Index];
+			if (Method && Method->IsReadOnly() && Method->name == "opEquals" && Method->GetParamCount() == 1
+				&& Method->parameterTypes[0].GetTypeInfo() == Operations->Object && Method->returnType.GetTokenType() == ttBool)
+			{ Operations->EqualsFunction = Method; break; }
+		}
+	}
 	if (Definitions.RetainNativeResource(Operations) != asEDefinitionResult::Succeeded) return false;
 	asCDataType Array = asCDataType::CreateType(&Instance, false);
 	asCDataType ArrayReference = Array; ArrayReference.MakeReference(true);
@@ -267,6 +319,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Contains", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), true, &Contains)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ElementReference, MakeArrayView(&Offset, 1), false, &Index)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ConstElementReference, MakeArrayView(&Offset, 1), true, &Index);
 }

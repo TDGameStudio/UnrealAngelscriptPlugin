@@ -299,6 +299,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector& opAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector&, FVector, operator=, (const FVector&)));
 
 		FVector_.Method("FVector opAdd(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator+, (const FVector&) const));
+		FVector_.Method("bool opEquals(const FVector& Other) const", METHODPR_TRIVIAL(bool, FVector, operator==, (const FVector&) const));
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
 			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
 			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector); }
@@ -324,7 +325,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("float64& opIndex(int32 Index)", METHODPR_TRIVIAL(double&, FVector, operator[], (int32)));
 		FVector_.Method("float64 opIndex(int32 Index) const", METHODPR_TRIVIAL(double, FVector, operator[], (int32) const));
 
-		FVector_.Method("bool opEquals(const FVector& Other) const", METHODPR_TRIVIAL(bool, FVector, operator==, (const FVector&) const));
 		FVector_.Method("bool Equals(const FVector& Other, float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FVector, Equals));
 
 
