@@ -1058,6 +1058,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		asSByteCodeOperand Neg;
 		Neg.Kind = asEByteCodeOperandKind::Local;
 		Neg.Immediate = static_cast<int64>(OutLocal);
+		if (Unary->GetOperator() == asEUnaryOperator::LogicalNot)
+		{
+			return Primitive == asEPrimitiveType::Bool
+				&& Frame.Builder->Emit(asBC_NOT, MakeArrayView(&Neg, 1)) == asEByteCodeImageStatus::Succeeded;
+		}
 		if (Unary->GetOperator() == asEUnaryOperator::Minus)
 		{
 			return Frame.Builder->Emit(NegOpcode(Primitive), MakeArrayView(&Neg, 1)) == asEByteCodeImageStatus::Succeeded;

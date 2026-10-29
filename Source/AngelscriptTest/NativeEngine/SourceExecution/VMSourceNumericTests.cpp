@@ -556,6 +556,30 @@ public:
 		Context->Release();
 		Snapshot->Release();
 	}
+	TEST_METHOD(LogicalNotAndDoubleNegationExecuteForBothBooleanValues)
+	{
+		FSourceExecutionInput Input(TEXT("bool Flip(bool Value) { return !Value; } bool Twice(bool Value) { return !!Value; }"));
+		asCBuilder Builder(Input.Sources, Input.Options);
+		ASSERT_THAT(IsTrue(Builder.RunThrough(), DescribeBuilderFailure(Builder)));
+		FSessionEmission Emitted = EmitFromSession(Builder);
+		ASSERT_THAT(AreEqual(asEByteCodeEmissionStatus::Succeeded, Emitted.EmissionStatus));
+		asCScriptFunction* Flip = FindSourceFunction(Builder, "Flip");
+		asCScriptFunction* DoubleNot = FindSourceFunction(Builder, "Twice");
+		ASSERT_THAT(IsNotNull(Flip)); ASSERT_THAT(IsNotNull(DoubleNot));
+		FNativeEngineOwner Engine;
+		ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, Builder)));
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded, asLinkByteCodeImage(*Engine.Ptr, *Emitted.Image, Snapshot)));
+		asIScriptContext* Context = Engine.Ptr->CreateContext();
+		for (bool Twice : {false, true}) for (asBYTE Value : {asBYTE(0), asBYTE(1)})
+		{
+			ASSERT_THAT(AreEqual(0, Context->Prepare(Twice ? DoubleNot : Flip)));
+			ASSERT_THAT(AreEqual(0, Context->SetArgByte(0, Value)));
+			ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
+			ASSERT_THAT(AreEqual(Twice ? Value : asBYTE(!Value), Context->GetReturnByte()));
+		}
+		Context->Release(); Snapshot->Release();
+	}
 };
 
 #endif

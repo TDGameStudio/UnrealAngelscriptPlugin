@@ -2489,64 +2489,43 @@ FString FAngelscriptPreprocessor::ExtractReturnType(FChunk& Chunk, FMacro& Macro
 
 void FAngelscriptPreprocessor::GenerateBlueprintEventWrapper(FFile& File, FChunk& Chunk, FMacro& Macro, TSharedPtr<FAngelscriptFunctionDesc> FunctionDesc)
 {
-	TArray<FString> ArgumentNames;
-	TArray<FString> ArgumentTypes;
-	bool bConstMethod = false;
-	bool bPropertyMethod = false;
-	FString Arguments = ExtractArgumentList(Chunk, Macro, ArgumentNames, ArgumentTypes, bConstMethod, bPropertyMethod);
+    TArray<FString> ArgumentNames;
+    TArray<FString> ArgumentTypes;
+    bool bConstMethod = false;
+    bool bPropertyMethod = false;
+    const FString Arguments = ExtractArgumentList(Chunk, Macro, ArgumentNames, ArgumentTypes, bConstMethod, bPropertyMethod);
+    FString AccessSpecifier;
+    bool bReturnIsConst = false;
+    const FString ReturnType = ExtractReturnType(Chunk, Macro, bReturnIsConst, AccessSpecifier);
+    FString ReturnTypeWithVisibility = bReturnIsConst ? TEXT("const ") + ReturnType : ReturnType;
+    if (!AccessSpecifier.IsEmpty()) ReturnTypeWithVisibility = AccessSpecifier + TEXT(" ") + ReturnTypeWithVisibility;
+    const bool bHaveReturn = ReturnType != TEXT("void");
+    check(!FunctionDesc->bIsStatic);
 
-	FString AccessSpecifier;
-	bool bReturnIsConst = false;
-	FString ReturnType = ExtractReturnType(Chunk, Macro, bReturnIsConst, AccessSpecifier);
-
-	// Remove any visibility specifiers we may have in front of the return type
-	FString ReturnTypeWithVisibility = ReturnType;
-	if (bReturnIsConst)
-		ReturnTypeWithVisibility = TEXT("const ") + ReturnTypeWithVisibility;
-	if (!AccessSpecifier.IsEmpty())
-		ReturnTypeWithVisibility = AccessSpecifier + TEXT(" ") + ReturnTypeWithVisibility;
-
-	bool bHaveReturn = ReturnType != TEXT("void");
-	check(!FunctionDesc->bIsStatic);
-
-	// Generate the actual function code for the wrapper
-	FString Code;
-	Code += FString::Printf(TEXT("%s %s(%s) %sfinal%s {"),
-		*ReturnTypeWithVisibility, *FunctionDesc->FunctionName, *Arguments,
-		bConstMethod ? TEXT("const ") : TEXT(""),
-		bPropertyMethod ? TEXT(" property") : TEXT(""));
-
-	for (int32 ArgIndex = 0, ArgCount = ArgumentNames.Num(); ArgIndex < ArgCount; ++ArgIndex)
-	{
-		const FString& Arg = ArgumentNames[ArgIndex];
-		const bool bIsRefArgument = ArgumentTypes[ArgIndex].Contains(TEXT("&"));
-		if (bIsRefArgument)
-		{
-			Code += FString::Printf(TEXT(" __Evt_PushArgumentRef%s(%s);"),
-				*GetPushArgumentSuffix(ArgumentTypes[ArgIndex]),
-				*Arg);
-			continue;
-		}
-
-		Code += FString::Printf(TEXT(" __Evt_PushArgument%s(%s);"),
-			*GetPushArgumentSuffix(ArgumentTypes[ArgIndex]),
-			*Arg);
-	}
-
-	if (bHaveReturn)
-	{
-		Code += FString::Printf(TEXT(" %s __ReturnValue%s; __Evt_PushArgumentRef%s(__ReturnValue);"),
-			*ReturnType, *GetReturnInit(ReturnType, bScriptFloatIsFloat64), *GetPushArgumentSuffix(ReturnType));
-	}
-
-	Code += FString::Printf(TEXT(" __Evt_Execute(this, %s);"), *GenerateStaticName(File, FunctionDesc->FunctionName));
-
-	if (bHaveReturn)
-		Code += TEXT(" return __ReturnValue;");
-	Code += TEXT("}");
-
-	// Replace the macro in the chunk with the code
-	ReplaceInChunk(Chunk, Macro.MacroStartPos, Macro.MacroEndPos, Code);
+    FString Code = FString::Printf(TEXT("%s %s(%s) %sfinal%s {"), *ReturnTypeWithVisibility,
+        *FunctionDesc->FunctionName, *Arguments, bConstMethod ? TEXT("const ") : TEXT(""),
+        bPropertyMethod ? TEXT(" property") : TEXT(""));
+    if (bHaveReturn)
+        Code += FString::Printf(TEXT(" %s __ReturnValue%s;"), *ReturnType, *GetReturnInit(ReturnType, bScriptFloatIsFloat64));
+    TArray<FString> CallArguments = ArgumentNames;
+    for (int32 Index = 0; Index < ArgumentTypes.Num(); ++Index)
+    {
+        FString Type = ArgumentTypes[Index].TrimStartAndEnd();
+        if (!Type.RemoveFromStart(TEXT("const "))) continue;
+        int32 Reference = INDEX_NONE;
+        if (Type.FindChar(TEXT('&'), Reference)) Type.LeftInline(Reference);
+        Type.TrimStartAndEndInline();
+        CallArguments[Index] = FString::Printf(TEXT("__EventArgument%d"), Index);
+        Code += FString::Printf(TEXT(" %s %s = %s;"), *Type, *CallArguments[Index], *ArgumentNames[Index]);
+    }
+    Code += FString::Printf(TEXT(" __AS_InvokeBlueprintEvent%s(this, %s"),
+        bHaveReturn ? TEXT("Return") : TEXT(""), *GenerateStaticName(File, FunctionDesc->FunctionName));
+    for (const FString& Argument : CallArguments) Code += TEXT(", ") + Argument;
+    if (bHaveReturn) Code += TEXT(", __ReturnValue");
+    Code += TEXT(");");
+    if (bHaveReturn) Code += TEXT(" return __ReturnValue;");
+    Code += TEXT("}");
+    ReplaceInChunk(Chunk, Macro.MacroStartPos, Macro.MacroEndPos, Code);
 }
 
 FString FAngelscriptPreprocessor::MakeIdentifier(const FString& Str)
