@@ -24,6 +24,7 @@ namespace NativeArrayBinding
 		int32 Size = 0;
 		uint32 Alignment = 1;
 		bool bHandle = false;
+		const asSNativeReferenceStorage* NativeReference = nullptr;
 
 		void* At(FScriptArray& Array, int32 Index) const { return static_cast<uint8*>(Array.GetData()) + SIZE_T(Index) * Size; }
 		bool Failed(asCScriptEngine& Engine) const
@@ -48,12 +49,22 @@ namespace NativeArrayBinding
 			}
 			return nullptr;
 		}
-		bool CopyElement(asCScriptEngine& Engine, void* Destination, void* Source) const
+		void* ReadHandle(void* Address) const
+		{
+			return NativeReference ? NativeReference->Read(Address, Object) : *static_cast<void**>(Address);
+		}
+		bool CopyElement(asCScriptEngine& Engine, void* Destination, void* Source, bool bNativeSource = true) const
 		{
 			if (bHandle)
 			{
-				*static_cast<void**>(Destination) = *static_cast<void**>(Source);
-				Engine.AddRefScriptObject(*static_cast<void**>(Destination), Object);
+				void* Value = bNativeSource ? ReadHandle(Source) : *static_cast<void**>(Source);
+				if (NativeReference)
+				{
+					FMemory::Memzero(Destination, Size);
+					NativeReference->Write(Destination, Value, Object);
+				}
+				else *static_cast<void**>(Destination) = Value;
+				Engine.AddRefScriptObject(Value, Object);
 				return true;
 			}
 			if (!Object || (Object->flags & asOBJ_POD)) { FMemory::Memcpy(Destination, Source, Size); return true; }
@@ -69,7 +80,7 @@ namespace NativeArrayBinding
 		}
 		void DestroyElement(asCScriptEngine& Engine, void* Address) const
 		{
-			if (bHandle) Engine.ReleaseScriptObject(*static_cast<void**>(Address), Object);
+			if (bHandle) Engine.ReleaseScriptObject(ReadHandle(Address), Object);
 			else if (Object) asVmInvokeDestruct(Address, Object, &Engine);
 		}
 		void DestroyElements(asCScriptEngine& Engine, FScriptArray& Array) const
@@ -97,6 +108,7 @@ namespace NativeArrayBinding
 		{
 			// A source element can point into this array; preserve it before growth relocates storage.
 			void* Preserved = nullptr;
+			bool bNativeSource = false;
 			const UPTRINT Begin = reinterpret_cast<UPTRINT>(Array.GetData());
 			const UPTRINT Address = reinterpret_cast<UPTRINT>(Source);
 			if (Address >= Begin && Address < Begin + SIZE_T(Array.Num()) * Size)
@@ -104,10 +116,11 @@ namespace NativeArrayBinding
 				Preserved = FMemory::Malloc(Size, Alignment);
 				if (!Preserved || !CopyElement(Engine, Preserved, Source)) { FMemory::Free(Preserved); return false; }
 				Source = Preserved;
+				bNativeSource = true;
 			}
 			ON_SCOPE_EXIT { if (Preserved) { DestroyElement(Engine, Preserved); FMemory::Free(Preserved); } };
 			const int32 Index = Array.Add(1, Size, Alignment);
-			if (CopyElement(Engine, At(Array, Index), Source)) return true;
+			if (CopyElement(Engine, At(Array, Index), Source, bNativeSource)) return true;
 			Array.Remove(Index, 1, Size, Alignment);
 			return false;
 		}
@@ -141,7 +154,7 @@ namespace NativeArrayBinding
 			void* Address = Ops(Call).At(Self(Call), Index);
 			if (Ops(Call).bHandle)
 			{
-				void* Reference = *static_cast<void**>(Address);
+				void* Reference = Ops(Call).ReadHandle(Address);
 				if (Reference && !(Ops(Call).Object->flags & asOBJ_NOCOUNT)) Engine(Call).GCEnumCallback(Reference);
 			}
 			else if (Ops(Call).Object && (Ops(Call).Object->flags & asOBJ_GC)) Engine(Call).ForwardGCEnumReferences(Address, Ops(Call).Object);
@@ -207,8 +220,15 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	Operations->Element = Instance.templateSubTypes[0];
 	Operations->Object = CastToObjectType(Operations->Element.GetTypeInfo());
 	Operations->bHandle = Operations->Element.IsObjectHandle() || (Operations->Object && (Operations->Object->flags & asOBJ_REF));
+	if (Operations->Object && Operations->bHandle && Operations->Object->GetNativeReferenceStorage().Size)
+		Operations->NativeReference = &Operations->Object->GetNativeReferenceStorage();
 	asUINT NativeSize = 0, NativeAlignment = 0;
-	if (Operations->Object && !Operations->bHandle && Operations->Object->GetDefinitions()->TryGetNativeLayout(*Operations->Object, NativeSize, NativeAlignment))
+	if (Operations->NativeReference)
+	{
+		Operations->Size = Operations->NativeReference->Size;
+		Operations->Alignment = Operations->NativeReference->Alignment;
+	}
+	else if (Operations->Object && !Operations->bHandle && Operations->Object->GetDefinitions()->TryGetNativeLayout(*Operations->Object, NativeSize, NativeAlignment))
 	{
 		Operations->Size = static_cast<int32>(NativeSize);
 		Operations->Alignment = NativeAlignment;

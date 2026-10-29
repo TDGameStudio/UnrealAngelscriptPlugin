@@ -14,6 +14,25 @@
 #include "as_scriptfunction.h"
 #include "EndAngelscriptHeaders.h"
 
+namespace
+{
+	const asSNativeReferenceStorage* NativeArrayElementStorage(const FAngelscriptTypeUsage& Element)
+	{
+		const auto* Object = CastToObjectType(static_cast<asCTypeInfo*>(Element.Type->GetAngelscriptTypeInfo(Element)));
+		return Object && Object->GetNativeReferenceStorage().Size ? &Object->GetNativeReferenceStorage() : nullptr;
+	}
+	int32 NativeArrayElementSize(const FAngelscriptTypeUsage& Element)
+	{
+		const auto* Storage = NativeArrayElementStorage(Element);
+		return Storage ? Storage->Size : Element.GetValueSize();
+	}
+	int32 NativeArrayElementAlignment(const FAngelscriptTypeUsage& Element)
+	{
+		const auto* Storage = NativeArrayElementStorage(Element);
+		return Storage ? Storage->Alignment : Element.GetValueAlignment();
+	}
+}
+
 FString FAngelscriptArrayType::GetAngelscriptTypeName() const
 {
 	return TEXT("TArray");
@@ -30,10 +49,10 @@ void FAngelscriptArrayType::EmitReferenceInfo(const FAngelscriptTypeUsage& Usage
 {
 	check(HasReferences(Usage));
 
-	int32 ElementSize = Usage.SubTypes[0].Type->GetValueSize(Usage.SubTypes[0]);
+	int32 ElementSize = NativeArrayElementSize(Usage.SubTypes[0]);
 	UE::GC::FSchemaBuilder InnerSchema(ElementSize);
 
-	if (Usage.SubTypes[0].Type->IsObjectPointer())
+	if (Usage.SubTypes[0].Type->IsObjectPointer() && !NativeArrayElementStorage(Usage.SubTypes[0]))
 	{
 		Params.Schema->Add(UE::GC::DeclareMember(Params.Names.Top(), Params.AtOffset, UE::GC::EMemberType::ReferenceArray, InnerSchema.Build()));
 	}
@@ -90,8 +109,8 @@ void FAngelscriptArrayType::CopyValue(const FAngelscriptTypeUsage& Usage, void* 
 	const FAngelscriptTypeUsage& SubType = Usage.SubTypes[0];
 	FScriptArray& SourceArray = *(FScriptArray*)SourcePtr;
 	FScriptArray& DestinationArray = *(FScriptArray*)DestinationPtr;
-	int32 ElementSize = Usage.SubTypes[0].GetValueSize();
-	int32 ElementAlignment = Usage.SubTypes[0].GetValueAlignment();
+	int32 ElementSize = NativeArrayElementSize(Usage.SubTypes[0]);
+	int32 ElementAlignment = NativeArrayElementAlignment(Usage.SubTypes[0]);
 
 	int32 SourceNum = SourceArray.Num();
 	int32 DestNum = DestinationArray.Num();
@@ -156,7 +175,7 @@ void FAngelscriptArrayType::DestructValue(const FAngelscriptTypeUsage& Usage, vo
 	const FAngelscriptTypeUsage& SubType = Usage.SubTypes[0];
 	FScriptArray& Array = *(FScriptArray*)DestinationPtr;
 
-	int32 ElementSize = SubType.GetValueSize();
+	int32 ElementSize = NativeArrayElementSize(SubType);
 	int32 SourceNum = Array.Num();
 
 	if (SubType.NeedDestruct())
@@ -230,7 +249,7 @@ bool FAngelscriptArrayType::IsValueEqual(const FAngelscriptTypeUsage& Usage, voi
 
 	check(SubType.CanCompare());
 
-	int32 ElementSize = SubType.GetValueSize();
+	int32 ElementSize = NativeArrayElementSize(SubType);
 	int32 SourceNum = SourceArray.Num();
 	int32 DestNum = DestArray.Num();
 
@@ -323,13 +342,13 @@ FASDebugValue* FAngelscriptArrayType::CreateDebugValue(const FAngelscriptTypeUsa
 	{
 		return ReifyDebugValueTemplate<TNativeDebugArrayPtr, FGenericDebugArrayPtr>(
 			Usage.SubTypes[0].GetReifyType(), Values, Offset,
-			Usage.SubTypes[0].GetValueSize());
+			NativeArrayElementSize(Usage.SubTypes[0]));
 	}
 	else
 	{
 		return ReifyDebugValueTemplate<TNativeDebugArray, FGenericDebugArray>(
 			Usage.SubTypes[0].GetReifyType(), Values, Offset,
-			Usage.SubTypes[0].GetValueSize());
+			NativeArrayElementSize(Usage.SubTypes[0]));
 	}
 }
 
@@ -368,7 +387,7 @@ bool FAngelscriptArrayType::GetDebuggerScope(const FAngelscriptTypeUsage& Usage,
 	FScriptArray& Array = Usage.ResolvePrimitive<FScriptArray>(Address);
 
 	int32 Num = Array.Num();
-	int32 ElementSize = SubType.GetValueSize();
+	int32 ElementSize = NativeArrayElementSize(SubType);
 
 	for (int32 i = 0; i < Num; ++i)
 	{
@@ -413,7 +432,7 @@ bool FAngelscriptArrayType::GetDebuggerMember(const FAngelscriptTypeUsage& Usage
 		if (!Array.IsValidIndex(Index))
 			return false;
 
-		int32 ElementSize = SubType.GetValueSize();
+		int32 ElementSize = NativeArrayElementSize(SubType);
 		void* ElemPtr = (void*)((SIZE_T)Array.GetData() + (Index * ElementSize));
 
 		if (SubType.GetDebuggerValue(ElemPtr, Value))
