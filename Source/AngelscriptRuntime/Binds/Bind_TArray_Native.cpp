@@ -1,6 +1,7 @@
 #include "Binds/Bind_TArray_Native.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
 #include "Containers/ScriptArray.h"
+#include "Containers/Set.h"
 #include "Misc/ScopeExit.h"
 #include "as_definitions.h"
 #include "as_objecttype.h"
@@ -17,6 +18,7 @@ namespace UE::Angelscript::Private
 {
 namespace NativeArrayBinding
 {
+	thread_local TSet<const FScriptArray*> SortingArrays;
 	struct FNativeArrayOperations
 	{
 		asCDataType Element;
@@ -90,6 +92,159 @@ namespace NativeArrayBinding
 			return INDEX_NONE;
 		}
 
+		bool CanMutate(asCScriptEngine& Engine, const FScriptArray& Array) const
+		{
+			return !SortingArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array while sorting it.");
+		}
+		template<typename T> static int32 CompareNumber(const void* Left, const void* Right)
+		{
+			const T A = *static_cast<const T*>(Left), B = *static_cast<const T*>(Right);
+			return A < B ? -1 : A > B ? 1 : 0;
+		}
+		template<typename T> static int32 CompareFloat(const void* Left, const void* Right)
+		{
+			const T A = *static_cast<const T*>(Left), B = *static_cast<const T*>(Right);
+			// Keep NaNs together after numbers in ascending order. Treating every
+			// NaN as equal to every number would not define a consistent order.
+			const bool Na = FMath::IsNaN(A), Nb = FMath::IsNaN(B);
+			if (Na || Nb) return Na == Nb ? 0 : Na ? 1 : -1;
+			return A < B ? -1 : A > B ? 1 : 0;
+		}
+		using FScalarCompare = int32 (*)(const void*, const void*);
+		FScalarCompare ScalarComparison() const
+		{
+			if (Object) return nullptr;
+			switch (Element.GetTokenType())
+			{
+			case ttBool: return &CompareNumber<bool>;
+			case ttInt8: return &CompareNumber<int8>;
+			case ttInt16: return &CompareNumber<int16>;
+			case ttInt: return &CompareNumber<int32>;
+			case ttInt64: return &CompareNumber<int64>;
+			case ttUInt8: return &CompareNumber<uint8>;
+			case ttUInt16: return &CompareNumber<uint16>;
+			case ttUInt: return &CompareNumber<uint32>;
+			case ttUInt64: return &CompareNumber<uint64>;
+			case ttFloat32: return &CompareFloat<float>;
+			case ttFloat64: return &CompareFloat<double>;
+			default: return nullptr;
+			}
+		}
+		asCScriptFunction* ComparisonMethod() const
+		{
+			if (!Object) return nullptr;
+			// Script class methods may be completed after template registration.
+			// Resolve on use against this instance's retained definition graph.
+			for (asUINT Index = 0; Index < Object->metadataMethods.GetLength(); ++Index)
+			{
+				auto* Method = Object->metadataMethods[Index];
+				if (!Method || Method->name != "opCmp" || !Method->IsReadOnly() || Method->GetParamCount() != 1
+					|| Method->returnType.GetTokenType() != ttInt || Method->returnType.IsReference()) continue;
+				const auto& Parameter = Method->parameterTypes[0];
+				if (Parameter.GetTypeInfo() != Object) continue;
+				if (Parameter.IsReference() && (!Parameter.IsReadOnly() || Method->inOutFlags[0] != asTM_INREF)) continue;
+				if (!bHandle && !Parameter.IsReference()) continue;
+				return Method;
+			}
+			return nullptr;
+		}
+		bool Sort(asCScriptEngine& Engine, FScriptArray& Array, bool Descending) const
+		{
+			if (!CanMutate(Engine, Array)) return false;
+			const auto Scalar = ScalarComparison();
+			auto* Method = Scalar ? nullptr : ComparisonMethod();
+			if (!Scalar && !Method) return Fail(Engine, "Array element type not sortable. Implement int opCmp(...) const.");
+			const int32 Count = Array.Num();
+			if (Count < 2) return true;
+			SortingArrays.Add(&Array);
+			ON_SCOPE_EXIT { SortingArrays.Remove(&Array); };
+			asIScriptContext* Context = Method ? Engine.CreateContext() : nullptr;
+			if (Method && !Context) return Fail(Engine, "Could not create array comparison context.");
+			ON_SCOPE_EXIT { if (Context) Context->Release(); };
+			const auto Compare = [&](int32 Left, int32 Right, int32& Order)
+			{
+				void* A = At(Array, Left); void* B = At(Array, Right);
+				if (Scalar) { Order = Scalar(A, B); return true; }
+				void* Other = bHandle ? ReadHandle(B) : B;
+				if (bHandle)
+				{
+					A = ReadHandle(A);
+					if (!A || !Other) { Order = A == Other ? 0 : A ? 1 : -1; return true; }
+				}
+				// VM bytecode borrows its incoming handle and retains a separate
+				// parameter local. Native/raw handles instead use Context incoming-
+				// slot cleanup on exceptions, so only those need an input hold.
+				const bool RetainInput = bHandle && !Method->parameterTypes[0].IsReference() && !asVmHeaderFromPayload(Other);
+				int Result = Context->Prepare(Method);
+				if (Result >= 0) Result = Context->SetObject(A);
+				if (Result >= 0)
+				{
+					if (!bHandle) Result = Context->SetArgAddress(0, B);
+					else if (Method->parameterTypes[0].IsReference()) Result = Context->SetArgAddress(0, &Other);
+					else
+					{
+						if (RetainInput) Engine.AddRefScriptObject(Other, Object);
+						Result = Context->SetArgObject(0, Other);
+						if (Result < 0 && RetainInput) Engine.ReleaseScriptObject(Other, Object);
+					}
+				}
+				if (Result >= 0) Result = Context->Execute();
+				// A successful return leaves the native/raw input hold to its caller.
+				if (Result == asEXECUTION_FINISHED && RetainInput)
+					Engine.ReleaseScriptObject(Other, Object);
+				if (Result != asEXECUTION_FINISHED)
+				{
+					const FString Error = FString::Printf(TEXT("Array comparison failed: %s"), Context->GetExceptionString()
+						? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("could not prepare or execute"));
+					return Fail(Engine, TCHAR_TO_UTF8(*Error));
+				}
+				Order = static_cast<int32>(Context->GetReturnDWord());
+				return true;
+			};
+			// Compare indices while the original storage stays intact. An exception
+			// discards only this candidate permutation, without moving any values.
+			TArray<int32> Indices, Scratch;
+			Indices.SetNumUninitialized(Count); Scratch.SetNumUninitialized(Count);
+			for (int32 Index = 0; Index < Count; ++Index) Indices[Index] = Index;
+			for (int64 Width = 1; Width < Count; Width *= 2)
+			{
+				for (int64 Begin = 0; Begin < Count; Begin += Width * 2)
+				{
+					const int64 Middle = FMath::Min<int64>(Begin + Width, Count), End = FMath::Min<int64>(Begin + Width * 2, Count);
+					int64 Left = Begin, Right = Middle, Destination = Begin;
+					while (Left < Middle && Right < End)
+					{
+						int32 Order = 0;
+						if (!Compare(Indices[Left], Indices[Right], Order)) return false;
+						const bool TakeLeft = Descending ? Order >= 0 : Order <= 0;
+						Scratch[Destination++] = TakeLeft ? Indices[Left++] : Indices[Right++];
+					}
+					while (Left < Middle) Scratch[Destination++] = Indices[Left++];
+					while (Right < End) Scratch[Destination++] = Indices[Right++];
+				}
+				Swap(Indices, Scratch);
+			}
+			void* Temporary = FMemory::Malloc(Size, Alignment);
+			if (!Temporary) return Fail(Engine, "Could not allocate an array sorting value.");
+			ON_SCOPE_EXIT { FMemory::Free(Temporary); };
+			// Native array elements are relocatable. Transfer each complete slot
+			// through its cycle, without copying/destroying strings or references.
+			for (int32 Begin = 0; Begin < Count; ++Begin)
+			{
+				if (Indices[Begin] == Begin) continue;
+				FMemory::Memcpy(Temporary, At(Array, Begin), Size);
+				int32 Destination = Begin;
+				while (Indices[Destination] != Begin)
+				{
+					const int32 Source = Indices[Destination];
+					FMemory::Memcpy(At(Array, Destination), At(Array, Source), Size);
+					Indices[Destination] = Destination; Destination = Source;
+				}
+				FMemory::Memcpy(At(Array, Destination), Temporary, Size); Indices[Destination] = Destination;
+			}
+			return true;
+		}
+
 		bool CopyElement(asCScriptEngine& Engine, void* Destination, void* Source, bool bNativeSource = true) const
 		{
 			if (bHandle)
@@ -126,6 +281,7 @@ namespace NativeArrayBinding
 		}
 		bool Assign(asCScriptEngine& Engine, FScriptArray& Destination, FScriptArray& Source) const
 		{
+			if (!CanMutate(Engine, Destination)) return false;
 			if (&Destination == &Source) return true;
 			FScriptArray Copy;
 			int32 Constructed = 0;
@@ -143,6 +299,7 @@ namespace NativeArrayBinding
 		}
 		bool Insert(asCScriptEngine& Engine, FScriptArray& Array, void* Source, int32 Index) const
 		{
+			if (!CanMutate(Engine, Array)) return false;
 			if (Index < 0 || Index > Array.Num()) return Fail(Engine, "Array index out of bounds. Need to insert between 0 and ArraySize.");
 			const UPTRINT Begin = reinterpret_cast<UPTRINT>(Array.GetData());
 			const UPTRINT Address = reinterpret_cast<UPTRINT>(Source);
@@ -159,12 +316,14 @@ namespace NativeArrayBinding
 		}
 		void RemoveAt(asCScriptEngine& Engine, FScriptArray& Array, int32 Index) const
 		{
+			if (!CanMutate(Engine, Array)) return;
 			if (!Array.IsValidIndex(Index)) { Fail(Engine, "Array index out of bounds."); return; }
 			DestroyElement(Engine, At(Array, Index));
 			Array.Remove(Index, 1, Size, Alignment);
 		}
 		bool Add(asCScriptEngine& Engine, FScriptArray& Array, void* Source) const
 		{
+			if (!CanMutate(Engine, Array)) return false;
 			// A source element can point into this array; preserve it before growth relocates storage.
 			void* Preserved = nullptr;
 			bool bNativeSource = false;
@@ -201,8 +360,10 @@ namespace NativeArrayBinding
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
 	void Empty(asIScriptGeneric* Call)
 	{
+		if (!Ops(Call).CanMutate(Engine(Call), Self(Call))) return;
 		const int32 ReservedSize = static_cast<int32>(Call->GetArgDWord(0));
 		if (ReservedSize < 0) { Ops(Call).Fail(Engine(Call), "Array reserve size cannot be negative."); return; }
 		Ops(Call).DestroyElements(Engine(Call), Self(Call));
@@ -272,6 +433,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
+		&& AddDeclaration("Sort", Kind::Method, Void, {Bool}, {TEXT("bDescendingOrder")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -327,6 +489,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
 	asSDefinitionParameter InsertionOffset = Offset; InsertionOffset.DefaultArgument = "0";
 	const asSDefinitionParameter InsertionParameters[] = {Value, InsertionOffset};
+	asSDefinitionParameter Descending; Descending.Name = "bDescendingOrder"; Descending.Type = Definitions.Primitive(ttBool); Descending.DefaultArgument = "false";
 	asSDefinitionParameter Reserved; Reserved.Name = "ReservedSize"; Reserved.Type = Definitions.Primitive(ttInt); Reserved.DefaultArgument = "0";
 	asCDataType ElementReference = Operations->Element; ElementReference.MakeReference(true);
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
@@ -347,6 +510,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Sort", EKind::Method, Void, MakeArrayView(&Descending, 1), false, &Sort)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)

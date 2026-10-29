@@ -286,5 +286,115 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsTrue(Values[2] == FVector(0.0, 1.0, 0.0)));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArraySortAndReverse.
+    TEST_METHOD(TArraySortAndReverse)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-sort") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArraySortActor : AActor
+			{
+				UPROPERTY()
+				TArray<int> IntArray;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Test Sort
+					IntArray.Add(5);
+					IntArray.Add(2);
+					IntArray.Add(8);
+					IntArray.Add(1);
+					IntArray.Add(9);
+					IntArray.Sort();
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArraySortAndReverse.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArraySort_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArraySortActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("IntArray")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FIntProperty>(Property->Inner)));
+        const auto& Values = *Property->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(5, Values.Num()));
+        ASSERT_THAT(AreEqual(1, Values[0])); ASSERT_THAT(AreEqual(2, Values[1]));
+        ASSERT_THAT(AreEqual(5, Values[2])); ASSERT_THAT(AreEqual(8, Values[3])); ASSERT_THAT(AreEqual(9, Values[4]));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayFString.
+    TEST_METHOD(TArrayFString)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()
+            / TEXT("AgentTemp/ue-integration/restored-array-sort") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayStringSortActor : AActor
+			{
+				UPROPERTY()
+				TArray<FString> StringArray;
+
+				UPROPERTY()
+				int FindIndexHello;
+
+				UPROPERTY()
+				int FindIndexNotFound;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					StringArray.Add("Hello");
+					StringArray.Add("World");
+					StringArray.Add("AngelScript");
+					StringArray.Add("Test");
+					
+					// Sort strings alphabetically
+					StringArray.Sort();
+					
+					// FindIndex operations
+					FindIndexHello = StringArray.FindIndex("Hello");
+					FindIndexNotFound = StringArray.FindIndex("Missing");
+					
+					// Insert at beginning
+					StringArray.Insert("AAA", 0);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayFString.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArraySort_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayStringSortActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity);
+        ASSERT_THAT(IsNotNull(Actor)); ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+        Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("StringArray")); ASSERT_THAT(IsNotNull(Property));
+        ASSERT_THAT(IsNotNull(CastField<FStrProperty>(Property->Inner)));
+        const auto& Values = *Property->ContainerPtrToValuePtr<TArray<FString>>(Actor);
+        ASSERT_THAT(AreEqual(5, Values.Num()));
+        ASSERT_THAT(AreEqual(FString(TEXT("AAA")), Values[0]));
+        ASSERT_THAT(AreEqual(FString(TEXT("AngelScript")), Values[1]));
+        ASSERT_THAT(AreEqual(FString(TEXT("Hello")), Values[2]));
+        ASSERT_THAT(AreEqual(FString(TEXT("Test")), Values[3]));
+        ASSERT_THAT(AreEqual(FString(TEXT("World")), Values[4]));
+        const auto* Found = FindFProperty<FIntProperty>(Class, TEXT("FindIndexHello")); ASSERT_THAT(IsNotNull(Found));
+        const auto* Missing = FindFProperty<FIntProperty>(Class, TEXT("FindIndexNotFound")); ASSERT_THAT(IsNotNull(Missing));
+        ASSERT_THAT(AreEqual(1, Found->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(-1, Missing->GetPropertyValue_InContainer(Actor)));
+    }
+
 };
 #endif
