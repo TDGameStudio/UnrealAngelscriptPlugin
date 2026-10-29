@@ -38,3 +38,17 @@ public:
     UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
     void SetSecondaryLabel(const FString& NewLabel);
 };
+
+UINTERFACE(BlueprintType)
+class ANGELSCRIPTTEST_API URuntimeMultiChildInterface : public URuntimeMultiParentInterface
+{
+    GENERATED_BODY()
+};
+
+class ANGELSCRIPTTEST_API IRuntimeMultiChildInterface : public IRuntimeMultiParentInterface
+{
+    GENERATED_BODY()
+public:
+    UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+    int32 GetChildValue() const;
+};

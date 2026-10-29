@@ -463,6 +463,15 @@ namespace
 		return DwordWidth(Primitive) * 4;
 	}
 
+	asUINT MemberStorageBytes(asSByteCodeEmitFrame& Frame, asCExpr* Expr)
+	{
+		const asCQualType Qual = Expr->GetExpressionQualType();
+		if (!Qual.IsHandle() && !Qual.IsReference())
+			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Expr->GetExpressionType()))
+				return NumericStorageBytes(Builtin->GetPrimitive());
+		return MemberLoadDwords(Frame, Expr) * 4;
+	}
+
 	bool EmitNumericCompound(asSByteCodeEmitFrame& Frame, asCBinaryOperator* Binary, asEBinaryOperator Arithmetic, int32& OutLocal)
 	{
 		// Assignment evaluates its right operand first. Snapshot a local result
@@ -866,12 +875,13 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
             OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
             return asEmitNativeCallableStorage(Frame, *Callable, OutLocal, asBC_NativeCallableRead);
         }
-		const asUINT Width = MemberLoadDwords(Frame, Member);
-		OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
+		const asUINT Bytes = MemberStorageBytes(Frame, Member);
+		if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+		OutLocal = static_cast<int32>(Frame.AllocLocal((Bytes + 3) / 4));
 		asSByteCodeOperand Dest;
 		Dest.Kind = asEByteCodeOperandKind::Local;
 		Dest.Immediate = OutLocal;
-		const asEBCInstr Read = Width >= 2 ? asBC_RDR8 : asBC_RDR4;
+		const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
 		return Frame.Builder->Emit(Read, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
 	if (isa<asCNullPtrLiteral>(Expr))
@@ -1141,7 +1151,9 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				asSByteCodeOperand Source;
 				Source.Kind = asEByteCodeOperandKind::Local;
 				Source.Immediate = Right;
-				const asEBCInstr Write = MemberLoadDwords(Frame, Member) >= 2 ? asBC_WRTV8 : asBC_WRTV4;
+				const asUINT Bytes = MemberStorageBytes(Frame, Member);
+				if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+				const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
 				if (Frame.Builder->Emit(Write, MakeArrayView(&Source, 1)) != asEByteCodeImageStatus::Succeeded)
 				{
 					return false;
