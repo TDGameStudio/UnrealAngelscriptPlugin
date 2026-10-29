@@ -1,5 +1,7 @@
 /* Maintained Unreal AngelScript fork — transactional semantic registration. */
 #include "as_scriptengine.h"
+#include "as_context.h"
+#include "HAL/UnrealMemory.h"
 #include "as_execution_snapshot.h"
 #include "as_module.h"
 #include "as_namespace.h"
@@ -15,6 +17,22 @@
 #include <vector>
 
 BEGIN_AS_NAMESPACE
+
+// The value dies while its receiving SDK still has callable metadata. Captured
+// executable leases may keep this allocation alive afterward, without retaining
+// the SDK or invoking destructors from metadata/publication lock scopes.
+struct asSScriptGlobalValue
+{
+ void* Storage = nullptr;
+ asCObjectType* Type = nullptr;
+ bool Constructed = false;
+ explicit asSScriptGlobalValue(asCObjectType* InType) : Type(InType)
+ {
+  Storage = FMemory::Malloc(FMath::Max(4, Type->size), FMath::Max(1, Type->alignment));
+  if (Storage) FMemory::Memzero(Storage, FMath::Max(4, Type->size));
+ }
+ ~asSScriptGlobalValue() { FMemory::Free(Storage); }
+};
 
 namespace
 {
@@ -39,40 +57,115 @@ namespace
 
 int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
 {
-	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
-	OutDiagnostic.Reset();
-	if (!BeginVmOperation()) { OutDiagnostic = TEXT("Script global initialization requires a live SDK."); return asINIT_GLOBAL_VARS_FAILED; }
-	ON_SCOPE_EXIT { EndVmOperation(); };
-	asIScriptContext* Context = nullptr;
-	ON_SCOPE_EXIT { if (Context) Context->Release(); };
-	for (const asCDefinitions* Set : GetRegisteredDefinitions())
-	{
-		for (const asCGlobalProperty* Global : Set->GetGlobals())
-		{
-			asCScriptFunction* Initializer = Set->GetGlobalInitializer(*Global);
-			const asSStableKey Key = Global->GetStableKey();
-			if (!Initializer || initializedScriptGlobals.Contains(Key)) continue;
-			if (initializingScriptGlobals.Contains(Key) || failedScriptGlobalInitializers.Contains(Key))
-			{
-				OutDiagnostic = TEXT("Script global initialization is recursive or previously failed: ") + FString(UTF8_TO_TCHAR(Global->name.AddressOf()));
-				return asINIT_GLOBAL_VARS_FAILED;
-			}
-			initializingScriptGlobals.Add(Key);
-			if (!Context) Context = CreateContext();
-			const int Prepared = Context ? Context->Prepare(Initializer) : asERROR;
-			const int Executed = Prepared >= 0 ? Context->Execute() : Prepared;
-			initializingScriptGlobals.Remove(Key);
-			if (Executed != asEXECUTION_FINISHED)
-			{
-				failedScriptGlobalInitializers.Add(Key);
-				OutDiagnostic = FString::Printf(TEXT("Script global initializer failed for %s: %s (state=%d)"),
-					UTF8_TO_TCHAR(Global->name.AddressOf()), Context && Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("context unavailable"), Executed);
-				return asINIT_GLOBAL_VARS_FAILED;
-			}
-			initializedScriptGlobals.Add(Key);
-		}
-	}
-	return asSUCCESS;
+ std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+ OutDiagnostic.Reset();
+ if (!BeginVmOperation()) { OutDiagnostic = TEXT("Script global initialization requires a live SDK."); return asINIT_GLOBAL_VARS_FAILED; }
+ ON_SCOPE_EXIT { EndVmOperation(); };
+ asIScriptContext* Context = nullptr;
+ ON_SCOPE_EXIT { if (Context) Context->Release(); };
+ for (const asCDefinitions* Set : GetRegisteredDefinitions())
+ {
+  for (const asCGlobalProperty* Global : Set->GetGlobals())
+  {
+   asCScriptFunction* Initializer = Set->GetGlobalInitializer(*Global);
+   const asSStableKey Key = Global->GetStableKey();
+   std::shared_ptr<asSScriptGlobalValue> Value;
+   { std::lock_guard<std::mutex> Lock(registrationMutex); Value = scriptGlobalValues.FindRef(Key); }
+   if ((!Initializer && !Value) || initializedScriptGlobals.Contains(Key)) continue;
+   if (initializingScriptGlobals.Contains(Key) || failedScriptGlobalInitializers.Contains(Key))
+   {
+    OutDiagnostic = TEXT("Script global initialization is recursive or previously failed: ") + FString(UTF8_TO_TCHAR(Global->name.AddressOf()));
+    return asINIT_GLOBAL_VARS_FAILED;
+   }
+   initializingScriptGlobals.Add(Key);
+   if (!Context) Context = CreateContext();
+   int Executed = Context ? asEXECUTION_FINISHED : asERROR;
+   if (Value && !Initializer && !Value->Constructed && Context)
+   {
+    asCScriptFunction* Constructor = nullptr;
+    bool HasConstructors = false;
+    for (asUINT Index = 0; Index < Value->Type->metadataBehaviours.GetLength(); ++Index)
+    {
+     const auto& Behaviour = Value->Type->metadataBehaviours[Index];
+     if (Behaviour.kind != asBEHAVE_CONSTRUCT || !Behaviour.function) continue;
+     HasConstructors = true;
+     if (Behaviour.function->GetParamCount() == 0) Constructor = Behaviour.function;
+    }
+    if (Constructor)
+    {
+     const int Prepared = Context->Prepare(Constructor);
+     const int ObjectSet = Prepared >= 0 ? Context->SetObject(Value->Storage) : Prepared;
+     Executed = ObjectSet >= 0 ? Context->Execute() : ObjectSet;
+    }
+    else if (HasConstructors || !(Value->Type->flags & asOBJ_POD)) Executed = asNO_FUNCTION;
+    if (Executed == asEXECUTION_FINISHED) RecordScriptGlobalConstruction(Value->Storage, Value->Type);
+   }
+   if (Executed == asEXECUTION_FINISHED && Initializer)
+   {
+    const int Prepared = Context->Prepare(Initializer);
+    Executed = Prepared >= 0 ? Context->Execute() : Prepared;
+   }
+   if (Executed == asEXECUTION_FINISHED && Value && !Value->Constructed) Executed = asERROR;
+   initializingScriptGlobals.Remove(Key);
+   if (Executed != asEXECUTION_FINISHED)
+   {
+    failedScriptGlobalInitializers.Add(Key);
+    OutDiagnostic = FString::Printf(TEXT("Script global initializer failed for %s: %s (state=%d)"),
+     UTF8_TO_TCHAR(Global->name.AddressOf()), Context && Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("constructor or context unavailable"), Executed);
+    return asINIT_GLOBAL_VARS_FAILED;
+   }
+   initializedScriptGlobals.Add(Key);
+  }
+ }
+ return asSUCCESS;
+}
+
+void asCScriptEngine::RecordScriptGlobalConstruction(void* Storage, const asCObjectType* Type)
+{
+ // Ordinary local constructors do not participate in global initialization.
+ // Release the registry lock before joining the global lifecycle lock.
+ { std::lock_guard<std::mutex> Lock(registrationMutex); if (!scriptGlobalValueKeys.Contains(Storage)) return; }
+ std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+ if (initializingScriptGlobals.IsEmpty()) return;
+ std::lock_guard<std::mutex> Lock(registrationMutex);
+ const asSStableKey* Key = scriptGlobalValueKeys.Find(Storage);
+ if (!Key || !initializingScriptGlobals.Contains(*Key)) return;
+ auto Value = scriptGlobalValues.FindRef(*Key);
+ if (!Value || Value->Type != Type || Value->Constructed) return;
+ Value->Constructed = true;
+ constructedScriptGlobals.Add(*Key);
+}
+
+void asCScriptEngine::DestroyScriptGlobalValues(const TSet<asSStableKey>* Keys)
+{
+ std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+ TArray<std::shared_ptr<asSScriptGlobalValue>> Values;
+ {
+  std::lock_guard<std::mutex> Lock(registrationMutex);
+  for (int32 Index = constructedScriptGlobals.Num() - 1; Index >= 0; --Index)
+  {
+   const asSStableKey Key = constructedScriptGlobals[Index];
+   if (Keys && !Keys->Contains(Key)) continue;
+   auto Value = scriptGlobalValues.FindRef(Key);
+   if (Value && Value->Constructed) { Value->Constructed = false; Values.Add(MoveTemp(Value)); }
+   constructedScriptGlobals.RemoveAt(Index);
+  }
+ }
+ for (const auto& Value : Values)
+ {
+  for (asUINT Index = 0; Index < Value->Type->metadataBehaviours.GetLength(); ++Index)
+  {
+   const auto& Behaviour = Value->Type->metadataBehaviours[Index];
+   if (Behaviour.kind != asBEHAVE_DESTRUCT || !Behaviour.function) continue;
+   asCContext* Context = static_cast<asCContext*>(CreateContext());
+   if (Context)
+   {
+    if (Context->PrepareForVmCleanup(Behaviour.function) >= 0 && Context->SetObject(Value->Storage) >= 0) Context->Execute();
+    Context->Release();
+   }
+  }
+  Value->Type = nullptr;
+ }
 }
 
 asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(TUniquePtr<asCDefinitions> Set)
@@ -302,7 +395,8 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
 	auto GlobalBindings = globalBindings;
-	TMap<asSStableKey, std::shared_ptr<asQWORD>> NewScriptStorage;
+	TMap<asSStableKey, std::shared_ptr<void>> NewScriptStorage;
+	TMap<asSStableKey, std::shared_ptr<asSScriptGlobalValue>> NewScriptValues;
 	asUINT UnpublishedTypes = 0;
 	asUINT UnpublishedFunctions = 0;
 	for (asCDefinitions* Item : Closure)
@@ -401,8 +495,22 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			if (Item->Options.Kind == asETypeInfoKind::ScriptEngine && !Global->IsNativeDeclaration()
 				&& !Global->type.IsReadOnly() && !Global->type.IsHandleToConst())
 			{
-				if (!Global->type.IsPrimitive() || Global->type.GetSizeOfVariableBytes() > 8) return asERegistrationResult::InvalidLayout;
-				auto Storage = std::make_shared<asQWORD>(0);
+				std::shared_ptr<void> Storage;
+				if (Global->type.IsPrimitive())
+				{
+					if (Global->type.GetSizeOfVariableBytes() > 8) return asERegistrationResult::InvalidLayout;
+					Storage = std::make_shared<asQWORD>(0);
+				}
+				else
+				{
+					asCObjectType* Type = CastToObjectType(Global->type.GetTypeInfo());
+					if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & (asOBJ_SCRIPT_OBJECT | asOBJ_REF | asOBJ_CALLABLE_TYPE))
+						|| Global->type.IsObjectHandle() || Type->size <= 0 || Type->alignment <= 0) return asERegistrationResult::InvalidLayout;
+					auto Value = std::make_shared<asSScriptGlobalValue>(Type);
+					if (!Value->Storage) return asERegistrationResult::InvalidState;
+					Storage = std::shared_ptr<void>(Value, Value->Storage);
+					NewScriptValues.Add(Key, MoveTemp(Value));
+				}
 				GlobalBindings.Add(Key, Storage.get());
 				NewScriptStorage.Add(Key, MoveTemp(Storage));
 			}
@@ -439,6 +547,11 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	globalsByKey = MoveTemp(GlobalsByKey); globalsByName = MoveTemp(GlobalsByName);
 	globalBindings = MoveTemp(GlobalBindings);
 	for (auto& Pair : NewScriptStorage) scriptGlobalStorage.Add(Pair.Key, MoveTemp(Pair.Value));
+	for (auto& Pair : NewScriptValues)
+	{
+		scriptGlobalValueKeys.Add(Pair.Value->Storage, Pair.Key);
+		scriptGlobalValues.Add(Pair.Key, MoveTemp(Pair.Value));
+	}
 	nextTypeId = NextType; nextFunctionId = NextFunction;
 	for (asCDefinitions* Item : Closure)
 	{
@@ -452,6 +565,17 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 
 void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> Sets)
 {
+	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+	if (!BeginVmOperation(true)) return;
+	ON_SCOPE_EXIT { EndVmOperation(); };
+	TSet<asSStableKey> RetiringGlobals;
+	{
+		std::lock_guard<std::mutex> Lock(registrationMutex);
+		for (const auto& Owned : definitionSets)
+			if (Sets.Contains(Owned.Get()))
+				for (const asCGlobalProperty* Global : Owned->GetGlobals()) RetiringGlobals.Add(Global->GetStableKey());
+	}
+	DestroyScriptGlobalValues(&RetiringGlobals);
 	TArray<asSStableKey> ExecutableKeys;
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);
@@ -505,6 +629,8 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				initializedScriptGlobals.Remove(Global->GetStableKey());
 				initializingScriptGlobals.Remove(Global->GetStableKey());
 				failedScriptGlobalInitializers.Remove(Global->GetStableKey());
+				if (auto Value = scriptGlobalValues.FindRef(Global->GetStableKey())) scriptGlobalValueKeys.Remove(Value->Storage);
+				scriptGlobalValues.Remove(Global->GetStableKey());
 				if (scriptGlobalStorage.Remove(Global->GetStableKey()) > 0) globalBindings.Remove(Global->GetStableKey());
 				if (Global->nameSpace)
 				{
@@ -524,6 +650,9 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 
 void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets)
 {
+	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+	if (!BeginVmOperation(true)) return;
+	ON_SCOPE_EXIT { EndVmOperation(); };
 	UnpublishDefinitionSets(Sets);
 	TArray<TUniquePtr<asCDefinitions>> ReleasedSets;
 	{
@@ -599,6 +728,19 @@ void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets
 
 void asCScriptEngine::RetireExternalDefinitions()
 {
+	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+	{
+		std::lock_guard<std::mutex> EngineLock(registrationMutex);
+		std::lock_guard<std::mutex> PublishLock(executablePublicationMutex);
+		if (registrationRetired) return;
+		if (!vmRetirementRequested.exchange(true)) ++executablePublicationGeneration;
+		if (vmObjectLeases || vmOperations || vmDrainActive) return;
+		vmDrainActive = true;
+	}
+	// Native destructors may query metadata or enter cleanup contexts. Keep all
+	// indexes callable and invoke them outside registration/publication locks.
+	DestroyScriptGlobalValues();
+	{ std::lock_guard<std::mutex> Lock(executablePublicationMutex); vmDrainActive = false; }
 	TArray<TUniquePtr<asCDefinitions>> ReleasedSets;
 	TArray<asCDefinitionGraphLease> ReleasedHosts;
 	{
@@ -616,7 +758,10 @@ void asCScriptEngine::RetireExternalDefinitions()
 		functionsByKey.Empty(); functionsById.Empty();
 		globalsByKey.Empty(); globalsByName.Empty();
 		globalBindings.Empty();
+		scriptGlobalValueKeys.Empty();
+		scriptGlobalValues.Empty();
 		scriptGlobalStorage.Empty();
+		constructedScriptGlobals.Empty();
 		initializedScriptGlobals.Empty();
 		initializingScriptGlobals.Empty();
 		failedScriptGlobalInitializers.Empty();

@@ -5842,7 +5842,14 @@ void asCContext::ExecuteNext()
 			m_regs.stackPointer      = l_sp;
 			m_regs.stackFramePointer = l_fp;
 
-			m_engine->FinishConstructObject((asIScriptObject*)Object, (asITypeInfo*)asBC_PTRARG(l_bc));
+			asCObjectType* ConstructedType = (asCObjectType*)asBC_PTRARG(l_bc);
+			if ((ConstructedType->flags & asOBJ_VALUE) && !(ConstructedType->flags & asOBJ_SCRIPT_OBJECT))
+			{
+				m_engine->RecordScriptGlobalConstruction((void*)Object, ConstructedType);
+				l_bc += 1+AS_PTR_SIZE;
+				break;
+			}
+			m_engine->FinishConstructObject((asIScriptObject*)Object, (asITypeInfo*)ConstructedType);
 
 			l_bc = m_regs.programPointer;
 			l_sp = m_regs.stackPointer;
@@ -7324,6 +7331,9 @@ int asCContext::CallGeneric(asCScriptFunction *descr, const std::shared_ptr<asSS
 	m_regs.valueRegister = gen.returnVal;
 	m_regs.objectRegister = gen.objectRegister;
 	m_regs.objectType = descr->returnType.GetTypeInfo();
+	// Commit completed construction before generic argument cleanup can fail.
+	if (m_status == asEXECUTION_ACTIVE && descr->GetDeclarationKind() == asEFunctionIdentityKind::Constructor)
+		m_engine->RecordScriptGlobalConstruction(currentObject, descr->objectType);
 
 	// [UE++]: A generic by-value object parameter is moved to the call stack
 	// by the compiler. Retire it after the callback, matching the native
@@ -7512,6 +7522,8 @@ int asCContext::CallFunctionCaller(asCScriptFunction* descr, const std::shared_p
 
 	tld->activeFunction = prevActiveFunction;
 	m_regs.objectType = descr->returnType.GetTypeInfo();
+	if (m_status == asEXECUTION_ACTIVE && descr->GetDeclarationKind() == asEFunctionIdentityKind::Constructor)
+		m_engine->RecordScriptGlobalConstruction(ObjectArgument, descr->objectType);
 	m_callingSystemFunction = nullptr;
 
 	// Return how much should be popped from the stack

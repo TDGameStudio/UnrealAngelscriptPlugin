@@ -21,6 +21,13 @@ BEGIN_AS_NAMESPACE
 
 namespace
 {
+ bool IsMutableScriptGlobalType(const asCDataType& Type)
+ {
+  if (Type.IsReference() || Type.IsReadOnly() || Type.IsObjectHandle()) return false;
+  if (Type.IsPrimitive()) return Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
+  const asCObjectType* ValueType = CastToObjectType(Type.GetTypeInfo());
+  return ValueType && (ValueType->flags & asOBJ_VALUE) && !(ValueType->flags & (asOBJ_SCRIPT_OBJECT | asOBJ_REF | asOBJ_CALLABLE_TYPE));
+ }
 	FString QualifiedName(const char* Namespace, const char* Name)
 	{
 		return FString(UTF8_TO_TCHAR(Namespace)) + TEXT("::") + UTF8_TO_TCHAR(Name);
@@ -191,8 +198,7 @@ asEDefinitionResult asCDefinitions::CreateScriptGlobalProperty(const asSStableKe
 	const asCDataType& Type, asCGlobalProperty*& Out)
 {
 	Out = nullptr;
-	if (Options.Kind != asETypeInfoKind::ScriptEngine || !Type.IsPrimitive() || Type.GetTokenType() == ttVoid
-		|| Type.IsReference() || Type.IsReadOnly() || Type.GetSizeOfVariableBytes() > 8)
+	if (Options.Kind != asETypeInfoKind::ScriptEngine || !IsMutableScriptGlobalType(Type))
 		return asEDefinitionResult::InvalidSignature;
 	return CreateGlobalPropertyInternal(Key, TypeUseKey, Name, Namespace, Type, Out, false, true);
 }
@@ -244,7 +250,7 @@ bool asCDefinitions::ValidateGlobalIdentity(const asCGlobalProperty& Global) con
 	}
 if (!IdentityContext || Global.definitions != this || !Global.nameSpace || Global.module || Global.initFunc || Global.realAddress || Global.memory || Global.memoryAllocated ||
 		(!Global.metadataNativeDeclaration && !Global.type.IsReadOnly() && !Global.type.IsHandleToConst()
-		&& (Options.Kind != asETypeInfoKind::ScriptEngine || !Global.type.IsPrimitive() || Global.type.GetTokenType() == ttVoid || Global.type.GetSizeOfVariableBytes() > 8)) || Global.type.IsReference()) return false;
+		&& (Options.Kind != asETypeInfoKind::ScriptEngine || !IsMutableScriptGlobalType(Global.type))) || Global.type.IsReference()) return false;
 	const auto& Registry = IdentityContext->GetIdentityRegistry();
 	asSDeclarationIdentityDescriptor Decl;
 	if (Registry.ResolveDeclaration(Global.stableKey, Decl) != asETypeIdentityStatus::Succeeded ||

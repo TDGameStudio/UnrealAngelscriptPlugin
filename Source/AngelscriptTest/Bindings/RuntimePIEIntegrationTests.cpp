@@ -220,7 +220,9 @@ namespace
             UClass* ProbeClass = State->Runtime->FindScriptClass(TEXT("URuntimePIEProbe"));
             if (!State->ActorClass || !State->ComponentClass || !ProbeClass) return Fail(TEXT("PIE fixture classes were not published."));
             State->Probe.Reset(NewObject<UObject>(GetTransientPackage(), ProbeClass));
-            if (!Check(State->ReadProbe(TEXT("StartupValue")) == 23, TEXT("The startup global initializer executes before PIE and class defaults"))) return Fail(TEXT("PIE global initialization failed."));
+            if (!Check(State->ReadProbe(TEXT("StartupValue")) == 23, TEXT("The startup global initializer executes before PIE and class defaults"))
+                || !Check(State->ReadProbe(TEXT("StartupLabelLength")) == 7 && State->ReadProbe(TEXT("StartupOriginX")) == 23,
+                    TEXT("FString and FVector globals retain their initialized native values through automatic startup"))) return Fail(TEXT("PIE global initialization failed."));
             if (!Check(State->ReadProbe(TEXT("ActorBegins")) == 0 && State->ReadProbe(TEXT("ActorEnds")) == 0
                 && State->ReadProbe(TEXT("ComponentBegins")) == 0 && State->ReadProbe(TEXT("ComponentEnds")) == 0,
                 TEXT("A new runtime generation starts with zero lifecycle totals"))) return Fail(TEXT("PIE counter initialization failed."));

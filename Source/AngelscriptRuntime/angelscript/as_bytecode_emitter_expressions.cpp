@@ -509,12 +509,50 @@ namespace
 
 bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr)
 {
-	int32 Value = 0;
-	if (!Expr || !Global.type.IsPrimitive() || !asEmitNoteSource(Frame, Expr)
-		|| !asEmitExpr(Frame, Expr, Value) || !EmitGlobalAddress(Frame, Global)) return false;
-	const int32 Bytes = Global.type.GetSizeOfVariableBytes();
-	if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
-	return EmitLocalOperand(Frame, Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4, Value);
+ if (!Expr || !asEmitNoteSource(Frame, Expr)) return false;
+ if (!Global.type.IsPrimitive())
+ {
+  asCObjectType* Type = CastToObjectType(Global.type.GetTypeInfo());
+  if (!Type || !(Type->flags & asOBJ_VALUE) || Global.type.IsObjectHandle() || !EmitGlobalAddress(Frame, Global)) return false;
+  const int32 Destination = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+  if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination)) return false;
+  asCExpr* Initializer = Expr;
+  while (auto* Paren = dyn_cast<asCParenExpr>(Initializer)) Initializer = Paren->GetSubExpr();
+  auto* Construct = dyn_cast<asCConstructExpr>(Initializer);
+  if (Construct && asEmitFindObjectType(Frame, Construct->GetExpressionType()) == Type)
+  {
+   if (asCScriptFunction* Constructor = Construct->GetExternalConstructor())
+   {
+    if (!asEmitConstructorCall(Frame, *Constructor, Construct->GetArguments(), Destination)) return false;
+   }
+   else if (Construct->GetArguments().IsEmpty())
+   {
+    if (!asEmitCallDefaultConstructor(Frame, Type, Destination)) return false;
+   }
+   else
+   {
+    int32 Value = 0;
+    if (Construct->GetArguments().Num() != 1 || !asEmitExpr(Frame, Construct->GetArguments()[0], Value)
+     || !asEmitNativeValueCopy(Frame, Type, Destination, Value, true)) return false;
+   }
+  }
+  else
+  {
+   int32 Value = 0;
+   if (!asEmitExpr(Frame, Expr, Value) || !asEmitNativeValueCopy(Frame, Type, Destination, Value, true)) return false;
+  }
+  // Commit POD copies as well as constructors before temporary cleanup can fail.
+  asUINT TypeSlot = 0;
+  if (Frame.Builder->AddTypeRequirement(*Type, TypeSlot) != asEByteCodeImageStatus::Succeeded
+   || !EmitLocalOperand(Frame, asBC_PshVPtr, Destination)) return false;
+  asSByteCodeOperand Operand; Operand.Kind = asEByteCodeOperandKind::TypeSlot; Operand.Slot = TypeSlot;
+  return Frame.Builder->Emit(asBC_FinConstruct, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
+ }
+ int32 Value = 0;
+ if (!asEmitExpr(Frame, Expr, Value) || !EmitGlobalAddress(Frame, Global)) return false;
+ const int32 Bytes = Global.type.GetSizeOfVariableBytes();
+ if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
+ return EmitLocalOperand(Frame, Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4, Value);
 }
 
 bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress)

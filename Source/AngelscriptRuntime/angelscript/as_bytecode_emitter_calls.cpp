@@ -348,13 +348,29 @@ namespace
 bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Constructor, TConstArrayView<asCExpr*> Arguments, int32 Destination)
 {
  if (Constructor.GetDeclarationKind() != asEFunctionIdentityKind::Constructor || Constructor.GetParamCount() != static_cast<asUINT>(Arguments.Num())) return false;
- TArray<int32> Locals; TArray<uint8> Pointers;
+ TArray<int32> Locals; TArray<uint8> Pointers; TArray<int32> OwnedArguments;
  Locals.SetNum(Arguments.Num()); Pointers.SetNumZeroed(Arguments.Num());
  for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
  {
   bool Pointer = false;
   if (ParameterNeedsAddress(Constructor, Index)) { if (!EmitRefArgument(Frame, Arguments[Index], Locals[Index], Pointer)) return false; Pointers[Index] = Pointer; }
   else if (!asEmitExpr(Frame, Arguments[Index], Locals[Index])) return false;
+  const auto& Parameter = Constructor.parameterTypes[Index];
+  asCObjectType* Type = CastToObjectType(Parameter.GetTypeInfo());
+  if (!ParameterIsReference(Constructor, Index) && Type && (Type->flags & asOBJ_VALUE)
+   && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Parameter.IsObjectHandle())
+  {
+   if (!Pointers[Index]) return false;
+   const int32 Copy = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+   asUINT TypeSlot = 0;
+   if (!EmitLocal(Frame, asBC_PSF, Copy) || Frame.Builder->AddTypeRequirement(*Type, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;
+   asSByteCodeOperand Allocation[2];
+   Allocation[0].Kind = asEByteCodeOperandKind::TypeSlot; Allocation[0].Slot = TypeSlot;
+   Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
+   if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded
+    || !asEmitNativeValueCopy(Frame, Type, Copy, Locals[Index], true) || !asEmitNoteLiveObject(Frame, Copy, Type)) return false;
+   Frame.PointerValueLocals.Add(Copy); Locals[Index] = Copy; Pointers[Index] = 1; OwnedArguments.Add(Copy);
+  }
  }
  for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
  {
@@ -364,6 +380,11 @@ bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Const
  }
  asUINT Slot = 0;
  if (!EmitLocal(Frame, asBC_PshVPtr, Destination) || Frame.Builder->AddFunctionRequirement(Constructor, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+ for (int32 Local : OwnedArguments)
+ {
+  if (!EmitLocal(Frame, asBC_ClrVPtr, Local)) return false;
+  Frame.LiveObjects.RemoveAll([Local](const auto& Object) { return Object.Key == Local; });
+ }
  asSByteCodeOperand Function; Function.Kind = asEByteCodeOperandKind::FunctionSlot; Function.Slot = Slot;
  return Frame.Builder->Emit(Constructor.funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL, MakeArrayView(&Function, 1)) == asEByteCodeImageStatus::Succeeded;
 }

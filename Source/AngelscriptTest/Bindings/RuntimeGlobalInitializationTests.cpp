@@ -152,5 +152,68 @@ TEST_CLASS_WITH_FLAGS(GlobalInitialization, "Angelscript.UnitTest.Runtime",
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
         ASSERT_THAT(AreEqual(31, ReadGlobalProbe(Object.Get())));
     }
+    TEST_METHOD(NativeValuesInitializeBeforeClassDefaultsAndPersist)
+    {
+        FRuntimeGlobalInitializationFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+            "FString Label = \"startup\"; FVector Origin = FVector(4.0, 5.0, 6.0);\n"
+            "class URuntimeGlobalInitialization {\n"
+            " UPROPERTY() FString CapturedLabel = Label; UPROPERTY() FVector CapturedOrigin = Origin;\n"
+            " UFUNCTION() int Read() { return Label.Len() * 100 + int(Origin.X); }\n"
+            " UFUNCTION() void Advance() { Label = \"advanced\"; Origin = FVector(7.0, 8.0, 9.0); }\n}\n"))));
+        FAngelscriptRuntime Runtime;
+        Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(Fixture.ClassName); ASSERT_THAT(IsNotNull(Class));
+        FStrProperty* Label = FindFProperty<FStrProperty>(Class, TEXT("CapturedLabel")); ASSERT_THAT(IsNotNull(Label));
+        FStructProperty* Origin = FindFProperty<FStructProperty>(Class, TEXT("CapturedOrigin")); ASSERT_THAT(IsNotNull(Origin));
+        UObject* Defaults = Class->GetDefaultObject();
+        ASSERT_THAT(AreEqual(FString(TEXT("startup")), Label->GetPropertyValue_InContainer(Defaults)));
+        ASSERT_THAT(IsTrue(*Origin->ContainerPtrToValuePtr<FVector>(Defaults) == FVector(4.0, 5.0, 6.0)));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        ASSERT_THAT(AreEqual(704, ReadGlobalProbe(Object.Get())));
+        UFunction* Advance = Class->FindFunctionByName(TEXT("Advance")); ASSERT_THAT(IsNotNull(Advance));
+        Object->ProcessEvent(Advance, nullptr);
+        ASSERT_THAT(AreEqual(807, ReadGlobalProbe(Object.Get())));
+        Runtime.Start(Fixture.Request());
+        ASSERT_THAT(AreEqual(807, ReadGlobalProbe(Object.Get())));
+        ASSERT_THAT(AreEqual(FString(TEXT("startup")), Label->GetPropertyValue_InContainer(Defaults), TEXT("The class default retains an independent native value copy")));
+    }
+    TEST_METHOD(NativeGlobalsWithoutInitializersRunDefaultConstructors)
+    {
+        FRuntimeGlobalInitializationFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+            "FString Label; FVector Origin; class URuntimeGlobalInitialization {\n"
+            " UFUNCTION() int Read() { return Label.Len() + int(Origin.X + Origin.Y + Origin.Z); }\n"
+            " UFUNCTION() void Advance() { Label = \"a\"; Origin = FVector(3.0, 4.0, 5.0); }\n}\n"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(Fixture.ClassName); ASSERT_THAT(IsNotNull(Class));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        ASSERT_THAT(AreEqual(0, ReadGlobalProbe(Object.Get())));
+        UFunction* Advance = Class->FindFunctionByName(TEXT("Advance")); ASSERT_THAT(IsNotNull(Advance));
+        Object->ProcessEvent(Advance, nullptr);
+        ASSERT_THAT(AreEqual(13, ReadGlobalProbe(Object.Get())));
+    }
+    TEST_METHOD(NativeValuesBeforeAnInitializerExceptionReleaseAndRetry)
+    {
+        FRuntimeGlobalInitializationFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+            "FString Label = \"owned\"; FVector Origin = FVector(3.0, 4.0, 5.0); int Zero; int Broken = 100 / Zero;\n"
+            "class URuntimeGlobalInitialization { UFUNCTION() int Read() { return Label.Len(); } }\n"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsFalse(Runtime.IsReady()));
+        ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Broken")), *Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Divide by zero")), *Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+        ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
+        Runtime.Stop();
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT("FString Label = \"recovered\"; class URuntimeGlobalInitialization { UFUNCTION() int Read() { return Label.Len(); } }"))));
+        Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(Fixture.ClassName); ASSERT_THAT(IsNotNull(Class));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        ASSERT_THAT(AreEqual(9, ReadGlobalProbe(Object.Get())));
+    }
 };
 #endif
