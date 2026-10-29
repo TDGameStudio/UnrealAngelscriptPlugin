@@ -1779,6 +1779,17 @@ int asCContext::Abort()
 {
 	if( m_engine == 0 ) return asERROR;
 	if( m_status == asEXECUTION_UNINITIALIZED ) return asERROR;
+    // Finished bytecode already retired its owned locals. Dispose only the
+    // owned return; receiver/reference aliases must not be unwound again.
+    if (m_status == asEXECUTION_FINISHED)
+    {
+        FScopeSetActiveContext MakeActive(m_regs.tld, this);
+        CleanReturnObject();
+        // Stack return buffers have no nullable object-register ownership bit.
+        // Mark their value consumed so repeated Abort/Unprepare cannot destroy it twice.
+        m_returnIsExternal = true;
+        return asSUCCESS;
+    }
 
 	m_doAbort = true;
 	m_doSuspend = true;

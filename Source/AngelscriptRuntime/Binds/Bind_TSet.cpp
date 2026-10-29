@@ -1,4 +1,5 @@
 #include "Binds/Bind_TSet.h"
+#include "Binds/Bind_TMapSet_Native.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
 
@@ -345,7 +346,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            Binds.ExistingClassForTarget("TSet<T>").SetNativeTemplateFactoryForTarget(
+                &UE::Angelscript::Private::BindNativeSetInstance, &UE::Angelscript::Private::DescribeNativeSetInstance);
+            return;
+        }
 		auto TSet_ = Binds.ExistingClassForTarget("TSet<T>");
 		TSet_.Constructor("void f()", FUNC_TRIVIAL(FAngelscriptSetBinds::Construct));
 

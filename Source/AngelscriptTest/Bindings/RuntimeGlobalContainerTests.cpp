@@ -11,6 +11,7 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
+    enum class EGlobalContainerKind { Array, Map, Set };
     struct FRuntimeContainerGlobalFixture
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
@@ -21,7 +22,7 @@ namespace
         TStrongObjectPtr<UObject> Probe;
         UClass* LeafClass = nullptr;
         FString Error;
-        bool Start(bool bNested = false, bool bSourceElement = false)
+        bool Start(bool bNested = false, bool bSourceElement = false, EGlobalContainerKind Kind = EGlobalContainerKind::Array)
         {
             FString Source(TEXT(
                 "int Destroyed; class URuntimeContainerLeaf { ~URuntimeContainerLeaf() { Destroyed += 1; } }\n"
@@ -31,6 +32,13 @@ namespace
                 " UFUNCTION() void Clear() { Saved.Empty(); }\n"
                 " UFUNCTION() int Num() { return Saved.Num(); }\n"
                 " UFUNCTION() int ReadDestroyed() { return Destroyed; }\n}\n"));
+            if (Kind == EGlobalContainerKind::Map)
+            {
+                Source.ReplaceInline(TEXT("TArray<UObject> Saved;"), TEXT("TMap<int, UObject> Saved;"));
+                Source.ReplaceInline(TEXT("Saved.Add(Object);"), TEXT("Saved.Add(7, Object);"));
+            }
+            else if (Kind == EGlobalContainerKind::Set)
+                Source.ReplaceInline(TEXT("TArray<UObject> Saved;"), TEXT("TSet<UObject> Saved;"));
             if (bNested)
             {
                 Source.ReplaceInline(TEXT("TArray<UObject> Saved;"), TEXT("TArray<TArray<UObject>> Saved;"));
@@ -146,6 +154,52 @@ TEST_CLASS_WITH_FLAGS(GlobalContainers, "Angelscript.UnitTest.Runtime",
         CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
         ASSERT_THAT(IsTrue(Fixture.Clear())); CollectGarbage(RF_NoFlags, true);
         ASSERT_THAT(IsFalse(Weak.IsValid())); ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
+    }
+    TEST_METHOD(GlobalObjectMapRetainsElementsUntilCleared)
+    {
+        FRuntimeContainerGlobalFixture Fixture;
+        const bool Started = Fixture.Start(false, false, EGlobalContainerKind::Map); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass); TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("Num"))));
+        ASSERT_THAT(IsTrue(Fixture.Clear()));
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
+    }
+    TEST_METHOD(StoppingRuntimeReleasesGlobalMapElements)
+    {
+        FRuntimeContainerGlobalFixture Fixture;
+        const bool Started = Fixture.Start(false, false, EGlobalContainerKind::Map); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass); TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        Fixture.Runtime.Stop();
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(uint32(1), Fixture.Runtime.GetNativeEngineReleaseCount()));
+    }
+    TEST_METHOD(GlobalObjectSetRetainsElementsUntilCleared)
+    {
+        FRuntimeContainerGlobalFixture Fixture;
+        const bool Started = Fixture.Start(false, false, EGlobalContainerKind::Set); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass); TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("Num"))));
+        ASSERT_THAT(IsTrue(Fixture.Clear()));
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
+    }
+    TEST_METHOD(StoppingRuntimeReleasesGlobalSetElements)
+    {
+        FRuntimeContainerGlobalFixture Fixture;
+        const bool Started = Fixture.Start(false, false, EGlobalContainerKind::Set); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass); TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        Fixture.Runtime.Stop();
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsFalse(Weak.IsValid()));
+        ASSERT_THAT(AreEqual(uint32(1), Fixture.Runtime.GetNativeEngineReleaseCount()));
     }
 };
 #endif

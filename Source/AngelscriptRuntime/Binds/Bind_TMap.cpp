@@ -1,4 +1,5 @@
 #include "Binds/Bind_TMap.h"
+#include "Binds/Bind_TMapSet_Native.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
 #include "AngelscriptDocs.h"
@@ -513,7 +514,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            Binds.ExistingClassForTarget("TMap<K,V>").SetNativeTemplateFactoryForTarget(
+                &UE::Angelscript::Private::BindNativeMapInstance, &UE::Angelscript::Private::DescribeNativeMapInstance);
+            return;
+        }
 		auto TMap_ = Binds.ExistingClassForTarget("TMap<K,V>");
 		TMap_.Constructor("void f()", FUNC_TRIVIAL(FAngelscriptMapBinds::Construct));
 

@@ -406,6 +406,7 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	FString_.Method("int Len() const", METHOD_TRIVIAL(FString, Len));
 	FString_.Method("FString ToUpper() const", &FAngelscriptFStringBinds::ToUpper);
 	FString_.Method("FString ToLower() const", &FAngelscriptFStringBinds::ToLower);
+	FString_.Method("uint GetHash() const", &FAngelscriptFStringBinds::GetHash);
 	if (Binds.IsHostTarget())
 	{
 		return;
@@ -479,7 +480,6 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	// Conversion
 	FString_.Method("bool ToBool() const", METHOD_TRIVIAL(FString, ToBool));
 	FString_.Method("FString ToDisplayName(bool bIsBool = false) const", &FAngelscriptFStringBinds::ToDisplayName);
-	FString_.Method("uint GetHash() const", &FAngelscriptFStringBinds::GetHash);
 
 }
 
