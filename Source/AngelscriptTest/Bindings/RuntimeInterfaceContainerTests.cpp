@@ -195,5 +195,197 @@ class URuntimeInterfaceArrayReturn
         }
     }
 
+    TEST_METHOD(ArrayIndicesReadNativeInterfaceIdentityAndDispatch)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayIndices
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    bool ReadConst(const TArray<URuntimeQueryInterface>& Values, UObject First, UObject Second)
+    {
+        return Values[0] == Cast<URuntimeQueryInterface>(First)
+            && Values[1] == Cast<URuntimeQueryInterface>(Second) && Values[2] == nullptr;
+    }
+    UFUNCTION() bool Matches(UObject First, UObject Second)
+    {
+        return Items[0] == Cast<URuntimeQueryInterface>(First)
+            && Items[1] == Cast<URuntimeQueryInterface>(Second) && Items[2] == nullptr
+            && ReadConst(Items, First, Second);
+    }
+    UFUNCTION() int SumQueries() { return Items[0].QueryValue(2) + Items[1].QueryValue(3); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayIndices"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items"));
+        UFunction* Matches = Class->FindFunctionByName(TEXT("Matches"));
+        UFunction* Sum = Class->FindFunctionByName(TEXT("SumQueries"));
+        ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(IsNotNull(Matches)); ASSERT_THAT(IsNotNull(Sum));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        auto& Native = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Native.Add(MakeRuntimeQueryInterface(First.Get())); Native.Add(MakeRuntimeQueryInterface(Second.Get()));
+        Native.Add(MakeRuntimeQueryInterface(nullptr));
+        struct FMatch { UObject* First; UObject* Second; bool ReturnValue = false; } Match{First.Get(), Second.Get()};
+        Holder->ProcessEvent(Matches, &Match);
+        // Prove object identity before a dispatch can dereference an incorrectly
+        // transported native storage address as though it were a UObject.
+        ASSERT_THAT(IsTrue(Match.ReturnValue));
+        struct FSum { int32 ReturnValue = 0; } Result;
+        Holder->ProcessEvent(Sum, &Result); ASSERT_THAT(AreEqual(85, Result.ReturnValue));
+    }
+
+    TEST_METHOD(ArrayIndexAssignmentsUpdateCompleteNativeInterfaceValues)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayWrites
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Rewrite(UObject Replacement)
+    {
+        Items[0] = Cast<URuntimeQueryInterface>(Replacement);
+        Items[1] = Items[0];
+        Items[2] = nullptr;
+    }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayWrites"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items"));
+        UFunction* Rewrite = Class->FindFunctionByName(TEXT("Rewrite"));
+        ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(IsNotNull(Rewrite));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        auto& Native = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Native.Add(MakeRuntimeQueryInterface(First.Get())); Native.Add(MakeRuntimeQueryInterface(First.Get()));
+        Native.Add(MakeRuntimeQueryInterface(First.Get()));
+        ON_SCOPE_EXIT { Native.Empty(); };
+        struct FInput { UObject* Replacement; } Input{Second.Get()};
+        Holder->ProcessEvent(Rewrite, &Input);
+        ASSERT_THAT(AreEqual(3, Native.Num()));
+        for (int32 Index = 0; Index < 2; ++Index)
+        {
+            ASSERT_THAT(AreEqual(static_cast<UObject*>(Second.Get()), Native[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Second->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), static_cast<void*>(Native[Index].GetInterface())));
+        }
+        ASSERT_THAT(IsNull(Native[2].GetObject())); ASSERT_THAT(IsNull(Native[2].GetInterface()));
+    }
+
+    TEST_METHOD(ArrayIndexReferenceArgumentsWriteBackCompleteValues)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayReferenceArguments
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    void ReplaceScript(URuntimeQueryInterface& Value, URuntimeQueryInterface Replacement) { Value = Replacement; }
+    UFUNCTION() void Replace(UObject Receiver, UObject Replacement)
+    {
+        ReplaceScript(Items[0], Cast<URuntimeQueryInterface>(Replacement));
+        URuntimeValueInterface Mutator = Cast<URuntimeValueInterface>(Receiver);
+        Mutator.ReplaceInterface(Items[1], Cast<URuntimeQueryInterface>(Replacement));
+    }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayReferenceArguments"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items"));
+        UFunction* Replace = Class->FindFunctionByName(TEXT("Replace"));
+        ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(IsNotNull(Replace));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeValueObject> Receiver(NewObject<URuntimeNativeValueObject>());
+        auto& Native = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Native.Add(MakeRuntimeQueryInterface(First.Get())); Native.Add(MakeRuntimeQueryInterface(First.Get()));
+        ON_SCOPE_EXIT { Native.Empty(); };
+        struct FInput { UObject* Receiver; UObject* Replacement; } Input{Receiver.Get(), Second.Get()};
+        Holder->ProcessEvent(Replace, &Input);
+        for (int32 Index = 0; Index < 2; ++Index)
+        {
+            ASSERT_THAT(AreEqual(static_cast<UObject*>(Second.Get()), Native[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Second->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), static_cast<void*>(Native[Index].GetInterface())));
+        }
+    }
+
+    TEST_METHOD(ArrayElementConstReferenceInputsSurviveSelfGrowth)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArraySelfGrowth
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Grow() { for (int Index = 0; Index < 32; ++Index) Items.Add(Items[0]); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArraySelfGrowth"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items"));
+        UFunction* Grow = Class->FindFunctionByName(TEXT("Grow"));
+        ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(IsNotNull(Grow));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        auto& Native = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Native.Add(MakeRuntimeQueryInterface(First.Get()));
+        Holder->ProcessEvent(Grow, nullptr);
+        ASSERT_THAT(AreEqual(33, Native.Num()));
+        for (int32 Index = 0; Index < Native.Num(); ++Index)
+        {
+            ASSERT_THAT(AreEqual(static_cast<UObject*>(First.Get()), Native[Index].GetObject()));
+            ASSERT_THAT(AreEqual(First->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), static_cast<void*>(Native[Index].GetInterface())));
+        }
+    }
+
+    TEST_METHOD(ArrayIndexReferenceAliasesObserveWritesWithinTheCall)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayAliases
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    bool Alias(URuntimeQueryInterface& Left, URuntimeQueryInterface& Right, URuntimeQueryInterface Replacement)
+    {
+        Left = Replacement;
+        return Right == Replacement;
+    }
+    UFUNCTION() bool Probe(int LeftIndex, int RightIndex, UObject Replacement)
+    {
+        return Alias(Items[LeftIndex], Items[RightIndex], Cast<URuntimeQueryInterface>(Replacement));
+    }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayAliases"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Items"));
+        UFunction* Probe = Class->FindFunctionByName(TEXT("Probe"));
+        ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(IsNotNull(Probe));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        auto& Native = *Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        ON_SCOPE_EXIT { Native.Empty(); };
+        for (int32 RightIndex = 0; RightIndex < 2; ++RightIndex)
+        {
+            Native.Empty();
+            Native.Add(MakeRuntimeQueryInterface(First.Get())); Native.Add(MakeRuntimeQueryInterface(First.Get()));
+            struct FInput { int32 LeftIndex; int32 RightIndex; UObject* Replacement; bool ReturnValue = false; } Input{0, RightIndex, Second.Get()};
+            Holder->ProcessEvent(Probe, &Input);
+            ASSERT_THAT(AreEqual(RightIndex == 0, Input.ReturnValue));
+            ASSERT_THAT(AreEqual(static_cast<UObject*>(Second.Get()), Native[0].GetObject()));
+            ASSERT_THAT(AreEqual(Second->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), static_cast<void*>(Native[0].GetInterface())));
+            ASSERT_THAT(AreEqual(static_cast<UObject*>(First.Get()), Native[1].GetObject()));
+            ASSERT_THAT(AreEqual(First->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), static_cast<void*>(Native[1].GetInterface())));
+        }
+    }
+
 };
 #endif

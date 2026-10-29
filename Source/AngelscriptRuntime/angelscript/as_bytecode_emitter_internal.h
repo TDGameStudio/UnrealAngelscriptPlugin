@@ -27,7 +27,7 @@ struct asSByteCodeEmitFrame
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
 	TMap<const asCMemberExpr*, int32> CallableMemberAddresses;
-	TMap<const asCMemberExpr*, int32> NativeReferenceMemberAddresses;
+	TMap<const asCExpr*, int32> NativeReferenceAddresses;
 	TSet<int32> PointerValueLocals;
 	TSet<int32> OwnedHandleLocals;
 	TMap<int32, asUINT> ConstructionSites;

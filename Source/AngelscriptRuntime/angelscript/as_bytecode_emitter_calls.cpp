@@ -249,6 +249,14 @@ namespace
 		if (auto* Call = dyn_cast<asCCallExpr>(Expr); Call && Call->GetExpressionQualType().IsReference())
 		{
 			if (!asEmitCall(Frame, Call, OutLocal)) return false;
+			if (Frame.NativeReferenceAddresses.Contains(Call))
+			{
+				auto* Type = asEmitNativeReferenceType(Frame, Call->GetExpressionType());
+				if (!Type || !EmitLocal(Frame, asBC_PshVPtr, OutLocal)
+					|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+				OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+				return asEmitNativeReferenceStorage(Frame, *Type, OutLocal, asBC_NativeReferenceRead);
+			}
 			bPointerValue = true;
 			return true;
 		}
@@ -639,20 +647,32 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	TArray<uint8> ArgPointerValue;
 	ArgLocals.SetNum(Arguments.Num());
 	ArgPointerValue.SetNumZeroed(Arguments.Num());
+	struct FNativeReferenceArgument
+	{
+		int32 Index;
+		int32 Address;
+		int32 ValuePointer;
+		asCObjectType* Type;
+	};
+	TArray<FNativeReferenceArgument> NativeReferenceArguments;
     auto WriteCallableReferences = [&]() -> bool
     {
+		for (const auto& Argument : NativeReferenceArguments)
+		{
+			// Read-only inputs can point into an array that the call reallocates.
+			if (ParameterFlags(*Target, Argument.Index) == asTM_INREF) continue;
+			const int32 Value = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+			if (!EmitLocal(Frame, asBC_PshVPtr, Argument.ValuePointer)
+				|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
+				|| !EmitLocal(Frame, asBC_RDR8, Value)
+				|| !EmitLocal(Frame, asBC_PshVPtr, Argument.Address)
+				|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
+				|| !asEmitNativeReferenceStorage(Frame, *Argument.Type, Value, asBC_NativeReferenceWrite)) return false;
+		}
         for (int32 Index = 0; Index < Arguments.Num(); ++Index)
         {
             if (!ParameterIsReference(*Target, Index)) continue;
             auto* Member = dyn_cast<asCMemberExpr>(Unwrap(Arguments[Index]));
-            if (auto* Reference = Member ? asEmitNativeReferenceType(Frame, Member->GetExpressionType()) : nullptr)
-            {
-                const int32* Address = Frame.NativeReferenceMemberAddresses.Find(Member);
-                if (!Address || !EmitLocal(Frame, asBC_PshVPtr, *Address)
-                    || Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
-                    || !asEmitNativeReferenceStorage(Frame, *Reference, ArgLocals[Index], asBC_NativeReferenceWrite)) return false;
-                continue;
-            }
             auto* Type = Member ? asEmitNativeCallableType(Frame, Member->GetExpressionType()) : nullptr;
             if (!Type) continue;
             const int32* Address = Frame.CallableMemberAddresses.Find(Member);
@@ -704,6 +724,38 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 				OwnedArguments.Add(Copy);
 			}
 		}
+	}
+	for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
+	{
+		if (!ParameterIsReference(*Target, Index)) continue;
+		asCExpr* Argument = Unwrap(Arguments[Index]);
+		auto* Type = asEmitNativeReferenceType(Frame, Argument->GetExpressionType());
+		const int32* Address = Frame.NativeReferenceAddresses.Find(Argument);
+		if (!Type || !Address || ArgPointerValue[Index]) continue;
+		const int32 Pointer = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		if (!EmitLocal(Frame, asBC_PSF, ArgLocals[Index])
+			|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
+			|| !EmitLocal(Frame, asBC_CpyRtoV8, Pointer)) return false;
+		// Distinct syntax can name the same native field or element at runtime.
+		// Pass the same VM pointer cell for aliases so writes are visible in-call.
+		for (const auto& Previous : NativeReferenceArguments)
+		{
+			if (Previous.Type != Type) continue;
+			asSByteCodeOperand Compare[2];
+			Compare[0].Kind = asEByteCodeOperandKind::Local; Compare[0].Immediate = *Address;
+			Compare[1].Kind = asEByteCodeOperandKind::Local; Compare[1].Immediate = Previous.Address;
+			const asUINT Different = Frame.Builder->NewLabel();
+			asSByteCodeOperand Jump; Jump.Kind = asEByteCodeOperandKind::Label; Jump.Label = Different;
+			asSByteCodeOperand Copy[2];
+			Copy[0].Kind = asEByteCodeOperandKind::Local; Copy[0].Immediate = Pointer;
+			Copy[1].Kind = asEByteCodeOperandKind::Local; Copy[1].Immediate = Previous.ValuePointer;
+			if (Frame.Builder->Emit(asBC_CmpPtr, MakeArrayView(Compare, 2)) != asEByteCodeImageStatus::Succeeded
+				|| Frame.Builder->Emit(asBC_JNZ, MakeArrayView(&Jump, 1)) != asEByteCodeImageStatus::Succeeded
+				|| Frame.Builder->Emit(asBC_CpyVtoV8, MakeArrayView(Copy, 2)) != asEByteCodeImageStatus::Succeeded
+				|| Frame.Builder->BindLabel(Different) != asEByteCodeImageStatus::Succeeded) return false;
+		}
+		NativeReferenceArguments.Add({Index, *Address, Pointer, Type});
+		ArgLocals[Index] = Pointer; ArgPointerValue[Index] = 1;
 	}
 	for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
 	{
@@ -788,11 +840,17 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	}
 	const asUINT ReturnWidth = FMath::Max(1, Target->returnType.GetSizeOnStackDWords());
 	OutLocal = static_cast<int32>(Frame.AllocLocal(ReturnWidth));
-	const asEBCInstr Receive = Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
+	const asEBCInstr Receive = Target->returnType.IsReference() ? asBC_CpyRtoV8
+		: Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
 		: ReturnWidth >= 2 ? asBC_CpyRtoV8 : asBC_CpyRtoV4;
 	if (!EmitLocal(Frame, Receive, OutLocal) || !WriteCallableReferences()) return false;
 	// References already contain the receiver/argument address, including primitive elements.
-	if (Target->returnType.IsReference()) Frame.PointerValueLocals.Add(OutLocal);
+	if (Target->returnType.IsReference())
+	{
+		Frame.PointerValueLocals.Add(OutLocal);
+		if (Target->funcType == asFUNC_SYSTEM && asEmitNativeReferenceType(Frame, Call->GetExpressionType()))
+			Frame.NativeReferenceAddresses.Add(Call, OutLocal);
+	}
 	if (SkipUnbound != 0
 		&& Frame.Builder->BindLabel(SkipUnbound) != asEByteCodeImageStatus::Succeeded)
 	{

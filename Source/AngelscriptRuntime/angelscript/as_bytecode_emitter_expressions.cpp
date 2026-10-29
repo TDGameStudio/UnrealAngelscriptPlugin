@@ -781,6 +781,17 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	{
 		if (!asEmitCall(Frame, Call, OutLocal)) return false;
 		if (Call->GetExpressionQualType().IsReference())
+			if (auto* Type = asEmitFindObjectType(Frame, Call->GetExpressionType()); Type && (Type->flags & asOBJ_REF)
+				&& (Call->GetExpressionQualType().IsHandle() || Frame.NativeReferenceAddresses.Contains(Call)))
+			{
+				if (!EmitLocalOperand(Frame, asBC_PshVPtr, OutLocal)
+					|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+				OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+				if (Frame.NativeReferenceAddresses.Contains(Call))
+					return asEmitNativeReferenceStorage(Frame, *Type, OutLocal, asBC_NativeReferenceRead);
+				return EmitLocalOperand(Frame, asBC_RDR8, OutLocal);
+			}
+		if (Call->GetExpressionQualType().IsReference())
 			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Call->GetExpressionType()))
 			{
 				if (!EmitLocalOperand(Frame, asBC_PshVPtr, OutLocal)
@@ -863,7 +874,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
         {
             const int32 Address = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
             if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Address)) return false;
-            Frame.NativeReferenceMemberAddresses.Add(Member, Address);
+            Frame.NativeReferenceAddresses.Add(Member, Address);
             OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
             return asEmitNativeReferenceStorage(Frame, *Type, OutLocal, asBC_NativeReferenceRead);
         }
@@ -1115,10 +1126,30 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			}
 			asCExpr* Target = Binary->GetLeft();
 			while (auto* Paren = dyn_cast<asCParenExpr>(Target)) Target = Paren->GetSubExpr();
-			const auto* CallTarget = dyn_cast<asCCallExpr>(Target);
+			auto* CallTarget = dyn_cast<asCCallExpr>(Target);
 			const auto* UnaryTarget = dyn_cast<asCUnaryOperator>(Target);
 			const bool bReferenceCall = CallTarget && CallTarget->GetExpressionQualType().IsReference();
 			const bool bPrefixTarget = UnaryTarget && (UnaryTarget->GetOperator() == asEUnaryOperator::PreIncrement || UnaryTarget->GetOperator() == asEUnaryOperator::PreDecrement);
+			if (bReferenceCall)
+				if (auto* Type = asEmitNativeReferenceType(Frame, Target->GetExpressionType()))
+				{
+					// Preserve the value before the receiver/index call can change its source.
+					const int32 Value = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+					if (Type->flags & asOBJ_NOCOUNT)
+					{
+						if (!EmitTwoLocal(Frame, asBC_CpyVtoV8, Value, Right)) return false;
+					}
+					else if (!asEmitInitHandle(Frame, Value, Type) || !EmitLocalOperand(Frame, asBC_LDV, Value)
+						|| !asEmitReferenceCopy(Frame, Type, Right)) return false;
+					int32 Address = 0;
+					if (!asEmitCall(Frame, CallTarget, Address)
+						|| !EmitLocalOperand(Frame, asBC_PshVPtr, Address)
+						|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
+					OutLocal = Value;
+					return Frame.NativeReferenceAddresses.Contains(CallTarget)
+						? asEmitNativeReferenceStorage(Frame, *Type, Value, asBC_NativeReferenceWrite)
+						: asEmitReferenceCopy(Frame, Type, Value);
+				}
 			if ((bReferenceCall || bPrefixTarget) && isa<asCBuiltinType>(Target->GetExpressionType()))
 			{
 				// Preserve the right operand before the target call can modify its source.
