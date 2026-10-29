@@ -21,7 +21,7 @@ namespace
         TStrongObjectPtr<UObject> Probe;
         UClass* LeafClass = nullptr;
         FString Error;
-        bool Start(bool bNested = false)
+        bool Start(bool bNested = false, bool bSourceElement = false)
         {
             FString Source(TEXT(
                 "int Destroyed; class URuntimeContainerLeaf { ~URuntimeContainerLeaf() { Destroyed += 1; } }\n"
@@ -36,6 +36,7 @@ namespace
                 Source.ReplaceInline(TEXT("TArray<UObject> Saved;"), TEXT("TArray<TArray<UObject>> Saved;"));
                 Source.ReplaceInline(TEXT("Saved.Add(Object);"), TEXT("TArray<UObject> Row; Row.Add(Object); Saved.Add(Row);"));
             }
+            if (bSourceElement) Source.ReplaceInline(TEXT("UObject"), TEXT("URuntimeContainerLeaf"));
             Source.ReplaceInline(TEXT("URuntimeContainerLeaf"), *LeafName);
             Source.ReplaceInline(TEXT("URuntimeContainerProbe"), *ProbeName);
             if (!IFileManager::Get().MakeDirectory(*SourceRoot, true) || !FFileHelper::SaveStringToFile(Source, *(SourceRoot / TEXT("Containers.as"))))
@@ -123,6 +124,28 @@ TEST_CLASS_WITH_FLAGS(GlobalContainers, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsTrue(Fixture.Clear())); CollectGarbage(RF_NoFlags, true);
         ASSERT_THAT(IsFalse(Weak.IsValid()));
         ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
+    }
+    TEST_METHOD(SourceClassArrayUsesDefaultEmptyAndReleasesItsElements)
+    {
+        FRuntimeContainerGlobalFixture Fixture; const bool Started = Fixture.Start(false, true);
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass);
+        TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        ASSERT_THAT(IsTrue(Fixture.Clear())); CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(Weak.IsValid())); ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
+    }
+    TEST_METHOD(SourceClassNestedArrayUsesDefaultEmptyAndReleasesItsElements)
+    {
+        FRuntimeContainerGlobalFixture Fixture; const bool Started = Fixture.Start(true, true);
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UObject* Target = NewObject<UObject>(GetTransientPackage(), Fixture.LeafClass);
+        TWeakObjectPtr<UObject> Weak(Target);
+        ASSERT_THAT(IsTrue(Fixture.Hold(Target))); Target = nullptr;
+        CollectGarbage(RF_NoFlags, true); ASSERT_THAT(IsTrue(Weak.IsValid()));
+        ASSERT_THAT(IsTrue(Fixture.Clear())); CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(Weak.IsValid())); ASSERT_THAT(AreEqual(1, Fixture.Read(TEXT("ReadDestroyed"))));
     }
 };
 #endif

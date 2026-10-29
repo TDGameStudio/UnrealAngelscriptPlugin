@@ -2,6 +2,7 @@
 #include "as_definitions.h"
 #include "as_objecttype.h"
 #include "NativeEngine/VM/NativeVMTestSupport.h"
+#include "NativeEngine/Definitions/NativeDetachedDefinitionTestSupport.h"
 #include "frontend/AST/as_type_context.h"
 #include <atomic>
 #include <thread>
@@ -134,6 +135,21 @@ namespace NativeTemplateMaterializationTests
 			ASSERT_THAT(IsTrue(Graphs[0]->IsFrozen()));
 			ASSERT_THAT(AreEqual(1, Calls.load()));
 			ASSERT_THAT(AreEqual(1, Graphs[0]->GetTypes().Num()));
+		}
+		TEST_METHOD(RegisteredNativeLayoutIsReadableBeforeFinalization)
+		{
+			FDetachedDefinitionFixture Fixture; Fixture.Scope = TEXT("native-layout-facts");
+			auto* Type = Fixture.DefineType(TEXT("NativeLayoutValue"), TEXT(""), asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS);
+			ASSERT_THAT(IsNotNull(Type));
+			asUINT Size = 99, Alignment = 99;
+			ASSERT_THAT(IsFalse(Fixture.Set->TryGetNativeLayout(*Type, Size, Alignment)));
+			ASSERT_THAT(AreEqual(asUINT(0), Size)); ASSERT_THAT(AreEqual(asUINT(0), Alignment));
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->SetNativeLayout(*Type, 16, 8)));
+			ASSERT_THAT(IsTrue(Fixture.Set->TryGetNativeLayout(*Type, Size, Alignment)));
+			ASSERT_THAT(AreEqual(asUINT(16), Size)); ASSERT_THAT(AreEqual(asUINT(8), Alignment));
+			ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
+			ASSERT_THAT(IsTrue(Fixture.Set->TryGetNativeLayout(*Type, Size, Alignment)));
+			ASSERT_THAT(AreEqual(asUINT(16), Size)); ASSERT_THAT(AreEqual(asUINT(8), Alignment));
 		}
 	};
 }

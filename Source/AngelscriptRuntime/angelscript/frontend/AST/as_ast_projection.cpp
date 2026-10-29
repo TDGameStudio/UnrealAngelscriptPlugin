@@ -1456,6 +1456,23 @@ namespace
 						return FailIdentity(TEXT("projected user conversion does not authenticate its selected function"));
 					break;
 				}
+				case asEStmtKind::CallExpr:
+				{
+					const asSASTProjectionRecord* Callee = GetChild(Record, 0);
+					while (Callee && Callee->Kind == static_cast<uint16>(asEStmtKind::ParenExpr)) Callee = GetChild(*Callee, 0);
+					for (int32 Child = 1; Child < Record.Children.Num(); ++Child)
+					{
+						const asSASTProjectionRecord* Argument = GetChild(Record, Child);
+						const auto* Default = Argument ? Argument->TryGetPayload<asSASTDefaultArgumentPayload>() : nullptr;
+						if (!Default || Default->NativeParameterIndex < 0) continue;
+						if (!Callee || Callee->CrossReferences.Num() != 1 || Argument->CrossReferences.Num() != 1
+							|| Argument->CrossReferences[0].Kind != asEASTCrossReferenceKind::NativeDefaultFunction
+							|| Default->NativeParameterIndex != Child - 1
+							|| Argument->CrossReferences[0].StableIdentity != Callee->CrossReferences[0].StableIdentity)
+							return FailIdentity(TEXT("native default differs from its projected call target or formal position"));
+					}
+					break;
+				}
 				case asEStmtKind::DefaultArgumentExpr:
 				{
 					const auto* Payload = Record.TryGetPayload<asSASTDefaultArgumentPayload>();

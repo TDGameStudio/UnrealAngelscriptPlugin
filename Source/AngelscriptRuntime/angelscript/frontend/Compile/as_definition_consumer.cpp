@@ -3,6 +3,7 @@
 #include "frontend/Compile/as_compilation_session.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_ast_verifier.h"
+#include "frontend/AST/as_ast_visitor.h"
 #include "frontend/AST/as_attr.h"
 #include "as_objecttype.h"
 #include "as_property.h"
@@ -461,6 +462,27 @@ namespace
 				Fail(asEDefinitionConsumerStatus::InvalidDefinition, Decl, TEXT("A resolved declaration cannot form a valid detached semantic definition."));
 				return Result;
 			}
+		}
+		// Body-only generic values have no module/member declaration to force their
+		// native specialization. Materialize every typed body use before freezing
+		// the definition image used by bytecode emission.
+		bool ValidBodyTypes = true;
+		const auto VisitStatus = asCASTVisitor::Walk(TranslationUnit, [&](const asCASTNode& Node)
+		{
+			if (!ValidBodyTypes) return;
+			TArray<asSASTSemanticTypeReference> References;
+			if (!asCASTVisitor::CollectSemanticTypeReferences(Node, References)) { ValidBodyTypes = false; return; }
+			for (const auto& Reference : References)
+			{
+				if (!Reference.Type.IsValid() || !isa<asCGenericType>(Reference.Type.GetType())) continue;
+				asCDataType Type;
+				if (!ResolveType(Reference.Type, Type)) { ValidBodyTypes = false; return; }
+			}
+		});
+		if (!ValidBodyTypes || VisitStatus != asEASTVisitStatus::Succeeded)
+		{
+			Fail(asEDefinitionConsumerStatus::InvalidDefinition, TranslationUnit, TEXT("A body-only native template use cannot form a detached semantic definition."));
+			return Result;
 		}
 		// Determine GC participation from the completed private type graph. Empty
 		// classes keep immediate scope destruction; owned members and inline values

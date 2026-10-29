@@ -868,8 +868,12 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	}
 	if (auto* Default = dyn_cast<asCDefaultArgumentExpr>(Expr))
 	{
-		if (asCScriptFunction* Function = Default->GetNativeFunction())
+		if (!Default->GetNativeFunctionIdentity().IsZero())
 		{
+			asCScriptFunction* Function = Default->GetNativeFunction();
+			if (!Function) Function = Frame.Functions.FindRef(Default->GetNativeFunctionIdentity());
+			if (!Function || Function->GetStableKey() != Default->GetNativeFunctionIdentity())
+			{ Frame.FailureDetail = TEXT("missing-native-default-function:") + Default->GetNativeFunctionIdentity().ToHexString(); return false; }
 			asSNativeDefaultArgument Value;
 			if (!asResolveNativeDefaultArgument(*Function, Default->GetNativeParameterIndex(), Value)) return false;
 			const asCDataType& Type = Function->parameterTypes[Default->GetNativeParameterIndex()];

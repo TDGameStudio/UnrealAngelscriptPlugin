@@ -1223,6 +1223,17 @@ asEDefinitionResult asCDefinitions::SetNativeLayout(asCObjectType& Type, asUINT 
 	return asEDefinitionResult::Succeeded;
 }
 
+bool asCDefinitions::TryGetNativeLayout(const asCObjectType& Type, asUINT& OutSize, asUINT& OutAlignment) const
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	OutSize = 0; OutAlignment = 0;
+	if (!Owns(&Type)) return false;
+	const auto* Layout = NativeLayouts.Find(const_cast<asCObjectType*>(&Type));
+	if (!Layout) return false;
+	OutSize = Layout->Key; OutAlignment = Layout->Value;
+	return true;
+}
+
 asEDefinitionResult asCDefinitions::SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory,
 	asFNativeTemplateDeclarations Declarations)
 {

@@ -42,7 +42,8 @@ struct asSExternalCallable
 		bool bConstMethod = false;
 		TArray<FString> ParameterNames;
 		asEFunctionIdentityKind DeclarationKind = asEFunctionIdentityKind::Invalid;
-		bool HasTypedDefaults = false;
+		// Availability only: the frozen function owns the actual default expression.
+		TArray<bool> ParameterHasDefault;
 	};
 
 END_AS_NAMESPACE

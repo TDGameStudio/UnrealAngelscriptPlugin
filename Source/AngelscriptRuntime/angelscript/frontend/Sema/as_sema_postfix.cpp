@@ -362,9 +362,11 @@ namespace asPostfixSema
 			if (OutOrdinals[Index] == INDEX_NONE)
 			{
 				asSNativeDefaultArgument Value;
-				if (!Best->Function || !asResolveNativeDefaultArgument(*Best->Function, Index, Value)) return nullptr;
+				if (Best->Function && !asResolveNativeDefaultArgument(*Best->Function, Index, Value)) return nullptr;
+				if (!Best->Function && (!Best->ParameterHasDefault.IsValidIndex(Index) || !Best->ParameterHasDefault[Index])) return nullptr;
 				auto* Default = Context.Create<asCDefaultArgumentExpr>(Best->Function, Best->Key, Index, Range);
-				Default->SetExpressionQualType(asPostfixSema::ValueType(QualTypeFromHost(Context, Best->Function->parameterTypes[Index])), asEValueCategory::PRValue);
+				const asCQualType Formal = Best->Function ? QualTypeFromHost(Context, Best->Function->parameterTypes[Index]) : Best->Signature->GetParameterTypes()[Index];
+				Default->SetExpressionQualType(asPostfixSema::ValueType(Formal), asEValueCategory::PRValue);
 				OutArguments.Add(Default);
 				continue;
 			}

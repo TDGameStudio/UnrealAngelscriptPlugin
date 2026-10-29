@@ -41,6 +41,30 @@ BEGIN_AS_NAMESPACE
 			return false;
 		}
 
+		bool ValidateDeferredNativeDefault(const asCASTContext& Context, const asCDefaultArgumentExpr& Default)
+		{
+			auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+			asSFunctionIdentityDescriptor Function;
+			const int32 Index = Default.GetNativeParameterIndex();
+			if (Default.GetParameter() || Default.GetNativeFunction() || Default.GetNativeFunctionIdentity().IsZero()
+				|| Registry.ResolveFunction(Default.GetNativeFunctionIdentity(), Function) != asETypeIdentityStatus::Succeeded
+				|| Function.Kind != asEFunctionIdentityKind::Method || Function.Owner.IsZero() || !Function.Parameters.IsValidIndex(Index)) return false;
+			if (Function.Parameters[Index].PassingMode == asEParameterPassingMode::Out
+				|| Function.Parameters[Index].PassingMode == asEParameterPassingMode::InOut) return false;
+			asSStableKey ActualKey;
+			asSStableTypeUseDescriptor Formal, Actual;
+			if (Default.GetExpressionQualType().GetStableIdentity(Registry, ActualKey) != asETypeIdentityStatus::Succeeded
+				|| Registry.ResolveTypeUse(Function.Parameters[Index].Type, Formal) != asETypeIdentityStatus::Succeeded
+				|| Registry.ResolveTypeUse(ActualKey, Actual) != asETypeIdentityStatus::Succeeded) return false;
+			Formal.Qualifiers = static_cast<asETypeUseQualifiers>(static_cast<uint16>(Formal.Qualifiers) & ~static_cast<uint16>(asETypeUseQualifiers::Reference));
+			if (Formal.Kind != Actual.Kind || Formal.Primitive != Actual.Primitive || Formal.Declaration != Actual.Declaration
+				|| Formal.Arguments != Actual.Arguments || Formal.ReturnType != Actual.ReturnType || Formal.Qualifiers != Actual.Qualifiers
+				|| Formal.Parameters.Num() != Actual.Parameters.Num() || Default.GetValueCategory() != asEValueCategory::PRValue) return false;
+			for (int32 Parameter = 0; Parameter < Formal.Parameters.Num(); ++Parameter)
+				if (Formal.Parameters[Parameter].Type != Actual.Parameters[Parameter].Type || Formal.Parameters[Parameter].PassingMode != Actual.Parameters[Parameter].PassingMode) return false;
+			return true;
+		}
+
 		bool IsValidRange(const asCASTContext& Context, const asCSourceRange& Range)
 		{
 			if (!Range.IsOrdered()
@@ -909,6 +933,16 @@ BEGIN_AS_NAMESPACE
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt,
 							TEXT("call argument-source mapping is not a unique authored permutation"));
 					}
+					if (const auto* Default = dyn_cast<asCDefaultArgumentExpr>(Call.GetArguments()[Index]); Default && !Default->GetNativeFunctionIdentity().IsZero())
+					{
+						const asCExpr* Callee = Call.GetCallee();
+						while (const auto* Paren = dyn_cast<asCParenExpr>(Callee)) Callee = Paren->GetSubExpr();
+						const auto* Member = dyn_cast<asCMemberExpr>(Callee);
+						const auto* Reference = dyn_cast<asCDeclRefExpr>(Callee);
+						const asSStableKey Target = Member ? Member->GetExternalIdentity() : Reference ? Reference->GetExternalIdentity() : asSStableKey{};
+						if (Default->GetNativeParameterIndex() != Index || Default->GetNativeFunctionIdentity() != Target)
+							return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("native default differs from its call target or formal position"));
+					}
 					if (Ordinal != INDEX_NONE) Authored.Add(Ordinal);
 				}
 				for (int32 Ordinal = 0; Ordinal < Authored.Num(); ++Ordinal)
@@ -1190,6 +1224,9 @@ BEGIN_AS_NAMESPACE
 						&& Default.GetExpressionQualType() == Expected && Default.GetValueCategory() == asEValueCategory::PRValue) return true;
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("native default has the wrong value type"));
 				}
+				if (!Default.GetNativeFunctionIdentity().IsZero())
+					return ValidateDeferredNativeDefault(Context, Default)
+						|| Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid deferred native default parameter coordinate"));
 				const asCVarDecl* Parameter = Default.GetParameter();
 				asCQualType ExpectedValueType;
 				const asCQualType ParameterType = Parameter ? Parameter->GetResolvedQualType() : asCQualType{};
@@ -1434,7 +1471,7 @@ BEGIN_AS_NAMESPACE
 				}
 				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;
 				asSFunctionIdentityDescriptor Deferred;
-				if (Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration
+				if ((Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration || Reference.Kind == asEASTCrossReferenceKind::NativeDefaultFunction)
 					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveFunction(Reference.Identity, Deferred) == asETypeIdentityStatus::Succeeded)
 					return Deferred.Kind == asEFunctionIdentityKind::Method && !Deferred.Owner.IsZero();
 				asSDeclarationIdentityDescriptor Property;

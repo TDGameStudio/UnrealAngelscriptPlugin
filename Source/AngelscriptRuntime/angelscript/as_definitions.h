@@ -234,6 +234,8 @@ public:
 	asEDefinitionResult SetAlias(asCTypedefType& Type, const asCDataType& Alias);
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
+	// Explicit native layout facts are readable by factories before finalization.
+	bool TryGetNativeLayout(const asCObjectType& Type, asUINT& OutSize, asUINT& OutAlignment) const;
 	asEDefinitionResult SetCallableStorageLayout(asCCallableType& Type, asECallableStorage Kind, asUINT Size, asUINT Alignment);
 	using asFNativeTemplateFactory = bool (*)(asCDefinitions&, asCObjectType&);
 	using asFNativeTemplateDeclarations = bool (*)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);

@@ -363,7 +363,8 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 	asCScriptFunction* Function = Candidate.Function;
 	if ((Function && (!Function->GetDefinitions() || Function->GetStableKey() != Candidate.Key))
 		|| (!Function && (!Candidate.Signature || Candidate.Key.IsZero()
-			|| Candidate.ParameterNames.Num() != Candidate.Signature->GetParameterTypes().Num())))
+			|| Candidate.ParameterNames.Num() != Candidate.Signature->GetParameterTypes().Num()
+			|| (!Candidate.ParameterHasDefault.IsEmpty() && Candidate.ParameterHasDefault.Num() != Candidate.ParameterNames.Num()))))
 	{
 		asCallAssessment::Reject(Out, asECandidateRejection::InvalidCandidate);
 		return Out;
@@ -539,6 +540,17 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 	{
 		if (Out.FormalSlots[Index] != asEArgumentSlotKind::Unbound)
 		{
+			continue;
+		}
+		if (!Function && Candidate.ParameterHasDefault.IsValidIndex(Index) && Candidate.ParameterHasDefault[Index])
+		{
+			const auto Mode = Candidate.Signature->GetParameterPassingModes()[Index];
+			if (Mode == asEParameterPassingMode::Out || Mode == asEParameterPassingMode::InOut)
+			{
+				asCallAssessment::Reject(Out, asECandidateRejection::UnsupportedDefault);
+				return Out;
+			}
+			Out.FormalSlots[Index] = asEArgumentSlotKind::Defaulted;
 			continue;
 		}
 		if (Function && Index < static_cast<int32>(Function->defaultArgs.GetLength())

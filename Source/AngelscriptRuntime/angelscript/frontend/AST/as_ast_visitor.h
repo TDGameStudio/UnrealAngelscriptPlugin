@@ -451,8 +451,8 @@ enum class asEASTVisitStatus : uint8
 		case asEStmtKind::DefaultArgumentExpr:
 		{
 			const auto& Default = static_cast<const asCDefaultArgumentExpr&>(Node);
-			if (const auto* Function = Default.GetNativeFunction())
-				Out.Add({asEASTCrossReferenceKind::NativeDefaultFunction, nullptr, Default.GetNativeFunctionIdentity(), Function});
+			if (!Default.GetNativeFunctionIdentity().IsZero())
+				Out.Add({asEASTCrossReferenceKind::NativeDefaultFunction, nullptr, Default.GetNativeFunctionIdentity(), Default.GetNativeFunction()});
 			else Out.Add({asEASTCrossReferenceKind::DefaultParameter, Default.GetParameter()});
 			break;
 		}

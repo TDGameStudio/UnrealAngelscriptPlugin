@@ -20,6 +20,7 @@ namespace
 		FDetachedDefinitionFixture Fixture;
 		asCDefinitionGraphLease Graph;
 		asCScriptFunction* Function = nullptr;
+		asCScriptFunction* Alternate = nullptr;
 		bool Initialize(const char* CountDefault = "17", bool bImplicitConstructor = true)
 		{
 			asSDefinitionOptions Options; Options.Kind = asETypeInfoKind::HostProcess;
@@ -28,6 +29,8 @@ namespace
 			Parameters[0].Name = "Count"; Parameters[0].Type = Fixture.Set->Primitive(ttInt); Parameters[0].DefaultArgument = CountDefault;
 			Parameters[1].Name = "Enabled"; Parameters[1].Type = Fixture.Set->Primitive(ttBool); Parameters[1].DefaultArgument = "true";
 			Function = Fixture.DefineFunction(TEXT("ReadDefaults"), TEXT(""), asFUNC_SYSTEM,
+				Fixture.Set->Primitive(ttInt), MakeArrayView(Parameters, 2));
+			Alternate = Fixture.DefineFunction(TEXT("AlternateDefaults"), TEXT(""), asFUNC_SYSTEM,
 				Fixture.Set->Primitive(ttInt), MakeArrayView(Parameters, 2));
 			auto* Number = Fixture.DefineType(TEXT("NativeNumber"), TEXT(""), asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS);
 			if (!Number || Fixture.Set->SetNativeLayout(*Number, sizeof(int32), alignof(int32)) != asEDefinitionResult::Succeeded) return false;
@@ -38,7 +41,8 @@ namespace
 			auto* Read = Fixture.DefineFunction(TEXT("ReadNumber"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttInt), MakeArrayView(&Value, 1));
 			if (!Constructor || !Read) return false;
 			Constructor->traits.SetTrait(asTRAIT_IMPLICITCONSTRUCTOR, bImplicitConstructor); Number->hasImplicitConstructors = bImplicitConstructor;
-			if (!Function || Fixture.Set->BindNativeFunction(*Function, asFUNCTION(ReadNativeDefaults), asCALL_GENERIC) != asEDefinitionResult::Succeeded
+			if (!Alternate || Fixture.Set->BindNativeFunction(*Alternate, asFUNCTION(ReadNativeDefaults), asCALL_GENERIC) != asEDefinitionResult::Succeeded
+				|| !Function || Fixture.Set->BindNativeFunction(*Function, asFUNCTION(ReadNativeDefaults), asCALL_GENERIC) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->BindNativeFunction(*Constructor, asFUNCTION(ConstructNativeNumber), asCALL_GENERIC) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->AddBehaviour(*Number, asBEHAVE_CONSTRUCT, *Constructor) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->BindNativeFunction(*Read, asFUNCTION(ReadNativeNumber), asCALL_GENERIC) != asEDefinitionResult::Succeeded
@@ -131,6 +135,31 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeDefaults, "Angelscript.UnitTest.NativeEngine
 		Bytes[4] = 9; Bytes[5] = 0;
 		asCASTProjection Old;
 		ASSERT_THAT(AreEqual(asEASTCodecStatus::IncompatibleVersion, asCASTCodec::Decode(Bytes, Old)));
+	}
+	TEST_METHOD(SerializedDefaultOwnerMustMatchItsCallTarget)
+	{
+		FNativeDefaultsHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
+		FSourceExecutionInput Input(TEXT("int Run() { return ReadDefaults(); }"), Host.Fixture.Context, Host.Graph.Get());
+		asCBuilder Builder(Input.Sources, Input.Options);
+		const bool Built = Builder.RunThrough(); ASSERT_THAT(IsTrue(Built, *DescribeBuilderFailure(Builder)));
+		const auto* Session = Builder.GetCompilationSession(); ASSERT_THAT(IsNotNull(Session));
+		asCASTProjection Projection; FString Error;
+		ASSERT_THAT(IsTrue(asCASTProjection::Build(Session->GetASTContext(), Session->GetTranslationUnit(), Projection, Error), *Error));
+		bool Changed = false;
+		for (const auto& Record : Projection.GetRecords())
+		{
+			const auto* Default = Record.TryGetPayload<asSASTDefaultArgumentPayload>();
+			if (!Default || Default->NativeParameterIndex != 0) continue;
+			auto& Mutable = const_cast<asSASTProjectionRecord&>(Record);
+			ASSERT_THAT(AreEqual(1, Mutable.CrossReferences.Num()));
+			Mutable.CrossReferences[0].StableIdentity = Host.Alternate->GetStableKey();
+			Changed = true; break;
+		}
+		ASSERT_THAT(IsTrue(Changed));
+		TArray<uint8> Bytes; asCASTProjection Decoded;
+		ASSERT_THAT(AreEqual(asEASTCodecStatus::Succeeded, asCASTCodec::Encode(Projection, Bytes)));
+		ASSERT_THAT(AreEqual(asEASTCodecStatus::Succeeded, asCASTCodec::Decode(Bytes, Decoded)));
+		ASSERT_THAT(IsFalse(Decoded.ValidateIdentities(Session->GetASTContext().GetTypeContext()->GetIdentityRegistry(), Error)));
 	}
 };
 #endif

@@ -227,11 +227,12 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 	const auto Ref = asETypeQualifiers::Reference; const auto ConstRef = Ref | asETypeQualifiers::Const;
 	const auto Element = Generic.GetArguments()[0];
 	const auto AddDeclaration = [&](const char* Name, asEFunctionIdentityKind Kind, asCQualType Return,
-		TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst = false)
+		TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst = false, TArray<bool> Defaults = {})
 	{
 		asSExternalCallable Declaration;
 		if (!DescribeArrayFunction(Context, Template->GetDeclarationIdentity(), Generic.GetStableIdentity(), Name, Kind,
 			Return, MoveTemp(Parameters), MoveTemp(Names), MoveTemp(Modes), bConst, Declaration)) return false;
+		Declaration.ParameterHasDefault = MoveTemp(Defaults);
 		Out.Add(MoveTemp(Declaration)); return true;
 	};
 	using Kind = asEFunctionIdentityKind; using Mode = asEParameterPassingMode;
@@ -240,7 +241,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
-		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value})
+		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, ConstRef), {Int}, {TEXT("Index")}, {Mode::Value}, true);
@@ -254,8 +255,17 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	Operations->Element = Instance.templateSubTypes[0];
 	Operations->Object = CastToObjectType(Operations->Element.GetTypeInfo());
 	Operations->bHandle = Operations->Element.IsObjectHandle() || (Operations->Object && (Operations->Object->flags & asOBJ_REF));
-	Operations->Size = Operations->bHandle ? sizeof(void*) : Operations->Element.GetSizeInMemoryBytes();
-	Operations->Alignment = Operations->bHandle ? alignof(void*) : Operations->Object ? Operations->Object->alignment : FMath::Min(Operations->Size, 8);
+	asUINT NativeSize = 0, NativeAlignment = 0;
+	if (Operations->Object && !Operations->bHandle && Operations->Object->GetDefinitions()->TryGetNativeLayout(*Operations->Object, NativeSize, NativeAlignment))
+	{
+		Operations->Size = static_cast<int32>(NativeSize);
+		Operations->Alignment = NativeAlignment;
+	}
+	else
+	{
+		Operations->Size = Operations->bHandle ? sizeof(void*) : Operations->Element.GetSizeInMemoryBytes();
+		Operations->Alignment = Operations->bHandle ? alignof(void*) : Operations->Object ? Operations->Object->alignment : FMath::Min(Operations->Size, 8);
+	}
 	if (Operations->Size <= 0 || Operations->Element.IsReference() || Operations->Element.IsReadOnly()
 		|| (Operations->Element.GetTypeInfo() && !Operations->Object)
 		|| (Operations->Object && !Operations->bHandle && !(Operations->Object->flags & asOBJ_POD) && !Operations->Constructor(1))) return false;
