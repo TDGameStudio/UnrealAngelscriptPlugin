@@ -126,6 +126,13 @@ namespace NativeArrayBinding
 		if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject());
 	}
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
+	void Empty(asIScriptGeneric* Call)
+	{
+		const int32 ReservedSize = static_cast<int32>(Call->GetArgDWord(0));
+		if (ReservedSize < 0) { Ops(Call).Fail(Engine(Call), "Array reserve size cannot be negative."); return; }
+		Ops(Call).DestroyElements(Engine(Call), Self(Call));
+		Self(Call).Empty(ReservedSize, Ops(Call).Size, Ops(Call).Alignment);
+	}
 	void Num(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).Num()); }
 	void Index(asIScriptGeneric* Call)
 	{
@@ -233,6 +240,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, ConstRef), {Int}, {TEXT("Index")}, {Mode::Value}, true);
@@ -257,6 +265,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = ArrayReference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Value; Value.Name = "Value"; Value.Type = Operations->Element; Value.Type.MakeReadOnly(true); Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter Reserved; Reserved.Name = "ReservedSize"; Reserved.Type = Definitions.Primitive(ttInt); Reserved.DefaultArgument = "0";
 	asCDataType ElementReference = Operations->Element; ElementReference.MakeReference(true);
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
 	using EKind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind;
@@ -266,6 +275,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "opAssign", EKind::Method, ArrayReference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
+		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ElementReference, MakeArrayView(&Offset, 1), false, &Index)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ConstElementReference, MakeArrayView(&Offset, 1), true, &Index);

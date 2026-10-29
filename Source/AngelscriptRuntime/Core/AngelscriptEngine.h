@@ -995,6 +995,8 @@ private:
 	static TUniquePtr<FAngelscriptEngine> CreateRuntimeContext(asIScriptEngine& BorrowedEngine, FString& OutDiagnostic);
 	bool CompileRuntimeModules(const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic);
 	void RetireRuntimeContext();
+	void CollectRuntimeGlobalReferences(FReferenceCollector& Collector) const;
+	TUniquePtr<class FAngelscriptGlobalReferences> RuntimeGlobalReferences;
 	bool bRuntimeContext = false;
 	bool bRuntimePackageRooted = false;
 #if WITH_DEV_AUTOMATION_TESTS
@@ -1060,6 +1062,7 @@ private:
 #endif
 
 public:
+	bool PrepareRuntimeGlobalReferences(FString& OutDiagnostic);
 	void PushHotReloadApplicationFreeze();
 	void PopHotReloadApplicationFreeze();
 	bool IsHotReloadApplicationFrozen() const;

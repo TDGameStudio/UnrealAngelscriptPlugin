@@ -316,7 +316,8 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
 		// All reflected types and native class-value cells are linked before
 		// globals execute; class default expressions must see initialized storage.
 		FString GlobalInitializationError;
-		if (FAngelscriptEngine::Get().Engine->InitializeScriptGlobals(GlobalInitializationError) < 0)
+		if (!FAngelscriptEngine::Get().PrepareRuntimeGlobalReferences(GlobalInitializationError)
+			|| FAngelscriptEngine::Get().Engine->InitializeScriptGlobals(GlobalInitializationError) < 0)
 		{
 			for (auto& ModuleData : Modules)
 			{

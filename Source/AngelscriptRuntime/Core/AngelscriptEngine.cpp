@@ -1,4 +1,5 @@
 #include "AngelscriptEngine.h"
+#include "Runtime/AngelscriptGlobalReferences.h"
 #include "UObject/ScriptDelegates.h"
 #include "Misc/Guid.h"
 #include "AngelscriptBinds.h"
@@ -2322,6 +2323,19 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
 	return true;
+}
+
+bool FAngelscriptEngine::PrepareRuntimeGlobalReferences(FString& OutDiagnostic)
+{
+	if (!bRuntimeContext) return true;
+	RuntimeGlobalReferences = MakeUnique<FAngelscriptGlobalReferences>();
+	return RuntimeGlobalReferences->Prepare(*static_cast<asCScriptEngine*>(Engine), OutDiagnostic);
+}
+
+void FAngelscriptEngine::CollectRuntimeGlobalReferences(FReferenceCollector& Collector) const
+{
+	if (RuntimeGlobalReferences && Engine && TypeDatabase)
+		RuntimeGlobalReferences->Collect(*static_cast<asCScriptEngine*>(Engine), *TypeDatabase, Collector);
 }
 
 void FAngelscriptEngine::RetireRuntimeContext()

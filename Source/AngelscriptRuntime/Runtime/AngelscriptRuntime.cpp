@@ -29,21 +29,7 @@ struct FAngelscriptRuntime::FResources : FGCObject
 	void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		if (!Engine || !Context || !Context->GetTypeDatabase()) return;
-		const auto& Database = *Context->GetTypeDatabase();
-		Engine->VisitScriptGlobalStorage([&](const asCDataType& Type, void* Storage)
-		{
-			asCTypeInfo* Info = Type.GetTypeInfo();
-			if (!Info || !(Info->flags & asOBJ_REF) || !*static_cast<void**>(Storage)) return;
-			bool IsUObject = false;
-			if (Info->flags & asOBJ_SCRIPT_OBJECT) IsUObject = Info->GetUserData() != nullptr;
-			else
-			{
-				const auto* Found = Database.TypesByAngelscriptName.Find(UTF8_TO_TCHAR(Info->GetName()));
-				IsUObject = Found && (*Found)->IsObjectPointer();
-			}
-			if (IsUObject && !asVmHeaderFromPayload(*static_cast<void**>(Storage)))
-				Collector.AddReferencedObject(*static_cast<UObject**>(Storage));
-		});
+		Context->CollectRuntimeGlobalReferences(Collector);
 	}
 	FString GetReferencerName() const override { return TEXT("FAngelscriptRuntime::FResources"); }
 	void AttachObjectLifecycle()

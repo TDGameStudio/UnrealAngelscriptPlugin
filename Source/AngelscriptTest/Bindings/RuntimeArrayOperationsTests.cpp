@@ -231,5 +231,34 @@ TEST_CLASS_WITH_FLAGS(ArrayOperations, "Angelscript.UnitTest.Runtime",
         Object->ProcessEvent(Make, &Parameters); ASSERT_THAT(AreEqual(1, Parameters.ReturnValue.Num()));
         ASSERT_THAT(IsTrue(Parameters.ReturnValue[0] == Element.Get()));
     }
+    TEST_METHOD(EmptyDefaultsAndExplicitCapacityPreserveIndependentStringCopies)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
+            "class URuntimeArrayEmpty {\n"
+            " UPROPERTY() TArray<FString> Values;\n"
+            " UFUNCTION() void ClearDefault() { Values.Empty(); }\n"
+            " UFUNCTION() void Clear(int ReservedSize) { Values.Empty(ReservedSize); }\n}\n"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeArrayEmpty")); ASSERT_THAT(IsNotNull(Class));
+        FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        auto& Native = *Values->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Native = {FString::ChrN(128, TCHAR(0x5c3e)), TEXT("second")};
+        const TArray<FString> Copy = Native;
+        UFunction* Clear = Class->FindFunctionByName(TEXT("Clear")); ASSERT_THAT(IsNotNull(Clear));
+        struct FParameters { int32 ReservedSize; } Parameters{7};
+        Object->ProcessEvent(Clear, &Parameters);
+        ASSERT_THAT(AreEqual(0, Native.Num())); ASSERT_THAT(IsTrue(Native.Max() >= 7));
+        Native.Add(TEXT("reused storage"));
+        UFunction* ClearDefault = Class->FindFunctionByName(TEXT("ClearDefault")); ASSERT_THAT(IsNotNull(ClearDefault));
+        Object->ProcessEvent(ClearDefault, nullptr);
+        ASSERT_THAT(AreEqual(0, Native.Num())); ASSERT_THAT(AreEqual(0, Native.Max()));
+        Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(2, Copy.Num()));
+        ASSERT_THAT(AreEqual(FString::ChrN(128, TCHAR(0x5c3e)), Copy[0]));
+        ASSERT_THAT(AreEqual(FString(TEXT("second")), Copy[1]));
+    }
 };
 #endif
