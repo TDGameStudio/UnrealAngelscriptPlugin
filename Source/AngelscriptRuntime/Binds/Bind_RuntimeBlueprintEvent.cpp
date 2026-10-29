@@ -11,8 +11,8 @@ namespace
     // pending argument stack, and GC can see objects in the reflected buffer.
     struct FBlueprintEventParameters final : FGCObject
     {
-        UObject* Object;
-        UFunction* Function;
+        TObjectPtr<UObject> Object;
+        TObjectPtr<UFunction> Function;
         FStructOnScope Values;
 
         FBlueprintEventParameters(UObject* InObject, UFunction* InFunction)
@@ -22,7 +22,7 @@ namespace
         {
             Collector.AddReferencedObject(Object);
             Collector.AddReferencedObject(Function);
-            Collector.AddPropertyReferences(Function, Values.GetStructMemory(), Object);
+            Collector.AddPropertyReferences(Function.Get(), Values.GetStructMemory(), Object.Get());
         }
         FString GetReferencerName() const override { return TEXT("Angelscript Blueprint event parameters"); }
     };
