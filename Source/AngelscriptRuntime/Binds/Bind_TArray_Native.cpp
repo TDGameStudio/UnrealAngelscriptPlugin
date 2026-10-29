@@ -133,6 +133,24 @@ namespace NativeArrayBinding
 		Ops(Call).DestroyElements(Engine(Call), Self(Call));
 		Self(Call).Empty(ReservedSize, Ops(Call).Size, Ops(Call).Alignment);
 	}
+	void EnumReferences(asIScriptGeneric* Call)
+	{
+		for (int32 Index = 0; Index < Self(Call).Num(); ++Index)
+		{
+			void* Address = Ops(Call).At(Self(Call), Index);
+			if (Ops(Call).bHandle)
+			{
+				void* Reference = *static_cast<void**>(Address);
+				if (Reference && !(Ops(Call).Object->flags & asOBJ_NOCOUNT)) Engine(Call).GCEnumCallback(Reference);
+			}
+			else if (Ops(Call).Object && (Ops(Call).Object->flags & asOBJ_GC)) Engine(Call).ForwardGCEnumReferences(Address, Ops(Call).Object);
+		}
+	}
+	void ReleaseReferences(asIScriptGeneric* Call)
+	{
+		Ops(Call).DestroyElements(Engine(Call), Self(Call));
+		Self(Call).Empty(0, Ops(Call).Size, Ops(Call).Alignment);
+	}
 	void Num(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).Num()); }
 	void Index(asIScriptGeneric* Call)
 	{
@@ -280,6 +298,14 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
 	using EKind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind;
 	const asCDataType Void = Definitions.Primitive(ttVoid);
+	const bool ManagedReferences = Operations->Object && ((Operations->bHandle && !(Operations->Object->flags & asOBJ_NOCOUNT))
+		|| (Operations->Object->flags & asOBJ_GC));
+	if (ManagedReferences)
+	{
+		Instance.flags |= asOBJ_GC;
+		if (!BindArrayFunction(Definitions, Instance, &Operations.Get(), "__gcEnumReferences", EKind::Behaviour, Void, {}, false, &EnumReferences, asBEHAVE_ENUMREFS)
+			|| !BindArrayFunction(Definitions, Instance, &Operations.Get(), "__gcReleaseReferences", EKind::Behaviour, Void, {}, false, &ReleaseReferences, asBEHAVE_RELEASEREFS)) return false;
+	}
 	return BindArrayFunction(Definitions, Instance, &Operations.Get(), Instance.GetName(), EKind::Constructor, Void, {}, false, &Construct, asBEHAVE_CONSTRUCT)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyConstruct, asBEHAVE_CONSTRUCT)
 		&& BindArrayFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)

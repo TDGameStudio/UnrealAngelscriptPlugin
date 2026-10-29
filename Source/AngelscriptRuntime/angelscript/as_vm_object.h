@@ -3,6 +3,7 @@
 
 #include "as_config.h"
 #include "as_atomic.h"
+#include "angelscript.h"
 
 BEGIN_AS_NAMESPACE
 
@@ -37,6 +38,9 @@ ANGELSCRIPTRUNTIME_API int asVmRelease(void* Payload);
 ANGELSCRIPTRUNTIME_API int asVmGetRefCount(void* Payload);
 ANGELSCRIPTRUNTIME_API void asVmSetGcFlag(void* Payload, bool Flag);
 ANGELSCRIPTRUNTIME_API bool asVmGetGcFlag(void* Payload);
+ANGELSCRIPTRUNTIME_API bool asVmInvokeNativeBehaviour(void* Payload, asCObjectType* Type, asEBehaviours Behaviour, asCScriptEngine* Engine);
+ANGELSCRIPTRUNTIME_API void asVmEnumValueReferences(void* Payload, asCObjectType* Type, asCScriptEngine* Engine);
+ANGELSCRIPTRUNTIME_API void asVmReleaseValueReferences(void* Payload, asCObjectType* Type, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmEnumReferences(void* Payload, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type);

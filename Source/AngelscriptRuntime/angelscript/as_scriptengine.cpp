@@ -5676,7 +5676,12 @@ void asCScriptEngine::GcEnumReferences(void *obj, asCObjectType *type)
 		static_cast<asCScriptFunction*>(obj)->EnumReferences(this);
 		return;
 	}
-	if (asVmHeaderFromPayload(obj)) { asVmEnumReferences(obj, this); return; }
+	if (type->flags & asOBJ_SCRIPT_OBJECT)
+	{
+		if (type->flags & asOBJ_VALUE) { asVmEnumValueReferences(obj, type, this); return; }
+		if (asVmHeaderFromPayload(obj)) { asVmEnumReferences(obj, this); return; }
+	}
+	if (asVmInvokeNativeBehaviour(obj, type, asBEHAVE_ENUMREFS, this)) return;
 	if (type->beh.gcEnumReferences)
 		CallObjectMethod(obj, this, type->beh.gcEnumReferences);
 }
@@ -5689,11 +5694,12 @@ void asCScriptEngine::GcReleaseAllReferences(void *obj, asCObjectType *type)
 		static_cast<asCScriptFunction*>(obj)->ReleaseAllHandles(this);
 		return;
 	}
-	if (asVmHeaderFromPayload(obj))
+	if (type->flags & asOBJ_SCRIPT_OBJECT)
 	{
-		asVmReleaseAllReferences(obj, this);
-		return;
+		if (type->flags & asOBJ_VALUE) { asVmReleaseValueReferences(obj, type, this); return; }
+		if (asVmHeaderFromPayload(obj)) { asVmReleaseAllReferences(obj, this); return; }
 	}
+	if (asVmInvokeNativeBehaviour(obj, type, asBEHAVE_RELEASEREFS, this)) return;
 	if ((type->flags & asOBJ_SCRIPT_OBJECT) && type->beh.gcReleaseAllReferences == 0)
 		return;
 	if (type->flags & asOBJ_SCRIPT_OBJECT)
@@ -5831,7 +5837,7 @@ void asCScriptEngine::ForwardGCEnumReferences(void *ref, asITypeInfo *type)
 	asCTypeInfo *t = static_cast<asCTypeInfo*>(type);
 	if ((t->flags & asOBJ_VALUE) && (t->flags & asOBJ_GC))
 	{
-		CallObjectMethod(ref, this, CastToObjectType(t)->beh.gcEnumReferences);
+		GcEnumReferences(ref, CastToObjectType(t));
 	}
 }
 
@@ -5841,7 +5847,7 @@ void asCScriptEngine::ForwardGCReleaseReferences(void *ref, asITypeInfo *type)
 	asCTypeInfo *t = static_cast<asCTypeInfo*>(type);
 	if ((t->flags & asOBJ_VALUE) && (t->flags & asOBJ_GC))
 	{
-		CallObjectMethod(ref, this, CastToObjectType(t)->beh.gcReleaseAllReferences);
+		GcReleaseAllReferences(ref, CastToObjectType(t));
 	}
 }
 

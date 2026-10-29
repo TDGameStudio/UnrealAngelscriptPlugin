@@ -175,7 +175,7 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 			}
 			if (Property->type.IsCallableType()) continue;
 			asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
-			if (!MemberType || !(MemberType->flags & asOBJ_SCRIPT_OBJECT)) continue;
+			if (!MemberType) continue;
 			char* Address = static_cast<char*>(Payload) + Property->byteOffset;
 			if (MemberType->flags & asOBJ_REF)
 			{
@@ -183,7 +183,7 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 				*reinterpret_cast<void**>(Address) = nullptr;
 				if (Owned) Engine->ReleaseScriptObject(Owned, MemberType);
 			}
-			else asVmInvokeDestruct(Address, MemberType);
+			else asVmInvokeDestruct(Address, MemberType, Engine);
 		}
 		if (Type->derivedFrom && (Type->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)) asVmInvokeDestruct(Payload, Type->derivedFrom);
 	}
@@ -240,10 +240,35 @@ bool asVmGetGcFlag(void* Payload)
 	return Header && Header->GcFlag;
 }
 
+bool asVmInvokeNativeBehaviour(void* Payload, asCObjectType* Type, asEBehaviours Behaviour, asCScriptEngine* Engine)
+{
+	if (!Payload || !Type || !Engine) return false;
+	for (asUINT Index = 0; Index < Type->metadataBehaviours.GetLength(); ++Index)
+	{
+		const auto& Entry = Type->metadataBehaviours[Index];
+		if (Entry.kind != Behaviour || !Entry.function) continue;
+		asCScriptFunction* Function = Entry.function;
+		if (Function->funcType != asFUNC_SYSTEM || !Engine->BeginVmOperation(true)) return true;
+		struct FEndBehaviour
+		{
+			asCScriptEngine* Engine; const asCScriptEngine* Previous;
+			~FEndBehaviour() { GVmCleanupEngine = Previous; Engine->EndVmOperation(); }
+		} Scope{Engine, GVmCleanupEngine};
+		GVmCleanupEngine = Engine;
+		if (auto Interface = Engine->AcquireSystemInterface(Function))
+		{
+			if (Function->GetParamCount() == 0) Engine->CallObjectMethod(Payload, Interface.get(), Function);
+			else if (Function->GetParamCount() == 1 && Function->parameterTypes[0].IsReference()) Engine->CallObjectMethod(Payload, Engine, Interface.get(), Function);
+		}
+		return true;
+	}
+	return false;
+}
+
 namespace
 {
-	template <typename Callback>
-	void ForEachVmReferenceInValue(void* Payload, asCObjectType* Type, Callback& Visit)
+	template <typename Callback, typename NativeCallback>
+	void ForEachVmReferenceInValue(void* Payload, asCObjectType* Type, Callback& Visit, NativeCallback& VisitNative)
 	{
 		if (!Payload || !Type) return;
 		for (asUINT Index = 0; Index < Type->properties.GetLength(); ++Index)
@@ -258,52 +283,58 @@ namespace
 				continue;
 			}
 			asCObjectType* Member = CastToObjectType(Property->type.GetTypeInfo());
-			if (!Member || !(Member->flags & asOBJ_SCRIPT_OBJECT)) continue;
+			if (!Member) continue;
 			if (Member->flags & asOBJ_REF)
 			{
-				// An owned class member is a strong edge, even without @ syntax.
 				void** Slot = static_cast<void**>(Address);
 				if (*Slot) Visit(*Slot, Property, Slot);
 			}
-			else ForEachVmReferenceInValue(Address, Member, Visit);
+			else if (Member->flags & asOBJ_SCRIPT_OBJECT) ForEachVmReferenceInValue(Address, Member, Visit, VisitNative);
+			else if (Member->flags & asOBJ_GC) VisitNative(Address, Member);
 		}
 	}
 
-	template <typename Callback>
-	void ForEachVmHandle(void* Payload, Callback&& Visit)
+	void ReleaseVmValueReferences(void* Payload, asCObjectType* Type, asCScriptEngine* Engine, bool IncludeNativeValues)
 	{
-		ForEachVmReferenceInValue(Payload, asVmTypeFromPayload(Payload), Visit);
+		if (!Engine) return;
+		auto Release = [Engine](void* Reference, asCObjectProperty* Property, void** Slot)
+		{
+			*Slot = nullptr;
+			if (asCObjectType* Held = asVmTypeFromPayload(Reference)) Engine->ReleaseScriptObject(Reference, Held);
+			else if (Property && Property->type.IsCallableType()) static_cast<asCScriptFunction*>(Reference)->Release();
+			else if (Property) Engine->ReleaseScriptObject(Reference, Property->type.GetTypeInfo());
+		};
+		auto ReleaseNative = [Engine, IncludeNativeValues](void* Value, asCObjectType* Member)
+		{ if (IncludeNativeValues) Engine->GcReleaseAllReferences(Value, Member); };
+		ForEachVmReferenceInValue(Payload, Type, Release, ReleaseNative);
 	}
+}
+
+void asVmEnumValueReferences(void* Payload, asCObjectType* Type, asCScriptEngine* Engine)
+{
+	if (!Engine) return;
+	auto Enum = [Engine](void* Reference, asCObjectProperty* Property, void**)
+	{
+		if (asVmHeaderFromPayload(Reference) || (Property && Property->type.IsCallableType())
+			|| (Property && Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_GC))) Engine->GCEnumCallback(Reference);
+	};
+	auto EnumNative = [Engine](void* Value, asCObjectType* Member) { Engine->GcEnumReferences(Value, Member); };
+	ForEachVmReferenceInValue(Payload, Type, Enum, EnumNative);
+}
+
+void asVmReleaseValueReferences(void* Payload, asCObjectType* Type, asCScriptEngine* Engine)
+{
+	ReleaseVmValueReferences(Payload, Type, Engine, true);
 }
 
 void asVmEnumReferences(void* Payload, asCScriptEngine* Engine)
 {
-	if (!Engine) return;
-	ForEachVmHandle(Payload, [Engine](void* Reference, asCObjectProperty* Property, void**)
-	{
-		if (asVmHeaderFromPayload(Reference) || (Property && Property->type.IsCallableType())
-			|| (Property && Property->type.GetTypeInfo() && (Property->type.GetTypeInfo()->flags & asOBJ_GC)))
-			Engine->GCEnumCallback(Reference);
-	});
+	asVmEnumValueReferences(Payload, asVmTypeFromPayload(Payload), Engine);
 }
 
 void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine)
 {
-	if (!Engine) return;
-	ForEachVmHandle(Payload, [Engine](void* Reference, asCObjectProperty* Property, void** Slot)
-	{
-		*Slot = nullptr;
-		if (asCObjectType* Held = asVmTypeFromPayload(Reference))
-		{
-			Engine->ReleaseScriptObject(Reference, Held);
-			return;
-		}
-		if (Property && Property->type.IsCallableType() && Reference)
-		{
-			static_cast<asCScriptFunction*>(Reference)->Release();
-		}
-		else if (Property) Engine->ReleaseScriptObject(Reference, Property->type.GetTypeInfo());
-	});
+	asVmReleaseValueReferences(Payload, asVmTypeFromPayload(Payload), Engine);
 }
 
 void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type)
@@ -349,12 +380,13 @@ void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount)
 				*static_cast<void**>(Address) = nullptr;
 				if (Owned && Engine) Engine->ReleaseScriptObject(Owned, MemberType);
 			}
-			else asVmInvokeDestruct(Address, MemberType);
+			else asVmInvokeDestruct(Address, MemberType, Engine);
 		}
 	}
 	// Exactly one complete ancestor owns its whole member/base destructor chain.
 	if (Completed) asVmInvokeDestruct(Payload, Completed);
-	asVmReleaseAllReferences(Payload, Engine);
+	// Completed value members have already been destroyed; release only remaining handle slots.
+	ReleaseVmValueReferences(Payload, Type, Engine, false);
 	asVmFreeObject(Payload);
 }
 

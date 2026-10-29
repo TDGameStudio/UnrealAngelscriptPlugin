@@ -451,7 +451,9 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 				&& Actual.IsHandle() == Formal.IsHandle();
 			const bool bUpcast = Flags != asTM_OUTREF && Flags != asTM_INOUTREF && IsReferenceUpcast(Actual, Formal);
 			const bool bNull = asCallAssessment::IsNull(Fact) && Formal.IsHandle() && Flags != asTM_OUTREF && Flags != asTM_INOUTREF;
-			if ((!bSame && !bUpcast && !bNull) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
+			const bool bObjectBinding = Flags != asTM_OUTREF && Flags != asTM_INOUTREF
+				&& IsObjectHandleBinding(Actual, asCallAssessment::ValueType(Formal));
+			if ((!bSame && !bUpcast && !bNull && !bObjectBinding) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
 			{ asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument); return Out; }
 			Score += bSame ? 0 : 1;
 			continue;
