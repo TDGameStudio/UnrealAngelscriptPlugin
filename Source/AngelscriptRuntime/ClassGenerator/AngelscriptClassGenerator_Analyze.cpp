@@ -709,6 +709,35 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 				ArgDesc.bBlueprintByValue = true;
 			}
 
+			// A script const input reference can consume a native value input
+			// (for example UHT's const FString& representation). Keep the script
+			// parameter reference while publishing the interface's value pin ABI.
+			if (Type.bIsReference && Type.bIsConst && (RefFlags & asTM_OUTREF) == 0)
+			{
+				for (const FString& InterfaceName : ClassData.NewClass->ImplementedInterfaces)
+				{
+					const auto InterfaceType = FAngelscriptType::GetByAngelscriptTypeName(InterfaceName);
+					UClass* InterfaceClass = InterfaceType.IsValid() ? InterfaceType->GetClass(FAngelscriptTypeUsage::DefaultUsage) : nullptr;
+					if (!InterfaceClass || !InterfaceClass->HasAnyClassFlags(CLASS_Interface)) continue;
+					UFunction* InterfaceFunction = InterfaceClass->FindFunctionByName(*FunctionDesc->FunctionName);
+					if (!InterfaceFunction) continue;
+					int32 ParameterIndex = 0;
+					for (TFieldIterator<FProperty> It(InterfaceFunction); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+					{
+						FProperty* Parameter = *It;
+						if (Parameter->HasAnyPropertyFlags(CPF_ReturnParm)) continue;
+						if (ParameterIndex++ != i) continue;
+						if (!Parameter->HasAnyPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
+							&& Type.MatchesProperty(Parameter, FAngelscriptType::EPropertyMatchType::OverrideArgument))
+						{
+							ArgDesc.bBlueprintByValue = true;
+							ArgDesc.bBlueprintInRef = ArgDesc.bBlueprintOutRef = ArgDesc.bInRefForceCopyOut = false;
+						}
+						break;
+					}
+				}
+			}
+
 			// Object arguments named WorldContext are automatically marked
 			// as world context pins, if we don't have one yet.
 			if (Type.Type->IsObjectPointer() && ArgDesc.ArgumentName.Equals(STR_Arg_WorldContext, ESearchCase::IgnoreCase))
