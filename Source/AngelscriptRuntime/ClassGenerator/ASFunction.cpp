@@ -392,6 +392,17 @@ UASFunction* UASFunction::AllocateFunctionFor(UClass* InClass, FName ObjectName,
 		&& ScriptFunction->traits.GetTrait(asTRAIT_FINAL)
 	;
 
+    const auto IsNativeInterface = [](const FAngelscriptTypeUsage& Type)
+    {
+        UClass* Class = Type.IsValid() ? Type.GetClass() : nullptr;
+        return Class && Class->HasAnyClassFlags(CLASS_Interface);
+    };
+    bool bHasInterface = IsNativeInterface(FunctionDesc->ReturnType);
+    for (const auto& Argument : FunctionDesc->Arguments) bHasInterface |= IsNativeInterface(Argument.Type);
+    if (bHasInterface)
+        return FunctionDesc->bThreadSafe ? NewObject<UASFunction>(InClass, ObjectName, RF_Public)
+            : NewObject<UASFunction_NotThreadSafe>(InClass, ObjectName, RF_Public);
+
 	// Thread safe functions must go through the most generic path for calls
 	if (FunctionDesc->bThreadSafe)
 	{

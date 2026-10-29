@@ -30,6 +30,7 @@ class asCScriptFunction;
 class asCObjectProperty;
 class asCGlobalProperty;
 struct asSNameSpace;
+struct asSNativeReferenceStorage;
 class asCScriptEngine;
 class asCASTContext;
 class asCGenericType;
@@ -234,6 +235,7 @@ public:
 	asEDefinitionResult SetAlias(asCTypedefType& Type, const asCDataType& Alias);
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
+    asEDefinitionResult BindNativeReferenceStorage(asCObjectType& Type, const asSNativeReferenceStorage& Storage);
 	// Explicit native layout facts are readable by factories before finalization.
 	bool TryGetNativeLayout(const asCObjectType& Type, asUINT& OutSize, asUINT& OutAlignment) const;
 	asEDefinitionResult SetCallableStorageLayout(asCCallableType& Type, asECallableStorage Kind, asUINT Size, asUINT Alignment);

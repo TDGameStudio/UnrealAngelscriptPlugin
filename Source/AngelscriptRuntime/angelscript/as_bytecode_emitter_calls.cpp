@@ -197,7 +197,8 @@ namespace
 		}
         if (auto* Member = dyn_cast<asCMemberExpr>(Expr))
         {
-            if (asEmitNativeCallableType(Frame, Member->GetExpressionType()))
+            if (asEmitNativeCallableType(Frame, Member->GetExpressionType())
+                || asEmitNativeReferenceType(Frame, Member->GetExpressionType()))
                 return asEmitExpr(Frame, Member, OutLocal);
 			if (!asEmitMemberAddress(Frame, Member) || !StoreRegisterPointer(Frame, OutLocal))
 			{
@@ -644,6 +645,14 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
         {
             if (!ParameterIsReference(*Target, Index)) continue;
             auto* Member = dyn_cast<asCMemberExpr>(Unwrap(Arguments[Index]));
+            if (auto* Reference = Member ? asEmitNativeReferenceType(Frame, Member->GetExpressionType()) : nullptr)
+            {
+                const int32* Address = Frame.NativeReferenceMemberAddresses.Find(Member);
+                if (!Address || !EmitLocal(Frame, asBC_PshVPtr, *Address)
+                    || Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded
+                    || !asEmitNativeReferenceStorage(Frame, *Reference, ArgLocals[Index], asBC_NativeReferenceWrite)) return false;
+                continue;
+            }
             auto* Type = Member ? asEmitNativeCallableType(Frame, Member->GetExpressionType()) : nullptr;
             if (!Type) continue;
             const int32* Address = Frame.CallableMemberAddresses.Find(Member);

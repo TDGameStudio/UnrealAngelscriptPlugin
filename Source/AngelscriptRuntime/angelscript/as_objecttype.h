@@ -97,11 +97,27 @@ struct asSTypeBehaviour
 
 class asCScriptEngine;
 struct asSNameSpace;
+class asCObjectType;
+
+// A host reference can have a wider field representation than its VM handle.
+// These callbacks access native storage without exposing its layout to the VM.
+struct asSNativeReferenceStorage
+{
+    asUINT Size = 0;
+    asUINT Alignment = 1;
+    void* (*Read)(const void*, const asCObjectType*) = nullptr;
+    void (*Write)(void*, void*, const asCObjectType*) = nullptr;
+};
 
 //[UE++]: Rename export macro to match the runtime module rename.
 class ANGELSCRIPTRUNTIME_API asCObjectType final : public asCTypeInfo
 //[UE--]
 {
+public:
+    const asSNativeReferenceStorage& GetNativeReferenceStorage() const { return nativeReferenceStorage; }
+private:
+    friend class asCDefinitions;
+    asSNativeReferenceStorage nativeReferenceStorage;
 public:
 	asITypeInfo       *GetBaseType() const;
 	bool               DerivesFrom(const asITypeInfo *objType) const override;

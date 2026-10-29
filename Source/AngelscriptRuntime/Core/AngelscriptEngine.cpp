@@ -2292,7 +2292,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	}
 	for (const TSharedRef<FAngelscriptModuleDesc>& Module : Published)
 	{
-		if (Module->bCompileError || !Module->ScriptModule)
+		if (Module->bCompileError || Module->bModuleSwapInError || !Module->ScriptModule)
 		{
 			OutDiagnostic = TEXT("Runtime module was not usable after type publication: ") + Module->ModuleName;
 			const FString PublicationDiagnostics = FormatDiagnostics();

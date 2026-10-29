@@ -242,6 +242,7 @@ void DescribeFunctions(UClass* Class, FAngelscriptReflectedTypeRecord& Record, T
 			Parameter.NativeProperty = Property;
 			Parameter.Type = DescribePropertyUse(Property, Retained);
 			if (Property->HasAnyPropertyFlags(CPF_ReturnParm)) Parameter.Direction = EAngelscriptReflectedParameterDirection::Return;
+			else if (Property->HasAnyPropertyFlags(CPF_ConstParm)) Parameter.Direction = EAngelscriptReflectedParameterDirection::In;
 			else if (Property->HasAnyPropertyFlags(CPF_OutParm))
 				Parameter.Direction = Property->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
 					? EAngelscriptReflectedParameterDirection::InOut : EAngelscriptReflectedParameterDirection::Out;
@@ -418,6 +419,62 @@ bool FAngelscriptTypeBindInfoReflection::RecordLoadedDeclarations(FAngelscriptTy
 	return RecordDeclarations(Store, Snapshot.ToSharedRef(), Diagnostic, Filter);
 }
 
+bool FAngelscriptTypeBindInfoReflection::MakeFunctionDeclaration(const FAngelscriptReflectedFunction& Function,
+	const FAngelscriptReflectedTypeSnapshot& Snapshot, FString& Declaration, FString& Diagnostic)
+{
+	FString ReturnType = TEXT("void");
+	TArray<FString> Arguments;
+	TArray<FString> ArgumentDefaults;
+	int32 LastArgumentWithoutDefault = INDEX_NONE;
+	for (int32 ParameterIndex = 0; ParameterIndex < Function.Parameters.Num(); ++ParameterIndex)
+	{
+		const auto& Parameter = Function.Parameters[ParameterIndex];
+		if (ParameterIndex == Function.MixinReceiverParameter) continue;
+		FString DeclaredType = ReflectedTypeDeclaration(Parameter.Type, Snapshot);
+		if (DeclaredType.IsEmpty())
+		{
+			Diagnostic = FString::Printf(TEXT("Unsupported reflected parameter type for %s.%s"),
+				*Function.Name, *Parameter.Name);
+			return false;
+		}
+		if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Return)
+		{
+			ReturnType = MoveTemp(DeclaredType);
+			continue;
+		}
+        // A const native interface wrapper still points to a mutable UObject.
+        // Use an input reference without making the pointee const in script.
+        if (Parameter.NativeProperty && Parameter.NativeProperty->HasAllPropertyFlags(CPF_ConstParm | CPF_ReferenceParm))
+            DeclaredType += TEXT("&in");
+        else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Out) DeclaredType += TEXT("&out");
+		else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::InOut) DeclaredType += TEXT("&inout");
+		FString Argument = FString::Printf(TEXT("%s %s"), *DeclaredType, *Parameter.Name);
+		FString ScriptDefault;
+		if (!Parameter.DefaultValue.IsEmpty())
+		{
+			ScriptDefault = Parameter.DefaultValue;
+			if (Parameter.Type.Kind == TEXT("StrProperty"))
+				ScriptDefault = FString::Printf(TEXT("\"%s\""), *ScriptDefault.ReplaceCharWithEscapedChar());
+			// UE serializes common struct defaults as comma-separated field values.
+			// Keep the commas inside one AS expression by spelling the value constructor.
+			if (ScriptDefault.Contains(TEXT(",")) && Parameter.Type.ReferencedType)
+				ScriptDefault = FString::Printf(TEXT("%s(%s)"),
+					*ReflectedTypeDeclaration(Parameter.Type, Snapshot), *ScriptDefault);
+		}
+		Arguments.Add(MoveTemp(Argument));
+		ArgumentDefaults.Add(MoveTemp(ScriptDefault));
+		if (ArgumentDefaults.Last().IsEmpty())
+			LastArgumentWithoutDefault = Arguments.Num() - 1;
+	}
+	for (int32 ArgumentIndex = LastArgumentWithoutDefault + 1; ArgumentIndex < Arguments.Num(); ++ArgumentIndex)
+		if (!ArgumentDefaults[ArgumentIndex].IsEmpty())
+			Arguments[ArgumentIndex] += TEXT(" = ") + ArgumentDefaults[ArgumentIndex];
+	Declaration = FString::Printf(TEXT("%s %s(%s)"), *ReturnType, *Function.Name,
+		*FString::Join(Arguments, TEXT(", ")));
+	Diagnostic.Reset();
+	return true;
+}
+
 bool FAngelscriptTypeBindInfoReflection::RecordFunctions(FAngelscriptTypeBindInfoStore& Store,
 	TSharedRef<const FAngelscriptReflectedTypeSnapshot> Snapshot, FString& Diagnostic,
 	TConstArrayView<UObject*> NativeTypes)
@@ -467,51 +524,7 @@ bool FAngelscriptTypeBindInfoReflection::RecordFunctions(FAngelscriptTypeBindInf
 				}
 			}
 			else Member.Kind = EAngelscriptTypeBindMemberKind::Method;
-			FString ReturnType = TEXT("void");
-			TArray<FString> Arguments;
-			TArray<FString> ArgumentDefaults;
-			int32 LastArgumentWithoutDefault = INDEX_NONE;
-			for (int32 ParameterIndex = 0; ParameterIndex < Function.Parameters.Num(); ++ParameterIndex)
-			{
-				const auto& Parameter = Function.Parameters[ParameterIndex];
-				if (ParameterIndex == Function.MixinReceiverParameter) continue;
-				FString DeclaredType = ReflectedTypeDeclaration(Parameter.Type, *Snapshot);
-				if (DeclaredType.IsEmpty())
-				{
-					Diagnostic = FString::Printf(TEXT("Unsupported reflected parameter type for %s::%s.%s"),
-						*Type.Declaration.Name, *Function.Name, *Parameter.Name);
-					return false;
-				}
-				if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Return)
-				{
-					ReturnType = MoveTemp(DeclaredType);
-					continue;
-				}
-				if (Parameter.Direction == EAngelscriptReflectedParameterDirection::Out) DeclaredType += TEXT("&out");
-				else if (Parameter.Direction == EAngelscriptReflectedParameterDirection::InOut) DeclaredType += TEXT("&inout");
-				FString Argument = FString::Printf(TEXT("%s %s"), *DeclaredType, *Parameter.Name);
-				FString ScriptDefault;
-				if (!Parameter.DefaultValue.IsEmpty())
-				{
-					ScriptDefault = Parameter.DefaultValue;
-					if (Parameter.Type.Kind == TEXT("StrProperty"))
-						ScriptDefault = FString::Printf(TEXT("\"%s\""), *ScriptDefault.ReplaceCharWithEscapedChar());
-					// UE serializes common struct defaults as comma-separated field values.
-					// Keep the commas inside one AS expression by spelling the value constructor.
-					if (ScriptDefault.Contains(TEXT(",")) && Parameter.Type.ReferencedType)
-						ScriptDefault = FString::Printf(TEXT("%s(%s)"),
-							*ReflectedTypeDeclaration(Parameter.Type, *Snapshot), *ScriptDefault);
-				}
-				Arguments.Add(MoveTemp(Argument));
-				ArgumentDefaults.Add(MoveTemp(ScriptDefault));
-				if (ArgumentDefaults.Last().IsEmpty())
-					LastArgumentWithoutDefault = Arguments.Num() - 1;
-			}
-			for (int32 ArgumentIndex = LastArgumentWithoutDefault + 1; ArgumentIndex < Arguments.Num(); ++ArgumentIndex)
-				if (!ArgumentDefaults[ArgumentIndex].IsEmpty())
-					Arguments[ArgumentIndex] += TEXT(" = ") + ArgumentDefaults[ArgumentIndex];
-			Member.Declaration = FString::Printf(TEXT("%s %s(%s)"), *ReturnType, *Function.Name,
-				*FString::Join(Arguments, TEXT(", ")));
+			if (!MakeFunctionDeclaration(Function, *Snapshot, Member.Declaration, Diagnostic)) return false;
 			if (Function.WorldContextParameter != INDEX_NONE) Member.Traits |= EAngelscriptBindFunctionTrait::WorldContext;
 			Member.DeterminesOutputTypeArgument = Function.DeterminesOutputTypeParameter;
 			if (Function.MixinReceiverParameter != INDEX_NONE && Member.DeterminesOutputTypeArgument > Function.MixinReceiverParameter)

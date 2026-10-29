@@ -761,7 +761,12 @@ void asCScriptObject::CopyStruct(asCScriptObject* SourceObject, asCObjectType* O
 
 		if (auto* TypeInfo = prop->type.GetTypeInfo())
 		{
-			if (TypeInfo->flags & (asOBJ_ENUM | asOBJ_POD))
+            if (auto* Reference = CastToObjectType(TypeInfo); Reference && Reference->GetNativeReferenceStorage().Size)
+            {
+                const auto& Storage = Reference->GetNativeReferenceStorage();
+                Storage.Write(dst, Storage.Read(src, Reference), Reference);
+            }
+            else if (TypeInfo->flags & (asOBJ_ENUM | asOBJ_POD))
 			{
 				FMemory::Memcpy(dst, src, TypeInfo->size);
 			}
@@ -810,6 +815,12 @@ asCScriptObject& asCScriptObject::PerformCopy(asCScriptObject* OtherObject, asCO
 				{
 					void **dst = (void**)(((char*)this) + prop->byteOffset);
 					void **src = (void**)(((char*)&other) + prop->byteOffset);
+                    if (auto* Reference = CastToObjectType(prop->type.GetTypeInfo()); Reference && Reference->GetNativeReferenceStorage().Size)
+                    {
+                        const auto& Storage = Reference->GetNativeReferenceStorage();
+                        Storage.Write(dst, Storage.Read(src, Reference), Reference);
+                        continue;
+                    }
 					if( !prop->type.IsObjectHandle() )
 					{
 						if( prop->type.IsReference() || (prop->type.GetTypeInfo()->flags & asOBJ_REF) )

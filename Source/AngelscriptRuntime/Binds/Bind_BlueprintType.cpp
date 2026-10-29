@@ -439,6 +439,12 @@ struct FUObjectType : TAngelscriptPODType<UObject*>
 
 	FProperty* CreateProperty(const FAngelscriptTypeUsage& Usage, const FPropertyParams& Params) const override
 	{
+        if (Class && Class->HasAnyClassFlags(CLASS_Interface))
+        {
+            auto* Property = new FInterfaceProperty(Params.Outer, Params.PropertyName);
+            Property->InterfaceClass = Class;
+            return Property;
+        }
 		// Properties of type UClass* should emit a FClassProperty
 		if (Class == UClass::StaticClass())
 		{
@@ -466,6 +472,7 @@ struct FUObjectType : TAngelscriptPODType<UObject*>
 
 	bool MatchesProperty(const FAngelscriptTypeUsage& Usage, const FProperty* Property, EPropertyMatchType MatchType) const override
 	{
+        if (const auto* Interface = CastField<FInterfaceProperty>(Property)) return Interface->InterfaceClass == Class;
 		const FObjectProperty* ObjectProp = CastField<FObjectProperty>(Property);
 		if (ObjectProp == nullptr)
 			return false;
@@ -3072,6 +3079,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_Infrastructure(
 				FProperty* Property,
 				FAngelscriptTypeUsage& Usage) -> bool
 		{
+            if (const auto* Interface = CastField<FInterfaceProperty>(Property))
+            {
+                Usage = GetClassUsageForTarget(*TargetTypeDatabasePtr, Interface->InterfaceClass);
+                return Usage.IsValid();
+            }
 			const FObjectProperty* ObjectProperty = CastField<FObjectProperty>(Property);
 			if (ObjectProperty == nullptr)
 			{

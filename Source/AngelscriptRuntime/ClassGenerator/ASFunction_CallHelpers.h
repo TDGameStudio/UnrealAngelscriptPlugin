@@ -7,6 +7,7 @@
 #include "StaticJIT/AngelscriptJITExecutionContext.h"
 
 #include "UObject/ScriptMacros.h"
+#include "Core/AngelscriptInterface.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_config.h"
@@ -147,6 +148,21 @@ FORCEINLINE static bool CopyBorrowedNativeValueArguments(TContext& Context, asCS
 		Context->SetArgObject(Argument.Key, Copy);
 	}
 	return true;
+}
+
+struct FAngelscriptInterfaceArgument
+{
+    FScriptInterface Temporary;
+    FScriptInterface* Native = nullptr;
+    UObject* Object = nullptr;
+    UClass* InterfaceClass = nullptr;
+    bool bWriteBack = false;
+};
+
+inline void WriteBackAngelscriptInterfaces(TArray<FAngelscriptInterfaceArgument>& Arguments)
+{
+    for (auto& Argument : Arguments)
+        if (Argument.bWriteBack) SetAngelscriptInterfaceValue(*Argument.Native, Argument.Object, Argument.InterfaceClass);
 }
 
 template<bool TThreadSafe, bool TNonVirtual>
@@ -384,9 +400,23 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 			if (!PrepareAngelscriptContext(Context, ScriptFunction, *ASFunction->GetPathName()))
 				return;
 
+            TArray<FAngelscriptInterfaceArgument> InterfaceArguments;
+            InterfaceArguments.Reserve(ASFunction->Arguments.Num());
 			for (int32 i = 0, Num = ASFunction->Arguments.Num(); i < Num; ++i)
 			{
 				auto& Arg = ASFunction->Arguments[i];
+                if (const auto* Property = CastField<FInterfaceProperty>(Arg.Property))
+                {
+                    auto& Value = InterfaceArguments.AddDefaulted_GetRef();
+                    Value.Native = &Stack.StepCompiledInRef<FInterfaceProperty, FScriptInterface>(&Value.Temporary);
+                    Value.Object = Value.Native->GetObject();
+                    Value.InterfaceClass = Property->InterfaceClass;
+                    Value.bWriteBack = Arg.Type.bIsReference && !Arg.Type.bIsConst
+                        && (ScriptFunction->inOutFlags[i] & asTM_OUTREF) != 0 && !Property->HasAnyPropertyFlags(CPF_ConstParm);
+                    if (Arg.Type.bIsReference) Context->SetArgAddress(i, &Value.Object);
+                    else Context->SetArgObject(i, Value.Object);
+                    continue;
+                }
 
 				FAngelscriptType::FArgData Data;
 				Data.StackPtr = ArgStack + Arg.StackOffset;
@@ -435,10 +465,14 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 			P_FINISH;
 
 			if (CopyBorrowedNativeValueArguments(Context, ScriptFunction)) Context->Execute();
+            WriteBackAngelscriptInterfaces(InterfaceArguments);
 
 			if (ASFunction->ReturnArgument.Property != nullptr)
 			{
-				if (ASFunction->ReturnArgument.VMBehavior == UASFunction::EArgumentVMBehavior::Reference)
+                if (const auto* Property = CastField<FInterfaceProperty>(ASFunction->ReturnArgument.Property))
+                    SetAngelscriptInterfaceValue(*static_cast<FScriptInterface*>(RESULT_PARAM),
+                        static_cast<UObject*>(Context->GetReturnObject()), Property->InterfaceClass);
+                else if (ASFunction->ReturnArgument.VMBehavior == UASFunction::EArgumentVMBehavior::Reference)
 				{
 					void* RetValue = Context->GetReturnAddress();
 
@@ -536,10 +570,24 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 			if (!PrepareAngelscriptContext(Context, ScriptFunction, *ASFunction->GetPathName()))
 				return;
 
+            TArray<FAngelscriptInterfaceArgument> InterfaceArguments;
+            InterfaceArguments.Reserve(ASFunction->Arguments.Num());
 			for(int32 i = 0, Num = ASFunction->Arguments.Num(); i < Num; ++i)
 			{
 				auto& Arg = ASFunction->Arguments[i];
 				void* ValuePtr = (void*)((SIZE_T)Parms + Arg.PosInParmStruct);
+                if (const auto* Property = CastField<FInterfaceProperty>(Arg.Property))
+                {
+                    auto& Value = InterfaceArguments.AddDefaulted_GetRef();
+                    Value.Native = static_cast<FScriptInterface*>(ValuePtr);
+                    Value.Object = Value.Native->GetObject();
+                    Value.InterfaceClass = Property->InterfaceClass;
+                    Value.bWriteBack = Arg.Type.bIsReference && !Arg.Type.bIsConst
+                        && (ScriptFunction->inOutFlags[i] & asTM_OUTREF) != 0 && !Property->HasAnyPropertyFlags(CPF_ConstParm);
+                    if (Arg.Type.bIsReference) Context->SetArgAddress(i, &Value.Object);
+                    else Context->SetArgObject(i, Value.Object);
+                    continue;
+                }
 
 				switch (Arg.ParmBehavior)
 				{
@@ -608,11 +656,15 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 			}
 
 			if (CopyBorrowedNativeValueArguments(Context, ScriptFunction)) Context->Execute();
+            WriteBackAngelscriptInterfaces(InterfaceArguments);
 
 			if (ASFunction->ReturnArgument.Property != nullptr)
 			{
 				void* RetPtr = (void*)((SIZE_T)Parms + ASFunction->ReturnArgument.PosInParmStruct);
-				switch (ASFunction->ReturnArgument.ParmBehavior)
+                if (const auto* Property = CastField<FInterfaceProperty>(ASFunction->ReturnArgument.Property))
+                    SetAngelscriptInterfaceValue(*static_cast<FScriptInterface*>(RetPtr),
+                        static_cast<UObject*>(Context->GetReturnObject()), Property->InterfaceClass);
+                else switch (ASFunction->ReturnArgument.ParmBehavior)
 				{
 				case UASFunction::EArgumentParmBehavior::ReturnObjectPointer:
 					// Special case for object pointers, these are returned in a different register

@@ -217,6 +217,14 @@ void FAngelscriptClassGenerator::FinalizeClass(FModuleData& ModuleData, FClassDa
 						*ClassDesc->ClassName, *InterfaceClass->GetName(), *InterfaceFunc->GetName()));
 					ModuleData.NewModule->bModuleSwapInError = true;
 				}
+				else if (!ImplFunc->IsSignatureCompatibleWith(InterfaceFunc))
+				{
+					FAngelscriptEngine::Get().ScriptCompileError(
+						ModuleData.NewModule, ClassDesc->LineNumber,
+						FString::Printf(TEXT("Class %s implements interface %s but method '%s' has an incompatible signature."),
+							*ClassDesc->ClassName, *InterfaceClass->GetName(), *InterfaceFunc->GetName()));
+					ModuleData.NewModule->bModuleSwapInError = true;
+				}
 			}
 		}
 	}

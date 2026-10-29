@@ -3284,6 +3284,15 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionDirectForTarget(
 	return OnBindForTarget(FunctionId, UserData, nullptr, TEXT("global function"), Signature);
 }
 
+bool FAngelscriptBinds::CanResolveHostFunctionSignature(FBindString Signature) const
+{
+	if (!HostDefinitions) return false;
+	asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+	asCString Name;
+	TArray<asSDefinitionParameter> Parameters;
+	return ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters);
+}
+
 FAngelscriptBoundFunction FAngelscriptBinds::BindMethodDirectForTarget(
 	FBindString ObjectTypeName,
 	FBindString Signature,
@@ -3293,6 +3302,38 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethodDirectForTarget(
 	void* UserData)
 {
 	if (IsRecording()) return ExistingClassForTarget(ObjectTypeName).RecordCallable(Signature, Function, Caller, CallConv, UserData);
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled()) return FAngelscriptBoundFunction(TargetEngine, 0);
+		auto Target = ExistingClassForTarget(ObjectTypeName);
+		asCObjectType* Type = Target.ScriptType ? CastToObjectType(static_cast<asCTypeInfo*>(Target.ScriptType)) : nullptr;
+		if (!Type || !Function.ptr.f.func || HasRegistrationFailure())
+		{
+			RecordRegistrationFailure(TEXT("host direct method target"), Signature, asINVALID_ARG);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		asSStableKey Key;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters)
+			|| !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), Key))
+		{
+			RecordRegistrationFailure(TEXT("host direct method signature"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		asCScriptFunction* Created = nullptr;
+		if (HostDefinitions->CreateFunction(Key, Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Created) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Created, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->BindNativeFunction(*Created, Function, CallConv, *(asFunctionCaller*)&Caller, UserData) != asEDefinitionResult::Succeeded)
+		{
+			RecordRegistrationFailure(TEXT("host direct method"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail) { ++Tail; SkipHostSpaces(Tail); Created->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		return FAngelscriptBoundFunction(TargetEngine, 0);
+	}
 	if (HasRegistrationFailure())
 	{
 		return FAngelscriptBoundFunction(TargetEngine, asERROR);

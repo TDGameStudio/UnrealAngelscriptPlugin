@@ -1,4 +1,5 @@
 #include "Bind_UObject.h"
+#include "Core/AngelscriptInterface.h"
 
 #include "Engine/Engine.h"
 #include "Components/SceneComponent.h"
@@ -40,6 +41,7 @@
 #include "StartAngelscriptHeaders.h"
 //#include "as_scriptengine.h"
 //#include "as_objecttype.h"
+#include "as_definitions.h"
 #include "as_scriptengine.h"
 #include "as_objecttype.h"
 #include "EndAngelscriptHeaders.h"
@@ -193,8 +195,9 @@ namespace
             {
                 FAngelscriptReflectedTypeRecord Record;
                 UE::Angelscript::Private::DescribeReflectedClass(Class, Policy, Record);
-                // Native interface values have a separate UE representation and acceptance milestone.
-                if (Record.bEligible && Record.Kind == EAngelscriptReflectedKind::Class) State.UObjectTypeSnapshot.AddUnique(Class);
+                // Native interfaces use UObject handles; their method surface is bound separately.
+                if (Record.bEligible && (Record.Kind == EAngelscriptReflectedKind::Class
+                    || Record.Kind == EAngelscriptReflectedKind::Interface)) State.UObjectTypeSnapshot.AddUnique(Class);
             }
             State.UObjectTypeSnapshot.Sort([](const UClass& Left, const UClass& Right) { return Left.GetPathName() < Right.GetPathName(); });
             State.bUObjectTypeSnapshotCaptured = true;
@@ -212,7 +215,25 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeDeclarations(
         if (!Binds.IsHostTarget()) return;
         const auto& Classes = CaptureHostObjectClasses(Binds);
         for (const TObjectPtr<UClass>& Class : Classes)
-            Binds.ReferenceClassForTarget(FAngelscriptType::GetBoundClassName(Class.Get()), Class.Get());
+        {
+            auto Bound = Binds.ReferenceClassForTarget(FAngelscriptType::GetBoundClassName(Class.Get()), Class.Get());
+            if (!Class->HasAnyClassFlags(CLASS_Interface)) continue;
+            asSNativeReferenceStorage Storage;
+            Storage.Size = sizeof(FScriptInterface);
+            Storage.Alignment = alignof(FScriptInterface);
+            Storage.Read = [](const void* Address, const asCObjectType*) -> void*
+            {
+                return static_cast<const FScriptInterface*>(Address)->GetObject();
+            };
+            Storage.Write = [](void* Address, void* Object, const asCObjectType* Type)
+            {
+                SetAngelscriptInterfaceValue(*static_cast<FScriptInterface*>(Address), static_cast<UObject*>(Object),
+                    static_cast<UClass*>(Type->GetUserData()));
+            };
+            auto* Type = CastToObjectType(static_cast<asCTypeInfo*>(Bound.GetTypeInfo()));
+            const auto Result = Type->GetDefinitions()->BindNativeReferenceStorage(*Type, Storage);
+            check(Result == asEDefinitionResult::Succeeded);
+        }
         for (const TObjectPtr<UClass>& Class : Classes)
         {
             UClass* Base = Class->GetSuperClass();

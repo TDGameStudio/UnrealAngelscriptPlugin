@@ -702,6 +702,11 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination) || !asEmitNativeValueCopy(Frame, MemberType, Destination, Value)) return false;
 			continue;
 		}
+        if (MemberType && MemberType->GetNativeReferenceStorage().Size)
+        {
+            if (!Address() || !asEmitNativeReferenceStorage(Frame, *MemberType, Value, asBC_NativeReferenceWrite)) return false;
+            continue;
+        }
         if (auto* Callable = CastToCallableType(Property->type.GetTypeInfo()); Callable && Callable->GetStorageKind() != asECallableStorage::Compact)
         {
             if (!Address() || !asEmitNativeCallableStorage(Frame, *Callable, Value, asBC_NativeCallableWrite)) return false;
@@ -845,6 +850,14 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE)); Frame.PointerValueLocals.Add(OutLocal);
 			return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
 		}
+        if (auto* Type = asEmitNativeReferenceType(Frame, Member->GetExpressionType()))
+        {
+            const int32 Address = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+            if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Address)) return false;
+            Frame.NativeReferenceMemberAddresses.Add(Member, Address);
+            OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+            return asEmitNativeReferenceStorage(Frame, *Type, OutLocal, asBC_NativeReferenceRead);
+        }
         if (asCCallableType* Callable = asEmitNativeCallableType(Frame, Member->GetExpressionType()))
         {
             const int32 Address = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
@@ -1110,6 +1123,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			if (auto* Member = dyn_cast<asCMemberExpr>(Target))
 			{
 				if (!asEmitMemberAddress(Frame, Member)) return false;
+                if (auto* Type = asEmitNativeReferenceType(Frame, Member->GetExpressionType()))
+                {
+                    OutLocal = Right;
+                    return asEmitNativeReferenceStorage(Frame, *Type, Right, asBC_NativeReferenceWrite);
+                }
 				if (asCObjectType* Type = asEmitFindObjectType(Frame, Member->GetExpressionType()); Type && (Type->flags & asOBJ_REF)
 					&& (Member->GetExpressionQualType().IsHandle() || (Type->flags & asOBJ_IMPLICIT_HANDLE)))
 				{

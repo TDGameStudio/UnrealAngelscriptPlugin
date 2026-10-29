@@ -3965,6 +3965,8 @@ void asCModule::UpdateReferencesInScriptBytecode(const asModuleReferenceUpdateMa
 				UpdateReferenceInTypeInfo(UpdateMap, (asCTypeInfo*&)asBC_PTRARG(&bc[n]), true);
 			break;
 
+            case asBC_NativeReferenceRead:
+            case asBC_NativeReferenceWrite:
             case asBC_NativeCallableRead:
             case asBC_NativeCallableWrite:
 			case asBC_CopyScript:

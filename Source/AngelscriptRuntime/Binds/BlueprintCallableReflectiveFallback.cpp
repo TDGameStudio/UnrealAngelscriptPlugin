@@ -1,4 +1,5 @@
 #include "BlueprintCallableReflectiveFallback.h"
+#include "Core/AngelscriptInterface.h"
 
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
@@ -336,11 +337,18 @@ namespace
 		return ParameterCount;
 	}
 
-	void* ResolveScriptArgumentAddress(const FProperty* Property, void* ScriptArgumentAddress)
-	{
-		if (Property != nullptr
-			&& (Property->HasAnyPropertyFlags(CPF_ReferenceParm)
-				|| (Property->HasAnyPropertyFlags(CPF_OutParm) && !Property->HasAnyPropertyFlags(CPF_ReturnParm))))
+    bool IsScriptReferenceArgument(asCGeneric* Generic, int32 Index)
+    {
+        const auto* Function = static_cast<const asCScriptFunction*>(Generic->GetFunction());
+        return Function->parameterTypes[Index].IsReference();
+    }
+
+    void* ResolveScriptArgumentAddress(asCGeneric* Generic, int32 Index, void* ScriptArgumentAddress)
+    {
+        // UE const-reference inputs may be exposed as script values. The AS
+        // signature determines the stack indirection; FProperty describes the
+        // separate native buffer representation.
+        if (IsScriptReferenceArgument(Generic, Index))
 		{
 			return ScriptArgumentAddress != nullptr ? *(void**)ScriptArgumentAddress : nullptr;
 		}
@@ -424,15 +432,17 @@ namespace
 			void* ScriptArgumentAddress = Generic->GetAddressOfArg(ScriptArgIndex);
 			UObject* ObjectArgument = nullptr;
 			void* SourceAddress = nullptr;
-			if (CastField<FObjectPropertyBase>(Entry.Property) != nullptr
-				&& !Entry.Property->HasAnyPropertyFlags(CPF_ReferenceParm | CPF_OutParm))
+			if ((CastField<FObjectPropertyBase>(Entry.Property) != nullptr || CastField<FInterfaceProperty>(Entry.Property) != nullptr)
+				&& !IsScriptReferenceArgument(Generic, ScriptArgIndex))
 			{
 				ObjectArgument = static_cast<UObject*>(Generic->GetArgObject(ScriptArgIndex));
 				SourceAddress = &ObjectArgument;
 			}
-			else SourceAddress = ResolveScriptArgumentAddress(Entry.Property, ScriptArgumentAddress);
+			else SourceAddress = ResolveScriptArgumentAddress(Generic, ScriptArgIndex, ScriptArgumentAddress);
 
-			if (Entry.bIsSimpleCopy && SourceAddress != nullptr)
+            if (const auto* Interface = CastField<FInterfaceProperty>(Entry.Property); Interface && SourceAddress)
+                SetAngelscriptInterfaceValue(*static_cast<FScriptInterface*>(Destination), *static_cast<UObject**>(SourceAddress), Interface->InterfaceClass);
+            else if (Entry.bIsSimpleCopy && SourceAddress != nullptr)
 			{
 				FMemory::Memcpy(Destination, SourceAddress, Entry.Size);
 			}
@@ -516,7 +526,9 @@ namespace
 				continue;
 			}
 			void* SourceAddress = ParameterBuffer + Entry.UEOffset;
-			if (Entry.bIsSimpleCopy)
+            if (CastField<FInterfaceProperty>(Entry.Property))
+                *static_cast<UObject**>(ScriptAddress) = static_cast<FScriptInterface*>(SourceAddress)->GetObject();
+            else if (Entry.bIsSimpleCopy)
 			{
 				FMemory::Memcpy(ScriptAddress, SourceAddress, Entry.Size);
 			}
@@ -532,7 +544,9 @@ namespace
 			void* ReturnDestination = Generic->GetAddressOfReturnLocation();
 			if (ReturnDestination != nullptr)
 			{
-				if (Cache.Return.bIsSimpleCopy)
+                if (CastField<FInterfaceProperty>(Cache.Return.Property))
+                    *static_cast<UObject**>(ReturnDestination) = reinterpret_cast<FScriptInterface*>(ParameterBuffer + Cache.ReturnValueOffset)->GetObject();
+                else if (Cache.Return.bIsSimpleCopy)
 				{
 					FMemory::Memcpy(ReturnDestination, ParameterBuffer + Cache.ReturnValueOffset, Cache.Return.Size);
 				}
@@ -637,14 +651,16 @@ namespace
 			void* ScriptArgumentAddress = Generic->GetAddressOfArg(ScriptArgIndex);
 			UObject* ObjectArgument = nullptr;
 			void* SourceAddress = nullptr;
-			if (CastField<FObjectPropertyBase>(Property) != nullptr
-				&& !Property->HasAnyPropertyFlags(CPF_ReferenceParm | CPF_OutParm))
+			if ((CastField<FObjectPropertyBase>(Property) != nullptr || CastField<FInterfaceProperty>(Property) != nullptr)
+				&& !IsScriptReferenceArgument(Generic, ScriptArgIndex))
 			{
 				ObjectArgument = static_cast<UObject*>(Generic->GetArgObject(ScriptArgIndex));
 				SourceAddress = &ObjectArgument;
 			}
-			else SourceAddress = ResolveScriptArgumentAddress(Property, ScriptArgumentAddress);
-			if (SourceAddress != nullptr)
+			else SourceAddress = ResolveScriptArgumentAddress(Generic, ScriptArgIndex, ScriptArgumentAddress);
+            if (const auto* Interface = CastField<FInterfaceProperty>(Property); Interface && SourceAddress)
+                SetAngelscriptInterfaceValue(*static_cast<FScriptInterface*>(Destination), *static_cast<UObject**>(SourceAddress), Interface->InterfaceClass);
+            else if (SourceAddress != nullptr)
 			{
 				Property->CopySingleValue(Destination, SourceAddress);
 			}
@@ -682,7 +698,9 @@ namespace
 				if (ScriptAddress != nullptr)
 				{
 					void* SourceAddress = Property->ContainerPtrToValuePtr<void>(ParameterBuffer);
-					Property->CopySingleValue(ScriptAddress, SourceAddress);
+                    if (CastField<FInterfaceProperty>(Property))
+                        *static_cast<UObject**>(ScriptAddress) = static_cast<FScriptInterface*>(SourceAddress)->GetObject();
+                    else Property->CopySingleValue(ScriptAddress, SourceAddress);
 				}
 			}
 			++ParamIndex;
@@ -695,8 +713,13 @@ namespace
 			if (ReturnDestination != nullptr)
 			{
 				void* SourceAddress = ReturnProperty->ContainerPtrToValuePtr<void>(ParameterBuffer);
-				ReturnProperty->InitializeValue(ReturnDestination);
-				ReturnProperty->CopySingleValue(ReturnDestination, SourceAddress);
+                if (CastField<FInterfaceProperty>(ReturnProperty))
+                    *static_cast<UObject**>(ReturnDestination) = static_cast<FScriptInterface*>(SourceAddress)->GetObject();
+                else
+                {
+                    ReturnProperty->InitializeValue(ReturnDestination);
+                    ReturnProperty->CopySingleValue(ReturnDestination, SourceAddress);
+                }
 			}
 		}
 

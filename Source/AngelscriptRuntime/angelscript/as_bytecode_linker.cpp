@@ -154,6 +154,16 @@ namespace
 			EmitDword(Code, static_cast<asDWORD>(Target->GetId()));
 			break;
 		}
+        case asBC_NativeReferenceRead:
+        case asBC_NativeReferenceWrite:
+        {
+            if (Instruction.Operands.Num() != 2) return asEByteCodeLinkStatus::InvalidArgument;
+            auto* Type = ResolveTypeSlot(Engine, Image, Instruction.Operands[1].Slot);
+            if (!Type || !Type->GetNativeReferenceStorage().Size) return asEByteCodeLinkStatus::MissingBinding;
+            reinterpret_cast<short*>(Words)[1] = static_cast<short>(Instruction.Operands[0].Immediate);
+            EmitDword(Code, Words[0]); EmitPointer(Code, reinterpret_cast<asPWORD>(Type));
+            break;
+        }
         case asBC_NativeCallableRead:
         case asBC_NativeCallableWrite:
         {

@@ -111,6 +111,19 @@ asEDefinitionResult asCDefinitions::BindNativeFunction(asCScriptFunction& Functi
 	return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::BindNativeReferenceStorage(asCObjectType& Type, const asSNativeReferenceStorage& Storage)
+{
+    std::lock_guard<std::mutex> Lock(MutationMutex);
+    if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+    if (!Owns(&Type)) return asEDefinitionResult::ForeignOwner;
+    if (Options.Kind != asETypeInfoKind::HostProcess || !(Type.flags & asOBJ_REF)
+        || !Storage.Size || !ValidAlignment(Storage.Alignment) || Storage.Size % Storage.Alignment
+        || !Storage.Read || !Storage.Write) return asEDefinitionResult::InvalidArgument;
+    Type.nativeReferenceStorage = Storage;
+    InvalidateLayouts();
+    return asEDefinitionResult::Succeeded;
+}
+
 asCDefinitions::~asCDefinitions()
 {
 	bDestroying = true;
@@ -950,6 +963,13 @@ namespace
 {
 	bool NativeMemberLayout(const asCDefinitions& Set, const asCDataType& Type, asUINT& Size, asUINT& Alignment)
 	{
+        const auto* Object = CastToObjectType(Type.GetTypeInfo());
+        if (Object && !Type.IsReference() && Object->GetNativeReferenceStorage().Size)
+        {
+            Size = Object->GetNativeReferenceStorage().Size;
+            Alignment = Object->GetNativeReferenceStorage().Alignment;
+            return true;
+        }
 		if (Type.IsObjectHandle() || Type.IsReference())
 		{
 			Size = Set.GetOptions().PointerByteSize;
@@ -1602,7 +1622,10 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 				{
 					asCObjectProperty* Property = Object->localProperties[Index];
 					FLayout Member;
-					if (!DataLayout(Property->type, Member)) return false;
+                    const auto* Reference = CastToObjectType(Property->type.GetTypeInfo());
+                    if (Reference && !Property->type.IsReference() && Reference->GetNativeReferenceStorage().Size)
+                        Member = {Reference->GetNativeReferenceStorage().Size, Reference->GetNativeReferenceStorage().Alignment};
+                    else if (!DataLayout(Property->type, Member)) return false;
 					Position = (Position + Member.Alignment - 1) & ~(uint64(Member.Alignment) - 1);
 					if (Position + Member.Size > MAX_int32) { Result = asEDefinitionResult::InvalidLayout; return false; }
 					Offsets.Add(Property, static_cast<int>(Position));
@@ -2097,6 +2120,13 @@ struct asSMetadataFingerprintEncoder
 	bool MemberLayout(const asCDataType& Type, asUINT& Size, asUINT& Alignment, bool& bPointer) const
 	{
 		bPointer = Type.IsObjectHandle() || Type.IsReference();
+        const auto* Object = CastToObjectType(Type.GetTypeInfo());
+        if (Object && !Type.IsReference() && Object->GetNativeReferenceStorage().Size)
+        {
+            Size = Object->GetNativeReferenceStorage().Size;
+            Alignment = Object->GetNativeReferenceStorage().Alignment;
+            return true;
+        }
 		if (bPointer)
 		{
 			Size = Set.Options.PointerByteSize;
@@ -2141,7 +2171,10 @@ struct asSMetadataFingerprintEncoder
 			Visiting.Add(&Type);
 		}
 		asCCanonicalEncoding Encoding(asECanonicalIdentityDomain::Layout);
-		Encoding.WriteUInt16(2);
+        const bool bNativeReferenceStorage = Object && Object->GetNativeReferenceStorage().Size;
+        // Keep the established encoding byte-for-byte for ordinary types.
+        // Version 3 carries the additional native reference storage layout.
+        Encoding.WriteUInt16(bNativeReferenceStorage ? 3 : 2);
 		Encoding.WriteUInt8(static_cast<uint8>(Set.Options.PointerByteSize));
 		Encoding.WriteUInt8(1);
 		Encoding.WriteUInt8(Set.Options.FloatIsFloat64 ? 1 : 0);
@@ -2176,6 +2209,11 @@ struct asSMetadataFingerprintEncoder
 		{
 			Encoding.WriteUInt32(0);
 		}
+        if (bNativeReferenceStorage)
+        {
+            Encoding.WriteUInt32(Object->GetNativeReferenceStorage().Size);
+            Encoding.WriteUInt32(Object->GetNativeReferenceStorage().Alignment);
+        }
 		const asUINT FieldCount = Object ? Object->localProperties.GetLength() : 0;
 		Encoding.WriteUInt32(FieldCount);
 		for (asUINT Index = 0; Index < FieldCount; ++Index)

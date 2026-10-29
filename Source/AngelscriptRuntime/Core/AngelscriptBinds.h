@@ -19,6 +19,8 @@
 #include "FunctionCallers.h"
 #include "AngelscriptTypeBindInfoStore.h"
 
+class FAngelscriptReflectedTypeSnapshot;
+
 // Need to disable some casting warnings. Trust us MSVC we know what we're doing
 #ifdef _MSC_VER
 #pragma warning(push)
@@ -254,6 +256,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 	bool bBlueprintTypeClassSnapshotCaptured = false;
 	TArray<TObjectPtr<UClass>> UObjectTypeSnapshot;
 	bool bUObjectTypeSnapshotCaptured = false;
+	TSharedPtr<const FAngelscriptReflectedTypeSnapshot> NativeInterfaceSnapshot;
 	TArray<TObjectPtr<UScriptStruct>> UStructTypeSnapshot;
 	bool bUStructTypeSnapshotCaptured = false;
 	TMap<UClass*, TSet<FString>> SkipBinds;
@@ -412,6 +415,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		UClass* Class,
 		const FString& Name,
 		FAngelscriptFunctionBinding Binding) const;
+	bool CanResolveHostFunctionSignature(FBindString Signature) const;
 	bool HasRegistrationFailure() const;
 	const FString& GetRegistrationFailureDiagnostic() const;
 	FAngelscriptBinds SpecializeTemplateForTarget(FBindString TemplateName, FBindString ArgumentDecl);

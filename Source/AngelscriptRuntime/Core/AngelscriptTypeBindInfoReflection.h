@@ -103,6 +103,8 @@ public:
 		EAngelscriptReflectedDeclarationFilter Filter = EAngelscriptReflectedDeclarationFilter::All);
 	static bool RecordLoadedDeclarations(FAngelscriptTypeBindInfoStore& Store, FString& Diagnostic,
 		EAngelscriptReflectedDeclarationFilter Filter = EAngelscriptReflectedDeclarationFilter::All);
+	static bool MakeFunctionDeclaration(const FAngelscriptReflectedFunction& Function,
+		const FAngelscriptReflectedTypeSnapshot& Snapshot, FString& Declaration, FString& Diagnostic);
 	/** Records captured eligible instance functions as generic callables after their nominal dependencies exist. */
 	static bool RecordFunctions(FAngelscriptTypeBindInfoStore& Store,
 		TSharedRef<const FAngelscriptReflectedTypeSnapshot> Snapshot, FString& Diagnostic,

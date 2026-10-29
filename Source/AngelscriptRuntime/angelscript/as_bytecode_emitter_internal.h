@@ -27,6 +27,7 @@ struct asSByteCodeEmitFrame
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
 	TMap<const asCMemberExpr*, int32> CallableMemberAddresses;
+	TMap<const asCMemberExpr*, int32> NativeReferenceMemberAddresses;
 	TSet<int32> PointerValueLocals;
 	TSet<int32> OwnedHandleLocals;
 	TMap<int32, asUINT> ConstructionSites;
@@ -69,6 +70,20 @@ bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Ty
 bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Destination, int32 Source, bool bConstruct = false);
 bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt);
 asCObjectType* asEmitFindObjectType(asSByteCodeEmitFrame& Frame, asCType* Type);
+inline asCObjectType* asEmitNativeReferenceType(asSByteCodeEmitFrame& Frame, asCType* Type)
+{
+    auto* Object = asEmitFindObjectType(Frame, Type);
+    return Object && Object->GetNativeReferenceStorage().Size ? Object : nullptr;
+}
+inline bool asEmitNativeReferenceStorage(asSByteCodeEmitFrame& Frame, asCObjectType& Type, int32 Local, asEBCInstr Opcode)
+{
+    asUINT Slot = 0;
+    if (Frame.Builder->AddTypeRequirement(Type, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+    asSByteCodeOperand Operands[2];
+    Operands[0].Kind = asEByteCodeOperandKind::Local; Operands[0].Immediate = Local;
+    Operands[1].Kind = asEByteCodeOperandKind::TypeSlot; Operands[1].Slot = Slot;
+    return Frame.Builder->Emit(Opcode, MakeArrayView(Operands, 2)) == asEByteCodeImageStatus::Succeeded;
+}
 inline asCCallableType* asEmitNativeCallableType(asSByteCodeEmitFrame& Frame, asCType* Type)
 {
     const auto* Nominal = dyn_cast<asCNominalType>(Type);

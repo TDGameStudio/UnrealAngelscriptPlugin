@@ -4827,6 +4827,26 @@ void asCContext::ExecuteNext()
 		}
 		break;
 
+    case asBC_NativeReferenceRead:
+    case asBC_NativeReferenceWrite:
+        {
+            const auto* Type = reinterpret_cast<const asCObjectType*>(asBC_PTRARG(l_bc));
+            const auto& Storage = Type->GetNativeReferenceStorage();
+            void* Address = reinterpret_cast<void*>(m_regs.valueRegister);
+            if (!Address || !Storage.Read || !Storage.Write)
+            {
+                SetInternalException("Invalid native reference storage.");
+                return;
+            }
+            auto* Slot = reinterpret_cast<void**>(l_fp - asBC_SWORDARG0(l_bc));
+            m_regs.programPointer = l_bc;
+            m_regs.stackPointer = l_sp;
+            m_regs.stackFramePointer = l_fp;
+            if ((*l_bc & 0xff) == asBC_NativeReferenceRead) *Slot = Storage.Read(Address, Type);
+            else Storage.Write(Address, *Slot, Type);
+            l_bc += 1 + AS_PTR_SIZE;
+        }
+        break;
     case asBC_NativeCallableRead:
         {
             const auto* Type = CastToCallableType(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(l_bc)));
@@ -5996,8 +6016,6 @@ void asCContext::ExecuteNext()
 
 	// Don't let the optimizer optimize for size,
 	// since it requires extra conditions and jumps
-	case 222: l_bc = (asDWORD*)222; break;
-	case 223: l_bc = (asDWORD*)223; break;
 	case 224: l_bc = (asDWORD*)224; break;
 	case 225: l_bc = (asDWORD*)225; break;
 	case 226: l_bc = (asDWORD*)226; break;
