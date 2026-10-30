@@ -488,6 +488,8 @@ public:
 		// reverse. A zero offset means this is not a Canonical constructor frame.
 		asCArray<asSConstructorCleanupInfo> constructorCleanupInfo;
 		int constructorCommittedCountOffset = 0;
+        // Source value constructors commit fields individually before their body.
+        int valueConstructorCursorOffset = 0;
 
 		// Canonical aggregate buffers participate in the ordinary heap-object
 		// directory so their cleanup remains globally reverse-ordered with every

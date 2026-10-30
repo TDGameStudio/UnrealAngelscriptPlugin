@@ -618,6 +618,16 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	}
 	asUINT Slot = 0;
 	if (Frame.Builder->AddFunctionRequirement(*Target, Slot) != asEByteCodeImageStatus::Succeeded) { Frame.FailureDetail = TEXT("call-requirement:") + FString(UTF8_TO_TCHAR(Target->GetName())); return false; }
+    // A returned object handle owns one reference. Initialize its typed slot
+    // before a possibly throwing call, including a skipped nullable invoke.
+    auto* HandleResultType=Target->returnType.IsObjectHandle()&&!Target->returnType.IsReference()
+        ?CastToObjectType(Target->returnType.GetTypeInfo()):nullptr;
+    int32 HandleResultLocal=MAX_int32;
+    if(HandleResultType)
+    {
+        HandleResultLocal=static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+        if(!asEmitInitHandle(Frame,HandleResultLocal,HandleResultType,false)) return false;
+    }
 	asUINT SkipUnbound = 0;
 	if (Call->GetCallableOperation() == TEXT("ExecuteIfBound") && IndirectLocal != MAX_int32)
 	{
@@ -757,9 +767,13 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 				|| Frame.Builder->BindLabel(Different) != asEByteCodeImageStatus::Succeeded) return false;
 		}
 		NativeReferenceArguments.Add({Index, *Address, Pointer, Type});
-		ArgLocals[Index] = Pointer; ArgPointerValue[Index] = 1;
-	}
-	for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
+        ArgLocals[Index] = Pointer; ArgPointerValue[Index] = 1;
+    }
+    // The result is constructed after argument temporaries and must be retired
+    // before them at the full-expression boundary. Its empty slot is already
+    // protected if argument evaluation or the call fails.
+    if(HandleResultType) Frame.LiveObjects.Add({HandleResultLocal,HandleResultType});
+    for (int32 Index = Arguments.Num() - 1; Index >= 0; --Index)
 	{
 		int32 Local = ArgLocals[Index];
 		if (Target->parameterTypes[Index].GetTokenType() == ttQuestion && !EmitActualTypeId(Frame, Arguments[Index])) return false;
@@ -841,7 +855,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		return true;
 	}
 	const asUINT ReturnWidth = FMath::Max(1, Target->returnType.GetSizeOnStackDWords());
-	OutLocal = static_cast<int32>(Frame.AllocLocal(ReturnWidth));
+	OutLocal = HandleResultType?HandleResultLocal:static_cast<int32>(Frame.AllocLocal(ReturnWidth));
 	const asEBCInstr Receive = Target->returnType.IsReference() ? asBC_CpyRtoV8
 		: Target->returnType.IsObjectHandle() ? asBC_STOREOBJ
 		: ReturnWidth >= 2 ? asBC_CpyRtoV8 : asBC_CpyRtoV4;

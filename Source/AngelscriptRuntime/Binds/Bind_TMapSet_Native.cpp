@@ -145,6 +145,38 @@ namespace NativeMapSetBinding
             }
             return Fail(Engine, "Container element has no usable copy constructor.");
         }
+
+        bool DefaultTo(asCScriptEngine& Engine,void* Destination) const
+        {
+            FMemory::Memzero(Destination,Size);
+            if(Handle||!Object) return true;
+            asCScriptFunction* Constructor=nullptr;
+            for(asUINT I=0;I<Object->metadataBehaviours.GetLength();++I)
+            {
+                const auto& Entry=Object->metadataBehaviours[I];
+                if(Entry.kind==asBEHAVE_CONSTRUCT&&Entry.function&&Entry.function->GetParamCount()==0)
+                { Constructor=Entry.function; break; }
+            }
+            if(!Constructor) return (Object->flags&asOBJ_POD)||Fail(Engine,"Map value has no default constructor.");
+            if(Constructor->funcType==asFUNC_SYSTEM)
+            {
+                auto Interface=Engine.AcquireSystemInterface(Constructor);
+                if(!Interface) return Fail(Engine,"Map value default constructor is not bound.");
+                Engine.CallObjectMethod(Destination,Interface.get(),Constructor);
+                return !Failed(Engine);
+            }
+            if(Constructor->funcType!=asFUNC_SCRIPT) return Fail(Engine,"Map value default constructor is not executable.");
+            auto* Outer=asGetActiveContext(); auto* Context=Engine.CreateContext();
+            if(!Context) return Fail(Engine,"Could not create map value constructor context.");
+            int Status=Context->Prepare(Constructor);
+            if(Status>=0) Status=Context->SetObject(Destination);
+            if(Status>=0) Status=Context->Execute();
+            const FString Error=Status==asEXECUTION_FINISHED?FString():FString::Printf(TEXT("Map value default constructor failed: %s"),
+                Context->GetExceptionString()?UTF8_TO_TCHAR(Context->GetExceptionString()):TEXT("could not prepare or execute"));
+            Context->Release();
+            if(!Error.IsEmpty()&&Outer&&Outer->GetEngine()==&Engine) Outer->SetException(TCHAR_TO_UTF8(*Error));
+            return Status==asEXECUTION_FINISHED;
+        }
         void Destroy(asCScriptEngine& Engine, void* Address) const
         {
             if (Handle)
@@ -214,6 +246,7 @@ namespace NativeMapSetBinding
         FTemporary(const FElement& InElement, asCScriptEngine& InEngine) : Element(InElement), Engine(InEngine), Address(FMemory::Malloc(Element.Size, Element.Alignment)) {}
         ~FTemporary() { if (Constructed) Element.Destroy(Engine, Address); FMemory::Free(Address); }
         bool Copy(const void* Source) { return Constructed = Address && Element.CopyTo(Engine, Address, Source); }
+        bool Default() { return Constructed=Address&&Element.DefaultTo(Engine,Address); }
         void Relocate(void* Destination) { FMemory::Memcpy(Destination, Address, Element.Size); Constructed = false; }
     };
 
@@ -398,6 +431,28 @@ namespace NativeMapSetBinding
         { if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<Container*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject()); }
         static void Add(asIScriptGeneric* Call)
         { Ops(Call).AddCopy(Engine(Call), Self(Call), Call->GetArgAddress(0), IsMap ? Call->GetArgAddress(1) : nullptr); }
+
+        static void FindOrAdd(asIScriptGeneric* Call)
+        {
+            auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
+            if(!CanMutate(E,Call->GetObject())) return;
+            const void* Key=Call->GetArgAddress(0);
+            int32 Found=O.Find(E,Items,Key); if(Failed(E)) return;
+            if(Found==INDEX_NONE)
+            {
+                if(!CanRestructure(E,Call->GetObject())) return;
+                // Preserve the lookup key and supplied default across container
+                // growth and constructors before returning an element reference.
+                FTemporary SavedKey(O.Key,E); if(!SavedKey.Copy(Key)) return;
+                FTemporary Value(O.Value,E);
+                if(Call->GetArgCount()==2) { if(!Value.Copy(Call->GetArgAddress(1))) return; }
+                else if(!Value.Default()) return;
+                if(!O.AddCopy(E,Items,SavedKey.Address,Value.Address)) return;
+                Found=O.Find(E,Items,SavedKey.Address);
+                if(Found==INDEX_NONE||Failed(E)) { Fail(E,"Map default insertion could not be found."); return; }
+            }
+            Call->SetReturnAddress(O.ValueAt(O.Pair(Items,Found)));
+        }
         static void Contains(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).Find(Engine(Call), Self(Call), Call->GetArgAddress(0)) != INDEX_NONE); }
         static void Remove(asIScriptGeneric* Call)
         {
@@ -542,6 +597,8 @@ namespace NativeMapSetBinding
             return Add("Add", Kind::Method, Void, {Q(Key, ConstRef), Q(Value, ConstRef)}, {TEXT("Key"), TEXT("Value")}, {Mode::In, Mode::In})
                 && Add("opIndex", Kind::Method, Q(Value, Ref), {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In})
                 && Add("opIndex", Kind::Method, Q(Value, ConstRef), {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In}, true)
+                && Add("FindOrAdd",Kind::Method,Q(Value,Ref),{Q(Key,ConstRef)},{TEXT("Key")},{Mode::In})
+                && Add("FindOrAdd",Kind::Method,Q(Value,Ref),{Q(Key,ConstRef),Q(Value,ConstRef)},{TEXT("Key"),TEXT("DefaultValue")},{Mode::In,Mode::In})
                 && Add("Find",Kind::Method,Bool,{Q(Key,ConstRef),Q(Value,Ref)},{TEXT("Key"),TEXT("OutValue")},{Mode::In,Mode::Out},true)
                 && Add("GetKeys",Kind::Method,Void,{Q(Keys,Ref)},{TEXT("OutKeys")},{Mode::InOut},true)
                 && Add("GetValues",Kind::Method,Void,{Q(Values,Ref)},{TEXT("OutValues")},{Mode::InOut},true)
@@ -609,9 +666,12 @@ namespace NativeMapSetBinding
             asSDefinitionParameter OutValues; OutValues.Name="OutValues"; OutValues.Type=asCDataType::CreateType(Values,false);
             OutValues.Type.MakeReference(true); OutValues.Flags=asTM_INOUTREF;
             const asSDefinitionParameter Parameters[] = {Key, MakeParameter("Value", Operations->Value.Type, true)};
+            const asSDefinitionParameter DefaultParameters[]={Key,MakeParameter("DefaultValue",Operations->Value.Type,true)};
             asCDataType ValueRef = Operations->Value.Type; ValueRef.MakeReference(true);
             if (!Add("Add", Kind::Method, Void, MakeArrayView(Parameters), false, &Ops::Add)
-                || !Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), false, &Ops::Index)) return false;
+                || !Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), false, &Ops::Index)
+                || !Add("FindOrAdd",Kind::Method,ValueRef,MakeArrayView(&Key,1),false,&Ops::FindOrAdd)
+                || !Add("FindOrAdd",Kind::Method,ValueRef,MakeArrayView(DefaultParameters),false,&Ops::FindOrAdd)) return false;
             ValueRef.MakeReadOnly(true);
             return Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), true, &Ops::Index)
                 && Add("Find",Kind::Method,Bool,MakeArrayView(Lookup),true,&Ops::FindValue)

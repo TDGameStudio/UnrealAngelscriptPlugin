@@ -177,6 +177,7 @@ private:
 			case ttUInt8: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::UInt8; break;
 			case ttUInt16: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::UInt16; break;
 			case ttUInt: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::UInt32; break;
+			case ttUInt64: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::UInt64; break;
 			case ttFloat32: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::Float32; break;
 			case ttFloat64: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::Float64; break;
 			case ttBool: Descriptor.Primitive = AS_NAMESPACE_QUALIFIER asEPrimitiveType::Bool; break;

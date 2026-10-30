@@ -361,6 +361,37 @@ void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type)
 	Header->LastCompletedConstructorType = Type;
 }
 
+
+void asVmAbortValueConstruction(void* Payload,asCObjectType* Type,asUINT ConstructedMemberCount,asCScriptEngine* Engine)
+{
+    if(!Payload||!Type||!Engine) return;
+    const asUINT Count=FMath::Min(ConstructedMemberCount,Type->localProperties.GetLength());
+    for(asUINT Index=Count;Index>0;--Index)
+    {
+        auto* Property=Type->localProperties[Index-1];
+        if(!Property||Property->type.IsReference()) continue;
+        void* Address=static_cast<char*>(Payload)+Property->byteOffset;
+        if(auto* Callable=CastToCallableType(Property->type.GetTypeInfo()))
+        {
+            if(Callable->GetStorageKind()==asECallableStorage::Compact)
+            {
+                auto*& Function=*static_cast<asCScriptFunction**>(Address);
+                auto* Held=Function; Function=nullptr; if(Held) Held->Release();
+            }
+            continue;
+        }
+        auto* Member=CastToObjectType(Property->type.GetTypeInfo());
+        if(!Member) continue;
+        if(Property->type.IsObjectHandle()||(Member->flags&asOBJ_REF))
+        {
+            auto*& Held=*static_cast<void**>(Address); auto* Object=Held; Held=nullptr;
+            if(Object) Engine->ReleaseScriptObject(Object,Member);
+        }
+        else asVmInvokeDestruct(Address,Member,Engine);
+    }
+    if(Type->GetDefinitions()&&Type->GetDefinitions()->HasValueTypeTag(*Type)
+        &&asValueTypeFromTag(Payload)==Type) asReleaseValueTypeTag(Payload);
+}
 void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount)
 {
 	asSVmObjectHeader* Header = asVmHeaderFromPayload(Payload);

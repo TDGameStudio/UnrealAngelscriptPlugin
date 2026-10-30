@@ -329,9 +329,28 @@ asSByteCodeVerifyFault VerifyImage(const asCByteCodeImage& Image, TArray<asSByte
 		TMap<int32, asEByteCodeCleanupKind> ObjectKinds;
 		TMap<int32, TArray<int32>> InitAt;
 		TMap<int32, TArray<int32>> DestroyAt;
+        bool HasValueConstructorMarker=false;
 		for (const asSByteCodeCleanupAction& Action : Function.Cleanup)
 		{
 			if (Action.Kind == asEByteCodeCleanupKind::None) continue;
+            if(Action.Kind==asEByteCodeCleanupKind::ValueConstructorMembers)
+            {
+                const auto& Instruction=Function.Instructions[Action.InstructionIndex];
+                const auto* Declaration=Image.Requirements.FindByPredicate([&](const auto& Entry)
+                { return Entry.Role==asEByteCodeRequirementRole::Function&&Entry.Key==Function.FunctionKey; });
+                if(HasValueConstructorMarker||Action.Path!=asEByteCodeCleanupPath::Exception
+                    ||Action.FrameOffset<=0||ObjectStorage.Contains(Action.FrameOffset)
+                    ||!Declaration||(Declaration->CallableTraits&32u)==0
+                    ||Declaration->OwnerKey!=Image.Requirements[Action.TypeSlot].Key
+                    ||Instruction.Opcode!=asBC_SetV4||Instruction.Operands.Num()!=2
+                    ||Instruction.Operands[0].Kind!=asEByteCodeOperandKind::Local
+                    ||Instruction.Operands[0].Immediate!=Action.FrameOffset
+                    ||Instruction.Operands[1].Kind!=asEByteCodeOperandKind::ImmediateS32
+                    ||Instruction.Operands[1].Immediate!=1)
+                    return MakeFault(asEByteCodeVerifyStatus::InvalidFrame,Function.FunctionKey,Action.InstructionIndex,-1);
+                HasValueConstructorMarker=true;
+                continue;
+            }
 			if (Action.Kind != asEByteCodeCleanupKind::DestroyObject && Action.Kind != asEByteCodeCleanupKind::ReleaseHandle)
 				return MakeFault(asEByteCodeVerifyStatus::InvalidFrame, Function.FunctionKey, Action.InstructionIndex, -1);
 			const int32* Slot = ObjectIndex.Find(Action.FrameOffset);

@@ -4,6 +4,7 @@
 #include "as_property.h"
 #include "as_vm_object.h"
 #include "Misc/ScopeExit.h"
+#include "Misc/Guid.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
@@ -22,7 +23,7 @@ namespace
         FString Error;
         ~FSourceMapSetReferenceFixture() { Shutdown(); if (Snapshot) Snapshot->Release(); }
         void Shutdown() { if (Engine.Ptr) { Engine.Ptr->ShutDownAndRelease(); Engine.Ptr = nullptr; } }
-        bool Start(const FString& Source)
+        bool Start(const FString& Source,bool TagSourceValues=false)
         {
             for (const FName Name : {FName(TEXT("TArray.Declaration")), FName(TEXT("TArray.MethodSurface")), FName(TEXT("TMap.Declaration")), FName(TEXT("TMap.MethodSurface")), FName(TEXT("TSet.Declaration")), FName(TEXT("TSet.MethodSurface"))})
             {
@@ -35,6 +36,10 @@ namespace
             Host = Collection.RetainHostGraph();
             auto Types = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Host->GetIdentityContext());
             Input = MakeUnique<FSourceExecutionInput>(Source, Types, Host.Get());
+            // Production Host graphs share their process identity registry.
+            // Independent test programs must not reuse one source module scope.
+            Input->Options.StableScope=TEXT("source-map-set-")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+            Input->Options.TagSourceValueStorage=TagSourceValues;
             Builder = MakeUnique<asCBuilder>(Input->Sources, Input->Options);
             if (!Builder->RunThrough()) { Error = DescribeBuilderFailure(*Builder); return false; }
             Definitions = Builder->GetDefinitions(); auto Emitted = EmitFromSession(*Builder);
@@ -121,6 +126,150 @@ TEST_CLASS_WITH_FLAGS(SourceMapSetReferences, "Angelscript.UnitTest.Bindings",
         ASSERT_THAT(IsFalse(Fixture.Call("Build").IsEmpty()));
         Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.Count));
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(1, *Fixture.Count));
+    }
+
+    TEST_METHOD(FindOrAddFailedValueConstructorReleasesMembersWithoutPublishingOrCallingWholeDestructor)
+    {
+        for(const bool Tagged:{false,true})
+        {
+            FSourceMapSetReferenceFixture Fixture;
+            const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+bool ShouldFail=true;
+int Zero() { return 0; }
+class Leaf { ~Leaf() { Destroyed+=1; } }
+struct Payload
+{
+    TMap<int,Leaf@> Children;
+    Payload()
+    {
+        Children.Add(7,Leaf());
+        if(ShouldFail) { int Failure=1/Zero(); }
+    }
+    ~Payload() { Destroyed+=100; }
+}
+TMap<int,Payload> Values;
+void Build() { Values.FindOrAdd(7); }
+int Count() { return Values.Num(); }
+void AllowConstruction() { ShouldFail=false; }
+void Clear() { Values.Reset(); }
+)AS"),Tagged);
+            ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+            auto* Payload=Fixture.Definitions->FindType("Payload"); ASSERT_THAT(IsNotNull(Payload));
+            const int32 TypeReferencesBefore=Payload->AddRef(); Payload->Release();
+            ASSERT_THAT(IsFalse(Fixture.Call("Build").IsEmpty()));
+            ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("Divide by zero")),*Fixture.Error));
+            int32 Count=-1;
+            ASSERT_THAT(IsTrue(Fixture.Call("Count",&Count).IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(AreEqual(0,Count));
+            const int32 TypeReferencesAfter=Payload->AddRef(); Payload->Release();
+            ASSERT_THAT(AreEqual(TypeReferencesBefore,TypeReferencesAfter));
+            Fixture.Collect();
+            ASSERT_THAT(AreEqual(1,*Fixture.Count));
+            ASSERT_THAT(IsTrue(Fixture.Call("AllowConstruction").IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(IsTrue(Fixture.Call("Build").IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(IsTrue(Fixture.Call("Count",&Count).IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(AreEqual(1,Count));
+            // Insertion copies a fully constructed temporary; its destructor
+            // runs once, while the failed constructor never becomes complete.
+            ASSERT_THAT(AreEqual(101,*Fixture.Count));
+            ASSERT_THAT(IsTrue(Fixture.Call("Clear").IsEmpty(),*Fixture.Error));
+            Fixture.Collect();
+            ASSERT_THAT(AreEqual(202,*Fixture.Count));
+            Fixture.Shutdown();
+            ASSERT_THAT(AreEqual(202,*Fixture.Count));
+        }
+    }
+
+    TEST_METHOD(FindOrAddFailureReleasesOnlyCompletedMembersAndRetainsExternalRoots)
+    {
+        for(const bool Tagged:{false,true})
+        {
+            FSourceMapSetReferenceFixture Fixture;
+            const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+int ConstructorCount;
+int Zero() { return 0; }
+class Leaf { ~Leaf() { Destroyed+=1; } }
+Leaf@ Root;
+struct Part
+{
+    TMap<int,Leaf@> Children;
+    Part()
+    {
+        ConstructorCount+=1;
+        Children.Add(7,Root);
+        if(ConstructorCount==2) { int Failure=1/Zero(); }
+    }
+    ~Part() { Destroyed+=10; }
+}
+struct Payload
+{
+    Part First;
+    Part Failing;
+    Part Unconstructed;
+    ~Payload() { Destroyed+=1000; }
+}
+TMap<int,Payload> Values;
+void CreateRoot() { Root=Leaf(); }
+void Build() { Values.FindOrAdd(7); }
+int Count() { return Values.Num(); }
+int Constructors() { return ConstructorCount; }
+void ClearRoot() { Root=nullptr; }
+)AS"),Tagged);
+            ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+            ASSERT_THAT(IsTrue(Fixture.Call("CreateRoot").IsEmpty(),*Fixture.Error));
+            void* Root=Fixture.PinRoot(); ON_SCOPE_EXIT { if(Root) asVmRelease(Root); };
+            ASSERT_THAT(IsNotNull(Root));
+            const int32 RootReferencesBefore=asVmGetRefCount(Root);
+            ASSERT_THAT(IsTrue(RootReferencesBefore>=2));
+            ASSERT_THAT(IsFalse(Fixture.Call("Build").IsEmpty()));
+            ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("Divide by zero")),*Fixture.Error));
+            int32 Count=-1;
+            ASSERT_THAT(IsTrue(Fixture.Call("Count",&Count).IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(AreEqual(0,Count));
+            ASSERT_THAT(IsTrue(Fixture.Call("Constructors",&Count).IsEmpty(),*Fixture.Error));
+            ASSERT_THAT(AreEqual(2,Count));
+            // The failure must balance member holds without consuming the
+            // external root; compare the real baseline including any GC hold.
+            ASSERT_THAT(AreEqual(RootReferencesBefore,asVmGetRefCount(Root)));
+            Fixture.Collect(); ASSERT_THAT(AreEqual(10,*Fixture.Count));
+            ASSERT_THAT(IsTrue(Fixture.Call("ClearRoot").IsEmpty(),*Fixture.Error));
+            Fixture.Collect(); ASSERT_THAT(AreEqual(10,*Fixture.Count));
+            asVmRelease(Root); Root=nullptr;
+            Fixture.Collect(); ASSERT_THAT(AreEqual(11,*Fixture.Count));
+            Fixture.Shutdown(); ASSERT_THAT(AreEqual(11,*Fixture.Count));
+        }
+    }
+
+    TEST_METHOD(OwnedFactoryResultsReleaseAtExpressionAndExceptionBoundaries)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+int Zero() { return 0; }
+class Leaf
+{
+    int Value=7;
+    int Read() { return Destroyed*100+Value; }
+    ~Leaf() { Destroyed+=1; }
+}
+Leaf@ Make() { return Leaf(); }
+int Use() { return Make().Read(); }
+void Drop() { Make(); }
+void DropAndThrow() { Leaf@ Held=Make(); int Failure=1/Zero(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        int32 Value=-1;
+        ASSERT_THAT(IsTrue(Fixture.Call("Use",&Value).IsEmpty(),*Fixture.Error));
+        ASSERT_THAT(AreEqual(7,Value));
+        ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        ASSERT_THAT(IsTrue(Fixture.Call("Drop").IsEmpty(),*Fixture.Error));
+        ASSERT_THAT(AreEqual(2,*Fixture.Count));
+        ASSERT_THAT(IsFalse(Fixture.Call("DropAndThrow").IsEmpty()));
+        ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("Divide by zero")),*Fixture.Error));
+        ASSERT_THAT(AreEqual(3,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
     }
     TEST_METHOD(SetCycleRetainsItsRootAndCollectsAfterClear)
     {

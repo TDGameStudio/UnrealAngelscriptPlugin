@@ -146,6 +146,37 @@ bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt)
 	return Frame.Builder->AddSourceRecord(Record) == asEByteCodeImageStatus::Succeeded;
 }
 
+
+namespace
+{
+    bool EmitValueConstructionCursor(asSByteCodeEmitFrame& Frame,asUINT Count)
+    {
+        if(!Frame.ValueConstructorCursor) return true;
+        asSByteCodeOperand Operands[2];
+        Operands[0].Kind=asEByteCodeOperandKind::Local; Operands[0].Immediate=Frame.ValueConstructorCursor;
+        Operands[1].Kind=asEByteCodeOperandKind::ImmediateS32; Operands[1].Immediate=Count;
+        return Frame.Builder->Emit(asBC_SetV4,MakeArrayView(Operands))==asEByteCodeImageStatus::Succeeded;
+    }
+}
+bool asEmitBeginValueConstruction(asSByteCodeEmitFrame& Frame)
+{
+    auto* Type=Frame.Function?Frame.Function->objectType:nullptr;
+    if(!Type||(Type->flags&(asOBJ_VALUE|asOBJ_SCRIPT_OBJECT))!=(asOBJ_VALUE|asOBJ_SCRIPT_OBJECT)) return true;
+    Frame.ValueConstructorCursor=static_cast<int32>(Frame.AllocLocal());
+    // Zero means complete/inactive. One means active with no completed fields.
+    asSByteCodeCleanupAction Marker;
+    Marker.Kind=asEByteCodeCleanupKind::ValueConstructorMembers;
+    Marker.Path=asEByteCodeCleanupPath::Exception;
+    Marker.FrameOffset=Frame.ValueConstructorCursor;
+    Marker.InstructionIndex=Frame.Builder->GetInstructionCount();
+    return Frame.Builder->AddTypeRequirement(*Type,Marker.TypeSlot)==asEByteCodeImageStatus::Succeeded
+        &&EmitValueConstructionCursor(Frame,1)
+        &&Frame.Builder->AddCleanupAction(Marker)==asEByteCodeImageStatus::Succeeded;
+}
+bool asEmitCommitValueMember(asSByteCodeEmitFrame& Frame,asUINT PropertyIndex)
+{
+    return EmitValueConstructionCursor(Frame,PropertyIndex+2);
+}
 bool asEmitInitializeValueTag(asSByteCodeEmitFrame& Frame,asCObjectType& Type,int32 Local)
 {
     if(!Type.GetDefinitions()||!Type.GetDefinitions()->HasValueTypeTag(Type)) return true;
@@ -225,6 +256,7 @@ bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int
 bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame)
 {
 	if (!Frame.bConstructor) return true;
+    if(!EmitValueConstructionCursor(Frame,0)) return false;
 	if (!Frame.Function || !Frame.Function->objectType || !EmitLocalOp(Frame, asBC_PshVPtr, 0)) return false;
 	asUINT TypeSlot = 0;
 	if (Frame.Builder->AddTypeRequirement(*Frame.Function->objectType, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;

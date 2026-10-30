@@ -22,6 +22,7 @@ struct asSByteCodeEmitFrame
 	asCScriptFunction* Function = nullptr;
 	FString FailureDetail;
 	bool bConstructor = false;
+    int32 ValueConstructorCursor = 0;
 	asUINT NextLocal = 4;
 	asUINT MaxFrameDWords = 64;
 	asUINT ParameterDwords = 0;
@@ -49,6 +50,8 @@ struct asSByteCodeEmitFrame
 		return Result;
 	}
 };
+bool asEmitBeginValueConstruction(asSByteCodeEmitFrame& Frame);
+bool asEmitCommitValueMember(asSByteCodeEmitFrame& Frame,asUINT PropertyIndex);
 bool asEmitInitializeValueTag(asSByteCodeEmitFrame& Frame,asCObjectType& Type,int32 Local);
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
 bool asEmitReferenceCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Source);

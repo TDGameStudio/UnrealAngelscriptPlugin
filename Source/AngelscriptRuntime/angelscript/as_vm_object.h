@@ -44,6 +44,7 @@ ANGELSCRIPTRUNTIME_API void asVmReleaseValueReferences(void* Payload, asCObjectT
 ANGELSCRIPTRUNTIME_API void asVmEnumReferences(void* Payload, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmReleaseAllReferences(void* Payload, asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmRecordConstructorCompletion(void* Payload, asCObjectType* Type);
+ANGELSCRIPTRUNTIME_API void asVmAbortValueConstruction(void* Payload,asCObjectType* Type,asUINT ConstructedMemberCount,asCScriptEngine* Engine);
 ANGELSCRIPTRUNTIME_API void asVmAbortPartialConstruction(void* Payload, asUINT ConstructedMemberCount);
 ANGELSCRIPTRUNTIME_API asCLockableSharedBool* asVmGetWeakFlag(void* Payload);
 

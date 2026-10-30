@@ -663,10 +663,11 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 		auto* Variable = dyn_cast<asCVarDecl>(Declaration);
 		if (!Variable) continue;
 		asCObjectProperty* Property = nullptr;
+        asUINT PropertyIndex=0;
 		for (asUINT Index = 0; Index < Frame.Function->objectType->localProperties.GetLength(); ++Index)
 		{
 			auto* Candidate = Frame.Function->objectType->localProperties[Index];
-			if (Candidate && FString(UTF8_TO_TCHAR(Candidate->name.AddressOf())) == Variable->GetName()) { Property = Candidate; break; }
+			if (Candidate && FString(UTF8_TO_TCHAR(Candidate->name.AddressOf())) == Variable->GetName()) { Property = Candidate; PropertyIndex=Index; break; }
 		}
 		if (!Property) return false;
 		const int16 Offset = PropertyOffset(Frame.Function->objectType, Variable->GetName());
@@ -695,6 +696,9 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			return Frame.Builder->Emit(asBC_REFCPY, MakeArrayView(&Type, 1)) == asEByteCodeImageStatus::Succeeded
 				&& Frame.Builder->Emit(asBC_PopPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
 		};
+        const bool Initialized=[&]() -> bool
+        {
+
 		if (!Variable->GetInitializer() && bOwnedScriptMember)
 		{
 			if (MemberType->IsInterface()) return false;
@@ -708,7 +712,7 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded
 				|| !asEmitCallDefaultConstructor(Frame, MemberType, Instance)
 				|| !asEmitNoteLiveObject(Frame, Instance, MemberType) || !AssignOwnedMember(Instance)) return false;
-			continue;
+			return true;
 		}
         if(!Variable->GetInitializer()&&MemberType&&(MemberType->flags&asOBJ_VALUE)
             &&!Property->type.IsReference()&&!Property->type.IsObjectHandle())
@@ -716,15 +720,15 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
             if(!Address()) return false;
             const int32 Destination=static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
             if(!EmitLocalOperand(Frame,asBC_CpyRtoV8,Destination)||!asEmitCallDefaultConstructor(Frame,MemberType,Destination)) return false;
-            continue;
+            return true;
         }
-		if (!Variable->GetInitializer()) continue;
+		if (!Variable->GetInitializer()) return true;
 		int32 Value = 0;
 		if (!asEmitExpr(Frame, Variable->GetInitializer(), Value)) return false;
 		if (bOwnedScriptMember)
 		{
 			if (!AssignOwnedMember(Value)) return false;
-			continue;
+			return true;
 		}
 		if (MemberType && (MemberType->flags & asOBJ_VALUE)
 			&& !Property->type.IsReference() && !Property->type.IsObjectHandle())
@@ -732,17 +736,17 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (!Address()) return false;
 			const int32 Destination = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
 			if (!EmitLocalOperand(Frame, asBC_CpyRtoV8, Destination) || !asEmitNativeValueCopy(Frame, MemberType, Destination, Value)) return false;
-			continue;
+			return true;
 		}
         if (MemberType && MemberType->GetNativeReferenceStorage().Size)
         {
             if (!Address() || !asEmitNativeReferenceStorage(Frame, *MemberType, Value, asBC_NativeReferenceWrite)) return false;
-            continue;
+            return true;
         }
         if (auto* Callable = CastToCallableType(Property->type.GetTypeInfo()); Callable && Callable->GetStorageKind() != asECallableStorage::Compact)
         {
             if (!Address() || !asEmitNativeCallableStorage(Frame, *Callable, Value, asBC_NativeCallableWrite)) return false;
-            continue;
+            return true;
         }
 		if (!Address() || Property->type.IsCallableType()) return false;
 		const bool bPointer = Property->type.IsObjectHandle() || Property->type.IsReference()
@@ -752,6 +756,9 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 		if (Bytes != 1 && Bytes != 2 && Bytes != 4 && Bytes != 8) return false;
 		const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
 		if (!EmitLocalOperand(Frame, Write, Value)) return false;
+            return true;
+        }();
+        if(!Initialized||!asEmitCommitValueMember(Frame,PropertyIndex)) return false;
 	}
 	return true;
 }

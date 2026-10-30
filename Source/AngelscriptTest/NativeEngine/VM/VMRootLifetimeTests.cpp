@@ -114,10 +114,20 @@ public:
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.AddFunctionRequirement(*Run, RunSlot)));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,
 			Builder.BeginFunction(Run->GetStableKey(), Run->GetStableKey(), 16, 0)));
-		asSByteCodeOperand Obj = ByteLocal(2);
+        // This local owns the allocation across suspension. Declare its typed
+        // lifetime explicitly; raw pointer bits never imply an owned reference.
+        asSByteCodeFrameDescriptor Frame;
+        Frame.LocalDwords=16; Frame.InitializedObjectSlots.Add(2);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.SetFrameDescriptor(Frame)));
+        asSByteCodeOperand Obj = ByteLocal(2);
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PSF, MakeArrayView(&Obj, 1))));
 		asSByteCodeOperand AllocOps[2] = {ByteSlot(asEByteCodeOperandKind::TypeSlot, TypeSlot), ByteImm32(0)};
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_ALLOC, MakeArrayView(AllocOps, 2))));
+        asSByteCodeCleanupAction Init;
+        Init.Kind=asEByteCodeCleanupKind::DestroyObject;
+        Init.Path=asEByteCodeCleanupPath::Exception; Init.FrameOffset=2;
+        Init.TypeSlot=TypeSlot; Init.InstructionIndex=Builder.GetInstructionCount()-1;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.AddCleanupAction(Init)));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PshVPtr, MakeArrayView(&Obj, 1))));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PshVPtr, MakeArrayView(&Obj, 1))));
 		asSByteCodeOperand Offset = ByteImm16(static_cast<int16>(NextOffset));
@@ -127,6 +137,11 @@ public:
 		asSByteCodeOperand YieldCall = ByteSlot(asEByteCodeOperandKind::FunctionSlot, YieldSlot);
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_CALLSYS, MakeArrayView(&YieldCall, 1))));
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_SUSPEND, TConstArrayView<asSByteCodeOperand>())));
+        asSByteCodeOperand Free[2]={Obj,ByteSlot(asEByteCodeOperandKind::TypeSlot,TypeSlot)};
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_FREE,MakeArrayView(Free))));
+        asSByteCodeCleanupAction Done=Init;
+        Done.Path=asEByteCodeCleanupPath::Normal; Done.InstructionIndex=Builder.GetInstructionCount()-1;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.AddCleanupAction(Done)));
 		asSByteCodeOperand Zero = ByteImm32(0);
 		ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Builder.Emit(asBC_PshC4, MakeArrayView(&Zero, 1))));
 		asSByteCodeOperand Ret = ByteImm16(0);

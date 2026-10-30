@@ -1986,7 +1986,11 @@ namespace
 						|| Record.SemanticReferences[0].Kind != asEASTSemanticTypeReferenceKind::SignatureType
 						|| !SignatureMatches(Record.SemanticReferences[0].TypeIdentity,
 							Descriptor.ReturnType, Descriptor.Parameters))
-						return FailIdentity(TEXT("projected function declaration disagrees with its registry description"));
+						return FailIdentity(*FString::Printf(TEXT("projected function declaration disagrees with its registry description: name=%s registry=%s kind=%d registryKind=%d returnSyntax=%d const=%d registryConst=%d modifiers=%u registryModifiers=%u signature=%d"),
+                            *Payload->Name,*Descriptor.Name,int32(Payload->FunctionKind),int32(Descriptor.Kind),Payload->ReturnTypeSyntax.bPresent?1:0,
+                            Payload->bConstMethod?1:0,(static_cast<uint16>(Descriptor.Modifiers)&static_cast<uint16>(asEFunctionIdentityModifiers::ConstMethod))?1:0,
+                            uint32(asGetFunctionDefinitionModifiers(Payload->Modifiers)),uint32(Descriptor.DefinitionModifiers),
+                            Record.SemanticReferences.Num()==1&&SignatureMatches(Record.SemanticReferences[0].TypeIdentity,Descriptor.ReturnType,Descriptor.Parameters)?1:0));
 					if (Payload->FunctionKind == asEFunctionKind::ClassDefault
 						&& (!Descriptor.Parameters.IsEmpty()
 							|| Registry.ResolveTypeUse(Descriptor.ReturnType, ClassDefaultReturn)

@@ -99,7 +99,9 @@ enum class asEByteCodeCleanupKind : asBYTE
 {
 	None = 0,
 	DestroyObject = 1,
-	ReleaseHandle = 2
+	ReleaseHandle = 2,
+    // Constructor-owned prefix of inline members; FrameOffset is a dword cursor.
+    ValueConstructorMembers = 3
 };
 
 enum class asEByteCodeCleanupPath : asBYTE

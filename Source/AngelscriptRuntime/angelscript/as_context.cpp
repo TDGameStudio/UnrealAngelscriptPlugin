@@ -6815,7 +6815,20 @@ bool asCContext::CleanStackFrame(bool catchException)
 			}
 		}
 
-		// A Canonical constructor owns `this` only as a sequence of individually
+		// Inline source values have no ref-object allocation header. Their
+        // constructor commits fields only after successful initialization.
+        // Consume that prefix once without calling the whole destructor or
+        // freeing the caller-owned storage; nested failing fields clean themselves.
+        if(!exceptionCaught&&ActiveScriptData()->valueConstructorCursorOffset>0)
+        {
+            auto& Cursor=m_regs.stackFramePointer[-ActiveScriptData()->valueConstructorCursorOffset];
+            const asDWORD ActiveCount=Cursor; Cursor=0;
+            if(ActiveCount>0) asVmAbortValueConstruction(
+                reinterpret_cast<void*>(*reinterpret_cast<asPWORD*>(m_regs.stackFramePointer)),
+                m_currentFunction->objectType,ActiveCount-1,m_engine);
+        }
+
+        // A Canonical constructor owns \`this\` only as a sequence of individually
 		// committed subobjects until its distinct complete-object boundary. Sema
 		// selected every exact cleanup action; CodeGen resolved that protocol into
 		// this generation-local directory and wrote the committed count only after
@@ -7078,7 +7091,6 @@ void asCContext::ReleaseRegisteredVmPayloadsFromFrame()
 {
 	asCScriptFunction::ScriptFunctionData* Data = ActiveScriptData();
 	if (!Data || !m_regs.stackFramePointer) return;
-	const int Dwords = static_cast<int>(Data->variableSpace);
 	asDWORD* Frame = m_regs.stackFramePointer;
 	// Receiver and reference arguments are borrowed from the caller. Their
 	// aliases in temporary locals/objectRegister do not create owned holds.
@@ -7100,30 +7112,15 @@ void asCContext::ReleaseRegisteredVmPayloadsFromFrame()
 			if (Type.IsReference()) Borrowed.Add(*reinterpret_cast<void**>(Frame + ArgumentOffset));
 			ArgumentOffset += Type.GetSizeOnStackDWords();
 		}
-	TMap<void*, int32> Holds;
-	// Frame points at arguments (or one-past-stack for a top-level no-arg
-	// function). Locals occupy Frame[-Dwords .. -1], never Frame[0].
-	for (int Offset = static_cast<int>(AS_PTR_SIZE); Offset <= Dwords; Offset += static_cast<int>(AS_PTR_SIZE))
-	{
-		void*& Slot = *reinterpret_cast<void**>(Frame - Offset);
-		if (Slot && !Borrowed.Contains(Slot) && asVmHeaderFromPayload(Slot))
-		{
-			Holds.FindOrAdd(Slot)++;
-			Slot = nullptr;
-		}
-	}
-	if (m_regs.objectRegister && !Borrowed.Contains(m_regs.objectRegister) && asVmHeaderFromPayload(m_regs.objectRegister))
-	{
-		Holds.FindOrAdd(m_regs.objectRegister)++;
-		m_regs.objectRegister = nullptr;
-	}
-	for (const TPair<void*, int32>& Pair : Holds)
-	{
-		for (int32 Count = 0; Count < Pair.Value; ++Count)
-		{
-			asVmRelease(Pair.Key);
-		}
-	}
+    // Frame locals are released through the verified typed lifetime directory
+    // above. Integer bits and borrowed aliases never establish ownership.
+    // The VM object register still owns a pending handle result until STOREOBJ
+    // transfers it to a typed local or ordinary return cleanup consumes it.
+    if(m_regs.objectRegister&&!Borrowed.Contains(m_regs.objectRegister)&&asVmHeaderFromPayload(m_regs.objectRegister))
+    {
+        void* Pending=m_regs.objectRegister; m_regs.objectRegister=nullptr;
+        asVmRelease(Pending);
+    }
 }
 
 // interface

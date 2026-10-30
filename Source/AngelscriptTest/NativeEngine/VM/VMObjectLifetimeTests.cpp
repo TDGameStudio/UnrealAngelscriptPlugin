@@ -5,6 +5,7 @@
 #include "as_objecttype.h"
 #include "as_property.h"
 #include "as_vm_object.h"
+#include "Misc/ScopeExit.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
@@ -142,6 +143,56 @@ public:
 		Context->Release();
 		Snapshot->Release();
 	}
+
+    TEST_METHOD(ScalarBitsEqualToPayloadAddressDoNotCreateOwnedReferencesDuringExceptionCleanup)
+    {
+        ResetLifetimeTraces();
+        FDetachedDefinitionFixture Fixture;
+        auto* Type=Fixture.DefineType(TEXT("ScalarCleanupRoot"),TEXT(""),asOBJ_SCRIPT_OBJECT|asOBJ_REF);
+        ASSERT_THAT(IsNotNull(Type));
+        Fixture.DefineProperty(*Type,"Value",Fixture.Set->Primitive(ttInt));
+        auto* Destructor=Fixture.DefineFunction(TEXT("Destruct"),TEXT(""),asFUNC_SYSTEM,Fixture.Set->Primitive(ttVoid),{},Type);
+        ASSERT_THAT(IsNotNull(Destructor));
+        ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Fixture.Set->AddBehaviour(*Type,asBEHAVE_DESTRUCT,*Destructor)));
+        asSDefinitionParameter Bits; Bits.Name="Bits"; Bits.Type=Fixture.Set->Primitive(ttUInt64);
+        auto* Run=Fixture.DefineFunction(TEXT("CopyScalarThenFail"),TEXT(""),asFUNC_SCRIPT,Fixture.Set->Primitive(ttVoid),{Bits});
+        ASSERT_THAT(IsNotNull(Run));
+        ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
+        FNativeEngineOwner Engine;
+        ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded,RegisterCompiledDefinitions(*Engine.Ptr,MoveTemp(Fixture.Set))));
+        ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded,Engine.Ptr->BindNativeFunction(Destructor->GetStableKey(),asFUNCTION(GenericLifeDestruct),asCALL_GENERIC)));
+        void* Root=asVmAllocateObject(Type); ASSERT_THAT(IsNotNull(Root));
+        asVmAddRef(Root);
+        ON_SCOPE_EXIT { while(asVmHeaderFromPayload(Root)) asVmRelease(Root); };
+        ASSERT_THAT(AreEqual(2,asVmGetRefCount(Root)));
+        asCByteCodeImageBuilder Builder; asUINT FunctionSlot=0;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.AddFunctionRequirement(*Run,FunctionSlot)));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.BeginFunction(Run->GetStableKey(),Run->GetStableKey(),8,2)));
+        asSByteCodeOperand Copy[2]={ByteLocal(4),ByteLocal(0)};
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_CpyVtoV8,MakeArrayView(Copy))));
+        asSByteCodeOperand One[2]={ByteLocal(6),ByteImm32(1)},Zero[2]={ByteLocal(7),ByteImm32(0)};
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_SetV4,MakeArrayView(One))));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_SetV4,MakeArrayView(Zero))));
+        asSByteCodeOperand Divide[3]={ByteLocal(8),ByteLocal(6),ByteLocal(7)};
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_DIVi,MakeArrayView(Divide))));
+        auto Return=ByteImm16(2);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_RET,MakeArrayView(&Return,1))));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.EndFunction()));
+        TUniquePtr<asCByteCodeImage> Image;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Finish(Image)));
+        asCExecutableSnapshot* Snapshot=nullptr;
+        ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded,asLinkByteCodeImage(*Engine.Ptr,*Image,Snapshot)));
+        ON_SCOPE_EXIT { Snapshot->Release(); };
+        auto* Context=Engine.Ptr->CreateContext(); ASSERT_THAT(IsNotNull(Context));
+        ASSERT_THAT(AreEqual(0,Context->Prepare(Run)));
+        ASSERT_THAT(AreEqual(0,Context->SetArgQWord(0,static_cast<asQWORD>(reinterpret_cast<asPWORD>(Root)))));
+        ASSERT_THAT(AreEqual(asEXECUTION_EXCEPTION,Context->Execute()));
+        ASSERT_THAT(AreEqual(FString(TEXT("Divide by zero")),FString(UTF8_TO_TCHAR(Context->GetExceptionString()))));
+        Context->Release();
+        // A scalar has exactly these bits, but owns no reference to the object.
+        ASSERT_THAT(AreEqual(2,asVmGetRefCount(Root)));
+        ASSERT_THAT(AreEqual(0,GLifeDtor));
+    }
 
 	TEST_METHOD(HighAlignmentHeaderRecovers)
 	{

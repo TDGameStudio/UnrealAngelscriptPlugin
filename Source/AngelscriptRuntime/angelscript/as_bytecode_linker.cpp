@@ -490,6 +490,15 @@ namespace
 		Executable.scriptData->objVariablePos.SetLength(0);
 		Executable.scriptData->objVariableTypes.SetLength(0);
 		Executable.scriptData->objVariableInfo.SetLength(0);
+        for(const auto& Marker:Body.Cleanup) if(Marker.Kind==asEByteCodeCleanupKind::ValueConstructorMembers)
+        {
+            auto* Type=ResolveTypeSlot(Engine,Image,Marker.TypeSlot);
+            if(!Type||(Type->flags&(asOBJ_VALUE|asOBJ_SCRIPT_OBJECT))!=(asOBJ_VALUE|asOBJ_SCRIPT_OBJECT)
+                ||Executable.Declaration->objectType!=Type
+                ||Executable.Declaration->GetDeclarationKind()!=asEFunctionIdentityKind::Constructor)
+                return asEByteCodeLinkStatus::SchemaMismatch;
+            Executable.scriptData->valueConstructorCursorOffset=Marker.FrameOffset;
+        }
 		if (!Executable.CallFrame.Prepare(Executable.Declaration)) return asEByteCodeLinkStatus::InvalidArgument;
 		TArray<asSByteCodeInstruction> Instructions = Body.Instructions;
 		if (Instructions.Num() == 2

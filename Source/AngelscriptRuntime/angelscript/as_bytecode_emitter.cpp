@@ -289,6 +289,8 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		}
 		if (Frame.bConstructor)
 		{
+            if(!asEmitBeginValueConstruction(Frame))
+            { FailEmission(Result,Session,asEByteCodeEmissionStatus::UnsupportedLowering,Current,Declaration,TEXT("value-construction-cursor")); return Result; }
             if(Frame.Function->objectType&&!asEmitInitializeValueTag(Frame,*Frame.Function->objectType,0))
             {
                 FailEmission(Result,Session,asEByteCodeEmissionStatus::UnsupportedLowering,Current,Declaration,TEXT("value-type-tag"));

@@ -597,5 +597,415 @@ class AMapEnumExportActor : AActor
         for(int32 I=0;I<3;++I)ASSERT_THAT(AreEqual(static_cast<int64>(I),Key->GetSignedIntPropertyValue(Helper.GetRawPtr(I))));
     }
 
+
+    void CheckMapInt(UObject* Object,const TCHAR* Name,int32 Expected)
+    { const auto* Property=FindFProperty<FIntProperty>(Object->GetClass(),Name); ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(AreEqual(Expected,Property->GetPropertyValue_InContainer(Object),Name)); }
+    void CheckMapBool(UObject* Object,const TCHAR* Name,bool Expected)
+    { const auto* Property=FindFProperty<FBoolProperty>(Object->GetClass(),Name); ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(AreEqual(Expected,Property->GetPropertyValue_InContainer(Object),Name)); }
+    void CheckMapString(UObject* Object,const TCHAR* Name,const TCHAR* Expected)
+    { const auto* Property=FindFProperty<FStrProperty>(Object->GetClass(),Name); ASSERT_THAT(IsNotNull(Property)); ASSERT_THAT(AreEqual(FString(Expected),Property->GetPropertyValue_InContainer(Object),Name)); }
+    void CheckMapArrayCount(UObject* Object,const TCHAR* Name,int32 Expected)
+    { const auto* Property=FindFProperty<FArrayProperty>(Object->GetClass(),Name); ASSERT_THAT(IsNotNull(Property)); FScriptArrayHelper Array(Property,Property->ContainerPtrToValuePtr<void>(Object)); ASSERT_THAT(AreEqual(Expected,Array.Num(),Name)); }
+    bool HasMapBoundaryReason(const FString& Diagnostic,const FString& Reason)
+    {
+        TArray<FString> Lines; Diagnostic.ParseIntoArrayLines(Lines);
+        const FString Marker=TEXT(":")+Reason;
+
+        for(const FString& Line:Lines)
+        {
+            const int32 Begin=Line.Find(Marker,ESearchCase::CaseSensitive);
+            const int32 End=Begin+Marker.Len();
+            if(Begin!=INDEX_NONE&&(End==Line.Len()||FChar::IsWhitespace(Line[End]))) return true;
+        }
+        return false;
+    }
+
+    // Original overwrite, removal, Contains and exported-array observations.
+    TEST_METHOD(TMapOverwriteRemoveContainsKeysValues)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapOverwriteLookupActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, FString> Values;
+
+				UPROPERTY()
+				FString OverwrittenValue;
+
+				UPROPERTY()
+				bool bContainsOverwrittenKey = false;
+
+				UPROPERTY()
+				bool bRemovedExistingKey = false;
+
+				UPROPERTY()
+				bool bRemovedMissingKey = true;
+
+				UPROPERTY()
+				bool bContainsRemovedKey = true;
+
+				UPROPERTY()
+				TArray<int> Keys;
+
+				UPROPERTY()
+				TArray<FString> OutValues;
+
+				UPROPERTY()
+				int FinalSize = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Values.Add(1, "One");
+					Values.Add(2, "Two");
+					Values.Add(2, "TwoUpdated");
+					Values.Add(3, "Three");
+
+					bContainsOverwrittenKey = Values.Contains(2);
+					Values.Find(2, OverwrittenValue);
+
+					bRemovedExistingKey = Values.Remove(1);
+					bRemovedMissingKey = Values.Remove(99);
+					bContainsRemovedKey = Values.Contains(1);
+
+					Values.GetKeys(Keys);
+					Values.GetValues(OutValues);
+					FinalSize = Values.Num();
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapOverwriteLookup.as"),TEXT("ACoverageTMapOverwriteLookupActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapBool(Fixture.Actor,TEXT("bContainsOverwrittenKey"),true);
+        CheckMapString(Fixture.Actor,TEXT("OverwrittenValue"),TEXT("TwoUpdated"));
+        CheckMapBool(Fixture.Actor,TEXT("bRemovedExistingKey"),true);
+        CheckMapBool(Fixture.Actor,TEXT("bRemovedMissingKey"),false);
+        CheckMapBool(Fixture.Actor,TEXT("bContainsRemovedKey"),false);
+        CheckMapInt(Fixture.Actor,TEXT("FinalSize"),2);
+        CheckMapArrayCount(Fixture.Actor,TEXT("Keys"),2);
+        CheckMapArrayCount(Fixture.Actor,TEXT("OutValues"),2);
+    }
+    TEST_METHOD(TMapFindOrAdd)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapFindOrAddActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, int> CounterMap;
+
+				UPROPERTY()
+				int InitialSize = 0;
+
+				UPROPERTY()
+				int FinalSize = 0;
+
+				UPROPERTY()
+				int Key10Value = 0;
+
+				UPROPERTY()
+				int Key20Value = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Pre-populate with one entry
+					CounterMap.Add(10, 100);
+					InitialSize = CounterMap.Num();
+
+					// FindOrAdd on existing key - should return reference to existing value
+					CounterMap.FindOrAdd(10) += 50;
+
+					// FindOrAdd on non-existent key - should add default (0) and return reference
+					CounterMap.FindOrAdd(20) += 200;
+
+					FinalSize = CounterMap.Num();
+					Key10Value = CounterMap[10];
+					Key20Value = CounterMap[20];
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapFindOrAdd.as"),TEXT("ACoverageTMapFindOrAddActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapInt(Fixture.Actor,TEXT("InitialSize"),1);
+        CheckMapInt(Fixture.Actor,TEXT("FinalSize"),2);
+        CheckMapInt(Fixture.Actor,TEXT("Key10Value"),150);
+        CheckMapInt(Fixture.Actor,TEXT("Key20Value"),200);
+    }
+    TEST_METHOD(TMapRemoveOperations)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapRemoveActor : AActor
+			{
+				UPROPERTY()
+				int InitialSize;
+
+				UPROPERTY()
+				int AfterRemoveSize;
+
+				UPROPERTY()
+				int AfterEmptySize;
+
+				UPROPERTY()
+				bool bRemovedExisting;
+
+				UPROPERTY()
+				bool bContainsRemovedKey;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TMap Remove Operations Test ===");
+
+					TMap<int, FString> Items;
+					Items.Add(1, "One");
+					Items.Add(2, "Two");
+					Items.Add(3, "Three");
+					Items.Add(4, "Four");
+					Items.Add(5, "Five");
+
+					Print("Initial map size: " + Items.Num());
+					InitialSize = Items.Num();
+
+					// Test Remove - returns whether the key was removed.
+					bool bRemoved = Items.Remove(3);
+					Print("Removed key 3: " + bRemoved);
+					Print("Size after Remove: " + Items.Num());
+					bRemovedExisting = bRemoved;
+					AfterRemoveSize = Items.Num();
+
+					// Verify key no longer exists
+					bool HasThree = Items.Contains(3);
+					Print("Contains(3) after Remove: " + HasThree);
+					bContainsRemovedKey = HasThree;
+
+					// Test Empty
+					Items.Empty();
+					Print("Size after Empty: " + Items.Num());
+					AfterEmptySize = Items.Num();
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapRemove.as"),TEXT("ACoverageTMapRemoveActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapInt(Fixture.Actor,TEXT("InitialSize"),5);
+        CheckMapBool(Fixture.Actor,TEXT("bRemovedExisting"),true);
+        CheckMapBool(Fixture.Actor,TEXT("bContainsRemovedKey"),false);
+        CheckMapInt(Fixture.Actor,TEXT("AfterRemoveSize"),4);
+        CheckMapInt(Fixture.Actor,TEXT("AfterEmptySize"),0);
+    }
+    TEST_METHOD(TMapWithArrayValues)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapArrayValuesActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, TArray<int>> Groups;
+			}
+			)AS");
+        TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,1);
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapArrayValuesUnsupported.as"),TEXT("ACoverageTMapArrayValuesActor"));
+        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsFalse(Fixture.Runtime.IsReady()));
+        ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Error));
+        ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTMapArrayValuesActor"))));
+    }
+    TEST_METHOD(TMapEdgeCases)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapEdgeCasesActor : AActor
+			{
+				UPROPERTY()
+				int EmptySize;
+
+				UPROPERTY()
+				int ContainsResult;
+
+				UPROPERTY()
+				int SingleEntrySize;
+
+				UPROPERTY()
+				bool bRemovedFromEmpty;
+
+				UPROPERTY()
+				int AfterSingleRemoveSize;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TMap Edge Cases Test ===");
+
+					// Test empty map operations
+					TMap<int, FString> EmptyMap;
+					Print("Empty map size: " + EmptyMap.Num());
+					EmptySize = EmptyMap.Num();
+
+					bool HasKey = EmptyMap.Contains(5);
+					Print("Contains(5) in empty map: " + HasKey);
+					ContainsResult = HasKey ? 1 : 0;
+
+					// Remove from empty map (should not crash)
+					bool bRemoved = EmptyMap.Remove(5);
+					Print("Remove(5) from empty map returned: " + bRemoved);
+					bRemovedFromEmpty = bRemoved;
+
+					// Test single entry map
+					TMap<int, FString> SingleMap;
+					SingleMap.Add(42, "Answer");
+					Print("Single entry map size: " + SingleMap.Num());
+					SingleEntrySize = SingleMap.Num();
+
+					// Remove the only entry
+					SingleMap.Remove(42);
+					Print("After removing only entry: " + SingleMap.Num());
+					AfterSingleRemoveSize = SingleMap.Num();
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapEdgeCases.as"),TEXT("ACoverageTMapEdgeCasesActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapInt(Fixture.Actor,TEXT("EmptySize"),0);
+        CheckMapInt(Fixture.Actor,TEXT("ContainsResult"),0);
+        CheckMapBool(Fixture.Actor,TEXT("bRemovedFromEmpty"),false);
+        CheckMapInt(Fixture.Actor,TEXT("SingleEntrySize"),1);
+        CheckMapInt(Fixture.Actor,TEXT("AfterSingleRemoveSize"),0);
+    }
+    TEST_METHOD(TMapUnsupportedApiAliases)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapUnsupportedApiActor : AActor
+			{
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TMap<int, FString> Values;
+					TMap<int, FString> Other;
+					TArray<int> Keys;
+					TArray<FString> OutValues;
+					Values.Add(1, "One");
+					Values.GenerateKeyArray(Keys);
+					Values.GenerateValueArray(OutValues);
+					Values.FindRef(1);
+					Values.FindChecked(1);
+					Values.Reserve(8);
+					Values.Shrink();
+					Values.Append(Other);
+					Values.FilterByPredicate(1);
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapUnsupportedApiAliases.as"),TEXT("ACoverageTMapUnsupportedApiActor"));
+        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Error));
+        ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("ASCoverageTMapUnsupportedApiAliases.as")),*Fixture.Error));
+        for(const TCHAR* Method:{TEXT("GenerateKeyArray"),TEXT("GenerateValueArray"),TEXT("FindRef"),TEXT("FindChecked"),TEXT("Reserve"),TEXT("Shrink"),TEXT("Append"),TEXT("FilterByPredicate")})
+        { ASSERT_THAT(IsTrue(HasMapBoundaryReason(Fixture.Error,FString(TEXT("unresolved-member-call:"))+Method),*Fixture.Error)); }
+        ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+        ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTMapUnsupportedApiActor"))));
+        ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+    }
+
+
+    TEST_METHOD(FindOrAddOwnsNativeDefaultsAndPreservesExistingValues)
+    {
+        const FString Source=TEXT(R"AS(
+UCLASS()
+class AFindOrAddStringsActor:AActor
+{
+    UPROPERTY() TMap<int,FString> Values;
+    UPROPERTY() FString Existing;
+    UPROPERTY() FString Inserted;
+    UPROPERTY() FString DefaultSnapshot;
+    UPROPERTY() bool EmptyDefault=false;
+    UPROPERTY() int Count=0;
+    UFUNCTION(BlueprintOverride) void BeginPlay()
+    {
+        Values.Add(1,"existing");
+        Existing=Values.FindOrAdd(1,"ignored");
+        EmptyDefault=Values.FindOrAdd(2).IsEmpty();
+        Values.FindOrAdd(2)="changed-default";
+        DefaultSnapshot=Values[2];
+        FString Supplied="provided";
+        Inserted=Values.FindOrAdd(3,Supplied);
+        Supplied="changed-source";
+        Values.FindOrAdd(3,"ignored")+="!";
+        Count=Values.Num();
+    }
+}
+)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("FindOrAddStrings.as"),TEXT("AFindOrAddStringsActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapString(Fixture.Actor,TEXT("Existing"),TEXT("existing"));
+        CheckMapString(Fixture.Actor,TEXT("Inserted"),TEXT("provided"));
+        CheckMapString(Fixture.Actor,TEXT("DefaultSnapshot"),TEXT("changed-default"));
+        CheckMapBool(Fixture.Actor,TEXT("EmptyDefault"),true);
+        CheckMapInt(Fixture.Actor,TEXT("Count"),3);
+        const auto* Map=FindFProperty<FMapProperty>(Fixture.Actor->GetClass(),TEXT("Values")); ASSERT_THAT(IsNotNull(Map));
+        const auto* Key=CastField<FIntProperty>(Map->KeyProp); ASSERT_THAT(IsNotNull(Key));
+        const auto* Value=CastField<FStrProperty>(Map->ValueProp); ASSERT_THAT(IsNotNull(Value));
+        FScriptMapHelper Values(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor));
+        int32 Found=INDEX_NONE;
+        for(int32 I=0;I<Values.GetMaxIndex();++I)if(Values.IsValidIndex(I)&&Key->GetPropertyValue(Values.GetKeyPtr(I))==3){Found=I;break;}
+        ASSERT_THAT(IsTrue(Found!=INDEX_NONE));
+        ASSERT_THAT(AreEqual(FString(TEXT("provided!")),Value->GetPropertyValue(Values.GetValuePtr(Found))));
+    }
+    TEST_METHOD(FindOrAddConstructsSourceStructDefaultsAndKeepsIndependentCopies)
+    {
+        const FString Source=TEXT(R"AS(
+USTRUCT()
+struct FFindOrAddPayload
+{
+    UPROPERTY() int Score=7;
+    UPROPERTY() FString Label;
+}
+UCLASS()
+class AFindOrAddPayloadActor:AActor
+{
+    UPROPERTY() TMap<int,FFindOrAddPayload> Values;
+    UPROPERTY() FFindOrAddPayload Copied;
+    UPROPERTY() int InitialScore=0;
+    UPROPERTY() int Count=0;
+    UPROPERTY() bool EmptyLabel=false;
+    UFUNCTION(BlueprintOverride) void BeginPlay()
+    {
+        InitialScore=Values.FindOrAdd(10).Score;
+        EmptyLabel=Values[10].Label.IsEmpty();
+        Values.FindOrAdd(10).Label="constructed";
+        Copied=Values[10];
+        Values.FindOrAdd(10).Score=9;
+        Count=Values.Num();
+    }
+}
+)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("FindOrAddPayload.as"),TEXT("AFindOrAddPayloadActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        CheckMapInt(Fixture.Actor,TEXT("InitialScore"),7);
+        CheckMapInt(Fixture.Actor,TEXT("Count"),1);
+        CheckMapBool(Fixture.Actor,TEXT("EmptyLabel"),true);
+        const auto* Copied=FindFProperty<FStructProperty>(Fixture.Actor->GetClass(),TEXT("Copied")); ASSERT_THAT(IsNotNull(Copied));
+        const auto* Score=FindFProperty<FIntProperty>(Copied->Struct,TEXT("Score")); ASSERT_THAT(IsNotNull(Score));
+        const auto* Label=FindFProperty<FStrProperty>(Copied->Struct,TEXT("Label")); ASSERT_THAT(IsNotNull(Label));
+        const void* Copy=Copied->ContainerPtrToValuePtr<void>(Fixture.Actor);
+        ASSERT_THAT(AreEqual(7,Score->GetPropertyValue_InContainer(Copy)));
+        ASSERT_THAT(AreEqual(FString(TEXT("constructed")),Label->GetPropertyValue_InContainer(Copy)));
+        const auto* Map=FindFProperty<FMapProperty>(Fixture.Actor->GetClass(),TEXT("Values")); ASSERT_THAT(IsNotNull(Map));
+        FScriptMapHelper Values(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor));
+        ASSERT_THAT(AreEqual(1,Values.Num()));
+        int32 Found=INDEX_NONE;for(int32 I=0;I<Values.GetMaxIndex();++I)if(Values.IsValidIndex(I)){Found=I;break;}
+        ASSERT_THAT(IsTrue(Found!=INDEX_NONE));
+        ASSERT_THAT(AreEqual(9,Score->GetPropertyValue_InContainer(Values.GetValuePtr(Found))));
+    }
+
 };
 #endif
