@@ -50,7 +50,7 @@ namespace
             Count = static_cast<int32*>(Storage);
             return Count && Engine.Ptr->InitializeScriptGlobals(Error) == asSUCCESS;
         }
-        FString Call(const char* Name)
+        FString Call(const char* Name,int32* ReturnValue=nullptr)
         {
             asCScriptFunction* Function = nullptr;
             for (auto* Candidate : Definitions->GetFunctions()) if (Candidate && Candidate->name == Name) Function = Candidate;
@@ -59,6 +59,7 @@ namespace
             const int Executed = Prepared >= 0 ? Context->Execute() : -999;
             Error = Executed == asEXECUTION_FINISHED ? FString() : FString::Printf(TEXT("%s prepare=%d execution=%d: %s"), UTF8_TO_TCHAR(Name), Prepared, Executed,
                 Context->GetExceptionString() ? UTF8_TO_TCHAR(Context->GetExceptionString()) : TEXT("no exception"));
+            if(Executed==asEXECUTION_FINISHED && ReturnValue) *ReturnValue=static_cast<int32>(Context->GetReturnDWord());
             Context->Release(); return Error;
         }
         void* PinRoot()
@@ -180,5 +181,55 @@ TEST_CLASS_WITH_FLAGS(SourceMapSetReferences, "Angelscript.UnitTest.Bindings",
         Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.Count));
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(1, *Fixture.Count));
     }
+    TEST_METHOD(MapFindAndValueExportsRetainNullsAliasesAndOwnedHandleResults)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; bool FoundKey;
+class Leaf { int Id; Leaf(int Value) { Id=Value; } ~Leaf() { Destroyed+=1; } }
+TMap<int,Leaf@> Values; TArray<Leaf@> Exported; Leaf@ Found;
+void Build()
+{
+    Leaf@ Shared=Leaf(7); Values.Add(1,Shared); Values.Add(2,Shared);
+    Values.Add(3,nullptr); Values.Add(4,Leaf(9));
+    Values.GetValues(Exported); FoundKey=Values.Find(1,Found); Values.Reset();
+}
+int Read()
+{
+    int Sum=0; for(int i=0;i<Exported.Num();i++) if(Exported[i]!=nullptr) Sum+=Exported[i].Id;
+    return (FoundKey?10000:0)+Exported.Num()*1000+Found.Id*100+Sum;
+}
+void ClearExports() { Exported.Reset(); }
+void ClearFound() { Found=nullptr; }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        ASSERT_THAT(IsTrue(Fixture.Call("Build").IsEmpty(),*Fixture.Error));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        int32 Value=-1; const FString ReadError=Fixture.Call("Read",&Value);
+        ASSERT_THAT(IsTrue(ReadError.IsEmpty(),*ReadError)); ASSERT_THAT(AreEqual(14723,Value));
+        ASSERT_THAT(IsTrue(Fixture.Call("ClearExports").IsEmpty(),*Fixture.Error)); Fixture.Collect(); ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        ASSERT_THAT(IsTrue(Fixture.Call("ClearFound").IsEmpty(),*Fixture.Error)); Fixture.Collect(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+    }
+
+    TEST_METHOD(MapKeyExportsOwnSourceHandlesAfterTheirMapIsCleared)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Leaf { int Id; Leaf(int Value) { Id=Value; } ~Leaf() { Destroyed+=1; } }
+TMap<Leaf@,int> Values; TArray<Leaf@> Keys;
+void Build() { Values.Add(Leaf(5),11); Values.Add(Leaf(8),12); Values.GetKeys(Keys); Values.Reset(); }
+int Read() { int Sum=0; for(int i=0;i<Keys.Num();i++) Sum+=Keys[i].Id; return Keys.Num()*100+Sum; }
+void Clear() { Keys.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); ASSERT_THAT(IsTrue(Fixture.Call("Build").IsEmpty(),*Fixture.Error));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        int32 Value=-1; const FString ReadError=Fixture.Call("Read",&Value);
+        ASSERT_THAT(IsTrue(ReadError.IsEmpty(),*ReadError)); ASSERT_THAT(AreEqual(213,Value));
+        ASSERT_THAT(IsTrue(Fixture.Call("Clear").IsEmpty(),*Fixture.Error)); Fixture.Collect(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+    }
+
 };
 #endif

@@ -209,7 +209,9 @@ namespace
 		}
 		if (auto* DeclRef = dyn_cast<asCDeclRefExpr>(Expr))
 		{
-			if (const auto* Global = DeclRef->GetExternalGlobal())
+			const auto* GlobalVariable = dyn_cast<asCVarDecl>(DeclRef->GetDecl());
+			if (const auto* Global = DeclRef->GetExternalGlobal() ? DeclRef->GetExternalGlobal()
+				: GlobalVariable ? Frame.Globals.FindRef(GlobalVariable->GetStableIdentity()) : nullptr)
 			{
 				asUINT Slot = 0;
 				if (Frame.Builder->AddGlobalRequirement(*Global, Slot) != asEByteCodeImageStatus::Succeeded) return false;

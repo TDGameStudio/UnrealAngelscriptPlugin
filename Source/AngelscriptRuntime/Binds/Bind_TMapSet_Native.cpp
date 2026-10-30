@@ -2,6 +2,7 @@
 #include "Binds/Bind_NativeContainerFunctions.h"
 #include "Containers/Map.h"
 #include "Containers/Set.h"
+#include "Containers/ScriptArray.h"
 #include "Misc/ScopeExit.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
@@ -24,6 +25,16 @@ namespace NativeMapSetBinding
         if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == &Engine) Context->SetException(Message);
         return false;
     }
+
+    thread_local TMap<const void*,uint32> ReadDepths;
+    struct FMapReadScope
+    {
+        const void* Address;
+        explicit FMapReadScope(const void* InAddress) : Address(InAddress) { ++ReadDepths.FindOrAdd(Address); }
+        ~FMapReadScope() { if(--ReadDepths.FindChecked(Address)==0) ReadDepths.Remove(Address); }
+    };
+    bool CanMutate(asCScriptEngine& Engine,const void* Address)
+    { return !ReadDepths.Contains(Address) || Fail(Engine,"Cannot modify a map during a read copy."); }
 
     struct FElement
     {
@@ -155,6 +166,53 @@ namespace NativeMapSetBinding
         void Relocate(void* Destination) { FMemory::Memcpy(Destination, Address, Element.Size); Constructed = false; }
     };
 
+    // Array outputs share the registered sibling template and the source graph's
+    // actual element identity, including mutable source-class handle arguments.
+    asCQualType DescribeArrayType(asCASTContext& Context,const asCGenericType& Owner,asCQualType Element)
+    {
+        const auto* Template=dyn_cast<asCNominalType>(Owner.GetTemplateType()); if(!Template) return {};
+        auto& Registry=Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
+        if(Registry.ResolveNominalType(Template->GetDeclarationIdentity(),Descriptor)!=asETypeIdentityStatus::Succeeded) return {};
+        Descriptor.Name=TEXT("TArray"); Descriptor.GenericArity=1;
+        asSStableKey Declaration,BareKey,InstanceKey,ElementKey;
+        if(Registry.InternNominalType(Descriptor,Declaration)!=asETypeIdentityStatus::Succeeded) return {};
+        asSStableTypeUseDescriptor Use; Use.Kind=asETypeUseKind::Nominal; Use.Declaration=Declaration;
+        if(Registry.InternTypeUse(Use,BareKey)!=asETypeIdentityStatus::Succeeded
+            || Element.GetStableIdentity(Registry,ElementKey)!=asETypeIdentityStatus::Succeeded) return {};
+        Use.Arguments.Add(ElementKey);
+        if(Registry.InternTypeUse(Use,InstanceKey)!=asETypeIdentityStatus::Succeeded) return {};
+        auto* Generic=Context.GetGenericType(Context.GetNominalType(Declaration,BareKey),{Element},InstanceKey);
+        asCQualType Result; asCQualType::TryCreate(Generic,asETypeQualifiers::None,Result); return Result;
+    }
+    asCObjectType* GetArrayType(asCDefinitions& Definitions,asCObjectType& Owner,const asCDataType& Element)
+    {
+        auto* Root=Owner.GetTemplateDefinition()->GetDefinitions();
+        auto* Template=CastToObjectType(Root->FindType("TArray")); if(!Template) return nullptr;
+        const auto Arguments=MakeArrayView(&Element,1);
+        TArray<asCDefinitions*> Pending{&Definitions}; TSet<asCDefinitions*> Visited;
+        while(!Pending.IsEmpty())
+        {
+            auto* Set=Pending.Pop(EAllowShrinking::No); if(Visited.Contains(Set)) continue; Visited.Add(Set);
+            if(auto* Existing=Set->FindTemplateInstance(Template,Arguments)) return Existing;
+            Pending.Append(Set->GetDependencies());
+        }
+        auto Context=ConstCastSharedPtr<asCTypeContext>(Definitions.GetIdentityContext()); if(!Context) return nullptr;
+        auto& Registry=Context->GetIdentityRegistry(); asSStableTypeUseDescriptor Use;
+        Use.Kind=asETypeUseKind::Nominal; Use.Declaration=Template->GetStableKey();
+        asCASTContext Types{asCSourceManager(),Context.ToSharedRef()}; asSStableKey ElementKey,Key;
+        if(asCallAssessment::QualTypeFromHost(Types,Element).GetStableIdentity(Registry,ElementKey)!=asETypeIdentityStatus::Succeeded) return nullptr;
+        Use.Arguments.Add(ElementKey); if(Registry.InternTypeUse(Use,Key)!=asETypeIdentityStatus::Succeeded) return nullptr;
+        asCObjectType* Result=nullptr;
+        if(Root==&Definitions) return Definitions.CreateHostTemplateInstance(*Template,Key,Arguments,Result)==asEDefinitionResult::Succeeded?Result:nullptr;
+        if(auto* Type=Element.GetTypeInfo();Type&&!Type->GetDefinitions()->IsFrozen())
+            return Definitions.CreateTemplateInstance(*Template,Key,Arguments,Result)==asEDefinitionResult::Succeeded?Result:nullptr;
+        asCDefinitionGraphLease Graph;
+        if(Root->MaterializeNativeTemplate(*Template,Key,Arguments,Graph,Definitions.GetIdentityContext())!=asEDefinitionResult::Succeeded||!Graph
+            ||Definitions.AddDependency(Graph.Get())!=asEDefinitionResult::Succeeded
+            ||Definitions.RetainNativeResource(MakeShared<asCDefinitionGraphLease,ESPMode::ThreadSafe>(Graph))!=asEDefinitionResult::Succeeded) return nullptr;
+        return CastToObjectType(Graph->FindType(Key));
+    }
+
     template <bool IsMap> struct TOperations
     {
         using Container = std::conditional_t<IsMap, FScriptMap, FScriptSet>;
@@ -177,6 +235,7 @@ namespace NativeMapSetBinding
         }
         bool AddCopy(asCScriptEngine& Engine, Container& Items, const void* K, const void* V = nullptr) const
         {
+            if(!CanMutate(Engine,&Items)) return false;
             // Preserve aliased keys/values before the UE container grows or replaces a pair.
             FTemporary SavedKey(Key, Engine);
             if (!SavedKey.Copy(K)) return false;
@@ -196,6 +255,7 @@ namespace NativeMapSetBinding
         }
         bool Assign(asCScriptEngine& Engine, Container& Destination, Container& Source) const
         {
+            if(!CanMutate(Engine,&Destination)) return false;
             if (&Destination == &Source) return true;
             Container Copy;
             ON_SCOPE_EXIT { DestroyAll(Engine, Copy); };
@@ -214,6 +274,41 @@ namespace NativeMapSetBinding
             DestroyPair(Engine, Pair(Items, Index)); Items.RemoveAt(Index, Layout());
 #endif
         }
+        bool CopyFound(asCScriptEngine& Engine,Container& Items,const void* K,void* Output) const
+        {
+            FMapReadScope Read(&Items); const int32 Index=Find(Engine,Items,K);
+            if(Index==INDEX_NONE||Failed(Engine)) return false;
+            FTemporary Copy(Value,Engine); if(!Copy.Copy(ValueAt(Pair(Items,Index)))) return false;
+            // Capture first: Output may be the very map value being copied.
+            Value.Destroy(Engine,Output); Copy.Relocate(Output); return !Failed(Engine);
+        }
+        bool Export(asCScriptEngine& Engine,Container& Items,FScriptArray& Output,const FElement& Element,bool Values) const
+        {
+            if(Items.Num()==0) return true;
+            if(Items.Num()>MAX_int32-Output.Num()) return Fail(Engine,"Map export exceeds the maximum array count.");
+            FMapReadScope Read(&Items); FScriptArray Copy; int32 Constructed=0;
+            ON_SCOPE_EXIT { for(int32 I=0;I<Constructed;++I) Element.Destroy(Engine,static_cast<uint8*>(Copy.GetData())+I*Element.Size); };
+            Copy.Add(Items.Num()+Output.Num(),Element.Size,Element.Alignment);
+            const auto Append=[&](const void* Address)
+            {
+                void* Destination=static_cast<uint8*>(Copy.GetData())+Constructed*Element.Size;
+                if(!Element.CopyTo(Engine,Destination,Address)) return false;
+                ++Constructed; return true;
+            };
+            for(int32 I=0;I<Items.GetMaxIndex();++I) if(Items.IsValidIndex(I))
+            { void* P=Pair(Items,I); if(!Append(Values?ValueAt(P):P)) return false; }
+            // The retained API inserts at the front; existing outputs remain a suffix.
+            for(int32 I=0;I<Output.Num();++I)
+                if(!Append(static_cast<uint8*>(Output.GetData())+I*Element.Size)) return false;
+            for(int32 I=0;I<Output.Num();++I) Element.Destroy(Engine,static_cast<uint8*>(Output.GetData())+I*Element.Size);
+            Output.MoveAssign(Copy,Element.Size,Element.Alignment); Constructed=0; return !Failed(Engine);
+        }
+        static void FindValue(asIScriptGeneric* Call)
+        { Call->SetReturnByte(Ops(Call).CopyFound(Engine(Call),Self(Call),Call->GetArgAddress(0),Call->GetArgAddress(1))); }
+        static void GetKeys(asIScriptGeneric* Call)
+        { Ops(Call).Export(Engine(Call),Self(Call),*static_cast<FScriptArray*>(Call->GetArgAddress(0)),Ops(Call).Key,false); }
+        static void GetValues(asIScriptGeneric* Call)
+        { Ops(Call).Export(Engine(Call),Self(Call),*static_cast<FScriptArray*>(Call->GetArgAddress(0)),Ops(Call).Value,true); }
         static TOperations& Ops(asIScriptGeneric* Call) { return *static_cast<TOperations*>(Call->GetAuxiliary()); }
         static asCScriptEngine& Engine(asIScriptGeneric* Call) { return *static_cast<asCScriptEngine*>(Call->GetEngine()); }
         static Container& Self(asIScriptGeneric* Call) { return *static_cast<Container*>(Call->GetObject()); }
@@ -228,6 +323,7 @@ namespace NativeMapSetBinding
         static void Contains(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).Find(Engine(Call), Self(Call), Call->GetArgAddress(0)) != INDEX_NONE); }
         static void Remove(asIScriptGeneric* Call)
         {
+            if(!CanMutate(Engine(Call),Call->GetObject())) return;
             const int32 Index = Ops(Call).Find(Engine(Call), Self(Call), Call->GetArgAddress(0));
             if (Index != INDEX_NONE && !Failed(Engine(Call))) Ops(Call).Remove(Engine(Call), Self(Call), Index);
             Call->SetReturnByte(Index != INDEX_NONE);
@@ -236,12 +332,14 @@ namespace NativeMapSetBinding
         static void IsEmpty(asIScriptGeneric* Call) { Call->SetReturnByte(Self(Call).Num() == 0); }
         static void Clear(asIScriptGeneric* Call)
         {
+            if(!CanMutate(Engine(Call),Call->GetObject())) return;
             const int32 Slack = Call->GetArgCount() ? static_cast<int32>(Call->GetArgDWord(0)) : 0;
             if (Slack < 0) { Fail(Engine(Call), "Container reserve size cannot be negative."); return; }
             Ops(Call).DestroyAll(Engine(Call), Self(Call)); Self(Call).Empty(Slack, Ops(Call).Layout());
         }
         static void Index(asIScriptGeneric* Call)
         {
+            if(!Call->GetFunction()->IsReadOnly()&&!CanMutate(Engine(Call),Call->GetObject())) return;
             const int32 Found = Ops(Call).Find(Engine(Call), Self(Call), Call->GetArgAddress(0));
             if (Found == INDEX_NONE) { Fail(Engine(Call), "Map key was not found."); return; }
             Call->SetReturnAddress(Ops(Call).ValueAt(Ops(Call).Pair(Self(Call), Found)));
@@ -293,9 +391,14 @@ namespace NativeMapSetBinding
         if constexpr (IsMap)
         {
             const auto Value = Generic.GetArguments()[1];
+            const auto Keys=DescribeArrayType(Context,Generic,Key),Values=DescribeArrayType(Context,Generic,Value);
+            if(!Keys.GetType()||!Values.GetType()) return false;
             return Add("Add", Kind::Method, Void, {Q(Key, ConstRef), Q(Value, ConstRef)}, {TEXT("Key"), TEXT("Value")}, {Mode::In, Mode::In})
                 && Add("opIndex", Kind::Method, Q(Value, Ref), {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In})
-                && Add("opIndex", Kind::Method, Q(Value, ConstRef), {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In}, true);
+                && Add("opIndex", Kind::Method, Q(Value, ConstRef), {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In}, true)
+                && Add("Find",Kind::Method,Bool,{Q(Key,ConstRef),Q(Value,Ref)},{TEXT("Key"),TEXT("OutValue")},{Mode::In,Mode::Out},true)
+                && Add("GetKeys",Kind::Method,Void,{Q(Keys,Ref)},{TEXT("OutKeys")},{Mode::InOut},true)
+                && Add("GetValues",Kind::Method,Void,{Q(Values,Ref)},{TEXT("OutValues")},{Mode::InOut},true);
         }
         else return Add("Add", Kind::Method, Void, {Q(Key, ConstRef)}, {TEXT("Value")}, {Mode::In});
     }
@@ -344,12 +447,25 @@ namespace NativeMapSetBinding
             || !Add("Reset", Kind::Method, Void, {}, false, &Ops::Clear)) return false;
         if constexpr (IsMap)
         {
+            auto* Keys=GetArrayType(Definitions,Instance,Operations->Key.Type);
+            auto* Values=GetArrayType(Definitions,Instance,Operations->Value.Type);
+            if(!Keys||!Values) return false;
+            asSDefinitionParameter OutValue; OutValue.Name="OutValue"; OutValue.Type=Operations->Value.Type;
+            OutValue.Type.MakeReference(true); OutValue.Flags=asTM_OUTREF;
+            const asSDefinitionParameter Lookup[]={Key,OutValue};
+            asSDefinitionParameter OutKeys; OutKeys.Name="OutKeys"; OutKeys.Type=asCDataType::CreateType(Keys,false);
+            OutKeys.Type.MakeReference(true); OutKeys.Flags=asTM_INOUTREF;
+            asSDefinitionParameter OutValues; OutValues.Name="OutValues"; OutValues.Type=asCDataType::CreateType(Values,false);
+            OutValues.Type.MakeReference(true); OutValues.Flags=asTM_INOUTREF;
             const asSDefinitionParameter Parameters[] = {Key, MakeParameter("Value", Operations->Value.Type, true)};
             asCDataType ValueRef = Operations->Value.Type; ValueRef.MakeReference(true);
             if (!Add("Add", Kind::Method, Void, MakeArrayView(Parameters), false, &Ops::Add)
                 || !Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), false, &Ops::Index)) return false;
             ValueRef.MakeReadOnly(true);
-            return Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), true, &Ops::Index);
+            return Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), true, &Ops::Index)
+                && Add("Find",Kind::Method,Bool,MakeArrayView(Lookup),true,&Ops::FindValue)
+                && Add("GetKeys",Kind::Method,Void,MakeArrayView(&OutKeys,1),true,&Ops::GetKeys)
+                && Add("GetValues",Kind::Method,Void,MakeArrayView(&OutValues,1),true,&Ops::GetValues);
         }
         else return Add("Add", Kind::Method, Void, MakeArrayView(&Key, 1), false, &Ops::Add);
     }
