@@ -512,5 +512,45 @@ class URuntimeInterfaceArrayResize
         ASSERT_THAT(AreEqual(0,Values.Num())); ASSERT_THAT(AreEqual(Capacity,Values.Max())); ASSERT_THAT(IsFalse(WeakFirst.IsValid()));
     }
 
+    TEST_METHOD(SwapPreservesCompleteInterfacePairsAndGcRoots)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArraySwap
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Exchange(int First,int Second) { Items.Swap(First,Second); }
+    UFUNCTION() void Shrink() { Items.SetNum(1); }
+    UFUNCTION() void Clear() { Items.Reset(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        UClass* Class=Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArraySwap")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Items")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Exchange=Class->FindFunctionByName(TEXT("Exchange")); UFunction* Shrink=Class->FindFunctionByName(TEXT("Shrink")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Exchange)); ASSERT_THAT(IsNotNull(Shrink)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(),Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>()),Second(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()),WeakSecond(Second.Get());
+        auto& Values=*Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Values={MakeRuntimeQueryInterface(First.Get()),MakeRuntimeQueryInterface(Second.Get()),{},MakeRuntimeQueryInterface(First.Get())};
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear,nullptr); };
+        const void* Data=Values.GetData(); const int32 Capacity=Values.Max();
+        struct FIndices { int32 First,Second; } Input{0,1}; Holder->ProcessEvent(Exchange,&Input);
+        Input={0,0}; Holder->ProcessEvent(Exchange,&Input);
+        Input={0,2}; Holder->ProcessEvent(Exchange,&Input);
+        UObject* Expected[]={nullptr,First.Get(),Second.Get(),First.Get()};
+        ASSERT_THAT(AreEqual(4,Values.Num())); ASSERT_THAT(AreEqual(Capacity,Values.Max())); ASSERT_THAT(IsTrue(Data==Values.GetData()));
+        for(int32 Index=0;Index<4;++Index)
+        {
+            ASSERT_THAT(AreEqual(Expected[Index],Values[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Expected[Index] ? Expected[Index]->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()) : nullptr,static_cast<void*>(Values[Index].GetInterface())));
+        }
+        First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsTrue(WeakFirst.IsValid())); ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+        Holder->ProcessEvent(Shrink,nullptr); CollectGarbage(RF_NoFlags,true);
+        ASSERT_THAT(AreEqual(1,Values.Num())); ASSERT_THAT(IsNull(Values[0].GetObject())); ASSERT_THAT(IsNull(Values[0].GetInterface()));
+        ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
 };
 #endif

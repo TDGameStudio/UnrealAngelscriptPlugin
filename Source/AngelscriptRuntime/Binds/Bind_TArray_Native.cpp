@@ -98,6 +98,14 @@ namespace NativeArrayBinding
 			if (SortingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array while sorting it.");
 			return !ElementLifetimeArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array during element lifetime callbacks.");
 		}
+		void SwapElements(asCScriptEngine& Engine, FScriptArray& Array, int32 First, int32 Second) const
+		{
+			if (!CanMutate(Engine, Array)) return;
+			if (!Array.IsValidIndex(First) || !Array.IsValidIndex(Second))
+			{ Fail(Engine, "Array index out of bounds."); return; }
+			// Move complete native slots without changing storage or ownership.
+			if (First != Second) Array.SwapMemory(First, Second, Size);
+		}
 		void Reserve(asCScriptEngine& Engine, FScriptArray& Array, int32 Requested) const
 		{
 			if (!CanMutate(Engine, Array) || Requested <= Array.Max()) return;
@@ -423,6 +431,7 @@ namespace NativeArrayBinding
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void SwapElements(asIScriptGeneric* Call) { Ops(Call).SwapElements(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0)), static_cast<int32>(Call->GetArgDWord(1))); }
 	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
 	void Reserve(asIScriptGeneric* Call) { Ops(Call).Reserve(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SetNum(asIScriptGeneric* Call) { Ops(Call).SetNum(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
@@ -499,6 +508,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
+		&& AddDeclaration("Swap", Kind::Method, Void, {Int, Int}, {TEXT("FirstIndexToSwap"), TEXT("SecondIndexToSwap")}, {Mode::Value, Mode::Value})
 		&& AddDeclaration("Sort", Kind::Method, Void, {Bool}, {TEXT("bDescendingOrder")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Reserve", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("SetNum", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value})
@@ -556,6 +566,9 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = ArrayReference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Value; Value.Name = "Value"; Value.Type = Operations->Element; Value.Type.MakeReadOnly(true); Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter FirstSwap = Offset; FirstSwap.Name = "FirstIndexToSwap";
+	asSDefinitionParameter SecondSwap = Offset; SecondSwap.Name = "SecondIndexToSwap";
+	const asSDefinitionParameter SwapParameters[] = {FirstSwap, SecondSwap};
 	asSDefinitionParameter NewNum; NewNum.Name = "NewNum"; NewNum.Type = Definitions.Primitive(ttInt);
 	asSDefinitionParameter InsertionOffset = Offset; InsertionOffset.DefaultArgument = "0";
 	const asSDefinitionParameter InsertionParameters[] = {Value, InsertionOffset};
@@ -580,6 +593,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Swap", EKind::Method, Void, MakeArrayView(SwapParameters), false, &SwapElements)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Sort", EKind::Method, Void, MakeArrayView(&Descending, 1), false, &Sort)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reserve", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reserve)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "SetNum", EKind::Method, Void, MakeArrayView(&NewNum, 1), false, &SetNum)

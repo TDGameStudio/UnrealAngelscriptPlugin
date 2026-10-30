@@ -609,5 +609,93 @@ void Clear() { Values.Reset(); }
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,State.Live));
     }
 
+    TEST_METHOD(SwapPreservesCountedAliasesNullsAndBounds)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { int Id; Node(int Value) { Id=Value; } ~Node() { Destroyed+=1; } }
+TArray<Node@> Values;
+void Build() { Node@ Shared=Node(2); Values.Add(Node(1)); Values.Add(Shared); Values.Add(Shared); Values.Add(nullptr); Values.Add(Node(3)); }
+void Exchange() { Values.Swap(0,4); Values.Swap(1,2); Values.Swap(2,2); }
+int Read() { if(Values[3]!=nullptr || Values[1]!=Values[2]) return -1; return Values.Num()*1000+Values[0].Id*100+Values[1].Id*10+Values[4].Id; }
+void MoveNull() { Values.Swap(0,3); }
+int ReadNull() { if(Values[0]!=nullptr || Values[1]!=Values[2]) return -1; return Values.Num()*1000+Values[3].Id*100+Values[1].Id*10+Values[4].Id; }
+void Negative() { Values.Swap(-1,0); }
+void PastEnd() { Values.Swap(0,Values.Num()); }
+void InvalidSelf() { Values.Swap(-1,-1); }
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const auto Call=[&](const char* Name){const FString Error=Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.IsEmpty(),*Error));};
+        const auto Read=[&](const char* Name,int32 Expected){int32 Result=-1; const FString Error=Fixture.Call(Name,&Result); ASSERT_THAT(IsTrue(Error.IsEmpty(),*Error)); ASSERT_THAT(AreEqual(Expected,Result));};
+        Call("Build"); const auto* Global=Fixture.Engine.Ptr->FindGlobalProperty("","Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage=nullptr; const auto Lease=Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(),Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage)); const auto& Native=*static_cast<FScriptArray*>(Storage);
+        const void* Data=Native.GetData(); const int32 Capacity=Native.Max();
+        Call("Exchange"); Read("Read",5321); Call("MoveNull"); Read("ReadNull",5321);
+        for(const char* Name : {"Negative","PastEnd","InvalidSelf"})
+        {
+            const FString Error=Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.Contains(TEXT("bounds")),*Error)); Read("ReadNull",5321);
+        }
+        ASSERT_THAT(IsTrue(Data==Native.GetData())); ASSERT_THAT(AreEqual(Capacity,Native.Max()));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count)); Call("Clear"); Fixture.Collect(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+    }
+
+    TEST_METHOD(SwapDuringComparisonPreservesOriginalOrderAndRecovers)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; bool Mutate=true;
+class Node { int Id; Node(int Value) { Id=Value; } ~Node() { Destroyed+=1; } int opCmp(const Node@ Other) const { if(Mutate) Values.Swap(0,1); return Id-Other.Id; } }
+TArray<Node@> Values;
+void Build() { Values.Add(Node(3)); Values.Add(Node(1)); Values.Add(Node(2)); }
+void Sort() { Values.Sort(); }
+int Read() { return Values.Num()*1000+Values[0].Id*100+Values[1].Id*10+Values[2].Id; }
+void Recover() { Mutate=false; Values.Sort(); }
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        const FString Failed=Fixture.Call("Sort"); ASSERT_THAT(IsTrue(Failed.Contains(TEXT("while sorting")),*Failed));
+        int32 Before=-1; const FString ReadBefore=Fixture.Call("Read",&Before); ASSERT_THAT(IsTrue(ReadBefore.IsEmpty(),*ReadBefore)); ASSERT_THAT(AreEqual(3312,Before));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        const FString Recovered=Fixture.Call("Recover"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered));
+        int32 After=-1; const FString ReadAfter=Fixture.Call("Read",&After); ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(),*ReadAfter)); ASSERT_THAT(AreEqual(3123,After));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared)); Fixture.Collect(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+    }
+
+    TEST_METHOD(SwapDuringElementConstructionPreservesNativeValuesAndRecovers)
+    {
+        FArrayElementState State; TGuardValue<FArrayElementState*> Active(ActiveArrayElementState,&State);
+        FSourceArrayReferenceFixture Fixture; const auto Records=ArrayTrackedRecords();
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<FArrayTrackedValue> Values;
+void Build() { FArrayTrackedValue First; First.Value=7; Values.Add(First); FArrayTrackedValue Second; Second.Value=9; Values.Add(Second); }
+void Grow() { Values.SetNum(5); }
+void Exchange() { Values.Swap(0,1); }
+int Read() { return Values.Num()*100+Values[0].Value*10+Values[1].Value; }
+void Clear() { Values.Reset(); }
+)AS"),Records);
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built)); ASSERT_THAT(AreEqual(2,State.Live));
+        const auto* Global=Fixture.Engine.Ptr->FindGlobalProperty("","Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage=nullptr; const auto Lease=Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(),Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage)); const auto& Values=*static_cast<FScriptArray*>(Storage);
+        const void* Data=Values.GetData(); const int32 Capacity=Values.Max(),Copies=State.Copies,Destroyed=State.Destroyed;
+        State.BeforeDefault=[&Fixture]{return Fixture.Call("Exchange");};
+        const FString Failed=Fixture.Call("Grow"); ASSERT_THAT(IsTrue(Failed.Contains(TEXT("lifetime")),*Failed));
+        ASSERT_THAT(AreEqual(2,State.Live)); ASSERT_THAT(AreEqual(Copies,State.Copies)); ASSERT_THAT(AreEqual(Destroyed,State.Destroyed));
+        ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+        int32 Before=-1; const FString ReadBefore=Fixture.Call("Read",&Before); ASSERT_THAT(IsTrue(ReadBefore.IsEmpty(),*ReadBefore)); ASSERT_THAT(AreEqual(279,Before));
+        State.BeforeDefault=nullptr; const FString Exchanged=Fixture.Call("Exchange"); ASSERT_THAT(IsTrue(Exchanged.IsEmpty(),*Exchanged));
+        int32 After=-1; const FString ReadAfter=Fixture.Call("Read",&After); ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(),*ReadAfter)); ASSERT_THAT(AreEqual(297,After));
+        ASSERT_THAT(AreEqual(2,State.Live)); ASSERT_THAT(AreEqual(Copies,State.Copies)); ASSERT_THAT(AreEqual(Destroyed,State.Destroyed));
+        ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared)); ASSERT_THAT(AreEqual(0,State.Live));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,State.Live));
+    }
+
 };
 #endif

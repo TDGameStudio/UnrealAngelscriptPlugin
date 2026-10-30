@@ -400,5 +400,37 @@ class URuntimeStringArrayResize
         ASSERT_THAT(AreEqual(FString(TEXT("long-owned-first-\u5C3E\u5DF4")), Detached[0]));
     }
 
+    TEST_METHOD(SwapPreservesOwnedStringsStorageAndSelfSwap)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeStringArraySwap
+{
+    UPROPERTY() TArray<FString> Values;
+    UFUNCTION() void Exchange(int First,int Second) { Values.Swap(First,Second); }
+    UFUNCTION() void Clear() { Values.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeStringArraySwap")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Exchange=Class->FindFunctionByName(TEXT("Exchange")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Exchange)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
+        auto& Values=*Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Values={TEXT("first-owned-\u5C3E"),TEXT("middle-owned"),TEXT("last-owned-\u5DF4")};
+        const void* Data=Values.GetData(); const int32 Capacity=Values.Max();
+        struct FIndices { int32 First,Second; } Input{0,2}; Object->ProcessEvent(Exchange,&Input);
+        ASSERT_THAT(AreEqual(3,Values.Num())); ASSERT_THAT(AreEqual(Capacity,Values.Max())); ASSERT_THAT(IsTrue(Data==Values.GetData()));
+        ASSERT_THAT(AreEqual(FString(TEXT("last-owned-\u5DF4")),Values[0])); ASSERT_THAT(AreEqual(FString(TEXT("middle-owned")),Values[1]));
+        ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Values[2]));
+        Input={1,1}; Object->ProcessEvent(Exchange,&Input); ASSERT_THAT(AreEqual(FString(TEXT("middle-owned")),Values[1]));
+        ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+        const TArray<FString> Detached=Values; Object->ProcessEvent(Clear,nullptr);
+        ASSERT_THAT(AreEqual(0,Values.Num())); Object.Reset(); CollectGarbage(RF_NoFlags,true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(FString(TEXT("last-owned-\u5DF4")),Detached[0])); ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Detached[2]));
+    }
+
 };
 #endif

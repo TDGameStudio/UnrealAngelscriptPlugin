@@ -534,5 +534,85 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         }
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArraySwapElements.
+    TEST_METHOD(TArraySwapElements)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-swap")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArraySwapActor : AActor
+			{
+				UPROPERTY()
+				TArray<int> SwappedArray;
+
+				UPROPERTY()
+				TArray<FString> StringSwapped;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Swap Test ===");
+
+					// Test Swap with int array
+					TArray<int> Numbers;
+					Numbers.Add(10);
+					Numbers.Add(20);
+					Numbers.Add(30);
+					Numbers.Add(40);
+					Numbers.Add(50);
+
+					Print("Before Swap:");
+					for (int i = 0; i < Numbers.Num(); i++)
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+
+					// Swap first and last elements
+					Numbers.Swap(0, 4);
+					Print("After Swap(0, 4):");
+					for (int i = 0; i < Numbers.Num(); i++)
+					{
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+						SwappedArray.Add(Numbers[i]);
+					}
+
+					// Test Swap with FString array
+					TArray<FString> Words;
+					Words.Add("First");
+					Words.Add("Second");
+					Words.Add("Third");
+
+					Print("Before String Swap:");
+					for (int i = 0; i < Words.Num(); i++)
+						Print("  Words[" + i + "] = " + Words[i]);
+
+					Words.Swap(0, 2);
+					Print("After String Swap(0, 2):");
+					for (int i = 0; i < Words.Num(); i++)
+					{
+						Print("  Words[" + i + "] = " + Words[i]);
+						StringSwapped.Add(Words[i]);
+					}
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Swap.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArraySwap_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArraySwapActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        auto* IntProperty=FindFProperty<FArrayProperty>(Class,TEXT("SwappedArray")); ASSERT_THAT(IsNotNull(IntProperty));
+        auto* StringProperty=FindFProperty<FArrayProperty>(Class,TEXT("StringSwapped")); ASSERT_THAT(IsNotNull(StringProperty));
+        const auto& Integers=*IntProperty->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        const auto& Strings=*StringProperty->ContainerPtrToValuePtr<TArray<FString>>(Actor);
+        const int32 ExpectedIntegers[]={50,20,30,40,10}; const TCHAR* ExpectedStrings[]={TEXT("Third"),TEXT("Second"),TEXT("First")};
+        ASSERT_THAT(AreEqual(5,Integers.Num())); ASSERT_THAT(AreEqual(3,Strings.Num()));
+        for(int32 Index=0;Index<5;++Index) ASSERT_THAT(AreEqual(ExpectedIntegers[Index],Integers[Index]));
+        for(int32 Index=0;Index<3;++Index) ASSERT_THAT(AreEqual(FString(ExpectedStrings[Index]),Strings[Index]));
+    }
+
 };
 #endif
