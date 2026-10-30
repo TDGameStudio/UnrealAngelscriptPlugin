@@ -552,5 +552,34 @@ class URuntimeInterfaceArraySwap
         ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
     }
 
+    TEST_METHOD(IterationCopiesCompleteNativeInterfacePairsAndRetainsGcRoots)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayIteration
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UPROPERTY() TArray<URuntimeQueryInterface> Copied;
+    UFUNCTION() int CopyItems() { int Mask=0; for(URuntimeQueryInterface Item : Items) { Copied.Add(Item); Mask*=10; if(Item!=nullptr) Mask+=1; } return Mask; }
+    UFUNCTION() void Clear() { Items.Reset(); Copied.Reset(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayIteration")); ASSERT_THAT(IsNotNull(Class));
+        auto* Items=FindFProperty<FArrayProperty>(Class,TEXT("Items")); auto* Copied=FindFProperty<FArrayProperty>(Class,TEXT("Copied"));
+        ASSERT_THAT(IsNotNull(Items)); ASSERT_THAT(IsNotNull(Copied)); UFunction* Copy=Class->FindFunctionByName(TEXT("CopyItems")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Copy)); ASSERT_THAT(IsNotNull(Clear)); TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(),Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>()),Second(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()),WeakSecond(Second.Get());
+        auto& Source=*Items->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        auto& Destination=*Copied->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Source={MakeRuntimeQueryInterface(First.Get()),{},MakeRuntimeQueryInterface(Second.Get())}; ON_SCOPE_EXIT { Holder->ProcessEvent(Clear,nullptr); };
+        struct FResult { int32 Value=-1; } Result; Holder->ProcessEvent(Copy,&Result); ASSERT_THAT(AreEqual(101,Result.Value)); ASSERT_THAT(AreEqual(3,Destination.Num()));
+        UObject* Expected[]={First.Get(),nullptr,Second.Get()};
+        for(int32 Index=0;Index<3;++Index) { ASSERT_THAT(AreEqual(Expected[Index],Destination[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Expected[Index] ? Expected[Index]->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()) : nullptr,static_cast<void*>(Destination[Index].GetInterface()))); }
+        Source.Reset(); First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsTrue(WeakFirst.IsValid())); ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+        Holder->ProcessEvent(Clear,nullptr); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
 };
 #endif

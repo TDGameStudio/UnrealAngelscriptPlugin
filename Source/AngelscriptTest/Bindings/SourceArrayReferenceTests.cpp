@@ -697,5 +697,102 @@ void Clear() { Values.Reset(); }
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,State.Live));
     }
 
+    TEST_METHOD(IteratorBoundsFailuresReleaseTheirIterationScopes)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<int> Values;
+int EmptyState() { auto It=Values.Iterator(); return It.CanProceed ? 1 : 0; }
+void EmptyProceed() { auto It=Values.Iterator(); It.Proceed(); }
+void Build() { Values.Add(7); }
+void Overrun() { auto It=Values.Iterator(); It.Proceed(); It.Proceed(); }
+int Read() { return Values.Num()*100+Values[0]; }
+void Recover() { Values.Add(9); }
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        int32 Empty=-1; const FString EmptyRead=Fixture.Call("EmptyState",&Empty); ASSERT_THAT(IsTrue(EmptyRead.IsEmpty(),*EmptyRead)); ASSERT_THAT(AreEqual(0,Empty));
+        const FString EmptyError=Fixture.Call("EmptyProceed"); ASSERT_THAT(IsTrue(EmptyError.Contains(TEXT("bounds")),*EmptyError));
+        const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        const FString PastEnd=Fixture.Call("Overrun"); ASSERT_THAT(IsTrue(PastEnd.Contains(TEXT("bounds")),*PastEnd));
+        int32 Before=-1; const FString Read=Fixture.Call("Read",&Before); ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read)); ASSERT_THAT(AreEqual(107,Before));
+        const FString Recovered=Fixture.Call("Recover"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered));
+        int32 After=-1; const FString ReadAfter=Fixture.Call("Read",&After); ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(),*ReadAfter)); ASSERT_THAT(AreEqual(207,After));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));
+    }
+
+    TEST_METHOD(IteratorCopiesAssignmentsAndSelfAssignmentKeepIndependentPositions)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<int> Values;
+void Build() { Values.Add(10); Values.Add(20); Values.Add(30); }
+int ReadCopies()
+{
+    auto It=Values.Iterator(); int First=It.Proceed(); int CopyNext; int OriginalNext;
+    { TArrayIterator<int> Copy=It; CopyNext=Copy.Proceed(); OriginalNext=It.Proceed(); It=Copy; It=It; }
+    int Last=It.Proceed(); if(It.CanProceed) return -1;
+    return First+CopyNext*10+OriginalNext*100+Last*1000;
+}
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        int32 Result=-1; const FString Read=Fixture.Call("ReadCopies",&Result); ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read)); ASSERT_THAT(AreEqual(32210,Result));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));
+        const FString Rebuilt=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Rebuilt.IsEmpty(),*Rebuilt));
+        Result=-1; const FString Again=Fixture.Call("ReadCopies",&Result); ASSERT_THAT(IsTrue(Again.IsEmpty(),*Again)); ASSERT_THAT(AreEqual(32210,Result));
+    }
+
+    TEST_METHOD(IterationRejectsStructuralMutationsAndUnwindsEveryFailedCall)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<int> Values;
+void Build() { Values.Add(3); Values.Add(1); Values.Add(2); }
+int Read() { return Values.Num()*1000+Values[0]*100+Values[1]*10+Values[2]; }
+void AddDuring() { auto It=Values.Iterator(); Values.Add(9); }
+void InsertDuring() { auto It=Values.Iterator(); Values.Insert(9); }
+void RemoveDuring() { auto It=Values.Iterator(); Values.RemoveAt(0); }
+void SwapDuring() { auto It=Values.Iterator(); Values.Swap(0,1); }
+void SortDuring() { auto It=Values.Iterator(); Values.Sort(); }
+void ReserveDuring() { auto It=Values.Iterator(); Values.Reserve(1024); }
+void ResizeDuring() { auto It=Values.Iterator(); Values.SetNum(5); }
+void ResetDuring() { auto It=Values.Iterator(); Values.Reset(); }
+void EmptyDuring() { auto It=Values.Iterator(); Values.Empty(); }
+void AssignDuring() { auto It=Values.Iterator(); TArray<int> Other; Other.Add(9); Values=Other; }
+void Touch() { Values.Swap(0,0); }
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        const auto* Global=Fixture.Engine.Ptr->FindGlobalProperty("","Values"); ASSERT_THAT(IsNotNull(Global)); void* Storage=nullptr;
+        const auto Lease=Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(),Storage); ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage));
+        const auto& Values=*static_cast<FScriptArray*>(Storage); const void* Data=Values.GetData(); const int32 Capacity=Values.Max();
+        for(const char* Name : {"AddDuring","InsertDuring","RemoveDuring","SwapDuring","SortDuring","ReserveDuring","ResizeDuring","ResetDuring","EmptyDuring","AssignDuring"})
+        {
+            const FString Error=Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.Contains(TEXT("iteration")),*Error));
+            int32 Result=-1; const FString Read=Fixture.Call("Read",&Result); ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read)); ASSERT_THAT(AreEqual(3312,Result));
+            ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+            const FString Recovered=Fixture.Call("Touch"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered));
+        }
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));
+    }
+
+    TEST_METHOD(IteratorHandleReferencesPreserveAliasesNullsAndExactReleaseCounts)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; class Node { int Id=7; ~Node() { Destroyed+=1; } } TArray<Node@> Values;
+void Build() { Node@ Shared=Node(); Values.Add(Shared); Values.Add(Shared); Values.Add(nullptr); }
+int Read() { auto It=Values.Iterator(); Node@ First=It.Proceed(); Node@ Second=It.Proceed(); Node@ Empty=It.Proceed();
+    if(First!=Second || Empty!=nullptr || It.CanProceed) return -1; return First.Id*100+Second.Id; }
+void Clear() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        int32 Result=-1; const FString Read=Fixture.Call("Read",&Result); ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read)); ASSERT_THAT(AreEqual(707,Result));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared)); Fixture.Collect(); ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(1,*Fixture.Count));
+    }
+
 };
 #endif

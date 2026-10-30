@@ -16,6 +16,27 @@ namespace NativeTemplateMaterializationTests
 		GFactoryCalls->fetch_add(1);
 		return true;
 	}
+	bool NestedFactory(asCDefinitions& Definitions, asCObjectType& Instance)
+	{
+		GFactoryCalls->fetch_add(1);
+		if (Instance.templateSubTypes[0].GetTokenType() == ttUInt8) return true;
+		auto Context = ConstCastSharedPtr<asCTypeContext>(Definitions.GetIdentityContext()); if (!Context) return false;
+		asSStableKey Byte, Key; if (Context->InternPrimitiveTypeUse(asEPrimitiveType::UInt8, Byte) != asETypeIdentityStatus::Succeeded) return false;
+		asSStableTypeUseDescriptor Use; Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Instance.GetTemplateDefinition()->GetStableKey(); Use.Arguments = {Byte};
+		if (Context->GetIdentityRegistry().InternTypeUse(Use, Key) != asETypeIdentityStatus::Succeeded) return false;
+		auto Argument = Definitions.Primitive(ttUInt8); asCDefinitionGraphLease Nested;
+		auto* Root = Instance.GetTemplateDefinition()->GetDefinitions();
+		return Root->MaterializeNativeTemplate(*Instance.GetTemplateDefinition(), Key, MakeArrayView(&Argument, 1), Nested, Definitions.GetIdentityContext()) == asEDefinitionResult::Succeeded
+			&& Nested && Definitions.AddDependency(Nested.Get()) == asEDefinitionResult::Succeeded
+			&& Definitions.RetainNativeResource(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(Nested)) == asEDefinitionResult::Succeeded;
+	}
+	bool CyclicFactory(asCDefinitions& Definitions, asCObjectType& Instance)
+	{
+		GFactoryCalls->fetch_add(1); asCDefinitionGraphLease Recursive;
+		const auto Arguments = MakeArrayView(Instance.templateSubTypes.AddressOf(), int32(Instance.templateSubTypes.GetLength()));
+		return Instance.GetTemplateDefinition()->GetDefinitions()->MaterializeNativeTemplate(*Instance.GetTemplateDefinition(), Instance.GetStableKey(), Arguments, Recursive, Definitions.GetIdentityContext()) == asEDefinitionResult::InvalidState
+			&& !Recursive;
+	}
 	struct FFixture
 	{
 		asSDefinitionDestroyCounters Counts;
@@ -24,7 +45,7 @@ namespace NativeTemplateMaterializationTests
 		asCObjectType* Template = nullptr;
 		AS_NAMESPACE_QUALIFIER asSStableKey InstanceKey;
 		asCDataType Argument;
-		bool Initialize()
+		bool Initialize(asCDefinitions::asFNativeTemplateFactory Factory = &CountFactory)
 		{
 			asSDefinitionOptions Options; Options.Kind = asETypeInfoKind::HostProcess;
 			auto Definitions = asCDefinitions::Create(Options);
@@ -43,7 +64,7 @@ namespace NativeTemplateMaterializationTests
 			if (Definitions->CreateObjectType(Declaration, "Box", "", asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS | asOBJ_TEMPLATE, Template) != asEDefinitionResult::Succeeded
 				|| Definitions->SetTypeDeclarationFacts(*Template, AS_NAMESPACE_QUALIFIER asETypeDeclKind::Struct, 1) != asEDefinitionResult::Succeeded
 				|| Definitions->SetFixedTemplateLayout(*Template, sizeof(int32), alignof(int32)) != asEDefinitionResult::Succeeded
-				|| Definitions->SetNativeTemplateFactory(*Template, &CountFactory) != asEDefinitionResult::Succeeded
+				|| Definitions->SetNativeTemplateFactory(*Template, Factory) != asEDefinitionResult::Succeeded
 				|| Definitions->FinalizeLayouts() != asEDefinitionResult::Succeeded || Definitions->Freeze() != asEDefinitionResult::Succeeded) return false;
 			Argument = Definitions->Primitive(ttInt);
 			Root = asCDefinitions::AdoptGraph(MoveTemp(Definitions));
@@ -135,6 +156,35 @@ namespace NativeTemplateMaterializationTests
 			ASSERT_THAT(IsTrue(Graphs[0]->IsFrozen()));
 			ASSERT_THAT(AreEqual(1, Calls.load()));
 			ASSERT_THAT(AreEqual(1, Graphs[0]->GetTypes().Num()));
+		}
+		TEST_METHOD(NestedFactoriesReuseFrozenDependenciesWithinOneCompilationContext)
+		{
+			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);
+			FFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Initialize(&NestedFactory)));
+			auto Child = MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Fixture.Context->GetOptions(), MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(Fixture.Context->GetIdentityRegistryOwner()));
+			asCDefinitionGraphLease Outer;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), Outer, Child)));
+			ASSERT_THAT(IsTrue(Outer->ValidateFrozenDefinitions())); ASSERT_THAT(AreEqual(2, Calls.load()));
+			asSStableKey Byte, Key; ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded, Child->InternPrimitiveTypeUse(asEPrimitiveType::UInt8, Byte)));
+			asSStableTypeUseDescriptor Use; Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Fixture.Template->GetStableKey(); Use.Arguments = {Byte};
+			ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded, Child->GetIdentityRegistry().InternTypeUse(Use, Key)));
+			auto Argument = Fixture.Root->Primitive(ttUInt8); asCDefinitionGraphLease Nested;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Key, MakeArrayView(&Argument, 1), Nested, Child)));
+			ASSERT_THAT(IsTrue(Outer->GetDependencies().Contains(Nested.Get()))); ASSERT_THAT(AreEqual(2, Calls.load()));
+			FNativeEngineOwner First, Second; ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, First.Ptr->InjectDefinitions(*Outer)));
+			ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Second.Ptr->InjectDefinitions(*Outer)));
+			ASSERT_THAT(IsTrue(First.Ptr->FindType(Key) == Nested->FindType(Key))); ASSERT_THAT(IsTrue(Second.Ptr->FindType(Key) == Nested->FindType(Key)));
+		}
+		TEST_METHOD(CyclicFactoryRequestsFailWithoutPublishingPartialDefinitions)
+		{
+			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);
+			FFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Initialize(&CyclicFactory)));
+			asCDefinitionGraphLease Graph;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), Graph)));
+			ASSERT_THAT(AreEqual(1, Calls.load())); ASSERT_THAT(AreEqual(1, Graph->GetTypes().Num())); ASSERT_THAT(IsTrue(Graph->ValidateFrozenDefinitions()));
+			asCDefinitionGraphLease Again;
+			ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Root->MaterializeNativeTemplate(*Fixture.Template, Fixture.InstanceKey, MakeArrayView(&Fixture.Argument, 1), Again)));
+			ASSERT_THAT(IsTrue(Graph.Get() == Again.Get())); ASSERT_THAT(AreEqual(1, Calls.load()));
 		}
 		TEST_METHOD(RegisteredNativeLayoutIsReadableBeforeFinalization)
 		{

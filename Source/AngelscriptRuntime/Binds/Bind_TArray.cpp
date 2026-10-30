@@ -1144,13 +1144,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 	{
 		if (Binds.IsHostTarget())
 		{
-			auto IntArray = Binds.SpecializeTemplateForTarget("TArray", "int");
-			IntArray.Constructor("void f()", FUNC_TRIVIAL(FArrayOperations::Construct));
-			IntArray.Destructor("void f()", &HostIntArrayDestruct);
-			IntArray.Method("int Num() const", &HostIntArrayNum);
-			IntArray.Method("void Add(const int&in Value)", &HostIntArrayAdd);
-			IntArray.Method("int& opIndex(int Index)", &HostIntArrayIndex);
-			IntArray.Method("const int& opIndex(int Index) const", &HostIntArrayIndex);
+			// Both the initial int specialization and later instances use one native surface.
+			Binds.SpecializeTemplateForTarget("TArray", "int");
+			for (const char* Name : {"TArrayIterator<T>", "TArrayConstIterator<T>"})
+			{
+				auto Iterator = Binds.ExistingClassForTarget(Name);
+				Iterator.Property("bool CanProceed", &FArrayIterator::bCanProceed);
+				Iterator.SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeArrayIteratorInstance,
+					&UE::Angelscript::Private::DescribeNativeArrayIteratorInstance);
+			}
 			Binds.ExistingClassForTarget("TArray<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeArrayInstance,
 				&UE::Angelscript::Private::DescribeNativeArrayInstance);
 			return;

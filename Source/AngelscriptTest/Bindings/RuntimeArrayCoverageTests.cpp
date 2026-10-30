@@ -614,5 +614,92 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         for(int32 Index=0;Index<3;++Index) ASSERT_THAT(AreEqual(FString(ExpectedStrings[Index]),Strings[Index]));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayForEachIteration.
+    TEST_METHOD(TArrayForEachIteration)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-iteration")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayForEachActor : AActor
+			{
+				UPROPERTY()
+				int SumByValue;
+
+				UPROPERTY()
+				int SumByReference;
+
+				UPROPERTY()
+				TArray<int> ModifiedArray;
+
+				UPROPERTY()
+				int ExplicitIteratorSum = 0;
+
+				UPROPERTY()
+				int ExplicitIteratorCount = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TArray<int> Values;
+					Values.Add(1);
+					Values.Add(2);
+					Values.Add(3);
+					Values.Add(4);
+					Values.Add(5);
+					
+					// For-each by value (read-only iteration)
+					SumByValue = 0;
+					for (int Val : Values)
+					{
+						SumByValue += Val;
+					}
+					
+					// For-each by reference (can modify)
+					SumByReference = 0;
+					for (int& Val : Values)
+					{
+						Val *= 2;  // Double each value
+						SumByReference += Val;
+					}
+					
+					// Explicit iterator API coverage.
+					TArrayIterator<int> It = Values.Iterator();
+					while (It.CanProceed)
+					{
+						ExplicitIteratorSum += It.Proceed();
+						ExplicitIteratorCount++;
+					}
+
+					// Copy modified values
+					ModifiedArray = Values;
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Iteration.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayIteration_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayForEachActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* ByValue=FindFProperty<FIntProperty>(Class,TEXT("SumByValue"));
+        const auto* ByReference=FindFProperty<FIntProperty>(Class,TEXT("SumByReference"));
+        const auto* IteratorSum=FindFProperty<FIntProperty>(Class,TEXT("ExplicitIteratorSum"));
+        const auto* IteratorCount=FindFProperty<FIntProperty>(Class,TEXT("ExplicitIteratorCount"));
+        const auto* Array=FindFProperty<FArrayProperty>(Class,TEXT("ModifiedArray"));
+        ASSERT_THAT(IsNotNull(ByValue)); ASSERT_THAT(IsNotNull(ByReference)); ASSERT_THAT(IsNotNull(IteratorSum));
+        ASSERT_THAT(IsNotNull(IteratorCount)); ASSERT_THAT(IsNotNull(Array));
+        ASSERT_THAT(AreEqual(15,ByValue->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(30,ByReference->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(30,IteratorSum->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(5,IteratorCount->GetPropertyValue_InContainer(Actor)));
+        const auto& Values=*Array->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(5,Values.Num()));
+        for(int32 Index=0;Index<5;++Index) ASSERT_THAT(AreEqual((Index+1)*2,Values[Index]));
+    }
+
 };
 #endif

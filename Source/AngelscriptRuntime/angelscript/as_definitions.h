@@ -357,7 +357,7 @@ private:
 		TArray<const asCTypeInfo*> ArgumentTypes;
 		TWeakPtr<asCDefinitions, ESPMode::ThreadSafe> Graph;
 	};
-	mutable std::mutex NativeTemplateMutex;
+	mutable std::recursive_mutex NativeTemplateMutex;
 	mutable TArray<asSNativeTemplateInstanceCache> NativeTemplateInstances;
 	TMap<const asCObjectType*, asSMetadataListInitializer> ListInitializers;
 	asCObjectType* DefaultArrayType = nullptr;

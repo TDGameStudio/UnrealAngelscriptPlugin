@@ -448,7 +448,7 @@ namespace
 			if (Slot != MAX_int32) Frame.Locals.Add(Variable, Slot);
 		}
 		if (Slot == MAX_int32) return false;
-		if (Variable->GetKind() == asEDeclKind::ParmVar && Variable->GetResolvedQualType().IsReference())
+		if (Variable->GetResolvedQualType().IsReference() || Frame.PointerValueLocals.Contains(Slot))
 		{
 			return EmitLocalOperand(Frame, asBC_PshVPtr, Slot)
 				&& Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
@@ -756,6 +756,20 @@ namespace
 	}
 }
 
+bool asEmitReferenceAddress(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
+{
+	for (;;)
+	{
+		if (auto* Paren = dyn_cast<asCParenExpr>(Expr)) { Expr = Paren->GetSubExpr(); continue; }
+		if (auto* Cast = dyn_cast<asCImplicitCastExpr>(Expr); Cast && Cast->GetExpressionQualType().IsReference()
+			&& Cast->GetExpressionType() == Cast->GetOperand()->GetExpressionType()) { Expr = Cast->GetOperand(); continue; }
+		break;
+	}
+	if (!EmitNumericLValueAddress(Frame, Expr)) return false;
+	OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+	return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+}
+
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 {
 	if (!Frame.Builder || !Expr) return false;
@@ -1038,7 +1052,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		}
 		if (Slot == MAX_int32) return false;
 		auto* Var = dyn_cast<asCVarDecl>(Decl);
-		if (Var && Var->GetKind() == asEDeclKind::ParmVar)
+		if (Var && (Var->GetKind() == asEDeclKind::ParmVar || Var->GetResolvedQualType().IsReference()))
 		{
 			asCObjectType* Type = asEmitFindObjectType(Frame, Var->GetResolvedType());
 			if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Var->GetResolvedQualType().IsHandle())
@@ -1048,7 +1062,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				return true;
 			}
 		}
-		if (Var && Var->GetKind() == asEDeclKind::ParmVar && Var->GetResolvedQualType().IsReference())
+		if (Var && Var->GetResolvedQualType().IsReference())
 		{
 			asSByteCodeOperand Pointer;
 			Pointer.Kind = asEByteCodeOperandKind::Local;
@@ -1058,12 +1072,16 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			{
 				return false;
 			}
-			const asUINT Width = (Var->GetResolvedQualType().IsHandle() || asEmitCallableDecl(Frame, Var->GetResolvedType())) ? AS_PTR_SIZE : 1;
+			const asEPrimitiveType Primitive = PrimitiveOf(Var->GetResolvedType());
+			// Script object references address a pointer cell; native value references above address their payload.
+			const bool bObjectReference = asEmitFindObjectType(Frame, Var->GetResolvedType()) != nullptr;
+			const asUINT Bytes = (bObjectReference || Var->GetResolvedQualType().IsHandle() || asEmitCallableDecl(Frame, Var->GetResolvedType())) ? AS_PTR_SIZE * 4 : NumericStorageBytes(Primitive == asEPrimitiveType::Invalid ? asEPrimitiveType::Int32 : Primitive);
+			const asUINT Width = Bytes == 8 ? 2 : 1;
 			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
 			asSByteCodeOperand Dest;
 			Dest.Kind = asEByteCodeOperandKind::Local;
 			Dest.Immediate = OutLocal;
-			return Frame.Builder->Emit(Width == 2 ? asBC_RDR8 : asBC_RDR4, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
+			return Frame.Builder->Emit(Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4, MakeArrayView(&Dest, 1)) == asEByteCodeImageStatus::Succeeded;
 		}
 		OutLocal = Slot;
 		return true;
@@ -1195,7 +1213,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			auto* DestRef = dyn_cast<asCDeclRefExpr>(Target);
 			if (!DestRef) return false;
 			auto* DestVar = dyn_cast<asCVarDecl>(DestRef->GetDecl());
-			if (DestVar && DestVar->GetKind() == asEDeclKind::ParmVar && DestVar->GetResolvedQualType().IsReference())
+			if (DestVar && DestVar->GetResolvedQualType().IsReference())
 			{
 				int32 Slot = MAX_int32;
 				if (const int32* Existing = Frame.Locals.Find(DestVar))
@@ -1224,7 +1242,10 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				asSByteCodeOperand Source;
 				Source.Kind = asEByteCodeOperandKind::Local;
 				Source.Immediate = Right;
-				if (Frame.Builder->Emit(asBC_WRTV4, MakeArrayView(&Source, 1)) != asEByteCodeImageStatus::Succeeded)
+				const asEPrimitiveType Primitive = PrimitiveOf(DestVar->GetResolvedType());
+				const asUINT Bytes = NumericStorageBytes(Primitive == asEPrimitiveType::Invalid ? asEPrimitiveType::Int32 : Primitive);
+				const asEBCInstr Write = Bytes == 1 ? asBC_WRTV1 : Bytes == 2 ? asBC_WRTV2 : Bytes == 8 ? asBC_WRTV8 : asBC_WRTV4;
+				if (Frame.Builder->Emit(Write, MakeArrayView(&Source, 1)) != asEByteCodeImageStatus::Succeeded)
 				{
 					return false;
 				}

@@ -319,5 +319,24 @@ public:
 		const bool Built=Builder.RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
 		int32 Value=-1; ASSERT_THAT(IsTrue(ExecuteRun(Builder,Value))); ASSERT_THAT(AreEqual(9,Value));
 	}
+	TEST_METHOD(LocalScalarReferencesKeepAliasesAndStorageWidths)
+	{
+		FSourceExecutionInput Input(TEXT("int Run() { int Value=3; int& Alias=Value; Alias*=2; Alias=7; "
+			"int64 Wide=10000000000; int64& WideAlias=Wide; WideAlias=10000000001; "
+			"uint8 Tiny=3; uint8& TinyAlias=Tiny; TinyAlias=9; bool Flag=false; bool& FlagAlias=Flag; FlagAlias=true; "
+			"return Value==7 && Wide==10000000001 && Tiny==9 && Flag ? 1 : 0; }"));
+		asCBuilder Builder(Input.Sources,Input.Options); const bool Built=Builder.RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
+		int32 Value=-1; ASSERT_THAT(IsTrue(ExecuteRun(Builder,Value))); ASSERT_THAT(AreEqual(1,Value));
+	}
+	TEST_METHOD(EqualityAndInequalityDispatchToTheReadOnlyValueOperator)
+	{
+		FSourceExecutionInput Input(TEXT("class Counter { int Number; Counter(int Initial) { Number=Initial; } "
+			"bool opEquals(const Counter& Other) const { return Number==Other.Number; } } "
+			"int Run() { Counter First(7); Counter Same(7); Counter Different(9); "
+			"return (First==Same ? 1 : 0)+(First!=Different ? 2 : 0)+(First!=Same ? 4 : 0)+(First==Different ? 8 : 0); }"));
+		asCBuilder Builder(Input.Sources,Input.Options); const bool Built=Builder.RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
+		int32 Value=-1; ASSERT_THAT(IsTrue(ExecuteRun(Builder,Value))); ASSERT_THAT(AreEqual(3,Value));
+	}
+
 };
 #endif

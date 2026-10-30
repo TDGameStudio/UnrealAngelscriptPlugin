@@ -93,6 +93,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ActOnSubscript(asCExpr* Base, TArray<asCExpr*> Arguments, asCSourceRange Range);
 		asCExpr* ActOnExplicitCast(asSTypeSyntax TypeSyntax, asCExpr* Operand, asCSourceRange Range);
 		void SetReferenceTypeRelationLookup(asFReferenceTypeRelationLookup Lookup) { ReferenceTypeRelationLookup = MoveTemp(Lookup); }
+		void SetNativeTemplateInstanceEnsurer(TFunction<bool(const asCGenericType&)> Ensurer) { NativeTemplateInstanceEnsurer = MoveTemp(Ensurer); }
 		asEReferenceTypeRelation GetReferenceTypeRelation(asCQualType From, asCQualType To) const;
 		bool IsReferenceUpcast(asCQualType From, asCQualType To) const;
 		bool IsObjectHandleBinding(asCQualType From, asCQualType To) const;
@@ -128,7 +129,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCReturnStmt* ActOnReturn(asCExpr* Value, asCSourceRange Range);
 		asCCompoundStmt* ActOnCompound(TArray<asCStmt*> Statements, asCSourceRange Range);
 		asCDeclStmt* ActOnLocalVariable(FString TypeName, FString Name, asCExpr* Initializer, asCSourceRange Range);
-		asCDeclStmt* ActOnLocalVariable(asSTypeSyntax TypeSyntax, FString Name, asCExpr* Initializer, asCSourceRange Range);
+		asCDeclStmt* ActOnLocalVariable(asSTypeSyntax TypeSyntax, FString Name, asCExpr* Initializer, asCSourceRange Range, bool bAutoConstRef = false, asCSourceRange ModifierRange = {});
 		asCWhileStmt* ActOnWhileStart(asCExpr* Condition, asCSourceRange Range);
 		asCWhileStmt* ActOnWhileFinish(asCWhileStmt* While, asCStmt* Body);
 		asCStmt* ActOnBreak(asCSourceRange Range);
@@ -228,6 +229,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asFExternalPropertyLookup ExternalPropertyLookup;
 		asFExternalGlobalLookup ExternalGlobalLookup;
 		asFReferenceTypeRelationLookup ReferenceTypeRelationLookup;
+		TFunction<bool(const asCGenericType&)> NativeTemplateInstanceEnsurer;
 		asSExternalProperty ResolveExternalProperty(const asCType* Type, const FString& Name, int32 Depth = 0) const;
 		TArray<TMap<FString, asCVarDecl*>> BodyScopes;
 		struct asSControlTarget

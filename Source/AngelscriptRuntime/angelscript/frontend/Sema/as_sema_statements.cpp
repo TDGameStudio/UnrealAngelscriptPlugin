@@ -1,6 +1,7 @@
 #include "frontend/Sema/as_sema.h"
 
 #include "frontend/AST/as_ast_cast.h"
+#include "frontend/AST/as_attr.h"
 #include "frontend/Sema/as_constant_evaluator.h"
 
 #include "Containers/Set.h"
@@ -124,13 +125,33 @@ namespace
 		return ActOnLocalVariable(MoveTemp(Type), MoveTemp(Name), Initializer, MoveTemp(Range));
 	}
 
-	asCDeclStmt* asCSema::ActOnLocalVariable(asSTypeSyntax TypeSyntax, FString Name, asCExpr* Initializer, asCSourceRange Range)
+	asCDeclStmt* asCSema::ActOnLocalVariable(asSTypeSyntax TypeSyntax, FString Name, asCExpr* Initializer, asCSourceRange Range, bool bAutoConstRef, asCSourceRange ModifierRange)
 	{
 		asCVarDecl* Declaration = Context.Create<asCVarDecl>(asEDeclKind::Var, Name, Range);
 		const FString TypeName = (TypeSyntax.bGlobal ? TEXT("::") : TEXT("")) + TypeSyntax.GetQualifiedName();
 		const bool bAuto = TypeSyntax.NameParts.Num() == 1 && TypeSyntax.NameParts[0] == TEXT("auto");
-		const asCQualType ResolvedType = bAuto
+		asCQualType ResolvedType = bAuto
 			? ResolveAutoVariableType(TypeSyntax, Initializer) : ResolveBodyType(TypeSyntax);
+		if (bAutoConstRef)
+		{
+			// Retain the generated modifier and its source range as a typed flag attribute.
+			// The ordinary authored type syntax and the AST codec format stay unchanged.
+			Declaration->AddAttr(Context.Create<asCFlagAttr>(TEXT("__auto_constref_type"), ModifierRange, asEAttrTarget::Variable));
+			if (ResolvedType.IsValid() && !ResolvedType.IsReference())
+			{
+				bool bEnum = false;
+				if (const auto* Nominal = dyn_cast<asCNominalType>(ResolvedType.GetType()))
+				{
+					asSNominalTypeDescriptor Descriptor;
+					bEnum = Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) == asETypeIdentityStatus::Succeeded && Descriptor.Kind == asETypeDeclKind::Enum;
+				}
+				auto Qualifiers = ResolvedType.GetQualifiers() | asETypeQualifiers::Const;
+				if (!isa<asCBuiltinType>(ResolvedType.GetType()) && !bEnum && !ResolvedType.IsHandle()
+					&& GetReferenceTypeRelation(ResolvedType, ResolvedType) == asEReferenceTypeRelation::Unrelated)
+					Qualifiers = Qualifiers | asETypeQualifiers::Reference;
+				asCQualType::TryCreate(ResolvedType.GetType(), Qualifiers, ResolvedType);
+			}
+		}
 		Declaration->SetTypeSyntax(MoveTemp(TypeSyntax));
 		asCType* Type = ResolvedType.GetType();
 		const asCBuiltinType* Builtin = dyn_cast<asCBuiltinType>(Type);

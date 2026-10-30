@@ -1314,7 +1314,7 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 				|| !CompilationContext->GetIdentityRegistry().IsBasedOn(Type->GetDefinitions()->GetIdentityContext()->GetIdentityRegistry())) return asEDefinitionResult::ForeignOwner;
 	// Cache only within the same canonical registry; child compilations own their specializations.
 	// Weak graph leases avoid retaining their parent graph through this cache.
-	std::lock_guard<std::mutex> CacheLock(NativeTemplateMutex);
+	std::lock_guard<std::recursive_mutex> CacheLock(NativeTemplateMutex);
 	TArray<const asCTypeInfo*> ArgumentTypes;
 	for (const auto& Argument : Arguments) ArgumentTypes.Add(Argument.GetTypeInfo());
 	for (int32 Index = NativeTemplateInstances.Num() - 1; Index >= 0; --Index)
@@ -1328,6 +1328,14 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 			return asEDefinitionResult::Succeeded;
 		}
 	}
+	// A factory may materialize another native template on the same Host graph.
+	// Keep canonical cache publication serialized, while rejecting recursive cycles.
+	struct FRequest { const asCDefinitions* Owner; asSStableKey Key; const asCStableIdentityRegistry* Registry; TArray<const asCTypeInfo*> Arguments; };
+	static thread_local TArray<FRequest> ActiveRequests;
+	const auto* Registry = &CompilationContext->GetIdentityRegistry();
+	if (ActiveRequests.ContainsByPredicate([&](const FRequest& Request) { return Request.Owner == this && Request.Key == TypeUseKey && Request.Registry == Registry && Request.Arguments == ArgumentTypes; })) return asEDefinitionResult::InvalidState;
+	ActiveRequests.Add({this, TypeUseKey, Registry, ArgumentTypes});
+	struct FPopRequest { TArray<FRequest>& Requests; ~FPopRequest() { Requests.Pop(EAllowShrinking::No); } } PopRequest{ActiveRequests};
 	asSDefinitionOptions InstanceOptions = Options;
 	for (const auto& Argument : Arguments)
 		if (const asCTypeInfo* Type = Argument.GetTypeInfo(); Type && Type->GetTypeInfoKind() != asETypeInfoKind::HostProcess)

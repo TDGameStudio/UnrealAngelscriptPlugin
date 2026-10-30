@@ -55,6 +55,7 @@ bool asEmitOwnedHandleParameters(asSByteCodeEmitFrame& Frame, const asCFunctionD
 bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global, asCExpr* Expr);
 bool asEmitNumericUpdate(asSByteCodeEmitFrame& Frame, asCUnaryOperator* Unary, int32& OutLocal, int32* OutAddress = nullptr);
 bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt);
+bool asEmitReferenceAddress(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
 bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt);
 bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal);
 bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Constructor, TConstArrayView<asCExpr*> Arguments, int32 Destination);

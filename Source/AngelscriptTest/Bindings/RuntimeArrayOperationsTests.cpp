@@ -432,5 +432,37 @@ class URuntimeStringArraySwap
         ASSERT_THAT(AreEqual(FString(TEXT("last-owned-\u5DF4")),Detached[0])); ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Detached[2]));
     }
 
+    TEST_METHOD(ConstIteratorsAndRangeReferencesPreserveOwnedNativeStrings)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeArrayIterationStrings
+{
+    UPROPERTY() TArray<FString> Words;
+    int CountConst(const TArray<FString>& Input)
+    { auto It=Input.Iterator(); int Count=0; while(It.CanProceed) { const FString& Word=It.Proceed(); if(Word=="alpha" || Word=="beta") Count+=1; } return Count; }
+    UFUNCTION() int Read() { return CountConst(Words); }
+    UFUNCTION() void Modify() { for(FString& Word : Words) { Word+="!"; } }
+    UFUNCTION() int CountModified() { int Count=0; for(const FString& Word : Words) { if(Word=="alpha!" || Word=="beta!") Count+=1; } return Count; }
+    UFUNCTION() void Clear() { Words.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayIterationStrings")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Words")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Read=Class->FindFunctionByName(TEXT("Read")); UFunction* Modify=Class->FindFunctionByName(TEXT("Modify"));
+        UFunction* CountModified=Class->FindFunctionByName(TEXT("CountModified")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Read)); ASSERT_THAT(IsNotNull(Modify)); ASSERT_THAT(IsNotNull(CountModified)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class)); auto& Values=*Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Values={TEXT("alpha"),TEXT("beta")}; const void* Data=Values.GetData(); const int32 Capacity=Values.Max();
+        struct FResult { int32 Value=-1; } Result; Object->ProcessEvent(Read,&Result); ASSERT_THAT(AreEqual(2,Result.Value));
+        Object->ProcessEvent(Modify,nullptr); ASSERT_THAT(AreEqual(FString(TEXT("alpha!")),Values[0])); ASSERT_THAT(AreEqual(FString(TEXT("beta!")),Values[1]));
+        Result.Value=-1; Object->ProcessEvent(CountModified,&Result); ASSERT_THAT(AreEqual(2,Result.Value));
+        ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+        const TArray<FString> Detached=Values; Object->ProcessEvent(Clear,nullptr); ASSERT_THAT(AreEqual(0,Values.Num()));
+        Object.Reset(); CollectGarbage(RF_NoFlags,true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(FString(TEXT("alpha!")),Detached[0])); ASSERT_THAT(AreEqual(FString(TEXT("beta!")),Detached[1]));
+    }
+
 };
 #endif

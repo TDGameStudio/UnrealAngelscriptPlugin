@@ -1,4 +1,5 @@
 #include "Binds/Bind_TArray_Native.h"
+#include "Binds/Bind_TArray_Structs.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
 #include "Containers/ScriptArray.h"
 #include "Containers/Set.h"
@@ -20,6 +21,24 @@ namespace NativeArrayBinding
 {
 	thread_local TSet<const FScriptArray*> SortingArrays;
 	thread_local TSet<const FScriptArray*> ElementLifetimeArrays;
+	thread_local TMap<const FScriptArray*, int32> IteratingArrays;
+	void RetainIterator(const FArrayIterator& Iterator)
+	{
+#if WITH_EDITOR
+		if (Iterator.Array) ++IteratingArrays.FindOrAdd(Iterator.Array);
+#endif
+	}
+	void ReleaseIterator(const FArrayIterator& Iterator)
+	{
+#if WITH_EDITOR
+		if (Iterator.Array)
+		{
+			int32* Count = IteratingArrays.Find(Iterator.Array);
+			check(Count && *Count > 0);
+			if (--*Count == 0) IteratingArrays.Remove(Iterator.Array);
+		}
+#endif
+	}
 	struct FNativeArrayOperations
 	{
 		asCDataType Element;
@@ -96,7 +115,11 @@ namespace NativeArrayBinding
 		bool CanMutate(asCScriptEngine& Engine, const FScriptArray& Array) const
 		{
 			if (SortingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array while sorting it.");
-			return !ElementLifetimeArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array during element lifetime callbacks.");
+			if (ElementLifetimeArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array during element lifetime callbacks.");
+#if WITH_EDITOR
+			if (IteratingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array during iteration.");
+#endif
+			return true;
 		}
 		void SwapElements(asCScriptEngine& Engine, FScriptArray& Array, int32 First, int32 Second) const
 		{
@@ -432,6 +455,36 @@ namespace NativeArrayBinding
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SwapElements(asIScriptGeneric* Call) { Ops(Call).SwapElements(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0)), static_cast<int32>(Call->GetArgDWord(1))); }
+	FArrayIterator& IteratorSelf(asIScriptGeneric* Call) { return *static_cast<FArrayIterator*>(Call->GetObject()); }
+	void CreateIterator(asIScriptGeneric* Call)
+	{
+		auto* Result = new (Call->GetAddressOfReturnLocation()) FArrayIterator();
+		Result->Array = &Self(Call); Result->Stride = Ops(Call).Size; Result->Index = 0; Result->bCanProceed = Result->Array->Num() > 0;
+		RetainIterator(*Result);
+	}
+	void CopyIterator(asIScriptGeneric* Call)
+	{
+		auto* Result = new (Call->GetObject()) FArrayIterator(*static_cast<const FArrayIterator*>(Call->GetArgAddress(0)));
+		RetainIterator(*Result);
+	}
+	void AssignIterator(asIScriptGeneric* Call)
+	{
+		auto& Result = IteratorSelf(Call); const auto& Other = *static_cast<const FArrayIterator*>(Call->GetArgAddress(0));
+		if (&Result != &Other) { ReleaseIterator(Result); Result = Other; RetainIterator(Result); }
+		Call->SetReturnAddress(&Result);
+	}
+	void DestroyIterator(asIScriptGeneric* Call) { ReleaseIterator(IteratorSelf(Call)); IteratorSelf(Call).~FArrayIterator(); }
+	void ProceedIterator(asIScriptGeneric* Call)
+	{
+		auto& Iterator = IteratorSelf(Call);
+		if (!Iterator.Array || Iterator.Index >= uint32(Iterator.Array->Num()))
+		{
+			if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == Call->GetEngine()) Context->SetException("Iterator out of bounds.");
+			return;
+		}
+		void* Address = static_cast<uint8*>(Iterator.Array->GetData()) + SIZE_T(Iterator.Stride) * Iterator.Index++;
+		Iterator.bCanProceed = Iterator.Index < uint32(Iterator.Array->Num()); Call->SetReturnAddress(Address);
+	}
 	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
 	void Reserve(asIScriptGeneric* Call) { Ops(Call).Reserve(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SetNum(asIScriptGeneric* Call) { Ops(Call).SetNum(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
@@ -474,6 +527,54 @@ namespace NativeArrayBinding
 
 
 }
+	// The signature is constructed from the registered sibling template identity.
+	asCQualType DescribeIteratorType(asCASTContext& Context, const asCGenericType& Array, bool bConst)
+	{
+		const auto* Template = dyn_cast<asCNominalType>(Array.GetTemplateType());
+		if (!Template) return {};
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
+		if (Registry.ResolveNominalType(Template->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return {};
+		Descriptor.Name = bConst ? TEXT("TArrayConstIterator") : TEXT("TArrayIterator"); asSStableKey Declaration, BareKey, InstanceKey;
+		if (Registry.InternNominalType(Descriptor, Declaration) != asETypeIdentityStatus::Succeeded) return {};
+		asSStableTypeUseDescriptor Use; Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Declaration;
+		if (Registry.InternTypeUse(Use, BareKey) != asETypeIdentityStatus::Succeeded) return {};
+		for (const auto& Argument : Array.GetArguments()) { asSStableKey Key; if (Argument.GetStableIdentity(Registry, Key) != asETypeIdentityStatus::Succeeded) return {}; Use.Arguments.Add(Key); }
+		if (Registry.InternTypeUse(Use, InstanceKey) != asETypeIdentityStatus::Succeeded) return {};
+		TArray<asCQualType> Arguments; Arguments.Append(Array.GetArguments());
+		auto* Generic = Context.GetGenericType(Context.GetNominalType(Declaration, BareKey), MoveTemp(Arguments), InstanceKey);
+		asCQualType Result; asCQualType::TryCreate(Generic, asETypeQualifiers::None, Result); return Result;
+	}
+
+	asCObjectType* GetIteratorType(asCDefinitions& Definitions, asCObjectType& Array, bool bConst)
+	{
+		auto* Root = Array.GetTemplateDefinition()->GetDefinitions();
+		auto* Template = CastToObjectType(Root->FindType(bConst ? "TArrayConstIterator" : "TArrayIterator"));
+		if (!Template) return nullptr;
+		const auto Arguments = MakeArrayView(Array.templateSubTypes.AddressOf(), int32(Array.templateSubTypes.GetLength()));
+		TArray<asCDefinitions*> Pending{&Definitions}; TSet<asCDefinitions*> Visited;
+		while (!Pending.IsEmpty())
+		{
+			auto* Set = Pending.Pop(EAllowShrinking::No); if (Visited.Contains(Set)) continue; Visited.Add(Set);
+			if (auto* Existing = Set->FindTemplateInstance(Template, Arguments)) return Existing;
+			Pending.Append(Set->GetDependencies());
+		}
+		auto Context = ConstCastSharedPtr<asCTypeContext>(Definitions.GetIdentityContext()); if (!Context) return nullptr;
+		auto& Registry = Context->GetIdentityRegistry(); asSStableTypeUseDescriptor Use; Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Template->GetStableKey();
+		asCASTContext Types{asCSourceManager(), Context.ToSharedRef()};
+		for (const auto& Argument : Arguments) { asSStableKey Key; if (asCallAssessment::QualTypeFromHost(Types, Argument).GetStableIdentity(Registry, Key) != asETypeIdentityStatus::Succeeded) return nullptr; Use.Arguments.Add(Key); }
+		asSStableKey Key; if (Registry.InternTypeUse(Use, Key) != asETypeIdentityStatus::Succeeded) return nullptr;
+		asCObjectType* Result = nullptr;
+		if (Root == &Definitions)
+			return Definitions.CreateHostTemplateInstance(*Template, Key, Arguments, Result) == asEDefinitionResult::Succeeded ? Result : nullptr;
+		bool bMutableArgument = false; for (const auto& Argument : Arguments) if (auto* Type = Argument.GetTypeInfo(); Type && !Type->GetDefinitions()->IsFrozen()) bMutableArgument = true;
+		if (bMutableArgument)
+			return Definitions.CreateTemplateInstance(*Template, Key, Arguments, Result) == asEDefinitionResult::Succeeded ? Result : nullptr;
+		asCDefinitionGraphLease Graph;
+		if (Root->MaterializeNativeTemplate(*Template, Key, Arguments, Graph, Definitions.GetIdentityContext()) != asEDefinitionResult::Succeeded || !Graph
+			|| Definitions.AddDependency(Graph.Get()) != asEDefinitionResult::Succeeded
+			|| Definitions.RetainNativeResource(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(Graph)) != asEDefinitionResult::Succeeded) return nullptr;
+		return CastToObjectType(Graph->FindType(Key));
+	}
 
 bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
 {
@@ -514,6 +615,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("SetNum", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value})
 		&& AddDeclaration("Reset", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
+		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, false), {}, {}, {})
+		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, true), {}, {}, {}, true)
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("Contains", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -578,6 +681,9 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
 	using EKind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind;
 	const asCDataType Void = Definitions.Primitive(ttVoid);
+	asCObjectType* MutableIterator = GetIteratorType(Definitions, Instance, false);
+	asCObjectType* ConstIterator = GetIteratorType(Definitions, Instance, true);
+	if (!MutableIterator || !ConstIterator) return false;
 	const bool ManagedReferences = Operations->Object && ((Operations->bHandle && !(Operations->Object->flags & asOBJ_NOCOUNT))
 		|| (Operations->Object->flags & asOBJ_GC));
 	if (ManagedReferences)
@@ -599,10 +705,53 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "SetNum", EKind::Method, Void, MakeArrayView(&NewNum, 1), false, &SetNum)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reset", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reset)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(MutableIterator, false), {}, false, &CreateIterator)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(ConstIterator, false), {}, true, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Contains", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), true, &Contains)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ElementReference, MakeArrayView(&Offset, 1), false, &Index)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ConstElementReference, MakeArrayView(&Offset, 1), true, &Index);
+}
+
+bool DescribeNativeArrayIteratorInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
+{
+	const auto* Template = dyn_cast<asCNominalType>(Generic.GetTemplateType()); if (!Template || Generic.GetArguments().Num() != 1) return false;
+	auto& Registry = Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
+	if (Registry.ResolveNominalType(Template->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return false;
+	const auto Qualify = [](asCQualType Type, asETypeQualifiers Flags) { asCQualType Result; asCQualType::TryCreate(Type.GetType(), Type.GetQualifiers() | Flags, Result); return Result; };
+	asCQualType Iterator, Void; asCQualType::TryCreate(const_cast<asCGenericType*>(&Generic), asETypeQualifiers::None, Iterator);
+	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void), asETypeQualifiers::None, Void);
+	const auto Ref = asETypeQualifiers::Reference, ConstRef = Ref | asETypeQualifiers::Const;
+	const auto Add = [&](const FString& Name, asEFunctionIdentityKind Kind, asCQualType Return, TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes)
+	{ asSExternalCallable Value; if (!DescribeNativeContainerFunction(Context, Template->GetDeclarationIdentity(), Generic.GetStableIdentity(), TCHAR_TO_UTF8(*Name), Kind, Return, MoveTemp(Parameters), MoveTemp(Names), MoveTemp(Modes), false, Value)) return false; Out.Add(MoveTemp(Value)); return true; };
+	using Kind = asEFunctionIdentityKind; using Mode = asEParameterPassingMode;
+	return Add(Descriptor.Name, Kind::Constructor, Void, {Qualify(Iterator, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& Add(TEXT("~") + Descriptor.Name, Kind::Destructor, Void, {}, {}, {})
+		&& Add(TEXT("opAssign"), Kind::Method, Qualify(Iterator, Ref), {Qualify(Iterator, ConstRef)}, {TEXT("Other")}, {Mode::In})
+		&& Add(TEXT("Proceed"), Kind::Method, Qualify(Generic.GetArguments()[0], Descriptor.Name == TEXT("TArrayConstIterator") ? ConstRef : Ref), {}, {}, {});
+}
+
+bool BindNativeArrayIteratorInstance(asCDefinitions& Definitions, asCObjectType& Instance)
+{
+	using namespace NativeArrayBinding;
+	if (!Instance.GetTemplateDefinition() || Instance.templateSubTypes.GetLength() != 1) return false;
+	bool bHasCanProceed = false;
+	for (asUINT Index = 0; Index < Instance.properties.GetLength(); ++Index) if (Instance.properties[Index]->name == "CanProceed") bHasCanProceed = true;
+	if (!bHasCanProceed)
+	{
+		asSNativePropertyAddress Address; Address.Mode = asENativeAddressMode::Direct; Address.Offset = STRUCT_OFFSET(FArrayIterator, bCanProceed);
+		asCObjectProperty* Property = nullptr;
+		if (Definitions.DefineNativeProperty(Instance, "CanProceed", Definitions.Primitive(ttBool), Address, Property) != asEDefinitionResult::Succeeded) return false;
+	}
+	asCDataType Iterator = asCDataType::CreateType(&Instance, false), Reference = Iterator; Reference.MakeReference(true);
+	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = Reference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
+	asCDataType Element = Instance.templateSubTypes[0]; Element.MakeReference(true);
+	const bool bConst = Instance.name == "TArrayConstIterator"; if (bConst) Element.MakeReadOnly(true);
+	using Kind = asEFunctionIdentityKind; const auto Void = Definitions.Primitive(ttVoid);
+	return BindNativeContainerFunction(Definitions, Instance, nullptr, Instance.GetName(), Kind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyIterator, asBEHAVE_CONSTRUCT)
+		&& BindNativeContainerFunction(Definitions, Instance, nullptr, bConst ? "~TArrayConstIterator" : "~TArrayIterator", Kind::Destructor, Void, {}, false, &DestroyIterator, asBEHAVE_DESTRUCT)
+		&& BindNativeContainerFunction(Definitions, Instance, nullptr, "opAssign", Kind::Method, Reference, MakeArrayView(&Other, 1), false, &AssignIterator)
+		&& BindNativeContainerFunction(Definitions, Instance, nullptr, "Proceed", Kind::Method, Element, {}, false, &ProceedIterator);
 }
 }

@@ -166,6 +166,12 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 		asCVarDecl* Decl = DeclStmt->GetDeclaration();
 		if (!Decl) return false;
 		asCExpr* Initializer = DeclStmt->GetInitializer() ? DeclStmt->GetInitializer() : Decl->GetInitializer();
+		if (Decl->GetResolvedQualType().IsReference())
+		{
+			int32 Address = 0;
+			if (!Initializer || !asEmitReferenceAddress(Frame, Initializer, Address)) return false;
+			Frame.Locals.Add(Decl, Address); Frame.PointerValueLocals.Add(Address); return true;
+		}
 		if (auto* Construct = dyn_cast<asCConstructExpr>(Initializer); Construct && !isa<asCBuiltinType>(Construct->GetExpressionType()))
 		{
 			if (asEmitCallableDecl(Frame, Decl->GetResolvedType(), Construct))
@@ -263,17 +269,16 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			AllocOps[1].Kind = asEByteCodeOperandKind::ImmediateS32;
 			AllocOps[1].Immediate = 0;
 			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(AllocOps, 2)) != asEByteCodeImageStatus::Succeeded) return false;
-			if (!asEmitCallDefaultConstructor(Frame, Type, Local)) return false;
-			if (!asEmitNoteLiveObject(Frame, Local, Type)) return false;
-			if ((Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT))
+			const bool bNativeValue = (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT);
+			if (bNativeValue) Frame.PointerValueLocals.Add(Local);
+			if (bNativeValue && Initializer)
 			{
-				Frame.PointerValueLocals.Add(Local);
-				if (Initializer)
-				{
-					int32 Source = 0;
-					if (!asEmitExpr(Frame, Initializer, Source) || !asEmitNativeValueCopy(Frame, Type, Local, Source)) return false;
-				}
+				int32 Source = 0;
+				if (!asEmitExpr(Frame, Initializer, Source) || !asEmitNativeValueCopy(Frame, Type, Local, Source, true)) return false;
+				Frame.ConstructionSites.Add(Local, Frame.Builder->GetInstructionCount() - 1);
 			}
+			else if (!asEmitCallDefaultConstructor(Frame, Type, Local)) return false;
+			if (!asEmitNoteLiveObject(Frame, Local, Type)) return false;
 			return true;
 		}
 		const asEPrimitiveType Primitive = StmtPrimitive(Decl->GetResolvedType());

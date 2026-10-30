@@ -863,6 +863,7 @@ namespace asPostfixSema
 		asSStableKey Owner;
 		if (const auto* Generic = dyn_cast<asCGenericType>(Type))
 		{
+			if (NativeTemplateInstanceEnsurer && !NativeTemplateInstanceEnsurer(*Generic)) return ActOnRecoveryExpression(Range, TEXT("native-template-instance-unavailable"));
 			Owner = Generic->GetStableIdentity();
 			Type = Generic->GetTemplateType();
 		}

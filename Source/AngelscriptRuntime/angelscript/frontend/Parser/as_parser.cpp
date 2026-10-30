@@ -488,6 +488,14 @@ FString asCParser::Text(int32 Index) const
 			|| Tokens[TypeEnd].Kind != asETokenKind::Identifier
 			|| (TypeSyntax.Reference != asETypeReferenceDirection::None && !Sema.IsBodyTypeName(
 				(TypeSyntax.bGlobal ? TEXT("::") : TEXT("")) + TypeSyntax.GetQualifiedName()))) return false;
+		// The retained range-for preprocessor emits this contextual local modifier.
+		const bool bAutoConstRef = Text(TypeEnd) == TEXT("__auto_constref_type");
+		asCSourceRange ModifierRange;
+		if (bAutoConstRef)
+		{
+			ModifierRange = Tokens[TypeEnd++].Range;
+			if (!Tokens.IsValidIndex(TypeEnd) || Tokens[TypeEnd].Kind != asETokenKind::Identifier) return false;
+		}
 		Cursor = TypeEnd;
 		for (;;)
 		{
@@ -518,7 +526,7 @@ FString asCParser::Text(int32 Index) const
 				}
 				Initializer = Sema.ActOnConstruct(TypeSyntax, MoveTemp(Arguments), Span(Begin, Cursor - 1));
 			}
-			OutDeclarations.Add(Sema.ActOnLocalVariable(TypeSyntax, MoveTemp(Name), Initializer, Span(Begin, Cursor - 1)));
+			OutDeclarations.Add(Sema.ActOnLocalVariable(TypeSyntax, MoveTemp(Name), Initializer, Span(Begin, Cursor - 1), bAutoConstRef, ModifierRange));
 			if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::Comma) return true;
 			++Cursor;
 		}

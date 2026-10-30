@@ -6,18 +6,18 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
-	struct FReturnValueCounters { int32 Constructed = 0; int32 Destroyed = 0; int32 Alive = 0; bool bFailDestroy = false; };
+	struct FReturnValueCounters { int32 Constructed = 0; int32 DefaultConstructed = 0; int32 CopyConstructed = 0; int32 Destroyed = 0; int32 Alive = 0; bool bFailDestroy = false; };
 	struct FTrackedReturnValue { int32 Value = 0; };
 	thread_local FReturnValueCounters* GReturnValueCounters = nullptr;
 	void ConstructReturnValue(asIScriptGeneric* Call)
 	{
 		new (Call->GetObject()) FTrackedReturnValue();
-		++GReturnValueCounters->Constructed; ++GReturnValueCounters->Alive;
+		++GReturnValueCounters->Constructed; ++GReturnValueCounters->DefaultConstructed; ++GReturnValueCounters->Alive;
 	}
 	void CopyConstructReturnValue(asIScriptGeneric* Call)
 	{
 		new (Call->GetObject()) FTrackedReturnValue(*static_cast<const FTrackedReturnValue*>(Call->GetArgAddress(0)));
-		++GReturnValueCounters->Constructed; ++GReturnValueCounters->Alive;
+		++GReturnValueCounters->Constructed; ++GReturnValueCounters->CopyConstructed; ++GReturnValueCounters->Alive;
 	}
 	void DestroyReturnValue(asIScriptGeneric* Call)
 	{
@@ -244,6 +244,8 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueReturns, "Angelscript.UnitTest.NativeEn
 		ASSERT_THAT(AreEqual(73, static_cast<int32>(Context->GetReturnDWord())));
 		ASSERT_THAT(AreEqual(73, Input.Value));
 		ASSERT_THAT(AreEqual(3, Counts.Constructed));
+		ASSERT_THAT(AreEqual(0, Counts.DefaultConstructed));
+		ASSERT_THAT(AreEqual(3, Counts.CopyConstructed));
 		ASSERT_THAT(AreEqual(3, Counts.Destroyed));
 		ASSERT_THAT(AreEqual(0, Counts.Alive));
 	}
@@ -267,8 +269,12 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueReturns, "Angelscript.UnitTest.NativeEn
 		ASSERT_THAT(AreEqual(asEXECUTION_EXCEPTION, Context->Execute()));
 		ASSERT_THAT(IsTrue(FString(UTF8_TO_TCHAR(Context->GetExceptionString())).Contains(TEXT("return-before-construction"))));
 		ASSERT_THAT(AreEqual(0, Context->Unprepare()));
-		ASSERT_THAT(AreEqual(2, Counts.Constructed));
-		ASSERT_THAT(AreEqual(2, Counts.Destroyed));
+		// Make constructs its local by copying Source. The failed call never constructs
+		// its return value or the caller local; neither may be default-constructed or destroyed.
+		ASSERT_THAT(AreEqual(1, Counts.Constructed));
+		ASSERT_THAT(AreEqual(0, Counts.DefaultConstructed));
+		ASSERT_THAT(AreEqual(1, Counts.CopyConstructed));
+		ASSERT_THAT(AreEqual(1, Counts.Destroyed));
 		ASSERT_THAT(AreEqual(0, Counts.Alive));
 		ASSERT_THAT(AreEqual(91, Input.Value));
 	}
@@ -290,6 +296,8 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueReturns, "Angelscript.UnitTest.NativeEn
 		ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
 		ASSERT_THAT(AreEqual(57, static_cast<FTrackedReturnValue*>(Context->GetReturnObject())->Value));
 		ASSERT_THAT(AreEqual(2, Counts.Constructed));
+		ASSERT_THAT(AreEqual(0, Counts.DefaultConstructed));
+		ASSERT_THAT(AreEqual(2, Counts.CopyConstructed));
 		ASSERT_THAT(AreEqual(1, Counts.Destroyed));
 		ASSERT_THAT(AreEqual(1, Counts.Alive));
 		ASSERT_THAT(AreEqual(0, Context->Unprepare()));
