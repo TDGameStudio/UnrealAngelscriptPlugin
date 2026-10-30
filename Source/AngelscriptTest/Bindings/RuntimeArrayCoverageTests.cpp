@@ -1,4 +1,8 @@
 #include "CQTest.h"
+#include "as_definitions.h"
+#include "as_scriptengine.h"
+#include "as_scriptfunction.h"
+#include "Misc/ScopeExit.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -41,6 +45,47 @@ namespace
             World->DestroyWorld(false); GEngine->DestroyWorldContext(World);
         }
     };
+    struct FArrayBoundarySource
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-boundaries")/Id);
+        FAngelscriptRuntime Runtime;
+        bool Write(const FString& Source,const TCHAR* Filename) const
+        {
+            return IFileManager::Get().MakeDirectory(*Root,true)
+                && FFileHelper::SaveStringToFile(Source,*(Root/Filename));
+        }
+        void Start()
+        {
+            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            Request.ScriptPackageName=TEXT("/Script/ASArrayBoundary_")+Id; Runtime.Start(Request);
+        }
+    };
+    bool HasArrayBoundaryReason(const FString& Diagnostic,const FString& Reason)
+    {
+        TArray<FString> Lines; Diagnostic.ParseIntoArrayLines(Lines);
+        const FString Marker=TEXT(":")+Reason;
+        for(const FString& Line : Lines)
+        {
+            const int32 Begin=Line.Find(Marker,ESearchCase::CaseSensitive);
+            const int32 End=Begin+Marker.Len();
+            if(Begin!=INDEX_NONE && (End==Line.Len() || FChar::IsWhitespace(Line[End]))) return true;
+        }
+        return false;
+    }
+    asCScriptFunction* FindArrayBoundaryGlobal(asCScriptEngine& Engine,const char* Name)
+    {
+        asCScriptFunction* Result=nullptr;
+        for(const asCDefinitions* Graph : Engine.GetRegisteredDefinitions())
+            for(asCScriptFunction* Function : Graph->GetFunctions())
+                if(Function && !Function->objectType && Function->name==Name && Engine.FindPublishedExecutable(Function->GetStableKey()))
+                {
+                    if(Result && Result!=Function) return nullptr;
+                    Result=Function;
+                }
+        return Result;
+    }
+
 }
 
 TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
@@ -1299,6 +1344,287 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(AreEqual(4,Value2->GetPropertyValue_InContainer(Actor)));
         const auto* Value3=FindFProperty<FIntProperty>(Class,TEXT("AfterRemoveSize")); ASSERT_THAT(IsNotNull(Value3));
         ASSERT_THAT(AreEqual(3,Value3->GetPropertyValue_InContainer(Actor)));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayNestedContainers.
+    TEST_METHOD(TArrayNestedContainers)
+    {
+        TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,2);
+        {
+            FArrayBoundarySource Fixture;
+            const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayNestedActor : AActor
+			{
+				UPROPERTY()
+				TArray<TArray<int>> Matrix;
+			}
+			)AS");
+            ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedContainers_0.as")))); Fixture.Start();
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedContainers_0.as")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+            ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayNestedActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+        }
+        {
+            FArrayBoundarySource Fixture;
+            const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayDeepNestedActor : AActor
+			{
+				UPROPERTY()
+				TArray<TArray<TArray<int>>> Matrix;
+			}
+			)AS");
+            ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedContainers_1.as")))); Fixture.Start();
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedContainers_1.as")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+            ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayDeepNestedActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+        }
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayNestedMapAndSetContainers.
+    TEST_METHOD(TArrayNestedMapAndSetContainers)
+    {
+        TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,2);
+        {
+            FArrayBoundarySource Fixture;
+            const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayNestedMapActor : AActor
+			{
+				UPROPERTY()
+				TArray<TMap<int, FString>> Rows;
+			}
+			)AS");
+            ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedMapAndSetContainers_0.as")))); Fixture.Start();
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedMapAndSetContainers_0.as")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+            ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayNestedMapActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+        }
+        {
+            FArrayBoundarySource Fixture;
+            const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayNestedSetActor : AActor
+			{
+				UPROPERTY()
+				TArray<TSet<int>> Rows;
+			}
+			)AS");
+            ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedMapAndSetContainers_1.as")))); Fixture.Start();
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedMapAndSetContainers_1.as")),*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+            ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayNestedSetActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+        }
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayUnsupportedApiAliases.
+    TEST_METHOD(TArrayUnsupportedApiAliases)
+    {
+        FArrayBoundarySource Fixture;
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayUnsupportedApiActor : AActor
+			{
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TArray<int> Values;
+					Values.Add(1);
+					Values.Add(2);
+					Values.Find(1);
+					Values.FindLast(1);
+					Values.Reverse();
+					Values.RemoveAll(1);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayUnsupportedApiAliases.as")))); Fixture.Start();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+        const FString& Diagnostic=Fixture.Runtime.GetDiagnostic();
+        ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("TArrayUnsupportedApiAliases.as")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:Find")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:FindLast")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:Reverse")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:RemoveAll")),*Diagnostic));
+        ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+        ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayUnsupportedApiActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayOutOfBoundsIndexAccess.
+    TEST_METHOD(TArrayOutOfBoundsIndexAccess)
+    {
+        FArrayBoundarySource Fixture;
+        const FString Source=TEXT(R"AS(
+			int ReadPastEnd()
+			{
+				TArray<int> Values;
+				Values.Add(10);
+				return Values[1];
+			}
+
+			void WritePastEnd()
+			{
+				TArray<int> Values;
+				Values.Add(10);
+				Values[1] = 20;
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("ASCoverageTArray_OutOfBoundsIndex.as")))); Fixture.Start();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady(),*Fixture.Runtime.GetDiagnostic()));
+        auto* Engine=static_cast<asCScriptEngine*>(Fixture.Runtime.GetScriptEngine()); ASSERT_THAT(IsNotNull(Engine));
+        asIScriptContext* Context=Engine->CreateContext(); ASSERT_THAT(IsNotNull(Context)); ON_SCOPE_EXIT { Context->Release(); };
+        for(const char* Name : {"ReadPastEnd","WritePastEnd"})
+        {
+            asCScriptFunction* Function=FindArrayBoundaryGlobal(*Engine,Name); ASSERT_THAT(IsNotNull(Function));
+            ASSERT_THAT(AreEqual(0,Context->Prepare(Function))); ASSERT_THAT(AreEqual(asEXECUTION_EXCEPTION,Context->Execute()));
+            ASSERT_THAT(AreEqual(FString(TEXT("Array index out of bounds.")),FString(UTF8_TO_TCHAR(Context->GetExceptionString() ? Context->GetExceptionString() : ""))));
+            asIScriptFunction* Raised=Context->GetExceptionFunction(); ASSERT_THAT(IsNotNull(Raised));
+            ASSERT_THAT(AreEqual(FString(UTF8_TO_TCHAR(Name)),FString(UTF8_TO_TCHAR(Raised->GetName()))));
+            const char* Section=nullptr; int Column=0;
+            const int Line=Context->GetExceptionLineNumber(&Column,&Section); ASSERT_THAT(IsNotNull(Section));
+            ASSERT_THAT(IsTrue(Line>0)); ASSERT_THAT(IsTrue(Column>0));
+            ASSERT_THAT(IsTrue(FString(UTF8_TO_TCHAR(Section)).Contains(TEXT("ASCoverageTArray_OutOfBoundsIndex"))));
+        }
+        ASSERT_THAT(IsTrue(Fixture.Runtime.IsReady()));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayPropertySpecifiersAndMeta.
+    TEST_METHOD(TArrayPropertySpecifiersAndMeta)
+    {
+        FArrayBoundarySource SourceFile;
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayPropertySpecifierActor : AActor
+			{
+				UPROPERTY(BlueprintReadWrite)
+				TArray<int> BlueprintValues;
+
+				UPROPERTY(meta = (ClampMin = "0", ClampMax = "10"))
+				TArray<int> ClampedValues;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					BlueprintValues.Add(1);
+					BlueprintValues.Add(2);
+					ClampedValues.Add(3);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(SourceFile.Write(Source,TEXT("ASCoverageTArrayPropertySpecifiers.as")))); SourceFile.Start();
+        ASSERT_THAT(IsTrue(SourceFile.Runtime.IsReady(),*SourceFile.Runtime.GetDiagnostic()));
+        UClass* Class=SourceFile.Runtime.FindScriptClass(TEXT("ACoverageTArrayPropertySpecifierActor")); ASSERT_THAT(IsNotNull(Class));
+        const FArrayProperty* BlueprintValues=FindFProperty<FArrayProperty>(Class,TEXT("BlueprintValues"));
+        const FArrayProperty* ClampedValues=FindFProperty<FArrayProperty>(Class,TEXT("ClampedValues"));
+        ASSERT_THAT(IsNotNull(BlueprintValues)); ASSERT_THAT(IsNotNull(ClampedValues));
+        ASSERT_THAT(IsTrue(BlueprintValues->HasAnyPropertyFlags(CPF_BlueprintVisible)));
+        ASSERT_THAT(IsFalse(BlueprintValues->HasAnyPropertyFlags(CPF_BlueprintReadOnly)));
+#if WITH_EDITOR
+        ASSERT_THAT(AreEqual(FString(TEXT("0")),ClampedValues->GetMetaData(TEXT("ClampMin"))));
+        ASSERT_THAT(AreEqual(FString(TEXT("10")),ClampedValues->GetMetaData(TEXT("ClampMax"))));
+#endif
+        // Additional execution proof: the original test only inspected reflection.
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto& Values=*BlueprintValues->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        const auto& Clamped=*ClampedValues->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(2,Values.Num())); ASSERT_THAT(AreEqual(1,Clamped.Num()));
+        ASSERT_THAT(AreEqual(1,Values[0])); ASSERT_THAT(AreEqual(2,Values[1])); ASSERT_THAT(AreEqual(3,Clamped[0]));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayUnsupportedAlgorithms.
+    TEST_METHOD(TArrayUnsupportedAlgorithms)
+    {
+        FArrayBoundarySource Fixture;
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTArrayUnsupportedAlgorithmsActor : AActor
+			{
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TArray<int> Values;
+					Values.Add(1);
+					Values.Add(2);
+					Values.StableSort();
+					Values.FilterByPredicate(1);
+					Values.FindByKey(1);
+					Values.FindByPredicate(1);
+					Values.Heapify();
+					Values.HeapPop();
+					Values.HeapPush(3);
+					Values.LowerBound(1);
+					Values.UpperBound(2);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayUnsupportedAlgorithms.as")))); Fixture.Start();
+        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+        const FString& Diagnostic=Fixture.Runtime.GetDiagnostic();
+        ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("TArrayUnsupportedAlgorithms.as")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:StableSort")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:FilterByPredicate")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:FindByKey")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:FindByPredicate")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:Heapify")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:HeapPop")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:HeapPush")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:LowerBound")),*Diagnostic));
+        ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:UpperBound")),*Diagnostic));
+        ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
+        ASSERT_THAT(IsNull(Fixture.Runtime.FindScriptClass(TEXT("ACoverageTArrayUnsupportedAlgorithmsActor")))); ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
+    }
+
+    TEST_METHOD(UnreflectedNestedArraysSurviveRejectedReflectionAndCandidateRecovery)
+    {
+        FArrayBoundarySource Good;
+        ASSERT_THAT(IsTrue(Good.Write(TEXT(R"AS(
+class URuntimeUnreflectedArrayBoundary
+{
+    TArray<TArray<int>> Rows;
+    UFUNCTION() int Build()
+    {
+        TArray<int> Row; Row.Add(7); Row.Add(11); Rows.Add(Row);
+        return Read();
+    }
+    UFUNCTION() int Read() { return Rows.Num()*100+Rows[0][0]+Rows[0][1]; }
+}
+)AS"),TEXT("UnreflectedControl.as"))));
+        Good.Start(); ASSERT_THAT(IsTrue(Good.Runtime.IsReady(),*Good.Runtime.GetDiagnostic()));
+        UClass* Class=Good.Runtime.FindScriptClass(TEXT("URuntimeUnreflectedArrayBoundary")); ASSERT_THAT(IsNotNull(Class));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
+        UFunction* Build=Class->FindFunctionByName(TEXT("Build")); UFunction* Read=Class->FindFunctionByName(TEXT("Read"));
+        ASSERT_THAT(IsNotNull(Build)); ASSERT_THAT(IsNotNull(Read));
+        struct FResult { int32 Value=-1; } Result; Object->ProcessEvent(Build,&Result); ASSERT_THAT(AreEqual(118,Result.Value));
+        asIScriptEngine* OriginalEngine=Good.Runtime.GetScriptEngine();
+        FArrayBoundarySource Bad;
+        const FString Rejected=TEXT("class URuntimeRejectedArrayBoundary : AActor { UPROPERTY() TArray<TArray<int>> Rows; }\n");
+        ASSERT_THAT(IsTrue(Bad.Write(Rejected,TEXT("RejectedReflection.as"))));
+        TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,1);
+        Bad.Start();
+        ASSERT_THAT(IsTrue(Bad.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Bad.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Bad.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Bad.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsNull(Bad.Runtime.GetScriptEngine())); ASSERT_THAT(AreEqual(0,Bad.Runtime.GetPublishedModuleCount()));
+        CollectGarbage(RF_NoFlags,true);
+        ASSERT_THAT(IsTrue(Good.Runtime.IsReady())); ASSERT_THAT(IsTrue(OriginalEngine==Good.Runtime.GetScriptEngine()));
+        ASSERT_THAT(IsTrue(Class==Good.Runtime.FindScriptClass(TEXT("URuntimeUnreflectedArrayBoundary"))));
+        Result.Value=-1; Object->ProcessEvent(Read,&Result); ASSERT_THAT(AreEqual(118,Result.Value));
+        Bad.Runtime.Stop();
+        FString Repaired=Rejected.Replace(TEXT("TArray<TArray<int>>"),TEXT("TArray<int>"));
+        ASSERT_THAT(IsTrue(Bad.Write(Repaired,TEXT("RejectedReflection.as")))); Bad.Start();
+        ASSERT_THAT(IsTrue(Bad.Runtime.IsReady(),*Bad.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsNotNull(Bad.Runtime.FindScriptClass(TEXT("URuntimeRejectedArrayBoundary"))));
+        Result.Value=-1; Object->ProcessEvent(Read,&Result); ASSERT_THAT(AreEqual(118,Result.Value));
     }
 
 };

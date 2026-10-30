@@ -268,6 +268,28 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 					break;
 				}
 			}
+
+			// UE reflected containers cannot themselves be container elements.
+			// Validate at the FProperty boundary so SDK values and unreflected
+			// nested storage retain their native template support.
+			// Pending UObject bindings may not expose a class name yet.
+			const auto IsReflectedContainer = [
+				ArrayType = FAngelscriptType::GetByAngelscriptTypeName(TEXT("TArray")),
+				MapType = FAngelscriptType::GetByAngelscriptTypeName(TEXT("TMap")),
+				SetType = FAngelscriptType::GetByAngelscriptTypeName(TEXT("TSet"))](const FAngelscriptTypeUsage& Type)
+			{
+				return Type.IsValid() && (Type.Type == ArrayType || Type.Type == MapType || Type.Type == SetType);
+			};
+			if (IsReflectedContainer(PropertyType)
+				&& PropertyType.SubTypes.ContainsByPredicate(IsReflectedContainer))
+			{
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, PropertyDesc->LineNumber, FString::Printf(
+					TEXT("Containers cannot be nested in other containers: property %s in class %s has reflected type %s."),
+					*PropertyDesc->PropertyName, *ClassData.NewClass->ClassName, *PropertyType.GetAngelscriptDeclaration()));
+				ClassData.ReloadReq = EReloadRequirement::Error;
+				ModuleData.ReloadReq = EReloadRequirement::Error;
+				break;
+			}
 			if (!PropertyType.IsValid() || !PropertyType.CanCreateProperty())
 			{
 				// Emit an error, this type is not valid for usage as FProperty

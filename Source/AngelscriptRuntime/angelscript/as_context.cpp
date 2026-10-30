@@ -813,15 +813,13 @@ bool FScriptExecution::PublishException(asCContext& Context)
 	Context.m_status = asEXECUTION_EXCEPTION;
 	Context.m_exceptionString = FailureRecord->Message;
 	if (FailureRecord->FunctionId >= 0
-		&& asUINT(FailureRecord->FunctionId)
-			< Context.m_engine->scriptFunctions.GetLength()
-		&& Context.m_engine->scriptFunctions[FailureRecord->FunctionId] != nullptr)
+		&& Context.m_engine->GetScriptFunction(FailureRecord->FunctionId) != nullptr)
 	{
 		Context.m_exceptionFunction = FailureRecord->FunctionId;
 	}
 	else if (Context.m_currentFunction != nullptr)
 	{
-		Context.m_exceptionFunction = Context.m_currentFunction->id;
+		Context.m_exceptionFunction = Context.m_currentFunction->GetId();
 	}
 
 	Context.m_exceptionSectionIdx = -1;
@@ -6093,7 +6091,7 @@ void asCContext::SetInternalException(const char *descr, bool allowCatch)
 
 	m_status                = asEXECUTION_EXCEPTION;
 	m_exceptionString       = descr;
-	m_exceptionFunction     = m_currentFunction->id;
+	m_exceptionFunction     = m_currentFunction->GetId();
 	m_jitFailureRecord      = asSJITFailureRecord();
 
 #if AS_REFERENCE_DEBUGGING
@@ -7136,7 +7134,8 @@ asIScriptFunction *asCContext::GetExceptionFunction()
 {
 	if( GetState() != asEXECUTION_EXCEPTION ) return 0;
 
-	return m_engine->scriptFunctions[m_exceptionFunction];
+	// Registered function IDs do not index the dormant legacy storage.
+	return m_engine->GetScriptFunction(m_exceptionFunction);
 }
 
 // interface

@@ -226,6 +226,9 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			if (!Executable || !Executable->scriptData) continue;
 			Function->AllocateScriptFunctionData();
 			Function->scriptData->byteCode = Executable->scriptData->byteCode;
+			// The compatibility bytecode copy needs its matching source locations.
+			Function->scriptData->lineNumbers = Executable->scriptData->lineNumbers;
+			Function->scriptData->scriptSectionIdx = Executable->scriptData->scriptSectionIdx;
             Function->scriptData->IndirectCallSignatures = Executable->IndirectCallSignatures;
 			Function->scriptData->stackNeeded = Executable->scriptData->stackNeeded;
 			Function->scriptData->variableSpace = Executable->scriptData->variableSpace;
