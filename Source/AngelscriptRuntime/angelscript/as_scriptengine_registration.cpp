@@ -396,7 +396,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	{
 		if (Ptr == Root) return true;
 		if (IsAdmitted(Ptr)) return true;
-		for (const TUniquePtr<asCDefinitions>& Owned : definitionSets)
+		for (const asCDefinitionGraphLease& Owned : definitionSets)
 			if (Owned.Get() == Ptr) return true;
 		return false;
 	};
@@ -605,7 +605,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 					if (Function && Function->funcType == asFUNC_SYSTEM)
 						if (auto Interface = Function->GetProcessInterface()) nativeInterfaces.Add(Function->GetStableKey(), MoveTemp(Interface));
 	}
-	definitionSets.Add(MoveTemp(Set));
+	definitionSets.Add(asCDefinitions::AdoptGraph(MoveTemp(Set)));
 	typesByKey = MoveTemp(TypesByKey); typesByName = MoveTemp(TypesByName); typesById = MoveTemp(TypesById);
 	functionsByKey = MoveTemp(FunctionsByKey); functionsById = MoveTemp(FunctionsById);
 	globalsByKey = MoveTemp(GlobalsByKey); globalsByName = MoveTemp(GlobalsByName);
@@ -646,7 +646,7 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);
 		TSet<asCDefinitions*> Owned;
-		for (const TUniquePtr<asCDefinitions>& Item : definitionSets)
+		for (const asCDefinitionGraphLease& Item : definitionSets)
 		{
 			Owned.Add(Item.Get());
 		}
@@ -720,7 +720,7 @@ void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets
 	if (!BeginVmOperation(true)) return;
 	ON_SCOPE_EXIT { EndVmOperation(); };
 	UnpublishDefinitionSets(Sets);
-	TArray<TUniquePtr<asCDefinitions>> ReleasedSets;
+	TArray<asCDefinitionGraphLease> ReleasedSets;
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);
 		TSet<asCDefinitions*> Retire;
@@ -813,7 +813,7 @@ void asCScriptEngine::RetireExternalDefinitions()
 	// indexes callable and invoke them outside registration/publication locks.
 	DestroyScriptGlobalValues();
 	{ std::lock_guard<std::mutex> Lock(executablePublicationMutex); vmDrainActive = false; }
-	TArray<TUniquePtr<asCDefinitions>> ReleasedSets;
+	TArray<asCDefinitionGraphLease> ReleasedSets;
 	TArray<asCDefinitionGraphLease> ReleasedHosts;
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);
@@ -822,7 +822,7 @@ void asCScriptEngine::RetireExternalDefinitions()
 		if (!vmRetirementRequested.exchange(true)) ++executablePublicationGeneration;
 		if (vmObjectLeases || vmOperations || vmDrainActive) return;
 		std::vector<asCDefinitions*> LockOrder;
-		for (const TUniquePtr<asCDefinitions>& Item : definitionSets) LockOrder.push_back(Item.Get());
+		for (const asCDefinitionGraphLease& Item : definitionSets) LockOrder.push_back(Item.Get());
 		std::sort(LockOrder.begin(), LockOrder.end(), std::less<asCDefinitions*>{});
 		std::vector<std::unique_lock<std::mutex>> SetLocks;
 		for (auto* Item : LockOrder) SetLocks.emplace_back(Item->MutationMutex);
@@ -1045,7 +1045,7 @@ TArray<const asCDefinitions*> asCScriptEngine::GetRegisteredDefinitions() const
 	std::lock_guard<std::mutex> Lock(registrationMutex);
 	TArray<const asCDefinitions*> Result;
 	Result.Reserve(definitionSets.Num() + admittedHostGraphs.Num());
-	for (const TUniquePtr<asCDefinitions>& Set : definitionSets) Result.Add(Set.Get());
+	for (const asCDefinitionGraphLease& Set : definitionSets) Result.Add(Set.Get());
 	for (const asCDefinitionGraphLease& Lease : admittedHostGraphs) Result.Add(Lease.Get());
 	return Result;
 }

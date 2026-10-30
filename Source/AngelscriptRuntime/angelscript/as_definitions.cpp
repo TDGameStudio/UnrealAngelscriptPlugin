@@ -3,6 +3,7 @@
 #include "as_bytecode_image.h"
 #include "as_callfunc.h"
 #include "as_objecttype.h"
+#include "as_value_operations.h"
 #include "as_scriptfunction.h"
 #include "as_property.h"
 #include "as_namespace.h"
@@ -68,7 +69,13 @@ asCDefinitionGraphLease::asCDefinitionGraphLease(TUniquePtr<asCDefinitions>&& Pr
 		return;
 	}
 	Graph = TSharedPtr<asCDefinitions, ESPMode::ThreadSafe>(Raw);
-	Raw->Self = Graph;
+
+    Raw->Self = Graph;
+    for(asCDefinitions* Dependency:Raw->Dependencies)
+    {
+        auto Lease=Dependency->RetainGraph();
+        if(Lease) Raw->RetainedDependencies.Add(MoveTemp(Lease));
+    }
 }
 
 asCDefinitionGraphLease asCDefinitions::AdoptGraph(TUniquePtr<asCDefinitions>&& Producer)
@@ -630,7 +637,14 @@ asEDefinitionResult asCDefinitions::AddDependency(asCDefinitions* Dependency)
 		return asEDefinitionResult::InvalidLayout;
 	if (Dependency->ReferencesSet(this)) return asEDefinitionResult::InvalidArgument;
 	for (asCDefinitions* Existing : Dependencies) if (Existing == Dependency) return asEDefinitionResult::Succeeded;
-	Dependencies.Add(Dependency);
+
+    Dependencies.Add(Dependency);
+    // A graph can also be adopted before its last dependencies are declared.
+    if(Self.IsValid())
+    {
+        auto Lease=Dependency->RetainGraph();
+        if(Lease) RetainedDependencies.Add(MoveTemp(Lease));
+    }
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
 }
@@ -1231,6 +1245,21 @@ asEDefinitionResult asCDefinitions::SetCallableStorageLayout(asCCallableType& Ty
     return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::EnableValueTypeTag(asCObjectType& Type)
+{
+    std::lock_guard<std::mutex> Lock(MutationMutex);
+    if(GetState()!=asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+    if(!Owns(&Type)) return asEDefinitionResult::ForeignOwner;
+    if(!(Type.flags&asOBJ_SCRIPT_OBJECT)||!(Type.flags&asOBJ_VALUE)||Options.PointerByteSize!=sizeof(void*))
+        return asEDefinitionResult::InvalidLayout;
+    TaggedSourceValues.Add(&Type); InvalidateLayouts(); return asEDefinitionResult::Succeeded;
+}
+bool asCDefinitions::HasValueTypeTag(const asCObjectType& Type)const
+{
+    std::lock_guard<std::mutex> Lock(MutationMutex);
+    return TaggedSourceValues.Contains(&Type);
+}
+
 asEDefinitionResult asCDefinitions::SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
@@ -1369,6 +1398,38 @@ asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Tem
 	return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::FinalizeNativeTemplateInstances()
+{
+    if(GetState()!=asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+    // A factory may request sibling containers/iterators for the same source
+    // value. Drain batches until every newly queued instance has been bound.
+    while(true)
+    {
+        {
+            std::lock_guard<std::mutex> Lock(MutationMutex);
+            if(DeferredNativeTemplates.IsEmpty()) return asEDefinitionResult::Succeeded;
+        }
+        if(const auto Result=FinalizeLayouts();Result!=asEDefinitionResult::Succeeded) return Result;
+        TArray<asSDeferredNativeTemplate> Pending;
+        {
+            std::lock_guard<std::mutex> Lock(MutationMutex);
+            if(DeferredNativeTemplates.IsEmpty()) return asEDefinitionResult::Succeeded;
+            Pending=MoveTemp(DeferredNativeTemplates);
+            DeferredNativeTemplates.Reset();
+        }
+        for(int32 Index=0;Index<Pending.Num();++Index)
+        {
+            const auto& Deferred=Pending[Index];
+            if(!Deferred.Instance||!Deferred.Factory||!Deferred.Factory(*this,*Deferred.Instance))
+            {
+                std::lock_guard<std::mutex> Lock(MutationMutex);
+                for(int32 Remaining=Pending.Num();Remaining-- >Index;) DeferredNativeTemplates.Insert(Pending[Remaining],0);
+                return asEDefinitionResult::InvalidSignature;
+            }
+        }
+    }
+}
+
 asEDefinitionResult asCDefinitions::SetFixedTemplateLayout(asCObjectType& Type, asUINT Size, asUINT Alignment)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
@@ -1416,6 +1477,22 @@ std::unique_lock<std::mutex> Lock(MutationMutex);
 	Out = Instance;
 	asFNativeTemplateFactory Factory = nullptr;
 	if (const auto* Found = Template.GetDefinitions()->NativeTemplateFactories.Find(&Template)) Factory = *Found;
+    // Source struct widths and member offsets are not known until all source
+    // declarations have been consumed. Keep the instance identity and native
+    // container layout now, then finish its callable surface before freezing.
+    bool Deferred=false;
+    for(const auto& Argument:Arguments)
+    {
+        const auto* Object=CastToObjectType(Argument.GetTypeInfo());
+        if(Object&&!Argument.IsObjectHandle()&&!Argument.IsReference()
+            &&(Object->flags&asOBJ_SCRIPT_OBJECT)&&(Object->flags&asOBJ_VALUE)
+            &&Object->GetDefinitions()&&!Object->GetDefinitions()->IsFrozen()) Deferred=true;
+    }
+    if(Factory&&Deferred)
+    {
+        DeferredNativeTemplates.Add({Instance,Factory});
+        return asEDefinitionResult::Succeeded;
+    }
 	Lock.unlock(); // The factory adds declarations to this same mutable definition set.
 	return !Factory || Factory(*this, *Instance) ? asEDefinitionResult::Succeeded : asEDefinitionResult::InvalidSignature;
 }
@@ -1625,6 +1702,11 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 			}
 			else
 			{
+                if(TaggedSourceValues.Contains(Object))
+                {
+                    Out.Size=FMath::Max(Out.Size,asUINT(sizeof(asSValueTypeTag)));
+                    Out.Alignment=FMath::Max(Out.Alignment,asUINT(alignof(asSValueTypeTag)));
+                }
 				uint64 Position = Out.Size;
 				for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
 				{
@@ -1661,6 +1743,7 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 		Type->size = Layout.Size; Type->alignment = Layout.Alignment;
 		if (asCObjectType* Object = CastToObjectType(Type))
 		{
+            if(TaggedSourceValues.Contains(Object)) Object->basePropertyOffset=sizeof(asSValueTypeTag);
 			Object->properties.SetLength(0); Object->propertyTable.EraseAll();
 			if (Object->derivedFrom)
 				for (asUINT Index = 0; Index < Object->derivedFrom->properties.GetLength(); ++Index)
@@ -1686,7 +1769,7 @@ asEDefinitionResult asCDefinitions::Freeze()
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
-	if (!bLayoutsFinalized) return asEDefinitionResult::IncompleteDefinition;
+	if (!bLayoutsFinalized || !DeferredNativeTemplates.IsEmpty()) return asEDefinitionResult::IncompleteDefinition;
 	for (asCScriptFunction* Function : Functions)
 		if (!Function->metadataSignatureDefined) return asEDefinitionResult::IncompleteDefinition;
 	if (Options.Kind == asETypeInfoKind::HostProcess)
@@ -2199,6 +2282,8 @@ struct asSMetadataFingerprintEncoder
 		}
 		Encoding.WriteUInt32(static_cast<uint32>(Type.size));
 		Encoding.WriteUInt32(static_cast<uint32>(Type.alignment));
+        if(Object&&Object->GetDefinitions()&&Object->GetDefinitions()->TaggedSourceValues.Contains(Object))
+            Encoding.WriteString(TEXT("source-value-type-tag-v1"));
 		WriteKey(Encoding, Object && Object->derivedFrom ? Object->derivedFrom->GetStableKey() : asSStableKey{});
 		if (Object && Object->derivedFrom && (Object->derivedFrom->flags & asOBJ_VALUE))
 		{

@@ -51,6 +51,7 @@
 #include "as_scriptobject.h"
 #include "as_scriptfunction.h"
 #include "as_vm_object.h"
+#include "as_value_operations.h"
 #include "Containers/Set.h"
 #include "Templates/Function.h"
 #include "as_debug.h"
@@ -5510,7 +5511,7 @@ void *asCScriptEngine::CallAlloc(const asCObjectType *type) const
 
 void *asCScriptEngine::AllocScriptObject(const asCObjectType *type) const
 {
-	if (!(type->flags & asOBJ_SCRIPT_OBJECT))
+	if (!(type->flags & asOBJ_SCRIPT_OBJECT)||((type->flags&asOBJ_VALUE)&&type->GetDefinitions()))
 		return CallAlloc(type);
 
 	if (userAllocScriptObject == nullptr)
@@ -6403,6 +6404,13 @@ void *asCScriptEngine::CreateScriptObjectCopy(void *origObj, const asITypeInfo *
 	void *newObj = 0;
 
 	const asCObjectType *ot = static_cast<const asCObjectType*>(type);
+    if((ot->flags&asOBJ_VALUE)&&(ot->flags&asOBJ_SCRIPT_OBJECT)&&ot->GetDefinitions()&&ot->GetDefinitions()->IsFrozen())
+    {
+        auto* Value=CallAlloc(ot);
+        if(!Value||!asCopyConstructValue(*this,Value,origObj,*const_cast<asCObjectType*>(ot))) { CallFree(Value); return nullptr; }
+        return Value;
+    }
+
 	if ((ot->flags & asOBJ_VALUE) && !(ot->flags & asOBJ_SCRIPT_OBJECT) && ot->GetDefinitions() && ot->GetDefinitions()->IsFrozen())
 	{
 		newObj = AllocScriptObject(ot);
@@ -6452,6 +6460,9 @@ void asCScriptEngine::ConstructScriptObjectCopy(void *mem, void *obj, asCObjectT
 
 	// This function is only meant to be used for value types
 	asASSERT( type->flags & asOBJ_VALUE );
+    if((type->flags&asOBJ_SCRIPT_OBJECT)&&type->GetDefinitions()&&type->GetDefinitions()->IsFrozen())
+    { asCopyConstructValue(*this,mem,obj,*type); return; }
+
 	if (!(type->flags & asOBJ_SCRIPT_OBJECT) && type->GetDefinitions() && type->GetDefinitions()->IsFrozen())
 	{
 		if (!CopyFrozenNativeValue(*this, mem, obj, *type))
@@ -6483,6 +6494,9 @@ int asCScriptEngine::AssignScriptObject(void *dstObj, void *srcObj, const asITyp
 	if( type == 0 || dstObj == 0 || srcObj == 0 ) return asINVALID_ARG;
 
 	const asCObjectType *objType = static_cast<const asCObjectType*>(type);
+    if((objType->flags&asOBJ_VALUE)&&(objType->flags&asOBJ_SCRIPT_OBJECT)&&objType->GetDefinitions()&&objType->GetDefinitions()->IsFrozen())
+        return asAssignValue(*this,dstObj,srcObj,*const_cast<asCObjectType*>(objType))?asSUCCESS:asERROR;
+
 
 	// If value assign for ref types has been disabled, then don't do anything if the type is a ref type
 	if( ep.disallowValueAssignForRefType && (objType->flags & asOBJ_REF) && !(objType->flags & asOBJ_SCOPED) )
@@ -6594,6 +6608,9 @@ void asCScriptEngine::ReleaseScriptObject(void *obj, const asITypeInfo *type)
 	else
 	{
 		asCObjectType *objType = CastToObjectType(const_cast<asCTypeInfo*>(ti));
+        if(objType&&(objType->flags&asOBJ_VALUE)&&objType->GetDefinitions())
+        { asVmInvokeDestruct(obj,objType,this); CallFree(obj); return; }
+
 		if (objType
 			&& (objType->flags & asOBJ_SCRIPT_OBJECT)
 			&& objType->GetUserData() == 0

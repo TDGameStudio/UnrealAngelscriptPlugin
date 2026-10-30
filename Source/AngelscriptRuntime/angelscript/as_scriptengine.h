@@ -730,7 +730,7 @@ private:
 	asUINT vmObjectLeases = 0;
 	asUINT vmOperations = 0;
 	bool vmDrainActive = false;
-	TArray<TUniquePtr<asCDefinitions>> definitionSets;
+	TArray<asCDefinitionGraphLease> definitionSets;
 	TArray<asCDefinitionGraphLease> admittedHostGraphs;
 	TUniquePtr<asCDefinitions> liveDefinitions;
 	uint32 liveIdentitySerial = 1;

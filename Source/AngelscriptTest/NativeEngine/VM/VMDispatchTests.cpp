@@ -4,6 +4,7 @@
 #include "as_generic.h"
 #include "as_objecttype.h"
 #include "as_scriptfunction.h"
+#include "Misc/ScopeExit.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
@@ -77,8 +78,8 @@ public:
 	TEST_METHOD(DerivedDispatchThroughBaseChoosesTwo)
 	{
 		FDetachedDefinitionFixture Fixture;
-		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
-		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
 		ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->SetBaseType(*Derived, *Base)));
 		asCScriptFunction* BaseValue = Fixture.DefineFunction(TEXT("Value"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {}, Base);
 		asCScriptFunction* DerivedValue = Fixture.DefineFunction(TEXT("Value"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {}, Derived);
@@ -138,8 +139,8 @@ public:
 	TEST_METHOD(ExplicitBaseCallRemainsOne)
 	{
 		FDetachedDefinitionFixture Fixture;
-		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
-		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
 		ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->SetBaseType(*Derived, *Base)));
 		asCScriptFunction* BaseValue = Fixture.DefineFunction(TEXT("Value"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {}, Base);
 		asCScriptFunction* DerivedValue = Fixture.DefineFunction(TEXT("Value"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {}, Derived);
@@ -261,9 +262,9 @@ public:
 	TEST_METHOD(CastDerivedToBaseSucceedsUnrelatedFails)
 	{
 		FDetachedDefinitionFixture Fixture;
-		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
-		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
-		asCObjectType* Other = Fixture.DefineType(TEXT("Other"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Derived = Fixture.DefineType(TEXT("Derived"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Other = Fixture.DefineType(TEXT("Other"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
 		ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded, Fixture.Set->SetBaseType(*Derived, *Base)));
 		asCScriptFunction* Run = Fixture.DefineFunction(TEXT("Run"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {});
 		ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
@@ -321,6 +322,51 @@ public:
 		Snapshot->Release();
 	}
 
+
+    void CheckValueCastTargetRejected(bool NativeValue)
+    {
+        FDetachedDefinitionFixture Fixture;
+        auto* Target=Fixture.DefineType(TEXT("InvalidCastTarget"),TEXT(""),
+            asOBJ_VALUE|(NativeValue?asOBJ_APP_CLASS:asOBJ_SCRIPT_OBJECT));
+        ASSERT_THAT(IsNotNull(Target));
+        if(NativeValue)
+        {
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,
+                Fixture.Set->SetNativeLayout(*Target,sizeof(int32),alignof(int32))));
+        }
+        auto* Run=Fixture.DefineFunction(TEXT("InvalidCast"),TEXT(""),asFUNC_SCRIPT,Fixture.Set->Primitive(ttInt),{});
+        ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
+        FNativeEngineOwner Engine;
+        ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded,RegisterCompiledDefinitions(*Engine.Ptr,MoveTemp(Fixture.Set))));
+        asCByteCodeImageBuilder Builder;
+        asUINT TargetSlot=0,RunSlot=0;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.AddTypeRequirement(*Target,TargetSlot)));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.AddFunctionRequirement(*Run,RunSlot)));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.BeginFunction(Run->GetStableKey(),Run->GetStableKey(),16,ByteArgumentDwords(*Run))));
+        const auto Handle=ByteLocal(2);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_ClrVPtr,MakeArrayView(&Handle,1))));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_PSF,MakeArrayView(&Handle,1))));
+        const auto Cast=ByteSlot(asEByteCodeOperandKind::TypeSlot,TargetSlot);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_Cast,MakeArrayView(&Cast,1))));
+        const auto Casted=ByteLocal(4);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_STOREOBJ,MakeArrayView(&Casted,1))));
+        const asSByteCodeOperand Result[2]={ByteLocal(6),ByteImm32(0)};
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_SetV4,MakeArrayView(Result,2))));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_CpyVtoR4,MakeArrayView(Result,1))));
+        const auto Ret=ByteImm16(ByteArgumentDwords(*Run));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Emit(asBC_RET,MakeArrayView(&Ret,1))));
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.EndFunction()));
+        TUniquePtr<asCByteCodeImage> Image;
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded,Builder.Finish(Image)));
+        asCExecutableSnapshot* Snapshot=nullptr;
+        ON_SCOPE_EXIT { if(Snapshot) Snapshot->Release(); };
+        ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::MissingDeclaration,asLinkByteCodeImage(*Engine.Ptr,*Image,Snapshot),
+            TEXT("Class handle casts must reject value-type targets before execution.")));
+        ASSERT_THAT(IsNull(Snapshot));
+    }
+    TEST_METHOD(ScriptValuesCannotBeClassHandleCastTargets) { CheckValueCastTargetRejected(false); }
+    TEST_METHOD(NativeValuesCannotBeClassHandleCastTargets) { CheckValueCastTargetRejected(true); }
+
 	TEST_METHOD(BoundCallAndNativeCallReturnFortyTwo)
 	{
 		FDetachedDefinitionFixture Fixture;
@@ -364,7 +410,7 @@ public:
 	TEST_METHOD(NullCastLeavesNull)
 	{
 		FDetachedDefinitionFixture Fixture;
-		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Base = Fixture.DefineType(TEXT("Base"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
 		asCScriptFunction* Run = Fixture.DefineFunction(TEXT("Run"), TEXT(""), asFUNC_SCRIPT, Fixture.Set->Primitive(ttInt), {});
 		ASSERT_THAT(IsTrue(Fixture.FinalizeAndFreeze()));
 		FNativeEngineOwner Engine;

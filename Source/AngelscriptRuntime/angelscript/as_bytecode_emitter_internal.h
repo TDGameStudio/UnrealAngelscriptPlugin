@@ -49,6 +49,7 @@ struct asSByteCodeEmitFrame
 		return Result;
 	}
 };
+bool asEmitInitializeValueTag(asSByteCodeEmitFrame& Frame,asCObjectType& Type,int32 Local);
 bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal);
 bool asEmitReferenceCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Source);
 bool asEmitOwnedHandleParameters(asSByteCodeEmitFrame& Frame, const asCFunctionDecl* Declaration);

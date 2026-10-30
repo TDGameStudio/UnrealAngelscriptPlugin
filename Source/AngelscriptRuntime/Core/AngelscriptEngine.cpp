@@ -472,6 +472,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		asSBuilderOptions Options;
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
 		Options.TypeContext = TypeContext;
+        Options.TagSourceValueStorage=true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
 		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
 		for (asCDefinitions* Set : AttachedScriptSets)
@@ -4263,6 +4264,8 @@ bool FAngelscriptEngine::BindScriptTypes()
 		if (FAngelscriptBindDatabase* RuntimeBindDatabase = GetBindDatabase())
 		{
 			PrepareRuntimeUObjectTypeAdapters(*SeedDatabase, *RuntimeBindDatabase, *Graph);
+            PrepareRuntimeScriptEnumTypeAdapter(*SeedDatabase,*RuntimeBindDatabase);
+            PrepareRuntimeScriptStructTypeAdapter(*SeedDatabase,*RuntimeBindDatabase);
 			for (const TObjectPtr<UScriptStruct>& Struct : Host->GetHostStructTypes())
 			{
 				const FString Name = Struct->GetStructCPPName();

@@ -32,6 +32,8 @@ class asCBuilderState;
 		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext;
 		TArray<asCDefinitions*> Dependencies;
 		asSNativeCallableLayouts NativeCallableLayouts;
+        // Native interop may require recoverable type identity in inline values.
+        bool TagSourceValueStorage=false;
 	};
 
 	// An immutable observation of a completed attempt, not another AST or an

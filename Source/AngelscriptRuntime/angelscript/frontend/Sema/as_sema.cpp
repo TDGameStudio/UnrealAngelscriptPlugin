@@ -877,6 +877,15 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		if (asCExpr* UserConversion = ConvertUserDefined(Value, Target, false)) return UserConversion;
 		if (IsEnumBodyType(Type)) return nullptr; // numeric-to-enum requires an explicit cast
 		if (!IsNumericBodyType(Value->GetExpressionType()) || !IsNumericBodyType(Type)) return nullptr;
+        // Numeric casts consume a value. A reference returned by a native
+        // accessor must first be represented as an explicit lvalue-to-rvalue read.
+        if (Value->GetExpressionQualType().IsReference())
+        {
+            if (Value->GetValueCategory() != asEValueCategory::LValue) return nullptr;
+            auto* Read = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::LValueToRValue, Value->GetSourceRange());
+            Read->SetExpressionSemantics(Value->GetExpressionType(), asEValueCategory::PRValue);
+            Value = Read;
+        }
 		asCImplicitCastExpr* Conversion = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::Numeric, Value->GetSourceRange());
 		Conversion->SetExpressionSemantics(Type, asEValueCategory::PRValue);
 		return Conversion;

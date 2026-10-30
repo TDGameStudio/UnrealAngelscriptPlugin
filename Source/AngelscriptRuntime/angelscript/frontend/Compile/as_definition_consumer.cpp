@@ -7,6 +7,7 @@
 #include "frontend/AST/as_attr.h"
 #include "as_objecttype.h"
 #include "as_property.h"
+#include "as_value_operations.h"
 #include "as_scriptfunction.h"
 #include "Containers/Set.h"
 #include "Templates/Function.h"
@@ -91,7 +92,7 @@ namespace
 	}
 
 	asSDefinitionConsumerResult asCDefinitionConsumer::Consume(const asCCompilationSession& Session,
-		TConstArrayView<asCDefinitions*> Dependencies, const asSNativeCallableLayouts& NativeLayouts) const
+		TConstArrayView<asCDefinitions*> Dependencies, const asSNativeCallableLayouts& NativeLayouts, bool TagSourceValues) const
 	{
 		asSDefinitionConsumerResult Result;
 		auto Fail = [&](asEDefinitionConsumerStatus Status, const asCASTNode* Node, const TCHAR* Message)
@@ -177,6 +178,8 @@ namespace
 						| ReferenceFlags;
 					Status = Set->CreateObjectType(Named->GetStableIdentity(), TCHAR_TO_UTF8(*Named->GetName()), TCHAR_TO_UTF8(*Namespace), Flags, Type);
 					if (Type) Types.Add(Decl, Type);
+                    if(Status==asEDefinitionResult::Succeeded&&TagSourceValues&&Record->GetDeclaredTypeKind()==asETypeDeclKind::Struct)
+                        Status=Set->EnableValueTypeTag(*Type);
 					if (Status == asEDefinitionResult::Succeeded && Record->GetDeclaredTypeKind() == asETypeDeclKind::Interface)
 						Status = Set->SetInterfaceDeclaration(*Type);
 				}
@@ -463,6 +466,24 @@ namespace
 				return Result;
 			}
 		}
+        // Field and authored callable declarations are now complete. Supply
+        // only the missing source-value copy/assignment operations before native
+        // container factories capture their element callable surface.
+        for(const asCDecl* Decl:Declarations)
+        {
+            auto* Type=CastToObjectType(Types.FindRef(Decl));
+            if(Type&&(Type->flags&asOBJ_SCRIPT_OBJECT)&&(Type->flags&asOBJ_VALUE)
+                &&asInstallImplicitValueOperations(*Set,*Type)!=asEDefinitionResult::Succeeded)
+            {
+                Fail(asEDefinitionConsumerStatus::InvalidDefinition,Decl,TEXT("Source value copy operations could not be defined."));
+                return Result;
+            }
+        }
+        if(Set->FinalizeNativeTemplateInstances()!=asEDefinitionResult::Succeeded)
+        {
+            Fail(asEDefinitionConsumerStatus::InvalidDefinition,TranslationUnit,TEXT("Source-value native template specializations could not be completed."));
+            return Result;
+        }
 		// Body-only generic values have no module/member declaration to force their
 		// native specialization. Materialize every typed body use before freezing
 		// the definition image used by bytecode emission.
@@ -484,6 +505,11 @@ namespace
 			Fail(asEDefinitionConsumerStatus::InvalidDefinition, TranslationUnit, TEXT("A body-only native template use cannot form a detached semantic definition."));
 			return Result;
 		}
+        if(Set->FinalizeNativeTemplateInstances()!=asEDefinitionResult::Succeeded)
+        {
+            Fail(asEDefinitionConsumerStatus::InvalidDefinition,TranslationUnit,TEXT("Source-value native template specializations could not be completed."));
+            return Result;
+        }
 		// Determine GC participation from the completed private type graph. Empty
 		// classes keep immediate scope destruction; owned members and inline values
 		// propagate the need for tracing before definitions are frozen/published.

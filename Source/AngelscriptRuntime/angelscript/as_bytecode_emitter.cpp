@@ -289,6 +289,11 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		}
 		if (Frame.bConstructor)
 		{
+            if(Frame.Function->objectType&&!asEmitInitializeValueTag(Frame,*Frame.Function->objectType,0))
+            {
+                FailEmission(Result,Session,asEByteCodeEmissionStatus::UnsupportedLowering,Current,Declaration,TEXT("value-type-tag"));
+                return Result;
+            }
 			const asCRecordDecl* Record = Declaration->GetDeclContext()
 				? dyn_cast<asCRecordDecl>(Declaration->GetDeclContext()->GetOwnerDecl()) : nullptr;
 

@@ -3585,6 +3585,19 @@ void asCContext::ExecuteNext()
 			asCObjectType *objType = (asCObjectType*)asBC_PTRARG(l_bc);
 			int func = asBC_INTARG(l_bc+AS_PTR_SIZE);
 
+            // Source values use the same scoped payload allocation as native
+            // values. They are never reference-counted object identities or GC
+            // owners; their containing frame/object enumerates their fields.
+            if((objType->flags&asOBJ_SCRIPT_OBJECT)&&(objType->flags&asOBJ_VALUE)&&func==0)
+            {
+                void* Value=m_engine->CallAlloc(objType);
+                if(Value) FMemory::Memzero(Value,objType->size);
+                void** Destination=reinterpret_cast<void**>(*(asPWORD*)l_sp);
+                l_sp+=AS_PTR_SIZE;
+                if(Destination) *Destination=Value;
+                l_bc+=2+AS_PTR_SIZE;
+                break;
+            }
 			if( objType->flags & asOBJ_SCRIPT_OBJECT && func == 0 )
 			{
 				asDWORD *mem = (asDWORD*)asVmAllocateObject(objType);
@@ -3734,6 +3747,11 @@ void asCContext::ExecuteNext()
 				{
 					asVmRelease((void*)(asPWORD)*a);
 				}
+                else if((objType->flags&asOBJ_SCRIPT_OBJECT)&&(objType->flags&asOBJ_VALUE))
+                {
+                    asVmInvokeDestruct((void*)(asPWORD)*a,objType,m_engine);
+                    m_engine->CallFree((void*)(asPWORD)*a);
+                }
 				else if( (objType->flags & asOBJ_SCRIPT_OBJECT) && objType->GetUserData() == 0 )
 				{
 					// Standalone raw SDK script references are no-count VM handles, but
@@ -6740,7 +6758,7 @@ bool asCContext::CleanStackFrame(bool catchException)
 					{
 						(*(asCScriptFunction**)&m_regs.stackFramePointer[-pos])->Release();
 					}
-					else if( (variableType->flags & asOBJ_SCRIPT_OBJECT) &&
+					else if( (variableType->flags & asOBJ_SCRIPT_OBJECT) && (variableType->flags & asOBJ_REF) &&
 						variableType->GetUserData() == 0 )
 					{
 						auto* objType = CastToObjectType(variableType);

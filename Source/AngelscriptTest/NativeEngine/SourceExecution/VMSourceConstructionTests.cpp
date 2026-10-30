@@ -32,6 +32,18 @@ TEST_CLASS_WITH_FLAGS(VMSourceConstruction, "Angelscript.UnitTest.NativeEngine.S
 		ASSERT_THAT(AreEqual(Expected, Result));
 	}
 public:
+    TEST_METHOD(ExpressionTemporariesEndBeforeTheNextStatement)
+    {
+        CheckInt(TEXT("int Count; class Leaf { ~Leaf() { Count+=1; } } int Run() { Leaf(); return Count; }"),1);
+    }
+    TEST_METHOD(HandleAssignmentReleasesItsConstructionTemporaryAtTheStatementBoundary)
+    {
+        CheckInt(TEXT("int Count; class Leaf { ~Leaf() { Count+=1; } } int Run() { Leaf@ Held; Held=Leaf(); Held=nullptr; return Count; }"),1);
+    }
+    TEST_METHOD(FullExpressionCleanupKeepsEarlierLexicalOwnersAlive)
+    {
+        CheckInt(TEXT("int Order; class Leaf { int Number; Leaf(int N) { Number=N; } ~Leaf() { Order=Order*10+Number; } } int Run() { Leaf Named(1); Leaf(2); return Order; }"),2);
+    }
 	TEST_METHOD(OwnedClassMemberIsDestroyedWithItsOwner)
 	{
 		CheckInt(TEXT("int Count; class Leaf { int Number = 9; ~Leaf() { Count += 1; } } class Owner { Leaf Value; } int Run() { { Owner V; } return Count; }"), 1);

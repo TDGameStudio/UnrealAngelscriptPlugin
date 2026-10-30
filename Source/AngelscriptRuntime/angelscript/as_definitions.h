@@ -12,6 +12,7 @@
 #include "Templates/UniquePtr.h"
 #include "Containers/Array.h"
 #include "Containers/Map.h"
+#include "Containers/Set.h"
 #include "Templates/SharedPointer.h"
 #include "Misc/Crc.h"
 
@@ -234,6 +235,8 @@ public:
 	asEDefinitionResult AddEnumValue(asCEnumType& Type, const char* Name, int Value);
 	asEDefinitionResult SetAlias(asCTypedefType& Type, const asCDataType& Alias);
 	asEDefinitionResult AddChildCallableType(asCObjectType& Type, asCCallableType& CallableType);
+	asEDefinitionResult EnableValueTypeTag(asCObjectType& Type);
+	bool HasValueTypeTag(const asCObjectType& Type) const;
 	asEDefinitionResult SetNativeLayout(asCObjectType& Type, asUINT Size, asUINT Alignment);
     asEDefinitionResult BindNativeReferenceStorage(asCObjectType& Type, const asSNativeReferenceStorage& Storage);
 	// Explicit native layout facts are readable by factories before finalization.
@@ -256,6 +259,8 @@ public:
 	asEDefinitionResult CreateHostTemplateInstance(asCObjectType& Template, const asSStableKey& Key,
 		TConstArrayView<asCDataType> Arguments, asCObjectType*& Out);
 	bool ValidateFrozenDefinitions() const;
+	// Complete native specializations that depend on source value layouts.
+	asEDefinitionResult FinalizeNativeTemplateInstances();
 	asEDefinitionResult FinalizeLayouts();
 	asEDefinitionResult Freeze();
 	asEFingerprintStatus TryGetSchemaHash(const asCTypeInfo& Type, asSSchemaHash& OutHash,
@@ -344,12 +349,21 @@ private:
 	TMap<FString, asCGlobalProperty*, FDefaultSetAllocator, asTNameKeyFuncs<asCGlobalProperty*>> GlobalsByName;
 	TArray<asSNameSpace*> Namespaces;
 	TArray<asCDefinitions*> Dependencies;
+	// Shared graphs retain their dependency DAG after Engine publication retires.
+	TArray<asCDefinitionGraphLease> RetainedDependencies;
 	TMap<asSStableKey, asCTypeInfo*> TypesByKey;
 	TMap<asSStableKey, asCScriptFunction*> FunctionsByKey;
 	TMap<FString, asCTypeInfo*, FDefaultSetAllocator, asTNameKeyFuncs<asCTypeInfo*>> TypesByName;
+	TSet<const asCObjectType*> TaggedSourceValues;
 	TMap<asCObjectType*, TPair<asUINT, asUINT>> NativeLayouts;
 	TMap<const asCObjectType*, asFNativeTemplateFactory> NativeTemplateFactories;
 	TMap<const asCObjectType*, asFNativeTemplateDeclarations> NativeTemplateDeclarations;
+    struct asSDeferredNativeTemplate
+    {
+        asCObjectType* Instance=nullptr;
+        asFNativeTemplateFactory Factory=nullptr;
+    };
+    TArray<asSDeferredNativeTemplate> DeferredNativeTemplates;
 	TArray<TSharedPtr<void, ESPMode::ThreadSafe>> NativeResources;
 	struct asSNativeTemplateInstanceCache
 	{

@@ -269,7 +269,7 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			AllocOps[1].Kind = asEByteCodeOperandKind::ImmediateS32;
 			AllocOps[1].Immediate = 0;
 			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(AllocOps, 2)) != asEByteCodeImageStatus::Succeeded) return false;
-			const bool bNativeValue = (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT);
+			const bool bNativeValue = (Type->flags & asOBJ_VALUE) != 0;
 			if (bNativeValue) Frame.PointerValueLocals.Add(Local);
 			if (bNativeValue && Initializer)
 			{
@@ -501,8 +501,12 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	}
 	if (asCExpr* Expr = dyn_cast<asCExpr>(Stmt))
 	{
+        // This typed expression statement is a full-expression boundary. Any
+        // owners materialized by its evaluation end here; lexical locals that
+        // were already live remain owned by their enclosing scope.
+        const int32 FirstTemporary=Frame.LiveObjects.Num();
 		int32 Unused = 0;
-		return asEmitExpr(Frame, Expr, Unused);
+        return asEmitExpr(Frame,Expr,Unused)&&asEmitDestroyFrom(Frame,FirstTemporary);
 	}
 	return false;
 }

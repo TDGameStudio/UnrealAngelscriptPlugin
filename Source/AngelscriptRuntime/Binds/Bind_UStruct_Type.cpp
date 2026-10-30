@@ -659,3 +659,8 @@ bool FUStructType::GetCppForm(const FAngelscriptTypeUsage& Usage, FCppForm& OutC
 		return true;
 	}
 }
+
+void PrepareRuntimeScriptStructTypeAdapter(FAngelscriptTypeDatabase& Database,const FAngelscriptBindDatabase& BindDatabase)
+{
+    Database.ScriptStructType=MakeShared<FUStructType>(nullptr,TEXT(""),BindDatabase);
+}

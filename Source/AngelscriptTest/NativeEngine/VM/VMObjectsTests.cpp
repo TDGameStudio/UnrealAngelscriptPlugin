@@ -3,6 +3,7 @@
 #include "as_datatype.h"
 #include "as_generic.h"
 #include "as_objecttype.h"
+#include "as_vm_object.h"
 #include "as_property.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
@@ -179,7 +180,7 @@ public:
 	TEST_METHOD(AllocatedObjectReportsTypeAndEngine)
 	{
 		FDetachedDefinitionFixture Fixture;
-		asCObjectType* Type = Fixture.DefineType(TEXT("Point"), TEXT(""), asOBJ_VALUE | asOBJ_SCRIPT_OBJECT);
+		asCObjectType* Type = Fixture.DefineType(TEXT("Point"), TEXT(""), asOBJ_REF | asOBJ_SCRIPT_OBJECT);
 		Fixture.DefineProperty(*Type, "x", Fixture.Set->Primitive(ttInt));
 		asCDataType ReturnType = MakeObjectsObjectRef(Type);
 		asCScriptFunction* Function = Fixture.DefineFunction(TEXT("Run"), TEXT(""), asFUNC_SCRIPT, ReturnType, {});
@@ -214,6 +215,8 @@ public:
 		asIScriptObject* ScriptObject = static_cast<asIScriptObject*>(Object);
 		ASSERT_THAT(IsTrue(ScriptObject->GetObjectType() == Type));
 		ASSERT_THAT(IsTrue(ScriptObject->GetEngine() == Engine.Ptr));
+		Engine.Ptr->ReleaseScriptObject(Object,Type);
+		ASSERT_THAT(IsNull(asVmHeaderFromPayload(Object)));
 		Context->Release();
 		Snapshot->Release();
 	}

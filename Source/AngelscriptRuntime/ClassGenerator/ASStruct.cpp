@@ -11,12 +11,15 @@
 #include "as_scriptobject.h"
 #include "as_objecttype.h"
 #include "as_context.h"
+#include "as_value_operations.h"
+#include "as_vm_object.h"
 #include "EndAngelscriptHeaders.h"
 
 struct FASStructOps : UASStruct::ICppStructOps
 {
 	UASStruct* Struct;
 	asCObjectType* ScriptType;
+    bool bRetiredValueType=false;
 
 	asIScriptFunction* EqualsFunction;
 	asIScriptFunction* ConstructFunction;
@@ -85,7 +88,36 @@ struct FASStructOps : UASStruct::ICppStructOps
 	void SetFromStruct(UASStruct* InStruct)
 	{
 		check(InStruct == Struct);
+        // Retired UE values still own their SDK cleanup authority. Keep the
+        // old value type/graph for destruction after public script routes close.
+        if(!InStruct->ScriptType&&ScriptType&&ScriptType->GetDefinitions()
+            &&ScriptType->GetDefinitions()->HasValueTypeTag(*ScriptType))
+        {
+            bRetiredValueType=true;
+            EqualsFunction=ConstructFunction=ToStrFunction=HashFunction=nullptr;
+            return;
+        }
 		ScriptType = (asCObjectType*)InStruct->ScriptType;
+        if(ScriptType&&ScriptType->GetDefinitions()&&ScriptType->GetDefinitions()->HasValueTypeTag(*ScriptType))
+        {
+            InStruct->RuntimeDefinitionLease=MakeShared<asCDefinitionGraphLease,ESPMode::ThreadSafe>(ScriptType->GetDefinitions()->RetainGraph());
+            bRetiredValueType=false;
+            EqualsFunction=ConstructFunction=ToStrFunction=HashFunction=nullptr;
+            for(asUINT Index=0;Index<ScriptType->metadataBehaviours.GetLength();++Index)
+            {
+                const auto& Behaviour=ScriptType->metadataBehaviours[Index];
+                if(Behaviour.kind==asBEHAVE_CONSTRUCT&&Behaviour.function&&Behaviour.function->GetParamCount()==0) ConstructFunction=Behaviour.function;
+            }
+            for(asUINT Index=0;Index<ScriptType->metadataMethods.GetLength();++Index)
+            {
+                auto* Function=ScriptType->metadataMethods[Index]; if(!Function) continue;
+                if(Function->name=="opEquals"&&Function->GetParamCount()==1) EqualsFunction=Function;
+                if(Function->name=="ToString"&&Function->GetParamCount()==0) ToStrFunction=Function;
+                if((Function->name=="Hash"||Function->name=="GetHash")&&Function->GetParamCount()==0) HashFunction=Function;
+            }
+            return;
+        }
+
 
 		if (ScriptType != nullptr)
 		{
@@ -138,6 +170,12 @@ struct FASStructOps : UASStruct::ICppStructOps
 		if (Address == nullptr)
 			return nullptr;
 
+        if(auto* ValueType=asValueTypeFromTag(Address))
+        {
+            auto* Struct=static_cast<UASStruct*>(ValueType->GetUserData());
+            auto* Ops=Struct?static_cast<FASStructOps*>(Struct->GetCppStructOps()):nullptr;
+            return Ops&&GetRegisteredOps().Contains(Ops)&&Ops->ScriptType==ValueType?Ops:nullptr;
+        }
 		const UASStruct::FScriptStructValueHeader* Header = UASStruct::GetValueHeader(Address);
 		if (!Header->IsValid())
 			return nullptr;
@@ -181,6 +219,22 @@ struct FASStructOps : UASStruct::ICppStructOps
 			return;
 		}
 
+        if(Ops->ScriptType->GetDefinitions()&&Ops->ScriptType->GetDefinitions()->HasValueTypeTag(*Ops->ScriptType))
+        {
+            FMemory::Memzero(Dest,Ops->GetSize());
+            if(Ops->bRetiredValueType||!asInitializeValueTypeTag(Dest,*Ops->ScriptType))
+            { UE_LOG(Angelscript,Error,TEXT("Cannot initialize a retired script struct value.")); return; }
+            if(!Ops->ConstructFunction) return;
+            auto* Engine=static_cast<asCScriptEngine*>(Ops->ScriptType->GetEngine());
+            auto* Context=Engine?Engine->CreateContext():nullptr;
+            int32 Result=Context?Context->Prepare(Ops->ConstructFunction):asERROR;
+            if(Result>=0) Result=Context->SetObject(Dest);
+            if(Result>=0) Result=Context->Execute();
+            if(Result!=asEXECUTION_FINISHED)
+                UE_LOG(Angelscript,Error,TEXT("Script struct constructor failed: %s"),Context&&Context->GetExceptionString()?UTF8_TO_TCHAR(Context->GetExceptionString()):TEXT("could not prepare"));
+            if(Context) Context->Release();
+            return;
+        }
 		FMemory::Memzero(Dest, Ops->GetSize());
 		UASStruct::FScriptStructValueHeader* Header = UASStruct::GetValueHeader(Dest);
 		Header->Magic = UASStruct::FScriptStructValueHeader::MagicValue;
@@ -212,6 +266,13 @@ struct FASStructOps : UASStruct::ICppStructOps
 			return;
 		}
 
+        if(Ops->ScriptType->GetDefinitions()&&Ops->ScriptType->GetDefinitions()->HasValueTypeTag(*Ops->ScriptType))
+        {
+            auto* Tag=static_cast<asSValueTypeTag*>(Dest);
+            asVmInvokeDestruct(Dest,Ops->ScriptType,Tag->Engine);
+            return;
+        }
+
 		// During process-exit UObject purge the owning AngelScript engine may already
 		// have been released (FAngelscriptEngine::Shutdown -> ShutDownAndRelease), which
 		// leaves asITypeInfo::engine dangling and crashes CallDestructor. The process is
@@ -240,6 +301,24 @@ struct FASStructOps : UASStruct::ICppStructOps
 		if (Ops->ScriptType == nullptr)
 			return true;
 
+        if(Ops->ScriptType->GetDefinitions()&&Ops->ScriptType->GetDefinitions()->HasValueTypeTag(*Ops->ScriptType))
+        {
+            for(int32 Index=0;Index<ArrayDim;++Index)
+            {
+                void* Target=static_cast<uint8*>(Dest)+Index*Ops->GetSize();
+                const void* Source=static_cast<const uint8*>(Src)+Index*Ops->GetSize();
+                auto* Tag=static_cast<asSValueTypeTag*>(Target);
+                auto* Engine=Tag->Engine;
+                if(!Engine||Ops->bRetiredValueType||!asAssignValue(*Engine,Target,Source,*Ops->ScriptType))
+                {
+                    // A failed native override must not fall through into a
+                    // second property copy of partially assigned owned fields.
+                    UE_LOG(Angelscript,Error,TEXT("Script struct value assignment failed."));
+                    return true;
+                }
+            }
+            return true;
+        }
 		for (int32 Index = 0; Index < ArrayDim; ++Index)
 		{
 			uint8* DestElement = static_cast<uint8*>(Dest) + Index * Ops->GetSize();
@@ -391,4 +470,10 @@ void UASStruct::SetGuid(FName FromName)
 	uint32 HashBuffer[5];
 	FSHA1::HashBuffer(*HashString, BufferLength, reinterpret_cast<uint8*>(HashBuffer));
 	Guid = FGuid(HashBuffer[1], HashBuffer[2], HashBuffer[3], HashBuffer[4]);
+}
+
+asITypeInfo* UASStruct::GetScriptTypeFromValue(const void* Address)
+{
+    if(auto* Type=asValueTypeFromTag(Address)) return Type;
+    return GetRetainedScriptTypeFromValue(Address);
 }

@@ -485,6 +485,55 @@ auto Context = MakeShared<asCTypeContext, ESPMode::ThreadSafe>();
 		ASSERT_THAT(IsTrue(Engine.Ptr->GetRegistrationCounts() == Before));
 	}
 
+
+    TEST_METHOD(RetainedScriptMetadataOutlivesEngineWithoutKeepingPublicRoutes)
+    {
+        asSDefinitionDestroyCounters Counters;
+        FDefinition Definition("RetainedMetadata");
+        ASSERT_THAT(IsTrue(Definition.Initialized));
+        Definition.Set->SetDestroyCounters(&Counters);
+        FEngineOwner Engine;
+        ASSERT_THAT(IsTrue(Registered(Engine.Ptr->RegisterExternalDefinitions(MoveTemp(Definition.Set)))));
+        auto Lease=Definition.Type->GetDefinitions()->RetainGraph();
+        ASSERT_THAT(IsTrue(bool(Lease),TEXT("UE type objects must be able to retain registered script metadata.")));
+        Engine.Reset();
+        ASSERT_THAT(AreEqual(0,Counters.Types.load()));
+        ASSERT_THAT(AreEqual(0,Counters.Functions.load()));
+        ASSERT_THAT(IsTrue(Lease->GetState()==asEDefinitionState::Retired));
+        ASSERT_THAT(IsNull(Definition.Type->GetEngine()));
+        ASSERT_THAT(IsNull(Definition.Function->GetEngine()));
+        ASSERT_THAT(AreEqual(FString(TEXT("RetainedMetadata")),FString(UTF8_TO_TCHAR(Definition.Type->GetName()))));
+        Lease={};
+        ASSERT_THAT(AreEqual(1,Counters.Types.load()));
+        ASSERT_THAT(AreEqual(1,Counters.Functions.load()));
+    }
+
+    TEST_METHOD(RetainedScriptMetadataKeepsItsDependencyGraphAlive)
+    {
+        asSDefinitionDestroyCounters BaseCounters,ChildCounters;
+        FDefinition Base("RetainedBase");
+        FDefinition Child("RetainedChild","","RegistrationTests",false);
+        ASSERT_THAT(IsTrue(Base.Initialized)); ASSERT_THAT(IsTrue(Child.Initialized));
+        Base.Set->SetDestroyCounters(&BaseCounters); Child.Set->SetDestroyCounters(&ChildCounters);
+        ASSERT_THAT(IsTrue(Success(Child.Set->AddDependency(Base.Set.Get()))));
+        ASSERT_THAT(IsTrue(Success(Child.Set->FinalizeLayouts())));
+        ASSERT_THAT(IsTrue(Success(Child.Set->Freeze())));
+        FEngineOwner Engine;
+        ASSERT_THAT(IsTrue(Registered(Engine.Ptr->RegisterExternalDefinitions(MoveTemp(Base.Set)))));
+        ASSERT_THAT(IsTrue(Registered(Engine.Ptr->RegisterExternalDefinitions(MoveTemp(Child.Set)))));
+        auto Lease=Child.Type->GetDefinitions()->RetainGraph();
+        ASSERT_THAT(IsTrue(bool(Lease),TEXT("A retained script graph must own the metadata it references.")));
+        Engine.Reset();
+        ASSERT_THAT(AreEqual(0,BaseCounters.Types.load()));
+        ASSERT_THAT(AreEqual(0,ChildCounters.Types.load()));
+        ASSERT_THAT(IsTrue(Lease->GetDependencies().Num()==1));
+        ASSERT_THAT(IsTrue(Lease->GetDependencies()[0]->GetState()==asEDefinitionState::Retired));
+        ASSERT_THAT(AreEqual(FString(TEXT("RetainedBase")),FString(UTF8_TO_TCHAR(Base.Type->GetName()))));
+        Lease={};
+        ASSERT_THAT(AreEqual(1,BaseCounters.Types.load()));
+        ASSERT_THAT(AreEqual(1,ChildCounters.Types.load()));
+    }
+
 	TEST_METHOD(RetirementRemovesAllVisibilityAndReleasesEngineLeases)
 	{
 		FDefinition Definition("ExplicitRetirement");

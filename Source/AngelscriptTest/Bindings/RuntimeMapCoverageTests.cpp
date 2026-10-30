@@ -10,6 +10,12 @@
 #include "Misc/Paths.h"
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UnrealType.h"
+#include "UObject/EnumProperty.h"
+#include "UObject/StructOnScope.h"
+#include "ClassGenerator/ASStruct.h"
+#include "as_objecttype.h"
+#include "as_property.h"
+#include "as_value_operations.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
@@ -287,6 +293,308 @@ class ARuntimeMapIteratorActor : AActor
         const auto* Copies=FindFProperty<FBoolProperty>(Class,TEXT("CopiesAgree")); ASSERT_THAT(IsNotNull(Copies)); ASSERT_THAT(IsTrue(Copies->GetPropertyValue_InContainer(Fixture.Actor)));
         for(const auto& Pair : {TPair<const TCHAR*,int32>{TEXT("Sum"),71},{TEXT("Count"),2},{TEXT("AfterScopeCount"),3}})
         { const auto* Value=FindFProperty<FIntProperty>(Class,Pair.Key); ASSERT_THAT(IsNotNull(Value)); ASSERT_THAT(AreEqual(Pair.Value,Value->GetPropertyValue_InContainer(Fixture.Actor))); }
+    }
+
+    // Original complete script and three count / three lookup observations.
+    TEST_METHOD(TMapKeyTypes)
+    {
+        const FString Source=TEXT(R"AS(
+			enum class ETestEnum
+			{
+				First,
+				Second,
+				Third
+			}
+
+			UCLASS()
+			class ACoverageTMapKeyTypesActor : AActor
+			{
+				UPROPERTY()
+				TMap<FString, int> StringKeyMap;
+
+				UPROPERTY()
+				TMap<FName, int> NameKeyMap;
+
+				UPROPERTY()
+				TMap<ETestEnum, FString> EnumKeyMap;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// FString keys
+					StringKeyMap.Add("Alpha", 100);
+					StringKeyMap.Add("Beta", 200);
+					StringKeyMap.Add("Gamma", 300);
+
+					// FName keys
+					NameKeyMap.Add(n"Red", 1);
+					NameKeyMap.Add(n"Green", 2);
+					NameKeyMap.Add(n"Blue", 3);
+
+					// Enum keys
+					EnumKeyMap.Add(ETestEnum::First, "FirstValue");
+					EnumKeyMap.Add(ETestEnum::Second, "SecondValue");
+					EnumKeyMap.Add(ETestEnum::Third, "ThirdValue");
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapKeyTypes.as"),TEXT("ACoverageTMapKeyTypesActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        {
+            const auto* Map=FindFProperty<FMapProperty>(Class,TEXT("StringKeyMap")); ASSERT_THAT(IsNotNull(Map));
+            const auto* Key=CastField<FStrProperty>(Map->KeyProp); ASSERT_THAT(IsNotNull(Key));
+            const auto* Value=CastField<FIntProperty>(Map->ValueProp); ASSERT_THAT(IsNotNull(Value));
+            FScriptMapHelper Helper(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor)); ASSERT_THAT(AreEqual(3,Helper.Num()));
+            int32 Found=INDEX_NONE;
+            for(int32 I=0;I<Helper.GetMaxIndex();++I) if(Helper.IsValidIndex(I)&&Key->GetPropertyValue(Helper.GetKeyPtr(I))==TEXT("Beta")) { Found=I; break; }
+            ASSERT_THAT(IsTrue(Found!=INDEX_NONE)); ASSERT_THAT(AreEqual(200,Value->GetPropertyValue(Helper.GetValuePtr(Found))));
+        }
+        {
+            const auto* Map=FindFProperty<FMapProperty>(Class,TEXT("NameKeyMap")); ASSERT_THAT(IsNotNull(Map));
+            const auto* Key=CastField<FNameProperty>(Map->KeyProp); ASSERT_THAT(IsNotNull(Key));
+            const auto* Value=CastField<FIntProperty>(Map->ValueProp); ASSERT_THAT(IsNotNull(Value));
+            FScriptMapHelper Helper(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor)); ASSERT_THAT(AreEqual(3,Helper.Num()));
+            int32 Found=INDEX_NONE;
+            for(int32 I=0;I<Helper.GetMaxIndex();++I) if(Helper.IsValidIndex(I)&&Key->GetPropertyValue(Helper.GetKeyPtr(I))==FName(TEXT("Green"))) { Found=I; break; }
+            ASSERT_THAT(IsTrue(Found!=INDEX_NONE)); ASSERT_THAT(AreEqual(2,Value->GetPropertyValue(Helper.GetValuePtr(Found))));
+        }
+        {
+            const auto* Map=FindFProperty<FMapProperty>(Class,TEXT("EnumKeyMap")); ASSERT_THAT(IsNotNull(Map));
+            const auto* Enum=CastField<FEnumProperty>(Map->KeyProp);
+            const FNumericProperty* Key=Enum?Enum->GetUnderlyingProperty():CastField<FNumericProperty>(Map->KeyProp); ASSERT_THAT(IsNotNull(Key)); ASSERT_THAT(IsTrue(Key->IsInteger()));
+            const auto* Value=CastField<FStrProperty>(Map->ValueProp); ASSERT_THAT(IsNotNull(Value));
+            FScriptMapHelper Helper(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor)); ASSERT_THAT(AreEqual(3,Helper.Num()));
+            int32 Found=INDEX_NONE;
+            for(int32 I=0;I<Helper.GetMaxIndex();++I) if(Helper.IsValidIndex(I)&&Key->GetSignedIntPropertyValue(Helper.GetKeyPtr(I))==1) { Found=I; break; }
+            ASSERT_THAT(IsTrue(Found!=INDEX_NONE)); ASSERT_THAT(AreEqual(FString(TEXT("SecondValue")),Value->GetPropertyValue(Helper.GetValuePtr(Found))));
+        }
+    }
+
+    TEST_METHOD(TMapValueTypes)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapValueTypesActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, FVector> IntToVectorMap;
+
+				UPROPERTY()
+				FVector FirstVectorValue;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// FVector values
+					IntToVectorMap.Add(1, FVector(1.0, 2.0, 3.0));
+					IntToVectorMap.Add(2, FVector(4.0, 5.0, 6.0));
+					IntToVectorMap.Add(3, FVector(7.0, 8.0, 9.0));
+					FirstVectorValue = IntToVectorMap[1];
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture; const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapValueTypes.as"),TEXT("ACoverageTMapValueTypesActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        const auto* Map=FindFProperty<FMapProperty>(Class,TEXT("IntToVectorMap")); ASSERT_THAT(IsNotNull(Map));
+        FScriptMapHelper Helper(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor)); ASSERT_THAT(AreEqual(3,Helper.Num()));
+        const auto* First=FindFProperty<FStructProperty>(Class,TEXT("FirstVectorValue")); ASSERT_THAT(IsNotNull(First));
+        ASSERT_THAT(AreEqual(static_cast<int32>(sizeof(FVector)),First->Struct->GetStructureSize()));
+        ASSERT_THAT(IsTrue(First->ContainerPtrToValuePtr<FVector>(Fixture.Actor)->Equals(FVector(1.0,2.0,3.0),0.001)));
+        const FString Nested=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapArrayValueActor : AActor
+			{
+				UPROPERTY()
+				TMap<FString, TArray<int>> StringToArrayMap;
+			}
+			)AS");
+        TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,1);
+        FMapCoverageFixture Rejected; const bool NestedStarted=Rejected.Start(Nested,TEXT("ASCoverageTMap_ArrayValueUnsupported.as"),TEXT("ACoverageTMapArrayValueActor"));
+        ASSERT_THAT(IsFalse(NestedStarted)); ASSERT_THAT(IsFalse(Rejected.Runtime.IsReady()));
+        ASSERT_THAT(IsTrue(Rejected.Error.Contains(TEXT("Containers cannot be nested in other containers")),*Rejected.Error));
+        ASSERT_THAT(IsNull(Rejected.Runtime.FindScriptClass(TEXT("ACoverageTMapArrayValueActor"))));
+    }
+
+    TEST_METHOD(TMapUserStructValues)
+    {
+        const FString Source=TEXT(R"AS(
+			USTRUCT()
+			struct FCoverageTMapPayload
+			{
+				UPROPERTY()
+				int Score = 0;
+
+				UPROPERTY()
+				FString Label;
+
+				UPROPERTY()
+				bool bComplete = false;
+			}
+
+			UCLASS()
+			class ACoverageTMapUserStructValuesActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, FCoverageTMapPayload> StructValues;
+
+				UPROPERTY()
+				FCoverageTMapPayload FoundPayload;
+
+				UPROPERTY()
+				FCoverageTMapPayload OverwrittenPayload;
+
+				UPROPERTY()
+				bool bFoundPayload = false;
+
+				UPROPERTY()
+				int PayloadCount = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					FCoverageTMapPayload First;
+					First.Score = 11;
+					First.Label = "First";
+					First.bComplete = false;
+
+					FCoverageTMapPayload Second;
+					Second.Score = 22;
+					Second.Label = "Second";
+					Second.bComplete = true;
+
+					FCoverageTMapPayload Replacement;
+					Replacement.Score = 33;
+					Replacement.Label = "Replacement";
+					Replacement.bComplete = true;
+
+					StructValues.Add(1, First);
+					StructValues.Add(2, Second);
+					bFoundPayload = StructValues.Find(2, FoundPayload);
+
+					StructValues.Add(1, Replacement);
+					OverwrittenPayload = StructValues[1];
+					PayloadCount = StructValues.Num();
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture; const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapUserStructValues.as"),TEXT("ACoverageTMapUserStructValuesActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        const auto* Map=FindFProperty<FMapProperty>(Class,TEXT("StructValues")); ASSERT_THAT(IsNotNull(Map));
+        ASSERT_THAT(IsNotNull(CastField<FIntProperty>(Map->KeyProp))); ASSERT_THAT(IsNotNull(CastField<FStructProperty>(Map->ValueProp)));
+        FScriptMapHelper Helper(Map,Map->ContainerPtrToValuePtr<void>(Fixture.Actor)); ASSERT_THAT(AreEqual(2,Helper.Num()));
+        const auto* Count=FindFProperty<FIntProperty>(Class,TEXT("PayloadCount")); ASSERT_THAT(IsNotNull(Count)); ASSERT_THAT(AreEqual(2,Count->GetPropertyValue_InContainer(Fixture.Actor)));
+        const auto* Found=FindFProperty<FBoolProperty>(Class,TEXT("bFoundPayload")); ASSERT_THAT(IsNotNull(Found)); ASSERT_THAT(IsTrue(Found->GetPropertyValue_InContainer(Fixture.Actor)));
+        struct FExpectedPayload { const TCHAR* Name; int32 Score; const TCHAR* Label; };
+        const FExpectedPayload Expected[]={{TEXT("FoundPayload"),22,TEXT("Second")},{TEXT("OverwrittenPayload"),33,TEXT("Replacement")}};
+        for(const auto& Want:Expected)
+        {
+            const auto* Payload=FindFProperty<FStructProperty>(Class,Want.Name); ASSERT_THAT(IsNotNull(Payload));
+            const auto* Score=FindFProperty<FIntProperty>(Payload->Struct,TEXT("Score")); ASSERT_THAT(IsNotNull(Score));
+            const auto* Label=FindFProperty<FStrProperty>(Payload->Struct,TEXT("Label")); ASSERT_THAT(IsNotNull(Label));
+            const auto* Complete=FindFProperty<FBoolProperty>(Payload->Struct,TEXT("bComplete")); ASSERT_THAT(IsNotNull(Complete));
+            const void* Address=Payload->ContainerPtrToValuePtr<void>(Fixture.Actor);
+            ASSERT_THAT(AreEqual(Want.Score,Score->GetPropertyValue_InContainer(Address)));
+            ASSERT_THAT(AreEqual(FString(Want.Label),Label->GetPropertyValue_InContainer(Address)));
+            ASSERT_THAT(IsTrue(Complete->GetPropertyValue_InContainer(Address)));
+        }
+    }
+
+    TEST_METHOD(SourceStructNativeCopyPreservesHiddenPropertiesAndShutdownCleanup)
+    {
+        const FString Source=TEXT(R"AS(
+USTRUCT()
+struct FNativeCopyPayload
+{
+    UPROPERTY() int Score=7;
+    UPROPERTY() FString Label;
+    int Hidden=9;
+}
+UCLASS()
+class ANativeStructCopyActor : AActor
+{
+    UPROPERTY() FNativeCopyPayload Value;
+    UFUNCTION(BlueprintOverride) void BeginPlay()
+    {
+        Value.Score=41; Value.Label="native-reflection-copy"; Value.Hidden=22;
+    }
+}
+)AS");
+        FMapCoverageFixture Fixture;
+        const bool Started=Fixture.Start(Source,TEXT("NativeStructCopy.as"),TEXT("ANativeStructCopyActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const auto* Value=FindFProperty<FStructProperty>(Fixture.Actor->GetClass(),TEXT("Value")); ASSERT_THAT(IsNotNull(Value));
+        auto* Struct=Cast<UASStruct>(Value->Struct); ASSERT_THAT(IsNotNull(Struct));
+        auto* Type=static_cast<asCObjectType*>(Struct->ScriptType); ASSERT_THAT(IsNotNull(Type));
+        const auto* Score=FindFProperty<FIntProperty>(Struct,TEXT("Score")); ASSERT_THAT(IsNotNull(Score));
+        const auto* Label=FindFProperty<FStrProperty>(Struct,TEXT("Label")); ASSERT_THAT(IsNotNull(Label));
+
+        // Existing struct publication generates hidden FProperties even for
+        // fields without UPROPERTY, so inspect the established hidden flags.
+        const auto* Hidden=FindFProperty<FIntProperty>(Struct,TEXT("Hidden")); ASSERT_THAT(IsNotNull(Hidden));
+        ASSERT_THAT(IsFalse(Hidden->HasAnyPropertyFlags(CPF_BlueprintVisible)));
+        auto* NativeOps=Struct->GetCppStructOps(); ASSERT_THAT(IsNotNull(NativeOps));
+        int32 HiddenOffset=INDEX_NONE;
+        for(asUINT Index=0;Index<Type->properties.GetLength();++Index)
+            if(Type->properties[Index]->name=="Hidden") HiddenOffset=Type->properties[Index]->byteOffset;
+        ASSERT_THAT(IsTrue(HiddenOffset>=int32(sizeof(asSValueTypeTag))));
+        FStructOnScope A(Struct),B(Struct);
+        ASSERT_THAT(AreEqual(7,Score->GetPropertyValue_InContainer(A.GetStructMemory())));
+        ASSERT_THAT(AreEqual(9,*reinterpret_cast<const int32*>(A.GetStructMemory()+HiddenOffset)));
+        Struct->CopyScriptStruct(A.GetStructMemory(),Value->ContainerPtrToValuePtr<void>(Fixture.Actor));
+        // Call the native override itself: UE cannot substitute a property-copy fallback.
+        ASSERT_THAT(IsTrue(NativeOps->Copy(B.GetStructMemory(),A.GetStructMemory(),1)));
+        Label->SetPropertyValue_InContainer(A.GetStructMemory(),FString::ChrN(512,TCHAR('Z')));
+        *reinterpret_cast<int32*>(A.GetStructMemory()+HiddenOffset)=99;
+        ASSERT_THAT(AreEqual(41,Score->GetPropertyValue_InContainer(B.GetStructMemory())));
+        ASSERT_THAT(AreEqual(FString(TEXT("native-reflection-copy")),Label->GetPropertyValue_InContainer(B.GetStructMemory())));
+        ASSERT_THAT(AreEqual(22,*reinterpret_cast<const int32*>(B.GetStructMemory()+HiddenOffset)));
+        ASSERT_THAT(IsTrue(asValueTypeFromTag(A.GetStructMemory())==Type));
+        ASSERT_THAT(IsTrue(asValueTypeFromTag(B.GetStructMemory())==Type));
+        Fixture.Runtime.Stop();
+        ASSERT_THAT(IsFalse(Fixture.Runtime.IsReady()));
+        ASSERT_THAT(IsTrue(asValueTypeFromTag(B.GetStructMemory())==Type));
+        // A and B now leave scope after public runtime routes have retired.
+        // Their native string storage and SDK lifetime leases must still drain.
+    }
+
+    TEST_METHOD(MapEnumKeysExportIntoOwnedSortableReflectedArrays)
+    {
+        const FString Source=TEXT(R"AS(
+enum class EMapExportKey { First,Second,Third }
+class AMapEnumExportActor : AActor
+{
+    UPROPERTY() TArray<EMapExportKey> Keys;
+    UPROPERTY() int Count;
+    UPROPERTY() int Sum;
+    UPROPERTY() int IteratedSum;
+    UPROPERTY() bool Found;
+    UPROPERTY() bool CopyIndependent;
+    UFUNCTION(BlueprintOverride) void BeginPlay()
+    {
+        TMap<EMapExportKey,int> Map; Map.Add(EMapExportKey::Third,30); Map.Add(EMapExportKey::First,10); Map.Add(EMapExportKey::Second,20);
+        Map.Remove(EMapExportKey::First); Map.Add(EMapExportKey::First,10); Map.GetKeys(Keys);
+        TArray<EMapExportKey> Copy=Keys; Copy.Sort(); Keys.Reset();
+        Found=Copy.Contains(EMapExportKey::Second)&&Copy.FindIndex(EMapExportKey::Third)==2;
+        CopyIndependent=Copy[0]==EMapExportKey::First&&Copy[2]==EMapExportKey::Third;
+        Count=Copy.Num(); for(int I=0;I<Copy.Num();++I) Sum+=Map[Copy[I]];
+        const TMap<EMapExportKey,int>& ReadOnly=Map; auto It=ReadOnly.Iterator();
+        while(It.CanProceed) { It.Proceed(); IteratedSum+=ReadOnly[It.GetKey()]; }
+        Keys=Copy;
+    }
+}
+)AS");
+        FMapCoverageFixture Fixture; const bool Started=Fixture.Start(Source,TEXT("MapEnumExport.as"),TEXT("AMapEnumExportActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        for(const auto& Pair:{TPair<const TCHAR*,int32>{TEXT("Count"),3},{TEXT("Sum"),60},{TEXT("IteratedSum"),60}})
+        {const auto* Value=FindFProperty<FIntProperty>(Class,Pair.Key);ASSERT_THAT(IsNotNull(Value));ASSERT_THAT(AreEqual(Pair.Value,Value->GetPropertyValue_InContainer(Fixture.Actor)));}
+        for(const TCHAR* Name:{TEXT("Found"),TEXT("CopyIndependent")})
+        {const auto* Value=FindFProperty<FBoolProperty>(Class,Name);ASSERT_THAT(IsNotNull(Value));ASSERT_THAT(IsTrue(Value->GetPropertyValue_InContainer(Fixture.Actor),Name));}
+        const auto* Array=FindFProperty<FArrayProperty>(Class,TEXT("Keys"));ASSERT_THAT(IsNotNull(Array));
+        const auto* Enum=CastField<FEnumProperty>(Array->Inner);
+        const FNumericProperty* Key=Enum?Enum->GetUnderlyingProperty():CastField<FNumericProperty>(Array->Inner);ASSERT_THAT(IsNotNull(Key));ASSERT_THAT(IsTrue(Key->IsInteger()));
+        FScriptArrayHelper Helper(Array,Array->ContainerPtrToValuePtr<void>(Fixture.Actor));ASSERT_THAT(AreEqual(3,Helper.Num()));
+        for(int32 I=0;I<3;++I)ASSERT_THAT(AreEqual(static_cast<int64>(I),Key->GetSignedIntPropertyValue(Helper.GetRawPtr(I))));
     }
 
 };

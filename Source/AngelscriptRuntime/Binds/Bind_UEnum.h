@@ -74,3 +74,5 @@ struct FEnumType : FAngelscriptType
 
 	bool FromStringIdentifier(const FAngelscriptTypeUsage& Usage, const FString& InString, void* BufferPtr) const override;
 };
+
+void PrepareRuntimeScriptEnumTypeAdapter(FAngelscriptTypeDatabase& Database, const FAngelscriptBindDatabase& BindDatabase);

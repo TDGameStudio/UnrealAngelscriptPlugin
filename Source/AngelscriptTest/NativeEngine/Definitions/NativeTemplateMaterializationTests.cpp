@@ -16,6 +16,14 @@ namespace NativeTemplateMaterializationTests
 		GFactoryCalls->fetch_add(1);
 		return true;
 	}
+    bool CompletedSourceValueFactory(asCDefinitions&,asCObjectType& Instance)
+    {
+        GFactoryCalls->fetch_add(1);
+        const auto* Argument=Instance.templateSubTypes[0].GetTypeInfo();
+        const auto* Value=Argument&&(Argument->flags&asOBJ_VALUE)?static_cast<const asCObjectType*>(Argument):nullptr;
+        return Value&&Value->size==8&&Value->alignment==4&&Value->properties.GetLength()==2
+            &&Value->properties[0]->byteOffset==0&&Value->properties[1]->byteOffset==4;
+    }
 	bool NestedFactory(asCDefinitions& Definitions, asCObjectType& Instance)
 	{
 		GFactoryCalls->fetch_add(1);
@@ -74,6 +82,34 @@ namespace NativeTemplateMaterializationTests
 	TEST_CLASS_WITH_FLAGS(NativeTemplateMaterialization, "Angelscript.UnitTest.NativeEngine.Definitions",
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 	{
+
+        TEST_METHOD(SourceValueFactoryWaitsForCompleteFieldsAndRejectsEarlyFreeze)
+        {
+            std::atomic<int32> Calls{0};TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls,&Calls);
+            FFixture Fixture;ASSERT_THAT(IsTrue(Fixture.Initialize(&CompletedSourceValueFactory)));
+            auto Set=asCDefinitions::Create();ASSERT_THAT(IsTrue(Set.IsValid()));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->SetIdentityContext(Fixture.Context)));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->AddDependency(Fixture.Root.Get())));
+            asSNominalTypeDescriptor Descriptor;Descriptor.StableScope=TEXT("deferred-source-value");Descriptor.Name=TEXT("Payload");Descriptor.Kind=asETypeDeclKind::Struct;
+            asSStableKey Declaration,ArgumentKey,InstanceKey;auto& Registry=Fixture.Context->GetIdentityRegistry();
+            ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded,Registry.InternNominalType(Descriptor,Declaration)));
+            asSStableTypeUseDescriptor ArgumentUse;ArgumentUse.Kind=asETypeUseKind::Nominal;ArgumentUse.Declaration=Declaration;
+            ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded,Registry.InternTypeUse(ArgumentUse,ArgumentKey)));
+            asCObjectType* Value=nullptr;ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->CreateObjectType(Declaration,"Payload","",asOBJ_VALUE|asOBJ_SCRIPT_OBJECT,Value)));
+            asCObjectProperty* First=nullptr;ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->AddProperty(*Value,"First",Set->Primitive(ttInt),First)));
+            asSStableTypeUseDescriptor Use;Use.Kind=asETypeUseKind::Nominal;Use.Declaration=Fixture.Template->GetStableKey();Use.Arguments={ArgumentKey};
+            ASSERT_THAT(AreEqual(asETypeIdentityStatus::Succeeded,Registry.InternTypeUse(Use,InstanceKey)));
+            const asCDataType Argument=asCDataType::CreateType(Value,false);asCObjectType* Instance=nullptr;
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->CreateTemplateInstance(*Fixture.Template,InstanceKey,MakeArrayView(&Argument,1),Instance)));
+            ASSERT_THAT(AreEqual(0,Calls.load()));
+            asCObjectProperty* Second=nullptr;ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->AddProperty(*Value,"Second",Set->Primitive(ttInt),Second)));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->FinalizeLayouts()));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::IncompleteDefinition,Set->Freeze()));ASSERT_THAT(AreEqual(0,Calls.load()));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->FinalizeNativeTemplateInstances()));ASSERT_THAT(AreEqual(1,Calls.load()));
+            ASSERT_THAT(AreEqual(8,Value->size));ASSERT_THAT(AreEqual(4,Second->byteOffset));
+            ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->FinalizeLayouts()));ASSERT_THAT(AreEqual(asEDefinitionResult::Succeeded,Set->Freeze()));
+        }
+
 		TEST_METHOD(MaterializedGraphsRetainTheirRootWithoutACacheCycle)
 		{
 			std::atomic<int32> Calls{0}; TGuardValue<std::atomic<int32>*> Guard(GFactoryCalls, &Calls);

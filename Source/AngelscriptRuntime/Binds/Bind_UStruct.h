@@ -5,6 +5,8 @@
 #include "UObject/Class.h"
 
 class FAngelscriptBindDatabase;
+struct FAngelscriptTypeDatabase;
+void PrepareRuntimeScriptStructTypeAdapter(FAngelscriptTypeDatabase& Database,const FAngelscriptBindDatabase& BindDatabase);
 class asITypeInfo;
 
 struct FAngelscriptUStructBinds

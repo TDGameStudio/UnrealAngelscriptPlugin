@@ -42,6 +42,16 @@ namespace
 		return asEPrimitiveType::Invalid;
 	}
 
+    asEPrimitiveType ReferenceScalarPrimitive(asSByteCodeEmitFrame& Frame,asCType* Type)
+    {
+        if(const auto* Builtin=dyn_cast<asCBuiltinType>(Type)) return Builtin->GetPrimitive();
+        const auto* Nominal=dyn_cast<asCNominalType>(Type); if(!Nominal) return asEPrimitiveType::Invalid;
+        asCTypeInfo* Info=Frame.TypeInfos.FindRef(Nominal->GetDeclarationIdentity());
+        if(!Info&&Frame.Session&&Frame.Session->GetFrozenDefinitions())
+            Info=Frame.Session->GetFrozenDefinitions()->FindType(Nominal->GetDeclarationIdentity());
+        return CastToEnumType(Info)?asEPrimitiveType::Int32:asEPrimitiveType::Invalid;
+    }
+
 	asEPrimitiveType PrimitiveOf(asCExpr* Expr)
 	{
 		const asEPrimitiveType Primitive = Expr ? PrimitiveOf(Expr->GetExpressionType()) : asEPrimitiveType::Invalid;
@@ -700,6 +710,14 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 				|| !asEmitNoteLiveObject(Frame, Instance, MemberType) || !AssignOwnedMember(Instance)) return false;
 			continue;
 		}
+        if(!Variable->GetInitializer()&&MemberType&&(MemberType->flags&asOBJ_VALUE)
+            &&!Property->type.IsReference()&&!Property->type.IsObjectHandle())
+        {
+            if(!Address()) return false;
+            const int32 Destination=static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+            if(!EmitLocalOperand(Frame,asBC_CpyRtoV8,Destination)||!asEmitCallDefaultConstructor(Frame,MemberType,Destination)) return false;
+            continue;
+        }
 		if (!Variable->GetInitializer()) continue;
 		int32 Value = 0;
 		if (!asEmitExpr(Frame, Variable->GetInitializer(), Value)) return false;
@@ -708,7 +726,7 @@ bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* 
 			if (!AssignOwnedMember(Value)) return false;
 			continue;
 		}
-		if (MemberType && (MemberType->flags & asOBJ_VALUE) && !(MemberType->flags & asOBJ_SCRIPT_OBJECT)
+		if (MemberType && (MemberType->flags & asOBJ_VALUE)
 			&& !Property->type.IsReference() && !Property->type.IsObjectHandle())
 		{
 			if (!Address()) return false;
@@ -811,11 +829,10 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				return EmitLocalOperand(Frame, asBC_RDR8, OutLocal);
 			}
 		if (Call->GetExpressionQualType().IsReference())
-			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Call->GetExpressionType()))
+            if (const asEPrimitiveType Primitive=ReferenceScalarPrimitive(Frame,Call->GetExpressionType());Primitive!=asEPrimitiveType::Invalid)
 			{
 				if (!EmitLocalOperand(Frame, asBC_PshVPtr, OutLocal)
 					|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
-				const asEPrimitiveType Primitive = Builtin->GetPrimitive();
 				const asUINT Bytes = Primitive == asEPrimitiveType::Bool ? 1 : NumericStorageBytes(Primitive);
 				const asEBCInstr Read = Bytes == 1 ? asBC_RDR1 : Bytes == 2 ? asBC_RDR2 : Bytes == 8 ? asBC_RDR8 : asBC_RDR4;
 				OutLocal = static_cast<int32>(Frame.AllocLocal(DwordWidth(Primitive)));
@@ -1060,7 +1077,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		if (Var && (Var->GetKind() == asEDeclKind::ParmVar || Var->GetResolvedQualType().IsReference()))
 		{
 			asCObjectType* Type = asEmitFindObjectType(Frame, Var->GetResolvedType());
-			if (Type && (Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Var->GetResolvedQualType().IsHandle())
+			if (Type && (Type->flags & asOBJ_VALUE) && !Var->GetResolvedQualType().IsHandle())
 			{
 				OutLocal = Slot;
 				Frame.PointerValueLocals.Add(Slot);
@@ -1141,7 +1158,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			int32 Right = 0;
 			if (!asEmitExpr(Frame, Binary->GetRight(), Right)) return false;
 			if (asCObjectType* Type = asEmitFindObjectType(Frame, Binary->GetLeft()->GetExpressionType()); Type && (Type->flags & asOBJ_VALUE)
-				&& !(Type->flags & asOBJ_SCRIPT_OBJECT) && !Binary->GetLeft()->GetExpressionQualType().IsHandle())
+				&& !Binary->GetLeft()->GetExpressionQualType().IsHandle())
 			{
 				int32 Destination = 0;
 				if (!asEmitExpr(Frame, Binary->GetLeft(), Destination) || !asEmitNativeValueCopy(Frame, Type, Destination, Right)) return false;

@@ -29,6 +29,6 @@ class asCCompilationSession;
 		// Returns complete semantic edges in a Building definition set. Layout
 		// validation and Freeze remain explicit subsequent stages; no AST pointer is retained.
 		asSDefinitionConsumerResult Consume(const asCCompilationSession& Session,
-			TConstArrayView<asCDefinitions*> Dependencies = {}, const asSNativeCallableLayouts& NativeLayouts = {}) const;
+			TConstArrayView<asCDefinitions*> Dependencies = {}, const asSNativeCallableLayouts& NativeLayouts = {}, bool TagSourceValues = false) const;
 	};
 END_AS_NAMESPACE

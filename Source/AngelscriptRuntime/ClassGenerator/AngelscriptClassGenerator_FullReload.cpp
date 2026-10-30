@@ -901,7 +901,9 @@ void FAngelscriptClassGenerator::DoFullReload(FModuleData& ModuleData, FEnumData
 		);
 
 		TArray<TPair<FName, int64>> EmptyNames;
-		Enum->SetEnums(EmptyNames, UEnum::ECppForm::Namespaced, UEnum::EUnderlyingType::uint8, EEnumFlags::None, UEnum::EAddMaxKeyIfMissing::Yes);
+		Enum->SetEnums(EmptyNames, UEnum::ECppForm::Namespaced,
+            EnumDesc->ScriptType && static_cast<asCTypeInfo*>(EnumDesc->ScriptType)->GetDefinitions() ? UEnum::EUnderlyingType::int32 : UEnum::EUnderlyingType::uint8,
+            EEnumFlags::None, UEnum::EAddMaxKeyIfMissing::Yes);
 
 #if WITH_EDITOR
 		Enum->SetMetaData(TEXT("BlueprintType"), TEXT("true"));
@@ -923,7 +925,9 @@ void FAngelscriptClassGenerator::DoFullReload(FModuleData& ModuleData, FEnumData
 			Values.Emplace(*FullNameStr, EnumDesc->EnumValues[i]);
 		}
 
-		Enum->SetEnums(Values, UEnum::ECppForm::Namespaced, UEnum::EUnderlyingType::uint8, EEnumFlags::None, UEnum::EAddMaxKeyIfMissing::Yes);
+		Enum->SetEnums(Values, UEnum::ECppForm::Namespaced,
+            EnumDesc->ScriptType && static_cast<asCTypeInfo*>(EnumDesc->ScriptType)->GetDefinitions() ? UEnum::EUnderlyingType::int32 : UEnum::EUnderlyingType::uint8,
+            EEnumFlags::None, UEnum::EAddMaxKeyIfMissing::Yes);
 
 		for (int32 i = 0, Count = Values.Num(); i < Count; ++i)
 		{

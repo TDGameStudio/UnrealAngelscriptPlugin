@@ -203,7 +203,11 @@ namespace
 		{
 			if (Instruction.Operands.Num() == 0) return asEByteCodeLinkStatus::InvalidArgument;
 			asCObjectType* Type = ResolveTypeSlot(Engine, Image, Instruction.Operands[0].Slot);
-			if (!Type) return asEByteCodeLinkStatus::MissingDeclaration;
+
+            // This opcode addresses script class/interface handles. Flat values
+            // have no dynamic object identity for the VM's class-cast operation.
+            if(!Type||!(Type->flags&asOBJ_SCRIPT_OBJECT)||!(Type->flags&asOBJ_REF))
+                return asEByteCodeLinkStatus::MissingDeclaration;
 			EmitDword(Code, Words[0]);
 			EmitDword(Code, static_cast<asDWORD>(Type->GetTypeId()));
 			break;

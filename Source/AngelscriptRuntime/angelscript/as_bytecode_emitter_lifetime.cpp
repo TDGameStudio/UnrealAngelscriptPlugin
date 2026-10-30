@@ -146,6 +146,21 @@ bool asEmitNoteSource(asSByteCodeEmitFrame& Frame, const asCStmt* Stmt)
 	return Frame.Builder->AddSourceRecord(Record) == asEByteCodeImageStatus::Succeeded;
 }
 
+bool asEmitInitializeValueTag(asSByteCodeEmitFrame& Frame,asCObjectType& Type,int32 Local)
+{
+    if(!Type.GetDefinitions()||!Type.GetDefinitions()->HasValueTypeTag(Type)) return true;
+    for(asUINT Index=0;Index<Type.metadataMethods.GetLength();++Index)
+    {
+        auto* Function=Type.metadataMethods[Index];
+        if(!Function||Function->name!="$InitValueTypeTag") continue;
+        asUINT Slot=0;
+        if(!EmitLocalOp(Frame,asBC_PshVPtr,Local)||Frame.Builder->AddFunctionRequirement(*Function,Slot)!=asEByteCodeImageStatus::Succeeded) return false;
+        asSByteCodeOperand Op; Op.Kind=asEByteCodeOperandKind::FunctionSlot; Op.Slot=Slot;
+        return Frame.Builder->Emit(asBC_CALLSYS,MakeArrayView(&Op,1))==asEByteCodeImageStatus::Succeeded;
+    }
+    return false;
+}
+
 bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 DestLocal)
 {
 	if (!Frame.Builder || !Type) return false;
@@ -171,7 +186,7 @@ bool asEmitCallDefaultConstructor(asSByteCodeEmitFrame& Frame, asCObjectType* Ty
 
 bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int32 Destination, int32 Source, bool bConstruct)
 {
-	if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & asOBJ_SCRIPT_OBJECT)) return false;
+	if (!Type || !(Type->flags & asOBJ_VALUE)) return false;
 	asCScriptFunction* Operation = nullptr;
 	if (bConstruct)
 	{
@@ -228,7 +243,7 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
 	if (!Frame.Builder || !Construct) return false;
 	asCObjectType* Type = asEmitFindObjectType(Frame, Construct->GetExpressionType());
 	if (!Type) return false;
-	if ((Type->flags & asOBJ_VALUE) && !(Type->flags & asOBJ_SCRIPT_OBJECT))
+	if (Type->flags & asOBJ_VALUE)
 	{
 		asUINT Slot = 0;
 		if (Frame.Builder->AddTypeRequirement(*Type, Slot) != asEByteCodeImageStatus::Succeeded || !EmitLocalOp(Frame, asBC_PSF, DestLocal)) return false;
@@ -237,7 +252,9 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
 		Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
 		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 		Frame.PointerValueLocals.Add(DestLocal);
-		if (asCScriptFunction* Constructor = Construct->GetExternalConstructor())
+        asCScriptFunction* Constructor=Construct->GetExternalConstructor();
+        if(!Constructor&&Construct->GetConstructor()) Constructor=Frame.Functions.FindRef(Construct->GetConstructor()->GetStableIdentity());
+        if (Constructor)
 		{
 			if (!asEmitConstructorCall(Frame, *Constructor, Construct->GetArguments(), DestLocal)) return false;
 		}

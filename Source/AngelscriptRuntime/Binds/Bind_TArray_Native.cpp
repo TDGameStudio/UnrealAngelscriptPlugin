@@ -210,6 +210,7 @@ namespace NativeArrayBinding
 		FScalarCompare ScalarComparison() const
 		{
 			if (Object) return nullptr;
+            if (Element.IsEnumType()) return &CompareNumber<int32>;
 			switch (Element.GetTokenType())
 			{
 			case ttBool: return &CompareNumber<bool>;
@@ -738,7 +739,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		Operations->Alignment = Operations->bHandle ? alignof(void*) : Operations->Object ? Operations->Object->alignment : FMath::Min(Operations->Size, 8);
 	}
 	if (Operations->Size <= 0 || Operations->Element.IsReference() || Operations->Element.IsReadOnly()
-		|| (Operations->Element.GetTypeInfo() && !Operations->Object)
+		|| (Operations->Element.GetTypeInfo() && !Operations->Object && !Operations->Element.IsEnumType())
 		|| (Operations->Object && !Operations->bHandle && !(Operations->Object->flags & asOBJ_POD) && !Operations->Constructor(1))) return false;
 	if (Operations->Object && !Operations->bHandle)
 	{

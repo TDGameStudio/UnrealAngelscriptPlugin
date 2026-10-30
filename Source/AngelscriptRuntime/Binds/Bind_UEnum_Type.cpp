@@ -335,3 +335,40 @@ bool FEnumType::FromStringIdentifier(const FAngelscriptTypeUsage& Usage, const F
 	*(uint8*)BufferPtr = EnumValue;
 	return true;
 }
+
+
+namespace
+{
+    // The detached SDK representation of source enums is an int32, including
+    // array elements and map keys; the property adapter must use that stride.
+    struct FRuntimeScriptEnumType final : FEnumType
+    {
+        explicit FRuntimeScriptEnumType(const FAngelscriptBindDatabase& Database):FEnumType(nullptr,Database){}
+        int32 GetValueSize(const FAngelscriptTypeUsage&)const override{return sizeof(int32);}
+        int32 GetValueAlignment(const FAngelscriptTypeUsage&)const override{return alignof(int32);}
+        void CopyValue(const FAngelscriptTypeUsage&,void* Source,void* Destination)const override
+        {*static_cast<int32*>(Destination)=*static_cast<const int32*>(Source);}
+        bool IsValueEqual(const FAngelscriptTypeUsage&,void* Left,void* Right)const override
+        {return *static_cast<const int32*>(Left)==*static_cast<const int32*>(Right);}
+        void ConstructValue(const FAngelscriptTypeUsage&,void* Destination)const override{*static_cast<int32*>(Destination)=0;}
+        uint32 GetHash(const FAngelscriptTypeUsage&,const void* Address)const override{return GetTypeHash(*static_cast<const int32*>(Address));}
+        FProperty* CreateProperty(const FAngelscriptTypeUsage& Usage,const FPropertyParams& Params)const override
+        {
+            auto* UsedEnum=static_cast<UEnum*>(Usage.ScriptClass->GetUserData());check(UsedEnum);
+            auto* Property=new FEnumProperty(Params.Outer,Params.PropertyName);
+            Property->SetEnum(UsedEnum);Property->AddCppProperty(new FIntProperty(Property,NAME_ENUM_UnderlyingType));return Property;
+        }
+        void SetArgument(const FAngelscriptTypeUsage& Usage,int32 Index,asIScriptContext* Context,FFrame& Stack,const FArgData& Data)const override
+        {
+            auto* Value=reinterpret_cast<int32*>(Data.StackPtr);
+            if(Usage.bIsReference){int32& Reference=Stack.StepCompiledInRef<FEnumProperty,int32>(Value);Context->SetArgAddress(Index,&Reference);}
+            else{Stack.StepCompiledIn<FEnumProperty>(Value);Context->SetArgDWord(Index,static_cast<asDWORD>(*Value));}
+        }
+        void GetReturnValue(const FAngelscriptTypeUsage&,asIScriptContext* Context,void* Destination)const override
+        {*static_cast<int32*>(Destination)=static_cast<int32>(Context->GetReturnDWord());}
+    };
+}
+void PrepareRuntimeScriptEnumTypeAdapter(FAngelscriptTypeDatabase& Database,const FAngelscriptBindDatabase& BindDatabase)
+{
+    Database.ScriptEnumType=MakeShared<FRuntimeScriptEnumType>(BindDatabase);
+}

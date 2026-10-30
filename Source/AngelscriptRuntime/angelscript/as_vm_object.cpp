@@ -1,4 +1,5 @@
 #include "as_vm_object.h"
+#include "as_value_operations.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
@@ -111,6 +112,8 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 {
 	if (!Payload || !Type) return;
 	asCScriptEngine* Engine = OwningEngine ? OwningEngine : static_cast<asCScriptEngine*>(Type->GetEngine());
+    const bool TaggedValue=(Type->flags&asOBJ_VALUE)&&Type->GetDefinitions()&&Type->GetDefinitions()->HasValueTypeTag(*Type);
+    if(TaggedValue&&asValueTypeFromTag(Payload)) Engine=static_cast<asSValueTypeTag*>(Payload)->Engine;
 	if (!Engine)
 	{
 		if (asSVmObjectHeader* Header = asVmHeaderFromPayload(Payload))
@@ -166,6 +169,16 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 		{
 			asCObjectProperty* Property = Type->localProperties[Index - 1];
 			if (!Property || Property->type.IsReference()) continue;
+            if(auto* Callable=CastToCallableType(Property->type.GetTypeInfo()))
+            {
+                if(Callable->GetStorageKind()==asECallableStorage::Compact)
+                {
+                    auto*& Function=*reinterpret_cast<asCScriptFunction**>(static_cast<char*>(Payload)+Property->byteOffset);
+                    auto* Held=Function; Function=nullptr;
+                    if(Held) Held->Release();
+                }
+                continue;
+            }
 			if (Property->type.IsObjectHandle())
 			{
 				void*& Held = *reinterpret_cast<void**>(static_cast<char*>(Payload) + Property->byteOffset);
@@ -173,7 +186,7 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 				if (Object) Engine->ReleaseScriptObject(Object, Property->type.GetTypeInfo());
 				continue;
 			}
-			if (Property->type.IsCallableType()) continue;
+
 			asCObjectType* MemberType = CastToObjectType(Property->type.GetTypeInfo());
 			if (!MemberType) continue;
 			char* Address = static_cast<char*>(Payload) + Property->byteOffset;
@@ -185,8 +198,9 @@ void asVmInvokeDestruct(void* Payload, asCObjectType* Type, asCScriptEngine* Own
 			}
 			else asVmInvokeDestruct(Address, MemberType, Engine);
 		}
-		if (Type->derivedFrom && (Type->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)) asVmInvokeDestruct(Payload, Type->derivedFrom);
+		if (Type->derivedFrom && (Type->derivedFrom->flags & asOBJ_SCRIPT_OBJECT)) asVmInvokeDestruct(Payload, Type->derivedFrom,Engine);
 	}
+    if(TaggedValue&&asValueTypeFromTag(Payload)==Type) asReleaseValueTypeTag(Payload);
 }
 
 int asVmAddRef(void* Payload)

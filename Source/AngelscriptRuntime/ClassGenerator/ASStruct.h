@@ -40,7 +40,8 @@ public:
 		return reinterpret_cast<const FScriptStructValueHeader*>(Address);
 	}
 
-	static asITypeInfo* GetScriptTypeFromValue(const void* Address)
+	static asITypeInfo* GetScriptTypeFromValue(const void* Address);
+	static asITypeInfo* GetRetainedScriptTypeFromValue(const void* Address)
 	{
 		const FScriptStructValueHeader* Header = GetValueHeader(Address);
 		return Header != nullptr && Header->IsValid() ? Header->ScriptType : nullptr;
@@ -48,6 +49,8 @@ public:
 
 	UASStruct* NewerVersion = nullptr;
 	class asITypeInfo* ScriptType = nullptr;
+    // Retain detached metadata for UE values that outlive public script routes.
+    TSharedPtr<void,ESPMode::ThreadSafe> RuntimeDefinitionLease;
 	FGuid Guid;
 	bool bIsScriptStruct;
 
