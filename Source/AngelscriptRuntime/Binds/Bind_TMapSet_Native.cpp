@@ -23,6 +23,15 @@ namespace UE::Angelscript::Private
         bool Alive=true;
     };
 
+    struct FNativeSetIteratorOwner
+    {
+        FScriptSet* Set=nullptr;
+        void* Operations=nullptr;
+        asCScriptEngine* Engine=nullptr;
+        int32 Holds=0;
+        bool Alive=true;
+    };
+
 namespace NativeMapSetBinding
 {
     bool Failed(asCScriptEngine& Engine)
@@ -71,6 +80,36 @@ namespace NativeMapSetBinding
         return false;
     }
 
+    thread_local TMap<const FScriptSet*,TWeakPtr<FNativeSetIteratorOwner,ESPMode::ThreadSafe>> SetIteratorOwners;
+    TSharedPtr<FNativeSetIteratorOwner,ESPMode::ThreadSafe> SetIteratorOwner(FScriptSet& Set,asCScriptEngine& Engine,void* Operations)
+    {
+        if(auto* Weak=SetIteratorOwners.Find(&Set)) if(auto Owner=Weak->Pin();Owner&&Owner->Alive)
+        {
+            if(Owner->Engine==&Engine&&Owner->Operations==Operations) return Owner;
+            Owner->Alive=false; Owner->Set=nullptr; Owner->Operations=nullptr; Owner->Engine=nullptr;
+        }
+        auto Owner=MakeShared<FNativeSetIteratorOwner,ESPMode::ThreadSafe>();
+        Owner->Set=&Set; Owner->Engine=&Engine; Owner->Operations=Operations;
+        SetIteratorOwners.Add(&Set,Owner); return Owner;
+    }
+    void InvalidateSetIterators(FScriptSet& Set)
+    {
+        if(auto* Weak=SetIteratorOwners.Find(&Set)) if(auto Owner=Weak->Pin())
+        { Owner->Alive=false; Owner->Set=nullptr; Owner->Operations=nullptr; Owner->Engine=nullptr; }
+        SetIteratorOwners.Remove(&Set);
+    }
+    int32 NextSetIndex(const FScriptSet& Set,int32 Index)
+    { for(++Index;Index<Set.GetMaxIndex();++Index) if(Set.IsValidIndex(Index)) return Index; return INDEX_NONE; }
+    void HoldSetIterator(FNativeSetIterator& It) { if(It.Owner) ++It.Owner->Holds; }
+    void ReleaseSetIterator(FNativeSetIterator& It)
+    { if(It.Owner) { check(It.Owner->Holds>0); if(--It.Owner->Holds==0&&It.Owner->Set) SetIteratorOwners.Remove(It.Owner->Set); } }
+    bool SetIsIterated(const void* Address)
+    {
+        if(auto* Weak=SetIteratorOwners.Find(static_cast<const FScriptSet*>(Address)))
+            if(auto Owner=Weak->Pin()) return Owner->Alive&&Owner->Holds>0;
+        return false;
+    }
+
     thread_local TMap<const void*,uint32> ReadDepths;
     struct FMapReadScope
     {
@@ -79,12 +118,13 @@ namespace NativeMapSetBinding
         ~FMapReadScope() { if(--ReadDepths.FindChecked(Address)==0) ReadDepths.Remove(Address); }
     };
     bool CanMutate(asCScriptEngine& Engine,const void* Address)
-    { return !ReadDepths.Contains(Address) || Fail(Engine,"Cannot modify a map during a read copy."); }
+    { return !ReadDepths.Contains(Address) || Fail(Engine,"Cannot modify a container during a read copy."); }
 
     bool CanRestructure(asCScriptEngine& Engine,const void* Address)
     {
         return CanMutate(Engine,Address)
-            && (!MapIsIterated(Address)||Fail(Engine,"Cannot modify a map while iterating."));
+            && (!MapIsIterated(Address)||Fail(Engine,"Cannot modify a map while iterating."))
+            && (!SetIsIterated(Address)||Fail(Engine,"Cannot modify a set while iterating."));
     }
 
     struct FElement
@@ -414,6 +454,7 @@ namespace NativeMapSetBinding
         static void Destruct(asIScriptGeneric* Call)
         {
             if constexpr(IsMap) InvalidateIterators(Self(Call));
+            else InvalidateSetIterators(Self(Call));
             Ops(Call).DestroyAll(Engine(Call),Self(Call)); Self(Call).~Container();
         }
         static void CreateIterator(asIScriptGeneric* Call)
@@ -426,12 +467,53 @@ namespace NativeMapSetBinding
                 It->bCanProceed=It->NextIndex!=INDEX_NONE; It->Revision=It->Owner->Revision;
                 HoldIterator(*It);
             }
+            else
+            {
+                auto* It=new(Call->GetAddressOfReturnLocation()) FNativeSetIterator();
+                It->Owner=SetIteratorOwner(Self(Call),Engine(Call),&Ops(Call));
+                It->NextIndex=NextSetIndex(Self(Call),INDEX_NONE);
+                It->bCanProceed=It->NextIndex!=INDEX_NONE; HoldSetIterator(*It);
+            }
         }
         static void Assign(asIScriptGeneric* Call)
         { if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<Container*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject()); }
         static void Add(asIScriptGeneric* Call)
         { Ops(Call).AddCopy(Engine(Call), Self(Call), Call->GetArgAddress(0), IsMap ? Call->GetArgAddress(1) : nullptr); }
 
+        static void AppendSet(asIScriptGeneric* Call)
+        {
+            if constexpr(!IsMap)
+            {
+                auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
+                auto& Source=*static_cast<FScriptSet*>(Call->GetArgAddress(0));
+                if(!CanRestructure(E,&Items)||&Items==&Source) return;
+                FScriptSet Staged; ON_SCOPE_EXIT { O.DestroyAll(E,Staged); };
+                {
+                    FMapReadScope ReadDestination(&Items),ReadSource(&Source);
+                    if(!O.Assign(E,Staged,Items)) return;
+                    for(int32 I=0;I<Source.GetMaxIndex();++I) if(Source.IsValidIndex(I))
+                        if(!O.AddCopy(E,Staged,O.Pair(Source,I))) return;
+                }
+                O.DestroyAll(E,Items); Items.MoveAssign(Staged,O.Layout());
+            }
+        }
+        static void AppendArray(asIScriptGeneric* Call)
+        {
+            if constexpr(!IsMap)
+            {
+                auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
+                const auto& Source=*static_cast<const FScriptArray*>(Call->GetArgAddress(0));
+                if(!CanRestructure(E,&Items)) return;
+                FScriptSet Staged; ON_SCOPE_EXIT { O.DestroyAll(E,Staged); };
+                {
+                    FMapReadScope ReadDestination(&Items);
+                    if(!O.Assign(E,Staged,Items)) return;
+                    for(int32 I=0;I<Source.Num();++I)
+                        if(!O.AddCopy(E,Staged,static_cast<const uint8*>(Source.GetData())+I*O.Key.Size)) return;
+                }
+                O.DestroyAll(E,Items); Items.MoveAssign(Staged,O.Layout());
+            }
+        }
         static void FindOrAdd(asIScriptGeneric* Call)
         {
             auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
@@ -488,6 +570,7 @@ namespace NativeMapSetBinding
         static void Release(asIScriptGeneric* Call)
         {
             if constexpr(IsMap) InvalidateIterators(Self(Call));
+            else InvalidateSetIterators(Self(Call));
             Ops(Call).DestroyAll(Engine(Call),Self(Call)); Self(Call).Empty(0,Ops(Call).Layout());
         }
     };
@@ -555,6 +638,29 @@ namespace NativeMapSetBinding
         It.Revision=++Owner->Revision;
     }
 
+    FNativeSetIterator& SetIteratorSelf(asIScriptGeneric* Call) { return *static_cast<FNativeSetIterator*>(Call->GetObject()); }
+    void ConstructSetIterator(asIScriptGeneric* Call) { new(Call->GetObject()) FNativeSetIterator(); }
+    void CopySetIterator(asIScriptGeneric* Call)
+    { auto* It=new(Call->GetObject()) FNativeSetIterator(*static_cast<const FNativeSetIterator*>(Call->GetArgAddress(0))); HoldSetIterator(*It); }
+    void AssignSetIterator(asIScriptGeneric* Call)
+    {
+        auto& It=SetIteratorSelf(Call); const auto& Other=*static_cast<const FNativeSetIterator*>(Call->GetArgAddress(0));
+        if(&It!=&Other) { ReleaseSetIterator(It); It=Other; HoldSetIterator(It); }
+        Call->SetReturnAddress(&It);
+    }
+    void DestroySetIterator(asIScriptGeneric* Call) { auto& It=SetIteratorSelf(Call); ReleaseSetIterator(It); It.~FNativeSetIterator(); }
+    void ProceedSetIterator(asIScriptGeneric* Call)
+    {
+        auto& It=SetIteratorSelf(Call); auto* Owner=It.Owner.Get();
+        if(!Owner||!Owner->Alive||!Owner->Set||!Owner->Operations||Owner->Engine!=Call->GetEngine())
+        { Fail(*static_cast<asCScriptEngine*>(Call->GetEngine()),"Set iterator has been invalidated."); return; }
+        if(It.NextIndex==INDEX_NONE||!Owner->Set->IsValidIndex(It.NextIndex))
+        { Fail(*Owner->Engine,"Iterator out of bounds."); return; }
+        It.Index=It.NextIndex; It.NextIndex=NextSetIndex(*Owner->Set,It.Index); It.bCanProceed=It.NextIndex!=INDEX_NONE;
+        const auto& O=*static_cast<TOperations<false>*>(Owner->Operations);
+        Call->SetReturnAddress(O.Pair(*Owner->Set,It.Index));
+    }
+
     template <bool IsMap> bool Describe(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
     {
         const auto* Template = dyn_cast<asCNominalType>(Generic.GetTemplateType());
@@ -605,7 +711,18 @@ namespace NativeMapSetBinding
                 && Add("Iterator",Kind::Method,Iterator,{},{},{})
                 && Add("Iterator",Kind::Method,ConstIterator,{},{},{},true);
         }
-        else return Add("Add", Kind::Method, Void, {Q(Key, ConstRef)}, {TEXT("Value")}, {Mode::In});
+        else
+        {
+            const auto Array=DescribeArrayType(Context,Generic,Key);
+            const auto Iterator=DescribeSiblingType(Context,Generic,TEXT("TSetIterator"),Generic.GetArguments());
+            const auto ConstIterator=DescribeSiblingType(Context,Generic,TEXT("TSetConstIterator"),Generic.GetArguments());
+            if(!Array.GetType()||!Iterator.GetType()||!ConstIterator.GetType()) return false;
+            return Add("Add",Kind::Method,Void,{Q(Key,ConstRef)},{TEXT("Value")},{Mode::In})
+                &&Add("Append",Kind::Method,Void,{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
+                &&Add("Append",Kind::Method,Void,{Q(Array,ConstRef)},{TEXT("Array")},{Mode::In})
+                &&Add("Iterator",Kind::Method,Iterator,{},{},{})
+                &&Add("Iterator",Kind::Method,ConstIterator,{},{},{},true);
+        }
     }
 
     template <bool IsMap> bool Bind(asCDefinitions& Definitions, asCObjectType& Instance)
@@ -680,7 +797,20 @@ namespace NativeMapSetBinding
                 && Add("Iterator",Kind::Method,asCDataType::CreateType(Iterator,false),{},false,&Ops::CreateIterator)
                 && Add("Iterator",Kind::Method,asCDataType::CreateType(ConstIterator,false),{},true,&Ops::CreateIterator);
         }
-        else return Add("Add", Kind::Method, Void, MakeArrayView(&Key, 1), false, &Ops::Add);
+        else
+        {
+            auto* Array=GetArrayType(Definitions,Instance,Operations->Key.Type);
+            const auto Arguments=MakeArrayView(Instance.templateSubTypes.AddressOf(),int32(Instance.templateSubTypes.GetLength()));
+            auto* Iterator=GetSiblingType(Definitions,Instance,"TSetIterator",Arguments);
+            auto* ConstIterator=GetSiblingType(Definitions,Instance,"TSetConstIterator",Arguments);
+            if(!Array||!Iterator||!ConstIterator) return false;
+            const auto ArrayInput=MakeParameter("Array",asCDataType::CreateType(Array,false),true);
+            return Add("Add",Kind::Method,Void,MakeArrayView(&Key,1),false,&Ops::Add)
+                &&Add("Append",Kind::Method,Void,MakeArrayView(&Other,1),false,&Ops::AppendSet)
+                &&Add("Append",Kind::Method,Void,MakeArrayView(&ArrayInput,1),false,&Ops::AppendArray)
+                &&Add("Iterator",Kind::Method,asCDataType::CreateType(Iterator,false),{},false,&Ops::CreateIterator)
+                &&Add("Iterator",Kind::Method,asCDataType::CreateType(ConstIterator,false),{},true,&Ops::CreateIterator);
+        }
     }
 }
 bool DescribeNativeMapIteratorInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
@@ -747,6 +877,56 @@ bool BindNativeMapIteratorInstance(asCDefinitions& Definitions,asCObjectType& In
         && Add("GetValue",Kind::Method,Value,{},true,&IteratorValue)
         && (Const||(Add("SetValue",Kind::Method,Void,MakeArrayView(&NewValue,1),true,&IteratorSetValue)
             && Add("RemoveCurrent",Kind::Method,Void,{},true,&IteratorRemoveCurrent)));
+}
+
+bool DescribeNativeSetIteratorInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
+{
+    const auto* Template=dyn_cast<asCNominalType>(Generic.GetTemplateType()); if(!Template||Generic.GetArguments().Num()!=1) return false;
+    auto& Registry=Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
+    if(Registry.ResolveNominalType(Template->GetDeclarationIdentity(),Descriptor)!=asETypeIdentityStatus::Succeeded) return false;
+    const auto Q=[](asCQualType Type,asETypeQualifiers Flags)
+    { asCQualType Result; asCQualType::TryCreate(Type.GetType(),Type.GetQualifiers()|Flags,Result); return Result; };
+    asCQualType Self,Void;
+    asCQualType::TryCreate(const_cast<asCGenericType*>(&Generic),asETypeQualifiers::None,Self);
+    asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Void),asETypeQualifiers::None,Void);
+    const auto Ref=asETypeQualifiers::Reference,ConstRef=Ref|asETypeQualifiers::Const;
+    using Kind=asEFunctionIdentityKind; using Mode=asEParameterPassingMode;
+    const auto Add=[&](const FString& Name,Kind K,asCQualType Return,TArray<asCQualType> Parameters,TArray<FString> Names,TArray<Mode> Modes)
+    {
+        asSExternalCallable Declaration;
+        if(!DescribeNativeContainerFunction(Context,Template->GetDeclarationIdentity(),Generic.GetStableIdentity(),TCHAR_TO_UTF8(*Name),K,Return,MoveTemp(Parameters),MoveTemp(Names),MoveTemp(Modes),false,Declaration)) return false;
+        Out.Add(MoveTemp(Declaration)); return true;
+    };
+    return Add(Descriptor.Name,Kind::Constructor,Void,{},{},{})
+        &&Add(Descriptor.Name,Kind::Constructor,Void,{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
+        &&Add(TEXT("~")+Descriptor.Name,Kind::Destructor,Void,{},{},{})
+        &&Add(TEXT("opAssign"),Kind::Method,Q(Self,Ref),{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
+        &&Add(TEXT("Proceed"),Kind::Method,Q(Generic.GetArguments()[0],ConstRef),{},{},{});
+}
+bool BindNativeSetIteratorInstance(asCDefinitions& Definitions,asCObjectType& Instance)
+{
+    using namespace NativeMapSetBinding;
+    if(!Instance.GetTemplateDefinition()||Instance.templateSubTypes.GetLength()!=1) return false;
+    bool HasCanProceed=false;
+    for(asUINT I=0;I<Instance.properties.GetLength();++I) if(Instance.properties[I]->name=="CanProceed") HasCanProceed=true;
+    if(!HasCanProceed)
+    {
+        asSNativePropertyAddress Address; Address.Mode=asENativeAddressMode::Direct; Address.Offset=STRUCT_OFFSET(FNativeSetIterator,bCanProceed);
+        asCObjectProperty* Property=nullptr;
+        if(Definitions.DefineNativeProperty(Instance,"CanProceed",Definitions.Primitive(ttBool),Address,Property)!=asEDefinitionResult::Succeeded) return false;
+    }
+    using Kind=asEFunctionIdentityKind; const auto Void=Definitions.Primitive(ttVoid);
+    asCDataType Self=asCDataType::CreateType(&Instance,false),SelfRef=Self; SelfRef.MakeReference(true);
+    asSDefinitionParameter Other; Other.Name="Other"; Other.Type=SelfRef; Other.Type.MakeReadOnly(true); Other.Flags=asTM_INREF;
+    asCDataType Value=Instance.templateSubTypes[0]; Value.MakeReference(true); Value.MakeReadOnly(true);
+    const bool Const=Instance.name=="TSetConstIterator";
+    const auto Add=[&](const char* Name,Kind K,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX)
+    { return BindNativeContainerFunction(Definitions,Instance,nullptr,Name,K,Return,Params,false,Callback,Behaviour); };
+    return Add(Instance.GetName(),Kind::Constructor,Void,{},&ConstructSetIterator,asBEHAVE_CONSTRUCT)
+        &&Add(Instance.GetName(),Kind::Constructor,Void,MakeArrayView(&Other,1),&CopySetIterator,asBEHAVE_CONSTRUCT)
+        &&Add(Const?"~TSetConstIterator":"~TSetIterator",Kind::Destructor,Void,{},&DestroySetIterator,asBEHAVE_DESTRUCT)
+        &&Add("opAssign",Kind::Method,SelfRef,MakeArrayView(&Other,1),&AssignSetIterator)
+        &&Add("Proceed",Kind::Method,Value,{},&ProceedSetIterator);
 }
 
 bool DescribeNativeMapInstance(asCASTContext& C, const asCGenericType& T, TArray<asSExternalCallable>& Out) { return NativeMapSetBinding::Describe<true>(C, T, Out); }

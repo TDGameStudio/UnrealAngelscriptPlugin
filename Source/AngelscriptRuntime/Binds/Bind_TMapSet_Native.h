@@ -13,6 +13,16 @@ namespace UE::Angelscript::Private
         bool bCanProceed=false;
         uint32 Revision=0;
     };
+    struct FNativeSetIteratorOwner;
+    struct FNativeSetIterator
+    {
+        TSharedPtr<FNativeSetIteratorOwner,ESPMode::ThreadSafe> Owner;
+        int32 Index=INDEX_NONE;
+        int32 NextIndex=INDEX_NONE;
+        bool bCanProceed=false;
+    };
+    bool DescribeNativeSetIteratorInstance(asCASTContext&,const asCGenericType&,TArray<asSExternalCallable>&);
+    bool BindNativeSetIteratorInstance(asCDefinitions&,asCObjectType&);
     bool DescribeNativeMapIteratorInstance(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
     bool BindNativeMapIteratorInstance(asCDefinitions&, asCObjectType&);
     bool DescribeNativeMapInstance(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);

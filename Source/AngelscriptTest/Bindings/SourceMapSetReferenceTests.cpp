@@ -271,6 +271,76 @@ void DropAndThrow() { Leaf@ Held=Make(); int Failure=1/Zero(); }
         ASSERT_THAT(AreEqual(3,*Fixture.Count));
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
     }
+
+    TEST_METHOD(SetAppendOwnsArrayAndSetElementsAndPreservesIndependentSources)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Leaf { int Id; Leaf(int Value) { Id=Value; } ~Leaf() { Destroyed+=1; } }
+TSet<Leaf@> Values; TSet<Leaf@> Other; TArray<Leaf@> Input; Leaf@ Shared;
+void Build()
+{
+    Shared=Leaf(7); Input.Add(Shared); Input.Add(Shared); Input.Add(nullptr);
+    Other.Add(Shared); Other.Add(Leaf(9)); Values.Append(Input); Values.Append(Other); Values.Append(Values);
+    Input.Reset(); Other.Reset();
+}
+int Read()
+{
+    int Sum=0; const TSet<Leaf@>& ReadOnly=Values; auto It=ReadOnly.Iterator();
+    while(It.CanProceed) { const Leaf@ Value=It.Proceed(); if(Value!=nullptr) Sum+=Value.Id; }
+    return Values.Num()*100+Sum;
+}
+void ClearValues() { Values.Reset(); }
+void ClearShared() { Shared=nullptr; }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        ASSERT_THAT(IsTrue(Fixture.Call("Build").IsEmpty(),*Fixture.Error));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        int32 Value=-1; ASSERT_THAT(IsTrue(Fixture.Call("Read",&Value).IsEmpty(),*Fixture.Error));
+        ASSERT_THAT(AreEqual(316,Value));
+        ASSERT_THAT(IsTrue(Fixture.Call("ClearValues").IsEmpty(),*Fixture.Error));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        ASSERT_THAT(IsTrue(Fixture.Call("ClearShared").IsEmpty(),*Fixture.Error));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
+    }
+    TEST_METHOD(SetIteratorCopiesGuardMutationReportBoundsAndRejectRetiredOwners)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TSet<int> Values;
+void Build() { Values.Add(7); Values.Add(9); }
+void AddWhileIterating() { auto It=Values.Iterator(); auto Copy=It; Values.Add(11); }
+void RemoveWhileIterating() { auto It=Values.Iterator(); Values.Remove(99); }
+void ResetWhileIterating() { auto It=Values.Iterator(); Values.Reset(); }
+void EmptyWhileIterating() { auto It=Values.Iterator(); Values.Empty(); }
+void AssignWhileIterating() { auto It=Values.Iterator(); TSet<int> Other; Values=Other; }
+void AppendSetWhileIterating() { auto It=Values.Iterator(); TSet<int> Other; Other.Add(11); Values.Append(Other); }
+void AppendArrayWhileIterating() { auto It=Values.Iterator(); TArray<int> Other; Other.Add(11); Values.Append(Other); }
+int Read() { int Sum=0; auto It=Values.Iterator(); while(It.CanProceed) Sum+=It.Proceed(); return Values.Num()*100+Sum; }
+void Recover() { Values.Add(11); Values.Remove(11); }
+void EmptyProceed() { TSet<int> Empty; auto It=Empty.Iterator(); It.Proceed(); }
+void ExhaustedProceed() { auto It=Values.Iterator(); while(It.CanProceed) It.Proceed(); It.Proceed(); }
+TSetIterator<int> MakeDead() { TSet<int> Local; Local.Add(3); return Local.Iterator(); }
+void UseDead() { auto It=MakeDead(); It.Proceed(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); ASSERT_THAT(IsTrue(Fixture.Call("Build").IsEmpty(),*Fixture.Error));
+        for(const char* Function:{"AddWhileIterating","RemoveWhileIterating","ResetWhileIterating","EmptyWhileIterating","AssignWhileIterating","AppendSetWhileIterating","AppendArrayWhileIterating"})
+        {
+            const FString Error=Fixture.Call(Function); ASSERT_THAT(IsTrue(Error.Contains(TEXT("while iterating")),*Error));
+            int32 Value=-1; ASSERT_THAT(IsTrue(Fixture.Call("Read",&Value).IsEmpty(),*Fixture.Error)); ASSERT_THAT(AreEqual(216,Value));
+            ASSERT_THAT(IsTrue(Fixture.Call("Recover").IsEmpty(),*Fixture.Error));
+        }
+        for(const char* Function:{"EmptyProceed","ExhaustedProceed"})
+        {
+            const FString Error=Fixture.Call(Function); ASSERT_THAT(IsTrue(Error.Contains(TEXT("Iterator out of bounds.")),*Error));
+            ASSERT_THAT(IsTrue(Fixture.Call("Recover").IsEmpty(),*Fixture.Error));
+        }
+        const FString Invalidated=Fixture.Call("UseDead"); ASSERT_THAT(IsTrue(Invalidated.Contains(TEXT("invalidated")),*Invalidated));
+        ASSERT_THAT(IsTrue(Fixture.Call("Recover").IsEmpty(),*Fixture.Error));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+    }
     TEST_METHOD(SetCycleRetainsItsRootAndCollectsAfterClear)
     {
         FSourceMapSetReferenceFixture Fixture; const bool Started = Fixture.Start(ContainerCycleSource(true));

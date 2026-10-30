@@ -10,6 +10,8 @@
 
 #include "Helper_ToString.h"
 
+namespace { uint32 HashNativeVectorForContainers(const FVector& Value) { return GetTypeHash(Value); } }
+
 /**
  * FVector binding surface.
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
@@ -300,6 +302,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		FVector_.Method("FVector opAdd(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator+, (const FVector&) const));
 		FVector_.Method("bool opEquals(const FVector& Other) const", METHODPR_TRIVIAL(bool, FVector, operator==, (const FVector&) const));
+        FVector_.Method("uint GetHash() const",&HashNativeVectorForContainers);
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
 			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
 			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector); }

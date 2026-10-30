@@ -337,8 +337,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_TypeDeclarations(
 		FBindFlags IteratorFlags;
 		IteratorFlags.bTemplate = true;
 		IteratorFlags.TemplateType = "<T>";
-		Binds.ValueClassForTarget<FSetIterator>("TSetIterator<class T>", IteratorFlags);
-		Binds.ValueClassForTarget<FSetIterator>("TSetConstIterator<class T>", IteratorFlags);
+        if(Binds.IsHostTarget())
+        {
+            using UE::Angelscript::Private::FNativeSetIterator;
+            static_assert(sizeof(FNativeSetIterator)==sizeof(FSetIterator));
+            static_assert(alignof(FNativeSetIterator)==alignof(FSetIterator));
+            Binds.ValueClassForTarget<FNativeSetIterator>("TSetIterator<class T>",IteratorFlags);
+            Binds.ValueClassForTarget<FNativeSetIterator>("TSetConstIterator<class T>",IteratorFlags);
+        }
+        else
+        {
+            Binds.ValueClassForTarget<FSetIterator>("TSetIterator<class T>",IteratorFlags);
+            Binds.ValueClassForTarget<FSetIterator>("TSetConstIterator<class T>",IteratorFlags);
+        }
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
@@ -350,6 +361,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
         {
             Binds.ExistingClassForTarget("TSet<T>").SetNativeTemplateFactoryForTarget(
                 &UE::Angelscript::Private::BindNativeSetInstance, &UE::Angelscript::Private::DescribeNativeSetInstance);
+            for(const char* Name:{"TSetIterator<T>","TSetConstIterator<T>"})
+            {
+                auto Iterator=Binds.ExistingClassForTarget(Name);
+                Iterator.Property("bool CanProceed",&UE::Angelscript::Private::FNativeSetIterator::bCanProceed);
+                Iterator.SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeSetIteratorInstance,
+                    &UE::Angelscript::Private::DescribeNativeSetIteratorInstance);
+            }
             return;
         }
 		auto TSet_ = Binds.ExistingClassForTarget("TSet<T>");
