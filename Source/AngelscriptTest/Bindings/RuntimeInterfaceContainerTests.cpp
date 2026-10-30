@@ -615,5 +615,54 @@ class URuntimeInterfaceArrayAppend
         Holder->ProcessEvent(Clear,nullptr); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
     }
 
+    TEST_METHOD(UniqueAndRemoveKeepInterfaceIdentityCompletePairsAndGcRoots)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayUniqueRemove
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() int Populate(UObject First,UObject Second)
+    {
+        int Flags=0;
+        if(Items.AddUnique(Cast<URuntimeQueryInterface>(First))) Flags+=1;
+        if(Items.AddUnique(Cast<URuntimeQueryInterface>(First))) Flags+=10;
+        if(Items.AddUnique(Cast<URuntimeQueryInterface>(Second))) Flags+=2;
+        if(Items.AddUnique(nullptr)) Flags+=4;
+        if(Items.AddUnique(nullptr)) Flags+=100;
+        Items.Add(Cast<URuntimeQueryInterface>(First)); Items.Add(Cast<URuntimeQueryInterface>(First)); return Flags;
+    }
+    UFUNCTION() int RemoveAlias() { return Items.Remove(Items[3]); }
+    UFUNCTION() int RemoveNull() { return Items.Remove(nullptr); }
+    UFUNCTION() void Clear() { Items.Reset(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayUniqueRemove")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Items")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Populate=Class->FindFunctionByName(TEXT("Populate")); UFunction* Remove=Class->FindFunctionByName(TEXT("RemoveAlias"));
+        UFunction* RemoveNull=Class->FindFunctionByName(TEXT("RemoveNull")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Populate)); ASSERT_THAT(IsNotNull(Remove)); ASSERT_THAT(IsNotNull(RemoveNull)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(),Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>()),Second(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()),WeakSecond(Second.Get());
+        auto& Native=*Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear,nullptr); };
+        struct FPopulate { UObject* First; UObject* Second; int32 ReturnValue=-1; } Input{First.Get(),Second.Get()};
+        Holder->ProcessEvent(Populate,&Input); ASSERT_THAT(AreEqual(7,Input.ReturnValue)); ASSERT_THAT(AreEqual(5,Native.Num()));
+        UObject* Expected[]={First.Get(),Second.Get(),nullptr,First.Get(),First.Get()};
+        for(int32 Index=0;Index<5;++Index) { ASSERT_THAT(AreEqual(Expected[Index],Native[Index].GetObject()));
+            ASSERT_THAT(AreEqual(Expected[Index] ? Expected[Index]->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()) : nullptr,static_cast<void*>(Native[Index].GetInterface()))); }
+        struct FResult { int32 Value=-1; } Result;
+        Holder->ProcessEvent(Remove,&Result); ASSERT_THAT(AreEqual(3,Result.Value)); ASSERT_THAT(AreEqual(2,Native.Num()));
+        ASSERT_THAT(AreEqual(static_cast<UObject*>(Second.Get()),Native[0].GetObject()));
+        ASSERT_THAT(AreEqual(Second->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()),static_cast<void*>(Native[0].GetInterface())));
+        ASSERT_THAT(IsNull(Native[1].GetObject())); ASSERT_THAT(IsNull(Native[1].GetInterface()));
+        First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+        Result.Value=-1; Holder->ProcessEvent(RemoveNull,&Result); ASSERT_THAT(AreEqual(1,Result.Value)); ASSERT_THAT(AreEqual(1,Native.Num()));
+        ASSERT_THAT(AreEqual(WeakSecond.Get(),Native[0].GetObject()));
+        ASSERT_THAT(AreEqual(WeakSecond->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()),static_cast<void*>(Native[0].GetInterface())));
+        Holder->ProcessEvent(Clear,nullptr); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
 };
 #endif

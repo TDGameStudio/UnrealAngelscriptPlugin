@@ -499,5 +499,36 @@ class URuntimeArrayAppendStrings
         ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Detached[1])); ASSERT_THAT(AreEqual(FString(TEXT("second-owned-\u5DF4")),Detached[5]));
     }
 
+    TEST_METHOD(UniqueAndRemovePreserveNativeStringsAndAliasedSearchValues)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeArrayUniqueStrings
+{
+    UPROPERTY() TArray<FString> Words;
+    UFUNCTION() int AddFlags() { bool Existing=Words.AddUnique("drop"); bool Added=Words.AddUnique("last"); return (Existing ? 1 : 0)+(Added ? 10 : 0); }
+    UFUNCTION() int RemoveAlias() { return Words.Remove(Words[3]); }
+    UFUNCTION() int RemoveMissing() { return Words.Remove("missing"); }
+    UFUNCTION() void Clear() { Words.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayUniqueStrings")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Words")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Add=Class->FindFunctionByName(TEXT("AddFlags")); UFunction* Remove=Class->FindFunctionByName(TEXT("RemoveAlias"));
+        UFunction* Missing=Class->FindFunctionByName(TEXT("RemoveMissing")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Add)); ASSERT_THAT(IsNotNull(Remove)); ASSERT_THAT(IsNotNull(Missing)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class)); auto& Words=*Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Words={TEXT("head"),TEXT("drop"),TEXT("keep"),TEXT("drop"),TEXT("tail")};
+        struct FResult { int32 Value=-1; } Result; Object->ProcessEvent(Add,&Result); ASSERT_THAT(AreEqual(10,Result.Value)); ASSERT_THAT(AreEqual(6,Words.Num()));
+        Result.Value=-1; Object->ProcessEvent(Remove,&Result); ASSERT_THAT(AreEqual(2,Result.Value)); ASSERT_THAT(AreEqual(4,Words.Num()));
+        const FString Expected[]={TEXT("head"),TEXT("keep"),TEXT("tail"),TEXT("last")};
+        for(int32 Index=0;Index<4;++Index) ASSERT_THAT(AreEqual(Expected[Index],Words[Index]));
+        const void* Data=Words.GetData(); const int32 Capacity=Words.Max(); Result.Value=-1; Object->ProcessEvent(Missing,&Result);
+        ASSERT_THAT(AreEqual(0,Result.Value)); ASSERT_THAT(IsTrue(Data==Words.GetData())); ASSERT_THAT(AreEqual(Capacity,Words.Max()));
+        const TArray<FString> Detached=Words; Object->ProcessEvent(Clear,nullptr); Object.Reset(); CollectGarbage(RF_NoFlags,true); Runtime.Stop();
+        for(int32 Index=0;Index<4;++Index) ASSERT_THAT(AreEqual(Expected[Index],Detached[Index]));
+    }
+
 };
 #endif

@@ -20,6 +20,7 @@ namespace UE::Angelscript::Private
 namespace NativeArrayBinding
 {
 	thread_local TSet<const FScriptArray*> SortingArrays;
+	thread_local TSet<const FScriptArray*> EqualityArrays;
 	thread_local TSet<const FScriptArray*> ElementLifetimeArrays;
 	thread_local TMap<const FScriptArray*, int32> IteratingArrays;
 	void RetainIterator(const FArrayIterator& Iterator)
@@ -116,6 +117,7 @@ namespace NativeArrayBinding
 		{
 			if (SortingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array while sorting it.");
 			if (ElementLifetimeArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array during element lifetime callbacks.");
+			if (EqualityArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array during equality comparison.");
 #if WITH_EDITOR
 			if (IteratingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array during iteration.");
 #endif
@@ -416,6 +418,57 @@ namespace NativeArrayBinding
 			Array.Remove(Index, 1, Size, Alignment);
 		}
 
+
+		bool CanCompareForEquality() const { return bHandle || !Object || EqualsFunction; }
+		bool AddUnique(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			if (!CanMutate(Engine, Array)) return false;
+			if (!CanCompareForEquality()) return Fail(Engine, "Cannot AddUnique, array element type cannot be compared for equality.");
+			{
+				EqualityArrays.Add(&Array);
+				ON_SCOPE_EXIT { EqualityArrays.Remove(&Array); };
+				if (FindIndex(Engine, Array, Value) != INDEX_NONE) return false;
+				if (Failed(Engine)) return false;
+			}
+			if (Array.Num() == MAX_int32) return Fail(Engine, "Array AddUnique exceeds the maximum element count.");
+			ElementLifetimeArrays.Add(&Array);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			// Complete the native slot before changing count/allocation. The incoming
+			// value can borrow array storage (including an interface object cell).
+			void* Candidate = FMemory::Malloc(Size, Alignment);
+			if (!Candidate) return Fail(Engine, "Could not allocate an array unique value.");
+			ON_SCOPE_EXIT { FMemory::Free(Candidate); };
+			if (!CopyElement(Engine, Candidate, Value, false)) return false;
+			const int32 Index = Array.Add(1, Size, Alignment);
+			FMemory::Memcpy(At(Array, Index), Candidate, Size); // Transfer completed ownership once.
+			return true;
+		}
+		int32 Remove(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			if (!CanMutate(Engine, Array)) return 0;
+			if (!CanCompareForEquality())
+			{ Fail(Engine, "Cannot Remove, array element type cannot be compared for equality."); return 0; }
+			TArray<int32> Matches;
+			{
+				EqualityArrays.Add(&Array);
+				ON_SCOPE_EXIT { EqualityArrays.Remove(&Array); };
+				// Retain the original backwards comparison order. Gather every match
+				// before erasing: exceptions and aliased search values leave storage valid.
+				for (int32 Index = Array.Num(); Index > 0; --Index)
+				{
+					if (Equal(Engine, At(Array, Index - 1), Value)) Matches.Add(Index - 1);
+					if (Failed(Engine)) return 0;
+				}
+			}
+			ElementLifetimeArrays.Add(&Array);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			for (const int32 Index : Matches)
+			{
+				DestroyElement(Engine, At(Array, Index));
+				Array.Remove(Index, 1, Size, Alignment);
+			}
+			return Matches.Num();
+		}
 		bool Append(asCScriptEngine& Engine, FScriptArray& Destination, FScriptArray& Source) const
 		{
 			if (!CanMutate(Engine, Destination)) return false;
@@ -477,6 +530,9 @@ namespace NativeArrayBinding
 		if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject());
 	}
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
+
+	void AddUnique(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).AddUnique(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
+	void Remove(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).Remove(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
 	void Append(asIScriptGeneric* Call) { Ops(Call).Append(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0))); }
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
@@ -633,6 +689,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("AddUnique", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("Remove", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
 		&& AddDeclaration("Append", Kind::Method, Void, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
@@ -724,6 +782,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opAssign", EKind::Method, ArrayReference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "AddUnique", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), false, &AddUnique)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Remove", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &Remove)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Append", EKind::Method, Void, MakeArrayView(&Other, 1), false, &Append)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)

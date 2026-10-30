@@ -780,5 +780,89 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         for(int32 Index=0;Index<5;++Index) ASSERT_THAT(AreEqual(Index+1,Values[Index]));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayAddUniqueAndRemoveAll.
+    TEST_METHOD(TArrayAddUniqueAndRemoveAll)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-unique-remove")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayUniqueRemoveActor : AActor
+			{
+				UPROPERTY()
+				int UniqueArraySize;
+
+				UPROPERTY()
+				int RemovedCount;
+
+				UPROPERTY()
+				int FinalSize;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray AddUnique and Remove Test ===");
+
+					// Test AddUnique
+					TArray<int> Numbers;
+					Numbers.AddUnique(5);
+					Numbers.AddUnique(10);
+					Numbers.AddUnique(5);  // Duplicate, should not add
+					Numbers.AddUnique(15);
+					Numbers.AddUnique(10); // Duplicate, should not add
+
+					Print("After AddUnique operations:");
+					Print("  Numbers size: " + Numbers.Num());
+					for (int i = 0; i < Numbers.Num(); i++)
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+
+					UniqueArraySize = Numbers.Num();
+
+					// Test Remove - remove all instances of a value
+					TArray<int> Values;
+					Values.Add(1);
+					Values.Add(2);
+					Values.Add(3);
+					Values.Add(2);
+					Values.Add(4);
+					Values.Add(2);
+					Values.Add(5);
+
+					Print("Before Remove(2):");
+					Print("  Values size: " + Values.Num());
+					for (int i = 0; i < Values.Num(); i++)
+						Print("  Values[" + i + "] = " + Values[i]);
+
+					int Removed = Values.Remove(2);
+
+					Print("After Remove(2):");
+					Print("  Removed count: " + Removed);
+					Print("  Values size: " + Values.Num());
+					for (int i = 0; i < Values.Num(); i++)
+						Print("  Values[" + i + "] = " + Values[i]);
+
+					RemovedCount = Removed;
+					FinalSize = Values.Num();
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("UniqueRemove.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayUniqueRemove_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayUniqueRemoveActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Unique=FindFProperty<FIntProperty>(Class,TEXT("UniqueArraySize"));
+        const auto* Removed=FindFProperty<FIntProperty>(Class,TEXT("RemovedCount"));
+        const auto* Final=FindFProperty<FIntProperty>(Class,TEXT("FinalSize"));
+        ASSERT_THAT(IsNotNull(Unique)); ASSERT_THAT(IsNotNull(Removed)); ASSERT_THAT(IsNotNull(Final));
+        ASSERT_THAT(AreEqual(3,Unique->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(3,Removed->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(4,Final->GetPropertyValue_InContainer(Actor)));
+    }
+
 };
 #endif
