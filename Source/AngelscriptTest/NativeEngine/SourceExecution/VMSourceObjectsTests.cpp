@@ -301,6 +301,23 @@ public:
 		ASSERT_THAT(IsTrue(ExecuteRun(Builder, Value)));
 		ASSERT_THAT(AreEqual(1, Value));
 	}
+	TEST_METHOD(AdditionAndCompoundAssignmentDispatchToScriptMethods)
+	{
+		FSourceExecutionInput Input(TEXT("class Counter { int Number; Counter(int Initial) { Number=Initial; } "
+			"int opAdd(int Other) const { return Number+Other; } void opAddAssign(int Other) { Number+=Other; } } "
+			"int Run() { Counter Local(7); Local+=3; return Local+2; }"));
+		asCBuilder Builder(Input.Sources,Input.Options);
+		const bool Built=Builder.RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
+		int32 Value=-1; ASSERT_THAT(IsTrue(ExecuteRun(Builder,Value))); ASSERT_THAT(AreEqual(12,Value));
+	}
+	TEST_METHOD(AdditionUsesTheReadOnlyOperatorOnAConstReceiver)
+	{
+		FSourceExecutionInput Input(TEXT("class Counter { int Number; Counter(int Initial) { Number=Initial; } "
+			"int opAdd(int Other) const { return Number+Other; } } "
+			"int Read(const Counter& Object) { return Object+2; } int Run() { Counter Local(7); return Read(Local); }"));
+		asCBuilder Builder(Input.Sources,Input.Options);
+		const bool Built=Builder.RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
+		int32 Value=-1; ASSERT_THAT(IsTrue(ExecuteRun(Builder,Value))); ASSERT_THAT(AreEqual(9,Value));
+	}
 };
-
 #endif

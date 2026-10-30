@@ -449,5 +449,90 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         for (int32 Index = 0; Index < Values.Num(); ++Index) ASSERT_THAT(AreEqual(Index * 10, Values[Index]));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArraySetNumAndCapacity.
+    TEST_METHOD(TArraySetNumAndCapacity)
+    {
+        const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/restored-array-resize") / Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArraySetNumActor : AActor
+			{
+				UPROPERTY()
+				int ExpandedSize;
+
+				UPROPERTY()
+				int ShrunkSize;
+
+				UPROPERTY()
+				int LastElement;
+
+				UPROPERTY()
+				int EmptyResetSize;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray SetNum and Capacity Test ===");
+
+					// Test SetNum to expand array
+					TArray<int> Numbers;
+					Numbers.Add(1);
+					Numbers.Add(2);
+					Numbers.Add(3);
+					Print("Initial size: " + Numbers.Num());
+
+					Numbers.SetNum(10);
+					Print("After SetNum(10): " + Numbers.Num());
+					ExpandedSize = Numbers.Num();
+
+					// Verify existing elements remain
+					Print("  Numbers[0] = " + Numbers[0]);
+					Print("  Numbers[1] = " + Numbers[1]);
+					Print("  Numbers[2] = " + Numbers[2]);
+
+					// New elements are default-initialized (0 for int)
+					Print("  Numbers[9] = " + Numbers[9]);
+					LastElement = Numbers[9];
+
+					// Test SetNum to shrink array
+					Numbers.SetNum(2);
+					Print("After SetNum(2): " + Numbers.Num());
+					ShrunkSize = Numbers.Num();
+
+					// Test Empty and Reset
+					TArray<int> TestArray;
+					for (int i = 0; i < 100; i++)
+						TestArray.Add(i);
+
+					Print("TestArray size before Empty: " + TestArray.Num());
+					TestArray.Empty();
+					Print("TestArray size after Empty: " + TestArray.Num());
+
+					TestArray.Add(1);
+					TestArray.Reset();
+					EmptyResetSize = TestArray.Num();
+					Print("TestArray size after Reset: " + EmptyResetSize);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Resize.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        Request.ScriptPackageName = TEXT("/Script/ASArrayResize_") + Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArraySetNumActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor = Fixture.World->SpawnActor<AActor>(Class, FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        for (const auto Expected : {TPair<FName, int32>(TEXT("ExpandedSize"), 10), TPair<FName, int32>(TEXT("ShrunkSize"), 2),
+            TPair<FName, int32>(TEXT("LastElement"), 0), TPair<FName, int32>(TEXT("EmptyResetSize"), 0)})
+        {
+            const auto* Property = FindFProperty<FIntProperty>(Class, Expected.Key); ASSERT_THAT(IsNotNull(Property));
+            ASSERT_THAT(AreEqual(Expected.Value, Property->GetPropertyValue_InContainer(Actor)));
+        }
+    }
+
 };
 #endif

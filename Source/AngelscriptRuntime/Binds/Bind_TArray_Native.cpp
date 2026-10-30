@@ -19,6 +19,7 @@ namespace UE::Angelscript::Private
 namespace NativeArrayBinding
 {
 	thread_local TSet<const FScriptArray*> SortingArrays;
+	thread_local TSet<const FScriptArray*> ElementLifetimeArrays;
 	struct FNativeArrayOperations
 	{
 		asCDataType Element;
@@ -94,7 +95,8 @@ namespace NativeArrayBinding
 
 		bool CanMutate(asCScriptEngine& Engine, const FScriptArray& Array) const
 		{
-			return !SortingArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array while sorting it.");
+			if (SortingArrays.Contains(&Array)) return Fail(Engine, "Cannot modify an array while sorting it.");
+			return !ElementLifetimeArrays.Contains(&Array) || Fail(Engine, "Cannot modify an array during element lifetime callbacks.");
 		}
 		void Reserve(asCScriptEngine& Engine, FScriptArray& Array, int32 Requested) const
 		{
@@ -104,6 +106,58 @@ namespace NativeArrayBinding
 			// tail count; existing values and their ownership remain untouched.
 			Array.Add(Delta, Size, Alignment);
 			Array.Remove(ExistingNum, Delta, Size, Alignment, EAllowShrinking::No);
+		}
+
+		bool DefaultElement(asCScriptEngine& Engine, void* Destination) const
+		{
+			if (bHandle || !Object) { FMemory::Memzero(Destination, Size); return true; }
+			if (asCScriptFunction* Default = Constructor(0))
+			{
+				if (auto Interface = Engine.AcquireSystemInterface(Default))
+				{
+					Engine.CallObjectMethod(Destination, Interface.get(), Default);
+					return !Failed(Engine);
+				}
+			}
+			if (Object->flags & asOBJ_POD) { FMemory::Memzero(Destination, Size); return true; }
+			return Fail(Engine, "Array element has no native default constructor.");
+		}
+		bool SetNum(asCScriptEngine& Engine, FScriptArray& Array, int32 NewNum) const
+		{
+			if (!CanMutate(Engine, Array)) return false;
+			if (NewNum < 0) return Fail(Engine, "Invalid negative Num.");
+			const int32 PreviousNum = Array.Num();
+			if (NewNum == PreviousNum) return true;
+			ElementLifetimeArrays.Add(&Array);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			if (NewNum < PreviousNum)
+			{
+				for (int32 Index = NewNum; Index < PreviousNum; ++Index) DestroyElement(Engine, At(Array, Index));
+				Array.SetNumUninitialized(NewNum, Size, Alignment);
+				return !Failed(Engine);
+			}
+			// Construct only the candidate tail. A constructor exception must not
+			// change the original count, allocation, values or reference ownership.
+			FScriptArray Tail;
+			const int32 Added = NewNum - PreviousNum;
+			Tail.Add(Added, Size, Alignment);
+			int32 Constructed = 0;
+			ON_SCOPE_EXIT { for (int32 Index = Constructed; Index > 0; --Index) DestroyElement(Engine, At(Tail, Index - 1)); };
+			for (; Constructed < Added; ++Constructed)
+				if (!DefaultElement(Engine, At(Tail, Constructed))) return false;
+			Array.Add(Added, Size, Alignment);
+			FMemory::Memcpy(At(Array, PreviousNum), Tail.GetData(), SIZE_T(Added) * Size);
+			Constructed = 0; // Relocation transfers each newly constructed value once.
+			return true;
+		}
+		void Reset(asCScriptEngine& Engine, FScriptArray& Array, int32 ReservedSize) const
+		{
+			if (!CanMutate(Engine, Array)) return;
+			ElementLifetimeArrays.Add(&Array);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			for (int32 Index = 0; Index < Array.Num(); ++Index) DestroyElement(Engine, At(Array, Index));
+			// FScriptArray::Reset preserves existing slack, also for negative input.
+			Array.Reset(ReservedSize, Size, Alignment);
 		}
 		template<typename T> static int32 CompareNumber(const void* Left, const void* Right)
 		{
@@ -371,6 +425,8 @@ namespace NativeArrayBinding
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Sort(asIScriptGeneric* Call) { Ops(Call).Sort(Engine(Call), Self(Call), Call->GetArgByte(0) != 0); }
 	void Reserve(asIScriptGeneric* Call) { Ops(Call).Reserve(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void SetNum(asIScriptGeneric* Call) { Ops(Call).SetNum(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
+	void Reset(asIScriptGeneric* Call) { Ops(Call).Reset(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void Empty(asIScriptGeneric* Call)
 	{
 		if (!Ops(Call).CanMutate(Engine(Call), Self(Call))) return;
@@ -445,6 +501,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("Sort", Kind::Method, Void, {Bool}, {TEXT("bDescendingOrder")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Reserve", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
+		&& AddDeclaration("SetNum", Kind::Method, Void, {Int}, {TEXT("NewNum")}, {Mode::Value})
+		&& AddDeclaration("Reset", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -498,6 +556,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = ArrayReference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Value; Value.Name = "Value"; Value.Type = Operations->Element; Value.Type.MakeReadOnly(true); Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter NewNum; NewNum.Name = "NewNum"; NewNum.Type = Definitions.Primitive(ttInt);
 	asSDefinitionParameter InsertionOffset = Offset; InsertionOffset.DefaultArgument = "0";
 	const asSDefinitionParameter InsertionParameters[] = {Value, InsertionOffset};
 	asSDefinitionParameter Descending; Descending.Name = "bDescendingOrder"; Descending.Type = Definitions.Primitive(ttBool); Descending.DefaultArgument = "false";
@@ -523,6 +582,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Sort", EKind::Method, Void, MakeArrayView(&Descending, 1), false, &Sort)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reserve", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reserve)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "SetNum", EKind::Method, Void, MakeArrayView(&NewNum, 1), false, &SetNum)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Reset", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Reset)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)

@@ -926,6 +926,19 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			|| Operator == asEBinaryOperator::LessEqual || Operator == asEBinaryOperator::GreaterEqual;
 		if (bAssignment && (Left->GetValueCategory() != asEValueCategory::LValue || Left->IsReadOnly()))
 			return ActOnRecoveryExpression(Range, TEXT("assignment-requires-modifiable-lvalue"));
+		// Use the existing member-call resolver and lowering for overloaded
+		// addition; argument conversions, const access and ownership stay shared.
+		const TCHAR* Overload = Operator == asEBinaryOperator::Add ? TEXT("opAdd")
+			: Operator == asEBinaryOperator::AddAssign ? TEXT("opAddAssign") : nullptr;
+		if (Overload)
+		{
+			asSParsedCallArgument Argument; Argument.Value = Right;
+			TArray<asCDecl*> Members;
+			LookupMembers(ResolveRecord(LeftType), Overload, Members);
+			if (!Members.IsEmpty()) return ActOnMemberCall(Left, Overload, {Argument}, OperatorRange, Range);
+			const asSParsedCallArgument Arguments[] = {Argument};
+			if (asCExpr* Call = TryActOnExternalMemberCall(Left, Overload, MakeArrayView(Arguments), Range, OperatorRange)) return Call;
+		}
 		asCType* ResultType = LeftType;
 		if (Operator == asEBinaryOperator::Assign)
 		{

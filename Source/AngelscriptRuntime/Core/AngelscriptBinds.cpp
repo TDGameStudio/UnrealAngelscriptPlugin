@@ -1941,7 +1941,11 @@ namespace
 		{
 			Out = Graph.Primitive(ttBool);
 		}
-		else if (Token == "float" || Token == "float32")
+		else if (Token == "float32")
+		{
+			Out = Graph.Primitive(ttFloat32);
+		}
+		else if (Token == "float")
 		{
 			Out = Graph.Primitive(ttFloat);
 		}

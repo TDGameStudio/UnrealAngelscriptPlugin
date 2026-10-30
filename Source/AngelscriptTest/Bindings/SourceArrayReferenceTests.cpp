@@ -9,6 +9,51 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
+    struct FArrayElementState
+    {
+        int32 Defaults=0, Copies=0, Destroyed=0, Live=0, FailAt=0;
+        TFunction<FString()> BeforeDefault;
+    };
+    struct FArrayTrackedValue { int32 Value=0; FArrayElementState* State=nullptr; ~FArrayTrackedValue() {} };
+    thread_local FArrayElementState* ActiveArrayElementState=nullptr;
+    void ConstructArrayTracked(FArrayTrackedValue* Address)
+    {
+        auto* State=ActiveArrayElementState; check(State); ++State->Defaults;
+        if(State->BeforeDefault)
+        {
+            const FString Error=State->BeforeDefault();
+            if(!Error.IsEmpty()) { asGetActiveContext()->SetException(TCHAR_TO_UTF8(*Error)); return; }
+        }
+        if(State->FailAt==State->Defaults) { asGetActiveContext()->SetException("injected array element constructor failure"); return; }
+        new(Address) FArrayTrackedValue{0,State}; ++State->Live;
+    }
+    void CopyArrayTracked(FArrayTrackedValue* Address,const FArrayTrackedValue& Other)
+    { new(Address) FArrayTrackedValue{Other.Value,Other.State}; ++Other.State->Copies; ++Other.State->Live; }
+    void DestroyArrayTracked(FArrayTrackedValue& Value)
+    { ++Value.State->Destroyed; --Value.State->Live; Value.~FArrayTrackedValue(); }
+    void BindArrayTrackedType(FAngelscriptBinds& Binds)
+    { Binds.ValueClassForTarget<FArrayTrackedValue>("FArrayTrackedValue",FBindFlags()); }
+    void BindArrayTrackedMethods(FAngelscriptBinds& Binds)
+    {
+        auto Type=Binds.ExistingClassForTarget("FArrayTrackedValue");
+        Type.Constructor("void f()",&ConstructArrayTracked);
+        Type.Constructor("void f(const FArrayTrackedValue& Other)",&CopyArrayTracked);
+        Type.Destructor("void f()",&DestroyArrayTracked);
+        Type.Property("int Value",&FArrayTrackedValue::Value);
+    }
+    TArray<FAngelscriptBindRecord> ArrayTrackedRecords()
+    {
+        TArray<FAngelscriptBindRecord> Records;
+        for(const bool Methods : {false,true})
+        {
+            FAngelscriptBindRecord Record; Record.OwnerModule=TEXT("AngelscriptTest");
+            Record.BindName=Methods ? FName(TEXT("ArrayTracked.Methods")) : FName(TEXT("ArrayTracked.Type"));
+            Record.Phase=Methods ? EAngelscriptBindPhase::ExplicitBindings : EAngelscriptBindPhase::TypeDeclarations;
+            Record.Callback=Methods ? &BindArrayTrackedMethods : &BindArrayTrackedType;
+            Record.SourceFile="SourceArrayReferenceTests.cpp"; Record.SourceLine=__LINE__; Records.Add(Record);
+        }
+        return Records;
+    }
     struct FSourceArrayReferenceFixture
     {
         UE::Angelscript::Private::FAngelscriptBindCollection Collection;
@@ -23,7 +68,7 @@ namespace
         FString Error;
         ~FSourceArrayReferenceFixture() { Shutdown(); if (Snapshot) Snapshot->Release(); }
         void Shutdown() { if (Engine.Ptr) { Engine.Ptr->ShutDownAndRelease(); Engine.Ptr = nullptr; } }
-        bool Start(const FString& Source)
+        bool Start(const FString& Source,TConstArrayView<FAngelscriptBindRecord> AdditionalRecords={})
         {
             for (const FName Name : {FName(TEXT("TArray.Declaration")), FName(TEXT("TArray.MethodSurface"))})
             {
@@ -32,6 +77,7 @@ namespace
                     if (Record.BindName == Name) { if (!Collection.Append(Record, Error)) return false; Found = true; break; }
                 if (!Found) { Error = TEXT("Missing production array binding"); return false; }
             }
+            for(const auto& Record : AdditionalRecords) if(!Collection.Append(Record,Error)) return false;
             if (!Collection.Finalize(Error) || !Collection.ExecuteToHost(Error)) return false;
             Host = Collection.RetainHostGraph();
             auto Types = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Host->GetIdentityContext());
@@ -474,6 +520,93 @@ void Clear() { Values.Empty(); }
         ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(), *ReadAfter)); ASSERT_THAT(AreEqual(3123, After));
         const FString Cleared = Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(), *Cleared));
         Fixture.Collect(); ASSERT_THAT(AreEqual(3, *Fixture.Count)); Fixture.Shutdown(); ASSERT_THAT(AreEqual(3, *Fixture.Count));
+    }
+
+    TEST_METHOD(ResizeAndResetReleaseOnlyRemovedCountedReferences)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { int Id; Node(int Value) { Id = Value; } ~Node() { Destroyed += 1; } }
+TArray<Node@> Values;
+void Build() { Node@ Shared = Node(2); Values.Add(Node(1)); Values.Add(Shared); Values.Add(Shared); Values.Add(Node(3)); }
+void Grow() { Values.SetNum(7); }
+int CheckGrowth() { if (Values[4] != nullptr || Values[5] != nullptr || Values[6] != nullptr) return -1; if (Values[1] != Values[2]) return -2; return Values[0].Id * 100 + Values[1].Id * 10 + Values[3].Id; }
+void ShrinkDuplicate() { Values.SetNum(2); }
+int Read() { return Values.Num() * 100 + Values[0].Id * 10 + Values[1].Id; }
+void Invalid() { Values.SetNum(-1); }
+void Reset() { Values.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        const auto Call = [&](const char* Name) { const FString Error = Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.IsEmpty(), *Error)); };
+        const auto Read = [&](const char* Name, int32 Expected) { int32 Value=-1; const FString Error=Fixture.Call(Name,&Value); ASSERT_THAT(IsTrue(Error.IsEmpty(),*Error)); ASSERT_THAT(AreEqual(Expected,Value)); };
+        Call("Build"); Call("Grow"); Read("CheckGrowth",123); Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        Call("ShrinkDuplicate"); Read("Read",212); Fixture.Collect(); ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        const FString Invalid=Fixture.Call("Invalid"); ASSERT_THAT(IsTrue(Invalid.Contains(TEXT("negative")),*Invalid)); Read("Read",212);
+        Call("Reset"); Fixture.Collect(); ASSERT_THAT(AreEqual(3,*Fixture.Count)); Fixture.Shutdown(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+    }
+
+    TEST_METHOD(ResizeAndResetDuringComparisonPreserveTheOriginalArray)
+    {
+        for (const TCHAR* Operation : {TEXT("Values.SetNum(20)"), TEXT("Values.Reset()")})
+        {
+            FSourceArrayReferenceFixture Fixture;
+            const FString Source=FString::Printf(TEXT(R"AS(
+int Destroyed; bool Mutate=true;
+class Node { int Id; Node(int Value) { Id=Value; } ~Node() { Destroyed+=1; } int opCmp(const Node@ Other) const { if (Mutate) { %s; } return Id-Other.Id; } }
+TArray<Node@> Values;
+void Build() { Values.Add(Node(3)); Values.Add(Node(1)); Values.Add(Node(2)); }
+void Sort() { Values.Sort(); }
+int Read() { return Values.Num()*1000+Values[0].Id*100+Values[1].Id*10+Values[2].Id; }
+void Recover() { Mutate=false; Values.Sort(); }
+void Clear() { Values.Empty(); }
+)AS"),Operation);
+            const bool Started=Fixture.Start(Source); ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+            const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+            const FString Error=Fixture.Call("Sort"); ASSERT_THAT(IsTrue(Error.Contains(TEXT("while sorting")),*Error));
+            int32 Before=-1; const FString ReadBefore=Fixture.Call("Read",&Before); ASSERT_THAT(IsTrue(ReadBefore.IsEmpty(),*ReadBefore)); ASSERT_THAT(AreEqual(3312,Before));
+            Fixture.Collect(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+            const FString Recovered=Fixture.Call("Recover"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered));
+            int32 After=-1; const FString ReadAfter=Fixture.Call("Read",&After); ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(),*ReadAfter)); ASSERT_THAT(AreEqual(3123,After));
+            const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared)); Fixture.Collect(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+        }
+    }
+
+    TEST_METHOD(ResizeConstructsNativeValuesTransactionallyAndRejectsConstructorReentry)
+    {
+        FArrayElementState State; TGuardValue<FArrayElementState*> Active(ActiveArrayElementState,&State);
+        FSourceArrayReferenceFixture Fixture; const auto Records=ArrayTrackedRecords();
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<FArrayTrackedValue> Values;
+void Build() { FArrayTrackedValue First; First.Value=7; Values.Add(First); FArrayTrackedValue Second; Second.Value=9; Values.Add(Second); }
+void Grow() { Values.SetNum(5); }
+int Read() { return Values.Num()*100+Values[0].Value*10+Values[1].Value; }
+int CheckDefaults() { return Values[2].Value+Values[3].Value+Values[4].Value; }
+void Reenter() { Values.Reset(); }
+void Shrink() { Values.SetNum(1); }
+void Clear() { Values.Reset(); }
+)AS"),Records);
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built)); ASSERT_THAT(AreEqual(2,State.Live));
+        const auto* Global=Fixture.Engine.Ptr->FindGlobalProperty("","Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage=nullptr; const auto Lease=Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(),Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage)); auto& Values=*static_cast<FScriptArray*>(Storage);
+        const void* Data=Values.GetData(); const int32 Capacity=Values.Max(), Copies=State.Copies, Destroyed=State.Destroyed;
+        State.FailAt=State.Defaults+2; const FString Failed=Fixture.Call("Grow");
+        ASSERT_THAT(IsTrue(Failed.Contains(TEXT("injected array element")),*Failed));
+        ASSERT_THAT(AreEqual(2,State.Live)); ASSERT_THAT(AreEqual(Destroyed+1,State.Destroyed)); ASSERT_THAT(AreEqual(Copies,State.Copies));
+        ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Capacity,Values.Max()));
+        int32 Before=-1; const FString ReadBefore=Fixture.Call("Read",&Before); ASSERT_THAT(IsTrue(ReadBefore.IsEmpty(),*ReadBefore)); ASSERT_THAT(AreEqual(279,Before));
+        State.FailAt=0; State.BeforeDefault=[&Fixture] { return Fixture.Call("Reenter"); };
+        const FString Reentered=Fixture.Call("Grow"); ASSERT_THAT(IsTrue(Reentered.Contains(TEXT("lifetime")),*Reentered));
+        ASSERT_THAT(AreEqual(2,State.Live)); ASSERT_THAT(IsTrue(Data==Values.GetData())); ASSERT_THAT(AreEqual(Copies,State.Copies));
+        State.BeforeDefault=nullptr; const FString Grown=Fixture.Call("Grow"); ASSERT_THAT(IsTrue(Grown.IsEmpty(),*Grown));
+        ASSERT_THAT(AreEqual(5,State.Live)); ASSERT_THAT(AreEqual(Copies,State.Copies));
+        int32 After=-1; const FString ReadAfter=Fixture.Call("Read",&After); ASSERT_THAT(IsTrue(ReadAfter.IsEmpty(),*ReadAfter)); ASSERT_THAT(AreEqual(579,After));
+        int32 Defaults=-1; const FString ReadDefaults=Fixture.Call("CheckDefaults",&Defaults); ASSERT_THAT(IsTrue(ReadDefaults.IsEmpty(),*ReadDefaults)); ASSERT_THAT(AreEqual(0,Defaults));
+        const FString Shrunk=Fixture.Call("Shrink"); ASSERT_THAT(IsTrue(Shrunk.IsEmpty(),*Shrunk)); ASSERT_THAT(AreEqual(1,State.Live));
+        const FString Cleared=Fixture.Call("Clear"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared)); ASSERT_THAT(AreEqual(0,State.Live));
+        Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,State.Live));
     }
 
 };

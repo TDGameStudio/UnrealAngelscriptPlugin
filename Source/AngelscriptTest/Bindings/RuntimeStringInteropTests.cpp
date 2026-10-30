@@ -300,5 +300,41 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 	TEST_METHOD(NativeReferenceReturnRemainsAReceiver) { VerifyNativeStringReferenceReturn(false); }
 	TEST_METHOD(NativeReferenceReturnRemainsAReferenceArgument) { VerifyNativeStringReferenceReturn(true); }
 
+    TEST_METHOD(PrimitiveConcatenationUsesExactScalarFormattingAndOwnedResults)
+    {
+        FRuntimeStringFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimePrimitiveStringConversion
+{
+    UFUNCTION() FString Convert_int8(int8 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_int16(int16 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_int32(int32 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_int64(int64 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_uint8(uint8 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_uint16(uint16 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_uint32(uint32 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_uint64(uint64 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_float32(float32 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_float64(float64 Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+    UFUNCTION() FString Convert_bool(bool Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimePrimitiveStringConversion")); ASSERT_THAT(IsNotNull(Class));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_int8")); ASSERT_THAT(IsNotNull(Function)); struct FInput { int8 Value; FString ReturnValue; } Input{-128, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=-128-128-128")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_int16")); ASSERT_THAT(IsNotNull(Function)); struct FInput { int16 Value; FString ReturnValue; } Input{-32768, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=-32768-32768-32768")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_int32")); ASSERT_THAT(IsNotNull(Function)); struct FInput { int32 Value; FString ReturnValue; } Input{MIN_int32, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=-2147483648-2147483648-2147483648")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_int64")); ASSERT_THAT(IsNotNull(Function)); struct FInput { int64 Value; FString ReturnValue; } Input{MIN_int64, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=-9223372036854775808-9223372036854775808-9223372036854775808")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_uint8")); ASSERT_THAT(IsNotNull(Function)); struct FInput { uint8 Value; FString ReturnValue; } Input{255, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=255255255")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_uint16")); ASSERT_THAT(IsNotNull(Function)); struct FInput { uint16 Value; FString ReturnValue; } Input{65535, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=655356553565535")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_uint32")); ASSERT_THAT(IsNotNull(Function)); struct FInput { uint32 Value; FString ReturnValue; } Input{MAX_uint32, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=429496729542949672954294967295")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_uint64")); ASSERT_THAT(IsNotNull(Function)); struct FInput { uint64 Value; FString ReturnValue; } Input{MAX_uint64, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=184467440737095516151844674407370955161518446744073709551615")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_float32")); ASSERT_THAT(IsNotNull(Function)); struct FInput { float Value; FString ReturnValue; } Input{1.25f, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=1.251.251.25")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_float64")); ASSERT_THAT(IsNotNull(Function)); struct FInput { double Value; FString ReturnValue; } Input{-2.5, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=-2.5-2.5-2.5")),Input.ReturnValue)); }
+        { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_bool")); ASSERT_THAT(IsNotNull(Function)); struct FInput { bool Value; FString ReturnValue; } Input{true, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=truetruetrue")),Input.ReturnValue)); }
+    }
+
 };
 #endif

@@ -86,6 +86,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			"void Log(const FString& Text)",
 			&FAngelscriptLoggingBinds::Log)
 			.CompileOutIfNoLog();
+		FAngelscriptBoundFunction PrintFunction =
+			Binds.BindGlobalFunctionForTarget(
+			"void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
+			&AngelscriptStaticJITNativeCallables::Print)
+			.CompileOutIfNoLog()
+			.WorldContext();
 		if (Binds.IsHostTarget()) return;
 		Binds.BindGlobalFunctionForTarget(
 			"void LogInfo(const FString& Text)",
@@ -168,12 +174,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
 
-		FAngelscriptBoundFunction PrintFunction =
-			Binds.BindGlobalFunctionForTarget(
-			"void Print(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&AngelscriptStaticJITNativeCallables::Print)
-			.CompileOutIfNoLog()
-			.WorldContext();
 #if AS_CAN_GENERATE_JIT
 		FAngelscriptStaticJITNativeCallDescriptor PrintDescriptor;
 		PrintDescriptor.Linkage =

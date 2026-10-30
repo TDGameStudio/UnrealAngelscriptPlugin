@@ -135,7 +135,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Binds.ValueClassForTarget<FLinearColor>("FLinearColor", Flags);
@@ -146,7 +145,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FLinearColorType>());
 		FToStringHelper::Register(Binds, TEXT("FLinearColor"), &FAngelscriptFLinearColorBinds::AppendToString);
 	});
@@ -156,7 +154,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FLinearColor_ = Binds.ExistingClassForTarget("FLinearColor");
 
 		FLinearColor_.Constructor("void f()", &FAngelscriptFLinearColorBinds::ConstructDefault)
@@ -186,6 +183,24 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 			"FLinearColor& opAssign(const FLinearColor& Other)",
 			&FAngelscriptFLinearColorBinds::Assign)
 			.NativeAssignment("FLinearColor", true);
+
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FLinearColor");
+			Binds.BindGlobalVariableForTarget("const FLinearColor White", &FLinearColor::White);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Gray", &FLinearColor::Gray);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Black", &FLinearColor::Black);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Transparent", &FLinearColor::Transparent);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Red", &FLinearColor::Red);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Green", &FLinearColor::Green);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Blue", &FLinearColor::Blue);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Yellow", &FLinearColor::Yellow);
+			Binds.BindGlobalVariableForTarget("const FLinearColor LucBlue", &LucBlue);
+			Binds.BindGlobalVariableForTarget("const FLinearColor DPink", &DPink);
+			Binds.BindGlobalVariableForTarget("const FLinearColor Teal", &Teal);
+
+			Binds.BindGlobalVariableForTarget("const FLinearColor Purple", &Purple);
+		}
+		if (Binds.IsHostTarget()) return;
 
 		FLinearColor_.Method("FLinearColor opAdd(const FLinearColor& ColorB) const",
 			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator+, (const FLinearColor&) const));
@@ -241,19 +256,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 				"FLinearColor MakeFromHex(uint32 HexColor, bool bSRGB = true) no_discard",
 				&FAngelscriptFLinearColorBinds::MakeFromHex);
 
-			Binds.BindGlobalVariableForTarget("FLinearColor White", &FLinearColor::White);
-			Binds.BindGlobalVariableForTarget("FLinearColor Gray", &FLinearColor::Gray);
-			Binds.BindGlobalVariableForTarget("FLinearColor Black", &FLinearColor::Black);
-			Binds.BindGlobalVariableForTarget("FLinearColor Transparent", &FLinearColor::Transparent);
-			Binds.BindGlobalVariableForTarget("FLinearColor Red", &FLinearColor::Red);
-			Binds.BindGlobalVariableForTarget("FLinearColor Green", &FLinearColor::Green);
-			Binds.BindGlobalVariableForTarget("FLinearColor Blue", &FLinearColor::Blue);
-			Binds.BindGlobalVariableForTarget("FLinearColor Yellow", &FLinearColor::Yellow);
-			Binds.BindGlobalVariableForTarget("FLinearColor LucBlue", &LucBlue);
-			Binds.BindGlobalVariableForTarget("FLinearColor DPink", &DPink);
-			Binds.BindGlobalVariableForTarget("FLinearColor Teal", &Teal);
 
-			Binds.BindGlobalVariableForTarget("FLinearColor Purple", &Purple);
 		}
 
 		FLinearColor_.Constructor(

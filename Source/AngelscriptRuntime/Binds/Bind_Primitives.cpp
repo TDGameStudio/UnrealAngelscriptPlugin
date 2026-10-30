@@ -200,57 +200,57 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes_ToStringContribution(
 		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("int8"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%d"), *(int8*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<int8*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("int16"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%d"), *(int16*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<int16*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("int32"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%d"), *(int32*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<int32*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("int64"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%lld"), *(int64*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<int64*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("uint8"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%u"), *(uint8*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<uint8*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("uint16"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%u"), *(uint16*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<uint16*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("uint32"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%u"), *(uint32*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<uint32*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("uint64"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::Printf(TEXT("%llu"), *(uint64*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<uint64*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("float32"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::SanitizeFloat(*(float*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<float*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("float64"), [](void* Ptr, FString& Str)
 		{
-			Str += FString::SanitizeFloat(*(double*)Ptr);
+			FToStringHelper::AppendPrimitive(*static_cast<double*>(Ptr), Str);
 		});
 
 		FToStringHelper::Register(Binds, TEXT("bool"), [](void* Ptr, FString& Str)
 		{
-			Str += *(bool*)Ptr ? TEXT("true") : TEXT("false");
+			FToStringHelper::AppendPrimitive(*static_cast<bool*>(Ptr), Str);
 		});
 	});
 

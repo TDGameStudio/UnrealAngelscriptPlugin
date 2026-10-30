@@ -478,5 +478,39 @@ class URuntimeInterfaceArrayReserve
         ASSERT_THAT(IsFalse(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
     }
 
+    TEST_METHOD(ResizeDefaultsInterfacePairsAndReleasesRemovedGcRoots)
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceArrayResize
+{
+    UPROPERTY() TArray<URuntimeQueryInterface> Items;
+    UFUNCTION() void Resize(int Count) { Items.SetNum(Count); }
+    UFUNCTION() void Reset() { Items.Reset(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        UClass* Class=Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceArrayResize")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Items")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Resize=Class->FindFunctionByName(TEXT("Resize")); UFunction* Reset=Class->FindFunctionByName(TEXT("Reset"));
+        ASSERT_THAT(IsNotNull(Resize)); ASSERT_THAT(IsNotNull(Reset));
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(),Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>()), Second(NewObject<URuntimeNativeQueryObject>());
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()),WeakSecond(Second.Get());
+        auto& Values=*Property->ContainerPtrToValuePtr<TArray<TScriptInterface<IRuntimeQueryInterface>>>(Holder.Get());
+        Values={MakeRuntimeQueryInterface(First.Get()),MakeRuntimeQueryInterface(Second.Get()),MakeRuntimeQueryInterface(First.Get())};
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Reset,nullptr); };
+        struct FCount { int32 Value; } Input{6}; Holder->ProcessEvent(Resize,&Input);
+        ASSERT_THAT(AreEqual(6,Values.Num()));
+        for(int32 Index=3;Index<6;++Index) { ASSERT_THAT(IsNull(Values[Index].GetObject())); ASSERT_THAT(IsNull(Values[Index].GetInterface())); }
+        First.Reset(); Second.Reset(); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsTrue(WeakFirst.IsValid())); ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+        Input.Value=1; Holder->ProcessEvent(Resize,&Input); CollectGarbage(RF_NoFlags,true);
+        ASSERT_THAT(IsTrue(WeakFirst.IsValid())); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+        ASSERT_THAT(AreEqual(WeakFirst.Get(),Values[0].GetObject()));
+        ASSERT_THAT(AreEqual(WeakFirst->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()),static_cast<void*>(Values[0].GetInterface())));
+        const int32 Capacity=Values.Max(); Holder->ProcessEvent(Reset,nullptr); CollectGarbage(RF_NoFlags,true);
+        ASSERT_THAT(AreEqual(0,Values.Num())); ASSERT_THAT(AreEqual(Capacity,Values.Max())); ASSERT_THAT(IsFalse(WeakFirst.IsValid()));
+    }
+
 };
 #endif

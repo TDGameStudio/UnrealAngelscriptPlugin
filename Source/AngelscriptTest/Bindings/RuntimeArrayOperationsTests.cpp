@@ -336,5 +336,69 @@ class URuntimeStringArrayReserve
         ASSERT_THAT(AreEqual(FString(TEXT("append-after-reserve")), Detached[2]));
     }
 
+    TEST_METHOD(ResizeZeroInitializesScalarsAndResetRetainsOrGrowsCapacity)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeIntArrayResize
+{
+    UPROPERTY() TArray<int> Values;
+    UFUNCTION() void Resize(int Count) { Values.SetNum(Count); }
+    UFUNCTION() void Reset(int Capacity) { Values.Reset(Capacity); }
+    UFUNCTION() void Defaults() { Values.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayResize")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<int32>>(Object.Get()); Values = {7, 9};
+        UFunction* Resize = Class->FindFunctionByName(TEXT("Resize")); UFunction* Reset = Class->FindFunctionByName(TEXT("Reset"));
+        UFunction* Defaults = Class->FindFunctionByName(TEXT("Defaults"));
+        ASSERT_THAT(IsNotNull(Resize)); ASSERT_THAT(IsNotNull(Reset)); ASSERT_THAT(IsNotNull(Defaults));
+        struct FCount { int32 Value; } Input{6}; Object->ProcessEvent(Resize, &Input);
+        ASSERT_THAT(AreEqual(6, Values.Num())); ASSERT_THAT(AreEqual(7, Values[0])); ASSERT_THAT(AreEqual(9, Values[1]));
+        for (int32 Index = 2; Index < Values.Num(); ++Index) ASSERT_THAT(AreEqual(0, Values[Index]));
+        Input.Value = 1; Object->ProcessEvent(Resize, &Input); ASSERT_THAT(AreEqual(1, Values.Num())); ASSERT_THAT(AreEqual(7, Values[0]));
+        const int32 Capacity = Values.Max(); const void* Data = Values.GetData(); Object->ProcessEvent(Defaults, nullptr);
+        ASSERT_THAT(AreEqual(0, Values.Num())); ASSERT_THAT(AreEqual(Capacity, Values.Max())); ASSERT_THAT(IsTrue(Data == Values.GetData()));
+        Values.Add(41); Input.Value = Values.Max() + 128; Object->ProcessEvent(Reset, &Input);
+        ASSERT_THAT(AreEqual(0, Values.Num())); ASSERT_THAT(IsTrue(Values.Max() >= Input.Value));
+        const int32 GrownCapacity = Values.Max(); Input.Value = -1; Object->ProcessEvent(Reset, &Input);
+        ASSERT_THAT(AreEqual(0, Values.Num())); ASSERT_THAT(AreEqual(GrownCapacity, Values.Max()));
+    }
+
+    TEST_METHOD(ResizeConstructsNativeStringsAndPreservesTheirOwnedValues)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeStringArrayResize
+{
+    UPROPERTY() TArray<FString> Values;
+    UFUNCTION() void Resize(int Count) { Values.SetNum(Count); }
+    UFUNCTION() void Reset() { Values.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
+        UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayResize")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+        auto& Values = *Property->ContainerPtrToValuePtr<TArray<FString>>(Object.Get()); Values = {TEXT("long-owned-first-\u5C3E\u5DF4"), TEXT("second")};
+        UFunction* Resize = Class->FindFunctionByName(TEXT("Resize")); UFunction* Reset = Class->FindFunctionByName(TEXT("Reset"));
+        ASSERT_THAT(IsNotNull(Resize)); ASSERT_THAT(IsNotNull(Reset));
+        struct FCount { int32 Value; } Input{5}; Object->ProcessEvent(Resize, &Input);
+        ASSERT_THAT(AreEqual(5, Values.Num())); ASSERT_THAT(AreEqual(FString(TEXT("long-owned-first-\u5C3E\u5DF4")), Values[0]));
+        ASSERT_THAT(AreEqual(FString(TEXT("second")), Values[1]));
+        for (int32 Index = 2; Index < Values.Num(); ++Index) ASSERT_THAT(IsTrue(Values[Index].IsEmpty()));
+        Values[4] = TEXT("native-write-after-default-construction"); Input.Value = 1; Object->ProcessEvent(Resize, &Input);
+        ASSERT_THAT(AreEqual(1, Values.Num())); ASSERT_THAT(AreEqual(FString(TEXT("long-owned-first-\u5C3E\u5DF4")), Values[0]));
+        const TArray<FString> Detached = Values; const int32 Capacity = Values.Max(); Object->ProcessEvent(Reset, nullptr);
+        ASSERT_THAT(AreEqual(0, Values.Num())); ASSERT_THAT(AreEqual(Capacity, Values.Max()));
+        Object.Reset(); CollectGarbage(RF_NoFlags, true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(FString(TEXT("long-owned-first-\u5C3E\u5DF4")), Detached[0]));
+    }
+
 };
 #endif

@@ -1343,9 +1343,47 @@ FString FAngelscriptFStringBinds::ApplyFormatDouble(double Value, const FString&
 	return ApplyFormatFloatingPoint(Value, Specifier);
 }
 
+template<typename T>
+static FString AddPrimitiveString(const FString& String, const T& Value)
+{
+	FString Result = String;
+	FToStringHelper::AppendPrimitive(Value, Result);
+	return Result;
+}
+
+template<typename T>
+static FString& AppendPrimitiveString(FString& String, const T& Value)
+{
+	FToStringHelper::AppendPrimitive(Value, String);
+	return String;
+}
+
+template<typename T>
+static void BindPrimitiveStringConversion(FAngelscriptBinds& Binds, const TCHAR* TypeName)
+{
+	auto String = Binds.ExistingClassForTarget("FString");
+	String.Method(FString::Printf(TEXT("FString opAdd(const %s& Value) const"), TypeName), &AddPrimitiveString<T>);
+	String.Method(FString::Printf(TEXT("FString& opAddAssign(const %s& Value)"), TypeName), &AppendPrimitiveString<T>);
+	String.Method(FString::Printf(TEXT("FString& Append(const %s& Value) accept_temporary_this"), TypeName), &AppendPrimitiveString<T>);
+}
+
 static void BindFStringConversion(FAngelscriptBinds& Binds)
 {
-	if (Binds.IsHostTarget()) return;
+	if (Binds.IsHostTarget())
+	{
+		BindPrimitiveStringConversion<int8>(Binds, TEXT("int8"));
+		BindPrimitiveStringConversion<int16>(Binds, TEXT("int16"));
+		BindPrimitiveStringConversion<int32>(Binds, TEXT("int32"));
+		BindPrimitiveStringConversion<int64>(Binds, TEXT("int64"));
+		BindPrimitiveStringConversion<uint8>(Binds, TEXT("uint8"));
+		BindPrimitiveStringConversion<uint16>(Binds, TEXT("uint16"));
+		BindPrimitiveStringConversion<uint32>(Binds, TEXT("uint32"));
+		BindPrimitiveStringConversion<uint64>(Binds, TEXT("uint64"));
+		BindPrimitiveStringConversion<float>(Binds, TEXT("float32"));
+		BindPrimitiveStringConversion<double>(Binds, TEXT("float64"));
+		BindPrimitiveStringConversion<bool>(Binds, TEXT("bool"));
+		return;
+	}
 	auto FString_ = Binds.ExistingClassForTarget("FString");
 
 	// Cross-type conversions are materialized from ordered detached ToString effects.

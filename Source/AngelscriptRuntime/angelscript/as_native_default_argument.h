@@ -8,6 +8,7 @@
 #include "Containers/Set.h"
 #include "String/LexFromString.h"
 #include "Math/UnrealMathUtility.h"
+#include <charconv>
 
 BEGIN_AS_NAMESPACE
 
@@ -40,12 +41,25 @@ inline bool asResolveNativeDefaultArgument(const asCScriptFunction& Function, in
 		const auto Token = Type.GetTokenType();
 		if (Token == ttBool && (Spelling == TEXT("true") || Spelling == TEXT("false")))
 		{ Out.Bits = Spelling == TEXT("true") ? 1 : 0; return true; }
-		if (Token == ttFloat || Token == ttDouble)
+		if (Token == ttFloat32 || Token == ttFloat64 || Token == ttFloat || Token == ttDouble)
 		{
+			FString NumberSpelling = Spelling;
+			const bool FloatLiteral = NumberSpelling.EndsWith(TEXT("f"), ESearchCase::IgnoreCase);
+			if (FloatLiteral) NumberSpelling.LeftChopInline(1);
+			if (NumberSpelling.StartsWith(TEXT("+"))) NumberSpelling.RightChopInline(1);
+			const FTCHARToUTF8 Bytes(*NumberSpelling);
 			double Number = 0;
-			if (LexTryParseString(Number, *Spelling) && FMath::IsFinite(Number))
+			const auto Parsed = std::from_chars(Bytes.Get(), Bytes.Get() + Bytes.Length(), Number);
+			if (Parsed.ec == std::errc() && Parsed.ptr == Bytes.Get() + Bytes.Length() && FMath::IsFinite(Number))
 			{
-				if (Token == ttFloat) { const float Value = static_cast<float>(Number); if (!FMath::IsFinite(Value)) return false; uint32 Bits = 0; FMemory::Memcpy(&Bits, &Value, sizeof(Bits)); Out.Bits = Bits; }
+				// A float-suffixed literal rounds before conversion to a wider formal.
+				if (FloatLiteral) { Number = static_cast<float>(Number); if (!FMath::IsFinite(Number)) return false; }
+				if (Type.GetSizeInMemoryBytes() == static_cast<int32>(sizeof(float)))
+				{
+					const float Value = static_cast<float>(Number);
+					if (!FMath::IsFinite(Value)) return false;
+					uint32 Bits = 0; FMemory::Memcpy(&Bits, &Value, sizeof(Bits)); Out.Bits = Bits;
+				}
 				else FMemory::Memcpy(&Out.Bits, &Number, sizeof(Number));
 				return true;
 			}

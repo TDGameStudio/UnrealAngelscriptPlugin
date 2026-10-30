@@ -13,6 +13,12 @@ namespace
 	{
 		Call->SetReturnDWord(Call->GetArgDWord(0) + (Call->GetArgByte(1) ? 1000 : 0));
 	}
+	void ValidateNativeFloatingDefaults(asIScriptGeneric* Call)
+	{
+		const bool Valid=Call->GetArgFloat(0)==1.25f && Call->GetArgDouble(1)==-2.5
+			&& Call->GetArgDouble(2)==static_cast<double>(0.1f);
+		Call->SetReturnDWord(Valid ? 1 : 0);
+	}
 	void ConstructNativeNumber(asIScriptGeneric* Call) { new (Call->GetObject()) int32(static_cast<int32>(Call->GetArgDWord(0))); }
 	void ReadNativeNumber(asIScriptGeneric* Call) { Call->SetReturnDWord(*static_cast<const int32*>(Call->GetArgAddress(0))); }
 	struct FNativeDefaultsHost
@@ -41,6 +47,13 @@ namespace
 			auto* Read = Fixture.DefineFunction(TEXT("ReadNumber"), TEXT(""), asFUNC_SYSTEM, Fixture.Set->Primitive(ttInt), MakeArrayView(&Value, 1));
 			if (!Constructor || !Read) return false;
 			Constructor->traits.SetTrait(asTRAIT_IMPLICITCONSTRUCTOR, bImplicitConstructor); Number->hasImplicitConstructors = bImplicitConstructor;
+			asSDefinitionParameter FloatingParameters[3];
+			FloatingParameters[0].Name="Single"; FloatingParameters[0].Type=Fixture.Set->Primitive(ttFloat32); FloatingParameters[0].DefaultArgument="1.25f";
+			FloatingParameters[1].Name="Wide"; FloatingParameters[1].Type=Fixture.Set->Primitive(ttFloat64); FloatingParameters[1].DefaultArgument="-2.5";
+			FloatingParameters[2].Name="Rounded"; FloatingParameters[2].Type=Fixture.Set->Primitive(ttFloat64); FloatingParameters[2].DefaultArgument="0.1f";
+			auto* Floating=Fixture.DefineFunction(TEXT("ValidateFloatingDefaults"),TEXT(""),asFUNC_SYSTEM,
+				Fixture.Set->Primitive(ttInt),MakeArrayView(FloatingParameters));
+			if(!Floating || Fixture.Set->BindNativeFunction(*Floating,asFUNCTION(ValidateNativeFloatingDefaults),asCALL_GENERIC)!=asEDefinitionResult::Succeeded) return false;
 			if (!Alternate || Fixture.Set->BindNativeFunction(*Alternate, asFUNCTION(ReadNativeDefaults), asCALL_GENERIC) != asEDefinitionResult::Succeeded
 				|| !Function || Fixture.Set->BindNativeFunction(*Function, asFUNCTION(ReadNativeDefaults), asCALL_GENERIC) != asEDefinitionResult::Succeeded
 				|| Fixture.Set->BindNativeFunction(*Constructor, asFUNCTION(ConstructNativeNumber), asCALL_GENERIC) != asEDefinitionResult::Succeeded
@@ -88,6 +101,7 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeDefaults, "Angelscript.UnitTest.NativeEngine
 		ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
 		ASSERT_THAT(AreEqual(Expected, static_cast<int32>(Context->GetReturnDWord())));
 	}
+	TEST_METHOD(FloatingDefaultsKeepTheirWidthsAndLiteralPrecisionAcrossSerialization) { VerifyExecution(TEXT("int Run() { return ValidateFloatingDefaults(); }"),1,true); }
 	TEST_METHOD(NativeLiteralDefaultsExecute) { VerifyExecution(TEXT("int Run() { return ReadDefaults(); }"), 1017, false); }
 	TEST_METHOD(SerializedNativeDefaultsExecute) { VerifyExecution(TEXT("int Run() { return ReadDefaults(); }"), 1017, true); }
 	TEST_METHOD(NamedArgumentsKeepDefaultAndAuthoredPositionsDistinct) { VerifyExecution(TEXT("int Run() { return ReadDefaults(Enabled:false); }"), 17, true); }
