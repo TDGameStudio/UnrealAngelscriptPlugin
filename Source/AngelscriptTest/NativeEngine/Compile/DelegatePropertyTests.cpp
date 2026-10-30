@@ -1251,12 +1251,12 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			TEXT("    UPROPERTY()\n")
 			TEXT("    FName Label;\n")
 			TEXT("    UPROPERTY()\n")
-			TEXT("    FName LastLabel;\n")
+			TEXT("    FName LastLabel; UPROPERTY() FName LocalAfterMutation;\n")
 			TEXT("    UFUNCTION()\n")
 			TEXT("    void OnName(FName NewLabel)\n")
 			TEXT("    {\n")
-			TEXT("        LastLabel = NewLabel;\n")
-			TEXT("        NewLabel = FunctionName;\n")
+			TEXT("        FName Local = NewLabel; LastLabel = Local;\n")
+			TEXT("        Local = FunctionName; LocalAfterMutation = Local;\n")
 			TEXT("    }\n")
 			TEXT("    void BindAndFire()\n")
 			TEXT("    {\n")
@@ -1288,6 +1288,7 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			DelegatePropertyTests::ReadNameProperty(Owner, TEXT("LastLabel")) == FName(TEXT("Health")),
 			TEXT("LastLabel")));
 		ASSERT_THAT(IsTrue(DelegatePropertyTests::ReadNameProperty(Owner, TEXT("Label")) == FName(TEXT("Health")), TEXT("by-value name parameter must not mutate its caller")));
+        ASSERT_THAT(IsTrue(DelegatePropertyTests::ReadNameProperty(Owner, TEXT("LocalAfterMutation")) == FName(TEXT("OnName")), TEXT("the explicit local copy is independently writable")));
 	}
 
 	TEST_METHOD(ZeroParamFires)

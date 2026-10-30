@@ -731,7 +731,8 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 		break;
 	case asEBuilderStage::DeclarationsCollected:
 		State.Session = MakeUnique<asCCompilationSession>(State.Sources, State.Diagnostics, State.Options.StableScope,
-			State.Options.TypeContext.IsValid() ? State.Options.TypeContext.ToSharedRef() : MakeShared<asCTypeContext, ESPMode::ThreadSafe>());
+			State.Options.TypeContext.IsValid() ? State.Options.TypeContext.ToSharedRef() : MakeShared<asCTypeContext, ESPMode::ThreadSafe>(),
+            State.Options.ReadOnlyValueParameters);
 		{
 			const TArray<asCDefinitions*> External = State.CollectExternalSets(Success);
 			if (Success)

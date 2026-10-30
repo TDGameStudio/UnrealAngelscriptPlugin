@@ -292,6 +292,7 @@ BEGIN_AS_NAMESPACE
 		}
 
 		bool ValidateCallableSignature(
+            const asCASTContext& Context,
 			const asCFunctionType& Signature,
 			TConstArrayView<asCVarDecl*> Parameters)
 		{
@@ -313,7 +314,30 @@ BEGIN_AS_NAMESPACE
 				case asETypeReferenceDirection::InOut: ExpectedMode = asEParameterPassingMode::InOut; break;
 				default: break;
 				}
-				if (Signature.GetParameterPassingModes()[Index] != ExpectedMode) return false;
+
+                int32 BorrowMarkers=0;
+                for(const auto* Attr:Parameter->GetAttrs())
+                {
+                    const auto* Flag=dyn_cast<asCFlagAttr>(Attr);
+                    if(!Flag||Flag->GetName()!=TEXT("__readonly_value_parameter")) continue;
+                    const auto Type=Parameter->GetResolvedQualType();
+                    const auto& Syntax=Parameter->GetTypeSyntax();
+                    if(++BorrowMarkers!=1||Parameter->GetKind()!=asEDeclKind::ParmVar
+                        ||Syntax.Reference!=asETypeReferenceDirection::None||Syntax.bHandle
+                        ||!Type.IsReference()||!Type.IsConst()||Type.IsHandle()
+                        ||Flag->GetAllowedTargets()!=asEAttrTarget::Variable||!(Flag->GetSourceRange()==Syntax.Range)) return false;
+                    const asCType* Owner=Type.GetType();
+                    if(const auto* Generic=dyn_cast<asCGenericType>(Owner)) Owner=Generic->GetTemplateType();
+                    const auto* Nominal=dyn_cast<asCNominalType>(Owner);
+                    // Host value bindings retain Class nominal identities. Their storage
+                    // category is authenticated by the compiler before adding this marker.
+                    asSNominalTypeDescriptor Descriptor;
+                    if(!Nominal||Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(),Descriptor)!=asETypeIdentityStatus::Succeeded
+                        ||(Descriptor.Kind!=asETypeDeclKind::Class&&Descriptor.Kind!=asETypeDeclKind::Struct&&Descriptor.Kind!=asETypeDeclKind::Delegate
+                            &&Descriptor.Kind!=asETypeDeclKind::Event&&Descriptor.Kind!=asETypeDeclKind::CallableType)) return false;
+                    ExpectedMode=asEParameterPassingMode::In;
+                }
+                if (Signature.GetParameterPassingModes()[Index] != ExpectedMode) return false;
 			}
 			return true;
 		}
@@ -618,7 +642,7 @@ BEGIN_AS_NAMESPACE
 				}
 				if (!Function.GetResolvedReturnType()
 					|| Function.GetResolvedSignature()->GetReturnType().GetType() != Function.GetResolvedReturnType()
-					|| !ValidateCallableSignature(*Function.GetResolvedSignature(), Function.GetParameters()))
+					|| !ValidateCallableSignature(Context, *Function.GetResolvedSignature(), Function.GetParameters()))
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("function declaration and resolved callable signature disagree"));
@@ -690,7 +714,7 @@ BEGIN_AS_NAMESPACE
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("callable declaration requires resolved signature and authored return type"));
 				}
-				if (!ValidateCallableSignature(*Callable.GetResolvedSignature(), Callable.GetParameters()))
+				if (!ValidateCallableSignature(Context, *Callable.GetResolvedSignature(), Callable.GetParameters()))
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("callable declaration and resolved signature parameters disagree"));

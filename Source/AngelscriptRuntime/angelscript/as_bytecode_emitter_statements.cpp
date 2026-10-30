@@ -108,7 +108,7 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 	if (Frame.Function && Frame.Function->DoesReturnOnStack())
 	{
 		asCObjectType* Type = CastToObjectType(Frame.Function->returnType.GetTypeInfo());
-		if (!Type || !(Type->flags & asOBJ_VALUE) || (Type->flags & asOBJ_SCRIPT_OBJECT)) return false;
+		if (!Type || !(Type->flags & asOBJ_VALUE)) return false;
 		const int32 Destination = Frame.Function->objectType ? -AS_PTR_SIZE : 0;
 		if (!asEmitNativeValueCopy(Frame, Type, Destination, Local, true) || !asEmitDestroyFrom(Frame, 0, false, true)) return false;
 		asSByteCodeOperand Ret; Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = Frame.ParameterDwords;

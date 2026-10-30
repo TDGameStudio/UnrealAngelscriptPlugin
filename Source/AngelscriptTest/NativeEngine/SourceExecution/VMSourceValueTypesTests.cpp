@@ -85,12 +85,13 @@ namespace
 TEST_CLASS_WITH_FLAGS(VMSourceValueTypes,"Angelscript.UnitTest.NativeEngine.SourceExecution",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 {
-    void CheckSource(const FString& Source,int32 Expected,FValueFieldCounters& Counters,bool ExpectException=false,bool Tagged=false)
+    void CheckSource(const FString& Source,int32 Expected,FValueFieldCounters& Counters,bool ExpectException=false,bool Tagged=false,bool ReadOnlyParameters=false)
     {
         GValueFields=&Counters; ON_SCOPE_EXIT { GValueFields=nullptr; };
         FValueFieldHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));
         FSourceExecutionInput Input(Source,Host.Fixture.Context,Host.Graph.Get());
         Input.Options.TagSourceValueStorage=Tagged;
+        Input.Options.ReadOnlyValueParameters=ReadOnlyParameters;
         asCBuilder Builder(Input.Sources,Input.Options);
         const bool Built=Builder.RunThrough();
         ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(Builder)));
@@ -120,12 +121,18 @@ TEST_CLASS_WITH_FLAGS(VMSourceValueTypes,"Angelscript.UnitTest.NativeEngine.Sour
         auto* Context=Engine.Ptr->CreateContext(); ASSERT_THAT(IsNotNull(Context));
         ON_SCOPE_EXIT { Context->Release(); };
         ASSERT_THAT(AreEqual(0,Context->Prepare(Run)));
+        Payload->AddRef(); const int TypeReferencesBefore=Payload->Release();
         const int32 Status=Context->Execute();
         ASSERT_THAT(AreEqual(ExpectException?asEXECUTION_EXCEPTION:asEXECUTION_FINISHED,Status,
             Context->GetExceptionString()?UTF8_TO_TCHAR(Context->GetExceptionString()):TEXT("")));
         if(ExpectException) { ASSERT_THAT(IsTrue(FString(UTF8_TO_TCHAR(Context->GetExceptionString())).Contains(TEXT("copy-field-failed")))); }
         else { ASSERT_THAT(AreEqual(Expected,static_cast<int32>(Context->GetReturnDWord()))); }
         Context->Unprepare();
+        if(ReadOnlyParameters)
+        {
+            Payload->AddRef(); const int TypeReferencesAfter=Payload->Release();
+            ASSERT_THAT(AreEqual(TypeReferencesBefore,TypeReferencesAfter,TEXT("Returned values must balance their type cleanup leases.")));
+        }
         ASSERT_THAT(AreEqual(0,Counters.Alive,TEXT("Every completed native member must be destroyed, including copies made before a later field fails.")));
         ASSERT_THAT(AreEqual(Counters.Defaults+Counters.Copies,Counters.Destroyed));
     }
@@ -284,5 +291,41 @@ public:
         FValueFieldCounters Counters;
         CheckSource(TEXT("int Released; class Leaf { int Number=5; ~Leaf() { Released+=1; } } struct Payload { Leaf@ Held; } int Run() { int State; { Payload A; A.Held=Leaf(); { Payload B=A; A.Held=nullptr; State=B.Held.Number*100+Released*10; } State+=Released; } return State; }"),501,Counters);
     }
+    TEST_METHOD(ReturnedOwnedNativeFieldsCopyIndependentlyAndBalanceCleanupLeases)
+    {
+        FValueFieldCounters Counters;
+        CheckSource(TEXT(R"AS(
+struct Payload { OwnedField Item; }
+Payload Copy(Payload Value) { return Value; }
+int Run() { Payload Original; Original.Item.Set(9); Payload Result=Copy(Original); Original.Item.Set(3); return Result.Item.Read()*100+Original.Item.Read(); }
+)AS"),903,Counters,false,true,true);
+        ASSERT_THAT(IsTrue(Counters.Copies>=1));
+        ASSERT_THAT(AreEqual(1,Counters.Defaults));
+    }
+    TEST_METHOD(ReturnedValueHandleFieldsRetainTheirTargetUntilTheFinalCopyLeaves)
+    {
+        FValueFieldCounters Counters;
+        CheckSource(TEXT(R"AS(
+int Released;
+class Leaf { int Number=5; ~Leaf() { Released+=1; } }
+struct Payload { OwnedField Item; Leaf@ Held; }
+Payload Copy(Payload Value) { return Value; }
+int Run() { int State; { Payload Original; Original.Held=Leaf(); { Payload Result=Copy(Original); Original.Held=nullptr; State=Result.Held.Number*100+Released*10; } State+=Released; } return State; }
+)AS"),501,Counters,false,true,true);
+        ASSERT_THAT(IsTrue(Counters.Copies>=1));
+        ASSERT_THAT(AreEqual(1,Counters.Defaults));
+    }
+    TEST_METHOD(FailedReturnValueCopyDestroysCompletedMembersAndBalancesTypeLeases)
+    {
+        FValueFieldCounters Counters; Counters.FailCopy=2;
+        CheckSource(TEXT(R"AS(
+struct Payload { OwnedField First; OwnedField Second; }
+Payload Copy(Payload Value) { return Value; }
+int Run() { Payload Original; Payload Result=Copy(Original); return 1; }
+)AS"),0,Counters,true,true,true);
+        ASSERT_THAT(AreEqual(2,Counters.Defaults)); ASSERT_THAT(AreEqual(2,Counters.CopyAttempts));
+        ASSERT_THAT(AreEqual(1,Counters.Copies)); ASSERT_THAT(AreEqual(3,Counters.Destroyed));
+    }
+
 };
 #endif

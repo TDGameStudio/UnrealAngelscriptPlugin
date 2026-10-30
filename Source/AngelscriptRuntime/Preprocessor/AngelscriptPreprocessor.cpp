@@ -2511,9 +2511,13 @@ void FAngelscriptPreprocessor::GenerateBlueprintEventWrapper(FFile& File, FChunk
     for (int32 Index = 0; Index < ArgumentTypes.Num(); ++Index)
     {
         FString Type = ArgumentTypes[Index].TrimStartAndEnd();
-        if (!Type.RemoveFromStart(TEXT("const "))) continue;
+        const bool bExplicitConst = Type.RemoveFromStart(TEXT("const "));
         int32 Reference = INDEX_NONE;
-        if (Type.FindChar(TEXT('&'), Reference)) Type.LeftInline(Reference);
+        const bool bReference = Type.FindChar(TEXT('&'), Reference);
+        // Writable references retain their original writeback target. Value and
+        // const-reference inputs get private storage for the reflected call.
+        if (bReference && !bExplicitConst) continue;
+        if (bReference) Type.LeftInline(Reference);
         Type.TrimStartAndEndInline();
         CallArguments[Index] = FString::Printf(TEXT("__EventArgument%d"), Index);
         Code += FString::Printf(TEXT(" %s %s = %s;"), *Type, *CallArguments[Index], *ArgumentNames[Index]);

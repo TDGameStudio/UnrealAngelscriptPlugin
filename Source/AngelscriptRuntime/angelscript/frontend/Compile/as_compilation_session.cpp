@@ -2,11 +2,13 @@
 #include "frontend/Basic/as_function_modifiers.h"
 
 #include "frontend/AST/as_ast_cast.h"
+#include "frontend/AST/as_attr.h"
 #include "frontend/AST/as_ast_visitor.h"
 #include "frontend/AST/as_ast_verifier.h"
 #include "frontend/AST/as_type.h"
 #include "as_definitions.h"
 #include "as_typeinfo.h"
+#include "as_objecttype.h"
 
 #include "Templates/Function.h"
 #include "Containers/Set.h"
@@ -89,11 +91,12 @@ namespace
 	asCCompilationSession::asCCompilationSession(
 		asCSourceManager Sources,
 		asCDiagnosticsEngine& InDiagnostics, FString InStableScope,
-		TSharedRef<asCTypeContext, ESPMode::ThreadSafe> TypeContext)
+		TSharedRef<asCTypeContext, ESPMode::ThreadSafe> TypeContext, bool ReadOnlyValueParameters)
 		: Context(MoveTemp(Sources), MoveTemp(TypeContext))
 		, Diagnostics(InDiagnostics)
 		, Sema(Context, InDiagnostics, InStableScope)
 		, StableScope(MoveTemp(InStableScope))
+        , bReadOnlyValueParameters(ReadOnlyValueParameters)
 	{
 		Sema.SetReferenceTypeRelationLookup([this](const asSStableKey& From, const asSStableKey& To) { return GetReferenceTypeRelation(From, To); });
 		Sema.SetNativeTemplateInstanceEnsurer([this](const asCGenericType& Generic) { return EnsureNativeTemplateInstance(Generic); });
@@ -415,6 +418,30 @@ namespace
 			}
 		};
 
+
+        // Normalize embedder policy before any signature or function identity
+        // is interned. Authored syntax and source ranges remain unchanged.
+        const auto ApplyParameterPolicy = [&](asCQualType& Type, asEParameterPassingMode& Mode)
+        {
+            if(!bReadOnlyValueParameters||!Type.IsValid()||Type.IsReference()||Type.IsHandle()) return true;
+            bool Scalar=isa<asCBuiltinType>(Type.GetType()),Value=false;
+            const asCType* Owner=Type.GetType();
+            if(const auto* Generic=dyn_cast<asCGenericType>(Owner)) Owner=Generic->GetTemplateType();
+            if(const auto* Nominal=dyn_cast<asCNominalType>(Owner))
+            {
+                asSNominalTypeDescriptor Descriptor;
+                if(Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(),Descriptor)!=asETypeIdentityStatus::Succeeded) return false;
+                Scalar=Descriptor.Kind==asETypeDeclKind::Enum;
+                const auto* External=ExternalObjects.FindRef(Nominal->GetDeclarationIdentity());
+                // Callable types are reference types even when their physical storage is compact.
+                Value=(External&&(External->flags&asOBJ_VALUE))||Descriptor.Kind==asETypeDeclKind::Struct;
+            }
+            if(!Scalar&&!Value) return true;
+            auto Qualifiers=Type.GetQualifiers()|asETypeQualifiers::Const;
+            if(Value) { Qualifiers=Qualifiers|asETypeQualifiers::Reference; Mode=asEParameterPassingMode::In; }
+            return asCQualType::TryCreate(Type.GetType(),Qualifiers,Type);
+        };
+
 		// Non-type host coordinates use the same registry. Namespaces may reopen
 		// in another file; their coordinate is still the same lexical scope.
 		TFunction<bool(asCNamedDecl*)> InternCoordinate = [&](asCNamedDecl* Decl)
@@ -497,6 +524,10 @@ namespace
 					}
 					asSStableParameter Edge;
 					Edge.PassingMode = PassingMode(Parameter->GetTypeSyntax());
+                    bParameterValid = bParameterValid && ApplyParameterPolicy(Type,Edge.PassingMode);
+                    if(bParameterValid&&bReadOnlyValueParameters&&Type.IsReference()
+                        &&Parameter->GetTypeSyntax().Reference==asETypeReferenceDirection::None)
+                        Parameter->AddAttr(Context.Create<asCFlagAttr>(TEXT("__readonly_value_parameter"),Parameter->GetTypeSyntax().Range,asEAttrTarget::Variable));
 					bParameterValid = bParameterValid && Type.GetStableIdentity(Registry, Edge.Type) == asETypeIdentityStatus::Succeeded;
 					if (bParameterValid)
 					{

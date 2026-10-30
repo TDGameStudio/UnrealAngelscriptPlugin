@@ -34,6 +34,8 @@ class asCBuilderState;
 		asSNativeCallableLayouts NativeCallableLayouts;
         // Native interop may require recoverable type identity in inline values.
         bool TagSourceValueStorage=false;
+        // Embedders may borrow authored value parameters as const references and keep scalar parameters read-only.
+        bool ReadOnlyValueParameters=false;
 	};
 
 	// An immutable observation of a completed attempt, not another AST or an

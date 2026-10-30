@@ -214,7 +214,7 @@ TEST_CLASS_WITH_FLAGS(ArrayInterop, "Angelscript.UnitTest.Runtime",
 		FRuntimeArrayFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeArrayValueArgument\n{\n"
-			" int Change(TArray<int> Copy) { Copy.Add(99); return Copy.Num(); }\n"
+			" int Change(TArray<int> Input) { TArray<int> Copy=Input; Copy.Add(99); return Copy.Num(); }\n"
 			" UFUNCTION()\n int Invoke(const TArray<int>& Source) { return Change(Source); }\n}\n"))));
 		FAngelscriptRuntime Runtime;
 		Runtime.Start(Fixture.Request());
@@ -231,6 +231,27 @@ TEST_CLASS_WITH_FLAGS(ArrayInterop, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(AreEqual(17, Parameters.Source[0])); ASSERT_THAT(AreEqual(29, Parameters.Source[1]));
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
 	}
+
+
+    TEST_METHOD(ScriptByValueArrayParameterRejectsMutation)
+    {
+        FRuntimeArrayFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeArrayReadOnlyParameter { int Change(TArray<int> Input) { Input.Add(99); return Input.Num(); } }"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT(":unresolved-member-call:Add")),*Runtime.GetDiagnostic()));
+        ASSERT_THAT(AreEqual(0,Runtime.GetPublishedModuleCount())); ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+    }
+    TEST_METHOD(ScriptByValueNameParameterRejectsMutation)
+    {
+        FRuntimeArrayFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeNameReadOnlyParameter { void Change(FName Input, FName Other) { Input=Other; } }"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Stage 5")),*Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("body-analysis-failed")),*Runtime.GetDiagnostic()));
+        ASSERT_THAT(AreEqual(0,Runtime.GetPublishedModuleCount())); ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
+    }
 
 	TEST_METHOD(StringArrayElementsAndReturnedCopiesOwnTheirStorage)
 	{

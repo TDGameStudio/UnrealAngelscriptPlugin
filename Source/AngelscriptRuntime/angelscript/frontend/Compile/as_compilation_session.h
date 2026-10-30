@@ -26,7 +26,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 	public:
 		asCCompilationSession(asCSourceManager Sources, asCDiagnosticsEngine& Diagnostics, FString StableScope);
 		asCCompilationSession(asCSourceManager Sources, asCDiagnosticsEngine& Diagnostics,
-			FString StableScope, TSharedRef<asCTypeContext, ESPMode::ThreadSafe> TypeContext);
+			FString StableScope, TSharedRef<asCTypeContext, ESPMode::ThreadSafe> TypeContext,
+            bool ReadOnlyValueParameters = false);
 		bool CollectSource(asCPreprocessor& Preprocessor, const asSDirectiveProcessResult& Input, FString LogicalSourceKey);
 		bool AddExternalDefinitions(asCDefinitions* Set);
 		TArray<asCDefinitions*> GetExternalDefinitionDependencies() const;
@@ -90,6 +91,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		asCDiagnosticsEngine& Diagnostics;
 		asCSema Sema;
 		FString StableScope;
+        const bool bReadOnlyValueParameters;
 		TArray<asSDirectiveProcessResult> SourceInputs;
 		TArray<asCDeclarationFragment> Fragments;
 		TArray<asCBodyFragment> BodyFragments;

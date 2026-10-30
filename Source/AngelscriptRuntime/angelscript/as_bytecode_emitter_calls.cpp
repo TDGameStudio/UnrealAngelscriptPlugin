@@ -644,7 +644,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	int32 ReturnLocal = MAX_int32;
 	if (bReturnOnStack)
 	{
-		if (!ReturnType || SkipUnbound != 0 || (ReturnType->flags & asOBJ_SCRIPT_OBJECT)) return false;
+		if (!ReturnType || SkipUnbound != 0 || !(ReturnType->flags & asOBJ_VALUE)) return false;
 		ReturnLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
 		asUINT TypeSlot = 0;
 		if (!EmitLocal(Frame, asBC_PSF, ReturnLocal) || Frame.Builder->AddTypeRequirement(*ReturnType, TypeSlot) != asEByteCodeImageStatus::Succeeded) return false;

@@ -473,6 +473,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
 		Options.TypeContext = TypeContext;
         Options.TagSourceValueStorage=true;
+        Options.ReadOnlyValueParameters=true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
 		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
 		for (asCDefinitions* Set : AttachedScriptSets)
