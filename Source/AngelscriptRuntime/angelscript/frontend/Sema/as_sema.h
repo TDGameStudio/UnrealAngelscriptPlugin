@@ -108,7 +108,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ActOnBinary(asEBinaryOperator Operator, asCExpr* Left, asCExpr* Right, asCSourceRange OperatorRange, asCSourceRange Range);
 		asCExpr* ActOnConditional(asCExpr* Condition, asCExpr* TrueExpr, asCExpr* FalseExpr, asCSourceRange Range);
 		bool CheckCondition(asCExpr*& Condition);
-		bool IsBodyTypeName(const FString& Name) const { return BodyTypeLookup && BodyTypeLookup(Name) != nullptr; }
+		bool IsBodyTypeName(const asSTypeSyntax& Type) const { return ResolveBodyType(Type).IsValid(); }
 		asCIfStmt* ActOnIf(asCExpr* Condition, asCStmt* Then, asCStmt* Else, asCSourceRange Range);
 		asCForStmt* ActOnForStart(TArray<asCStmt*> Initializers, asCExpr* Condition,
 			TArray<asCExpr*> Increments, asCSourceRange HeaderRange);

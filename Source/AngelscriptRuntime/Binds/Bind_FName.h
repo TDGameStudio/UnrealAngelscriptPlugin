@@ -27,6 +27,9 @@ struct FAngelscriptFNameBinds
 	static bool IsEqual(const FName& Self, const FName& Other, bool bIgnoreCase, bool bCompareNumber);
 	static uint32 GetHash(const FName& Name);
 	static void AppendToString(void* Address, FString& OutString);
+	static void ConstructStringFromName(FString* Address, const FName& Value);
+	static FString SuffixName(const FString& String, const FName& Value);
+	static FString& SuffixNameAssign(FString& String, const FName& Value);
 	static FString PrefixName(FString& String, const FName& Value);
 	static FString& PrefixNameAssign(FString& String, const FName& Value);
 	static bool EqualsString(const FName& Name, const FString& String);

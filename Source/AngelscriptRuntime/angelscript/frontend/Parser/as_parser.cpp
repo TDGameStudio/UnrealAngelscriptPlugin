@@ -486,8 +486,7 @@ FString asCParser::Text(int32 Index) const
 		asSTypeSyntax TypeSyntax;
 		if (!ParseTypeSyntax(TypeEnd, Tokens.Num(), TypeSyntax) || !Tokens.IsValidIndex(TypeEnd)
 			|| Tokens[TypeEnd].Kind != asETokenKind::Identifier
-			|| (TypeSyntax.Reference != asETypeReferenceDirection::None && !Sema.IsBodyTypeName(
-				(TypeSyntax.bGlobal ? TEXT("::") : TEXT("")) + TypeSyntax.GetQualifiedName()))) return false;
+			|| (TypeSyntax.Reference != asETypeReferenceDirection::None && !Sema.IsBodyTypeName(TypeSyntax))) return false;
 		// The retained range-for preprocessor emits this contextual local modifier.
 		const bool bAutoConstRef = Text(TypeEnd) == TEXT("__auto_constref_type");
 		asCSourceRange ModifierRange;

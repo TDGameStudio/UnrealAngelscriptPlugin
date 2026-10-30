@@ -336,5 +336,49 @@ class URuntimePrimitiveStringConversion
         { UFunction* Function=Class->FindFunctionByName(TEXT("Convert_bool")); ASSERT_THAT(IsNotNull(Function)); struct FInput { bool Value; FString ReturnValue; } Input{true, {}}; Object->ProcessEvent(Function,&Input); ASSERT_THAT(AreEqual(FString(TEXT("v=truetruetrue")),Input.ReturnValue)); }
     }
 
+    TEST_METHOD(NameConversionsPreserveBothConcatenationDirectionsAndOwnedResults)
+    {
+        FRuntimeStringFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeNameStringConversions
+{
+    UPROPERTY() FName Name;
+    UPROPERTY() FString Text;
+    UFUNCTION() FString Format(const FString& Prefix,const FString& Suffix)
+    {
+        FString Forward=Prefix+Name; FString Reverse=Name+Suffix;
+        FString Assigned=Prefix; Assigned+=Name;
+        FString Appended=Prefix; Appended.Append(Name);
+        FString Constructed=FString(Name); FString Direct=Name.ToString();
+        Text=Forward+"|"+Reverse+"|"+Assigned+"|"+Appended+"|"+Constructed+"|"+Direct;
+        return Text;
+    }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeNameStringConversions")); ASSERT_THAT(IsNotNull(Class));
+        auto* Name=FindFProperty<FNameProperty>(Class,TEXT("Name")); auto* Text=FindFProperty<FStrProperty>(Class,TEXT("Text"));
+        UFunction* Format=Class->FindFunctionByName(TEXT("Format")); ASSERT_THAT(IsNotNull(Name)); ASSERT_THAT(IsNotNull(Text)); ASSERT_THAT(IsNotNull(Format));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class)); TWeakObjectPtr<UObject> Weak(Object.Get());
+        struct FParameters { FString Prefix; FString Suffix; FString ReturnValue; } Parameters{TEXT("prefix-\u5C3E-"),TEXT("-suffix-\u5DF4"),TEXT("replace")};
+        FString Expected;
+        const FName Numbered(*(FString(TEXT("OwnedCase_"))+Fixture.Id+TEXT("_7")));
+        for(const FName Value : {Numbered,FName(NAME_None)})
+        {
+            Name->SetPropertyValue_InContainer(Object.Get(),Value); const FString Label=Value.ToString();
+            Expected=Parameters.Prefix+Label+TEXT("|")+Label+Parameters.Suffix+TEXT("|")+Parameters.Prefix+Label
+                +TEXT("|")+Parameters.Prefix+Label+TEXT("|")+Label+TEXT("|")+Label;
+            for(int32 Index=0;Index<3;++Index)
+            {
+                Object->ProcessEvent(Format,&Parameters); ASSERT_THAT(AreEqual(Expected,Parameters.ReturnValue));
+                ASSERT_THAT(AreEqual(Expected,Text->GetPropertyValue_InContainer(Object.Get())));
+                ASSERT_THAT(AreEqual(Value,Name->GetPropertyValue_InContainer(Object.Get())));
+                ASSERT_THAT(AreEqual(FString(TEXT("prefix-\u5C3E-")),Parameters.Prefix)); ASSERT_THAT(AreEqual(FString(TEXT("-suffix-\u5DF4")),Parameters.Suffix));
+                Text->SetPropertyValue_InContainer(Object.Get(),TEXT("changed-owner")); ASSERT_THAT(AreEqual(Expected,Parameters.ReturnValue));
+            }
+        }
+        Object.Reset(); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(Weak.IsValid())); Runtime.Stop(); ASSERT_THAT(AreEqual(Expected,Parameters.ReturnValue));
+    }
+
 };
 #endif

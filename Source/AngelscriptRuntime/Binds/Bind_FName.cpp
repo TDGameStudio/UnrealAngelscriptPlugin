@@ -123,7 +123,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FName(
 
 		Binds.BindGlobalVariableForTarget("const FName NAME_None", &ScriptNameNone);
 
+
 		auto FString_ = Binds.ExistingClassForTarget("FString");
+		if (Binds.IsHostTarget())
+		{
+			// The new Host uses typed native callers; these paths do not borrow
+			// the legacy ToString registry or require an ambient Engine.
+			FName_.Method("int32 opCmp(const FName& Other) const", METHODPR_TRIVIAL(int32, FName, Compare, (const FName&) const));
+			FName_.Method("FString ToString() const", METHODPR_TRIVIAL(FString, FName, ToString, () const));
+			FString_.Constructor("void f(const FName& Value)", &FAngelscriptFNameBinds::ConstructStringFromName).NoDiscard();
+			FString_.Method("FString opAdd(const FName& Value) const", &FAngelscriptFNameBinds::SuffixName);
+			FString_.Method("FString& opAddAssign(const FName& Value)", &FAngelscriptFNameBinds::SuffixNameAssign);
+			FString_.Method("FString& Append(const FName& Value) accept_temporary_this", &FAngelscriptFNameBinds::SuffixNameAssign);
+		}
 		FString_.Method("FString opAdd_r(const FName& Value) const", &FAngelscriptFNameBinds::PrefixName);
 		FString_.Method("FString& opAddAssign_r(const FName& Value) const", &FAngelscriptFNameBinds::PrefixNameAssign);
 
@@ -169,6 +181,22 @@ uint32 FAngelscriptFNameBinds::GetHash(const FName& Name)
 void FAngelscriptFNameBinds::AppendToString(void* Address, FString& OutString)
 {
 	OutString += static_cast<FName*>(Address)->ToString();
+}
+
+void FAngelscriptFNameBinds::ConstructStringFromName(FString* Address, const FName& Value)
+{
+	new(Address) FString(Value.ToString());
+}
+
+FString FAngelscriptFNameBinds::SuffixName(const FString& String, const FName& Value)
+{
+	return String + Value.ToString();
+}
+
+FString& FAngelscriptFNameBinds::SuffixNameAssign(FString& String, const FName& Value)
+{
+	String += Value.ToString();
+	return String;
 }
 
 FString FAngelscriptFNameBinds::PrefixName(FString& String, const FName& Value)

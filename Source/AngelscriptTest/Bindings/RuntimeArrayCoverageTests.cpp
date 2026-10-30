@@ -864,5 +864,442 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(AreEqual(4,Final->GetPropertyValue_InContainer(Actor)));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayAdvancedSearch.
+    TEST_METHOD(TArrayAdvancedSearch)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-query-edges")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayAdvancedSearchActor : AActor
+			{
+				UPROPERTY()
+				int FindLastResult;
+
+				UPROPERTY()
+				int ContainsTrue;
+
+				UPROPERTY()
+				int ContainsFalse;
+
+				UPROPERTY()
+				int IsValidTrue;
+
+				UPROPERTY()
+				int IsValidFalse;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Advanced Search Test ===");
+
+					// Test FindLast - find last occurrence
+					TArray<int> Numbers;
+					Numbers.Add(5);
+					Numbers.Add(10);
+					Numbers.Add(5);
+					Numbers.Add(15);
+					Numbers.Add(5);
+					Numbers.Add(20);
+
+					Print("Array contents:");
+					for (int i = 0; i < Numbers.Num(); i++)
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+
+					int LastIndex = -1;
+					for (int i = 0; i < Numbers.Num(); i++)
+					{
+						if (Numbers[i] == 5)
+							LastIndex = i;
+					}
+					Print("manual last index for 5 returned: " + LastIndex);
+					FindLastResult = LastIndex;
+
+					// Test Contains
+					bool HasFive = Numbers.Contains(5);
+					bool HasHundred = Numbers.Contains(100);
+					Print("Contains(5): " + HasFive);
+					Print("Contains(100): " + HasHundred);
+					ContainsTrue = HasFive ? 1 : 0;
+					ContainsFalse = HasHundred ? 1 : 0;
+
+					// Test IsValidIndex
+					bool Valid5 = Numbers.IsValidIndex(5);
+					bool Valid10 = Numbers.IsValidIndex(10);
+					Print("IsValidIndex(5): " + Valid5);
+					Print("IsValidIndex(10): " + Valid10);
+					IsValidTrue = Valid5 ? 1 : 0;
+					IsValidFalse = Valid10 ? 1 : 0;
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayAdvancedSearchActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Value0=FindFProperty<FIntProperty>(Class,TEXT("FindLastResult")); ASSERT_THAT(IsNotNull(Value0));
+        ASSERT_THAT(AreEqual(4,Value0->GetPropertyValue_InContainer(Actor)));
+        const auto* Value1=FindFProperty<FIntProperty>(Class,TEXT("ContainsTrue")); ASSERT_THAT(IsNotNull(Value1));
+        ASSERT_THAT(AreEqual(1,Value1->GetPropertyValue_InContainer(Actor)));
+        const auto* Value2=FindFProperty<FIntProperty>(Class,TEXT("ContainsFalse")); ASSERT_THAT(IsNotNull(Value2));
+        ASSERT_THAT(AreEqual(0,Value2->GetPropertyValue_InContainer(Actor)));
+        const auto* Value3=FindFProperty<FIntProperty>(Class,TEXT("IsValidTrue")); ASSERT_THAT(IsNotNull(Value3));
+        ASSERT_THAT(AreEqual(1,Value3->GetPropertyValue_InContainer(Actor)));
+        const auto* Value4=FindFProperty<FIntProperty>(Class,TEXT("IsValidFalse")); ASSERT_THAT(IsNotNull(Value4));
+        ASSERT_THAT(AreEqual(0,Value4->GetPropertyValue_InContainer(Actor)));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayWithFName.
+    TEST_METHOD(TArrayWithFName)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-query-edges")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayFNameActor : AActor
+			{
+				UPROPERTY()
+				TArray<FName> Names;
+
+				UPROPERTY()
+				int FindIndex;
+
+				UPROPERTY()
+				int SortedCount;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray<FName> Test ===");
+
+					// Add FNames
+					Names.Add(n"Player");
+					Names.Add(n"Enemy");
+					Names.Add(n"Weapon");
+					Names.Add(n"Item");
+					Names.Add(n"Enemy");  // Duplicate
+
+					Print("FName array contents:");
+					for (int i = 0; i < Names.Num(); i++)
+						Print("  Names[" + i + "] = " + Names[i]);
+
+					// Test FindIndex
+					int EnemyIndex = Names.FindIndex(n"Enemy");
+					Print("FindIndex(n\"Enemy\") returned: " + EnemyIndex);
+					FindIndex = EnemyIndex;
+
+					// Test Sort
+					Names.Sort();
+					Print("After Sort:");
+					for (int i = 0; i < Names.Num(); i++)
+						Print("  Names[" + i + "] = " + Names[i]);
+
+					SortedCount = Names.Num();
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayFNameActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Value0=FindFProperty<FIntProperty>(Class,TEXT("FindIndex")); ASSERT_THAT(IsNotNull(Value0));
+        ASSERT_THAT(AreEqual(1,Value0->GetPropertyValue_InContainer(Actor)));
+        const auto* Value1=FindFProperty<FIntProperty>(Class,TEXT("SortedCount")); ASSERT_THAT(IsNotNull(Value1));
+        ASSERT_THAT(AreEqual(5,Value1->GetPropertyValue_InContainer(Actor)));
+        const auto* Names=FindFProperty<FArrayProperty>(Class,TEXT("Names")); ASSERT_THAT(IsNotNull(Names));
+        const auto* Name=CastField<FNameProperty>(Names->Inner); ASSERT_THAT(IsNotNull(Name));
+        FScriptArrayHelper Values(Names,Names->ContainerPtrToValuePtr<void>(Actor)); ASSERT_THAT(AreEqual(5,Values.Num()));
+        ASSERT_THAT(AreEqual(FName(TEXT("Enemy")),Name->GetPropertyValue(Values.GetRawPtr(0))));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayEdgeCasesEmpty.
+    TEST_METHOD(TArrayEdgeCasesEmpty)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-query-edges")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayEmptyEdgeActor : AActor
+			{
+				UPROPERTY()
+				int EmptyArraySize;
+
+				UPROPERTY()
+				int FindInEmpty;
+
+				UPROPERTY()
+				int ContainsInEmpty;
+
+				UPROPERTY()
+				int SingleElementSize;
+
+				UPROPERTY()
+				int SingleElementValue;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Edge Cases Test ===");
+
+					// Test operations on empty array
+					TArray<int> EmptyArray;
+					Print("Empty array size: " + EmptyArray.Num());
+					EmptyArraySize = EmptyArray.Num();
+
+					int FindResult = EmptyArray.FindIndex(5);
+					Print("FindIndex(5) in empty array: " + FindResult);
+					FindInEmpty = FindResult;
+
+					bool ContainsResult = EmptyArray.Contains(5);
+					Print("Contains(5) in empty array: " + ContainsResult);
+					ContainsInEmpty = ContainsResult ? 1 : 0;
+
+					// Sort empty array (should not crash)
+					EmptyArray.Sort();
+					Print("Sort on empty array succeeded");
+
+					// Test single element array
+					TArray<int> SingleArray;
+					SingleArray.Add(42);
+					Print("Single element array size: " + SingleArray.Num());
+					SingleElementSize = SingleArray.Num();
+
+					// Sort single element
+					SingleArray.Sort();
+					SingleElementValue = SingleArray[0];
+					Print("Single element after sort: " + SingleElementValue);
+
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayEmptyEdgeActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Value0=FindFProperty<FIntProperty>(Class,TEXT("EmptyArraySize")); ASSERT_THAT(IsNotNull(Value0));
+        ASSERT_THAT(AreEqual(0,Value0->GetPropertyValue_InContainer(Actor)));
+        const auto* Value1=FindFProperty<FIntProperty>(Class,TEXT("FindInEmpty")); ASSERT_THAT(IsNotNull(Value1));
+        ASSERT_THAT(AreEqual(-1,Value1->GetPropertyValue_InContainer(Actor)));
+        const auto* Value2=FindFProperty<FIntProperty>(Class,TEXT("ContainsInEmpty")); ASSERT_THAT(IsNotNull(Value2));
+        ASSERT_THAT(AreEqual(0,Value2->GetPropertyValue_InContainer(Actor)));
+        const auto* Value3=FindFProperty<FIntProperty>(Class,TEXT("SingleElementSize")); ASSERT_THAT(IsNotNull(Value3));
+        ASSERT_THAT(AreEqual(1,Value3->GetPropertyValue_InContainer(Actor)));
+        const auto* Value4=FindFProperty<FIntProperty>(Class,TEXT("SingleElementValue")); ASSERT_THAT(IsNotNull(Value4));
+        ASSERT_THAT(AreEqual(42,Value4->GetPropertyValue_InContainer(Actor)));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayBulkOperations.
+    TEST_METHOD(TArrayBulkOperations)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-query-edges")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayBulkActor : AActor
+			{
+				UPROPERTY()
+				int BulkAddedSize;
+
+				UPROPERTY()
+				int ReservedCapacity;
+
+				UPROPERTY()
+				int MergedSize;
+
+				UPROPERTY()
+				int DuplicateRemoved;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Bulk Operations Test ===");
+
+					// Test bulk adding with Reserve for performance
+					TArray<int> LargeArray;
+					LargeArray.Reserve(100);
+					Print("Reserved capacity for 100 elements");
+
+					for (int i = 0; i < 100; i++)
+					{
+						LargeArray.Add(i);
+					}
+					Print("Added 100 elements, size: " + LargeArray.Num());
+					BulkAddedSize = LargeArray.Num();
+
+					// Test appending multiple arrays
+					TArray<int> Array1;
+					for (int i = 0; i < 50; i++)
+						Array1.Add(i);
+
+					TArray<int> Array2;
+					for (int i = 50; i < 100; i++)
+						Array2.Add(i);
+
+					TArray<int> Array3;
+					for (int i = 100; i < 150; i++)
+						Array3.Add(i);
+
+					Print("Array1 size: " + Array1.Num());
+					Print("Array2 size: " + Array2.Num());
+					Print("Array3 size: " + Array3.Num());
+
+					// Merge all arrays
+					TArray<int> Merged;
+					Merged.Append(Array1);
+					Merged.Append(Array2);
+					Merged.Append(Array3);
+					Print("Merged array size: " + Merged.Num());
+					MergedSize = Merged.Num();
+
+					// Test removing duplicates pattern
+					TArray<int> WithDuplicates;
+					WithDuplicates.Add(1);
+					WithDuplicates.Add(2);
+					WithDuplicates.Add(3);
+					WithDuplicates.Add(2);
+					WithDuplicates.Add(4);
+					WithDuplicates.Add(3);
+					WithDuplicates.Add(5);
+					WithDuplicates.Add(1);
+
+					Print("Array with duplicates size: " + WithDuplicates.Num());
+
+					// Remove duplicates by using AddUnique to a new array
+					TArray<int> NoDuplicates;
+					for (int i = 0; i < WithDuplicates.Num(); i++)
+					{
+						NoDuplicates.AddUnique(WithDuplicates[i]);
+					}
+
+					Print("Array without duplicates size: " + NoDuplicates.Num());
+					for (int i = 0; i < NoDuplicates.Num(); i++)
+						Print("  NoDuplicates[" + i + "] = " + NoDuplicates[i]);
+
+					DuplicateRemoved = NoDuplicates.Num();
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayBulkActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Value0=FindFProperty<FIntProperty>(Class,TEXT("BulkAddedSize")); ASSERT_THAT(IsNotNull(Value0));
+        ASSERT_THAT(AreEqual(100,Value0->GetPropertyValue_InContainer(Actor)));
+        const auto* Value1=FindFProperty<FIntProperty>(Class,TEXT("MergedSize")); ASSERT_THAT(IsNotNull(Value1));
+        ASSERT_THAT(AreEqual(150,Value1->GetPropertyValue_InContainer(Actor)));
+        const auto* Value2=FindFProperty<FIntProperty>(Class,TEXT("DuplicateRemoved")); ASSERT_THAT(IsNotNull(Value2));
+        ASSERT_THAT(AreEqual(5,Value2->GetPropertyValue_InContainer(Actor)));
+    }
+
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayDuplicateHandling.
+    TEST_METHOD(TArrayDuplicateHandling)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-query-edges")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayDuplicatesActor : AActor
+			{
+				UPROPERTY()
+				int FirstOccurrence;
+
+				UPROPERTY()
+				int LastOccurrence;
+
+				UPROPERTY()
+				int TotalOccurrences;
+
+				UPROPERTY()
+				int AfterRemoveSize;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Duplicate Handling Test ===");
+
+					TArray<int> Numbers;
+					Numbers.Add(5);
+					Numbers.Add(10);
+					Numbers.Add(5);
+					Numbers.Add(15);
+					Numbers.Add(5);
+					Numbers.Add(20);
+					Numbers.Add(5);
+
+					Print("Array with duplicates:");
+					for (int i = 0; i < Numbers.Num(); i++)
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+
+					// Find first occurrence
+					int First = Numbers.FindIndex(5);
+					Print("First occurrence of 5: " + First);
+					FirstOccurrence = First;
+
+					// Find last occurrence manually.
+					int Last = -1;
+					for (int i = 0; i < Numbers.Num(); i++)
+					{
+						if (Numbers[i] == 5)
+							Last = i;
+					}
+					Print("Last occurrence of 5: " + Last);
+					LastOccurrence = Last;
+
+					// Count occurrences manually
+					int Count = 0;
+					for (int i = 0; i < Numbers.Num(); i++)
+					{
+						if (Numbers[i] == 5)
+							Count++;
+					}
+					Print("Total occurrences of 5: " + Count);
+					TotalOccurrences = Count;
+
+					// Remove all occurrences
+					int Removed = Numbers.Remove(5);
+					Print("Removed " + Removed + " occurrences");
+					Print("Array size after Remove: " + Numbers.Num());
+					AfterRemoveSize = Numbers.Num();
+
+					Print("Array after removing duplicates:");
+					for (int i = 0; i < Numbers.Num(); i++)
+						Print("  Numbers[" + i + "] = " + Numbers[i]);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayDuplicatesActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* Value0=FindFProperty<FIntProperty>(Class,TEXT("FirstOccurrence")); ASSERT_THAT(IsNotNull(Value0));
+        ASSERT_THAT(AreEqual(0,Value0->GetPropertyValue_InContainer(Actor)));
+        const auto* Value1=FindFProperty<FIntProperty>(Class,TEXT("LastOccurrence")); ASSERT_THAT(IsNotNull(Value1));
+        ASSERT_THAT(AreEqual(6,Value1->GetPropertyValue_InContainer(Actor)));
+        const auto* Value2=FindFProperty<FIntProperty>(Class,TEXT("TotalOccurrences")); ASSERT_THAT(IsNotNull(Value2));
+        ASSERT_THAT(AreEqual(4,Value2->GetPropertyValue_InContainer(Actor)));
+        const auto* Value3=FindFProperty<FIntProperty>(Class,TEXT("AfterRemoveSize")); ASSERT_THAT(IsNotNull(Value3));
+        ASSERT_THAT(AreEqual(3,Value3->GetPropertyValue_InContainer(Actor)));
+    }
+
 };
 #endif

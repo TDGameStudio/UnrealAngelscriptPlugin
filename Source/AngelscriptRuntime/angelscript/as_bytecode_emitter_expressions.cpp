@@ -89,7 +89,7 @@ namespace
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::Int64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;
-		if (From == asEPrimitiveType::Int64 && To == asEPrimitiveType::Int32) return asBC_i64TOi;
+		if ((From == asEPrimitiveType::Int64 || From == asEPrimitiveType::UInt64) && To == asEPrimitiveType::Int32) return asBC_i64TOi;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Float64) return asBC_iTOd;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Float32) return asBC_iTOf;
 		if (From == asEPrimitiveType::Int64 && To == asEPrimitiveType::Float64) return asBC_i64TOd;
@@ -119,7 +119,12 @@ namespace
 	{
 		if (From == asEPrimitiveType::Invalid) From = asEPrimitiveType::Int32;
 		if (To == asEPrimitiveType::Invalid) To = asEPrimitiveType::Int32;
-		if (From == To || (From == asEPrimitiveType::Bool && To == asEPrimitiveType::Int32))
+		// Same-width signedness changes preserve the integer bit pattern.
+		const bool bSameWidthInteger = ((From == asEPrimitiveType::Int32 || From == asEPrimitiveType::UInt32)
+			&& (To == asEPrimitiveType::Int32 || To == asEPrimitiveType::UInt32))
+			|| ((From == asEPrimitiveType::Int64 || From == asEPrimitiveType::UInt64)
+				&& (To == asEPrimitiveType::Int64 || To == asEPrimitiveType::UInt64));
+		if (From == To || bSameWidthInteger || (From == asEPrimitiveType::Bool && To == asEPrimitiveType::Int32))
 		{
 			OutLocal = Source;
 			return true;

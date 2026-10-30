@@ -598,6 +598,7 @@ namespace NativeArrayBinding
 		Self(Call).Empty(0, Ops(Call).Size, Ops(Call).Alignment);
 	}
 	void Num(asIScriptGeneric* Call) { Call->SetReturnDWord(Self(Call).Num()); }
+	void IsValidIndex(asIScriptGeneric* Call) { Call->SetReturnByte(Self(Call).IsValidIndex(static_cast<int32>(Call->GetArgDWord(0)))); }
 	void FindIndex(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).FindIndex(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
 	void Contains(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).FindIndex(Engine(Call), Self(Call), Call->GetArgAddress(0)) != INDEX_NONE); }
 	void Index(asIScriptGeneric* Call)
@@ -703,6 +704,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, false), {}, {}, {})
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, true), {}, {}, {}, true)
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
+		&& AddDeclaration("IsValidIndex", Kind::Method, Bool, {Int}, {TEXT("Index")}, {Mode::Value}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("Contains", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
@@ -796,6 +798,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(MutableIterator, false), {}, false, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(ConstIterator, false), {}, true, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "IsValidIndex", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Offset, 1), true, &IsValidIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Contains", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), true, &Contains)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ElementReference, MakeArrayView(&Offset, 1), false, &Index)

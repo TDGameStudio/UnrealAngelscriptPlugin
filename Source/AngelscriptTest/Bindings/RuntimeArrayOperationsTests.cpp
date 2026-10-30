@@ -530,5 +530,32 @@ class URuntimeArrayUniqueStrings
         for(int32 Index=0;Index<4;++Index) ASSERT_THAT(AreEqual(Expected[Index],Detached[Index]));
     }
 
+    TEST_METHOD(NativeNamesSortByTheirComparisonAndPreserveNumberedValues)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeNativeNameSort
+{
+    UPROPERTY() TArray<FName> Names;
+    UFUNCTION() void Ascending() { Names.Sort(); }
+    UFUNCTION() void Descending() { Names.Sort(true); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeNativeNameSort")); ASSERT_THAT(IsNotNull(Class));
+        auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Names")); ASSERT_THAT(IsNotNull(Property));
+        UFunction* Ascending=Class->FindFunctionByName(TEXT("Ascending")); UFunction* Descending=Class->FindFunctionByName(TEXT("Descending"));
+        ASSERT_THAT(IsNotNull(Ascending)); ASSERT_THAT(IsNotNull(Descending));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
+        auto& Native=*Property->ContainerPtrToValuePtr<TArray<FName>>(Object.Get());
+        const TArray<FName> Original={FName(TEXT("Zulu_2")),FName(TEXT("Alpha_10")),FName(TEXT("Alpha_2")),FName(TEXT("Middle")),FName(TEXT("Alpha_2"))};
+        TArray<FName> Expected=Original; Expected.Sort([](const FName& A,const FName& B) { return A.Compare(B)<0; });
+        Native=Original; const void* Data=Native.GetData(); const int32 Capacity=Native.Max(); Object->ProcessEvent(Ascending,nullptr);
+        ASSERT_THAT(AreEqual(Expected.Num(),Native.Num())); ASSERT_THAT(IsTrue(Data==Native.GetData())); ASSERT_THAT(AreEqual(Capacity,Native.Max()));
+        for(int32 Index=0;Index<Expected.Num();++Index) { ASSERT_THAT(AreEqual(Expected[Index],Native[Index])); ASSERT_THAT(AreEqual(Expected[Index].ToString(),Native[Index].ToString())); }
+        Object->ProcessEvent(Descending,nullptr); ASSERT_THAT(AreEqual(Expected.Num(),Native.Num()));
+        for(int32 Index=0;Index<Expected.Num();++Index) { ASSERT_THAT(AreEqual(Expected[Expected.Num()-1-Index],Native[Index])); ASSERT_THAT(AreEqual(Expected[Expected.Num()-1-Index].ToString(),Native[Index].ToString())); }
+    }
+
 };
 #endif

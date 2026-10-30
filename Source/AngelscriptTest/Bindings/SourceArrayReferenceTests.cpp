@@ -1054,5 +1054,41 @@ void Clear() { Values.Reset(); Missing=nullptr; Numbers.Reset(); }
         }
     }
 
+    TEST_METHOD(ValidIndexQueriesPreserveSignedBoundsConstArraysAndIteratorLifetimes)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TArray<int> Values;
+void BuildIndexProbe() { Values.Add(11); Values.Add(22); }
+int EmptyIndexProbe() { TArray<int> Empty; if(Empty.IsValidIndex(-1)||Empty.IsValidIndex(0)) return -1; return 0; }
+int ConstIndexProbe()
+{
+    const TArray<int>& Input=Values;
+    int8 Negative=-1; uint8 Small=1; uint16 End=2; int64 Wide=1; uint64 WideZero=0; uint64 Wrapped=4294967296;
+    if(Input.IsValidIndex(Negative)||!Input.IsValidIndex(Small)||Input.IsValidIndex(End)
+        ||!Input.IsValidIndex(Wide)||!Input.IsValidIndex(WideZero)||!Input.IsValidIndex(Wrapped)) return -5;
+    if(!Input.IsValidIndex(0)||!Input.IsValidIndex(1)||Input.IsValidIndex(2)||Input.IsValidIndex(-1)
+        ||Input.IsValidIndex(-2147483647-1)||Input.IsValidIndex(2147483647)) return -1;
+    auto It=Input.Iterator();
+    if(!Input.IsValidIndex(0)||!It.CanProceed) return -2;
+    int First=It.Proceed();
+    if(!Input.IsValidIndex(1)||!It.CanProceed) return -3;
+    int Second=It.Proceed(); if(It.CanProceed) return -4;
+    return First*100+Second;
+}
+int ReadIndexProbe() { return Values.Num()*10000+Values[0]*100+Values[1]; }
+int AppendAfterIndexProbe() { Values.Add(33); return Values.Num(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("BuildIndexProbe"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        const auto* Global=Fixture.Engine.Ptr->FindGlobalProperty("","Values"); ASSERT_THAT(IsNotNull(Global));
+        void* Storage=nullptr; const auto Lease=Fixture.Engine.Ptr->AcquireBoundGlobalStorage(Global->GetStableKey(),Storage);
+        ASSERT_THAT(IsTrue(bool(Lease))); ASSERT_THAT(IsNotNull(Storage)); const auto& Native=*static_cast<FScriptArray*>(Storage);
+        const void* Data=Native.GetData(); const int32 Capacity=Native.Max();
+        const auto Read=[&](const char* Name,int32 Expected) { int32 Value=-9; const FString Error=Fixture.Call(Name,&Value); ASSERT_THAT(IsTrue(Error.IsEmpty(),*Error)); ASSERT_THAT(AreEqual(Expected,Value)); };
+        Read("EmptyIndexProbe",0); Read("ConstIndexProbe",1122); Read("ReadIndexProbe",21122);
+        ASSERT_THAT(IsTrue(Data==Native.GetData())); ASSERT_THAT(AreEqual(Capacity,Native.Max()));
+        Read("AppendAfterIndexProbe",3); Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
+    }
+
 };
 #endif

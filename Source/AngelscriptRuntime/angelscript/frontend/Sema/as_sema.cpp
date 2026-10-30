@@ -950,6 +950,18 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 				return Call;
 			}
 		}
+		// Reversed addition belongs to the right operand. Reuse ordinary member
+		// resolution so const access, native callers and return ownership agree.
+		if (Operator == asEBinaryOperator::Add)
+		{
+			asSParsedCallArgument Argument; Argument.Value = Left;
+			TArray<asCDecl*> Members;
+			LookupMembers(ResolveRecord(RightType), TEXT("opAdd_r"), Members);
+			const asSParsedCallArgument Arguments[] = {Argument};
+			asCExpr* Call = !Members.IsEmpty() ? ActOnMemberCall(Right, TEXT("opAdd_r"), {Argument}, OperatorRange, Range)
+				: TryActOnExternalMemberCall(Right, TEXT("opAdd_r"), MakeArrayView(Arguments), Range, OperatorRange);
+			if (Call) return Call;
+		}
 		asCType* ResultType = LeftType;
 		if (Operator == asEBinaryOperator::Assign)
 		{
