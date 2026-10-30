@@ -231,5 +231,90 @@ void Clear() { Keys.Reset(); }
         Fixture.Shutdown(); ASSERT_THAT(AreEqual(2,*Fixture.Count));
     }
 
+    TEST_METHOD(MapIteratorCopiesBlockStructuralChangesAndUnwindTheirHolds)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TMap<int,int> Map;
+void Build() { Map.Add(1,10); Map.Add(2,20); }
+void AddWhileIterating() { auto It=Map.Iterator(); auto Copy=It; Map.Add(3,30); }
+void RemoveWhileIterating() { auto It=Map.Iterator(); Map.Remove(99); }
+void ResetWhileIterating() { auto It=Map.Iterator(); Map.Reset(); }
+void EmptyWhileIterating() { auto It=Map.Iterator(); Map.Empty(); }
+void AssignWhileIterating() { auto It=Map.Iterator(); TMap<int,int> Other; Map=Other; }
+int Read() { return Map.Num()*100+Map[1]+Map[2]; }
+void RecoverAfterStructuralChange() { Map.Add(3,30); Map.Remove(3); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        for(const char* Name : {"AddWhileIterating","RemoveWhileIterating","ResetWhileIterating","EmptyWhileIterating","AssignWhileIterating"})
+        {
+            const FString Error=Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.Contains(TEXT("while iterating")),*Error));
+            int32 Value=-1; const FString Read=Fixture.Call("Read",&Value); ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read)); ASSERT_THAT(AreEqual(230,Value));
+            const FString Recovered=Fixture.Call("RecoverAfterStructuralChange"); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered));
+        }
+    }
+
+    TEST_METHOD(MapIteratorsReportBoundsBeforeProceedAndAfterExhaustion)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; TMap<int,int> Map;
+void BeforeKey() { auto It=Map.Iterator(); It.GetKey(); }
+void BeforeValue() { auto It=Map.Iterator(); It.GetValue(); }
+void BeforeSetValue() { auto It=Map.Iterator(); It.SetValue(19); }
+void BeforeRemoveCurrent() { auto It=Map.Iterator(); It.RemoveCurrent(); }
+void EmptyProceed() { TMap<int,int> Empty; auto It=Empty.Iterator(); It.Proceed(); }
+void Build() { Map.Add(7,9); }
+void Exhaust() { auto It=Map.Iterator(); It.Proceed(); It.Proceed(); }
+int RecoverAfterBounds() { Map.Reset(); Map.Add(7,9); return Map.Num(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Built=Fixture.Call("Build"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        for(const char* Name : {"BeforeKey","BeforeValue","BeforeSetValue","BeforeRemoveCurrent","EmptyProceed","Exhaust"})
+        { const FString Error=Fixture.Call(Name); ASSERT_THAT(IsTrue(Error.Contains(TEXT("Iterator out of bounds.")),*Error)); int32 Count=-1; const FString Recovery=Fixture.Call("RecoverAfterBounds",&Count); ASSERT_THAT(IsTrue(Recovery.IsEmpty(),*Recovery)); ASSERT_THAT(AreEqual(1,Count)); }
+    }
+
+    TEST_METHOD(MapIteratorsDetectRetiredLocalOwners)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+TMapIterator<int,int> MakeDead() { TMap<int,int> Local; Local.Add(1,2); return Local.Iterator(); }
+void UseDead() { auto It=MakeDead(); It.Proceed(); }
+int RecoverAfterRetiredOwner() { TMap<int,int> Local; Local.Add(3,4); auto It=Local.Iterator(); It.Proceed(); return It.GetKey()*10+It.GetValue(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); const FString Error=Fixture.Call("UseDead"); ASSERT_THAT(IsTrue(Error.Contains(TEXT("invalidated")),*Error));
+        int32 Value=-1; const FString Recovered=Fixture.Call("RecoverAfterRetiredOwner",&Value); ASSERT_THAT(IsTrue(Recovered.IsEmpty(),*Recovered)); ASSERT_THAT(AreEqual(34,Value));
+    }
+
+    TEST_METHOD(MapIteratorRemovalKeepsTraversalAndInvalidatesCopies)
+    {
+        FSourceMapSetReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class IterationLeaf { int Id; IterationLeaf(int Value) { Id=Value; } ~IterationLeaf() { Destroyed+=1; } }
+TMap<int,IterationLeaf@> Map;
+void BuildRemovalMap() { Map.Add(1,IterationLeaf(10)); Map.Add(2,IterationLeaf(20)); Map.Add(3,IterationLeaf(30)); }
+int RemoveThroughIterator()
+{
+    auto It=Map.Iterator(); int Sum=0;
+    while(It.CanProceed) { It.Proceed(); Sum+=It.GetKey()*100+It.GetValue().Id; It.SetValue(It.GetValue()); It.RemoveCurrent(); }
+    return Map.Num()*10000+Sum;
+}
+void ReadRetiredIteratorCopy() { auto It=Map.Iterator(); auto Copy=It; It.Proceed(); Copy.Proceed(); It.RemoveCurrent(); Copy.GetValue(); }
+int RemainingAfterIteratorRemoval() { return Map.Num(); }
+void ClearRemovalMap() { Map.Reset(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));
+        const FString Built=Fixture.Call("BuildRemovalMap"); ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        int32 Value=-1; const FString Removed=Fixture.Call("RemoveThroughIterator",&Value); ASSERT_THAT(IsTrue(Removed.IsEmpty(),*Removed)); ASSERT_THAT(AreEqual(660,Value));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(3,*Fixture.Count));
+        const FString Rebuilt=Fixture.Call("BuildRemovalMap"); ASSERT_THAT(IsTrue(Rebuilt.IsEmpty(),*Rebuilt));
+        const FString Invalidated=Fixture.Call("ReadRetiredIteratorCopy"); ASSERT_THAT(IsTrue(Invalidated.Contains(TEXT("invalidated")),*Invalidated));
+        const FString Remaining=Fixture.Call("RemainingAfterIteratorRemoval",&Value); ASSERT_THAT(IsTrue(Remaining.IsEmpty(),*Remaining)); ASSERT_THAT(AreEqual(2,Value));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(4,*Fixture.Count));
+        const FString Cleared=Fixture.Call("ClearRemovalMap"); ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));
+        Fixture.Collect(); ASSERT_THAT(AreEqual(6,*Fixture.Count)); Fixture.Shutdown(); ASSERT_THAT(AreEqual(6,*Fixture.Count));
+    }
+
 };
 #endif

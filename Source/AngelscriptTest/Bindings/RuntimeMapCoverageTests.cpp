@@ -206,5 +206,88 @@ class ARuntimeMapExportsActor : AActor
         ASSERT_THAT(IsTrue(Keys.Contains(1)&&Keys.Contains(3)&&Keys.Contains(4)));
         ASSERT_THAT(IsTrue(Values.Contains(TEXT("One"))&&Values.Contains(TEXT("Three"))&&Values.Contains(TEXT("Four"))));
     }
+    // Original: Legacy/Coverage/AngelscriptCoverageTMapAdvancedTests.cpp::TMapIteration.
+    TEST_METHOD(TMapIteration)
+    {
+        const FString Source=TEXT(R"AS(
+			UCLASS()
+			class ACoverageTMapIterationActor : AActor
+			{
+				UPROPERTY()
+				TMap<int, FString> TestMap;
+
+				UPROPERTY()
+				int KeySum = 0;
+
+				UPROPERTY()
+				FString ConcatenatedValues;
+
+				UPROPERTY()
+				int IterationCount = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					TestMap.Add(10, "A");
+					TestMap.Add(20, "B");
+					TestMap.Add(30, "C");
+
+					// Test explicit iterator over key-value pairs.
+					TMapIterator<int, FString> It = TestMap.Iterator();
+					while (It.CanProceed)
+					{
+						It.Proceed();
+						KeySum += It.GetKey();
+						ConcatenatedValues += It.GetValue();
+						IterationCount++;
+					}
+				}
+			}
+			)AS");
+        FMapCoverageFixture Fixture; const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapIteration.as"),TEXT("ACoverageTMapIterationActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        const auto* Sum=FindFProperty<FIntProperty>(Class,TEXT("KeySum")); ASSERT_THAT(IsNotNull(Sum));
+        const auto* Count=FindFProperty<FIntProperty>(Class,TEXT("IterationCount")); ASSERT_THAT(IsNotNull(Count));
+        const auto* Text=FindFProperty<FStrProperty>(Class,TEXT("ConcatenatedValues")); ASSERT_THAT(IsNotNull(Text));
+        ASSERT_THAT(AreEqual(60,Sum->GetPropertyValue_InContainer(Fixture.Actor)));
+        ASSERT_THAT(AreEqual(3,Count->GetPropertyValue_InContainer(Fixture.Actor)));
+        const FString Values=Text->GetPropertyValue_InContainer(Fixture.Actor);
+        ASSERT_THAT(AreEqual(3,Values.Len()));
+        ASSERT_THAT(IsTrue(Values.Contains(TEXT("A"))&&Values.Contains(TEXT("B"))&&Values.Contains(TEXT("C"))));
+    }
+
+    TEST_METHOD(MapIteratorsCopyAssignMutateValuesAndReadConstMaps)
+    {
+        const FString Source=TEXT(R"AS(
+class ARuntimeMapIteratorActor : AActor
+{
+    UPROPERTY() bool CopiesAgree;
+    UPROPERTY() int Sum;
+    UPROPERTY() int Count;
+    UPROPERTY() int AfterScopeCount;
+    UFUNCTION(BlueprintOverride) void BeginPlay()
+    {
+        TMap<int,int> Map; Map.Add(2,20); Map.Add(4,40);
+        {
+            TMapIterator<int,int> It=Map.Iterator(); TMapIterator<int,int> Copy=It;
+            It.Proceed(); Copy.Proceed(); CopiesAgree=It.GetKey()==Copy.GetKey()&&It.GetValue()==Copy.GetValue();
+            Map[It.GetKey()]+=0; It.GetValue()+=10; It.SetValue(It.GetValue()+1); Copy=It;
+            CopiesAgree=CopiesAgree&&Copy.GetValue()==It.GetValue();
+        }
+        {
+            const TMap<int,int>& ReadOnly=Map; TMapConstIterator<int,int> It=ReadOnly.Iterator();
+            while(It.CanProceed) { It.Proceed(); Sum+=It.GetValue(); Count+=1; }
+        }
+        Map.Add(9,90); AfterScopeCount=Map.Num();
+    }
+}
+)AS");
+        FMapCoverageFixture Fixture; const bool Started=Fixture.Start(Source,TEXT("MapIteratorCopies.as"),TEXT("ARuntimeMapIteratorActor"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error)); UClass* Class=Fixture.Actor->GetClass();
+        const auto* Copies=FindFProperty<FBoolProperty>(Class,TEXT("CopiesAgree")); ASSERT_THAT(IsNotNull(Copies)); ASSERT_THAT(IsTrue(Copies->GetPropertyValue_InContainer(Fixture.Actor)));
+        for(const auto& Pair : {TPair<const TCHAR*,int32>{TEXT("Sum"),71},{TEXT("Count"),2},{TEXT("AfterScopeCount"),3}})
+        { const auto* Value=FindFProperty<FIntProperty>(Class,Pair.Key); ASSERT_THAT(IsNotNull(Value)); ASSERT_THAT(AreEqual(Pair.Value,Value->GetPropertyValue_InContainer(Fixture.Actor))); }
+    }
+
 };
 #endif

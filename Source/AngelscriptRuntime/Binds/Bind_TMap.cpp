@@ -505,8 +505,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_TypeDeclarations(
 		FBindFlags IteratorFlags;
 		IteratorFlags.bTemplate = true;
 		IteratorFlags.TemplateType = "<K,V>";
-		Binds.ValueClassForTarget<FMapIterator>("TMapIterator<class K, class V>", IteratorFlags);
-		Binds.ValueClassForTarget<FMapIterator>("TMapConstIterator<class K, class V>", IteratorFlags);
+        if(Binds.IsHostTarget())
+        {
+            using UE::Angelscript::Private::FNativeMapIterator;
+            static_assert(sizeof(FNativeMapIterator)==sizeof(FMapIterator));
+            static_assert(alignof(FNativeMapIterator)==alignof(FMapIterator));
+            Binds.ValueClassForTarget<FNativeMapIterator>("TMapIterator<class K, class V>",IteratorFlags);
+            Binds.ValueClassForTarget<FNativeMapIterator>("TMapConstIterator<class K, class V>",IteratorFlags);
+        }
+        else
+        {
+            Binds.ValueClassForTarget<FMapIterator>("TMapIterator<class K, class V>",IteratorFlags);
+            Binds.ValueClassForTarget<FMapIterator>("TMapConstIterator<class K, class V>",IteratorFlags);
+        }
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
@@ -518,6 +529,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
         {
             Binds.ExistingClassForTarget("TMap<K,V>").SetNativeTemplateFactoryForTarget(
                 &UE::Angelscript::Private::BindNativeMapInstance, &UE::Angelscript::Private::DescribeNativeMapInstance);
+            for(const char* Name:{"TMapIterator<K,V>","TMapConstIterator<K,V>"})
+            {
+                auto Iterator=Binds.ExistingClassForTarget(Name);
+                Iterator.Property("bool CanProceed",&UE::Angelscript::Private::FNativeMapIterator::bCanProceed);
+                Iterator.SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeMapIteratorInstance,
+                    &UE::Angelscript::Private::DescribeNativeMapIteratorInstance);
+            }
             return;
         }
 		auto TMap_ = Binds.ExistingClassForTarget("TMap<K,V>");
