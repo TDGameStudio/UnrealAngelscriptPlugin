@@ -701,5 +701,84 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
         for(int32 Index=0;Index<5;++Index) ASSERT_THAT(AreEqual((Index+1)*2,Values[Index]));
     }
 
+    // Original: Legacy/Coverage/AngelscriptCoverageTArrayAdvancedTests.cpp::TArrayAppendAndMerge.
+    TEST_METHOD(TArrayAppendAndMerge)
+    {
+        const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-append")/Id);
+        ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
+        const FString Source = TEXT(R"AS(
+			UCLASS()
+			class ARuntimeArrayAppendActor : AActor
+			{
+				UPROPERTY()
+				int MergedSize;
+
+				UPROPERTY()
+				TArray<int> MergedArray;
+
+				UPROPERTY()
+				int AppendEmptyResult;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Print("=== TArray Append Test ===");
+
+					// Test basic Append
+					TArray<int> Array1;
+					Array1.Add(1);
+					Array1.Add(2);
+					Array1.Add(3);
+					Print("Array1 initial size: " + Array1.Num());
+					for (int i = 0; i < Array1.Num(); i++)
+						Print("  Array1[" + i + "] = " + Array1[i]);
+
+					TArray<int> Array2;
+					Array2.Add(4);
+					Array2.Add(5);
+					Print("Array2 size: " + Array2.Num());
+					for (int i = 0; i < Array2.Num(); i++)
+						Print("  Array2[" + i + "] = " + Array2[i]);
+
+					Array1.Append(Array2);
+					Print("After Append, Array1 size: " + Array1.Num());
+					MergedSize = Array1.Num();
+
+					// Copy to property for verification
+					for (int i = 0; i < Array1.Num(); i++)
+					{
+						MergedArray.Add(Array1[i]);
+						Print("  MergedArray[" + i + "] = " + Array1[i]);
+					}
+
+					// Test appending empty array
+					TArray<int> EmptyArray;
+					int BeforeSize = Array1.Num();
+					Array1.Append(EmptyArray);
+					AppendEmptyResult = (Array1.Num() == BeforeSize) ? 1 : 0;
+					Print("Append empty array - size unchanged: " + AppendEmptyResult);
+				}
+			}
+			)AS");
+        ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Append.as")))));
+        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayAppend_")+Id;
+        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayAppendActor")); ASSERT_THAT(IsNotNull(Class));
+        FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
+        AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
+        ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay())); Fixture.World->BeginPlay(); ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+        const auto* MergedSize=FindFProperty<FIntProperty>(Class,TEXT("MergedSize"));
+        const auto* EmptyResult=FindFProperty<FIntProperty>(Class,TEXT("AppendEmptyResult"));
+        const auto* Array=FindFProperty<FArrayProperty>(Class,TEXT("MergedArray"));
+        ASSERT_THAT(IsNotNull(MergedSize)); ASSERT_THAT(IsNotNull(EmptyResult)); ASSERT_THAT(IsNotNull(Array));
+        ASSERT_THAT(AreEqual(5,MergedSize->GetPropertyValue_InContainer(Actor)));
+        ASSERT_THAT(AreEqual(1,EmptyResult->GetPropertyValue_InContainer(Actor)));
+        const auto& Values=*Array->ContainerPtrToValuePtr<TArray<int32>>(Actor);
+        ASSERT_THAT(AreEqual(5,Values.Num()));
+        for(int32 Index=0;Index<5;++Index) ASSERT_THAT(AreEqual(Index+1,Values[Index]));
+    }
+
 };
 #endif

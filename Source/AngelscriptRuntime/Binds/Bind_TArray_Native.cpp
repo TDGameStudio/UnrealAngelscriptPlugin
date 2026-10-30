@@ -415,6 +415,31 @@ namespace NativeArrayBinding
 			DestroyElement(Engine, At(Array, Index));
 			Array.Remove(Index, 1, Size, Alignment);
 		}
+
+		bool Append(asCScriptEngine& Engine, FScriptArray& Destination, FScriptArray& Source) const
+		{
+			if (!CanMutate(Engine, Destination)) return false;
+			const int32 SourceNum = Source.Num();
+			if (SourceNum == 0) return true;
+			if (SourceNum > MAX_int32 - Destination.Num()) return Fail(Engine, "Array append exceeds the maximum element count.");
+			if (ElementLifetimeArrays.Contains(&Source)) return Fail(Engine, "Cannot copy an array during element lifetime callbacks.");
+			ElementLifetimeArrays.Add(&Destination);
+			if (&Source != &Destination) ElementLifetimeArrays.Add(&Source);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Destination); if (&Source != &Destination) ElementLifetimeArrays.Remove(&Source); };
+			// Copy the original source before growing the destination. This also handles
+			// self-append and keeps both arrays unchanged if a native copy fails.
+			FScriptArray Tail;
+			Tail.Add(SourceNum, Size, Alignment);
+			int32 Constructed = 0;
+			ON_SCOPE_EXIT { for (int32 Index = Constructed; Index > 0; --Index) DestroyElement(Engine, At(Tail, Index - 1)); };
+			for (; Constructed < SourceNum; ++Constructed)
+				if (!CopyElement(Engine, At(Tail, Constructed), At(Source, Constructed))) return false;
+			const int32 PreviousNum = Destination.Num();
+			Destination.Add(SourceNum, Size, Alignment);
+			FMemory::Memcpy(At(Destination, PreviousNum), Tail.GetData(), SIZE_T(SourceNum) * Size);
+			Constructed = 0; // Completed native slots and their ownership transfer once.
+			return true;
+		}
 		bool Add(asCScriptEngine& Engine, FScriptArray& Array, void* Source) const
 		{
 			if (!CanMutate(Engine, Array)) return false;
@@ -452,6 +477,7 @@ namespace NativeArrayBinding
 		if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject());
 	}
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
+	void Append(asIScriptGeneric* Call) { Ops(Call).Append(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0))); }
 	void Insert(asIScriptGeneric* Call) { Ops(Call).Insert(Engine(Call), Self(Call), Call->GetArgAddress(0), static_cast<int32>(Call->GetArgDWord(1))); }
 	void RemoveAt(asIScriptGeneric* Call) { Ops(Call).RemoveAt(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0))); }
 	void SwapElements(asIScriptGeneric* Call) { Ops(Call).SwapElements(Engine(Call), Self(Call), static_cast<int32>(Call->GetArgDWord(0)), static_cast<int32>(Call->GetArgDWord(1))); }
@@ -607,6 +633,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("~TArray", Kind::Destructor, Void, {}, {}, {})
 		&& AddDeclaration("opAssign", Kind::Method, Qualify(Array, Ref), {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Add", Kind::Method, Void, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("Append", Kind::Method, Void, {Qualify(Array, ConstRef)}, {TEXT("Other")}, {Mode::In})
 		&& AddDeclaration("Insert", Kind::Method, Void, {Qualify(Element, ConstRef), Int}, {TEXT("Value"), TEXT("Index")}, {Mode::In, Mode::Value}, false, {false, true})
 		&& AddDeclaration("RemoveAt", Kind::Method, Void, {Int}, {TEXT("Index")}, {Mode::Value})
 		&& AddDeclaration("Swap", Kind::Method, Void, {Int, Int}, {TEXT("FirstIndexToSwap"), TEXT("SecondIndexToSwap")}, {Mode::Value, Mode::Value})
@@ -697,6 +724,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "~TArray", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opAssign", EKind::Method, ArrayReference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Add", EKind::Method, Void, MakeArrayView(&Value, 1), false, &Add)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Append", EKind::Method, Void, MakeArrayView(&Other, 1), false, &Append)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Insert", EKind::Method, Void, MakeArrayView(InsertionParameters), false, &Insert)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveAt", EKind::Method, Void, MakeArrayView(&Offset, 1), false, &RemoveAt)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Swap", EKind::Method, Void, MakeArrayView(SwapParameters), false, &SwapElements)

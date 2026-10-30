@@ -464,5 +464,40 @@ class URuntimeArrayIterationStrings
         ASSERT_THAT(AreEqual(FString(TEXT("alpha!")),Detached[0])); ASSERT_THAT(AreEqual(FString(TEXT("beta!")),Detached[1]));
     }
 
+    TEST_METHOD(AppendPreservesOwnedStringsConstInputsAndSelfAppend)
+    {
+        FRuntimeArrayOperationsFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Write(TEXT(R"AS(
+class URuntimeArrayAppendStrings
+{
+    UPROPERTY() TArray<FString> Source;
+    UPROPERTY() TArray<FString> Values;
+    void AddFrom(const TArray<FString>& Input) { Values.Append(Input); }
+    UFUNCTION() void AppendSource() { AddFrom(Source); }
+    UFUNCTION() void AppendSelf() { Values.Append(Values); }
+    UFUNCTION() void AppendEmpty() { TArray<FString> Empty; Values.Append(Empty); }
+    UFUNCTION() void Clear() { Source.Reset(); Values.Reset(); }
+}
+)AS"))));
+        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayAppendStrings")); ASSERT_THAT(IsNotNull(Class));
+        auto* SourceProperty=FindFProperty<FArrayProperty>(Class,TEXT("Source")); auto* ValuesProperty=FindFProperty<FArrayProperty>(Class,TEXT("Values"));
+        ASSERT_THAT(IsNotNull(SourceProperty)); ASSERT_THAT(IsNotNull(ValuesProperty));
+        UFunction* AppendSource=Class->FindFunctionByName(TEXT("AppendSource")); UFunction* AppendSelf=Class->FindFunctionByName(TEXT("AppendSelf"));
+        UFunction* AppendEmpty=Class->FindFunctionByName(TEXT("AppendEmpty")); UFunction* Clear=Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(AppendSource)); ASSERT_THAT(IsNotNull(AppendSelf)); ASSERT_THAT(IsNotNull(AppendEmpty)); ASSERT_THAT(IsNotNull(Clear));
+        TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
+        auto& Source=*SourceProperty->ContainerPtrToValuePtr<TArray<FString>>(Object.Get()); auto& Values=*ValuesProperty->ContainerPtrToValuePtr<TArray<FString>>(Object.Get());
+        Source={TEXT("first-owned-\u5C3E"),TEXT("second-owned-\u5DF4")}; Values={TEXT("head-owned")}; Object->ProcessEvent(AppendSource,nullptr);
+        ASSERT_THAT(AreEqual(2,Source.Num())); ASSERT_THAT(AreEqual(3,Values.Num())); ASSERT_THAT(AreEqual(Source[0],Values[1])); ASSERT_THAT(AreEqual(Source[1],Values[2]));
+        Source[0]=TEXT("changed-source"); ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Values[1]));
+        Object->ProcessEvent(AppendSelf,nullptr); ASSERT_THAT(AreEqual(6,Values.Num()));
+        for(int32 Index=0;Index<3;++Index) ASSERT_THAT(AreEqual(Values[Index],Values[Index+3]));
+        const void* Data=Values.GetData(); const int32 Capacity=Values.Max(); Object->ProcessEvent(AppendEmpty,nullptr);
+        ASSERT_THAT(AreEqual(6,Values.Num())); ASSERT_THAT(AreEqual(Capacity,Values.Max())); ASSERT_THAT(IsTrue(Data==Values.GetData()));
+        const TArray<FString> Detached=Values; Object->ProcessEvent(Clear,nullptr); Object.Reset(); CollectGarbage(RF_NoFlags,true); Runtime.Stop();
+        ASSERT_THAT(AreEqual(FString(TEXT("first-owned-\u5C3E")),Detached[1])); ASSERT_THAT(AreEqual(FString(TEXT("second-owned-\u5DF4")),Detached[5]));
+    }
+
 };
 #endif
