@@ -1852,6 +1852,22 @@ void FAngelscriptPreprocessor::AnalyzeStructs(FFile& File, FChunk& Chunk)
 	}
 }
 
+namespace AngelscriptAccessorPolicy_Private
+{
+    FName FindRemovedRequest(TConstArrayView<FSpecifier> Specifiers)
+    {
+        static const FName Getter(TEXT("BlueprintGetter"));
+        static const FName Setter(TEXT("BlueprintSetter"));
+        for (const FSpecifier& Specifier : Specifiers)
+        {
+            if (Specifier.Name == Getter || Specifier.Name == Setter) return Specifier.Name;
+            const FName Nested = FindRemovedRequest(Specifier.List);
+            if (!Nested.IsNone()) return Nested;
+        }
+        return NAME_None;
+    }
+}
+
 void FAngelscriptPreprocessor::ProcessMacros(FFile& File)
 {
 	for (FChunk& Chunk : File.ChunkedCode)
@@ -1861,6 +1877,13 @@ void FAngelscriptPreprocessor::ProcessMacros(FFile& File)
 
 		for (FMacro& Macro : Chunk.Macros)
 		{
+            const FName RemovedAccessor = AngelscriptAccessorPolicy_Private::FindRemovedRequest(ParseSpecifiers(Macro.Arguments));
+            if (!RemovedAccessor.IsNone())
+            {
+                MacroError(File, Macro, FString::Printf(TEXT("AS-authored %s is unsupported (blueprint-accessor-metadata-removed). Use an ordinary UPROPERTY and explicit UFUNCTION methods."), *RemovedAccessor.ToString()));
+                bHasError = true;
+                continue;
+            }
 			if (Macro.Type == EMacroType::Function)
 				ProcessFunctionMacro(File, Chunk, Macro);
 			else if (Macro.Type == EMacroType::Property)
@@ -3310,6 +3333,16 @@ void FAngelscriptPreprocessor::DetectEnum(FFile& File, FChunk& Chunk)
 
 	for (FMacro& Macro : Chunk.Macros)
 	{
+        if (Macro.Type == EMacroType::Enum || Macro.Type == EMacroType::EnumMeta)
+        {
+            const FName RemovedAccessor = AngelscriptAccessorPolicy_Private::FindRemovedRequest(ParseSpecifiers(Macro.Arguments));
+            if (!RemovedAccessor.IsNone())
+            {
+                MacroError(File, Macro, FString::Printf(TEXT("AS-authored %s is unsupported (blueprint-accessor-metadata-removed). Use an ordinary UPROPERTY and explicit UFUNCTION methods."), *RemovedAccessor.ToString()));
+                bHasError = true;
+                continue;
+            }
+        }
 		if (Macro.Type == EMacroType::EnumValue)
 		{
 			auto MetaKey = TPair<FName,int32>(PP_NAME_ToolTip, Macro.SubjectIndex);
