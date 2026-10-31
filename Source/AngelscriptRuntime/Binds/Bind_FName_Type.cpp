@@ -1,6 +1,7 @@
 #include "Bind_FName.h"
 
 #include "AngelscriptEngine.h"
+#include "Misc/DefaultValueHelper.h"
 
 FString FNameType::GetAngelscriptTypeName() const
 {
@@ -50,6 +51,22 @@ bool FNameType::DefaultValue_AngelscriptToUnreal(const FAngelscriptTypeUsage& Us
 		OutValue.RemoveFromStart(TEXT("("));
 		OutValue.RemoveFromEnd(TEXT(")"));
 	}
+
+    // Current preprocessing carries canonical text beside the index hint.
+    // Recover that text without borrowing a different runtime's static-name table.
+    FString StaticNameArguments;
+    if (FDefaultValueHelper::GetParameters(OutValue, TEXT("__STATIC_NAME"), StaticNameArguments))
+    {
+        const int32 Separator = StaticNameArguments.Find(TEXT(","));
+        if (Separator != INDEX_NONE)
+        {
+            FString CanonicalLiteral = StaticNameArguments.Mid(Separator + 1).TrimStartAndEnd();
+            if (CanonicalLiteral.Len() < 2 || !CanonicalLiteral.StartsWith(TEXT("\"")) || !CanonicalLiteral.EndsWith(TEXT("\"")))
+                return false;
+            OutValue = CanonicalLiteral.Mid(1, CanonicalLiteral.Len() - 2).ReplaceEscapedCharWithChar();
+            return true;
+        }
+    }
 
 	// FName literals have been turned into __STATIC_NAME calls by the script preprocessor.
 	if (OutValue.RemoveFromStart(TEXT("__STATIC_NAME (")))

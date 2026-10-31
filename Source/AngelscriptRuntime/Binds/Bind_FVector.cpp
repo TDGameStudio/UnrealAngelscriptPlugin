@@ -306,7 +306,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
 			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
 			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector); }
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			// UE 5.8 returns an independent FVector value after modifying the receiver.
+			FVector_.Method("FVector opAddAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator+=, (const FVector&)));
+			return;
+		}
 		FVector_.Method("FVector opSub(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator-, (const FVector&) const));
 		FVector_.Method("FVector opMul(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (const FVector&) const));
 		FVector_.Method("FVector opDiv(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (const FVector&) const));

@@ -35,35 +35,44 @@ bool FLinearColorType::DefaultValue_AngelscriptToUnreal(
 	const FString& CppForm,
 	FString& OutForm) const
 {
-	if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: White")))
+    // Normalize the qualified constant boundary without merging identifier text.
+    FString NamedConstant = CppForm.TrimStartAndEnd();
+    NamedConstant.RemoveFromStart(TEXT("::"));
+    FString TypeName, MemberName;
+    if (NamedConstant.Split(TEXT("::"), &TypeName, &MemberName))
+        NamedConstant = TypeName.TrimStartAndEnd() + TEXT("::") + MemberName.TrimStartAndEnd();
+    else
+        NamedConstant.Reset();
+
+	if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::White")))
 	{
 		OutForm = FLinearColor::White.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Gray")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Gray")))
 	{
 		OutForm = FLinearColor::Gray.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Black")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Black")))
 	{
 		OutForm = FLinearColor::Black.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Transparent")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Transparent")))
 	{
 		OutForm = FLinearColor::Transparent.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Red")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Red")))
 	{
 		OutForm = FLinearColor::Red.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Green")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Green")))
 	{
 		OutForm = FLinearColor::Green.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Blue")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Blue")))
 	{
 		OutForm = FLinearColor::Blue.ToString();
 	}
-	else if (FDefaultValueHelper::Is(CppForm, TEXT("FLinearColor :: Yellow")))
+	else if (FDefaultValueHelper::Is(NamedConstant, TEXT("FLinearColor::Yellow")))
 	{
 		OutForm = FLinearColor::Yellow.ToString();
 	}
