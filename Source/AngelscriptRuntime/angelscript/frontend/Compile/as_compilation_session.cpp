@@ -100,6 +100,7 @@ namespace
 	{
 		Sema.SetReferenceTypeRelationLookup([this](const asSStableKey& From, const asSStableKey& To) { return GetReferenceTypeRelation(From, To); });
 		Sema.SetNativeTemplateInstanceEnsurer([this](const asCGenericType& Generic) { return EnsureNativeTemplateInstance(Generic); });
+		Sema.SetExternalMemberCallableLookup([this](const asSStableKey& Owner, const FString& Name) { return FindExternalMemberCallables(Owner, Name); });
 	}
 
 	bool asCCompilationSession::CollectSource(
@@ -700,6 +701,7 @@ namespace
 			asCSema InitializerSema(Context, Diagnostics, StableScope);
 			InitializerSema.SetReferenceTypeRelationLookup([this](const asSStableKey& From, const asSStableKey& To) { return GetReferenceTypeRelation(From, To); });
 			InitializerSema.SetNativeTemplateInstanceEnsurer([this](const asCGenericType& Generic) { return EnsureNativeTemplateInstance(Generic); });
+		InitializerSema.SetExternalMemberCallableLookup([this](const asSStableKey& Owner, const FString& Name) { return FindExternalMemberCallables(Owner, Name); });
 			InitializerSema.BeginInitializer(*Variable,
 				[this, Variable](const FString& Name) { return LookupInBodyScope(Name, *Variable); },
 				[this, Variable](const FString& Name) {
@@ -796,6 +798,7 @@ namespace
 			asCSema WorkerSema(Context, Diagnostics, StableScope);
 			WorkerSema.SetReferenceTypeRelationLookup([this](const asSStableKey& From, const asSStableKey& To) { return GetReferenceTypeRelation(From, To); });
 			WorkerSema.SetNativeTemplateInstanceEnsurer([this](const asCGenericType& Generic) { return EnsureNativeTemplateInstance(Generic); });
+		WorkerSema.SetExternalMemberCallableLookup([this](const asSStableKey& Owner, const FString& Name) { return FindExternalMemberCallables(Owner, Name); });
 			for (int32 Index = WorkerIndex; Index < Functions.Num(); Index += BodyStatistics.StartedWorkers)
 			{
 			asCFunctionDecl* Function = Functions[Index];

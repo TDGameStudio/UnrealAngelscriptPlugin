@@ -298,6 +298,47 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		return {};
 	}
 
+
+    TArray<asSExternalCallable> asCCompilationSession::FindExternalMemberCallables(const asSStableKey& Owner, const FString& Name) const
+    {
+        std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+        TArray<asSExternalCallable> Result;
+        TSet<asSStableKey> Visited, Functions;
+        TFunction<bool(const asSStableKey&)> Visit = [&](const asSStableKey& Key)
+        {
+            if (Key.IsZero() || Visited.Contains(Key)) return false;
+            Visited.Add(Key);
+            if (const asCRecordDecl* Record = RecordDeclarations.FindRef(Key))
+            {
+                // A declaration with this name hides the base overload set,
+                // even when its arguments or const qualification do not match.
+                if (!Record->Lookup(Name).IsEmpty()) return true;
+                bool Found = false;
+                for (const asCType* Base : Record->GetResolvedBases())
+                    if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Found = Visit(Nominal->GetDeclarationIdentity()) || Found;
+                return Found;
+            }
+            const asCObjectType* Object = ExternalObjects.FindRef(Key);
+            if (!Object) return false;
+            bool Found = false;
+            const FString Qualified = FString(UTF8_TO_TCHAR(Object->name.AddressOf())) + TEXT("::") + Name;
+            if (const auto* Candidates = ExternalCallables.Find(Qualified))
+                for (const asSExternalCallable& Candidate : **Candidates)
+                    if (Candidate.OwnerKey == Key)
+                    {
+                        Found = true;
+                        if (!Functions.Contains(Candidate.Key)) { Functions.Add(Candidate.Key); Result.Add(Candidate); }
+                    }
+            if (Found) return true;
+            if (const auto* Properties = ExternalProperties.Find(Key); Properties && Properties->Contains(Name)) return true;
+            if (Object->derivedFrom) Found = Visit(Object->derivedFrom->GetStableKey()) || Found;
+            for (asUINT Index = 0; Index < Object->interfaces.GetLength(); ++Index) Found = Visit(Object->interfaces[Index]->GetStableKey()) || Found;
+            return Found;
+        };
+        Visit(Owner);
+        return Result;
+    }
+
 	asSExternalGlobal asCCompilationSession::FindExternalGlobal(const FString& Name, const asCDecl& Declaration) const
 	{
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);

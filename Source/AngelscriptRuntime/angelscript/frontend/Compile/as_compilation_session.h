@@ -49,6 +49,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TConstArrayView<asCDecl*> Lookup(const FString& Name) const;
 		TConstArrayView<asCDecl*> LookupInScope(const FString& Name, const asCDecl& Declaration) const;
 		TConstArrayView<asSExternalCallable> FindExternalCallables(const FString& Name) const;
+		TArray<asSExternalCallable> FindExternalMemberCallables(const asSStableKey& Owner, const FString& Name) const;
 		asSExternalProperty FindExternalProperty(const asSStableKey& Owner, const FString& Name) const;
 		asSExternalGlobal FindExternalGlobal(const FString& Name, const asCDecl& Declaration) const;
 		TConstArrayView<asCBodyFragment> GetBodyFragments() const { return MakeArrayView(BodyFragments); }

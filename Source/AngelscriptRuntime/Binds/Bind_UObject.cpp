@@ -261,7 +261,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
+			return;
+		}
 		auto UObject_ = Binds.ExistingClassForTarget("UObject");
 		UObject_.Method("void AddToRoot()", METHOD_TRIVIAL(UObject, AddToRoot));
 		UObject_.Method("void RemoveFromRoot()", METHOD_TRIVIAL(UObject, RemoveFromRoot));

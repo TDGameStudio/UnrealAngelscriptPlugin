@@ -25,6 +25,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 	using asFBodyInputLookup = TFunction<asSDirectiveProcessResult(const asCSourceRange&)>;
 	using asFExternalPropertyLookup = TFunction<asSExternalProperty(const asSStableKey&, const FString&)>;
 	using asFExternalCallableLookup = TFunction<TConstArrayView<asSExternalCallable>(const FString&)>;
+	using asFExternalMemberCallableLookup = TFunction<TArray<asSExternalCallable>(const asSStableKey&, const FString&)>;
 	using asFExternalGlobalLookup = TFunction<asSExternalGlobal(const FString&)>;
 
 	struct asSParsedCallArgument
@@ -94,6 +95,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ActOnExplicitCast(asSTypeSyntax TypeSyntax, asCExpr* Operand, asCSourceRange Range);
 		void SetReferenceTypeRelationLookup(asFReferenceTypeRelationLookup Lookup) { ReferenceTypeRelationLookup = MoveTemp(Lookup); }
 		void SetNativeTemplateInstanceEnsurer(TFunction<bool(const asCGenericType&)> Ensurer) { NativeTemplateInstanceEnsurer = MoveTemp(Ensurer); }
+		void SetExternalMemberCallableLookup(asFExternalMemberCallableLookup Lookup) { ExternalMemberCallableLookup = MoveTemp(Lookup); }
 		asEReferenceTypeRelation GetReferenceTypeRelation(asCQualType From, asCQualType To) const;
 		bool IsReferenceUpcast(asCQualType From, asCQualType To) const;
 		bool IsObjectHandleBinding(asCQualType From, asCQualType To) const;
@@ -226,6 +228,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asFBodyInputLookup BodyInputLookup;
 		asFListInitializationLookup ListInitializationLookup;
 		asFExternalCallableLookup ExternalCallableLookup;
+		asFExternalMemberCallableLookup ExternalMemberCallableLookup;
 		asFExternalPropertyLookup ExternalPropertyLookup;
 		asFExternalGlobalLookup ExternalGlobalLookup;
 		asFReferenceTypeRelationLookup ReferenceTypeRelationLookup;

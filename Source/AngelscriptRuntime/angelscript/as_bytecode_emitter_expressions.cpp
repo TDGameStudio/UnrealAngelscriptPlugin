@@ -1327,9 +1327,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			const asUINT SkipLabel = Frame.Builder->NewLabel();
 			const asEBCInstr Skip = Binary->GetOperator() == asEBinaryOperator::LogicalAnd ? asBC_JZ : asBC_JNZ;
 			if (!EmitJump(Frame, Skip, SkipLabel)) return false;
+			const int32 RightLiveStart = Frame.LiveObjects.Num();
 			int32 Right = 0;
 			if (!asEmitExpr(Frame, Binary->GetRight(), Right)) return false;
-			if (!EmitTwoLocal(Frame, asBC_CpyVtoV4, OutLocal, Right)) return false;
+			if (!EmitTwoLocal(Frame, asBC_CpyVtoV4, OutLocal, Right)
+				|| !asEmitDestroyFrom(Frame, RightLiveStart)) return false;
 			return Frame.Builder->BindLabel(SkipLabel) == asEByteCodeImageStatus::Succeeded;
 		}
 		int32 Left = 0;

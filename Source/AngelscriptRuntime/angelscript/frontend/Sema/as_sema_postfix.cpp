@@ -858,7 +858,7 @@ namespace asPostfixSema
 	asCExpr* asCSema::TryActOnExternalMemberCall(asCExpr* Base, const FString& Name,
 		TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range, asCSourceRange MemberRange)
 	{
-		if (!Base || !ExternalCallableLookup) return nullptr;
+		if (!Base || (!ExternalCallableLookup && !ExternalMemberCallableLookup)) return nullptr;
 		const asCType* Type = Base->GetExpressionType();
 		asSStableKey Owner;
 		if (const auto* Generic = dyn_cast<asCGenericType>(Type))
@@ -874,12 +874,32 @@ namespace asPostfixSema
 		if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor)
 			!= asETypeIdentityStatus::Succeeded) return nullptr;
 		TArray<asSExternalCallable> Candidates;
-		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
-			if (Candidate.OwnerKey == Owner && (!Base->IsReadOnly() || Candidate.bConstMethod)) Candidates.Add(Candidate);
+        if (ExternalCallableLookup)
+            for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
+                if (Candidate.OwnerKey == Owner && (!Base->IsReadOnly() || Candidate.bConstMethod)) Candidates.Add(Candidate);
+        if (Candidates.IsEmpty() && ExternalMemberCallableLookup)
+            for (const auto& Candidate : ExternalMemberCallableLookup(Owner, Name))
+                if (!Base->IsReadOnly() || Candidate.bConstMethod) Candidates.Add(Candidate);
 		TArray<asCExpr*> Converted;
 		TArray<int32> Ordinals;
-		if (const auto* Selected = ResolveExternalCall(Candidates, Arguments, Converted, Ordinals, Range, !Base->IsReadOnly()))
-			return ActOnExternalCall(*Selected, MoveTemp(Converted), MoveTemp(Ordinals), Range, Base, MemberRange);
+        if (const auto* Selected = ResolveExternalCall(Candidates, Arguments, Converted, Ordinals, Range, !Base->IsReadOnly()))
+        {
+            if (Selected->OwnerKey != Owner)
+            {
+                asSStableTypeUseDescriptor Use;
+                Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Selected->OwnerKey;
+                asSStableKey Key;
+                if (Context.GetTypeContext()->GetIdentityRegistry().InternTypeUse(Use, Key) != asETypeIdentityStatus::Succeeded)
+                    return nullptr;
+                asETypeQualifiers Qualifiers = asETypeQualifiers::Handle;
+                if (Base->GetExpressionQualType().IsConst()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
+                asCQualType Target;
+                if (!asCQualType::TryCreate(Context.GetNominalType(Use.Declaration, Key), Qualifiers, Target)
+                    || !(Base = ConvertTo(Base, Target)))
+                    return nullptr;
+            }
+            return ActOnExternalCall(*Selected, MoveTemp(Converted), MoveTemp(Ordinals), Range, Base, MemberRange);
+        }
 		return nullptr;
 	}
 
