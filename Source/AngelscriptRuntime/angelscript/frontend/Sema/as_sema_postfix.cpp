@@ -451,6 +451,54 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnCallWithArguments(FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange Range)
 	{
+		if (asCRecordDecl* Record = GetCurrentRecord(); Record && Name.StartsWith(TEXT("Super::")))
+		{
+			const FString MemberName = Name.RightChop(7);
+			asCType* BaseType = nullptr;
+			for (asCType* Candidate : Record->GetResolvedBases())
+			{
+				const auto* Nominal = dyn_cast<asCNominalType>(Candidate);
+				asSNominalTypeDescriptor Descriptor;
+				if (Nominal && Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor)
+					== asETypeIdentityStatus::Succeeded && Descriptor.Kind == asETypeDeclKind::Class)
+				{
+					BaseType = Candidate;
+					break;
+				}
+			}
+			if (!BaseType || MemberName.IsEmpty() || MemberName.Contains(TEXT("::")))
+				return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-call:%s"), *Name));
+			asCExpr* Receiver = ActOnThis(true, Range);
+			asETypeQualifiers Qualifiers = asETypeQualifiers::Handle;
+			if (Receiver->IsReadOnly()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
+			asCQualType Target;
+			if (!asCQualType::TryCreate(BaseType, Qualifiers, Target) || !(Receiver = ConvertTo(Receiver, Target)))
+				return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-call:%s"), *Name));
+            // Explicit base calls select the authored event implementation
+            // before its wrapper, preserving the maintained UE source contract.
+            const FString ImplementationName = MemberName + TEXT("_Implementation");
+            TArray<asCDecl*> Implementations;
+            LookupMembers(ResolveRecord(BaseType), ImplementationName, Implementations);
+            Implementations.RemoveAll([this, Receiver](asCDecl* Decl)
+            {
+                const auto* Function = dyn_cast<asCFunctionDecl>(Decl);
+                return !CanAccessMember(Decl) || (Receiver->IsReadOnly() && Function && !Function->IsConstMethod());
+            });
+            TArray<asCExpr*> Converted;
+            TArray<int32> Ordinals;
+            if (asCFunctionDecl* Implementation = ResolveCall(Implementations, Arguments, Converted, Ordinals, Range, !Receiver->IsReadOnly()))
+            {
+                auto* Callee = Context.Create<asCMemberExpr>(Receiver, Implementation, Range, Range);
+                Callee->SetExpressionSemantics(Implementation->GetResolvedSignature(), asEValueCategory::PRValue);
+                auto* Call = Context.Create<asCCallExpr>(Callee, Range);
+                for (asCExpr* Value : Converted) Call->AddArgument(Value);
+                Call->SetArgumentSourceOrdinals(MoveTemp(Ordinals));
+                const asCQualType Return = Implementation->GetResolvedSignature()->GetReturnType();
+                Call->SetExpressionQualType(Return, Return.IsReference() ? asEValueCategory::LValue : asEValueCategory::PRValue);
+                return Call;
+            }
+			return ActOnMemberCall(Receiver, MemberName, MoveTemp(Arguments), Range, Range);
+		}
 		asCVarDecl* Variable = nullptr;
 		for (int32 Index = BodyScopes.Num() - 1; !Variable && Index >= 0; --Index) Variable = BodyScopes[Index].FindRef(Name);
 		if (!Variable && CurrentBody && CurrentBody->GetWorkItem().Function)
@@ -1181,7 +1229,7 @@ namespace asPostfixSema
 			{
 			case TEXT('n'): Value.AppendChar(TEXT('\n')); break;
 			case TEXT('r'): Value.AppendChar(TEXT('\r')); break;
-			case TEXT('t'): Value.AppendChar(TEXT('\t')); break;
+			case TEXT('t'): Value.AppendChar(TEXT('	')); break;
 			case TEXT('0'): Value.AppendChar(TCHAR(0)); break;
 			case TEXT('b'): Value.AppendChar(TEXT('\b')); break;
 			case TEXT('f'): Value.AppendChar(TEXT('\f')); break;
