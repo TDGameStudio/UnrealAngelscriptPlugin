@@ -937,9 +937,11 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			return ActOnRecoveryExpression(Range, TEXT("assignment-requires-modifiable-lvalue"));
 		// Use the existing member-call resolver and lowering for overloaded
 		// value operators; argument conversions, const access and ownership stay shared.
+		// A value may compare against an object handle. Handle receivers retain
+		// identity comparison below rather than dispatching value equality.
 		const TCHAR* Overload = Operator == asEBinaryOperator::Add ? TEXT("opAdd")
 			: Operator == asEBinaryOperator::AddAssign ? TEXT("opAddAssign")
-			: bEquality && !Left->GetExpressionQualType().IsHandle() && !Right->GetExpressionQualType().IsHandle() ? TEXT("opEquals") : nullptr;
+			: bEquality && !Left->GetExpressionQualType().IsHandle() ? TEXT("opEquals") : nullptr;
 		if (Overload)
 		{
 			asSParsedCallArgument Argument; Argument.Value = Right;
