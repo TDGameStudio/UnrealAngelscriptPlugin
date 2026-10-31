@@ -54,6 +54,7 @@
 #include "Engine/Engine.h"
 #include "Engine/AssetManager.h"
 #include "UObject/Package.h"
+#include "UObject/MetaData.h"
 #include "UObject/UObjectHash.h"
 #include "UObject/UnrealType.h"
 #include "Engine/UserDefinedEnum.h"
@@ -2320,6 +2321,16 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		OutDiagnostic = TEXT("Could not publish the Runtime package: ") + PackageName;
 		return false;
 	}
+#if WITH_METADATA
+	// UE 5.8 remaps package metadata path keys in place during Rename.
+	// Rebuild the lookup after candidate publication so its buckets match
+	// the final paths. Preserve every object entry and root-level metadata.
+	auto& ObjectMetadata = AngelscriptPackage->GetMetaData().ObjectMetaDataMap;
+	auto RemappedMetadata = MoveTemp(ObjectMetadata);
+	ObjectMetadata.Reserve(RemappedMetadata.Num());
+	for (auto& Entry : RemappedMetadata)
+		ObjectMetadata.Add(Entry.Key, MoveTemp(Entry.Value));
+#endif
 	AngelscriptPackage->ClearFlags(RF_Transient);
 	AngelscriptPackage->SetPackageFlags(PKG_CompiledIn);
 	bIsInitialCompileFinished = true;
