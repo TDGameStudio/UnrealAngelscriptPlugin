@@ -1,4 +1,5 @@
 #include "Binds/Bind_TOptional.h"
+#include "Binds/Bind_TOptional_Native.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptDocs.h"
 #include "AngelscriptEngine.h"
@@ -263,7 +264,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("TOptional<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeOptionalInstance, &UE::Angelscript::Private::DescribeNativeOptionalInstance);
+			return;
+		}
 		auto TOptional_ = Binds.ExistingClassForTarget("TOptional<T>");
 
 		TOptional_.Constructor("void f()", &FAngelscriptOptionalBinds::Construct)

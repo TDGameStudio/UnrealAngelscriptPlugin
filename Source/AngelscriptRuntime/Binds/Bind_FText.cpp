@@ -147,8 +147,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FTextType>());
+		if (Binds.IsHostTarget()) return;
 		auto Text = Binds.ExistingClassForTarget("FText");
 		if (!Binds.IsRecording() && !Binds.IsHostTarget())
 		{
@@ -162,7 +162,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto Text = Binds.ExistingClassForTarget("FText");
+			Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true);
+			Text.Constructor("void f(const FText& Other)", &FAngelscriptFTextBinds::ConstructCopy, "FText", true);
+			Text.Destructor("void f()", &FAngelscriptFTextBinds::Destroy).NativeDestructor("FText", true);
+			Text.Method("FText& opAssign(const FText& Other)", METHODPR_TRIVIAL(FText&, FText, operator=, (const FText&)));
+			Text.Method("const FString& ToString() const", METHOD_TRIVIAL(FText, ToString));
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
+			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
+			return;
+		}
 		auto Text = Binds.ExistingClassForTarget("FText");
 		Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true).NoDiscard();
 		Text.Constructor("void f(const FText& Other)", &FAngelscriptFTextBinds::ConstructCopy, "FText", true).NoDiscard();

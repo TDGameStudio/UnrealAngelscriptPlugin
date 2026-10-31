@@ -1189,6 +1189,21 @@ BEGIN_AS_NAMESPACE
 						|| External->GetDeclarationKind() != asEFunctionIdentityKind::Constructor)
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid external constructor target"));
 				}
+				if (!Construct.GetExternalConstructor() && !Construct.GetExternalConstructorIdentity().IsZero())
+				{
+					const asCType* Type = Construct.GetExpressionType(); asSStableKey Owner;
+					if (const auto* Nominal = dyn_cast<asCNominalType>(Type)) Owner = Nominal->GetDeclarationIdentity();
+					else if (const auto* Generic = dyn_cast<asCGenericType>(Type)) Owner = Generic->GetStableIdentity();
+					asSFunctionIdentityDescriptor Target; asSStableTypeUseDescriptor Return;
+					auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+					if (Construct.GetConstructor() || Owner.IsZero()
+						|| Registry.ResolveFunction(Construct.GetExternalConstructorIdentity(), Target) != asETypeIdentityStatus::Succeeded
+						|| Target.Kind != asEFunctionIdentityKind::Constructor || Target.Owner != Owner
+						|| Target.Parameters.Num() != Construct.GetArguments().Num()
+						|| Registry.ResolveTypeUse(Target.ReturnType, Return) != asETypeIdentityStatus::Succeeded
+						|| Return.Kind != asETypeUseKind::Primitive || Return.Primitive != asEPrimitiveType::Void)
+						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid deferred external constructor identity"));
+				}
 				const bool bImplicitNative = !Construct.GetTypeSyntax().IsValid() && Construct.GetExternalConstructor()
 					&& Construct.GetExternalConstructor()->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR);
 				if (!bImplicitNative && (!ValidateTypeSyntax(Context, Construct.GetTypeSyntax())
@@ -1495,6 +1510,9 @@ BEGIN_AS_NAMESPACE
 				}
 				if (Reference.Kind == asEASTCrossReferenceKind::Declaration) return true;
 				asSFunctionIdentityDescriptor Deferred;
+                if (Reference.Kind == asEASTCrossReferenceKind::Constructor)
+                    return Context.GetTypeContext()->GetIdentityRegistry().ResolveFunction(Reference.Identity, Deferred) == asETypeIdentityStatus::Succeeded
+                        && Deferred.Kind == asEFunctionIdentityKind::Constructor && !Deferred.Owner.IsZero();
 				if ((Reference.Kind == asEASTCrossReferenceKind::MemberDeclaration || Reference.Kind == asEASTCrossReferenceKind::NativeDefaultFunction)
 					&& Context.GetTypeContext()->GetIdentityRegistry().ResolveFunction(Reference.Identity, Deferred) == asETypeIdentityStatus::Succeeded)
 					return Deferred.Kind == asEFunctionIdentityKind::Method && !Deferred.Owner.IsZero();

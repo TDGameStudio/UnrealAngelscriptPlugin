@@ -210,6 +210,7 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 		asCFunctionDecl* GetConstructor() const { return Constructor; }
 		asCScriptFunction* GetExternalConstructor() const { return ExternalConstructor; }
 		const asSStableKey& GetExternalConstructorIdentity() const { return ExternalConstructorIdentity; }
+		bool SetExternalConstructorIdentity(const asSStableKey& Key) { if (!CanMutate() || Constructor || ExternalConstructor || !ExternalConstructorIdentity.IsZero() || Key.IsZero()) return false; ExternalConstructorIdentity = Key; return true; }
 		bool SetExternalConstructor(asCScriptFunction* Function, const asSStableKey& Key) { if (!CanMutate() || Constructor || !Function || Key.IsZero()) return false; ExternalConstructor = Function; ExternalConstructorIdentity = Key; return true; }
 		bool SetArgumentSourceOrdinals(TArray<int32> Ordinals) { if (!CanMutate() || Ordinals.Num() != Arguments.Num()) return false; ArgumentSourceOrdinals = MoveTemp(Ordinals); return true; }
 		TConstArrayView<int32> GetArgumentSourceOrdinals() const { return MakeArrayView(ArgumentSourceOrdinals); }

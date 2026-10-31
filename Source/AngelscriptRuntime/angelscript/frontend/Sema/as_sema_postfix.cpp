@@ -1113,6 +1113,7 @@ namespace asPostfixSema
 				asSStableKey Owner;
 				if (const auto* Generic = dyn_cast<asCGenericType>(OwnerType))
 				{
+					if (NativeTemplateInstanceEnsurer && !NativeTemplateInstanceEnsurer(*Generic)) return ActOnRecoveryExpression(Range, TEXT("native-template-instance-unavailable"));
 					Owner = Generic->GetStableIdentity();
 					OwnerType = Generic->GetTemplateType();
 				}
@@ -1124,8 +1125,8 @@ namespace asPostfixSema
 				if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
 				TArray<asSExternalCallable> Constructors;
 				for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
-					if (Candidate.OwnerKey == Owner && Candidate.Function
-						&& Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor) Constructors.Add(Candidate);
+					if (Candidate.OwnerKey == Owner
+						&& (Candidate.Function ? Candidate.Function->GetDeclarationKind() : Candidate.DeclarationKind) == asEFunctionIdentityKind::Constructor) Constructors.Add(Candidate);
 				const asSExternalCallable* Selected = ResolveExternalCall(Constructors, Arguments, Converted, Ordinals, Range);
 				if (!Selected) return ActOnRecoveryExpression(Range, TEXT("no-matching-constructor"));
 				ExternalConstructor = Selected->Function; ExternalConstructorKey = Selected->Key;
@@ -1170,6 +1171,8 @@ namespace asPostfixSema
 		}
 		if (ExternalConstructor && !Construction->SetExternalConstructor(ExternalConstructor, ExternalConstructorKey))
 			return ActOnRecoveryExpression(Range, TEXT("invalid-host-constructor"));
+		if (!ExternalConstructor && !ExternalConstructorKey.IsZero() && !Construction->SetExternalConstructorIdentity(ExternalConstructorKey))
+			return ActOnRecoveryExpression(Range, TEXT("invalid-host-constructor-identity"));
 		Construction->SetArgumentSourceOrdinals(MoveTemp(Ordinals));
 		Construction->SetExpressionQualType(Type, asEValueCategory::PRValue);
 		return Construction;

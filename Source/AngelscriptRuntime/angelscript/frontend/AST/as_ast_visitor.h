@@ -441,8 +441,8 @@ enum class asEASTVisitStatus : uint8
 		case asEStmtKind::ConstructExpr:
 			if (const asCFunctionDecl* Constructor = static_cast<const asCConstructExpr&>(Node).GetConstructor())
 				Out.Add({asEASTCrossReferenceKind::Constructor, Constructor});
-			else if (const auto* External = static_cast<const asCConstructExpr&>(Node).GetExternalConstructor())
-				Out.Add({asEASTCrossReferenceKind::Constructor, nullptr, static_cast<const asCConstructExpr&>(Node).GetExternalConstructorIdentity(), External});
+			else if (!static_cast<const asCConstructExpr&>(Node).GetExternalConstructorIdentity().IsZero())
+				Out.Add({asEASTCrossReferenceKind::Constructor, nullptr, static_cast<const asCConstructExpr&>(Node).GetExternalConstructorIdentity(), static_cast<const asCConstructExpr&>(Node).GetExternalConstructor()});
 			break;
 		case asEStmtKind::UserConversionExpr:
 			Out.Add({asEASTCrossReferenceKind::ConversionFunction,

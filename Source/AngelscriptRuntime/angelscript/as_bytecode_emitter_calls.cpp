@@ -88,7 +88,7 @@ namespace
 	asEBCInstr ValueArgumentPush(const asCDataType& Type)
 	{
 		// A handle is a pointer value, even though its storage width matches an integer.
-		if (Type.IsObjectHandle()) return asBC_PshVPtr;
+		if (Type.IsObjectHandle() || Type.IsCallableType()) return asBC_PshVPtr;
 		return Type.GetSizeOnStackDWords() >= 2 ? asBC_PshV8 : asBC_PshV4;
 	}
 

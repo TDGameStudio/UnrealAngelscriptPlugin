@@ -285,6 +285,11 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
 		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 		Frame.PointerValueLocals.Add(DestLocal);
         asCScriptFunction* Constructor=Construct->GetExternalConstructor();
+        if(!Constructor&&!Construct->GetExternalConstructorIdentity().IsZero())
+        {
+            Constructor=Frame.Functions.FindRef(Construct->GetExternalConstructorIdentity());
+            if(!Constructor||Constructor->objectType!=Type||Constructor->GetDeclarationKind()!=asEFunctionIdentityKind::Constructor)return false;
+        }
         if(!Constructor&&Construct->GetConstructor()) Constructor=Frame.Functions.FindRef(Construct->GetConstructor()->GetStableIdentity());
         if (Constructor)
 		{

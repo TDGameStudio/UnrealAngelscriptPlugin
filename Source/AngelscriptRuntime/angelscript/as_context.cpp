@@ -230,6 +230,10 @@ namespace
 		{
 			return AS_PTR_SIZE;
 		}
+		if (Property->HasAnyPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
+			|| CastField<FStrProperty>(Property) || CastField<FTextProperty>(Property)
+			|| CastField<FStructProperty>(Property) || CastField<FArrayProperty>(Property)
+			|| CastField<FMapProperty>(Property) || CastField<FSetProperty>(Property)) return AS_PTR_SIZE;
 		const int32 Size = Property->GetSize();
 		return FMath::Max(1, FMath::DivideAndRoundUp(Size, static_cast<int32>(sizeof(asDWORD))));
 	}
@@ -293,6 +297,12 @@ namespace
 			{
 				NameProp->SetPropertyValue_InContainer(Buffer, Value);
 			}
+		}
+		else if (FStrProperty* StringProp = CastField<FStrProperty>(Property))
+		{
+			asPWORD Address = 0; FMemory::Memcpy(&Address, ArgBase + ScriptOffset, sizeof(Address));
+			if (!Address) return false;
+			StringProp->SetPropertyValue_InContainer(Buffer, *reinterpret_cast<const FString*>(Address));
 		}
 		ScriptOffset += Width;
 		return true;
@@ -364,7 +374,21 @@ namespace
 				{
 					continue;
 				}
-				if (CastField<FNameProperty>(Property))
+				const auto& Parameter = static_cast<asCScriptFunction*>(Script)->parameterTypes[ArgIndex];
+				if (Parameter.IsReference())
+				{
+					asPWORD Address = 0; FMemory::Memcpy(&Address, ArgBase + ScriptOffset, sizeof(Address));
+					Nested->SetArgAddress(static_cast<asUINT>(ArgIndex), reinterpret_cast<void*>(Address));
+				}
+				else if (CastField<FStrProperty>(Property) || CastField<FTextProperty>(Property) || CastField<FStructProperty>(Property)
+					|| CastField<FArrayProperty>(Property) || CastField<FMapProperty>(Property) || CastField<FSetProperty>(Property))
+				{
+					asPWORD Address = 0; FMemory::Memcpy(&Address, ArgBase + ScriptOffset, sizeof(Address));
+					void* Copy = Address && Parameter.GetTypeInfo() ? Engine->CreateScriptObjectCopy(reinterpret_cast<void*>(Address), Parameter.GetTypeInfo()) : nullptr;
+					if (!Copy) { Nested->Release(); Context.SetInternalException("Could not copy bound native value argument"); return false; }
+					Nested->SetArgObject(static_cast<asUINT>(ArgIndex), Copy);
+				}
+				else if (CastField<FNameProperty>(Property))
 				{
 					FName Value;
 					if (asReadBoundNameArg(ArgBase, ArgDwords, ScriptOffset, Value))
@@ -407,11 +431,12 @@ namespace
 					FMemory::Memcpy(&Context.m_regs.valueRegister, &Value, sizeof(asQWORD));
 				}
 			}
-			const char* Exception = Nested->GetExceptionString();
+			const FString Exception = Nested->GetExceptionString() ? UTF8_TO_TCHAR(Nested->GetExceptionString()) : TEXT("");
 			Nested->Release();
 			if (Executed != asEXECUTION_FINISHED)
 			{
-				Context.SetInternalException(Exception && Exception[0] ? Exception : "Nested UFUNCTION call failed");
+				FTCHARToUTF8 Message(Exception.IsEmpty() ? TEXT("Nested UFUNCTION call failed") : *Exception);
+				Context.SetInternalException(Message.Get());
 				return false;
 			}
 			return Context.m_status != asEXECUTION_EXCEPTION;

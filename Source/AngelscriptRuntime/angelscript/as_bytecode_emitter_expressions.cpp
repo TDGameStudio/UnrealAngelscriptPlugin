@@ -583,7 +583,13 @@ bool asEmitGlobalInitializer(asSByteCodeEmitFrame& Frame, const asCGlobalPropert
   auto* Construct = dyn_cast<asCConstructExpr>(Initializer);
   if (Construct && asEmitFindObjectType(Frame, Construct->GetExpressionType()) == Type)
   {
-   if (asCScriptFunction* Constructor = Construct->GetExternalConstructor())
+   asCScriptFunction* Constructor = Construct->GetExternalConstructor();
+   if (!Constructor && !Construct->GetExternalConstructorIdentity().IsZero())
+   {
+    Constructor = Frame.Functions.FindRef(Construct->GetExternalConstructorIdentity());
+    if (!Constructor || Constructor->objectType != Type || Constructor->GetDeclarationKind() != asEFunctionIdentityKind::Constructor) return false;
+   }
+   if (Constructor)
    {
     if (!asEmitConstructorCall(Frame, *Constructor, Construct->GetArguments(), Destination)) return false;
    }
