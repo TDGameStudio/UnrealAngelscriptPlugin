@@ -13,7 +13,7 @@
 #include "UObject/StructOnScope.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-namespace
+namespace AngelscriptUFunctionMetadataTests
 {
     struct FUFunctionMetadataFixture
     {
@@ -101,7 +101,6 @@ namespace
     };
     UFunction* FindFunctionForTest(UClass* Class,FName Name){return Class?Class->FindFunctionByName(Name):nullptr;}
     FProperty* FindParameterForTest(UFunction* Function,FName Name){return Function?FindFProperty<FProperty>(Function,Name):nullptr;}
-}
 
 TEST_CLASS_WITH_FLAGS(UFunctionMetadata,"Angelscript.UnitTest.Runtime",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 {
@@ -323,4 +322,5 @@ TEST_CLASS_WITH_FLAGS(UFunctionMetadata,"Angelscript.UnitTest.Runtime",EAutomati
 			TEXT("OptionalLabel should be marked AdvancedDisplay")));
 	}
 };
+}
 #endif
