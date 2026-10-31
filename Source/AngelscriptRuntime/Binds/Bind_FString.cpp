@@ -409,6 +409,10 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	FString_.Method("uint GetHash() const", &FAngelscriptFStringBinds::GetHash);
 	if (Binds.IsHostTarget())
 	{
+		FString_.Method(
+			"bool Contains(const FString& SubStr, ESearchCase SearchCase = ESearchCase::IgnoreCase, "
+			"ESearchDir SearchDir = ESearchDir::FromStart) const",
+			METHODPR_TRIVIAL(bool, FString, Contains, (const FString&, ESearchCase::Type, ESearchDir::Type)const));
 		return;
 	}
 	FString_.Method("bool IsNumeric() const", METHOD_TRIVIAL(FString, IsNumeric));
@@ -1536,6 +1540,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
+		// FString core methods must carry their enum dependencies in every Host subset.
+		if (Binds.IsHostTarget())
+		{
+			auto SearchCase = Binds.EnumForTarget("ESearchCase");
+			SearchCase["CaseSensitive"] = ESearchCase::CaseSensitive;
+			SearchCase["IgnoreCase"] = ESearchCase::IgnoreCase;
+			auto SearchDir = Binds.EnumForTarget("ESearchDir");
+			SearchDir["FromStart"] = ESearchDir::FromStart;
+			SearchDir["FromEnd"] = ESearchDir::FromEnd;
+		}
 		Binds.ValueClassForTarget<FString>("FString", FBindFlags());
 	});
 

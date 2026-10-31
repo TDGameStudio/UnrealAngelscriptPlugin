@@ -7495,6 +7495,11 @@ int asCContext::CallFunctionCaller(asCScriptFunction* descr, const std::shared_p
 	else
 	{
 		ReturnAddress = &m_regs.valueRegister;
+		// Erased callers write only the native scalar width; VM locals use whole DWORDs.
+		if (!descr->returnType.IsReference() && descr->returnType.IsPrimitive()
+			&& descr->returnType.GetSizeInMemoryBytes() > 0
+			&& descr->returnType.GetSizeInMemoryBytes() < static_cast<int>(sizeof(asDWORD)))
+			m_regs.valueRegister = 0;
 	}
 
 	for (int i = 0, paramCount = sysFunc->CallFrame.ParameterOffsets.GetLength(); i < paramCount; ++i)

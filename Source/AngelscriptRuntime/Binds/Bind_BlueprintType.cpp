@@ -1,3 +1,5 @@
+#include "Binds/Bind_ReferenceValues_Native.h"
+#include "Binds/Bind_TSoftObjectPtr.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptBindWriteWorkers.h"
 #include "Core/AngelscriptTypeBindInfoReflection.h"
@@ -2863,9 +2865,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bTemplate = true;
+		Flags.bPOD = Binds.IsHostTarget();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2986,7 +2988,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("TWeakObjectPtr<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeWeakReferenceInstance);
+			return;
+		}
 		auto TWeakObjectPtr_ = Binds.ExistingClassForTarget("TWeakObjectPtr<T>");
 		TWeakObjectPtr_.Constructor(
 			"void f()",
@@ -3254,4 +3260,10 @@ void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
 	}
 	if (Definitions.FindType("TSubclassOf") && !Database.TypesByAngelscriptName.Contains(TEXT("TSubclassOf")))
 		FAngelscriptType::Register(Database, MakeShared<FSubclassOfType>(BindDatabase));
+	if (Definitions.FindType("TWeakObjectPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TWeakObjectPtr")))
+		FAngelscriptType::Register(Database, MakeShared<FWeakObjectPtrType>(BindDatabase));
+	if (Definitions.FindType("TSoftObjectPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TSoftObjectPtr")))
+		FAngelscriptType::Register(Database, MakeShared<FSoftObjectPtrType>(BindDatabase));
+	if (Definitions.FindType("TSoftClassPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TSoftClassPtr")))
+		FAngelscriptType::Register(Database, MakeShared<FSoftClassPtrType>(BindDatabase));
 }

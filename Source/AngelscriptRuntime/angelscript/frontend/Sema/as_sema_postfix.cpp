@@ -87,7 +87,8 @@ namespace asPostfixSema
 		if (asCInitListExpr* List = dyn_cast<asCInitListExpr>(Value)) return ConvertInitList(*List, Target);
 		if (asCNullPtrLiteral* Null = dyn_cast<asCNullPtrLiteral>(Value))
 		{
-			if (!Target.IsHandle()) return nullptr;
+			// Native value wrappers may explicitly register an implicit handle constructor.
+			if (!Target.IsHandle()) return ConvertUserDefined(Value, Target, false);
 			const asCQualType Type = asPostfixSema::ValueType(Target);
 			Null->SetExpressionQualType(Type, asEValueCategory::PRValue);
 			auto* Conversion = Context.Create<asCImplicitCastExpr>(Null, asEImplicitConversionKind::NullToHandle, Null->GetSourceRange());

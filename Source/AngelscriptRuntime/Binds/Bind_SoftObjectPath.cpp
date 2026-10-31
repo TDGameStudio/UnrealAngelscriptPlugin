@@ -4,6 +4,7 @@
 struct FAngelscriptSoftObjectPathBinds
 {
 	static void ConstructObjectPathFromString(void* Memory, const FString& Path);
+	static FString ObjectPathToString(const FSoftObjectPath* Path) { return Path->ToString(); }
 	static void ConstructObjectPathFromObject(void* Memory, const UObject* Object);
 	static UObject* TryLoadObject(FSoftObjectPath* Path);
 	static void AppendObjectPathToString(void* Address, FString& String);
@@ -79,7 +80,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftObjectPath(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto Path = Binds.ExistingClassForTarget("FSoftObjectPath");
+			Path.Constructor("void f(const FString& Path)", &FAngelscriptSoftObjectPathBinds::ConstructObjectPathFromString);
+			Path.Method("FString ToString() const", &FAngelscriptSoftObjectPathBinds::ObjectPathToString);
+			Path.Method("bool IsValid() const", METHOD_TRIVIAL(FSoftObjectPath, IsValid));
+			Path.Method("bool IsNull() const", METHOD_TRIVIAL(FSoftObjectPath, IsNull));
+			Path.Method("bool opEquals(const FSoftObjectPath& Other) const", METHOD_TRIVIAL(FSoftObjectPath, operator==));
+			return;
+		}
 		auto SoftObjectPath_ = Binds.ExistingClassForTarget("FSoftObjectPath");
 		SoftObjectPath_.Constructor("void f(const FString& Path)", &FAngelscriptSoftObjectPathBinds::ConstructObjectPathFromString);
 		SoftObjectPath_.Constructor("void f(const UObject InObject)", &FAngelscriptSoftObjectPathBinds::ConstructObjectPathFromObject);

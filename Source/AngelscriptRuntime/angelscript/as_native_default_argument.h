@@ -79,7 +79,24 @@ inline bool asResolveNativeDefaultArgument(const asCScriptFunction& Function, in
 		}
 	}
 	const FString Scope = Function.nameSpace ? UTF8_TO_TCHAR(Function.nameSpace->name.AddressOf()) : TEXT("");
-	FString Name = Spelling; Name.RemoveFromStart(TEXT("::"));
+	FString Name = Spelling; const bool bAbsoluteName = Name.RemoveFromStart(TEXT("::"));
+	if (asCEnumType* Enum = CastToEnumType(Type.GetTypeInfo()))
+	{
+		// Bind the spelling to the formal enum identity, never to a same-valued peer.
+		const asCDefinitions* EnumOwner = Enum->GetDefinitions();
+		if (!EnumOwner || !EnumOwner->IsFrozen()) return false;
+		const FString EnumScope = Enum->nameSpace ? UTF8_TO_TCHAR(Enum->nameSpace->name.AddressOf()) : TEXT("");
+		const FString EnumName = EnumScope.IsEmpty() ? UTF8_TO_TCHAR(Enum->name.AddressOf())
+			: EnumScope + TEXT("::") + UTF8_TO_TCHAR(Enum->name.AddressOf());
+		for (asUINT ValueIndex = 0; ValueIndex < Enum->GetEnumValueCount(); ++ValueIndex)
+		{
+			int Value = 0; const char* ValueName = Enum->GetEnumValueByIndex(ValueIndex, &Value);
+			if (!ValueName) continue;
+			const FString Qualified = EnumName + TEXT("::") + UTF8_TO_TCHAR(ValueName);
+			if (Qualified == Name || (!bAbsoluteName && !Scope.IsEmpty() && Qualified == Scope + TEXT("::") + Name))
+			{ Out.Bits = static_cast<uint64>(static_cast<int64>(Value)); return true; }
+		}
+	}
 	TArray<const asCDefinitions*> Pending{Owner}; TSet<const asCDefinitions*> Seen;
 	for (int32 Position = 0; Position < Pending.Num(); ++Position)
 	{
