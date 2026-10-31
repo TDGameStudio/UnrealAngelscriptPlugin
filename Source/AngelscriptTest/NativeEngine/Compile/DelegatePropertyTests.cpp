@@ -1282,8 +1282,8 @@ TEST_CLASS_WITH_FLAGS(DelegateProperty, "Angelscript.UnitTest.NativeEngine.Compi
 			"DelegatePropertyNameOwner",
 			"BindAndFire");
 		ASSERT_THAT(IsNotNull(BindAndFire, TEXT("BindAndFire")));
-		ASSERT_THAT(IsTrue(DelegatePropertyTests::CallScriptMethod(
-			Engine->GetScriptEngine(), BindAndFire, Owner, Error), *Error));
+        const bool Called=DelegatePropertyTests::CallScriptMethod(Engine->GetScriptEngine(),BindAndFire,Owner,Error);
+        ASSERT_THAT(IsTrue(Called,*Error));
 		ASSERT_THAT(IsTrue(
 			DelegatePropertyTests::ReadNameProperty(Owner, TEXT("LastLabel")) == FName(TEXT("Health")),
 			TEXT("LastLabel")));

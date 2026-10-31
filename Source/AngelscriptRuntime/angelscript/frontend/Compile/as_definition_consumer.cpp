@@ -15,6 +15,19 @@
 BEGIN_AS_NAMESPACE
 namespace
 	{
+        void CopySourceValueBorrowFacts(TConstArrayView<asCVarDecl*> Parameters,asCArray<bool>& Out)
+        {
+            // AST verification has authenticated these source-only borrow markers.
+            Out.SetLength(Parameters.Num());
+            for(int32 Index=0;Index<Parameters.Num();++Index)
+            {
+                bool Borrowed=false;
+                for(const auto* Attr:Parameters[Index]->GetAttrs())
+                    if(const auto* Flag=dyn_cast<asCFlagAttr>(Attr))
+                        Borrowed|=Flag->GetName()==TEXT("__readonly_value_parameter");
+                Out[Index]=Borrowed;
+            }
+        }
 		FString NamespaceOf(const asCDecl& Decl)
 		{
 			TArray<FString> Parts;
@@ -193,6 +206,8 @@ namespace
 				{
 					asCCallableType* Type = nullptr;
 					Status = Set->CreateCallableType(Named->GetStableIdentity(), TCHAR_TO_UTF8(*Named->GetName()), TCHAR_TO_UTF8(*Namespace), *Signature, Type);
+                    if(Type&&Status==asEDefinitionResult::Succeeded)
+                        CopySourceValueBorrowFacts(Callable->GetParameters(),Type->sourceValueParameterBorrows);
 					if (Type && Status == asEDefinitionResult::Succeeded && NativeLayouts.IsEnabled()
                         && Callable->GetFlavor() == asECallableFlavor::Dynamic)
                     {
@@ -426,6 +441,7 @@ namespace
 					Status = Set->DefineFunction(*Function, ReturnType, Converted, FunctionDecl ? Owner : nullptr);
 					if (Status == asEDefinitionResult::Succeeded && FunctionDecl)
 					{
+                        CopySourceValueBorrowFacts(Parameters,Function->sourceValueParameterBorrows);
 						Function->SetReadOnly(FunctionDecl->IsConstMethod());
 						Function->SetFinal((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Final)) != 0);
 						Function->SetOverride((uint16(FunctionDecl->GetModifiers()) & uint16(asEFunctionModifiers::Override)) != 0);

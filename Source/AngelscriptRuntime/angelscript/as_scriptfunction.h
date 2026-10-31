@@ -588,6 +588,10 @@ public:
 	// ids, and is rebuilt from a sealed AST after Cache restore rather than
 	// serialized as an independent authority.
 	asCArray<asDWORD> canonicalASTSourceParameterQualifiers;
+	// Validated source-function parameter borrows, indexed by formal ordinal.
+	// This reflection fact does not change the VM signature or callable type
+	// identity. An empty array means no source-function borrow facts exist.
+	asCArray<bool> sourceValueParameterBorrows;
 	//[UE--]
 	asECompileOutType            compileOutType = asECompileOutType::CompileCalls;
 

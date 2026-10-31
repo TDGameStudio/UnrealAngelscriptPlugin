@@ -704,6 +704,13 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 				ArgDesc.bInRefForceCopyOut = true;
 				ArgDesc.bBlueprintInRef = true;
 			}
+            else if(ScriptFunction->sourceValueParameterBorrows.GetLength()==ScriptFunction->GetParamCount()
+                &&ScriptFunction->sourceValueParameterBorrows[i])
+            {
+                // The source declared a value input; only its internal ABI borrows.
+                // Keep the borrowed Type for execution and publish a plain UE pin.
+                ArgDesc.bBlueprintByValue=true;
+            }
 			else if (Type.bIsReference)
 			{
 				if ((RefFlags & asTM_INOUTREF) == asTM_INOUTREF)
@@ -1671,6 +1678,12 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FDelegateData&
 			ArgDesc.bInRefForceCopyOut = true;
 			ArgDesc.bBlueprintInRef = true;
 		}
+        else if(const auto* SourceCallable=CastToCallableType(static_cast<asCTypeInfo*>(ScriptType));
+            SourceCallable&&SourceCallable->sourceValueParameterBorrows.GetLength()==static_cast<asUINT>(ArgCount)
+            &&SourceCallable->sourceValueParameterBorrows[i])
+        {
+            ArgDesc.bBlueprintByValue=true;
+        }
 		else if (Type.bIsReference)
 		{
 			if ((RefFlags & asTM_INOUTREF) == asTM_INOUTREF)

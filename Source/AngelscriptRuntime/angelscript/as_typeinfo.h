@@ -292,6 +292,9 @@ public:
 
 	void DestroyInternal();
 	asCScriptFunction *callableSignature;     // increases refCount
+	// Authored value borrows belong to this nominal callable, since distinct
+	// declarations may share one structural VM signature.
+	asCArray<bool> sourceValueParameterBorrows;
 	asCObjectType     *parentClass; // doesn't increase refCount
 
 protected:

@@ -40,6 +40,9 @@ TEST_CLASS_WITH_FLAGS(VMSourceParameterPolicy,"Angelscript.UnitTest.NativeEngine
     {
         auto Builder=Build(TEXT("int Change(int Value) { Value+=2; return Value; } int Run() { int Original=5; return Change(Original)*10+Original; }"),false);
         const bool Built=Builder->RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(*Builder)));
+        auto* Change=FindSourceFunction(*Builder,"Change"); ASSERT_THAT(IsNotNull(Change));
+        ASSERT_THAT(AreEqual(1u,Change->sourceValueParameterBorrows.GetLength()));
+        ASSERT_THAT(IsFalse(Change->sourceValueParameterBorrows[0]));
         Execute(*Builder,75);
     }
     TEST_METHOD(ReadOnlyPolicyRejectsScalarAndSourceValueFieldWrites)
@@ -59,11 +62,19 @@ TEST_CLASS_WITH_FLAGS(VMSourceParameterPolicy,"Angelscript.UnitTest.NativeEngine
     }
     TEST_METHOD(ReadOnlyPolicyNormalizesSourceValuesBeforeIdentityAndEmission)
     {
-        auto Builder=Build(TEXT("struct Payload { int Number; } int Read(Payload Value) { return Value.Number; } int Run() { Payload Item; Item.Number=19; return Read(Item); }"),true);
+        auto Builder=Build(TEXT("struct Payload { int Number; } int Read(Payload Value) { return Value.Number; } int ReadExplicit(const Payload&in Value) { return Value.Number; } int Run() { Payload Item; Item.Number=19; return Read(Item); }"),true);
         const bool Built=Builder->RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(*Builder)));
         auto* Read=FindSourceFunction(*Builder,"Read"); ASSERT_THAT(IsNotNull(Read)); ASSERT_THAT(AreEqual(1,static_cast<int32>(Read->parameterTypes.GetLength())));
         ASSERT_THAT(IsTrue(Read->parameterTypes[0].IsReference())); ASSERT_THAT(IsTrue(Read->parameterTypes[0].IsReadOnly()));
         ASSERT_THAT(AreEqual(asTM_INREF,Read->inOutFlags[0]));
+        ASSERT_THAT(AreEqual(1u,Read->sourceValueParameterBorrows.GetLength()));
+        ASSERT_THAT(IsTrue(Read->sourceValueParameterBorrows[0]));
+        auto* Explicit=FindSourceFunction(*Builder,"ReadExplicit"); ASSERT_THAT(IsNotNull(Explicit));
+        ASSERT_THAT(AreEqual(1u,Explicit->sourceValueParameterBorrows.GetLength()));
+        ASSERT_THAT(IsFalse(Explicit->sourceValueParameterBorrows[0]));
+        ASSERT_THAT(IsTrue(Explicit->parameterTypes[0].IsReference()));
+        ASSERT_THAT(IsTrue(Explicit->parameterTypes[0].IsReadOnly()));
+        ASSERT_THAT(AreEqual(asTM_INREF,Explicit->inOutFlags[0]));
         Execute(*Builder,19);
     }
     TEST_METHOD(ReadOnlyPolicyLeavesExplicitReferencesAndObjectHandlesWritable)
@@ -76,6 +87,12 @@ void Change(int&inout Value) { Value+=3; }
 int Run() { Node@ Item=Node(); Item.Number=5; int Output=0; int Value=5; Touch(Item); Fill(Output); Change(Value); return Item.Number*100+Output*10+Value; }
 )AS"),true);
         const bool Built=Builder->RunThrough(); ASSERT_THAT(IsTrue(Built,DescribeBuilderFailure(*Builder)));
+        for(const char* Name:{"Touch","Fill","Change"})
+        {
+            auto* Function=FindSourceFunction(*Builder,Name); ASSERT_THAT(IsNotNull(Function));
+            ASSERT_THAT(AreEqual(1u,Function->sourceValueParameterBorrows.GetLength()));
+            ASSERT_THAT(IsFalse(Function->sourceValueParameterBorrows[0]));
+        }
         Execute(*Builder,878);
     }
     TEST_METHOD(ReadOnlyPolicyKeepsReturnedValuesOwnedBeyondTheCallee)
