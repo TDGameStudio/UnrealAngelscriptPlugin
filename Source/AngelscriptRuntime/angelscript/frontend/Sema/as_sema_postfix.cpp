@@ -466,7 +466,9 @@ namespace asPostfixSema
 		{
 			TArray<asCDecl*> Members;
 			LookupMembers(GetCurrentRecord(), Name, Members);
-			if (!Members.IsEmpty()) return ActOnMemberCall(ActOnThis(true, Range), Name, MoveTemp(Arguments), Range, Range);
+			if (!Members.IsEmpty() || (ExternalMemberCallableLookup
+				&& !ExternalMemberCallableLookup(GetCurrentRecord()->GetStableIdentity(), Name).IsEmpty()))
+				return ActOnMemberCall(ActOnThis(true, Range), Name, MoveTemp(Arguments), Range, Range);
 		}
 		TArray<asCExpr*> Converted;
 		TArray<int32> Ordinals;

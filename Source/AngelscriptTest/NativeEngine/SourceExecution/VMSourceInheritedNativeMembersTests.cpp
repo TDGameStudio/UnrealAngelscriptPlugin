@@ -115,6 +115,22 @@ TEST_CLASS_WITH_FLAGS(VMSourceInheritedNativeMembers,"Angelscript.UnitTest.Nativ
         ASSERT_THAT(IsTrue(Failure.Contains(TEXT("unresolved-member-call:Read")),*Failure));
         ASSERT_THAT(AreEqual(0,NativeCalls));
     }
+    TEST_METHOD(ScriptDerivedImplicitReceiverInvokesTheNativeAncestorMethod)
+    {
+        VerifyInheritedCall(TEXT("class Product:Native::Derived{int ReadInherited(){return Read();}} int Run(Product Value){return Value.ReadInherited();}"),true);
+    }
+    TEST_METHOD(ConstImplicitReceiverInvokesTheConstNativeBaseMethod)
+    {
+        VerifyInheritedCall(TEXT("class Product:Native::Derived{int ReadInherited() const{return Read();}} int Run(Product Value){return Value.ReadInherited();}"),true,true);
+    }
+    TEST_METHOD(ImplicitNativeMemberTakesPrecedenceOverGlobalFunction)
+    {
+        VerifyInheritedCall(TEXT("int Read(){return 7;} class Product:Native::Derived{int ReadInherited(){return Read();}} int Run(Product Value){return Value.ReadInherited();}"),true);
+    }
+    TEST_METHOD(ConstImplicitReceiverRejectsTheMutableInheritedMethod)
+    {
+        VerifyRejectedCall(TEXT("class Product:Native::Derived{int ReadInherited() const{return Read();}} int Run(Product Value){return Value.ReadInherited();}"),false);
+    }
     TEST_METHOD(ConstReceiverInvokesTheConstNativeBaseMethod)
     {
         VerifyInheritedCall(TEXT("int Run(const Native::Derived Value){return Value.Read();}"),false,true);
