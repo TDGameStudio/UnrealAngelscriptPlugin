@@ -1,5 +1,5 @@
-#include "Framework/RuntimeCompilationTestOwner.h"
 #include "NativeEngine/Compile/DelegateNativeFixtures.h"
+#include "Framework/RuntimeCompilationTestOwner.h"
 
 #include "AngelscriptBinds.h"
 #include "Binds/Bind_Delegates.h"

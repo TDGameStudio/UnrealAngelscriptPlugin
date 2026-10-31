@@ -19,6 +19,8 @@
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
 #include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Basic/as_diagnostic_renderer.h"
+#include "frontend/Basic/as_diagnostics.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
@@ -175,6 +177,19 @@ namespace AngelscriptEngineBuilderJoin_Private
 					TEXT("Stage %d: %s"),
 					int32(Stage),
 					*Result->Error);
+				// Preserve semantic arguments in the frontend result and render only
+				// visible groups at this user-facing boundary. Keep the raw trace below.
+				const auto DiagnosticResult = Builder.CaptureDiagnosticResult();
+				const auto AppendDisplay = [&Failure](const asSDiagnosticRecord& Record)
+				{
+					if (const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID))
+						Failure += TEXT("\n") + asCDiagnosticRenderer::Render(Descriptor->Format, Record);
+				};
+				for (const auto& Group : DiagnosticResult->GetVisibleGroups())
+				{
+					AppendDisplay(Group.Primary);
+					for (const auto& Note : Group.Notes) AppendDisplay(Note);
+				}
 				if (!Result->Json.IsEmpty())
 				{
 					Failure += TEXT(" ") + Result->Json.Left(512);

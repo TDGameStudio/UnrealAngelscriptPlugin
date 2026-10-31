@@ -94,3 +94,4 @@ AS_SYNTAX_DIAGNOSTIC(UnterminatedSwitch, 3242, "unterminated-switch", "untermina
 AS_SYNTAX_DIAGNOSTIC(InvalidAttributeTarget, 3243, "invalid-attribute-target", "invalid attribute target")
 AS_SYNTAX_DIAGNOSTIC(RemovedDelegateEventKeyword, 3244, "removed-delegate-event-keyword", "removed delegate or event keyword")
 AS_SYNTAX_DIAGNOSTIC(UnsupportedDelegateDeclarationForm, 3245, "unsupported-delegate-declaration-form", "unsupported delegate declaration form")
+AS_SYNTAX_DIAGNOSTIC(UnexpectedParameterToken, 3246, "unexpected-parameter-token", "Expected ',' or ')' after parameter. Instead found '{0}'.")

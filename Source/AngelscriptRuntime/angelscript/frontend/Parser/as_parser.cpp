@@ -631,7 +631,16 @@ FString asCParser::Text(int32 Index) const
 			bSawDefault = Parameter.Initializer.IsOrdered();
 			Parameters.Add(MoveTemp(Parameter));
 			if (Cursor == Close) break;
-			if (Tokens[Cursor++].Kind != asETokenKind::Comma || Cursor == Close) return false;
+			if (Tokens[Cursor].Kind != asETokenKind::Comma)
+			{
+				// Diagnose the actual unexpected token before recovery consumes it.
+				Diag(Tokens[Cursor].Range, asDiagnosticIdFromSyntaxReason(TEXT("unexpected-parameter-token")))
+					<< Text(Cursor);
+				Recover(Begin, {}, 0);
+				return true;
+			}
+			++Cursor;
+			if (Cursor == Close) return false;
 		}
 		Cursor = Close + 1;
 		const bool bConstMethod = Tokens.IsValidIndex(Cursor) && Tokens[Cursor].Kind == asETokenKind::KwConst;

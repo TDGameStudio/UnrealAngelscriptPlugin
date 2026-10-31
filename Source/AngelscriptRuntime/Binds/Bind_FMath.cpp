@@ -766,19 +766,41 @@
  */
 
 
+namespace AngelscriptIntegerDivisionBindings_Private
+{
+    // Share the original declarations and native targets across both binding paths.
+    void Bind(FAngelscriptBinds& Binds)
+    {
+		Binds.BindGlobalFunctionForTarget("int32 IntegerDivisionTrunc(int32 Value, int32 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncInt32)
+			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
+
+		Binds.BindGlobalFunctionForTarget("int64 IntegerDivisionTrunc(int64 Value, int64 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncInt64)
+			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
+
+		Binds.BindGlobalFunctionForTarget("uint32 IntegerDivisionTrunc(uint32 Value, uint32 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncUInt32)
+			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
+
+		Binds.BindGlobalFunctionForTarget("uint64 IntegerDivisionTrunc(uint64 Value, uint64 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncUInt64)
+			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
+    }
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 	TEXT("FMath.Manual"),
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
-		const bool bDeprecateDouble = UAngelscriptSettings::Get().bDeprecateDoubleType;
-
 		FAngelscriptBinds::FNamespace Namespace(
 			Binds,
 			(UAngelscriptSettings::Get().MathNamespace == EAngelscriptMathNamespace::Math)
 			? "Math": "FMath"
 		);
+		if (Binds.IsHostTarget())
+		{
+			AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
+			return;
+		}
+		const bool bDeprecateDouble = UAngelscriptSettings::Get().bDeprecateDoubleType;
 
 		Binds.BindGlobalFunctionForTarget("int32 RandHelper(int32 Max) no_discard", FUNCPR_TRIVIAL(int32, FMath::RandHelper, (int32)));
 		Binds.BindGlobalFunctionForTarget("int32 RandRange(int32 Min, int32 Max) no_discard", FUNCPR_TRIVIAL(int32, FMath::RandRange, (int32, int32)))
@@ -1329,17 +1351,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 
 		Binds.BindGlobalFunctionForTarget("float64 NormalizeToRange(float64 Value, float64 RangeMin, float64 RangeMax) no_discard", FUNCPR_TRIVIAL(double, UKismetMathLibrary::NormalizeToRange, (double, double, double)));
 
-		Binds.BindGlobalFunctionForTarget("int32 IntegerDivisionTrunc(int32 Value, int32 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncInt32)
-			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
-
-		Binds.BindGlobalFunctionForTarget("int64 IntegerDivisionTrunc(int64 Value, int64 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncInt64)
-			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
-
-		Binds.BindGlobalFunctionForTarget("uint32 IntegerDivisionTrunc(uint32 Value, uint32 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncUInt32)
-			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
-
-		Binds.BindGlobalFunctionForTarget("uint64 IntegerDivisionTrunc(uint64 Value, uint64 DivideBy) no_discard", &FAngelscriptFMathBinds::IntegerDivisionTruncUInt64)
-			.Documentation(TEXT("Divide integer Value by DivideBy, truncating any decimals from the result."));
+		AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
 
 #if WITH_EDITOR
 		// If we've set an alternative math namespace, update the scriptname meta tag on the math library as well

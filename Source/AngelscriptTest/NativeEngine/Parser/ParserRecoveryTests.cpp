@@ -1,6 +1,7 @@
 #include "CQTest.h"
 #include "NativeEngine/NativeEngineTestSupport.h"
 #include "frontend/Parser/as_parser.h"
+#include "frontend/Basic/as_diagnostic_renderer.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
@@ -70,6 +71,36 @@ TEST_CLASS_WITH_FLAGS(ParserRecovery, "Angelscript.UnitTest.NativeEngine.Parser"
 			ASSERT_THAT(IsTrue(!bEofClosed));
 		}
 	}
+	TEST_METHOD(UnexpectedParameterTokenKeepsSpellingLocationAndFollowingDeclaration)
+	{
+		const FString Source=TEXT("void Bad(UPARAM(DisplayName=\"Input Value\") int Value) {} int Good(){return 7;}");
+		FSessionRun Run({{TEXT("UnexpectedParameterToken.as"),Source}});
+		ASSERT_THAT(IsTrue(Run.Session->CloseDeclarationBarrier()));
+		ASSERT_THAT(IsFalse(Run.Session->ResolveDeclarations(1)));
+		asCCollectingDiagnosticConsumer Consumer;Run.Diagnostics.EmitTo(Consumer);
+		const int32 Unexpected=Source.Find(TEXT("(DisplayName="));
+		ASSERT_THAT(IsTrue(Unexpected!=INDEX_NONE));
+		int32 MatchingErrors=0;
+		for(const asSDiagnosticRecord& Record:Consumer.GetRecords())
+		{
+			if(Record.DiagnosticID!=asDiagnosticIdFromSyntaxReason(TEXT("unexpected-parameter-token")))continue;
+			++MatchingErrors;
+			ASSERT_THAT(AreEqual(1,Record.Arguments.Num()));
+			ASSERT_THAT(AreEqual(FString(TEXT("(")),Record.Arguments[0].TextValue));
+			const auto* Descriptor=asFindDiagnosticCatalog(Record.DiagnosticID);ASSERT_THAT(IsNotNull(Descriptor));
+			const FString Display=asCDiagnosticRenderer::Render(Descriptor->Format,Record);
+			ASSERT_THAT(IsTrue(Display.Contains(TEXT("Instead found '('"))));
+			ASSERT_THAT(IsTrue(Record.Severity==AS_NAMESPACE_QUALIFIER asEDiagnosticSeverity::Error));
+			ASSERT_THAT(AreEqual(asDiagnosticIdFromSyntaxReason(TEXT("unexpected-parameter-token")),Record.DiagnosticID));
+			ASSERT_THAT(AreEqual(static_cast<asUINT>(Unexpected),Record.PrimaryRange.Begin.ByteOffset));
+			ASSERT_THAT(AreEqual(static_cast<asUINT>(Unexpected+1),Record.PrimaryRange.End.ByteOffset));
+		}
+		ASSERT_THAT(AreEqual(1,MatchingErrors,TEXT("Unexpected parameter token must be retained in a located diagnostic")));
+		auto* Unit=Run.Session->GetTranslationUnit();ASSERT_THAT(IsNotNull(Unit));
+		ASSERT_THAT(AreEqual(1,Unit->Lookup(TEXT("Good")).Num()));
+		ASSERT_THAT(AreEqual(0,Unit->Lookup(TEXT("Bad")).Num()));
+	}
+
 };
 
 #endif
