@@ -104,6 +104,7 @@ private:
 	void GenerateRefreshStaticJIT();
 	TArray<TPair<FString, FDelegateHandle>> DirectoryWatchHandles;
 	FDelegateHandle StateDumpExtensionHandle;
+	FDelegateHandle WidgetBlueprintDefaultsHandle;
 	FDelegateHandle DebugListAssetsBridgeHandle;
 	FDelegateHandle EditorCreateBlueprintBridgeHandle;
 	TUniquePtr<FAngelscriptScriptTestAutomationRefresh>

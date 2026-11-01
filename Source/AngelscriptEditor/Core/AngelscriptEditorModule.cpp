@@ -9,6 +9,8 @@
 #include "AngelscriptEngine.h"
 #include "AngelscriptRuntimeModule.h"
 #include "ClassGenerator/ASClass.h"
+#include "ClassGenerator/ASFunction.h"
+#include "Blueprint/UserWidget.h"
 #include "EditorMenuExtensions/ScriptEditorMenuExtension.h"
 #include "Snippet/AngelscriptSnippetRunnerWindow.h"
 #include "StaticJIT/AngelscriptJITRefreshService.h"
@@ -923,6 +925,22 @@ void OnLiteralAssetPreSave(UObject* Object, FObjectPreSaveContext SaveContext)
 
 void FAngelscriptEditorModule::StartupModule()
 {
+	// UMG's compiler only detects Tick events declared by the Blueprint itself.
+	// Restore the inherited AS event gate after its CDO defaults are finalized.
+	WidgetBlueprintDefaultsHandle = FCoreUObjectDelegates::OnObjectPostCDOCompiled.AddLambda(
+		[](UObject* DefaultObject, const FObjectPostCDOCompiledContext& Context)
+		{
+			if (Context.bIsSkeletonOnly) return;
+			UUserWidget* Widget = Cast<UUserWidget>(DefaultObject);
+			if (!Widget) return;
+			const UASClass* ScriptClass = UASClass::GetFirstASClass(Widget->GetClass());
+			if (!ScriptClass || !ScriptClass->ScriptTypePtr
+				|| !FAngelscriptEngine::TryGetByScriptEngine(
+					static_cast<asIScriptEngine*>(ScriptClass->OwnerScriptEngine))) return;
+			const UASFunction* Tick = Cast<UASFunction>(Widget->GetClass()->FindFunctionByName(
+				GET_FUNCTION_NAME_CHECKED(UUserWidget, Tick)));
+			if (Tick && Tick->ScriptFunction) Widget->bHasScriptImplementedTick = true;
+		});
 	// Keep configuration available while every legacy editor integration is dormant.
 	ISettingsModule& SettingsModule = FModuleManager::LoadModuleChecked<ISettingsModule>("Settings");
 	SettingsModule.RegisterSettings(
@@ -1222,6 +1240,8 @@ void FAngelscriptEditorModule::ShowAssetListPopup(const TArray<FString>& AssetPa
 
 void FAngelscriptEditorModule::ShutdownModule()
 {
+	FCoreUObjectDelegates::OnObjectPostCDOCompiled.Remove(WidgetBlueprintDefaultsHandle);
+	WidgetBlueprintDefaultsHandle.Reset();
 	if (!bLegacyServicesStarted)
 	{
 		if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))

@@ -103,6 +103,7 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor && bCompileReplacementTests)
 			{
+				PrivateDependencyModuleNames.Add("UMGEditor");
 				if (!PrivateDependencyModuleNames.Contains("UnrealEd"))
 				{
 					PrivateDependencyModuleNames.Add("UnrealEd");
