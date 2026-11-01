@@ -13,4 +13,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UImage_CommonControls(
         Control.Method("void SetColorAndOpacity(FLinearColor InColorAndOpacity)", METHOD_TRIVIAL(UImage, SetColorAndOpacity));
         Control.Method("void SetBrushTintColor(FSlateColor TintColor)", METHOD_TRIVIAL(UImage, SetBrushTintColor));
         Control.Method("void SetDesiredSizeOverride(FVector2D DesiredSize)", METHOD_TRIVIAL(UImage, SetDesiredSizeOverride));
+        Control.Method("void SetBrush(const FSlateBrush& InBrush)", METHOD_TRIVIAL(UImage, SetBrush));
     });

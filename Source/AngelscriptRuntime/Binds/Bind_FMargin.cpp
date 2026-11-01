@@ -54,7 +54,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMargin(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("FMargin").Constructor(
+				"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
+				&FAngelscriptFMarginBinds::ConstructLTRB).NoDiscard();
+			return;
+		}
 		auto FMargin_ = Binds.ExistingClassForTarget("FMargin");
 
 		FMargin_.Constructor(
