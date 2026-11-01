@@ -1,0 +1,14 @@
+#include "AngelscriptBinds.h"
+#include "Components/TextBlock.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UTextBlock_TextAndColor(
+    TEXT("UTextBlock.TextAndColor"),
+    EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        auto TextBlock = Binds.ExistingClassForTarget("UTextBlock");
+        TextBlock.Method("void SetText(FText InText)", METHOD_TRIVIAL(UTextBlock, SetText));
+        TextBlock.Method("FText GetText() const", METHOD_TRIVIAL(UTextBlock, GetText));
+        TextBlock.Method("void SetColorAndOpacity(FSlateColor InColorAndOpacity)", METHOD_TRIVIAL(UTextBlock, SetColorAndOpacity));
+    });

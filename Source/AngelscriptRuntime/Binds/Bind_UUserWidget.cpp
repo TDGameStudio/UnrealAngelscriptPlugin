@@ -110,6 +110,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 					"UUserWidget CreateWidget(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)",
 					&FAngelscriptUUserWidgetBinds::CreateWidget).WorldContext();
 			}
+			Binds.ExistingClassForTarget("FSlateColor").ImplicitConstructor(
+				"void f(const FLinearColor& InColor)",
+				&FAngelscriptUUserWidgetBinds::ConstructSlateColorLinear).NoDiscard();
 			return;
 		}
 		auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
