@@ -337,5 +337,84 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueReturns, "Angelscript.UnitTest.NativeEn
 		ASSERT_THAT(IsNull(Engine.Ptr->FindPublishedExecutable(Run->GetStableKey())));
 		ASSERT_THAT(AreEqual(0, Counts.Constructed));
 	}
+    void VerifyNativeConditionalValues(bool Temporary, bool RoundTrip, bool Throw)
+    {
+        FReturnValueCounters Counts;
+        TGuardValue<FReturnValueCounters*> Guard(GReturnValueCounters, &Counts);
+        FNativeValueReturnHost Host;
+        ASSERT_THAT(IsTrue(Host.Initialize()));
+        FNativeEngineOwner Engine;
+        const FString MakeBody = Throw ? TEXT("NativeValue Local = Source; Fail(); return Local;") : TEXT("return Source;");
+        const FString Select = Temporary ? TEXT("Choose ? Make(Left) : Make(Right)") : TEXT("Choose ? Left : Right");
+        const FString Source = TEXT("NativeValue Make(const NativeValue& Source) { ") + MakeBody
+            + TEXT(" } int Run(bool Choose, const NativeValue& Left, const NativeValue& Right) { NativeValue Selected = ")
+            + Select + TEXT("; return Selected.Read(); }");
+        FSourceExecutionInput Input(Source, Host.Fixture.Context, Host.Graph.Get());
+        asCBuilder Builder(Input.Sources, Input.Options);
+        ASSERT_THAT(IsTrue(Builder.RunThrough(), *DescribeBuilderFailure(Builder)));
+        asCScriptFunction* Run = FindSourceFunction(Builder, "Run");
+        ASSERT_THAT(IsNotNull(Run));
+        auto Emitted = EmitFromSession(Builder);
+        ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, Emitted.Status));
+        ASSERT_THAT(IsTrue(bool(Emitted.Image)));
+        TUniquePtr<asCByteCodeImage> Image = MoveTemp(Emitted.Image);
+        if (RoundTrip)
+        {
+            TArray<uint8> Bytes;
+            TUniquePtr<asCByteCodeImage> Decoded;
+            ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Encode(*Image, Bytes)));
+            ASSERT_THAT(AreEqual(asEByteCodeImageStatus::Succeeded, asCByteCodeImageCodec::Decode(Bytes, Decoded)));
+            Image = MoveTemp(Decoded);
+        }
+        const auto* RunBody = Image->Functions.FindByPredicate([&](const asSByteCodeFunctionBody& Body) { return Body.FunctionKey == Run->GetStableKey(); });
+        ASSERT_THAT(IsNotNull(RunBody));
+        // This source transfers only native values between locals. Reject a narrowed
+        // payload address before executing malformed pre-fix bytecode in the process.
+        ASSERT_THAT(IsFalse(RunBody->Instructions.ContainsByPredicate([](const asSByteCodeInstruction& Instruction) { return Instruction.Opcode == asBC_CpyVtoV4; }),
+            TEXT("Native value selection must preserve the full payload address")));
+        ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, Engine.Ptr->InjectDefinitions(*Host.Graph)));
+        ASSERT_THAT(AreEqual(asERegistrationResult::Succeeded, RegisterCompiledDefinitions(*Engine.Ptr, Builder)));
+        asCExecutableSnapshot* Snapshot = nullptr;
+        ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded, asLinkByteCodeImage(*Engine.Ptr, *Image, Snapshot)));
+        FTrackedReturnValue Left{37}, Right{81};
+        asIScriptContext* Context = Engine.Ptr->CreateContext();
+        ON_SCOPE_EXIT { Context->Release(); Snapshot->Release(); };
+        for (bool Choose : {true, false})
+        {
+            const int32 BeforeConstructed = Counts.Constructed;
+            const int32 BeforeDestroyed = Counts.Destroyed;
+            ASSERT_THAT(AreEqual(0, Context->Prepare(Run)));
+            ASSERT_THAT(AreEqual(0, Context->SetArgByte(0, Choose ? 1 : 0)));
+            ASSERT_THAT(AreEqual(0, Context->SetArgAddress(1, &Left)));
+            ASSERT_THAT(AreEqual(0, Context->SetArgAddress(2, &Right)));
+            const int32 State = Context->Execute();
+            ASSERT_THAT(AreEqual(Throw ? asEXECUTION_EXCEPTION : asEXECUTION_FINISHED, State));
+            if (!Throw)
+            {
+                ASSERT_THAT(AreEqual(Choose ? 37 : 81, int32(Context->GetReturnDWord())));
+            }
+            ASSERT_THAT(AreEqual(0, Context->Unprepare()));
+            // A temporary selection materializes Make's return value, the conditional
+            // result, then Selected. Borrowed selection needs only Selected's copy.
+            const int32 ExpectedConstructions = Temporary && !Throw ? 3 : 1;
+            ASSERT_THAT(AreEqual(ExpectedConstructions, Counts.Constructed - BeforeConstructed,
+                TEXT("Only the selected branch constructs values; no default construction or unselected branch work")));
+            ASSERT_THAT(AreEqual(ExpectedConstructions, Counts.Destroyed - BeforeDestroyed));
+            ASSERT_THAT(AreEqual(0, Counts.DefaultConstructed));
+            ASSERT_THAT(AreEqual(Counts.Constructed, Counts.CopyConstructed));
+            ASSERT_THAT(AreEqual(0, Counts.Alive));
+            ASSERT_THAT(AreEqual(37, Left.Value));
+            ASSERT_THAT(AreEqual(81, Right.Value));
+        }
+        TestRunner->AddInfo(FString::Printf(TEXT("Native conditional value lifetime: temporary=%d serialized=%d throwing=%d bothBranches=1 selectedOnly=1 balanced=1 inputsUnchanged=1"),
+            Temporary ? 1 : 0, RoundTrip ? 1 : 0, Throw ? 1 : 0));
+    }
+    TEST_METHOD(ConditionalBorrowedNativeValuesSelectFullAddressAndCopyOnce)
+    { VerifyNativeConditionalValues(false, false, false); }
+    TEST_METHOD(ConditionalTemporaryNativeValuesPreserveSelectedLifetimeAfterSerialization)
+    { VerifyNativeConditionalValues(true, true, false); }
+    TEST_METHOD(ConditionalTemporaryBranchExceptionsReleaseOnlyConstructedValues)
+    { VerifyNativeConditionalValues(true, true, true); }
+
 };
 #endif

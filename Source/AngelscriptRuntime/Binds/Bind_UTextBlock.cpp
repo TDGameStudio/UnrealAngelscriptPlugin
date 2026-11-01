@@ -11,4 +11,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTextBlock_TextAndColor(
         TextBlock.Method("void SetText(FText InText)", METHOD_TRIVIAL(UTextBlock, SetText));
         TextBlock.Method("FText GetText() const", METHOD_TRIVIAL(UTextBlock, GetText));
         TextBlock.Method("void SetColorAndOpacity(FSlateColor InColorAndOpacity)", METHOD_TRIVIAL(UTextBlock, SetColorAndOpacity));
+        TextBlock.Method("void SetFont(FSlateFontInfo InFontInfo)", METHOD_TRIVIAL(UTextBlock, SetFont));
+        TextBlock.Method("void SetFontSize(float32 DisplayFontSize)", METHOD_TRIVIAL(UTextBlock, SetFontSize));
+        TextBlock.Method("void SetMinDesiredWidth(float32 InMinDesiredWidth)", METHOD_TRIVIAL(UTextBlock, SetMinDesiredWidth));
     });

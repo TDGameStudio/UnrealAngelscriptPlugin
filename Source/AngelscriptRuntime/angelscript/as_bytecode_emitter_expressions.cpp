@@ -813,19 +813,61 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	{
 		int32 Condition = 0;
 		if (!asEmitExpr(Frame, Conditional->GetCondition(), Condition)) return false;
-		OutLocal = static_cast<int32>(Frame.AllocLocal(DwordWidth(PrimitiveOf(Conditional))));
+		asCObjectType* ResultType = asEmitFindObjectType(Frame, Conditional->GetExpressionType());
+		const bool bNativeValue = ResultType && (ResultType->flags & asOBJ_VALUE)
+			&& !Conditional->GetExpressionQualType().IsHandle();
+		const bool bOwnedResult = bNativeValue && Conditional->GetValueCategory() != asEValueCategory::LValue;
+		const asEPrimitiveType ResultPrimitive = PrimitiveOf(Conditional);
+		OutLocal = static_cast<int32>(Frame.AllocLocal(bNativeValue ? AS_PTR_SIZE : DwordWidth(ResultPrimitive)));
+		if (bNativeValue) Frame.PointerValueLocals.Add(OutLocal);
+		if (bOwnedResult)
+		{
+			asUINT TypeSlot = 0;
+			if (Frame.Builder->AddTypeRequirement(*ResultType, TypeSlot) != asEByteCodeImageStatus::Succeeded
+				|| !EmitLocalOperand(Frame, asBC_PSF, OutLocal)) return false;
+			asSByteCodeOperand Allocation[2];
+			Allocation[0].Kind = asEByteCodeOperandKind::TypeSlot; Allocation[0].Slot = TypeSlot;
+			Allocation[1].Kind = asEByteCodeOperandKind::ImmediateS32; Allocation[1].Immediate = 0;
+			if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+		}
 		const asUINT FalseLabel = Frame.Builder->NewLabel();
 		const asUINT EndLabel = Frame.Builder->NewLabel();
-		if (!EmitCpyToR4(Frame, Condition) || !EmitJump(Frame, asBC_JZ, FalseLabel)) return false;
-		int32 TrueLocal = 0;
-		if (!asEmitExpr(Frame, Conditional->GetTrueExpr(), TrueLocal)) return false;
-		const asEPrimitiveType ResultPrimitive = PrimitiveOf(Conditional);
-		if (!EmitTwoLocal(Frame, CopyVtoV(ResultPrimitive), OutLocal, TrueLocal) || !EmitJump(Frame, asBC_JMP, EndLabel)) return false;
-		if (Frame.Builder->BindLabel(FalseLabel) != asEByteCodeImageStatus::Succeeded) return false;
-		int32 FalseLocal = 0;
-		if (!asEmitExpr(Frame, Conditional->GetFalseExpr(), FalseLocal)) return false;
-		if (!EmitTwoLocal(Frame, CopyVtoV(ResultPrimitive), OutLocal, FalseLocal)) return false;
-		return Frame.Builder->BindLabel(EndLabel) == asEByteCodeImageStatus::Succeeded;
+		const int32 BranchLiveStart = Frame.LiveObjects.Num();
+		auto EmitBranch = [&](asCExpr* Branch) -> bool
+		{
+			int32 Value = 0;
+			if (!asEmitExpr(Frame, Branch, Value)) return false;
+			if (bNativeValue)
+			{
+				if (!Frame.PointerValueLocals.Contains(Value)) return false;
+				if (bOwnedResult)
+				{
+					// Both paths construct the same result slot. Only their temporary
+					// values are destroyed before the lifetime states merge.
+					if (!asEmitNativeValueCopy(Frame, ResultType, OutLocal, Value, true)) return false;
+					Frame.ConstructionSites.Add(OutLocal, Frame.Builder->GetInstructionCount() - 1);
+					if (!asEmitNoteLiveObject(Frame, OutLocal, ResultType)) return false;
+					Frame.LiveObjects.Pop();
+				}
+				else
+				{
+					// A borrowed result must outlive the selected branch. Reject an
+					// unsupported reference into branch-owned storage instead of dangling.
+					if (Frame.LiveObjects.Num() != BranchLiveStart)
+					{ Frame.FailureDetail = TEXT("conditional-borrowed-temporary"); return false; }
+					if (!EmitTwoLocal(Frame, AS_PTR_SIZE == 2 ? asBC_CpyVtoV8 : asBC_CpyVtoV4, OutLocal, Value)) return false;
+				}
+			}
+			else if (!EmitTwoLocal(Frame, CopyVtoV(ResultPrimitive), OutLocal, Value)) return false;
+			return asEmitDestroyFrom(Frame, BranchLiveStart);
+		};
+		if (!EmitCpyToR4(Frame, Condition) || !EmitJump(Frame, asBC_JZ, FalseLabel)
+			|| !EmitBranch(Conditional->GetTrueExpr()) || !EmitJump(Frame, asBC_JMP, EndLabel)) return false;
+		if (Frame.Builder->BindLabel(FalseLabel) != asEByteCodeImageStatus::Succeeded
+			|| !EmitBranch(Conditional->GetFalseExpr())
+			|| Frame.Builder->BindLabel(EndLabel) != asEByteCodeImageStatus::Succeeded) return false;
+		if (bOwnedResult) Frame.LiveObjects.Add(TPair<int32, asCObjectType*>(OutLocal, ResultType));
+		return true;
 	}
 	if (auto* Call = dyn_cast<asCCallExpr>(Expr))
 	{
