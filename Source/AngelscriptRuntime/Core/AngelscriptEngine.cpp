@@ -54,6 +54,8 @@
 #include "Async/Async.h"
 #include "Async/ParallelFor.h"
 #include "Engine/Engine.h"
+#include "Subsystems/Subsystem.h"
+#include "Subsystems/SubsystemCollection.h"
 #include "Engine/AssetManager.h"
 #include "UObject/Package.h"
 #include "UObject/MetaData.h"
@@ -2369,6 +2371,18 @@ void FAngelscriptEngine::CollectRuntimeGlobalReferences(FReferenceCollector& Col
 void FAngelscriptEngine::RetireRuntimeContext()
 {
 	if (!Engine) return;
+	// Native collections can outlive this SDK. Deinitialize their owned script
+	// instances while callbacks still have valid functions and type storage.
+	TArray<UClass*> OwnedSubsystemClasses;
+	for (UClass* ClassObject : TObjectRange<UClass>())
+	{
+		const UASClass* ScriptClass = UASClass::GetFirstASClass(ClassObject);
+		if (ScriptClass && ScriptClass->OwnerScriptEngine == Engine
+			&& ClassObject->IsChildOf(USubsystem::StaticClass()))
+			OwnedSubsystemClasses.Add(ClassObject);
+	}
+	for (UClass* Class : OwnedSubsystemClasses)
+		FSubsystemCollectionBase::DeactivateExternalSubsystem(Class);
 	Engine->SetNativeReferenceCastCallback(nullptr);
 	bReadyForPublication = false;
 	FunctionRouteState.Reset();

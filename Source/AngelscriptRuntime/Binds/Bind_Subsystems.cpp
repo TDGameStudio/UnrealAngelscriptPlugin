@@ -52,13 +52,40 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 	{
 		if (Binds.IsHostTarget())
 		{
-			FAngelscriptBinds::FNamespace Namespace(Binds, "USubsystemLibrary");
-			Binds.BindGlobalFunctionForTarget(
-				"UObject GetGameInstanceSubsystem(UClass Class)",
-				&FAngelscriptSubsystemsBinds::GetGameInstanceSubsystem);
-			Binds.BindGlobalFunctionForTarget(
-				"UObject GetWorldSubsystem(UClass Class)",
-				&FAngelscriptSubsystemsBinds::GetWorldSubsystem);
+			{
+				FAngelscriptBinds::FNamespace Namespace(Binds, "USubsystemLibrary");
+				Binds.BindGlobalFunctionForTarget("UObject GetEngineSubsystem(UClass Class)", &FAngelscriptSubsystemsBinds::GetEngineSubsystem);
+				Binds.BindGlobalFunctionForTarget("UObject GetGameInstanceSubsystem(UClass Class)", &FAngelscriptSubsystemsBinds::GetGameInstanceSubsystem);
+				Binds.BindGlobalFunctionForTarget("UObject GetLocalPlayerSubsystem(UClass Class)", &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystem);
+				Binds.BindGlobalFunctionForTarget("UObject GetWorldSubsystem(UClass Class)", &FAngelscriptSubsystemsBinds::GetWorldSubsystem);
+				Binds.BindGlobalFunctionForTarget("UObject GetLocalPlayerSubsystemFromLocalPlayer(ULocalPlayer LocalPlayer, UClass Class)", &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemFromLocalPlayer);
+				Binds.BindGlobalFunctionForTarget("UObject GetLocalPlayerSubsystemFromPlayerController(APlayerController PlayerController, UClass Class)", &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemFromPlayerController);
+			}
+			// Reuse the captured native Host surface and retain one class per function.
+			for (const TObjectPtr<UClass>& ClassPtr : Binds.GetTargetBindState().UObjectTypeSnapshot)
+			{
+				UClass* Class = ClassPtr.Get();
+				if (!Class || Class->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists | CLASS_Deprecated)
+					|| !Class->HasAllClassFlags(CLASS_Native) || !Class->IsChildOf(USubsystem::StaticClass())) continue;
+				const FString ClassName = FAngelscriptType::GetBoundClassName(Class);
+				FAngelscriptBinds::FNamespace Namespace(Binds, ClassName);
+#if WITH_EDITOR
+				if (Class->IsChildOf(UEditorSubsystem::StaticClass()))
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEditorSubsystemForClass, Class);
+				else
+#endif
+				if (Class->IsChildOf(UEngineSubsystem::StaticClass()))
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetEngineSubsystemForClass, Class);
+				else if (Class->IsChildOf(UGameInstanceSubsystem::StaticClass()))
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetGameInstanceSubsystemForClass, Class);
+				else if (Class->IsChildOf(UWorldSubsystem::StaticClass()))
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get()"), &FAngelscriptSubsystemsBinds::GetWorldSubsystemForClass, Class);
+				else if (Class->IsChildOf(ULocalPlayerSubsystem::StaticClass()))
+				{
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get(ULocalPlayer LocalPlayer)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForLocalPlayer, Class);
+					Binds.BindGlobalFunctionForTarget(ClassName + TEXT(" Get(APlayerController PlayerController)"), &FAngelscriptSubsystemsBinds::GetLocalPlayerSubsystemForPlayerController, Class);
+				}
+			}
 			return;
 		}
 		{
