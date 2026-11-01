@@ -104,6 +104,8 @@ namespace UnrealBuildTool.Rules
 			if (Target.bBuildEditor && bCompileReplacementTests)
 			{
 				PrivateDependencyModuleNames.Add("UMGEditor");
+				PrivateDependencyModuleNames.Add("MovieScene");
+				PrivateDependencyModuleNames.Add("MovieSceneTracks");
 				if (!PrivateDependencyModuleNames.Contains("UnrealEd"))
 				{
 					PrivateDependencyModuleNames.Add("UnrealEd");
