@@ -128,6 +128,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		if (Binds.IsHostTarget())
 		{
 			AActorType.Method("void DestroyActor()", METHOD_TRIVIAL(AActor, K2_DestroyActor));
+			AActorType.Method("UActorComponent GetComponentByClass(TSubclassOf<UActorComponent> ComponentClass) const", METHODPR_TRIVIAL(UActorComponent*, AActor, GetComponentByClass, (TSubclassOf<UActorComponent>) const)).DeterminesOutputType(0);
+			AActorType.Method("TArray<UActorComponent> GetComponentsByTag(TSubclassOf<UActorComponent> ComponentClass, FName Tag) const", METHOD_TRIVIAL(AActor, GetComponentsByTag)).DeterminesOutputType(0);
 		}
 
 		AActorType.Method("bool IsActorInitialized() const", METHOD_TRIVIAL(AActor, IsActorInitialized));

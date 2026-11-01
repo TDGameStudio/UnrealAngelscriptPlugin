@@ -133,6 +133,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 		if (Binds.IsHostTarget())
 		{
 			ComponentType.Method("bool IsComponentTickEnabled() const", METHOD_TRIVIAL(UActorComponent, IsComponentTickEnabled));
+			ComponentType.Method("bool IsActive() const", METHOD_TRIVIAL(UActorComponent, IsActive));
+			ComponentType.Method("void SetComponentTickInterval(float32 TickInterval)", METHOD_TRIVIAL(UActorComponent, SetComponentTickInterval));
+			ComponentType.Method("float32 GetComponentTickInterval() const", METHOD_TRIVIAL(UActorComponent, GetComponentTickInterval));
 			ComponentType.Method("void SetComponentTickEnabled(bool bEnabled)", METHOD_TRIVIAL(UActorComponent, SetComponentTickEnabled));
 			ComponentType.Method("void AddTickPrerequisiteActor(AActor PrerequisiteActor)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteActor));
 			ComponentType.Method("void AddTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteComponent));
@@ -190,6 +193,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 		ActorType.Method(
 			"void GetAllComponents(UClass ComponentClass, TArray<UActorComponent>& OutComponents)",
 			FUNC(FAngelscriptActorBinds::GetAllComponents));
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent_NativeProperties(
+	TEXT("UActorComponent.NativeProperties"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		Binds.ExistingClassForTarget("UActorComponent").Property("TArray<FName> ComponentTags", &UActorComponent::ComponentTags);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_Components(
