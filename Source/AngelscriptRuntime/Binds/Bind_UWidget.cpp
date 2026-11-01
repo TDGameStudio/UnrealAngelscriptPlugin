@@ -1,0 +1,16 @@
+#include "AngelscriptBinds.h"
+#include "Components/Widget.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UWidget_State(
+    TEXT("UWidget.State"),
+    EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        auto Widget = Binds.ExistingClassForTarget("UWidget");
+        Widget.Method("ESlateVisibility GetVisibility() const", METHOD_TRIVIAL(UWidget, GetVisibility));
+        Widget.Method("void SetVisibility(ESlateVisibility InVisibility)", METHOD_TRIVIAL(UWidget, SetVisibility));
+        Widget.Method("bool GetIsEnabled() const", METHOD_TRIVIAL(UWidget, GetIsEnabled));
+        Widget.Method("void SetIsEnabled(bool bInIsEnabled)", METHOD_TRIVIAL(UWidget, SetIsEnabled));
+        Widget.Method("bool HasKeyboardFocus() const", METHOD_TRIVIAL(UWidget, HasKeyboardFocus));
+    });
