@@ -20,7 +20,7 @@ public:
 			return false;
 		if (GetClass()->HasAnyClassFlags(CLASS_NewerVersionExists))
 			return false;
-		if (FAngelscriptEngine::TryGetCurrentEngine() == nullptr)
+		if (!CanCallScriptFunctions())
 			return false;
 
 		return BP_ShouldCreateSubsystem(Outer);
@@ -28,13 +28,17 @@ public:
 
 	bool CanCallScriptFunctions() const
 	{
-		FAngelscriptEngine* CurrentEngine = FAngelscriptEngine::TryGetCurrentEngine();
-		if (IsUnreachable() || CurrentEngine == nullptr)
+		if (IsUnreachable())
 			return false;
-		if (const UASClass* ASClass = Cast<UASClass>(GetClass()))
-			return ASClass->OwnerScriptEngine != nullptr
-				&& ASClass->OwnerScriptEngine == CurrentEngine->GetScriptEngine();
-		return true;
+		if (const UASClass* ASClass = UASClass::GetFirstASClass(GetClass()))
+		{
+			// Native collections and callbacks run outside an ambient script call.
+			// Resolve the exact live owner, including Blueprint descendants.
+			return ASClass->ScriptTypePtr != nullptr
+				&& FAngelscriptEngine::TryGetByScriptEngine(
+					static_cast<asIScriptEngine*>(ASClass->OwnerScriptEngine)) != nullptr;
+		}
+		return FAngelscriptEngine::TryGetCurrentEngine() != nullptr;
 	}
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override

@@ -50,7 +50,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "USubsystemLibrary");
+			Binds.BindGlobalFunctionForTarget(
+				"UObject GetGameInstanceSubsystem(UClass Class)",
+				&FAngelscriptSubsystemsBinds::GetGameInstanceSubsystem);
+			Binds.BindGlobalFunctionForTarget(
+				"UObject GetWorldSubsystem(UClass Class)",
+				&FAngelscriptSubsystemsBinds::GetWorldSubsystem);
+			return;
+		}
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "USubsystemLibrary");
 			Binds.BindGlobalFunctionForTarget(
