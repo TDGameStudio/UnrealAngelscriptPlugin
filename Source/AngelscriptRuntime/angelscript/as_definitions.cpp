@@ -975,7 +975,8 @@ asEDefinitionResult asCDefinitions::AddProperty(asCObjectType& Owner, const char
 
 namespace
 {
-	bool NativeMemberLayout(const asCDefinitions& Set, const asCDataType& Type, asUINT& Size, asUINT& Alignment)
+	bool NativeMemberLayout(const asCDefinitions& Set, const TMap<asCObjectType*, TPair<asUINT, asUINT>>& RegisteredLayouts,
+		const asCDataType& Type, asUINT& Size, asUINT& Alignment)
 	{
         const auto* Object = CastToObjectType(Type.GetTypeInfo());
         if (Object && !Type.IsReference() && Object->GetNativeReferenceStorage().Size)
@@ -989,6 +990,15 @@ namespace
 			Size = Set.GetOptions().PointerByteSize;
 			Alignment = Set.GetOptions().PointerByteSize;
 			return true;
+		}
+		if (Object)
+		{
+			if (const auto* Native = RegisteredLayouts.Find(const_cast<asCObjectType*>(Object)))
+			{
+				Size = Native->Key;
+				Alignment = Native->Value;
+				return true;
+			}
 		}
 		if (asCTypeInfo* Info = Type.GetTypeInfo())
 		{
@@ -1029,7 +1039,7 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 		if (Owner.localProperties[Index]->name == Name) return asEDefinitionResult::DuplicateName;
 	asUINT MemberSize = 0;
 	asUINT MemberAlign = 0;
-	if (!NativeMemberLayout(*this, NormalizeOptions(Type), MemberSize, MemberAlign) || MemberSize == 0) return asEDefinitionResult::InvalidLayout;
+	if (!NativeMemberLayout(*this, NativeLayouts, NormalizeOptions(Type), MemberSize, MemberAlign) || MemberSize == 0) return asEDefinitionResult::InvalidLayout;
 	int ResolvedOffset = Address.Offset;
 	int ResolvedComposite = 0;
 	bool bIndirect = false;
@@ -1094,7 +1104,7 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 		if (!Existing->isNativeAddress || Existing->nativeAddressMode != asENativeAddressMode::Direct || Address.Mode != asENativeAddressMode::Direct) continue;
 		asUINT ExistingSize = 0;
 		asUINT ExistingAlign = 0;
-		if (!NativeMemberLayout(*this, Existing->type, ExistingSize, ExistingAlign)) return asEDefinitionResult::InvalidLayout;
+		if (!NativeMemberLayout(*this, NativeLayouts, Existing->type, ExistingSize, ExistingAlign)) return asEDefinitionResult::InvalidLayout;
 		const int ExistingEnd = Existing->byteOffset + static_cast<int>(ExistingSize);
 		const int NewEnd = ResolvedOffset + static_cast<int>(MemberSize);
 		if (ResolvedOffset < ExistingEnd && Existing->byteOffset < NewEnd) return asEDefinitionResult::InvalidLayout;
@@ -1690,7 +1700,7 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 					if (!Property->isNativeAddress) { Result = asEDefinitionResult::IncompleteDefinition; return false; }
 					asUINT MemberSize = 0;
 					asUINT MemberAlign = 0;
-					if (!NativeMemberLayout(*this, Property->type, MemberSize, MemberAlign)) { Result = asEDefinitionResult::InvalidLayout; return false; }
+					if (!NativeMemberLayout(*this, NativeLayouts, Property->type, MemberSize, MemberAlign)) { Result = asEDefinitionResult::InvalidLayout; return false; }
 					const uint64 Extent = Property->nativeAddressMode == asENativeAddressMode::Direct
 						? static_cast<uint64>(Property->byteOffset) + MemberSize
 						: (Property->isCompositeIndirect

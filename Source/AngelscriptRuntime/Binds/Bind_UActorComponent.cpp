@@ -130,6 +130,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 			&FAngelscriptUActorComponentBinds::MarkRenderStateDirty);
 		ComponentType.Method("bool HasBegunPlay() const", METHOD_TRIVIAL(UActorComponent, HasBegunPlay));
 		ComponentType.Method("AActor GetOwner() const", &FAngelscriptUActorComponentBinds::GetOwner);
+		if (Binds.IsHostTarget())
+		{
+			ComponentType.Method("bool IsComponentTickEnabled() const", METHOD_TRIVIAL(UActorComponent, IsComponentTickEnabled));
+			ComponentType.Method("void SetComponentTickEnabled(bool bEnabled)", METHOD_TRIVIAL(UActorComponent, SetComponentTickEnabled));
+			ComponentType.Method("void AddTickPrerequisiteActor(AActor PrerequisiteActor)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteActor));
+			ComponentType.Method("void AddTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteComponent));
+			ComponentType.Method("void RemoveTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, RemoveTickPrerequisiteComponent));
+		}
 		ComponentType.Method("void Activate(bool bReset = false)", &FAngelscriptUActorComponentBinds::Activate);
 		ComponentType.Method("void Deactivate()", &FAngelscriptUActorComponentBinds::Deactivate);
 		ComponentType.Method(
