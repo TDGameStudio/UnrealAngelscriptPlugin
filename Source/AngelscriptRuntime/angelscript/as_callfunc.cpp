@@ -150,7 +150,9 @@ int DetectCallingConvention(bool isMethod, const asSFuncPtr &ptr, int callConv, 
 			if( (size_t(ptr.ptr.f.func) & 1) )
 				internal->callConv = (internalCallConv)(thisCallConv + 2);
 #endif
-			internal->baseOffset = ( int )MULTI_BASE_OFFSET(ptr);
+			// Typed member callers apply the adjustment encoded in the C++ member pointer.
+			// Explicit receiver offsets are supplied later by the binding request.
+			internal->baseOffset = caller.type == 2 ? 0 : static_cast<int>(MULTI_BASE_OFFSET(ptr));
 #if (defined(AS_ARM) || defined(AS_MIPS)) && (defined(__GNUC__) || defined(AS_PSVITA))
 			// As the least significant bit in func is used to switch to THUMB mode
 			// on ARM processors, the LSB in the __delta variable is used instead of
