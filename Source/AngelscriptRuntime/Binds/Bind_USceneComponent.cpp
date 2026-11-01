@@ -3,6 +3,7 @@
 #include "AngelscriptBinds.h"
 #include "Components/SceneComponent.h"
 #include "Components/SphereComponent.h"
+#include "FunctionLibraries/AngelscriptComponentLibrary.h"
 #include "UObject/UObjectGlobals.h"
 
 /**
@@ -45,10 +46,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 	{
 		if (Binds.IsHostTarget())
 		{
-			Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass())
-				.Method(
-					"void SetRelativeLocation(const FVector& NewLocation)",
-					&FAngelscriptUSceneComponentBinds::SetRelativeLocation);
+			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
+			SceneComponent.Method("void SetRelativeLocation(const FVector& NewLocation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocation);
+			SceneComponent.Method("bool IsAttachedTo(const USceneComponent CheckComponent) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo));
+			SceneComponent.Method("bool IsAttachedTo(const AActor CheckActor) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo_Actor));
 			return;
 		}
 		auto USceneComponent_ = Binds.ExistingClassForTarget("USceneComponent");
