@@ -92,7 +92,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
+			UserWidget.Method("UWidget GetRootWidget() const", &FAngelscriptUUserWidgetBinds::GetRootWidget);
+			UserWidget.Method("void SetRootWidget(UWidget NewRootWidget)", &FAngelscriptUUserWidgetBinds::SetRootWidget);
+			UserWidget.Method(
+				"UWidget ConstructWidget(const TSubclassOf<UWidget>& WidgetClass, FName WidgetName = NAME_None)",
+				&FAngelscriptUUserWidgetBinds::ConstructWidget).DeterminesOutputType(0);
+			UserWidget.Method("bool RemoveWidget(UWidget WidgetToRemove)", &FAngelscriptUUserWidgetBinds::RemoveWidget);
+			UserWidget.Method("void GetAllWidgets(TArray<UWidget>& Widgets) const", &FAngelscriptUUserWidgetBinds::GetAllWidgets);
+			return;
+		}
 		auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
 		UserWidget.Method("FText GetPaletteCategory() const", &FAngelscriptUUserWidgetBinds::GetPaletteCategory);
 		UserWidget.Method("void SetPaletteCategory(const FText& InPaletteCategory)", &FAngelscriptUUserWidgetBinds::SetPaletteCategory);

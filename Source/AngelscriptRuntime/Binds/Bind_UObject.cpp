@@ -264,6 +264,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 		if (Binds.IsHostTarget())
 		{
 			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
+			Binds.ExistingClassForTarget("UObject").Method("FName GetName() const", METHODPR_TRIVIAL(FName, UObject, GetFName, () const));
 			return;
 		}
 		auto UObject_ = Binds.ExistingClassForTarget("UObject");
@@ -467,6 +468,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 			Binds.BindGlobalFunctionForTarget(
 				"UObject NewObject(UObject Outer, const TSubclassOf<UObject>& Class, FName Name = NAME_None, bool bTransient = false)",
 				&FAngelscriptUObjectBinds::CreateObject).DeterminesOutputType(1);
+			Binds.BindGlobalFunctionForTarget("UObject FindObject(const FString& Name)", &FAngelscriptUObjectBinds::FindObjectByName);
+			Binds.BindGlobalFunctionForTarget("UObject FindObject(UObject Outer, const FString& Name)", &FAngelscriptUObjectBinds::FindObjectWithinOuter);
 			return;
 		}
 		Binds.BindGlobalVariableForTarget("const UObject null", &GAngelscriptNullObject);
