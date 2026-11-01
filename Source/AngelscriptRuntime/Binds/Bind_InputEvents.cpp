@@ -312,7 +312,35 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto FKey_ = Binds.ExistingClassForTarget("FKey");
+			FKey_.Method("FName GetKeyName() const", &FKey::GetFName);
+			auto FKeyEvent_ = Binds.ExistingClassForTarget("FKeyEvent");
+			FKeyEvent_.Method("bool IsRepeat() const", &FKeyEvent::IsRepeat);
+			FKeyEvent_.Method("bool IsShiftDown() const", &FKeyEvent::IsShiftDown);
+			FKeyEvent_.Method("bool IsControlDown() const", &FKeyEvent::IsControlDown);
+			FKeyEvent_.Method("uint32 GetUserIndex() const", &FKeyEvent::GetUserIndex);
+			FKeyEvent_.Method("FKey GetKey() const", &FKeyEvent::GetKey);
+			FKeyEvent_.Method("uint32 GetCharacter() const", &FKeyEvent::GetCharacter);
+			FKeyEvent_.Method("uint32 GetKeyCode() const", &FKeyEvent::GetKeyCode);
+			auto FPointerEvent_ = Binds.ExistingClassForTarget("FPointerEvent");
+			FPointerEvent_.Method("bool IsShiftDown() const", &FPointerEvent::IsShiftDown);
+			FPointerEvent_.Method("bool IsControlDown() const", &FPointerEvent::IsControlDown);
+			FPointerEvent_.Method("uint32 GetUserIndex() const", &FPointerEvent::GetUserIndex);
+			FPointerEvent_.Method("FVector2D GetScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetScreenSpacePosition);
+			FPointerEvent_.Method("FVector2D GetLastScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetLastScreenSpacePosition);
+			FPointerEvent_.Method("FVector2D GetCursorDelta() const", &FAngelscriptInputEventsBinds::GetCursorDelta);
+			FPointerEvent_.Method("FKey GetEffectingButton() const", &FPointerEvent::GetEffectingButton);
+			FPointerEvent_.Method("float32 GetWheelDelta() const", &FPointerEvent::GetWheelDelta);
+			FPointerEvent_.Method("uint32 GetPointerIndex() const", &FPointerEvent::GetPointerIndex);
+			{
+				FAngelscriptBinds::FNamespace Namespace(Binds, "FEventReply");
+				Binds.BindGlobalFunctionForTarget("FEventReply Handled()", &FAngelscriptInputEventsBinds::MakeHandledReply);
+				Binds.BindGlobalFunctionForTarget("FEventReply Unhandled()", &FAngelscriptInputEventsBinds::MakeUnhandledReply);
+			}
+			return;
+		}
 		auto FKey_ = Binds.ExistingClassForTarget("FKey");
 		FKey_.Constructor("void f(const FName& KeyName)", &FAngelscriptInputEventsBinds::ConstructKey);
 
