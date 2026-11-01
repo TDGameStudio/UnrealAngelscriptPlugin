@@ -102,6 +102,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 				&FAngelscriptUUserWidgetBinds::ConstructWidget).DeterminesOutputType(0);
 			UserWidget.Method("bool RemoveWidget(UWidget WidgetToRemove)", &FAngelscriptUUserWidgetBinds::RemoveWidget);
 			UserWidget.Method("void GetAllWidgets(TArray<UWidget>& Widgets) const", &FAngelscriptUUserWidgetBinds::GetAllWidgets);
+			UserWidget.Method("void AddToViewport(int32 ZOrder = 0)", METHOD_TRIVIAL(UUserWidget, AddToViewport));
+			UserWidget.Method("void RemoveFromViewport()", METHOD_TRIVIAL(UUserWidget, RemoveFromViewport));
+			{
+				FAngelscriptBinds::FNamespace WidgetBlueprintNamespace(Binds, "WidgetBlueprint");
+				Binds.BindGlobalFunctionForTarget(
+					"UUserWidget CreateWidget(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)",
+					&FAngelscriptUUserWidgetBinds::CreateWidget).WorldContext();
+			}
 			return;
 		}
 		auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
