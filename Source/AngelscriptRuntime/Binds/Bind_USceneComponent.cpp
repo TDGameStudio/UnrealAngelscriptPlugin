@@ -5,6 +5,7 @@
 #include "Components/SphereComponent.h"
 #include "FunctionLibraries/AngelscriptComponentLibrary.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/UnrealType.h"
 
 /**
  * Scene-component manual binding surface.
@@ -48,6 +49,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 		{
 			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
 			SceneComponent.Method("void SetRelativeLocation(const FVector& NewLocation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocation);
+			SceneComponent.Method("USceneComponent GetAttachParent() const", METHOD_TRIVIAL(USceneComponent, GetAttachParent));
+			SceneComponent.Method("bool AttachToComponent(USceneComponent Parent, FName SocketName, EAttachmentRule LocationRule, EAttachmentRule RotationRule, EAttachmentRule ScaleRule, bool bWeldSimulatedBodies = true)", METHOD_TRIVIAL(USceneComponent, K2_AttachToComponent));
+			SceneComponent.Method("void DetachFromComponent(EDetachmentRule LocationRule = EDetachmentRule::KeepRelative, EDetachmentRule RotationRule = EDetachmentRule::KeepRelative, EDetachmentRule ScaleRule = EDetachmentRule::KeepRelative, bool bCallModify = true)", METHOD_TRIVIAL(USceneComponent, K2_DetachFromComponent));
 			SceneComponent.Method("bool IsAttachedTo(const USceneComponent CheckComponent) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo));
 			SceneComponent.Method("bool IsAttachedTo(const AActor CheckActor) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo_Actor));
 			return;
@@ -91,6 +95,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 			Function->SetMetaData(TEXT("NotInAngelscript"), TEXT("true"));
 		}
 	#endif
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent_NativeProperties(
+	TEXT("USceneComponent.NativeProperties"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		const auto* RelativeLocation = FindFProperty<FStructProperty>(USceneComponent::StaticClass(), TEXT("RelativeLocation"));
+		check(RelativeLocation != nullptr);
+		Binds.ExistingClassForTarget("USceneComponent").Property("const FVector RelativeLocation", static_cast<size_t>(RelativeLocation->GetOffset_ForInternal()));
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructure(

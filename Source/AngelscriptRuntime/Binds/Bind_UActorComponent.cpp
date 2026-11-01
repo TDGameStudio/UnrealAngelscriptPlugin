@@ -134,6 +134,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 		{
 			ComponentType.Method("bool IsComponentTickEnabled() const", METHOD_TRIVIAL(UActorComponent, IsComponentTickEnabled));
 			ComponentType.Method("bool IsActive() const", METHOD_TRIVIAL(UActorComponent, IsActive));
+			ComponentType.Method("bool IsBeingDestroyed() const", METHOD_TRIVIAL(UActorComponent, IsBeingDestroyed));
 			ComponentType.Method("void SetComponentTickInterval(float32 TickInterval)", METHOD_TRIVIAL(UActorComponent, SetComponentTickInterval));
 			ComponentType.Method("float32 GetComponentTickInterval() const", METHOD_TRIVIAL(UActorComponent, GetComponentTickInterval));
 			ComponentType.Method("void SetComponentTickEnabled(bool bEnabled)", METHOD_TRIVIAL(UActorComponent, SetComponentTickEnabled));
