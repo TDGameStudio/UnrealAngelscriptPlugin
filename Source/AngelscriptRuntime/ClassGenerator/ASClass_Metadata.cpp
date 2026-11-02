@@ -3,11 +3,56 @@
 #include "AngelscriptEngine.h"
 
 #include "UObject/CoreNet.h"
+#if WITH_EDITORONLY_DATA
+#include "Engine/Blueprint.h"
+#endif
 
 #include "StartAngelscriptHeaders.h"
 #include "as_scriptengine.h"
 #include "as_scriptobject.h"
 #include "EndAngelscriptHeaders.h"
+
+void UASClass::GetLifetimeBlueprintReplicationList(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	// Actor and ActorComponent use this dynamic-class hook on the stock engine.
+	GetLifetimeScriptReplicationList(OutLifetimeProps);
+}
+
+UObject* UASClass::CreateDefaultObject()
+{
+#if WITH_EDITORONLY_DATA
+	UBlueprint* SourceDescriptor = nullptr;
+	if (bIsScriptClass && ClassGeneratedBy == nullptr)
+	{
+		// UE validates generated-class construction through its source descriptor.
+		// This transient object belongs to the Runtime package, not an editor asset.
+		SourceDescriptor = NewObject<UBlueprint>(GetOuter(), NAME_None, RF_Transient);
+		SourceDescriptor->ParentClass = GetSuperClass();
+		SourceDescriptor->GeneratedClass = this;
+		ClassGeneratedBy = SourceDescriptor;
+	}
+#endif
+	UObject* DefaultObject = Super::CreateDefaultObject();
+	if (DefaultObject != nullptr)
+	{
+		// Native properties changed by script defaults must be copied to instances.
+		UpdateCustomPropertyListForPostConstruction();
+	}
+#if WITH_EDITORONLY_DATA
+	if (SourceDescriptor != nullptr)
+	{
+		SourceDescriptor->Status = DefaultObject != nullptr && DefaultObjectInitializationError.IsEmpty()
+			? BS_UpToDate : BS_Error;
+	}
+#endif
+	return DefaultObject;
+}
+
+UClass* UASClass::GetAuthoritativeClass()
+{
+	// Runtime owns these classes; they have no generating Blueprint asset.
+	return UClass::GetAuthoritativeClass();
+}
 
 void UASClass::GetLifetimeScriptReplicationList(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/BlueprintGeneratedClass.h"
 
 #include "AngelscriptEngine.h"
 #include "AngelscriptDebugValue.h"
@@ -12,7 +13,7 @@
 #include "ASClass.generated.h"
 
 UCLASS()
-class ANGELSCRIPTRUNTIME_API UASClass : public UClass
+class ANGELSCRIPTRUNTIME_API UASClass : public UBlueprintGeneratedClass
 {
 	GENERATED_BODY()
 public:
@@ -82,6 +83,10 @@ public:
 
 	//WILL-EDIT
 	virtual void GetLifetimeScriptReplicationList(TArray<class FLifetimeProperty>& OutLifetimeProps) const;
+	virtual void GetLifetimeBlueprintReplicationList(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual UObject* CreateDefaultObject() override;
+	virtual UClass* GetAuthoritativeClass() override;
+	virtual bool IsAsset() const override { return UClass::IsAsset(); }
 	
 	virtual void RuntimeDestroyObject(UObject* Object);
 
