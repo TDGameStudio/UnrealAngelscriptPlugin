@@ -38,6 +38,12 @@ FScriptDelegateType::FScriptDelegateType(
 {
 }
 
+FScriptDelegateType::FScriptDelegateType(
+	const FString& InName, UDelegateFunction* InFunction, FString InNativeHeader)
+	: Name(InName), Function(InFunction), BindDatabase(nullptr), NativeHeader(MoveTemp(InNativeHeader))
+{
+}
+
 FScriptDelegateType::FScriptDelegateType(const FAngelscriptBindDatabase& InBindDatabase)
 	: Name(TEXT("_FScriptDelegate"))
 	, Function(nullptr)
@@ -154,7 +160,8 @@ void FScriptDelegateType::GetReturnValue(const FAngelscriptTypeUsage& Usage, cla
 
 bool FScriptDelegateType::CanQueryPropertyType() const
 {
-	return false;
+	// Known native signatures need no per-usage ScriptClass tag.
+	return Function != nullptr;
 }
 
 bool FScriptDelegateType::MatchesProperty(const FAngelscriptTypeUsage& Usage, const FProperty* Property, EPropertyMatchType MatchType) const
@@ -191,7 +198,7 @@ bool FScriptDelegateType::GetCppForm(const FAngelscriptTypeUsage& Usage, FCppFor
 	}
 
 	OutCppForm.CppType = CreateCppNameForDelegate(Function);
-	FString HeaderPath = FAngelscriptBindDatabase::GetSourceHeader(Function, *BindDatabase);
+	FString HeaderPath = BindDatabase ? FAngelscriptBindDatabase::GetSourceHeader(Function, *BindDatabase) : NativeHeader;
 	if (HeaderPath.Len() != 0 && !HeaderPath.Contains(TEXT("NoExportTypes.h")))
 	{
 		OutCppForm.CppHeader = FString::Printf(TEXT("#include \"%s\""), *HeaderPath);

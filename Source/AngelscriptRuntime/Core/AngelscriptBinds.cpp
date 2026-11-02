@@ -1882,7 +1882,7 @@ namespace
 		SkipHostSpaces(Cursor);
 		const char* Start = Cursor;
 		while (*Cursor && *Cursor != ' ' && *Cursor != '\t' && *Cursor != '(' && *Cursor != ')'
-			&& *Cursor != ',' && *Cursor != '<' && *Cursor != '>' && *Cursor != '&')
+			&& *Cursor != ',' && *Cursor != '<' && *Cursor != '>' && *Cursor != '&' && *Cursor != '=')
 		{
 			++Cursor;
 		}

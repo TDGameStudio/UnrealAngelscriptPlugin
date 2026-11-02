@@ -109,6 +109,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 				Binds.BindGlobalFunctionForTarget(
 					"UUserWidget CreateWidget(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)",
 					&FAngelscriptUUserWidgetBinds::CreateWidget).WorldContext();
+				Binds.BindGlobalFunctionForTarget(
+					"void SetInputMode_UIOnlyEx(APlayerController PlayerController,UWidget InWidgetToFocus=nullptr,EMouseLockMode InMouseLockMode=EMouseLockMode::DoNotLock,bool bFlushInput=false)",
+					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx));
+				Binds.BindGlobalFunctionForTarget(
+					"void SetInputMode_GameAndUIEx(APlayerController PlayerController,UWidget InWidgetToFocus=nullptr,EMouseLockMode InMouseLockMode=EMouseLockMode::DoNotLock,bool bHideCursorDuringCapture=true,bool bFlushInput=false)",
+					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx));
+				Binds.BindGlobalFunctionForTarget(
+					"void SetInputMode_GameOnly(APlayerController PlayerController,bool bFlushInput=false)",
+					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_GameOnly));
 			}
 			Binds.ExistingClassForTarget("FSlateColor").ImplicitConstructor(
 				"void f(const FLinearColor& InColor)",

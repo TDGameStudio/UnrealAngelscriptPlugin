@@ -141,11 +141,14 @@ struct FScriptDelegateType : TAngelscriptCppType<FScriptDelegate>
 	FString Name;
 	UDelegateFunction* Function;
 	const FAngelscriptBindDatabase* BindDatabase;
+	FString NativeHeader;
 
 	FScriptDelegateType(
 		const FString& InName,
 		UDelegateFunction* InFunction,
 		const FAngelscriptBindDatabase& InBindDatabase);
+
+	FScriptDelegateType(const FString& InName, UDelegateFunction* InFunction, FString InNativeHeader);
 
 	explicit FScriptDelegateType(const FAngelscriptBindDatabase& InBindDatabase);
 
