@@ -440,7 +440,9 @@ void FMulticastScriptDelegateType::GetReturnValue(const FAngelscriptTypeUsage& U
 
 bool FMulticastScriptDelegateType::CanQueryPropertyType() const
 {
-	return false;
+	// Native signatures can match a property without per-usage script metadata.
+	// Generic script delegates still require their tagged ScriptClass.
+	return Function != nullptr;
 }
 
 bool FMulticastScriptDelegateType::MatchesProperty(const FAngelscriptTypeUsage& Usage, const FProperty* Property, EPropertyMatchType MatchType) const
