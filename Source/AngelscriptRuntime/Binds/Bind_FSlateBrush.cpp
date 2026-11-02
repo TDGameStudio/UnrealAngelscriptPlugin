@@ -15,6 +15,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateBrush_HostResources(
         Brush.Property("FVector2f ImageSize", static_cast<size_t>(STRUCT_OFFSET(FSlateBrush, ImageSize)));
         Brush.Property("ESlateBrushDrawType DrawAs", &FSlateBrush::DrawAs);
         Brush.Property("FSlateColor TintColor", &FSlateBrush::TintColor);
+        Brush.Property("FMargin Margin", &FSlateBrush::Margin);
         Brush.ImplicitConstructor("void f(const FName& BrushStyleName)",
             &FAngelscriptUUserWidgetBinds::ConstructSlateBrushStyle).NoDiscard();
         Brush.ImplicitConstructor("void f(const FLinearColor& Color)",

@@ -56,9 +56,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMargin(
 	{
 		if (Binds.IsHostTarget())
 		{
-			Binds.ExistingClassForTarget("FMargin").Constructor(
+			auto Margin = Binds.ExistingClassForTarget("FMargin");
+			Margin.Constructor(
 				"void f(float32 InLeft, float32 InTop, float32 InRight, float32 InBottom)",
 				&FAngelscriptFMarginBinds::ConstructLTRB).NoDiscard();
+			Margin.Method("float32 GetTotalSpaceAlongHorizontal() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongHorizontal);
+			Margin.Method("float32 GetTotalSpaceAlongVertical() const", &FAngelscriptFMarginBinds::GetTotalSpaceAlongVertical);
 			return;
 		}
 		auto FMargin_ = Binds.ExistingClassForTarget("FMargin");

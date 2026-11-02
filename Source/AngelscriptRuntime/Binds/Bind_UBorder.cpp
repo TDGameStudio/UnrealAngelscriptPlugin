@@ -1,0 +1,17 @@
+#include "AngelscriptBinds.h"
+#include "Components/Border.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UBorder_State(
+    TEXT("UBorder.State"),
+    EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        auto Border = Binds.ExistingClassForTarget("UBorder");
+        Border.Method("void SetBrush(const FSlateBrush& InBrush)", METHOD_TRIVIAL(UBorder, SetBrush));
+        Border.Method("void SetBrushColor(FLinearColor InBrushColor)", METHOD_TRIVIAL(UBorder, SetBrushColor));
+        Border.Method("void SetContentColorAndOpacity(FLinearColor InContentColorAndOpacity)", METHOD_TRIVIAL(UBorder, SetContentColorAndOpacity));
+        Border.Method("void SetPadding(FMargin InPadding)", METHOD_TRIVIAL(UBorder, SetPadding));
+        Border.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UBorder, SetHorizontalAlignment));
+        Border.Method("void SetVerticalAlignment(EVerticalAlignment InVerticalAlignment)", METHOD_TRIVIAL(UBorder, SetVerticalAlignment));
+    });
