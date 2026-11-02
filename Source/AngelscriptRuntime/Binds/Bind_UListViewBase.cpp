@@ -1,0 +1,12 @@
+#include "AngelscriptBinds.h"
+#include "Components/ListViewBase.h"
+#include "Blueprint/UserWidget.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UListViewBase_Entries(
+    TEXT("UListViewBase.Entries"),EAngelscriptBindPhase::ExplicitBindings,[](FAngelscriptBinds& Binds)
+    {
+        if(!Binds.IsHostTarget())return;
+        auto View=Binds.ExistingClassForTarget("UListViewBase");
+        View.Method("TSubclassOf<UUserWidget> GetEntryWidgetClass() const",METHOD_TRIVIAL(UListViewBase,GetEntryWidgetClass));
+        View.Method("void RegenerateAllEntries()",METHOD_TRIVIAL(UListViewBase,RegenerateAllEntries));
+    });
