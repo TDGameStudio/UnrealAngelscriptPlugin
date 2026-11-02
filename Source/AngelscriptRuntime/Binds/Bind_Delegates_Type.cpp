@@ -317,6 +317,12 @@ FMulticastScriptDelegateType::FMulticastScriptDelegateType(
 {
 }
 
+FMulticastScriptDelegateType::FMulticastScriptDelegateType(
+	const FString& InName, UDelegateFunction* InFunction, FString InNativeHeader)
+	: Name(InName), Function(InFunction), BindDatabase(nullptr), NativeHeader(MoveTemp(InNativeHeader))
+{
+}
+
 FMulticastScriptDelegateType::FMulticastScriptDelegateType(const FAngelscriptBindDatabase& InBindDatabase)
 	: Name(TEXT("_FMulticastScriptDelegate"))
 	, Function(nullptr)
@@ -471,7 +477,7 @@ bool FMulticastScriptDelegateType::GetCppForm(const FAngelscriptTypeUsage& Usage
 	}
 
 	OutCppForm.CppType = CreateCppNameForDelegate(Function);
-	FString HeaderPath = FAngelscriptBindDatabase::GetSourceHeader(Function, *BindDatabase);
+	FString HeaderPath = BindDatabase ? FAngelscriptBindDatabase::GetSourceHeader(Function, *BindDatabase) : NativeHeader;
 	if (HeaderPath.Len() != 0 && !HeaderPath.Contains(TEXT("NoExportTypes.h")))
 	{
 		OutCppForm.CppHeader = FString::Printf(TEXT("#include \"%s\""), *HeaderPath);

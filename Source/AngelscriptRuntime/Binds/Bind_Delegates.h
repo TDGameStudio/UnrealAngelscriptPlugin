@@ -191,11 +191,15 @@ struct FMulticastScriptDelegateType : TAngelscriptCppType<FMulticastScriptDelega
 	FString Name;
 	UDelegateFunction* Function;
 	const FAngelscriptBindDatabase* BindDatabase;
+	FString NativeHeader;
 
 	FMulticastScriptDelegateType(
 		const FString& InName,
 		UDelegateFunction* InFunction,
 		const FAngelscriptBindDatabase& InBindDatabase);
+
+	// Host definitions precede all Runtime SDKs and own their native header facts.
+	FMulticastScriptDelegateType(const FString& InName, UDelegateFunction* InFunction, FString InNativeHeader);
 
 	explicit FMulticastScriptDelegateType(const FAngelscriptBindDatabase& InBindDatabase);
 

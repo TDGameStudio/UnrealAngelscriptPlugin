@@ -1,6 +1,19 @@
 #include "AngelscriptBinds.h"
 #include "Components/EditableText.h"
 
+#include "Binds/Bind_NativeMulticastDelegate.h"
+
+using FOnEditableTextChangedEvent__EditableTextHost = AngelscriptNativeMulticastDelegateBinds::TEvent<UEditableText::FOnEditableTextChangedEvent,UEditableText>;
+using FOnEditableTextCommittedEvent__EditableTextHost = AngelscriptNativeMulticastDelegateBinds::TEvent<UEditableText::FOnEditableTextCommittedEvent,UEditableText>;
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_DynamicEventTypes(
+    TEXT("UEditableText.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
+    {
+        if(!Binds.IsHostTarget())return;
+        FOnEditableTextChangedEvent__EditableTextHost::Declare(Binds,TEXT("FOnEditableTextChangedEvent__EditableText"),TEXT("OnTextChanged"),TEXT("Components/EditableText.h"));
+        FOnEditableTextCommittedEvent__EditableTextHost::Declare(Binds,TEXT("FOnEditableTextCommittedEvent__EditableText"),TEXT("OnTextCommitted"),TEXT("Components/EditableText.h"));
+    });
+
 AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_CommonControls(
     TEXT("UEditableText.CommonControls"),
     EAngelscriptBindPhase::ExplicitBindings,
@@ -13,4 +26,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_CommonControls(
         Control.Method("void SetHintText(FText InHintText)", METHOD_TRIVIAL(UEditableText, SetHintText));
         Control.Method("void SetIsReadOnly(bool InbIsReadyOnly)", METHOD_TRIVIAL(UEditableText, SetIsReadOnly));
         Control.Method("void SetJustification(ETextJustify InJustification)", METHOD_TRIVIAL(UEditableText, SetJustification));
+        FOnEditableTextChangedEvent__EditableTextHost::Bind(Binds,TEXT("FOnEditableTextChangedEvent__EditableText"));
+        FOnEditableTextCommittedEvent__EditableTextHost::Bind(Binds,TEXT("FOnEditableTextCommittedEvent__EditableText"));
+        Binds.ExistingClassForTarget("UEditableText").Property("FOnEditableTextChangedEvent__EditableText OnTextChanged",&UEditableText::OnTextChanged);
+        Binds.ExistingClassForTarget("UEditableText").Property("FOnEditableTextCommittedEvent__EditableText OnTextCommitted",&UEditableText::OnTextCommitted);
     });

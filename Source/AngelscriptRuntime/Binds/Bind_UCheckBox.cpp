@@ -1,6 +1,17 @@
 #include "AngelscriptBinds.h"
 #include "Components/CheckBox.h"
 
+#include "Binds/Bind_NativeMulticastDelegate.h"
+
+using FOnCheckBoxComponentStateChangedHost = AngelscriptNativeMulticastDelegateBinds::TEvent<FOnCheckBoxComponentStateChanged,UCheckBox>;
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UCheckBox_DynamicEventTypes(
+    TEXT("UCheckBox.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
+    {
+        if(!Binds.IsHostTarget())return;
+        FOnCheckBoxComponentStateChangedHost::Declare(Binds,TEXT("FOnCheckBoxComponentStateChanged"),TEXT("OnCheckStateChanged"),TEXT("Components/CheckBox.h"));
+    });
+
 AS_FORCE_LINK const FAngelscriptBind Bind_UCheckBox_CommonControls(
     TEXT("UCheckBox.CommonControls"),
     EAngelscriptBindPhase::ExplicitBindings,
@@ -11,4 +22,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCheckBox_CommonControls(
         Control.Method("void SetIsChecked(bool InIsChecked)", METHOD_TRIVIAL(UCheckBox, SetIsChecked));
         Control.Method("void SetCheckedState(ECheckBoxState InCheckedState)", METHOD_TRIVIAL(UCheckBox, SetCheckedState));
         Control.Method("bool IsChecked() const", METHOD_TRIVIAL(UCheckBox, IsChecked));
+        FOnCheckBoxComponentStateChangedHost::Bind(Binds,TEXT("FOnCheckBoxComponentStateChanged"));
+        Binds.ExistingClassForTarget("UCheckBox").Property("FOnCheckBoxComponentStateChanged OnCheckStateChanged",&UCheckBox::OnCheckStateChanged);
     });
