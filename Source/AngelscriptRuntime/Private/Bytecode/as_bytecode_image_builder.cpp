@@ -393,6 +393,12 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::AddGlobalRequirement(
 	const asCGlobalProperty& Global,
 	asUINT& OutSlot)
 {
+	if (const asCTypeInfo* Type = Global.type.GetTypeInfo())
+	{
+		asUINT TypeSlot = 0;
+		const asEByteCodeImageStatus Status = AddTypeRequirement(*Type, TypeSlot);
+		if (Status != asEByteCodeImageStatus::Succeeded) return Status;
+	}
 	asSByteCodeRequirement Requirement;
 	Requirement.Role = asEByteCodeRequirementRole::Global;
 	Requirement.Key = Global.GetStableKey();

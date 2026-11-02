@@ -129,7 +129,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Flags.ExtraFlags |= asOBJ_BASICMATHTYPE;
@@ -141,9 +140,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Vector2fType = MakeShared<FVector2fType>();
 		Binds.RegisterTypeForTarget(Vector2fType);
+		if (Binds.IsHostTarget()) return;
 		if (!Binds.IsRecording())
 		{
 			Binds.RegisterTypeFinderForTarget([Vector2fType](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool
@@ -169,7 +168,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto Vector = Binds.ExistingClassForTarget("FVector2f");
+			Vector.Constructor("void f()", &FAngelscriptFVector2fBinds::ConstructZero).NoDiscard();
+			Vector.Constructor("void f(float32 X, float32 Y)", &FAngelscriptFVector2fBinds::Construct, "FVector2f", true).NoDiscard();
+			Vector.Constructor("void f(const FVector2f& Other)", &FAngelscriptFVector2fBinds::ConstructCopy, "FVector2f", true).NoDiscard();
+			Vector.Property("float32 X", &FVector2f::X);
+			Vector.Property("float32 Y", &FVector2f::Y);
+			Vector.Method("FVector2f& opAssign(const FVector2f& Other)", METHODPR_TRIVIAL(FVector2f&, FVector2f, operator=, (const FVector2f&)));
+			Vector.Method("bool opEquals(const FVector2f& Other) const", METHODPR_TRIVIAL(bool, FVector2f, operator==, (const FVector2f&) const));
+			return;
+		}
 		auto FVector2f_ = Binds.ExistingClassForTarget("FVector2f");
 		FVector2f_.Constructor(
 			"void f(float32 X, float32 Y)",

@@ -296,6 +296,7 @@ namespace
 		{
 			return DwordWidth(Builtin->GetPrimitive());
 		}
+		if (ReferenceScalarPrimitive(Frame, Type) == asEPrimitiveType::Int32) return 1;
 		if (const asCNominalType* Nominal = dyn_cast<asCNominalType>(Type))
 		{
 			if (Frame.Session)
@@ -350,8 +351,12 @@ namespace
 
 }
 
-bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member)
+bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member, bool AllowNarrowStorage)
 {
+	const auto* Property = Member->GetExternalProperty();
+	// A narrow native field cannot escape as a pointer to a wider public enum.
+	if (!AllowNarrowStorage && Property && Property->nativeStorageByteSize
+		&& Property->nativeStorageByteSize != Property->type.GetSizeInMemoryBytes()) return false;
 	int32 Base = 0;
 	if (!asEmitExpr(Frame, Member->GetBase(), Base)) return false;
 	asCObjectType* Type = ObjectTypeOf(Frame, Member->GetBase());
@@ -480,6 +485,12 @@ namespace
 
 	asUINT MemberStorageBytes(asSByteCodeEmitFrame& Frame, asCExpr* Expr)
 	{
+		if (const auto* Member = dyn_cast<asCMemberExpr>(Expr))
+		{
+			if (const auto* Property = Member->GetExternalProperty(); Property && Property->type.IsEnumType()
+				&& !Property->type.IsReference() && !Property->type.IsObjectHandle())
+				return Property->nativeStorageByteSize ? Property->nativeStorageByteSize : Property->type.GetSizeInMemoryBytes();
+		}
 		const asCQualType Qual = Expr->GetExpressionQualType();
 		if (!Qual.IsHandle() && !Qual.IsReference())
 			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Expr->GetExpressionType()))
@@ -954,7 +965,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				return Frame.Builder->Emit(asBC_SetV4, MakeArrayView(Ops, 2)) == asEByteCodeImageStatus::Succeeded;
 			}
 		}
-		if (!asEmitMemberAddress(Frame, Member)) return false;
+		if (!asEmitMemberAddress(Frame, Member, true)) return false;
 		if (asCObjectType* Type = asEmitFindObjectType(Frame, Member->GetExpressionType()); Type && (Type->flags & asOBJ_VALUE)
 			&& !Member->GetExpressionQualType().IsHandle())
 		{
@@ -1258,7 +1269,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			}
 			if (auto* Member = dyn_cast<asCMemberExpr>(Target))
 			{
-				if (!asEmitMemberAddress(Frame, Member)) return false;
+				if (!asEmitMemberAddress(Frame, Member, true)) return false;
                 if (auto* Type = asEmitNativeReferenceType(Frame, Member->GetExpressionType()))
                 {
                     OutLocal = Right;

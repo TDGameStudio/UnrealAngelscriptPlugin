@@ -1021,6 +1021,16 @@ namespace
 			return false;
 		}
 	}
+	bool ApplyNativeEnumStorage(const asCDataType& Type, asBYTE StorageByteSize, asUINT& Size, asUINT& Alignment)
+	{
+		if (StorageByteSize == 0) return true;
+		if (!Type.IsEnumType() || Type.IsReference() || Type.IsObjectHandle()
+			|| Type.GetSizeInMemoryBytes() != 4
+			|| (StorageByteSize != 1 && StorageByteSize != 2 && StorageByteSize != 4)) return false;
+		Size = StorageByteSize;
+		Alignment = StorageByteSize;
+		return true;
+	}
 }
 
 asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, const char* Name,
@@ -1039,7 +1049,8 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 		if (Owner.localProperties[Index]->name == Name) return asEDefinitionResult::DuplicateName;
 	asUINT MemberSize = 0;
 	asUINT MemberAlign = 0;
-	if (!NativeMemberLayout(*this, NativeLayouts, NormalizeOptions(Type), MemberSize, MemberAlign) || MemberSize == 0) return asEDefinitionResult::InvalidLayout;
+	if (!NativeMemberLayout(*this, NativeLayouts, NormalizeOptions(Type), MemberSize, MemberAlign)
+		|| !ApplyNativeEnumStorage(Type, Address.StorageByteSize, MemberSize, MemberAlign) || MemberSize == 0) return asEDefinitionResult::InvalidLayout;
 	int ResolvedOffset = Address.Offset;
 	int ResolvedComposite = 0;
 	bool bIndirect = false;
@@ -1104,7 +1115,8 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 		if (!Existing->isNativeAddress || Existing->nativeAddressMode != asENativeAddressMode::Direct || Address.Mode != asENativeAddressMode::Direct) continue;
 		asUINT ExistingSize = 0;
 		asUINT ExistingAlign = 0;
-		if (!NativeMemberLayout(*this, NativeLayouts, Existing->type, ExistingSize, ExistingAlign)) return asEDefinitionResult::InvalidLayout;
+		if (!NativeMemberLayout(*this, NativeLayouts, Existing->type, ExistingSize, ExistingAlign)
+			|| !ApplyNativeEnumStorage(Existing->type, Existing->nativeStorageByteSize, ExistingSize, ExistingAlign)) return asEDefinitionResult::InvalidLayout;
 		const int ExistingEnd = Existing->byteOffset + static_cast<int>(ExistingSize);
 		const int NewEnd = ResolvedOffset + static_cast<int>(MemberSize);
 		if (ResolvedOffset < ExistingEnd && Existing->byteOffset < NewEnd) return asEDefinitionResult::InvalidLayout;
@@ -1117,6 +1129,7 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 	Out->isCompositeIndirect = bIndirect;
 	Out->isNativeAddress = true;
 	Out->nativeAddressMode = Address.Mode;
+	Out->nativeStorageByteSize = Address.StorageByteSize;
 	Owner.localProperties.PushLast(Out); Owner.properties.PushLast(Out); Owner.propertyTable.Add(Out);
 	InvalidateLayouts();
 	return asEDefinitionResult::Succeeded;
@@ -1700,7 +1713,9 @@ asEDefinitionResult asCDefinitions::FinalizeLayouts()
 					if (!Property->isNativeAddress) { Result = asEDefinitionResult::IncompleteDefinition; return false; }
 					asUINT MemberSize = 0;
 					asUINT MemberAlign = 0;
-					if (!NativeMemberLayout(*this, NativeLayouts, Property->type, MemberSize, MemberAlign)) { Result = asEDefinitionResult::InvalidLayout; return false; }
+					if (!NativeMemberLayout(*this, NativeLayouts, Property->type, MemberSize, MemberAlign)
+						|| !ApplyNativeEnumStorage(Property->type, Property->nativeStorageByteSize, MemberSize, MemberAlign)) { Result = asEDefinitionResult::InvalidLayout; return false; }
+					if (Property->nativeStorageByteSize && MemberAlign > 1 && Property->byteOffset % static_cast<int>(MemberAlign) != 0) { Result = asEDefinitionResult::InvalidLayout; return false; }
 					const uint64 Extent = Property->nativeAddressMode == asENativeAddressMode::Direct
 						? static_cast<uint64>(Property->byteOffset) + MemberSize
 						: (Property->isCompositeIndirect
@@ -2325,7 +2340,8 @@ struct asSMetadataFingerprintEncoder
 			asUINT Size = 0;
 			asUINT Alignment = 0;
 			bool bPointer = false;
-			if (!MemberLayout(Property->type, Size, Alignment, bPointer))
+			if (!MemberLayout(Property->type, Size, Alignment, bPointer)
+				|| !ApplyNativeEnumStorage(Property->type, Property->nativeStorageByteSize, Size, Alignment))
 			{
 				if (bValueObject)
 				{

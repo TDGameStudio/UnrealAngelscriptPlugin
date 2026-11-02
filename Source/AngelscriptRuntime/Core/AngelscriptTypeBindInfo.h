@@ -256,6 +256,7 @@ struct FAngelscriptTypeBindInfoMember
 	int PublishedFunctionId = -1;
 	FString Declaration;
 	SIZE_T PropertyOffset = 0;
+	uint8 NativeStorageByteSize = 0;
 	int32 EnumValue = 0;
 	const void* GlobalAddress = nullptr;
 	EAngelscriptBindHostLifetime GlobalStorageLifetime = EAngelscriptBindHostLifetime::None;
@@ -293,6 +294,7 @@ struct FAngelscriptPublishedMemberInfo
 	FString TypeName;
 	EAngelscriptTypeBindMemberKind Kind = EAngelscriptTypeBindMemberKind::Method;
 	SIZE_T PropertyOffset = 0;
+	uint8 NativeStorageByteSize = 0;
 	int PublishedFunctionId = -1;
 };
 

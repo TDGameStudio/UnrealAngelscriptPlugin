@@ -618,6 +618,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		return BindProperty(Signature, (size_t)&(((C*)nullptr)->*Ptr));
 	}
 
+	template<typename C, typename E>
+	inline FAngelscriptBoundProperty Property(FBindString Signature, TEnumAsByte<E> C::*Ptr)
+	{
+		return BindProperty(Signature, (size_t)&(((C*)nullptr)->*Ptr), sizeof(TEnumAsByte<E>));
+	}
+
 	inline FAngelscriptBoundProperty Property(FBindString Signature, size_t Offset)
 	{
 		return BindProperty(Signature, Offset);
@@ -883,7 +889,7 @@ private:
 		asEBehaviours Behaviour = asBEHAVE_MAX, const FAngelscriptType::FBindParams* Params = nullptr,
 		bool bGlobal = false);
 	FAngelscriptBoundProperty RecordProperty(FBindString Signature, SIZE_T Offset,
-		const FAngelscriptType::FBindParams* Params = nullptr, const void* Address = nullptr, bool bGlobal = false);
+		const FAngelscriptType::FBindParams* Params = nullptr, const void* Address = nullptr, bool bGlobal = false, uint8 NativeStorageByteSize = 0);
 	void RecordRegistrationFailure(const TCHAR* Operation, FBindString Declaration, int32 Result);
 	FAngelscriptBoundFunction OnBindForTarget(int32 FunctionId, void* UserData, const FAngelscriptType::FBindParams* BindParams, const TCHAR* Operation, FBindString Declaration, asEBehaviours RegisteredBehaviour = asBEHAVE_MAX);
 	FAngelscriptBoundFunction BindGlobalFunctionForTarget(FBindString Signature, asSFuncPtr Function, ASAutoCaller::FunctionCaller Caller, void* UserData);
@@ -894,7 +900,7 @@ private:
 	FAngelscriptBoundFunction BindMethod(FBindString Signature, asSFuncPtr Ptr, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
 	FAngelscriptBoundFunction BindExternMethod(FBindString Signature, asSFuncPtr Ptr, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
 	FAngelscriptBoundFunction BindExternMethod(FBindString Signature, asSFuncPtr Ptr, const FAngelscriptType::FBindParams& BindParams, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
-	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset);
+	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize = 0);
 	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset, const FAngelscriptType::FBindParams& BindParams);
 
 	friend struct FAngelscriptEngine;

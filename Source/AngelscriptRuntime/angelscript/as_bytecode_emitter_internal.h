@@ -64,7 +64,7 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt);
 bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal);
 bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Constructor, TConstArrayView<asCExpr*> Arguments, int32 Destination);
 bool asEmitMemberInitializers(asSByteCodeEmitFrame& Frame, const asCRecordDecl* Record);
-bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member);
+bool asEmitMemberAddress(asSByteCodeEmitFrame& Frame, asCMemberExpr* Member, bool AllowNarrowStorage = false);
 bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construct, int32 DestLocal);
 bool asEmitDestroyLive(asSByteCodeEmitFrame& Frame);
 bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame);

@@ -65,6 +65,8 @@ struct asSNativePropertyAddress
 	int Offset = 0;
 	int MemberOffset = 0;
 	asCTypeInfo* CompositeStorageType = nullptr;
+	// Zero uses the public type layout. Narrow native enums retain their public type.
+	asBYTE StorageByteSize = 0;
 };
 
 class asCObjectProperty
@@ -78,7 +80,7 @@ public:
 	asCObjectProperty(const asCObjectProperty &o)
 		: name(o.name), type(o.type), byteOffset(o.byteOffset), accessMask(o.accessMask), compositeOffset(o.compositeOffset),
 		isCompositeIndirect(o.isCompositeIndirect), isPrivate(o.isPrivate), isProtected(o.isProtected), isInherited(o.isInherited), isAppBindProperty(o.isAppBindProperty),
-		exposedType(o.exposedType), isNativeAddress(o.isNativeAddress), nativeAddressMode(o.nativeAddressMode)
+		exposedType(o.exposedType), isNativeAddress(o.isNativeAddress), nativeAddressMode(o.nativeAddressMode), nativeStorageByteSize(o.nativeStorageByteSize)
 #if WITH_EDITOR
 		, DeprecationMessage(o.DeprecationMessage)
 		, isDeprecated(o.isDeprecated)
@@ -100,6 +102,7 @@ public:
 	asSAccessSpecifier* accessSpecifier = nullptr;
 	bool isNativeAddress = false;
 	asENativeAddressMode nativeAddressMode = asENativeAddressMode::Direct;
+	asBYTE nativeStorageByteSize = 0;
 
 #if WITH_EDITOR
 	asCString DeprecationMessage;

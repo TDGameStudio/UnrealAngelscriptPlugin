@@ -2584,13 +2584,14 @@ FAngelscriptBoundFunction FAngelscriptBinds::RecordCallable(FBindString Signatur
 }
 
 FAngelscriptBoundProperty FAngelscriptBinds::RecordProperty(FBindString Signature,
-	SIZE_T Offset, const FAngelscriptType::FBindParams* Params, const void* Address, bool bGlobal)
+	SIZE_T Offset, const FAngelscriptType::FBindParams* Params, const void* Address, bool bGlobal, uint8 NativeStorageByteSize)
 {
 	if (bDeclarationOnly) return {};
 	FAngelscriptTypeBindInfoMember Member;
 	Member.Kind = bGlobal ? EAngelscriptTypeBindMemberKind::GlobalProperty : EAngelscriptTypeBindMemberKind::Property;
 	Member.Declaration = Signature.ToFString();
 	Member.PropertyOffset = Offset;
+	Member.NativeStorageByteSize = NativeStorageByteSize;
 	Member.GlobalAddress = Address;
 	Member.GlobalStorageLifetime = Address == nullptr
 		? EAngelscriptBindHostLifetime::None
@@ -3113,9 +3114,9 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 	return OnBindForTarget(FunctionId, UserData, &BindParams, TEXT("object method"), Signature);
 }
 
-FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset)
+FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize)
 {
-	if (IsRecording()) return RecordProperty(Signature, Offset);
+	if (IsRecording()) return RecordProperty(Signature, Offset, nullptr, nullptr, false, NativeStorageByteSize);
 	if (HostDefinitions)
 	{
 		if (!IsHostExplicitAuthoringEnabled()) return FAngelscriptBoundProperty(TargetEngine, 0, false);
@@ -3145,6 +3146,7 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 		asSNativePropertyAddress Address;
 		Address.Mode = asENativeAddressMode::Direct;
 		Address.Offset = static_cast<int>(Offset);
+		Address.StorageByteSize = NativeStorageByteSize;
 		asCObjectProperty* Property = nullptr;
 		if (HostDefinitions->DefineNativeProperty(*Type, Name.AddressOf(), PropertyType, Address, Property)
 			!= asEDefinitionResult::Succeeded || !Property)
