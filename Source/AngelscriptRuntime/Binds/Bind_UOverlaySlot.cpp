@@ -1,0 +1,14 @@
+#include "AngelscriptBinds.h"
+#include "Components/OverlaySlot.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UOverlaySlot_Layout(
+    TEXT("UOverlaySlot.Layout"),
+    EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        auto Control = Binds.ExistingClassForTarget("UOverlaySlot");
+        Control.Method("void SetPadding(FMargin InPadding)", METHOD_TRIVIAL(UOverlaySlot, SetPadding));
+        Control.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetHorizontalAlignment));
+        Control.Method("void SetVerticalAlignment(EVerticalAlignment InVerticalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetVerticalAlignment));
+    });

@@ -40,7 +40,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FAnchors(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("FAnchors").Constructor(
+				"void f(float32 MinX, float32 MinY, float32 MaxX, float32 MaxY)",
+				&FAngelscriptFAnchorsBinds::ConstructRange).NoDiscard();
+			return;
+		}
 		auto FAnchors_ = Binds.ExistingClassForTarget("FAnchors");
 		FAnchors_.Constructor(
 			"void f(float32 UnifromAnchors)",

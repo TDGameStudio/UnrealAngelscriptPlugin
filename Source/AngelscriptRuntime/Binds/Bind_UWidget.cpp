@@ -1,5 +1,6 @@
 #include "AngelscriptBinds.h"
 #include "Components/Widget.h"
+#include "Components/PanelWidget.h"
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UWidget_State(
     TEXT("UWidget.State"),
@@ -13,4 +14,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UWidget_State(
         Widget.Method("bool GetIsEnabled() const", METHOD_TRIVIAL(UWidget, GetIsEnabled));
         Widget.Method("void SetIsEnabled(bool bInIsEnabled)", METHOD_TRIVIAL(UWidget, SetIsEnabled));
         Widget.Method("bool HasKeyboardFocus() const", METHOD_TRIVIAL(UWidget, HasKeyboardFocus));
+        Widget.Method("UPanelWidget GetParent() const", METHOD_TRIVIAL(UWidget, GetParent));
     });
