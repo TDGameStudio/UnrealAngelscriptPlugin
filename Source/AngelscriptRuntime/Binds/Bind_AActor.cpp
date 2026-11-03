@@ -128,6 +128,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		if (Binds.IsHostTarget())
 		{
 			AActorType.Method("void DestroyActor()", METHOD_TRIVIAL(AActor, K2_DestroyActor));
+			AActorType.Method("void SetOwner(AActor NewOwner)", METHOD_TRIVIAL(AActor, SetOwner));
+			AActorType.Method("AActor GetOwner() const", METHODPR_TRIVIAL(AActor*, AActor, GetOwner, () const));
+			AActorType.Method("void SetNetUpdateFrequency(float32 Frequency)", METHOD_TRIVIAL(AActor, SetNetUpdateFrequency));
+			AActorType.Method("float32 GetNetUpdateFrequency() const", METHOD_TRIVIAL(AActor, GetNetUpdateFrequency));
+			AActorType.Method("void SetMinNetUpdateFrequency(float32 MinFrequency)", METHOD_TRIVIAL(AActor, SetMinNetUpdateFrequency));
+			AActorType.Method("float32 GetMinNetUpdateFrequency() const", METHOD_TRIVIAL(AActor, GetMinNetUpdateFrequency));
+			AActorType.Method("void SetNetCullDistanceSquared(float32 DistanceSq)", METHOD_TRIVIAL(AActor, SetNetCullDistanceSquared));
+			AActorType.Method("float32 GetNetCullDistanceSquared() const", METHOD_TRIVIAL(AActor, GetNetCullDistanceSquared));
 			AActorType.Method("UActorComponent GetComponentByClass(TSubclassOf<UActorComponent> ComponentClass) const", METHODPR_TRIVIAL(UActorComponent*, AActor, GetComponentByClass, (TSubclassOf<UActorComponent>) const)).DeterminesOutputType(0);
 			AActorType.Method("TArray<UActorComponent> GetComponentsByTag(TSubclassOf<UActorComponent> ComponentClass, FName Tag) const", METHOD_TRIVIAL(AActor, GetComponentsByTag)).DeterminesOutputType(0);
 		}
