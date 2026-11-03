@@ -56,6 +56,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
         if (Binds.IsHostTarget())
         {
             auto Component=Binds.ReferenceClassForTarget("UPrimitiveComponent",UPrimitiveComponent::StaticClass());
+            Component.Method("int32 GetNumMaterials() const", METHOD_TRIVIAL(UPrimitiveComponent, GetNumMaterials));
             Component.Method("void SetCastShadow(bool NewCastShadow)", METHOD_TRIVIAL(UPrimitiveComponent, SetCastShadow));
             Component.Method("void SetRenderCustomDepth(bool bValue)", METHOD_TRIVIAL(UPrimitiveComponent, SetRenderCustomDepth));
             Component.Method("void SetCustomDepthStencilValue(int32 Value)", METHOD_TRIVIAL(UPrimitiveComponent, SetCustomDepthStencilValue));
