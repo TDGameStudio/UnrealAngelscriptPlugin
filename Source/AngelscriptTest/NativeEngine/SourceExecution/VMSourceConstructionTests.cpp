@@ -56,6 +56,10 @@ public:
 	{
 		CheckInt(TEXT("class Value { int First = 17; int Second = First + 5; } int Run() { Value V; return V.First * 100 + V.Second; }"), 1722);
 	}
+	TEST_METHOD(ImplicitDerivedConstructorInitializesOwnAndInheritedFields)
+	{
+		CheckInt(TEXT("class Base { int ParentReplicatedValue = 11; int ParentTrackedValue = 12; } class Derived : Base { int ChildOwnerOnlyValue = 21; int ChildTrackedValue = 22; } int Run() { Derived Value; return Value.ParentReplicatedValue * 1000000 + Value.ParentTrackedValue * 10000 + Value.ChildOwnerOnlyValue * 100 + Value.ChildTrackedValue; }"), 11122122);
+	}
 	TEST_METHOD(AuthoredConstructorRunsAfterMemberInitialization)
 	{
 		CheckInt(TEXT("class Value { int First = 17; int Second = First + 5; Value() { Second += 5; } } int Run() { Value V; return V.First * 100 + V.Second; }"), 1727);

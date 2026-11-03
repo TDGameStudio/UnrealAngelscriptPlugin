@@ -757,10 +757,8 @@ void FAngelscriptClassGenerator::DoFullReloadClass(FModuleData& ModuleData, FCla
 
 	NewClass->ContainerSize = PropertiesSize;
 
-#if AS_CAN_HOTRELOAD && (WITH_EDITOR || (!UE_BUILD_TEST && !UE_BUILD_SHIPPING))
-	// Add some slack for new properties later
-	PropertiesSize += 128;
-#endif
+	// Stock UE uses this extent when copying parent CDO properties.
+	// Publish only live storage: reload reserve would include child-owned fields.
 
 	NewClass->SetPropertiesSize(PropertiesSize);
 	NewClass->StaticLink(false);

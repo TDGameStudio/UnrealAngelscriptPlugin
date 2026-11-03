@@ -210,7 +210,7 @@ namespace AngelscriptWidgetFontTests
 
 namespace AngelscriptWidgetFontTests
 {
-	void ReplaceToken(FString& Source, const TCHAR* Token, const FString& Replacement)
+	inline void ReplaceToken(FString& Source, const TCHAR* Token, const FString& Replacement)
 	{
 		Source.ReplaceInline(Token, *Replacement, ESearchCase::CaseSensitive);
 	}

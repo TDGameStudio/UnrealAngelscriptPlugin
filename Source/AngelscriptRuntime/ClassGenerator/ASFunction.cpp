@@ -655,7 +655,9 @@ void UASFunctionNativeThunk(UObject* Object, FFrame& Stack, RESULT_DECL)
 
 	if (Function->HasAnyFunctionFlags(FUNC_NetValidate)
 		&& Stack.Node == Function
-		&& Stack.Locals != nullptr)
+		// Zero-parameter functions may have no native parameter storage.
+		// Their validator still owns a separate return-value buffer.
+		&& (Stack.Locals != nullptr || Function->ParmsSize == 0))
 	{
 		if (ExecuteValidateFunctionForProcessEvent(Function, Object, Stack.Locals))
 		{

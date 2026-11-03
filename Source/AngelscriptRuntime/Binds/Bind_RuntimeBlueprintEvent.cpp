@@ -68,7 +68,9 @@ namespace
         UObject* Object = static_cast<UObject*>(Call->GetArgObject(0));
         const FName* Name = static_cast<const FName*>(Call->GetArgAddress(1));
         UFunction* Function = IsValid(Object) && Name ? Object->FindFunction(*Name) : nullptr;
-        if (!Function || !Function->HasAnyFunctionFlags(FUNC_BlueprintEvent) || Function->HasAnyFunctionFlags(FUNC_Static))
+        // RPCs use the same generated wrapper while remaining non-overridable.
+        // Their FUNC_Net flag selects native ProcessEvent callspace routing.
+        if (!Function || !Function->HasAnyFunctionFlags(FUNC_BlueprintEvent | FUNC_Net) || Function->HasAnyFunctionFlags(FUNC_Static))
         {
             Fail("Blueprint event target is missing or is not an instance event.");
             return;

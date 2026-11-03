@@ -158,6 +158,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		AActorType.Method("void EnableInput(APlayerController PlayerController)", &FAngelscriptActorBinds::EnableInput);
 		AActorType.Method("void DisableInput(APlayerController PlayerController)", &FAngelscriptActorBinds::DisableInput);
 		AActorType.Method("void SetReplicates(bool bInReplicates)", &AActor::SetReplicates);
+		AActorType.Method("void SetReplicateMovement(bool bInReplicateMovement)", &AActor::SetReplicateMovement);
 
 		Binds.BindGlobalFunctionForTarget(
 			"void GetAllActorsOfClass(?& OutActors)",
