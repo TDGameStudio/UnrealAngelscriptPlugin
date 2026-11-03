@@ -424,7 +424,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FCollisionQueryParams_TypeDeclarations
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			FBindFlags Flags; Flags.bPOD=true;
+			Binds.ValueClassForTarget<FCollisionObjectQueryParams>("FCollisionObjectQueryParams", Flags);
+			return;
+		}
 		auto QueryMobilityType = Binds.EnumForTarget("EQueryMobilityType");
 		QueryMobilityType["Any"] = EQueryMobilityType::Any;
 		QueryMobilityType["Static"] = EQueryMobilityType::Static;
@@ -459,7 +464,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FCollisionQueryParams_TypeInfrastructu
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.RegisterTypeForTarget(MakeShared<FCollisionObjectQueryParamsType>());
+			return;
+		}
 		Binds.RegisterTypeForTarget(MakeShared<FCollisionQueryParamsType>());
 		Binds.RegisterTypeForTarget(MakeShared<FCollisionEnabledMaskType>());
 		Binds.RegisterTypeForTarget(MakeShared<FComponentQueryParamsType>());
@@ -472,7 +481,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FCollisionQueryParams_ManualBindings(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            auto ObjectParams=Binds.ExistingClassForTarget("FCollisionObjectQueryParams");
+            ObjectParams.Constructor("void f()",&FAngelscriptFCollisionQueryParamsBinds::ConstructCollisionObjectQueryParams).NativeConstructor("FCollisionObjectQueryParams",true);
+            ObjectParams.Method("void AddObjectTypesToQuery(ECollisionChannel QueryChannel)",METHOD_TRIVIAL(FCollisionObjectQueryParams,AddObjectTypesToQuery));
+            ObjectParams.Method("void RemoveObjectTypesToQuery(ECollisionChannel QueryChannel)",METHOD_TRIVIAL(FCollisionObjectQueryParams,RemoveObjectTypesToQuery));
+            ObjectParams.Method("int64 GetObjectTypesToQuery() const",METHOD_TRIVIAL(FCollisionObjectQueryParams,GetObjectTypesToQuery));
+            ObjectParams.Method("int64 GetQueryBitfield64() const",METHOD_TRIVIAL(FCollisionObjectQueryParams,GetQueryBitfield64));
+            ObjectParams.Method("bool IsValid() const",METHOD_TRIVIAL(FCollisionObjectQueryParams,IsValid));
+            {
+                FAngelscriptBinds::FNamespace Namespace(Binds,"FCollisionObjectQueryParams");
+                Binds.BindGlobalFunctionForTarget("bool IsValidObjectQuery(ECollisionChannel QueryChannel)",FUNC_TRIVIAL(FCollisionObjectQueryParams::IsValidObjectQuery));
+            }
+            auto Responses=Binds.ExistingClassForTarget("FCollisionResponseContainer");
+            Responses.Constructor("void f(ECollisionResponse DefaultResponse)",&FAngelscriptFCollisionQueryParamsBinds::ConstructCollisionResponseContainer).NativeConstructor("FCollisionResponseContainer",true);
+            Responses.Method("bool SetResponse(ECollisionChannel Channel, ECollisionResponse NewResponse)",METHOD_TRIVIAL(FCollisionResponseContainer,SetResponse));
+            Responses.Method("bool SetAllChannels(ECollisionResponse NewResponse)",METHOD_TRIVIAL(FCollisionResponseContainer,SetAllChannels));
+            Responses.Method("ECollisionResponse GetResponse(ECollisionChannel Channel) const",METHOD_TRIVIAL(FCollisionResponseContainer,GetResponse));
+            return;
+        }
 		BindFCollisionQueryParamsEarly(Binds);
 		BindFCollisionEnabledMaskEarly(Binds);
 		BindFComponentQueryParamsEarly(Binds);

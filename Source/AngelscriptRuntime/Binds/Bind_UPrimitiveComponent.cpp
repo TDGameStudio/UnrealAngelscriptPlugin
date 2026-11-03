@@ -12,6 +12,20 @@ struct FAngelscriptUPrimitiveComponentBinds
 };
 
 #include "AngelscriptBinds.h"
+#include "Binds/Bind_NativeSparseDelegate.h"
+
+using FComponentHitEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FComponentHitSignature,UPrimitiveComponent>;
+using FComponentBeginOverlapEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FComponentBeginOverlapSignature,UPrimitiveComponent>;
+using FComponentEndOverlapEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FComponentEndOverlapSignature,UPrimitiveComponent>;
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent_DynamicEventTypes(
+    TEXT("UPrimitiveComponent.DynamicEventTypes"), EAngelscriptBindPhase::TypeDeclarations, [](FAngelscriptBinds& Binds)
+    {
+        if(!Binds.IsHostTarget())return;
+        FComponentHitEventHost::Declare(Binds,TEXT("FComponentHitSignature"),TEXT("OnComponentHit"));
+        FComponentBeginOverlapEventHost::Declare(Binds,TEXT("FComponentBeginOverlapSignature"),TEXT("OnComponentBeginOverlap"));
+        FComponentEndOverlapEventHost::Declare(Binds,TEXT("FComponentEndOverlapSignature"),TEXT("OnComponentEndOverlap"));
+    });
 
 /**
  * UPrimitiveComponent manual binding surface.
@@ -39,7 +53,44 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+        if (Binds.IsHostTarget())
+        {
+            auto Component=Binds.ReferenceClassForTarget("UPrimitiveComponent",UPrimitiveComponent::StaticClass());
+            Component.Method("void SetCastShadow(bool NewCastShadow)", METHOD_TRIVIAL(UPrimitiveComponent, SetCastShadow));
+            Component.Method("void SetRenderCustomDepth(bool bValue)", METHOD_TRIVIAL(UPrimitiveComponent, SetRenderCustomDepth));
+            Component.Method("void SetCustomDepthStencilValue(int32 Value)", METHOD_TRIVIAL(UPrimitiveComponent, SetCustomDepthStencilValue));
+            Component.Method("void SetCollisionEnabled(ECollisionEnabled NewType)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionEnabled));
+            Component.Method("ECollisionEnabled GetCollisionEnabled() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionEnabled));
+            Component.Method("void SetCollisionProfileName(FName InCollisionProfileName, bool bUpdateOverlaps = true)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionProfileName));
+            Component.Method("FName GetCollisionProfileName() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionProfileName));
+            Component.Method("void SetGenerateOverlapEvents(bool bInGenerateOverlapEvents)", METHOD_TRIVIAL(UPrimitiveComponent, SetGenerateOverlapEvents));
+            Component.Method("bool GetGenerateOverlapEvents() const", METHOD_TRIVIAL(UPrimitiveComponent, GetGenerateOverlapEvents));
+            Component.Method("void SetNotifyRigidBodyCollision(bool bNewNotifyRigidBodyCollision)", METHOD_TRIVIAL(UPrimitiveComponent, SetNotifyRigidBodyCollision));
+            Component.Method("void SetCollisionObjectType(ECollisionChannel Channel)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionObjectType));
+            Component.Method("ECollisionChannel GetCollisionObjectType() const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionObjectType));
+            Component.Method("void SetCollisionResponseToChannel(ECollisionChannel Channel, ECollisionResponse NewResponse)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionResponseToChannel));
+            Component.Method("ECollisionResponse GetCollisionResponseToChannel(ECollisionChannel Channel) const", METHOD_TRIVIAL(UPrimitiveComponent, GetCollisionResponseToChannel));
+            Component.Method("void SetCollisionResponseToAllChannels(ECollisionResponse NewResponse)", METHOD_TRIVIAL(UPrimitiveComponent, SetCollisionResponseToAllChannels));
+            Component.Method("void SetSimulatePhysics(bool bSimulate)", METHOD_TRIVIAL(UPrimitiveComponent, SetSimulatePhysics));
+            Component.Method("bool IsSimulatingPhysics(FName BoneName = NAME_None) const", METHOD_TRIVIAL(UPrimitiveComponent, IsSimulatingPhysics));
+            Component.Method("void SetEnableGravity(bool bGravityEnabled)", METHOD_TRIVIAL(UPrimitiveComponent, SetEnableGravity));
+            Component.Method("bool IsGravityEnabled() const", METHOD_TRIVIAL(UPrimitiveComponent, IsGravityEnabled));
+            Component.Method("void AddImpulse(FVector Impulse, FName BoneName = NAME_None, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddImpulse));
+            Component.Method("void AddForce(FVector Force, FName BoneName = NAME_None, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddForce));
+            Component.Method("void SetMassOverrideInKg(FName BoneName, float32 MassInKg, bool bOverrideMass = true)", METHOD_TRIVIAL(UPrimitiveComponent, SetMassOverrideInKg));
+            Component.Method("float32 GetMass() const", METHOD_TRIVIAL(UPrimitiveComponent, GetMass));
+            Component.Method("void SetPhysicsLinearVelocity(FVector NewVel, bool bAddToCurrent = false, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetPhysicsLinearVelocity));
+            Component.Method("FVector GetPhysicsLinearVelocity(FName BoneName = NAME_None) const", METHOD_TRIVIAL(UPrimitiveComponent, GetPhysicsLinearVelocity));
+            Component.Method("void SetPhysicsAngularVelocityInDegrees(FVector NewAngVel, bool bAddToCurrent = false, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetPhysicsAngularVelocityInDegrees));
+            Component.Method("FVector GetPhysicsAngularVelocityInDegrees(FName BoneName = NAME_None) const", METHOD_TRIVIAL(UPrimitiveComponent, GetPhysicsAngularVelocityInDegrees));
+            FComponentHitEventHost::Bind(Binds,TEXT("FComponentHitSignature"));
+            FComponentBeginOverlapEventHost::Bind(Binds,TEXT("FComponentBeginOverlapSignature"));
+            FComponentEndOverlapEventHost::Bind(Binds,TEXT("FComponentEndOverlapSignature"));
+            Component.Property("FComponentHitSignature OnComponentHit",&UPrimitiveComponent::OnComponentHit);
+            Component.Property("FComponentBeginOverlapSignature OnComponentBeginOverlap",&UPrimitiveComponent::OnComponentBeginOverlap);
+            Component.Property("FComponentEndOverlapSignature OnComponentEndOverlap",&UPrimitiveComponent::OnComponentEndOverlap);
+            return;
+        }
 		auto PrimitiveComponent_ = Binds.ExistingClassForTarget("UPrimitiveComponent");
 		PrimitiveComponent_.Method("FVector GetBoundingBoxExtents() const", &FAngelscriptUPrimitiveComponentBinds::GetBoundingBoxExtents);
 		PrimitiveComponent_.Method("FVector GetBoundsOrigin() const", &FAngelscriptUPrimitiveComponentBinds::GetBoundsOrigin);

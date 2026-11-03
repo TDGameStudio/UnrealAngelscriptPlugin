@@ -49,6 +49,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 		{
 			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
 			SceneComponent.Method("void SetRelativeLocation(const FVector& NewLocation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocation);
+			SceneComponent.Method("bool IsVisible() const", METHOD_TRIVIAL(USceneComponent, IsVisible));
+			SceneComponent.Method("void SetVisibility(bool bNewVisibility, bool bPropagateToChildren = false)", METHODPR_TRIVIAL(void, USceneComponent, SetVisibility, (bool, bool)));
+			SceneComponent.Method("void SetHiddenInGame(bool NewHidden, bool bPropagateToChildren = false)", METHODPR_TRIVIAL(void, USceneComponent, SetHiddenInGame, (bool, bool)));
+			Binds.ReferenceClassForTarget("USphereComponent", USphereComponent::StaticClass()).Method("void SetSphereRadius(float32 InSphereRadius, bool bUpdateOverlaps = true)", METHOD_TRIVIAL(USphereComponent, SetSphereRadius));
 			SceneComponent.Method("void SetRelativeRotation(const FRotator& NewRotation)", &FAngelscriptUSceneComponentBinds::SetRelativeRotation);
 			SceneComponent.Method("void SetWorldLocation(FVector NewLocation, bool bSweep, FHitResult& SweepHitResult, bool bTeleport)", METHOD_TRIVIAL(USceneComponent, K2_SetWorldLocation));
 			SceneComponent.Method("void SetWorldRotation(FRotator NewRotation, bool bSweep, FHitResult& SweepHitResult, bool bTeleport)", METHOD_TRIVIAL(USceneComponent, K2_SetWorldRotation));
