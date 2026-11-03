@@ -133,6 +133,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			AActorType.Method("ENetRole GetLocalRole() const", METHOD_TRIVIAL(AActor, GetLocalRole));
 			AActorType.Method("ENetRole GetRemoteRole() const", METHOD_TRIVIAL(AActor, GetRemoteRole));
 			AActorType.Method("bool HasAuthority() const", METHOD_TRIVIAL(AActor, HasAuthority));
+			AActorType.Method("void SetNetDormancy(ENetDormancy NewDormancy)", METHOD_TRIVIAL(AActor, SetNetDormancy));
+			AActorType.Method("void FlushNetDormancy()", METHOD_TRIVIAL(AActor, FlushNetDormancy));
+			AActorType.Method("void ForceNetUpdate()", METHOD_TRIVIAL(AActor, ForceNetUpdate));
 			AActorType.Method("void SetNetUpdateFrequency(float32 Frequency)", METHOD_TRIVIAL(AActor, SetNetUpdateFrequency));
 			AActorType.Method("float32 GetNetUpdateFrequency() const", METHOD_TRIVIAL(AActor, GetNetUpdateFrequency));
 			AActorType.Method("void SetMinNetUpdateFrequency(float32 MinFrequency)", METHOD_TRIVIAL(AActor, SetMinNetUpdateFrequency));

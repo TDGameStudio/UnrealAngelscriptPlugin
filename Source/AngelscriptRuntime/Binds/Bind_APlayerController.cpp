@@ -62,7 +62,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AController(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto AController_ = Binds.ExistingClassForTarget("AController");
+			AController_.Method("bool IsLocalController() const", &FAngelscriptAPlayerControllerBinds::IsLocalController);
+			AController_.Method("bool IsPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsPlayerController);
+			AController_.Method("bool IsLocalPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsLocalPlayerController);
+			return;
+		}
 		auto AController_ = Binds.ExistingClassForTarget("AController");
 		AController_.Method("APawn GetPawn() const", &FAngelscriptAPlayerControllerBinds::GetPawn);
 		AController_.Method("ACharacter GetCharacter() const", &FAngelscriptAPlayerControllerBinds::GetCharacter);
@@ -77,7 +84,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerController(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
+			APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
+			APlayerController_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPlayerState);
+			return;
+		}
 		auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
 		APlayerController_.Method("void SetPlayer(UPlayer InPlayer)", METHOD_TRIVIAL(APlayerController, SetPlayer));
 		APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
@@ -92,7 +105,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APawn(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto APawn_ = Binds.ExistingClassForTarget("APawn");
+			APawn_.Method("AController GetController() const", &FAngelscriptAPlayerControllerBinds::GetController);
+			APawn_.Method("APlayerController GetPlayerController() const", &FAngelscriptAPlayerControllerBinds::GetPlayerController);
+			APawn_.Method("bool IsLocallyControlled() const", &FAngelscriptAPlayerControllerBinds::IsLocallyControlled);
+			APawn_.Method("bool IsPlayerControlled() const", &FAngelscriptAPlayerControllerBinds::IsPlayerControlled);
+			APawn_.Method("bool IsBotControlled() const", &FAngelscriptAPlayerControllerBinds::IsBotControlled);
+			APawn_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPawnPlayerState);
+			return;
+		}
 		auto APawn_ = Binds.ExistingClassForTarget("APawn");
 		APawn_.Method("AController GetController() const", &FAngelscriptAPlayerControllerBinds::GetController);
 		APawn_.Method("APlayerController GetPlayerController() const", &FAngelscriptAPlayerControllerBinds::GetPlayerController);
