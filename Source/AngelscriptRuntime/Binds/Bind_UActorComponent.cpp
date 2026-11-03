@@ -138,6 +138,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 			ComponentType.Method("void SetComponentTickInterval(float32 TickInterval)", METHOD_TRIVIAL(UActorComponent, SetComponentTickInterval));
 			ComponentType.Method("float32 GetComponentTickInterval() const", METHOD_TRIVIAL(UActorComponent, GetComponentTickInterval));
 			ComponentType.Method("void SetComponentTickEnabled(bool bEnabled)", METHOD_TRIVIAL(UActorComponent, SetComponentTickEnabled));
+			ComponentType.Method("void SetAutoActivate(bool bNewAutoActivate)", METHOD_TRIVIAL(UActorComponent, SetAutoActivate));
 			ComponentType.Method("void AddTickPrerequisiteActor(AActor PrerequisiteActor)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteActor));
 			ComponentType.Method("void AddTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, AddTickPrerequisiteComponent));
 			ComponentType.Method("void RemoveTickPrerequisiteComponent(UActorComponent PrerequisiteComponent)", METHOD_TRIVIAL(UActorComponent, RemoveTickPrerequisiteComponent));

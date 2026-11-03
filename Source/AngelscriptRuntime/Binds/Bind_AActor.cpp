@@ -208,6 +208,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor_NativeProperties(
 		if (!Binds.IsHostTarget()) return;
 		// Specialize the native FName array after its element bindings are complete.
 		Binds.ExistingClassForTarget("AActor").Property("TArray<FName> Tags", &AActor::Tags);
+		Binds.ExistingClassForTarget("AActor").Property("float32 NetPriority", &AActor::NetPriority);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_Actors(

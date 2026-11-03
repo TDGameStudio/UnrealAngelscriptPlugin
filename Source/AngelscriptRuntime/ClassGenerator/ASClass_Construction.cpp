@@ -2,6 +2,7 @@
 
 #include "UObject/Package.h"
 #include "UObject/UObjectThreadContext.h"
+#include "UObject/StructOnScope.h"
 
 #include "GameFramework/Actor.h"
 #include "Components/ActorComponent.h"
@@ -647,6 +648,50 @@ static FORCEINLINE_DEBUGGABLE void CreateDefaultComponents(const FObjectInitiali
 
 
 
+// Script CDOs replay their full constructor/default chain. Do not seed that replay
+// with native values that already contain a parent script CDO's side effects.
+static void CopyNativeConstructionProperties(UClass* NativeClass, void* Destination, const void* Source, const void* SkipIdenticalTo = nullptr)
+{
+	const EPropertyFlags UEOwnedProperties = CPF_Transient | CPF_DuplicateTransient | CPF_NonPIEDuplicateTransient
+		| CPF_Config | CPF_GlobalConfig | CPF_InstancedReference | CPF_ContainsInstancedReference;
+	for (FProperty* Property = NativeClass->PropertyLink; Property; Property = Property->PropertyLinkNext)
+	{
+		// UE owns config loading, transient state and default-subobject instancing.
+		if (Property->HasAnyPropertyFlags(UEOwnedProperties)) continue;
+		for (int32 Index = 0; Index < Property->ArrayDim; ++Index)
+		{
+			if (!SkipIdenticalTo || !Property->Identical_InContainer(Source, SkipIdenticalTo, Index))
+				Property->CopySingleValue(
+					Property->ContainerPtrToValuePtr<void>(Destination, Index),
+					Property->ContainerPtrToValuePtr<void>(Source, Index));
+		}
+	}
+}
+static TSharedPtr<FStructOnScope> CaptureNativeCdoConstructorProperties(UObject* Object, UASClass* Class)
+{
+	if (!Object->HasAnyFlags(RF_ClassDefaultObject) || Object->GetClass() != Class || !Cast<UASClass>(Class->GetSuperClass())) return nullptr;
+	auto Properties = MakeShared<FStructOnScope>(Class->CodeSuperClass);
+	CopyNativeConstructionProperties(Class->CodeSuperClass, Properties->GetStructMemory(), Object);
+	return Properties;
+}
+
+static void RestoreNativeCdoConstructorProperties(UObject* Object, UASClass* Class, const TSharedPtr<FStructOnScope>& Properties)
+{
+	if (Properties) CopyNativeConstructionProperties(Class->CodeSuperClass, Object, Properties->GetStructMemory());
+}
+
+static void RestoreBlueprintNativeConstructionProperties(UObject* Object, UASClass* Class, UObject* Archetype)
+{
+	// Blueprint's native fast list compares against the C++ CDO. A script ctor can
+	// change even values omitted from that list, including an authored native value.
+	if (Object->GetClass()->HasAnyClassFlags(CLASS_CompiledFromBlueprint))
+	{
+		if (!Archetype) Archetype = Object->GetArchetype();
+		// Preserve native constructor state unless the Blueprint/template overrides the script CDO.
+		UObject* ScriptDefaults = Class->GetDefaultObject(false);
+		if (Archetype && ScriptDefaults) CopyNativeConstructionProperties(Class->CodeSuperClass, Object, Archetype, ScriptDefaults);
+	}
+}
 void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 {
 	UObject* Object = Initializer.GetObj();
@@ -694,15 +739,35 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 	// Construct any default components we have marked in our hierarchy
 	CreateDefaultComponents(Initializer, Actor, Class);
 
-	// Call the script constructor function
-	const bool bConstructorSucceeded = bIsScriptAllocation || ExecuteConstructFunction(Object, Class);
-
-	// Apply defaults only after successful script construction.
-	if (bApplyDefaults && !bIsScriptAllocation && bConstructorSucceeded)
-		ExecuteDefaultsFunctions(Object, Class);
-
 	if (!bIsScriptAllocation)
-		const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback([Actor, Class]() { FillOverrideComponentVariables(Actor, Class); });
+	{
+		auto Construct = [Object, Class, bApplyDefaults]()
+		{
+			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+		};
+		// Match UObject: script CDO defaults follow UE property and subobject initialization.
+		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
+		{
+			auto NativeProperties = CaptureNativeCdoConstructorProperties(Object, Class);
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(
+				[Actor, Class, NativeProperties = MoveTemp(NativeProperties), Construct = MoveTemp(Construct)]()
+				{
+					RestoreNativeCdoConstructorProperties(Actor, Class, NativeProperties);
+					FillOverrideComponentVariables(Actor, Class);
+					Construct();
+				});
+		}
+		else
+		{
+			Construct();
+			UObject* Archetype = Initializer.GetArchetype();
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback([Actor, Class, Archetype]()
+			{
+				RestoreBlueprintNativeConstructionProperties(Actor, Class, Archetype);
+				FillOverrideComponentVariables(Actor, Class);
+			});
+		}
+	}
 }
 
 void UASClass::StaticComponentConstructor(const FObjectInitializer& Initializer)
@@ -735,12 +800,34 @@ void UASClass::StaticComponentConstructor(const FObjectInitializer& Initializer)
 	Object->Debug = Class->DebugValues.Instantiate(Object);
 #endif
 
-	// Call the script constructor function
-	const bool bConstructorSucceeded = bIsScriptAllocation || ExecuteConstructFunction(Object, Class);
-
-	// Apply defaults only after successful script construction.
-	if (bApplyDefaults && !bIsScriptAllocation && bConstructorSucceeded)
-		ExecuteDefaultsFunctions(Object, Class);
+	if (!bIsScriptAllocation)
+	{
+		auto Construct = [Object, Class, bApplyDefaults]()
+		{
+			if (ExecuteConstructFunction(Object, Class) && bApplyDefaults) ExecuteDefaultsFunctions(Object, Class);
+		};
+		// Match UObject: run script CDO construction after UE initializes its properties.
+		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
+		{
+			auto NativeProperties = CaptureNativeCdoConstructorProperties(Object, Class);
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(
+				[Object, Class, NativeProperties = MoveTemp(NativeProperties), Construct = MoveTemp(Construct)]()
+				{
+					RestoreNativeCdoConstructorProperties(Object, Class, NativeProperties);
+					Construct();
+				});
+		}
+		else
+		{
+			Construct();
+			if (Object->GetClass()->HasAnyClassFlags(CLASS_CompiledFromBlueprint))
+			{
+				UObject* Archetype = Initializer.GetArchetype();
+				const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(
+					[Object, Class, Archetype]() { RestoreBlueprintNativeConstructionProperties(Object, Class, Archetype); });
+			}
+		}
+	}
 }
 
 void UASClass::StaticObjectConstructor(const FObjectInitializer& Initializer)

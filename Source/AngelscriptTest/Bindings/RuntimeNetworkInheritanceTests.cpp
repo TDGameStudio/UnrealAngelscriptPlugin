@@ -354,8 +354,8 @@ TEST_CLASS_WITH_FLAGS(NetworkInheritance,"Angelscript.UnitTest.Runtime",EAutomat
 			return;
 		}
 
-		// default SetReplicates/SetReplicateMovement are method-call defaults; they apply at
-		// instance construction, not on the CDO (see UClassDefaultValueAndCDOMatrix).
+		// The historical CDO boundary is deferred by the user; the new Runtime also applies
+		// method defaults to script CDOs after UE property initialization. These original assertions check instances.
 		FNetworkActorSpawner Spawner;
 		Spawner.InitializeGameSubsystems();
 		AActor* ScriptActor = SpawnScriptActor(*TestRunner, Spawner, ScriptClass);
@@ -552,8 +552,8 @@ class UChildBoundaryComponent : UParentBoundaryComponent
         UClass* Class=Program.Runtime.FindScriptClass(TEXT("ACoverageNetworkingConfigActor"));ASSERT_THAT(IsNotNull(Class));
         AActor* ScriptCdo=Cast<AActor>(Class->GetDefaultObject());ASSERT_THAT(IsNotNull(ScriptCdo));
         const AActor* NativeCdo=GetDefault<AActor>();ASSERT_THAT(IsNotNull(NativeCdo));
-        ASSERT_THAT(AreEqual(NativeCdo->GetIsReplicated(),ScriptCdo->GetIsReplicated()));
-        ASSERT_THAT(AreEqual(NativeCdo->IsReplicatingMovement(),ScriptCdo->IsReplicatingMovement()));
+        ASSERT_THAT(IsTrue(ScriptCdo->GetIsReplicated(), TEXT("Script CDO replication defaults follow UE property initialization")));
+        ASSERT_THAT(IsTrue(ScriptCdo->IsReplicatingMovement(), TEXT("Script CDO movement defaults follow UE property initialization")));
         FNetworkInheritanceWorldFixture World;ASSERT_THAT(IsTrue(World.Create()));
         AActor* Script=World.World->SpawnActor<AActor>(Class,FTransform::Identity);ASSERT_THAT(IsNotNull(Script));
         AActor* Native=World.World->SpawnActor<AActor>();ASSERT_THAT(IsNotNull(Native));Native->SetReplicates(true);Native->SetReplicateMovement(true);
@@ -561,7 +561,7 @@ class UChildBoundaryComponent : UParentBoundaryComponent
         ASSERT_THAT(AreEqual(Native->GetIsReplicated(),Script->GetIsReplicated()));ASSERT_THAT(AreEqual(Native->IsReplicatingMovement(),Script->IsReplicatingMovement()));
         ASSERT_THAT(AreEqual(Native->GetLocalRole(),Script->GetLocalRole()));ASSERT_THAT(AreEqual(Native->GetRemoteRole(),Script->GetRemoteRole()));
         FIntProperty* Health=FindFProperty<FIntProperty>(Class,TEXT("Health"));ASSERT_THAT(IsNotNull(Health));ASSERT_THAT(AreEqual(100,Health->GetPropertyValue_InContainer(Script)));
-        TestRunner->AddInfo(TEXT("Actor default native oracle: realWorld=1 cdoMatchesNative=1 instanceReplication=1 movementReplication=1 nativeSettersMatch=1 localAndRemoteRolesMatch=1 health=100"));
+        TestRunner->AddInfo(TEXT("Actor default native oracle: realWorld=1 cdoUsesScriptDefaults=1 instanceReplication=1 movementReplication=1 nativeSettersMatch=1 localAndRemoteRolesMatch=1 health=100"));
     }
 };
 }
