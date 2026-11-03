@@ -1090,5 +1090,60 @@ int AppendAfterIndexProbe() { Values.Add(33); return Values.Num(); }
         Read("AppendAfterIndexProbe",3); Fixture.Shutdown(); ASSERT_THAT(AreEqual(0,*Fixture.Count));
     }
 
+
+    TEST_METHOD(ConstObjectIndexCopyKeepsManagedElementAliveAfterArrayClear)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { int Id; Node(int Value) { Id=Value; } ~Node() { Destroyed+=1; } }
+TArray<Node@> Values; Node@ Saved;
+Node@ ReadConst(const TArray<Node@>& Input) { return Input[0]; }
+void BuildConstCopy() { Values.Add(Node(17)); Saved=ReadConst(Values); Saved.Id=29; }
+int ReadConstCopy() { return Saved.Id; }
+void ClearConstArray() { Values.Empty(); }
+void ClearConstSaved() { Saved=nullptr; }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));if(!Started)return;
+        const FString Built=Fixture.Call("BuildConstCopy");ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        int32 Value=-1;const FString Read=Fixture.Call("ReadConstCopy",&Value);ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read));ASSERT_THAT(AreEqual(29,Value));
+        const FString Cleared=Fixture.Call("ClearConstArray");ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));Fixture.Collect();ASSERT_THAT(AreEqual(0,*Fixture.Count));
+        Value=-1;const FString StillAlive=Fixture.Call("ReadConstCopy",&Value);ASSERT_THAT(IsTrue(StillAlive.IsEmpty(),*StillAlive));ASSERT_THAT(AreEqual(29,Value));
+        const FString Released=Fixture.Call("ClearConstSaved");ASSERT_THAT(IsTrue(Released.IsEmpty(),*Released));Fixture.Collect();ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        Fixture.Shutdown();ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        TestRunner->AddInfo(TEXT("Const object index control: copiedManagedHandle=1 pointeeMutable=1 survivesArrayClear=1 releasedExactlyOnce=1"));
+    }
+
+    TEST_METHOD(ConstObjectIndexRejectsRebindingReadonlyArraySlot)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed; class Node {}
+void Rebind(const TArray<Node@>& Input, Node@ Other) { Input[0]=Other; }
+)AS"));
+        ASSERT_THAT(IsFalse(Started));ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("assignment-requires-modifiable-lvalue")),*Fixture.Error));
+        TestRunner->AddInfo(TEXT("Const object index control: readonlySlotRebindingRejected=1 exactModifiableLvalueDiagnostic=1"));
+    }
+
+    TEST_METHOD(ConstObjectIndexCopiesNullWithoutRetainingAnotherElement)
+    {
+        FSourceArrayReferenceFixture Fixture;
+        const bool Started=Fixture.Start(TEXT(R"AS(
+int Destroyed;
+class Node { ~Node() { Destroyed+=1; } }
+TArray<Node@> Values; Node@ Saved;
+Node@ ReadConstAt(const TArray<Node@>& Input, int Index) { return Input[Index]; }
+void BuildConstNull() { Values.Add(nullptr); Values.Add(Node()); Saved=ReadConstAt(Values,0); }
+int ReadConstNull() { return Saved==nullptr?1:0; }
+void ClearConstNullArray() { Values.Empty(); }
+)AS"));
+        ASSERT_THAT(IsTrue(Started,*Fixture.Error));if(!Started)return;
+        const FString Built=Fixture.Call("BuildConstNull");ASSERT_THAT(IsTrue(Built.IsEmpty(),*Built));
+        int32 Value=-1;const FString Read=Fixture.Call("ReadConstNull",&Value);ASSERT_THAT(IsTrue(Read.IsEmpty(),*Read));ASSERT_THAT(AreEqual(1,Value));
+        const FString Cleared=Fixture.Call("ClearConstNullArray");ASSERT_THAT(IsTrue(Cleared.IsEmpty(),*Cleared));Fixture.Collect();ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        Fixture.Shutdown();ASSERT_THAT(AreEqual(1,*Fixture.Count));
+        TestRunner->AddInfo(TEXT("Const object index control: nullHandleCopied=1 unrelatedElementNotRetained=1 releasedExactlyOnce=1"));
+    }
+
 };
 #endif

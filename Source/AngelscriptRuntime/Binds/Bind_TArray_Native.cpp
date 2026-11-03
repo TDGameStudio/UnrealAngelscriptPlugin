@@ -609,6 +609,16 @@ namespace NativeArrayBinding
 		Call->SetReturnAddress(Ops(Call).At(Self(Call), Offset));
 	}
 
+	void IndexHandleValue(asIScriptGeneric* Call)
+	{
+		const int32 Offset = static_cast<int32>(Call->GetArgDWord(0));
+		if (Offset < 0 || Offset >= Self(Call).Num()) { Ops(Call).Fail(Engine(Call), "Array index out of bounds."); return; }
+		void* Handle = Ops(Call).ReadHandle(Ops(Call).At(Self(Call), Offset));
+		if (Handle) Engine(Call).AddRefScriptObject(Handle, Ops(Call).Object);
+		// Transfer the retained handle; the array slot remains inaccessible for writes.
+		Call->SetReturnAddress(Handle);
+	}
+
 
 }
 	// The signature is constructed from the registered sibling template identity.
@@ -676,6 +686,8 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 	asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Bool), asETypeQualifiers::None, Bool);
 	const auto Ref = asETypeQualifiers::Reference; const auto ConstRef = Ref | asETypeQualifiers::Const;
 	const auto Element = Generic.GetArguments()[0];
+	// A readonly handle slot still points to the original mutable object.
+	const auto ConstIndexReturn = Element.IsHandle() ? Element : Qualify(Element, ConstRef);
 	const auto AddDeclaration = [&](const char* Name, asEFunctionIdentityKind Kind, asCQualType Return,
 		TArray<asCQualType> Parameters, TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst = false, TArray<bool> Defaults = {})
 	{
@@ -709,7 +721,7 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& G
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("Contains", Kind::Method, Bool, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
 		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("Index")}, {Mode::Value})
-		&& AddDeclaration("opIndex", Kind::Method, Qualify(Element, ConstRef), {Int}, {TEXT("Index")}, {Mode::Value}, true);
+		&& AddDeclaration("opIndex", Kind::Method, ConstIndexReturn, {Int}, {TEXT("Index")}, {Mode::Value}, true);
 }
 
 bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instance)
@@ -767,6 +779,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Reserved; Reserved.Name = "ReservedSize"; Reserved.Type = Definitions.Primitive(ttInt); Reserved.DefaultArgument = "0";
 	asCDataType ElementReference = Operations->Element; ElementReference.MakeReference(true);
 	asCDataType ConstElementReference = ElementReference; ConstElementReference.MakeReadOnly(true);
+	const asCDataType ConstIndexReturn = Operations->Element.IsObjectHandle() ? Operations->Element : ConstElementReference;
 	using EKind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind;
 	const asCDataType Void = Definitions.Primitive(ttVoid);
 	asCObjectType* MutableIterator = GetIteratorType(Definitions, Instance, false);
@@ -803,7 +816,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Contains", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Value, 1), true, &Contains)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ElementReference, MakeArrayView(&Offset, 1), false, &Index)
-		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ConstElementReference, MakeArrayView(&Offset, 1), true, &Index);
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "opIndex", EKind::Method, ConstIndexReturn, MakeArrayView(&Offset, 1), true,
+			Operations->Element.IsObjectHandle() ? &IndexHandleValue : &Index);
 }
 
 bool DescribeNativeArrayIteratorInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
