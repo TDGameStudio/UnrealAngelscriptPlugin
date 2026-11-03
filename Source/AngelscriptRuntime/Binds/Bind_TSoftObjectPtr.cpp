@@ -1,5 +1,5 @@
-#include "Binds/Bind_ReferenceValues_Native.h"
 #include "Bind_TSoftObjectPtr.h"
+#include "Binds/Bind_ReferenceValues_Native.h"
 
 #include "CoreMinimal.h"
 #include "AngelscriptBinds.h"

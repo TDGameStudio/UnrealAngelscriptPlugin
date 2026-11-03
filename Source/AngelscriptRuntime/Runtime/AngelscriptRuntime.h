@@ -21,6 +21,16 @@ enum class EAngelscriptRuntimeState : uint8
 	Stopping,
 };
 
+/** Result of reloading disk sources while preserving the active Runtime owner. */
+enum class EAngelscriptSourceReloadResult : uint8
+{
+	NotReady,
+	NoChanges,
+	Applied,
+	RequiresStructuralReload,
+	Failed,
+};
+
 struct FAngelscriptRuntimeStartupRequest
 {
 	// Readiness facts supplied by the UE lifecycle adapter, not enable switches.
@@ -45,6 +55,8 @@ public:
 	void NotifyEngineShutdown();
 	void Tick(float DeltaTime);
 	void Stop();
+	/** Apply compatible file edits; structural changes require the editor reload transaction. */
+	EAngelscriptSourceReloadResult ReloadSources();
 	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
 	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
 

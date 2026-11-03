@@ -12,6 +12,7 @@
 #include "Preprocessor/AngelscriptPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
+#include "Templates/UnrealTemplate.h"
 #include "Misc/PackageName.h"
 #include "StartAngelscriptHeaders.h"
 #include "as_definitions.h"
@@ -20,12 +21,45 @@
 #include "as_vm_object.h"
 #include "EndAngelscriptHeaders.h"
 
+
+namespace
+{
+    // Freeze the exact disk text used by both hashing and preprocessing. A save
+    // during compilation is observed by the next request, never silently lost.
+    bool ReadRuntimeSources(const TArray<FString>& Inputs, FAngelscriptDiskSourceProvider& Provider,
+        TArray<FAngelscriptSource>& Sources, TMap<FString,FAngelscriptHash256>& Hashes, FString& Diagnostic)
+    {
+        TArray<FAngelscriptSourceRoot> Roots;
+        for (const FString& Input : Inputs)
+        {
+            const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(),Input);
+            if (!IFileManager::Get().DirectoryExists(*Root))
+            { Diagnostic=TEXT("Source directory does not exist: ")+Root; return false; }
+            Roots.Add(FAngelscriptSourceRoot::FromGameRoot(Root));
+        }
+        Provider.FindSources(Roots,false,false,Sources);
+        Sources.Sort([](const FAngelscriptSource& A,const FAngelscriptSource& B){ return A.Path<B.Path; });
+        for (FAngelscriptSource& Source : Sources)
+        {
+            FString Text;
+            if (!Provider.LoadSourceText(Source,Text))
+            { Diagnostic=TEXT("Could not read Runtime source: ")+Source.AbsoluteFilename; return false; }
+            Hashes.Add(Source.AbsoluteFilename,BuildAngelscriptSourceTextHash(Text));
+            Source.SourceText=FUtf8String(Text);
+            Source.bHasSourceText=true;
+        }
+        return true;
+    }
+}
+
 struct FAngelscriptRuntime::FResources : FGCObject
 {
 	asCScriptEngine* Engine = nullptr;
 	TUniquePtr<FAngelscriptEngine> Context;
 	FDelegateHandle PostReachabilityHandle;
 	TSet<FObjectKey> DestructedInstances;
+	TMap<FString,FAngelscriptHash256> PublishedSourceHashes;
+	bool bReloadingSources = false;
 	void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		if (!Engine || !Context || !Context->GetTypeDatabase()) return;
@@ -167,18 +201,11 @@ void FAngelscriptRuntime::PrepareHost()
 void FAngelscriptRuntime::LoadInitialSources()
 {
 	State = EAngelscriptRuntimeState::LoadingSources;
-	TArray<FAngelscriptSourceRoot> Roots;
-	for (const FString& Input : StartupRequest.SourceRoots)
-	{
-		const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
-		if (!IFileManager::Get().DirectoryExists(*Root))
-		{ FailStartup(TEXT("Source directory does not exist: ") + Root); return; }
-		Roots.Add(FAngelscriptSourceRoot::FromGameRoot(Root));
-	}
 	FAngelscriptDiskSourceProvider Provider;
 	TArray<FAngelscriptSource> Sources;
-	Provider.FindSources(Roots, false, false, Sources);
-	Sources.Sort([](const FAngelscriptSource& A, const FAngelscriptSource& B) { return A.Path < B.Path; });
+	TMap<FString,FAngelscriptHash256> SourceHashes;
+	if (!ReadRuntimeSources(StartupRequest.SourceRoots,Provider,Sources,SourceHashes,Diagnostic))
+	{ FailStartup(Diagnostic); return; }
 	DiscoveredSourceCount = Sources.Num();
 	if (Sources.IsEmpty()) { State = EAngelscriptRuntimeState::HostReady; return; }
 	Resources->Context = FAngelscriptEngine::CreateRuntimeContext(*Resources->Engine, Diagnostic);
@@ -211,6 +238,7 @@ void FAngelscriptRuntime::LoadInitialSources()
 		}();
 	}
 	if (!bPublished) { FailStartup(Diagnostic); return; }
+	Resources->PublishedSourceHashes=MoveTemp(SourceHashes);
 	Resources->AttachObjectLifecycle();
 	InitialGenerationReady.Broadcast();
 }
@@ -240,4 +268,70 @@ UClass* FAngelscriptRuntime::FindScriptClass(const FString& Name) const
 	if (!IsReady() || !Resources || !Resources->Context) return nullptr;
 	auto Class = Resources->Context->GetClass(Name);
 	return Class ? Class->Class : nullptr;
+}
+
+EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources()
+{
+    check(IsInGameThread());
+    if (!IsReady() || !Resources || !Resources->Context || Resources->bReloadingSources)
+        return EAngelscriptSourceReloadResult::NotReady;
+    // Reload only between script invocations. Never mutate the current VM stack.
+    if (asIScriptContext* Active=asGetActiveContext(); Active && Active->GetEngine()==Resources->Engine)
+        return EAngelscriptSourceReloadResult::NotReady;
+    TGuardValue<bool> ReloadGuard(Resources->bReloadingSources,true);
+    Diagnostic.Reset();
+    FAngelscriptDiskSourceProvider Provider;
+    TArray<FAngelscriptSource> Sources;
+    TMap<FString,FAngelscriptHash256> Hashes;
+    if (!ReadRuntimeSources(StartupRequest.SourceRoots,Provider,Sources,Hashes,Diagnostic))
+        return EAngelscriptSourceReloadResult::Failed;
+    if (Hashes.OrderIndependentCompareEqual(Resources->PublishedSourceHashes))
+    {
+        Resources->Context->Diagnostics.Reset();
+        return EAngelscriptSourceReloadResult::NoChanges;
+    }
+
+    FAngelscriptEngine& Context=*Resources->Context;
+    FAngelscriptEngineScope Scope(Context);
+    Context.Diagnostics.Reset();
+    FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+    Preprocessor.SetSourceProvider(&Provider);
+    for (const FAngelscriptSource& Source : Sources) Preprocessor.AddSource(Source);
+    if (!Preprocessor.Preprocess())
+    {
+        Diagnostic=TEXT("Source reload preprocessing failed: ")+Context.FormatDiagnostics();
+        return EAngelscriptSourceReloadResult::Failed;
+    }
+    auto Modules=Preprocessor.GetModulesToCompile();
+    const auto ActiveModules=Context.GetActiveModules();
+    // Adding/removing files needs the editor's complete structural transaction.
+    // Keep every active module available until that transaction is permitted.
+    bool bSameModuleSet=Modules.Num()==ActiveModules.Num();
+    for (const auto& Module : Modules)
+        if (!Context.GetModuleByModuleName(Module->ModuleName).IsValid()) bSameModuleSet=false;
+    if (!bSameModuleSet)
+    {
+        Diagnostic=TEXT("Source file additions or removals require an editor structural reload.");
+        return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+    }
+    FAngelscriptCompileOptions Options;
+    Options.bRejectStructuralChanges=true;
+    TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
+    TGuardValue<bool> HotReloadGuard(Context.bIsHotReloading,true);
+    const ECompileResult Result=Context.CompileModules(ECompileType::SoftReloadOnly,Modules,Compiled,Options);
+    if (Result!=ECompileResult::FullyHandled)
+    {
+        Diagnostic=Context.FormatDiagnostics();
+        if (Diagnostic.IsEmpty()) Diagnostic=TEXT("Runtime source reload did not apply the complete candidate.");
+        return Result==ECompileResult::ErrorNeedFullReload
+            ? EAngelscriptSourceReloadResult::RequiresStructuralReload : EAngelscriptSourceReloadResult::Failed;
+    }
+    // CompileModules owns the existing all-module rollback and compatible class
+    // update algorithms. Runtime ownership, package and engine remain stable.
+    Resources->PublishedSourceHashes=MoveTemp(Hashes);
+    DiscoveredSourceCount=Sources.Num();
+    PublishedModuleCount=Context.GetActiveModules().Num();
+    Context.PreviouslyFailedReloadFiles.Reset();
+    Context.QueuedFullReloadFiles.Reset();
+    return EAngelscriptSourceReloadResult::Applied;
 }
