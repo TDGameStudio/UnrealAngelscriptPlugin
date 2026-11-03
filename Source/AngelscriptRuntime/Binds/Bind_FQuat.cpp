@@ -203,7 +203,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 	TEXT("FQuat.Functions"), EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			auto Quat = Binds.ExistingClassForTarget("FQuat");
+			Quat.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
+			Quat.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
+			return;
+		}
 		auto FQuat_ = Binds.ExistingClassForTarget("FQuat");
 		FQuat_.Constructor("void f()", &FAngelscriptFQuatBinds::ConstructDefault)
 			.NoDiscard()

@@ -310,6 +310,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		{
 			// UE 5.8 returns an independent FVector value after modifying the receiver.
 			FVector_.Method("FVector opAddAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator+=, (const FVector&)));
+			FVector_.Method("bool Equals(const FVector& Other, float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FVector, Equals));
 			return;
 		}
 		FVector_.Method("FVector opSub(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator-, (const FVector&) const));

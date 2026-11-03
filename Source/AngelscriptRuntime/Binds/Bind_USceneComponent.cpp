@@ -49,6 +49,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 		{
 			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
 			SceneComponent.Method("void SetRelativeLocation(const FVector& NewLocation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocation);
+			SceneComponent.Method("void SetRelativeRotation(const FRotator& NewRotation)", &FAngelscriptUSceneComponentBinds::SetRelativeRotation);
+			SceneComponent.Method("void SetWorldLocation(FVector NewLocation, bool bSweep, FHitResult& SweepHitResult, bool bTeleport)", METHOD_TRIVIAL(USceneComponent, K2_SetWorldLocation));
+			SceneComponent.Method("void SetWorldRotation(FRotator NewRotation, bool bSweep, FHitResult& SweepHitResult, bool bTeleport)", METHOD_TRIVIAL(USceneComponent, K2_SetWorldRotation));
+			SceneComponent.Method("void SetWorldScale3D(FVector NewScale)", METHOD_TRIVIAL(USceneComponent, SetWorldScale3D));
+			SceneComponent.Method("void SetWorldTransform(const FTransform& NewTransform, bool bSweep, FHitResult& SweepHitResult, bool bTeleport)", METHOD_TRIVIAL(USceneComponent, K2_SetWorldTransform));
+			SceneComponent.Method("FVector GetWorldLocation() const", METHOD_TRIVIAL(USceneComponent, K2_GetComponentLocation));
+			SceneComponent.Method("FRotator GetWorldRotation() const", METHOD_TRIVIAL(USceneComponent, K2_GetComponentRotation));
+			SceneComponent.Method("FTransform GetComponentTransform() const", &FAngelscriptUSceneComponentBinds::GetComponentTransform);
+			SceneComponent.Method("void GetChildrenComponents(bool bIncludeAllDescendants, TArray<USceneComponent>& Children) const", METHOD_TRIVIAL(USceneComponent, GetChildrenComponents));
+			SceneComponent.Method("FName GetAttachSocketName() const", METHOD_TRIVIAL(USceneComponent, GetAttachSocketName));
+			SceneComponent.Method("FVector GetSocketLocation(FName InSocketName) const", METHOD_TRIVIAL(USceneComponent, GetSocketLocation));
 			SceneComponent.Method("USceneComponent GetAttachParent() const", METHOD_TRIVIAL(USceneComponent, GetAttachParent));
 			SceneComponent.Method("bool AttachToComponent(USceneComponent Parent, FName SocketName, EAttachmentRule LocationRule, EAttachmentRule RotationRule, EAttachmentRule ScaleRule, bool bWeldSimulatedBodies = true)", METHOD_TRIVIAL(USceneComponent, K2_AttachToComponent));
 			SceneComponent.Method("void DetachFromComponent(EDetachmentRule LocationRule = EDetachmentRule::KeepRelative, EDetachmentRule RotationRule = EDetachmentRule::KeepRelative, EDetachmentRule ScaleRule = EDetachmentRule::KeepRelative, bool bCallModify = true)", METHOD_TRIVIAL(USceneComponent, K2_DetachFromComponent));
@@ -106,6 +117,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent_NativeProperties(
 		const auto* RelativeLocation = FindFProperty<FStructProperty>(USceneComponent::StaticClass(), TEXT("RelativeLocation"));
 		check(RelativeLocation != nullptr);
 		Binds.ExistingClassForTarget("USceneComponent").Property("const FVector RelativeLocation", static_cast<size_t>(RelativeLocation->GetOffset_ForInternal()));
+		const auto* RelativeRotation = FindFProperty<FStructProperty>(USceneComponent::StaticClass(), TEXT("RelativeRotation"));
+		check(RelativeRotation != nullptr);
+		Binds.ExistingClassForTarget("USceneComponent").Property("const FRotator RelativeRotation", static_cast<size_t>(RelativeRotation->GetOffset_ForInternal()));
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructure(
