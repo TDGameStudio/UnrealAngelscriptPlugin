@@ -161,7 +161,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Flags.ExtraFlags |= asOBJ_BASICMATHTYPE;
@@ -173,9 +172,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FTransform3fType>());
-		FToStringHelper::Register(Binds, TEXT("FTransform3f"), &FAngelscriptFTransform3fBinds::AppendToString);
+		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FTransform3f"), &FAngelscriptFTransform3fBinds::AppendToString);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f(

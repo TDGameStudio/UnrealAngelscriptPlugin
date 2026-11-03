@@ -196,11 +196,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 			Binds.BindGlobalVariableForTarget("const FTransform Identity", &FTransform::Identity);
 		}
 
-		if (Binds.IsHostTarget())
-		{
-			FTransform_.Method("FVector GetLocation() const", METHOD_TRIVIAL(FTransform, GetLocation));
-			return;
-		}
 		FTransform_.Constructor(
 			"void f(const FVector& InTranslation)",
 			&FAngelscriptFTransformBinds::ConstructFromTranslation,
@@ -249,6 +244,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 			"FTransform",
 			true)
 			.NoDiscard();
+
+		if (Binds.IsHostTarget())
+		{
+			FTransform_.Method("FVector GetLocation() const", METHOD_TRIVIAL(FTransform, GetLocation));
+			return;
+		}
 
 	FTransform_.Method("FTransform& opAssign(const FTransform& Other)", METHODPR_TRIVIAL(FTransform&, FTransform, operator=, (const FTransform&)));
 	FTransform_.Method("FTransform Inverse() const", METHOD_TRIVIAL(FTransform, Inverse));

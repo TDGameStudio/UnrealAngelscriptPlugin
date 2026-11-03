@@ -182,10 +182,17 @@ namespace AngelscriptEngineBuilderJoin_Private
 				// Preserve semantic arguments in the frontend result and render only
 				// visible groups at this user-facing boundary. Keep the raw trace below.
 				const auto DiagnosticResult = Builder.CaptureDiagnosticResult();
-				const auto AppendDisplay = [&Failure](const asSDiagnosticRecord& Record)
+				const auto AppendDisplay = [&Failure, &DiagnosticResult](const asSDiagnosticRecord& Record)
 				{
 					if (const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID))
-						Failure += TEXT("\n") + asCDiagnosticRenderer::Render(Descriptor->Format, Record);
+					{
+						const FString Message = asCDiagnosticRenderer::Render(Descriptor->Format, Record);
+						asSSourceLineColumn Location;
+						if (Record.bHasLocation && DiagnosticResult->GetSources().TryGetLineColumn(Record.PrimaryRange.Begin, Location))
+							Failure += FString::Printf(TEXT("\n%s:%u:%u: %s"), *Record.StableSourceKey, Location.Line, Location.Column, *Message);
+						else
+							Failure += TEXT("\n") + Message;
+					}
 				};
 				for (const auto& Group : DiagnosticResult->GetVisibleGroups())
 				{
@@ -531,6 +538,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 				}
 				if (const int32* Prefix = NativePrefixes.Find(Object)) Delta = FMath::Max(Delta, *Prefix - Object->basePropertyOffset);
 				if (Delta <= 0) return;
+				// Preserve every finalized field alignment when adding native storage.
+				Delta = Align(Delta, Object->alignment);
 				for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
 					if (asCObjectProperty* Property = Object->localProperties[Index]) Property->byteOffset += Delta;
 				Object->size += Delta;

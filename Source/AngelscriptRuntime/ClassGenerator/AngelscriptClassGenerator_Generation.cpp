@@ -319,7 +319,10 @@ int32 FAngelscriptClassGenerator::AddClassProperties(TSharedPtr<FAngelscriptClas
 			// between the CPP type and the angelscript type. Set the 'alignment'
 			// member of the appropriate asITypeInfo to get angelscript to align
 			// its properties in accordance with unreal alignment rules.
-			check(NewProperty->GetOffset_ForUFunction() == PropertyOffset);
+			checkf(NewProperty->GetOffset_ForUFunction() == PropertyOffset,
+				TEXT("AS property layout mismatch: owner=%s property=%s type=%s vmOffset=%d nativeOffset=%d nativeAlignment=%d"),
+				*InStruct->GetPathName(), *NewProperty->GetName(), *NewProperty->GetCPPType(),
+				PropertyOffset, NewProperty->GetOffset_ForUFunction(), NewProperty->GetMinAlignment());
 		}
 	}
 
