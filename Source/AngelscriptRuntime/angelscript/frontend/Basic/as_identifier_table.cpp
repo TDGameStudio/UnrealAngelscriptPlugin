@@ -76,6 +76,10 @@ namespace
 				return Kind;
 			}
 		}
+#define AS_KEYWORD_ALIAS(Kind, Spelling) \
+		if (EqualsAnsi(Utf8Spelling, Spelling)) { return asETokenKind::Kind; }
+#include "frontend/Lexer/as_keyword_aliases.def"
+#undef AS_KEYWORD_ALIAS
 		return asETokenKind::Identifier;
 	}
 

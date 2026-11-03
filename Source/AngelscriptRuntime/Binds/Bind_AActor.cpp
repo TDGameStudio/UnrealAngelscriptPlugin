@@ -130,6 +130,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			AActorType.Method("void DestroyActor()", METHOD_TRIVIAL(AActor, K2_DestroyActor));
 			AActorType.Method("void SetOwner(AActor NewOwner)", METHOD_TRIVIAL(AActor, SetOwner));
 			AActorType.Method("AActor GetOwner() const", METHODPR_TRIVIAL(AActor*, AActor, GetOwner, () const));
+			AActorType.Method("ENetRole GetLocalRole() const", METHOD_TRIVIAL(AActor, GetLocalRole));
+			AActorType.Method("ENetRole GetRemoteRole() const", METHOD_TRIVIAL(AActor, GetRemoteRole));
+			AActorType.Method("bool HasAuthority() const", METHOD_TRIVIAL(AActor, HasAuthority));
 			AActorType.Method("void SetNetUpdateFrequency(float32 Frequency)", METHOD_TRIVIAL(AActor, SetNetUpdateFrequency));
 			AActorType.Method("float32 GetNetUpdateFrequency() const", METHOD_TRIVIAL(AActor, GetNetUpdateFrequency));
 			AActorType.Method("void SetMinNetUpdateFrequency(float32 MinFrequency)", METHOD_TRIVIAL(AActor, SetMinNetUpdateFrequency));

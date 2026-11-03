@@ -1,0 +1,2 @@
+// Aliases preserve canonical token IDs and retain spelling in the source snapshot.
+AS_KEYWORD_ALIAS(KwNullptr, "null")

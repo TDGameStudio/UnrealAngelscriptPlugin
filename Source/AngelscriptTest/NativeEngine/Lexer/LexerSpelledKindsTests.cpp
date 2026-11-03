@@ -162,6 +162,38 @@ public:
 		}
 		ASSERT_THAT(IsTrue(Lexer.GetDiagnostics().empty()));
 	}
+	TEST_METHOD(NullKeywordAliasPreservesSpellingAndIdentifierBoundaries)
+	{
+		FNativeEngineTokenizerTest Lexer = FNativeEngineTokenizerTest::FromUtf8Bytes(
+			"null nullptr nullify null0 _null Null");
+		if (!Lexer.CheckKinds(Assert, {
+			AS_NAMESPACE_QUALIFIER asETokenKind::KwNullptr,
+			AS_NAMESPACE_QUALIFIER asETokenKind::KwNullptr,
+			AS_NAMESPACE_QUALIFIER asETokenKind::Identifier,
+			AS_NAMESPACE_QUALIFIER asETokenKind::Identifier,
+			AS_NAMESPACE_QUALIFIER asETokenKind::Identifier,
+			AS_NAMESPACE_QUALIFIER asETokenKind::Identifier,
+			AS_NAMESPACE_QUALIFIER asETokenKind::EndOfFile}, "null aliases and identifier boundaries"))
+		{
+			return;
+		}
+		constexpr std::string_view Spellings[] = {"null", "nullptr", "nullify", "null0", "_null", "Null"};
+		const std::span<const AS_NAMESPACE_QUALIFIER asCToken> Tokens = Lexer.GetTokens();
+		for (size_t Index = 0; Index < std::size(Spellings); ++Index)
+		{
+			ASSERT_THAT(IsTrue(Lexer.GetSourceBytes().substr(
+				Tokens[Index].Range.Begin.ByteOffset, Tokens[Index].Range.Length()) == Spellings[Index]));
+		}
+		ASSERT_THAT(AreEqual(0u, Tokens[0].Range.Begin.ByteOffset));
+		ASSERT_THAT(AreEqual(4u, Tokens[0].Range.End.ByteOffset));
+		ASSERT_THAT(AreEqual(5u, Tokens[1].Range.Begin.ByteOffset));
+		ASSERT_THAT(AreEqual(12u, Tokens[1].Range.End.ByteOffset));
+		ASSERT_THAT(AreEqual(37u, Tokens.back().Range.Begin.ByteOffset));
+		ASSERT_THAT(IsTrue(std::string_view(AS_NAMESPACE_QUALIFIER asGetTokenSpellingAnsi(
+			AS_NAMESPACE_QUALIFIER asETokenKind::KwNullptr)) == "nullptr"));
+		ASSERT_THAT(IsTrue(Lexer.GetDiagnostics().empty()));
+		TestRunner->AddInfo(TEXT("Null literal lexical control: nullAndNullptr=1 originalRanges=1 identifierBoundaries=1 canonicalVocabularyUnchanged=1"));
+	}
 };
 
 #endif // WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
