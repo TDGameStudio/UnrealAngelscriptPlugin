@@ -1,4 +1,6 @@
 #include "Runtime/AngelscriptRuntime.h"
+#include "Runtime/AngelscriptRuntimeReloadService.h"
+#include "Features/IModularFeatures.h"
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"
@@ -270,7 +272,7 @@ UClass* FAngelscriptRuntime::FindScriptClass(const FString& Name) const
 	return Class ? Class->Class : nullptr;
 }
 
-EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources()
+EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources(EAngelscriptSourceReloadMode Mode)
 {
     check(IsInGameThread());
     if (!IsReady() || !Resources || !Resources->Context || Resources->bReloadingSources)
@@ -297,6 +299,28 @@ EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources()
     FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
     Preprocessor.SetSourceProvider(&Provider);
     for (const FAngelscriptSource& Source : Sources) Preprocessor.AddSource(Source);
+    TArray<FString> RemovedModules;
+    if (Mode == EAngelscriptSourceReloadMode::Structural)
+    {
+        // Compile deleted files as empty candidates first, so dependent modules
+        // are checked before retiring their old types and execution routes.
+        for (const auto& Module : Context.GetActiveModules())
+        {
+            bool bAnySourcePresent = false;
+            for (const auto& Section : Module->Code)
+                bAnySourcePresent |= Hashes.Contains(Section.AbsoluteFilename);
+            if (bAnySourcePresent) continue;
+            RemovedModules.Add(Module->ModuleName);
+            for (const auto& Section : Module->Code)
+            {
+                FAngelscriptSource Deleted = FAngelscriptSource::FromGameFile(Section.RelativeFilename, Section.AbsoluteFilename);
+                Deleted.ModuleName = Module->ModuleName;
+                if (!Section.VirtualPath.IsEmpty())
+                    FAngelscriptVirtualPath::TryParse(Section.VirtualPath, Deleted.VirtualPath);
+                Preprocessor.AddSource(Deleted, false, true);
+            }
+        }
+    }
     if (!Preprocessor.Preprocess())
     {
         Diagnostic=TEXT("Source reload preprocessing failed: ")+Context.FormatDiagnostics();
@@ -309,16 +333,35 @@ EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources()
     bool bSameModuleSet=Modules.Num()==ActiveModules.Num();
     for (const auto& Module : Modules)
         if (!Context.GetModuleByModuleName(Module->ModuleName).IsValid()) bSameModuleSet=false;
-    if (!bSameModuleSet)
+    if (!bSameModuleSet && Mode == EAngelscriptSourceReloadMode::Compatible)
     {
         Diagnostic=TEXT("Source file additions or removals require an editor structural reload.");
         return EAngelscriptSourceReloadResult::RequiresStructuralReload;
     }
+    TUniquePtr<IAngelscriptRuntimeReloadSession> EditorReload;
+    if (Mode == EAngelscriptSourceReloadMode::Structural)
+    {
+#if WITH_EDITOR
+        auto Services = IModularFeatures::Get().GetModularFeatureImplementations<IAngelscriptRuntimeReloadService>(
+            IAngelscriptRuntimeReloadService::GetFeatureName());
+        if (Services.Num() != 1)
+        {
+            Diagnostic = TEXT("Structural reload requires one available Angelscript Editor reload service.");
+            return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+        }
+        EditorReload = Services[0]->BeginReload(Context, Diagnostic);
+        if (!EditorReload) return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+#else
+        Diagnostic = TEXT("Structural source reload is available only in the Editor.");
+        return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+#endif
+    }
     FAngelscriptCompileOptions Options;
-    Options.bRejectStructuralChanges=true;
+    Options.bRejectStructuralChanges = Mode == EAngelscriptSourceReloadMode::Compatible;
     TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
     TGuardValue<bool> HotReloadGuard(Context.bIsHotReloading,true);
-    const ECompileResult Result=Context.CompileModules(ECompileType::SoftReloadOnly,Modules,Compiled,Options);
+    const ECompileType CompileType = Mode == EAngelscriptSourceReloadMode::Structural ? ECompileType::FullReload : ECompileType::SoftReloadOnly;
+    const ECompileResult Result=Context.CompileModules(CompileType,Modules,Compiled,Options);
     if (Result!=ECompileResult::FullyHandled)
     {
         Diagnostic=Context.FormatDiagnostics();
@@ -328,6 +371,7 @@ EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources()
     }
     // CompileModules owns the existing all-module rollback and compatible class
     // update algorithms. Runtime ownership, package and engine remain stable.
+    for (const FString& Module : RemovedModules) Context.DiscardModule(*Module);
     Resources->PublishedSourceHashes=MoveTemp(Hashes);
     DiscoveredSourceCount=Sources.Num();
     PublishedModuleCount=Context.GetActiveModules().Num();

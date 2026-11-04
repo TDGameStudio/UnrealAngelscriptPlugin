@@ -94,8 +94,7 @@ void FAngelscriptClassGenerator::CreateFullReloadClass(FModuleData& ModuleData, 
 	// If we're creating a new dynamic subsystem class, mark it
 	if (ClassDesc->CodeSuperClass->IsChildOf<UDynamicSubsystem>() || ClassDesc->CodeSuperClass->IsChildOf<UWorldSubsystem>())
 	{
-		if (ReplacedClass != nullptr)
-			FSubsystemCollectionBase::DeactivateExternalSubsystem(ReplacedClass);
+		// The old collection stays usable until all candidate initialization succeeds.
 		ReinstancedSubsystems.Add(NewClass);
 	}
 }
@@ -174,9 +173,7 @@ UASClass* FAngelscriptClassGenerator::ResolveClassRedirectReplacedClass(FModuleD
 
 void FAngelscriptClassGenerator::FullReloadRemoveClass(FModuleData& ModuleData, TSharedPtr<FAngelscriptClassDesc> RemovedClass)
 {
-	// If we're removing a new dynamic subsystem class, deactivate it
-	if (RemovedClass->Class != nullptr && (RemovedClass->Class->IsChildOf<UDynamicSubsystem>() || RemovedClass->Class->IsChildOf<UWorldSubsystem>()))
-		FSubsystemCollectionBase::DeactivateExternalSubsystem(RemovedClass->Class);
+	// Subsystem removal is applied with the accepted generation, after validation.
 }
 
 void FAngelscriptClassGenerator::CreateFullReloadStruct(FModuleData& ModuleData, FClassData& ClassData)

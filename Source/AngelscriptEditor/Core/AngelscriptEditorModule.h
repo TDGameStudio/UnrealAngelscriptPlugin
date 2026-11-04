@@ -4,6 +4,7 @@
 #include "HotReload/AngelscriptScriptTestAutomationRefresh.h"
 #include "Modules/ModuleManager.h"
 
+class FAngelscriptRuntimeReloadService;
 class IDirectoryWatcher;
 class IConsoleObject;
 class UObject;
@@ -51,6 +52,8 @@ struct FAngelscriptEditorModuleLiteralAssetSaveTestHooks
 class ANGELSCRIPTEDITOR_API FAngelscriptEditorModule : public FDefaultModuleImpl
 {
 public:
+	FAngelscriptEditorModule();
+	~FAngelscriptEditorModule() override;
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
 
@@ -99,6 +102,7 @@ private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend struct FAngelscriptEditorModuleTestAccess;
 #endif
+	TUniquePtr<FAngelscriptRuntimeReloadService> RuntimeReloadService;
 	void StartRetainedServices();
 	void RegisterToolsMenuEntries();
 	void GenerateRefreshStaticJIT();

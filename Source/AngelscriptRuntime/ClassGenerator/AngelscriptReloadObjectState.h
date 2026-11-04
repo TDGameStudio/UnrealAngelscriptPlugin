@@ -14,6 +14,8 @@ public:
     ~FAngelscriptReloadObjectState();
     bool RestoreUnreconstructedObjects(FString& OutDiagnostic);
     bool RestoreReflectionState(FString& OutDiagnostic);
+    /** Retire rejected materializations and restore original package identities. */
+    bool RestorePublicationState(FString& OutDiagnostic);
     void AddReferencedObjects(FReferenceCollector& Collector) override;
     FString GetReferencerName() const override;
 

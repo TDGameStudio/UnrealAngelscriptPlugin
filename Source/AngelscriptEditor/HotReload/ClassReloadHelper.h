@@ -86,6 +86,7 @@ struct FClassReloadHelper
 		TSet<UDelegateFunction*> NewDelegates;
 
 		void PerformReinstance();
+		void PerformReinstance(FAngelscriptEngine& Context);
 	};
 
 	static FReloadState& ReloadState()

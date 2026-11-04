@@ -3,7 +3,10 @@
 #include "ClassGenerator/ASStruct.h"
 #include "ClassGenerator/AngelscriptClassGeneratorShared.h"
 #include "Core/AngelscriptType.h"
+#include "Core/AngelscriptEngine.h"
 #include "UObject/Package.h"
+#include "UObject/MetaData.h"
+#include "UObject/UObjectHash.h"
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UObjectIterator.h"
@@ -16,6 +19,19 @@
 
 struct FAngelscriptReloadObjectState::FImpl
 {
+    struct FIdentity
+    {
+        TStrongObjectPtr<UObject> Object;
+        TStrongObjectPtr<UObject> Outer;
+        FName Name;
+    };
+    TStrongObjectPtr<UPackage> Package;
+    asIScriptEngine* Engine = nullptr;
+    TArray<TUniquePtr<FIdentity>> Identities;
+#if WITH_METADATA
+    FMetaData Metadata;
+#endif
+
     struct FCell
     {
         enum class EStorage { Bytes, Reference, Value, UnrealProperty };
@@ -163,6 +179,27 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
 {
     check(IsInGameThread());
     auto State = TUniquePtr<FAngelscriptReloadObjectState>(new FAngelscriptReloadObjectState());
+    State->Impl->Engine = Engine;
+    if (auto* Context = FAngelscriptEngine::TryGetByScriptEngine(Engine))
+    {
+        UPackage* Package = Context->GetPackageInstance();
+        State->Impl->Package.Reset(Package);
+        if (Package)
+        {
+#if WITH_METADATA
+            State->Impl->Metadata = Package->GetMetaData();
+#endif
+            ForEachObjectWithPackage(Package, [&](UObject* Object)
+            {
+                if (!IsValid(Object)) return true;
+                auto Identity = MakeUnique<FImpl::FIdentity>();
+                Identity->Object.Reset(Object); Identity->Outer.Reset(Object->GetOuter());
+                Identity->Name = Object->GetFName();
+                State->Impl->Identities.Add(MoveTemp(Identity));
+                return true;
+            }, EGetObjectsFlags::IncludeNestedObjects);
+        }
+    }
     for (TObjectIterator<UClass> It; It; ++It)
     {
         UClass* Class = *It;
@@ -282,6 +319,73 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
         State->Impl->Objects.Add(MoveTemp(Saved));
     }
     return State;
+}
+
+bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnostic)
+{
+    check(IsInGameThread());
+    UPackage* Package = Impl->Package.Get();
+    if (!Package) return true;
+    TSet<UObject*> Original;
+    for (const auto& Identity : Impl->Identities) Original.Add(Identity->Object.Get());
+    TArray<UObject*> Rejected;
+    ForEachObjectWithPackage(Package, [&](UObject* Object)
+    {
+        if (IsValid(Object) && !Original.Contains(Object)) Rejected.Add(Object);
+        return true;
+    }, EGetObjectsFlags::IncludeNestedObjects);
+
+    // Release constructed candidate values while their SDK definitions are live.
+    // Rejected class routes are cleared before a later UE GC can revisit them.
+    for (UObject* Object : Rejected)
+    {
+        UASClass* Class = UASClass::GetFirstASClass(Object);
+        if (Class && Class->OwnerScriptEngine == Impl->Engine && !Original.Contains(Class))
+            Class->RuntimeDestroyObject(Object);
+    }
+    for (UObject* Object : Rejected)
+    {
+        if (auto* Class = Cast<UASClass>(Object))
+        {
+            Class->ScriptTypePtr = nullptr; Class->OwnerScriptEngine = nullptr;
+            Class->ConstructFunction = nullptr; Class->DefaultsFunction = nullptr;
+        }
+        if (auto* Function = Cast<UASFunction>(Object))
+        {
+            Function->ScriptFunction = nullptr; Function->ValidateFunction = nullptr;
+        }
+        if (auto* Struct = Cast<UASStruct>(Object))
+        {
+            Struct->ScriptType = nullptr; Struct->UpdateScriptType();
+        }
+    }
+    // Move rejected top-level objects aside before restoring an old class/CDO
+    // name. Nested properties/functions remain owned by their retired class.
+    for (UObject* Object : Rejected)
+    {
+        if (Object->GetOuter() == Package)
+        {
+            const FName Name = MakeUniqueObjectName(GetTransientPackage(), Object->GetClass(),
+                FName(*(Object->GetName() + TEXT("_Rejected"))));
+            if (!Object->Rename(*Name.ToString(), GetTransientPackage(), REN_DontCreateRedirectors | REN_NonTransactional | REN_DoNotDirty))
+            { OutDiagnostic = TEXT("Could not retire a rejected Runtime materialization."); return false; }
+        }
+        if (Object->IsRooted()) Object->RemoveFromRoot();
+        Object->ClearFlags(RF_Public | RF_Standalone);
+        Object->SetFlags(RF_Transient);
+        Object->MarkAsGarbage();
+    }
+    for (const auto& Identity : Impl->Identities)
+    {
+        UObject* Object = Identity->Object.Get();
+        if (Object->GetFName() != Identity->Name || Object->GetOuter() != Identity->Outer.Get())
+            if (!Object->Rename(*Identity->Name.ToString(), Identity->Outer.Get(), REN_DontCreateRedirectors | REN_NonTransactional | REN_DoNotDirty))
+            { OutDiagnostic = TEXT("Could not restore the original Runtime object path."); return false; }
+    }
+#if WITH_METADATA
+    Package->GetMetaData() = Impl->Metadata;
+#endif
+    return true;
 }
 
 bool FAngelscriptReloadObjectState::RestoreReflectionState(FString& OutDiagnostic)

@@ -24,6 +24,7 @@
 #include "Components/ActorComponent.h"
 #include "Components/SceneComponent.h"
 #include "Subsystems/SubsystemCollection.h"
+#include "Subsystems/Subsystem.h"
 #include "Subsystems/WorldSubsystem.h"
 
 #include "Engine/BlueprintGeneratedClass.h"
@@ -142,9 +143,9 @@ FString FAngelscriptClassGenerator::GetUnrealName(bool bIsStruct, const FString&
 	return UnrealName;
 }
 
-void FAngelscriptClassGenerator::PerformFullReload()
+void FAngelscriptClassGenerator::PerformFullReload(TFunction<void()> PublishModules)
 {
-	PerformReload(true);
+	PerformReload(true, MoveTemp(PublishModules));
 }
 
 void FAngelscriptClassGenerator::PerformSoftReload(TFunction<void()> PublishModules)
@@ -309,7 +310,7 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 
 		// Globals have accepted the candidate. Publish descriptors before live
 		// reconstruction and notifications, so observers query this generation.
-		if (PublishModules) PublishModules();
+		if (PublishModules && !bFullReload) PublishModules();
 
 		// Initialize globals before reconstructing live objects or running their defaults.
 		for (auto& ModuleData : Modules)
@@ -353,6 +354,8 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 		// Initialize default objects for all classes after reload
 		CallPostInitFunctions();
 		InitDefaultObjects();
+		for (const auto& ModuleData : Modules)
+			if (ModuleData.NewModule->bCompileError || ModuleData.NewModule->bModuleSwapInError) return;
 
 		// Very last verification step after all default objects are created
 		for (auto& ModuleData : Modules)
@@ -364,6 +367,26 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 			}
 		}
 	}
+
+    // A failed global, constructor/default or final class check must not reach
+    // UE replacement, subsystem retirement or editor notifications.
+    for (const auto& ModuleData : Modules)
+        if (ModuleData.NewModule->bCompileError || ModuleData.NewModule->bModuleSwapInError) return;
+
+    if (bIsDoingFullReload && PublishModules) PublishModules();
+    if (bIsDoingFullReload)
+    {
+        for (const auto& ModuleData : Modules)
+        {
+            auto Deactivate = [](UClass* Class)
+            {
+                if (Class && (Class->IsChildOf<UDynamicSubsystem>() || Class->IsChildOf<UWorldSubsystem>()))
+                    FSubsystemCollectionBase::DeactivateExternalSubsystem(Class);
+            };
+            for (const auto& ClassData : ModuleData.Classes) Deactivate(ClassData.ReplacedClass);
+            for (const auto& RemovedClass : ModuleData.RemovedClasses) Deactivate(RemovedClass->Class);
+        }
+    }
 
 	if (bIsDoingFullReload)
 	{

@@ -29,7 +29,7 @@ struct FAngelscriptClassGenerator
 	/** Analyze descriptors without reload planning or UObject materialization. */
 	ANGELSCRIPTRUNTIME_API bool SetupForStaticJITGeneration();
 
-	void PerformFullReload();
+	void PerformFullReload(TFunction<void()> PublishModules = {});
 	void PerformSoftReload(TFunction<void()> PublishModules = {});
 
 	void GetFullReloadLines(TSharedRef<FAngelscriptModuleDesc> Module, TArray<int32>& OutLines);

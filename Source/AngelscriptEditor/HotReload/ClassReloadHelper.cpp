@@ -1,4 +1,5 @@
 #include "HotReload/ClassReloadHelper.h"
+#include "UObject/StrongObjectPtr.h"
 #include "BlueprintImpact/AngelscriptBlueprintImpactScanner.h"
 #include "AngelscriptEngine.h"
 
@@ -233,7 +234,6 @@ namespace
 static int32 GAngelscriptUseUnrealReload = 0;
 static FAutoConsoleVariableRef CVar_AngelscriptUseUnrealReload(TEXT("angelscript.UseUnrealReload"), GAngelscriptUseUnrealReload, TEXT(""));
 
-UAngelscriptReferenceReplacementHelper* ReplaceHelper = nullptr;
 
 #if WITH_DEV_AUTOMATION_TESTS
 void FClassReloadHelperTestAccess::SetClassReloadTestHooks(FClassReloadHelperClassReloadTestHooks InHooks)
@@ -326,6 +326,11 @@ void FClassReloadHelperTestAccess::ResetPerformReinstanceTestHooks()
 
 void FClassReloadHelper::FReloadState::PerformReinstance()
 {
+	PerformReinstance(FAngelscriptEngine::Get());
+}
+
+void FClassReloadHelper::FReloadState::PerformReinstance(FAngelscriptEngine& Context)
+{
 	// PerformReinstance is the entire surface of the editor-time hot-reload
 	// flow: it allocates new UClass instances, clones BPGCs, and fixes up
 	// referencers. Tag the whole call tree under Angelscript so
@@ -334,18 +339,15 @@ void FClassReloadHelper::FReloadState::PerformReinstance()
 	LLM_SCOPE_BYTAG(Angelscript);
 
 	// We never go into the reinstance path in an initial compile, there's no point
-	if (!FAngelscriptEngine::Get().bIsInitialCompileFinished)
+	if (!Context.bIsInitialCompileFinished)
 		return;
 
 	if (EnterPerformReinstanceBodyForReload())
 		return;
 
 	// Init our replace helper that ReparentHierarchies will try to replace stuff in later
-	if (ReplaceHelper == nullptr)
-	{
-		ReplaceHelper = NewObject<UAngelscriptReferenceReplacementHelper>(GetTransientPackage());
-		ReplaceHelper->AddToRoot();
-	}
+	TStrongObjectPtr<UAngelscriptReferenceReplacementHelper> ReplaceHelper(
+		NewObject<UAngelscriptReferenceReplacementHelper>(GetTransientPackage()));
 
 	if (GAngelscriptUseUnrealReload == 0)
 	{
@@ -418,6 +420,12 @@ void FClassReloadHelper::FReloadState::PerformReinstance()
 			for (TObjectIterator<UBlueprint> BlueprintIt; BlueprintIt; ++BlueprintIt)
 			{
 				UBlueprint* BP = *BlueprintIt;
+                // Runtime creates a transient source descriptor only to satisfy
+                // UE's generated-class construction contract. Its fields and
+                // functions belong to the AS compiler, not the Blueprint compiler.
+                const UASClass* ScriptClass = Cast<UASClass>(BP->GeneratedClass.Get());
+                if (ScriptClass && ScriptClass->bIsScriptClass && ScriptClass->ClassGeneratedBy == BP)
+                    continue;
 				TArray<AngelscriptEditor::BlueprintImpact::EBlueprintImpactReason> ImpactReasons;
 				const bool bHasDependency = AngelscriptEditor::BlueprintImpact::AnalyzeLoadedBlueprint(*BP, ImpactSymbols, ImpactReasons);
 

@@ -878,6 +878,7 @@ void FAngelscriptClassGenerator::InitDefaultObjects()
 				if (ShouldFullReload(ClassData))
 				{
 					InitDefaultObject(ModuleData, ClassData);
+					if (ModuleData.NewModule->bCompileError) return;
 				}
 			}
 		}
@@ -892,6 +893,11 @@ void FAngelscriptClassGenerator::InitDefaultObject(FModuleData& ModuleData, FCla
 		return;
 
 	NewClass->GetDefaultObject(true);
+    if (!NewClass->DefaultObjectInitializationError.IsEmpty())
+    {
+        ModuleData.NewModule->bCompileError = true;
+        FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, NewClass->DefaultObjectInitializationError);
+    }
 }
 
 void FAngelscriptClassGenerator::UpdateConstructAndDefaultsFunctions(TSharedPtr<FAngelscriptClassDesc> ClassDesc, UASClass* Class)

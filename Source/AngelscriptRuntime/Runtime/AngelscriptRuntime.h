@@ -31,6 +31,13 @@ enum class EAngelscriptSourceReloadResult : uint8
 	Failed,
 };
 
+/** Compatible changes preserve layouts; Structural requires the Editor replacement service. */
+enum class EAngelscriptSourceReloadMode : uint8
+{
+	Compatible,
+	Structural,
+};
+
 struct FAngelscriptRuntimeStartupRequest
 {
 	// Readiness facts supplied by the UE lifecycle adapter, not enable switches.
@@ -55,8 +62,8 @@ public:
 	void NotifyEngineShutdown();
 	void Tick(float DeltaTime);
 	void Stop();
-	/** Apply compatible file edits; structural changes require the editor reload transaction. */
-	EAngelscriptSourceReloadResult ReloadSources();
+	/** Reload disk sources, optionally using the Editor object/Blueprint replacement transaction. */
+	EAngelscriptSourceReloadResult ReloadSources(EAngelscriptSourceReloadMode Mode = EAngelscriptSourceReloadMode::Compatible);
 	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
 	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
 

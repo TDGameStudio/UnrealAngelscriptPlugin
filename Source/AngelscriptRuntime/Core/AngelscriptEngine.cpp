@@ -7873,19 +7873,15 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			const auto PreviousDelegates = ActiveDelegatesByName;
 			const auto PreviousEnums = ActiveEnumsByName;
 #endif
-			auto ApplySoftReload = [&]()
+			auto RestoreFailedReload = [&]()
 			{
-				ClassGenerator.PerformSoftReload([&]()
-				{
-					bObjectStateCanRestore = false;
-					SwapInModules(CompiledModules, DiscardedModules);
-				});
 				for (const auto& Module : CompiledModules)
 				{
-					if (Module->bCompileError)
+					if (Module->bCompileError || Module->bModuleSwapInError)
 					{
 						FString RestoreError;
-						if (ReloadObjectState && ReloadObjectState->RestoreReflectionState(RestoreError))
+						if (ReloadObjectState && ReloadObjectState->RestorePublicationState(RestoreError)
+							&& ReloadObjectState->RestoreReflectionState(RestoreError))
 							bObjectStateCanRestore = true;
 						else if (ReloadObjectState)
 							ScriptCompileError(Module, 1, RestoreError);
@@ -7902,6 +7898,27 @@ ECompileResult FAngelscriptEngine::CompileModules(
 						return;
 					}
 				}
+			};
+			auto PublishReload = [&]()
+			{
+				bObjectStateCanRestore = false;
+				SwapInModules(CompiledModules, DiscardedModules);
+			};
+			auto ApplySoftReload = [&]()
+			{
+				ClassGenerator.PerformSoftReload(PublishReload);
+				RestoreFailedReload();
+			};
+			auto ApplyFullReload = [&]()
+			{
+				if (bRuntimeContext && CompileType != ECompileType::Initial)
+					ClassGenerator.PerformFullReload(PublishReload);
+				else
+				{
+					PublishReload();
+					ClassGenerator.PerformFullReload();
+				}
+				RestoreFailedReload();
 			};
 
 			if (bStaticJITGeneration)
@@ -7965,9 +7982,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
 					}
 					else
 					{
-						bObjectStateCanRestore = false;
-						SwapInModules(CompiledModules, DiscardedModules);
-						ClassGenerator.PerformFullReload();
+						ApplyFullReload();
 					}
 					break;
 				case FAngelscriptClassGenerator::EReloadRequirement::FullReloadRequired:
@@ -7993,9 +8008,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
 					}
 					else
 					{
-						bObjectStateCanRestore = false;
-						SwapInModules(CompiledModules, DiscardedModules);
-						ClassGenerator.PerformFullReload();
+						ApplyFullReload();
 					}
 					break;
 				case FAngelscriptClassGenerator::EReloadRequirement::Error:
