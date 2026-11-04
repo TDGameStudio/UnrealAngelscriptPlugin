@@ -103,6 +103,10 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor && bCompileReplacementTests)
 			{
+				if (!PrivateDependencyModuleNames.Contains("AngelscriptEditor"))
+				{
+					PrivateDependencyModuleNames.Add("AngelscriptEditor");
+				}
 				// Native UE reinstancing oracle calls FBlueprintCompilationManager.
 				PrivateDependencyModuleNames.Add("Kismet");
 				PrivateDependencyModuleNames.Add("UMGEditor");
