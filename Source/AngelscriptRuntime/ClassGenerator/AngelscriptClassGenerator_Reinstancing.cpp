@@ -86,27 +86,47 @@ void FAngelscriptClassGenerator::DestructScriptObject(class asCScriptObject* Scr
     }
 }
 
-void FAngelscriptClassGenerator::ReinitializeScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToConstruct)
+bool FAngelscriptClassGenerator::ReinitializeScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToConstruct, FString& OutDiagnostic)
 {
+	OutDiagnostic.Reset();
 	if (ObjectTypeToConstruct == nullptr)
-		return;
+		return true;
 
 	// Construct the C++ part of the angelscript scriptobject
 	new(ScriptObject) asCScriptObject(ObjectTypeToConstruct);
 
-	if (ObjectTypeToConstruct->beh.construct != 0)
+	// Frozen script definitions publish constructor metadata without a legacy
+	// behaviour id. Match initial UASClass construction's metadata-first lookup.
+	asIScriptFunction* ConstructFunction = nullptr;
+	for (asUINT Index = 0; Index < ObjectTypeToConstruct->metadataBehaviours.GetLength(); ++Index)
 	{
-		// Call the angelscript constructor of the scriptobject
-		auto& Manager = FAngelscriptEngine::Get();
-		asIScriptFunction* ConstructFunction = Manager.Engine->GetFunctionById(ObjectTypeToConstruct->beh.construct);
-		FAngelscriptContext Context((UObject*)ScriptObject, ConstructFunction->GetEngine());
-		if (!PrepareAngelscriptContextWithLog(Context, ConstructFunction, TEXT("FAngelscriptClassGenerator::ReinitializeScriptObject")))
+		const auto& Behaviour = ObjectTypeToConstruct->metadataBehaviours[Index];
+		if (Behaviour.kind == asBEHAVE_CONSTRUCT && Behaviour.function && Behaviour.function->GetParamCount() == 0)
 		{
-			return;
+			ConstructFunction = Behaviour.function;
+			break;
 		}
-		Context->SetObject(ScriptObject);
-		Context->Execute();
 	}
+	if (!ConstructFunction && ObjectTypeToConstruct->beh.construct != 0)
+		ConstructFunction = FAngelscriptEngine::Get().Engine->GetFunctionById(ObjectTypeToConstruct->beh.construct);
+	if (!ConstructFunction) return true;
+	FAngelscriptContext Context((UObject*)ScriptObject, ConstructFunction->GetEngine());
+	if (!PrepareAngelscriptContextWithLog(Context, ConstructFunction, TEXT("FAngelscriptClassGenerator::ReinitializeScriptObject")))
+	{
+		OutDiagnostic = TEXT("Could not prepare reload constructor.");
+		return false;
+	}
+	Context->SetObject(ScriptObject);
+	const int32 Result = Context->Execute();
+	if (Result == asEXECUTION_FINISHED) return true;
+	const char* Reason = Context->GetExceptionString();
+	OutDiagnostic = FString::Printf(TEXT("Reload constructor failed for %s in %s (status %d): %s"),
+		*NewClass->GetPathName(), UTF8_TO_TCHAR(ConstructFunction->GetDeclaration()), Result,
+		Reason && *Reason ? UTF8_TO_TCHAR(Reason) : TEXT("execution did not finish"));
+	int32 Column = 0; const char* Section = nullptr;
+	const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
+	if (Section && *Section) OutDiagnostic += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
+	return false;
 }
 
 static UE::GC::ObjectAROFn GetARO(UClass* Class)

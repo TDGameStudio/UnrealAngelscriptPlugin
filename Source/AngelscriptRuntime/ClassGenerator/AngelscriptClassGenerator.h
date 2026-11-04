@@ -30,7 +30,7 @@ struct FAngelscriptClassGenerator
 	ANGELSCRIPTRUNTIME_API bool SetupForStaticJITGeneration();
 
 	void PerformFullReload();
-	void PerformSoftReload();
+	void PerformSoftReload(TFunction<void()> PublishModules = {});
 
 	void GetFullReloadLines(TSharedRef<FAngelscriptModuleDesc> Module, TArray<int32>& OutLines);
 	ANGELSCRIPTRUNTIME_API bool WantsFullReload(TSharedRef<FAngelscriptModuleDesc> Module);
@@ -55,7 +55,6 @@ private:
 		TArray<int32> ReloadReqLines;
 		bool bHasEvalTick = false;
 		bool bFinalized = false;
-		UObject* CDONoDefaults = nullptr;
 	};
 
 	struct FEnumData
@@ -142,7 +141,7 @@ private:
 	bool HasReloadedReflectedScriptType(const FAngelscriptTypeUsage& OldType, const FAngelscriptTypeUsage& NewType) const;
 	bool HasReloadedReflectedScriptType(const FAngelscriptFunctionDesc& OldFunction, const FAngelscriptFunctionDesc& NewFunction) const;
 
-	void PerformReload(bool bFullReload);
+	void PerformReload(bool bFullReload, TFunction<void()> PublishModules = {});
 
 	void RegisterReloadPlannerNodes(struct FAngelscriptClassReloadPlanner& Planner);
 	void AddReloadDependency(struct FAngelscriptClassReloadPlanner& Planner, FReloadPropagation* Source, const FAngelscriptTypeUsage& Type);
@@ -202,7 +201,6 @@ private:
 	void LinkSoftReloadClasses(FModuleData& Module, FClassData& Class);
 	void LinkSoftReloadClasses(FModuleData& Module, FDelegateData& Delegate);
 
-	void PrepareSoftReload(FModuleData& Module, FClassData& Class);
 	void DoSoftReload(FModuleData& Module, FClassData& Class);
 
 	void CleanupRemovedClass(TSharedPtr<FAngelscriptClassDesc> Class);
@@ -212,7 +210,7 @@ private:
 	TSharedPtr<FAngelscriptClassDesc> GetClassDesc(const FString& ClassName);
 
 	void DestructScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToDestruct);
-	void ReinitializeScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToConstruct);
+	bool ReinitializeScriptObject(class asCScriptObject* ScriptObject, UASClass* NewClass, class asCObjectType* ObjectTypeToConstruct, FString& OutDiagnostic);
 
 	void DetectAngelscriptReferences(TSharedPtr<FAngelscriptClassDesc> Class);
 	void CreateDebugValuePrototype(TSharedPtr<FAngelscriptClassDesc> Class);

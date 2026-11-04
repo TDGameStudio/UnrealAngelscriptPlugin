@@ -303,7 +303,7 @@ void* UASClass::AllocScriptObject(class asITypeInfo* ScriptType, size_t Size)
 }
 
 static FORCEINLINE_DEBUGGABLE bool ExecuteInitializationFunction(
-	UObject* Object, UASClass* Class, asIScriptFunction* Function, bool bDefaults)
+	UObject* Object, UASClass* Class, asIScriptFunction* Function, bool bDefaults, FString* OutDiagnostic = nullptr)
 {
 	const bool bScriptCDO = Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class;
 	const TCHAR* Phase = bDefaults ? TEXT("defaults") : TEXT("constructor");
@@ -312,28 +312,32 @@ static FORCEINLINE_DEBUGGABLE bool ExecuteInitializationFunction(
 	{
 		if (bScriptCDO) Class->DefaultObjectInitializationError = FString::Printf(
 			TEXT("Could not prepare script CDO %s for %s in %s"), Phase, *Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()));
+		if (OutDiagnostic) *OutDiagnostic = FString::Printf(TEXT("Could not prepare %s for %s"), Phase, *Class->GetPathName());
 		return false;
 	}
 	if (bDefaults) Context->m_executeVirtualCall = false;
 	Context->SetObject(Object);
 	const int32 Result = Context->Execute();
 	if (Result == asEXECUTION_FINISHED) return true;
-	if (bScriptCDO)
+	if (bScriptCDO || OutDiagnostic)
 	{
+		FString Diagnostic;
 		const char* Reason = Context->GetExceptionString();
-		Class->DefaultObjectInitializationError = FString::Printf(
-			TEXT("Script CDO %s failed for %s in %s (status %d): %s"), Phase,
+		Diagnostic = FString::Printf(
+			TEXT("Script %s%s failed for %s in %s (status %d): %s"), bScriptCDO ? TEXT("CDO ") : TEXT(""), Phase,
 			*Class->GetPathName(), UTF8_TO_TCHAR(Function->GetDeclaration()), Result,
 			Reason && *Reason ? UTF8_TO_TCHAR(Reason) : TEXT("execution did not finish"));
 		int32 Column = 0;
 		const char* Section = nullptr;
 		const int32 Line = Context->GetExceptionLineNumber(&Column, &Section);
-		if (Section && *Section) Class->DefaultObjectInitializationError += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
+		if (Section && *Section) Diagnostic += FString::Printf(TEXT(" [%s:%d:%d]"), UTF8_TO_TCHAR(Section), Line, Column);
+		if (bScriptCDO) Class->DefaultObjectInitializationError = Diagnostic;
+		if (OutDiagnostic) *OutDiagnostic = Diagnostic;
 	}
 	return false;
 }
 
-static FORCEINLINE_DEBUGGABLE bool ExecuteDefaultsFunctions(UObject* Object, UASClass* Class)
+static FORCEINLINE_DEBUGGABLE bool ExecuteDefaultsFunctions(UObject* Object, UASClass* Class, FString* OutDiagnostic = nullptr)
 {
 	if (Class->OwnerScriptEngine == nullptr) return true;
 	TArray<asIScriptFunction*, TFixedAllocator<32>> DefaultsFunctions;
@@ -343,7 +347,7 @@ static FORCEINLINE_DEBUGGABLE bool ExecuteDefaultsFunctions(UObject* Object, UAS
 	for (int32 Index = DefaultsFunctions.Num() - 1; Index >= 0; --Index)
 	{
 		// Each class owns its defaults body. Stop the chain on the first failure.
-		if (!ExecuteInitializationFunction(Object, Class, DefaultsFunctions[Index], true)) return false;
+		if (!ExecuteInitializationFunction(Object, Class, DefaultsFunctions[Index], true, OutDiagnostic)) return false;
 	}
 	return true;
 }
@@ -352,6 +356,12 @@ void UASClass::ApplyScriptDefaults(UObject* Object)
 {
 	if (Object == nullptr) return;
 	ExecuteDefaultsFunctions(Object, this);
+}
+
+bool UASClass::TryApplyScriptDefaults(UObject* Object, FString& OutDiagnostic)
+{
+	OutDiagnostic.Reset();
+	return Object == nullptr || ExecuteDefaultsFunctions(Object, this, &OutDiagnostic);
 }
 
 static FORCEINLINE_DEBUGGABLE bool ExecuteConstructFunction(UObject* Object, UASClass* Class)

@@ -9,6 +9,8 @@
 
 #include "StartAngelscriptHeaders.h"
 #include "as_module.h"
+#include "as_scriptengine.h"
+#include "as_scriptfunction.h"
 #include "EndAngelscriptHeaders.h"
 
 #include "HAL/FileManager.h"
@@ -23,6 +25,8 @@
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UnrealType.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/GarbageCollection.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
@@ -519,6 +523,165 @@ public:
 			TEXT("Last-good UASClass UserData")));
 		ASSERT_THAT(AreEqual(1, ProcessEventGetVersion(ClassV1, Actor), TEXT("Failed reload must keep ProcessEvent 1")));
 	}
+
+	TEST_METHOD(PartialReloadKeepsSdkAndUeOnAcceptedGeneration)
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+		const FString Initial = TEXT(
+			"class ClassGenUClassReloadPartial : UObject {\n"
+			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UFUNCTION() int GetVersion() { return Version; }\n}\n");
+		const FString Replacement = TEXT(
+			"class ClassGenUClassReloadPartial : UObject {\n"
+			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UFUNCTION() int GetVersion() { return Version + 10; }\n"
+			" UFUNCTION() int AddedDuringPie() { return 31; }\n}\n");
+		TArray<TSharedRef<FAngelscriptModuleDesc>> InitialModules, Compiled;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadPartial.as"), Initial, InitialModules, Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, Engine->CompileModules(ECompileType::Initial, InitialModules, Compiled)));
+		UClass* Class = FindDescribedClass(InitialModules, TEXT("ClassGenUClassReloadPartial"));
+		ASSERT_THAT(IsNotNull(Class));
+		auto* Function = Cast<UASFunction>(Class->FindFunctionByName(TEXT("GetVersion")));
+		ASSERT_THAT(IsNotNull(Function));
+		ASSERT_THAT(IsNotNull(Function->ScriptFunction));
+		const auto Key = static_cast<asCScriptFunction*>(Function->ScriptFunction)->GetStableKey();
+		auto* Sdk = static_cast<asCScriptEngine*>(Engine->GetScriptEngine());
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(Engine->GetPackageInstance(), Class));
+		ASSERT_THAT(IsNotNull(Object.Get()));
+		auto* Version = FindFProperty<FIntProperty>(Class, TEXT("Version"));
+		ASSERT_THAT(IsNotNull(Version));
+		Version->SetPropertyValue_InContainer(Object.Get(), 42);
+		ASSERT_THAT(AreEqual(42, ProcessEventGetVersion(Class, Object.Get())));
+		TArray<TSharedRef<FAngelscriptModuleDesc>> ReloadModules;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadPartial.as"), Replacement, ReloadModules, Diagnostic), *Diagnostic));
+		TestRunner->AddExpectedError(TEXT("Performing a Soft Reload during PIE\\. New UPROPERTY\\(\\)s and UFUNCTION\\(\\)s won't show up"), EAutomationExpectedErrorFlags::Contains, 1);
+		const ECompileResult Result = Engine->CompileModules(ECompileType::SoftReloadOnly, ReloadModules, Compiled);
+		ASSERT_THAT(AreEqual(ECompileResult::PartiallyHandled, Result, TEXT("An added reflected method takes the permitted partial-publication path")));
+		ASSERT_THAT(IsTrue(Class == FindDescribedClass(ReloadModules, TEXT("ClassGenUClassReloadPartial"))));
+		ASSERT_THAT(IsTrue(Function == Class->FindFunctionByName(TEXT("GetVersion"))));
+		ASSERT_THAT(IsTrue(Sdk->FindFunction(Key) == Function->ScriptFunction,
+			TEXT("An accepted partial UE swap must retain the same current SDK declaration")));
+		ASSERT_THAT(IsNotNull(Sdk->FindPublishedExecutable(Key)));
+		ASSERT_THAT(IsTrue(Function->ScriptFunction->GetEngine() == Sdk));
+		ASSERT_THAT(IsTrue(Sdk->GetModule(TCHAR_TO_UTF8(*ReloadModules[0]->ModuleName)) == ReloadModules[0]->ScriptModule));
+		ASSERT_THAT(AreEqual(42, Version->GetPropertyValue_InContainer(Object.Get())));
+		ASSERT_THAT(AreEqual(52, ProcessEventGetVersion(Class, Object.Get())));
+		ASSERT_THAT(IsNull(Class->FindFunctionByName(TEXT("AddedDuringPie")), TEXT("Reflection additions remain queued for a full reload")));
+		TSharedPtr<FAngelscriptFunctionDesc> DeferredMethod;
+		for (const auto& ClassDesc : ReloadModules[0]->Classes)
+			if (ClassDesc->ClassName == TEXT("ClassGenUClassReloadPartial"))
+				DeferredMethod = ClassDesc->GetMethod(TEXT("AddedDuringPie"));
+		ASSERT_THAT(IsTrue(DeferredMethod.IsValid(), TEXT("The accepted candidate retains the added reflected method descriptor")));
+		ASSERT_THAT(IsNull(DeferredMethod->Function, TEXT("The new reflected method awaits full class materialization")));
+		TestRunner->AddInfo(TEXT("Partial reload publication: partialResult=1 sameClass=1 sameUFunction=1 sdkDeclarationCurrent=1 executableCurrent=1 moduleLookupCurrent=1 existingValue=42 newCall=52 reflectionAdditionDeferred=1"));
+	}
+
+	TEST_METHOD(PostReloadObserversSeeAcceptedModulesAndNewCalls)
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+		const FString Initial = TEXT(
+			"class ClassGenUClassReloadNotify : UObject {\n"
+			" UPROPERTY() int Version;\n default Version = 1;\n"
+			" UFUNCTION() int GetVersion() { return Version; }\n}\n");
+		const FString Replacement = Initial.Replace(TEXT("return Version;"), TEXT("return Version + 10;"));
+		TArray<TSharedRef<FAngelscriptModuleDesc>> InitialModules, Compiled;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadNotify.as"), Initial, InitialModules, Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, Engine->CompileModules(ECompileType::Initial, InitialModules, Compiled)));
+		UClass* Class = FindDescribedClass(InitialModules, TEXT("ClassGenUClassReloadNotify"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(Engine->GetPackageInstance(), Class));
+		ASSERT_THAT(IsNotNull(Object.Get()));
+		auto* Version = FindFProperty<FIntProperty>(Class, TEXT("Version"));
+		ASSERT_THAT(IsNotNull(Version));
+		Version->SetPropertyValue_InContainer(Object.Get(), 42);
+		TArray<TSharedRef<FAngelscriptModuleDesc>> ReloadModules;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadNotify.as"), Replacement, ReloadModules, Diagnostic), *Diagnostic));
+		int32 Notifications = 0;
+		bool bSoftNotification = false;
+		bool bModuleCurrent = false;
+		bool bClassDescriptorCurrent = false;
+		bool bSdkModuleCurrent = false;
+		int32 CallbackValue = -1;
+		const FDelegateHandle Handle = Engine->GetOnPostReload().AddLambda([&](bool bFullReload)
+		{
+			++Notifications;
+			bSoftNotification = !bFullReload;
+			bModuleCurrent = Engine->GetModuleByModuleName(ReloadModules[0]->ModuleName).Get() == &ReloadModules[0].Get();
+			bClassDescriptorCurrent = Engine->GetClass(TEXT("ClassGenUClassReloadNotify")).Get() == &ReloadModules[0]->Classes[0].Get();
+			bSdkModuleCurrent = Engine->GetScriptEngine()->GetModule(TCHAR_TO_UTF8(*ReloadModules[0]->ModuleName)) == ReloadModules[0]->ScriptModule;
+			CallbackValue = ProcessEventGetVersion(Class, Object.Get());
+		});
+		const ECompileResult Result = Engine->CompileModules(ECompileType::SoftReloadOnly, ReloadModules, Compiled);
+		Engine->GetOnPostReload().Remove(Handle);
+		ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, Result));
+		ASSERT_THAT(AreEqual(1, Notifications));
+		ASSERT_THAT(IsTrue(bSoftNotification));
+		ASSERT_THAT(IsTrue(bModuleCurrent, TEXT("Post-reload observers must see the accepted module descriptor")));
+		ASSERT_THAT(IsTrue(bClassDescriptorCurrent, TEXT("Post-reload observers must see the accepted class descriptor")));
+		ASSERT_THAT(IsTrue(bSdkModuleCurrent, TEXT("Post-reload observers must see the accepted SDK module name")));
+		ASSERT_THAT(AreEqual(52, CallbackValue));
+		ASSERT_THAT(AreEqual(42, Version->GetPropertyValue_InContainer(Object.Get())));
+		TestRunner->AddInfo(TEXT("Reload publication observer: notifications=1 soft=1 moduleCurrent=1 classDescriptorCurrent=1 sdkModuleCurrent=1 callbackValue=52 preservedValue=42"));
+	}
+
+	TEST_METHOD(ExistingObjectSnapshotsRetainNativeReferencesDuringCandidateGc)
+	{
+		FString Diagnostic;
+		FAngelscriptRuntimeTestOwner Engine = MakeHostEngine(Diagnostic);
+		ASSERT_THAT(IsNotNull(Engine.Get(), *Diagnostic));
+		FAngelscriptEngineScope Scope(*Engine);
+		const FString Initial = TEXT(
+			"int Zero = 0;\n"
+			"class ClassGenUClassReloadGc : UObject {\n"
+			" UPROPERTY() int Version = 1;\n"
+			" UPROPERTY() UObject Reference;\n"
+			" UFUNCTION() int GetVersion() { return Version; }\n}\n");
+		TArray<TSharedRef<FAngelscriptModuleDesc>> InitialModules, Compiled;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadGc.as"), Initial, InitialModules, Diagnostic), *Diagnostic));
+		ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, Engine->CompileModules(ECompileType::Initial, InitialModules, Compiled)));
+		UClass* Class = FindDescribedClass(InitialModules, TEXT("ClassGenUClassReloadGc"));
+		ASSERT_THAT(IsNotNull(Class));
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(Engine->GetPackageInstance(), Class));
+		TStrongObjectPtr<UScriptStruct> Referent(NewObject<UScriptStruct>(GetTransientPackage()));
+		TWeakObjectPtr<UScriptStruct> WeakReferent(Referent.Get());
+		auto* Version = FindFProperty<FIntProperty>(Class, TEXT("Version"));
+		auto* Reference = FindFProperty<FObjectPropertyBase>(Class, TEXT("Reference"));
+		ASSERT_THAT(IsNotNull(Version));
+		ASSERT_THAT(IsNotNull(Reference));
+		Version->SetPropertyValue_InContainer(Object.Get(), 42);
+		Reference->SetObjectPropertyValue_InContainer(Object.Get(), Referent.Get());
+		TArray<TSharedRef<FAngelscriptModuleDesc>> ReloadModules;
+		ASSERT_THAT(IsTrue(WriteAndPreprocess(TEXT("ClassGenUClassReloadGc.as"), Initial + TEXT("int Broken = 100 / Zero;\n"), ReloadModules, Diagnostic), *Diagnostic));
+		int32 GcCalls = 0;
+		bool bSnapshotKeptReference = false;
+		const FDelegateHandle Handle = Engine->GetPreGenerateClasses().AddLambda([&](const auto&)
+		{
+			Version->SetPropertyValue_InContainer(Object.Get(), 99);
+			Reference->SetObjectPropertyValue_InContainer(Object.Get(), nullptr);
+			Referent.Reset();
+			CollectGarbage(RF_NoFlags);
+			++GcCalls;
+			bSnapshotKeptReference = WeakReferent.IsValid();
+		});
+		const ECompileResult Result = Engine->CompileModules(ECompileType::SoftReloadOnly, ReloadModules, Compiled);
+		Engine->GetPreGenerateClasses().Remove(Handle);
+		ASSERT_THAT(AreEqual(ECompileResult::Error, Result));
+		ASSERT_THAT(AreEqual(1, GcCalls));
+		ASSERT_THAT(IsTrue(bSnapshotKeptReference, TEXT("The snapshot must retain a native referent after the live field is cleared")));
+		ASSERT_THAT(AreEqual(42, Version->GetPropertyValue_InContainer(Object.Get())));
+		ASSERT_THAT(IsTrue(Reference->GetObjectPropertyValue_InContainer(Object.Get()) == WeakReferent.Get()));
+		ASSERT_THAT(AreEqual(42, ProcessEventGetVersion(Class, Object.Get())));
+		CollectGarbage(RF_NoFlags);
+		ASSERT_THAT(IsTrue(WeakReferent.IsValid()));
+		TestRunner->AddInfo(TEXT("Reload snapshot GC: liveReferenceCleared=1 externalNativeReferent=1 candidateGcCalls=1 snapshotRetainedReference=1 restoredValue=42 restoredReference=1 oldCall=42 postRollbackGc=1"));
+	}
+
 };
 
 #endif

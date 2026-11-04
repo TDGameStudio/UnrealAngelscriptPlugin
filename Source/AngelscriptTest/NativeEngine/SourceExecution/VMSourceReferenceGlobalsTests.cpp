@@ -271,5 +271,37 @@ TEST_CLASS_WITH_FLAGS(VMSourceReferenceGlobals, "Angelscript.UnitTest.NativeEngi
         ASSERT_THAT(IsFalse(Lifetime.expired()));
         Fixture.Snapshot->Release(); Fixture.Snapshot = nullptr; ASSERT_THAT(IsTrue(Lifetime.expired()));
     }
+
+    TEST_METHOD(ReplacementRollbackRestoresReferenceAndPrimitiveStateAfterCandidateDestruction)
+    {
+        FReferenceGlobalFixture Fixture;
+        const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        ASSERT_THAT(AreEqual(FString(), Fixture.Call("Set")));
+        const auto Key = Fixture.Root->GetStableKey();
+        void* Cell = Fixture.Engine.Ptr->FindBoundGlobalStorage(Key);
+        void* Original = *static_cast<void**>(Cell);
+        ASSERT_THAT(IsNotNull(Original));
+        FString Diagnostic;
+        ASSERT_THAT(IsTrue(Fixture.Engine.Ptr->BeginDefinitionReplacement(Diagnostic), *Diagnostic));
+        ASSERT_THAT(AreEqual(FString(), Fixture.Call("Clear")));
+        ASSERT_THAT(AreEqual(0, *Fixture.CountStorage, TEXT("The saved handle retains the previous object")));
+        ASSERT_THAT(AreEqual(FString(), Fixture.Call("Set")));
+        ASSERT_THAT(IsTrue(Original != *static_cast<void**>(Cell)));
+        ASSERT_THAT(IsTrue(Fixture.Engine.Ptr->RollbackDefinitionReplacement(&Diagnostic), *Diagnostic));
+        ASSERT_THAT(IsTrue(Cell == Fixture.Engine.Ptr->FindBoundGlobalStorage(Key)));
+        ASSERT_THAT(IsTrue(Original == *static_cast<void**>(Cell)));
+        ASSERT_THAT(AreEqual(73, Fixture.Read()));
+        ASSERT_THAT(AreEqual(0, *Fixture.CountStorage, TEXT("Candidate destructors run before primitive state is restored")));
+        ASSERT_THAT(AreEqual(FString(), Fixture.Call("Clear")));
+        Fixture.Collect();
+        ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+        asUINT Remaining = MAX_uint32;
+        Fixture.Engine.Ptr->GetGCStatistics(&Remaining, nullptr, nullptr, nullptr, nullptr);
+        ASSERT_THAT(AreEqual(asUINT(0), Remaining));
+        Fixture.Shutdown();
+        ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+        TestRunner->AddInfo(TEXT("SDK replacement reference backup: originalObject=1 candidateReleased=1 primitiveStateRestoredAfterCleanup=1 gcRemaining=0"));
+    }
+
 };
 #endif

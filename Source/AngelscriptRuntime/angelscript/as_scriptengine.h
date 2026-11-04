@@ -62,6 +62,7 @@ class asCByteCodeImage;
 class asCExecutableSnapshot;
 class asCExecutableFunction;
 struct asSScriptGlobalValue;
+struct asSDefinitionReplacement;
 
 enum class asEByteCodeLinkStatus : asBYTE
 {
@@ -340,6 +341,10 @@ public:
 	void RetireExternalDefinitions();
 	void UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> Sets);
 	void RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets);
+	// Caller must be at a quiescent SDK safe point; a failed build restores all publication state.
+	bool BeginDefinitionReplacement(FString& OutDiagnostic);
+	void CommitDefinitionReplacement();
+	bool RollbackDefinitionReplacement(FString* OutDiagnostic = nullptr);
 	bool AcquireVmObjectLease();
 	void ReleaseVmObjectLease();
 	bool BeginVmOperation(bool Cleanup = false);
@@ -730,6 +735,8 @@ private:
 	asUINT vmObjectLeases = 0;
 	asUINT vmOperations = 0;
 	bool vmDrainActive = false;
+	friend struct asSDefinitionReplacement;
+	std::shared_ptr<asSDefinitionReplacement> definitionReplacement;
 	TArray<asCDefinitionGraphLease> definitionSets;
 	TArray<asCDefinitionGraphLease> admittedHostGraphs;
 	TUniquePtr<asCDefinitions> liveDefinitions;

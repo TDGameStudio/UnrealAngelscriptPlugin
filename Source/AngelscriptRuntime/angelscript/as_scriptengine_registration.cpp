@@ -59,6 +59,305 @@ namespace
 	}
 }
 
+
+// A replacement keeps the receiving SDK's published generation alive until its
+// caller accepts the candidate. Begin/commit/rollback require a quiescent VM.
+struct asSDefinitionReplacement
+{
+	asCScriptEngine& Engine;
+	decltype(asCScriptEngine::typesByKey) TypesByKey;
+	decltype(asCScriptEngine::typesByName) TypesByName;
+	decltype(asCScriptEngine::typesById) TypesById;
+	decltype(asCScriptEngine::functionsByKey) FunctionsByKey;
+	decltype(asCScriptEngine::functionsById) FunctionsById;
+	decltype(asCScriptEngine::globalsByKey) GlobalsByKey;
+	decltype(asCScriptEngine::globalsByName) GlobalsByName;
+	decltype(asCScriptEngine::globalBindings) Bindings;
+	decltype(asCScriptEngine::scriptGlobalStorage) Storage;
+	decltype(asCScriptEngine::scriptGlobalValues) Values;
+	decltype(asCScriptEngine::scriptGlobalValueKeys) ValueKeys;
+	decltype(asCScriptEngine::scriptGlobalStorageLifetimes) Lifetimes;
+	decltype(asCScriptEngine::constructedScriptGlobals) Constructed;
+	decltype(asCScriptEngine::initializedScriptGlobals) Initialized;
+	decltype(asCScriptEngine::initializingScriptGlobals) Initializing;
+	decltype(asCScriptEngine::failedScriptGlobalInitializers) Failed;
+	decltype(asCScriptEngine::publishedExecutables) Executables;
+	decltype(asCScriptEngine::nativeInterfaces) Interfaces;
+	TArray<asCDefinitionGraphLease> Sets, HostGraphs;
+	TArray<asCExecutableSnapshot*> Snapshots;
+	TArray<asCDefinitions*> DeferredRetirement;
+	TArray<TPair<asCModule*, FString>> ModuleNames;
+	int NextType = 0, NextFunction = 0;
+	struct FBackup
+	{
+		asCDataType Type;
+		void* Destination = nullptr;
+		std::shared_ptr<void> Copy;
+	};
+	TArray<FBackup> Backups;
+
+	explicit asSDefinitionReplacement(asCScriptEngine& InEngine) : Engine(InEngine)
+	{
+		std::lock_guard<std::mutex> Registry(Engine.registrationMutex);
+		std::lock_guard<std::mutex> Publication(Engine.executablePublicationMutex);
+		TypesByKey = Engine.typesByKey; TypesByName = Engine.typesByName; TypesById = Engine.typesById;
+		FunctionsByKey = Engine.functionsByKey; FunctionsById = Engine.functionsById;
+		GlobalsByKey = Engine.globalsByKey; GlobalsByName = Engine.globalsByName; Bindings = Engine.globalBindings;
+		Storage = Engine.scriptGlobalStorage; Values = Engine.scriptGlobalValues; ValueKeys = Engine.scriptGlobalValueKeys;
+		Lifetimes = Engine.scriptGlobalStorageLifetimes; Constructed = Engine.constructedScriptGlobals;
+		Initialized = Engine.initializedScriptGlobals; Initializing = Engine.initializingScriptGlobals;
+		Failed = Engine.failedScriptGlobalInitializers;
+		Executables = Engine.publishedExecutables; Interfaces = Engine.nativeInterfaces;
+		Sets = Engine.definitionSets; HostGraphs = Engine.admittedHostGraphs;
+		Snapshots = Engine.publishedSnapshotLeases;
+		for (auto* Snapshot : Snapshots) Snapshot->AddRef();
+		NextType = Engine.nextTypeId; NextFunction = Engine.nextFunctionId;
+		for (asUINT Index = 0; Index < Engine.scriptModules.GetLength(); ++Index)
+			if (auto* Module = Engine.scriptModules[Index])
+				ModuleNames.Emplace(Module, UTF8_TO_TCHAR(Module->GetName()));
+	}
+	~asSDefinitionReplacement()
+	{
+		Backups.Empty();
+		for (auto* Snapshot : Snapshots) Snapshot->Release();
+	}
+	bool Owns(const asCDefinitions* Set) const
+	{
+		for (const auto& Lease : Sets) if (Lease.Get() == Set) return true;
+		return false;
+	}
+	bool HasModule(const asCModule* Module) const
+	{
+		for (const auto& Entry : ModuleNames) if (Entry.Key == Module) return true;
+		return false;
+	}
+	bool KeepsStorage(asSStableKey Key) const
+	{
+		const auto* Previous = Storage.Find(Key);
+		const auto* Current = Engine.scriptGlobalStorage.Find(Key);
+		return Previous && Current && Previous->get() == Current->get();
+	}
+	static bool Compatible(const asCDataType& A, const asCDataType& B)
+	{
+		if (A.IsPrimitive() || B.IsPrimitive())
+			return A.IsPrimitive() && B.IsPrimitive() && A.GetTokenType() == B.GetTokenType();
+		const auto* AT = CastToObjectType(A.GetTypeInfo());
+		const auto* BT = CastToObjectType(B.GetTypeInfo());
+		return AT && BT && AT->GetStableKey() == BT->GetStableKey()
+			&& AT->size == BT->size && AT->alignment == BT->alignment
+			&& A.IsObjectHandle() == B.IsObjectHandle() && ((AT->flags & asOBJ_REF) == (BT->flags & asOBJ_REF));
+	}
+	bool CaptureValues(FString& Error)
+	{
+		for (const auto& Pair : Storage)
+		{
+			const auto* Global = GlobalsByKey.FindRef(Pair.Key);
+			if (!Global || Global->IsNativeDeclaration() || Global->type.IsReadOnly()) continue;
+			auto Value = Values.FindRef(Pair.Key);
+			if (Value && !Value->Reference && !Value->Constructed) continue;
+			FBackup Backup;
+			Backup.Type = Global->type; Backup.Destination = Pair.Value.get();
+			if (Backup.Type.IsPrimitive())
+			{
+				auto Copy = std::make_shared<asQWORD>(0);
+				FMemory::Memcpy(Copy.get(), Backup.Destination, Backup.Type.GetSizeOfVariableBytes());
+				Backup.Copy = MoveTemp(Copy);
+			}
+			else if (Value && Value->Reference)
+			{
+				void* Object = *static_cast<void**>(Backup.Destination);
+				auto* Type = Value->Type;
+				if (Object) Engine.AddRefScriptObject(Object, Type);
+				Backup.Copy = std::shared_ptr<void>(new void*(Object), [Owner = &Engine, Type](void* Copy)
+				{
+					void* Saved = *static_cast<void**>(Copy);
+					if (Saved) Owner->ReleaseScriptObject(Saved, Type);
+					delete static_cast<void**>(Copy);
+				});
+			}
+			else
+			{
+				auto* Type = Backup.Type.GetTypeInfo();
+				void* Copy = Engine.CreateScriptObjectCopy(Backup.Destination, Type);
+				if (!Copy)
+				{
+					Error = TEXT("Could not retain native global for replacement: ") + FString(UTF8_TO_TCHAR(Global->name.AddressOf()));
+					return false;
+				}
+				Backup.Copy = std::shared_ptr<void>(Copy, [Owner = &Engine, Type](void* Saved) { Owner->ReleaseScriptObject(Saved, Type); });
+			}
+			std::lock_guard<std::mutex> Registry(Engine.registrationMutex);
+			Backups.Add(MoveTemp(Backup));
+		}
+		return true;
+	}
+	bool RestoreObjects(FString* Error)
+	{
+		bool Restored = true;
+		for (const auto& Backup : Backups)
+		{
+			if (Backup.Type.IsPrimitive()) continue;
+			if (Backup.Type.GetTypeInfo()->GetFlags() & asOBJ_REF)
+			{
+				void*& Current = *static_cast<void**>(Backup.Destination);
+				void* Saved = *static_cast<void**>(Backup.Copy.get());
+				if (Saved) Engine.AddRefScriptObject(Saved, Backup.Type.GetTypeInfo());
+				if (Current) Engine.ReleaseScriptObject(Current, Backup.Type.GetTypeInfo());
+				Current = Saved;
+			}
+			else if (Engine.AssignScriptObject(Backup.Destination, Backup.Copy.get(), Backup.Type.GetTypeInfo()) < 0)
+			{
+				Restored = false;
+				if (Error) *Error = TEXT("Could not restore a retained native global value.");
+			}
+		}
+		return Restored;
+	}
+	void ReleaseBackups()
+	{
+		TArray<FBackup> Released;
+		{
+			std::lock_guard<std::mutex> Registry(Engine.registrationMutex);
+			Released = MoveTemp(Backups);
+		}
+		// Native destructors and reference releases can re-enter the registry.
+		Released.Empty();
+	}
+	void ReleaseBackupsAndRestorePrimitives()
+	{
+		TArray<FBackup> Primitives;
+		{
+			std::lock_guard<std::mutex> Registry(Engine.registrationMutex);
+			for (const auto& Backup : Backups) if (Backup.Type.IsPrimitive()) Primitives.Add(Backup);
+		}
+		// Backup destructors can write script scalars too. Restore scalar bytes
+		// only after all candidate and backup cleanup has completed.
+		ReleaseBackups();
+		for (const auto& Backup : Primitives)
+			FMemory::Memcpy(Backup.Destination, Backup.Copy.get(), Backup.Type.GetSizeOfVariableBytes());
+	}
+	void DestroyRemovedValues()
+	{
+		for (const auto& Pair : Values)
+		{
+			auto Value = Pair.Value;
+			if (Engine.scriptGlobalValues.FindRef(Pair.Key) == Value || !Value->Reference) continue;
+			void*& Object = *static_cast<void**>(Value->Storage);
+			void* Released = Object; Object = nullptr; Value->Retired = true;
+			if (Released) Engine.ReleaseScriptObject(Released, Value->Type);
+		}
+		for (int32 Index = Constructed.Num() - 1; Index >= 0; --Index)
+		{
+			const auto Key = Constructed[Index];
+			auto Value = Values.FindRef(Key);
+			if (!Value || Engine.scriptGlobalValues.FindRef(Key) == Value || !Value->Constructed) continue;
+			Value->Constructed = false;
+			for (asUINT BehaviourIndex = 0; BehaviourIndex < Value->Type->metadataBehaviours.GetLength(); ++BehaviourIndex)
+			{
+				const auto& Behaviour = Value->Type->metadataBehaviours[BehaviourIndex];
+				if (Behaviour.kind != asBEHAVE_DESTRUCT || !Behaviour.function) continue;
+				auto* Context = static_cast<asCContext*>(Engine.CreateContext());
+				if (!Context) continue;
+				if (Context->Prepare(Behaviour.function) >= 0 && Context->SetObject(Value->Storage) >= 0) Context->Execute();
+				Context->Release();
+			}
+		}
+	}
+};
+
+bool asCScriptEngine::BeginDefinitionReplacement(FString& OutDiagnostic)
+{
+	std::lock_guard<std::recursive_mutex> Lock(globalInitializationMutex);
+	OutDiagnostic.Reset();
+	if (definitionReplacement || shuttingDown || vmRetirementRequested)
+	{
+		OutDiagnostic = TEXT("SDK replacement is busy or retiring.");
+		return false;
+	}
+	auto State = std::make_shared<asSDefinitionReplacement>(*this);
+	{
+		std::lock_guard<std::mutex> Registry(registrationMutex);
+		definitionReplacement = State;
+	}
+	if (State->CaptureValues(OutDiagnostic)) return true;
+	State->ReleaseBackups();
+	std::lock_guard<std::mutex> Registry(registrationMutex);
+	definitionReplacement.reset();
+	return false;
+}
+
+void asCScriptEngine::CommitDefinitionReplacement()
+{
+	std::lock_guard<std::recursive_mutex> Lock(globalInitializationMutex);
+	auto State = definitionReplacement;
+	if (!State) return;
+	State->ReleaseBackups();
+	State->DestroyRemovedValues();
+	{
+		std::lock_guard<std::mutex> Registry(registrationMutex);
+		for (auto& Pair : scriptGlobalValues)
+			if (auto* Global = globalsByKey.FindRef(Pair.Key)) Pair.Value->Type = CastToObjectType(Global->type.GetTypeInfo());
+		definitionReplacement.reset();
+	}
+	if (!State->DeferredRetirement.IsEmpty()) RetireDefinitionSets(State->DeferredRetirement);
+}
+
+bool asCScriptEngine::RollbackDefinitionReplacement(FString* OutDiagnostic)
+{
+	std::lock_guard<std::recursive_mutex> Lock(globalInitializationMutex);
+	if (OutDiagnostic) OutDiagnostic->Reset();
+	auto State = definitionReplacement;
+	if (!State) return true;
+	TArray<asCDefinitions*> Added;
+	for (const auto& Set : definitionSets) if (!State->Owns(Set.Get())) Added.Add(Set.Get());
+	// Restore owned references first so candidate-only objects lose their roots.
+	// Keep candidate metadata/code callable until their destructors have run.
+	bool Restored = State->RestoreObjects(OutDiagnostic);
+	TSet<asSStableKey> CandidateGlobals;
+	{
+		std::lock_guard<std::mutex> Registry(registrationMutex);
+		for (auto* Set : Added)
+			for (const auto* Global : Set->GetGlobals())
+				if (globalsByKey.FindRef(Global->GetStableKey()) == Global && !State->KeepsStorage(Global->GetStableKey()))
+					CandidateGlobals.Add(Global->GetStableKey());
+	}
+	ReleaseScriptGlobalReferences(&CandidateGlobals);
+	DestroyScriptGlobalValues(&CandidateGlobals);
+	GarbageCollect(asGC_FULL_CYCLE);
+	if (!Added.IsEmpty()) RetireDefinitionSets(Added);
+	for (asUINT Index = 0; Index < scriptModules.GetLength(); ++Index)
+		if (auto* Module = scriptModules[Index]; Module && !State->HasModule(Module)) Module->Discard();
+	TArray<asCExecutableSnapshot*> Removed;
+	{
+		std::lock_guard<std::mutex> Registry(registrationMutex);
+		std::lock_guard<std::mutex> Publication(executablePublicationMutex);
+		for (auto* Snapshot : publishedSnapshotLeases)
+			if (!State->Snapshots.Contains(Snapshot)) { Snapshot->Engine.store(nullptr); Removed.Add(Snapshot); }
+		typesByKey = State->TypesByKey; typesByName = State->TypesByName; typesById = State->TypesById;
+		functionsByKey = State->FunctionsByKey; functionsById = State->FunctionsById;
+		globalsByKey = State->GlobalsByKey; globalsByName = State->GlobalsByName;
+		globalBindings = State->Bindings; scriptGlobalStorage = State->Storage; scriptGlobalValues = State->Values;
+		scriptGlobalValueKeys = State->ValueKeys; scriptGlobalStorageLifetimes = State->Lifetimes;
+		constructedScriptGlobals = State->Constructed; initializedScriptGlobals = State->Initialized;
+		initializingScriptGlobals = State->Initializing; failedScriptGlobalInitializers = State->Failed;
+		publishedExecutables = State->Executables; nativeInterfaces = State->Interfaces;
+		definitionSets = State->Sets; admittedHostGraphs = State->HostGraphs;
+		publishedSnapshotLeases = State->Snapshots; nextTypeId = State->NextType; nextFunctionId = State->NextFunction;
+	}
+	for (auto* Snapshot : Removed) Snapshot->Release();
+	for (const auto& Entry : State->ModuleNames)
+		for (asUINT Index = 0; Index < scriptModules.GetLength(); ++Index)
+			if (scriptModules[Index] == Entry.Key) { Entry.Key->SetName(TCHAR_TO_UTF8(*Entry.Value)); break; }
+	// A destructor may have written an already-restored native value. Restore
+	// owned values again, then release backups before the final scalar copy.
+	Restored = State->RestoreObjects(OutDiagnostic) && Restored;
+	State->ReleaseBackupsAndRestorePrimitives();
+	std::lock_guard<std::mutex> Registry(registrationMutex);
+	definitionReplacement.reset();
+	return Restored;
+}
+
+
 int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
 {
  std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
@@ -73,6 +372,8 @@ int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
   {
    asCScriptFunction* Initializer = Set->GetGlobalInitializer(*Global);
    const asSStableKey Key = Global->GetStableKey();
+   // Withdrawn generations retain metadata leases but do not own current cells.
+   if (FindGlobalProperty(Key) != Global) continue;
    std::shared_ptr<asSScriptGlobalValue> Value;
    { std::lock_guard<std::mutex> Lock(registrationMutex); Value = scriptGlobalValues.FindRef(Key); }
    if ((!Initializer && !Value) || initializedScriptGlobals.Contains(Key)) continue;
@@ -193,6 +494,16 @@ void asCScriptEngine::VisitScriptGlobalStorage(TFunctionRef<void(const asCDataTy
    if (Info) Info->AddRef();
    Values.Add({Global->type, std::shared_ptr<void>(Value, Value->Storage),
     std::shared_ptr<asCTypeInfo>(Info, [](asCTypeInfo* Type) { if (Type) Type->Release(); })});
+  }
+  if (definitionReplacement)
+  {
+   for (const auto& Backup : definitionReplacement->Backups)
+   {
+    asCTypeInfo* Info = Backup.Type.GetTypeInfo();
+    if (Info) Info->AddRef();
+    Values.Add({Backup.Type, Backup.Copy,
+     std::shared_ptr<asCTypeInfo>(Info, [](asCTypeInfo* Type) { if (Type) Type->Release(); })});
+   }
   }
  }
  for (const auto& Value : Values) Visitor(Value.Type, Value.Storage.get());
@@ -459,6 +770,7 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	auto GlobalBindings = globalBindings;
 	TMap<asSStableKey, std::shared_ptr<void>> NewScriptStorage;
 	TMap<asSStableKey, std::shared_ptr<asSScriptGlobalValue>> NewScriptValues;
+	TSet<asSStableKey> ReusedInitialized;
 	asUINT UnpublishedTypes = 0;
 	asUINT UnpublishedFunctions = 0;
 	for (asCDefinitions* Item : Closure)
@@ -558,7 +870,14 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 				&& !Global->type.IsReadOnly() && !Global->type.IsHandleToConst())
 			{
 				std::shared_ptr<void> Storage;
-				if (Global->type.IsPrimitive())
+				const auto* Previous=definitionReplacement?definitionReplacement->GlobalsByKey.FindRef(Key):nullptr;
+				if(Previous&&asSDefinitionReplacement::Compatible(Previous->type,Global->type)&&definitionReplacement->Storage.Contains(Key))
+				{
+					Storage=definitionReplacement->Storage.FindRef(Key);
+					if(auto Value=definitionReplacement->Values.FindRef(Key))NewScriptValues.Add(Key,Value);
+					if(definitionReplacement->Initialized.Contains(Key))ReusedInitialized.Add(Key);
+				}
+				else if (Global->type.IsPrimitive())
 				{
 					if (Global->type.GetSizeOfVariableBytes() > 8) return asERegistrationResult::InvalidLayout;
 					Storage = std::make_shared<asQWORD>(0);
@@ -610,11 +929,13 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	functionsByKey = MoveTemp(FunctionsByKey); functionsById = MoveTemp(FunctionsById);
 	globalsByKey = MoveTemp(GlobalsByKey); globalsByName = MoveTemp(GlobalsByName);
 	globalBindings = MoveTemp(GlobalBindings);
+	initializedScriptGlobals.Append(ReusedInitialized);
 	for (auto& Pair : NewScriptStorage) scriptGlobalStorage.Add(Pair.Key, MoveTemp(Pair.Value));
 	for (auto& Pair : NewScriptValues)
 	{
 		scriptGlobalValueKeys.Add(Pair.Value->Storage, Pair.Key);
 		if (Pair.Value->Reference) scriptGlobalStorageLifetimes.Add(Pair.Value->Storage, Pair.Value);
+		if(Pair.Value->Constructed)constructedScriptGlobals.AddUnique(Pair.Key);
 		scriptGlobalValues.Add(Pair.Key, MoveTemp(Pair.Value));
 	}
 	nextTypeId = NextType; nextFunctionId = NextFunction;
@@ -638,10 +959,18 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 		std::lock_guard<std::mutex> Lock(registrationMutex);
 		for (const auto& Owned : definitionSets)
 			if (Sets.Contains(Owned.Get()))
-				for (const asCGlobalProperty* Global : Owned->GetGlobals()) RetiringGlobals.Add(Global->GetStableKey());
+				for (const asCGlobalProperty* Global : Owned->GetGlobals())
+					if (globalsByKey.FindRef(Global->GetStableKey()) == Global) RetiringGlobals.Add(Global->GetStableKey());
 	}
-	ReleaseScriptGlobalReferences(&RetiringGlobals);
-	DestroyScriptGlobalValues(&RetiringGlobals);
+	TSet<asSStableKey> DestroyingGlobals=RetiringGlobals;
+	{
+		std::lock_guard<std::mutex> Registry(registrationMutex);
+		if (definitionReplacement)
+			for (const auto& Key : RetiringGlobals)
+				if (definitionReplacement->KeepsStorage(Key)) DestroyingGlobals.Remove(Key);
+	}
+	ReleaseScriptGlobalReferences(&DestroyingGlobals);
+	DestroyScriptGlobalValues(&DestroyingGlobals);
 	TArray<asSStableKey> ExecutableKeys;
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);
@@ -662,9 +991,12 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				{
 					continue;
 				}
-				typesByKey.Remove(Type->GetStableKey());
-				typesByName.Remove(MetadataTypeName(*Type));
-				if (const int* Id = Set->BoundTypeIds.Find(Type))
+				// Stable identities are reused by replacement generations. Only the
+				// exact declaration being withdrawn owns the current lookup entry.
+				if (typesByKey.FindRef(Type->GetStableKey()) == Type) typesByKey.Remove(Type->GetStableKey());
+				const FString Name = MetadataTypeName(*Type);
+				if (typesByName.FindRef(Name) == Type) typesByName.Remove(Name);
+				if (const int* Id = Set->BoundTypeIds.Find(Type); Id && typesById.FindRef(*Id) == Type)
 				{
 					typesById.Remove(*Id);
 				}
@@ -675,15 +1007,15 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				{
 					continue;
 				}
-				if (!Function->IsMetadataCallableSignature())
+				if (!Function->IsMetadataCallableSignature() && functionsByKey.FindRef(Function->GetStableKey()) == Function)
 				{
 					functionsByKey.Remove(Function->GetStableKey());
+					ExecutableKeys.Add(Function->GetStableKey());
 				}
-				if (const int* Id = Set->BoundFunctionIds.Find(Function))
+				if (const int* Id = Set->BoundFunctionIds.Find(Function); Id && functionsById.FindRef(*Id) == Function)
 				{
 					functionsById.Remove(*Id);
 				}
-				ExecutableKeys.Add(Function->GetStableKey());
 			}
 			for (asCGlobalProperty* Global : Set->Globals)
 			{
@@ -691,11 +1023,13 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				{
 					continue;
 				}
+				if (globalsByKey.FindRef(Global->GetStableKey()) != Global) continue;
 				globalsByKey.Remove(Global->GetStableKey());
 				initializedScriptGlobals.Remove(Global->GetStableKey());
 				initializingScriptGlobals.Remove(Global->GetStableKey());
 				failedScriptGlobalInitializers.Remove(Global->GetStableKey());
 				if (auto Value = scriptGlobalValues.FindRef(Global->GetStableKey())) scriptGlobalValueKeys.Remove(Value->Storage);
+				constructedScriptGlobals.Remove(Global->GetStableKey());
 				scriptGlobalValues.Remove(Global->GetStableKey());
 				if (scriptGlobalStorage.Remove(Global->GetStableKey()) > 0) globalBindings.Remove(Global->GetStableKey());
 				if (Global->nameSpace)
@@ -717,6 +1051,18 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets)
 {
 	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
+	if (definitionReplacement)
+	{
+		TArray<asCDefinitions*> Immediate;
+		for (auto* Set : Sets)
+			if (definitionReplacement->Owns(Set)) definitionReplacement->DeferredRetirement.AddUnique(Set);
+			else Immediate.Add(Set);
+		if (Immediate.Num() != Sets.Num())
+		{
+			if (!Immediate.IsEmpty()) RetireDefinitionSets(Immediate);
+			return;
+		}
+	}
 	if (!BeginVmOperation(true)) return;
 	ON_SCOPE_EXIT { EndVmOperation(); };
 	UnpublishDefinitionSets(Sets);
@@ -794,6 +1140,7 @@ void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets
 
 void asCScriptEngine::RetireExternalDefinitions()
 {
+	if(definitionReplacement)RollbackDefinitionReplacement();
 	std::lock_guard<std::recursive_mutex> InitializationLock(globalInitializationMutex);
 	{
 		std::lock_guard<std::mutex> EngineLock(registrationMutex);

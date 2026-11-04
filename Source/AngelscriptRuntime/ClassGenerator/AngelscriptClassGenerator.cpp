@@ -95,7 +95,6 @@ void FAngelscriptClassGenerator::AddModule(TSharedRef<FAngelscriptModuleDesc> Mo
 	ModuleIndexByNewScriptModule.Add(Module->ScriptModule, Data.ModuleIndex);
 }
 
-
 TSharedPtr<FAngelscriptClassDesc> FAngelscriptClassGenerator::EnsureClassAnalyzed(const FString& ClassName)
 {
 	FDataRef* Ref = DataRefByName.Find(ClassName);
@@ -148,12 +147,12 @@ void FAngelscriptClassGenerator::PerformFullReload()
 	PerformReload(true);
 }
 
-void FAngelscriptClassGenerator::PerformSoftReload()
+void FAngelscriptClassGenerator::PerformSoftReload(TFunction<void()> PublishModules)
 {
-	PerformReload(false);
+	PerformReload(false, MoveTemp(PublishModules));
 }
 
-void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
+void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void()> PublishModules)
 {
 	AS_PERF_SCOPE_CLASS_GENERATOR_RELOAD();
 
@@ -265,21 +264,6 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
 		// Update progress indicator
 		SlowTask.EnterProgressFrame(0.1f);
 
-		// Do preparatory work for soft reloads to happen after the full reloads are done
-		for (auto& ModuleData : Modules)
-		{
-			for (auto& ClassData : ModuleData.Classes)
-			{
-				if (!ClassData.NewClass->bIsStruct)
-				{
-					if (!ShouldFullReload(ClassData))
-					{
-						PrepareSoftReload(ModuleData, ClassData);
-					}
-				}
-			}
-		}
-
 		// Reload all full reload classes, now that we have all structs
 		for (auto& ModuleData : Modules)
 		{
@@ -295,7 +279,39 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
 			}
 		}
 
-		// Soft reloads need to happen after all the other reloads and prepare reloads are done
+		// All reflected types and native class-value cells are linked before
+		// globals execute; class default expressions must see initialized storage.
+		FString GlobalInitializationError;
+		if (!FAngelscriptEngine::Get().PrepareRuntimeGlobalReferences(GlobalInitializationError)
+			|| FAngelscriptEngine::Get().Engine->InitializeScriptGlobals(GlobalInitializationError) < 0)
+		{
+			for (auto& ModuleData : Modules)
+			{
+				// Soft linking only changes a reused struct's SDK adapter. Restore it
+				// when globals reject the candidate before live class reconstruction.
+				for (auto& ClassData : ModuleData.Classes)
+				{
+					if (ClassData.NewClass->bIsStruct && ClassData.OldClass.IsValid()
+						&& !ShouldFullReload(ClassData))
+					{
+						if (auto* Struct = Cast<UASStruct>(ClassData.OldClass->Struct))
+						{
+							Struct->ScriptType = ClassData.OldClass->ScriptType;
+							Struct->UpdateScriptType();
+						}
+					}
+				}
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, GlobalInitializationError);
+			}
+			return;
+		}
+
+		// Globals have accepted the candidate. Publish descriptors before live
+		// reconstruction and notifications, so observers query this generation.
+		if (PublishModules) PublishModules();
+
+		// Initialize globals before reconstructing live objects or running their defaults.
 		for (auto& ModuleData : Modules)
 		{
 			for (auto& ClassData : ModuleData.Classes)
@@ -310,22 +326,11 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload)
 			}
 		}
 
+		for (const auto& ModuleData : Modules)
+			if (ModuleData.NewModule->bCompileError) return;
+
 		// Update progress indicator
 		SlowTask.EnterProgressFrame(0.1f);
-
-		// All reflected types and native class-value cells are linked before
-		// globals execute; class default expressions must see initialized storage.
-		FString GlobalInitializationError;
-		if (!FAngelscriptEngine::Get().PrepareRuntimeGlobalReferences(GlobalInitializationError)
-			|| FAngelscriptEngine::Get().Engine->InitializeScriptGlobals(GlobalInitializationError) < 0)
-		{
-			for (auto& ModuleData : Modules)
-			{
-				ModuleData.NewModule->bCompileError = true;
-				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, GlobalInitializationError);
-			}
-			return;
-		}
 
 		// Finalize all classes after reload
 		for (auto& ModuleData : Modules)

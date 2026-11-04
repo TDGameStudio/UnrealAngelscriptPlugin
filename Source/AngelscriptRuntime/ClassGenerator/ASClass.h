@@ -97,6 +97,7 @@ public:
 	virtual int32 GetContainerSize() const { return ContainerSize; }
 
 	void ApplyScriptDefaults(UObject* Object);
+	bool TryApplyScriptDefaults(UObject* Object, FString& OutDiagnostic);
 
 	virtual bool IsSafeForRootSet() const override { return true; }
 	

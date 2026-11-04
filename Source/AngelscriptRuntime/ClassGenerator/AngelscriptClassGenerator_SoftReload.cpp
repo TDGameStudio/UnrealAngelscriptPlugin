@@ -104,36 +104,9 @@ void FAngelscriptClassGenerator::LinkSoftReloadClasses(FModuleData& ModuleData, 
 	}
 }
 
-void FAngelscriptClassGenerator::PrepareSoftReload(FModuleData& ModuleData, FClassData& ClassData)
-{
-	// Ignore any classes that don't exist yet. A queued full reload will create them later.
-	if (!ClassData.OldClass.IsValid())
-		return;
-
-	UASClass* Class = (UASClass*)ClassData.OldClass->Class;
-
-	// For soft reloads we need to allocate a CDO without any defaults, to diff to later
-	extern bool GConstructASObjectWithoutDefaults;
-	GConstructASObjectWithoutDefaults = true;
-
-	UObject* CDONoDefaults;
-	{
-		FScopedAllowAbstractClassAllocation AllowAbstract;
-		CDONoDefaults = NewObject<UObject>(GetTransientPackage(), Class,
-			MakeUniqueObjectName(GetTransientPackage(), Class, *(Class->GetDefaultObjectName().ToString() + TEXT("_NoDefaults"))),
-			RF_ArchetypeObject);
-	}
-
-	// Destroying the CDONoDefaults and reinitializing it makes sure we unload any Config properties in here,
-	// which should be treated the same as properties modified by 'default'.
-	DestructScriptObject((asCScriptObject*)CDONoDefaults, Class, (asCObjectType*)ClassData.OldClass->ScriptType);
-	ReinitializeScriptObject((asCScriptObject*)CDONoDefaults, Class, (asCObjectType*)ClassData.OldClass->ScriptType);
-
-	ClassData.CDONoDefaults = CDONoDefaults;
-}
-
 void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassData& ClassData)
 {
+	if (ModuleData.NewModule->bCompileError) return;
 	// Ignore any classes that don't exist yet. A queued full reload will create them later.
 	if (!ClassData.OldClass.IsValid())
 		return;
@@ -151,16 +124,12 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 	auto ModuleDesc = ModuleData.NewModule;
 
 	UASClass* Class = (UASClass*)ClassData.OldClass->Class;
-	UObject* CDONoDefaults = ClassData.CDONoDefaults;
 	check(Class);
 
 	// Re-create angelscript objects for all direct instances of the class
 	TArray<UObject*> Instances;
 	TArray<UObject*> CDOInstances;
 	GetObjectsOfClass(Class, Instances, true, RF_NoFlags);
-
-	// Soft reloads preserve defaults-code, so we shouldn't take the new defaults code yet
-	ClassDesc->DefaultsCode = ClassData.OldClass->DefaultsCode;
 
 	// Make sure our parent is soft reloaded so we don't have to re-link properties multiple times
 	UClass* SuperClass = Class->GetSuperClass();
@@ -311,7 +280,9 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 	ForEachObjectOfClass(UBlueprintGeneratedClass::StaticClass(), [&](UObject* Obj)
 	{
 		UClass* CheckClass = (UClass*)Obj;
-		if (!CheckClass->IsChildOf(Class))
+		// The script class already includes unreflected script references. Building
+		// it again here would erase them; only derived Blueprint schemas need refresh.
+		if (CheckClass == Class || !CheckClass->IsChildOf(Class))
 			return;
 
 		UASClass* ASClass = UASClass::GetFirstASClass(CheckClass);
@@ -571,7 +542,6 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 		}
 	};
 
-
 	// Detect which properties can be copied from the old instance to the new 
 	struct FPropertyCopy
 	{
@@ -583,7 +553,7 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 		bool bNeedConstruct = false;
 		bool bNeedDestruct = false;
 		bool bIsInstanced = false;
-		bool bModifiedByDefaults = false;
+		bool bConfigured = false;
 	};
 
 	TMap<FString, FPropertyCopy> OldProperties;
@@ -618,19 +588,12 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 				Copy.bNeedConstruct = PropertyType.NeedConstruct();
 				Copy.bNeedDestruct = PropertyType.NeedDestruct();
 				Copy.bIsInstanced = PropertyType.IsObjectPointer();
-
-				// We need to determine whether the Base CDO has a different value from the
-				// Base CDO without defaults. That tells us whether a default statement changes
-				// this property meaning we need to copy it over regardless of the value.
-				if (Copy.bCanCompare)
-				{
-					void* BaseCDOPtr = (void*)((SIZE_T)BaseCDO + Copy.OldOffset);
-					void* CDONoDefaultsPtr = (void*)((SIZE_T)CDONoDefaults + Copy.OldOffset);
-					if (!Copy.Type.IsValueEqual(BaseCDOPtr, CDONoDefaultsPtr))
-					{
-						Copy.bModifiedByDefaults = true;
-					}
-				}
+				// Config values belong to the host configuration, including flattened struct members.
+				int32 Separator = INDEX_NONE;
+				const FString RootName = LocalProp.Name.FindChar(TCHAR(';'), Separator)
+					? LocalProp.Name.Left(Separator) : LocalProp.Name;
+				const FProperty* ReflectedProperty = Class->FindPropertyByName(FName(*RootName));
+				Copy.bConfigured = ReflectedProperty && ReflectedProperty->HasAnyPropertyFlags(CPF_Config);
 
 				OldProperties.Add(LocalProp.Name, Copy);
 			}
@@ -710,8 +673,8 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 				void* CDOPtr = (void*)((SIZE_T)CDOScriptObject + Copy.OldOffset);
 				void* NewPtr = (void*)((SIZE_T)TempData + Copy.NewOffset);
 
-				// Only copy values that differ from the original CDO value, or are modified by default statements
-				bool bShouldCopy = Copy.bModifiedByDefaults || !Copy.bCanCompare || !Copy.Type.IsValueEqual(CDOPtr, OriginalPtr);
+				// Preserve values changed from the original defaults; untouched fields get the new defaults.
+				bool bShouldCopy = Copy.bConfigured || !Copy.bCanCompare || !Copy.Type.IsValueEqual(CDOPtr, OriginalPtr);
 
 				if (!bShouldCopy && AssociatedCDO != BaseCDO)
 				{
@@ -753,7 +716,13 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 				}
 			}
 
-			ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType);
+			FString InitializationError;
+			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError)
+				|| !Class->TryApplyScriptDefaults(Instance, InitializationError))
+			{
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, InitializationError);
+			}
 
 			// Copy properties from temporary buffer to new script object at the right place
 			for (int32 i = 0, PropNum = PropertiesToCopy.Num(); i < PropNum; ++i)
@@ -770,7 +739,10 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 						Copy.Type.DestructValue(OriginalPtr);
 				}
 			}
+			if (ModuleData.NewModule->bCompileError) break;
 		}
+
+		if (ModuleData.NewModule->bCompileError) return;
 
 		// Recreate all CDO script objects
 		struct FCDOReinstanceData
@@ -811,10 +783,10 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 
 				bool bShouldCopy = false;
 
-				if (Copy.bModifiedByDefaults)
+				if (Copy.bConfigured)
 				{
-					bShouldCopy = true;
 					SourcePtr = CDOPtr;
+					bShouldCopy = true;
 				}
 				else if (ParentCDO != nullptr)
 				{
@@ -885,7 +857,13 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 				}
 			}
 
-			ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType);
+			FString InitializationError;
+			if (!ReinitializeScriptObject(ScriptObject, Class, (asCObjectType*)ScriptType, InitializationError)
+				|| !Class->TryApplyScriptDefaults(CDO, InitializationError))
+			{
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1, InitializationError);
+			}
 
 			// Copy properties from temporary buffer to new script object at the right place
 			for (int32 PropIndex = 0, PropNum = PropertiesToCopy.Num(); PropIndex < PropNum; ++PropIndex)
@@ -905,8 +883,6 @@ void FAngelscriptClassGenerator::DoSoftReload(FModuleData& ModuleData, FClassDat
 		}
 	}
 
-	// Clean up the temporary CDO we created
-	CDONoDefaults->MarkAsGarbage();
 }
 
 void FAngelscriptClassGenerator::SoftReloadFunction(UFunction* Function)

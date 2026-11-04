@@ -227,5 +227,60 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueGlobals, "Angelscript.UnitTest.NativeEn
         A.Shutdown(); ASSERT_THAT(AreEqual(1, Counts.Alive)); ASSERT_THAT(AreEqual(73, B.CallRead()));
         B.Shutdown(); ASSERT_THAT(AreEqual(0, Counts.Alive)); ASSERT_THAT(AreEqual(2, Counts.Destroyed));
     }
+
+    TEST_METHOD(ReplacementRetainsNativeBackupForGcAndRestoresWithoutReconstruction)
+    {
+        FGlobalValueCounts Counts; TGuardValue<FGlobalValueCounts*> Guard(GGlobalValueCounts, &Counts);
+        FNativeGlobalFixture Fixture;
+        ASSERT_THAT(IsTrue(Fixture.Start(TEXT("TrackedGlobal Counter; void Change() { Counter = TrackedGlobal(91); } int Read() { return Counter.Read(); }")), *Fixture.Error));
+        FString Diagnostic;
+        ASSERT_THAT(AreEqual(asSUCCESS, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+        const auto Key = Fixture.Global->GetStableKey();
+        void* Original = Fixture.Engine.Ptr->FindBoundGlobalStorage(Key);
+        const int32 OriginalSerial = static_cast<FTrackedGlobalValue*>(Original)->Serial;
+        ASSERT_THAT(AreEqual(1, Counts.Alive));
+        ASSERT_THAT(IsTrue(Fixture.Engine.Ptr->BeginDefinitionReplacement(Diagnostic), *Diagnostic));
+        ASSERT_THAT(AreEqual(2, Counts.Alive, TEXT("The retained native copy owns its own constructed lifetime")));
+        int32 Views = 0;
+        bool ValuesRetained = true;
+        Fixture.Engine.Ptr->VisitScriptGlobalStorage([&](const asCDataType& Type, void* Storage)
+        {
+            if (Type.GetTypeInfo() && FString(UTF8_TO_TCHAR(Type.GetTypeInfo()->GetName())) == TEXT("TrackedGlobal"))
+            {
+                ++Views;
+                ValuesRetained &= static_cast<FTrackedGlobalValue*>(Storage)->Value == 73;
+            }
+        });
+        ASSERT_THAT(AreEqual(2, Views));
+        ASSERT_THAT(IsTrue(ValuesRetained, TEXT("GC sees the original and saved native value")));
+        asCScriptFunction* Change = nullptr;
+        for (auto* Function : Fixture.Definitions->GetFunctions()) if (Function->name == "Change") Change = Function;
+        ASSERT_THAT(IsNotNull(Change));
+        auto ExecuteChange = [&]()
+        {
+            asIScriptContext* Context = Fixture.Engine.Ptr->CreateContext();
+            const bool Finished = Context && Context->Prepare(Change) == asSUCCESS && Context->Execute() == asEXECUTION_FINISHED;
+            if (Context) Context->Release();
+            return Finished;
+        };
+        ASSERT_THAT(IsTrue(ExecuteChange()));
+        ASSERT_THAT(AreEqual(91, Fixture.CallRead()));
+        ASSERT_THAT(IsTrue(Fixture.Engine.Ptr->RollbackDefinitionReplacement(&Diagnostic), *Diagnostic));
+        ASSERT_THAT(IsTrue(Original == Fixture.Engine.Ptr->FindBoundGlobalStorage(Key)));
+        ASSERT_THAT(AreEqual(OriginalSerial, static_cast<FTrackedGlobalValue*>(Original)->Serial));
+        ASSERT_THAT(AreEqual(73, Fixture.CallRead()));
+        ASSERT_THAT(AreEqual(1, Counts.Alive));
+        ASSERT_THAT(IsTrue(Fixture.Engine.Ptr->BeginDefinitionReplacement(Diagnostic), *Diagnostic));
+        ASSERT_THAT(IsTrue(ExecuteChange()));
+        Fixture.Engine.Ptr->CommitDefinitionReplacement();
+        ASSERT_THAT(AreEqual(91, Fixture.CallRead()));
+        ASSERT_THAT(AreEqual(1, Counts.Alive));
+        Fixture.Shutdown();
+        ASSERT_THAT(AreEqual(0, Counts.Alive));
+        ASSERT_THAT(AreEqual(Counts.Constructed, Counts.Destroyed));
+        ASSERT_THAT(IsTrue(Counts.DestructorsSawMetadata));
+        TestRunner->AddInfo(TEXT("SDK replacement native backup: gcViews=2 restoredValue=73 sameOriginalLifetime=1 committedValue=91 balancedDestruction=1"));
+    }
+
 };
 #endif

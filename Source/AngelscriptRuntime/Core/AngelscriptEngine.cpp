@@ -22,6 +22,7 @@
 #include "frontend/Basic/as_diagnostic_renderer.h"
 #include "frontend/Basic/as_diagnostics.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
+#include "ClassGenerator/AngelscriptReloadObjectState.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
 #include "Cache/AngelscriptCacheDiagnostics.h"
@@ -6663,6 +6664,40 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			PreCompileDelegate.Broadcast();
 	}
 
+	TUniquePtr<FAngelscriptReloadObjectState> ReloadObjectState;
+	bool bObjectStateCanRestore = true;
+	bool bSdkReplacement=false;
+	if(CompileType!=ECompileType::Initial)
+	{
+		FString ReplacementError;
+		if(!static_cast<asCScriptEngine*>(Engine)->BeginDefinitionReplacement(ReplacementError))
+		{for(const auto& Module:InModules)ScriptCompileError(Module,1,ReplacementError);return ECompileResult::Error;}
+		bSdkReplacement=true;
+	}
+	ON_SCOPE_EXIT
+	{
+		if (bSdkReplacement)
+		{
+			FString RestoreError;
+			if (!static_cast<asCScriptEngine*>(Engine)->RollbackDefinitionReplacement(&RestoreError))
+				for (const auto& Module : InModules) ScriptCompileError(Module, 1, RestoreError);
+			if (ReloadObjectState && bObjectStateCanRestore && !ReloadObjectState->RestoreUnreconstructedObjects(RestoreError))
+				for (const auto& Module : InModules) ScriptCompileError(Module, 1, RestoreError);
+			ReloadObjectState.Reset();
+		}
+	};
+
+	if (bSdkReplacement && !bStaticJITGeneration)
+	{
+		FString SnapshotError;
+		ReloadObjectState = FAngelscriptReloadObjectState::Capture(Engine, SnapshotError);
+		if (!ReloadObjectState)
+		{
+			for (const auto& Module : InModules) ScriptCompileError(Module, 1, SnapshotError);
+			return ECompileResult::Error;
+		}
+	}
+
 	// Create progress indicator
 	FScopedSlowTask SlowTask(3.f, FText::FromString(TEXT("Script Module Compilation")));
 	if (CompileType == ECompileType::FullReload && bIsInitialCompileFinished)
@@ -7831,17 +7866,55 @@ ECompileResult FAngelscriptEngine::CompileModules(
 					? TEXT("StaticJIT Descriptor Freeze")
 					: TEXT("Class Generation")));
 
+			const auto PreviousActiveModules = ActiveModules;
+			const auto PreviousModuleIndex = ModulesByScriptModule;
+#if AS_CAN_HOTRELOAD
+			const auto PreviousClasses = ActiveClassesByName;
+			const auto PreviousDelegates = ActiveDelegatesByName;
+			const auto PreviousEnums = ActiveEnumsByName;
+#endif
+			auto ApplySoftReload = [&]()
+			{
+				ClassGenerator.PerformSoftReload([&]()
+				{
+					bObjectStateCanRestore = false;
+					SwapInModules(CompiledModules, DiscardedModules);
+				});
+				for (const auto& Module : CompiledModules)
+				{
+					if (Module->bCompileError)
+					{
+						FString RestoreError;
+						if (ReloadObjectState && ReloadObjectState->RestoreReflectionState(RestoreError))
+							bObjectStateCanRestore = true;
+						else if (ReloadObjectState)
+							ScriptCompileError(Module, 1, RestoreError);
+						ActiveModules = PreviousActiveModules;
+						ModulesByScriptModule = PreviousModuleIndex;
+#if AS_CAN_HOTRELOAD
+						ActiveClassesByName = PreviousClasses;
+						ActiveDelegatesByName = PreviousDelegates;
+						ActiveEnumsByName = PreviousEnums;
+#endif
+						DiscardedModules.Reset();
+						bShouldSwapInModules = false;
+						bHadCompileErrors = true;
+						return;
+					}
+				}
+			};
+
 			if (bStaticJITGeneration)
 			{
 				// Keep compiled AngelScript modules alive in this temporary Engine,
 				// but do not create/link/finalize any script reflection UObject.
+				bObjectStateCanRestore = false;
 				SwapInModules(CompiledModules, DiscardedModules);
 			}
 			else switch (ReloadReq)
 			{
 				case FAngelscriptClassGenerator::EReloadRequirement::SoftReload:
-					SwapInModules(CompiledModules, DiscardedModules);
-					ClassGenerator.PerformSoftReload();
+					ApplySoftReload();
 					break;
 				case FAngelscriptClassGenerator::EReloadRequirement::FullReloadSuggested:
 					if (CompileType == ECompileType::SoftReloadOnly)
@@ -7888,11 +7961,11 @@ ECompileResult FAngelscriptEngine::CompileModules(
 						}
 #endif
 						bWasFullyHandled = false;
-						SwapInModules(CompiledModules, DiscardedModules);
-						ClassGenerator.PerformSoftReload();
+						ApplySoftReload();
 					}
 					else
 					{
+						bObjectStateCanRestore = false;
 						SwapInModules(CompiledModules, DiscardedModules);
 						ClassGenerator.PerformFullReload();
 					}
@@ -7920,6 +7993,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
 					}
 					else
 					{
+						bObjectStateCanRestore = false;
 						SwapInModules(CompiledModules, DiscardedModules);
 						ClassGenerator.PerformFullReload();
 					}
@@ -8618,6 +8692,29 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			for (const auto& RepeatFile : AllCompiledFiles)
 				QueuedFullReloadFiles.Add(RepeatFile);
 		}
+	}
+
+	if(bSdkReplacement)
+	{
+		// A partial reload already activates compatible UE code and only defers
+		// reflected additions. Keep the SDK on that same accepted generation.
+		if (Result == ECompileResult::FullyHandled || Result == ECompileResult::PartiallyHandled)
+		{
+			// Snapshot value destruction still needs the retained previous SDK views.
+			ReloadObjectState.Reset();
+			ScriptEngine->CommitDefinitionReplacement();
+		}
+		else
+		{
+			FString RestoreError;
+			if (!ScriptEngine->RollbackDefinitionReplacement(&RestoreError))
+				for (const auto& Module : InModules) ScriptCompileError(Module, 1, RestoreError);
+			// Candidate cleanup may itself write existing object fields. Restore last.
+			if (ReloadObjectState && bObjectStateCanRestore && !ReloadObjectState->RestoreUnreconstructedObjects(RestoreError))
+				for (const auto& Module : InModules) ScriptCompileError(Module, 1, RestoreError);
+			ReloadObjectState.Reset();
+		}
+		bSdkReplacement=false;
 	}
 
 	CompilationContext.CaptureCompiledModules(CompiledModules);
