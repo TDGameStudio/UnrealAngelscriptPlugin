@@ -1,6 +1,7 @@
 #include "CQTest.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/Compilation/AngelscriptCompilationEvents.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
@@ -105,11 +106,40 @@ inline bool IsInlineASWhitespace(const TCHAR Character)
 		return Result;
 	}
 
+struct FAngelscriptCompileTraceDiagnosticSummary
+{
+	FString Section;
+	int32 Row = 0;
+	int32 Column = 0;
+	bool bIsError = false;
+	bool bIsInfo = false;
+	FString Message;
+};
+
+struct FAngelscriptCompileTraceSummary
+{
+	bool bCompileSucceeded = false;
+	ECompileType CompileType = ECompileType::SoftReloadOnly;
+	ECompileResult CompileResult = ECompileResult::Error;
+	bool bUsedPreprocessor = false;
+	int32 ModuleDescCount = 0;
+	int32 CompiledModuleCount = 0;
+	TArray<FString> ModuleNames;
+	TArray<FString> AbsoluteFilenames;
+	TArray<FAngelscriptCompileTraceDiagnosticSummary> Diagnostics;
+};
+
     struct FRuntimeStructuralPropertyFixture
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/structural-properties") / Id);
         FAngelscriptRuntime Runtime;
+        FAngelscriptEngine& Context() const
+        {
+            auto* Context = FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine());
+            check(Context); return *Context;
+        }
+        auto GetEnum(const FString& Name) { return Context().GetEnum(Name); }
         bool Write(const FString& Filename, const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -223,6 +253,82 @@ private:
             : Reload == EAngelscriptSourceReloadResult::RequiresStructuralReload ? ECompileResult::ErrorNeedFullReload : ECompileResult::Error;
         return Result == ECompileResult::FullyHandled;
     }
+
+    bool CompileModuleWithSummary(FRuntimeStructuralPropertyFixture* Fixture, ECompileType Type, FName Name,
+        const FString& Filename, const FString& Source, bool bUsePreprocessor,
+        FAngelscriptCompileTraceSummary& Summary, bool bSuppressCompileErrorLogs)
+    {
+        Summary = FAngelscriptCompileTraceSummary();
+        Summary.CompileType = Type;
+        if (!Fixture || !Fixture->Runtime.IsReady() || !bUsePreprocessor || Type != ECompileType::FullReload
+            || FPaths::GetBaseFilename(Filename) != Name.ToString() || !Fixture->Write(Filename, Source)) return false;
+        FAngelscriptEngine& Context = Fixture->Context();
+        Context.Diagnostics.Empty();
+        Context.LastEmittedDiagnostics.Empty();
+        Context.bDiagnosticsDirty = false;
+        Context.bIgnoreCompileErrorDiagnostics = false;
+        // The retained caller requests expected-error handling. Keep all other
+        // errors visible instead of muting the Angelscript log category.
+        if (bSuppressCompileErrorLogs)
+            TestRunner->AddExpectedError(TEXT("Angelscript: Hot reload failed due to script compile errors. Keeping all old script code."),
+                EAutomationExpectedErrorFlags::Exact, 1);
+        uint64 CompilationRunId = 0;
+        int32 CompileEndCount = 0;
+        const FDelegateHandle Listener = FAngelscriptCompilationEvents::RegisterListener(
+            [&](const FAngelscriptCompilationEvent& Event)
+            {
+                if (!Event.bOnGameThread || !Event.ModuleNames.Contains(Name.ToString())) return;
+                if (Event.Type == EAngelscriptCompilationEventType::PreprocessProcessChunks
+                    || Event.Type == EAngelscriptCompilationEventType::PreprocessPostProcessCode)
+                    Summary.bUsedPreprocessor = true;
+                if (Event.Type == EAngelscriptCompilationEventType::CompileBegin)
+                    CompilationRunId = Event.CompilationRunId;
+                if (Event.Type != EAngelscriptCompilationEventType::CompileEnd
+                    || !CompilationRunId || Event.CompilationRunId != CompilationRunId) return;
+                ++CompileEndCount;
+                Summary.CompileType = Event.CompileType;
+                Summary.CompileResult = Event.CompileResult;
+                Summary.bCompileSucceeded = Event.bSucceeded;
+                Summary.ModuleDescCount = Event.ModuleCount;
+                Summary.CompiledModuleCount = Event.CompiledModuleCount;
+                Summary.ModuleNames = Event.ModuleNames;
+                for (const FString& RelativeFilename : Event.FileNames)
+                    Summary.AbsoluteFilenames.AddUnique(FPaths::ConvertRelativePathToFull(Fixture->Root / RelativeFilename));
+            });
+        ON_SCOPE_EXIT { FAngelscriptCompilationEvents::UnregisterListener(Listener); };
+        const auto Reload = Fixture->Runtime.ReloadSources(EAngelscriptSourceReloadMode::Structural);
+        for (const FString& AbsoluteFilename : Summary.AbsoluteFilenames)
+        {
+            if (const auto* Diagnostics = Context.Diagnostics.Find(AbsoluteFilename))
+            {
+                for (const auto& Diagnostic : Diagnostics->Diagnostics)
+                {
+                    auto& Item = Summary.Diagnostics.AddDefaulted_GetRef();
+                    Item.Section = AbsoluteFilename;
+                    Item.Row = Diagnostic.Row;
+                    Item.Column = Diagnostic.Column;
+                    Item.bIsError = Diagnostic.bIsError;
+                    Item.bIsInfo = Diagnostic.bIsInfo;
+                    Item.Message = Diagnostic.Message;
+                }
+            }
+        }
+        if (bSuppressCompileErrorLogs && (Summary.Diagnostics.Num() != 1 || !Summary.Diagnostics[0].bIsError
+            || !Summary.Diagnostics[0].Message.Contains(TEXT("unresolved-return:UFullReloadFailureTarget::GetMissingValue"))))
+            TestRunner->AddError(TEXT("The retained MissingType candidate must report its unresolved GetMissingValue return type."));
+        if (CompileEndCount != 1 || !Summary.bUsedPreprocessor || Summary.Diagnostics.IsEmpty())
+            TestRunner->AddError(TEXT("The retained failure scene requires a real preprocessor, one CompileEnd event and structured diagnostics."));
+        if (Summary.bCompileSucceeded != (Reload == EAngelscriptSourceReloadResult::Applied))
+            TestRunner->AddError(TEXT("The compiler event and Runtime reload result must agree for this single-module scene."));
+        TestRunner->AddInfo(FString::Printf(TEXT("Retained structural property reload: CompileTrace result=%d modules=%d compiled=%d preprocessed=%d ends=%d diagnostics=%d"),
+            int32(Summary.CompileResult), Summary.ModuleDescCount, Summary.CompiledModuleCount,
+            Summary.bUsedPreprocessor, CompileEndCount, Summary.Diagnostics.Num()));
+        for (const auto& Diagnostic : Summary.Diagnostics)
+            TestRunner->AddInfo(FString::Printf(TEXT("Retained structural property reload: CompileDiagnostic row=%d column=%d error=%d message=%s"),
+                Diagnostic.Row, Diagnostic.Column, Diagnostic.bIsError, *Diagnostic.Message));
+        return Summary.bCompileSucceeded;
+    }
+
 public:
 	TEST_METHOD(PropertyRemovalDropsFieldFromReplacementClass)
 	{
@@ -519,6 +625,269 @@ public:
 		ASSERT_THAT(AreEqual(9, AddedBaseObjectValue, *FString::Printf(TEXT("Reloaded child should read added inherited base default, actual=%d"), AddedBaseObjectValue)));
 		ASSERT_THAT(AreEqual(6, ChildObjectValue, *FString::Printf(TEXT("Reloaded child should keep child default, actual=%d"), ChildObjectValue)));
         TestRunner->AddInfo(TEXT("Retained structural property reload: InheritanceChainPropertyReloadPropagatesToChild originalAssertions=21 originalScripts=2"));
+	}
+
+	TEST_METHOD(FullReloadUpdatesEnumValueAndDefault)
+	{
+		FRuntimeStructuralPropertyFixture Engine;
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*EnumModuleName.ToString());
+			ASTEST_RESET_ENGINE(Engine);
+		};
+
+		const FString ScriptV1 = ASTEST_AS(R"AS(
+			UENUM(BlueprintType)
+			enum class EFullReloadEnumState : uint16
+			{
+				Alpha,
+				Beta = 4
+			}
+
+			UCLASS()
+			class UFullReloadEnumTarget : UObject
+			{
+				UPROPERTY()
+				EFullReloadEnumState State;
+
+				default State = EFullReloadEnumState::Alpha;
+			}
+			)AS");
+
+		const FString ScriptV2 = ASTEST_AS(R"AS(
+			UENUM(BlueprintType)
+			enum class EFullReloadEnumState : uint16
+			{
+				Alpha,
+				Beta = 4,
+				Gamma = 9
+			}
+
+			UCLASS()
+			class UFullReloadEnumTarget : UObject
+			{
+				UPROPERTY()
+				EFullReloadEnumState State;
+
+				default State = EFullReloadEnumState::Gamma;
+			}
+			)AS");
+
+		ASSERT_THAT(IsTrue(
+			CompileAnnotatedModuleFromMemory(&Engine, EnumModuleName, EnumFilename, ScriptV1),
+			TEXT("Initial enum full-reload module compile should succeed")));
+
+		const TSharedPtr<FAngelscriptEnumDesc> EnumBeforeReload = Engine.GetEnum(EnumName);
+		ASSERT_THAT(IsTrue(EnumBeforeReload.IsValid(), TEXT("Enum metadata should exist before full reload")));
+		ASSERT_THAT(IsNotNull(EnumBeforeReload->Enum, TEXT("Enum UObject should exist before full reload")));
+
+		ECompileResult ReloadResult = ECompileResult::Error;
+		ASSERT_THAT(IsTrue(
+			CompileModuleWithResult(&Engine, ECompileType::FullReload, EnumModuleName, EnumFilename, ScriptV2, ReloadResult),
+			TEXT("Full reload for enum-bearing module should succeed")));
+		ASSERT_THAT(IsTrue(IsHandledReloadResult(ReloadResult), TEXT("Enum full reload should complete without fatal compile error")));
+
+		const TSharedPtr<FAngelscriptEnumDesc> EnumAfterReload = Engine.GetEnum(EnumName);
+		ASSERT_THAT(IsTrue(EnumAfterReload.IsValid(), TEXT("Enum metadata should still exist after full reload")));
+		ASSERT_THAT(IsNotNull(EnumAfterReload->Enum, TEXT("Enum UObject should still exist after full reload")));
+		ASSERT_THAT(IsTrue(EnumAfterReload->EnumValues.Contains(9), TEXT("Enum metadata should include the new Gamma value")));
+
+		int64 GammaValue = INDEX_NONE;
+		ASSERT_THAT(IsTrue(
+			TryFindEnumValueBySuffix(*EnumAfterReload->Enum, TEXT("Gamma"), GammaValue),
+			TEXT("Reloaded enum UObject should expose the new Gamma enumerator")));
+		ASSERT_THAT(AreEqual(9LL, GammaValue, TEXT("Reloaded enum Gamma enumerator should keep its explicit value")));
+
+		UClass* ReloadedClass = FindGeneratedClass(&Engine, EnumClassName);
+		ASSERT_THAT(IsNotNull(ReloadedClass, TEXT("Enum carrier class should still exist after full reload")));
+
+		FEnumProperty* StateProperty = FindFProperty<FEnumProperty>(ReloadedClass, TEXT("State"));
+		ASSERT_THAT(IsNotNull(StateProperty, TEXT("Enum-backed property should still exist after full reload")));
+
+		UObject* ReloadedObject = NewObject<UObject>(GetTransientPackageAsObject(), ReloadedClass);
+		ASSERT_THAT(IsNotNull(ReloadedObject, TEXT("Enum carrier object should instantiate after full reload")));
+		ASSERT_THAT(AreEqual(
+			9LL,
+			ReadEnumPropertyValue(*StateProperty, *ReloadedObject),
+			TEXT("Enum-backed property default should update to Gamma after full reload")));
+        TestRunner->AddInfo(TEXT("Retained structural property reload: FullReloadUpdatesEnumValueAndDefault originalAssertions=14 originalScripts=2"));
+	}
+
+	TEST_METHOD(FailedReloadKeepsOldClassAndProperties)
+	{
+		FRuntimeStructuralPropertyFixture Engine;
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*FailureModuleName.ToString());
+			ASTEST_RESET_ENGINE(Engine);
+		};
+
+		const FString ReloadV1Source = ASTEST_AS(R"AS(
+			UCLASS()
+			class UFullReloadFailureTarget : UObject
+			{
+				UPROPERTY()
+				int Value;
+
+				default Value = 7;
+			}
+			)AS");
+
+		const FString BrokenReloadSource = ASTEST_AS(R"AS(
+			UCLASS()
+			class UFullReloadFailureTarget : UObject
+			{
+				UPROPERTY()
+				int Value;
+
+				UPROPERTY()
+				int PollutedValue;
+
+				default Value = 99;
+				default PollutedValue = 13;
+
+				UFUNCTION()
+				MissingType GetMissingValue()
+				{
+					MissingType Value;
+					return Value;
+				}
+			}
+			)AS");
+
+		ASSERT_THAT(IsTrue(
+			CompileAnnotatedModuleFromMemory(&Engine, FailureModuleName, FailureFilename, ReloadV1Source),
+			TEXT("Initial failure-isolation module compile should succeed")));
+
+		UClass* ClassV1 = FindGeneratedClass(&Engine, FailureClassName);
+		ASSERT_THAT(IsNotNull(ClassV1, TEXT("Failure-isolation target class should exist before broken reload")));
+
+		FIntProperty* OldValueProperty = FindFProperty<FIntProperty>(ClassV1, TEXT("Value"));
+		ASSERT_THAT(IsNotNull(OldValueProperty, TEXT("Failure-isolation target should expose Value before broken reload")));
+		ASSERT_THAT(IsNull(FindFProperty<FIntProperty>(ClassV1, TEXT("PollutedValue")), TEXT("Old class should not expose future PollutedValue before broken reload")));
+
+		UObject* ObjectBeforeFailure = NewObject<UObject>(GetTransientPackageAsObject(), ClassV1);
+		ASSERT_THAT(IsNotNull(ObjectBeforeFailure, TEXT("Failure-isolation target should instantiate before broken reload")));
+		ASSERT_THAT(AreEqual(7, OldValueProperty->GetPropertyValue_InContainer(ObjectBeforeFailure), TEXT("Old class default should be visible before broken reload")));
+
+		FAngelscriptCompileTraceSummary Summary;
+		const bool bCompiled = CompileModuleWithSummary(
+			&Engine,
+			ECompileType::FullReload,
+			FailureModuleName,
+			FailureFilename,
+			BrokenReloadSource,
+			/*bUsePreprocessor=*/ true,
+			Summary,
+			/*bSuppressCompileErrorLogs=*/ true);
+		ASSERT_THAT(IsFalse(bCompiled, TEXT("Broken full reload should fail to compile")));
+		ASSERT_THAT(IsTrue(IsErrorReloadResult(Summary.CompileResult), TEXT("Broken full reload should report an error reload state")));
+
+		UClass* ClassAfterFailure = FindGeneratedClass(&Engine, FailureClassName);
+		ASSERT_THAT(AreEqual(ClassV1, ClassAfterFailure, TEXT("Failed full reload should leave the old generated class active")));
+		ASSERT_THAT(IsNull(FindFProperty<FIntProperty>(ClassAfterFailure, TEXT("PollutedValue")), TEXT("Failed full reload should not publish rejected properties")));
+
+		UObject* ObjectAfterFailure = NewObject<UObject>(GetTransientPackageAsObject(), ClassAfterFailure);
+		ASSERT_THAT(IsNotNull(ObjectAfterFailure, TEXT("Failure-isolation target should instantiate after broken reload")));
+		FIntProperty* ValueAfterFailureProperty = FindFProperty<FIntProperty>(ClassAfterFailure, TEXT("Value"));
+		ASSERT_THAT(IsNotNull(ValueAfterFailureProperty, TEXT("Old Value property should remain active after broken reload")));
+		ASSERT_THAT(AreEqual(7, ValueAfterFailureProperty->GetPropertyValue_InContainer(ObjectAfterFailure), TEXT("Failed full reload should keep old property defaults active")));
+        TestRunner->AddInfo(TEXT("Retained structural property reload: FailedReloadKeepsOldClassAndProperties originalAssertions=13 originalScripts=2"));
+	}
+
+	TEST_METHOD(MultiClassModuleReloadUpdatesChangedClassAndKeepsSiblingQueryable)
+	{
+		FRuntimeStructuralPropertyFixture Engine;
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*MultiClassModuleName.ToString());
+			ASTEST_RESET_ENGINE(Engine);
+		};
+
+		const FString ReloadV1Source = ASTEST_AS(R"AS(
+			UCLASS()
+			class UFullReloadMultiClassA : UObject
+			{
+				UPROPERTY()
+				int ValueA;
+
+				default ValueA = 1;
+			}
+
+			UCLASS()
+			class UFullReloadMultiClassB : UObject
+			{
+				UPROPERTY()
+				int ValueB;
+
+				default ValueB = 10;
+			}
+			)AS");
+
+		const FString ReloadV2Source = ASTEST_AS(R"AS(
+			UCLASS()
+			class UFullReloadMultiClassA : UObject
+			{
+				UPROPERTY()
+				int ValueA;
+
+				UPROPERTY()
+				int AddedA;
+
+				default ValueA = 2;
+				default AddedA = 3;
+			}
+
+			UCLASS()
+			class UFullReloadMultiClassB : UObject
+			{
+				UPROPERTY()
+				int ValueB;
+
+				default ValueB = 10;
+			}
+			)AS");
+
+		ASSERT_THAT(IsTrue(
+			CompileAnnotatedModuleFromMemory(&Engine, MultiClassModuleName, MultiClassFilename, ReloadV1Source),
+			TEXT("Initial multi-class module compile should succeed")));
+
+		UClass* ClassAV1 = FindGeneratedClass(&Engine, MultiClassAName);
+		UClass* ClassBV1 = FindGeneratedClass(&Engine, MultiClassBName);
+		ASSERT_THAT(IsNotNull(ClassAV1, TEXT("Multi-class A should exist before full reload")));
+		ASSERT_THAT(IsNotNull(ClassBV1, TEXT("Multi-class B should exist before full reload")));
+		ASSERT_THAT(IsNull(FindFProperty<FIntProperty>(ClassAV1, TEXT("AddedA")), TEXT("Multi-class A should not expose AddedA before full reload")));
+		ASSERT_THAT(IsNotNull(FindFProperty<FIntProperty>(ClassBV1, TEXT("ValueB")), TEXT("Multi-class B should expose ValueB before full reload")));
+
+		ECompileResult ReloadResult = ECompileResult::Error;
+		ASSERT_THAT(IsTrue(
+			CompileModuleWithResult(&Engine, ECompileType::FullReload, MultiClassModuleName, MultiClassFilename, ReloadV2Source, ReloadResult),
+			TEXT("Multi-class full reload should compile")));
+		ASSERT_THAT(IsTrue(IsHandledReloadResult(ReloadResult), TEXT("Multi-class full reload should finish on a handled path")));
+
+		UClass* ClassAV2 = FindGeneratedClass(&Engine, MultiClassAName);
+		UClass* ClassBV2 = FindGeneratedClass(&Engine, MultiClassBName);
+		ASSERT_THAT(IsNotNull(ClassAV2, TEXT("Multi-class A should exist after full reload")));
+		ASSERT_THAT(IsNotNull(ClassBV2, TEXT("Multi-class B should remain queryable after sibling reload")));
+		ASSERT_THAT(IsNotNull(FindFProperty<FIntProperty>(ClassAV2, TEXT("AddedA")), TEXT("Multi-class A should expose the added property after full reload")));
+		ASSERT_THAT(IsNotNull(FindFProperty<FIntProperty>(ClassBV2, TEXT("ValueB")), TEXT("Multi-class B should preserve its original property after full reload")));
+		ASSERT_THAT(IsNull(FindFProperty<FIntProperty>(ClassBV2, TEXT("AddedA")), TEXT("Multi-class B should not receive sibling properties after full reload")));
+
+		UObject* ObjectA = NewObject<UObject>(GetTransientPackageAsObject(), ClassAV2);
+		UObject* ObjectB = NewObject<UObject>(GetTransientPackageAsObject(), ClassBV2);
+		ASSERT_THAT(IsNotNull(ObjectA, TEXT("Multi-class A should instantiate after full reload")));
+		ASSERT_THAT(IsNotNull(ObjectB, TEXT("Multi-class B should instantiate after full reload")));
+
+		FIntProperty* ValueA = FindFProperty<FIntProperty>(ClassAV2, TEXT("ValueA"));
+		FIntProperty* AddedA = FindFProperty<FIntProperty>(ClassAV2, TEXT("AddedA"));
+		FIntProperty* ValueB = FindFProperty<FIntProperty>(ClassBV2, TEXT("ValueB"));
+		ASSERT_THAT(IsNotNull(ValueA, TEXT("Multi-class A should keep ValueA after full reload")));
+		ASSERT_THAT(IsNotNull(AddedA, TEXT("Multi-class A should expose AddedA after full reload")));
+		ASSERT_THAT(IsNotNull(ValueB, TEXT("Multi-class B should keep ValueB after full reload")));
+		ASSERT_THAT(AreEqual(2, ValueA->GetPropertyValue_InContainer(ObjectA), TEXT("Multi-class A should use its updated default after full reload")));
+		ASSERT_THAT(AreEqual(3, AddedA->GetPropertyValue_InContainer(ObjectA), TEXT("Multi-class A should use its added-property default after full reload")));
+		ASSERT_THAT(AreEqual(10, ValueB->GetPropertyValue_InContainer(ObjectB), TEXT("Multi-class B should preserve its default after sibling reload")));
+        TestRunner->AddInfo(TEXT("Retained structural property reload: MultiClassModuleReloadUpdatesChangedClassAndKeepsSiblingQueryable originalAssertions=20 originalScripts=2"));
 	}
 };
 #undef ASTEST_RESET_ENGINE
