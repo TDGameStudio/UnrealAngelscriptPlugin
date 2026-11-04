@@ -103,6 +103,8 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor && bCompileReplacementTests)
 			{
+				// Native UE reinstancing oracle calls FBlueprintCompilationManager.
+				PrivateDependencyModuleNames.Add("Kismet");
 				PrivateDependencyModuleNames.Add("UMGEditor");
 				PrivateDependencyModuleNames.Add("MovieScene");
 				PrivateDependencyModuleNames.Add("MovieSceneTracks");
