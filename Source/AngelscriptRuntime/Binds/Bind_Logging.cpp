@@ -92,7 +92,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			&AngelscriptStaticJITNativeCallables::Print)
 			.CompileOutIfNoLog()
 			.WorldContext();
-		if (Binds.IsHostTarget()) return;
 		Binds.BindGlobalFunctionForTarget(
 			"void LogInfo(const FString& Text)",
 			&FAngelscriptLoggingBinds::LogInfo)
@@ -170,6 +169,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			"void WarningIf(bool Condition, const FName& CategoryName, const FString& Text)",
 			&FAngelscriptLoggingBinds::WarningCategoryIf)
 			.CompileOutIfNoLog();
+
+		// Logging overloads share the frozen host; later services still use their
+		// existing engine-side registration until separately integrated.
+		if (Binds.IsHostTarget()) return;
 
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
