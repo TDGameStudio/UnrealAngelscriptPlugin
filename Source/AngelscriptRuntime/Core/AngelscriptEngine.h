@@ -999,6 +999,7 @@ private:
 	TUniquePtr<class FAngelscriptGlobalReferences> RuntimeGlobalReferences;
 	bool bRuntimeContext = false;
 	bool bRuntimePackageRooted = false;
+	bool bRuntimePackagePublished = false;
 #if WITH_DEV_AUTOMATION_TESTS
 	FString RuntimePublicationFailureForTesting;
 #endif

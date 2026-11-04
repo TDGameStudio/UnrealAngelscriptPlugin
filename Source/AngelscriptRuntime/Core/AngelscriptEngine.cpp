@@ -2201,6 +2201,18 @@ FAngelscriptEngine::FAngelscriptEngine(FRuntimeContextConstruction)
 
 namespace
 {
+#if WITH_METADATA
+	void RehashRuntimePackageMetadata(UPackage& Package)
+	{
+		// UE remaps path keys in place during Rename; rebuild their hash buckets.
+		auto& ObjectMetadata = Package.GetMetaData().ObjectMetaDataMap;
+		auto RemappedMetadata = MoveTemp(ObjectMetadata);
+		ObjectMetadata.Reserve(RemappedMetadata.Num());
+		for (auto& Entry : RemappedMetadata)
+			ObjectMetadata.Add(Entry.Key, MoveTemp(Entry.Value));
+	}
+#endif
+
 	void CaptureRuntimeCompilerMessage(asSMessageInfo* Message, void* UserData)
 	{
 		auto& Context = *static_cast<FAngelscriptEngine*>(UserData);
@@ -2277,6 +2289,11 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic)
 {
 	check(bRuntimeContext && Engine);
+	if (FindPackage(nullptr, *PackageName))
+	{
+		OutDiagnostic = TEXT("Runtime script package already exists: ") + PackageName;
+		return false;
+	}
 	FAngelscriptEngineScope Scope(*this);
 	FMemMark MemoryMark(FMemStack::Get());
 	// Compile the complete SDK candidate before creating any reflected UObject.
@@ -2349,17 +2366,11 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 #if WITH_METADATA
-	// UE 5.8 remaps package metadata path keys in place during Rename.
-	// Rebuild the lookup after candidate publication so its buckets match
-	// the final paths. Preserve every object entry and root-level metadata.
-	auto& ObjectMetadata = AngelscriptPackage->GetMetaData().ObjectMetaDataMap;
-	auto RemappedMetadata = MoveTemp(ObjectMetadata);
-	ObjectMetadata.Reserve(RemappedMetadata.Num());
-	for (auto& Entry : RemappedMetadata)
-		ObjectMetadata.Add(Entry.Key, MoveTemp(Entry.Value));
+	RehashRuntimePackageMetadata(*AngelscriptPackage);
 #endif
 	AngelscriptPackage->ClearFlags(RF_Transient);
 	AngelscriptPackage->SetPackageFlags(PKG_CompiledIn);
+	bRuntimePackagePublished = true;
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
 	return true;
@@ -2432,8 +2443,30 @@ void FAngelscriptEngine::RetireRuntimeContext()
 			Object->ClearFlags(RF_Standalone);
 			return true;
 		}, false);
+		if (bRuntimePackagePublished)
+		{
+			// Reflection objects may outlive their SDK. Retire this owner's public
+			// name without collecting or replacing objects still held by UE.
+			const FString RetiredName = AngelscriptPackage->GetName() + TEXT("_Retired_")
+				+ FGuid::NewGuid().ToString(EGuidFormats::Digits);
+			const ERenameFlags RenameFlags = REN_DontCreateRedirectors | REN_NonTransactional;
+			if (AngelscriptPackage->Rename(*RetiredName, nullptr, RenameFlags | REN_Test)
+				&& AngelscriptPackage->Rename(*RetiredName, nullptr, RenameFlags))
+			{
+#if WITH_METADATA
+				RehashRuntimePackageMetadata(*AngelscriptPackage);
+#endif
+				AngelscriptPackage->ClearPackageFlags(PKG_CompiledIn);
+				AngelscriptPackage->SetFlags(RF_Transient);
+			}
+			else
+			{
+				UE_LOG(Angelscript, Error, TEXT("Could not retire the stopped Runtime package: %s"), *AngelscriptPackage->GetName());
+			}
+		}
 		if (bRuntimePackageRooted) AngelscriptPackage->RemoveFromRoot();
 	}
+	bRuntimePackagePublished = false;
 	bRuntimePackageRooted = false;
 	FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);
 	ActiveClassesByName.Reset();

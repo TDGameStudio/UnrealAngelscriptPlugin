@@ -251,5 +251,68 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
 	}
 
+	TEST_METHOD(StoppedRuntimeCanRepublishPackageWithSurvivingReflection)
+	{
+		FRuntimeDiskFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		TStrongObjectPtr<UClass> OldClass(Runtime.FindScriptClass(TEXT("URuntimeDiskObject")));
+		ASSERT_THAT(IsNotNull(OldClass.Get()));
+		TStrongObjectPtr<UObject> OldObject(NewObject<UObject>(GetTransientPackage(), OldClass.Get()));
+		OldClass->SetMetaData(TEXT("RuntimeRestartMarker"), TEXT("preserved"));
+		Runtime.Stop();
+		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.PackageName)));
+		ASSERT_THAT(IsTrue(OldClass->GetOutermost()->GetName().StartsWith(Fixture.PackageName + TEXT("_Retired_"))));
+		ASSERT_THAT(AreEqual(FString(TEXT("preserved")), OldClass->GetMetaData(TEXT("RuntimeRestartMarker"))));
+		ASSERT_THAT(IsTrue(OldObject->GetClass() == OldClass.Get()));
+		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeDiskObject\n{\n UFUNCTION()\n int Transform(int Value) { return Value * 4 + 9; }\n}\n"))));
+		Runtime.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		UClass* NewClass = Runtime.FindScriptClass(TEXT("URuntimeDiskObject"));
+		ASSERT_THAT(IsNotNull(NewClass));
+		ASSERT_THAT(IsTrue(NewClass != OldClass.Get()));
+		ASSERT_THAT(AreEqual(Fixture.PackageName, NewClass->GetOutermost()->GetName()));
+		TStrongObjectPtr<UObject> NewObjectInstance(NewObject<UObject>(GetTransientPackage(), NewClass));
+		UFunction* Function = NewClass->FindFunctionByName(TEXT("Transform"));
+		ASSERT_THAT(IsNotNull(Function));
+		struct FParameters { int32 Value; int32 ReturnValue; } Parameters{11, 0};
+		NewObjectInstance->ProcessEvent(Function, &Parameters);
+		ASSERT_THAT(AreEqual(53, Parameters.ReturnValue));
+		ASSERT_THAT(AreEqual(uint32(2), Runtime.GetNativeEngineCreateCount()));
+		TestRunner->AddInfo(TEXT("Runtime package restart: oldReflectionAlive=1 metadataPreserved=1 newClass=1 result=53"));
+	}
+
+	TEST_METHOD(SecondOwnerCannotClaimAnActiveRuntimePackage)
+	{
+		FRuntimeDiskFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
+		FAngelscriptRuntime First, Second;
+		First.Start(Fixture.Request());
+		ASSERT_THAT(IsTrue(First.IsReady(), *First.GetDiagnostic()));
+		UClass* Class = First.FindScriptClass(TEXT("URuntimeDiskObject"));
+		ASSERT_THAT(IsNotNull(Class));
+		UPackage* Package = Class->GetOutermost();
+		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
+		Second.Start(Fixture.Request());
+		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Second.GetState()));
+		ASSERT_THAT(IsTrue(Second.GetDiagnostic().Contains(TEXT("already exists"))));
+		ASSERT_THAT(IsTrue(Second.GetDiagnostic().Contains(Fixture.PackageName)));
+		ASSERT_THAT(IsNull(Second.FindScriptClass(TEXT("URuntimeDiskObject"))));
+		ASSERT_THAT(IsNull(Second.GetScriptEngine()));
+		ASSERT_THAT(IsTrue(First.IsReady()));
+		ASSERT_THAT(AreEqual(Class, First.FindScriptClass(TEXT("URuntimeDiskObject"))));
+		ASSERT_THAT(AreEqual(Package, FindObject<UPackage>(nullptr, *Fixture.PackageName)));
+		UFunction* Function = Class->FindFunctionByName(TEXT("Transform"));
+		ASSERT_THAT(IsNotNull(Function));
+		struct FParameters { int32 Value; int32 ReturnValue; } Parameters{11, 0};
+		Object->ProcessEvent(Function, &Parameters);
+		ASSERT_THAT(AreEqual(40, Parameters.ReturnValue));
+		ASSERT_THAT(AreEqual(uint32(0), First.GetNativeEngineReleaseCount()));
+		ASSERT_THAT(AreEqual(uint32(1), Second.GetNativeEngineReleaseCount()));
+		TestRunner->AddInfo(TEXT("Runtime package conflict: secondRejected=1 firstOwnerUnchanged=1 result=40"));
+	}
+
 };
 #endif
