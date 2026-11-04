@@ -4,6 +4,7 @@
 #include "ClassGenerator/AngelscriptClassGeneratorShared.h"
 #include "Core/AngelscriptType.h"
 #include "Core/AngelscriptEngine.h"
+#include "Engine/UserDefinedEnum.h"
 #include "UObject/Package.h"
 #include "UObject/MetaData.h"
 #include "UObject/UObjectHash.h"
@@ -19,6 +20,17 @@
 
 struct FAngelscriptReloadObjectState::FImpl
 {
+    struct FEnumState
+    {
+        TStrongObjectPtr<UUserDefinedEnum> Enum;
+        TArray<TPair<FName, int64>> Names;
+        TMap<FName, FText> DisplayNames;
+        UEnum::ECppForm CppForm = UEnum::ECppForm::Namespaced;
+        UEnum::EUnderlyingType UnderlyingType = UEnum::EUnderlyingType::int32;
+        EEnumFlags Flags = EEnumFlags::None;
+    };
+    TArray<TUniquePtr<FEnumState>> Enums;
+
     struct FIdentity
     {
         TStrongObjectPtr<UObject> Object;
@@ -196,6 +208,19 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
                 Identity->Object.Reset(Object); Identity->Outer.Reset(Object->GetOuter());
                 Identity->Name = Object->GetFName();
                 State->Impl->Identities.Add(MoveTemp(Identity));
+                if (auto* Enum = Cast<UUserDefinedEnum>(Object))
+                {
+                    auto Saved = MakeUnique<FImpl::FEnumState>();
+                    Saved->Enum.Reset(Enum);
+                    Saved->CppForm = Enum->GetCppForm(); Saved->UnderlyingType = Enum->GetUnderlyingType();
+                    if (Enum->HasAnyEnumFlags(EEnumFlags::Flags)) Saved->Flags |= EEnumFlags::Flags;
+                    if (Enum->HasAnyEnumFlags(EEnumFlags::NewerVersionExists)) Saved->Flags |= EEnumFlags::NewerVersionExists;
+                    Saved->Names.Reserve(Enum->NumEnums());
+                    for (int32 Index = 0; Index < Enum->NumEnums(); ++Index)
+                        Saved->Names.Emplace(Enum->GetNameByIndex(Index), Enum->GetValueByIndex(Index));
+                    Saved->DisplayNames = Enum->DisplayNameMap;
+                    State->Impl->Enums.Add(MoveTemp(Saved));
+                }
                 return true;
             }, EGetObjectsFlags::IncludeNestedObjects);
         }
@@ -381,6 +406,16 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
         if (Object->GetFName() != Identity->Name || Object->GetOuter() != Identity->Outer.Get())
             if (!Object->Rename(*Identity->Name.ToString(), Identity->Outer.Get(), REN_DontCreateRedirectors | REN_NonTransactional | REN_DoNotDirty))
             { OutDiagnostic = TEXT("Could not restore the original Runtime object path."); return false; }
+    }
+    for (const auto& Saved : Impl->Enums)
+    {
+        // The snapshot includes its original generated MAX entry. The derived
+        // UUserDefinedEnum setter always appends one; restore the exact complete
+        // list through the base setter so names, values and registry entries agree.
+        if (!Saved->Enum->UEnum::SetEnums(Saved->Names, Saved->CppForm, Saved->UnderlyingType,
+            Saved->Flags, UEnum::EAddMaxKeyIfMissing::No))
+        { OutDiagnostic = TEXT("Could not restore the original Runtime enum values."); return false; }
+        Saved->Enum->DisplayNameMap = Saved->DisplayNames;
     }
 #if WITH_METADATA
     Package->GetMetaData() = Impl->Metadata;

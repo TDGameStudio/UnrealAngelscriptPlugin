@@ -162,6 +162,7 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 	if (bFullReload && FAngelscriptEngine::Get().bIsInitialCompileFinished)
 		SlowTask.MakeDialogDelayed(0.5f);
 
+	AcceptedEnumNotifications.Reset();
 	bIsDoingFullReload = bFullReload;
 
 	{
@@ -387,6 +388,11 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
             for (const auto& RemovedClass : ModuleData.RemovedClasses) Deactivate(RemovedClass->Class);
         }
     }
+
+    // Enum values must exist while candidate globals/defaults execute, but
+    // observers only see notifications after the complete candidate is accepted.
+    auto EnumNotifications = MoveTemp(AcceptedEnumNotifications);
+    for (auto& Notify : EnumNotifications) Notify();
 
 	if (bIsDoingFullReload)
 	{

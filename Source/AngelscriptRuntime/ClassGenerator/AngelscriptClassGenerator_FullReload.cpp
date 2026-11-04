@@ -972,13 +972,13 @@ void FAngelscriptClassGenerator::DoFullReload(FModuleData& ModuleData, FEnumData
 		if (FAngelscriptEngine::Get().IsInitialCompileFinished())
 		{
 			if (FAngelscriptEngine* HookEngine = FAngelscriptEngine::TryGetCurrentEngine())
-				HookEngine->GetOnEnumCreated().Broadcast(Enum);
+				AcceptedEnumNotifications.Add([HookEngine, Enum]() { HookEngine->GetOnEnumCreated().Broadcast(Enum); });
 		}
 	}
 	else if (bHasChanged)
 	{
 		if (FAngelscriptEngine* HookEngine = FAngelscriptEngine::TryGetCurrentEngine())
-			HookEngine->GetOnEnumChanged().Broadcast(Enum, OldNames);
+			AcceptedEnumNotifications.Add([HookEngine, Enum, OldNames]() { HookEngine->GetOnEnumChanged().Broadcast(Enum, OldNames); });
 	}
 }
 

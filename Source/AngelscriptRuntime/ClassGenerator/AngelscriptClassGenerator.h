@@ -125,6 +125,7 @@ private:
 	TMap<FString, FDataRef> DataRefByName;
 	TMap<class asITypeInfo*, FDataRef> DataRefByNewScriptType;
 	TArray<UClass*> ReinstancedSubsystems;
+	TArray<TFunction<void()>> AcceptedEnumNotifications;
 
 	bool bIsDoingFullReload = false;
 	bool bReinstancingAny = false;
