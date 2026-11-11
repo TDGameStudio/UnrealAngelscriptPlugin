@@ -109,6 +109,30 @@ public:
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
 		ASSERT_THAT(IsTrue(Runtime.HasEngineInitialization()));
 	}
+
+	TEST_METHOD(SourceReloadDoesNotRetryFailedHostPreparation)
+	{
+		for (const bool bFailPreparation : {false, true})
+		{
+			FAngelscriptRuntime Runtime;
+			FAngelscriptRuntimeStartupRequest Request;
+			Request.SourceRoots.Add(TEXT("Saved"));
+			if (bFailPreparation) Runtime.FailHostPreparationForTesting(TEXT("host preparation control"));
+			Runtime.Start(Request);
+			Runtime.NotifyHostModulesLoaded(bFailPreparation);
+			const FString Diagnostic = Runtime.GetDiagnostic();
+			Runtime.NotifyEngineInitialized();
+			ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+			ASSERT_THAT(AreEqual(bFailPreparation ? EAngelscriptRuntimeState::PreparingHost : EAngelscriptRuntimeState::WaitingForHost, Runtime.GetStartupFailureStage()));
+			ASSERT_THAT(IsTrue(Runtime.HasEngineInitialization()));
+			ASSERT_THAT(IsFalse(Runtime.CanTick()));
+			ASSERT_THAT(IsFalse(Runtime.CanReloadSources()));
+			ASSERT_THAT(AreEqual(EAngelscriptSourceReloadResult::NotReady, Runtime.ReloadSources()));
+			ASSERT_THAT(AreEqual(Diagnostic, Runtime.GetDiagnostic()));
+			ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
+			ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineReleaseCount()));
+		}
+	}
 };
 
 #endif

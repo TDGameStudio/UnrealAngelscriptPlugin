@@ -114,6 +114,7 @@ void FAngelscriptRuntime::Start(const FAngelscriptRuntimeStartupRequest& Request
 		return;
 	}
 	Diagnostic.Reset();
+	StartupFailureStage = EAngelscriptRuntimeState::Stopped;
 	for (const FString& Root : Request.SourceRoots)
 	{
 		if (Root.TrimStartAndEnd().IsEmpty())
@@ -132,6 +133,7 @@ void FAngelscriptRuntime::Start(const FAngelscriptRuntimeStartupRequest& Request
 	PublishedModuleCount = 0;
 	bEngineInitialized = Request.bEngineInitialized;
 	State = EAngelscriptRuntimeState::WaitingForHost;
+	SourceRootsConfigured.Broadcast();
 	if (Request.bHostModulesReady) NotifyHostModulesLoaded(true);
 }
 
@@ -150,6 +152,7 @@ void FAngelscriptRuntime::NotifyHostModulesLoaded(bool bSucceeded)
 void FAngelscriptRuntime::FailStartup(FString Message)
 {
 	Diagnostic = MoveTemp(Message);
+	StartupFailureStage = State;
 	State = EAngelscriptRuntimeState::Failed;
 	PublishedModuleCount = 0;
 	if (Resources)
@@ -197,11 +200,13 @@ void FAngelscriptRuntime::PrepareHost()
 	}
 	Resources = MoveTemp(Candidate);
 	State = EAngelscriptRuntimeState::HostReady;
+	StartupFailureStage = EAngelscriptRuntimeState::Stopped;
 	if (!StartupRequest.SourceRoots.IsEmpty()) LoadInitialSources();
 }
 
 void FAngelscriptRuntime::LoadInitialSources()
 {
+	TGuardValue<bool> LoadingGuard(bLoadingInitialSources, true);
 	State = EAngelscriptRuntimeState::LoadingSources;
 	FAngelscriptDiskSourceProvider Provider;
 	TArray<FAngelscriptSource> Sources;
@@ -248,8 +253,8 @@ void FAngelscriptRuntime::LoadInitialSources()
 void FAngelscriptRuntime::NotifyEngineInitialized()
 {
 	check(IsInGameThread());
-	if (State != EAngelscriptRuntimeState::Stopped && State != EAngelscriptRuntimeState::Stopping
-		&& State != EAngelscriptRuntimeState::Failed) bEngineInitialized = true;
+	// Engine readiness is a lifecycle fact even while a source candidate failed.
+	if (State != EAngelscriptRuntimeState::Stopped && State != EAngelscriptRuntimeState::Stopping) bEngineInitialized = true;
 }
 void FAngelscriptRuntime::NotifyEngineShutdown() { bEngineInitialized = false; }
 void FAngelscriptRuntime::Tick(float DeltaTime) { /* World services are integrated in the next milestone. */ }
@@ -273,9 +278,30 @@ UClass* FAngelscriptRuntime::FindScriptClass(const FString& Name) const
 	return Class ? Class->Class : nullptr;
 }
 
+bool FAngelscriptRuntime::CanReloadSources() const
+{
+    if (bLoadingInitialSources || StartupRequest.SourceRoots.IsEmpty()) return false;
+    if (IsReady() || State == EAngelscriptRuntimeState::HostReady) return true;
+    return State == EAngelscriptRuntimeState::Failed
+        && StartupFailureStage >= EAngelscriptRuntimeState::LoadingSources
+        && StartupFailureStage <= EAngelscriptRuntimeState::Publishing;
+}
+
 EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources(EAngelscriptSourceReloadMode Mode)
 {
     check(IsInGameThread());
+    if (!CanReloadSources()) return EAngelscriptSourceReloadResult::NotReady;
+    if (State == EAngelscriptRuntimeState::HostReady || State == EAngelscriptRuntimeState::Failed)
+    {
+        Diagnostic.Reset();
+        // Empty startup retains its prepared SDK. A failed source candidate was
+        // already released, so rebuild through the same frozen Host path.
+        if (State == EAngelscriptRuntimeState::Failed) PrepareHost();
+        else LoadInitialSources();
+        return IsReady() ? EAngelscriptSourceReloadResult::Applied
+            : State == EAngelscriptRuntimeState::Failed ? EAngelscriptSourceReloadResult::Failed
+            : EAngelscriptSourceReloadResult::NoChanges;
+    }
     if (!IsReady() || !Resources || !Resources->Context || Resources->bReloadingSources)
         return EAngelscriptSourceReloadResult::NotReady;
     // Reload only between script invocations. Never mutate the current VM stack.

@@ -64,6 +64,10 @@ public:
 	void Stop();
 	/** Reload disk sources, optionally using the Editor object/Blueprint replacement transaction. */
 	EAngelscriptSourceReloadResult ReloadSources(EAngelscriptSourceReloadMode Mode = EAngelscriptSourceReloadMode::Compatible);
+	/** Includes initial source discovery/retry after successful Host preparation. */
+	bool CanReloadSources() const;
+	/** Accepted source configuration is available before Host/source preparation. */
+	FSimpleMulticastDelegate& OnSourceRootsConfigured() { return SourceRootsConfigured; }
 	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
 	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
 	/** Disconnect dependent services before owned execution resources retire. */
@@ -71,6 +75,7 @@ public:
 	const TArray<FString>& GetSourceRoots() const { return StartupRequest.SourceRoots; }
 
 	EAngelscriptRuntimeState GetState() const { return State; }
+	EAngelscriptRuntimeState GetStartupFailureStage() const { return StartupFailureStage; }
 	const FString& GetDiagnostic() const { return Diagnostic; }
 	asIScriptEngine* GetScriptEngine() const;
 	UClass* FindScriptClass(const FString& Name) const;
@@ -91,8 +96,10 @@ private:
 	struct FResources;
 	TUniquePtr<FResources> Resources;
 	EAngelscriptRuntimeState State = EAngelscriptRuntimeState::Stopped;
+	EAngelscriptRuntimeState StartupFailureStage = EAngelscriptRuntimeState::Stopped;
 	FString Diagnostic;
 	bool bEngineInitialized = false;
+	bool bLoadingInitialSources = false;
 	uint32 NativeEngineCreateCount = 0;
 	uint32 NativeEngineReleaseCount = 0;
 #if WITH_DEV_AUTOMATION_TESTS
@@ -100,6 +107,7 @@ private:
 	FString InjectedPublicationFailure;
 #endif
 	FSimpleMulticastDelegate InitialGenerationReady;
+	FSimpleMulticastDelegate SourceRootsConfigured;
 	FSimpleMulticastDelegate Stopping;
 	FAngelscriptRuntimeStartupRequest StartupRequest;
 	int32 DiscoveredSourceCount = 0;

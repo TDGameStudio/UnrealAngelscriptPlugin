@@ -13,17 +13,17 @@ FAngelscriptRuntimeSourceWatcher::FAngelscriptRuntimeSourceWatcher(FAngelscriptR
     : Runtime(InRuntime)
 {
     check(IsInGameThread());
-    ReadyHandle = Runtime.OnInitialGenerationReady().AddRaw(this, &FAngelscriptRuntimeSourceWatcher::StartWatching);
+    SourceRootsHandle = Runtime.OnSourceRootsConfigured().AddRaw(this, &FAngelscriptRuntimeSourceWatcher::StartWatching);
     StoppingHandle = Runtime.OnStopping().AddRaw(this, &FAngelscriptRuntimeSourceWatcher::StopWatching);
     TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateRaw(this, &FAngelscriptRuntimeSourceWatcher::Tick));
-    if (Runtime.IsReady()) StartWatching();
+    StartWatching();
 }
 
 FAngelscriptRuntimeSourceWatcher::~FAngelscriptRuntimeSourceWatcher()
 {
     check(IsInGameThread());
     FTSTicker::RemoveTicker(TickHandle);
-    Runtime.OnInitialGenerationReady().Remove(ReadyHandle);
+    Runtime.OnSourceRootsConfigured().Remove(SourceRootsHandle);
     Runtime.OnStopping().Remove(StoppingHandle);
     StopWatching();
 }
@@ -31,8 +31,9 @@ FAngelscriptRuntimeSourceWatcher::~FAngelscriptRuntimeSourceWatcher()
 void FAngelscriptRuntimeSourceWatcher::StartWatching()
 {
     check(IsInGameThread());
-    StopWatching();
-    if (!Runtime.IsReady() || Runtime.GetSourceRoots().IsEmpty()) return;
+    if (!WatchHandles.IsEmpty() || Runtime.GetSourceRoots().IsEmpty()
+        || Runtime.GetState() == EAngelscriptRuntimeState::Stopped
+        || Runtime.GetState() == EAngelscriptRuntimeState::Stopping) return;
     DirectoryWatcher = FModuleManager::LoadModuleChecked<FDirectoryWatcherModule>(TEXT("DirectoryWatcher")).Get();
     if (!DirectoryWatcher)
     {
@@ -79,7 +80,8 @@ void FAngelscriptRuntimeSourceWatcher::StopWatching()
 void FAngelscriptRuntimeSourceWatcher::OnFilesChanged(const TArray<FFileChangeData>& Changes)
 {
     check(IsInGameThread());
-    if (!Runtime.IsReady()) return;
+    if (Runtime.GetState() == EAngelscriptRuntimeState::Stopped
+        || Runtime.GetState() == EAngelscriptRuntimeState::Stopping) return;
     for (const auto& Change : Changes)
     {
         if (Change.Action == FFileChangeData::FCA_RescanRequired
@@ -97,7 +99,8 @@ void FAngelscriptRuntimeSourceWatcher::OnFilesChanged(const TArray<FFileChangeDa
 bool FAngelscriptRuntimeSourceWatcher::Tick(float DeltaTime)
 {
     check(IsInGameThread());
-    if (!bPending || !Runtime.CanTick() || FPlatformTime::Seconds() < EarliestReloadTime) return true;
+    if (!bPending || !Runtime.HasEngineInitialization() || !Runtime.CanReloadSources()
+        || FPlatformTime::Seconds() < EarliestReloadTime) return true;
     const bool bPlaying = GEditor && (GEditor->PlayWorld || GEditor->IsSimulateInEditorInProgress());
     if (bStructuralDeferred && bPlaying) return true;
     bPending = false;
@@ -113,7 +116,12 @@ bool FAngelscriptRuntimeSourceWatcher::Tick(float DeltaTime)
         }
         Result = Runtime.ReloadSources(EAngelscriptSourceReloadMode::Structural);
     }
-    if (Result == EAngelscriptSourceReloadResult::Failed)
+    if (Result == EAngelscriptSourceReloadResult::NotReady)
+    {
+        bPending = true;
+        EarliestReloadTime = FPlatformTime::Seconds() + 0.15;
+    }
+    else if (Result == EAngelscriptSourceReloadResult::Failed)
     {
         UE_LOG(Angelscript, Error, TEXT("Automatic source reload failed: %s"), *Runtime.GetDiagnostic());
     }

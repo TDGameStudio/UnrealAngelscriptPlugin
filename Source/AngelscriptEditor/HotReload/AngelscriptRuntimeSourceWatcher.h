@@ -19,7 +19,7 @@ private:
     FAngelscriptRuntime& Runtime;
     IDirectoryWatcher* DirectoryWatcher = nullptr;
     TArray<TPair<FString, FDelegateHandle>> WatchHandles;
-    FDelegateHandle ReadyHandle;
+    FDelegateHandle SourceRootsHandle;
     FDelegateHandle StoppingHandle;
     FTSTicker::FDelegateHandle TickHandle;
     bool bPending = false;
