@@ -261,6 +261,7 @@ void FAngelscriptRuntime::Stop()
 	State = EAngelscriptRuntimeState::Stopping;
 	bEngineInitialized = false;
 	PublishedModuleCount = 0;
+	Stopping.Broadcast();
 	if (Resources) { Resources.Reset(); ++NativeEngineReleaseCount; }
 	State = EAngelscriptRuntimeState::Stopped;
 }

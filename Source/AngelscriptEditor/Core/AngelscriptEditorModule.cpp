@@ -3,6 +3,7 @@
 #include "HotReload/AngelscriptScriptTestAutomationRefresh.h"
 #include "HotReload/ClassReloadHelper.h"
 #include "HotReload/AngelscriptRuntimeReloadService.h"
+#include "HotReload/AngelscriptRuntimeSourceWatcher.h"
 #include "Features/IModularFeatures.h"
 #include "AngelscriptCompileOptions.h"
 #include "AngelscriptSettings.h"
@@ -932,6 +933,10 @@ void FAngelscriptEditorModule::StartupModule()
 {
 	RuntimeReloadService = MakeUnique<FAngelscriptRuntimeReloadService>();
 	IModularFeatures::Get().RegisterModularFeature(IAngelscriptRuntimeReloadService::GetFeatureName(), RuntimeReloadService.Get());
+	if (FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+	{
+		RuntimeSourceWatcher = MakeUnique<FAngelscriptRuntimeSourceWatcher>(*Runtime);
+	}
 	// UMG's compiler only detects Tick events declared by the Blueprint itself.
 	// Restore the inherited AS event gate after its CDO defaults are finalized.
 	WidgetBlueprintDefaultsHandle = FCoreUObjectDelegates::OnObjectPostCDOCompiled.AddLambda(
@@ -1247,6 +1252,7 @@ void FAngelscriptEditorModule::ShowAssetListPopup(const TArray<FString>& AssetPa
 
 void FAngelscriptEditorModule::ShutdownModule()
 {
+	RuntimeSourceWatcher.Reset();
 	if (RuntimeReloadService)
 	{
 		IModularFeatures::Get().UnregisterModularFeature(IAngelscriptRuntimeReloadService::GetFeatureName(), RuntimeReloadService.Get());

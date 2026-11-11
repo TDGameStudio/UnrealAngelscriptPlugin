@@ -66,6 +66,9 @@ public:
 	EAngelscriptSourceReloadResult ReloadSources(EAngelscriptSourceReloadMode Mode = EAngelscriptSourceReloadMode::Compatible);
 	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
 	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
+	/** Disconnect dependent services before owned execution resources retire. */
+	FSimpleMulticastDelegate& OnStopping() { return Stopping; }
+	const TArray<FString>& GetSourceRoots() const { return StartupRequest.SourceRoots; }
 
 	EAngelscriptRuntimeState GetState() const { return State; }
 	const FString& GetDiagnostic() const { return Diagnostic; }
@@ -97,6 +100,7 @@ private:
 	FString InjectedPublicationFailure;
 #endif
 	FSimpleMulticastDelegate InitialGenerationReady;
+	FSimpleMulticastDelegate Stopping;
 	FAngelscriptRuntimeStartupRequest StartupRequest;
 	int32 DiscoveredSourceCount = 0;
 	int32 PublishedModuleCount = 0;

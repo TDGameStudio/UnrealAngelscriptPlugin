@@ -5,6 +5,7 @@
 #include "Modules/ModuleManager.h"
 
 class FAngelscriptRuntimeReloadService;
+class FAngelscriptRuntimeSourceWatcher;
 class IDirectoryWatcher;
 class IConsoleObject;
 class UObject;
@@ -103,6 +104,7 @@ private:
 	friend struct FAngelscriptEditorModuleTestAccess;
 #endif
 	TUniquePtr<FAngelscriptRuntimeReloadService> RuntimeReloadService;
+	TUniquePtr<FAngelscriptRuntimeSourceWatcher> RuntimeSourceWatcher;
 	void StartRetainedServices();
 	void RegisterToolsMenuEntries();
 	void GenerateRefreshStaticJIT();
