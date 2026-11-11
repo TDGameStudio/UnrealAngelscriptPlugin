@@ -7,6 +7,8 @@
 #include "as_definitions.h"
 #include "as_definitions.h"
 #include "frontend/Compile/as_definition_consumer.h"
+#include "frontend/Compile/as_descriptor_consumer.h"
+#include "as_module.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
@@ -165,6 +167,60 @@ public:
 		asCBuilder SecondBuilder(SecondInput.Sources, SecondInput.Options);
 		ASSERT_THAT(IsFalse(SecondBuilder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::DefinitionsFrozen)));
 		ASSERT_THAT(IsNull(SecondBuilder.TakeDefinitions().Get()));
+	}
+
+	TEST_METHOD(EmptyCompileOutputRetainsModuleIdentityAndSourceAnchor)
+	{
+		FInput Input(TEXT(""));
+		asCBuilder Builder(Input.Sources, Input.Options);
+		ASSERT_THAT(IsTrue(Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted), Input.DescribeFailure(Builder)));
+		const asCCompileOutput* Output = Builder.GetCompileOutput();
+		ASSERT_THAT(IsNotNull(Output));
+		ASSERT_THAT(AreEqual(1, Output->GetDefinitionOutput().GetModules().Num()));
+		const auto& Module = Output->GetDefinitionOutput().GetModules()[0].Get();
+		ASSERT_THAT(AreEqual(FString(TEXT("Main.as")), Module.ModuleName));
+		ASSERT_THAT(IsFalse(Module.Semantic.StableDeclarationKey.IsZero()));
+		ASSERT_THAT(IsTrue(Module.Semantic.SourceAnchor.IsValid()));
+		ASSERT_THAT(AreEqual(FString(TEXT("Main.as")), Module.Semantic.SourceAnchor.LogicalSourceKey));
+		ASSERT_THAT(AreEqual(uint32(0), Module.Semantic.SourceAnchor.BeginByteOffset));
+		ASSERT_THAT(AreEqual(uint32(0), Module.Semantic.SourceAnchor.EndByteOffset));
+		ASSERT_THAT(IsNull(Module.ScriptModule));
+		ASSERT_THAT(AreEqual(0, Module.Classes.Num()));
+		ASSERT_THAT(AreEqual(0, Module.GlobalFunctions.Num()));
+		ASSERT_THAT(AreEqual(0, Module.Enums.Num()));
+		ASSERT_THAT(AreEqual(0, Module.Delegates.Num()));
+		AS_NAMESPACE_QUALIFIER asCSourceManager ForeignSources(AngelscriptNativeEngineTest::MakeSourceList(TEXT("Main.as"), TEXT("")));
+		AS_NAMESPACE_QUALIFIER FAngelscriptPreprocessResult ForeignOutput;
+		AS_NAMESPACE_QUALIFIER FAngelscriptDescriptorConsumer Projector;
+		ASSERT_THAT(IsFalse(Projector.Project(*Builder.GetCompilationSession(), ForeignSources, ForeignOutput, true)));
+		ASSERT_THAT(AreEqual(0, ForeignOutput.GetModules().Num()));
+	}
+
+	TEST_METHOD(EmptyCompileOutputRegistersAndDiscardsItsModule)
+	{
+		FInput Input(TEXT(""));
+		asCBuilder Builder(Input.Sources, Input.Options);
+		ASSERT_THAT(IsTrue(Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::ByteCodeEmitted), Input.DescribeFailure(Builder)));
+		const asCCompileOutput* Output = Builder.GetCompileOutput();
+		ASSERT_THAT(IsNotNull(Output));
+		ASSERT_THAT(AreEqual(1, Output->GetDefinitionOutput().GetModules().Num()));
+		TArray<TUniquePtr<asCDefinitions>> Sets;
+		Sets.Add(Builder.TakeDefinitions());
+		ASSERT_THAT(IsNotNull(Sets[0].Get()));
+		asIScriptEngine* Engine = asCreateScriptEngine();
+		ASSERT_THAT(IsNotNull(Engine));
+		ON_SCOPE_EXIT { Engine->ShutDownAndRelease(); };
+		AS_NAMESPACE_QUALIFIER asCEngineCompileRegistration Registration(*static_cast<asCScriptEngine*>(Engine));
+		ASSERT_THAT(AreEqual(AS_NAMESPACE_QUALIFIER asERegistrationResult::Succeeded, Registration.Register(MoveTemp(Sets), *Output)));
+		asCModule* Module = static_cast<asCModule*>(Engine->GetModule("Main.as"));
+		ASSERT_THAT(IsNotNull(Module));
+		ASSERT_THAT(AreEqual(asUINT(1), Engine->GetModuleCount()));
+		ASSERT_THAT(AreEqual(asUINT(0), Module->GetFunctionCount()));
+		ASSERT_THAT(AreEqual(asUINT(0), Module->GetObjectTypeCount()));
+		Module->Discard();
+		ASSERT_THAT(IsNull(Engine->GetModule("Main.as")));
+		ASSERT_THAT(IsTrue(Module->discarded));
+		ASSERT_THAT(AreEqual(asUINT(1), Engine->GetModuleCount()));
 	}
 
 	TEST_METHOD(CompileOutputReportsClassName)

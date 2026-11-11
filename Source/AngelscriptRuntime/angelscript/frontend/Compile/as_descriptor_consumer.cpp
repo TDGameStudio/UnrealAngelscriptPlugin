@@ -352,12 +352,34 @@ namespace
 
 		for (const asCDeclarationFragment& Fragment : Session.GetFragments())
 		{
-			if (Fragment.HasErrors() || Fragment.GetTopLevelDecls().IsEmpty()) continue;
+			if (Fragment.HasErrors()) continue;
 			TSharedRef<FAngelscriptModuleDesc> Module = MakeShared<FAngelscriptModuleDesc>();
 			Module->ModuleName = Fragment.GetLogicalSourceKey();
 			Module->Semantic.StableDeclarationKey = Session.GetModuleIdentity(Fragment.GetLogicalSourceKey());
 			Module->Semantic.StableOwnerKey = {};
-			if (!MakeAnchor(SourceManager, Fragment.GetTopLevelDecls()[0]->GetSourceRange(), Module->Semantic.SourceAnchor))
+			asCSourceRange ModuleRange;
+			if (!Fragment.GetTopLevelDecls().IsEmpty())
+			{
+				ModuleRange = Fragment.GetTopLevelDecls()[0]->GetSourceRange();
+			}
+			else
+			{
+				// Empty translation units retain their module identity and a
+				// verified source anchor, so registration can create an empty shell.
+				const asCSourceManager& Snapshot = Session.GetASTContext().GetSources();
+				for (asUINT Index = 1; Index <= Snapshot.GetFileCount(); ++Index)
+				{
+					const asCSourceFileID FileID(Index);
+					FStringView LogicalKey;
+					if (Snapshot.TryGetLogicalSourceKey(FileID, LogicalKey)
+						&& LogicalKey.Equals(Fragment.GetLogicalSourceKey(), ESearchCase::CaseSensitive))
+					{
+						ModuleRange = Snapshot.MakeRange(FileID, 0, 0);
+						break;
+					}
+				}
+			}
+			if (!MakeAnchor(SourceManager, ModuleRange, Module->Semantic.SourceAnchor))
 			{
 				InOutResult.RejectPublishableOutput();
 				return false;

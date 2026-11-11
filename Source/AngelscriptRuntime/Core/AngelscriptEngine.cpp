@@ -482,7 +482,9 @@ namespace AngelscriptEngineBuilderJoin_Private
 				Code += TEXT("\n");
 			}
 		}
-		if (Code.IsEmpty())
+		// A retained source section may intentionally contain no declarations:
+		// deleted-file candidates must still compile before old types retire.
+		if (Host.Code.IsEmpty())
 		{
 			OutError = FString::Printf(
 				TEXT("Module %s has no source for Initial Builder join."),
