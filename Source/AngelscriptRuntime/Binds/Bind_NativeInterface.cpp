@@ -1,6 +1,7 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptTypeBindInfoReflection.h"
+#include "Core/AngelscriptReflectionMetadata.h"
 #include "Binds/BlueprintCallableReflectiveFallback.h"
 #include "UObject/Interface.h"
 #include "UObject/UnrealType.h"
@@ -58,7 +59,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_NativeInterfaceMethods(
             {
                 if (!Function.bEligible || Function.bStatic || !Function.NativeFunction
                     || Function.NativeFunction->NumParms > 16
-                    || Function.NativeFunction->HasMetaData(TEXT("CustomThunk"))) continue;
+                    || FAngelscriptReflectionMetadata::Has(Function.NativeFunction, TEXT("CustomThunk"))) continue;
                 FString Declaration;
                 if (!FAngelscriptTypeBindInfoReflection::MakeFunctionDeclaration(Function,
                     *State.NativeInterfaceSnapshot, Declaration, Error))

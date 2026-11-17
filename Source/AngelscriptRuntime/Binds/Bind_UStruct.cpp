@@ -3,6 +3,7 @@
 #include "Engine/NetSerialization.h"
 #include "AngelscriptBinds.h"
 #include "Core/AngelscriptTypeBindInfoReflection.h"
+#include "Core/AngelscriptReflectionMetadata.h"
 #include "AngelscriptEngine.h"
 #include "AngelscriptType.h"
 
@@ -777,14 +778,14 @@ void DescribeReflectedStruct(UScriptStruct* Struct, const FAngelscriptBindRecord
 		TEXT("FVector4"), TEXT("FVector4f"), TEXT("FIntPoint"), TEXT("FIntVector"), TEXT("FIntVector2"), TEXT("FIntVector4"),
 		TEXT("FRandomStream"), TEXT("FSphere"), TEXT("FSphere3f")};
 	Out.bEligible = !NativeFamilies.Contains(Declaration.Name) && !!(Struct->StructFlags & (STRUCT_NoExport | STRUCT_Native));
-	if (Struct->GetPathName() == TEXT("/Script/Engine.OverlapResult") || Struct->HasMetaData(TEXT("ForceAngelscriptBind"))) {}
-	else if (Struct->HasMetaData(TEXT("NoAutoAngelscriptBind")) || Struct->HasMetaData(TEXT("NotInAngelscript"))) Out.bEligible = false;
-	else if (!Struct->GetBoolMetaData(TEXT("BlueprintType")))
+	if (Struct->GetPathName() == TEXT("/Script/Engine.OverlapResult") || FAngelscriptReflectionMetadata::Has(Struct, TEXT("ForceAngelscriptBind"))) {}
+	else if (FAngelscriptReflectionMetadata::Has(Struct, TEXT("NoAutoAngelscriptBind")) || FAngelscriptReflectionMetadata::Has(Struct, TEXT("NotInAngelscript"))) Out.bEligible = false;
+	else if (!FAngelscriptReflectionMetadata::GetBool(Struct, TEXT("BlueprintType")))
 	{
 		bool HasExposedProperty = false;
 		for (TFieldIterator<FProperty> It(Struct); It; ++It)
 			if (It->HasAnyPropertyFlags(CPF_BlueprintVisible | CPF_Edit | CPF_BlueprintAssignable)) { HasExposedProperty = true; break; }
-		Out.bEligible &= !Struct->GetBoolMetaData(TEXT("NotBlueprintType")) && HasExposedProperty;
+		Out.bEligible &= !FAngelscriptReflectionMetadata::GetBool(Struct, TEXT("NotBlueprintType")) && HasExposedProperty;
 	}
 #endif
 	if (!Out.bEligible) Out.ExclusionReason = TEXT("Struct is owned by an explicit native provider or is excluded by the native reflection policy.");

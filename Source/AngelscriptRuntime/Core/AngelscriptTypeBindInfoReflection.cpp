@@ -1,4 +1,5 @@
 #include "AngelscriptTypeBindInfoReflection.h"
+#include "Core/AngelscriptReflectionMetadata.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/UnrealType.h"
 #include "UObject/EnumProperty.h"
@@ -218,7 +219,7 @@ bool HasSupportedTemplateOperations(const FAngelscriptReflectedTypeUse& Type,
 void DescribeFunctions(UClass* Class, FAngelscriptReflectedTypeRecord& Record, TSet<UObject*>& Retained)
 {
 	const bool bFunctionLibrary = Class->IsChildOf(UBlueprintFunctionLibrary::StaticClass());
-	const FString MixinTargets = Class->GetMetaData(TEXT("ScriptMixin"));
+	const FString MixinTargets = FAngelscriptReflectionMetadata::Get(Class, TEXT("ScriptMixin"));
 	for (TFieldIterator<UFunction> It(Class, EFieldIteratorFlags::ExcludeSuper); It; ++It)
 	{
 		UFunction* Function = *It;
@@ -226,7 +227,7 @@ void DescribeFunctions(UClass* Class, FAngelscriptReflectedTypeRecord& Record, T
 		Copy.Name = Function->GetName();
 		Copy.NativeFunction = Function;
 		Copy.bEligible = Function->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_BlueprintEvent)
-			|| Function->HasMetaData(TEXT("ScriptCallable"));
+			|| FAngelscriptReflectionMetadata::Has(Function, TEXT("ScriptCallable"));
 		if (!Copy.bEligible) Copy.ExclusionReason = TEXT("not BlueprintCallable, BlueprintPure, BlueprintEvent or ScriptCallable");
 		Copy.Dispatch = Function->HasAnyFunctionFlags(FUNC_Native)
 			? EAngelscriptReflectedFunctionDispatch::Generated
@@ -247,11 +248,11 @@ void DescribeFunctions(UClass* Class, FAngelscriptReflectedTypeRecord& Record, T
 				Parameter.Direction = Property->HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm)
 					? EAngelscriptReflectedParameterDirection::InOut : EAngelscriptReflectedParameterDirection::Out;
 			else Parameter.Direction = EAngelscriptReflectedParameterDirection::In;
-			if (const FString* Default = Function->FindMetaData(*FString::Printf(TEXT("CPP_Default_%s"), *Parameter.Name)))
+			if (const FString* Default = FAngelscriptReflectionMetadata::Find(Function, *FString::Printf(TEXT("CPP_Default_%s"), *Parameter.Name)))
 				Parameter.DefaultValue = *Default;
 		}
-		const FString WorldContextName = Function->GetMetaData(TEXT("WorldContext"));
-		const FString DeterminesOutputName = Function->GetMetaData(TEXT("DeterminesOutputType"));
+		const FString WorldContextName = FAngelscriptReflectionMetadata::Get(Function, TEXT("WorldContext"));
+		const FString DeterminesOutputName = FAngelscriptReflectionMetadata::Get(Function, TEXT("DeterminesOutputType"));
 		for (int32 Index = 0; Index < Copy.Parameters.Num(); ++Index)
 		{
 			if (Copy.Parameters[Index].Name == WorldContextName && !WorldContextName.IsEmpty()) Copy.WorldContextParameter = Index;
@@ -280,7 +281,7 @@ void CallRecordedReflectedFunction(asIScriptGeneric* Generic)
 	auto* Function = static_cast<UFunction*>(Generic ? Generic->GetAuxiliary() : nullptr);
 	UClass* OwnerClass = Function ? Function->GetOuterUClass() : nullptr;
 	const bool bStatic = Function && Function->HasAnyFunctionFlags(FUNC_Static);
-	const bool bMixin = bStatic && OwnerClass && !OwnerClass->GetMetaData(TEXT("ScriptMixin")).IsEmpty();
+	const bool bMixin = bStatic && OwnerClass && !FAngelscriptReflectionMetadata::Get(OwnerClass, TEXT("ScriptMixin")).IsEmpty();
 	auto* Target = bStatic && OwnerClass ? OwnerClass->GetDefaultObject() : static_cast<UObject*>(Generic ? Generic->GetObject() : nullptr);
 	if (!InvokeReflectionFallbackFromGenericCall(Generic, Target, Function, bMixin))
 		FAngelscriptEngine::Throw("Reflected UFunction invocation failed.");

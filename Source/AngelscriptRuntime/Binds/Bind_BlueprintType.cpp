@@ -3,6 +3,7 @@
 #include "AngelscriptBinds.h"
 #include "AngelscriptBindWriteWorkers.h"
 #include "Core/AngelscriptTypeBindInfoReflection.h"
+#include "Core/AngelscriptReflectionMetadata.h"
 #include "AngelscriptEngine.h"
 #include "AngelscriptType.h"
 #include "ClassGenerator/ASClass.h"
@@ -3217,10 +3218,10 @@ void DescribeReflectedClass(UClass* Class, const FAngelscriptBindRecordingPolicy
 	{
 		Out.ExclusionReason = TEXT("Runtime-generated AngelScript classes are outside the loaded native snapshot."); return;
 	}
-	if (Class->HasMetaData(TEXT("NotInAngelscript"))) { Out.ExclusionReason = TEXT("Class opts out with NotInAngelscript."); return; }
-	if (Class->GetBoolMetaData(TEXT("BlueprintType"))) { Out.bEligible = true; return; }
+	if (FAngelscriptReflectionMetadata::Has(Class, TEXT("NotInAngelscript"))) { Out.ExclusionReason = TEXT("Class opts out with NotInAngelscript."); return; }
+	if (FAngelscriptReflectionMetadata::GetBool(Class, TEXT("BlueprintType"))) { Out.bEligible = true; return; }
 	if (Class->HasAnyClassFlags(CLASS_Interface) && Class != UInterface::StaticClass()) { Out.bEligible = true; return; }
-	if (Class->HasMetaData(TEXT("NotBlueprintType"))) { Out.ExclusionReason = TEXT("Class opts out with NotBlueprintType."); return; }
+	if (FAngelscriptReflectionMetadata::Has(Class, TEXT("NotBlueprintType"))) { Out.ExclusionReason = TEXT("Class opts out with NotBlueprintType."); return; }
 	for (TFieldIterator<UFunction> It(Class, EFieldIterationFlags::IncludeSuper); It; ++It)
 	{
 		if (It->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintEvent)) { Out.bEligible = true; return; }
