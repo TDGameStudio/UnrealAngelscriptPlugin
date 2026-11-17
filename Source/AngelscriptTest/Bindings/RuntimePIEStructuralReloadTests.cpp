@@ -1,0 +1,471 @@
+#include "CQTest.h"
+
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptRuntimeModule.h"
+#include "ClassGenerator/ASClass.h"
+#include "DirectoryWatcherModule.h"
+#include "IDirectoryWatcher.h"
+#include "Editor.h"
+#include "Engine/Level.h"
+#include "Engine/LevelScriptActor.h"
+#include "Engine/LevelScriptBlueprint.h"
+#include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/WorldSettings.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformTime.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Paths.h"
+#include "Modules/ModuleManager.h"
+#include "PlayInEditorDataTypes.h"
+#include "Settings/LevelEditorPlaySettings.h"
+#include "Tests/AutomationEditorCommon.h"
+#include "UObject/GarbageCollection.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/Package.h"
+#include "UObject/StructOnScope.h"
+#include "UObject/UnrealType.h"
+
+#define ASTEST_AS(Source) TEXT(Source)
+namespace
+{
+    namespace AngelscriptPIETestUtils
+    {
+        UWorld* FindPIEWorld()
+        {
+            if (GEditor && GEditor->PlayWorld) return GEditor->PlayWorld;
+            if (GEngine) for (const FWorldContext& Context : GEngine->GetWorldContexts())
+                if (Context.WorldType == EWorldType::PIE && Context.World()) return Context.World();
+            return nullptr;
+        }
+        bool IsPIEWorldAlive() { return FindPIEWorld() != nullptr; }
+        void EndPIE() { if (GEditor) GEditor->RequestEndPlayMap(); }
+        struct FScopedLevelScriptActorClassOverride
+        {
+            TSubclassOf<ALevelScriptActor> SavedClass;
+            explicit FScopedLevelScriptActorClassOverride(UClass* Class)
+            {
+                SavedClass = GEngine->LevelScriptActorClass;
+                GEngine->LevelScriptActorClass = Class;
+            }
+            ~FScopedLevelScriptActorClassOverride() { GEngine->LevelScriptActorClass = SavedClass; }
+        };
+    }
+    struct FRuntimePIEReloadFixture
+    {
+        TUniquePtr<FAngelscriptRuntime> OwnedRuntime;
+        FAngelscriptRuntime* Runtime = nullptr;
+        asIScriptEngine* InitialSDK = nullptr;
+        FString SourceFile;
+        FString Root;
+        bool bModuleOwned = false;
+        bool bSourceChangedDuringPIE = false;
+        bool bCleaned = false;
+        double SourceNotificationTime = 0;
+        int32 CompatibleRequests = 0;
+        int32 StructuralRequests = 0;
+        EAngelscriptSourceReloadResult LastResult = EAngelscriptSourceReloadResult::NotReady;
+        IDirectoryWatcher* Watcher = nullptr;
+        FDelegateHandle WatchHandle;
+        TArray<TStrongObjectPtr<UObject>> Retained;
+        FAngelscriptEngine* Context() const { return Runtime ? FAngelscriptEngine::TryGetByScriptEngine(Runtime->GetScriptEngine()) : nullptr; }
+        bool SameOwner() const
+        {
+            return Runtime && Runtime->IsReady() && Runtime->GetScriptEngine() == InitialSDK
+                && Runtime->GetNativeEngineCreateCount() == 1 && Runtime->GetNativeEngineReleaseCount() == 0
+                && (!bModuleOwned || FAngelscriptRuntimeModule::GetRuntime() == Runtime);
+        }
+        bool Start(const FString& Filename, const FString& Source, FAutomationTestBase& Test)
+        {
+            GConfig->GetString(TEXT("AngelscriptTest.PIERequiredReload"), TEXT("SourceFile"), SourceFile, GEngineIni);
+            bModuleOwned = !SourceFile.IsEmpty();
+            if (bModuleOwned)
+            {
+                Runtime = FAngelscriptRuntimeModule::GetRuntime();
+                Root = FPaths::GetPath(SourceFile);
+                FString Disk;
+                if (!Test.TestTrue(TEXT("The module fixture has the exact original V1 source"), FFileHelper::LoadFileToString(Disk, *SourceFile)
+                    && Disk.Replace(TEXT("\r\n"), TEXT("\n")) == Source.Replace(TEXT("\r\n"), TEXT("\n")))) return false;
+                const auto Observation = AngelscriptTest::GetRuntimeStartupObservation();
+                if (!Test.TestTrue(TEXT("The configured script classes published through the real pre-engine startup"),
+                    Observation.Runtime == Runtime && Observation.bPublishedBeforeEngineInit && Observation.bExpectedClassAvailable)) return false;
+            }
+            else
+            {
+                const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+                Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/pie-required") / Id);
+                SourceFile = Root / Filename;
+                if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Source, *SourceFile)) return false;
+                OwnedRuntime = MakeUnique<FAngelscriptRuntime>(); Runtime = OwnedRuntime.Get();
+                FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+                Request.ScriptPackageName = TEXT("/Script/ASPIERequired_") + Id;
+                Runtime->Start(Request);
+            }
+            if (!Test.TestTrue(TEXT("The new Runtime published the original disk source"), Runtime && Runtime->IsReady()))
+            {
+                if (Runtime) Test.AddError(Runtime->GetDiagnostic()); return false;
+            }
+            InitialSDK = Runtime->GetScriptEngine();
+            if (bModuleOwned)
+            {
+                Watcher = FModuleManager::LoadModuleChecked<FDirectoryWatcherModule>(TEXT("DirectoryWatcher")).Get();
+                if (!Watcher || !Watcher->RegisterDirectoryChangedCallback_Handle(Root,
+                    IDirectoryWatcher::FDirectoryChanged::CreateLambda([this](const TArray<FFileChangeData>& Changes)
+                    {
+                        for (const auto& Change : Changes)
+                        {
+                            FString Path = FPaths::ConvertRelativePathToFull(Change.Filename); FPaths::NormalizeFilename(Path);
+                            FString Expected = FPaths::ConvertRelativePathToFull(SourceFile); FPaths::NormalizeFilename(Expected);
+                            if (Change.Action == FFileChangeData::FCA_Modified && Path.Equals(Expected, ESearchCase::IgnoreCase)
+                                && GEditor && GEditor->PlayWorld)
+                            {
+                                bSourceChangedDuringPIE = true; SourceNotificationTime = FPlatformTime::Seconds();
+                            }
+                        }
+                    }), WatchHandle, IDirectoryWatcher::IncludeDirectoryChanges)) return false;
+            }
+            Test.AddInfo(FString::Printf(TEXT("PIERequiredStartup ModuleOwner=%d SameSDK=1 Creates=1 Sources=%d Modules=%d SourceFile=%s"),
+                bModuleOwned, Runtime->GetDiscoveredSourceCount(), Runtime->GetPublishedModuleCount(), *SourceFile));
+            return SameOwner();
+        }
+        void Cleanup()
+        {
+            if (bCleaned) return;
+            bCleaned = true;
+            if (Watcher && WatchHandle.IsValid()) Watcher->UnregisterDirectoryChangedCallback_Handle(Root, WatchHandle);
+            WatchHandle.Reset(); Watcher = nullptr;
+            if (GEditor)
+            {
+                if (GEditor->PlayWorld) GEditor->EndPlayMap();
+                else GEditor->CancelRequestPlaySession();
+                // NewMap performs a world-GC leak check; release test pins first.
+                Retained.Reset();
+                FAutomationEditorCommonUtils::CreateNewMap();
+            }
+            Retained.Reset(); CollectGarbage(RF_NoFlags);
+            if (OwnedRuntime) OwnedRuntime->Stop();
+        }
+        ~FRuntimePIEReloadFixture() { if (Watcher || OwnedRuntime) Cleanup(); }
+    };
+}
+
+TEST_CLASS_WITH_FLAGS(PIEStructuralReload, "Angelscript.UnitTest.Runtime",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+private:
+    TSharedRef<FRuntimePIEReloadFixture> Owner = MakeShared<FRuntimePIEReloadFixture>();
+    inline static const FString DuringPIERequiredFilename = TEXT("ASHotReloadPIEDuringRequired.as");
+    inline static const FName DuringPIERequiredModuleName = TEXT("ASHotReloadPIEDuringRequired");
+    inline static const FName DuringPIERequiredGameModeClassName = TEXT("AHotReloadPIEDuringRequiredGameMode");
+    inline static const FName DuringPIERequiredLevelScriptClassName = TEXT("AHotReloadPIEDuringRequiredLevelScript");
+    static constexpr double DefaultTimeoutSeconds = 45.0;
+    struct FPIEFixture
+    {
+        UClass* GameModeClass = nullptr;
+        UClass* LevelScriptClass = nullptr;
+        UASClass* InitialLevelScriptASClass = nullptr;
+        UWorld* EditorWorld = nullptr;
+        ULevelScriptBlueprint* LevelBlueprint = nullptr;
+        FRequestPlaySessionParams RequestParams;
+    };
+    static UClass* FindGeneratedClass(FRuntimePIEReloadFixture* Engine, FName Name)
+    {
+        return Engine->Runtime->FindScriptClass(Name.ToString());
+    }
+    static bool PreparePIEFixture(FAutomationTestBase& Test, FRuntimePIEReloadFixture& Engine,
+        FName Module, const FString& Filename, const FString& Source, FName GameModeName, FName LevelScriptName,
+        const TCHAR* Context, FPIEFixture& Out)
+    {
+        FNoDiscardAsserter Assert(Test);
+        if (!Test.TestEqual(TEXT("The original filename identifies its module"), FPaths::GetBaseFilename(Filename), Module.ToString())
+            || !Engine.Start(Filename, Source, Test)) return false;
+        Out.GameModeClass = Engine.Runtime->FindScriptClass(GameModeName.ToString());
+        Out.LevelScriptClass = Engine.Runtime->FindScriptClass(LevelScriptName.ToString());
+        if (!Assert.IsNotNull(Out.GameModeClass, TEXT("The original GameMode class is published"))
+            || !Assert.IsTrue(Out.GameModeClass->IsChildOf(AGameModeBase::StaticClass()), TEXT("The GameMode derives from its native class"))
+            || !Assert.IsNotNull(Out.LevelScriptClass, TEXT("The original LevelScriptActor parent is published"))
+            || !Assert.IsTrue(Out.LevelScriptClass->IsChildOf(ALevelScriptActor::StaticClass()), TEXT("The LevelScriptActor derives from its native class"))) return false;
+        Out.InitialLevelScriptASClass = Cast<UASClass>(Out.LevelScriptClass);
+        if (!Assert.IsNotNull(Out.InitialLevelScriptASClass, TEXT("The LevelScriptActor parent is a real UASClass"))) return false;
+        Engine.Retained.Emplace(Out.GameModeClass); Engine.Retained.Emplace(Out.LevelScriptClass);
+        AngelscriptPIETestUtils::FScopedLevelScriptActorClassOverride Override(Out.LevelScriptClass);
+        Out.EditorWorld = FAutomationEditorCommonUtils::CreateNewMap();
+        if (!Assert.IsNotNull(Out.EditorWorld, TEXT("A real editor map exists"))
+            || !Assert.AreEqual(EWorldType::Editor, Out.EditorWorld->WorldType, TEXT("The map is an editor World"))) return false;
+        Engine.Retained.Emplace(Out.EditorWorld);
+        ULevel* Level = Out.EditorWorld->PersistentLevel.Get();
+        if (!Assert.IsNotNull(Level, TEXT("The map has a persistent level"))) return false;
+        Out.LevelBlueprint = Level->GetLevelScriptBlueprint();
+        if (!Assert.IsNotNull(Out.LevelBlueprint, TEXT("The original scenario creates a real Level Blueprint"))) return false;
+        Engine.Retained.Emplace(Out.LevelBlueprint);
+        FKismetEditorUtilities::CompileBlueprint(Out.LevelBlueprint);
+        if (!Assert.AreEqual(Out.LevelScriptClass, Out.LevelBlueprint->ParentClass.Get(), TEXT("The Level Blueprint has the script parent"))
+            || !Assert.IsNotNull(Out.LevelBlueprint->GeneratedClass.Get(), TEXT("The Level Blueprint has a generated class"))
+            || !Assert.IsTrue(Out.LevelBlueprint->GeneratedClass->IsChildOf(Out.LevelScriptClass), TEXT("The generated class derives from the script parent"))) return false;
+        if (AActor* DefaultActor = Cast<AActor>(Out.LevelBlueprint->GeneratedClass->GetDefaultObject())) DefaultActor->SetReplicates(false);
+        if (ALevelScriptActor* Actor = Level->GetLevelScriptActor()) Actor->SetReplicates(false);
+        auto* Settings = NewObject<ULevelEditorPlaySettings>(GetTransientPackage(), NAME_None, RF_Transient);
+        Engine.Retained.Emplace(Settings);
+        Settings->SetPlayNetMode(EPlayNetMode::PIE_Standalone); Settings->SetPlayNumberOfClients(1); Settings->SetRunUnderOneProcess(true);
+        Out.RequestParams.WorldType = EPlaySessionWorldType::PlayInEditor;
+        Out.RequestParams.EditorPlaySettings = Settings; Out.RequestParams.GameModeOverride = Out.GameModeClass;
+        Out.RequestParams.bAllowOnlineSubsystem = false;
+        Out.EditorWorld->GetWorldSettings()->DefaultGameMode = Out.GameModeClass;
+        Out.EditorWorld->GetOutermost()->SetDirtyFlag(false);
+        return true;
+    }
+    static ALevelScriptActor* GetPIELevelScriptActor(FAutomationTestBase& Test, UWorld* World, const TCHAR* Context)
+    {
+        FNoDiscardAsserter Assert(Test);
+        if (!Assert.IsNotNull(World, Context) || !Assert.IsNotNull(World->PersistentLevel.Get(), Context)) return nullptr;
+        ALevelScriptActor* Actor = World->PersistentLevel->GetLevelScriptActor();
+        return Assert.IsNotNull(Actor, Context) ? Actor : nullptr;
+    }
+    static bool InvokeGetValue(FAutomationTestBase& Test, FRuntimePIEReloadFixture& Engine,
+        UObject* Object, UClass* Class, int32 Expected, const TCHAR* Context)
+    {
+        FNoDiscardAsserter Assert(Test);
+        if (!Assert.IsNotNull(Object, Context) || !Assert.IsNotNull(Class, Context)) return false;
+        UFunction* Function = Class->FindFunctionByName(TEXT("GetValue"));
+        if (!Assert.IsNotNull(Function, Context) || !Assert.IsNotNull(Engine.Context(), Context)) return false;
+        FIntProperty* Return = CastField<FIntProperty>(Function->GetReturnProperty());
+        if (!Assert.IsNotNull(Return, Context) || !Assert.AreEqual(uint8(1), Function->NumParms, Context)) return false;
+        FStructOnScope Parameters(Function);
+        FAngelscriptEngineScope Scope(*Engine.Context(), Object);
+        Object->ProcessEvent(Function, Parameters.GetStructMemory());
+        return Assert.AreEqual(Expected, Return->GetPropertyValue_InContainer(Parameters.GetStructMemory()), Context);
+    }
+    static bool CompileModuleWithResult(FRuntimePIEReloadFixture* Engine, ECompileType Type, FName Module,
+        const FString& Filename, const FString& Source, ECompileResult& Result)
+    {
+        Result = ECompileResult::Error;
+        if (Type != ECompileType::SoftReloadOnly || FPaths::GetBaseFilename(Filename) != Module.ToString()) return false;
+        Engine->bSourceChangedDuringPIE = false; Engine->SourceNotificationTime = 0;
+        if (!FFileHelper::SaveStringToFile(Source, *Engine->SourceFile)) return false;
+        ++Engine->CompatibleRequests;
+        Engine->LastResult = Engine->Runtime->ReloadSources(EAngelscriptSourceReloadMode::Compatible);
+        if (Engine->LastResult == EAngelscriptSourceReloadResult::RequiresStructuralReload)
+        {
+            Result = ECompileResult::ErrorNeedFullReload; return false;
+        }
+        if (Engine->LastResult == EAngelscriptSourceReloadResult::Applied || Engine->LastResult == EAngelscriptSourceReloadResult::NoChanges)
+        {
+            Result = ECompileResult::FullyHandled; return true;
+        }
+        return false;
+    }
+    void RegisterCleanup(FName Module, const TCHAR* Context)
+    {
+        TestCommandBuilder.CleanUpWith(TEXT("End the owned PIE fixture and retain the module Runtime"), [this]() { Owner->Cleanup(); });
+    }
+public:
+	TEST_METHOD(RequiredFullReloadDuringPIEKeepsOldCodeActive)
+	{
+		ASSERT_THAT(IsFalse(
+			AngelscriptPIETestUtils::IsPIEWorldAlive(),
+			TEXT("HotReload PIE required test must start with no active PIE session")));
+
+		RegisterCleanup(DuringPIERequiredModuleName, TEXT("HotReload PIE required"));
+
+		FRuntimePIEReloadFixture& Engine = *Owner;
+
+		const FString ScriptV1 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEDuringRequiredGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 31;
+				}
+			}
+			)AS");
+
+		const FString ScriptV2 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEDuringRequiredGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEDuringRequiredLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue(int Extra)
+				{
+					return 99 + Extra;
+				}
+			}
+			)AS");
+
+		FPIEFixture Fixture;
+		ASSERT_THAT(IsTrue(PreparePIEFixture(
+			*TestRunner,
+			Engine,
+			DuringPIERequiredModuleName,
+			DuringPIERequiredFilename,
+			ScriptV1,
+			DuringPIERequiredGameModeClassName,
+			DuringPIERequiredLevelScriptClassName,
+			TEXT("HotReload PIE required"),
+			Fixture)));
+
+		if (TestRunner->HasAnyErrors())
+		{
+			return;
+		}
+
+		AddCommand(new FStartPIEForAutomationCommand(Fixture.RequestParams));
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE required world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE required baseline"), [this, Fixture]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				UWorld* PIEWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, PIEWorld, TEXT("HotReload PIE required baseline"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE required baseline should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(
+					*TestRunner,
+					Engine,
+					LevelScriptActor,
+					Fixture.LevelScriptClass,
+					31,
+					TEXT("HotReload PIE required baseline"))));
+			})
+			.Then(TEXT("Reject required full reload while PIE is running"), [this, Fixture, ScriptV2]()
+			{
+				TestRunner->AddExpectedErrorPlain(
+					TEXT("Full Reload is required due to UPROPERTY() or UFUNCTION() changes"),
+					EAutomationExpectedErrorFlags::Contains,
+					0);
+
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ECompileResult ReloadResult = ECompileResult::FullyHandled;
+				ASSERT_THAT(IsFalse(
+					CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, DuringPIERequiredModuleName, DuringPIERequiredFilename, ScriptV2, ReloadResult),
+					TEXT("HotReload PIE required should reject required full reload while PIE is running")));
+				ASSERT_THAT(AreEqual(ECompileResult::ErrorNeedFullReload, ReloadResult, TEXT("HotReload PIE required should report ErrorNeedFullReload during PIE")));
+
+				UClass* ClassAfterRejectedReload = FindGeneratedClass(&Engine, DuringPIERequiredLevelScriptClassName);
+				ASSERT_THAT(IsNotNull(ClassAfterRejectedReload, TEXT("HotReload PIE required should keep the old LevelScript class published")));
+				ASSERT_THAT(AreEqual(Fixture.LevelScriptClass, ClassAfterRejectedReload, TEXT("HotReload PIE required should keep old LevelScript UClass identity after rejected reload")));
+
+				UWorld* PIEWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, PIEWorld, TEXT("HotReload PIE required after rejected reload"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE required after rejected reload should keep the live LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(
+					*TestRunner,
+					Engine,
+					LevelScriptActor,
+					ClassAfterRejectedReload,
+					31,
+					TEXT("HotReload PIE required after rejected reload"))));
+			})
+			.Until(TEXT("Observe the real source notification during PIE"), [this]()
+			{
+				return !Owner->bModuleOwned || Owner->bSourceChangedDuringPIE;
+			}, FTimespan::FromSeconds(20.0))
+			.Until(TEXT("Allow the runtime watcher to process the PIE edit"), [this]()
+			{
+				return !Owner->bModuleOwned || FPlatformTime::Seconds() > Owner->SourceNotificationTime + 0.75;
+			}, FTimespan::FromSeconds(20.0))
+			.Then(TEXT("Keep the live signature after the real notification"), [this, Fixture]()
+			{
+				TestRunner->TestEqual(TEXT("The actual compatible request requires structural reload"), Owner->LastResult, EAngelscriptSourceReloadResult::RequiresStructuralReload);
+				TestRunner->TestTrue(TEXT("The live Runtime and SDK survive the deferred source change"), Owner->SameOwner());
+				TestRunner->TestEqual(TEXT("PIE retains the published class after the watcher debounce"), Owner->Runtime->FindScriptClass(DuringPIERequiredLevelScriptClassName.ToString()), Fixture.LevelScriptClass);
+				TestRunner->TestTrue(TEXT("The live LevelScriptActor still executes its original body"), InvokeGetValue(*TestRunner, *Owner,
+					GetPIELevelScriptActor(*TestRunner, AngelscriptPIETestUtils::FindPIEWorld(), TEXT("PIE deferred watcher")), Fixture.LevelScriptClass, 31, TEXT("PIE deferred watcher")));
+				TestRunner->AddInfo(FString::Printf(TEXT("PIERequiredDeferred ModuleOwner=%d NotificationDuringPIE=%d SameSDK=1 Value=31 CompatibleRequests=%d StructuralRequests=%d"),
+					Owner->bModuleOwned, Owner->bSourceChangedDuringPIE, Owner->CompatibleRequests, Owner->StructuralRequests));
+			})
+			.Then(TEXT("End HotReload PIE required session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE required shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
+
+		TestCommandBuilder.Then(TEXT("Apply an explicitly owned fixture after PIE when no startup fixture was supplied"), [this]()
+		{
+			if (!Owner->bModuleOwned)
+			{
+				++Owner->StructuralRequests;
+				TestRunner->TestEqual(TEXT("An isolated fixture may reload structurally after PIE ends"), Owner->Runtime->ReloadSources(EAngelscriptSourceReloadMode::Structural), EAngelscriptSourceReloadResult::Applied);
+			}
+		})
+		.Until(TEXT("Wait for the current structural generation after PIE"), [this, Fixture]()
+		{
+			UClass* Current = Owner->Runtime->FindScriptClass(DuringPIERequiredLevelScriptClassName.ToString());
+			UFunction* Function = Current ? Current->FindFunctionByName(TEXT("GetValue")) : nullptr;
+			return Current && Current != Fixture.LevelScriptClass && Function && FindFProperty<FIntProperty>(Function, TEXT("Extra"));
+		}, FTimespan::FromSeconds(30.0))
+		.Then(TEXT("Verify the Level Blueprint and actor use the current signature"), [this, Fixture]()
+		{
+			UClass* Current = Owner->Runtime->FindScriptClass(DuringPIERequiredLevelScriptClassName.ToString());
+			TestRunner->TestTrue(TEXT("The completed edit keeps its Runtime and SDK"), Owner->SameOwner());
+			TestRunner->TestTrue(TEXT("The Level Blueprint follows the replacement script parent"), Fixture.LevelBlueprint->GeneratedClass && Fixture.LevelBlueprint->GeneratedClass->IsChildOf(Current));
+			ALevelScriptActor* Actor = Fixture.EditorWorld->PersistentLevel->GetLevelScriptActor();
+			TestRunner->TestTrue(TEXT("The editor LevelScriptActor follows the replacement script parent"), Actor && Actor->IsA(Current));
+		})
+		.Then(TEXT("Start the next real PIE session with the current generation"), [this, Fixture]()
+		{
+			FRequestPlaySessionParams Params = Fixture.RequestParams;
+			Params.GameModeOverride = Owner->Runtime->FindScriptClass(DuringPIERequiredGameModeClassName.ToString());
+			GEditor->RequestPlaySession(Params);
+			GEditor->StartQueuedPlaySessionRequest();
+		})
+		.Until(TEXT("Wait for the next PIE world to begin play"), []()
+		{
+			UWorld* World = AngelscriptPIETestUtils::FindPIEWorld();
+			return World && World->HasBegunPlay();
+		}, FTimespan::FromSeconds(45.0))
+		.Then(TEXT("Execute the changed signature in the next PIE session"), [this]()
+		{
+			UWorld* World = AngelscriptPIETestUtils::FindPIEWorld();
+			ALevelScriptActor* Actor = GetPIELevelScriptActor(*TestRunner, World, TEXT("PIE current signature"));
+			UClass* Current = Owner->Runtime->FindScriptClass(DuringPIERequiredLevelScriptClassName.ToString());
+			if (!TestRunner->TestTrue(TEXT("The next PIE actor derives from the current script parent"), Actor && Actor->IsA(Current))) return;
+			UFunction* Function = Actor->FindFunction(TEXT("GetValue"));
+			FIntProperty* Extra = Function ? FindFProperty<FIntProperty>(Function, TEXT("Extra")) : nullptr;
+			FIntProperty* Return = Function ? CastField<FIntProperty>(Function->GetReturnProperty()) : nullptr;
+			if (!TestRunner->TestTrue(TEXT("The replacement reflected signature contains input and return properties"), Extra && Return)) return;
+			FStructOnScope Parameters(Function);
+			Extra->SetPropertyValue_InContainer(Parameters.GetStructMemory(), 10);
+			Actor->ProcessEvent(Function, Parameters.GetStructMemory());
+			if (!TestRunner->TestEqual(TEXT("The current GetValue(int) body executes in the next PIE session"), Return->GetPropertyValue_InContainer(Parameters.GetStructMemory()), 109)) return;
+			if (Owner->bModuleOwned)
+			{
+				TestRunner->TestEqual(TEXT("The watcher applied the structural edit without a manual structural request"), Owner->StructuralRequests, 0);
+				TestRunner->TestTrue(TEXT("The startup observer retains the same completed module owner"), AngelscriptTest::MarkRuntimeAutomaticPIEComplete(Owner->Runtime));
+			}
+			TestRunner->AddInfo(FString::Printf(TEXT("PIERequiredApplied ModuleOwner=%d SameRuntime=1 SameSDK=1 Creates=1 Releases=0 Value=109 CompatibleRequests=%d StructuralRequests=%d"),
+				Owner->bModuleOwned, Owner->CompatibleRequests, Owner->StructuralRequests));
+		})
+		.Then(TEXT("End the current-generation PIE session"), []() { AngelscriptPIETestUtils::EndPIE(); })
+		.Until(TEXT("Wait for the current-generation PIE session to end"), []() { return !AngelscriptPIETestUtils::IsPIEWorldAlive(); }, FTimespan::FromSeconds(45.0));
+
+	}
+};
+#undef ASTEST_AS
+#endif

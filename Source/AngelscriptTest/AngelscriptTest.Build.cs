@@ -109,6 +109,8 @@ namespace UnrealBuildTool.Rules
 				}
 				// Native UE reinstancing oracle calls FBlueprintCompilationManager.
 				PrivateDependencyModuleNames.Add("Kismet");
+				// PIE source-reload tests observe actual file notifications independently.
+				PrivateDependencyModuleNames.Add("DirectoryWatcher");
 				PrivateDependencyModuleNames.Add("UMGEditor");
 				PrivateDependencyModuleNames.Add("MovieScene");
 				PrivateDependencyModuleNames.Add("MovieSceneTracks");
