@@ -7,6 +7,7 @@
 #include "Core/AngelscriptEngine.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Engine/Engine.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
@@ -22,8 +23,8 @@ namespace
     class FInitialSourceRecoveryCommand final : public IAutomationLatentCommand
     {
     public:
-        FInitialSourceRecoveryCommand(FAutomationTestBase* InTest, bool bInFailedSource)
-            : Test(InTest), bFailedSource(bInFailedSource) {}
+        FInitialSourceRecoveryCommand(FAutomationTestBase* InTest, bool bInFailedSource, bool bInMissingRoot)
+            : Test(InTest), bFailedSource(bInFailedSource), bMissingRoot(bInMissingRoot) {}
         ~FInitialSourceRecoveryCommand()
         {
             if (Runtime) Runtime->OnInitialGenerationReady().Remove(ReadyHandle);
@@ -31,6 +32,21 @@ namespace
         bool Update() override
         {
             if (Phase == EPhase::Setup) return Setup();
+            if (Phase == EPhase::WaitForUnrelatedChange)
+            {
+                if (FPlatformTime::Seconds() < Deadline) return false;
+                if (!CheckOwner() || !CheckCounts(1, 1)
+                    || !Test->TestEqual(TEXT("A sibling source does not retry the missing configured root"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
+                    || !Test->TestEqual(TEXT("Unrelated changes preserve the original missing-root diagnostic"), Runtime->GetDiagnostic(), InitialDiagnostic)
+                    || !Test->TestFalse(TEXT("The configured directory is still absent before its creation"), IFileManager::Get().DirectoryExists(*FPaths::GetPath(SourceFile)))) return true;
+                Test->AddInfo(TEXT("InitialRecoveryUnrelated Mode=missing Creates=1 Releases=1 Ignored=1"));
+                if (!Test->TestTrue(TEXT("Create the previously missing configured directory"), IFileManager::Get().MakeDirectory(*FPaths::GetPath(SourceFile), true))
+                    || !Write(41)) return true;
+                Test->AddInfo(TEXT("InitialRecoverySave Mode=missing ManualStartCalls=0 ManualReloadCalls=0"));
+                Phase = EPhase::WaitForPublication;
+                Deadline = FPlatformTime::Seconds() + 8.0;
+                return false;
+            }
             if (Phase == EPhase::WaitForStop)
             {
                 if (FPlatformTime::Seconds() < Deadline) return false;
@@ -55,7 +71,7 @@ namespace
                     || !Test->TestTrue(TEXT("Late publication clears the startup diagnostic"), Runtime->GetDiagnostic().IsEmpty())
                     || !Test->TestEqual(TEXT("Initial generation notification fires once after recovery"), ReadyNotifications, 1)
                     || !Test->TestTrue(TEXT("Late ready callback runs after compiler scope and engine initialization"), bObservedLatePublication)) return true;
-                if (!bFailedSource && !Test->TestTrue(TEXT("First file reuses the prepared Host SDK"), Runtime->GetScriptEngine() == InitialSDK)) return true;
+                if (!bFailedSource && !bMissingRoot && !Test->TestTrue(TEXT("First file reuses the prepared Host SDK"), Runtime->GetScriptEngine() == InitialSDK)) return true;
                 PublishedSDK = Runtime->GetScriptEngine();
                 UClass* Class = Runtime->FindScriptClass(TEXT("UAutomaticInitialSourceObject"));
                 if (!Test->TestNotNull(TEXT("Saved source publishes its real generated class"), Class)) return true;
@@ -88,9 +104,10 @@ namespace
         }
 
     private:
-        enum class EPhase { Setup, WaitForPublication, WaitForBody, WaitForStop };
+        enum class EPhase { Setup, WaitForUnrelatedChange, WaitForPublication, WaitForBody, WaitForStop };
         FAutomationTestBase* Test;
         bool bFailedSource;
+        bool bMissingRoot;
         EPhase Phase = EPhase::Setup;
         FAngelscriptRuntime* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
@@ -100,9 +117,10 @@ namespace
         bool bObservedLatePublication = false;
         TStrongObjectPtr<UObject> Object;
         FString SourceFile;
+        FString InitialDiagnostic;
         double Deadline = 0;
-        const TCHAR* Mode() const { return bFailedSource ? TEXT("failed") : TEXT("empty"); }
-        uint32 ExpectedCreates() const { return bFailedSource ? 2u : 1u; }
+        const TCHAR* Mode() const { return bMissingRoot ? TEXT("missing") : bFailedSource ? TEXT("failed") : TEXT("empty"); }
+        uint32 ExpectedCreates() const { return bFailedSource || bMissingRoot ? 2u : 1u; }
         bool CheckOwner()
         {
             return Test->TestTrue(TEXT("Recovery keeps the module Runtime owner"), FAngelscriptRuntimeModule::GetRuntime() == Runtime)
@@ -142,7 +160,19 @@ namespace
                 || !Test->TestFalse(TEXT("Process start has not published a usable script generation"), Runtime->IsReady())
                 || !Test->TestNull(TEXT("No class is published before a valid saved file"), Runtime->FindScriptClass(TEXT("UAutomaticInitialSourceObject")))) return true;
             InitialSDK = Runtime->GetScriptEngine();
-            if (bFailedSource)
+            if (bMissingRoot)
+            {
+                const FString SourceRoot = FPaths::GetPath(SourceFile);
+                InitialDiagnostic = Runtime->GetDiagnostic();
+                if (!Test->TestEqual(TEXT("A missing source directory reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
+                    || !Test->TestFalse(TEXT("The source root did not exist during real module startup"), IFileManager::Get().DirectoryExists(*SourceRoot))
+                    || !Test->TestFalse(TEXT("The initial source file does not exist"), IFileManager::Get().FileExists(*SourceFile))
+                    || !Test->TestNull(TEXT("The missing-root candidate released its SDK"), InitialSDK)
+                    || !Test->TestTrue(TEXT("Startup diagnostic identifies the missing directory"), InitialDiagnostic.Contains(SourceRoot))
+                    || !Test->TestEqual(TEXT("A missing root discovers no sources"), Runtime->GetDiscoveredSourceCount(), 0)
+                    || !CheckCounts(1, 1)) return true;
+            }
+            else if (bFailedSource)
             {
                 if (!Test->TestEqual(TEXT("Bad initial source reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
                     || !Test->TestNull(TEXT("Failed initial candidate releases its SDK"), InitialSDK)
@@ -165,6 +195,18 @@ namespace
                     && Runtime->IsReady() && FAngelscriptEngine::TryGetCurrentEngine() == nullptr;
             });
             Test->AddInfo(FString::Printf(TEXT("InitialRecoverySetup Mode=%s State=%d Creates=%u Releases=%u ReadyNotifications=0 Legacy=0"), Mode(), int32(Runtime->GetState()), Runtime->GetNativeEngineCreateCount(), Runtime->GetNativeEngineReleaseCount()));
+            if (bMissingRoot)
+            {
+                const FString SourceRoot = FPaths::GetPath(SourceFile);
+                const FString ExistingParent = FPaths::GetPath(FPaths::GetPath(SourceRoot));
+                if (!Test->TestTrue(TEXT("Only the isolated missing root's grandparent already exists"), IFileManager::Get().DirectoryExists(*ExistingParent)
+                    && !IFileManager::Get().DirectoryExists(*FPaths::GetPath(SourceRoot)))
+                    || !Test->TestTrue(TEXT("Save an unrelated sibling script before creating the configured root"),
+                        FFileHelper::SaveStringToFile(TEXT("int UnrelatedSibling() { return 99; }\n"), *(ExistingParent / TEXT("Unrelated.as"))))) return true;
+                Phase = EPhase::WaitForUnrelatedChange;
+                Deadline = FPlatformTime::Seconds() + 0.5;
+                return false;
+            }
             if (!Write(41)) return true;
             Test->AddInfo(FString::Printf(TEXT("InitialRecoverySave Mode=%s ManualStartCalls=0 ManualReloadCalls=0"), Mode()));
             Phase = EPhase::WaitForPublication;
@@ -185,12 +227,13 @@ void FRuntimeInitialSourceRecoveryTest::GetTests(TArray<FString>& Names, TArray<
     GConfig->GetString(InitialSourceSection, TEXT("Mode"), Mode, GEngineIni);
     if (Mode == TEXT("empty")) { Names.Add(TEXT("FirstSavedFilePublishesOnThePreparedRuntime")); Commands.Add(Mode); }
     if (Mode == TEXT("failed")) { Names.Add(TEXT("CorrectedInitialSourceRetriesOnTheSameRuntime")); Commands.Add(Mode); }
+    if (Mode == TEXT("missing")) { Names.Add(TEXT("CreatedMissingDirectoryPublishesOnTheSameRuntime")); Commands.Add(Mode); }
 }
 
 bool FRuntimeInitialSourceRecoveryTest::RunTest(const FString& Parameters)
 {
-    if (!TestTrue(TEXT("Explicit initial-source recovery mode"), Parameters == TEXT("empty") || Parameters == TEXT("failed"))) return false;
-    FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FInitialSourceRecoveryCommand>(this, Parameters == TEXT("failed")));
+    if (!TestTrue(TEXT("Explicit initial-source recovery mode"), Parameters == TEXT("empty") || Parameters == TEXT("failed") || Parameters == TEXT("missing"))) return false;
+    FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FInitialSourceRecoveryCommand>(this, Parameters == TEXT("failed"), Parameters == TEXT("missing")));
     return true;
 }
 #endif

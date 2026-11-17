@@ -44,17 +44,27 @@ void FAngelscriptRuntimeSourceWatcher::StartWatching()
     {
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
         FPaths::NormalizeDirectoryName(Root);
-        if (WatchHandles.ContainsByPredicate([&Root](const auto& Item) { return Item.Key.Equals(Root, ESearchCase::IgnoreCase); })) continue;
+        // A configured root can be created after startup. Keep an existing
+        // ancestor watch alive so directory creation reaches the same Runtime.
+        FString WatchRoot = Root;
+        while (!IFileManager::Get().DirectoryExists(*WatchRoot))
+        {
+            FString Parent = FPaths::GetPath(WatchRoot);
+            FPaths::NormalizeDirectoryName(Parent);
+            if (Parent.IsEmpty() || Parent == WatchRoot) break;
+            WatchRoot = MoveTemp(Parent);
+        }
+        if (WatchHandles.ContainsByPredicate([&WatchRoot](const auto& Item) { return FPaths::IsSamePath(Item.Key, WatchRoot); })) continue;
         FDelegateHandle Handle;
-        if (DirectoryWatcher->RegisterDirectoryChangedCallback_Handle(Root,
+        if (DirectoryWatcher->RegisterDirectoryChangedCallback_Handle(WatchRoot,
             IDirectoryWatcher::FDirectoryChanged::CreateRaw(this, &FAngelscriptRuntimeSourceWatcher::OnFilesChanged),
             Handle, IDirectoryWatcher::IncludeDirectoryChanges) && Handle.IsValid())
         {
-            WatchHandles.Emplace(Root, Handle);
+            WatchHandles.Emplace(WatchRoot, Handle);
         }
         else
         {
-            UE_LOG(Angelscript, Warning, TEXT("Automatic source watching could not register %s"), *Root);
+            UE_LOG(Angelscript, Warning, TEXT("Automatic source watching could not register %s"), *WatchRoot);
         }
     }
     UE_LOG(Angelscript, Display, TEXT("[RuntimeSourceWatch] Watching roots=%d"), WatchHandles.Num());
@@ -84,10 +94,29 @@ void FAngelscriptRuntimeSourceWatcher::OnFilesChanged(const TArray<FFileChangeDa
         || Runtime.GetState() == EAngelscriptRuntimeState::Stopping) return;
     for (const auto& Change : Changes)
     {
-        if (Change.Action == FFileChangeData::FCA_RescanRequired
-            || Change.Filename.EndsWith(TEXT(".as"), ESearchCase::IgnoreCase)
-            || Change.Action == FFileChangeData::FCA_Removed
-            || (Change.Action == FFileChangeData::FCA_Added && IFileManager::Get().DirectoryExists(*Change.Filename)))
+        bool bRelevant = Change.Action == FFileChangeData::FCA_RescanRequired;
+        if (!bRelevant)
+        {
+            FString Path = FPaths::ConvertRelativePathToFull(Change.Filename);
+            FPaths::NormalizeFilename(Path);
+            const bool bDirectoryChange = Change.Action == FFileChangeData::FCA_Removed
+                || (Change.Action == FFileChangeData::FCA_Added && IFileManager::Get().DirectoryExists(*Path));
+            for (const FString& Input : Runtime.GetSourceRoots())
+            {
+                FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
+                FPaths::NormalizeDirectoryName(Root);
+                // Ancestor watches also see siblings. Only the configured
+                // source tree, or a directory containing it, can request work.
+                if ((FPaths::IsUnderDirectory(Path, Root)
+                        && (Path.EndsWith(TEXT(".as"), ESearchCase::IgnoreCase) || bDirectoryChange))
+                    || (bDirectoryChange && FPaths::IsUnderDirectory(Root, Path)))
+                {
+                    bRelevant = true;
+                    break;
+                }
+            }
+        }
+        if (bRelevant)
         {
             bPending = true;
             bStructuralDeferred = false;
