@@ -73,8 +73,9 @@ void FAngelscriptClassGenerator::AddReloadDependency(
 	for (const FAngelscriptTypeUsage& SubType : Type.SubTypes)
 		AddReloadDependency(Planner, Source, SubType);
 
-	// Types that don't have a script class will never reload
-	if (Type.ScriptClass == nullptr || !(Type.ScriptClass->GetFlags() & asOBJ_SCRIPT_OBJECT))
+	// The current registration graph owns reloadability. Canonical script value
+	// types need not carry the retained script-object flag.
+	if (Type.ScriptClass == nullptr)
 		return;
 
 	AddReloadDependency(Planner, Source, Type.ScriptClass);
@@ -180,6 +181,16 @@ void FAngelscriptClassGenerator::CollectReloadDependencies(
 			for (auto Argument : Function->Arguments)
 				AddReloadDependency(Planner, &ClassData, Argument.Type);
 		}
+	}
+
+	// Resolved host signatures describe the current candidate even when an SDK
+	// method route still refers to a previously registered signature. Propagate
+	// these dependencies before choosing whether its UFunction can be reused.
+	for (const auto& Function : ClassDesc->Methods)
+	{
+		AddReloadDependency(Planner, &ClassData, Function->ReturnType);
+		for (const auto& Argument : Function->Arguments)
+			AddReloadDependency(Planner, &ClassData, Argument.Type);
 	}
 }
 
