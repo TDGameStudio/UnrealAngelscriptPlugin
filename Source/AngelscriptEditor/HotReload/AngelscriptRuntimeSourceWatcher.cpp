@@ -44,9 +44,10 @@ void FAngelscriptRuntimeSourceWatcher::StartWatching()
     {
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
         FPaths::NormalizeDirectoryName(Root);
-        // A configured root can be created after startup. Keep an existing
-        // ancestor watch alive so directory creation reaches the same Runtime.
-        FString WatchRoot = Root;
+        // A directory watch belongs to that directory's native identity. Watch
+        // its parent so deleting and recreating the configured root is visible.
+        FString WatchRoot = FPaths::IsDrive(Root) ? Root : FPaths::GetPath(Root);
+        if (WatchRoot.IsEmpty()) WatchRoot = Root;
         while (!IFileManager::Get().DirectoryExists(*WatchRoot))
         {
             FString Parent = FPaths::GetPath(WatchRoot);
