@@ -71,6 +71,7 @@ namespace
         FString Root;
         bool bModuleOwned = false;
         bool bSourceChangedDuringPIE = false;
+        bool bSourceChangedBeforePIE = false;
         bool bCleaned = false;
         double SourceNotificationTime = 0;
         int32 CompatibleRequests = 0;
@@ -127,10 +128,13 @@ namespace
                         {
                             FString Path = FPaths::ConvertRelativePathToFull(Change.Filename); FPaths::NormalizeFilename(Path);
                             FString Expected = FPaths::ConvertRelativePathToFull(SourceFile); FPaths::NormalizeFilename(Expected);
-                            if (Change.Action == FFileChangeData::FCA_Modified && Path.Equals(Expected, ESearchCase::IgnoreCase)
-                                && GEditor && GEditor->PlayWorld)
+                            if (Change.Action == FFileChangeData::FCA_Modified && Path.Equals(Expected, ESearchCase::IgnoreCase))
                             {
-                                bSourceChangedDuringPIE = true; SourceNotificationTime = FPlatformTime::Seconds();
+                                if (GEditor && GEditor->PlayWorld)
+                                {
+                                    bSourceChangedDuringPIE = true; SourceNotificationTime = FPlatformTime::Seconds();
+                                }
+                                else bSourceChangedBeforePIE = true;
                             }
                         }
                     }), WatchHandle, IDirectoryWatcher::IncludeDirectoryChanges)) return false;
@@ -175,6 +179,10 @@ private:
     inline static const FName DuringPIESoftLevelScriptClassName = TEXT("AHotReloadPIEDuringSoftLevelScript");
     TWeakObjectPtr<ALevelScriptActor> InitialBodyActor;
     TWeakObjectPtr<UWorld> InitialBodyWorld;
+    inline static const FString BeforePIEFilename = TEXT("ASHotReloadPIEBefore.as");
+    inline static const FName BeforePIEModuleName = TEXT("ASHotReloadPIEBefore");
+    inline static const FName BeforePIEGameModeClassName = TEXT("AHotReloadPIEBeforeGameMode");
+    inline static const FName BeforePIELevelScriptClassName = TEXT("AHotReloadPIEBeforeLevelScript");
     static constexpr double DefaultTimeoutSeconds = 45.0;
     struct FPIEFixture
     {
@@ -185,6 +193,87 @@ private:
         ULevelScriptBlueprint* LevelBlueprint = nullptr;
         FRequestPlaySessionParams RequestParams;
     };
+    class FStartAfterSourceReady final : public IAutomationLatentCommand
+    {
+    public:
+        FStartAfterSourceReady(FAutomationTestBase* InTest, FRequestPlaySessionParams InParams, TFunction<bool()> InReady)
+            : Test(InTest), Params(MoveTemp(InParams)), Ready(MoveTemp(InReady)) {}
+        bool Update() override
+        {
+            if (Test->HasAnyErrors()) return true;
+            if (!Start)
+            {
+                if (!Ready()) return false;
+                if (Test->HasAnyErrors()) return true;
+                Start = MakeUnique<FStartPIEForAutomationCommand>(Params);
+            }
+            return Start->Update();
+        }
+    private:
+        FAutomationTestBase* Test;
+        FRequestPlaySessionParams Params;
+        TFunction<bool()> Ready;
+        TUniquePtr<FStartPIEForAutomationCommand> Start;
+    };
+    int32 ReadClassDefaultValue(UClass* Class) const
+    {
+        UObject* Object = Class ? Class->GetDefaultObject() : nullptr;
+        UFunction* Function = Object ? Object->FindFunction(TEXT("GetValue")) : nullptr;
+        FIntProperty* Return = Function ? CastField<FIntProperty>(Function->GetReturnProperty()) : nullptr;
+        FAngelscriptEngine* Context = Owner->Context();
+        if (!Context || !Return || Function->NumParms != 1 || !Object->HasAnyFlags(RF_ClassDefaultObject)) return MIN_int32;
+        FStructOnScope Parameters(Function);
+        FAngelscriptEngineScope Scope(*Context, Object);
+        Object->ProcessEvent(Function, Parameters.GetStructMemory());
+        return Return->GetPropertyValue_InContainer(Parameters.GetStructMemory());
+    }
+    TSharedPtr<IAutomationLatentCommand> MakePrePIEStartCommand(const FPIEFixture& Fixture, const FString& OriginalV2)
+    {
+        return MakeShared<FStartAfterSourceReady>(TestRunner, Fixture.RequestParams,
+            [this, Fixture, OriginalV2, Phase = 0, Deadline = 0.0]() mutable
+            {
+                if (AngelscriptPIETestUtils::IsPIEWorldAlive())
+                {
+                    TestRunner->AddError(TEXT("The source-readiness probe must finish before the first PIE starts.")); return true;
+                }
+                if (!Owner->SameOwner() || Owner->Runtime->FindScriptClass(BeforePIELevelScriptClassName.ToString()) != Fixture.LevelScriptClass)
+                {
+                    TestRunner->AddError(TEXT("The pre-PIE edit changed its Runtime, SDK or script class.")); return true;
+                }
+                if (!Owner->bModuleOwned)
+                {
+                    TestRunner->TestEqual(TEXT("The direct pre-PIE compatible edit executes on the class default object"), ReadClassDefaultValue(Fixture.LevelScriptClass), 22);
+                    TestRunner->AddInfo(TEXT("PIEBeforeReady ModuleOwner=0 Value=22 BeforePIE=1 AutoBodyEdits=0 SameClass=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"));
+                    return true;
+                }
+                if (Phase == 0)
+                {
+                    Owner->bSourceChangedBeforePIE = false;
+                    if (!FFileHelper::SaveStringToFile(OriginalV2.Replace(TEXT("return 22;"), TEXT("return 33;")), *Owner->SourceFile))
+                    {
+                        TestRunner->AddError(TEXT("Could not save the pre-PIE automatic body control.")); return true;
+                    }
+                    Deadline = FPlatformTime::Seconds() + 30.0; Phase = 1; return false;
+                }
+                if (FPlatformTime::Seconds() > Deadline)
+                {
+                    TestRunner->AddError(TEXT("The file watcher did not finish the pre-PIE body sequence.")); return true;
+                }
+                if (Phase == 1)
+                {
+                    if (!Owner->bSourceChangedBeforePIE || ReadClassDefaultValue(Fixture.LevelScriptClass) != 33) return false;
+                    TestRunner->AddInfo(TEXT("PIEBeforeAutomatic Value=33 NotificationBeforePIE=1 BeforePIE=1 SameClass=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"));
+                    if (!FFileHelper::SaveStringToFile(OriginalV2, *Owner->SourceFile))
+                    {
+                        TestRunner->AddError(TEXT("Could not restore the exact pre-PIE V2 source.")); return true;
+                    }
+                    Deadline = FPlatformTime::Seconds() + 30.0; Phase = 2; return false;
+                }
+                if (ReadClassDefaultValue(Fixture.LevelScriptClass) != 22) return false;
+                TestRunner->AddInfo(TEXT("PIEBeforeReady ModuleOwner=1 Value=22 BeforePIE=1 AutoBodyEdits=2 SameClass=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"));
+                return true;
+            });
+    }
     static UClass* FindGeneratedClass(FRuntimePIEReloadFixture* Engine, FName Name)
     {
         return Engine->Runtime->FindScriptClass(Name.ToString());
@@ -700,6 +789,128 @@ public:
 				AngelscriptPIETestUtils::EndPIE();
 			})
 			.Until(TEXT("Wait for HotReload PIE soft shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
+	}
+	TEST_METHOD(ReloadBeforePIEStartsUsesReloadedScriptInPIE)
+	{
+		ASSERT_THAT(IsFalse(
+			AngelscriptPIETestUtils::IsPIEWorldAlive(),
+			TEXT("HotReload PIE before-start test must start with no active PIE session")));
+
+		RegisterCleanup(BeforePIEModuleName, TEXT("HotReload PIE before-start"));
+
+		FRuntimePIEReloadFixture& Engine = *Owner;
+
+		const FString ScriptV1 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEBeforeGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 11;
+				}
+			}
+			)AS");
+
+		const FString ScriptV2 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEBeforeGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEBeforeLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 22;
+				}
+			}
+			)AS");
+
+		FPIEFixture Fixture;
+		ASSERT_THAT(IsTrue(PreparePIEFixture(
+			*TestRunner,
+			Engine,
+			BeforePIEModuleName,
+			BeforePIEFilename,
+			ScriptV1,
+			BeforePIEGameModeClassName,
+			BeforePIELevelScriptClassName,
+			TEXT("HotReload PIE before-start"),
+			Fixture)));
+
+		TestRunner->TestEqual(TEXT("The original V1 default object executes before the edit"), ReadClassDefaultValue(Fixture.LevelScriptClass), 11);
+		ECompileResult ReloadResult = ECompileResult::Error;
+		ASSERT_THAT(IsTrue(
+			CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, BeforePIEModuleName, BeforePIEFilename, ScriptV2, ReloadResult),
+			TEXT("HotReload PIE before-start should compile the pre-PIE body-only reload")));
+		ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, ReloadResult, TEXT("HotReload PIE before-start should stay on the pure soft reload path")));
+
+		UClass* ReloadedLevelScriptClass = FindGeneratedClass(&Engine, BeforePIELevelScriptClassName);
+		ASSERT_THAT(IsNotNull(ReloadedLevelScriptClass, TEXT("HotReload PIE before-start should resolve the reloaded LevelScript class")));
+		ASSERT_THAT(AreEqual(Fixture.LevelScriptClass, ReloadedLevelScriptClass, TEXT("HotReload PIE before-start soft reload should keep LevelScript UClass identity")));
+
+		if (TestRunner->HasAnyErrors())
+		{
+			return;
+		}
+
+		AddCommand(MakePrePIEStartCommand(Fixture, ScriptV2));
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE before-start world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE before-start reload result"), [this, Fixture, ReloadedLevelScriptClass]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				UWorld* PIEWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ASSERT_THAT(IsTrue(AssertPIEWorldUsesClasses(
+					*TestRunner,
+					PIEWorld,
+					Fixture.GameModeClass,
+					ReloadedLevelScriptClass,
+					TEXT("HotReload PIE before-start"))));
+
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, PIEWorld, TEXT("HotReload PIE before-start"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE before-start should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(
+					*TestRunner,
+					Engine,
+					LevelScriptActor,
+					ReloadedLevelScriptClass,
+					22,
+					TEXT("HotReload PIE before-start"))));
+			})
+			.Then(TEXT("Validate the first PIE uses the completed pre-PIE generation"), [this, Fixture]()
+			{
+				if (!TestRunner->TestTrue(TEXT("The first PIE retains its original script class and SDK"), Owner->SameOwner()
+					&& Owner->Runtime->FindScriptClass(BeforePIELevelScriptClassName.ToString()) == Fixture.LevelScriptClass
+					&& AngelscriptPIETestUtils::FindPIEWorld() && AngelscriptPIETestUtils::FindPIEWorld()->HasBegunPlay())) return;
+				TestRunner->TestEqual(TEXT("Only the original compatible request was manual"), Owner->CompatibleRequests, 1);
+				TestRunner->TestEqual(TEXT("The pre-PIE body sequence needs no structural request"), Owner->StructuralRequests, 0);
+				if (Owner->bModuleOwned) TestRunner->TestTrue(TEXT("The completed pre-PIE module Runtime remains owned by the module"), AngelscriptTest::MarkRuntimeAutomaticPIEComplete(Owner->Runtime));
+				TestRunner->AddInfo(FString::Printf(TEXT("PIEBeforeComplete ModuleOwner=%d Value=22 EnteredPIE=1 SameClass=1 SameSDK=1 Creates=1 Releases=0 CompatibleRequests=1 StructuralRequests=0"), Owner->bModuleOwned));
+			})
+			.Then(TEXT("End HotReload PIE before-start session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE before-start shutdown"), []()
 			{
 				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
 			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
