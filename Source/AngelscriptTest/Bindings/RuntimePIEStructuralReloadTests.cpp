@@ -46,6 +46,11 @@ namespace
         }
         bool IsPIEWorldAlive() { return FindPIEWorld() != nullptr; }
         void EndPIE() { if (GEditor) GEditor->RequestEndPlayMap(); }
+        bool HasExpectedGameMode(UWorld* World, UClass* Class)
+        {
+            AGameModeBase* GameMode = World ? World->GetAuthGameMode() : nullptr;
+            return GameMode && Class && GameMode->GetClass()->IsChildOf(Class);
+        }
         struct FScopedLevelScriptActorClassOverride
         {
             TSubclassOf<ALevelScriptActor> SavedClass;
@@ -164,6 +169,12 @@ private:
     inline static const FName DuringPIERequiredModuleName = TEXT("ASHotReloadPIEDuringRequired");
     inline static const FName DuringPIERequiredGameModeClassName = TEXT("AHotReloadPIEDuringRequiredGameMode");
     inline static const FName DuringPIERequiredLevelScriptClassName = TEXT("AHotReloadPIEDuringRequiredLevelScript");
+    inline static const FString DuringPIESoftFilename = TEXT("ASHotReloadPIEDuringSoft.as");
+    inline static const FName DuringPIESoftModuleName = TEXT("ASHotReloadPIEDuringSoft");
+    inline static const FName DuringPIESoftGameModeClassName = TEXT("AHotReloadPIEDuringSoftGameMode");
+    inline static const FName DuringPIESoftLevelScriptClassName = TEXT("AHotReloadPIEDuringSoftLevelScript");
+    TWeakObjectPtr<ALevelScriptActor> InitialBodyActor;
+    TWeakObjectPtr<UWorld> InitialBodyWorld;
     static constexpr double DefaultTimeoutSeconds = 45.0;
     struct FPIEFixture
     {
@@ -226,6 +237,65 @@ private:
         if (!Assert.IsNotNull(World, Context) || !Assert.IsNotNull(World->PersistentLevel.Get(), Context)) return nullptr;
         ALevelScriptActor* Actor = World->PersistentLevel->GetLevelScriptActor();
         return Assert.IsNotNull(Actor, Context) ? Actor : nullptr;
+    }
+	static bool AssertPIEWorldUsesClasses(
+		FAutomationTestBase& Test,
+		UWorld* PIEWorld,
+		UClass* ExpectedGameModeClass,
+		UClass* ExpectedLevelScriptParentClass,
+		const TCHAR* Context)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		if (!LocalAssert.IsNotNull(PIEWorld, *FString::Printf(TEXT("%s should expose a PIE world"), Context)))
+		{
+			return false;
+		}
+
+		if (!LocalAssert.AreEqual(EWorldType::PIE, PIEWorld->WorldType, *FString::Printf(TEXT("%s world type should be PIE"), Context)))
+		{
+			return false;
+		}
+
+		if (!LocalAssert.IsNotNull(PIEWorld->PersistentLevel.Get(), *FString::Printf(TEXT("%s PIE world should have a persistent level"), Context)))
+		{
+			return false;
+		}
+
+		if (!LocalAssert.IsTrue(
+				AngelscriptPIETestUtils::HasExpectedGameMode(PIEWorld, ExpectedGameModeClass),
+				*FString::Printf(TEXT("%s PIE world should use the expected GameMode"), Context)))
+		{
+			return false;
+		}
+
+		ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(Test, PIEWorld, Context);
+		if (!LocalAssert.IsNotNull(LevelScriptActor, *FString::Printf(TEXT("%s PIE world should expose a LevelScriptActor"), Context)))
+		{
+			return false;
+		}
+
+		UASClass* ASParent = UASClass::GetFirstASClass(LevelScriptActor->GetClass());
+		if (!LocalAssert.IsNotNull(ASParent, *FString::Printf(TEXT("%s PIE LevelScriptActor should resolve an AS parent"), Context)))
+		{
+			return false;
+		}
+
+		return LocalAssert.AreEqual(
+			ExpectedLevelScriptParentClass,
+			ASParent->GetMostUpToDateClass(),
+			*FString::Printf(TEXT("%s PIE LevelScriptActor should resolve the expected most up-to-date AS parent"), Context));
+	}
+    int32 ReadLiveBodyValue() const
+    {
+        ALevelScriptActor* Actor = InitialBodyActor.Get();
+        FAngelscriptEngine* Context = Owner->Context();
+        UFunction* Function = Actor ? Actor->FindFunction(TEXT("GetValue")) : nullptr;
+        FIntProperty* Return = Function ? CastField<FIntProperty>(Function->GetReturnProperty()) : nullptr;
+        if (!Context || !Return || Function->NumParms != 1 || !Actor->GetWorld() || !Actor->GetWorld()->HasBegunPlay()) return MIN_int32;
+        FStructOnScope Parameters(Function);
+        FAngelscriptEngineScope Scope(*Context, Actor);
+        Actor->ProcessEvent(Function, Parameters.GetStructMemory());
+        return Return->GetPropertyValue_InContainer(Parameters.GetStructMemory());
     }
     static bool InvokeGetValue(FAutomationTestBase& Test, FRuntimePIEReloadFixture& Engine,
         UObject* Object, UClass* Class, int32 Expected, const TCHAR* Context)
@@ -465,6 +535,174 @@ public:
 		.Then(TEXT("End the current-generation PIE session"), []() { AngelscriptPIETestUtils::EndPIE(); })
 		.Until(TEXT("Wait for the current-generation PIE session to end"), []() { return !AngelscriptPIETestUtils::IsPIEWorldAlive(); }, FTimespan::FromSeconds(45.0));
 
+	}
+	TEST_METHOD(SoftReloadDuringPIEUpdatesLiveLevelScriptBody)
+	{
+		ASSERT_THAT(IsFalse(
+			AngelscriptPIETestUtils::IsPIEWorldAlive(),
+			TEXT("HotReload PIE soft test must start with no active PIE session")));
+
+		RegisterCleanup(DuringPIESoftModuleName, TEXT("HotReload PIE soft"));
+
+		FRuntimePIEReloadFixture& Engine = *Owner;
+
+		const FString ScriptV1 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEDuringSoftGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 10;
+				}
+			}
+			)AS");
+
+		const FString ScriptV2 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIEDuringSoftGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIEDuringSoftLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 20;
+				}
+			}
+			)AS");
+
+		FPIEFixture Fixture;
+		ASSERT_THAT(IsTrue(PreparePIEFixture(
+			*TestRunner,
+			Engine,
+			DuringPIESoftModuleName,
+			DuringPIESoftFilename,
+			ScriptV1,
+			DuringPIESoftGameModeClassName,
+			DuringPIESoftLevelScriptClassName,
+			TEXT("HotReload PIE soft"),
+			Fixture)));
+
+		if (TestRunner->HasAnyErrors())
+		{
+			return;
+		}
+
+		AddCommand(new FStartPIEForAutomationCommand(Fixture.RequestParams));
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE soft world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE soft baseline"), [this, Fixture]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				UWorld* PIEWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ASSERT_THAT(IsTrue(AssertPIEWorldUsesClasses(
+					*TestRunner,
+					PIEWorld,
+					Fixture.GameModeClass,
+					Fixture.LevelScriptClass,
+					TEXT("HotReload PIE soft baseline"))));
+
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, PIEWorld, TEXT("HotReload PIE soft baseline"));
+				InitialBodyActor = LevelScriptActor; InitialBodyWorld = PIEWorld;
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE soft baseline should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(
+					*TestRunner,
+					Engine,
+					LevelScriptActor,
+					Fixture.LevelScriptClass,
+					10,
+					TEXT("HotReload PIE soft baseline"))));
+			})
+			.Then(TEXT("Soft reload HotReload PIE body while PIE is running"), [this, Fixture, ScriptV2]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ECompileResult ReloadResult = ECompileResult::Error;
+				ASSERT_THAT(IsTrue(
+					CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, DuringPIESoftModuleName, DuringPIESoftFilename, ScriptV2, ReloadResult),
+					TEXT("HotReload PIE soft should compile the body-only reload during PIE")));
+				ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, ReloadResult, TEXT("HotReload PIE soft should stay on the pure soft reload path during PIE")));
+
+				UClass* ReloadedLevelScriptClass = FindGeneratedClass(&Engine, DuringPIESoftLevelScriptClassName);
+				ASSERT_THAT(IsNotNull(ReloadedLevelScriptClass, TEXT("HotReload PIE soft should resolve LevelScript class after reload")));
+				ASSERT_THAT(AreEqual(Fixture.LevelScriptClass, ReloadedLevelScriptClass, TEXT("HotReload PIE soft should keep LevelScript UClass identity")));
+
+				UWorld* PIEWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, PIEWorld, TEXT("HotReload PIE soft after reload"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE soft after reload should keep the live LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(
+					*TestRunner,
+					Engine,
+					LevelScriptActor,
+					ReloadedLevelScriptClass,
+					20,
+					TEXT("HotReload PIE soft after reload"))));
+			})
+			.Then(TEXT("Validate direct body reload and request an automatic edit"), [this, Fixture, ScriptV2]()
+			{
+				if (!TestRunner->TestTrue(TEXT("Body-only reload retains the same initialized PIE actor and World"),
+					InitialBodyActor.IsValid() && InitialBodyWorld.Get() == AngelscriptPIETestUtils::FindPIEWorld()
+					&& InitialBodyActor.Get() == GetPIELevelScriptActor(*TestRunner, InitialBodyWorld.Get(), TEXT("PIE body identity"))
+					&& InitialBodyActor->GetClass()->IsChildOf(Fixture.LevelScriptClass) && Owner->SameOwner())) return;
+				TestRunner->TestEqual(TEXT("The actual body-only request applies compatibly"), Owner->LastResult, EAngelscriptSourceReloadResult::Applied);
+				TestRunner->AddInfo(FString::Printf(TEXT("PIEBodyDirect ModuleOwner=%d Value=20 SameActor=1 SameClass=1 SameWorld=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"), Owner->bModuleOwned));
+				if (!Owner->bModuleOwned) return;
+				Owner->bSourceChangedDuringPIE = false; Owner->SourceNotificationTime = 0;
+				TestRunner->TestTrue(TEXT("Save an additional body-only control without requesting reload"),
+					FFileHelper::SaveStringToFile(ScriptV2.Replace(TEXT("return 20;"), TEXT("return 30;")), *Owner->SourceFile));
+			})
+			.Until(TEXT("Wait for a real PIE file notification and watcher-applied body"), [this]()
+			{
+				return !Owner->bModuleOwned || (Owner->bSourceChangedDuringPIE && ReadLiveBodyValue() == 30);
+			}, FTimespan::FromSeconds(30.0))
+			.Then(TEXT("Verify automatic body dispatch and restore the original V2"), [this, Fixture, ScriptV2]()
+			{
+				if (!Owner->bModuleOwned) return;
+				if (!TestRunner->TestTrue(TEXT("The actual watcher preserves actor, class, World and SDK"), Owner->SameOwner()
+					&& InitialBodyWorld.Get() == AngelscriptPIETestUtils::FindPIEWorld()
+					&& InitialBodyActor.Get() == GetPIELevelScriptActor(*TestRunner, InitialBodyWorld.Get(), TEXT("PIE body automatic"))
+					&& Owner->Runtime->FindScriptClass(DuringPIESoftLevelScriptClassName.ToString()) == Fixture.LevelScriptClass)) return;
+				TestRunner->TestEqual(TEXT("Automatic body dispatch observes the edited file"), ReadLiveBodyValue(), 30);
+				TestRunner->AddInfo(TEXT("PIEBodyAutomatic Value=30 NotificationDuringPIE=1 SameActor=1 SameClass=1 SameWorld=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"));
+				TestRunner->TestTrue(TEXT("Restore the exact original V2 without a manual reload"), FFileHelper::SaveStringToFile(ScriptV2, *Owner->SourceFile));
+			})
+			.Until(TEXT("Wait for the watcher to restore original V2 dispatch"), [this]()
+			{
+				return !Owner->bModuleOwned || ReadLiveBodyValue() == 20;
+			}, FTimespan::FromSeconds(30.0))
+			.Then(TEXT("Validate the completed live PIE body sequence"), [this]()
+			{
+				if (!TestRunner->TestTrue(TEXT("The final body executes on the same live actor and Runtime"),
+					Owner->SameOwner() && InitialBodyWorld.Get() == AngelscriptPIETestUtils::FindPIEWorld() && ReadLiveBodyValue() == 20)) return;
+				TestRunner->TestEqual(TEXT("Only the original compatible request was manual"), Owner->CompatibleRequests, 1);
+				TestRunner->TestEqual(TEXT("A live body update makes no structural request"), Owner->StructuralRequests, 0);
+				if (Owner->bModuleOwned) TestRunner->TestTrue(TEXT("The completed module owner remains available for normal shutdown"), AngelscriptTest::MarkRuntimeAutomaticPIEComplete(Owner->Runtime));
+				TestRunner->AddInfo(FString::Printf(TEXT("PIEBodyComplete ModuleOwner=%d Value=20 SameActor=1 SameWorld=1 SameSDK=1 AutoBodyEdits=%d Creates=1 Releases=0 CompatibleRequests=1 StructuralRequests=0"),
+					Owner->bModuleOwned, Owner->bModuleOwned ? 2 : 0));
+			})
+			.Then(TEXT("End HotReload PIE soft session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE soft shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
 	}
 };
 #undef ASTEST_AS
