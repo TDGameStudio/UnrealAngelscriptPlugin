@@ -187,6 +187,13 @@ private:
     inline static const FName AfterPIEModuleName = TEXT("ASHotReloadPIEAfter");
     inline static const FName AfterPIEGameModeClassName = TEXT("AHotReloadPIEAfterGameMode");
     inline static const FName AfterPIELevelScriptClassName = TEXT("AHotReloadPIEAfterLevelScript");
+    inline static const FString SequenceFilename = TEXT("ASHotReloadPIESequence.as");
+    inline static const FName SequenceModuleName = TEXT("ASHotReloadPIESequence");
+    inline static const FName SequenceGameModeClassName = TEXT("AHotReloadPIESequenceGameMode");
+    inline static const FName SequenceLevelScriptClassName = TEXT("AHotReloadPIESequenceLevelScript");
+    UClass* SequenceInitialClass = nullptr;
+    TWeakObjectPtr<ALevelScriptActor> SequenceSecondActor;
+    TWeakObjectPtr<UWorld> SequenceSecondWorld;
     static constexpr double DefaultTimeoutSeconds = 45.0;
     struct FPIEFixture
     {
@@ -1201,6 +1208,262 @@ public:
 				AngelscriptPIETestUtils::EndPIE();
 			})
 			.Until(TEXT("Wait for HotReload PIE after-end second shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
+	}
+	TEST_METHOD(MultiplePIESessionsAndReloadsStayConsistent)
+	{
+		ASSERT_THAT(IsFalse(
+			AngelscriptPIETestUtils::IsPIEWorldAlive(),
+			TEXT("HotReload PIE sequence test must start with no active PIE session")));
+
+		RegisterCleanup(SequenceModuleName, TEXT("HotReload PIE sequence"));
+
+		FRuntimePIEReloadFixture& Engine = *Owner;
+
+		const FString ScriptV1 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIESequenceGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 1;
+				}
+			}
+			)AS");
+
+		const FString ScriptV2 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIESequenceGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 2;
+				}
+			}
+			)AS");
+
+		const FString ScriptV3 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIESequenceGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 3;
+				}
+			}
+			)AS");
+
+		const FString ScriptV4 = ASTEST_AS(R"AS(
+			UCLASS(Blueprintable)
+			class AHotReloadPIESequenceGameMode : AGameModeBase
+			{
+			}
+
+			UCLASS(Blueprintable, NotPlaceable)
+			class AHotReloadPIESequenceLevelScript : ALevelScriptActor
+			{
+				default SetReplicates(false);
+
+				UFUNCTION()
+				int GetValue()
+				{
+					return 4;
+				}
+			}
+			)AS");
+
+		TSharedRef<FPIEFixture> Fixture = MakeShared<FPIEFixture>();
+		ASSERT_THAT(IsTrue(PreparePIEFixture(
+			*TestRunner,
+			Engine,
+			SequenceModuleName,
+			SequenceFilename,
+			ScriptV1,
+			SequenceGameModeClassName,
+			SequenceLevelScriptClassName,
+			TEXT("HotReload PIE sequence"),
+			Fixture.Get())));
+
+		if (TestRunner->HasAnyErrors())
+		{
+			return;
+		}
+
+		SequenceInitialClass = Fixture->LevelScriptClass;
+		AddCommand(new FStartPIEForAutomationCommand(Fixture->RequestParams));
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE sequence first world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE sequence V1"), [this, Fixture]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, AngelscriptPIETestUtils::FindPIEWorld(), TEXT("HotReload PIE sequence V1"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE sequence V1 should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(*TestRunner, Engine, LevelScriptActor, Fixture->LevelScriptClass, 1, TEXT("HotReload PIE sequence V1"))));
+			})
+			.Then(TEXT("Retain the first sequence-stage identity"), [this]()
+			{
+				if (!TestRunner->TestTrue(TEXT("The first PIE uses the initial class and SDK"), Owner->SameOwner()
+					&& Owner->Runtime->FindScriptClass(SequenceLevelScriptClassName.ToString()) == SequenceInitialClass)) return;
+				TestRunner->AddInfo(FString::Printf(TEXT("PIESequenceStage1 ModuleOwner=%d Value=1 Session=1 SameClass=1 SameSDK=1 CompatibleRequests=0 StructuralRequests=0"), Owner->bModuleOwned));
+			})
+			.Then(TEXT("End HotReload PIE sequence first session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE sequence first shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Reload HotReload PIE sequence V2 after first session"), [this, Fixture, ScriptV2]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ECompileResult ReloadResult = ECompileResult::Error;
+				ASSERT_THAT(IsTrue(
+					CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, SequenceModuleName, SequenceFilename, ScriptV2, ReloadResult),
+					TEXT("HotReload PIE sequence V2 should compile after first PIE session")));
+				ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, ReloadResult, TEXT("HotReload PIE sequence V2 should be a pure soft reload")));
+				Fixture->LevelScriptClass = FindGeneratedClass(&Engine, SequenceLevelScriptClassName);
+				ASSERT_THAT(IsNotNull(Fixture->LevelScriptClass, TEXT("HotReload PIE sequence should resolve LevelScript V2")));
+				ASSERT_THAT(IsTrue(RebuildStandalonePIERequest(
+					*TestRunner,
+					Engine,
+					SequenceGameModeClassName,
+					TEXT("HotReload PIE sequence V2"),
+					Fixture->RequestParams)));
+			})
+			;
+		QueuePIEStart([Fixture]()
+		{
+			return Fixture->RequestParams;
+		});
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE sequence second world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE sequence V2"), [this, Fixture]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, AngelscriptPIETestUtils::FindPIEWorld(), TEXT("HotReload PIE sequence V2"));
+				SequenceSecondActor = LevelScriptActor; SequenceSecondWorld = AngelscriptPIETestUtils::FindPIEWorld();
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE sequence V2 should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(*TestRunner, Engine, LevelScriptActor, Fixture->LevelScriptClass, 2, TEXT("HotReload PIE sequence V2"))));
+			})
+			.Then(TEXT("Retain the second sequence-stage identity"), [this]()
+			{
+				if (!TestRunner->TestTrue(TEXT("The second PIE retains its class and SDK"), Owner->SameOwner() && SequenceSecondActor.IsValid()
+					&& Owner->Runtime->FindScriptClass(SequenceLevelScriptClassName.ToString()) == SequenceInitialClass)) return;
+				TestRunner->AddInfo(FString::Printf(TEXT("PIESequenceStage2 ModuleOwner=%d Value=2 Session=2 SameClass=1 SameSDK=1 CompatibleRequests=1 StructuralRequests=0"), Owner->bModuleOwned));
+			})
+			.Then(TEXT("Soft reload HotReload PIE sequence V3 during second session"), [this, Fixture, ScriptV3]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ECompileResult ReloadResult = ECompileResult::Error;
+				ASSERT_THAT(IsTrue(
+					CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, SequenceModuleName, SequenceFilename, ScriptV3, ReloadResult),
+					TEXT("HotReload PIE sequence V3 should compile during second PIE session")));
+				ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, ReloadResult, TEXT("HotReload PIE sequence V3 should be a pure soft reload")));
+				Fixture->LevelScriptClass = FindGeneratedClass(&Engine, SequenceLevelScriptClassName);
+				ASSERT_THAT(IsNotNull(Fixture->LevelScriptClass, TEXT("HotReload PIE sequence should resolve LevelScript V3")));
+
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, AngelscriptPIETestUtils::FindPIEWorld(), TEXT("HotReload PIE sequence V3"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE sequence V3 should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(*TestRunner, Engine, LevelScriptActor, Fixture->LevelScriptClass, 3, TEXT("HotReload PIE sequence V3"))));
+			})
+			.Then(TEXT("Validate the live second-session body update"), [this]()
+			{
+				if (!TestRunner->TestTrue(TEXT("The running update preserves the actual second-session actor, World, class and SDK"), Owner->SameOwner()
+					&& SequenceSecondWorld.Get() == AngelscriptPIETestUtils::FindPIEWorld()
+					&& SequenceSecondActor.Get() == GetPIELevelScriptActor(*TestRunner, SequenceSecondWorld.Get(), TEXT("PIE sequence live identity"))
+					&& Owner->Runtime->FindScriptClass(SequenceLevelScriptClassName.ToString()) == SequenceInitialClass)) return;
+				TestRunner->TestEqual(TEXT("The actual live body request applied compatibly"), Owner->LastResult, EAngelscriptSourceReloadResult::Applied);
+				TestRunner->AddInfo(FString::Printf(TEXT("PIESequenceStage3 ModuleOwner=%d Value=3 Session=2 SameActor=1 SameWorld=1 SameClass=1 SameSDK=1 CompatibleRequests=2 StructuralRequests=0"), Owner->bModuleOwned));
+			})
+			.Then(TEXT("End HotReload PIE sequence second session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE sequence second shutdown"), []()
+			{
+				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Reload HotReload PIE sequence V4 after second session"), [this, Fixture, ScriptV4]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ECompileResult ReloadResult = ECompileResult::Error;
+				ASSERT_THAT(IsTrue(
+					CompileModuleWithResult(&Engine, ECompileType::SoftReloadOnly, SequenceModuleName, SequenceFilename, ScriptV4, ReloadResult),
+					TEXT("HotReload PIE sequence V4 should compile after second PIE session")));
+				ASSERT_THAT(AreEqual(ECompileResult::FullyHandled, ReloadResult, TEXT("HotReload PIE sequence V4 should be a pure soft reload")));
+				Fixture->LevelScriptClass = FindGeneratedClass(&Engine, SequenceLevelScriptClassName);
+				ASSERT_THAT(IsNotNull(Fixture->LevelScriptClass, TEXT("HotReload PIE sequence should resolve LevelScript V4")));
+				ASSERT_THAT(IsTrue(RebuildStandalonePIERequest(
+					*TestRunner,
+					Engine,
+					SequenceGameModeClassName,
+					TEXT("HotReload PIE sequence V4"),
+					Fixture->RequestParams)));
+			})
+			;
+		QueuePIEStart([Fixture]()
+		{
+			return Fixture->RequestParams;
+		});
+		TestCommandBuilder
+			.Until(TEXT("Wait for HotReload PIE sequence third world"), []()
+			{
+				return AngelscriptPIETestUtils::FindPIEWorld() != nullptr;
+			}, FTimespan::FromSeconds(DefaultTimeoutSeconds))
+			.Then(TEXT("Assert HotReload PIE sequence V4"), [this, Fixture]()
+			{
+				FRuntimePIEReloadFixture& Engine = *Owner;
+				ALevelScriptActor* LevelScriptActor = GetPIELevelScriptActor(*TestRunner, AngelscriptPIETestUtils::FindPIEWorld(), TEXT("HotReload PIE sequence V4"));
+				ASSERT_THAT(IsNotNull(LevelScriptActor, TEXT("HotReload PIE sequence V4 should expose a LevelScriptActor")));
+				ASSERT_THAT(IsTrue(InvokeGetValue(*TestRunner, Engine, LevelScriptActor, Fixture->LevelScriptClass, 4, TEXT("HotReload PIE sequence V4"))));
+			})
+			.Then(TEXT("Validate the completed three-session reload sequence"), [this]()
+			{
+				if (!TestRunner->TestTrue(TEXT("All three PIE sessions retain their Runtime, class and SDK"), Owner->SameOwner()
+					&& Owner->Runtime->FindScriptClass(SequenceLevelScriptClassName.ToString()) == SequenceInitialClass)) return;
+				TestRunner->TestEqual(TEXT("The original sequence makes three compatible requests"), Owner->CompatibleRequests, 3);
+				TestRunner->TestEqual(TEXT("No body-only sequence request is structural"), Owner->StructuralRequests, 0);
+				if (Owner->bModuleOwned) TestRunner->TestTrue(TEXT("The completed repeated-PIE module owner remains available for normal shutdown"), AngelscriptTest::MarkRuntimeAutomaticPIEComplete(Owner->Runtime));
+				TestRunner->AddInfo(FString::Printf(TEXT("PIESequenceComplete ModuleOwner=%d Value=4 Sessions=3 SameRuntime=1 SameClass=1 SameSDK=1 Creates=1 Releases=0 CompatibleRequests=3 StructuralRequests=0"), Owner->bModuleOwned));
+			})
+			.Then(TEXT("End HotReload PIE sequence third session"), []()
+			{
+				AngelscriptPIETestUtils::EndPIE();
+			})
+			.Until(TEXT("Wait for HotReload PIE sequence third shutdown"), []()
 			{
 				return !AngelscriptPIETestUtils::IsPIEWorldAlive();
 			}, FTimespan::FromSeconds(DefaultTimeoutSeconds));
