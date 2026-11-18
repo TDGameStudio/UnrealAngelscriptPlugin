@@ -269,6 +269,14 @@ namespace PreprocessorTestHelpers
     {
         TUniquePtr<FAngelscriptPreprocessor> Preprocessor;
         FResult Result;
+        const TArray<FAngelscriptPreprocessor::FFile>& GetFiles() const
+        { check(Preprocessor); return Preprocessor->Files; }
+        const FAngelscriptPreprocessor::FChunk* FindFirstChunkOfType(FAngelscriptPreprocessor::EChunkType Type) const
+        {
+            for (const auto& File : GetFiles())
+                for (const auto& Chunk : File.ChunkedCode) if (Chunk.Type == Type) return &Chunk;
+            return nullptr;
+        }
         TArray<const FAngelscriptPreprocessor::FMacro*> GatherMacros() const
         {
             TArray<const FAngelscriptPreprocessor::FMacro*> Macros;
@@ -309,6 +317,8 @@ namespace PreprocessorTestHelpers
     }
     inline bool AssertImportCount(FAutomationTestBase& Test, const FAngelscriptModuleDesc& Module, int32 Expected)
     { return Test.TestEqual(TEXT("Original imported-module count"), Module.ImportedModules.Num(), Expected); }
+    inline bool AssertModuleNotDeclaresClass(FAutomationTestBase& Test, FAngelscriptModuleDesc& Module, const FString& Name)
+    { return Test.TestFalse(TEXT("Failed preprocessing module has no declared class"), Module.GetClass(Name).IsValid()); }
     inline bool AssertModuleImports(FAutomationTestBase& Test, const FAngelscriptModuleDesc& Module, const FString& Name)
     { return Test.TestTrue(TEXT("Module retains the original imported module"), Module.ImportedModules.Contains(Name)); }
     inline bool AssertModuleCodeNotContains(FAutomationTestBase& Test, const FResult& Result, const FAngelscriptModuleDesc& Module, const FString& Text)
