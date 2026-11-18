@@ -47,6 +47,7 @@ struct FRuntimeLiteralFixture
     FAngelscriptRuntime PreprocessOwner;
     TUniquePtr<FAngelscriptRuntime> CompiledOwner;
     int32 CompileIndex = 0;
+    bool bUseAutomaticImportMethod = GetDefault<UAngelscriptSettings>()->bAutomaticImports;
     bool bUseCompiledOwnerForPreprocess = false;
     FCompileObservation LastObservation;
     explicit FRuntimeLiteralFixture(FAutomationTestBase& InTest) : Test(InTest) {}
@@ -68,6 +69,15 @@ struct FRuntimeLiteralFixture
         if (bUseCompiledOwnerForPreprocess)
             return CompiledOwner && CompiledOwner->IsReady() ? FAngelscriptEngine::TryGetByScriptEngine(CompiledOwner->GetScriptEngine()) : nullptr;
         return FAngelscriptEngine::TryGetByScriptEngine(PreprocessOwner.GetScriptEngine());
+    }
+    bool ShouldUseAutomaticImportMethod()
+    { return EnsurePreprocessOwner() && PreprocessContext()->ShouldUseAutomaticImportMethod(); }
+    asIScriptEngine* GetScriptEngine()
+    { return CompiledOwner && CompiledOwner->IsReady() ? CompiledOwner->GetScriptEngine() : (EnsurePreprocessOwner() ? PreprocessContext()->GetScriptEngine() : nullptr); }
+    TSharedPtr<FAngelscriptModuleDesc> GetModule(const FString& Name) const
+    {
+        auto* Owner = CompiledOwner ? FAngelscriptEngine::TryGetByScriptEngine(CompiledOwner->GetScriptEngine()) : nullptr;
+        return Owner ? Owner->GetModuleByModuleName(Name) : nullptr;
     }
     void ResetDiagnostics() { if (auto* Owner = PreprocessContext()) Owner->ResetDiagnostics(); }
     void ClearEmittedDiagnostics() { if (auto* Owner = PreprocessContext()) Owner->LastEmittedDiagnostics.Empty(); }
@@ -140,6 +150,54 @@ struct FRuntimeLiteralFixture
         }
         return CompiledOwner->IsReady();
     }
+    ECompileResult CompileModules(ECompileType Type, const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, TArray<TSharedRef<FAngelscriptModuleDesc>>& Out)
+    {
+        Out.Reset();
+        if (!Test.TestEqual(TEXT("Original import compile request is soft initial compile"), Type, ECompileType::SoftReloadOnly)
+            || !Test.TestFalse(TEXT("Explicit module compile disables automatic preprocessing"), bUseAutomaticImportMethod)) return ECompileResult::Error;
+        const FString CompileRoot = Root / FString::Printf(TEXT("ImportCompile-%d"), ++CompileIndex);
+        TSet<FString> SourceFiles;
+        for (const auto& Module : Modules)
+            for (const auto& Section : Module->Code)
+            {
+                const FString Destination = FPaths::ConvertRelativePathToFull(CompileRoot / Section.RelativeFilename);
+                FString Source;
+                if (!Test.TestTrue(TEXT("Original imported source path remains under Runtime root"), FPaths::IsUnderDirectory(Destination, CompileRoot))
+                    || !Test.TestTrue(TEXT("Original imported raw source is readable"), FFileHelper::LoadFileToString(Source, *Section.AbsoluteFilename))
+                    || !Test.TestTrue(TEXT("Imported source output directory exists"), IFileManager::Get().MakeDirectory(*FPaths::GetPath(Destination), true))
+                    || !Test.TestTrue(TEXT("Original imported raw source reaches disk Runtime"), FFileHelper::SaveStringToFile(Source, *Destination))) return ECompileResult::Error;
+                SourceFiles.Add(Destination);
+            }
+        if (!Test.TestTrue(TEXT("Import compilation has actual source files"), SourceFiles.Num() > 0)) return ECompileResult::Error;
+        StopCompiled(); CompiledOwner = MakeUnique<FAngelscriptRuntime>();
+        UAngelscriptSettings* Settings = GetMutableDefault<UAngelscriptSettings>();
+        TGuardValue<bool> RuntimeImportMode(Settings->bAutomaticImports, false);
+        int32 ObservedSourceCount = 0;
+        const FDelegateHandle Hook = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
+        {
+            for (const auto& File : Processor.GetSummary().Files)
+                for (const auto& ExpectedPath : SourceFiles)
+                    if (FPaths::IsSamePath(File.AbsoluteFilename, ExpectedPath)) ++ObservedSourceCount;
+            Test.TestEqual(TEXT("New compiled SDK uses explicit imports"), CompiledOwner->GetScriptEngine()->GetEngineProperty(asEP_AUTOMATIC_IMPORTS), asPWORD(0));
+        });
+        ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
+        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
+        Request.ScriptPackageName = FString::Printf(TEXT("/Script/ASImportCompile_%s_%d"), *Id, CompileIndex);
+        CompiledOwner->Start(Request);
+        if (!CompiledOwner->IsReady()) Test.AddInfo(TEXT("ImportRuntimeStartupFailure: ") + CompiledOwner->GetDiagnostic());
+        if (!Test.TestTrue(TEXT("Original import graph reaches Runtime Ready"), CompiledOwner->IsReady())) return ECompileResult::Error;
+        Test.TestEqual(TEXT("Every original imported source preprocesses"), ObservedSourceCount, SourceFiles.Num());
+        Test.TestEqual(TEXT("All original imported modules publish"), CompiledOwner->GetPublishedModuleCount(), Modules.Num());
+        for (const auto& Input : Modules)
+        {
+            const auto Published = GetModule(Input->ModuleName);
+            if (!Test.TestTrue(TEXT("Original module has an actual published descriptor"), Published.IsValid() && Published->ScriptModule)) return ECompileResult::Error;
+            Out.Add(Published.ToSharedRef());
+        }
+        Test.AddInfo(FString::Printf(TEXT("ImportRuntimeCompiled Modules=%d OriginalFiles=%d ExplicitSDKImports=1"), Out.Num(), SourceFiles.Num()));
+        return ECompileResult::FullyHandled;
+    }
+
     ~FRuntimeLiteralFixture()
     {
         StopCompiled(); PreprocessOwner.Stop();
@@ -169,6 +227,8 @@ namespace PreprocessorTestHelpers
         TArray<FAngelscriptEngine::FDiagnostic> AllDiagnostics;
         FAngelscriptModuleDesc* FindModule(const FString& Name) const
         { for (const auto& Module : Modules) if (Module->ModuleName == Name) return &Module.Get(); return nullptr; }
+        FString ModuleOrder() const
+        { return FString::JoinBy(Modules, TEXT(" -> "), [](const auto& Module) { return Module->ModuleName; }); }
         FString JoinedCode(const FAngelscriptModuleDesc& Module) const
         { FString Code; for (const auto& Section : Module.Code) { if (!Code.IsEmpty()) Code += TEXT("\n"); Code += Section.Code; } return Code; }
     };
@@ -233,19 +293,22 @@ namespace PreprocessorTestHelpers
         for (const auto& Diagnostic : Session.Result.AllDiagnostics) if (Diagnostic.bIsError) ++Session.Result.ErrorCount;
         return Session;
     }
-    inline FResult RunPreprocess(FRuntimeLiteralFixture& Fixture, const TArray<FFixtureFile>& Files)
+    inline FResult RunPreprocess(FRuntimeLiteralFixture& Fixture, const TArray<FFixtureFile>& Files, const TMap<FString, bool>& Flags = {}, bool bDisableAutomaticImports = true)
     {
         FResult Result; if (!Fixture.EnsurePreprocessOwner()) return Result;
         auto* Owner = Fixture.PreprocessContext(); if (!Owner) return Result;
         FAngelscriptEngineScope Scope(*Owner); Owner->ResetDiagnostics();
-        TGuardValue<bool> Imports(Owner->bUseAutomaticImportMethod, false);
+        TGuardValue<bool> Imports(Owner->bUseAutomaticImportMethod, bDisableAutomaticImports ? false : Fixture.bUseAutomaticImportMethod);
         FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+        for (const auto& Flag : Flags) Processor.PreprocessorFlags.Add(Flag.Key, Flag.Value);
         for (const auto& File : Files) Processor.AddFile(File.RelativePath, File.AbsolutePath);
         Result.bSuccess = Processor.Preprocess(); Result.Modules = Processor.GetModulesToCompile();
         for (const auto& Pair : Owner->Diagnostics) Result.AllDiagnostics.Append(Pair.Value.Diagnostics);
         for (const auto& Diagnostic : Result.AllDiagnostics) if (Diagnostic.bIsError) ++Result.ErrorCount;
         return Result;
     }
+    inline bool AssertImportCount(FAutomationTestBase& Test, const FAngelscriptModuleDesc& Module, int32 Expected)
+    { return Test.TestEqual(TEXT("Original imported-module count"), Module.ImportedModules.Num(), Expected); }
     inline bool AssertModuleImports(FAutomationTestBase& Test, const FAngelscriptModuleDesc& Module, const FString& Name)
     { return Test.TestTrue(TEXT("Module retains the original imported module"), Module.ImportedModules.Contains(Name)); }
     inline bool AssertModuleCodeNotContains(FAutomationTestBase& Test, const FResult& Result, const FAngelscriptModuleDesc& Module, const FString& Text)
