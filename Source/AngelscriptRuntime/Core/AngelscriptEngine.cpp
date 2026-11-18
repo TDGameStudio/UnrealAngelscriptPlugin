@@ -318,8 +318,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 			{
 				continue;
 			}
-			asCTypeInfo* Type = static_cast<asCTypeInfo*>(
-				ScriptEngine.GetTypeInfoByName(TCHAR_TO_ANSI(*ClassDesc->ClassName)));
+			const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+			asCTypeInfo* Type = ScriptEngine.FindType(TCHAR_TO_UTF8(*Namespace), TCHAR_TO_UTF8(*ClassDesc->ClassName));
 			if (!Type)
 			{
 				OutError = FString::Printf(
@@ -329,7 +329,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				return false;
 			}
 			AttachRegisteredType(*Shell, Type);
-			if (!Shell->GetType(TCHAR_TO_ANSI(*ClassDesc->ClassName), Shell->defaultNamespace))
+			if (!Shell->GetType(TCHAR_TO_UTF8(*ClassDesc->ClassName), Type->nameSpace))
 			{
 				OutError = FString::Printf(
 					TEXT("Module %s cannot look up class %s after attach."),
@@ -411,10 +411,14 @@ namespace AngelscriptEngineBuilderJoin_Private
 			{
 				continue;
 			}
-			if (asCDefinitions* Set = FindSet(static_cast<asCTypeInfo*>(
-				Host.ScriptModule
-					? Host.ScriptModule->GetTypeInfoByName(TCHAR_TO_ANSI(*ClassDesc->ClassName))
-					: nullptr)))
+			asCTypeInfo* Type = nullptr;
+			if (auto* Shell = Host.ScriptModule)
+			{
+				const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+				Type = Shell->engine->FindType(TCHAR_TO_UTF8(*Namespace), TCHAR_TO_UTF8(*ClassDesc->ClassName));
+				if (Type && Type->module != Shell) Type = nullptr;
+			}
+			if (asCDefinitions* Set = FindSet(Type))
 			{
 				return Set;
 			}

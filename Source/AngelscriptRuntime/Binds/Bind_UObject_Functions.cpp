@@ -393,6 +393,12 @@ UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const 
 		FAngelscriptEngine::Throw("Literal assets require a published class and an owning assets package.");
 		return nullptr;
 	}
+	if (AssetClass->HasAnyClassFlags(CLASS_Abstract))
+	{
+		FAngelscriptEngine::Throw(TCHAR_TO_UTF8(*FString::Printf(TEXT("Literal asset %s cannot instantiate abstract class %s."),
+			*AssetName, *FAngelscriptType::GetBoundClassName(AssetClass))));
+		return nullptr;
+	}
 	auto* ExistingObject = FindObject<UObject>(AssetsPackage, *AssetName);
 
 #if AS_CAN_HOTRELOAD

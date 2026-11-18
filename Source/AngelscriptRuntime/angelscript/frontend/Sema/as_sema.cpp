@@ -624,6 +624,69 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		return Literal;
 	}
 
+	asCExpr* asCSema::TryActOnTypeValue(const FString& Name, asCSourceRange Range)
+	{
+		asCType* Type = BodyTypeLookup ? BodyTypeLookup(Name) : nullptr;
+		const auto* Nominal = dyn_cast<asCNominalType>(Type);
+		asSNominalTypeDescriptor Descriptor;
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		if (!Nominal || Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded
+			|| Descriptor.Kind != asETypeDeclKind::Class) return nullptr;
+		auto NamedType = [&](const asCType* Candidate, const TCHAR* Wanted)
+		{
+			if (const auto* Generic = dyn_cast<asCGenericType>(Candidate)) Candidate = Generic->GetTemplateType();
+			const auto* N = dyn_cast<asCNominalType>(Candidate);
+			asSNominalTypeDescriptor D;
+			return N && Registry.ResolveNominalType(N->GetDeclarationIdentity(), D) == asETypeIdentityStatus::Succeeded && D.Name == Wanted;
+		};
+		TArray<FString> TypeNames{Name};
+		const FString Qualified = (Descriptor.NamespacePath.IsEmpty() ? FString() : FString::Join(Descriptor.NamespacePath, TEXT("::")) + TEXT("::")) + Descriptor.Name;
+		TypeNames.AddUnique(Qualified);
+		for (const FString& TypeName : TypeNames)
+		{
+			const int32 Scope = TypeName.Find(TEXT("::"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+			const FString CellName = (Scope == INDEX_NONE ? FString() : TypeName.Left(Scope + 2))
+				+ TEXT("__StaticType_") + (Scope == INDEX_NONE ? TypeName : TypeName.Mid(Scope + 2));
+			// Source classes already own a class-value cell. Reference that exact
+			// declaration, without looking up another local with its reserved name.
+			if (BodyLookup)
+			{
+				const auto Found = BodyLookup(CellName);
+				if (Found.Num() == 1)
+					if (auto* Variable = dyn_cast<asCVarDecl>(Found[0]); Variable && NamedType(Variable->GetResolvedType(), TEXT("TSubclassOf")))
+					{
+						auto* Ref = Context.Create<asCDeclRefExpr>(Variable, Range);
+						Ref->SetExpressionQualType(Variable->GetResolvedQualType(), asEValueCategory::LValue);
+						return Ref;
+					}
+			}
+			if (ExternalGlobalLookup)
+			{
+				const auto Found = ExternalGlobalLookup(CellName);
+				if (!Found.bAmbiguous && Found.Property)
+				{
+					const asCQualType Q = asCallAssessment::QualTypeFromHost(Context, Found.Property->type);
+					if (Q.IsValid() && NamedType(Q.GetType(), TEXT("TSubclassOf")))
+					{
+						auto* Ref = Context.Create<asCDeclRefExpr>(Found.Property, Found.Property->GetStableKey(), Range);
+						Ref->SetExpressionQualType(Q, asEValueCategory::LValue);
+						return Ref;
+					}
+				}
+			}
+			// Native reflected classes expose a frozen, zero-argument class getter.
+			if (ExternalCallableLookup)
+				for (const auto& Getter : ExternalCallableLookup(TypeName + TEXT("::StaticClass")))
+				{
+					const int32 Count = Getter.Function ? Getter.Function->GetParamCount() : Getter.Signature ? Getter.Signature->GetParameterTypes().Num() : -1;
+					const asCQualType Return = Getter.Function ? asCallAssessment::QualTypeFromHost(Context, Getter.Function->returnType) : Getter.Signature ? Getter.Signature->GetReturnType() : asCQualType();
+					if (Count == 0 && Return.IsValid() && NamedType(Return.GetType(), TEXT("UClass")))
+						return ActOnExternalCall(Getter, {}, {}, Range);
+				}
+		}
+		return nullptr;
+	}
+
 	asCExpr* asCSema::ActOnDeclReference(FString Name, asCSourceRange Range)
 	{
 		asCDecl* Referenced = nullptr;
@@ -685,6 +748,8 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 				for (asCType* Base : Record->GetResolvedBases())
 					if (ResolveExternalProperty(Base, Name).Property)
 						return ActOnMember(ActOnThis(true, Range), Name, Range, Range);
+		if (!Referenced || isa<asCRecordDecl>(Referenced) || isa<asCTypeAliasDecl>(Referenced))
+			if (asCExpr* TypeValue = TryActOnTypeValue(Name, Range)) return TypeValue;
 		if (!Referenced)
 		{
 			ReportBodyError(Range, FString::Printf(TEXT("unresolved-reference:%s"), *Name));

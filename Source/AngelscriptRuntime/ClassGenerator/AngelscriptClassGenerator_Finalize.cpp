@@ -966,6 +966,10 @@ asITypeInfo* FAngelscriptClassGenerator::GetNamespacedTypeInfoForClass(TSharedPt
 
 	check(Engine != nullptr);
 	check(Module != nullptr);
+	const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+	if (asCTypeInfo* Registered = Engine->FindType(TCHAR_TO_UTF8(*Namespace), TCHAR_TO_UTF8(*ClassDesc->ClassName));
+		Registered && Registered->module == Module)
+		return Registered;
 
 	asSNameSpace* NameSpace = nullptr;
 	if (ClassDesc->Namespace.IsSet())
