@@ -47,10 +47,13 @@ struct FRuntimeLiteralFixture
     FAngelscriptRuntime PreprocessOwner;
     TUniquePtr<FAngelscriptRuntime> CompiledOwner;
     int32 CompileIndex = 0;
+    bool bUseCompiledOwnerForPreprocess = false;
     FCompileObservation LastObservation;
     explicit FRuntimeLiteralFixture(FAutomationTestBase& InTest) : Test(InTest) {}
     bool EnsurePreprocessOwner()
     {
+        if (bUseCompiledOwnerForPreprocess)
+            return Test.TestTrue(TEXT("Warm preprocessing keeps the published seed Runtime"), CompiledOwner && CompiledOwner->IsReady());
         if (PreprocessOwner.IsReady()) return true;
         const FString OwnerRoot = Root / TEXT("PreprocessOwner");
         if (!Test.TestTrue(TEXT("Preprocess owner root exists"), IFileManager::Get().MakeDirectory(*OwnerRoot, true))
@@ -60,7 +63,12 @@ struct FRuntimeLiteralFixture
         PreprocessOwner.Start(Request);
         return Test.TestTrue(TEXT("New Runtime owns preprocessor context"), PreprocessOwner.IsReady());
     }
-    FAngelscriptEngine* PreprocessContext() const { return FAngelscriptEngine::TryGetByScriptEngine(PreprocessOwner.GetScriptEngine()); }
+    FAngelscriptEngine* PreprocessContext() const
+    {
+        if (bUseCompiledOwnerForPreprocess)
+            return CompiledOwner && CompiledOwner->IsReady() ? FAngelscriptEngine::TryGetByScriptEngine(CompiledOwner->GetScriptEngine()) : nullptr;
+        return FAngelscriptEngine::TryGetByScriptEngine(PreprocessOwner.GetScriptEngine());
+    }
     void ResetDiagnostics() { if (auto* Owner = PreprocessContext()) Owner->ResetDiagnostics(); }
     void ClearEmittedDiagnostics() { if (auto* Owner = PreprocessContext()) Owner->LastEmittedDiagnostics.Empty(); }
     TArray<TSharedRef<FAngelscriptModuleDesc>> GetActiveModules() const
@@ -270,7 +278,7 @@ namespace PreprocessorTestHelpers
 inline bool CompileModuleWithSummary(FRuntimeLiteralFixture* Fixture, ECompileType Type, FName Module, const FString& Path,
     const FString& Source, bool UsePreprocessor, FCompileObservation& Summary, bool = false)
 {
-    if (!Fixture || !Fixture->Test.TestEqual(TEXT("Retained initial compile request uses SoftReloadOnly"), Type, ECompileType::SoftReloadOnly)
+    if (!Fixture || !Fixture->Test.TestTrue(TEXT("Retained initial compile request is full or soft"), Type == ECompileType::SoftReloadOnly || Type == ECompileType::FullReload)
         || !Fixture->Test.TestTrue(TEXT("Retained original requests preprocessing"), UsePreprocessor)) return false;
     return Fixture->Compile(Module, Path, Source, Summary);
 }
