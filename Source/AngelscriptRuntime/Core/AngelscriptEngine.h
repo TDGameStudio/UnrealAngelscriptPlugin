@@ -536,6 +536,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 
 	FAngelscriptLiteralAssetCreated& GetPostLiteralAssetSetup() { return PostLiteralAssetSetup; }
 	const FAngelscriptLiteralAssetCreated& GetPostLiteralAssetSetup() const { return PostLiteralAssetSetup; }
+	/** Track rooted literal objects, including replaced objects moved out of the assets package. */
+	void TrackRuntimeLiteralAsset(UObject* Asset);
 
 	FOnAngelscriptClassReload& GetOnClassReload() { return OnClassReload; }
 	const FOnAngelscriptClassReload& GetOnClassReload() const { return OnClassReload; }
@@ -1000,6 +1002,9 @@ private:
 	bool bRuntimeContext = false;
 	bool bRuntimePackageRooted = false;
 	bool bRuntimePackagePublished = false;
+	bool bRuntimeAssetsPackageRooted = false;
+	bool bRuntimeAssetsPackagePublished = false;
+	TArray<TWeakObjectPtr<UObject>> RuntimeLiteralAssets;
 #if WITH_DEV_AUTOMATION_TESTS
 	FString RuntimePublicationFailureForTesting;
 #endif

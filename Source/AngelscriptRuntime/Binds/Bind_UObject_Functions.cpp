@@ -386,7 +386,13 @@ UObject* FAngelscriptUObjectBinds::FindObjectWithinOuter(UObject* Outer, const F
 
 UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const FString& AssetName)
 {
-	auto* AssetsPackage = FAngelscriptEngine::Get().AssetsPackage;
+	auto& Owner = FAngelscriptEngine::Get();
+	auto* AssetsPackage = Owner.AssetsPackage;
+	if (!AssetClass || !AssetsPackage)
+	{
+		FAngelscriptEngine::Throw("Literal assets require a published class and an owning assets package.");
+		return nullptr;
+	}
 	auto* ExistingObject = FindObject<UObject>(AssetsPackage, *AssetName);
 
 #if AS_CAN_HOTRELOAD
@@ -424,6 +430,7 @@ UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const 
 			AssetClass,
 			*AssetName,
 			RF_Public | RF_Standalone | RF_MarkAsRootSet);
+		Owner.TrackRuntimeLiteralAsset(ExistingObject);
 
 #if WITH_EDITOR
 		// Add a redirector from the old location where these assets used to live
@@ -471,7 +478,7 @@ UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const 
 void FAngelscriptUObjectBinds::PostLiteralAssetSetup(UObject* Asset, const FString& Name)
 {
 	// Tell the loading system the literal asset exists
-	NotifyRegistrationEvent(TEXT("/Script/AngelscriptAssets"), *Asset->GetName(), ENotifyRegistrationType::NRT_NoExportObject,
+	NotifyRegistrationEvent(*Asset->GetOutermost()->GetName(), *Asset->GetName(), ENotifyRegistrationType::NRT_NoExportObject,
 		ENotifyRegistrationPhase::NRP_Finished, nullptr, false, Asset);
 
 	FAngelscriptEngine::Get().GetPostLiteralAssetSetup().Broadcast(Asset, Name);

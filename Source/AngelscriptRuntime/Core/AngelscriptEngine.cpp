@@ -2296,6 +2296,12 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		OutDiagnostic = TEXT("Runtime script package already exists: ") + PackageName;
 		return false;
 	}
+	const FString AssetsPackageName = PackageName + TEXT("Assets");
+	if (FindPackage(nullptr, *AssetsPackageName))
+	{
+		OutDiagnostic = TEXT("Runtime assets package already exists: ") + AssetsPackageName;
+		return false;
+	}
 	FAngelscriptEngineScope Scope(*this);
 	FMemMark MemoryMark(FMemStack::Get());
 	// Compile the complete SDK candidate before creating any reflected UObject.
@@ -2330,6 +2336,15 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bRuntimePackageRooted = !AngelscriptPackage->IsRooted();
 	if (bRuntimePackageRooted) AngelscriptPackage->AddToRoot();
 	AngelscriptPackage->SetFlags(RF_Transient);
+	AssetsPackage = CreatePackage(*(AssetsPackageName + TEXT("_Candidate_") + FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+	if (!AssetsPackage)
+	{
+		OutDiagnostic = TEXT("Could not create the Runtime assets package: ") + AssetsPackageName;
+		return false;
+	}
+	bRuntimeAssetsPackageRooted = !AssetsPackage->IsRooted();
+	if (bRuntimeAssetsPackageRooted) AssetsPackage->AddToRoot();
+	AssetsPackage->SetFlags(RF_Transient);
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Published;
 	// Reuse the existing ClassGen handoff on the already compiled module shells.
 	// The Builder join skips these shells; no legacy Engine initialization runs.
@@ -2362,6 +2377,17 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 #endif
+	if (!AssetsPackage->Rename(*AssetsPackageName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional))
+	{
+		OutDiagnostic = TEXT("Could not publish the Runtime assets package: ") + AssetsPackageName;
+		return false;
+	}
+#if WITH_METADATA
+	RehashRuntimePackageMetadata(*AssetsPackage);
+#endif
+	AssetsPackage->ClearFlags(RF_Transient);
+	AssetsPackage->SetPackageFlags(PKG_CompiledIn);
+	bRuntimeAssetsPackagePublished = true;
 	if (!AngelscriptPackage->Rename(*PackageName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional))
 	{
 		OutDiagnostic = TEXT("Could not publish the Runtime package: ") + PackageName;
@@ -2389,6 +2415,11 @@ void FAngelscriptEngine::CollectRuntimeGlobalReferences(FReferenceCollector& Col
 {
 	if (RuntimeGlobalReferences && Engine && TypeDatabase)
 		RuntimeGlobalReferences->Collect(*static_cast<asCScriptEngine*>(Engine), *TypeDatabase, Collector);
+}
+
+void FAngelscriptEngine::TrackRuntimeLiteralAsset(UObject* Asset)
+{
+	if (bRuntimeContext && Asset) RuntimeLiteralAssets.AddUnique(Asset);
 }
 
 void FAngelscriptEngine::RetireRuntimeContext()
@@ -2432,9 +2463,19 @@ void FAngelscriptEngine::RetireRuntimeContext()
 		if (Class->IsRooted()) Class->RemoveFromRoot();
 		Class->ClearFlags(RF_Standalone);
 	}
-	if (AngelscriptPackage)
+	for (const auto& WeakAsset : RuntimeLiteralAssets)
 	{
-		ForEachObjectWithPackage(AngelscriptPackage, [](UObject* Object)
+		if (UObject* Asset = WeakAsset.Get())
+		{
+			if (Asset->IsRooted()) Asset->RemoveFromRoot();
+			Asset->ClearFlags(RF_Standalone);
+		}
+	}
+	RuntimeLiteralAssets.Reset();
+	auto RetirePackage = [&](UPackage* Package, bool bPublished, bool bRooted)
+	{
+		if (!Package) return;
+		ForEachObjectWithPackage(Package, [](UObject* Object)
 		{
 			if (auto* Struct = Cast<UASStruct>(Object))
 			{
@@ -2445,29 +2486,33 @@ void FAngelscriptEngine::RetireRuntimeContext()
 			Object->ClearFlags(RF_Standalone);
 			return true;
 		}, false);
-		if (bRuntimePackagePublished)
+		if (bPublished)
 		{
 			// Reflection objects may outlive their SDK. Retire this owner's public
 			// name without collecting or replacing objects still held by UE.
-			const FString RetiredName = AngelscriptPackage->GetName() + TEXT("_Retired_")
+			const FString RetiredName = Package->GetName() + TEXT("_Retired_")
 				+ FGuid::NewGuid().ToString(EGuidFormats::Digits);
 			const ERenameFlags RenameFlags = REN_DontCreateRedirectors | REN_NonTransactional;
-			if (AngelscriptPackage->Rename(*RetiredName, nullptr, RenameFlags | REN_Test)
-				&& AngelscriptPackage->Rename(*RetiredName, nullptr, RenameFlags))
+			if (Package->Rename(*RetiredName, nullptr, RenameFlags | REN_Test)
+				&& Package->Rename(*RetiredName, nullptr, RenameFlags))
 			{
 #if WITH_METADATA
-				RehashRuntimePackageMetadata(*AngelscriptPackage);
+				RehashRuntimePackageMetadata(*Package);
 #endif
-				AngelscriptPackage->ClearPackageFlags(PKG_CompiledIn);
-				AngelscriptPackage->SetFlags(RF_Transient);
+				Package->ClearPackageFlags(PKG_CompiledIn);
+				Package->SetFlags(RF_Transient);
 			}
 			else
 			{
-				UE_LOG(Angelscript, Error, TEXT("Could not retire the stopped Runtime package: %s"), *AngelscriptPackage->GetName());
+				UE_LOG(Angelscript, Error, TEXT("Could not retire the stopped Runtime package: %s"), *Package->GetName());
 			}
 		}
-		if (bRuntimePackageRooted) AngelscriptPackage->RemoveFromRoot();
-	}
+		if (bRooted) Package->RemoveFromRoot();
+	};
+	RetirePackage(AssetsPackage, bRuntimeAssetsPackagePublished, bRuntimeAssetsPackageRooted);
+	RetirePackage(AngelscriptPackage, bRuntimePackagePublished, bRuntimePackageRooted);
+	bRuntimeAssetsPackagePublished = false;
+	bRuntimeAssetsPackageRooted = false;
 	bRuntimePackagePublished = false;
 	bRuntimePackageRooted = false;
 	FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);

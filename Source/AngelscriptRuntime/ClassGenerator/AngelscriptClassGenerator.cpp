@@ -352,11 +352,12 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 		// Update progress indicator
 		SlowTask.EnterProgressFrame(0.1f);
 
-		// Initialize default objects for all classes after reload
-		CallPostInitFunctions();
+		// Literal getters construct instances. Their classes must already have
+		// valid CDOs, including initialized defaults and tick configuration.
 		InitDefaultObjects();
 		for (const auto& ModuleData : Modules)
 			if (ModuleData.NewModule->bCompileError || ModuleData.NewModule->bModuleSwapInError) return;
+		CallPostInitFunctions();
 
 		// Very last verification step after all default objects are created
 		for (auto& ModuleData : Modules)

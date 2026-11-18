@@ -4942,6 +4942,13 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 
 		FString AssetName = MatchSettings.GetCaptureGroup(1);
 		FString SettingsType = MatchSettings.GetCaptureGroup(2);
+		FString AssetClass = SettingsType;
+		if (const auto* ScriptClass = PreprocessingClasses.Find(SettingsType);
+			ScriptClass && ScriptClass->IsValid() && !(*ScriptClass)->StaticClassGlobalVariableName.IsEmpty())
+		{
+			// Use the same owner-specific class cell as the generated factories.
+			AssetClass = (*ScriptClass)->StaticClassGlobalVariableName + TEXT(".Get()");
+		}
 
 		const TCHAR* FormatStr =
 			TEXT("{Type} __Asset_{Name};")
@@ -4950,7 +4957,7 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 			TEXT("	if (__Asset_{Name} != nullptr)")
 			TEXT("		return __Asset_{Name};")
 			TEXT("")
-			TEXT("	__Asset_{Name} = Cast<{Type}>(__CreateLiteralAsset({Type}, \"{Name}\"));")
+			TEXT("	__Asset_{Name} = Cast<{Type}>(__CreateLiteralAsset({Class}, \"{Name}\"));")
 			TEXT("	if (__Asset_{Name} == nullptr) return nullptr;")
 			TEXT("	__Init_{Name}(__Asset_{Name});")
 			TEXT("	__PostLiteralAssetSetup(__Asset_{Name}, \"{Name}\");")
@@ -4962,6 +4969,7 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 		TMap<FString, FStringFormatArg> Args;
 		Args.Add(TEXT("Name"), AssetName);
 		Args.Add(TEXT("Type"), SettingsType);
+		Args.Add(TEXT("Class"), AssetClass);
 
 		const int32 GeneratedStart = NewCode.Len();
 		NewCode += FString::Format(FormatStr, Args);
