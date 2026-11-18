@@ -134,6 +134,14 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnThis(bool bImplicit, asCSourceRange Range)
 	{
+		if (asCVarDecl* Receiver = GetExternalImplicitReceiver())
+		{
+			// This is still a global function: preserve its explicit parameter's
+			// storage, qualifiers and identity instead of inventing a method slot.
+			auto* Reference = Context.Create<asCDeclRefExpr>(Receiver, Range);
+			Reference->SetExpressionQualType(Receiver->GetResolvedQualType(), asEValueCategory::LValue);
+			return Reference;
+		}
 		asCRecordDecl* Record = GetCurrentRecord();
 		if (!Record || Record->GetDeclaredTypeKind() == asETypeDeclKind::Enum)
 			return ActOnRecoveryExpression(Range, TEXT("this-outside-instance-context"));

@@ -81,6 +81,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCQualType ResolveAutoVariableType(const asSTypeSyntax& Syntax, asCExpr* Initializer);
 		asCQualType ResolveBodyType(const asSTypeSyntax& Syntax) const;
 		asCRecordDecl* GetCurrentRecord() const;
+		asCVarDecl* GetExternalImplicitReceiver() const;
 		asCFunctionDecl* GetCurrentFunction() const;
 		asCExpr* ActOnThis(bool bImplicit, asCSourceRange Range);
 		asCInitListExpr* ActOnInitList(TArray<asCExpr*> Elements, asCSourceRange Range);

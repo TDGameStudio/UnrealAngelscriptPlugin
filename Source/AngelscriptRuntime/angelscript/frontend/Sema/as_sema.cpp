@@ -476,6 +476,20 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		return Result;
 	}
 
+	asCVarDecl* asCSema::GetExternalImplicitReceiver() const
+	{
+		asCFunctionDecl* Function = GetCurrentFunction();
+		if (!Function || (static_cast<uint16>(Function->GetModifiers())
+			& static_cast<uint16>(asEFunctionModifiers::ExternalImplicitThis)) == 0)
+			return nullptr;
+		if (Function->GetDeclContext() && isa<asCRecordDecl>(Function->GetDeclContext()->GetOwnerDecl()))
+			return nullptr;
+		const auto Parameters = Function->GetParameters();
+		if (Parameters.IsEmpty()) return nullptr;
+		asCRecordDecl* Record = ResolveRecord(Parameters[0]->GetResolvedType());
+		return Record && Record->GetDeclaredTypeKind() != asETypeDeclKind::Enum ? Parameters[0] : nullptr;
+	}
+
 	asCRecordDecl* asCSema::GetCurrentRecord() const
 	{
 		for (int32 Index = ContextStack.Num() - 1; Index >= 0; --Index)
@@ -487,6 +501,8 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		}
 		if (CurrentInitializer && CurrentInitializer->GetDeclContext())
 			return dyn_cast<asCRecordDecl>(CurrentInitializer->GetDeclContext()->GetOwnerDecl());
+		if (asCVarDecl* Receiver = GetExternalImplicitReceiver())
+			return ResolveRecord(Receiver->GetResolvedType());
 		return nullptr;
 	}
 

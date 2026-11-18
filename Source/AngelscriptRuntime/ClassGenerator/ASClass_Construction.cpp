@@ -759,10 +759,14 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 		if (Object->HasAnyFlags(RF_ClassDefaultObject) && Object->GetClass() == Class)
 		{
 			auto NativeProperties = CaptureNativeCdoConstructorProperties(Object, Class);
+			USceneComponent* ConstructedRoot = Actor->GetRootComponent();
 			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(
-				[Actor, Class, NativeProperties = MoveTemp(NativeProperties), Construct = MoveTemp(Construct)]()
+				[Actor, Class, ConstructedRoot, NativeProperties = MoveTemp(NativeProperties), Construct = MoveTemp(Construct)]()
 				{
 					RestoreNativeCdoConstructorProperties(Actor, Class, NativeProperties);
+					// UE's inherited-property initialization can copy a null native
+					// root over the root selected by script default-subobject creation.
+					if (ConstructedRoot) Actor->SetRootComponent(ConstructedRoot);
 					FillOverrideComponentVariables(Actor, Class);
 					Construct();
 				});
