@@ -246,7 +246,7 @@ private:
 			return false;
 		}
 
-		UFunction* GetValueFunction = FindGeneratedFunction(OwnerClass, TEXT("GetValue"));
+		UFunction* GetValueFunction = AngelscriptRuntimeSubsystemReloadTests::FindGeneratedFunction(OwnerClass, TEXT("GetValue"));
 		if (!LocalAssert.IsNotNull(GetValueFunction, *FString::Printf(TEXT("%s should expose GetValue"), Context)))
 		{
 			return false;

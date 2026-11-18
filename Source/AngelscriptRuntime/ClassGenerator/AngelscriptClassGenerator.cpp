@@ -19,6 +19,7 @@
 #include "UnversionedPropertySerialization.h"
 
 #include "Misc/ScopedSlowTask.h"
+#include "Misc/ScopeExit.h"
 
 #include "GameFramework/Actor.h"
 #include "Components/ActorComponent.h"
@@ -53,6 +54,8 @@
 #include "as_scriptobject.h"
 #include "as_context.h"
 #include "as_generic.h"
+#include "as_definitions.h"
+#include "as_property.h"
 #include "EndAngelscriptHeaders.h"
 
 // ============================================================================
@@ -164,6 +167,14 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 
 	AcceptedEnumNotifications.Reset();
 	bIsDoingFullReload = bFullReload;
+	auto& NotificationOwner = FAngelscriptEngine::Get();
+	TArray<TFunction<void()>> LiteralNotifications;
+	auto* PreviousLiteralSink = NotificationOwner.SetLiteralAssetNotificationSink(&LiteralNotifications);
+	bool bLiteralSinkRestored = false;
+	ON_SCOPE_EXIT
+	{
+		if (!bLiteralSinkRestored) NotificationOwner.SetLiteralAssetNotificationSink(PreviousLiteralSink);
+	};
 
 	{
 		FAngelscriptScopeTimer Timer(TEXT("class generator reload"));
@@ -281,6 +292,38 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 			}
 		}
 
+		// Literal caches are generated execution state, not authored globals.
+		// Invalidate all of them before globals/CDOs can lazily touch another
+		// asset, so each candidate initializer runs once even across dependencies.
+		for (auto& ModuleData : Modules)
+		{
+			for (const auto& Asset : ModuleData.NewModule->LiteralAssetFunctions)
+			{
+				asCScriptFunction* Getter = nullptr;
+				if (auto* ScriptModule = ModuleData.NewModule->ScriptModule)
+					for (asUINT Index = 0; Index < ScriptModule->globalFunctionList.GetLength(); ++Index)
+					{
+						auto* Function = ScriptModule->globalFunctionList[Index];
+						if (Asset.GetterFunctionName == UTF8_TO_TCHAR(Function->GetName())) { Getter = Function; break; }
+					}
+				const asCGlobalProperty* Cache = nullptr;
+				if (Getter && Getter->GetDefinitions())
+					for (const auto* Global : Getter->GetDefinitions()->GetGlobals())
+						if (!Global->IsNativeDeclaration() && TEXT("__Asset_") + Asset.AssetName == UTF8_TO_TCHAR(Global->name.AddressOf())
+							&& Global->nameSpace->name == Getter->nameSpace->name) { Cache = Global; break; }
+				asCTypeInfo* Type = Cache ? Cache->type.GetTypeInfo() : nullptr;
+				void* Storage = Cache ? FAngelscriptEngine::Get().Engine->FindBoundGlobalStorage(Cache->GetStableKey()) : nullptr;
+				if (!Storage || !Type || !(Type->flags & asOBJ_REF) || !Type->GetUserData())
+				{
+					ModuleData.NewModule->bCompileError = true;
+					FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1,
+						TEXT("Missing or invalid literal asset cache: ") + Asset.AssetName);
+					return;
+				}
+				*static_cast<UObject**>(Storage) = nullptr;
+			}
+		}
+
 		// All reflected types and native class-value cells are linked before
 		// globals execute; class default expressions must see initialized storage.
 		FString GlobalInitializationError;
@@ -358,6 +401,8 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
 		for (const auto& ModuleData : Modules)
 			if (ModuleData.NewModule->bCompileError || ModuleData.NewModule->bModuleSwapInError) return;
 		CallPostInitFunctions();
+		for (const auto& ModuleData : Modules)
+			if (ModuleData.NewModule->bCompileError || ModuleData.NewModule->bModuleSwapInError) return;
 
 		// Very last verification step after all default objects are created
 		for (auto& ModuleData : Modules)
@@ -389,6 +434,13 @@ void FAngelscriptClassGenerator::PerformReload(bool bFullReload, TFunction<void(
             for (const auto& RemovedClass : ModuleData.RemovedClasses) Deactivate(RemovedClass->Class);
         }
     }
+
+	// Initializers and final class checks accepted the complete candidate.
+	// Failed candidates leave this scope with their notifications discarded.
+	NotificationOwner.SetLiteralAssetNotificationSink(PreviousLiteralSink);
+	bLiteralSinkRestored = true;
+	if (PreviousLiteralSink) PreviousLiteralSink->Append(MoveTemp(LiteralNotifications));
+	else for (auto& Notify : LiteralNotifications) Notify();
 
     // Enum values must exist while candidate globals/defaults execute, but
     // observers only see notifications after the complete candidate is accepted.

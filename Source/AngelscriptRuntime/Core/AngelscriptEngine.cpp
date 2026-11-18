@@ -2325,6 +2325,15 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 
+	// ClassGen acceptance alone cannot publish initial asset notifications:
+	// package publication can still fail after all initializers succeeded.
+	TArray<TFunction<void()>> InitialLiteralNotifications;
+	auto* PreviousLiteralSink = SetLiteralAssetNotificationSink(&InitialLiteralNotifications);
+	bool bLiteralSinkRestored = false;
+	ON_SCOPE_EXIT
+	{
+		if (!bLiteralSinkRestored) SetLiteralAssetNotificationSink(PreviousLiteralSink);
+	};
 	OnPublishing();
 	const FString CandidatePackageName = PackageName + TEXT("_Candidate_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	AngelscriptPackage = CreatePackage(*CandidatePackageName);
@@ -2401,6 +2410,10 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bRuntimePackagePublished = true;
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
+	SetLiteralAssetNotificationSink(PreviousLiteralSink);
+	bLiteralSinkRestored = true;
+	if (PreviousLiteralSink) PreviousLiteralSink->Append(MoveTemp(InitialLiteralNotifications));
+	else for (auto& Notify : InitialLiteralNotifications) Notify();
 	return true;
 }
 
@@ -2420,6 +2433,19 @@ void FAngelscriptEngine::CollectRuntimeGlobalReferences(FReferenceCollector& Col
 void FAngelscriptEngine::TrackRuntimeLiteralAsset(UObject* Asset)
 {
 	if (bRuntimeContext && Asset) RuntimeLiteralAssets.AddUnique(Asset);
+}
+
+TArray<TFunction<void()>>* FAngelscriptEngine::SetLiteralAssetNotificationSink(TArray<TFunction<void()>>* Sink)
+{
+	auto* Previous = LiteralAssetNotificationSink;
+	LiteralAssetNotificationSink = Sink;
+	return Previous;
+}
+
+void FAngelscriptEngine::DispatchLiteralAssetNotification(TFunction<void()> Notification)
+{
+	if (LiteralAssetNotificationSink) LiteralAssetNotificationSink->Add(MoveTemp(Notification));
+	else Notification();
 }
 
 void FAngelscriptEngine::RetireRuntimeContext()

@@ -455,8 +455,10 @@ UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const 
 #if AS_CAN_HOTRELOAD
 		if (ReloadedObject != nullptr)
 		{
-			if (FAngelscriptEngine* HookEngine = FAngelscriptEngine::TryGetCurrentEngine())
-				HookEngine->GetOnLiteralAssetReload().Broadcast(ReloadedObject, ExistingObject);
+			Owner.DispatchLiteralAssetNotification([&Owner, ReloadedObject, ExistingObject]()
+			{
+				Owner.GetOnLiteralAssetReload().Broadcast(ReloadedObject, ExistingObject);
+			});
 		}
 #endif
 	}
@@ -471,15 +473,20 @@ UObject* FAngelscriptUObjectBinds::CreateLiteralAsset(UClass* AssetClass, const 
 		}
 	}
 
-	FAngelscriptEngine::Get().GetOnLiteralAssetCreated().Broadcast(ExistingObject, AssetName);
+	Owner.DispatchLiteralAssetNotification([&Owner, ExistingObject, AssetName]()
+	{
+		Owner.GetOnLiteralAssetCreated().Broadcast(ExistingObject, AssetName);
+	});
 	return ExistingObject;
 }
 
 void FAngelscriptUObjectBinds::PostLiteralAssetSetup(UObject* Asset, const FString& Name)
 {
-	// Tell the loading system the literal asset exists
-	NotifyRegistrationEvent(*Asset->GetOutermost()->GetName(), *Asset->GetName(), ENotifyRegistrationType::NRT_NoExportObject,
-		ENotifyRegistrationPhase::NRP_Finished, nullptr, false, Asset);
-
-	FAngelscriptEngine::Get().GetPostLiteralAssetSetup().Broadcast(Asset, Name);
+	auto& Owner = FAngelscriptEngine::Get();
+	Owner.DispatchLiteralAssetNotification([&Owner, Asset, Name]()
+	{
+		NotifyRegistrationEvent(*Asset->GetOutermost()->GetName(), *Asset->GetName(), ENotifyRegistrationType::NRT_NoExportObject,
+			ENotifyRegistrationPhase::NRP_Finished, nullptr, false, Asset);
+		Owner.GetPostLiteralAssetSetup().Broadcast(Asset, Name);
+	});
 }

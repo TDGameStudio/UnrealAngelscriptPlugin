@@ -538,6 +538,9 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	const FAngelscriptLiteralAssetCreated& GetPostLiteralAssetSetup() const { return PostLiteralAssetSetup; }
 	/** Track rooted literal objects, including replaced objects moved out of the assets package. */
 	void TrackRuntimeLiteralAsset(UObject* Asset);
+	/** Internal candidate-publication sink; a null sink dispatches immediately. */
+	TArray<TFunction<void()>>* SetLiteralAssetNotificationSink(TArray<TFunction<void()>>* Sink);
+	void DispatchLiteralAssetNotification(TFunction<void()> Notification);
 
 	FOnAngelscriptClassReload& GetOnClassReload() { return OnClassReload; }
 	const FOnAngelscriptClassReload& GetOnClassReload() const { return OnClassReload; }
@@ -1005,6 +1008,7 @@ private:
 	bool bRuntimeAssetsPackageRooted = false;
 	bool bRuntimeAssetsPackagePublished = false;
 	TArray<TWeakObjectPtr<UObject>> RuntimeLiteralAssets;
+	TArray<TFunction<void()>>* LiteralAssetNotificationSink = nullptr;
 #if WITH_DEV_AUTOMATION_TESTS
 	FString RuntimePublicationFailureForTesting;
 #endif

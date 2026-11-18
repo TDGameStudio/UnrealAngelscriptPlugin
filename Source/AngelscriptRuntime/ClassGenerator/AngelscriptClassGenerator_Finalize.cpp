@@ -833,14 +833,32 @@ void FAngelscriptClassGenerator::CallPostInitFunctions()
 			}
 
 			if (MatchedFunction == nullptr)
-				continue;
+			{
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1,
+					TEXT("Missing required script post-init function: ") + InitFunctionName);
+				return;
+			}
 
 			FAngelscriptContext Context(MatchedFunction->GetEngine());
 			if (!PrepareAngelscriptContextWithLog(Context, MatchedFunction, *InitFunctionName))
 			{
-				continue;
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, 1,
+					TEXT("Could not prepare script post-init function: ") + InitFunctionName);
+				return;
 			}
-			Context->Execute();
+			const int32 Result = Context->Execute();
+			if (Result != asEXECUTION_FINISHED)
+			{
+				const char* Reason = Context->GetExceptionString();
+				const FString Diagnostic = FString::Printf(TEXT("Script post-init '%s' failed (state=%d): %s"),
+					*InitFunctionName, Result, Reason ? UTF8_TO_TCHAR(Reason) : TEXT("Execution did not finish."));
+				ModuleData.NewModule->bCompileError = true;
+				FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule,
+					FMath::Max(1, Context->GetExceptionLineNumber(nullptr, nullptr)), Diagnostic);
+				return;
+			}
 		}
 	}
 }
