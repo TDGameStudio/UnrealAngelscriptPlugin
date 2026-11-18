@@ -156,6 +156,12 @@ namespace PreprocessorTestHelpers
     }
     inline bool AssertPreprocessSucceeded(FAutomationTestBase& Test, const FResult& Result) { return Test.TestTrue(TEXT("Preprocessing should succeed"), Result.bSuccess); }
     inline bool AssertModuleCount(FAutomationTestBase& Test, const FResult& Result, int32 Count) { return Test.TestEqual(TEXT("Module count should match expected"), Result.Modules.Num(), Count); }
+    inline bool AssertErrorCount(FAutomationTestBase& Test, const FResult& Result, int32 Expected)
+    {
+        int32 Count = 0;
+        for (const auto& Diagnostic : Result.AllDiagnostics) if (Diagnostic.bIsError) ++Count;
+        return Test.TestEqual(TEXT("Error diagnostic count should match expected"), Count, Expected);
+    }
     inline bool AssertNoDiagnostics(FAutomationTestBase& Test, const FResult& Result) { return Test.TestEqual(TEXT("Should emit no diagnostics"), Result.AllDiagnostics.Num(), 0); }
     inline FAngelscriptModuleDesc* AssertModuleExists(FAutomationTestBase& Test, const FResult& Result, const FString& Name)
     { auto* Module = Result.FindModule(Name); Test.TestNotNull(*FString::Printf(TEXT("Module '%s' should exist"), *Name), Module); return Module; }
