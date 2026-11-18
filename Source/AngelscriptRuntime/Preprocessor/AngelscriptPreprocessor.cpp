@@ -4841,6 +4841,9 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 	bool bInString = false;
 	bool bInLineComment = false;
 	bool bInBlockComment = false;
+	bool bPendingNamespace = false;
+	TArray<bool> NamespaceScopes;
+	int32 NonNamespaceScopeDepth = 0;
 
 	auto IsEscapedQuote = [&File](int32 QuotePos)
 	{
@@ -4852,7 +4855,7 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 		return (EscapeCount % 2) == 1;
 	};
 
-	auto AdvanceLexState = [&File, &bInString, &bInLineComment, &bInBlockComment, &IsEscapedQuote](int32 StartPos, int32 EndPos)
+	auto AdvanceLexState = [&](int32 StartPos, int32 EndPos)
 	{
 		const int32 CodeLen = File.ProcessedCode.Len();
 		for (int32 Pos = StartPos; Pos < EndPos && Pos < CodeLen; ++Pos)
@@ -4907,6 +4910,37 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 			if (Char == '"' && !IsEscapedQuote(Pos))
 			{
 				bInString = true;
+				continue;
+			}
+
+			// Namespace bodies retain declaration scope. Class, function and
+			// initializer bodies must leave authored asset syntax for the compiler.
+			if (FChar::IsAlpha(Char) || Char == '_')
+			{
+				int32 TokenEnd = Pos + 1;
+				while (TokenEnd < EndPos && TokenEnd < CodeLen
+					&& (FChar::IsAlnum(File.ProcessedCode[TokenEnd]) || File.ProcessedCode[TokenEnd] == '_'))
+					++TokenEnd;
+				if (NonNamespaceScopeDepth == 0 && TokenEnd - Pos == 9
+					&& File.ProcessedCode.Mid(Pos, TokenEnd - Pos) == TEXT("namespace"))
+					bPendingNamespace = true;
+				Pos = TokenEnd - 1;
+			}
+			else if (Char == '{')
+			{
+				const bool bNamespaceScope = bPendingNamespace && NonNamespaceScopeDepth == 0;
+				NamespaceScopes.Add(bNamespaceScope);
+				if (!bNamespaceScope) ++NonNamespaceScopeDepth;
+				bPendingNamespace = false;
+			}
+			else if (Char == '}' && !NamespaceScopes.IsEmpty())
+			{
+				if (!NamespaceScopes.Pop(EAllowShrinking::No)) --NonNamespaceScopeDepth;
+				bPendingNamespace = false;
+			}
+			else if (Char == ';')
+			{
+				bPendingNamespace = false;
 			}
 		}
 	};
@@ -4932,7 +4966,7 @@ void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
 		}
 
 		const int32 MatchEnd = MatchSettings.GetMatchEnding();
-		if (bInString || bInLineComment || bInBlockComment)
+		if (bInString || bInLineComment || bInBlockComment || NonNamespaceScopeDepth != 0)
 		{
 			NewCode += File.ProcessedCode.Mid(ForStart, MatchEnd - ForStart);
 			AdvanceLexState(ForStart, MatchEnd);
