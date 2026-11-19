@@ -19,6 +19,7 @@ namespace AngelscriptBoundValueTest
 	template<> struct TBoundValueType<FText> { using Property = FTextProperty; static constexpr auto Name = TEXT("FText"); };
 	template<> struct TBoundValueType<FVector> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector"); };
 	template<> struct TBoundValueType<FRotator> { using Property = FStructProperty; static constexpr auto Name = TEXT("FRotator"); };
+	template<> struct TBoundValueType<FTransform> { using Property = FStructProperty; static constexpr auto Name = TEXT("FTransform"); };
 	template<> struct TBoundValueType<FQuat> { using Property = FStructProperty; static constexpr auto Name = TEXT("FQuat"); };
 	template<typename T> struct TBoundValueType<TArray<T>> { using Property = FArrayProperty; };
 	template<> struct TBoundValueType<FVector2D> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector2D"); };

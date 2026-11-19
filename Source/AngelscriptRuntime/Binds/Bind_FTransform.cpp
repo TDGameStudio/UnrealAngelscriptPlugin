@@ -245,6 +245,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 			true)
 			.NoDiscard();
 
+		FTransform_.Method("FTransform Inverse() const", METHOD_TRIVIAL(FTransform, Inverse));
+		FTransform_.Method("FTransform opMul(const FTransform& Other) const", METHODPR_TRIVIAL(FTransform, FTransform, operator*, (const FTransform&)const));
+		FTransform_.Method("void opMulAssign(const FTransform& Other)", METHODPR_TRIVIAL(void, FTransform, operator*=, (const FTransform&)));
+		FTransform_.Method("FVector TransformPosition(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformPosition));
+		FTransform_.Method("bool Equals(const FTransform& Other, float64 Tolerance = 0.0001f) const", METHODPR_TRIVIAL(bool, FTransform, Equals, (const FTransform&, double) const));
+		FTransform_.Method("void AddToTranslation(const FVector& Origin)", METHOD_TRIVIAL(FTransform, AddToTranslation));
+
 		if (Binds.IsHostTarget())
 		{
 			FTransform_.Method("FVector GetLocation() const", METHOD_TRIVIAL(FTransform, GetLocation));
@@ -257,15 +264,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 		}
 
 	FTransform_.Method("FTransform& opAssign(const FTransform& Other)", METHODPR_TRIVIAL(FTransform&, FTransform, operator=, (const FTransform&)));
-	FTransform_.Method("FTransform Inverse() const", METHOD_TRIVIAL(FTransform, Inverse));
 
 	FTransform_.Method("void Blend(const FTransform& Atom1, const FTransform& Atom2, float32 Alpha)", METHODPR_TRIVIAL(void, FTransform, Blend, (const FTransform&,const FTransform&,float)));
 	FTransform_.Method("void BlendWith(const FTransform& OtherAtom, float32 Alpha)", METHODPR_TRIVIAL(void, FTransform, BlendWith, (const FTransform&, float)));
 
-	FTransform_.Method("FTransform opMul(const FTransform& Other) const", METHODPR_TRIVIAL(FTransform, FTransform, operator*, (const FTransform&)const));
 	FTransform_.Method("FTransform opMul(const FQuat& Other) const", METHODPR_TRIVIAL(FTransform, FTransform, operator*, (const FQuat&)const));
 
-	FTransform_.Method("void opMulAssign(const FTransform& Other)", METHODPR_TRIVIAL(void, FTransform, operator*=, (const FTransform&)));
 	FTransform_.Method("void opMulAssign(const FQuat& Other)", METHODPR_TRIVIAL(void, FTransform, operator*=, (const FQuat&)));
 
 	FTransform_.Method("void ScaleTranslation(const FVector& InScale3D)", METHODPR_TRIVIAL(void, FTransform, ScaleTranslation, (const FVector&)));
@@ -289,7 +293,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 	FTransform_.Method("FTransform GetRelativeTransform(const FTransform& Other) const", METHOD_TRIVIAL(FTransform, GetRelativeTransform));
 	FTransform_.Method("FTransform GetRelativeTransformReverse(const FTransform& Other) const", METHOD_TRIVIAL(FTransform, GetRelativeTransformReverse));
 
-	FTransform_.Method("FVector TransformPosition(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformPosition));
 	FTransform_.Method("FVector TransformPositionNoScale(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformPositionNoScale));
 
 	FTransform_.Method("FVector InverseTransformPosition(const FVector& V) const", METHOD_TRIVIAL(FTransform, InverseTransformPosition));
@@ -314,7 +317,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 
 	FTransform_.Method("bool EqualsNoScale(const FTransform& Other, float64 Tolerance = KINDA_SMALL_NUMBER) const", METHODPR_TRIVIAL(bool, FTransform, EqualsNoScale, (const FTransform&, double) const));
 
-	FTransform_.Method("bool Equals(const FTransform& Other, float64 Tolerance = KINDA_SMALL_NUMBER) const", METHODPR_TRIVIAL(bool, FTransform, Equals, (const FTransform&, double) const));
 
 	FTransform_.Method("FVector GetLocation() const", METHOD_TRIVIAL(FTransform, GetLocation));
 
@@ -335,7 +337,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 	FTransform_.Method("void SetLocation(const FVector& Origin)", METHOD_TRIVIAL(FTransform, SetLocation));
 	FTransform_.Method("void SetTranslation(const FVector& Origin)", METHOD_TRIVIAL(FTransform, SetTranslation));
 
-	FTransform_.Method("void AddToTranslation(const FVector& Origin)", METHOD_TRIVIAL(FTransform, AddToTranslation));
 
 	FTransform_.Method("void ConcatenateRotation(const FQuat& DeltaRotation)", METHOD_TRIVIAL(FTransform, ConcatenateRotation))
 		.Documentation(TEXT(

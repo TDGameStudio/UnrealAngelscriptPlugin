@@ -211,6 +211,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 			true)
 			.NoDiscard();
 
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FQuat");
+			Binds.BindGlobalVariableForTarget("const FQuat Identity", &FQuat::Identity);
+		}
+
 		if (Binds.IsHostTarget())
 		{
 			FQuat_.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
@@ -283,7 +288,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 
 		{
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FQuat");
-		Binds.BindGlobalVariableForTarget("const FQuat Identity", &FQuat::Identity);
 		Binds.BindGlobalFunctionForTarget("FQuat MakeFromEuler(const FVector& Euler)", FUNC_TRIVIAL(FQuat::MakeFromEuler)).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FQuat MakeFromRotator(const FRotator& Rotator)", FUNC_TRIVIAL(FQuat::MakeFromRotator)).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FQuat FindBetween(const FVector& Vector1, const FVector& Vector2)", FUNC_TRIVIAL(FQuat::FindBetween)).NoDiscard();
