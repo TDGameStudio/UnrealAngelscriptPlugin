@@ -311,6 +311,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector);
 			Binds.BindGlobalVariableForTarget("const FVector UpVector", &FVector::UpVector);
 			Binds.BindGlobalVariableForTarget("const FVector ForwardVector", &FVector::ForwardVector);
+			Binds.BindGlobalVariableForTarget("const FVector RightVector", &FVector::RightVector);
 		}
 		if (Binds.IsHostTarget())
 		{
@@ -475,7 +476,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 			Binds.BindGlobalVariableForTarget("const FVector BackwardVector", &FVector::BackwardVector);
 
-			Binds.BindGlobalVariableForTarget("const FVector RightVector", &FVector::RightVector);
 			Binds.BindGlobalVariableForTarget("const FVector LeftVector", &FVector::LeftVector);
 		}
 
