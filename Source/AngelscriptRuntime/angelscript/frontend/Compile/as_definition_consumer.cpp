@@ -363,9 +363,12 @@ namespace
 				{
 					asSStableKey TypeKey;
 					asCGlobalProperty* Global = nullptr;
+					const auto* ValueType = CastToObjectType(Type.GetTypeInfo());
+					const bool bNativeValue = ValueType && (ValueType->flags & asOBJ_VALUE) &&
+						!(ValueType->flags & asOBJ_SCRIPT_OBJECT) && !Type.IsObjectHandle();
 					if (Variable->GetResolvedQualType().GetStableIdentity(TypeContext->GetIdentityRegistry(), TypeKey) != asETypeIdentityStatus::Succeeded)
 						Status = asEDefinitionResult::InvalidSignature;
-					else if (!Type.IsReadOnly() && !Type.IsHandleToConst())
+					else if ((!Type.IsReadOnly() && !Type.IsHandleToConst()) || bNativeValue)
 					{
 						Status = Set->CreateScriptGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);

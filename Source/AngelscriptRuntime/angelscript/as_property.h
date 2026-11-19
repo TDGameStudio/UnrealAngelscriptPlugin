@@ -157,6 +157,7 @@ public:
 	const asSStableKey& GetStableKey() const { return stableKey; }
 	asCDefinitions* GetDefinitions() const { return definitions; }
 	bool IsNativeDeclaration() const { return metadataNativeDeclaration; }
+	bool HasScriptStorage() const { return metadataScriptStorage; }
 
 	void AddRef();
 	void Release();
@@ -207,6 +208,7 @@ private:
 	asSStableKey metadataTypeUseKey;
 	// Native host declarations may be mutable; executable storage is bound separately.
 	bool metadataNativeDeclaration = false;
+	bool metadataScriptStorage = false;
 	std::mutex metadataReferenceMutex;
 
 };

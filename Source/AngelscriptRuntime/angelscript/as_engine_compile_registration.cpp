@@ -161,6 +161,8 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 	}
 	for (const auto& Binding : OwnedGlobalStorage)
 		if (!Binding.Value || !SubmittedGlobals.Contains(Binding.Key)) return asERegistrationResult::InvalidArgument;
+	const TMap<const asCTypeInfo*, int> EmptyTypeIds;
+	const TMap<const asCScriptFunction*, int> EmptyFunctionIds;
 	for (int32 Index = 0; Index < Sets.Num(); ++Index)
 	{
 		TUniquePtr<asCDefinitions>& Set = Sets[Index];
@@ -173,18 +175,17 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 		}
 		TArray<asCScriptFunction*> Functions;
 		for (asCScriptFunction* Function : Set->GetFunctions()) Functions.Add(Function);
-		TArray<asSStableKey> GlobalKeys;
-		for (const asCGlobalProperty* Global : Set->GetGlobals()) GlobalKeys.Add(Global->GetStableKey());
+		TMap<asSStableKey, std::shared_ptr<void>> SuppliedStorage;
+		for (const asCGlobalProperty* Global : Set->GetGlobals())
+		{
+			const asSStableKey& Key = Global->GetStableKey();
+			if (const auto* Storage = OwnedGlobalStorage.Find(Key)) SuppliedStorage.Add(Key, *Storage);
+		}
 		TUniquePtr<asCByteCodeImage> ByteCode = Set->TakeEmittedByteCode();
-		const asERegistrationResult Installed = (Index + 1 == Sets.Num())
-			? Engine.RegisterExternalDefinitions(MoveTemp(Set), PublishedTypeIds, PublishedFunctionIds)
-			: Engine.RegisterExternalDefinitions(MoveTemp(Set));
+		const bool LastSet = Index + 1 == Sets.Num();
+		const asERegistrationResult Installed = Engine.RegisterExternalDefinitions(MoveTemp(Set),
+			LastSet ? PublishedTypeIds : EmptyTypeIds, LastSet ? PublishedFunctionIds : EmptyFunctionIds, SuppliedStorage);
 		if (Installed != asERegistrationResult::Succeeded) return Installed;
-		// Declarations stay immutable; the receiving Engine and executable
-		// snapshots own the separately constructed native value cells.
-		for (const asSStableKey& Key : GlobalKeys)
-			if (const auto* Storage = OwnedGlobalStorage.Find(Key))
-				if (Engine.BindOwnedGlobalStorage(Key, *Storage) != asEByteCodeLinkStatus::Succeeded) return asERegistrationResult::InvalidLayout;
 		if (ByteCode)
 		{
 			asCExecutableSnapshot* Snapshot = nullptr;

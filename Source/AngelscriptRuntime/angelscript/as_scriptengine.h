@@ -335,6 +335,11 @@ public:
 		TUniquePtr<asCDefinitions> Set,
 		const TMap<const asCTypeInfo*, int>& PublishedTypeIds,
 		const TMap<const asCScriptFunction*, int>& PublishedFunctionIds);
+	asERegistrationResult RegisterExternalDefinitions(
+		TUniquePtr<asCDefinitions> Set,
+		const TMap<const asCTypeInfo*, int>& PublishedTypeIds,
+		const TMap<const asCScriptFunction*, int>& PublishedFunctionIds,
+		const TMap<asSStableKey, std::shared_ptr<void>>& OwnedGlobalStorage);
 	asERegistrationResult InjectDefinitions(const asCDefinitions& Graph);
 	asCObjectType* FindTemplateInstance(const asCObjectType* Template, TConstArrayView<asCDataType> Arguments) const;
 	asERegistrationResult SpecializeTemplate(asCObjectType& Template, TConstArrayView<asCDataType> Arguments, asCObjectType*& Out);

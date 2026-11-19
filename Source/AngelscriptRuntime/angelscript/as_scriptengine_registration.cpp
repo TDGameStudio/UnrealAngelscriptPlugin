@@ -680,8 +680,27 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	const TMap<const asCTypeInfo*, int>& PublishedTypeIds,
 	const TMap<const asCScriptFunction*, int>& PublishedFunctionIds)
 {
+	return RegisterExternalDefinitions(MoveTemp(Set), PublishedTypeIds, PublishedFunctionIds, {});
+}
+
+asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
+	TUniquePtr<asCDefinitions> Set,
+	const TMap<const asCTypeInfo*, int>& PublishedTypeIds,
+	const TMap<const asCScriptFunction*, int>& PublishedFunctionIds,
+	const TMap<asSStableKey, std::shared_ptr<void>>& OwnedGlobalStorage)
+{
 	if (!Set) return asERegistrationResult::InvalidArgument;
 	asCDefinitions* const Root = Set.Get();
+	if (!OwnedGlobalStorage.IsEmpty() && !Root->IsFrozen()) return asERegistrationResult::InvalidState;
+	for (const auto& Binding : OwnedGlobalStorage)
+	{
+		const asCGlobalProperty* Global = Root->FindGlobalProperty(Binding.Key);
+		if (!Binding.Value || !Global) return asERegistrationResult::InvalidArgument;
+		// A supplied native cell is already constructed and must not also have a script initializer.
+		if (Global->HasScriptStorage() && !Global->type.IsPrimitive() &&
+			(!Global->type.IsReadOnly() || Root->GetGlobalInitializer(*Global)))
+			return asERegistrationResult::InvalidLayout;
+	}
 	std::lock_guard<std::mutex> EngineLock(registrationMutex);
 	if (shuttingDown || vmRetirementRequested || registrationRetired) return asERegistrationResult::Retired;
 	if (!Root->IsFrozen()) return asERegistrationResult::InvalidState;
@@ -868,12 +887,18 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			const FString Name = MetadataName(Global->nameSpace->name.AddressOf(), Global->name.AddressOf());
 			if (GlobalsByName.Contains(Name) || TypesByName.Contains(Name)) return asERegistrationResult::NameConflict;
 			GlobalsByKey.Add(Key, Global); GlobalsByName.Add(Name, Global);
-			if (Item->Options.Kind == asETypeInfoKind::ScriptEngine && !Global->IsNativeDeclaration()
-				&& !Global->type.IsReadOnly() && !Global->type.IsHandleToConst())
+			if (const auto* SuppliedStorage = OwnedGlobalStorage.Find(Key))
+			{
+				GlobalBindings.Add(Key, SuppliedStorage->get());
+				NewScriptStorage.Add(Key, *SuppliedStorage);
+			}
+			else if (Item->Options.Kind == asETypeInfoKind::ScriptEngine && Global->HasScriptStorage())
 			{
 				std::shared_ptr<void> Storage;
 				const auto* Previous=definitionReplacement?definitionReplacement->GlobalsByKey.FindRef(Key):nullptr;
-				if(Previous&&asSDefinitionReplacement::Compatible(Previous->type,Global->type)&&definitionReplacement->Storage.Contains(Key))
+				// A new generation initializes its own immutable native values.
+				if(Previous&&!Global->type.IsReadOnly()&&!Previous->type.IsReadOnly()
+					&&asSDefinitionReplacement::Compatible(Previous->type,Global->type)&&definitionReplacement->Storage.Contains(Key))
 				{
 					Storage=definitionReplacement->Storage.FindRef(Key);
 					if(auto Value=definitionReplacement->Values.FindRef(Key))NewScriptValues.Add(Key,Value);

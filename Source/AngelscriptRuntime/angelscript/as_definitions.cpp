@@ -22,13 +22,13 @@ BEGIN_AS_NAMESPACE
 
 namespace
 {
- bool IsMutableScriptGlobalType(const asCDataType& Type)
+ bool IsStorableScriptGlobalType(const asCDataType& Type)
  {
-  if (Type.IsReference() || Type.IsReadOnly()) return false;
-  if (Type.IsPrimitive()) return Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
+  if (Type.IsReference() || Type.IsHandleToConst()) return false;
+  if (Type.IsPrimitive()) return !Type.IsReadOnly() && Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
   const asCObjectType* ValueType = CastToObjectType(Type.GetTypeInfo());
   if (!ValueType || (ValueType->flags & asOBJ_CALLABLE_TYPE)) return false;
-  if (ValueType->flags & asOBJ_REF) return Type.IsObjectHandle() || (ValueType->flags & asOBJ_IMPLICIT_HANDLE);
+  if (ValueType->flags & asOBJ_REF) return !Type.IsReadOnly() && (Type.IsObjectHandle() || (ValueType->flags & asOBJ_IMPLICIT_HANDLE));
   return !Type.IsObjectHandle() && (ValueType->flags & asOBJ_VALUE) && !(ValueType->flags & asOBJ_SCRIPT_OBJECT);
  }
 	FString QualifiedName(const char* Namespace, const char* Name)
@@ -193,7 +193,7 @@ asEDefinitionResult asCDefinitions::SetGlobalInitializer(asCGlobalProperty& Glob
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
 	if (Global.GetDefinitions() != this || !Owns(&Function)) return asEDefinitionResult::ForeignOwner;
-	if (Global.IsNativeDeclaration() || Global.type.IsReadOnly() || Function.funcType != asFUNC_SCRIPT
+	if (!Global.HasScriptStorage() || Function.funcType != asFUNC_SCRIPT
 		|| Function.objectType || Function.parameterTypes.GetLength() != 0 || Function.returnType.GetTokenType() != ttVoid)
 		return asEDefinitionResult::InvalidSignature;
 	if (GlobalInitializers.Contains(&Global)) return asEDefinitionResult::DuplicateIdentity;
@@ -220,7 +220,7 @@ asEDefinitionResult asCDefinitions::CreateScriptGlobalProperty(const asSStableKe
 	const asCDataType& Type, asCGlobalProperty*& Out)
 {
 	Out = nullptr;
-	if (Options.Kind != asETypeInfoKind::ScriptEngine || !IsMutableScriptGlobalType(Type))
+	if (Options.Kind != asETypeInfoKind::ScriptEngine || !IsStorableScriptGlobalType(Type))
 		return asEDefinitionResult::InvalidSignature;
 	return CreateGlobalPropertyInternal(Key, TypeUseKey, Name, Namespace, Type, Out, false, true);
 }
@@ -250,11 +250,13 @@ asEDefinitionResult asCDefinitions::CreateGlobalPropertyInternal(const asSStable
 	Candidate.definitions = this; Candidate.memory = nullptr; Candidate.id = asUINT(-1);
 	Candidate.stableKey = Key; Candidate.metadataTypeUseKey = TypeUseKey;
 	Candidate.metadataNativeDeclaration = Native;
+	Candidate.metadataScriptStorage = Script;
 	if (!ValidateGlobalIdentity(Candidate)) return asEDefinitionResult::InvalidSignature;
 	asCGlobalProperty* Global = asNEW(asCGlobalProperty);
 	Global->name = Name; Global->nameSpace = InternNamespace(Namespace); Global->type = NormalizeOptions(Type);
 	Global->definitions = this; Global->stableKey = Key; Global->metadataTypeUseKey = TypeUseKey;
 	Global->metadataNativeDeclaration = Native;
+	Global->metadataScriptStorage = Script;
 	Global->id = asUINT(-1); Global->memory = nullptr; Global->refCount.set(0);
 	Globals.Add(Global); GlobalsByKey.Add(Key, Global); GlobalsByName.Add(QualifiedName(Namespace, Name), Global);
 	InvalidateLayouts();
@@ -264,15 +266,19 @@ asEDefinitionResult asCDefinitions::CreateGlobalPropertyInternal(const asSStable
 
 bool asCDefinitions::ValidateGlobalIdentity(const asCGlobalProperty& Global) const
 {
+	if (Global.metadataScriptStorage &&
+		(Global.metadataNativeDeclaration || Options.Kind != asETypeInfoKind::ScriptEngine ||
+			!IsStorableScriptGlobalType(Global.type))) return false;
 	if (Global.metadataNativeDeclaration
 		&& (!IdentityContext || Options.Kind == asETypeInfoKind::HostProcess))
 	{
 		return Global.definitions == this && Global.nameSpace
 			&& !Global.module && !Global.initFunc && !Global.type.IsReference();
 	}
-if (!IdentityContext || Global.definitions != this || !Global.nameSpace || Global.module || Global.initFunc || Global.realAddress || Global.memory || Global.memoryAllocated ||
-		(!Global.metadataNativeDeclaration && !Global.type.IsReadOnly() && !Global.type.IsHandleToConst()
-		&& (Options.Kind != asETypeInfoKind::ScriptEngine || !IsMutableScriptGlobalType(Global.type))) || Global.type.IsReference()) return false;
+	if (!IdentityContext || Global.definitions != this || !Global.nameSpace || Global.module || Global.initFunc ||
+		Global.realAddress || Global.memory || Global.memoryAllocated || Global.type.IsReference() ||
+		(!Global.metadataNativeDeclaration && !Global.metadataScriptStorage &&
+			!Global.type.IsReadOnly() && !Global.type.IsHandleToConst())) return false;
 	const auto& Registry = IdentityContext->GetIdentityRegistry();
 	asSDeclarationIdentityDescriptor Decl;
 	if (Registry.ResolveDeclaration(Global.stableKey, Decl) != asETypeIdentityStatus::Succeeded ||

@@ -154,6 +154,29 @@ TEST_CLASS_WITH_FLAGS(VMSourceNativeValueGlobals, "Angelscript.UnitTest.NativeEn
         ASSERT_THAT(AreEqual(0, Counts.Alive)); ASSERT_THAT(AreEqual(1, Counts.Destroyed));
         ASSERT_THAT(IsTrue(Counts.DestructorsSawMetadata));
     }
+    TEST_METHOD(ReadOnlyNativeValuesOwnTheirInitializedStorage)
+    {
+        FGlobalValueCounts Counts; TGuardValue<FGlobalValueCounts*> Guard(GGlobalValueCounts, &Counts);
+        FNativeGlobalFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(
+            "const TrackedGlobal Explicit = TrackedGlobal(52); const TrackedGlobal Default; "
+            "int Read() { TrackedGlobal A = Explicit; TrackedGlobal B = Default; return A.Read() + B.Read(); }"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        ASSERT_THAT(AreEqual(2, Fixture.Definitions->GetGlobals().Num()));
+        for (const auto* Global : Fixture.Definitions->GetGlobals())
+        {
+            ASSERT_THAT(IsTrue(Global->type.IsReadOnly()));
+            ASSERT_THAT(IsNotNull(Fixture.Engine.Ptr->FindBoundGlobalStorage(Global->GetStableKey())));
+        }
+        FString Diagnostic;
+        ASSERT_THAT(AreEqual(asSUCCESS, Fixture.Engine.Ptr->InitializeScriptGlobals(Diagnostic), *Diagnostic));
+        ASSERT_THAT(AreEqual(2, Counts.Alive));
+        ASSERT_THAT(AreEqual(125, Fixture.CallRead()));
+        Fixture.Shutdown();
+        ASSERT_THAT(AreEqual(0, Counts.Alive));
+        ASSERT_THAT(AreEqual(Counts.Constructed, Counts.Destroyed));
+    }
+
     TEST_METHOD(InitializerTemporariesDoNotRetainOrDoubleDestroyTheGlobal)
     {
         FGlobalValueCounts Counts; TGuardValue<FGlobalValueCounts*> Guard(GGlobalValueCounts, &Counts);
