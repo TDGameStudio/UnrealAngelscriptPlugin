@@ -105,6 +105,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FColor(
 			.NoDiscard();
 
 		FColor_.Method("FLinearColor ReinterpretAsLinear() const", METHOD_TRIVIAL(FColor, ReinterpretAsLinear));
+		auto FLinearColor_ = Binds.ExistingClassForTarget("FLinearColor");
+		FLinearColor_.Method("FColor ToFColor(bool bSRGB) const", METHOD_TRIVIAL(FLinearColor, ToFColor));
 		if (Binds.IsHostTarget()) return;
 
 		FColor_.Property("uint DWColor", 0);
@@ -143,8 +145,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FColor(
 			Binds.BindGlobalVariableForTarget("FColor Emerald", &FColor::Emerald);
 		}
 
-		auto FLinearColor_ = Binds.ExistingClassForTarget("FLinearColor");
-		FLinearColor_.Method("FColor ToFColor(bool bSRGB) const", METHOD_TRIVIAL(FLinearColor, ToFColor));
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FColor_ToStringContribution(

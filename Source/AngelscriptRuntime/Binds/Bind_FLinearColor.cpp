@@ -155,6 +155,11 @@ namespace
 	{
 		return Color += Other;
 	}
+
+	FLinearColor MultiplyAssignLinearColor(FLinearColor& Color, float Scalar)
+	{
+		return Color *= Scalar;
+	}
 }
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
@@ -223,50 +228,55 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 			"void f(const FColor& Other)",
 			&FAngelscriptFLinearColorBinds::ConstructFromColor)
 			.NoDiscard();
+		FLinearColor_.Method("FLinearColor opSub(const FLinearColor& ColorB) const",
+			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator-, (const FLinearColor&) const));
+		FLinearColor_.Method("FLinearColor opMul(const FLinearColor& ColorB) const",
+			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator*, (const FLinearColor&) const));
+		FLinearColor_.Method("FLinearColor opDiv(float32 Scalar) const",
+			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator/, (float) const));
+		FLinearColor_.Method("FLinearColor opMulAssign(float32 Scalar)",
+			&MultiplyAssignLinearColor);
+		FLinearColor_.Method("bool IsAlmostBlack() const", METHOD_TRIVIAL(FLinearColor, IsAlmostBlack));
+		FLinearColor_.Method("float32 GetMin() const", METHOD_TRIVIAL(FLinearColor, GetMin));
+		FLinearColor_.Method("float32 GetMax() const", METHOD_TRIVIAL(FLinearColor, GetMax));
+		FLinearColor_.Method("FLinearColor LinearRGBToHSV() const", METHOD_TRIVIAL(FLinearColor, LinearRGBToHSV));
+		FLinearColor_.Method("FLinearColor HSVToLinearRGB() const", METHOD_TRIVIAL(FLinearColor, HSVToLinearRGB));
+
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FLinearColor");
+			Binds.BindGlobalFunctionForTarget("FLinearColor LerpUsingHSV(const FLinearColor& From, const FLinearColor& To, const float32 Progress) no_discard", &FLinearColor::LerpUsingHSV);
+			Binds.BindGlobalFunctionForTarget(
+				"FLinearColor MakeFromHex(uint32 HexColor, bool bSRGB = true) no_discard",
+				&FAngelscriptFLinearColorBinds::MakeFromHex);
+		}
+
 		if (Binds.IsHostTarget()) return;
 
 
-		FLinearColor_.Method("FLinearColor opSub(const FLinearColor& ColorB) const",
-			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator-, (const FLinearColor&) const));
 		FLinearColor_.Method("FLinearColor opSubAssign(const FLinearColor& ColorB)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator-=, (const FLinearColor&)));
 
-		FLinearColor_.Method("FLinearColor opMul(const FLinearColor& ColorB) const",
-			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator*, (const FLinearColor&) const));
 		FLinearColor_.Method("FLinearColor opMulAssign(const FLinearColor& ColorB)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator*=, (const FLinearColor&)));
 
-		FLinearColor_.Method("FLinearColor opMulAssign(float32 Scalar)",
-			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator*=, (float)));
 
 		FLinearColor_.Method("FLinearColor opDiv(const FLinearColor& ColorB) const",
 			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator/, (const FLinearColor&) const));
 		FLinearColor_.Method("FLinearColor opDivAssign(const FLinearColor& ColorB)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator/=, (const FLinearColor&)));
 
-		FLinearColor_.Method("FLinearColor opDiv(float32 Scalar) const",
-			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator/, (float) const));
 		FLinearColor_.Method("FLinearColor opDivAssign(float32 Scalar)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator/=, (float)));
 
 
-		FLinearColor_.Method("bool IsAlmostBlack() const", METHOD_TRIVIAL(FLinearColor, IsAlmostBlack));
-		FLinearColor_.Method("float32 GetMin() const", METHOD_TRIVIAL(FLinearColor, GetMin));
-		FLinearColor_.Method("float32 GetMax() const", METHOD_TRIVIAL(FLinearColor, GetMax));
 
-		FLinearColor_.Method("FLinearColor LinearRGBToHSV() const", METHOD_TRIVIAL(FLinearColor, LinearRGBToHSV));
-		FLinearColor_.Method("FLinearColor HSVToLinearRGB() const", METHOD_TRIVIAL(FLinearColor, HSVToLinearRGB));
 
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "FLinearColor");
 			Binds.BindGlobalFunctionForTarget("FLinearColor MakeRandomColor() no_discard", &FLinearColor::MakeRandomColor);
 			Binds.BindGlobalFunctionForTarget("FLinearColor MakeFromColorTemperature(float32 Temp) no_discard", &FLinearColor::MakeFromColorTemperature);
 			Binds.BindGlobalFunctionForTarget("FLinearColor MakeFromHSV8(uint8 H, uint8 S, uint8 V) no_discard", &FLinearColor::MakeFromHSV8);
-			Binds.BindGlobalFunctionForTarget("FLinearColor LerpUsingHSV(const FLinearColor& From, const FLinearColor& To, const float32 Progress) no_discard", &FLinearColor::LerpUsingHSV);
 
-			Binds.BindGlobalFunctionForTarget(
-				"FLinearColor MakeFromHex(uint32 HexColor, bool bSRGB = true) no_discard",
-				&FAngelscriptFLinearColorBinds::MakeFromHex);
 
 
 		}
