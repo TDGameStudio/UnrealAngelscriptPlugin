@@ -16,6 +16,7 @@ class asCModule;
 class asCString;
 class asIScriptFunction;
 class asITypeInfo;
+class asCDefinitionGraphLease;
 
 enum class EAngelscriptDescriptorLifecycle : uint8
 {
@@ -368,6 +369,8 @@ struct FAngelscriptModuleDesc
 	TArray<TPair<int, int>> EditorOnlyBlockLines;
 #endif
 	asCModule* ScriptModule = nullptr;
+	// Exact registered owner for this module generation, including global-only units.
+	TSharedPtr<asCDefinitionGraphLease, ESPMode::ThreadSafe> RuntimeDefinitions;
 	bool bCompileError = false;
 	bool bLoadedPrecompiledCode = false;
 	bool bLoadedIncrementalCache = false;

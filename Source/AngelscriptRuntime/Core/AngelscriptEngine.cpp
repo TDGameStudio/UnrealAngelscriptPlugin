@@ -401,6 +401,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 
 	asCDefinitions* ScriptSetFromHost(FAngelscriptModuleDesc& Host)
 	{
+		if (Host.RuntimeDefinitions.IsValid()) return Host.RuntimeDefinitions->Get();
 		auto FindSet = [](asCTypeInfo* Type) -> asCDefinitions*
 		{
 			return Type ? Type->GetDefinitions() : nullptr;
@@ -667,6 +668,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 			return false;
 		}
 		if (!AttachHostDescriptorsToShell(ScriptEngine, Host, OutError)) return false;
+		Host.RuntimeDefinitions = MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RegisteredDefinitions->RetainGraph());
 		OutDefinitions = RegisteredDefinitions;
 		return true;
 	}
