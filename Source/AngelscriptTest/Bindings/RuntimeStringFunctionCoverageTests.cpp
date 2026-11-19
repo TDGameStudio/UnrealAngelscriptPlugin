@@ -1,10 +1,10 @@
-#include "RuntimeStringFamilyTestInvokers.h"
+#include "RuntimeBoundValueTestInvokers.h"
 #include "Components/ActorTestSpawner.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-using namespace AngelscriptStringFamilyTest;
+using namespace AngelscriptBoundValueTest;
 
 TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -42,7 +42,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptString(FString)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptString(FString)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -55,7 +55,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Hello World")), Result, TEXT("FString value parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptName(FName)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptName(FName)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -68,7 +68,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FName(TEXT("Test")), Result, TEXT("FName value parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptText(FText)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptText(FText)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -118,7 +118,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptStringIn(FString&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptStringIn(FString&in)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptStringIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -131,7 +131,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Received: Test")), Result, TEXT("FString &in parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptNameIn(FName&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FName AcceptNameIn(FName&in)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptNameIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -144,7 +144,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FName(TEXT("MyName")), Result, TEXT("FName &in parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptTextIn(FText&in)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString AcceptTextIn(FText&in)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AcceptTextIn should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -200,7 +200,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteString(FString&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteString(FString&out)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -212,7 +212,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Output")), OutValue, TEXT("FString &out parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteName(FName&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteName(FName&out)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -224,7 +224,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FName(TEXT("OutputName")), OutValue, TEXT("FName &out parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteText(FText&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteText(FText&out)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -236,7 +236,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(IsTrue(OutValue.EqualTo(FText::FromString(TEXT("OutputText"))), TEXT("FText &out parameter")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultiple(FString&out, FString&out)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void WriteMultiple(FString&out, FString&out)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteMultiple should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -292,7 +292,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void AppendToString(FString&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void AppendToString(FString&inout)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("AppendToString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -304,7 +304,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Original Appended")), Value, TEXT("FString &inout parameter modifies in place")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceName(FName&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceName(FName&inout)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReplaceName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -316,7 +316,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FName(TEXT("UpdatedName")), Value, TEXT("FName &inout parameter modifies in place")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceText(FText&inout)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("void ReplaceText(FText&inout)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReplaceText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -370,7 +370,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ReturnString()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ReturnString()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReturnString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -381,7 +381,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Hello World")), Result, TEXT("FString return value")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FName ReturnName()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FName ReturnName()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReturnName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -392,7 +392,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FName(TEXT("MyName")), Result, TEXT("FName return value")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ReturnEmpty()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ReturnEmpty()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReturnEmpty should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -403,7 +403,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("")), Result, TEXT("FString return empty")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FText ReturnText()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FText ReturnText()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ReturnText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -473,7 +473,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// Call with all arguments
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ConcatWithDefault(FString, FString)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ConcatWithDefault(FString, FString)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ConcatWithDefault with explicit args should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -489,7 +489,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// Call with default (omit second argument)
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ConcatWithImplicitDefault(FString)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString ConcatWithImplicitDefault(FString)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ConcatWithImplicitDefault should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -504,7 +504,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// Call with default name
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString GreetWithImplicitDefault()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString GreetWithImplicitDefault()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("GreetWithImplicitDefault should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -517,7 +517,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// FText explicit default-like path
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString TextWithDefault(FText)"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString TextWithDefault(FText)"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("TextWithDefault should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -532,7 +532,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// FName default
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString NameWithImplicitDefault()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString NameWithImplicitDefault()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("NameWithImplicitDefault should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -596,7 +596,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessString()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessString()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallProcessString should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -607,7 +607,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("String: Test")), Result, TEXT("overload resolves to FString version")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessName()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessName()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallProcessName should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -618,7 +618,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("Name: Test")), Result, TEXT("overload resolves to FName version")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessText()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("FString CallProcessText()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallProcessText should resolve and prepare")));
 			if (!Invoker.IsValid())
 			{
@@ -763,16 +763,16 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		}
 		ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
 
-		UFunction* DescribeFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("DescribeReferences"));
+		UFunction* DescribeFunction = FindOwnBoundFunction(ScriptClass, TEXT("DescribeReferences"));
 		ASSERT_THAT(IsNotNull(DescribeFunction, TEXT("DescribeReferences UFUNCTION should be generated")));
 		if (DescribeFunction == nullptr)
 		{
 			return;
 		}
 
-		UFunction* ConcatFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("ConcatStrings"));
-		UFunction* GetNameFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("GetName"));
-		UFunction* EchoTextFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("EchoText"));
+		UFunction* ConcatFunction = FindOwnBoundFunction(ScriptClass, TEXT("ConcatStrings"));
+		UFunction* GetNameFunction = FindOwnBoundFunction(ScriptClass, TEXT("GetName"));
+		UFunction* EchoTextFunction = FindOwnBoundFunction(ScriptClass, TEXT("EchoText"));
 		ASSERT_THAT(IsNotNull(ConcatFunction, TEXT("ConcatStrings UFUNCTION should be generated")));
 		ASSERT_THAT(IsNotNull(GetNameFunction, TEXT("GetName UFUNCTION should be generated")));
 		ASSERT_THAT(IsNotNull(EchoTextFunction, TEXT("EchoText UFUNCTION should be generated")));
@@ -817,9 +817,9 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(NameParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FName&in UFUNCTION parameter should carry CPF_OutParm reference metadata")));
 		ASSERT_THAT(IsTrue(TextParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FText&in UFUNCTION parameter should carry CPF_OutParm reference metadata")));
 
-		UFunction* WriteOutFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("WriteOut"));
-		UFunction* WriteNameAndTextFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("WriteNameAndText"));
-		UFunction* MutateAllFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("MutateAll"));
+		UFunction* WriteOutFunction = FindOwnBoundFunction(ScriptClass, TEXT("WriteOut"));
+		UFunction* WriteNameAndTextFunction = FindOwnBoundFunction(ScriptClass, TEXT("WriteNameAndText"));
+		UFunction* MutateAllFunction = FindOwnBoundFunction(ScriptClass, TEXT("MutateAll"));
 		ASSERT_THAT(IsNotNull(WriteOutFunction, TEXT("WriteOut UFUNCTION should be generated")));
 		ASSERT_THAT(IsNotNull(WriteNameAndTextFunction, TEXT("WriteNameAndText UFUNCTION should be generated")));
 		ASSERT_THAT(IsNotNull(MutateAllFunction, TEXT("MutateAll UFUNCTION should be generated")));
@@ -852,8 +852,8 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(MutateNameParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FName &inout UFUNCTION parameter should carry CPF_OutParm")));
 		ASSERT_THAT(IsTrue(MutateTextParam->HasAnyPropertyFlags(CPF_OutParm), TEXT("FText &inout UFUNCTION parameter should carry CPF_OutParm")));
 
-		UFunction* DefaultStringFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("DefaultString"));
-		UFunction* DefaultNameFunction = FindOwnStringFamilyFunction(ScriptClass, TEXT("DefaultName"));
+		UFunction* DefaultStringFunction = FindOwnBoundFunction(ScriptClass, TEXT("DefaultString"));
+		UFunction* DefaultNameFunction = FindOwnBoundFunction(ScriptClass, TEXT("DefaultName"));
 		ASSERT_THAT(IsNotNull(DefaultStringFunction, TEXT("DefaultString UFUNCTION should be generated")));
 		ASSERT_THAT(IsNotNull(DefaultNameFunction, TEXT("DefaultName UFUNCTION should be generated")));
 		if (DefaultStringFunction == nullptr || DefaultNameFunction == nullptr)
@@ -872,7 +872,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with FString parameters and return
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("ConcatStrings"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("ConcatStrings"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("ConcatStrings UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -886,7 +886,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with FName return
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("GetName"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("GetName"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("GetName UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -898,7 +898,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with FText parameter and return
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("EchoText"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("EchoText"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("EchoText UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -911,7 +911,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with string-family const-reference parameters
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DescribeReferences"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DescribeReferences"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("DescribeReferences UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -926,7 +926,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with FText formatting return
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("FormatTextResult"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("FormatTextResult"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("FormatTextResult UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -938,7 +938,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with string-family default parameters populated through reflection
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DefaultString"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DefaultString"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("DefaultString UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -949,7 +949,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 			ASSERT_THAT(AreEqual(FString(TEXT("ExplicitString|Seen")), Result, TEXT("UFUNCTION FString default-parameter signature should execute when populated explicitly")));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DefaultName"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("DefaultName"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("DefaultName UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -962,7 +962,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with &out parameter
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteOut"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteOut"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteOut UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -977,7 +977,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with FName/FText &out parameters
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteNameAndText"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("WriteNameAndText"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("WriteNameAndText UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{
@@ -996,7 +996,7 @@ TEST_CLASS_WITH_FLAGS(StringFunctionCoverage, "Angelscript.UnitTest.Runtime",
 
 		// UFUNCTION with string-family &inout parameters
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("MutateAll"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("MutateAll"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("MutateAll UFUNCTION should resolve")));
 			if (!Invoker.IsValid())
 			{

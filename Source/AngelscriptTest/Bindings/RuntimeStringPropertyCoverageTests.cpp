@@ -1,4 +1,4 @@
-#include "RuntimeStringFamilyTestInvokers.h"
+#include "RuntimeBoundValueTestInvokers.h"
 #include "Components/ActorTestSpawner.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -9,7 +9,7 @@
 namespace AngelscriptStringPropertyTests
 {
 	using namespace AngelscriptPreprocessorTestUtils;
-	using namespace AngelscriptStringFamilyTest;
+	using namespace AngelscriptBoundValueTest;
 
 	template<typename Property>
 	const Property* FindNativeProperty(FAutomationTestBase& Test, UObject* Object, const TCHAR* Name)
@@ -90,7 +90,7 @@ namespace AngelscriptStringPropertyTests
 	{
 		const auto* Field = FindNativeProperty<FMapProperty>(Test, Object, Path);
 		if (!Field) return false;
-		const auto* KeyType = CastField<typename TStringFunctionType<Key>::Property>(Field->KeyProp);
+		const auto* KeyType = CastField<typename TBoundValueType<Key>::Property>(Field->KeyProp);
 		const auto* ValueType = CastField<Property>(Field->ValueProp);
 		if (!Test.TestNotNull(TEXT("Match the original map key type"), KeyType) ||
 			!Test.TestNotNull(TEXT("Match the original map value type"), ValueType)) return false;
@@ -106,7 +106,7 @@ namespace AngelscriptStringPropertyTests
 	{
 		const auto* Field = FindNativeProperty<FSetProperty>(Test, Object, Path);
 		if (!Field || !Test.TestNotNull(TEXT("Match the original set element type"),
-			CastField<typename TStringFunctionType<T>::Property>(Field->ElementProp))) return false;
+			CastField<typename TBoundValueType<T>::Property>(Field->ElementProp))) return false;
 		FScriptSetHelper Set(Field, Field->ContainerPtrToValuePtr<void>(Object));
 		return Set.FindElementIndexFromHash(&Search) != INDEX_NONE;
 	}
@@ -177,7 +177,7 @@ private:
 		return Assert.IsNotNull(Module, Message);
 	}
 
-	static bool EnsureGlobalInvokerValid(FAutomationTestBase& Test, FNativeStringFamilyVmInvoker& Invoker, const TCHAR* Message)
+	static bool EnsureGlobalInvokerValid(FAutomationTestBase& Test, FBoundValueVmInvoker& Invoker, const TCHAR* Message)
 	{
 		FNoDiscardAsserter Assert(Test);
 		return Assert.IsTrue(Invoker.IsValid(), Message);
@@ -266,7 +266,7 @@ public:
 		}
 
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateStringDeclarations()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateStringDeclarations()"));
 			if (!EnsureGlobalInvokerValid(*TestRunner, Invoker, TEXT("ValidateStringDeclarations should resolve and prepare")))
 			{
 				return;
@@ -274,7 +274,7 @@ public:
 			ASSERT_THAT(AreEqual(0, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("local/default/const/global/auto FString declarations should execute")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateNameDeclarations()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateNameDeclarations()"));
 			if (!EnsureGlobalInvokerValid(*TestRunner, Invoker, TEXT("ValidateNameDeclarations should resolve and prepare")))
 			{
 				return;
@@ -282,7 +282,7 @@ public:
 			ASSERT_THAT(AreEqual(0, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("local/default/const/global FName declarations should execute")));
 		}
 		{
-			FNativeStringFamilyVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateTextDeclarations()"));
+			FBoundValueVmInvoker Invoker(*TestRunner, *Module, TEXT("int ValidateTextDeclarations()"));
 			if (!EnsureGlobalInvokerValid(*TestRunner, Invoker, TEXT("ValidateTextDeclarations should resolve and prepare")))
 			{
 				return;
@@ -547,7 +547,7 @@ public:
 		}
 
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnString"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnString"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("StoreAndReturnString should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -559,7 +559,7 @@ public:
 			ASSERT_THAT(IsTrue(VerifyByPath<FStrProperty, FString>(*TestRunner, Actor, TEXT("StoredString"), FString(TEXT("RuntimeString_Stored")), TEXT("StoredString should reflect UFUNCTION write"))));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnName"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnName"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("StoreAndReturnName should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -571,7 +571,7 @@ public:
 			ASSERT_THAT(IsTrue(VerifyByPath<FNameProperty, FName>(*TestRunner, Actor, TEXT("StoredName"), FName(TEXT("RuntimeName")), TEXT("StoredName should reflect UFUNCTION write"))));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnText"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("StoreAndReturnText"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("StoreAndReturnText should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -586,7 +586,7 @@ public:
 			ASSERT_THAT(AreEqual(FString(TEXT("Runtime Text")), StoredText.ToString(), TEXT("StoredText should reflect UFUNCTION write")));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultString"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultString"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallDefaultString should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -597,7 +597,7 @@ public:
 			ASSERT_THAT(IsTrue(VerifyByPath<FStrProperty, FString>(*TestRunner, Actor, TEXT("StoredString"), FString(TEXT("DefaultString")), TEXT("StoredString should reflect default parameter write"))));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultName"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultName"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallDefaultName should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -608,7 +608,7 @@ public:
 			ASSERT_THAT(IsTrue(VerifyByPath<FNameProperty, FName>(*TestRunner, Actor, TEXT("StoredName"), FName(TEXT("DefaultName")), TEXT("StoredName should reflect default parameter write"))));
 		}
 		{
-			FNativeStringFamilyUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultText"));
+			FBoundValueUFunctionInvoker Invoker(*TestRunner, Actor, TEXT("CallDefaultText"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("CallDefaultText should be invokable")));
 			if (!Invoker.IsValid())
 			{
@@ -693,7 +693,7 @@ public:
 			return;
 		}
 
-		FNativeStringFamilyUFunctionInvoker ReadInvoker(*TestRunner, Actor, TEXT("ReadInitialState"));
+		FBoundValueUFunctionInvoker ReadInvoker(*TestRunner, Actor, TEXT("ReadInitialState"));
 		ASSERT_THAT(IsTrue(ReadInvoker.IsValid(), TEXT("ReadInitialState should be invokable through reflection")));
 		if (!ReadInvoker.IsValid())
 		{
@@ -701,7 +701,7 @@ public:
 		}
 		ASSERT_THAT(AreEqual(7, ReadInvoker.CallAndReturn<int32>(INDEX_NONE), TEXT("AS should read initial string-family UPROPERTY values")));
 
-		FNativeStringFamilyUFunctionInvoker RewriteInvoker(*TestRunner, Actor, TEXT("RewriteAndReadState"));
+		FBoundValueUFunctionInvoker RewriteInvoker(*TestRunner, Actor, TEXT("RewriteAndReadState"));
 		ASSERT_THAT(IsTrue(RewriteInvoker.IsValid(), TEXT("RewriteAndReadState should be invokable through reflection")));
 		if (!RewriteInvoker.IsValid())
 		{
@@ -865,7 +865,7 @@ public:
 		ASSERT_THAT(IsTrue(DisplayText->HasAnyPropertyFlags(CPF_Net), TEXT("ReplicatedUsing FText should carry CPF_Net")));
 		ASSERT_THAT(IsTrue(DisplayText->HasAnyPropertyFlags(CPF_RepNotify), TEXT("ReplicatedUsing FText should carry CPF_RepNotify")));
 		ASSERT_THAT(AreEqual(FName(TEXT("OnRep_DisplayText")), DisplayText->RepNotifyFunc, TEXT("ReplicatedUsing FText should preserve RepNotify function")));
-		ASSERT_THAT(IsNotNull(FindOwnStringFamilyFunction(ScriptClass, TEXT("OnRep_DisplayText")), TEXT("FText RepNotify callback should be generated")));
+		ASSERT_THAT(IsNotNull(FindOwnBoundFunction(ScriptClass, TEXT("OnRep_DisplayText")), TEXT("FText RepNotify callback should be generated")));
 	}
 
 	// -------------------------------------------------------------------------

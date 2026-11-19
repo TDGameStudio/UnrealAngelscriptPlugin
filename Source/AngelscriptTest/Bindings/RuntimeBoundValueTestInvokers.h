@@ -8,21 +8,25 @@
 #include "EndAngelscriptHeaders.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-namespace AngelscriptStringFamilyTest
+namespace AngelscriptBoundValueTest
 {
 	using namespace AngelscriptPreprocessorTestUtils;
 
-	template<typename T> struct TStringFunctionType;
-	template<> struct TStringFunctionType<int32> { using Property = FIntProperty; static constexpr auto Name = TEXT("int"); };
-	template<> struct TStringFunctionType<FString> { using Property = FStrProperty; static constexpr auto Name = TEXT("FString"); };
-	template<> struct TStringFunctionType<FName> { using Property = FNameProperty; static constexpr auto Name = TEXT("FName"); };
-	template<> struct TStringFunctionType<FText> { using Property = FTextProperty; static constexpr auto Name = TEXT("FText"); };
+	template<typename T> struct TBoundValueType;
+	template<> struct TBoundValueType<int32> { using Property = FIntProperty; static constexpr auto Name = TEXT("int"); };
+	template<> struct TBoundValueType<FString> { using Property = FStrProperty; static constexpr auto Name = TEXT("FString"); };
+	template<> struct TBoundValueType<FName> { using Property = FNameProperty; static constexpr auto Name = TEXT("FName"); };
+	template<> struct TBoundValueType<FText> { using Property = FTextProperty; static constexpr auto Name = TEXT("FText"); };
+	template<> struct TBoundValueType<FVector> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector"); };
+	template<> struct TBoundValueType<double> { using Property = FDoubleProperty; static constexpr auto Name = TEXT("float64"); };
 
 	inline FString FormatType(asIScriptEngine& Engine, int32 Id)
 	{
 		if (Id == asTYPEID_VOID) return TEXT("void");
 		if (Id == asTYPEID_BOOL) return TEXT("bool");
 		if (Id == asTYPEID_INT32) return TEXT("int");
+		if (Id == asTYPEID_FLOAT) return TEXT("float32");
+		if (Id == asTYPEID_DOUBLE) return TEXT("float64");
 		const auto* Type = Engine.GetTypeInfoById(Id);
 		return Type && !(Id & asTYPEID_OBJHANDLE) ? FString(UTF8_TO_TCHAR(Type->GetName())) : FString();
 	}
@@ -43,9 +47,14 @@ namespace AngelscriptStringFamilyTest
 
 		TArray<FString> Params;
 		Signature.Mid(Open + 1, Signature.Len() - Open - 2).ParseIntoArray(Params, TEXT(","), true);
-		for (FString& Param : Params) Param.ReplaceInline(TEXT(" "), TEXT(""));
-
 		asIScriptEngine& Engine = *Module.GetEngine();
+		const TCHAR* FloatType = Engine.GetEngineProperty(asEP_FLOAT_IS_FLOAT64) ? TEXT("float64") : TEXT("float32");
+		for (FString& Param : Params)
+		{
+			Param.ReplaceInline(TEXT(" "), TEXT(""));
+			if (Param == TEXT("float")) Param = FloatType;
+		}
+		if (ReturnType == TEXT("float")) ReturnType = FloatType;
 		asIScriptFunction* Match = nullptr;
 		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
 		{
@@ -80,10 +89,10 @@ namespace AngelscriptStringFamilyTest
 		return Match;
 	}
 
-	class FNativeStringFamilyVmInvoker
+	class FBoundValueVmInvoker
 	{
 	public:
-		FNativeStringFamilyVmInvoker(FAutomationTestBase& InTest, asIScriptModule& Module, const TCHAR* Declaration)
+		FBoundValueVmInvoker(FAutomationTestBase& InTest, asIScriptModule& Module, const TCHAR* Declaration)
 			: Test(InTest), SDK(*Module.GetEngine()), Owner(FAngelscriptEngine::TryGetByScriptEngine(&SDK))
 		{
 			Function = FindOriginalGlobal(Module, Declaration);
@@ -95,7 +104,7 @@ namespace AngelscriptStringFamilyTest
 				bPrepared = Test.TestEqual(TEXT("Prepare original VM function"), Context->Prepare(Function), int32(asSUCCESS));
 		}
 
-		~FNativeStringFamilyVmInvoker()
+		~FBoundValueVmInvoker()
 		{
 			if (Context)
 			{
@@ -106,17 +115,30 @@ namespace AngelscriptStringFamilyTest
 
 		bool IsValid() const { return bPrepared && bArgumentsValid; }
 
-		FNativeStringFamilyVmInvoker(const FNativeStringFamilyVmInvoker&) = delete;
-		FNativeStringFamilyVmInvoker& operator=(const FNativeStringFamilyVmInvoker&) = delete;
+		FBoundValueVmInvoker(const FBoundValueVmInvoker&) = delete;
+		FBoundValueVmInvoker& operator=(const FBoundValueVmInvoker&) = delete;
 
-		template<typename T> FNativeStringFamilyVmInvoker& AddArgStruct(T& Value)
+		template<typename T> FBoundValueVmInvoker& AddArgStruct(T& Value)
 		{
 			SetArgument(Value, false);
 			return *this;
 		}
-		template<typename T> FNativeStringFamilyVmInvoker& AddArgRef(T& Value)
+		template<typename T> FBoundValueVmInvoker& AddArgRef(T& Value)
 		{
 			SetArgument(Value, true);
+			return *this;
+		}
+
+		FBoundValueVmInvoker& AddArg(double Value)
+		{
+			if (!IsValid()) return *this;
+			int32 TypeId = 0;
+			asDWORD Flags = 0;
+			bArgumentsValid = Test.TestTrue(TEXT("Original scalar argument is float64 by value"),
+				Function->GetParam(NextArg, &TypeId, &Flags) >= 0 && TypeId == asTYPEID_DOUBLE && !(Flags & asTM_INOUTREF));
+			if (!bArgumentsValid) return *this;
+			FAngelscriptEngineScope Scope(*Owner);
+			bArgumentsValid = Test.TestEqual(TEXT("Store original scalar argument"), Context->SetArgDouble(NextArg++, Value), int32(asSUCCESS));
 			return *this;
 		}
 
@@ -125,24 +147,25 @@ namespace AngelscriptStringFamilyTest
 			if (!IsValid() || !Test.TestEqual(TEXT("Supply every original SDK argument"), asUINT(NextArg), Function->GetParamCount())) return false;
 			FAngelscriptEngineScope Scope(*Owner);
 			const bool bComplete = Test.TestEqual(TEXT("Execute original SDK function"), Context->Execute(), int32(asEXECUTION_FINISHED));
-			if (bComplete) Test.AddInfo(FString::Printf(TEXT("StringFamilyVmCall %s"), UTF8_TO_TCHAR(Function->GetName())));
+			if (bComplete) Test.AddInfo(FString::Printf(TEXT("BoundValueVmCall %s"), UTF8_TO_TCHAR(Function->GetName())));
 			return bComplete;
 		}
 
 		template<typename T> T CallAndReturn(T Fallback)
 		{
-			static_assert(std::is_same_v<T, int32> || std::is_same_v<T, bool>);
-			constexpr int32 TypeId = std::is_same_v<T, bool> ? asTYPEID_BOOL : asTYPEID_INT32;
+			static_assert(std::is_same_v<T, int32> || std::is_same_v<T, bool> || std::is_same_v<T, double>);
+			constexpr int32 TypeId = std::is_same_v<T, bool> ? asTYPEID_BOOL : std::is_same_v<T, double> ? asTYPEID_DOUBLE : asTYPEID_INT32;
 			if (!IsValid() || !Test.TestEqual(TEXT("Original SDK scalar return"), Function->GetReturnTypeId(), TypeId) ||
 				!Execute()) return Fallback;
 			if constexpr (std::is_same_v<T, bool>) return Context->GetReturnByte() != 0;
+			else if constexpr (std::is_same_v<T, double>) return Context->GetReturnDouble();
 			else return static_cast<int32>(Context->GetReturnDWord());
 		}
 
 		template<typename T> bool ExecuteAndExtractStruct(T& Result)
 		{
 			if (!IsValid() || !Test.TestEqual(TEXT("Original SDK return type"), FormatType(SDK, Function->GetReturnTypeId()),
-				FString(TStringFunctionType<T>::Name)) || !Execute()) return false;
+				FString(TBoundValueType<T>::Name)) || !Execute()) return false;
 			const auto* Returned = static_cast<const T*>(Context->GetReturnObject());
 			if (!Test.TestNotNull(TEXT("Original SDK returns a value"), Returned)) return false;
 			Result = *Returned;
@@ -160,7 +183,7 @@ namespace AngelscriptStringFamilyTest
 			const bool bBorrowedValue = BorrowsAuthoredValue(*Function, NextArg);
 			const bool bSourceReference = bStorageReference && !bBorrowedValue;
 			bArgumentsValid = Test.TestTrue(TEXT("Match the original SDK argument type and reference mode"),
-				bParameterExists && FormatType(SDK, TypeId) == TStringFunctionType<T>::Name &&
+				bParameterExists && FormatType(SDK, TypeId) == TBoundValueType<T>::Name &&
 				bSourceReference == bByReference &&
 				(!bBorrowedValue || ((Flags & asTM_INOUTREF) == asTM_INREF && (Flags & asTM_CONST))));
 			if (!bArgumentsValid) return;
@@ -180,16 +203,34 @@ namespace AngelscriptStringFamilyTest
 		bool bArgumentsValid = true;
 	};
 
-	inline UFunction* FindOwnStringFamilyFunction(UClass* Class, const TCHAR* Name)
+	inline UFunction* FindOwnBoundFunction(UClass* Class, const TCHAR* Name)
 	{
 		return Class->FindFunctionByName(FName(Name), EIncludeSuperFlag::ExcludeSuper);
 	}
 
-	class FNativeStringFamilyUFunctionInvoker
+	template<typename T> const typename TBoundValueType<T>::Property* FindTypedBoundProperty(const FProperty* Field)
+	{
+		using Property = typename TBoundValueType<T>::Property;
+		const auto* Typed = CastField<Property>(Field);
+		if constexpr (std::is_same_v<Property, FStructProperty>)
+			return Typed && Typed->Struct == TBaseStructure<T>::Get() ? Typed : nullptr;
+		else
+			return Typed;
+	}
+
+	template<typename T> void ReadBoundProperty(const typename TBoundValueType<T>::Property& Field, const void* Memory, T& Value)
+	{
+		if constexpr (std::is_same_v<typename TBoundValueType<T>::Property, FStructProperty>)
+			Field.CopyCompleteValue(&Value, Field.template ContainerPtrToValuePtr<void>(Memory));
+		else
+			Value = Field.GetPropertyValue_InContainer(Memory);
+	}
+
+	class FBoundValueUFunctionInvoker
 	{
 	public:
-		FNativeStringFamilyUFunctionInvoker(FAutomationTestBase& InTest, UObject* InActor, const TCHAR* Name)
-			: Test(InTest), Actor(InActor), Function(FindOwnStringFamilyFunction(Actor->GetClass(), Name)), Parameters(Function)
+		FBoundValueUFunctionInvoker(FAutomationTestBase& InTest, UObject* InActor, const TCHAR* Name)
+			: Test(InTest), Actor(InActor), Function(FindOwnBoundFunction(Actor->GetClass(), Name)), Parameters(Function)
 		{
 			if (!Test.TestNotNull(Name, Function)) return;
 			for (TFieldIterator<FProperty> It(Function, EFieldIteratorFlags::ExcludeSuper); It; ++It)
@@ -201,11 +242,14 @@ namespace AngelscriptStringFamilyTest
 		template<typename T> void AddParam(const T& Value)
 		{
 			if (!IsValid()) return;
-			using Property = typename TStringFunctionType<T>::Property;
-			const auto* Param = Inputs.IsValidIndex(NextArg) ? CastField<Property>(Inputs[NextArg]) : nullptr;
+			using Property = typename TBoundValueType<T>::Property;
+			const auto* Param = Inputs.IsValidIndex(NextArg) ? FindTypedBoundProperty<T>(Inputs[NextArg]) : nullptr;
 			bArgumentsValid = Test.TestNotNull(TEXT("Match original reflected argument type"), Param);
 			if (!bArgumentsValid) return;
-			Param->SetPropertyValue_InContainer(Parameters.GetStructMemory(), Value);
+			if constexpr (std::is_same_v<Property, FStructProperty>)
+				Param->CopyCompleteValue(Param->template ContainerPtrToValuePtr<void>(Parameters.GetStructMemory()), &Value);
+			else
+				Param->SetPropertyValue_InContainer(Parameters.GetStructMemory(), Value);
 			++NextArg;
 		}
 
@@ -213,7 +257,7 @@ namespace AngelscriptStringFamilyTest
 		{
 			if (!IsValid() || !Test.TestEqual(TEXT("Supply every original reflected argument"), NextArg, Inputs.Num())) return false;
 			Actor->ProcessEvent(Function, Parameters.GetStructMemory());
-			Test.AddInfo(TEXT("StringFamilyProcessEvent ") + Function->GetName());
+			Test.AddInfo(TEXT("BoundValueProcessEvent ") + Function->GetName());
 			bCalled = true;
 			return true;
 		}
@@ -221,19 +265,18 @@ namespace AngelscriptStringFamilyTest
 		template<typename T> T CallAndReturn(T Fallback = T())
 		{
 			if (!IsValid()) return Fallback;
-			using Property = typename TStringFunctionType<T>::Property;
-			const auto* Return = CastField<Property>(Function->GetReturnProperty());
+			const auto* Return = FindTypedBoundProperty<T>(Function->GetReturnProperty());
 			if (!Test.TestNotNull(TEXT("Match original reflected return type"), Return) || !Call()) return Fallback;
-			return Return->GetPropertyValue_InContainer(Parameters.GetStructMemory());
+			ReadBoundProperty(*Return, Parameters.GetStructMemory(), Fallback);
+			return Fallback;
 		}
 
 		template<typename T> bool ReadParamAfterCall(int32 Index, T& Value)
 		{
-			using Property = typename TStringFunctionType<T>::Property;
-			const auto* Param = Inputs.IsValidIndex(Index) ? CastField<Property>(Inputs[Index]) : nullptr;
+			const auto* Param = Inputs.IsValidIndex(Index) ? FindTypedBoundProperty<T>(Inputs[Index]) : nullptr;
 			if (!Test.TestNotNull(TEXT("Match original reflected out argument type"), Param) ||
 				!Test.TestTrue(TEXT("Read actual reflected out argument"), bCalled && Param->HasAnyPropertyFlags(CPF_OutParm))) return false;
-			Value = Param->GetPropertyValue_InContainer(Parameters.GetStructMemory());
+			ReadBoundProperty(*Param, Parameters.GetStructMemory(), Value);
 			return true;
 		}
 

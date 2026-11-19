@@ -302,10 +302,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		FVector_.Method("FVector opAdd(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator+, (const FVector&) const));
 		FVector_.Method("bool opEquals(const FVector& Other) const", METHODPR_TRIVIAL(bool, FVector, operator==, (const FVector&) const));
+		FVector_.Method("FVector opMul(float64 Scale) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (double) const));
+		FVector_.Method("float64 Size() const", METHOD_TRIVIAL(FVector, Size));
+		FVector_.Method("float64 Distance(const FVector& Other) const", FUNC_TRIVIAL(FVector::Distance));
         FVector_.Method("uint GetHash() const",&HashNativeVectorForContainers);
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FVector");
 			Binds.BindGlobalVariableForTarget("const FVector ZeroVector", &FVector::ZeroVector);
-			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector); }
+			Binds.BindGlobalVariableForTarget("const FVector OneVector", &FVector::OneVector);
+			Binds.BindGlobalVariableForTarget("const FVector UpVector", &FVector::UpVector);
+			Binds.BindGlobalVariableForTarget("const FVector ForwardVector", &FVector::ForwardVector);
+		}
 		if (Binds.IsHostTarget())
 		{
 			// UE 5.8 returns an independent FVector value after modifying the receiver.
@@ -317,7 +323,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector opMul(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (const FVector&) const));
 		FVector_.Method("FVector opDiv(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (const FVector&) const));
 
-		FVector_.Method("FVector opMul(float64 Scale) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (double) const));
 		FVector_.Method("FVector opDiv(float64 Scale) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (double) const));
 
 		FVector_.Method("FVector opNeg() const", METHODPR_TRIVIAL(FVector, FVector, operator-, () const));
@@ -387,7 +392,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector ComponentClamp(const FVector& Min, const FVector& Max) const", METHOD_TRIVIAL(FVector, BoundToBox));
 
 		FVector_.Method("FVector GetAbs() const", METHOD_TRIVIAL(FVector, GetAbs));
-		FVector_.Method("float64 Size() const", METHOD_TRIVIAL(FVector, Size));
 		FVector_.Method("float64 SizeSquared() const", METHOD_TRIVIAL(FVector, SizeSquared));
 		FVector_.Method("float64 Size2D() const", METHOD_TRIVIAL(FVector, Size2D));
 		FVector_.Method("float64 SizeSquared2D() const", METHOD_TRIVIAL(FVector, SizeSquared2D));
@@ -456,7 +460,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("bool PointsAreSame(const FVector& P2) const", FUNC_TRIVIAL(FVector::PointsAreSame));
 		FVector_.Method("bool PointsAreNear(const FVector& P2, float64 Dist) const", FUNC_TRIVIAL(FVector::PointsAreNear));
 
-		FVector_.Method("float64 Distance(const FVector& Other) const", FUNC_TRIVIAL(FVector::Distance));
 		FVector_.Method("float64 DistSquared(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistSquared));
 		FVector_.Method("float64 Dist2D(const FVector& Other) const", FUNC_TRIVIAL(FVector::Dist2D));
 		FVector_.Method("float64 DistXY(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistXY));
@@ -468,10 +471,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 
 
-			Binds.BindGlobalVariableForTarget("const FVector UpVector", &FVector::UpVector);
 			Binds.BindGlobalVariableForTarget("const FVector DownVector", &FVector::DownVector);
 
-			Binds.BindGlobalVariableForTarget("const FVector ForwardVector", &FVector::ForwardVector);
 			Binds.BindGlobalVariableForTarget("const FVector BackwardVector", &FVector::BackwardVector);
 
 			Binds.BindGlobalVariableForTarget("const FVector RightVector", &FVector::RightVector);

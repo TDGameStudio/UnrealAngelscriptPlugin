@@ -1027,6 +1027,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			&& SameBodyType(LeftType, BodyTypeLookup(Context.GetTypeContext()->GetOptions().StringLiteralTypeName));
 		const TCHAR* Overload = Operator == asEBinaryOperator::Add ? TEXT("opAdd")
 			: Operator == asEBinaryOperator::AddAssign ? TEXT("opAddAssign")
+			: Operator == asEBinaryOperator::Multiply ? TEXT("opMul")
 			: bEquality && !Left->GetExpressionQualType().IsHandle() ? TEXT("opEquals")
 			: bStringOrdering ? TEXT("opCmp") : nullptr;
 		if (Overload)

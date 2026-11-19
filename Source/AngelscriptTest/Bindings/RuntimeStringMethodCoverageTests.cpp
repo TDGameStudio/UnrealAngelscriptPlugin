@@ -1,9 +1,9 @@
 #include "CQTest.h"
-#include "RuntimeStringFamilyTestInvokers.h"
+#include "RuntimeBoundValueTestInvokers.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
-using namespace AngelscriptStringFamilyTest;
+using namespace AngelscriptBoundValueTest;
 
 TEST_CLASS_WITH_FLAGS(StringMethodCoverage, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -11,7 +11,7 @@ TEST_CLASS_WITH_FLAGS(StringMethodCoverage, "Angelscript.UnitTest.Runtime",
 	template<typename T>
 	void ExpectGlobalReturn(asIScriptModule& Module, const TCHAR* Declaration, const T& Expected, const TCHAR* Message)
 	{
-		FNativeStringFamilyVmInvoker Invoker(*TestRunner, Module, Declaration);
+		FBoundValueVmInvoker Invoker(*TestRunner, Module, Declaration);
 		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("FString method global function should resolve and prepare")));
 		if (!Invoker.IsValid()) return;
 

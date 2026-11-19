@@ -1,9 +1,9 @@
 #include "CQTest.h"
-#include "RuntimeStringFamilyTestInvokers.h"
+#include "RuntimeBoundValueTestInvokers.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
-using namespace AngelscriptStringFamilyTest;
+using namespace AngelscriptBoundValueTest;
 
 TEST_CLASS_WITH_FLAGS(StringExpressionCoverage, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -11,7 +11,7 @@ TEST_CLASS_WITH_FLAGS(StringExpressionCoverage, "Angelscript.UnitTest.Runtime",
 	template<typename T>
 	void ExpectGlobalReturn(asIScriptModule& Module, const TCHAR* Declaration, const T& Expected, const TCHAR* Message)
 	{
-		FNativeStringFamilyVmInvoker Invoker(*TestRunner, Module, Declaration);
+		FBoundValueVmInvoker Invoker(*TestRunner, Module, Declaration);
 		ASSERT_THAT(IsTrue(Invoker.IsValid()));
 		if (!Invoker.IsValid()) return;
 		T Actual{};
@@ -572,7 +572,7 @@ TEST_CLASS_WITH_FLAGS(StringExpressionCoverage, "Angelscript.UnitTest.Runtime",
 		asIScriptModule* Module = bCompiled ? Runtime.CompiledOwner->GetScriptEngine()->GetModule("ASCovFStringExpr_GlobalMutableUnsupported") : nullptr;
 		ASSERT_THAT(IsNotNull(Module, TEXT("The current Runtime publishes the original mutable global")));
 		if (!Module) return;
-		FNativeStringFamilyVmInvoker Read(*TestRunner, *Module, TEXT("FString ReadMutable()"));
+		FBoundValueVmInvoker Read(*TestRunner, *Module, TEXT("FString ReadMutable()"));
 		FString Actual;
 		ASSERT_THAT(IsTrue(Read.ExecuteAndExtractStruct(Actual)));
 		ASSERT_THAT(AreEqual(FString(TEXT("Mutable")), Actual));
