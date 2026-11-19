@@ -18,6 +18,8 @@ namespace AngelscriptBoundValueTest
 	template<> struct TBoundValueType<FName> { using Property = FNameProperty; static constexpr auto Name = TEXT("FName"); };
 	template<> struct TBoundValueType<FText> { using Property = FTextProperty; static constexpr auto Name = TEXT("FText"); };
 	template<> struct TBoundValueType<FVector> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector"); };
+	template<> struct TBoundValueType<FRotator> { using Property = FStructProperty; static constexpr auto Name = TEXT("FRotator"); };
+	template<typename T> struct TBoundValueType<TArray<T>> { using Property = FArrayProperty; };
 	template<> struct TBoundValueType<FVector2D> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector2D"); };
 	template<> struct TBoundValueType<double> { using Property = FDoubleProperty; static constexpr auto Name = TEXT("float64"); };
 
@@ -215,13 +217,16 @@ namespace AngelscriptBoundValueTest
 		const auto* Typed = CastField<Property>(Field);
 		if constexpr (std::is_same_v<Property, FStructProperty>)
 			return Typed && Typed->Struct == TBaseStructure<T>::Get() ? Typed : nullptr;
+		else if constexpr (std::is_same_v<Property, FArrayProperty>)
+			return Typed && FindTypedBoundProperty<typename T::ElementType>(Typed->Inner) ? Typed : nullptr;
 		else
 			return Typed;
 	}
 
 	template<typename T> void ReadBoundProperty(const typename TBoundValueType<T>::Property& Field, const void* Memory, T& Value)
 	{
-		if constexpr (std::is_same_v<typename TBoundValueType<T>::Property, FStructProperty>)
+		using Property = typename TBoundValueType<T>::Property;
+		if constexpr (std::is_same_v<Property, FStructProperty> || std::is_same_v<Property, FArrayProperty>)
 			Field.CopyCompleteValue(&Value, Field.template ContainerPtrToValuePtr<void>(Memory));
 		else
 			Value = Field.GetPropertyValue_InContainer(Memory);
@@ -247,7 +252,7 @@ namespace AngelscriptBoundValueTest
 			const auto* Param = Inputs.IsValidIndex(NextArg) ? FindTypedBoundProperty<T>(Inputs[NextArg]) : nullptr;
 			bArgumentsValid = Test.TestNotNull(TEXT("Match original reflected argument type"), Param);
 			if (!bArgumentsValid) return;
-			if constexpr (std::is_same_v<Property, FStructProperty>)
+			if constexpr (std::is_same_v<Property, FStructProperty> || std::is_same_v<Property, FArrayProperty>)
 				Param->CopyCompleteValue(Param->template ContainerPtrToValuePtr<void>(Parameters.GetStructMemory()), &Value);
 			else
 				Param->SetPropertyValue_InContainer(Parameters.GetStructMemory(), Value);

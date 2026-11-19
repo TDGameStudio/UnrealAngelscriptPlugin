@@ -174,20 +174,21 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		FRotator_.Method("FRotator& opAssign(const FRotator& Other)", METHODPR_TRIVIAL(FRotator&, FRotator, operator=, (const FRotator&)));
 		{ FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
 			Binds.BindGlobalVariableForTarget("const FRotator ZeroRotator", &FRotator::ZeroRotator); }
-		if (Binds.IsHostTarget()) return;
 		FRotator_.Method("FRotator opAdd(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator+));
 		FRotator_.Method("FRotator opAddAssign(const FRotator& R)", METHOD_TRIVIAL(FRotator, operator+=));
+		FRotator_.Method("FRotator opMul(float64 Scale) const", METHODPR_TRIVIAL(FRotator, FRotator, operator*, (double) const));
+		FRotator_.Method("bool Equals(const FRotator& R, float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FRotator, Equals));
+		FRotator_.Method("FRotator GetInverse() const", METHOD_TRIVIAL(FRotator, GetInverse));
+		FRotator_.Method("FRotator GetNormalized() const", METHOD_TRIVIAL(FRotator, GetNormalized));
+		FRotator_.Method("FVector Vector() const", METHOD_TRIVIAL(FRotator, Vector));
+		if (Binds.IsHostTarget()) return;
 		FRotator_.Method("FRotator opSub(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator-));
 		FRotator_.Method("FRotator opSubAssign(const FRotator& R)", METHOD_TRIVIAL(FRotator, operator-=));
-		FRotator_.Method("FRotator opMul(float64 Scale) const", METHODPR_TRIVIAL(FRotator, FRotator, operator*, (double) const));
 		FRotator_.Method("FRotator opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FRotator, FRotator, operator*=, (double)));
 		FRotator_.Method("bool opEquals(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator==));
 		FRotator_.Method("bool IsNearlyZero(float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FRotator, IsNearlyZero));
 		FRotator_.Method("bool IsZero() const", METHOD_TRIVIAL(FRotator, IsZero));
-		FRotator_.Method("bool Equals(const FRotator& R, float64 Tolerance=KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FRotator, Equals));
-		FRotator_.Method("FRotator GetInverse() const", METHOD_TRIVIAL(FRotator, GetInverse));
 		FRotator_.Method("FRotator Clamp() const", METHOD_TRIVIAL(FRotator, Clamp));
-		FRotator_.Method("FRotator GetNormalized() const", METHOD_TRIVIAL(FRotator, GetNormalized));
 		FRotator_.Method("FRotator GetDenormalized() const", METHOD_TRIVIAL(FRotator, GetDenormalized));
 		FRotator_.Method("void GetWindingAndRemainder(FRotator& Winding, FRotator& Remainder) const", METHOD_TRIVIAL(FRotator, GetWindingAndRemainder));
 		FRotator_.Method("float64 GetManhattanDistance(const FRotator& Rotator) const", METHOD_TRIVIAL(FRotator, GetManhattanDistance));
@@ -211,7 +212,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromZY(const FVector& ZAxis, const FVector& YAxis)", FUNCPR_TRIVIAL(FRotator, UKismetMathLibrary::MakeRotFromZY, (const FVector&, const FVector&))).NoDiscard();
 		}
 
-		FRotator_.Method("FVector Vector() const", METHOD_TRIVIAL(FRotator, Vector));
 		FRotator_.Method("FQuat Quaternion() const", METHOD_TRIVIAL(FRotator, Quaternion));
 		FRotator_.Method("FVector Euler() const", METHOD_TRIVIAL(FRotator, Euler));
 		FRotator_.Method("FVector GetForwardVector() const", METHOD_TRIVIAL(FRotator, Vector));
