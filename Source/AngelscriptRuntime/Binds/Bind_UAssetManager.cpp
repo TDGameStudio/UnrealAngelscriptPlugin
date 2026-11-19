@@ -69,12 +69,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager_ToStringContributions(
 		FToStringHelper::Register(Binds, TEXT("FPrimaryAssetId"), &FAngelscriptUAssetManagerBinds::AppendPrimaryAssetIdToString);
 	});
 
-AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
-	TEXT("UAssetManager.Functions"),
-	EAngelscriptBindPhase::ExplicitBindings,
-	[](FAngelscriptBinds& Binds)
+namespace
+{
+	void BindPrimaryAssetValues(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FPrimaryAssetType_ = Binds.ExistingClassForTarget("FPrimaryAssetType");
 		FPrimaryAssetType_.Constructor("void f(FName InName)", &FAngelscriptUAssetManagerBinds::ConstructPrimaryAssetType, "FPrimaryAssetType", true);
 		FPrimaryAssetType_.Method("FName GetName() const", METHOD_TRIVIAL(FPrimaryAssetType, GetName));
@@ -86,11 +84,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
 		FPrimaryAssetId_.Constructor("void f(const FPrimaryAssetType& InType, FName InName)", &FAngelscriptUAssetManagerBinds::ConstructPrimaryAssetIdFromTypeAndName, "FPrimaryAssetId", true);
 		FPrimaryAssetId_.Method("bool IsValid() const", METHOD_TRIVIAL(FPrimaryAssetId, IsValid));
 		FPrimaryAssetId_.Method("bool opEquals(const FPrimaryAssetId& Other) const", METHODPR_TRIVIAL(bool, FPrimaryAssetId, operator==, (const FPrimaryAssetId&) const));
-		{
-			FAngelscriptBinds::FNamespace Namespace(Binds, "FPrimaryAssetId");
-			Binds.BindGlobalFunctionForTarget("FPrimaryAssetId ParseTypeAndName(const FString& TypeAndName)", &FAngelscriptUAssetManagerBinds::ParsePrimaryAssetId);
-		}
+		FAngelscriptBinds::FNamespace Namespace(Binds, "FPrimaryAssetId");
+		Binds.BindGlobalFunctionForTarget("FPrimaryAssetId ParseTypeAndName(const FString& TypeAndName)", &FAngelscriptUAssetManagerBinds::ParsePrimaryAssetId);
+	}
+}
 
+AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager_HostPrimaryAssetValues(
+	TEXT("UAssetManager.HostPrimaryAssetValues"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (Binds.IsHostTarget()) BindPrimaryAssetValues(Binds);
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
+	TEXT("UAssetManager.Functions"),
+	EAngelscriptBindPhase::ExplicitBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (Binds.IsHostTarget()) return;
+		BindPrimaryAssetValues(Binds);
 		auto UAssetManager_ = Binds.ExistingClassForTarget("UAssetManager");
 		UAssetManager_.Method("FPrimaryAssetId GetPrimaryAssetIdForPath(const FSoftObjectPath& ObjectPath) const", METHODPR_TRIVIAL(FPrimaryAssetId, UAssetManager, GetPrimaryAssetIdForPath, (const FSoftObjectPath&) const));
 		UAssetManager_.Method("FSoftObjectPath GetPrimaryAssetPath(const FPrimaryAssetId& PrimaryAssetId) const", METHOD_TRIVIAL(UAssetManager, GetPrimaryAssetPath));

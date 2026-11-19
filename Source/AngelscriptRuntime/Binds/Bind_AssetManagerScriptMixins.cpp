@@ -46,3 +46,25 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins(
 			"GetPrimaryAssetObject",
 			{ERASE_FUNCTION_PTR(UAssetManagerMixinLibrary::GetPrimaryAssetObject, (UAssetManager*, const FPrimaryAssetId&), ERASE_ARGUMENT_PACK(UObject*))});
 	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins_Host(
+	TEXT("AssetManagerScriptMixins.HostQueries"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+
+		auto AssetManager = Binds.ExistingClassForTarget("UAssetManager");
+		AssetManager.Method("bool GetPrimaryAssetData(const FPrimaryAssetId& PrimaryAssetId, FAssetData&out AssetData)",
+			&UAssetManagerMixinLibrary::GetPrimaryAssetData);
+		AssetManager.Method("bool GetPrimaryAssetDataList(FPrimaryAssetType PrimaryAssetType, TArray<FAssetData>&out AssetDataList)",
+			&UAssetManagerMixinLibrary::GetPrimaryAssetDataList);
+		AssetManager.Method("UObject GetPrimaryAssetObject(const FPrimaryAssetId& PrimaryAssetId)",
+			&UAssetManagerMixinLibrary::GetPrimaryAssetObject);
+		AssetManager.Method("FPrimaryAssetId GetPrimaryAssetIdForObject(UObject Object)",
+			&UAssetManagerMixinLibrary::GetPrimaryAssetIdForObject);
+		AssetManager.Method("bool GetPrimaryAssetIdList(FPrimaryAssetType PrimaryAssetType, TArray<FPrimaryAssetId>&out PrimaryAssetIdList)",
+			&UAssetManagerMixinLibrary::GetPrimaryAssetIdList);
+		AssetManager.Method("void CallOrRegister_OnCompletedInitialScan(UObject Object, const FName& FunctionName)",
+			&UAssetManagerMixinLibrary::CallOrRegister_OnCompletedInitialScan);
+	});
