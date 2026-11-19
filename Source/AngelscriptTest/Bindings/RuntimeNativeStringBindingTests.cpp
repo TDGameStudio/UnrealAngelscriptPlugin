@@ -1,0 +1,315 @@
+#include "RuntimePreprocessorTestUtils.h"
+
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace
+{
+	using namespace AngelscriptPreprocessorTestUtils;
+
+	class FNativeStringProbe
+	{
+	public:
+		FNativeStringProbe(FAutomationTestBase& InTest, const TCHAR* ModuleName, const FString& Source)
+			: Test(InTest), Runtime(InTest)
+		{
+			FCompileObservation Observation;
+			if (!Runtime.Compile(FName(ModuleName), FString(ModuleName) + TEXT(".as"), Source, Observation)) return;
+			SDK = Runtime.CompiledOwner->GetScriptEngine();
+			Engine = FAngelscriptEngine::TryGetByScriptEngine(SDK);
+			Module = SDK->GetModule(TCHAR_TO_UTF8(ModuleName));
+		}
+
+		bool IsReady() const { return Module && Engine; }
+
+		bool ExpectInt(const char* Entry, const TCHAR* Label, int32 Expected)
+		{
+			return Invoke(Entry, asEXECUTION_FINISHED, nullptr, [&](asIScriptContext& Context, int32 ReturnType)
+			{
+				if (!Test.TestEqual(TEXT("String probe return type"), ReturnType, int32(asTYPEID_INT32))) return false;
+				const int32 Actual = int32(Context.GetReturnDWord());
+				Test.AddInfo(FString::Printf(TEXT("NativeStringProbe %s Actual=%d Expected=%d"), UTF8_TO_TCHAR(Entry), Actual, Expected));
+				return Test.TestEqual(Label, Actual, Expected);
+			});
+		}
+
+		bool ExpectIndexException(const char* Entry, const TCHAR* Message)
+		{
+			return Invoke(Entry, asEXECUTION_EXCEPTION, nullptr, [&](asIScriptContext& Context, int32 ReturnType)
+			{
+				if (!Test.TestEqual(TEXT("Index exception probe returns void"), ReturnType, int32(asTYPEID_VOID))) return false;
+				const char* Exception = Context.GetExceptionString();
+				return Test.TestTrue(TEXT("FString opIndex out-of-bounds should keep the binding guard"),
+					Exception && FString(UTF8_TO_TCHAR(Exception)).Contains(Message, ESearchCase::CaseSensitive));
+			});
+		}
+
+		bool ExpectString(const char* Entry, const TCHAR* Label, const TCHAR* Expected, FString* Input = nullptr)
+		{
+			return Invoke(Entry, asEXECUTION_FINISHED, Input, [&](asIScriptContext& Context, int32 ReturnType)
+			{
+				const auto* Type = SDK->GetTypeInfoById(ReturnType);
+				if (!Test.TestTrue(TEXT("FString return values should cross the AS/C++ boundary"),
+					Type && FCStringAnsi::Strcmp(Type->GetName(), "FString") == 0)) return false;
+				const auto* Result = static_cast<const FString*>(Context.GetReturnObject());
+				return Test.TestNotNull(TEXT("FString return should be readable"), Result)
+					&& Test.TestEqual(Label, *Result, FString(Expected));
+			});
+		}
+
+	private:
+		bool Invoke(const char* Entry, int32 ExpectedState, FString* Input,
+			TFunctionRef<bool(asIScriptContext&, int32)> Check)
+		{
+			if (!IsReady()) return false;
+			auto* Function = Module->GetFunctionByName(Entry);
+			if (!Test.TestNotNull(TEXT("Original string probe is published"), Function)
+				|| !Test.TestEqual(TEXT("String probe parameter count"), Function->GetParamCount(), Input ? asUINT(1) : asUINT(0)))
+			{
+				return false;
+			}
+
+			FAngelscriptEngineScope Scope(*Engine);
+			asIScriptContext* Context = SDK->CreateContext();
+			if (!Test.TestNotNull(TEXT("String probe VM context"), Context)) return false;
+			ON_SCOPE_EXIT { Context->Release(); };
+			if (!Test.TestEqual(TEXT("Prepare original string probe"), Context->Prepare(Function), int32(asSUCCESS))) return false;
+			if (Input && !Test.TestEqual(TEXT("Set FString const-ref argument"),
+				Context->SetArgAddress(0, Input), int32(asSUCCESS))) return false;
+			return Test.TestEqual(TEXT("FString call should execute"), Context->Execute(), ExpectedState)
+				&& Check(*Context, Function->GetReturnTypeId());
+		}
+
+		FAutomationTestBase& Test;
+		FRuntimeLiteralFixture Runtime;
+		asIScriptEngine* SDK = nullptr;
+		FAngelscriptEngine* Engine = nullptr;
+		asIScriptModule* Module = nullptr;
+	};
+}
+
+TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+{
+	TEST_METHOD(FStringConstruction)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyConstructionContract()
+			{
+				FString Empty;
+				FString Literal = "Hello";
+				FString Copy = Literal;
+				Copy.Append("!");
+				return Empty.IsEmpty() && Literal == "Hello" && Copy == "Hello!" ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_ConstructionContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyConstructionContract",
+			TEXT("FString should construct from default, literal, and copy paths"), 1)));
+	}
+
+	TEST_METHOD(FStringOperators)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyOperatorContract()
+			{
+				FString Value = "AB";
+				Value += "C";
+				return Value == "ABC" && Value.opCmp("ABD") < 0 && Value[1] == 0x42 ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_OperatorContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyOperatorContract",
+			TEXT("FString equality, compare, concat-assign, and index operators should dispatch"), 1)));
+	}
+
+	TEST_METHOD(FStringOperatorIndexError)
+	{
+		const FString Source = TEXT(R"AS(
+			void TriggerIndexOutOfBounds()
+			{
+				FString Value = "AB";
+				int16 Character = Value[10];
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_IndexContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectIndexException("TriggerIndexOutOfBounds",
+			TEXT("String index out of bounds"))));
+	}
+
+	TEST_METHOD(FStringTypeConcat)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyTypeConcatContract()
+			{
+				FString Value = "Count=" + 42 + " Name=" + FName("BoundName") + " Flag=" + true;
+				FString Mutable = "Index=";
+				Mutable += 7;
+				Mutable
+					.Append(" Flag=")
+					.Append(true);
+
+				FString ConvertedName(FName("ConvertedName"));
+				FString DirectName = FName("DirectName").ToString();
+				return Value.Contains("Count=42")
+					&& Value.Contains("BoundName")
+					&& Value.Contains("True")
+					&& Mutable == "Index=7 Flag=True"
+					&& ConvertedName == "ConvertedName"
+					&& DirectName == "DirectName" ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_TypeConcatContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyTypeConcatContract",
+			TEXT("FString mixed-type operators, append, implicit construction, and ToString should dispatch through FToStringHelper paths"), 1)));
+	}
+
+	TEST_METHOD(FStringStaticConstruction)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyStaticFunctionContract()
+			{
+				TArray<FString> Parts;
+				Parts.Add("A");
+				Parts.Add("B");
+				FString Joined = FString::Join(Parts, ",");
+				FString Formatted = FString::Format("{0}:{1}", "Value", 7);
+				FString Applied = FString::ApplyFormat(255, "x");
+				FString FromInt = FString::FromInt(42);
+				return Joined == "A,B"
+					&& Formatted == "Value:7"
+					&& Applied.ToLower().Contains("ff")
+					&& FromInt == "42" ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_StaticContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyStaticFunctionContract",
+			TEXT("FString namespace/static helpers should resolve and dispatch"), 1)));
+	}
+
+	TEST_METHOD(FStringManipulationAndParsing)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyManipulationAndParsingContract()
+			{
+				FString Clean = "\t  Alpha-Beta  "
+					.ConvertTabsToSpaces(2)
+					.TrimStartAndEnd()
+					.Replace("Beta", "Gamma", ESearchCase::CaseSensitive);
+
+				TArray<FString> Parts;
+				const int Count = Clean.ParseIntoArray(Parts, "-", true);
+
+				bool bQuotesRemoved = false;
+				const FString Unquoted = "\"Quoted\"".TrimQuotes(bQuotesRemoved);
+
+				return Clean == "Alpha-Gamma"
+					&& Count == 2
+					&& Parts[0] == "Alpha"
+					&& Parts[1] == "Gamma"
+					&& bQuotesRemoved
+					&& Unquoted == "Quoted" ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_ManipulationAndParsingContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyManipulationAndParsingContract",
+			TEXT("FString manipulation and parsing callables should dispatch"), 1)));
+	}
+
+	TEST_METHOD(ReturnFString)
+	{
+		const FString Source = TEXT(R"AS(
+			FString MakeReturnedString()
+			{
+				return FString::Format("{0}-{1}", "Return", 7);
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_ReturnContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectString("MakeReturnedString",
+			TEXT("Returned FString content"), TEXT("Return-7"))));
+	}
+
+	TEST_METHOD(PassFString)
+	{
+		const FString Source = TEXT(R"AS(
+			FString EchoWithSuffix(const FString& in Value)
+			{
+				return Value + "_AS";
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFString_PassContract"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		FString Input = TEXT("Native");
+		ASSERT_THAT(IsTrue(Probe.ExpectString("EchoWithSuffix",
+			TEXT("FString const-ref input should reach script and return"), TEXT("Native_AS"), &Input)));
+	}
+
+	TEST_METHOD(FNameConstruction)
+	{
+		const FString Source = TEXT(R"AS(
+			int FName_ConstructAndIsNone()
+			{
+				FName N = n"TestName";
+				return N.IsNone() ? 0 : 1;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFName_Ctor"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("FName_ConstructAndIsNone",
+			TEXT("Constructed FName is not None"), 1)));
+	}
+
+	TEST_METHOD(FNameNone)
+	{
+		const FString Source = TEXT(R"AS(
+			int FName_NoneIsNone()
+			{
+				FName N;
+				return N.IsNone() ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFName_None"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("FName_NoneIsNone",
+			TEXT("Default FName is None"), 1)));
+	}
+
+	TEST_METHOD(FNameEquality)
+	{
+		const FString Source = TEXT(R"AS(
+			int FName_EqualityCheck()
+			{
+				FName A = n"Hello";
+				FName B = n"Hello";
+				return (A == B) ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFName_Equal"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("FName_EqualityCheck",
+			TEXT("Same FName values are equal"), 1)));
+	}
+
+	TEST_METHOD(FNameToString)
+	{
+		const FString Source = TEXT(R"AS(
+			int FName_ToStringLen()
+			{
+				FName N = n"TestName";
+				FString S = N.ToString();
+				return S.Len();
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASFName_ToString"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Original string script should compile and publish")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("FName_ToStringLen",
+			TEXT("FName ToString length is 8"), 8)));
+	}
+
+};
+#endif

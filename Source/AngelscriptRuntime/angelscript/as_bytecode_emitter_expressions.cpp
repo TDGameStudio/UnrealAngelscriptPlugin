@@ -89,10 +89,15 @@ namespace
 		{
 			return asBC_MAXBYTECODE;
 		}
-		if (From == asEPrimitiveType::Int8 && To == asEPrimitiveType::Int32) return asBC_sbTOi;
-		if (From == asEPrimitiveType::Int16 && To == asEPrimitiveType::Int32) return asBC_swTOi;
-		if (From == asEPrimitiveType::UInt8 && To == asEPrimitiveType::Int32) return asBC_ubTOi;
-		if (From == asEPrimitiveType::UInt16 && To == asEPrimitiveType::Int32) return asBC_uwTOi;
+		if (To == asEPrimitiveType::Int32 || To == asEPrimitiveType::UInt32)
+		{
+			// Extension follows the source signedness. The destination interprets
+			// the same widened bit pattern as either int or uint.
+			if (From == asEPrimitiveType::Int8) return asBC_sbTOi;
+			if (From == asEPrimitiveType::Int16) return asBC_swTOi;
+			if (From == asEPrimitiveType::UInt8) return asBC_ubTOi;
+			if (From == asEPrimitiveType::UInt16) return asBC_uwTOi;
+		}
 		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int8 || To == asEPrimitiveType::UInt8)) return asBC_iTOb;
 		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int16 || To == asEPrimitiveType::UInt16)) return asBC_iTOw;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Int64) return asBC_iTOi64;

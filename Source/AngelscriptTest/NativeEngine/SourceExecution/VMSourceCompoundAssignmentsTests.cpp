@@ -58,6 +58,20 @@ public:
 	{
 		CheckInt(TEXT("int Run() { int8 Small = 126; Small += 3; uint8 Byte = 250; Byte += 10; return int(Small) * 100 + int(Byte); }"), -12696);
 	}
+	TEST_METHOD(NarrowIntegersCompareWithUnsignedLiterals)
+	{
+		CheckInt(TEXT(R"AS(
+			int Run()
+			{
+				int8 SignedByte = -1;
+				int16 SignedWord = -2;
+				uint8 Byte = 255;
+				uint16 Word = 65535;
+				return SignedByte == 0xffffffff && SignedWord == 0xfffffffe
+					&& Byte == 0xff && Word == 0xffff ? 1 : 0;
+			}
+		)AS"), 1);
+	}
 	TEST_METHOD(PrefixAndPostfixUpdatesKeepDistinctResults)
 	{
 		CheckInt(TEXT("int Run() { int Value = 7; int Old = Value++; int New = ++Value; int Down = Value--; int Last = --Value; return Value * 10000 + Old * 1000 + New * 100 + Down * 10 + Last; }"), 77997);

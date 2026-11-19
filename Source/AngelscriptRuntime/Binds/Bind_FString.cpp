@@ -253,7 +253,8 @@ FORCEINLINE static bool AddPrimitiveFormatOrderedArgument(FStringFormatOrderedAr
 	return true;
 }
 
-static bool AddFormatOrderedArgument(FStringFormatOrderedArguments& OutFormatOrderedArguments, const void* Ptr, int TypeId)
+static bool AddFormatOrderedArgument(asCScriptEngine& Engine, FStringFormatOrderedArguments& OutFormatOrderedArguments,
+	const void* Ptr, int TypeId)
 {
 	// primitive types
 	switch (TypeId & asTYPEID_MASK_SEQNBR)
@@ -271,7 +272,7 @@ static bool AddFormatOrderedArgument(FStringFormatOrderedArguments& OutFormatOrd
 	}
 
 	// custom types
-	asITypeInfo* TypeInfo = FAngelscriptEngine::Get().Engine->GetTypeInfoById(TypeId);
+	asITypeInfo* TypeInfo = Engine.GetTypeInfoById(TypeId);
 	if (ensure(TypeInfo != nullptr))
 	{
 		// enum
@@ -283,7 +284,7 @@ static bool AddFormatOrderedArgument(FStringFormatOrderedArguments& OutFormatOrd
 		}
 
 		// fstring
-		if (TGetStaticTypeInfo<FString>::IsForEngine(FAngelscriptEngine::Get().GetScriptEngine(), TypeInfo))
+		if (TypeInfo == Engine.FindType("", "FString") || TGetStaticTypeInfo<FString>::IsForEngine(&Engine, TypeInfo))
 		{
 			const FString& Value = *reinterpret_cast<const FString*>(Ptr);
 			OutFormatOrderedArguments.Emplace(FStringFormatArg(Value));
@@ -301,13 +302,14 @@ static bool AddFormatOrderedArgument(FStringFormatOrderedArguments& OutFormatOrd
 
 void FAngelscriptFStringBinds::Format(asIScriptGeneric* Generic)
 {
+	auto& Engine = *static_cast<asCScriptEngine*>(Generic->GetEngine());
 	const FString& Format = *reinterpret_cast<FString*>(Generic->GetArgAddress(0));
 
 	bool bSuccess = true;
 	FStringFormatOrderedArguments FormatOrderedArguments;
 	for (int i = 1; bSuccess && i < Generic->GetArgCount(); ++i)
 	{
-		bSuccess &= AddFormatOrderedArgument(FormatOrderedArguments, Generic->GetArgAddress(i), Generic->GetArgTypeId(i));
+		bSuccess &= AddFormatOrderedArgument(Engine, FormatOrderedArguments, Generic->GetArgAddress(i), Generic->GetArgTypeId(i));
 	}
 
 	const FString OutString = bSuccess ? FString::Format(*Format, FormatOrderedArguments) : FString();
@@ -407,6 +409,11 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	FString_.Method("FString ToUpper() const", &FAngelscriptFStringBinds::ToUpper);
 	FString_.Method("FString ToLower() const", &FAngelscriptFStringBinds::ToLower);
 	FString_.Method("uint GetHash() const", &FAngelscriptFStringBinds::GetHash);
+	FString_.Method("FString ConvertTabsToSpaces(int32 InSpacesPerTab) const", &FAngelscriptFStringBinds::ConvertTabsToSpaces);
+	FString_.Method("FString Replace(const FString& From, const FString& To, ESearchCase SearchCase = ESearchCase::IgnoreCase) const",
+		&FAngelscriptFStringBinds::Replace);
+	FString_.Method("FString TrimQuotes(bool& OutQuotesRemoved) const", &FAngelscriptFStringBinds::TrimQuotes);
+	FString_.Method("FString TrimStartAndEnd() const", &FAngelscriptFStringBinds::TrimStartAndEnd);
 	if (Binds.IsHostTarget())
 	{
 		FString_.Method(
@@ -418,7 +425,7 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	FString_.Method("bool IsNumeric() const", METHOD_TRIVIAL(FString, IsNumeric));
 	FString_.Method("FString Reverse() const", METHOD_TRIVIAL(FString, Reverse));
 
-	FString_.Method("FString ConvertTabsToSpaces(int32 InSpacesPerTab) const", &FAngelscriptFStringBinds::ConvertTabsToSpaces);
+
 
 	// Substring handling
 	FString_.Method("bool RemoveFromStart(const FString& Prefix, ESearchCase SearchCase = ESearchCase::IgnoreCase)", METHODPR_TRIVIAL(bool, FString, RemoveFromStart, (const FString&,ESearchCase::Type)));
@@ -434,8 +441,6 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 		"ESearchCase SearchCase = ESearchCase::IgnoreCase, ESearchDir SearchDir = ESearchDir::FromStart) const",
 		&FAngelscriptFStringBinds::Split);
 
-	FString_.Method("FString Replace(const FString& From, const FString& To, ESearchCase SearchCase = ESearchCase::IgnoreCase) const",
-		&FAngelscriptFStringBinds::Replace);
 
 	FString_.Method("int ReplaceInline(const FString& SearchText, const FString& ReplacementText, ESearchCase SearchCase = ESearchCase::IgnoreCase)",
 		&FAngelscriptFStringBinds::ReplaceInline);
@@ -473,8 +478,7 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	// Whitespace handling
 	FString_.Method("FString LeftPad(int Count) const", METHOD_TRIVIAL(FString, LeftPad));
 	FString_.Method("FString RightPad(int Count) const", METHOD_TRIVIAL(FString, RightPad));
-	FString_.Method("FString TrimQuotes(bool& OutQuotesRemoved) const", &FAngelscriptFStringBinds::TrimQuotes);
-	FString_.Method("FString TrimStartAndEnd() const", &FAngelscriptFStringBinds::TrimStartAndEnd);
+
 	FString_.Method("FString TrimStart() const", &FAngelscriptFStringBinds::TrimStart);
 	FString_.Method("FString TrimEnd() const", &FAngelscriptFStringBinds::TrimEnd);
 	FString_.Method("FString TrimChar(int16 CharacterToTrim) const", &FAngelscriptFStringBinds::TrimChar);
@@ -1371,6 +1375,78 @@ static void BindPrimitiveStringConversion(FAngelscriptBinds& Binds, const TCHAR*
 	String.Method(FString::Printf(TEXT("FString& Append(const %s& Value) accept_temporary_this"), TypeName), &AppendPrimitiveString<T>);
 }
 
+static void BindFStringStaticFunctions(FAngelscriptBinds& Binds)
+{
+	FAngelscriptBinds::FNamespace Namespace(Binds, "FString");
+
+	Binds.BindGlobalFunctionForTarget(
+		"FString Join(const TArray<FString>& StringArray, const FString& Separator) no_discard",
+		&FAngelscriptFStringBinds::Join);
+	Binds.BindGlobalFunctionForTarget("FString FromInt(int32 Num) no_discard", &FAngelscriptFStringBinds::FromInt);
+	Binds.BindGlobalFunctionForTarget(
+		"FString SanitizeFloat(float64 InFloat, int32 InMinFractionalDigits = 1) no_discard",
+		&FAngelscriptFStringBinds::SanitizeFloat);
+	Binds.BindGlobalFunctionForTarget(
+		"FString FormatAsNumber(int32 InNumber) no_discard",
+		&FAngelscriptFStringBinds::FormatAsNumber);
+	Binds.BindGlobalFunctionForTarget("FString Chr(int16 Ch) no_discard", &FAngelscriptFStringBinds::Chr);
+	Binds.BindGlobalFunctionForTarget(
+		"FString ChrN(int32 NumCharacters, int16 Char) no_discard",
+		&FAngelscriptFStringBinds::ChrN);
+
+	if (!Binds.IsRecording())
+	{
+		Binds.BindGlobalGenericFunctionForTarget(
+			"FString Format(const FString& Format, const ?& Arg0) no_discard",
+			&FAngelscriptFStringBinds::Format);
+		Binds.BindGlobalGenericFunctionForTarget(
+			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1) no_discard",
+			&FAngelscriptFStringBinds::Format);
+		Binds.BindGlobalGenericFunctionForTarget(
+			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard",
+			&FAngelscriptFStringBinds::Format);
+		Binds.BindGlobalGenericFunctionForTarget(
+			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3) no_discard",
+			&FAngelscriptFStringBinds::Format);
+		Binds.BindGlobalGenericFunctionForTarget(
+			"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3, const ?& Arg4) no_discard",
+			&FAngelscriptFStringBinds::Format);
+	}
+
+	// Format specifiers
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt32);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt32);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt64);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt64);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int16 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt16);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint16 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt16);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int8 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt8);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint8 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt8);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(bool Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatBool);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatFloat);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatDouble);
+	Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const FString& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatString);
+	if (!Binds.IsRecording())
+		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const ?& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatValue);
+}
+
+static void BindFStringArrayParsing(FAngelscriptBinds& Binds)
+{
+	auto FString_ = Binds.ExistingClassForTarget("FString");
+	FString_.Method(
+		"int ParseIntoArray(TArray<FString>& OutArray, const FString& Delimiter, bool bCullEmpty = true) const",
+		&FAngelscriptFStringBinds::ParseIntoArray);
+	FString_.Method(
+		"int ParseIntoArray(TArray<FString>& OutArray, const TArray<FString>& Delimiters, bool bCullEmpty = true) const",
+		&FAngelscriptFStringBinds::ParseIntoArrayMulti);
+	FString_.Method(
+		"int ParseIntoArrayLines(TArray<FString>& OutArray, bool bCullEmpty = true) const",
+		&FAngelscriptFStringBinds::ParseIntoArrayLines);
+	FString_.Method(
+		"int ParseIntoArrayWS(TArray<FString>& OutArray, bool bCullEmpty = true) const",
+		&FAngelscriptFStringBinds::ParseIntoArrayWhitespace);
+}
+
 static void BindFStringConversion(FAngelscriptBinds& Binds)
 {
 	if (Binds.IsHostTarget())
@@ -1465,60 +1541,9 @@ static void BindFStringConversion(FAngelscriptBinds& Binds)
 		}
 	}
 
-	// Static conversion
-	{
-		FAngelscriptBinds::FNamespace Namespace(Binds, "FString");
 
-		Binds.BindGlobalFunctionForTarget(
-			"FString Join(const TArray<FString>& StringArray, const FString& Separator) no_discard",
-			&FAngelscriptFStringBinds::Join);
-		Binds.BindGlobalFunctionForTarget("FString FromInt(int32 Num) no_discard", &FAngelscriptFStringBinds::FromInt);
-		Binds.BindGlobalFunctionForTarget(
-			"FString SanitizeFloat(float64 InFloat, int32 InMinFractionalDigits = 1) no_discard",
-			&FAngelscriptFStringBinds::SanitizeFloat);
-		Binds.BindGlobalFunctionForTarget(
-			"FString FormatAsNumber(int32 InNumber) no_discard",
-			&FAngelscriptFStringBinds::FormatAsNumber);
-		Binds.BindGlobalFunctionForTarget("FString Chr(int16 Ch) no_discard", &FAngelscriptFStringBinds::Chr);
-		Binds.BindGlobalFunctionForTarget(
-			"FString ChrN(int32 NumCharacters, int16 Char) no_discard",
-			&FAngelscriptFStringBinds::ChrN);
 
-		if (!Binds.IsRecording())
-		{
-			Binds.BindGlobalGenericFunctionForTarget(
-				"FString Format(const FString& Format, const ?& Arg0) no_discard",
-				&FAngelscriptFStringBinds::Format);
-			Binds.BindGlobalGenericFunctionForTarget(
-				"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1) no_discard",
-				&FAngelscriptFStringBinds::Format);
-			Binds.BindGlobalGenericFunctionForTarget(
-				"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard",
-				&FAngelscriptFStringBinds::Format);
-			Binds.BindGlobalGenericFunctionForTarget(
-				"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3) no_discard",
-				&FAngelscriptFStringBinds::Format);
-			Binds.BindGlobalGenericFunctionForTarget(
-				"FString Format(const FString& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3, const ?& Arg4) no_discard",
-				&FAngelscriptFStringBinds::Format);
-		}
-
-		// Format specifiers
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt32);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt32);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt64);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt64);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int16 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt16);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint16 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt16);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(int8 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatInt8);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(uint8 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatUInt8);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(bool Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatBool);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float32 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatFloat);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(float64 Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatDouble);
-		Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const FString& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatString);
-		if (!Binds.IsRecording())
-			Binds.BindGlobalFunctionForTarget("FString ApplyFormat(const ?& Value, const FString& Specifier)", &FAngelscriptFStringBinds::ApplyFormatValue);
-	}
+	BindFStringStaticFunctions(Binds);
 
 	if (!Binds.IsRecording())
 	{
@@ -1529,19 +1554,7 @@ static void BindFStringConversion(FAngelscriptBinds& Binds)
 			&FAngelscriptFStringBinds::AppendValue);
 	}
 
-	// Array parsing
-	FString_.Method(
-		"int ParseIntoArray(TArray<FString>& OutArray, const FString& Delimiter, bool bCullEmpty = true) const",
-		&FAngelscriptFStringBinds::ParseIntoArray);
-	FString_.Method(
-		"int ParseIntoArray(TArray<FString>& OutArray, const TArray<FString>& Delimiters, bool bCullEmpty = true) const",
-		&FAngelscriptFStringBinds::ParseIntoArrayMulti);
-	FString_.Method(
-		"int ParseIntoArrayLines(TArray<FString>& OutArray, bool bCullEmpty = true) const",
-		&FAngelscriptFStringBinds::ParseIntoArrayLines);
-	FString_.Method(
-		"int ParseIntoArrayWS(TArray<FString>& OutArray, bool bCullEmpty = true) const",
-		&FAngelscriptFStringBinds::ParseIntoArrayWhitespace);
+	BindFStringArrayParsing(Binds);
 }
 
 
@@ -1618,4 +1631,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostToStringContributions(
 					reinterpret_cast<void*>(Contribution.ToString));
 			}
 		}
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostStaticAndParsing(
+	TEXT("FString.HostStaticAndParsing"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+
+		BindFStringStaticFunctions(Binds);
+		BindFStringArrayParsing(Binds);
 	});

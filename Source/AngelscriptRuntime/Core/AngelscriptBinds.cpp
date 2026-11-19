@@ -3437,6 +3437,11 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalGenericFunctionForTarget(
 	void* UserData)
 {
 	if (IsRecording()) return RecordCallable(Signature, asFUNCTION(Function), ASAutoCaller::FunctionCaller::Make(), asCALL_GENERIC, UserData, asBEHAVE_MAX, nullptr, true);
+	if (IsHostTarget())
+	{
+		return BindGlobalFunctionDirectForTarget(Signature, asFUNCTION(Function), asCALL_GENERIC,
+			ASAutoCaller::FunctionCaller::Make(), UserData);
+	}
 	if (HasRegistrationFailure())
 	{
 		return FAngelscriptBoundFunction(TargetEngine, asERROR);
