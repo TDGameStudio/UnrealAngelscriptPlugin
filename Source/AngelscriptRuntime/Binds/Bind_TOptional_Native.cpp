@@ -1,5 +1,7 @@
 #include "Binds/Bind_TOptional_Native.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
+#include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptType.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
@@ -37,7 +39,9 @@ namespace NativeOptionalBinding
         {
             if(Handle)
             {
-                void* Value=NativeSource?ReadHandle(Source):*static_cast<void**>(Source);
+                // A native handle reference may return no address for a null object.
+                void* Value = nullptr;
+                if (Source) Value = NativeSource ? ReadHandle(Source) : *static_cast<void**>(Source);
                 FMemory::Memzero(Destination,Size);
                 if(NativeReference)NativeReference->Write(Destination,Value,Object);else *static_cast<void**>(Destination)=Value;
                 Engine.AddRefScriptObject(Value,Object);return !Failed(Engine);
@@ -75,6 +79,20 @@ namespace NativeOptionalBinding
             if(IsSet(Other))return Set(Engine,Address,Other,true);
             Reset(Engine,Address);return !Failed(Engine);
         }
+
+        bool Equals(asCScriptEngine& Engine, void* Left, void* Right) const
+        {
+            if (!Right || IsSet(Left) != IsSet(Right)) return false;
+            if (!IsSet(Left)) return true;
+            if (Handle) return ReadHandle(Left) == ReadHandle(Right);
+
+            // Use the same reflected value comparison as the retained optional binding.
+            auto* Owner = FAngelscriptEngine::TryGetByScriptEngine(&Engine);
+            if (!Owner) return false;
+            FAngelscriptEngineScope Scope(*Owner);
+            const auto Usage = FAngelscriptTypeUsage::FromTypeId(Engine.GetTypeIdFromDataType(Element));
+            return Usage.CanCompare() && Usage.IsValueEqual(Left, Right);
+        }
     };
     FOperations& Ops(asIScriptGeneric* Call){return *static_cast<FOperations*>(Call->GetAuxiliary());}
     asCScriptEngine& Engine(asIScriptGeneric* Call){return *static_cast<asCScriptEngine*>(Call->GetEngine());}
@@ -84,6 +102,10 @@ namespace NativeOptionalBinding
     void Destruct(asIScriptGeneric* Call){Ops(Call).Reset(Engine(Call),Call->GetObject());}
     void Assign(asIScriptGeneric* Call){if(Ops(Call).Assign(Engine(Call),Call->GetObject(),Call->GetArgAddress(0)))Call->SetReturnAddress(Call->GetObject());}
     void AssignValue(asIScriptGeneric* Call){if(Ops(Call).Set(Engine(Call),Call->GetObject(),Call->GetArgAddress(0),false))Call->SetReturnAddress(Call->GetObject());}
+    void Equals(asIScriptGeneric* Call)
+    {
+        Call->SetReturnByte(Ops(Call).Equals(Engine(Call), Call->GetObject(), Call->GetArgAddress(0)) ? 1 : 0);
+    }
     void Set(asIScriptGeneric* Call){Ops(Call).Set(Engine(Call),Call->GetObject(),Call->GetArgAddress(0),false);}
     void IsSet(asIScriptGeneric* Call){Call->SetReturnByte(Ops(Call).IsSet(Call->GetObject())?1:0);}
     void Reset(asIScriptGeneric* Call){Ops(Call).Reset(Engine(Call),Call->GetObject());}
@@ -124,6 +146,7 @@ bool DescribeNativeOptionalInstance(asCASTContext& Context,const asCGenericType&
         &&Add("~TOptional",K::Destructor,Void,{},{},{})
         &&Add("opAssign",K::Method,Qualify(Optional,Ref),{Qualify(Optional,ConstRef)},{TEXT("Other")},{M::In})
         &&Add("opAssign",K::Method,Qualify(Optional,Ref),{Qualify(Element,ConstRef)},{TEXT("Value")},{M::In})
+        &&Add("opEquals",K::Method,Bool,{Qualify(Optional,ConstRef)},{TEXT("Other")},{M::In},true)
         &&Add("IsSet",K::Method,Bool,{},{},{},true)
         &&Add("Set",K::Method,Void,{Qualify(Element,ConstRef)},{TEXT("Value")},{M::In},true)
         &&Add("GetValue",K::Method,Qualify(Element,Ref),{},{},{})
@@ -165,6 +188,7 @@ bool BindNativeOptionalInstance(asCDefinitions& Definitions,asCObjectType& Insta
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"~TOptional",K::Destructor,Void,{},false,&Destruct,asBEHAVE_DESTRUCT)
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"opAssign",K::Method,OptionalRef,MakeArrayView(&Other,1),false,&Assign)
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"opAssign",K::Method,OptionalRef,MakeArrayView(&Value,1),false,&AssignValue)
+        &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"opEquals",K::Method,Definitions.Primitive(ttBool),MakeArrayView(&Other,1),true,&Equals)
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"IsSet",K::Method,Definitions.Primitive(ttBool),{},true,&IsSet)
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"Set",K::Method,Void,MakeArrayView(&Value,1),true,&Set)
         &&BindNativeContainerFunction(Definitions,Instance,&Operations.Get(),"GetValue",K::Method,ElementRef,{},false,&GetValue)
