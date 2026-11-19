@@ -1218,10 +1218,20 @@ namespace asPostfixSema
 		const bool bTriple = Spelling.Len() >= 6 && Spelling[0] == Spelling[1] && Spelling[1] == Spelling[2];
 		const int32 Delimiter = bTriple ? 3 : 1;
 		if (Spelling.Len() < Delimiter * 2) return ActOnRecoveryExpression(Range, TEXT("unterminated-string-literal"));
+		const auto& Options = Context.GetTypeContext()->GetOptions();
+		const bool bCharacter = Options.UseCharacterLiterals && !bTriple && Spelling[0] == TEXT('\'');
 		FString Value;
-		auto AppendCodePoint = [&Value](uint32 Code)
+		TOptional<uint32> FirstCharacter;
+		auto AppendCodeUnit = [&](TCHAR Code)
+		{
+			// FString drops NUL on append, so retain the first decoded unit separately.
+			if (bCharacter && !FirstCharacter.IsSet()) FirstCharacter = static_cast<uint32>(Code);
+			Value.AppendChar(Code);
+		};
+		auto AppendCodePoint = [&](uint32 Code)
 		{
 			if (Code > 0x10FFFF || (Code >= 0xD800 && Code <= 0xDFFF)) return false;
+			if (bCharacter && !FirstCharacter.IsSet()) FirstCharacter = Code;
 			if (Code <= 0xFFFF) Value.AppendChar(static_cast<TCHAR>(Code));
 			else
 			{
@@ -1234,20 +1244,20 @@ namespace asPostfixSema
 		for (int32 Index = Delimiter; Index < Spelling.Len() - Delimiter; ++Index)
 		{
 			TCHAR Character = Spelling[Index];
-			if (bTriple || Character != TEXT('\\')) { Value.AppendChar(Character); continue; }
+			if (bTriple || Character != TEXT('\\')) { AppendCodeUnit(Character); continue; }
 			if (++Index >= Spelling.Len() - Delimiter) return ActOnRecoveryExpression(Range, TEXT("incomplete-string-escape"));
 			Character = Spelling[Index];
 			switch (Character)
 			{
-			case TEXT('n'): Value.AppendChar(TEXT('\n')); break;
-			case TEXT('r'): Value.AppendChar(TEXT('\r')); break;
-			case TEXT('t'): Value.AppendChar(TEXT('	')); break;
-			case TEXT('0'): Value.AppendChar(TCHAR(0)); break;
-			case TEXT('b'): Value.AppendChar(TEXT('\b')); break;
-			case TEXT('f'): Value.AppendChar(TEXT('\f')); break;
-			case TEXT('v'): Value.AppendChar(TEXT('\v')); break;
-			case TEXT('a'): Value.AppendChar(TCHAR(7)); break;
-			case TEXT('\\'): case TEXT('"'): case TEXT('\''): Value.AppendChar(Character); break;
+			case TEXT('n'): AppendCodeUnit(TEXT('\n')); break;
+			case TEXT('r'): AppendCodeUnit(TEXT('\r')); break;
+			case TEXT('t'): AppendCodeUnit(TEXT('\t')); break;
+			case TEXT('0'): AppendCodeUnit(TCHAR(0)); break;
+			case TEXT('b'): AppendCodeUnit(TEXT('\b')); break;
+			case TEXT('f'): AppendCodeUnit(TEXT('\f')); break;
+			case TEXT('v'): AppendCodeUnit(TEXT('\v')); break;
+			case TEXT('a'): AppendCodeUnit(TCHAR(7)); break;
+			case TEXT('\\'): case TEXT('"'): case TEXT('\''): AppendCodeUnit(Character); break;
 			case TEXT('x'): case TEXT('u'): case TEXT('U'):
 			{
 				const int32 Digits = Character == TEXT('x') ? 2 : Character == TEXT('u') ? 4 : 8;
@@ -1268,7 +1278,22 @@ namespace asPostfixSema
 			default: return ActOnRecoveryExpression(Range, TEXT("unknown-string-escape"));
 			}
 		}
-		const FString& TypeName = Context.GetTypeContext()->GetOptions().StringLiteralTypeName;
+		if (bCharacter)
+		{
+			if (!FirstCharacter.IsSet()) return ActOnRecoveryExpression(Range, TEXT("invalid-character-literal"));
+			uint32 Code = FirstCharacter.GetValue();
+			if (Code >= 0xD800 && Code <= 0xDFFF)
+			{
+				const uint32 Low = Value.Len() > 1 ? static_cast<uint32>(Value[1]) : 0;
+				if (Code > 0xDBFF || Low < 0xDC00 || Low > 0xDFFF)
+					return ActOnRecoveryExpression(Range, TEXT("invalid-character-literal"));
+				Code = 0x10000 + ((Code - 0xD800) << 10) + (Low - 0xDC00);
+			}
+			auto* Literal = Context.Create<asCIntegerLiteral>(Code, Range);
+			Literal->SetExpressionSemantics(Context.GetBuiltinType(asEPrimitiveType::UInt32), asEValueCategory::PRValue);
+			return Literal;
+		}
+		const FString& TypeName = Options.StringLiteralTypeName;
 		asCType* Type = BodyTypeLookup ? BodyTypeLookup(TypeName) : nullptr;
 		if (!Type) return ActOnRecoveryExpression(Range, TEXT("missing-string-literal-provider"));
 		auto* Literal = Context.Create<asCStringLiteral>(MoveTemp(Value), Range);

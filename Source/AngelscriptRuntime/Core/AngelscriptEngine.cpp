@@ -390,13 +390,18 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return true;
 	}
 
-	TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> CreateCompilationTypeContext(const asCDefinitions* Graph)
+	TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> CreateCompilationTypeContext(
+		const asCDefinitions* Graph, const asCScriptEngine& ScriptEngine)
 	{
-		if (Graph)
-			if (auto HostContext = Graph->GetIdentityContext())
-				return MakeShared<asCTypeContext, ESPMode::ThreadSafe>(HostContext->GetOptions(),
-					MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(HostContext->GetIdentityRegistryOwner()));
-		return MakeShared<asCTypeContext, ESPMode::ThreadSafe>();
+		const auto HostContext = Graph ? Graph->GetIdentityContext() : nullptr;
+		asSTypeContextOptions Options = HostContext ? HostContext->GetOptions() : asSTypeContextOptions{};
+		Options.UseCharacterLiterals = ScriptEngine.GetEngineProperty(asEP_USE_CHARACTER_LITERALS) != 0;
+		if (HostContext)
+		{
+			return MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Options,
+				MakeShared<asCStableIdentityRegistry, ESPMode::ThreadSafe>(HostContext->GetIdentityRegistryOwner()));
+		}
+		return MakeShared<asCTypeContext, ESPMode::ThreadSafe>(Options);
 	}
 
 	asCDefinitions* ScriptSetFromHost(FAngelscriptModuleDesc& Host)
@@ -806,7 +811,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		Pending = MoveTemp(Ordered);
 
-		const auto TypeContext = CreateCompilationTypeContext(Graph);
+		const auto TypeContext = CreateCompilationTypeContext(Graph, ScriptEngine);
 		TArray<asCDefinitions*> AttachedScriptSets;
 		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Pending)
 		{

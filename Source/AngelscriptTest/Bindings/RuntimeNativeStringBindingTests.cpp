@@ -94,6 +94,30 @@ namespace
 		return LocTableSource;
 	}
 
+	int32 CountFormatRewriteOccurrences(const FString& Haystack, const FString& Needle)
+	{
+		if (Needle.IsEmpty())
+		{
+			return 0;
+		}
+
+		int32 Count = 0;
+		int32 SearchFrom = 0;
+		while (true)
+		{
+			const int32 FoundAt = Haystack.Find(Needle, ESearchCase::CaseSensitive, ESearchDir::FromStart, SearchFrom);
+			if (FoundAt == INDEX_NONE)
+			{
+				break;
+			}
+
+			++Count;
+			SearchFrom = FoundAt + Needle.Len();
+		}
+
+		return Count;
+	}
+
 	class FNativeStringProbe
 	{
 	public:
@@ -572,6 +596,107 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsNotNull(
 			FStringTableRegistry::Get().FindStringTable(TableId).Get(),
 			TEXT("[StringTable] registered table alive before explicit registry cleanup")));
+	}
+
+	TEST_METHOD(FormatStringRewriteProducesExpectedOutput)
+	{
+		using namespace AngelscriptPreprocessorTestUtils;
+		using namespace PreprocessorTestHelpers;
+		const FName ModuleName(TEXT("Tests.Compiler.FormatStringRewriteProducesExpectedOutput"));
+		const FString RelativePath(TEXT("Tests/Compiler/FormatStringRewriteProducesExpectedOutput.as"));
+		const FString Source = TEXT(R"AS(
+	int Entry()
+	{
+		float Value = 12.34f;
+		int Score = 0;
+
+		if (f"{{Alpha}}" == "{Alpha}")
+		{
+			Score += 1000;
+		}
+
+		if (f"{20 + 1}" == "21")
+		{
+			Score += 100;
+		}
+
+		if (f"{21 =}" == "21 = 21")
+		{
+			Score += 10;
+		}
+
+		if (f"{255 :#06x}" == "0x00ff")
+		{
+			Score += 4;
+		}
+
+		if (f"{Value :.1f}" == "12.3")
+		{
+			Score += 2;
+		}
+
+		if (f"{Value =:.1f}" == "Value = 12.3")
+		{
+			Score += 1;
+		}
+
+		return Score;
+	}
+	)AS");
+		FRuntimeLiteralFixture Runtime(*TestRunner);
+		const FFixtureFile File(RelativePath, Source);
+		const FResult Preprocessed = RunPreprocess(Runtime, File);
+		ASSERT_THAT(IsTrue(Preprocessed.bSuccess, TEXT("Format rewrite should preprocess successfully")));
+		ASSERT_THAT(AreEqual(0, Preprocessed.ErrorCount, TEXT("Format rewrite should emit no preprocessing errors")));
+		ASSERT_THAT(AreEqual(0, Preprocessed.AllDiagnostics.Num(), TEXT("Format rewrite should emit no preprocessing diagnostics")));
+		ASSERT_THAT(AreEqual(1, Preprocessed.Modules.Num(), TEXT("Format rewrite should produce one module")));
+		const auto* Module = Preprocessed.FindModule(ModuleName.ToString());
+		ASSERT_THAT(IsNotNull(Module, TEXT("Format rewrite should preserve the expected module name")));
+		const FString ProcessedCode = Preprocessed.JoinedCode(*Module);
+		ASSERT_THAT(IsTrue(
+			ProcessedCode.Contains(TEXT(".AppendChar('{')")),
+			TEXT("Format string rewrite test case should materialize escaped opening braces in processed code")));
+		ASSERT_THAT(IsTrue(
+			ProcessedCode.Contains(TEXT(".AppendChar('}')")),
+			TEXT("Format string rewrite test case should materialize escaped closing braces in processed code")));
+		ASSERT_THAT(IsTrue(
+			ProcessedCode.Contains(TEXT("\"21 = \"+(21)")),
+			TEXT("Format string rewrite test case should rewrite equals expansion into an explicit label prefix")));
+		ASSERT_THAT(AreEqual(
+			3,
+			CountFormatRewriteOccurrences(ProcessedCode, TEXT("FString::ApplyFormat((")),
+			TEXT("Format string rewrite test case should produce three ApplyFormat calls for both specifier paths")));
+		ASSERT_THAT(IsTrue(
+			ProcessedCode.Contains(TEXT("\"#06x\"")),
+			TEXT("Format string rewrite test case should preserve the hex format specifier in processed code")));
+		ASSERT_THAT(IsTrue(
+			ProcessedCode.Contains(TEXT("\".1f\"")),
+			TEXT("Format string rewrite test case should preserve the decimal precision format specifier in processed code")));
+
+
+		FCompileObservation Observation;
+		ASSERT_THAT(IsTrue(Runtime.Compile(ModuleName, RelativePath, Source, Observation),
+			TEXT("Format string rewrite test case should compile through the normal preprocessor pipeline")));
+		ASSERT_THAT(IsTrue(Observation.bUsedPreprocessor, TEXT("Format rewrite compile should use preprocessing")));
+		ASSERT_THAT(AreEqual(0, Observation.Diagnostics.Num(), TEXT("Format rewrite compile should emit no diagnostics")));
+		int32 EntryResult = 0;
+		ASSERT_THAT(IsTrue(ExecuteIntFunction(&Runtime, RelativePath, ModuleName, TEXT("int Entry()"), EntryResult),
+			TEXT("Format string rewrite test case should execute the compiled Entry function")));
+		ASSERT_THAT(AreEqual(1117, EntryResult, TEXT("Escaped braces, interpolation, labels and specifiers should execute")));
+	}
+
+	TEST_METHOD(CharacterLiteralOptionUsesDecodedCodePoints)
+	{
+		const FString Source = TEXT(R"AS(
+			int VerifyDecodedCharacterLiterals()
+			{
+				return 'A' == 65 && '\n' == 10 && '\u263A' == 9786
+					&& '\U0001F642' == 128578 && 'Az' == 65 ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe Probe(*TestRunner, TEXT("ASDecodedCharacterLiterals"), Source);
+		ASSERT_THAT(IsTrue(Probe.IsReady(), TEXT("Character literal probe should compile")));
+		ASSERT_THAT(IsTrue(Probe.ExpectInt("VerifyDecodedCharacterLiterals", TEXT("Decode character literals as code points"), 1)));
 	}
 };
 #endif

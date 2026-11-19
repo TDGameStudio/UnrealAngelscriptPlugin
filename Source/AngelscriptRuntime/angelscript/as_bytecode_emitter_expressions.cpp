@@ -98,8 +98,11 @@ namespace
 			if (From == asEPrimitiveType::UInt8) return asBC_ubTOi;
 			if (From == asEPrimitiveType::UInt16) return asBC_uwTOi;
 		}
-		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int8 || To == asEPrimitiveType::UInt8)) return asBC_iTOb;
-		if (From == asEPrimitiveType::Int32 && (To == asEPrimitiveType::Int16 || To == asEPrimitiveType::UInt16)) return asBC_iTOw;
+		if (From == asEPrimitiveType::Int32 || From == asEPrimitiveType::UInt32)
+		{
+			if (To == asEPrimitiveType::Int8 || To == asEPrimitiveType::UInt8) return asBC_iTOb;
+			if (To == asEPrimitiveType::Int16 || To == asEPrimitiveType::UInt16) return asBC_iTOw;
+		}
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Int64) return asBC_iTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::Int64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;

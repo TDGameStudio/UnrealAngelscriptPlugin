@@ -17,6 +17,7 @@ BEGIN_AS_NAMESPACE
 		// Resolve this declaration through the caller's type environment; a name
 		// alone never creates a string implementation or an ambient Engine.
 		FString StringLiteralTypeName = TEXT("FString");
+		bool UseCharacterLiterals = false;
 		FString ArrayTemplateTypeName = TEXT("array");
 		// Explicit frontend permission input; never read ambient Editor/cook state.
 		bool AllowEditorOnlyAccess = false;

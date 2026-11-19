@@ -128,6 +128,70 @@ TEST_CLASS_WITH_FLAGS(WorldLifecycle, "Angelscript.UnitTest.Runtime", EAutomatio
 		ASSERT_THAT(IsTrue(Actor->GetWorld() == Fixture.World)); ASSERT_THAT(AreEqual(22, ReadWorldInt(Actor, TEXT("Seed"))));
 		ASSERT_THAT(IsTrue(Actor->Destroy()));
 	}
+	TEST_METHOD(FStringInterpolationAndFNameLiteralRuntimeValues)
+	{
+		FRuntimeWorldSource Source;
+		ASSERT_THAT(IsTrue(Source.Write(TEXT(R"AS(
+UCLASS()
+class AFunctionalStringInterpolationActor : AActor
+{
+	UPROPERTY()
+	FString Greeting;
+
+	UPROPERTY()
+	FString Composite;
+
+	UPROPERTY()
+	bool bFNameLiteralEqualsConstructor = false;
+
+	UPROPERTY()
+	bool bFNameLiteralIsCaseInsensitive = false;
+
+	UFUNCTION(BlueprintOverride)
+	void BeginPlay()
+	{
+		FString WhoName = "World";
+		Greeting = f"Hello {WhoName}!";
+
+		int32 A = 1;
+		int32 B = 2;
+		int32 C = 3;
+		Composite = f"{A} {B} in {C}s";
+
+		bFNameLiteralEqualsConstructor = (n"Tag" == FName("Tag"));
+		bFNameLiteralIsCaseInsensitive = (n"tag" == FName("TAG"));
+	}
+}
+)AS"))));
+		FAngelscriptRuntime Runtime;
+		Runtime.Start(Source.Request());
+		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FRuntimeWorldFixture Fixture;
+		ASSERT_THAT(IsTrue(Fixture.Create()));
+		UClass* ActorClass = Runtime.FindScriptClass(TEXT("AFunctionalStringInterpolationActor"));
+		AActor* Actor = SpawnRuntimeActor(Fixture.World, ActorClass);
+		ASSERT_THAT(IsNotNull(Actor));
+		ASSERT_THAT(IsFalse(Actor->HasActorBegunPlay()));
+		Fixture.Begin();
+		ASSERT_THAT(IsTrue(Actor->HasActorBegunPlay()));
+
+		const auto* Greeting = FindFProperty<FStrProperty>(ActorClass, TEXT("Greeting"));
+		const auto* Composite = FindFProperty<FStrProperty>(ActorClass, TEXT("Composite"));
+		const auto* LiteralEquality = FindFProperty<FBoolProperty>(ActorClass, TEXT("bFNameLiteralEqualsConstructor"));
+		const auto* CaseInsensitive = FindFProperty<FBoolProperty>(ActorClass, TEXT("bFNameLiteralIsCaseInsensitive"));
+		ASSERT_THAT(IsNotNull(Greeting));
+		ASSERT_THAT(IsNotNull(Composite));
+		ASSERT_THAT(IsNotNull(LiteralEquality));
+		ASSERT_THAT(IsNotNull(CaseInsensitive));
+		ASSERT_THAT(AreEqual(FString(TEXT("Hello World!")), Greeting->GetPropertyValue_InContainer(Actor),
+			TEXT("Greeting should be the interpolated literal 'Hello World!'")));
+		ASSERT_THAT(AreEqual(FString(TEXT("1 2 in 3s")), Composite->GetPropertyValue_InContainer(Actor),
+			TEXT("Composite should be '1 2 in 3s'")));
+		ASSERT_THAT(IsTrue(LiteralEquality->GetPropertyValue_InContainer(Actor),
+			TEXT("The FName literal should equal the FName constructor result")));
+		ASSERT_THAT(IsTrue(CaseInsensitive->GetPropertyValue_InContainer(Actor),
+			TEXT("FName literal equality should be case insensitive")));
+	}
 	TEST_METHOD(WorldDispatchesScriptActorBeginTickAndEnd)
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
