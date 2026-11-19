@@ -70,7 +70,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox3f_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Flags.ExtraFlags |= asOBJ_BASICMATHTYPE;
@@ -83,7 +82,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox3f_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FBox3f"), &FAngelscriptFBox3fBinds::AppendToString);
 	});
 
@@ -92,7 +90,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox3f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FBox3f_ = Binds.ExistingClassForTarget("FBox3f");
 		FBox3f_.Constructor("void f()", &FAngelscriptFBox3fBinds::ConstructDefault)
 			.NoDiscard()
@@ -109,6 +106,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox3f(
 			"FBox3f",
 			true)
 			.NoDiscard();
+		if (Binds.IsHostTarget()) return;
+
 		FBox3f_.Property("FVector3f Min", &FBox3f::Min);
 		FBox3f_.Property("FVector3f Max", &FBox3f::Max);
 		FBox3f_.Method("FBox3f opAdd(const FBox3f& Other) const", METHODPR_TRIVIAL(FBox3f, FBox3f, operator+, (const FBox3f&) const));

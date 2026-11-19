@@ -64,7 +64,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager_ToStringContributions(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FPrimaryAssetType"), &FAngelscriptUAssetManagerBinds::AppendPrimaryAssetTypeToString);
 		FToStringHelper::Register(Binds, TEXT("FPrimaryAssetId"), &FAngelscriptUAssetManagerBinds::AppendPrimaryAssetIdToString);
 	});

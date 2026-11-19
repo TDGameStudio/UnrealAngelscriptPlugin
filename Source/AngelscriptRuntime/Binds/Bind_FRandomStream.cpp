@@ -65,7 +65,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRandomStream_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Binds.ValueClassForTarget<FRandomStream>("FRandomStream", Flags);
@@ -77,11 +76,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRandomStream(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FRandomStream_ = Binds.ExistingClassForTarget("FRandomStream");
 		FRandomStream_.Constructor("void f()", &FAngelscriptFRandomStreamBinds::ConstructDefault);
 		FRandomStream_.Constructor("void f(int32 InSeed)", &FAngelscriptFRandomStreamBinds::ConstructIntSeed);
 		FRandomStream_.Constructor("void f(uint32 InSeed)", &FAngelscriptFRandomStreamBinds::ConstructUIntSeed);
+		if (Binds.IsHostTarget()) return;
+
 		FRandomStream_.Method("void Initialize(int32 InSeed)", METHODPR_TRIVIAL(void, FRandomStream, Initialize, (int32)));
 		FRandomStream_.Method("void Initialize(uint32 InSeed)", METHODPR_TRIVIAL(void, FRandomStream, Initialize, (int32)));
 		FRandomStream_.Method("void Reset() const", METHOD_TRIVIAL(FRandomStream, Reset));
@@ -104,7 +104,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRandomStream_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FRandomStream"), &FAngelscriptFRandomStreamBinds::AppendToString);
 	});
 

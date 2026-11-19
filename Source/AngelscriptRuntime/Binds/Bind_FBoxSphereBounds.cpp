@@ -64,7 +64,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Flags.ExtraFlags |= asOBJ_BASICMATHTYPE;
@@ -77,7 +76,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FBoxSphereBounds"), &FAngelscriptFBoxSphereBoundsBinds::AppendToString);
 	});
 
@@ -86,7 +84,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FBoxSphereBounds_ = Binds.ExistingClassForTarget("FBoxSphereBounds");
 		FBoxSphereBounds_.Constructor("void f()", &FAngelscriptFBoxSphereBoundsBinds::ConstructDefault)
 			.NoDiscard()
@@ -97,6 +94,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds(
 			"FBoxSphereBounds",
 			true)
 			.NoDiscard();
+		if (Binds.IsHostTarget()) return;
+
 		FBoxSphereBounds_.Constructor(
 			"void f(const FBox& Box, const FSphere& Sphere)",
 			&FAngelscriptFBoxSphereBoundsBinds::ConstructBoxSphere,
@@ -125,6 +124,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds(
 			"void f(const TArray<FVector>& Points)",
 			&FAngelscriptFBoxSphereBoundsBinds::ConstructFromPoints)
 			.NoDiscard();
+
 		FBoxSphereBounds_.Property("FVector Origin", &FBoxSphereBounds::Origin);
 		FBoxSphereBounds_.Property("FVector BoxExtent", &FBoxSphereBounds::BoxExtent);
 		FBoxSphereBounds_.Property("float64 SphereRadius", &FBoxSphereBounds::SphereRadius);

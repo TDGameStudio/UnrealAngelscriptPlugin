@@ -62,7 +62,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntPoint_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bPOD = true;
 		Binds.ValueClassForTarget<FIntPoint>("FIntPoint", Flags);
@@ -74,7 +73,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntPoint(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FIntPoint_ = Binds.ExistingClassForTarget("FIntPoint");
 		FIntPoint_.Constructor(
 			"void f(int32 X, int32 Y)",
@@ -97,6 +95,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntPoint(
 			"FIntPoint",
 			true)
 			.NoDiscard();
+		if (Binds.IsHostTarget()) return;
+
 		FIntPoint_.Property("int32 X", &FIntPoint::X);
 		FIntPoint_.Property("int32 Y", &FIntPoint::Y);
 		FIntPoint_.Method("FIntPoint& opAssign(const FIntPoint& Other)", METHODPR_TRIVIAL(FIntPoint&, FIntPoint, operator=, (const FIntPoint&)));
@@ -121,7 +121,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntPoint_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FIntPoint"), &FAngelscriptFIntPointBinds::AppendToString);
 	});
 

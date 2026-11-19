@@ -168,7 +168,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FDateTime_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FDateTime"), &FAngelscriptFDateTimeBinds::AppendToString);
 	});
 
@@ -177,7 +176,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FDateTime(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FDateTime_ = Binds.ExistingClassForTarget("FDateTime");
 		FDateTime_.Constructor(
 			"void f(int Year, int Month, int Day, int Hour = 0, int Minute = 0, int Second = 0, int Millisecond = 0)",
@@ -185,6 +183,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FDateTime(
 			"FDateTime",
 			true)
 			.NoDiscard();
+
+		if (Binds.IsHostTarget()) return;
 
 		FDateTime_.Method("bool opEquals(const FDateTime& Other) const", METHODPR_TRIVIAL(bool, FDateTime, operator==, (const FDateTime&) const));
 		FDateTime_.Method("FDateTime GetDate() const", METHODPR_TRIVIAL(FDateTime, FDateTime, GetDate, () const));

@@ -1386,6 +1386,16 @@ static void BindFStringConversion(FAngelscriptBinds& Binds)
 		BindPrimitiveStringConversion<float>(Binds, TEXT("float32"));
 		BindPrimitiveStringConversion<double>(Binds, TEXT("float64"));
 		BindPrimitiveStringConversion<bool>(Binds, TEXT("bool"));
+
+		constexpr const ANSICHAR* VectorConcat = "FString opAdd(const FVector& Value) const";
+		if (Binds.CanResolveHostFunctionSignature(VectorConcat))
+		{
+			auto String = Binds.ExistingClassForTarget("FString");
+			String.Method(VectorConcat, [](const FString& Text, const FVector& Value)
+			{
+				return Text + Value.ToString();
+			});
+		}
 		return;
 	}
 	auto FString_ = Binds.ExistingClassForTarget("FString");
@@ -1572,4 +1582,40 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_ManualBindings(
 	{
 		BindFStringCore(Binds);
 		BindFStringConversion(Binds);
+	});
+
+static void CallHostToStringContribution(asIScriptGeneric* Generic)
+{
+	const auto Formatter = reinterpret_cast<FToStringHelper::FToStringFunction>(Generic->GetAuxiliary());
+	auto* Result = new (Generic->GetAddressOfReturnLocation()) FString();
+	Formatter(Generic->GetObject(), *Result);
+}
+
+AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostToStringContributions(
+	TEXT("FString.HostToStringContributions"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+
+		for (const FToStringType& Contribution : Binds.GetTargetToStringList())
+		{
+			bool bHasToString = false;
+			for (asUINT Index = 0; Index < Contribution.TypeInfo->GetMethodCount(); ++Index)
+			{
+				const auto* Method = Contribution.TypeInfo->GetMethodByIndex(Index);
+				if (Method && Method->IsReadOnly() && Method->GetParamCount() == 0
+					&& FCStringAnsi::Strcmp(Method->GetName(), "ToString") == 0)
+				{
+					bHasToString = true;
+					break;
+				}
+			}
+			if (!bHasToString)
+			{
+				Binds.BindMethodDirectForTarget(Contribution.TypeName, "FString ToString() const",
+					asFUNCTION(CallHostToStringContribution), asCALL_GENERIC, {},
+					reinterpret_cast<void*>(Contribution.ToString));
+			}
+		}
 	});

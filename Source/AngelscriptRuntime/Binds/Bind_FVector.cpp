@@ -493,14 +493,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			auto String = Binds.ExistingClassForTarget("FString");
-			String.Method("FString opAdd(const FVector& Value) const", [](const FString& String, const FVector& Value)
-			{
-				return String + Value.ToString();
-			});
-			return;
-		}
 		FToStringHelper::Register(Binds, TEXT("FVector"), &FAngelscriptFVectorBinds::AppendToString);
 	});

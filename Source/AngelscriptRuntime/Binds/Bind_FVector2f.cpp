@@ -142,8 +142,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f_Infrastructure(
 	{
 		auto Vector2fType = MakeShared<FVector2fType>();
 		Binds.RegisterTypeForTarget(Vector2fType);
-		if (Binds.IsHostTarget()) return;
-		if (!Binds.IsRecording())
+		if (!Binds.IsHostTarget() && !Binds.IsRecording())
 		{
 			Binds.RegisterTypeFinderForTarget([Vector2fType](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool
 			{

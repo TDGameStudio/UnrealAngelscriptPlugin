@@ -18,6 +18,7 @@
 #include "StaticJIT/BytecodeJIT/StaticJITBinds.h"
 #include "FunctionCallers.h"
 #include "AngelscriptTypeBindInfoStore.h"
+#include "Binds/Helper_ToString.h"
 
 class FAngelscriptReflectedTypeSnapshot;
 
@@ -67,7 +68,6 @@ class FAngelscriptReflectedTypeSnapshot;
 
 struct FAngelscriptBinds;
 struct FAngelscriptEngine;
-struct FToStringType;
 class FBlueprintEventSignatureRegistry;
 class asCASTContext;
 class asCGenericType;
@@ -259,6 +259,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 	TSharedPtr<const FAngelscriptReflectedTypeSnapshot> NativeInterfaceSnapshot;
 	TArray<TObjectPtr<UScriptStruct>> UStructTypeSnapshot;
 	bool bUStructTypeSnapshotCaptured = false;
+	TArray<FToStringType> HostToStringContributions;
 	TMap<UClass*, TSet<FString>> SkipBinds;
 	TSet<TTuple<FName, FName>> SkipBindNames;
 	TSet<FName> SkipBindClasses;

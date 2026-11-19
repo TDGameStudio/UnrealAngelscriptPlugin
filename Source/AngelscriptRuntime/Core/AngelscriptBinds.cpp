@@ -2293,6 +2293,7 @@ FAngelscriptBindDatabase& FAngelscriptBinds::GetTargetBindDatabase() const
 
 TArray<FToStringType>& FAngelscriptBinds::GetTargetToStringList() const
 {
+	if (HostBindState) return HostBindState->HostToStringContributions;
 	TArray<FToStringType>* ToStringList = GetTargetEngine().GetToStringList();
 	check(ToStringList != nullptr);
 	return *ToStringList;
@@ -2303,6 +2304,11 @@ void FAngelscriptBinds::AddToStringEffect(const FString& TypeName,
 {
 	if (IsHostTarget())
 	{
+		auto* Type = HostDefinitions->FindType(TCHAR_TO_UTF8(*TypeName));
+		if (CastToObjectType(Type))
+		{
+			GetTargetToStringList().Add({TypeName, Type, ToString, bImplicitConversion, bIsHandleType});
+		}
 		return;
 	}
 	if (IsRecording())

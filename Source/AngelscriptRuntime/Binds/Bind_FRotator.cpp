@@ -144,7 +144,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FRotatorType>());
-		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FRotator"), &FAngelscriptFRotatorBinds::AppendToString);
+		FToStringHelper::Register(Binds, TEXT("FRotator"), &FAngelscriptFRotatorBinds::AppendToString);
 
 	});
 AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(

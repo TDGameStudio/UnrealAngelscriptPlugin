@@ -196,31 +196,31 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FQuatType>());
-		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FQuat"), &FAngelscriptFQuatBinds::AppendToString);
+		FToStringHelper::Register(Binds, TEXT("FQuat"), &FAngelscriptFQuatBinds::AppendToString);
 
 	});
 AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 	TEXT("FQuat.Functions"), EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			auto Quat = Binds.ExistingClassForTarget("FQuat");
-			Quat.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
-			Quat.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
-			return;
-		}
 		auto FQuat_ = Binds.ExistingClassForTarget("FQuat");
-		FQuat_.Constructor("void f()", &FAngelscriptFQuatBinds::ConstructDefault)
-			.NoDiscard()
-			.NativeConstructor("FQuat", true, "0.f, 0.f, 0.f, 1.f");
-		FQuat_.Constructor("void f(const FQuat& Q)", &FAngelscriptFQuatBinds::ConstructCopy, "FQuat", true).NoDiscard();
 		FQuat_.Constructor(
 			"void f(float64 X, float64 Y, float64 Z, float64 W)",
 			&FAngelscriptFQuatBinds::ConstructComponents,
 			"FQuat",
 			true)
 			.NoDiscard();
+
+		if (Binds.IsHostTarget())
+		{
+			FQuat_.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
+			FQuat_.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
+			return;
+		}
+		FQuat_.Constructor("void f()", &FAngelscriptFQuatBinds::ConstructDefault)
+			.NoDiscard()
+			.NativeConstructor("FQuat", true, "0.f, 0.f, 0.f, 1.f");
+		FQuat_.Constructor("void f(const FQuat& Q)", &FAngelscriptFQuatBinds::ConstructCopy, "FQuat", true).NoDiscard();
 		FQuat_.Method(
 			"FQuat& opAssign(const FQuat& Other)",
 			METHODPR_TRIVIAL(FQuat&, FQuat, operator=, (const FQuat&)))

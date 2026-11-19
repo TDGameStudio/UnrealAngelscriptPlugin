@@ -135,7 +135,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2D_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FVector2DType>());
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FVector2D"), &FAngelscriptFVector2DBinds::AppendToString);
 	});
 
