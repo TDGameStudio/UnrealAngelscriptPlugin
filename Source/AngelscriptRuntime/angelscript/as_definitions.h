@@ -216,6 +216,7 @@ public:
 		asDWORD CallConv, asFunctionCaller Caller = nullptr, void* Auxiliary = nullptr);
 	asEDefinitionResult SetNativePropertyFacts(asCObjectType& Owner, asCObjectProperty& Property, const asSNativePropertyFacts& Facts);
 	asEDefinitionResult SetNativeGlobalFacts(asCGlobalProperty& Global, const asSNativeGlobalFacts& Facts);
+	asEDefinitionResult SetScriptGlobalConstant(asCGlobalProperty& Global, asQWORD Value);
 	asEDefinitionResult DefineAccessSpecifier(asCObjectType& Owner, const asSAccessSpecifier& Definition, asSAccessSpecifier*& Out);
 	asEDefinitionResult SetPropertyAccess(asCObjectType& Owner, asCObjectProperty& Property, asSAccessSpecifier& Policy);
 	asEDefinitionResult SetFunctionAccess(asCScriptFunction& Function, asSAccessSpecifier& Policy);

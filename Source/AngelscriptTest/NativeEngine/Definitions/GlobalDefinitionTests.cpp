@@ -3,6 +3,7 @@
 #include "as_property.h"
 #include "as_scriptengine.h"
 #include "frontend/AST/as_type_context.h"
+#include "Misc/ScopeExit.h"
 #include <thread>
 #include <vector>
 
@@ -42,6 +43,32 @@ Set->SetIdentityContext(Context);
 		~FEngine() { if (Ptr) Ptr->ShutDownAndRelease(); }
 	};
 public:
+	TEST_METHOD(ScriptIntegralConstantFactsFreezeWithoutRuntimeCells)
+	{
+		FFixture Fixture, Foreign;
+		ASSERT_THAT(IsTrue(Fixture.Create() == asEDefinitionResult::Succeeded));
+		ASSERT_THAT(IsTrue(Foreign.Create() == asEDefinitionResult::Succeeded));
+		ASSERT_THAT(IsTrue(Fixture.Set->SetScriptGlobalConstant(*Fixture.Global, 42) == asEDefinitionResult::Succeeded));
+		ASSERT_THAT(IsFalse(Fixture.Global->IsNativeDeclaration()));
+		ASSERT_THAT(IsTrue(Fixture.Global->isPureConstant));
+		ASSERT_THAT(AreEqual(asQWORD(42), Fixture.Global->storage));
+		ASSERT_THAT(IsNull(Fixture.Global->GetAddressOfValue()));
+		ASSERT_THAT(IsNull(Fixture.Global->GetRegisteredAddress()));
+		ASSERT_THAT(IsTrue(Foreign.Set->SetScriptGlobalConstant(*Fixture.Global, 99) == asEDefinitionResult::ForeignOwner));
+		ASSERT_THAT(IsTrue(Fixture.Freeze()));
+		ASSERT_THAT(IsTrue(Fixture.Set->SetScriptGlobalConstant(*Fixture.Global, 99) == asEDefinitionResult::InvalidState));
+		asCGlobalProperty* Global = Fixture.Global;
+		Global->AddRef();
+		ON_SCOPE_EXIT { Global->Release(); };
+		{
+			FEngine Engine;
+			ASSERT_THAT(IsTrue(Engine.Ptr->RegisterExternalDefinitions(MoveTemp(Fixture.Set)) == asERegistrationResult::Succeeded));
+			ASSERT_THAT(IsNull(Engine.Ptr->FindBoundGlobalStorage(Global->GetStableKey())));
+		}
+		ASSERT_THAT(IsTrue(Global->isPureConstant));
+		ASSERT_THAT(AreEqual(asQWORD(42), Global->storage));
+	}
+
 	TEST_METHOD(DetachedGlobalMetadataDoesNotAllocateExecutableStorage)
 	{
 		FFixture Fixture;

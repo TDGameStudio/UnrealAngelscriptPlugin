@@ -820,6 +820,22 @@ asEDefinitionResult asCDefinitions::DefineFunction(asCScriptFunction& Function,
 	return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::SetScriptGlobalConstant(asCGlobalProperty& Global, asQWORD Value)
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
+	if (GlobalsByKey.FindRef(Global.GetStableKey()) != &Global || Global.definitions != this)
+		return asEDefinitionResult::ForeignOwner;
+	if (Options.Kind != asETypeInfoKind::ScriptEngine || Global.IsNativeDeclaration()
+		|| !Global.type.IsReadOnly() || Global.type.IsReference()
+		|| !(Global.type.IsIntegerType() || Global.type.IsUnsignedType() || Global.type.IsBooleanType()))
+		return asEDefinitionResult::InvalidArgument;
+	Global.isPureConstant = true;
+	Global.storage = Value;
+	InvalidateLayouts();
+	return asEDefinitionResult::Succeeded;
+}
+
 asEDefinitionResult asCDefinitions::SetNativeGlobalFacts(asCGlobalProperty& Global, const asSNativeGlobalFacts& Facts)
 {
 	std::lock_guard<std::mutex> Lock(MutationMutex);

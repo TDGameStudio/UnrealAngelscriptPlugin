@@ -1,5 +1,6 @@
 #include "frontend/Sema/as_constant_evaluator.h"
 #include "as_typeinfo.h"
+#include "as_property.h"
 #include "frontend/AST/as_ast_context.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "Containers/Set.h"
@@ -203,6 +204,10 @@ namespace asConstantEvaluation
 					}
 					if (const auto* Enum = dyn_cast<asCEnumConstantDecl>(Reference->GetDecl()))
 						return Enum->HasResolvedValue() ? Success(static_cast<uint64>(Enum->GetValue()), Type) : Fail(asEConstantEvaluationStatus::UnresolvedReference, Expr);
+					if (const auto* Global = Reference->GetExternalGlobal(); Global && Global->isPureConstant
+						&& Global->type.IsReadOnly()
+						&& (Global->type.IsIntegerType() || Global->type.IsUnsignedType() || Global->type.IsBooleanType()))
+						return Success(Global->storage, Type);
 					if (const auto* Variable = dyn_cast<asCVarDecl>(Reference->GetDecl()); Variable && Variable->GetResolvedQualType().IsConst())
 						return Variable->GetInitializer() ? Cast(Recurse(Variable->GetInitializer())) : Fail(asEConstantEvaluationStatus::UnresolvedReference, Expr);
 					return Fail(asEConstantEvaluationStatus::NotConstant, Expr);

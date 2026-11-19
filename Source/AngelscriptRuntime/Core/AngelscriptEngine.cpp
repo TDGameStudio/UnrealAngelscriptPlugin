@@ -474,8 +474,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const TArray<asCDefinitions*>& AttachedScriptSets,
 		const bool bReplaceExisting,
 		int32& TempNameIndex,
-		FString& OutError)
+		FString& OutError,
+		asCDefinitions*& OutDefinitions)
 	{
+		OutDefinitions = nullptr;
 		FString Code;
 		for (const FAngelscriptModuleDesc::FCodeSection& Section : Host.Code)
 		{
@@ -609,6 +611,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 			}
 		}
 		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(ClassValues));
+		asCDefinitions* const RegisteredDefinitions = Units[0].Get();
 		const asERegistrationResult Registered =
 			Registration.Register(MoveTemp(Units), *Output);
 		if (Registered != asERegistrationResult::Succeeded)
@@ -663,7 +666,9 @@ namespace AngelscriptEngineBuilderJoin_Private
 				*Host.ModuleName);
 			return false;
 		}
-		return AttachHostDescriptorsToShell(ScriptEngine, Host, OutError);
+		if (!AttachHostDescriptorsToShell(ScriptEngine, Host, OutError)) return false;
+		OutDefinitions = RegisteredDefinitions;
+		return true;
 	}
 
 	bool CompileInitialModulesThroughBuilder(
@@ -803,6 +808,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		TArray<asCDefinitions*> AttachedScriptSets;
 		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Pending)
 		{
+			asCDefinitions* CompiledDefinitions = nullptr;
 			if (!CompileOneModuleThroughBuilder(
 				ScriptEngine,
 				*Module,
@@ -811,15 +817,15 @@ namespace AngelscriptEngineBuilderJoin_Private
 				AttachedScriptSets,
 				bReplaceExisting,
 				TempNameIndex,
-				OutError))
+				OutError,
+				CompiledDefinitions))
 			{
 				if (OutFailureFilename && !Module->Code.IsEmpty()) *OutFailureFilename = Module->Code[0].AbsoluteFilename;
 				return false;
 			}
-			if (asCDefinitions* Set = ScriptSetFromHost(*Module))
-			{
-				AttachedScriptSets.AddUnique(Set);
-			}
+			// Global-only modules have no class/function descriptor from which
+			// to infer their owner. Carry the actual registered definitions.
+			AttachedScriptSets.AddUnique(CompiledDefinitions);
 		}
 		return true;
 	}

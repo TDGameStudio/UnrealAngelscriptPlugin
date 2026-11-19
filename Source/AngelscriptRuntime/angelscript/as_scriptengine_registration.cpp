@@ -722,8 +722,10 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	std::sort(LockOrder.begin(), LockOrder.end(), std::less<asCDefinitions*>{});
 	std::vector<std::unique_lock<std::mutex>> SetLocks;
 	for (auto* Item : LockOrder) SetLocks.emplace_back(Item->MutationMutex);
-	auto EngineFromSet = [](asCDefinitions* Item) -> asCScriptEngine*
+	auto EngineFromSet = [&](asCDefinitions* Item) -> asCScriptEngine*
 	{
+		for (const asCDefinitionGraphLease& Owned : definitionSets)
+			if (Owned.Get() == Item) return this;
 		for (asCTypeInfo* Type : Item->Types)
 		{
 			if (Type && Type->engine) return Type->engine;

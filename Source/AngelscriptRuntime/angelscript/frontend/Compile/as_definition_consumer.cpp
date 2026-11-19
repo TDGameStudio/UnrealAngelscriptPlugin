@@ -5,6 +5,7 @@
 #include "frontend/AST/as_ast_verifier.h"
 #include "frontend/AST/as_ast_visitor.h"
 #include "frontend/AST/as_attr.h"
+#include "frontend/Sema/as_constant_evaluator.h"
 #include "as_objecttype.h"
 #include "as_property.h"
 #include "as_value_operations.h"
@@ -390,8 +391,19 @@ namespace
 							}
 						}
 					}
-					else Status = Set->CreateGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
-						TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
+					else
+					{
+						Status = Set->CreateGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
+							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
+						if (Status == asEDefinitionResult::Succeeded && Variable->GetInitializer()
+							&& (Type.IsIntegerType() || Type.IsUnsignedType() || Type.IsBooleanType()))
+						{
+							const auto Constant = asEvaluateIntegralConstant(*Variable->GetInitializer());
+							uint64 Value = 0;
+							if (asTryConvertIntegralConstant(Constant, Variable->GetResolvedQualType(), Value))
+								Status = Set->SetScriptGlobalConstant(*Global, Value);
+						}
+					}
 				}
 			}
 			else if (const auto* Constant = dyn_cast<asCEnumConstantDecl>(Decl))

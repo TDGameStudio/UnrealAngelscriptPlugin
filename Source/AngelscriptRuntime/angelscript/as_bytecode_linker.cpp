@@ -928,13 +928,22 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 		}
 		else if (Requirement.Role == asEByteCodeRequirementRole::Global)
 		{
-			if (!Engine.FindGlobalProperty(Requirement.Key))
+			asCGlobalProperty* Global = Engine.FindGlobalProperty(Requirement.Key);
+			if (!Global)
 			{
 				Snapshot->Release();
 				return asEByteCodeLinkStatus::MissingDeclaration;
 			}
 			void* Storage = nullptr;
 			auto Lease = Engine.AcquireBoundGlobalStorage(Requirement.Key, Storage);
+			if (!Storage && !Global->IsNativeDeclaration() && Global->isPureConstant && Global->type.IsReadOnly())
+			{
+				// Source constants live in the frozen declaration. Keep that exact
+				// generation alive for consumers taking a readonly address.
+				Global->AddRef();
+				Storage = &Global->storage;
+				Lease = std::shared_ptr<void>(Storage, [Global](void*) { Global->Release(); });
+			}
 			if (!Storage)
 			{
 				Snapshot->Release();
