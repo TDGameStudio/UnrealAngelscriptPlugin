@@ -4,6 +4,7 @@
 #include "Kismet/KismetMathLibrary.h"
 
 #include "AngelscriptBinds.h"
+#include "FunctionLibraries/AngelscriptMathLibrary.h"
 
 #include "Helper_ToString.h"
 
@@ -181,26 +182,43 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		FRotator_.Method("FRotator GetInverse() const", METHOD_TRIVIAL(FRotator, GetInverse));
 		FRotator_.Method("FRotator GetNormalized() const", METHOD_TRIVIAL(FRotator, GetNormalized));
 		FRotator_.Method("FVector Vector() const", METHOD_TRIVIAL(FRotator, Vector));
-		if (Binds.IsHostTarget()) return;
 		FRotator_.Method("FRotator opSub(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator-));
 		FRotator_.Method("FRotator opSubAssign(const FRotator& R)", METHOD_TRIVIAL(FRotator, operator-=));
 		FRotator_.Method("FRotator opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FRotator, FRotator, operator*=, (double)));
 		FRotator_.Method("bool opEquals(const FRotator& R) const", METHOD_TRIVIAL(FRotator, operator==));
-		FRotator_.Method("bool IsNearlyZero(float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FRotator, IsNearlyZero));
+		FRotator_.Method("bool IsNearlyZero(float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FRotator, IsNearlyZero));
 		FRotator_.Method("bool IsZero() const", METHOD_TRIVIAL(FRotator, IsZero));
 		FRotator_.Method("FRotator Clamp() const", METHOD_TRIVIAL(FRotator, Clamp));
-		FRotator_.Method("FRotator GetDenormalized() const", METHOD_TRIVIAL(FRotator, GetDenormalized));
 		FRotator_.Method("void GetWindingAndRemainder(FRotator& Winding, FRotator& Remainder) const", METHOD_TRIVIAL(FRotator, GetWindingAndRemainder));
 		FRotator_.Method("float64 GetManhattanDistance(const FRotator& Rotator) const", METHOD_TRIVIAL(FRotator, GetManhattanDistance));
 		FRotator_.Method("void Normalize()", METHOD_TRIVIAL(FRotator, Normalize));
+		FRotator_.Method("FQuat Quaternion() const", METHOD_TRIVIAL(FRotator, Quaternion));
+		FRotator_.Method("FVector Euler() const", METHOD_TRIVIAL(FRotator, Euler));
+		FRotator_.Method("FVector GetRightVector() const", &FAngelscriptFRotatorBinds::GetRightVector);
+		FRotator_.Method("FVector GetUpVector() const", &FAngelscriptFRotatorBinds::GetUpVector);
+		FRotator_.Method("FVector RotateVector(const FVector& V) const", METHOD_TRIVIAL(FRotator, RotateVector));
+		FRotator_.Method("FVector UnrotateVector(const FVector& V) const", METHOD_TRIVIAL(FRotator, UnrotateVector));
+
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
+			Binds.BindGlobalFunctionForTarget("float64 NormalizeAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::NormalizeAxis)).NoDiscard();
+			Binds.BindGlobalFunctionForTarget("float64 ClampAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::ClampAxis)).NoDiscard();
+			Binds.BindGlobalFunctionForTarget("FRotator MakeFromEuler(const FVector& Euler)", FUNCPR_TRIVIAL(FRotator, FRotator::MakeFromEuler, (const FVector&))).NoDiscard();
+			if (Binds.IsHostTarget())
+			{
+				Binds.BindGlobalFunctionForTarget("FRotator GetDelta(const FRotator& OriginRotation, const FRotator& TargetRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::GetDelta);
+				Binds.BindGlobalFunctionForTarget("FRotator ApplyDelta(const FRotator& OriginRotation, const FRotator& DeltaRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::ApplyDelta);
+				Binds.BindGlobalFunctionForTarget("FRotator GetRelative(const FRotator& ParentWorldRotation, const FRotator& ChildWorldRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::GetRelative);
+				Binds.BindGlobalFunctionForTarget("FRotator ApplyRelative(const FRotator& ParentWorldRotation, const FRotator& ChildRelativeRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::ApplyRelative);
+			}
+		}
+		if (Binds.IsHostTarget()) return;
+		FRotator_.Method("FRotator GetDenormalized() const", METHOD_TRIVIAL(FRotator, GetDenormalized));
 		FRotator_.Method("bool ContainsNaN()", METHOD_TRIVIAL(FRotator, ContainsNaN));
 
 		{
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
 
-		Binds.BindGlobalFunctionForTarget("float64 NormalizeAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::NormalizeAxis)).NoDiscard();
-		Binds.BindGlobalFunctionForTarget("float64 ClampAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::ClampAxis)).NoDiscard();
-		Binds.BindGlobalFunctionForTarget("FRotator MakeFromEuler(const FVector& Euler)", FUNCPR_TRIVIAL(FRotator, FRotator::MakeFromEuler, (const FVector&))).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromX(const FVector& XAxis)", FUNCPR_TRIVIAL(FRotator, UKismetMathLibrary::MakeRotFromX, (const FVector&))).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromY(const FVector& YAxis)", FUNCPR_TRIVIAL(FRotator, UKismetMathLibrary::MakeRotFromY, (const FVector&))).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromZ(const FVector& ZAxis)", FUNCPR_TRIVIAL(FRotator, UKismetMathLibrary::MakeRotFromZ, (const FVector&))).NoDiscard();
@@ -212,13 +230,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		Binds.BindGlobalFunctionForTarget("FRotator MakeFromZY(const FVector& ZAxis, const FVector& YAxis)", FUNCPR_TRIVIAL(FRotator, UKismetMathLibrary::MakeRotFromZY, (const FVector&, const FVector&))).NoDiscard();
 		}
 
-		FRotator_.Method("FQuat Quaternion() const", METHOD_TRIVIAL(FRotator, Quaternion));
-		FRotator_.Method("FVector Euler() const", METHOD_TRIVIAL(FRotator, Euler));
 		FRotator_.Method("FVector GetForwardVector() const", METHOD_TRIVIAL(FRotator, Vector));
-		FRotator_.Method("FVector GetRightVector() const", &FAngelscriptFRotatorBinds::GetRightVector);
-		FRotator_.Method("FVector GetUpVector() const", &FAngelscriptFRotatorBinds::GetUpVector);
-		FRotator_.Method("FVector RotateVector(const FVector& V) const", METHOD_TRIVIAL(FRotator, RotateVector));
-		FRotator_.Method("FVector UnrotateVector(const FVector& V) const", METHOD_TRIVIAL(FRotator, UnrotateVector));
 		FRotator_.Constructor("void f(const FQuat& Quat)", &FAngelscriptFRotatorBinds::ConstructFromQuat, "FRotator", true);
 		FRotator_.Constructor("void f(const FRotator3f& Rotator)", &FAngelscriptFRotatorBinds::ConstructFromRotator3f, "FRotator", true);
 		FRotator_.Method("FString ToColorString() const", &FAngelscriptFRotatorBinds::ToColorString);
