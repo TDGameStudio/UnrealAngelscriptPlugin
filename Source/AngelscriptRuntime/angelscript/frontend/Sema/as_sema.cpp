@@ -987,6 +987,14 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		if (Operator == asEUnaryOperator::LogicalNot && !CheckCondition(Operand))
 			return ActOnRecoveryExpression(Range, TEXT("invalid-unary-operand-type"));
 		asCType* Type = Operand->GetExpressionType();
+		if (Operator == asEUnaryOperator::Minus && !IsNumericBodyType(Type))
+		{
+			TArray<asCDecl*> Members;
+			LookupMembers(ResolveRecord(Type), TEXT("opNeg"), Members);
+			asCExpr* Call = !Members.IsEmpty() ? ActOnMemberCall(Operand, TEXT("opNeg"), {}, OperatorRange, Range)
+				: TryActOnExternalMemberCall(Operand, TEXT("opNeg"), {}, Range, OperatorRange);
+			if (Call) return Call;
+		}
 		const bool bIncrement = Operator >= asEUnaryOperator::PreIncrement;
 		if (Operator == asEUnaryOperator::LogicalNot ? !IsBoolBodyType(Type)
 			: Operator == asEUnaryOperator::BitwiseNot ? !IsIntegralBodyType(Type) : !IsNumericBodyType(Type))
@@ -1025,11 +1033,25 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		const bool bStringOrdering = bComparison && !bEquality && LeftType && BodyTypeLookup
 			&& !Left->GetExpressionQualType().IsHandle()
 			&& SameBodyType(LeftType, BodyTypeLookup(Context.GetTypeContext()->GetOptions().StringLiteralTypeName));
-		const TCHAR* Overload = Operator == asEBinaryOperator::Add ? TEXT("opAdd")
-			: Operator == asEBinaryOperator::AddAssign ? TEXT("opAddAssign")
-			: Operator == asEBinaryOperator::Multiply ? TEXT("opMul")
-			: bEquality && !Left->GetExpressionQualType().IsHandle() ? TEXT("opEquals")
-			: bStringOrdering ? TEXT("opCmp") : nullptr;
+		const TCHAR* Overload = nullptr;
+		switch (Operator)
+		{
+		case asEBinaryOperator::Add: Overload = TEXT("opAdd"); break;
+		case asEBinaryOperator::Subtract: Overload = TEXT("opSub"); break;
+		case asEBinaryOperator::Multiply: Overload = TEXT("opMul"); break;
+		case asEBinaryOperator::Divide: Overload = TEXT("opDiv"); break;
+		case asEBinaryOperator::AddAssign: Overload = TEXT("opAddAssign"); break;
+		case asEBinaryOperator::SubtractAssign: Overload = TEXT("opSubAssign"); break;
+		case asEBinaryOperator::MultiplyAssign: Overload = TEXT("opMulAssign"); break;
+		case asEBinaryOperator::DivideAssign: Overload = TEXT("opDivAssign"); break;
+		case asEBinaryOperator::Equal:
+		case asEBinaryOperator::NotEqual:
+			if (!Left->GetExpressionQualType().IsHandle()) Overload = TEXT("opEquals");
+			break;
+		default:
+			if (bStringOrdering) Overload = TEXT("opCmp");
+			break;
+		}
 		if (Overload)
 		{
 			asSParsedCallArgument Argument; Argument.Value = Right;

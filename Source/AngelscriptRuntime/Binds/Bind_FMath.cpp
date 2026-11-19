@@ -798,6 +798,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 		if (Binds.IsHostTarget())
 		{
 			AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
+			Binds.BindGlobalFunctionForTarget("FVector Lerp(const FVector& A, const FVector& B, const float64& Alpha) no_discard", &FMath::Lerp<FVector, double>);
 			return;
 		}
 		const bool bDeprecateDouble = UAngelscriptSettings::Get().bDeprecateDoubleType;

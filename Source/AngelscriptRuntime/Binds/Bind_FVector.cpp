@@ -10,7 +10,29 @@
 
 #include "Helper_ToString.h"
 
-namespace { uint32 HashNativeVectorForContainers(const FVector& Value) { return GetTypeHash(Value); } }
+namespace
+{
+	uint32 HashNativeVectorForContainers(const FVector& Value) { return GetTypeHash(Value); }
+
+	bool IsVectorIndexValid(int32 Index)
+	{
+		if (static_cast<uint32>(Index) < 3) return true;
+		FAngelscriptEngine::Throw("Vector index out of bounds.");
+		return false;
+	}
+
+	double& IndexVector(FVector& Value, int32 Index)
+	{
+		if (IsVectorIndexValid(Index)) return Value[Index];
+		static thread_local double RejectedIndexStorage = 0.0;
+		return RejectedIndexStorage;
+	}
+
+	double IndexConstVector(const FVector& Value, int32 Index)
+	{
+		return IsVectorIndexValid(Index) ? Value[Index] : 0.0;
+	}
+}
 
 /**
  * FVector binding surface.
@@ -313,6 +335,54 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 			Binds.BindGlobalVariableForTarget("const FVector ForwardVector", &FVector::ForwardVector);
 			Binds.BindGlobalVariableForTarget("const FVector RightVector", &FVector::RightVector);
 		}
+
+		FVector_.Method("FVector opSub(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator-, (const FVector&) const));
+		FVector_.Method("FVector opMul(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (const FVector&) const));
+		FVector_.Method("FVector opDiv(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (const FVector&) const));
+		FVector_.Method("FVector opDiv(float64 Scale) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (double) const));
+		FVector_.Method("FVector opNeg() const", METHODPR_TRIVIAL(FVector, FVector, operator-, () const));
+		FVector_.Method("FVector opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FVector, FVector, operator*=, (double)));
+		FVector_.Method("FVector opMulAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator*=, (const FVector&)));
+		FVector_.Method("FVector opDivAssign(float64 Scale)", METHODPR_TRIVIAL(FVector, FVector, operator/=, (double)));
+		FVector_.Method("FVector opDivAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator/=, (const FVector&)));
+		FVector_.Method("FVector opSubAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator-=, (const FVector&)));
+		FVector_.Method("FVector CrossProduct(const FVector& Other) const", FUNC_TRIVIAL(FVector::CrossProduct));
+		FVector_.Method("float64 DotProduct(const FVector& Other) const", FUNC_TRIVIAL(FVector::DotProduct));
+		FVector_.Method("float64 SizeSquared() const", METHOD_TRIVIAL(FVector, SizeSquared));
+		FVector_.Method("bool IsNearlyZero(float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FVector, IsNearlyZero));
+		FVector_.Method("bool IsZero() const", METHOD_TRIVIAL(FVector, IsZero));
+		FVector_.Method("bool Normalize(float64 Tolerance = 1.0e-8f)", METHOD_TRIVIAL(FVector, Normalize));
+		FVector_.Method("bool IsNormalized() const", METHOD_TRIVIAL(FVector, IsNormalized));
+		FVector_.Method("void ToDirectionAndLength(FVector& OutDir, float64& OutLength) const", METHODPR_TRIVIAL(void, FVector, ToDirectionAndLength, (FVector&, double&) const));
+		FVector_.Method("void ToDirectionAndLength(FVector& OutDir, float32& OutLength) const", METHODPR_TRIVIAL(void, FVector, ToDirectionAndLength, (FVector&, float&) const));
+		FVector_.Method("FVector GetClampedToSize(float64 Min, float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToSize));
+		FVector_.Method("FVector GetClampedToMaxSize(float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToMaxSize));
+		FVector_.Method("FVector RotateAngleAxis(float64 AngleDeg, const FVector& Axis) const", METHOD_TRIVIAL(FVector, RotateAngleAxis));
+		FVector_.Method("FVector GetSafeNormal(float64 Tolerance = 1.0e-8f, const FVector& ResultIfZero = FVector::ZeroVector) const", METHOD_TRIVIAL(FVector, GetSafeNormal));
+		FVector_.Method("bool IsUnit(float64 LengthSquaredTolerance = 0.0001f) const", METHOD_TRIVIAL(FVector, IsUnit));
+		FVector_.Method("float64 DistSquared(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistSquared));
+
+		FVector_.Method(
+			"FVector ProjectOnTo(const FVector& A) const",
+			METHOD_TRIVIAL(FVector, ProjectOnTo))
+			.Documentation(UTF8_TO_TCHAR(
+		 "Gets a copy of this vector projected onto the input vector.\n\n"
+		 "@param A	Vector to project onto, does not assume it is normalized.\n"
+		 "@return Projected vector."
+		));
+
+		FVector_.Method(
+			"FVector ProjectOnToNormal(const FVector& Normal) const",
+			METHOD_TRIVIAL(FVector, ProjectOnToNormal))
+			.Documentation(UTF8_TO_TCHAR(
+		 "Gets a copy of this vector projected onto the input vector, which is assumed to be unit length.\n\n"
+		 "@param A	Normal vector to project onto (assumed to be unit length).\n"
+		 "@return Projected vector."
+		));
+
+		FVector_.Method("float64& opIndex(int32 Index)", &IndexVector);
+		FVector_.Method("float64 opIndex(int32 Index) const", &IndexConstVector);
+
 		if (Binds.IsHostTarget())
 		{
 			// UE 5.8 returns an independent FVector value after modifying the receiver.
@@ -320,31 +390,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 			FVector_.Method("bool Equals(const FVector& Other, float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FVector, Equals));
 			return;
 		}
-		FVector_.Method("FVector opSub(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator-, (const FVector&) const));
-		FVector_.Method("FVector opMul(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator*, (const FVector&) const));
-		FVector_.Method("FVector opDiv(const FVector& Other) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (const FVector&) const));
 
-		FVector_.Method("FVector opDiv(float64 Scale) const", METHODPR_TRIVIAL(FVector, FVector, operator/, (double) const));
 
-		FVector_.Method("FVector opNeg() const", METHODPR_TRIVIAL(FVector, FVector, operator-, () const));
 
-		FVector_.Method("FVector opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FVector, FVector, operator*=, (double)));
-		FVector_.Method("FVector opDivAssign(float64 Scale)", METHODPR_TRIVIAL(FVector, FVector, operator/=, (double)));
 
-		FVector_.Method("FVector opMulAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator*=, (const FVector&)));
-		FVector_.Method("FVector opDivAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator/=, (const FVector&)));
 
 		FVector_.Method("FVector opAddAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator+=, (const FVector&)));
-		FVector_.Method("FVector opSubAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator-=, (const FVector&)));
 
-		FVector_.Method("float64& opIndex(int32 Index)", METHODPR_TRIVIAL(double&, FVector, operator[], (int32)));
-		FVector_.Method("float64 opIndex(int32 Index) const", METHODPR_TRIVIAL(double, FVector, operator[], (int32) const));
 
 		FVector_.Method("bool Equals(const FVector& Other, float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FVector, Equals));
 
 
-		FVector_.Method("FVector CrossProduct(const FVector& Other) const", FUNC_TRIVIAL(FVector::CrossProduct));
-		FVector_.Method("float64 DotProduct(const FVector& Other) const", FUNC_TRIVIAL(FVector::DotProduct));
 
 		FVector_.Method("bool AllComponentsEqual(float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FVector, AllComponentsEqual));
 
@@ -393,18 +449,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector ComponentClamp(const FVector& Min, const FVector& Max) const", METHOD_TRIVIAL(FVector, BoundToBox));
 
 		FVector_.Method("FVector GetAbs() const", METHOD_TRIVIAL(FVector, GetAbs));
-		FVector_.Method("float64 SizeSquared() const", METHOD_TRIVIAL(FVector, SizeSquared));
 		FVector_.Method("float64 Size2D() const", METHOD_TRIVIAL(FVector, Size2D));
 		FVector_.Method("float64 SizeSquared2D() const", METHOD_TRIVIAL(FVector, SizeSquared2D));
 
-		FVector_.Method("bool IsNearlyZero(float64 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FVector, IsNearlyZero));
-		FVector_.Method("bool IsZero() const", METHOD_TRIVIAL(FVector, IsZero));
 
-		FVector_.Method("bool Normalize(float64 Tolerance = SMALL_NUMBER)", METHOD_TRIVIAL(FVector, Normalize));
-		FVector_.Method("bool IsNormalized() const", METHOD_TRIVIAL(FVector, IsNormalized));
 
-		FVector_.Method("void ToDirectionAndLength(FVector& OutDir, float64& OutLength) const", METHODPR_TRIVIAL(void, FVector, ToDirectionAndLength, (FVector&, double&) const));
-		FVector_.Method("void ToDirectionAndLength(FVector& OutDir, float32& OutLength) const", METHODPR_TRIVIAL(void, FVector, ToDirectionAndLength, (FVector&, float&) const));
 
 		FVector_.Method("FVector GetSignVector() const", METHOD_TRIVIAL(FVector, GetSignVector));
 		FVector_.Method("FVector Projection() const", METHOD_TRIVIAL(FVector, Projection));
@@ -413,9 +462,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		FVector_.Method("FVector BoundToCube(float64 Radius) const", METHOD_TRIVIAL(FVector, BoundToCube));
 		FVector_.Method("FVector BoundToBox(const FVector& Min, const FVector& Max) const", METHOD_TRIVIAL(FVector, BoundToBox));
-		FVector_.Method("FVector GetClampedToSize(float64 Min, float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToSize));
 		FVector_.Method("FVector GetClampedToSize2D(float64 Min, float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToSize2D));
-		FVector_.Method("FVector GetClampedToMaxSize(float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToMaxSize));
 		FVector_.Method("FVector GetClampedToMaxSize2D(float64 Max) const", METHOD_TRIVIAL(FVector, GetClampedToMaxSize2D));
 
 		FVector_.Method("void AddBounded(const FVector& V, float64 Radius=MAX_int16)", METHOD_TRIVIAL(FVector, AddBounded));
@@ -425,43 +472,22 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("FVector MirrorByVector(const FVector& MirrorNormal) const", METHOD_TRIVIAL(FVector, MirrorByVector));
 		FVector_.Method("FVector VectorPlaneProject(const FVector& PlaneNormal) const", FUNC_TRIVIAL(FVector::VectorPlaneProject));
 
-		FVector_.Method("FVector RotateAngleAxis(float64 AngleDeg, const FVector& Axis) const", METHOD_TRIVIAL(FVector, RotateAngleAxis));
 
-		FVector_.Method("FVector GetSafeNormal(float64 Tolerance = SMALL_NUMBER, const FVector& ResultIfZero = FVector::ZeroVector) const", METHOD_TRIVIAL(FVector, GetSafeNormal));
 		FVector_.Method("FVector GetSafeNormal2D(float64 Tolerance = SMALL_NUMBER, const FVector& ResultIfZero = FVector::ZeroVector) const", METHOD_TRIVIAL(FVector, GetSafeNormal2D));
 
 
 		FVector_.Method("float64 CosineAngle2D(FVector B) const", METHOD_TRIVIAL(FVector, CosineAngle2D));
 
-		FVector_.Method(
-			"FVector ProjectOnTo(const FVector& A) const",
-			METHOD_TRIVIAL(FVector, ProjectOnTo))
-			.Documentation(UTF8_TO_TCHAR(
-		 "Gets a copy of this vector projected onto the input vector.\n\n"
-		 "@param A	Vector to project onto, does not assume it is normalized.\n"
-		 "@return Projected vector."
-		));
-
-		FVector_.Method(
-			"FVector ProjectOnToNormal(const FVector& Normal) const",
-			METHOD_TRIVIAL(FVector, ProjectOnToNormal))
-			.Documentation(UTF8_TO_TCHAR(
-		 "Gets a copy of this vector projected onto the input vector, which is assumed to be unit length.\n\n"
-		 "@param A	Normal vector to project onto (assumed to be unit length).\n"
-		 "@return Projected vector."
-		));
 
 		FVector_.Method("void FindBestAxisVectors(FVector& Axis1, FVector& Axis2) const", METHOD_TRIVIAL(FVector, FindBestAxisVectors));
 		FVector_.Method("void UnwindEuler() const", METHOD_TRIVIAL(FVector, UnwindEuler));
 		FVector_.Method("bool ContainsNaN() const", METHOD_TRIVIAL(FVector, ContainsNaN));
 
-		FVector_.Method("bool IsUnit(float64 LengthSquaredTolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FVector, IsUnit));
 
 		FVector_.Method("float64 HeadingAngle() const", METHOD_TRIVIAL(FVector, HeadingAngle));
 		FVector_.Method("bool PointsAreSame(const FVector& P2) const", FUNC_TRIVIAL(FVector::PointsAreSame));
 		FVector_.Method("bool PointsAreNear(const FVector& P2, float64 Dist) const", FUNC_TRIVIAL(FVector::PointsAreNear));
 
-		FVector_.Method("float64 DistSquared(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistSquared));
 		FVector_.Method("float64 Dist2D(const FVector& Other) const", FUNC_TRIVIAL(FVector::Dist2D));
 		FVector_.Method("float64 DistXY(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistXY));
 		FVector_.Method("float64 DistSquaredXY(const FVector& Other) const", FUNC_TRIVIAL(FVector::DistSquaredXY));
