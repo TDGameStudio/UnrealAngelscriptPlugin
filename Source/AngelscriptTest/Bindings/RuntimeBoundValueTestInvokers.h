@@ -21,6 +21,8 @@ namespace AngelscriptBoundValueTest
 	template<> struct TBoundValueType<FRotator> { using Property = FStructProperty; static constexpr auto Name = TEXT("FRotator"); };
 	template<> struct TBoundValueType<FTransform> { using Property = FStructProperty; static constexpr auto Name = TEXT("FTransform"); };
 	template<> struct TBoundValueType<FQuat> { using Property = FStructProperty; static constexpr auto Name = TEXT("FQuat"); };
+	template<> struct TBoundValueType<FLinearColor> { using Property = FStructProperty; static constexpr auto Name = TEXT("FLinearColor"); };
+	template<> struct TBoundValueType<FColor> { using Property = FStructProperty; static constexpr auto Name = TEXT("FColor"); };
 	template<typename T> struct TBoundValueType<TArray<T>> { using Property = FArrayProperty; };
 	template<> struct TBoundValueType<FVector2D> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector2D"); };
 	template<> struct TBoundValueType<double> { using Property = FDoubleProperty; static constexpr auto Name = TEXT("float64"); };

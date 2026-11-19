@@ -104,6 +104,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FColor(
 			true)
 			.NoDiscard();
 
+		FColor_.Method("FLinearColor ReinterpretAsLinear() const", METHOD_TRIVIAL(FColor, ReinterpretAsLinear));
 		if (Binds.IsHostTarget()) return;
 
 		FColor_.Property("uint DWColor", 0);
@@ -118,7 +119,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FColor(
 		FColor_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FColor, InitFromString));
 
 		FColor_.Method("FLinearColor FromRGBE() const", METHOD_TRIVIAL(FColor, FromRGBE));
-		FColor_.Method("FLinearColor ReinterpretAsLinear() const", METHOD_TRIVIAL(FColor, ReinterpretAsLinear));
 
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "FColor");

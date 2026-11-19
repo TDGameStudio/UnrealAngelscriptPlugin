@@ -149,6 +149,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor_Infrastructure(
 		FToStringHelper::Register(Binds, TEXT("FLinearColor"), &FAngelscriptFLinearColorBinds::AppendToString);
 	});
 
+namespace
+{
+	FLinearColor AddAssignLinearColor(FLinearColor& Color, const FLinearColor& Other)
+	{
+		return Color += Other;
+	}
+}
+
 AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 	TEXT("FLinearColor.Functions"),
 	EAngelscriptBindPhase::ExplicitBindings,
@@ -200,12 +208,23 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 
 			Binds.BindGlobalVariableForTarget("const FLinearColor Purple", &Purple);
 		}
-		if (Binds.IsHostTarget()) return;
-
 		FLinearColor_.Method("FLinearColor opAdd(const FLinearColor& ColorB) const",
 			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator+, (const FLinearColor&) const));
 		FLinearColor_.Method("FLinearColor opAddAssign(const FLinearColor& ColorB)",
-			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator+=, (const FLinearColor&)));
+			&AddAssignLinearColor);
+		FLinearColor_.Method("FLinearColor opMul(float32 Scalar) const",
+			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator*, (float) const));
+		FLinearColor_.Method("bool opEquals(const FLinearColor& ColorB) const",
+			METHODPR_TRIVIAL(bool, FLinearColor, operator==, (const FLinearColor&) const));
+		FLinearColor_.Method("FLinearColor GetClamped(float32 InMin = 0.f, float32 InMax = 1.f)", METHOD_TRIVIAL(FLinearColor, GetClamped));
+		FLinearColor_.Method("bool Equals(const FLinearColor& ColorB, float32 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FLinearColor, Equals));
+		FLinearColor_.Method("float32 GetLuminance() const", METHOD_TRIVIAL(FLinearColor, GetLuminance));
+		FLinearColor_.Constructor(
+			"void f(const FColor& Other)",
+			&FAngelscriptFLinearColorBinds::ConstructFromColor)
+			.NoDiscard();
+		if (Binds.IsHostTarget()) return;
+
 
 		FLinearColor_.Method("FLinearColor opSub(const FLinearColor& ColorB) const",
 			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator-, (const FLinearColor&) const));
@@ -217,8 +236,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 		FLinearColor_.Method("FLinearColor opMulAssign(const FLinearColor& ColorB)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator*=, (const FLinearColor&)));
 
-		FLinearColor_.Method("FLinearColor opMul(float32 Scalar) const",
-			METHODPR_TRIVIAL(FLinearColor, FLinearColor, operator*, (float) const));
 		FLinearColor_.Method("FLinearColor opMulAssign(float32 Scalar)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator*=, (float)));
 
@@ -232,15 +249,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 		FLinearColor_.Method("FLinearColor opDivAssign(float32 Scalar)",
 			METHODPR_TRIVIAL(FLinearColor&, FLinearColor, operator/=, (float)));
 
-		FLinearColor_.Method("bool opEquals(const FLinearColor& ColorB) const",
-			METHODPR_TRIVIAL(bool, FLinearColor, operator==, (const FLinearColor&) const));
 
-		FLinearColor_.Method("FLinearColor GetClamped(float32 InMin = 0.f, float32 InMax = 1.f)", METHOD_TRIVIAL(FLinearColor, GetClamped));
-		FLinearColor_.Method("bool Equals(const FLinearColor& ColorB, float32 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FLinearColor, Equals));
 		FLinearColor_.Method("bool IsAlmostBlack() const", METHOD_TRIVIAL(FLinearColor, IsAlmostBlack));
 		FLinearColor_.Method("float32 GetMin() const", METHOD_TRIVIAL(FLinearColor, GetMin));
 		FLinearColor_.Method("float32 GetMax() const", METHOD_TRIVIAL(FLinearColor, GetMax));
-		FLinearColor_.Method("float32 GetLuminance() const", METHOD_TRIVIAL(FLinearColor, GetLuminance));
 
 		FLinearColor_.Method("FLinearColor LinearRGBToHSV() const", METHOD_TRIVIAL(FLinearColor, LinearRGBToHSV));
 		FLinearColor_.Method("FLinearColor HSVToLinearRGB() const", METHOD_TRIVIAL(FLinearColor, HSVToLinearRGB));
@@ -264,10 +276,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 			&FAngelscriptFLinearColorBinds::ConstructFromVector)
 			.NoDiscard();
 
-		FLinearColor_.Constructor(
-			"void f(const FColor& Other)",
-			&FAngelscriptFLinearColorBinds::ConstructFromColor)
-			.NoDiscard();
 	});
 
 void FAngelscriptFLinearColorBinds::ConstructDefault(FLinearColor* Address)
