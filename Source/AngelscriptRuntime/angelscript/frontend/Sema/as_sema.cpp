@@ -1020,9 +1020,15 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		// value operators; argument conversions, const access and ownership stay shared.
 		// A value may compare against an object handle. Handle receivers retain
 		// identity comparison below rather than dispatching value equality.
+		// The configured string type exposes ordering in source. Other native
+		// types can provide opCmp for containers without exposing these operators.
+		const bool bStringOrdering = bComparison && !bEquality && LeftType && BodyTypeLookup
+			&& !Left->GetExpressionQualType().IsHandle()
+			&& SameBodyType(LeftType, BodyTypeLookup(Context.GetTypeContext()->GetOptions().StringLiteralTypeName));
 		const TCHAR* Overload = Operator == asEBinaryOperator::Add ? TEXT("opAdd")
 			: Operator == asEBinaryOperator::AddAssign ? TEXT("opAddAssign")
-			: bEquality && !Left->GetExpressionQualType().IsHandle() ? TEXT("opEquals") : nullptr;
+			: bEquality && !Left->GetExpressionQualType().IsHandle() ? TEXT("opEquals")
+			: bStringOrdering ? TEXT("opCmp") : nullptr;
 		if (Overload)
 		{
 			asSParsedCallArgument Argument; Argument.Value = Right;
@@ -1038,6 +1044,14 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 					const auto* Result = dyn_cast<asCBuiltinType>(Call->GetExpressionType());
 					if (!Result || Result->GetPrimitive() != asEPrimitiveType::Bool) return ActOnRecoveryExpression(Range, TEXT("equality-operator-requires-bool"));
 					if (Operator == asEBinaryOperator::NotEqual) return ActOnUnary(asEUnaryOperator::LogicalNot, Call, OperatorRange, Range);
+				}
+				if (bStringOrdering)
+				{
+					if (!SameBodyType(Call->GetExpressionType(), Context.GetBuiltinType(asEPrimitiveType::Int32)))
+						return ActOnRecoveryExpression(Range, TEXT("string-ordering-operator-requires-int32"));
+					auto* Result = Context.Create<asCBinaryOperator>(Operator, Call, ActOnIntegerLiteral(0, OperatorRange), OperatorRange, Range);
+					Result->SetExpressionSemantics(Context.GetBuiltinType(asEPrimitiveType::Bool), asEValueCategory::PRValue);
+					return Result;
 				}
 				return Call;
 			}

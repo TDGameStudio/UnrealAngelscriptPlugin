@@ -122,16 +122,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			Binds.ValueClassForTarget<FText>("FText", FBindFlags());
-			return;
-		}
 		auto IdenticalMode = Binds.EnumForTarget("ETextIdenticalModeFlags");
 		IdenticalMode["None"] = ETextIdenticalModeFlags::None;
 		IdenticalMode["DeepCompare"] = ETextIdenticalModeFlags::DeepCompare;
 		IdenticalMode["LexicalCompareInvariants"] = ETextIdenticalModeFlags::LexicalCompareInvariants;
 
+		if (Binds.IsHostTarget())
+		{
+			Binds.ValueClassForTarget<FText>("FText", FBindFlags());
+			return;
+		}
 		auto DateTimeStyle = Binds.EnumForTarget("EDateTimeStyle");
 		DateTimeStyle["Default"] = EDateTimeStyle::Default;
 		DateTimeStyle["Short"] = EDateTimeStyle::Short;
@@ -160,6 +160,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Infrastructure(
 static void BindFTextFormatFunctions(FAngelscriptBinds& Binds)
 {
 	FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
+	Binds.BindGlobalFunctionForTarget("FText Join(const FText& Delimiter, const TArray<FText>& Args) no_discard", FUNCPR_TRIVIAL(FText, FText::Join, (const FText&, const TArray<FText>&)));
+	Binds.BindGlobalFunctionForTarget("void GetFormatPatternParameters(const FText& Fmt, TArray<FString>&out ParameterNames)", &FAngelscriptFTextBinds::GetFormatPatternParameters);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
 	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
@@ -184,6 +186,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 	{
 		auto Text = Binds.ExistingClassForTarget("FText");
 		Text.Method("bool IsEmpty() const", METHOD_TRIVIAL(FText, IsEmpty));
+		Text.Method("bool IsCultureInvariant() const", METHOD_TRIVIAL(FText, IsCultureInvariant));
+		Text.Method("bool IsInitializedFromString() const", METHOD_TRIVIAL(FText, IsInitializedFromString));
+		Text.Method("bool IdenticalTo( const FText& Other, const ETextIdenticalModeFlags CompareModeFlags = ETextIdenticalModeFlags::None ) const", METHOD_TRIVIAL(FText, IdenticalTo));
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
+			Binds.BindGlobalFunctionForTarget("FText FromName(const FName& Val) no_discard", FUNC_TRIVIAL(FText::FromName));
+			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
+			Binds.BindGlobalFunctionForTarget("FText AsCultureInvariant(const FString& Val) no_discard", &FAngelscriptFTextBinds::AsCultureInvariant);
+		}
 		if (Binds.IsHostTarget())
 		{
 			Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true);
@@ -191,8 +202,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 			Text.Destructor("void f()", &FAngelscriptFTextBinds::Destroy).NativeDestructor("FText", true);
 			Text.Method("FText& opAssign(const FText& Other)", METHODPR_TRIVIAL(FText&, FText, operator=, (const FText&)));
 			Text.Method("const FString& ToString() const", METHOD_TRIVIAL(FText, ToString));
-			FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
-			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
 			return;
 		}
 		Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true).NoDiscard();
@@ -201,20 +210,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 
 		Text.Method("bool IsEmptyOrWhitespace() const", METHOD_TRIVIAL(FText, IsEmptyOrWhitespace));
 		Text.Method("bool IsTransient() const", METHOD_TRIVIAL(FText, IsTransient));
-		Text.Method("bool IsCultureInvariant() const", METHOD_TRIVIAL(FText, IsCultureInvariant));
-		Text.Method("bool IsInitializedFromString() const", METHOD_TRIVIAL(FText, IsInitializedFromString));
 		Text.Method("bool IsFromStringTable() const", METHOD_TRIVIAL(FText, IsFromStringTable));
-		Text.Method("bool IdenticalTo( const FText& Other, const ETextIdenticalModeFlags CompareModeFlags = ETextIdenticalModeFlags::None ) const", METHOD_TRIVIAL(FText, IdenticalTo));
 		Text.Method("FText& opAssign(const FText& Other)", METHODPR_TRIVIAL(FText&, FText, operator=, (const FText&)));
 
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
 			Binds.BindGlobalFunctionForTarget("FText FromStringTable(const FName InTableId, const FString& InKey, const EStringTableLoadingPolicy InLoadingPolicy = EStringTableLoadingPolicy::FindOrLoad) no_discard", FUNC_TRIVIAL(FText::FromStringTable));
-			Binds.BindGlobalFunctionForTarget("FText FromName(const FName& Val) no_discard", FUNC_TRIVIAL(FText::FromName));
-			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
-			Binds.BindGlobalFunctionForTarget("FText AsCultureInvariant(const FString& Val) no_discard", &FAngelscriptFTextBinds::AsCultureInvariant);
 			Binds.BindGlobalFunctionForTarget("FText Join(const FText& Delimiter, const TArray<FFormatArgumentValue>& Args) no_discard", FUNCPR_TRIVIAL(FText, FText::Join, (const FText&, const TArray<FFormatArgumentValue>&)));
-			Binds.BindGlobalFunctionForTarget("FText Join(const FText& Delimiter, const TArray<FText>& Args) no_discard", FUNCPR_TRIVIAL(FText, FText::Join, (const FText&, const TArray<FText>&)));
 
 			Binds.BindGlobalFunctionForTarget("FText AsDate(const FDateTime& DateTime, const EDateTimeStyle DateStyle = EDateTimeStyle::Default) no_discard", &FAngelscriptFTextBinds::AsDate);
 			Binds.BindGlobalFunctionForTarget("FText AsDateTime(const FDateTime& DateTime, const EDateTimeStyle DateStyle = EDateTimeStyle::Default, const EDateTimeStyle TimeStyle = EDateTimeStyle::Default) no_discard", &FAngelscriptFTextBinds::AsDateTime);
@@ -233,7 +235,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 			Binds.BindGlobalFunctionForTarget("FText AsNumber(uint64 Val, const FNumberFormattingOptions& Options) no_discard", &FAngelscriptFTextBinds::AsNumber<uint64>);
 			Binds.BindGlobalFunctionForTarget("FText AsMemory(uint64 NumBytes) no_discard", &FAngelscriptFTextBinds::AsMemory);
 
-			Binds.BindGlobalFunctionForTarget("void GetFormatPatternParameters(const FText& Fmt, TArray<FString>&out ParameterNames)", &FAngelscriptFTextBinds::GetFormatPatternParameters);
 		}
 		BindFTextFormatFunctions(Binds);
 
