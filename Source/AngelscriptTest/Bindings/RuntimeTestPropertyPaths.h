@@ -60,6 +60,46 @@ namespace AngelscriptTestPropertyPaths
 		Count = FScriptArrayHelper(Array, Value).Num();
 		return true;
 	}
+
+	template<typename Property, typename T>
+	bool WriteNativePropertyAtPath(FAutomationTestBase& Test, UObject* Object, const TCHAR* Path, const T& NewValue)
+	{
+		const FProperty* Field = nullptr;
+		const void* Value = nullptr;
+		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
+		const auto* Typed = CastField<Property>(Field);
+		if (!Test.TestNotNull(Path, Typed)) return false;
+		Typed->SetPropertyValue(const_cast<void*>(Value), NewValue);
+		return true;
+	}
+
+	inline bool CountNativeMapAtPath(FAutomationTestBase& Test, const UObject* Object, const TCHAR* Path, int32& Count)
+	{
+		const FProperty* Field = nullptr;
+		const void* Value = nullptr;
+		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
+		const auto* Map = CastField<FMapProperty>(Field);
+		if (!Test.TestNotNull(Path, Map)) return false;
+		Count = FScriptMapHelper(Map, Value).Num();
+		return true;
+	}
+
+
+	template<typename T>
+	bool ReadIntStructMapValueAtPath(FAutomationTestBase& Test, const UObject* Object, const TCHAR* Path, int32 Key, T& Out)
+	{
+		const FProperty* Field = nullptr;
+		const void* Value = nullptr;
+		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
+		const auto* Map = CastField<FMapProperty>(Field);
+		if (!Test.TestNotNull(Path, Map) || !Test.TestNotNull(TEXT("Map key is int"), CastField<FIntProperty>(Map->KeyProp))) return false;
+		const auto* ValueType = CastField<FStructProperty>(Map->ValueProp);
+		if (!Test.TestTrue(TEXT("Map value has the original struct type"), ValueType && ValueType->Struct == TBaseStructure<T>::Get())) return false;
+		const void* Found = FScriptMapHelper(Map, Value).FindValueFromHash(&Key);
+		if (!Test.TestNotNull(TEXT("Find the original map key"), Found)) return false;
+		ValueType->CopyCompleteValue(&Out, Found);
+		return true;
+	}
 }
 
 #endif

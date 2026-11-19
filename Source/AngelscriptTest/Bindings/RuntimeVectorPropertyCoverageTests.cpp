@@ -11,29 +11,6 @@ using namespace AngelscriptTestPropertyPaths;
 
 namespace
 {
-	template<typename Property, typename T>
-	bool SetByPath(FAutomationTestBase& Test, UObject* Object, const TCHAR* Path, const T& NewValue)
-	{
-		const FProperty* Field = nullptr;
-		const void* Value = nullptr;
-		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
-		const auto* Typed = CastField<Property>(Field);
-		if (!Test.TestNotNull(Path, Typed)) return false;
-		Typed->SetPropertyValue(const_cast<void*>(Value), NewValue);
-		return true;
-	}
-
-	bool GetMapNumByPath(FAutomationTestBase& Test, const UObject* Object, const TCHAR* Path, int32& Count)
-	{
-		const FProperty* Field = nullptr;
-		const void* Value = nullptr;
-		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
-		const auto* Map = CastField<FMapProperty>(Field);
-		if (!Test.TestNotNull(Path, Map)) return false;
-		Count = FScriptMapHelper(Map, Value).Num();
-		return true;
-	}
-
 	bool GetSetNumByPath(FAutomationTestBase& Test, const UObject* Object, const TCHAR* Path, int32& Count)
 	{
 		const FProperty* Field = nullptr;
@@ -56,20 +33,6 @@ namespace
 		return FScriptSetHelper(Set, Value).FindElementIndexFromHash(&Search) != INDEX_NONE;
 	}
 
-	bool GetIntVectorMapValue(FAutomationTestBase& Test, const UObject* Object, const TCHAR* Path, int32 Key, FVector& Out)
-	{
-		const FProperty* Field = nullptr;
-		const void* Value = nullptr;
-		if (!Test.TestTrue(Path, ResolvePropertyPath(Object, Path, Field, Value))) return false;
-		const auto* Map = CastField<FMapProperty>(Field);
-		if (!Test.TestNotNull(Path, Map) || !Test.TestNotNull(TEXT("Map key is int"), CastField<FIntProperty>(Map->KeyProp))) return false;
-		const auto* ValueType = FindTypedBoundProperty<FVector>(Map->ValueProp);
-		if (!Test.TestNotNull(TEXT("Map value has the original FVector struct"), ValueType)) return false;
-		const void* Found = FScriptMapHelper(Map, Value).FindValueFromHash(&Key);
-		if (!Test.TestNotNull(TEXT("Find the original map key"), Found)) return false;
-		ValueType->CopyCompleteValue(&Out, Found);
-		return true;
-	}
 }
 
 TEST_CLASS_WITH_FLAGS(VectorPropertyCoverage, "Angelscript.UnitTest.Runtime",
@@ -173,23 +136,23 @@ TEST_CLASS_WITH_FLAGS(VectorPropertyCoverage, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsNotNull(Actor, TEXT("FVector-write actor should spawn")));
 
 		// Write positive values (set components individually)
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 10.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), 20.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), 30.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 10.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), 20.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), 30.0)));
 		VerifyByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 10.0, TEXT("FVector write X"));
 		VerifyByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), 20.0, TEXT("FVector write Y"));
 		VerifyByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), 30.0, TEXT("FVector write Z"));
 
 		// Write negative values
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), -5.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), -10.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), -15.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), -5.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), -10.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), -15.0)));
 		VerifyByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), -5.0, TEXT("FVector write negative X"));
 
 		// Write zero
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 0.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), 0.0)));
-		ASSERT_THAT(IsTrue(SetByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), 0.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 0.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Y"), 0.0)));
+		ASSERT_THAT(IsTrue(WriteNativePropertyAtPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.Z"), 0.0)));
 		VerifyByPath<FDoubleProperty, double>(*TestRunner, Actor, TEXT("VectorValue.X"), 0.0, TEXT("FVector write zero X"));
 	}
 
@@ -248,14 +211,14 @@ TEST_CLASS_WITH_FLAGS(VectorPropertyCoverage, "Angelscript.UnitTest.Runtime",
 		// TMap<int, FVector>
 		{
 			int32 Count = 0;
-			ASSERT_THAT(IsTrue(GetMapNumByPath(*TestRunner, Actor, TEXT("IntToVectorMap"), Count)));
+			ASSERT_THAT(IsTrue(CountNativeMapAtPath(*TestRunner, Actor, TEXT("IntToVectorMap"), Count)));
 			ASSERT_THAT(AreEqual(3, Count, TEXT("TMap<int,FVector> should have 3 entries")));
 
 			FVector MapValue = FVector::ZeroVector;
-			ASSERT_THAT(IsTrue(GetIntVectorMapValue(*TestRunner, Actor, TEXT("IntToVectorMap"), 1, MapValue)));
+			ASSERT_THAT(IsTrue(ReadIntStructMapValueAtPath(*TestRunner, Actor, TEXT("IntToVectorMap"), 1, MapValue)));
 			ASSERT_THAT(IsNear(1.0, MapValue.X, 0.001, TEXT("TMap<int,FVector>[1].X (ForwardVector)")));
 
-			ASSERT_THAT(IsTrue(GetIntVectorMapValue(*TestRunner, Actor, TEXT("IntToVectorMap"), 3, MapValue)));
+			ASSERT_THAT(IsTrue(ReadIntStructMapValueAtPath(*TestRunner, Actor, TEXT("IntToVectorMap"), 3, MapValue)));
 			ASSERT_THAT(IsNear(1.0, MapValue.Z, 0.001, TEXT("TMap<int,FVector>[3].Z (UpVector)")));
 		}
 	}
