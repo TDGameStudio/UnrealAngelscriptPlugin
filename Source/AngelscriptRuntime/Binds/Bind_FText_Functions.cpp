@@ -74,7 +74,7 @@ FText FAngelscriptFTextBinds::AsMemory(const uint64 NumBytes)
 	return FText::AsMemory(NumBytes);
 }
 
-bool FAngelscriptFTextBinds::TryAddFormatArgument(
+static bool TryAddFormatArgumentForEngine(asCScriptEngine& Engine,
 	FFormatOrderedArguments& Arguments, const void* Address, const int32 TypeId, FString& Diagnostic)
 {
 	Diagnostic.Reset();
@@ -100,7 +100,7 @@ bool FAngelscriptFTextBinds::TryAddFormatArgument(
 	{
 		Diagnostic = FString::Printf(TEXT("Invalid argument type passed to FText::Format: type id %d"), TypeId); return false;
 	}
-	asITypeInfo* TypeInfo = FAngelscriptEngine::Get().Engine->GetTypeInfoById(TypeId);
+	asITypeInfo* TypeInfo = Engine.GetTypeInfoById(TypeId);
 	if (!TypeInfo)
 	{
 		Diagnostic = FString::Printf(TEXT("Invalid argument type passed to FText::Format: type id %d"), TypeId); return false;
@@ -109,7 +109,7 @@ bool FAngelscriptFTextBinds::TryAddFormatArgument(
 	{
 		Arguments.Emplace(FFormatArgumentValue(*static_cast<const uint8*>(Address))); return true;
 	}
-	if (TGetStaticTypeInfo<FText>::IsForEngine(FAngelscriptEngine::Get().GetScriptEngine(), TypeInfo))
+	if (TypeInfo == Engine.FindType("", "FText") || TGetStaticTypeInfo<FText>::IsForEngine(&Engine, TypeInfo))
 	{
 		Arguments.Emplace(FFormatArgumentValue(*static_cast<const FText*>(Address))); return true;
 	}
@@ -117,8 +117,15 @@ bool FAngelscriptFTextBinds::TryAddFormatArgument(
 	return false;
 }
 
+bool FAngelscriptFTextBinds::TryAddFormatArgument(
+	FFormatOrderedArguments& Arguments, const void* Address, const int32 TypeId, FString& Diagnostic)
+{
+	return TryAddFormatArgumentForEngine(*FAngelscriptEngine::Get().Engine, Arguments, Address, TypeId, Diagnostic);
+}
+
 void FAngelscriptFTextBinds::GenericTextFormat(asIScriptGeneric* Generic)
 {
+	auto& Engine = *static_cast<asCScriptEngine*>(Generic->GetEngine());
 	const FText& Format = *static_cast<FText*>(Generic->GetArgAddress(0));
 
 	bool bSuccess = true;
@@ -126,7 +133,8 @@ void FAngelscriptFTextBinds::GenericTextFormat(asIScriptGeneric* Generic)
 	for (int32 Index = 1; bSuccess && Index < Generic->GetArgCount(); ++Index)
 	{
 		FString Diagnostic;
-		bSuccess &= TryAddFormatArgument(Arguments, Generic->GetArgAddress(Index), Generic->GetArgTypeId(Index), Diagnostic);
+		bSuccess &= TryAddFormatArgumentForEngine(Engine, Arguments, Generic->GetArgAddress(Index),
+			Generic->GetArgTypeId(Index), Diagnostic);
 		if (!bSuccess) FAngelscriptEngine::Throw(TCHAR_TO_ANSI(*Diagnostic));
 	}
 

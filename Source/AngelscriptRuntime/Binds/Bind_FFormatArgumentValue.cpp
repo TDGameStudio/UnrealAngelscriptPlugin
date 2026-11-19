@@ -34,9 +34,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
-		Flags.bPOD = true;
+		Flags.bPOD = !Binds.IsHostTarget();
 		Binds.ValueClassForTarget<FFormatArgumentValue>("FFormatArgumentValue", Flags);
 	});
 
@@ -45,7 +44,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FFormatArgumentValueType>());
 	});
 
@@ -54,9 +52,23 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Value = Binds.ExistingClassForTarget("FFormatArgumentValue");
 
+		if (Binds.IsHostTarget())
+		{
+			// Text arguments own an FText payload, including when copied into native containers.
+			Value.Constructor("void f(const FFormatArgumentValue& Other)",
+				[](FFormatArgumentValue* Address, const FFormatArgumentValue& Other)
+				{
+					new (Address) FFormatArgumentValue(Other);
+				});
+			Value.Destructor("void f()", [](FFormatArgumentValue& Argument)
+			{
+				Argument.~FFormatArgumentValue();
+			});
+			Value.Method("FFormatArgumentValue& opAssign(const FFormatArgumentValue& Other)",
+				METHODPR_TRIVIAL(FFormatArgumentValue&, FFormatArgumentValue, operator=, (const FFormatArgumentValue&)));
+		}
 		Value.Constructor(
 			"void f()",
 			&FAngelscriptFFormatArgumentValueBinds::ConstructDefault,
@@ -105,12 +117,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue(
 			"FFormatArgumentValue",
 			true)
 			.NoDiscard();
-		Value.Constructor(
-			"void f(ETextGender Value)",
-			&FAngelscriptFFormatArgumentValueBinds::ConstructGender,
-			"FFormatArgumentValue",
-			true)
-			.NoDiscard();
+		constexpr const ANSICHAR* GenderConstructor = "void f(ETextGender Value)";
+		if (!Binds.IsHostTarget() || Binds.CanResolveHostFunctionSignature(GenderConstructor))
+		{
+			Value.Constructor(GenderConstructor, &FAngelscriptFFormatArgumentValueBinds::ConstructGender,
+				"FFormatArgumentValue", true).NoDiscard();
+		}
 	});
 
 void FAngelscriptFFormatArgumentValueBinds::ConstructDefault(FFormatArgumentValue* Address)

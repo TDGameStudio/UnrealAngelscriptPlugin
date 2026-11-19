@@ -157,6 +157,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Infrastructure(
 		FToStringHelper::Register(Binds, TEXT("FText"), &FAngelscriptFTextBinds::AppendToString);
 	});
 
+static void BindFTextFormatFunctions(FAngelscriptBinds& Binds)
+{
+	FAngelscriptBinds::FNamespace Namespace(Binds, "FText");
+	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
+	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
+	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
+	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
+	Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3, const ?& Arg4) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
+	Binds.BindGlobalFunctionForTarget("FText Format(const FText& Format, const TMap<FString, FFormatArgumentValue>& Arguments) no_discard", &FAngelscriptFTextBinds::NamedTextFormat);
+	Binds.BindGlobalFunctionForTarget("FText Format(const FText& Format, const TArray<FFormatArgumentValue>& Arguments) no_discard", &FAngelscriptFTextBinds::OrderedTextFormat);
+}
+
+AS_FORCE_LINK const FAngelscriptBind Bind_FText_HostFormatFunctions(
+	TEXT("FText.HostFormatFunctions"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (Binds.IsHostTarget()) BindFTextFormatFunctions(Binds);
+	});
+
 AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 	TEXT("FText.Functions"),
 	EAngelscriptBindPhase::ExplicitBindings,
@@ -214,15 +234,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 			Binds.BindGlobalFunctionForTarget("FText AsNumber(uint64 Val, const FNumberFormattingOptions& Options) no_discard", &FAngelscriptFTextBinds::AsNumber<uint64>);
 			Binds.BindGlobalFunctionForTarget("FText AsMemory(uint64 NumBytes) no_discard", &FAngelscriptFTextBinds::AsMemory);
 
-			Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
-			Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
-			Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
-			Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
-			Binds.BindGlobalGenericFunctionForTarget("FText Format(const FText& Format, const ?& Arg0, const ?& Arg1, const ?& Arg2, const ?& Arg3, const ?& Arg4) no_discard", &FAngelscriptFTextBinds::GenericTextFormat);
-			Binds.BindGlobalFunctionForTarget("FText Format(const FText& Format, const TMap<FString, FFormatArgumentValue>& Arguments) no_discard", &FAngelscriptFTextBinds::NamedTextFormat);
-			Binds.BindGlobalFunctionForTarget("FText Format(const FText& Format, const TArray<FFormatArgumentValue>& Arguments) no_discard", &FAngelscriptFTextBinds::OrderedTextFormat);
 			Binds.BindGlobalFunctionForTarget("void GetFormatPatternParameters(const FText& Fmt, TArray<FString>&out ParameterNames)", &FAngelscriptFTextBinds::GetFormatPatternParameters);
 		}
+		BindFTextFormatFunctions(Binds);
 
 		Binds.BindGlobalFunctionForTarget(
 			"FText NSLOCTEXT(const FString& Namespace, const FString& Key, const FString& Text) no_discard",
