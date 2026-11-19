@@ -26,7 +26,12 @@
 
 namespace
 {
-    // Freeze the exact disk text used by both hashing and preprocessing. A save
+    FString RuntimeSourceKey(const FString& AbsoluteFilename, const FString& VirtualPath)
+    {
+        return AbsoluteFilename.IsEmpty() ? VirtualPath : AbsoluteFilename;
+    }
+
+    // Freeze the exact authoritative text used by hashing and preprocessing. A save
     // during compilation is observed by the next request, never silently lost.
     bool ReadRuntimeSources(const TArray<FString>& Inputs, IAngelscriptSourceProvider& Provider,
         TArray<FAngelscriptSource>& Sources, TMap<FString,FAngelscriptHash256>& Hashes, FString& Diagnostic)
@@ -44,9 +49,10 @@ namespace
         for (FAngelscriptSource& Source : Sources)
         {
             FString Text;
-            if (!Provider.LoadSourceText(Source,Text))
-            { Diagnostic=TEXT("Could not read Runtime source: ")+Source.AbsoluteFilename; return false; }
-            Hashes.Add(Source.AbsoluteFilename,BuildAngelscriptSourceTextHash(Text));
+            if (Source.bHasSourceText) Text = FString(Source.GetSourceText());
+            else if (!Provider.LoadSourceText(Source,Text))
+            { Diagnostic=TEXT("Could not read Runtime source: ")+RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString()); return false; }
+            Hashes.Add(RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString()),BuildAngelscriptSourceTextHash(Text));
             Source.SourceText=FUtf8String(Text);
             Source.bHasSourceText=true;
         }
@@ -344,7 +350,7 @@ EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources(EAngelscriptSo
         {
             bool bAnySourcePresent = false;
             for (const auto& Section : Module->Code)
-                bAnySourcePresent |= Hashes.Contains(Section.AbsoluteFilename);
+                bAnySourcePresent |= Hashes.Contains(RuntimeSourceKey(Section.AbsoluteFilename, Section.VirtualPath));
             if (bAnySourcePresent) continue;
             RemovedModules.Add(Module->ModuleName);
             for (const auto& Section : Module->Code)
