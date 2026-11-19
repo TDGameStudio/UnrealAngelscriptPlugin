@@ -216,6 +216,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 			Binds.BindGlobalVariableForTarget("const FQuat Identity", &FQuat::Identity);
 		}
 
+		FQuat_.Constructor(
+			"void f(FVector Axis, float64 AngleRad)",
+			&FAngelscriptFQuatBinds::ConstructAxisAngle,
+			"FQuat",
+			true)
+			.NoDiscard();
+		FQuat_.Method("FQuat opMul(const FQuat& Other) const", METHODPR_TRIVIAL(FQuat, FQuat, operator*, (const FQuat&) const));
+		FQuat_.Method("FQuat opMulAssign(const FQuat& Other)", METHODPR_TRIVIAL(FQuat, FQuat, operator*=, (const FQuat&)));
+		FQuat_.Method("FQuat Inverse() const", METHOD_TRIVIAL(FQuat, Inverse));
+		FQuat_.Method("float64 GetAngle() const", METHOD_TRIVIAL(FQuat, GetAngle));
+		FQuat_.Method("FVector GetAxisX() const", METHOD_TRIVIAL(FQuat, GetAxisX));
+
 		if (Binds.IsHostTarget())
 		{
 			FQuat_.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
@@ -238,8 +250,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		FQuat_.Method("bool opEquals(const FQuat& Other) const", METHOD_TRIVIAL(FQuat, operator==));
 		FQuat_.Method("bool Equals(const FQuat& Other, float64 Tolerance=KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FQuat, Equals));
 		FQuat_.Method("bool IsIdentity(float64 Tolerance=SMALL_NUMBER) const", METHOD_TRIVIAL(FQuat, IsIdentity));
-		FQuat_.Method("FQuat opMul(const FQuat& Other) const", METHODPR_TRIVIAL(FQuat, FQuat, operator*, (const FQuat&) const));
-		FQuat_.Method("FQuat opMulAssign(const FQuat& Other)", METHODPR_TRIVIAL(FQuat, FQuat, operator*=, (const FQuat&)));
 		FQuat_.Method("FQuat opMul(float64 Scale) const", METHODPR_TRIVIAL(FQuat, FQuat, operator*, (const double) const));
 		FQuat_.Method("FQuat opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FQuat, FQuat, operator*=, (const double)));
 		FQuat_.Method("FQuat opDiv(float64 Scale) const", METHODPR_TRIVIAL(FQuat, FQuat, operator/, (const double) const));
@@ -249,10 +259,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		FQuat_.Method("bool IsNormalized() const", METHOD_TRIVIAL(FQuat, IsNormalized));
 		FQuat_.Method("float64 Size() const", METHOD_TRIVIAL(FQuat, Size));
 		FQuat_.Method("float64 SizeSquared() const", METHOD_TRIVIAL(FQuat, SizeSquared));
-		FQuat_.Method("float64 GetAngle() const", METHOD_TRIVIAL(FQuat, GetAngle));
 		FQuat_.Method("FQuat Log() const", METHOD_TRIVIAL(FQuat, Log));
 		FQuat_.Method("FQuat Exp() const", METHOD_TRIVIAL(FQuat, Exp));
-		FQuat_.Method("FQuat Inverse() const", METHOD_TRIVIAL(FQuat, Inverse));
 		FQuat_.Method("float64 AngularDistance(const FQuat& Q) const", METHOD_TRIVIAL(FQuat, AngularDistance));
 		FQuat_.Property("float64 X", &FQuat::X);
 		FQuat_.Property("float64 Y", &FQuat::Y);
@@ -264,12 +272,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		FQuat_.Constructor(
 			"void f(const FRotator& R)",
 			&FAngelscriptFQuatBinds::ConstructFromRotator,
-			"FQuat",
-			true)
-			.NoDiscard();
-		FQuat_.Constructor(
-			"void f(FVector Axis, float64 AngleRad)",
-			&FAngelscriptFQuatBinds::ConstructAxisAngle,
 			"FQuat",
 			true)
 			.NoDiscard();
@@ -306,7 +308,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		Binds.BindGlobalFunctionForTarget("void CalcTangents(const FQuat& PrevP, const FQuat& P, const FQuat& NextP, float64 Tension, FQuat& OutTan)", FUNC_TRIVIAL(FQuat::CalcTangents)).NoDiscard();
 		}
 
-		FQuat_.Method("FVector GetAxisX() const", METHOD_TRIVIAL(FQuat, GetAxisX));
 		FQuat_.Method("FVector GetAxisY() const", METHOD_TRIVIAL(FQuat, GetAxisY));
 		FQuat_.Method("FVector GetAxisZ() const", METHOD_TRIVIAL(FQuat, GetAxisZ));
 		FQuat_.Method("FVector GetForwardVector() const", METHOD_TRIVIAL(FQuat, GetForwardVector));
