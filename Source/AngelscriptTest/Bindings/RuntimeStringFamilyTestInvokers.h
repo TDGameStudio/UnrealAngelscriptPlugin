@@ -21,6 +21,7 @@ namespace AngelscriptStringFamilyTest
 	inline FString FormatType(asIScriptEngine& Engine, int32 Id)
 	{
 		if (Id == asTYPEID_VOID) return TEXT("void");
+		if (Id == asTYPEID_BOOL) return TEXT("bool");
 		if (Id == asTYPEID_INT32) return TEXT("int");
 		const auto* Type = Engine.GetTypeInfoById(Id);
 		return Type && !(Id & asTYPEID_OBJHANDLE) ? FString(UTF8_TO_TCHAR(Type->GetName())) : FString();
@@ -130,10 +131,12 @@ namespace AngelscriptStringFamilyTest
 
 		template<typename T> T CallAndReturn(T Fallback)
 		{
-			static_assert(std::is_same_v<T, int32>);
-			if (!IsValid() || !Test.TestEqual(TEXT("Original SDK integer return"), Function->GetReturnTypeId(), int32(asTYPEID_INT32)) ||
+			static_assert(std::is_same_v<T, int32> || std::is_same_v<T, bool>);
+			constexpr int32 TypeId = std::is_same_v<T, bool> ? asTYPEID_BOOL : asTYPEID_INT32;
+			if (!IsValid() || !Test.TestEqual(TEXT("Original SDK scalar return"), Function->GetReturnTypeId(), TypeId) ||
 				!Execute()) return Fallback;
-			return static_cast<int32>(Context->GetReturnDWord());
+			if constexpr (std::is_same_v<T, bool>) return Context->GetReturnByte() != 0;
+			else return static_cast<int32>(Context->GetReturnDWord());
 		}
 
 		template<typename T> bool ExecuteAndExtractStruct(T& Result)

@@ -414,14 +414,6 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 		&FAngelscriptFStringBinds::Replace);
 	FString_.Method("FString TrimQuotes(bool& OutQuotesRemoved) const", &FAngelscriptFStringBinds::TrimQuotes);
 	FString_.Method("FString TrimStartAndEnd() const", &FAngelscriptFStringBinds::TrimStartAndEnd);
-	if (Binds.IsHostTarget())
-	{
-		FString_.Method(
-			"bool Contains(const FString& SubStr, ESearchCase SearchCase = ESearchCase::IgnoreCase, "
-			"ESearchDir SearchDir = ESearchDir::FromStart) const",
-			METHODPR_TRIVIAL(bool, FString, Contains, (const FString&, ESearchCase::Type, ESearchDir::Type)const));
-		return;
-	}
 	FString_.Method("bool IsNumeric() const", METHOD_TRIVIAL(FString, IsNumeric));
 	FString_.Method("FString Reverse() const", METHOD_TRIVIAL(FString, Reverse));
 
@@ -435,7 +427,7 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 	FString_.Method("FString LeftChop(int Count) const", METHODPR_TRIVIAL(FString, FString, LeftChop, (int32) const &));
 	FString_.Method("FString Right(int Count) const", METHODPR_TRIVIAL(FString, FString, Right, (int32) const &));
 	FString_.Method("FString RightChop(int Count) const", METHODPR_TRIVIAL(FString, FString, RightChop, (int32) const &));
-	FString_.Method("FString Mid(int Start, int Count = MAX_int32) const", METHODPR_TRIVIAL(FString, FString, Mid, (int32, int32) const &));
+	FString_.Method("FString Mid(int Start, int Count = 2147483647) const", METHODPR_TRIVIAL(FString, FString, Mid, (int32, int32) const &));
 
 	FString_.Method("bool Split(const FString& Needle, FString& OutLeft, FString& OutRight, "
 		"ESearchCase SearchCase = ESearchCase::IgnoreCase, ESearchDir SearchDir = ESearchDir::FromStart) const",
@@ -487,7 +479,10 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 
 	// Conversion
 	FString_.Method("bool ToBool() const", METHOD_TRIVIAL(FString, ToBool));
-	FString_.Method("FString ToDisplayName(bool bIsBool = false) const", &FAngelscriptFStringBinds::ToDisplayName);
+	if (!Binds.IsHostTarget())
+	{
+		FString_.Method("FString ToDisplayName(bool bIsBool = false) const", &FAngelscriptFStringBinds::ToDisplayName);
+	}
 
 }
 
