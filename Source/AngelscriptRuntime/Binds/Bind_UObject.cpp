@@ -470,6 +470,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 				&FAngelscriptUObjectBinds::CreateObject).DeterminesOutputType(1);
 			Binds.BindGlobalFunctionForTarget("UObject FindObject(const FString& Name)", &FAngelscriptUObjectBinds::FindObjectByName);
 			Binds.BindGlobalFunctionForTarget("UObject FindObject(UObject Outer, const FString& Name)", &FAngelscriptUObjectBinds::FindObjectWithinOuter);
+			Binds.BindGlobalFunctionForTarget("UObject LoadObject(UObject Outer, const FString& Name)", &FAngelscriptUObjectBinds::LoadObjectByName);
 			Binds.BindGlobalFunctionForTarget(
 				"UObject __CreateLiteralAsset(UClass AssetClass, const FString& Name)",
 				&FAngelscriptUObjectBinds::CreateLiteralAsset);
