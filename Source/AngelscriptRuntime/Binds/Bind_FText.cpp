@@ -182,9 +182,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
+		auto Text = Binds.ExistingClassForTarget("FText");
+		Text.Method("bool IsEmpty() const", METHOD_TRIVIAL(FText, IsEmpty));
 		if (Binds.IsHostTarget())
 		{
-			auto Text = Binds.ExistingClassForTarget("FText");
 			Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true);
 			Text.Constructor("void f(const FText& Other)", &FAngelscriptFTextBinds::ConstructCopy, "FText", true);
 			Text.Destructor("void f()", &FAngelscriptFTextBinds::Destroy).NativeDestructor("FText", true);
@@ -194,12 +195,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
 			return;
 		}
-		auto Text = Binds.ExistingClassForTarget("FText");
 		Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true).NoDiscard();
 		Text.Constructor("void f(const FText& Other)", &FAngelscriptFTextBinds::ConstructCopy, "FText", true).NoDiscard();
 		Text.Destructor("void f()", &FAngelscriptFTextBinds::Destroy).NativeDestructor("FText", true);
 
-		Text.Method("bool IsEmpty() const", METHOD_TRIVIAL(FText, IsEmpty));
 		Text.Method("bool IsEmptyOrWhitespace() const", METHOD_TRIVIAL(FText, IsEmptyOrWhitespace));
 		Text.Method("bool IsTransient() const", METHOD_TRIVIAL(FText, IsTransient));
 		Text.Method("bool IsCultureInvariant() const", METHOD_TRIVIAL(FText, IsCultureInvariant));

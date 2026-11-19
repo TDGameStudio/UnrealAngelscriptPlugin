@@ -62,19 +62,21 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FStringTableRegistry(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		Binds.BindGlobalFunctionForTarget(
 			"void LOCTABLE_NEW(const FName TableId, const FString& Namespace)",
 			&FAngelscriptFStringTableRegistryBinds::NewTable)
 			.NoDiscard();
-		Binds.BindGlobalFunctionForTarget(
-			"void LOCTABLE_FROMFILE_ENGINE(const FName TableId, const FString& Namespace, const FString& FilePath)",
-			&FAngelscriptFStringTableRegistryBinds::LoadEngineTable)
-			.NoDiscard();
-		Binds.BindGlobalFunctionForTarget(
-			"void LOCTABLE_FROMFILE_GAME(const FName TableId, const FString& Namespace, const FString& FilePath)",
-			&FAngelscriptFStringTableRegistryBinds::LoadGameTable)
-			.NoDiscard();
+		if (!Binds.IsHostTarget())
+		{
+			Binds.BindGlobalFunctionForTarget(
+				"void LOCTABLE_FROMFILE_ENGINE(const FName TableId, const FString& Namespace, const FString& FilePath)",
+				&FAngelscriptFStringTableRegistryBinds::LoadEngineTable)
+				.NoDiscard();
+			Binds.BindGlobalFunctionForTarget(
+				"void LOCTABLE_FROMFILE_GAME(const FName TableId, const FString& Namespace, const FString& FilePath)",
+				&FAngelscriptFStringTableRegistryBinds::LoadGameTable)
+				.NoDiscard();
+		}
 		Binds.BindGlobalFunctionForTarget(
 			"void LOCTABLE_SETSTRING(const FName TableId, const FString& Key, const FString& SourceString)",
 			&FAngelscriptFStringTableRegistryBinds::SetString)
