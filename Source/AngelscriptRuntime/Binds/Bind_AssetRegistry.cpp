@@ -102,6 +102,44 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_ToStringContribution(
 			&FAngelscriptAssetRegistryBinds::AppendTopLevelAssetPathToString);
 	});
 
+namespace
+{
+	void BindAssetPathQueries(FAngelscriptBinds& Binds)
+	{
+		FAngelscriptBinds::FNamespace Namespace(Binds, "AssetRegistry");
+		Binds.BindGlobalFunctionForTarget(
+			"bool HasAssets(const FName PackagePath, const bool bRecursive = false)",
+			&FAngelscriptAssetRegistryBinds::HasAssets);
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetAssetsByPath(FName PackagePath, TArray<FAssetData>& OutAssetData, bool bRecursive = false, bool bIncludeOnlyOnDiskAssets = false)",
+			&FAngelscriptAssetRegistryBinds::GetAssetsByPath);
+		Binds.BindGlobalFunctionForTarget(
+			"FAssetData GetAssetByObjectPath(const FSoftObjectPath& ObjectPath, bool bIncludeOnlyOnDiskAssets = false)",
+			&FAngelscriptAssetRegistryBinds::GetAssetByObjectPath);
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetAllAssets(TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
+			&FAngelscriptAssetRegistryBinds::GetAllAssets);
+	}
+
+	void BindAssetDataPaths(FAngelscriptBinds& AssetData)
+	{
+		AssetData.Method("FSoftObjectPath GetSoftObjectPath() const", METHOD_TRIVIAL(FAssetData, GetSoftObjectPath));
+		AssetData.Method("FString GetObjectPathString() const", METHOD_TRIVIAL(FAssetData, GetObjectPathString));
+	}
+}
+
+AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_HostQueries(
+	TEXT("AssetRegistry.HostQueries"),
+	// TArray<FAssetData> needs the reflected struct's copy and destruction behaviors.
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		auto AssetData = Binds.ExistingClassForTarget("FAssetData");
+		BindAssetDataPaths(AssetData);
+		BindAssetPathQueries(Binds);
+	});
+
 AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 	TEXT("AssetRegistry.Manual"),
 	EAngelscriptBindPhase::ExplicitBindings,
@@ -109,8 +147,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 	{
 		if (Binds.IsHostTarget()) return;
 		auto AssetDataType = Binds.ExistingClassForTarget("FAssetData");
-		AssetDataType.Method("FSoftObjectPath GetSoftObjectPath() const", METHOD_TRIVIAL(FAssetData, GetSoftObjectPath));
-		AssetDataType.Method("FString GetObjectPathString() const", METHOD_TRIVIAL(FAssetData, GetObjectPathString));
+		BindAssetDataPaths(AssetDataType);
+		BindAssetPathQueries(Binds);
 		AssetDataType.Method(
 			"bool IsInstanceOf(const UClass BaseClass, bool bResolveClass = false) const",
 			&FAngelscriptAssetRegistryBinds::IsAssetDataInstanceOf);
@@ -137,14 +175,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 		FAngelscriptBinds::FNamespace Namespace(Binds, "AssetRegistry");
 		Binds.BindGlobalFunctionForTarget("bool IsLoadingAssets()", &FAngelscriptAssetRegistryBinds::IsLoadingAssets);
 		Binds.BindGlobalFunctionForTarget(
-			"bool HasAssets(const FName PackagePath, const bool bRecursive = false)",
-			&FAngelscriptAssetRegistryBinds::HasAssets);
-		Binds.BindGlobalFunctionForTarget(
 			"bool GetAssetsByPackageName(FName PackageName, TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
 			&FAngelscriptAssetRegistryBinds::GetAssetsByPackageName);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetAssetsByPath(FName PackagePath, TArray<FAssetData>& OutAssetData, bool bRecursive = false, bool bIncludeOnlyOnDiskAssets = false)",
-			&FAngelscriptAssetRegistryBinds::GetAssetsByPath);
 		Binds.BindGlobalFunctionForTarget(
 			"bool GetAssetsByClass(const FTopLevelAssetPath& ClassPath, TArray<FAssetData>& OutAssetData, bool bSearchSubClasses = false)",
 			&FAngelscriptAssetRegistryBinds::GetAssetsByClass);
@@ -159,12 +191,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 		Binds.BindGlobalFunctionForTarget(
 			"bool GetAssetsByTags(const TArray<FName>& AssetTags, TArray<FAssetData>& OutAssetData)",
 			&FAngelscriptAssetRegistryBinds::GetAssetsByTags);
-		Binds.BindGlobalFunctionForTarget(
-			"FAssetData GetAssetByObjectPath(const FSoftObjectPath& ObjectPath, bool bIncludeOnlyOnDiskAssets = false)",
-			&FAngelscriptAssetRegistryBinds::GetAssetByObjectPath);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetAllAssets(TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
-			&FAngelscriptAssetRegistryBinds::GetAllAssets);
 		Binds.BindGlobalFunctionForTarget(
 			"bool GetAssets(const FARFilter& Filter, TArray<FAssetData>& OutAssetData, bool bSkipARFilteredAssets = true)",
 			&FAngelscriptAssetRegistryBinds::GetAssets);

@@ -1,4 +1,5 @@
 #include "Bind_TSoftObjectPtr.h"
+#include "Binds/Bind_Delegates.h"
 #include "Binds/Bind_ReferenceValues_Native.h"
 
 #include "CoreMinimal.h"
@@ -139,6 +140,67 @@ namespace
 	}
 
 }
+
+namespace
+{
+	template<typename Delegate>
+	void ConstructSoftLoadDelegate(Delegate* Self)
+	{
+		new (Self) Delegate();
+	}
+
+	template<typename Delegate>
+	void CopySoftLoadDelegate(Delegate* Self, const Delegate& Other)
+	{
+		new (Self) Delegate(Other);
+	}
+
+	template<typename Delegate>
+	void DestroySoftLoadDelegate(Delegate* Self)
+	{
+		Self->~Delegate();
+	}
+
+	template<typename Delegate>
+	void BindSoftLoadCallback(Delegate* Self, UObject* Target, const FName& FunctionName)
+	{
+		const TCHAR* Name = std::is_same_v<Delegate, FOnSoftObjectLoaded>
+			? TEXT("OnSoftObjectLoaded__DelegateSignature")
+			: TEXT("OnSoftClassLoaded__DelegateSignature");
+		auto* Signature = FindObject<UDelegateFunction>(USoftReferenceStatics::StaticClass()->GetOutermost(), Name);
+		FAngelscriptDelegateOperations::BindUFunction_Signature(Self, Target, FunctionName, Signature);
+	}
+
+	template<typename Delegate>
+	void BindSoftLoadDelegate(FAngelscriptBinds& Binds, const TCHAR* TypeName)
+	{
+		auto Type = Binds.ExistingClassForTarget(FString(TypeName));
+		Type.Constructor("void f()", &ConstructSoftLoadDelegate<Delegate>);
+		Type.Constructor(FString::Printf(TEXT("void f(const %s& Other)"), TypeName), &CopySoftLoadDelegate<Delegate>);
+		Type.Destructor("void f()", &DestroySoftLoadDelegate<Delegate>);
+		Type.Method("void BindUFunction(UObject Object, const FName& FunctionName)", &BindSoftLoadCallback<Delegate>);
+	}
+}
+
+AS_FORCE_LINK const FAngelscriptBind Bind_SoftLoadDelegateTypes(
+	TEXT("SoftReferences.HostDelegateTypes"),
+	EAngelscriptBindPhase::TypeDeclarations,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		Binds.ValueClassForTarget<FOnSoftObjectLoaded>("FOnSoftObjectLoaded", {});
+		Binds.ValueClassForTarget<FOnSoftClassLoaded>("FOnSoftClassLoaded", {});
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_SoftLoadDelegateOperations(
+	TEXT("SoftReferences.HostDelegateOperations"),
+	EAngelscriptBindPhase::TypeInfrastructure,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		BindSoftLoadDelegate<FOnSoftObjectLoaded>(Binds, TEXT("FOnSoftObjectLoaded"));
+		BindSoftLoadDelegate<FOnSoftClassLoaded>(Binds, TEXT("FOnSoftClassLoaded"));
+	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_TypeDeclarations(
 	TEXT("SoftReferences.Declarations"),

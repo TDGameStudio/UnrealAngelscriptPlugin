@@ -79,6 +79,7 @@ struct FAngelscriptTSoftObjectPtrBinds
 	static bool EqualsObject(FSoftObjectPtr* Self, UObject* Object);
 	static UObject* GetObject(FSoftObjectPtr* Self);
 	static void LoadObjectAsync(FSoftObjectPtr* Self, FOnSoftObjectLoaded OnLoaded);
+	static void LoadObjectAsyncForClass(const FSoftObjectPtr* Self, FOnSoftObjectLoaded OnLoaded, UClass* ObjectClass);
 	static UObject* EditorOnlyLoadSynchronous(FSoftObjectPtr* Self);
 
 	static void ConstructFromClass(FSoftObjectPtr* Ptr, UClass* Object);
@@ -89,4 +90,5 @@ struct FAngelscriptTSoftObjectPtrBinds
 	static bool EqualsClass(FSoftObjectPtr* Self, UClass* Object);
 	static TSubclassOf<UObject> GetClass(FSoftObjectPtr* Self);
 	static void LoadClassAsync(FSoftObjectPtr* Self, FOnSoftClassLoaded OnLoaded);
+	static void LoadClassAsyncForClass(const FSoftObjectPtr* Self, FOnSoftClassLoaded OnLoaded, UClass* ObjectClass);
 };

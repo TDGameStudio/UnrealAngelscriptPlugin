@@ -138,21 +138,26 @@ UObject* FAngelscriptTSoftObjectPtrBinds::GetObject(FSoftObjectPtr* Self)
 
 void FAngelscriptTSoftObjectPtrBinds::LoadObjectAsync(FSoftObjectPtr* Self, FOnSoftObjectLoaded OnLoaded)
 {
-	UClass* ObjectClass = GetSoftPtrSubType();
-	if (ObjectClass != nullptr)
+	LoadObjectAsyncForClass(Self, MoveTemp(OnLoaded), GetSoftPtrSubType());
+}
+
+void FAngelscriptTSoftObjectPtrBinds::LoadObjectAsyncForClass(const FSoftObjectPtr* Self, FOnSoftObjectLoaded OnLoaded, UClass* ObjectClass)
+{
+	if (!ObjectClass)
 	{
-		// We don't allow loading references to actors or components; levels are
-		// supposed to be streamed in using the streaming system instead.
-		if (ObjectClass->IsChildOf(AActor::StaticClass()))
-		{
-			FAngelscriptEngine::Throw("Actor soft references cannot be loaded, stream the level in instead.");
-			return;
-		}
-		if (ObjectClass->IsChildOf(UActorComponent::StaticClass()))
-		{
-			FAngelscriptEngine::Throw("Component soft references cannot be loaded, stream the level in instead.");
-			return;
-		}
+		FAngelscriptEngine::Throw("Soft object reference has no native class.");
+		return;
+	}
+	// Actor and component references resolve when the level is streamed in.
+	if (ObjectClass->IsChildOf(AActor::StaticClass()))
+	{
+		FAngelscriptEngine::Throw("Actor soft references cannot be loaded, stream the level in instead.");
+		return;
+	}
+	if (ObjectClass->IsChildOf(UActorComponent::StaticClass()))
+	{
+		FAngelscriptEngine::Throw("Component soft references cannot be loaded, stream the level in instead.");
+		return;
 	}
 
 	if (UObject* Object = Self->Get())
@@ -166,7 +171,8 @@ void FAngelscriptTSoftObjectPtrBinds::LoadObjectAsync(FSoftObjectPtr* Self, FOnS
 	TWeakObjectPtr<UClass> WeakClass = ObjectClass;
 	FSoftObjectPtr ObjectCopy(*Self);
 	const FString PackageName = FPackageName::ObjectPathToPackageName(ObjectCopy.ToString());
-	if (PackageName.IsEmpty() || (FindPackage(nullptr, *PackageName) == nullptr && !FPackageName::DoesPackageExist(PackageName)))
+	// A failed load can leave a UPackage in memory without a loadable package.
+	if (PackageName.IsEmpty() || !FPackageName::DoesPackageExist(PackageName))
 	{
 		OnLoaded.ExecuteIfBound(nullptr);
 		return;
@@ -254,7 +260,16 @@ TSubclassOf<UObject> FAngelscriptTSoftObjectPtrBinds::GetClass(FSoftObjectPtr* S
 
 void FAngelscriptTSoftObjectPtrBinds::LoadClassAsync(FSoftObjectPtr* Self, FOnSoftClassLoaded OnLoaded)
 {
-	UClass* ObjectClass = GetSoftPtrSubType();
+	LoadClassAsyncForClass(Self, MoveTemp(OnLoaded), GetSoftPtrSubType());
+}
+
+void FAngelscriptTSoftObjectPtrBinds::LoadClassAsyncForClass(const FSoftObjectPtr* Self, FOnSoftClassLoaded OnLoaded, UClass* ObjectClass)
+{
+	if (!ObjectClass)
+	{
+		FAngelscriptEngine::Throw("Soft class reference has no native class.");
+		return;
+	}
 
 	if (UClass* Object = Cast<UClass>(Self->Get()))
 	{
@@ -267,7 +282,7 @@ void FAngelscriptTSoftObjectPtrBinds::LoadClassAsync(FSoftObjectPtr* Self, FOnSo
 	TWeakObjectPtr<UClass> WeakClass = ObjectClass;
 	FSoftObjectPtr ObjectCopy(*Self);
 	const FString PackageName = FPackageName::ObjectPathToPackageName(ObjectCopy.ToString());
-	if (PackageName.IsEmpty() || (FindPackage(nullptr, *PackageName) == nullptr && !FPackageName::DoesPackageExist(PackageName)))
+	if (PackageName.IsEmpty() || !FPackageName::DoesPackageExist(PackageName))
 	{
 		OnLoaded.ExecuteIfBound(nullptr);
 		return;

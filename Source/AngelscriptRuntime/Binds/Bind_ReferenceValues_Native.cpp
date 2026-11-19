@@ -87,6 +87,18 @@ namespace NativeReferenceValues
         new(Call->GetAddressOfReturnLocation()) TSubclassOf<UObject>(Class&&Base&&Class->IsChildOf(Base)?Class:nullptr);
     }
 
+    void SoftObjectLoadAsync(asIScriptGeneric* Call)
+    {
+        const auto& OnLoaded = *static_cast<const FOnSoftObjectLoaded*>(Call->GetArgAddress(0));
+        FAngelscriptTSoftObjectPtrBinds::LoadObjectAsyncForClass(&Soft(Call), OnLoaded, SubtypeClass(Call));
+    }
+
+    void SoftClassLoadAsync(asIScriptGeneric* Call)
+    {
+        const auto& OnLoaded = *static_cast<const FOnSoftClassLoaded*>(Call->GetArgAddress(0));
+        FAngelscriptTSoftObjectPtrBinds::LoadClassAsyncForClass(&Soft(Call), OnLoaded, SubtypeClass(Call));
+    }
+
     FWeakObjectPtr& Weak(asIScriptGeneric* Call){return *static_cast<FWeakObjectPtr*>(Call->GetObject());}
     void WeakDefault(asIScriptGeneric* Call){new(Call->GetObject()) FWeakObjectPtr();}
     void WeakCopy(asIScriptGeneric* Call){new(Call->GetObject()) FWeakObjectPtr(*static_cast<FWeakObjectPtr*>(Call->GetArgAddress(0)));}
@@ -131,6 +143,14 @@ bool BindNativeSoftReferenceInstance(asCDefinitions& Definitions,asCObjectType& 
         &&Bind("IsValid",K::Method,Bool,{},true,&SoftValid)&&Bind("IsPending",K::Method,Bool,{},true,&SoftPending)
         &&Bind("IsNull",K::Method,Bool,{},true,&SoftNull)&&Bind("Reset",K::Method,Void,{},false,&SoftReset);
     if(!Result)return false;
+    auto* Delegate = Host->FindType(bClass ? "FOnSoftClassLoaded" : "FOnSoftObjectLoaded");
+    if (!Delegate) return false;
+    const auto OnLoaded = Parameter("OnLoaded", asCDataType::CreateType(Delegate, false), true);
+    if (!Bind("LoadAsync", K::Method, Void, MakeArrayView(&OnLoaded, 1), true,
+        bClass ? &SoftClassLoadAsync : &SoftObjectLoadAsync))
+    {
+        return false;
+    }
     if(!bClass){MarkImplicitConstructors(Definitions,Instance,Object.Type.GetTypeInfo());return Bind("Get",K::Method,Object.Type,{},true,&SoftGet);}
     asCObjectType* Subclass=SubclassType(Definitions,Instance);if(!Subclass)return false;
     return Bind("Get",K::Method,asCDataType::CreateType(Subclass,false),{},true,&SoftClassGet);

@@ -343,17 +343,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UClass_Base(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto UClass_ = Binds.ExistingClassForTarget("UClass");
+		UClass_.Method("bool IsChildOf(UClass Other) const", METHODPR_TRIVIAL(bool, UClass, IsChildOf, (const UStruct*) const))
+			.Documentation(TEXT("Returns true if this class either is the same class, or is a child class of the other class."));
+		if (Binds.IsHostTarget()) return;
 		UClass_.Method("UObject GetDefaultObject() const", &FAngelscriptUObjectBinds::GetDefaultObject);
 		UClass_.Method("FString GetSourceFilePath() const", &FAngelscriptUObjectBinds::GetClassSourceFilePath);
 		UClass_.Method("FString GetScriptModuleName() const", &FAngelscriptUObjectBinds::GetScriptModuleName);
 		UClass_.Method("FString GetScriptTypeDeclaration() const", &FAngelscriptUObjectBinds::GetScriptTypeDeclaration);
 		UClass_.Method("bool IsFunctionImplementedInScript(FName InFunctionName) const", &FAngelscriptUObjectBinds::IsFunctionImplementedInScript);
 		UClass_.Method("UFunction FindFunctionByName(FName InFunctionName) const", &FAngelscriptUObjectBinds::FindFunctionByName);
-
-		UClass_.Method("bool IsChildOf(UClass Other) const", METHODPR_TRIVIAL(bool, UClass, IsChildOf, (const UStruct*) const))
-			.Documentation(TEXT("Returns true if this class either is the same class, or is a child class of the other class."));
 
 		UClass_.Method("bool IsAbstract() const", &FAngelscriptUObjectBinds::IsAbstract);
 		UClass_.Method("UClass GetSuperClass() const", &FAngelscriptUObjectBinds::GetSuperClass);
