@@ -45,6 +45,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
+		auto FInstancedStruct_ = Binds.ExistingClassForTarget("FInstancedStruct");
+		FInstancedStruct_.Method("void Reset()", METHOD(FInstancedStruct, Reset));
+		FInstancedStruct_
+			.Method("bool IsValid() const", METHOD_TRIVIAL(FInstancedStruct, IsValid))
+			.Documentation(TEXT("Returns True if the struct is valid."));
+
 		if (Binds.IsHostTarget()) return;
 		auto FAngelscriptAnyStructParameter_ = Binds.ExistingClassForTarget("FAngelscriptAnyStructParameter");
 		FAngelscriptAnyStructParameter_
@@ -57,8 +63,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 				"void f(const FInstancedStruct& Struct)",
 				FUNC(FAngelscriptFInstancedStructBinds::ImplicitConstructAnyStructFromInstancedStruct))
 			.NoDiscard();
-
-		auto FInstancedStruct_ = Binds.ExistingClassForTarget("FInstancedStruct");
 
 		FInstancedStruct_
 			.Method(
@@ -97,16 +101,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 			.Documentation(TEXT("Returns a copy of the struct. This getter assumes that all data is valid."))
 			.Deprecated("Use Get() or GetMutable() that returns a reference instead of copying");
 
-		FInstancedStruct_.Method("void Reset()", METHOD(FInstancedStruct, Reset));
 		FInstancedStruct_
 			.Method(
 				"bool Contains(const UScriptStruct StructType) const",
 				FUNC(FAngelscriptFInstancedStructBinds::Contains))
 			.Documentation(TEXT("Check whether the instanced struct contains a struct of this type"));
-
-		FInstancedStruct_
-			.Method("bool IsValid() const", METHOD_TRIVIAL(FInstancedStruct, IsValid))
-			.Documentation(TEXT("Returns True if the struct is valid."));
 
 		FInstancedStruct_
 			.Method("UScriptStruct GetScriptStruct() const", METHOD_TRIVIAL(FInstancedStruct, GetScriptStruct))
