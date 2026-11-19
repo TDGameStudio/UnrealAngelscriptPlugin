@@ -19,6 +19,7 @@ namespace
 		}
 
 		bool IsReady() const { return Module && Engine; }
+		asIScriptEngine* GetScriptEngine() const { return SDK; }
 
 		bool ExpectInt(const char* Entry, const TCHAR* Label, int32 Expected)
 		{
@@ -311,5 +312,58 @@ TEST_CLASS_WITH_FLAGS(NativeStringBindings, "Angelscript.UnitTest.Runtime",
 			TEXT("FName ToString length is 8"), 8)));
 	}
 
+
+	TEST_METHOD(FormatString_AfterPreviousEngineDestroyed_StillWorks)
+	{
+		{
+			const FString Source = TEXT(R"AS(
+				int Test()
+				{
+					FString R = FString::Format("{0}", "Hello");
+					return (R == "Hello") ? 1 : 0;
+				}
+				)AS");
+			FNativeStringProbe EngineA(*TestRunner, TEXT("ASFStringFormatMultiEngine_A"), Source);
+			ASSERT_THAT(IsTrue(EngineA.IsReady(), TEXT("FormatMultiEngine: engine A should compile the original script")));
+			ASSERT_THAT(IsTrue(EngineA.ExpectInt("Test", TEXT("FormatMultiEngine: FString::Format in engine A should return 1 ('Hello' matched)"), 1)));
+		}
+
+		const FString Source = TEXT(R"AS(
+				int Test()
+				{
+					FString R = FString::Format("{0}", "Hello");
+					return (R == "Hello") ? 1 : 0;
+				}
+				)AS");
+		FNativeStringProbe EngineB(*TestRunner, TEXT("ASFStringFormatMultiEngine_B"), Source);
+		ASSERT_THAT(IsTrue(EngineB.IsReady(), TEXT("FormatMultiEngine: engine B should compile after A's teardown")));
+		ASSERT_THAT(IsTrue(EngineB.ExpectInt("Test", TEXT("FormatMultiEngine: FString::Format in engine B (post engine-A teardown) should return 1"), 1)));
+	}
+
+	TEST_METHOD(FormatString_TwoEnginesConcurrent_NoCrossContamination)
+	{
+		const FString SourceA = TEXT(R"AS(
+			int Test()
+			{
+				FString R = FString::Format("{0}", "AAA");
+				return (R == "AAA") ? 1 : 0;
+			}
+			)AS");
+		const FString SourceB = TEXT(R"AS(
+			int Test()
+			{
+				FString R = FString::Format("{0}", "BBB");
+				return (R == "BBB") ? 1 : 0;
+			}
+			)AS");
+		FNativeStringProbe EngineA(*TestRunner, TEXT("ASFStringFormatMultiEngine_ConcA"), SourceA);
+		FNativeStringProbe EngineB(*TestRunner, TEXT("ASFStringFormatMultiEngine_ConcB"), SourceB);
+		ASSERT_THAT(IsTrue(EngineA.IsReady(), TEXT("FormatMultiEngine: engine A can coexist with B")));
+		ASSERT_THAT(IsTrue(EngineB.IsReady(), TEXT("FormatMultiEngine: engine B can coexist with A")));
+		ASSERT_THAT(IsTrue(EngineA.GetScriptEngine() != EngineB.GetScriptEngine(),
+			TEXT("Concurrent format probes should own different SDK engines")));
+		ASSERT_THAT(IsTrue(EngineA.ExpectInt("Test", TEXT("FormatMultiEngine concurrent: engine A's Format returns 1 even with engine B alive"), 1)));
+		ASSERT_THAT(IsTrue(EngineB.ExpectInt("Test", TEXT("FormatMultiEngine concurrent: engine B's Format returns 1 even with engine A alive"), 1)));
+	}
 };
 #endif
