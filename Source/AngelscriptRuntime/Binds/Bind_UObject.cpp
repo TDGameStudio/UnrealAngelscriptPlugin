@@ -261,6 +261,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
+		Binds.BindGlobalFunctionForTarget("bool IsValid(const UObject Object) no_discard", FUNCPR_TRIVIAL(bool, ::IsValid, (UObject*)))
+			.Documentation(TEXT("Returns true if the object is usable: non-null and not pending kill"));
+
 		if (Binds.IsHostTarget())
 		{
 			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
@@ -320,9 +323,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 		// Down-casting is handled generically so we don't have to register a gajillion different functions
 		UObject_.Method("void opCast(?& Address) const", &FAngelscriptUObjectBinds::CastToType)
 			.NativeUObjectCast(TEXT("?"), false);
-
-		Binds.BindGlobalFunctionForTarget("bool IsValid(const UObject Object) no_discard", FUNCPR_TRIVIAL(bool, ::IsValid, (UObject*)))
-			.Documentation(TEXT("Returns true if the object is usable: non-null and not pending kill"));
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_ToStringContribution(

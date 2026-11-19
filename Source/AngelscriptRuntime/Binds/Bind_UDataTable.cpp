@@ -4,6 +4,7 @@
 #include "Containers/ScriptArray.h"
 
 #include "AngelscriptBinds.h"
+#include "Helper_PropertyBind.h"
 
 /**
  * Data-table row mutation, wildcard row access, row handles, and category handles.
@@ -53,12 +54,10 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  */
 
-AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable(
-	TEXT("UDataTable"),
-	EAngelscriptBindPhase::ExplicitBindings,
-	[](FAngelscriptBinds& Binds)
+namespace
+{
+	void BindDataTableMethods(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto UDataTable_ = Binds.ExistingClassForTarget("UDataTable");
 
 		UDataTable_.Method("void EmptyTable()", METHOD_TRIVIAL(UDataTable, EmptyTable));
@@ -85,4 +84,72 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable(
 		FDataTableCategoryHandle_.Method("TArray<FName> GetRowNames() const", &FAngelscriptUDataTableBinds::GetCategoryRowNames);
 		FDataTableCategoryHandle_.Method("bool GetRow(FName RowName, ?&out OutRow) const", &FAngelscriptUDataTableBinds::GetCategoryRow);
 		FDataTableCategoryHandle_.Method("void GetRows(?& OutArray) const", &FAngelscriptUDataTableBinds::GetCategoryRows);
+	}
+
+	void BindDataTableRowFields(FAngelscriptBinds& Binds)
+	{
+		for (const TObjectPtr<UScriptStruct>& Struct : Binds.GetTargetBindState().UStructTypeSnapshot)
+		{
+			if (!Struct->IsChildOf(FTableRowBase::StaticStruct())) continue;
+			auto Row = Binds.ExistingClassForTarget(Struct->GetStructCPPName());
+			for (TFieldIterator<FProperty> It(Struct.Get()); It; ++It)
+			{
+				FProperty* Property = *It;
+				if (Property->ArrayDim != 1 || Property->HasAnyPropertyFlags(CPF_EditorOnly | CPF_Deprecated |
+					CPF_NativeAccessSpecifierProtected | CPF_NativeAccessSpecifierPrivate)) continue;
+
+				const auto* Numeric = CastField<FNumericProperty>(Property);
+				FString Type;
+				if (Numeric && !Numeric->IsEnum())
+				{
+					Type = Numeric->IsFloatingPoint()
+						? (Property->IsA<FFloatProperty>() ? TEXT("float32") : TEXT("float64"))
+						: Property->GetCPPType();
+				}
+				else if (Property->IsA<FNameProperty>()) Type = TEXT("FName");
+				else if (Property->IsA<FStrProperty>()) Type = TEXT("FString");
+				else continue;
+
+#if WITH_EDITOR
+				const auto Params = GetPropertyBindParams(Property);
+				if (!Params.bCanRead || Params.bProtected) continue;
+				const bool bWritable = Params.bCanWrite;
+#else
+				if (!Property->HasAnyPropertyFlags(CPF_BlueprintVisible)) continue;
+				const bool bWritable = !Property->HasAnyPropertyFlags(CPF_BlueprintReadOnly);
+#endif
+				const FString Name = Property->GetName();
+				const FString Declaration = FString::Printf(TEXT("%s%s %s"), bWritable ? TEXT("") : TEXT("const "), *Type, *Name);
+				Row.Property(Declaration, Property->GetOffset_ForInternal());
+			}
+		}
+	}
+}
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable_Host(
+	TEXT("UDataTable.HostMethods"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		BindDataTableMethods(Binds);
+
+		auto RowHandle = Binds.ExistingClassForTarget("FDataTableRowHandle");
+		RowHandle.Property("UDataTable DataTable", &FDataTableRowHandle::DataTable);
+		RowHandle.Property("FName RowName", &FDataTableRowHandle::RowName);
+
+		auto CategoryHandle = Binds.ExistingClassForTarget("FDataTableCategoryHandle");
+		CategoryHandle.Property("UDataTable DataTable", &FDataTableCategoryHandle::DataTable);
+		CategoryHandle.Property("FName ColumnName", &FDataTableCategoryHandle::ColumnName);
+		CategoryHandle.Property("FName RowContents", &FDataTableCategoryHandle::RowContents);
+
+		BindDataTableRowFields(Binds);
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable(
+	TEXT("UDataTable"),
+	EAngelscriptBindPhase::ExplicitBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) BindDataTableMethods(Binds);
 	});
