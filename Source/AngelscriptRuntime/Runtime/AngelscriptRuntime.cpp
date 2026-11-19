@@ -28,7 +28,7 @@ namespace
 {
     // Freeze the exact disk text used by both hashing and preprocessing. A save
     // during compilation is observed by the next request, never silently lost.
-    bool ReadRuntimeSources(const TArray<FString>& Inputs, FAngelscriptDiskSourceProvider& Provider,
+    bool ReadRuntimeSources(const TArray<FString>& Inputs, IAngelscriptSourceProvider& Provider,
         TArray<FAngelscriptSource>& Sources, TMap<FString,FAngelscriptHash256>& Hashes, FString& Diagnostic)
     {
         TArray<FAngelscriptSourceRoot> Roots;
@@ -57,6 +57,7 @@ namespace
 struct FAngelscriptRuntime::FResources : FGCObject
 {
 	asCScriptEngine* Engine = nullptr;
+	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;
 	TUniquePtr<FAngelscriptEngine> Context;
 	FDelegateHandle PostReachabilityHandle;
 	TSet<FObjectKey> DestructedInstances;
@@ -175,6 +176,8 @@ void FAngelscriptRuntime::PrepareHost()
 	if (!Definitions || Definitions->GetState() != asEDefinitionState::Frozen)
 	{ FailStartup(TEXT("Runtime startup requires frozen Host definitions.")); return; }
 	auto Candidate = MakeUnique<FResources>();
+	Candidate->SourceProvider = StartupRequest.SourceProvider.IsValid()
+		? StartupRequest.SourceProvider : MakeShared<FAngelscriptDiskSourceProvider>();
 	Candidate->Engine = static_cast<asCScriptEngine*>(asCreateScriptEngine());
 	if (!Candidate->Engine)
 	{ FailStartup(TEXT("Could not create the Runtime-owned native Engine.")); return; }
@@ -208,7 +211,7 @@ void FAngelscriptRuntime::LoadInitialSources()
 {
 	TGuardValue<bool> LoadingGuard(bLoadingInitialSources, true);
 	State = EAngelscriptRuntimeState::LoadingSources;
-	FAngelscriptDiskSourceProvider Provider;
+	IAngelscriptSourceProvider& Provider = *Resources->SourceProvider;
 	TArray<FAngelscriptSource> Sources;
 	TMap<FString,FAngelscriptHash256> SourceHashes;
 	if (!ReadRuntimeSources(StartupRequest.SourceRoots,Provider,Sources,SourceHashes,Diagnostic))
@@ -217,6 +220,11 @@ void FAngelscriptRuntime::LoadInitialSources()
 	if (Sources.IsEmpty()) { State = EAngelscriptRuntimeState::HostReady; return; }
 	Resources->Context = FAngelscriptEngine::CreateRuntimeContext(*Resources->Engine, Diagnostic);
 	if (!Resources->Context) { FailStartup(Diagnostic); return; }
+	Resources->Context->Dependencies = FAngelscriptEngineDependencies::CreateDefault();
+	Resources->Context->Dependencies.SourceProvider = Resources->SourceProvider;
+	for (const FString& Root : StartupRequest.SourceRoots)
+		Resources->Context->AllScriptRoots.Add(FAngelscriptSourceRoot::FromGameRoot(
+			FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Root)));
 #if WITH_DEV_AUTOMATION_TESTS
 	Resources->Context->RuntimePublicationFailureForTesting = InjectedPublicationFailure;
 #endif
@@ -268,6 +276,7 @@ void FAngelscriptRuntime::Stop()
 	PublishedModuleCount = 0;
 	Stopping.Broadcast();
 	if (Resources) { Resources.Reset(); ++NativeEngineReleaseCount; }
+	StartupRequest.SourceProvider.Reset();
 	State = EAngelscriptRuntimeState::Stopped;
 }
 asIScriptEngine* FAngelscriptRuntime::GetScriptEngine() const { return Resources ? Resources->Engine : nullptr; }
@@ -309,7 +318,7 @@ EAngelscriptSourceReloadResult FAngelscriptRuntime::ReloadSources(EAngelscriptSo
         return EAngelscriptSourceReloadResult::NotReady;
     TGuardValue<bool> ReloadGuard(Resources->bReloadingSources,true);
     Diagnostic.Reset();
-    FAngelscriptDiskSourceProvider Provider;
+    IAngelscriptSourceProvider& Provider = *Resources->SourceProvider;
     TArray<FAngelscriptSource> Sources;
     TMap<FString,FAngelscriptHash256> Hashes;
     if (!ReadRuntimeSources(StartupRequest.SourceRoots,Provider,Sources,Hashes,Diagnostic))

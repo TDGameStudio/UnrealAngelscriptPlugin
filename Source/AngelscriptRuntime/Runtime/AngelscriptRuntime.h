@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Templates/UniquePtr.h"
+#include "Templates/SharedPointer.h"
 #include "Delegates/Delegate.h"
 
 class asIScriptEngine;
+struct IAngelscriptSourceProvider;
 
 enum class EAngelscriptRuntimeState : uint8
 {
@@ -45,6 +47,8 @@ struct FAngelscriptRuntimeStartupRequest
 	bool bEngineInitialized = false;
 	TArray<FString> SourceRoots;
 	FString ScriptPackageName = TEXT("/Script/Angelscript");
+	/** Optional source authority; the default is the built-in disk provider. */
+	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;
 };
 
 /** Owns the reconstructed runtime. HostReady does not claim script publication. */
