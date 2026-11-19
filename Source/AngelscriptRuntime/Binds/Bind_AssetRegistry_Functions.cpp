@@ -41,6 +41,9 @@ namespace
 				continue;
 
 			BlueprintType* Blueprint = Cast<BlueprintType>(Asset.GetAsset());
+			if (!Blueprint || !Blueprint->GeneratedClass)
+				continue;
+
 			UObject* BlueprintDefaultObject = Blueprint->GeneratedClass->GetDefaultObject();
 			if (BlueprintDefaultObject != nullptr)
 				OutAssets.Add(BlueprintDefaultObject);

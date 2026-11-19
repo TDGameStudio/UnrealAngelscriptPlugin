@@ -1,5 +1,6 @@
 #include "RuntimePreprocessorTestUtils.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Engine/Blueprint.h"
 #include "GameFramework/Actor.h"
 #include "Modules/ModuleManager.h"
 #include "UObject/SoftObjectPath.h"
@@ -165,6 +166,89 @@ bool ExecuteAndExpectInt(FAutomationTestBase& Test, FRuntimeLiteralFixture& Owne
     const int32 Actual = static_cast<int32>(Context->GetReturnDWord());
     Test.AddInfo(FString::Printf(TEXT("SyncAssetLoadingResult %s Actual=%d Expected=%d"), Declaration, Actual, Expected));
     return Test.TestEqual(Label, Actual, Expected);
+}
+
+
+// The original null-parent path accepts an out array. Call through the VM and
+// check its actual exception without suppressing unrelated automation errors.
+struct FRegistryEntryInvoker
+{
+    FAutomationTestBase& Test;
+    FRuntimeLiteralFixture& Owner;
+    asIScriptFunction* Function;
+
+    FRegistryEntryInvoker(FAutomationTestBase& InTest, FRuntimeLiteralFixture& InOwner,
+        asIScriptModule& Module, const TCHAR* Declaration)
+        : Test(InTest), Owner(InOwner), Function(Module.GetFunctionByName("Entry"))
+    {
+        if (!Test.TestEqual(TEXT("Original entry declaration"), FString(Declaration), FString(TEXT("int Entry()"))) ||
+            !Test.TestNotNull(TEXT("Original entry function exists"), Function))
+        {
+            Function = nullptr;
+        }
+    }
+
+    bool IsValid() const { return Function != nullptr; }
+
+    template<typename T>
+    T CallAndReturn(T Failure)
+    {
+        if (!Function || Function->GetParamCount() != 0 ||
+            !Test.TestEqual(TEXT("Original entry returns an int"), Function->GetReturnTypeId(), int32(asTYPEID_INT32)))
+        {
+            return Failure;
+        }
+        auto* SDK = Owner.CompiledOwner->GetScriptEngine();
+        auto* Engine = FAngelscriptEngine::TryGetByScriptEngine(SDK);
+        if (!Test.TestNotNull(TEXT("Original entry Runtime context"), Engine)) return Failure;
+        FAngelscriptEngineScope Scope(*Engine);
+        auto* Context = SDK->CreateContext();
+        if (!Test.TestNotNull(TEXT("Original entry VM context"), Context)) return Failure;
+        ON_SCOPE_EXIT { Context->Release(); };
+        if (Context->Prepare(Function) != asSUCCESS || Context->Execute() != asEXECUTION_FINISHED)
+        {
+            Test.AddError(TEXT("Original Registry entry execution failed"));
+            return Failure;
+        }
+        return static_cast<T>(Context->GetReturnDWord());
+    }
+};
+
+bool SetRegistryArgAddressChecked(FAutomationTestBase& Test, asIScriptContext& Context,
+    asUINT Index, void* Buffer, const TCHAR* Label)
+{
+    return Test.TestEqual(Label, Context.SetArgAddress(Index, Buffer), int32(asSUCCESS));
+}
+
+bool ExecuteRegistryFunctionExpectingException(FAutomationTestBase& Test, FRuntimeLiteralFixture& Owner,
+    asIScriptModule& Module, const TCHAR* Declaration, TFunctionRef<bool(asIScriptContext&)> SetArgs,
+    const TCHAR* Name, const TCHAR* ExpectedException)
+{
+    if (!Test.TestEqual(TEXT("Original null-parent declaration"), FString(Declaration),
+        FString(TEXT("void TriggerNullParent(TArray<UObject>& OutAssets)")))) return false;
+    auto* Function = Module.GetFunctionByName(TCHAR_TO_UTF8(Name));
+    if (!Test.TestNotNull(TEXT("Original null-parent function"), Function) ||
+        !Test.TestEqual(TEXT("Original null-parent argument count"), Function->GetParamCount(), asUINT(1)) ||
+        !Test.TestEqual(TEXT("Original null-parent return type"), Function->GetReturnTypeId(), int32(asTYPEID_VOID)))
+    {
+        return false;
+    }
+    auto* SDK = Owner.CompiledOwner->GetScriptEngine();
+    auto* Engine = FAngelscriptEngine::TryGetByScriptEngine(SDK);
+    if (!Test.TestNotNull(TEXT("Null-parent Runtime context"), Engine)) return false;
+    FAngelscriptEngineScope Scope(*Engine);
+    auto* Context = SDK->CreateContext();
+    if (!Test.TestNotNull(TEXT("Null-parent VM context"), Context)) return false;
+    ON_SCOPE_EXIT { Context->Release(); };
+    if (!Test.TestEqual(TEXT("Prepare original null-parent function"), Context->Prepare(Function), int32(asSUCCESS)) ||
+        !SetArgs(*Context)) return false;
+    if (!Test.TestEqual(TEXT("Null parent throws a script exception"), Context->Execute(), int32(asEXECUTION_EXCEPTION)))
+    {
+        return false;
+    }
+    return Test.TestEqual(TEXT("Exact original null-parent exception"),
+        FString(UTF8_TO_TCHAR(Context->GetExceptionString() ? Context->GetExceptionString() : "")),
+        FString(ExpectedException));
 }
 
 TEST_CLASS_WITH_FLAGS(SyncAssetLoading, "Angelscript.UnitTest.Runtime",
@@ -739,6 +823,116 @@ public:
 			TEXT("TSoftObjectPtr.LoadAsync should report null for a missing package path"), 1)));
 		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Engine, ScriptModule, TEXT("int AsyncClassLoadedPathInvokesCallback()"),
 			TEXT("TSoftClassPtr.LoadAsync should synchronously invoke callback for an already loaded native class"), 1)));
+	}
+
+	TEST_METHOD(TopLevelPathAndNullParent)
+	{
+
+		FRuntimeLiteralFixture Engine(*TestRunner);
+
+		const FString ScriptSource = NormalizeInlineASSource(TEXT(R"AS(
+			int Entry()
+			{
+				FTopLevelAssetPath PathFromClass(AActor::StaticClass());
+				if (!PathFromClass.IsValid())
+				{
+					return 10;
+				}
+				if (PathFromClass.IsNull())
+				{
+					return 20;
+				}
+
+				FString PathString = PathFromClass.ToString();
+				if (PathString.IsEmpty())
+				{
+					return 30;
+				}
+
+				FTopLevelAssetPath PathFromString(PathString);
+				if (!PathFromString.IsValid())
+				{
+					return 40;
+				}
+				if (!(PathFromString == PathFromClass))
+				{
+					return 50;
+				}
+
+				FTopLevelAssetPath AssignedPath;
+				AssignedPath = PathString;
+				if (!(AssignedPath == PathFromClass))
+				{
+					return 60;
+				}
+
+				TArray<FAssetData> Assets;
+				if (!AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(UBlueprint::StaticClass()), Assets))
+				{
+					return 70;
+				}
+
+				for (int Index = 0; Index < Assets.Num(); ++Index)
+				{
+					if (Assets[Index].GetObjectPathString().IsEmpty())
+					{
+						return 80;
+					}
+					if (Assets[Index].GetSoftObjectPath().ToString().IsEmpty())
+					{
+						return 90;
+					}
+				}
+
+				return Assets.Num() + 1;
+			}
+
+			void TriggerNullParent(TArray<UObject>& OutAssets)
+			{
+				UClass NullClass;
+				AssetRegistry::GetBlueprintCDOsByParentClass(NullClass, OutAssets);
+			}
+			)AS"));
+
+		FAssetModule Mod(*TestRunner, Engine, TEXT("ASAssetRegistry_TopLevelPathAndNullParent"), ScriptSource);
+		if (!TestRunner->TestTrue(TEXT("Original Registry checks compile"), Mod.IsValid())) return;
+		auto& M = Mod.GetModule();
+
+		// Compute native baseline
+		TArray<FAssetData> NativeAssets;
+		const bool bNativeQuerySucceeded = GetAssetRegistryChecked().GetAssetsByClass(FTopLevelAssetPath(UBlueprint::StaticClass()), NativeAssets);
+		ASSERT_THAT(IsTrue(bNativeQuerySucceeded, TEXT("Native AssetRegistry GetAssetsByClass(UBlueprint) baseline should succeed")));
+
+		// Validate Entry result matches native count
+		FRegistryEntryInvoker EntryInvoker(*TestRunner, Engine, M, TEXT("int Entry()"));
+		if (EntryInvoker.IsValid())
+		{
+			const int32 ScriptResult = EntryInvoker.CallAndReturn<int32>(INDEX_NONE);
+			ASSERT_THAT(AreEqual(
+				NativeAssets.Num() + 1,
+				ScriptResult,
+				TEXT("FTopLevelAssetPath round-trip and AssetRegistry::GetAssetsByClass should preserve native UBlueprint asset count")));
+		}
+
+		// Negative path: null parent exception
+		TArray<UObject*> NativeBlueprintCDOs;
+		if (ExecuteRegistryFunctionExpectingException(
+			*TestRunner,
+			Engine,
+			M,
+			TEXT("void TriggerNullParent(TArray<UObject>& OutAssets)"),
+			[this, &NativeBlueprintCDOs](asIScriptContext& Context)
+			{
+				return SetRegistryArgAddressChecked(*TestRunner, Context, 0, &NativeBlueprintCDOs, TEXT("TriggerNullParent"));
+			},
+			TEXT("TriggerNullParent"),
+			TEXT("A null Class was passed to GetBlueprintCDOsByParentClass.")))
+		{
+			ASSERT_THAT(AreEqual(
+				0,
+				NativeBlueprintCDOs.Num(),
+				TEXT("GetBlueprintCDOsByParentClass(null) should leave output array empty")));
+		}
 	}
 };
 }

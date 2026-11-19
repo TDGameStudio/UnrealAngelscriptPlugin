@@ -1065,8 +1065,22 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 				const uint8 Qualifiers = static_cast<uint8>(Target.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference);
 				if (!asCQualType::TryCreateRaw(LeftType, Qualifiers, Target)) return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
 			}
-			Right = ConvertTo(Right, Target);
-			if (!Right) return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
+			if (asCExpr* Converted = ConvertTo(Right, Target))
+				Right = Converted;
+			else
+			{
+				// Native values may accept another type through opAssign without
+				// making that type implicitly convertible in other expressions.
+				if (!Target.IsHandle())
+				{
+					asSParsedCallArgument Argument;
+					Argument.Value = Right;
+					const asSParsedCallArgument Arguments[] = {Argument};
+					if (asCExpr* Call = TryActOnExternalMemberCall(Left, TEXT("opAssign"), MakeArrayView(Arguments), Range, OperatorRange))
+						return Call;
+				}
+				return ActOnRecoveryExpression(Range, TEXT("incompatible-assignment"));
+			}
 		}
 		else if (bEquality && (Left->GetExpressionQualType().IsHandle() || Right->GetExpressionQualType().IsHandle()
 			|| isa<asCNullPtrLiteral>(Left) || isa<asCNullPtrLiteral>(Right)
