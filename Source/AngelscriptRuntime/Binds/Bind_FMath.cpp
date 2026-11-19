@@ -795,6 +795,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 			(UAngelscriptSettings::Get().MathNamespace == EAngelscriptMathNamespace::Math)
 			? "Math": "FMath"
 		);
+		Binds.BindGlobalFunctionForTarget("float64 Abs(float64 Value) no_discard", FUNC_TRIVIAL(FMath::Abs<double>));
 		if (Binds.IsHostTarget())
 		{
 			AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
@@ -1165,7 +1166,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 		Binds.BindGlobalFunctionForTarget("int32 Rand() no_discard", FUNC_TRIVIAL(FMath::Rand));
 		Binds.BindGlobalFunctionForTarget("float32 FRand() no_discard", FUNC_TRIVIAL(FMath::FRand));
 
-		Binds.BindGlobalFunctionForTarget("float64 Abs(float64 Value) no_discard", FUNC_TRIVIAL(FMath::Abs<double>));
 		Binds.BindGlobalFunctionForTarget("float32 Abs(float32 Value) no_discard", FUNC_TRIVIAL(FMath::Abs<float>));
 		Binds.BindGlobalFunctionForTarget("int32 Abs(int32 Value) no_discard", FUNC_TRIVIAL(FMath::Abs<int32>));
 
