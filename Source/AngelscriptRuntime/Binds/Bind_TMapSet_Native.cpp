@@ -606,17 +606,28 @@ namespace NativeMapSetBinding
         It.Index=It.NextIndex; It.NextIndex=NextMapIndex(*Owner->Map,It.Index); It.bCanProceed=It.NextIndex!=INDEX_NONE;
         Call->SetReturnAddress(&It);
     }
+    void ReturnIteratorElement(asIScriptGeneric* Call,const FElement& Element,void* Address)
+    {
+        if(static_cast<asCScriptFunction*>(Call->GetFunction())->returnType.IsReference()) Call->SetReturnAddress(Address);
+        else
+        {
+            // Readonly handle slots yield an owned copy, without making the pointee const.
+            void* Object=*static_cast<void**>(Address);
+            static_cast<asCScriptEngine*>(Call->GetEngine())->AddRefScriptObject(Object,Element.Object);
+            Call->SetReturnAddress(Object);
+        }
+    }
     void IteratorKey(asIScriptGeneric* Call)
     {
         auto* Owner=CheckIterator(Call,true); if(!Owner) return;
         const auto& Ops=*static_cast<TOperations<true>*>(Owner->Operations);
-        Call->SetReturnAddress(Ops.Pair(*Owner->Map,IteratorSelf(Call).Index));
+        ReturnIteratorElement(Call,Ops.Key,Ops.Pair(*Owner->Map,IteratorSelf(Call).Index));
     }
     void IteratorValue(asIScriptGeneric* Call)
     {
         auto* Owner=CheckIterator(Call,true); if(!Owner) return;
         const auto& Ops=*static_cast<TOperations<true>*>(Owner->Operations);
-        Call->SetReturnAddress(Ops.ValueAt(Ops.Pair(*Owner->Map,IteratorSelf(Call).Index)));
+        ReturnIteratorElement(Call,Ops.Value,Ops.ValueAt(Ops.Pair(*Owner->Map,IteratorSelf(Call).Index)));
     }
     void IteratorSetValue(asIScriptGeneric* Call)
     {
@@ -658,7 +669,7 @@ namespace NativeMapSetBinding
         { Fail(*Owner->Engine,"Iterator out of bounds."); return; }
         It.Index=It.NextIndex; It.NextIndex=NextSetIndex(*Owner->Set,It.Index); It.bCanProceed=It.NextIndex!=INDEX_NONE;
         const auto& O=*static_cast<TOperations<false>*>(Owner->Operations);
-        Call->SetReturnAddress(O.Pair(*Owner->Set,It.Index));
+        ReturnIteratorElement(Call,O.Key,O.Pair(*Owner->Set,It.Index));
     }
 
     template <bool IsMap> bool Describe(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
@@ -840,8 +851,8 @@ bool DescribeNativeMapIteratorInstance(asCASTContext& Context,const asCGenericTy
         && Add(TEXT("~")+Descriptor.Name,Kind::Destructor,Void,{},{},{})
         && Add(TEXT("opAssign"),Kind::Method,Q(Self,Ref),{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
         && Add(TEXT("Proceed"),Kind::Method,Q(Self,Ref),{},{},{})
-        && Add(TEXT("GetKey"),Kind::Method,Q(Key,ConstRef),{},{},{},true)
-        && Add(TEXT("GetValue"),Kind::Method,Q(Value,Const?ConstRef:Ref),{},{},{},true)
+        && Add(TEXT("GetKey"),Kind::Method,Key.IsHandle()?Key:Q(Key,ConstRef),{},{},{},true)
+        && Add(TEXT("GetValue"),Kind::Method,Const&&Value.IsHandle()?Value:Q(Value,Const?ConstRef:Ref),{},{},{},true)
         && (Const||(Add(TEXT("SetValue"),Kind::Method,Void,{Q(Value,ConstRef)},{TEXT("NewValue")},{Mode::In},true)
             && Add(TEXT("RemoveCurrent"),Kind::Method,Void,{},{},{},true)));
 }
@@ -862,9 +873,12 @@ bool BindNativeMapIteratorInstance(asCDefinitions& Definitions,asCObjectType& In
     using Kind=asEFunctionIdentityKind; const auto Void=Definitions.Primitive(ttVoid);
     asCDataType Self=asCDataType::CreateType(&Instance,false),SelfRef=Self; SelfRef.MakeReference(true);
     asSDefinitionParameter Other; Other.Name="Other"; Other.Type=SelfRef; Other.Type.MakeReadOnly(true); Other.Flags=asTM_INREF;
-    asCDataType Key=Instance.templateSubTypes[0]; Key.MakeReference(true); Key.MakeReadOnly(true);
-    asCDataType Value=Instance.templateSubTypes[1]; Value.MakeReference(true); Value.MakeReadOnly(Const);
-    asSDefinitionParameter NewValue; NewValue.Name="NewValue"; NewValue.Type=Value; NewValue.Type.MakeReadOnly(true); NewValue.Flags=asTM_INREF;
+    asCDataType Key=Instance.templateSubTypes[0];
+    if(!Key.IsObjectHandle()) { Key.MakeReference(true); Key.MakeReadOnly(true); }
+    asCDataType Value=Instance.templateSubTypes[1];
+    if(!Const||!Value.IsObjectHandle()) { Value.MakeReference(true); Value.MakeReadOnly(Const); }
+    asSDefinitionParameter NewValue; NewValue.Name="NewValue"; NewValue.Type=Instance.templateSubTypes[1];
+    NewValue.Type.MakeReference(true); NewValue.Type.MakeReadOnly(true); NewValue.Flags=asTM_INREF;
     const auto Add=[&](const char* Name,Kind K,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,
         bool ReadOnly,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX)
     { return BindNativeContainerFunction(Definitions,Instance,nullptr,Name,K,Return,Params,ReadOnly,Callback,Behaviour); };
@@ -901,7 +915,7 @@ bool DescribeNativeSetIteratorInstance(asCASTContext& Context,const asCGenericTy
         &&Add(Descriptor.Name,Kind::Constructor,Void,{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
         &&Add(TEXT("~")+Descriptor.Name,Kind::Destructor,Void,{},{},{})
         &&Add(TEXT("opAssign"),Kind::Method,Q(Self,Ref),{Q(Self,ConstRef)},{TEXT("Other")},{Mode::In})
-        &&Add(TEXT("Proceed"),Kind::Method,Q(Generic.GetArguments()[0],ConstRef),{},{},{});
+        &&Add(TEXT("Proceed"),Kind::Method,Generic.GetArguments()[0].IsHandle()?Generic.GetArguments()[0]:Q(Generic.GetArguments()[0],ConstRef),{},{},{});
 }
 bool BindNativeSetIteratorInstance(asCDefinitions& Definitions,asCObjectType& Instance)
 {
@@ -918,7 +932,8 @@ bool BindNativeSetIteratorInstance(asCDefinitions& Definitions,asCObjectType& In
     using Kind=asEFunctionIdentityKind; const auto Void=Definitions.Primitive(ttVoid);
     asCDataType Self=asCDataType::CreateType(&Instance,false),SelfRef=Self; SelfRef.MakeReference(true);
     asSDefinitionParameter Other; Other.Name="Other"; Other.Type=SelfRef; Other.Type.MakeReadOnly(true); Other.Flags=asTM_INREF;
-    asCDataType Value=Instance.templateSubTypes[0]; Value.MakeReference(true); Value.MakeReadOnly(true);
+    asCDataType Value=Instance.templateSubTypes[0];
+    if(!Value.IsObjectHandle()) { Value.MakeReference(true); Value.MakeReadOnly(true); }
     const bool Const=Instance.name=="TSetConstIterator";
     const auto Add=[&](const char* Name,Kind K,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX)
     { return BindNativeContainerFunction(Definitions,Instance,nullptr,Name,K,Return,Params,false,Callback,Behaviour); };

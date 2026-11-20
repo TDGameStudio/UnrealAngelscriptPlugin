@@ -1248,8 +1248,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 			const bool bReferenceCall = (isa<asCCallExpr>(Target) || isa<asCArraySubscriptExpr>(Target))
 				&& Target->GetExpressionQualType().IsReference();
 			const bool bPrefixTarget = UnaryTarget && (UnaryTarget->GetOperator() == asEUnaryOperator::PreIncrement || UnaryTarget->GetOperator() == asEUnaryOperator::PreDecrement);
-			if (bReferenceCall)
-				if (auto* Type = asEmitNativeReferenceType(Frame, Target->GetExpressionType()))
+			asCObjectType* ReferenceCallType = bReferenceCall ? asEmitNativeReferenceType(Frame, Target->GetExpressionType()) : nullptr;
+			if (bReferenceCall && !ReferenceCallType && Target->GetExpressionQualType().IsHandle())
+				if (auto* Type = asEmitFindObjectType(Frame, Target->GetExpressionType()); Type && (Type->flags & asOBJ_REF))
+					ReferenceCallType = Type;
+			if (auto* Type = ReferenceCallType)
 				{
 					// Preserve the value before the receiver/index call can change its source.
 					const int32 Value = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
