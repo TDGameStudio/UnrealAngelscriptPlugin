@@ -84,7 +84,8 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 	if (Instance.templateSubTypes.GetLength() != 1 || !Instance.GetTemplateDefinition()) return false;
 	asCObjectType* Subtype = CastToObjectType(Instance.templateSubTypes[0].GetTypeInfo());
 	if (!Subtype || !(Subtype->flags & asOBJ_REF) || !Subtype->GetUserData()) return false;
-	asCTypeInfo* ClassType = Definitions.FindType("UClass");
+	// Fresh specializations own a separate graph and retain the template's Host graph.
+	asCTypeInfo* ClassType = Instance.GetTemplateDefinition()->GetDefinitions()->FindType("UClass");
 	if (!ClassType) return false;
 	asCDataType Class = asCDataType::CreateType(ClassType, false); Class.MakeHandle(true);
 	asCDataType Value = asCDataType::CreateType(&Instance, false);
