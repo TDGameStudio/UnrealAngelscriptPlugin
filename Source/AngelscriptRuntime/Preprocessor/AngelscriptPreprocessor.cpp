@@ -3327,6 +3327,7 @@ void FAngelscriptPreprocessor::DetectEnum(FFile& File, FChunk& Chunk)
 	TSharedRef<FAngelscriptEnumDesc> EnumDesc = MakeShared<FAngelscriptEnumDesc>();
 	EnumDesc->LineNumber = Chunk.FileLineNumber;
 	EnumDesc->EnumName = MatchEnum.GetCaptureGroup(2);
+	EnumDesc->Namespace = Chunk.Namespace.IsSet() ? Chunk.Namespace.GetValue() : FString();
 	EnumDesc->Documentation = FormatCommentForToolTip(Chunk.Comment);
 	const int32 EnumNameStart = MatchEnum.GetCaptureGroupBeginning(2);
 	const int32 EnumNameEnd = MatchEnum.GetCaptureGroupEnding(2);

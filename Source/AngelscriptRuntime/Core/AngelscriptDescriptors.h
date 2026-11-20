@@ -270,6 +270,7 @@ struct FAngelscriptEnumDesc
 {
 	FAngelscriptDescriptorSemanticInfo Semantic;
 	FString EnumName;
+	FString Namespace;
 	FString Documentation;
 	TArray<FName> ValueNames;
 	TArray<int32> EnumValues;

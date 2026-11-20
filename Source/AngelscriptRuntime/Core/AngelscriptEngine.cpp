@@ -340,8 +340,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		for (const TSharedRef<FAngelscriptEnumDesc>& EnumDesc : Host.Enums)
 		{
-			asCTypeInfo* Type = static_cast<asCTypeInfo*>(
-				ScriptEngine.GetTypeInfoByName(TCHAR_TO_ANSI(*EnumDesc->EnumName)));
+			asCTypeInfo* Type = ScriptEngine.FindType(
+				TCHAR_TO_UTF8(*EnumDesc->Namespace), TCHAR_TO_UTF8(*EnumDesc->EnumName));
 			if (!Type)
 			{
 				OutError = FString::Printf(
@@ -351,7 +351,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				return false;
 			}
 			AttachRegisteredType(*Shell, Type);
-			if (!Shell->GetType(TCHAR_TO_ANSI(*EnumDesc->EnumName), Shell->defaultNamespace))
+			if (!Shell->GetType(TCHAR_TO_UTF8(*EnumDesc->EnumName), Type->nameSpace))
 			{
 				OutError = FString::Printf(
 					TEXT("Module %s cannot look up enum %s after attach."),
@@ -431,10 +431,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		for (const TSharedRef<FAngelscriptEnumDesc>& EnumDesc : Host.Enums)
 		{
-			if (asCDefinitions* Set = FindSet(static_cast<asCTypeInfo*>(
-				Host.ScriptModule
-					? Host.ScriptModule->GetTypeInfoByName(TCHAR_TO_ANSI(*EnumDesc->EnumName))
-					: nullptr)))
+			asCTypeInfo* Type = Host.ScriptModule ? Host.ScriptModule->engine->FindType(
+				TCHAR_TO_UTF8(*EnumDesc->Namespace), TCHAR_TO_UTF8(*EnumDesc->EnumName)) : nullptr;
+			if (Type && Type->module != Host.ScriptModule) Type = nullptr;
+			if (asCDefinitions* Set = FindSet(Type))
 			{
 				return Set;
 			}

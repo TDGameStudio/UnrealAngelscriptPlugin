@@ -43,32 +43,34 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
-#if WITH_EDITOR
-		if (!Binds.IsRecording())
+		if (!Binds.IsHostTarget())
 		{
-			FGameDelegates::Get().GetEndPlayMapDelegate().AddStatic(
-				&FAngelscriptDebuggingBinds::HandleEndPlayMap);
-		}
+#if WITH_EDITOR
+			if (!Binds.IsRecording())
+			{
+				FGameDelegates::Get().GetEndPlayMapDelegate().AddStatic(
+					&FAngelscriptDebuggingBinds::HandleEndPlayMap);
+			}
 #endif
 
-		Binds.BindGlobalFunctionForTarget("void DebugBreak()", &FAngelscriptDebuggingBinds::DebugBreak);
-		Binds.BindGlobalFunctionForTarget(
-			"bool ensure(bool Condition)",
-			&FAngelscriptDebuggingBinds::Ensure)
-			.CompileOutAsEnsure();
-		Binds.BindGlobalFunctionForTarget(
-			"bool ensure(bool Condition, const FString& Message)",
-			&FAngelscriptDebuggingBinds::EnsureWithMessage)
-			.CompileOutAsEnsure();
-		Binds.BindGlobalFunctionForTarget(
-			"bool ensureAlways(bool Condition)",
-			&FAngelscriptDebuggingBinds::EnsureAlways)
-			.CompileOutAsEnsure();
-		Binds.BindGlobalFunctionForTarget(
-			"bool ensureAlways(bool Condition, const FString& Message)",
-			&FAngelscriptDebuggingBinds::EnsureAlwaysWithMessage)
-			.CompileOutAsEnsure();
+			Binds.BindGlobalFunctionForTarget("void DebugBreak()", &FAngelscriptDebuggingBinds::DebugBreak);
+			Binds.BindGlobalFunctionForTarget(
+				"bool ensure(bool Condition)",
+				&FAngelscriptDebuggingBinds::Ensure)
+				.CompileOutAsEnsure();
+			Binds.BindGlobalFunctionForTarget(
+				"bool ensure(bool Condition, const FString& Message)",
+				&FAngelscriptDebuggingBinds::EnsureWithMessage)
+				.CompileOutAsEnsure();
+			Binds.BindGlobalFunctionForTarget(
+				"bool ensureAlways(bool Condition)",
+				&FAngelscriptDebuggingBinds::EnsureAlways)
+				.CompileOutAsEnsure();
+			Binds.BindGlobalFunctionForTarget(
+				"bool ensureAlways(bool Condition, const FString& Message)",
+				&FAngelscriptDebuggingBinds::EnsureAlwaysWithMessage)
+				.CompileOutAsEnsure();
+		}
 		Binds.BindGlobalFunctionForTarget(
 			"void check(bool Condition)",
 			&FAngelscriptDebuggingBinds::Check)
@@ -77,6 +79,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging(
 			"void check(bool Condition, const FString& Message)",
 			&FAngelscriptDebuggingBinds::CheckWithMessage)
 			.CompileOutAsCheck();
+
+		if (Binds.IsHostTarget()) return;
 		Binds.BindGlobalFunctionForTarget("void throw(const FString& Message)", &FAngelscriptDebuggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget(
 			"TArray<FString> GetAngelscriptCallstack()",

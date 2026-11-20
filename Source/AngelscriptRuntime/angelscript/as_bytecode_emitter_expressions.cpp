@@ -107,7 +107,9 @@ namespace
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::Int64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::UInt32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::UInt64) return asBC_uTOi64;
-		if ((From == asEPrimitiveType::Int64 || From == asEPrimitiveType::UInt64) && To == asEPrimitiveType::Int32) return asBC_i64TOi;
+		if ((From == asEPrimitiveType::Int64 || From == asEPrimitiveType::UInt64)
+			&& (To == asEPrimitiveType::Int32 || To == asEPrimitiveType::UInt32))
+			return asBC_i64TOi;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Float64) return asBC_iTOd;
 		if (From == asEPrimitiveType::Int32 && To == asEPrimitiveType::Float32) return asBC_iTOf;
 		if (From == asEPrimitiveType::Int64 && To == asEPrimitiveType::Float64) return asBC_i64TOd;
@@ -1422,6 +1424,7 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		case asEBinaryOperator::Power:
 		case asEBinaryOperator::BitwiseOr:
 		case asEBinaryOperator::BitwiseAnd:
+		case asEBinaryOperator::BitwiseXor:
 			break;
 		default: return false;
 		}

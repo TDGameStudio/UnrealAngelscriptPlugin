@@ -1098,6 +1098,12 @@ namespace asPostfixSema
 	{
 		const asCQualType Type = ResolveBodyType(TypeSyntax);
 		if (!Type.IsValid() || Type.IsHandle() || Type.IsReference()) return ActOnRecoveryExpression(Range, TEXT("invalid-construction-type"));
+		if (asPostfixSema::Enum(Type.GetType()))
+		{
+			if (Arguments.Num() != 1 || !Arguments[0].Name.IsEmpty())
+				return ActOnRecoveryExpression(Range, TEXT("invalid-enum-construction"));
+			return ActOnExplicitCast(MoveTemp(TypeSyntax), Arguments[0].Value, Range);
+		}
 		TArray<asCExpr*> Converted;
 		TArray<int32> Ordinals;
 		asCFunctionDecl* Constructor = nullptr;

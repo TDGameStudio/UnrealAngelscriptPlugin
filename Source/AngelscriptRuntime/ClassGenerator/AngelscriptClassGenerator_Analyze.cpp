@@ -1771,6 +1771,7 @@ void FAngelscriptClassGenerator::InitEnums(FModuleData& ModuleData)
 		{
 			EnumDesc = MakeShared<FAngelscriptEnumDesc>();
 			EnumDesc->EnumName = MoveTemp(EnumName);
+			EnumDesc->Namespace = UTF8_TO_TCHAR(EnumType->GetNamespace());
 			ModuleData.NewModule->Enums.Add(EnumDesc.ToSharedRef());
 
 #if WITH_EDITOR

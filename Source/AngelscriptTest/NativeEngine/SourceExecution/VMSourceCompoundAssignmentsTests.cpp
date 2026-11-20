@@ -58,6 +58,21 @@ public:
 	{
 		CheckInt(TEXT("int Run() { int8 Small = 126; Small += 3; uint8 Byte = 250; Byte += 10; return int(Small) * 100 + int(Byte); }"), -12696);
 	}
+	TEST_METHOD(WideToUnsignedConversionsPreserveLowBits)
+	{
+		CheckInt(TEXT(R"AS(
+			uint ConvertSigned(int64 Value) { return uint(Value); }
+			uint ConvertUnsigned(uint64 Value) { return uint(Value); }
+			int Run()
+			{
+				uint WideDefault = 4000000000;
+				return WideDefault == 4000000000
+					&& ConvertSigned(4000000000) == 4000000000
+					&& ConvertSigned(-1) == 0xffffffff
+					&& ConvertUnsigned(0x100000007) == 7 ? 1 : 0;
+			}
+		)AS"), 1);
+	}
 	TEST_METHOD(NarrowIntegersCompareWithUnsignedLiterals)
 	{
 		CheckInt(TEXT(R"AS(

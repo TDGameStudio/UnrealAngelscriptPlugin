@@ -164,12 +164,14 @@ namespace
 			const asCCompilationSession& Session,
 			const asCSourceManager& SourceManager,
 			FAngelscriptModuleDesc& Module,
+			const FString& Namespace,
 			bool bIncludeUnattributedRecords)
 		{
 			if (HasAttr(Record, TEXT("UENUM")))
 			{
 				TSharedRef<FAngelscriptEnumDesc> Enum = MakeShared<FAngelscriptEnumDesc>();
 				Enum->EnumName = Record.GetName();
+				Enum->Namespace = Namespace;
 				Enum->LineNumber = SourceLine(SourceManager, Record.GetSourceRange());
 				if (!FillSemantic(Record, SourceManager, Module.Semantic.StableDeclarationKey, TypeUseKey(Session.GetDeclaredType(Record.GetStableIdentity())), Enum->Semantic)) return false;
 				CopyEnumMetadata(Record, INDEX_NONE, Enum->Meta);
@@ -241,6 +243,7 @@ namespace
 			const asCCompilationSession& Session,
 			const asCSourceManager& SourceManager,
 			FAngelscriptModuleDesc& Module,
+			const FString& Scope,
 			bool bIncludeUnattributedRecords)
 		{
 			for (const asCDecl* Declaration : Declarations)
@@ -248,7 +251,8 @@ namespace
 				if (!Declaration || Declaration->IsInvalid()) return false;
 				if (const asCNamespaceDecl* Namespace = dyn_cast<asCNamespaceDecl>(Declaration))
 				{
-					if (!ProjectDeclarations(Namespace->GetDecls(), Session, SourceManager, Module, bIncludeUnattributedRecords)) return false;
+					const FString QualifiedName = Scope.IsEmpty() ? Namespace->GetName() : Scope + TEXT("::") + Namespace->GetName();
+					if (!ProjectDeclarations(Namespace->GetDecls(), Session, SourceManager, Module, QualifiedName, bIncludeUnattributedRecords)) return false;
 				}
 				else if (const asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(Declaration))
 				{
@@ -259,7 +263,7 @@ namespace
 				}
 				else if (const asCRecordDecl* Record = dyn_cast<asCRecordDecl>(Declaration))
 				{
-					if (!ProjectRecord(*Record, Session, SourceManager, Module, bIncludeUnattributedRecords)) return false;
+					if (!ProjectRecord(*Record, Session, SourceManager, Module, Scope, bIncludeUnattributedRecords)) return false;
 				}
 				else if (const asCCallableTypeDecl* Callable = dyn_cast<asCCallableTypeDecl>(Declaration))
 				{
@@ -385,7 +389,7 @@ namespace
 				return false;
 			}
 			Module->Semantic.Lifecycle = EAngelscriptDescriptorLifecycle::Resolved;
-			if (!ProjectDeclarations(Fragment.GetTopLevelDecls(), Session, SourceManager, Module.Get(), bIncludeUnattributedRecords))
+			if (!ProjectDeclarations(Fragment.GetTopLevelDecls(), Session, SourceManager, Module.Get(), {}, bIncludeUnattributedRecords))
 			{
 				InOutResult.RejectPublishableOutput();
 				return false;
