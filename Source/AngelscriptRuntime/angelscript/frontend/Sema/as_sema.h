@@ -185,7 +185,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			asFStructuredTypeLookup InStructuredLookup, asFNominalDeclLookup InNominalLookup, asFBodyInputLookup InBodyInputLookup = {}, asFListInitializationLookup InListLookup = {},
 			asFExternalCallableLookup InExternalLookup = {}, asFExternalPropertyLookup InPropertyLookup = {}, asFExternalGlobalLookup InGlobalLookup = {});
 		asCExpr* ConvertInitList(asCInitListExpr& List, asCQualType Target);
-		void ReportBodyError(const asCSourceRange& Range, FString Message);
+		void ReportBodyError(const asCSourceRange& Range, FString Message, TConstArrayView<asSDiagnosticRecord> Notes = {});
 		void ReportBodyWarning(const asCSourceRange& Range, FString Message);
 		void AttachTypoSuggestions(asSDiagnosticGroup& Group, const asCSourceRange& Range, const FString& Written);
 		asCExpr* ConvertTo(asCExpr* Value, asCType* Type);
@@ -193,6 +193,9 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCRecordDecl* ResolveRecord(const asCType* Type) const;
 		struct asSMemberAccess { bool Read = false; bool Write = false; bool Edit = false; };
 		asSMemberAccess GetMemberAccess(const asCDecl* Member) const;
+		asCRecoveryExpr* ActOnInaccessibleMember(const asCNamedDecl* Member, asCSourceRange NameRange, asCSourceRange Range);
+		asCRecoveryExpr* ActOnInaccessibleProperty(const FString& Name, asEAccessSpecifier Access, bool Inherited,
+			asCSourceRange NameRange, asCSourceRange Range);
 		bool IsEditDefaultsContext() const;
 		bool IsConstructionContext() const;
 		bool CheckCallContext(const asCFunctionDecl& Function, const asCSourceRange& Range);

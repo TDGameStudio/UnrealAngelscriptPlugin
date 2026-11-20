@@ -221,7 +221,10 @@ namespace asPostfixSema
 				bool bDerived = bOwner;
 				if (Caller) for (asCType* Parent : Caller->GetResolvedBases())
 					if (ResolveExternalProperty(Parent, Name).Key == External.Key) bDerived = true;
-				if ((Property->isPrivate && !bOwner) || (Property->isProtected && !bDerived) || Property->accessSpecifier || !Property->Readable())
+				if ((Property->isPrivate && !bOwner) || (Property->isProtected && !bDerived))
+					return ActOnInaccessibleProperty(Name, Property->isPrivate ? asEAccessSpecifier::Private : asEAccessSpecifier::Protected,
+						bDerived && !bOwner, MoveTemp(NameRange), MoveTemp(Range));
+				if (Property->accessSpecifier || !Property->Readable())
 					return ActOnRecoveryExpression(Range, TEXT("inaccessible-member"));
 				const asCQualType Type = QualTypeFromHost(Context, Property->type);
 				if (!Type.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-external-property-type"));
@@ -234,7 +237,7 @@ namespace asPostfixSema
 		if (Members.Num() != 1)
 			return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member:%s"), *Name));
 		asCNamedDecl* Member = dyn_cast<asCNamedDecl>(Members[0]);
-		if (!CanAccessMember(Member)) return ActOnRecoveryExpression(Range, TEXT("inaccessible-member"));
+		if (!CanAccessMember(Member)) return ActOnInaccessibleMember(Member, MoveTemp(NameRange), MoveTemp(Range));
 		asCVarDecl* Variable = dyn_cast<asCVarDecl>(Member);
 		asCFunctionDecl* Function = dyn_cast<asCFunctionDecl>(Member);
 		if (!Variable && !Function) return ActOnRecoveryExpression(Range, TEXT("member-is-not-a-value"));

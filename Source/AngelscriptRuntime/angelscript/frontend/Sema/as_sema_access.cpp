@@ -114,6 +114,45 @@ namespace asAccessSema
 		return !Function || Access.Write || Function->IsConstMethod();
 	}
 
+	asCRecoveryExpr* asCSema::ActOnInaccessibleProperty(const FString& Name, asEAccessSpecifier Access, bool Inherited,
+		asCSourceRange NameRange, asCSourceRange Range)
+	{
+		asSDiagnosticRecord Note;
+		Note.DiagnosticID = static_cast<asUINT>(asEDiagnosticCatalogID::PropertyAccessDetail);
+		Note.Severity = asEDiagnosticSeverity::Note;
+		Note.PrimaryRange = NameRange;
+		Note.bHasLocation = NameRange.IsOrdered();
+		const TCHAR* Qualifier = Access == asEAccessSpecifier::Protected ? TEXT("protected")
+			: Inherited ? TEXT("inherited private") : TEXT("private");
+		Note.Arguments.Add(asSDiagnosticArgument::FromText(Qualifier));
+		Note.Arguments.Add(asSDiagnosticArgument::FromText(Name));
+		ReportBodyError(Range, TEXT("inaccessible-member"), MakeArrayView(&Note, 1));
+		return Context.Create<asCRecoveryExpr>(Context.Create<asCErrorType>(), MoveTemp(Range));
+	}
+
+	asCRecoveryExpr* asCSema::ActOnInaccessibleMember(const asCNamedDecl* Member, asCSourceRange NameRange, asCSourceRange Range)
+	{
+		const auto* Variable = dyn_cast<asCVarDecl>(Member);
+		if (!Variable || Variable->GetAuthoredAccessUse()
+			|| (Variable->GetAccess() != asEAccessSpecifier::Private && Variable->GetAccess() != asEAccessSpecifier::Protected))
+			return ActOnRecoveryExpression(MoveTemp(Range), TEXT("inaccessible-member"));
+		const auto* Owner = Variable->GetDeclContext() ? dyn_cast<asCRecordDecl>(Variable->GetDeclContext()->GetOwnerDecl()) : nullptr;
+		TArray<asCRecordDecl*> Pending;
+		TSet<asCRecordDecl*> Visited;
+		if (auto* Caller = GetCurrentRecord())
+			for (asCType* Base : Caller->GetResolvedBases()) Pending.Add(ResolveRecord(Base));
+		bool Inherited = false;
+		while (!Pending.IsEmpty())
+		{
+			auto* Next = Pending.Pop();
+			if (!Next || Visited.Contains(Next)) continue;
+			if (Next == Owner) { Inherited = true; break; }
+			Visited.Add(Next);
+			for (asCType* Base : Next->GetResolvedBases()) Pending.Add(ResolveRecord(Base));
+		}
+		return ActOnInaccessibleProperty(Variable->GetName(), Variable->GetAccess(), Inherited, MoveTemp(NameRange), MoveTemp(Range));
+	}
+
 	bool asCSema::IsConstructionContext() const
 	{
 		const asCFunctionDecl* Caller = GetCurrentFunction();

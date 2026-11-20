@@ -592,7 +592,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		}
 	}
 
-	void asCSema::ReportBodyError(const asCSourceRange& Range, FString Message)
+	void asCSema::ReportBodyError(const asCSourceRange& Range, FString Message, TConstArrayView<asSDiagnosticRecord> Notes)
 	{
 		bExpressionErrors = true;
 		if (CurrentInitializer) CurrentInitializer->MarkInvalid();
@@ -614,6 +614,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		else if (Message.StartsWith(TEXT("unresolved-call:"))) Argument = Message.Mid(16);
 		else if (Message.StartsWith(TEXT("duplicate-local:"))) Argument = Message.Mid(16);
 		Group.Primary.Arguments.Add(asSDiagnosticArgument::FromText(Argument));
+		Group.Notes.Append(Notes.GetData(), Notes.Num());
 		DiagnosticFragment->ReportGroup(MoveTemp(Group));
 	}
 
