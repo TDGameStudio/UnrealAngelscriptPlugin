@@ -2407,7 +2407,7 @@ void FAngelscriptBinds::RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type)
 }
 
 void FAngelscriptBinds::SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&),
-	bool (*Declarations)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&))
+	bool (*Declarations)(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&))
 {
 	if (!HostDefinitions) return;
 	asCObjectType* Template = ScriptType ? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType)) : nullptr;

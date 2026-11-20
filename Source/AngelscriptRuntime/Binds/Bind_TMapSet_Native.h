@@ -21,12 +21,12 @@ namespace UE::Angelscript::Private
         int32 NextIndex=INDEX_NONE;
         bool bCanProceed=false;
     };
-    bool DescribeNativeSetIteratorInstance(asCASTContext&,const asCGenericType&,TArray<asSExternalCallable>&);
+    bool DescribeNativeSetIteratorInstance(asCASTContext&, const asCDefinitions&,const asCGenericType&,TArray<asSExternalCallable>&);
     bool BindNativeSetIteratorInstance(asCDefinitions&,asCObjectType&);
-    bool DescribeNativeMapIteratorInstance(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
+    bool DescribeNativeMapIteratorInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
     bool BindNativeMapIteratorInstance(asCDefinitions&, asCObjectType&);
-    bool DescribeNativeMapInstance(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
-    bool DescribeNativeSetInstance(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
+    bool DescribeNativeMapInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
+    bool DescribeNativeSetInstance(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
     bool BindNativeMapInstance(asCDefinitions&, asCObjectType&);
     bool BindNativeSetInstance(asCDefinitions&, asCObjectType&);
 }

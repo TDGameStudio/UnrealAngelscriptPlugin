@@ -124,12 +124,12 @@ bool BindNativeSoftReferenceInstance(asCDefinitions& Definitions,asCObjectType& 
     const auto Value=asCDataType::CreateType(&Instance,false);auto Reference=Value;Reference.MakeReference(true);
     const auto Other=Parameter("Other",Value,true),Path=Parameter("Path",asCDataType::CreateType(PathType,false),true),Object=Parameter("Object",Handle(bClass?ClassType:Instance.templateSubTypes[0].GetTypeInfo()));
     using K=asEFunctionIdentityKind;const auto Void=Definitions.Primitive(ttVoid),Bool=Definitions.Primitive(ttBool);
-    auto Bind=[&](const char* Name,K Kind,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,bool Const,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX)
-    {return BindNativeContainerFunction(Definitions,Instance,&Instance,Name,Kind,Return,Params,Const,Callback,Behaviour);};
+    auto Bind=[&](const char* Name,K Kind,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,bool Const,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX,bool Implicit=false)
+    {return BindNativeContainerFunction(Definitions,Instance,&Instance,Name,Kind,Return,Params,Const,Callback,Behaviour,Implicit);};
     const bool Result=Bind(Instance.GetName(),K::Constructor,Void,{},false,&SoftDefault,asBEHAVE_CONSTRUCT)
         &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Other,1),false,&SoftCopy,asBEHAVE_CONSTRUCT)
         &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Path,1),false,&SoftFromPath,asBEHAVE_CONSTRUCT)
-        &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Object,1),false,&SoftFromObject,asBEHAVE_CONSTRUCT)
+        &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Object,1),false,&SoftFromObject,asBEHAVE_CONSTRUCT,true)
         &&Bind("~SoftReference",K::Destructor,Void,{},false,&SoftDestroy,asBEHAVE_DESTRUCT)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Other,1),false,&SoftAssign)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Path,1),false,&SoftAssignPath)
@@ -162,11 +162,11 @@ bool BindNativeWeakReferenceInstance(asCDefinitions& Definitions,asCObjectType& 
     const auto Value=asCDataType::CreateType(&Instance,false);auto Reference=Value;Reference.MakeReference(true);
     const auto Other=Parameter("Other",Value,true),Object=Parameter("Object",Handle(Instance.templateSubTypes[0].GetTypeInfo()));
     using K=asEFunctionIdentityKind;const auto Void=Definitions.Primitive(ttVoid),Bool=Definitions.Primitive(ttBool);
-    auto Bind=[&](const char* Name,K Kind,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,bool Const,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX)
-    {return BindNativeContainerFunction(Definitions,Instance,&Instance,Name,Kind,Return,Params,Const,Callback,Behaviour);};
+    auto Bind=[&](const char* Name,K Kind,const asCDataType& Return,TConstArrayView<asSDefinitionParameter> Params,bool Const,asGENFUNC_t Callback,asEBehaviours Behaviour=asBEHAVE_MAX,bool Implicit=false)
+    {return BindNativeContainerFunction(Definitions,Instance,&Instance,Name,Kind,Return,Params,Const,Callback,Behaviour,Implicit);};
     const bool Result=Bind(Instance.GetName(),K::Constructor,Void,{},false,&WeakDefault,asBEHAVE_CONSTRUCT)
         &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Other,1),false,&WeakCopy,asBEHAVE_CONSTRUCT)
-        &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Object,1),false,&WeakFromObject,asBEHAVE_CONSTRUCT)
+        &&Bind(Instance.GetName(),K::Constructor,Void,MakeArrayView(&Object,1),false,&WeakFromObject,asBEHAVE_CONSTRUCT,true)
         &&Bind("~WeakReference",K::Destructor,Void,{},false,&WeakDestroy,asBEHAVE_DESTRUCT)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Other,1),false,&WeakAssign)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Object,1),false,&WeakAssignObject)

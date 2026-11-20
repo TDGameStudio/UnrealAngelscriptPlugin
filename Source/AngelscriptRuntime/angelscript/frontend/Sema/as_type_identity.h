@@ -199,6 +199,7 @@ enum class asETypeIdentityStatus : uint8
 		Deprecated = 1 << 12,
 		Defaults = 1 << 13,
 		UnsafeDuringConstruction = 1 << 14,
+		ImplicitConstructor = 1 << 15,
 	};
 
 	inline asEFunctionDefinitionModifiers operator|(

@@ -7,6 +7,6 @@ class asCDefinitions;
 class asCObjectType;
 namespace UE::Angelscript::Private
 {
-    bool DescribeNativeOptionalInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out);
+    bool DescribeNativeOptionalInstance(asCASTContext& Context, const asCDefinitions&,const asCGenericType& Generic,TArray<asSExternalCallable>& Out);
     bool BindNativeOptionalInstance(asCDefinitions& Definitions,asCObjectType& Instance);
 }

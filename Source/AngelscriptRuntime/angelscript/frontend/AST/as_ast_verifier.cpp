@@ -1177,6 +1177,7 @@ BEGIN_AS_NAMESPACE
 			case asEStmtKind::ConstructExpr:
 			{
 				const auto& Construct = static_cast<const asCConstructExpr&>(Stmt);
+				bool bDeferredImplicitConstructor = false;
 				if (const asCScriptFunction* External = Construct.GetExternalConstructor())
 				{
 					const asCType* Type = Construct.GetExpressionType();
@@ -1203,9 +1204,12 @@ BEGIN_AS_NAMESPACE
 						|| Registry.ResolveTypeUse(Target.ReturnType, Return) != asETypeIdentityStatus::Succeeded
 						|| Return.Kind != asETypeUseKind::Primitive || Return.Primitive != asEPrimitiveType::Void)
 						return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Stmt, TEXT("invalid deferred external constructor identity"));
+					bDeferredImplicitConstructor = (static_cast<uint16>(Target.DefinitionModifiers)
+						& static_cast<uint16>(asEFunctionDefinitionModifiers::ImplicitConstructor)) != 0;
 				}
-				const bool bImplicitNative = !Construct.GetTypeSyntax().IsValid() && Construct.GetExternalConstructor()
-					&& Construct.GetExternalConstructor()->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR);
+				const bool bImplicitNative = !Construct.GetTypeSyntax().IsValid()
+					&& (bDeferredImplicitConstructor || (Construct.GetExternalConstructor()
+						&& Construct.GetExternalConstructor()->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR)));
 				if (!bImplicitNative && (!ValidateTypeSyntax(Context, Construct.GetTypeSyntax())
 					|| !IsContainedRange(Stmt.GetSourceRange(), Construct.GetTypeSyntax().Range)))
 				{

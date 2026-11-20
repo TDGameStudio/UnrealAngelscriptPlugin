@@ -8,7 +8,8 @@ namespace UE::Angelscript::Private
 {
 	bool DescribeNativeContainerFunction(asCASTContext& Context, const asSStableKey& TemplateKey, const asSStableKey& OwnerKey,
 		const char* Name, asEFunctionIdentityKind Kind, asCQualType Return, TArray<asCQualType> Parameters,
-		TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst, asSExternalCallable& Out)
+		TArray<FString> Names, TArray<asEParameterPassingMode> Modes, bool bConst, asSExternalCallable& Out,
+		bool bImplicitConstructor)
 	{
 		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
 		asSNominalTypeDescriptor Template;
@@ -17,6 +18,7 @@ namespace UE::Angelscript::Private
 		Identity.StableScope = Template.StableScope; Identity.NamespacePath = Template.NamespacePath;
 		Identity.Owner = OwnerKey; Identity.Kind = Kind; Identity.Name = UTF8_TO_TCHAR(Name);
 		Identity.Modifiers = bConst ? asEFunctionIdentityModifiers::ConstMethod : asEFunctionIdentityModifiers::None;
+		if (bImplicitConstructor) Identity.DefinitionModifiers = asEFunctionDefinitionModifiers::ImplicitConstructor;
 		if (!Return.IsValid() || Return.GetStableIdentity(Registry, Identity.ReturnType) != asETypeIdentityStatus::Succeeded
 			|| Parameters.Num() != Modes.Num() || Parameters.Num() != Names.Num()) return false;
 		for (int32 Index = 0; Index < Parameters.Num(); ++Index)
@@ -38,7 +40,8 @@ namespace UE::Angelscript::Private
 
 	bool BindNativeContainerFunction(asCDefinitions& Definitions, asCObjectType& Owner, void* Operations,
 		const char* Name, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind Kind, const asCDataType& Return,
-		TConstArrayView<asSDefinitionParameter> Parameters, bool bConst, asGENFUNC_t Callback, asEBehaviours Behaviour)
+		TConstArrayView<asSDefinitionParameter> Parameters, bool bConst, asGENFUNC_t Callback, asEBehaviours Behaviour,
+		bool bImplicitConstructor)
 	{
 		for (asCScriptFunction* Function : Definitions.GetFunctions())
 		{
@@ -47,7 +50,7 @@ namespace UE::Angelscript::Private
 			bool bMatch = true;
 			for (int32 Index = 0; Index < Parameters.Num(); ++Index)
 				if (Function->parameterTypes[Index] != Parameters[Index].Type || Function->inOutFlags[Index] != Parameters[Index].Flags) bMatch = false;
-			if (bMatch) return true;
+			if (bMatch) return !bImplicitConstructor || Function->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR);
 		}
 		auto Context = Definitions.GetIdentityContext();
 		if (!Context || !Owner.GetTemplateDefinition()) return false;
@@ -64,7 +67,8 @@ namespace UE::Angelscript::Private
 		}
 		asSExternalCallable Declaration;
 		if (!DescribeNativeContainerFunction(Types, Owner.GetTemplateDefinition()->GetStableKey(), Owner.GetStableKey(), Name, Kind,
-			asCallAssessment::QualTypeFromHost(Types, Return), MoveTemp(ParameterTypes), MoveTemp(Names), MoveTemp(Modes), bConst, Declaration)) return false;
+			asCallAssessment::QualTypeFromHost(Types, Return), MoveTemp(ParameterTypes), MoveTemp(Names), MoveTemp(Modes), bConst, Declaration,
+			bImplicitConstructor)) return false;
 		const asSStableKey Key = Declaration.Key;
 		asCScriptFunction* Function = nullptr;
 		if (Definitions.CreateFunction(Key, Name, Owner.nameSpace ? Owner.nameSpace->name.AddressOf() : "", asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
@@ -72,6 +76,11 @@ namespace UE::Angelscript::Private
 			|| Definitions.SetFunctionDeclarationFacts(*Function, Kind, &Owner) != asEDefinitionResult::Succeeded
 			|| Definitions.BindNativeFunction(*Function, asFUNCTION(Callback), asCALL_GENERIC, nullptr, Operations) != asEDefinitionResult::Succeeded) return false;
 		Function->SetReadOnly(bConst);
+		if (bImplicitConstructor)
+		{
+			Function->traits.SetTrait(asTRAIT_IMPLICITCONSTRUCTOR, true);
+			Owner.hasImplicitConstructors = true;
+		}
 		return Behaviour == asBEHAVE_MAX || Definitions.AddBehaviour(Owner, Behaviour, *Function) == asEDefinitionResult::Succeeded;
 	}
 }

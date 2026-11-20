@@ -670,7 +670,7 @@ namespace NativeArrayBinding
 		return CastToObjectType(Graph->FindType(Key));
 	}
 
-bool DescribeNativeArrayInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
+bool DescribeNativeArrayInstance(asCASTContext& Context, const asCDefinitions&, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
 {
 	using namespace NativeArrayBinding;
 	const auto* Template = dyn_cast<asCNominalType>(Generic.GetTemplateType());
@@ -820,7 +820,7 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 			Operations->Element.IsObjectHandle() ? &IndexHandleValue : &Index);
 }
 
-bool DescribeNativeArrayIteratorInstance(asCASTContext& Context, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
+bool DescribeNativeArrayIteratorInstance(asCASTContext& Context, const asCDefinitions&, const asCGenericType& Generic, TArray<asSExternalCallable>& Out)
 {
 	const auto* Template = dyn_cast<asCNominalType>(Generic.GetTemplateType()); if (!Template || Generic.GetArguments().Num() != 1) return false;
 	auto& Registry = Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;

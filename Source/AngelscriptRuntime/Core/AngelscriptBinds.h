@@ -409,7 +409,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	void RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type) const;
 	void ConfigureTemplateContainerForTarget(EAngelscriptTemplateContainerKind Kind) const;
 	void SetNativeTemplateFactoryForTarget(bool (*Factory)(asCDefinitions&, asCObjectType&),
-		bool (*Declarations)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&) = nullptr);
+		bool (*Declarations)(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&) = nullptr);
 	void RegisterTypeFinderForTarget(FAngelscriptType::FTypeFinder Finder) const;
 	void RegisterFunctionBindingForTarget(UClass* Class, const FString& Name, const FAngelscriptFunctionBinding& Binding) const;
 	void RegisterGeneratedFunctionBindingForTarget(

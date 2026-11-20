@@ -824,7 +824,7 @@ namespace NativeMapSetBinding
         }
     }
 }
-bool DescribeNativeMapIteratorInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
+bool DescribeNativeMapIteratorInstance(asCASTContext& Context, const asCDefinitions&,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
 {
     const auto* Template=dyn_cast<asCNominalType>(Generic.GetTemplateType()); if(!Template||Generic.GetArguments().Num()!=2) return false;
     auto& Registry=Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
@@ -893,7 +893,7 @@ bool BindNativeMapIteratorInstance(asCDefinitions& Definitions,asCObjectType& In
             && Add("RemoveCurrent",Kind::Method,Void,{},true,&IteratorRemoveCurrent)));
 }
 
-bool DescribeNativeSetIteratorInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
+bool DescribeNativeSetIteratorInstance(asCASTContext& Context, const asCDefinitions&,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
 {
     const auto* Template=dyn_cast<asCNominalType>(Generic.GetTemplateType()); if(!Template||Generic.GetArguments().Num()!=1) return false;
     auto& Registry=Context.GetTypeContext()->GetIdentityRegistry(); asSNominalTypeDescriptor Descriptor;
@@ -944,8 +944,8 @@ bool BindNativeSetIteratorInstance(asCDefinitions& Definitions,asCObjectType& In
         &&Add("Proceed",Kind::Method,Value,{},&ProceedSetIterator);
 }
 
-bool DescribeNativeMapInstance(asCASTContext& C, const asCGenericType& T, TArray<asSExternalCallable>& Out) { return NativeMapSetBinding::Describe<true>(C, T, Out); }
-bool DescribeNativeSetInstance(asCASTContext& C, const asCGenericType& T, TArray<asSExternalCallable>& Out) { return NativeMapSetBinding::Describe<false>(C, T, Out); }
+bool DescribeNativeMapInstance(asCASTContext& C, const asCDefinitions&, const asCGenericType& T, TArray<asSExternalCallable>& Out) { return NativeMapSetBinding::Describe<true>(C, T, Out); }
+bool DescribeNativeSetInstance(asCASTContext& C, const asCDefinitions&, const asCGenericType& T, TArray<asSExternalCallable>& Out) { return NativeMapSetBinding::Describe<false>(C, T, Out); }
 bool BindNativeMapInstance(asCDefinitions& D, asCObjectType& T) { return NativeMapSetBinding::Bind<true>(D, T); }
 bool BindNativeSetInstance(asCDefinitions& D, asCObjectType& T) { return NativeMapSetBinding::Bind<false>(D, T); }
 }

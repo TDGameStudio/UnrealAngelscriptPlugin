@@ -1,4 +1,6 @@
 #include "Binds/Bind_ReferenceValues_Native.h"
+#include "Binds/Bind_NativeReferenceDeclarations.h"
+#include "Binds/Bind_TObjectPtr_Native.h"
 #include "Binds/Bind_TSoftObjectPtr.h"
 #include "AngelscriptBinds.h"
 #include "AngelscriptBindWriteWorkers.h"
@@ -2834,9 +2836,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TObjectPtr_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
 		Flags.bTemplate = true;
+		Flags.bPOD = Binds.IsHostTarget();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2882,7 +2884,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TObjectPtr_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			Binds.ExistingClassForTarget("TObjectPtr<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeObjectPointerInstance,
+				&UE::Angelscript::Private::DescribeNativeObjectPointerInstance);
+			return;
+		}
 		auto TObjectPtr_ = Binds.ExistingClassForTarget("TObjectPtr<T>");
 		TObjectPtr_.Constructor("void f()", &FAngelscriptBlueprintTypeBinds::ConstructObjectPtr);
 		TObjectPtr_.Constructor(
@@ -2926,7 +2934,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_MethodSurface(
 	{
 		if (Binds.IsHostTarget())
 		{
-			Binds.ExistingClassForTarget("TSubclassOf<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeSubclassInstance);
+			Binds.ExistingClassForTarget("TSubclassOf<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeSubclassInstance, &UE::Angelscript::Private::DescribeNativeSubclassInstance);
 			return;
 		}
 		auto TSubclassOf_ = Binds.ExistingClassForTarget("TSubclassOf<T>");
@@ -2991,7 +3000,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_MethodSurface(
 	{
 		if (Binds.IsHostTarget())
 		{
-			Binds.ExistingClassForTarget("TWeakObjectPtr<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeWeakReferenceInstance);
+			Binds.ExistingClassForTarget("TWeakObjectPtr<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeWeakReferenceInstance, &UE::Angelscript::Private::DescribeNativeWeakReferenceInstance);
 			return;
 		}
 		auto TWeakObjectPtr_ = Binds.ExistingClassForTarget("TWeakObjectPtr<T>");
@@ -3261,6 +3271,8 @@ void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
 	}
 	if (Definitions.FindType("TSubclassOf") && !Database.TypesByAngelscriptName.Contains(TEXT("TSubclassOf")))
 		FAngelscriptType::Register(Database, MakeShared<FSubclassOfType>(BindDatabase));
+	if (Definitions.FindType("TObjectPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TObjectPtr")))
+		FAngelscriptType::Register(Database, MakeShared<FObjectPtrType>(BindDatabase));
 	if (Definitions.FindType("TWeakObjectPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TWeakObjectPtr")))
 		FAngelscriptType::Register(Database, MakeShared<FWeakObjectPtrType>(BindDatabase));
 	if (Definitions.FindType("TSoftObjectPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TSoftObjectPtr")))

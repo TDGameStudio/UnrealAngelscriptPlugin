@@ -837,12 +837,17 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		int32 Condition = 0;
 		if (!asEmitExpr(Frame, Conditional->GetCondition(), Condition)) return false;
 		asCObjectType* ResultType = asEmitFindObjectType(Frame, Conditional->GetExpressionType());
+		const bool bHandleResult = ResultType && (ResultType->flags & asOBJ_REF)
+			&& Conditional->GetExpressionQualType().IsHandle();
 		const bool bNativeValue = ResultType && (ResultType->flags & asOBJ_VALUE)
 			&& !Conditional->GetExpressionQualType().IsHandle();
 		const bool bOwnedResult = bNativeValue && Conditional->GetValueCategory() != asEValueCategory::LValue;
 		const asEPrimitiveType ResultPrimitive = PrimitiveOf(Conditional);
-		OutLocal = static_cast<int32>(Frame.AllocLocal(bNativeValue ? AS_PTR_SIZE : DwordWidth(ResultPrimitive)));
+		OutLocal = static_cast<int32>(Frame.AllocLocal(bNativeValue || bHandleResult ? AS_PTR_SIZE : DwordWidth(ResultPrimitive)));
 		if (bNativeValue) Frame.PointerValueLocals.Add(OutLocal);
+		// A branch may return a temporary owning handle. Retain its full pointer
+		// before branch cleanup and release the selected result at lexical exit.
+		if (bHandleResult && !asEmitInitHandle(Frame, OutLocal, ResultType)) return false;
 		if (bOwnedResult)
 		{
 			asUINT TypeSlot = 0;
@@ -860,7 +865,12 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		{
 			int32 Value = 0;
 			if (!asEmitExpr(Frame, Branch, Value)) return false;
-			if (bNativeValue)
+			if (bHandleResult)
+			{
+				if (!EmitLocalOperand(Frame, asBC_LDV, OutLocal)
+					|| !asEmitReferenceCopy(Frame, ResultType, Value)) return false;
+			}
+			else if (bNativeValue)
 			{
 				if (!Frame.PointerValueLocals.Contains(Value)) return false;
 				if (bOwnedResult)

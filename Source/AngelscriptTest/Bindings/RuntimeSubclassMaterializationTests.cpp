@@ -66,6 +66,44 @@ TEST_CLASS_WITH_FLAGS(SubclassMaterialization, "Angelscript.UnitTest.Runtime",
     {
         VerifyFreshNativeBase(TEXT("ACharacter"), ACharacter::StaticClass());
     }
+
+    TEST_METHOD(CurrentScriptClassSpecializationRetainsItsPublishedMetaClass)
+    {
+        FRuntimeLiteralFixture Runtime(*TestRunner);
+        const FString Source = TEXT(R"AS(
+            UCLASS() class UCurrentSubclassItem : UObject {}
+            UCLASS() class UCurrentSubclassHolder : UObject
+            {
+                UPROPERTY() TSubclassOf<UCurrentSubclassItem> Selected;
+                UFUNCTION() void Choose() { Selected = UCurrentSubclassItem::StaticClass(); }
+                UFUNCTION() UClass ReadSelected() { return Selected.Get(); }
+            }
+        )AS");
+        for (int32 Generation = 0; Generation != 2; ++Generation)
+        {
+            FCompileObservation Observation;
+            const bool Compiled = Runtime.Compile(TEXT("CurrentSubclassProbe"), TEXT("CurrentSubclassProbe.as"), Source, Observation);
+            ASSERT_THAT(IsTrue(Compiled)); if (!Compiled) return;
+            UClass* Holder = Runtime.CompiledOwner->FindScriptClass(TEXT("UCurrentSubclassHolder"));
+            UClass* Item = Runtime.CompiledOwner->FindScriptClass(TEXT("UCurrentSubclassItem"));
+            ASSERT_THAT(IsNotNull(Holder)); ASSERT_THAT(IsNotNull(Item)); if (!Holder || !Item) return;
+            auto* Property = FindFProperty<FClassProperty>(Holder, TEXT("Selected"));
+            ASSERT_THAT(IsNotNull(Property)); if (!Property) return;
+            ASSERT_THAT(AreEqual(Item, Property->MetaClass.Get()));
+            TStrongObjectPtr<UObject> Instance(NewObject<UObject>(GetTransientPackage(), Holder));
+            UFunction* Choose = Holder->FindFunctionByName(TEXT("Choose"));
+            UFunction* Read = Holder->FindFunctionByName(TEXT("ReadSelected"));
+            ASSERT_THAT(IsNotNull(Choose)); ASSERT_THAT(IsNotNull(Read)); if (!Instance || !Choose || !Read) return;
+            Instance->ProcessEvent(Choose, nullptr);
+            ASSERT_THAT(AreEqual(Item, Cast<UClass>(Property->GetObjectPropertyValue_InContainer(Instance.Get()))));
+            FStructOnScope Parameters(Read);
+            auto* Return = CastField<FObjectPropertyBase>(Read->GetReturnProperty());
+            ASSERT_THAT(IsNotNull(Return)); if (!Return) return;
+            Instance->ProcessEvent(Read, Parameters.GetStructMemory());
+            ASSERT_THAT(AreEqual(Item, Cast<UClass>(Return->GetObjectPropertyValue_InContainer(Parameters.GetStructMemory()))));
+        }
+        Runtime.StopCompiled();
+    }
 };
 
 #endif

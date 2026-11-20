@@ -93,25 +93,41 @@ namespace asConversionSema
 		return bAmbiguous ? nullptr : Best;
 	}
 
-	asCScriptFunction* asCSema::SelectNativeImplicitConstructor(asCExpr* Value, asCQualType Target, bool& bAmbiguous) const
+	bool asCSema::SelectNativeImplicitConstructor(asCExpr* Value, asCQualType Target, bool& bAmbiguous,
+		asSExternalCallable* Out) const
 	{
 		bAmbiguous = false;
-		if (!Value || Value->IsInvalid() || !Target.IsValid() || Target.IsHandle() || !ExternalCallableLookup) return nullptr;
+		if (!Value || Value->IsInvalid() || !Target.IsValid() || Target.IsHandle() || !ExternalCallableLookup) return false;
 		const asCType* Type = Target.GetType(); asSStableKey Owner;
 		if (const auto* Generic = dyn_cast<asCGenericType>(Type)) { Owner = Generic->GetStableIdentity(); Type = Generic->GetTemplateType(); }
-		const auto* Nominal = dyn_cast<asCNominalType>(Type); if (!Nominal) return nullptr;
+		const auto* Nominal = dyn_cast<asCNominalType>(Type); if (!Nominal) return false;
 		if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
 		asSNominalTypeDescriptor Descriptor;
-		if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return nullptr;
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		if (Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return false;
 		asSCallAssessmentRequest Request; Request.bAllowUserConversions = false; Request.Range = Value->GetSourceRange();
 		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
-			if (Candidate.OwnerKey == Owner && Candidate.Function && Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor
-				&& Candidate.Function->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR) && Candidate.Function->GetParamCount() == 1)
-				Request.HostCandidates.Add(Candidate);
-		if (Request.HostCandidates.IsEmpty()) return nullptr;
+		{
+			if (Candidate.OwnerKey != Owner || !Candidate.Signature || Candidate.Signature->GetParameterTypes().Num() != 1) continue;
+			asSFunctionIdentityDescriptor Declaration;
+			const bool bImplicit = Candidate.Function
+				? Candidate.Function->GetDeclarationKind() == asEFunctionIdentityKind::Constructor
+					&& Candidate.Function->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR)
+				: Candidate.DeclarationKind == asEFunctionIdentityKind::Constructor
+					&& Registry.ResolveFunction(Candidate.Key, Declaration) == asETypeIdentityStatus::Succeeded
+					&& (static_cast<uint16>(Declaration.DefinitionModifiers)
+						& static_cast<uint16>(asEFunctionDefinitionModifiers::ImplicitConstructor)) != 0;
+			if (bImplicit) Request.HostCandidates.Add(Candidate);
+		}
+		if (Request.HostCandidates.IsEmpty()) return false;
 		asSCallArgumentFact Argument; Argument.Value = Value; Request.Arguments.Add(Argument);
 		const auto Assessment = AssessCall(Request); bAmbiguous = Assessment.bAmbiguous;
-		const auto* Selected = Assessment.SelectedHost(); return Selected && !bAmbiguous ? Selected->Function : nullptr;
+		// SelectedHost deliberately requires materialized metadata. A deferred
+		// constructor is already selected by its authenticated signature/key.
+		const auto* Selected = Assessment.Selected();
+		if (!Selected || !Selected->HostCallable.Signature || bAmbiguous) return false;
+		if (Out) *Out = Selected->HostCallable;
+		return true;
 	}
 
 	asCExpr* asCSema::ConvertUserDefined(asCExpr* Value, asCQualType Target, bool bExplicit)
@@ -121,17 +137,63 @@ namespace asConversionSema
 		if (Ambiguous) ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion"));
 		if (!Function && !Ambiguous)
 		{
-			if (asCScriptFunction* Native = SelectNativeImplicitConstructor(Value, Target, Ambiguous))
+			// Native value wrappers expose the same conversion methods as source
+			// records. Select by the destination before committing the call AST.
+			const auto Source = Value->GetExpressionQualType();
+			if (!Source.IsHandle() && ExternalCallableLookup)
 			{
-				asCQualType Formal = asCallAssessment::QualTypeFromHost(Context, Native->parameterTypes[0]);
-				const asETypeModifiers Flags = Native->inOutFlags[0];
-				if (Flags == asTM_INREF)
+				const asCType* SourceType = Source.GetType();
+				asSStableKey Owner;
+				if (const auto* Generic = dyn_cast<asCGenericType>(SourceType))
+				{ Owner = Generic->GetStableIdentity(); SourceType = Generic->GetTemplateType(); }
+				const auto* Nominal = dyn_cast<asCNominalType>(SourceType);
+				asSNominalTypeDescriptor Descriptor;
+				if (Nominal && Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) == asETypeIdentityStatus::Succeeded)
+				{
+					if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
+					const FString Implicit = Target.IsHandle() ? TEXT("opImplCast") : TEXT("opImplConv");
+					const FString Explicit = Target.IsHandle() ? TEXT("opCast") : TEXT("opConv");
+					const asSExternalCallable* Best = nullptr;
+					int32 BestScore = MAX_int32;
+					for (const FString& Name : {Implicit, Explicit})
+					{
+						if (Name == Explicit && !bExplicit) continue;
+						for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
+						{
+							if (Candidate.OwnerKey != Owner || !Candidate.Signature || Candidate.Signature->GetParameterTypes().Num() != 0
+								|| (Value->IsReadOnly() && !Candidate.bConstMethod)) continue;
+							const auto Return = Candidate.Signature->GetReturnType();
+							int32 Rank = asConversionSema::DestinationRank(Return, Target);
+							if (Rank == INDEX_NONE && IsReferenceUpcast(Return, Target)) Rank = 1;
+							if (Rank == INDEX_NONE) continue;
+							const int32 Score = Rank * 4 + (!Value->IsReadOnly() && Candidate.bConstMethod ? 2 : 0)
+								+ (bExplicit && Name == Implicit ? 1 : 0);
+							if (Score < BestScore) { Best = &Candidate; BestScore = Score; Ambiguous = false; }
+							else if (Score == BestScore && Best && Best->Key != Candidate.Key) Ambiguous = true;
+						}
+					}
+					if (Best && !Ambiguous)
+					{
+						asCExpr* Call = ActOnExternalCall(*Best, {}, {}, Value->GetSourceRange(), Value, Value->GetSourceRange());
+						if (!Call) return nullptr;
+						return asConversionSema::SameType(Call->GetExpressionType(), Target.GetType()) ? Call : ConvertTo(Call, Target);
+					}
+					if (Ambiguous) { ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion")); return nullptr; }
+				}
+			}
+			asSExternalCallable Native;
+			if (SelectNativeImplicitConstructor(Value, Target, Ambiguous, &Native))
+			{
+				asCQualType Formal = Native.Signature->GetParameterTypes()[0];
+				if (Native.Signature->GetParameterPassingModes()[0] == asEParameterPassingMode::In)
 					asCQualType::TryCreateRaw(Formal.GetType(), static_cast<uint8>(Formal.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference), Formal);
 				asCExpr* Argument = ConvertTo(Value, Formal); if (!Argument) return nullptr;
 				TArray<asCExpr*> Arguments; Arguments.Add(Argument);
 				// No authored type syntax exists for an implicit constructor conversion.
 				auto* Construct = Context.Create<asCConstructExpr>(asSTypeSyntax{}, MoveTemp(Arguments), nullptr, Value->GetSourceRange());
-				if (!Construct->SetExternalConstructor(Native, Native->GetStableKey()) || !Construct->SetArgumentSourceOrdinals({0})) return nullptr;
+				if (Native.Function ? !Construct->SetExternalConstructor(Native.Function, Native.Key)
+					: !Construct->SetExternalConstructorIdentity(Native.Key)) return nullptr;
+				if (!Construct->SetArgumentSourceOrdinals({0})) return nullptr;
 				asCQualType Produced;
 				asCQualType::TryCreateRaw(Target.GetType(), static_cast<uint8>(Target.GetQualifiers()) & ~static_cast<uint8>(asETypeQualifiers::Reference), Produced);
 				Construct->SetExpressionQualType(Produced, asEValueCategory::PRValue); return Construct;

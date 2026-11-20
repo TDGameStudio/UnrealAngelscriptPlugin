@@ -32,7 +32,8 @@ namespace
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Generated)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Deprecated)
 			| static_cast<uint16>(asEFunctionDefinitionModifiers::Defaults)
-			| static_cast<uint16>(asEFunctionDefinitionModifiers::UnsafeDuringConstruction);
+			| static_cast<uint16>(asEFunctionDefinitionModifiers::UnsafeDuringConstruction)
+			| static_cast<uint16>(asEFunctionDefinitionModifiers::ImplicitConstructor);
 
 		bool HasValidStablePath(TConstArrayView<FString> Path)
 		{
@@ -268,6 +269,12 @@ namespace
 				return asETypeIdentityStatus::InvalidRole;
 			}
 			if ((DefinitionModifierBits & ~LegalFunctionDefinitionModifierMask) != 0)
+			{
+				return asETypeIdentityStatus::InvalidDescriptor;
+			}
+			if ((DefinitionModifierBits & static_cast<uint16>(asEFunctionDefinitionModifiers::ImplicitConstructor)) != 0
+				&& (Descriptor.Kind != asEFunctionIdentityKind::Constructor || Descriptor.Parameters.Num() != 1
+					|| (DefinitionModifierBits & static_cast<uint16>(asEFunctionDefinitionModifiers::Explicit)) != 0))
 			{
 				return asETypeIdentityStatus::InvalidDescriptor;
 			}

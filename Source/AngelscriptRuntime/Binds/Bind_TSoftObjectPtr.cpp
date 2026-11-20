@@ -1,6 +1,7 @@
 #include "Bind_TSoftObjectPtr.h"
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Bind_ReferenceValues_Native.h"
+#include "Binds/Bind_NativeReferenceDeclarations.h"
 
 #include "CoreMinimal.h"
 #include "AngelscriptBinds.h"
@@ -225,8 +226,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_TypeInfrastructure(
 	{
 		if (Binds.IsHostTarget())
 		{
-			Binds.ExistingClassForTarget("TSoftObjectPtr<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeSoftReferenceInstance);
-			Binds.ExistingClassForTarget("TSoftClassPtr<T>").SetNativeTemplateFactoryForTarget(&UE::Angelscript::Private::BindNativeSoftReferenceInstance);
+			Binds.ExistingClassForTarget("TSoftObjectPtr<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeSoftReferenceInstance, &UE::Angelscript::Private::DescribeNativeSoftReferenceInstance);
+			Binds.ExistingClassForTarget("TSoftClassPtr<T>").SetNativeTemplateFactoryForTarget(
+				&UE::Angelscript::Private::BindNativeSoftReferenceInstance, &UE::Angelscript::Private::DescribeNativeSoftReferenceInstance);
 			return;
 		}
 		auto TSoftObjectPtr_ = Binds.ExistingClassForTarget("TSoftObjectPtr<T>");

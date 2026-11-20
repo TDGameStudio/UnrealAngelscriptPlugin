@@ -1,4 +1,5 @@
 #include "Binds/Bind_TSubclassOf_Native.h"
+#include "Binds/Bind_NativeReferenceDeclarations.h"
 #include "Core/AngelscriptEngine.h"
 #include "Binds/Bind_TSubclassOf.h"
 #include "as_definitions.h"
@@ -53,6 +54,7 @@ namespace NativeSubclassBinding
 		Identity.StableScope = Template.StableScope; Identity.NamespacePath = Template.NamespacePath;
 		Identity.Owner = Owner.GetStableKey(); Identity.Kind = Kind; Identity.Name = UTF8_TO_TCHAR(Name);
 		Identity.Modifiers = bConst ? AS_NAMESPACE_QUALIFIER asEFunctionIdentityModifiers::ConstMethod : AS_NAMESPACE_QUALIFIER asEFunctionIdentityModifiers::None;
+		if (bImplicit) Identity.DefinitionModifiers = asEFunctionDefinitionModifiers::ImplicitConstructor;
 		const auto ReturnType = AS_NAMESPACE_QUALIFIER asCallAssessment::QualTypeFromHost(Types, Return);
 		if (!ReturnType.IsValid() || ReturnType.GetStableIdentity(Registry, Identity.ReturnType) != AS_NAMESPACE_QUALIFIER asETypeIdentityStatus::Succeeded) return false;
 		for (const auto& Parameter : Parameters)
@@ -83,7 +85,10 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 	using namespace NativeSubclassBinding;
 	if (Instance.templateSubTypes.GetLength() != 1 || !Instance.GetTemplateDefinition()) return false;
 	asCObjectType* Subtype = CastToObjectType(Instance.templateSubTypes[0].GetTypeInfo());
-	if (!Subtype || !(Subtype->flags & asOBJ_REF) || !Subtype->GetUserData()) return false;
+	// Current-source classes acquire their UClass at publication. Their native
+	// UObject ancestry is already available while definitions are built.
+	if (!Subtype || !(Subtype->flags & asOBJ_REF)
+		|| (!Subtype->GetUserData() && !IsUObjectReferenceType(Subtype))) return false;
 	// Fresh specializations own a separate graph and retain the template's Host graph.
 	asCTypeInfo* ClassType = Instance.GetTemplateDefinition()->GetDefinitions()->FindType("UClass");
 	if (!ClassType) return false;

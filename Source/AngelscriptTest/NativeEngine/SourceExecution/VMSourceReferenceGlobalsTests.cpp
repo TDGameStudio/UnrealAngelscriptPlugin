@@ -155,6 +155,28 @@ TEST_CLASS_WITH_FLAGS(VMSourceReferenceGlobals, "Angelscript.UnitTest.NativeEngi
         ASSERT_THAT(AreEqual(FString(), Fixture.Call("Clear"))); Fixture.Collect(); ASSERT_THAT(AreEqual(0, *Fixture.CountStorage));
         Context->Release(); Fixture.Collect(); ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
     }
+    TEST_METHOD(ConditionalReturnedTemporaryRetainsUntilItsSelectedRootIsCleared)
+    {
+        for (bool NullFirst : {false, true})
+        {
+            const FString Choice = NullFirst ? TEXT("Take ? nullptr : Make()") : TEXT("Take ? Make() : nullptr");
+            const FString Selected = NullFirst ? TEXT("false") : TEXT("true");
+            FReferenceGlobalFixture Fixture(
+                FString(TEXT("int Destroyed; class Node { int Value = 73; ~Node() { Destroyed += 1; } } Node@ Root; "))
+                + TEXT("Node@ Make() { return Node(); } Node@ Select(bool Take) { return ") + Choice
+                + TEXT("; } void Set() { Root = Select(") + Selected
+                + TEXT("); } void Clear() { Root = nullptr; } int Read() { return Root.Value; }"));
+            const bool Started = Fixture.Start(); ASSERT_THAT(IsTrue(Started, *Fixture.Error)); if (!Started) return;
+            ASSERT_THAT(AreEqual(FString(), Fixture.Call("Set")));
+            Fixture.Collect();
+            ASSERT_THAT(AreEqual(0, *Fixture.CountStorage));
+            const int32 Value = Fixture.Read();
+            ASSERT_THAT(AreEqual(73, Value, *Fixture.Error));
+            ASSERT_THAT(AreEqual(FString(), Fixture.Call("Clear")));
+            Fixture.Collect();
+            ASSERT_THAT(AreEqual(1, *Fixture.CountStorage));
+        }
+    }
     TEST_METHOD(ByValueHandleParameterKeepsItsArgumentAliveWhileTheGlobalIsCleared)
     {
         FReferenceGlobalFixture Fixture(FString(TEXT(

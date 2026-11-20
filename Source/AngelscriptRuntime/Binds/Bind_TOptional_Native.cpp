@@ -124,7 +124,7 @@ namespace NativeOptionalBinding
     void ReleaseReferences(asIScriptGeneric* Call){Ops(Call).Reset(Engine(Call),Call->GetObject());}
 }
 
-bool DescribeNativeOptionalInstance(asCASTContext& Context,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
+bool DescribeNativeOptionalInstance(asCASTContext& Context, const asCDefinitions&,const asCGenericType& Generic,TArray<asSExternalCallable>& Out)
 {
     const auto* Template=dyn_cast<asCNominalType>(Generic.GetTemplateType());if(!Template||Generic.GetArguments().Num()!=1)return false;
     const auto Qualify=[](asCQualType Type,asETypeQualifiers Flags){asCQualType Result;asCQualType::TryCreate(Type.GetType(),Type.GetQualifiers()|Flags,Result);return Result;};

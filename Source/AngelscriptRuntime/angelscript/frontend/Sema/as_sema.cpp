@@ -1199,6 +1199,20 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			return ActOnRecoveryExpression(Range, TEXT("invalid-conditional-operands"));
 		asCQualType TrueQual = TrueExpr->GetExpressionQualType();
 		asCQualType FalseQual = FalseExpr->GetExpressionQualType();
+		// Null is a value of the other handle branch, rather than a second
+		// unrelated nominal type. Keep pointee constness on the common handle.
+		if (isa<asCNullPtrLiteral>(FalseExpr) && TrueQual.IsHandle())
+		{
+			FalseExpr = ConvertTo(FalseExpr, TrueQual);
+			if (!FalseExpr) return ActOnRecoveryExpression(Range, TEXT("incompatible-conditional-branches"));
+			FalseQual = FalseExpr->GetExpressionQualType();
+		}
+		else if (isa<asCNullPtrLiteral>(TrueExpr) && FalseQual.IsHandle())
+		{
+			TrueExpr = ConvertTo(TrueExpr, FalseQual);
+			if (!TrueExpr) return ActOnRecoveryExpression(Range, TEXT("incompatible-conditional-branches"));
+			TrueQual = TrueExpr->GetExpressionQualType();
+		}
 		asCType* ResultType = TrueExpr->GetExpressionType();
 		if (!SameBodyType(ResultType, FalseExpr->GetExpressionType()) || TrueQual.IsHandle() != FalseQual.IsHandle())
 		{

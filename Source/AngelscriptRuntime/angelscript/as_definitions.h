@@ -244,7 +244,7 @@ public:
 	bool TryGetNativeLayout(const asCObjectType& Type, asUINT& OutSize, asUINT& OutAlignment) const;
 	asEDefinitionResult SetCallableStorageLayout(asCCallableType& Type, asECallableStorage Kind, asUINT Size, asUINT Alignment);
 	using asFNativeTemplateFactory = bool (*)(asCDefinitions&, asCObjectType&);
-	using asFNativeTemplateDeclarations = bool (*)(asCASTContext&, const asCGenericType&, TArray<asSExternalCallable>&);
+	using asFNativeTemplateDeclarations = bool (*)(asCASTContext&, const asCDefinitions&, const asCGenericType&, TArray<asSExternalCallable>&);
 	asEDefinitionResult SetNativeTemplateFactory(asCObjectType& Template, asFNativeTemplateFactory Factory,
 		asFNativeTemplateDeclarations Declarations = nullptr);
 	bool DescribeNativeTemplate(asCASTContext& Context, const asCObjectType& Template,

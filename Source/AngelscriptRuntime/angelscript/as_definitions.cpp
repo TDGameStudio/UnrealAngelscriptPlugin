@@ -541,7 +541,14 @@ if (!IdentityContext.IsValid()) return false;
 		if (Function->traits.GetTrait(asTRAIT_CONSTRUCTOR) != (Descriptor.Kind == asEFunctionIdentityKind::Constructor) ||
 			Function->traits.GetTrait(asTRAIT_DESTRUCTOR) != (Descriptor.Kind == asEFunctionIdentityKind::Destructor)) return false;
 		Descriptor.GenericArity = Function->genericArity;
+		// Deferred declarations can advertise conversion permission before the
+		// function exists. The materialized function must honor that fact.
+		const bool bDeclaredImplicitConstructor =
+			(static_cast<uint16>(Descriptor.DefinitionModifiers)
+				& static_cast<uint16>(asEFunctionDefinitionModifiers::ImplicitConstructor)) != 0;
+		if (bDeclaredImplicitConstructor && !Function->traits.GetTrait(asTRAIT_IMPLICITCONSTRUCTOR)) return false;
 		Descriptor.DefinitionModifiers = Function->metadataStaticDeclaration ? asEFunctionDefinitionModifiers::Static : asEFunctionDefinitionModifiers::None;
+		if (bDeclaredImplicitConstructor) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::ImplicitConstructor;
 		if (Function->IsFinal()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Final;
 		if (Function->IsOverride()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Override;
 		if (Function->IsProperty()) Descriptor.DefinitionModifiers = Descriptor.DefinitionModifiers | asEFunctionDefinitionModifiers::Property;
@@ -1351,7 +1358,7 @@ bool asCDefinitions::DescribeNativeTemplate(asCASTContext& Context, const asCObj
 		if (!IsFrozen() || !Owns(&Template)) return false;
 		if (const auto* Found = NativeTemplateDeclarations.Find(&Template)) Describe = *Found;
 	}
-	return !Describe || Describe(Context, Generic, Out);
+	return !Describe || Describe(Context, *this, Generic, Out);
 }
 
 bool asCDefinitions::HasNativeTemplateFactory(const asCObjectType& Template) const
