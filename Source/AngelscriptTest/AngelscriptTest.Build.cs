@@ -103,6 +103,7 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor && bCompileReplacementTests)
 			{
+				PrivateDependencyModuleNames.Add("PropertyBindingUtils");
 				if (!PrivateDependencyModuleNames.Contains("AngelscriptEditor"))
 				{
 					PrivateDependencyModuleNames.Add("AngelscriptEditor");
