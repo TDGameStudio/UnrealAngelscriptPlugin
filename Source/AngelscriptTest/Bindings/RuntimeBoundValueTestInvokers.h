@@ -249,6 +249,23 @@ namespace AngelscriptBoundValueTest
 
 		bool IsValid() const { return Function && Parameters.GetStructMemory() && bArgumentsValid; }
 
+		void* GetParamsMemory() { return Parameters.GetStructMemory(); }
+
+		bool AddParamSlot(FProperty*& OutProperty, void*& OutStorage)
+		{
+			OutProperty = nullptr;
+			OutStorage = nullptr;
+			if (!IsValid()) return false;
+			if (!Test.TestTrue(TEXT("Supply a reflected parameter slot in declaration order"), Inputs.IsValidIndex(NextArg)))
+			{
+				bArgumentsValid = false;
+				return false;
+			}
+			OutProperty = Inputs[NextArg++];
+			OutStorage = OutProperty->ContainerPtrToValuePtr<void>(Parameters.GetStructMemory());
+			return true;
+		}
+
 		template<typename T> void AddParam(const T& Value)
 		{
 			if (!IsValid()) return;
