@@ -828,6 +828,23 @@ asIScriptFunction* FAngelscriptType::FindScriptStructHashFunction(asITypeInfo* S
 	if (ScriptType == nullptr)
 		return nullptr;
 
+	if (auto* ObjectType = CastToObjectType(static_cast<asCTypeInfo*>(ScriptType));
+		ObjectType && ObjectType->GetDefinitions())
+	{
+		asCScriptFunction* Selected = nullptr;
+		asCScriptFunction* Authored = nullptr;
+		for (asUINT Index = 0; Index < ObjectType->metadataMethods.GetLength(); ++Index)
+		{
+			auto* Method = ObjectType->metadataMethods[Index];
+			if (!Method || !Method->IsReadOnly() || Method->GetParamCount() != 0) continue;
+			if ((Method->name == "GetHash" || Method->name == "opHash")
+				&& Method->returnType.GetSizeInMemoryBytes() == sizeof(uint32)) Selected = Method;
+			if (Method->name == "Hash" && Method->returnType.GetTokenType() == ttUInt
+				&& !Method->returnType.IsReference()) Authored = Method;
+		}
+		return Selected ? Selected : Authored;
+	}
+
 	if (asIScriptFunction* HashFunction = ScriptType->GetMethodByDecl("uint Hash() const"))
 		return HashFunction;
 

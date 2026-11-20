@@ -1,5 +1,6 @@
 #include "Binds/Bind_TMapSet_Native.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
+#include "AngelscriptType.h"
 #include "Containers/Map.h"
 #include "Containers/Set.h"
 #include "Containers/ScriptArray.h"
@@ -159,11 +160,10 @@ namespace NativeMapSetBinding
                 {
                     asCScriptFunction* Method = Object->metadataMethods[Index];
                     if (!Method || !Method->IsReadOnly()) continue;
-                    if ((Method->name == "GetHash" || Method->name == "opHash") && Method->GetParamCount() == 0
-                        && Method->returnType.GetSizeInMemoryBytes() == sizeof(uint32)) HashFunction = Method;
                     if (Method->name == "opEquals" && Method->GetParamCount() == 1
                         && Method->parameterTypes[0].GetTypeInfo() == Object && Method->returnType.GetTokenType() == ttBool) EqualsFunction = Method;
                 }
+                HashFunction = static_cast<asCScriptFunction*>(FAngelscriptType::FindScriptStructHashFunction(Object));
             }
             return Size > 0 && !Type.IsReference() && !Type.IsReadOnly()
                 && (!Type.GetTypeInfo() || Object || Type.IsEnumType())

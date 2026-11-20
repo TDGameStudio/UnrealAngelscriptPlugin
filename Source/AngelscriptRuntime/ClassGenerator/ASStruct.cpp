@@ -113,8 +113,8 @@ struct FASStructOps : UASStruct::ICppStructOps
                 auto* Function=ScriptType->metadataMethods[Index]; if(!Function) continue;
                 if(Function->name=="opEquals"&&Function->GetParamCount()==1) EqualsFunction=Function;
                 if(Function->name=="ToString"&&Function->GetParamCount()==0) ToStrFunction=Function;
-                if((Function->name=="Hash"||Function->name=="GetHash")&&Function->GetParamCount()==0) HashFunction=Function;
             }
+            HashFunction=static_cast<asCScriptFunction*>(FAngelscriptType::FindScriptStructHashFunction(ScriptType));
             return;
         }
 

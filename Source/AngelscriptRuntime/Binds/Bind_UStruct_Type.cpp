@@ -224,10 +224,7 @@ bool FUStructType::CanHashValue(const FAngelscriptTypeUsage& Usage) const
 
 	asITypeInfo* ScriptType = GetScriptType(Usage);
 	asCObjectType* ObjectType = ScriptType != nullptr ? CastToObjectType((asCTypeInfo*)ScriptType) : nullptr;
-	if (ObjectType == nullptr || ObjectType->GetFirstMethod("Hash") == nullptr)
-		return false;
-
-	return FAngelscriptType::FindScriptStructHashFunction(ScriptType) != nullptr;
+	return ObjectType != nullptr && FAngelscriptType::FindScriptStructHashFunction(ScriptType) != nullptr;
 }
 
 uint32 FUStructType::GetHash(const FAngelscriptTypeUsage& Usage, const void* Address) const
