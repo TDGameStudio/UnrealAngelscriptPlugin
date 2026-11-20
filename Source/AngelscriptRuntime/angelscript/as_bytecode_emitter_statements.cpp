@@ -100,7 +100,11 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 		return Frame.Builder->Emit(asBC_RET, MakeArrayView(&Ret, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
 	int32 Local = 0;
-	if (!asEmitExpr(Frame, Stmt->GetValue(), Local)) return false;
+	if (Frame.Function && Frame.Function->returnType.IsReference())
+	{
+		if (!asEmitReferenceAddress(Frame, Stmt->GetValue(), Local)) return false;
+	}
+	else if (!asEmitExpr(Frame, Stmt->GetValue(), Local)) return false;
 	asSByteCodeOperand Copy;
 	Copy.Kind = asEByteCodeOperandKind::Local;
 	Copy.Immediate = static_cast<int64>(Local);
@@ -114,11 +118,12 @@ bool asEmitReturn(asSByteCodeEmitFrame& Frame, asCReturnStmt* Stmt)
 		asSByteCodeOperand Ret; Ret.Kind = asEByteCodeOperandKind::ImmediateS16; Ret.Immediate = Frame.ParameterDwords;
 		return Frame.Builder->Emit(asBC_RET, MakeArrayView(&Ret, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
-	// Retain a returned handle before releasing lexical locals that may own it.
+	// Retain a by-value handle before releasing lexical locals that may own it.
 	int32 RetainedHandle = INDEX_NONE;
 	asCObjectType* RetainedType = nullptr;
 	asEBCInstr Return = StmtCopyVtoR(Primitive);
-	if (Frame.Function && Frame.Function->returnType.IsObjectHandle())
+	if (Frame.Function && Frame.Function->returnType.IsObjectHandle()
+		&& !Frame.Function->returnType.IsReference())
 	{
 		asCObjectType* Type = CastToObjectType(Frame.Function->returnType.GetTypeInfo());
 		const int32 Result = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));

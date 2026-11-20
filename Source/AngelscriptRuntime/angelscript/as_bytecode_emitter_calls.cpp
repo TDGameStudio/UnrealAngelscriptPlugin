@@ -248,12 +248,13 @@ namespace
 				}
 			}
 		}
-		if (auto* Call = dyn_cast<asCCallExpr>(Expr); Call && Call->GetExpressionQualType().IsReference())
+		if ((isa<asCCallExpr>(Expr) || isa<asCArraySubscriptExpr>(Expr))
+			&& Expr->GetExpressionQualType().IsReference())
 		{
-			if (!asEmitCall(Frame, Call, OutLocal)) return false;
-			if (Frame.NativeReferenceAddresses.Contains(Call))
+			if (!asEmitCall(Frame, Expr, OutLocal)) return false;
+			if (Frame.NativeReferenceAddresses.Contains(Expr))
 			{
-				auto* Type = asEmitNativeReferenceType(Frame, Call->GetExpressionType());
+				auto* Type = asEmitNativeReferenceType(Frame, Expr->GetExpressionType());
 				if (!Type || !EmitLocal(Frame, asBC_PshVPtr, OutLocal)
 					|| Frame.Builder->Emit(asBC_PopRPtr, {}) != asEByteCodeImageStatus::Succeeded) return false;
 				OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
@@ -402,15 +403,29 @@ bool asEmitConstructorCall(asSByteCodeEmitFrame& Frame, asCScriptFunction& Const
  return Frame.Builder->Emit(Constructor.funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL, MakeArrayView(&Function, 1)) == asEByteCodeImageStatus::Succeeded;
 }
 
-bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
+bool asEmitCall(asSByteCodeEmitFrame& Frame, asCExpr* Expression, int32& OutLocal)
 {
-	if (!Frame.Builder || !Call) return false;
-	asCExpr* CalleeExpr = Call->GetCallee();
+	if (!Frame.Builder || !Expression) return false;
+	auto* Call = dyn_cast<asCCallExpr>(Expression);
+	auto* Subscript = dyn_cast<asCArraySubscriptExpr>(Expression);
+	if (!Call && !Subscript) return false;
+	asCExpr* CalleeExpr = Call ? Call->GetCallee() : nullptr;
 	asCScriptFunction* Target = nullptr;
 	int32 ThisLocal = MAX_int32;
 	bool bThisPointerValue = true;
 	int32 IndirectLocal = MAX_int32;
-	if (auto* Member = dyn_cast<asCMemberExpr>(CalleeExpr))
+	if (Subscript)
+	{
+		const auto* Operator = Subscript->GetOperatorFunction();
+		Target = Operator ? Frame.Functions.FindRef(Operator->GetStableIdentity()) : nullptr;
+		if (!Target || !Target->objectType) return false;
+		if ((Target->objectType->flags & asOBJ_VALUE) != 0)
+		{
+			if (!EmitRefArgument(Frame, Subscript->GetBase(), ThisLocal, bThisPointerValue)) return false;
+		}
+		else if (!asEmitExpr(Frame, Subscript->GetBase(), ThisLocal)) return false;
+	}
+	else if (auto* Member = dyn_cast<asCMemberExpr>(CalleeExpr))
 	{
 		Target = Member->GetExternalFunction();
 		if (!Target && !Member->GetExternalIdentity().IsZero())
@@ -629,7 +644,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
         if(!asEmitInitHandle(Frame,HandleResultLocal,HandleResultType,false)) return false;
     }
 	asUINT SkipUnbound = 0;
-	if (Call->GetCallableOperation() == TEXT("ExecuteIfBound") && IndirectLocal != MAX_int32)
+	if (Call && Call->GetCallableOperation() == TEXT("ExecuteIfBound") && IndirectLocal != MAX_int32)
 	{
 		if (!EmitLocal(Frame, asBC_CallableIsBound, IndirectLocal)) return false;
 		SkipUnbound = Frame.Builder->NewLabel();
@@ -654,7 +669,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 		if (Frame.Builder->Emit(asBC_ALLOC, MakeArrayView(Allocation, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 		Frame.PointerValueLocals.Add(ReturnLocal);
 	}
-	const TConstArrayView<asCExpr*> Arguments = Call->GetArguments();
+	const TConstArrayView<asCExpr*> Arguments = Call ? Call->GetArguments() : Subscript->GetArguments();
 	TArray<int32> ArgLocals;
 	TArray<uint8> ArgPointerValue;
 	ArgLocals.SetNum(Arguments.Num());
@@ -864,8 +879,8 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCCallExpr* Call, int32& OutLocal)
 	if (Target->returnType.IsReference())
 	{
 		Frame.PointerValueLocals.Add(OutLocal);
-		if (Target->funcType == asFUNC_SYSTEM && asEmitNativeReferenceType(Frame, Call->GetExpressionType()))
-			Frame.NativeReferenceAddresses.Add(Call, OutLocal);
+		if (Target->funcType == asFUNC_SYSTEM && asEmitNativeReferenceType(Frame, Expression->GetExpressionType()))
+			Frame.NativeReferenceAddresses.Add(Expression, OutLocal);
 	}
 	if (SkipUnbound != 0
 		&& Frame.Builder->BindLabel(SkipUnbound) != asEByteCodeImageStatus::Succeeded)

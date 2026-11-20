@@ -1030,9 +1030,12 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		// identity comparison below rather than dispatching value equality.
 		// The configured string type exposes ordering in source. Other native
 		// types can provide opCmp for containers without exposing these operators.
+		// Source records expose their authored opCmp through relational operators.
 		const bool bStringOrdering = bComparison && !bEquality && LeftType && BodyTypeLookup
 			&& !Left->GetExpressionQualType().IsHandle()
 			&& SameBodyType(LeftType, BodyTypeLookup(Context.GetTypeContext()->GetOptions().StringLiteralTypeName));
+		const bool bOrderingOverload = bStringOrdering || (bComparison && !bEquality
+			&& !Left->GetExpressionQualType().IsHandle() && ResolveRecord(LeftType));
 		const TCHAR* Overload = nullptr;
 		switch (Operator)
 		{
@@ -1049,7 +1052,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			if (!Left->GetExpressionQualType().IsHandle()) Overload = TEXT("opEquals");
 			break;
 		default:
-			if (bStringOrdering) Overload = TEXT("opCmp");
+			if (bOrderingOverload) Overload = TEXT("opCmp");
 			break;
 		}
 		if (Overload)
@@ -1068,10 +1071,11 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 					if (!Result || Result->GetPrimitive() != asEPrimitiveType::Bool) return ActOnRecoveryExpression(Range, TEXT("equality-operator-requires-bool"));
 					if (Operator == asEBinaryOperator::NotEqual) return ActOnUnary(asEUnaryOperator::LogicalNot, Call, OperatorRange, Range);
 				}
-				if (bStringOrdering)
+				if (bOrderingOverload)
 				{
 					if (!SameBodyType(Call->GetExpressionType(), Context.GetBuiltinType(asEPrimitiveType::Int32)))
-						return ActOnRecoveryExpression(Range, TEXT("string-ordering-operator-requires-int32"));
+						return ActOnRecoveryExpression(Range, bStringOrdering
+							? TEXT("string-ordering-operator-requires-int32") : TEXT("ordering-operator-requires-int32"));
 					auto* Result = Context.Create<asCBinaryOperator>(Operator, Call, ActOnIntegerLiteral(0, OperatorRange), OperatorRange, Range);
 					Result->SetExpressionSemantics(Context.GetBuiltinType(asEPrimitiveType::Bool), asEValueCategory::PRValue);
 					return Result;

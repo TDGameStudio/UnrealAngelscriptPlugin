@@ -58,6 +58,46 @@ public:
 	{
 		CheckInt(TEXT("int Run() { int8 Small = 126; Small += 3; uint8 Byte = 250; Byte += 10; return int(Small) * 100 + int(Byte); }"), -12696);
 	}
+	TEST_METHOD(SourceAssignmentAndThisReferenceReturnPreserveTheReceiver)
+	{
+		CheckInt(TEXT(R"AS(
+			struct Item
+			{
+				int Value;
+				Item& opAssign(const Item& Other) { Value = Other.Value + 1; return (this); }
+				Item& Self() { return this; }
+				const Item& Read() const { return (this); }
+			}
+			int Run()
+			{
+				Item Left;
+				Item Right;
+				Right.Value = 6;
+				Left = Right;
+				Left.Self().Value += 2;
+				return Left.Read().Value;
+			}
+		)AS"), 9);
+	}
+	TEST_METHOD(SourceOrderingOperatorsUseSignedComparisonResults)
+	{
+		CheckInt(TEXT(R"AS(
+			struct Item
+			{
+				int Key;
+				int opCmp(const Item& Other) const { return Key - Other.Key; }
+			}
+			int Run()
+			{
+				Item Left;
+				Item Right;
+				Left.Key = 3;
+				Right.Key = 5;
+				return Left < Right && Left <= Right && Right > Left && Right >= Left
+					&& Left <= Left && Left >= Left ? 1 : 0;
+			}
+		)AS"), 1);
+	}
 	TEST_METHOD(WideToUnsignedConversionsPreserveLowBits)
 	{
 		CheckInt(TEXT(R"AS(
@@ -106,6 +146,84 @@ public:
 	TEST_METHOD(PrefixUpdateRemainsAnLValueForReferenceArguments)
 	{
 		CheckInt(TEXT("void Set(int&inout Value) { Value = 40; } int Run() { int Value = 7; Set(++Value); return Value; }"), 40);
+	}
+	TEST_METHOD(SourceIndexReferencesPreserveWritesAndEvaluateTheReceiverOnce)
+	{
+		CheckInt(TEXT(R"AS(
+			struct Item
+			{
+				int Value;
+				int Calls;
+				int& opIndex(int Index) { Calls += 1; return Value; }
+			}
+			void Bump(int&inout Value) { Value += 3; }
+			int Run()
+			{
+				Item Value;
+				Value.Value = 4;
+				Value.Calls = 0;
+				Value[0] = 7;
+				Value[0] += 2;
+				int Before = Value[0]++;
+				Bump(Value[0]);
+				return Value.Value * 100 + Value.Calls * 10 + Before;
+			}
+		)AS"), 1349);
+	}
+	TEST_METHOD(SourceIndexOperatorsReturnOwnedStructValues)
+	{
+		CheckInt(TEXT(R"AS(
+			struct Payload { int Value; }
+			struct Reader
+			{
+				Payload opIndex(int Index) const { Payload Result; Result.Value = Index + 4; return Result; }
+			}
+			int Run() { Reader Value; Payload Result = Value[3]; return Result.Value; }
+		)AS"), 7);
+	}
+	TEST_METHOD(SourceIndexStructReferencesKeepTheOriginalStorage)
+	{
+		CheckInt(TEXT(R"AS(
+			struct Payload { int Value; }
+			struct Holder
+			{
+				Payload Part;
+				Payload& opIndex(int Index) { return Part; }
+			}
+			int Run()
+			{
+				Holder Value;
+				Value.Part.Value = 4;
+				Value[0].Value += 3;
+				Payload Replacement;
+				Replacement.Value = 11;
+				Value[0] = Replacement;
+				return Value.Part.Value;
+			}
+		)AS"), 11);
+	}
+	TEST_METHOD(SourceIndexHandleReferencesReadTheOriginalPointerCell)
+	{
+		CheckInt(TEXT(R"AS(
+			class Item
+			{
+				int Value;
+				Item(int Initial) { Value = Initial; }
+			}
+			class Holder
+			{
+				Item@ Selected;
+				Item@& opIndex(int Index) { return Selected; }
+			}
+			int Run()
+			{
+				Holder Owner;
+				Item@ First = Item(7);
+				Owner.Selected = First;
+				Item@ Result = Owner[0];
+				return Result.Value;
+			}
+		)AS"), 7);
 	}
 };
 #endif

@@ -97,6 +97,23 @@ namespace asPostfixSema
 		}
 		const asCQualType Actual = Value->GetExpressionQualType();
 		if (!Actual.IsValid()) return nullptr;
+		if (Target.IsReference() && !Target.IsHandle() && Actual.IsHandle()
+			&& asPostfixSema::SameType(Actual.GetType(), Target.GetType())
+			&& (!Actual.IsConst() || Target.IsConst()))
+		{
+			asCExpr* Receiver = Value;
+			while (auto* Paren = dyn_cast<asCParenExpr>(Receiver)) Receiver = Paren->GetSubExpr();
+			if (isa<asCThisExpr>(Receiver))
+			{
+				asCQualType Reference;
+				asETypeQualifiers Qualifiers = asETypeQualifiers::Reference;
+				if (Actual.IsConst()) Qualifiers = Qualifiers | asETypeQualifiers::Const;
+				asCQualType::TryCreate(Actual.GetType(), Qualifiers, Reference);
+				auto* Binding = Context.Create<asCImplicitCastExpr>(Receiver, asEImplicitConversionKind::ReferenceBinding, Value->GetSourceRange());
+				Binding->SetExpressionQualType(Reference, asEValueCategory::LValue);
+				return Binding;
+			}
+		}
 		if (IsObjectHandleBinding(Actual, Target))
 		{
 			asCQualType Handle = Target;

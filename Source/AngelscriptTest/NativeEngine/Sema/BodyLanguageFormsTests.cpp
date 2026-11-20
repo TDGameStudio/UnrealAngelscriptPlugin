@@ -42,6 +42,27 @@ namespace BodyLanguageFormsTests
 				ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));
 			}
 		}
+		TEST_METHOD(ThisReferenceBindingPreservesConstAndRejectsOtherHandles)
+		{
+			for (const TCHAR* Source : {
+				TEXT("struct Item { Item& Self() const { return this; } }"),
+				TEXT("class Item { Item& OtherReference(Item@ Other) { return Other; } }")})
+			{
+				FSessionRun Run({{TEXT("ThisReference.as"), Source}});
+				ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
+				ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(1)));
+				ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));
+			}
+		}
+		TEST_METHOD(SourceOrderingRequiresAnIntegerComparisonResult)
+		{
+			FSessionRun Run({{TEXT("OrderingResult.as"), TEXT(
+				"struct Item { bool opCmp(const Item& Other) const { return true; } } "
+				"bool Compare() { Item Left; Item Right; return Left < Right; }")}});
+			ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
+			ASSERT_THAT(IsFalse(Run.Session->AnalyzeBodies(1)));
+			ASSERT_THAT(IsFalse(Run.Session->VerifyAST()));
+		}
 
 		TEST_METHOD(PrivateMemberIsReadableWithinOwnerButNotOutside)
 		{
