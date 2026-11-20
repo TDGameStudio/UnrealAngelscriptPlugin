@@ -268,6 +268,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 		{
 			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
 			Binds.ExistingClassForTarget("UObject").Method("FName GetName() const", METHODPR_TRIVIAL(FName, UObject, GetFName, () const));
+			Binds.ExistingClassForTarget("UObject").Method("UObject GetOuter() const", METHOD_TRIVIAL(UObject, GetOuter));
 			return;
 		}
 		auto UObject_ = Binds.ExistingClassForTarget("UObject");
