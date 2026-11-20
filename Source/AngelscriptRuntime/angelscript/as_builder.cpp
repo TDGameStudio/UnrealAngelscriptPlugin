@@ -789,11 +789,9 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 			Success = Result.Succeeded();
 			if (Success)
 			{
+				// The consumer also retains dependencies created by native template
+				// factories. Keep that complete closure for freezing and emission.
 				State.ModuleDefinitions = MoveTemp(Result.Definitions);
-				if (State.ModuleDefinitions)
-				{
-					State.ModuleDefinitions->AttachDependencies(External);
-				}
 				Success = State.ModuleDefinitions.IsValid();
 			}
 			else for (const auto& Diagnostic : Result.Diagnostics) Error += Diagnostic.Message + TEXT("\n");

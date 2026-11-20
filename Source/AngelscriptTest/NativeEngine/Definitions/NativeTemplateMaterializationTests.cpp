@@ -1,6 +1,8 @@
 #include "CQTest.h"
+#include "as_builder.h"
 #include "as_definitions.h"
 #include "as_objecttype.h"
+#include "NativeEngine/NativeEngineTestSupport.h"
 #include "NativeEngine/VM/NativeVMTestSupport.h"
 #include "NativeEngine/Definitions/NativeDetachedDefinitionTestSupport.h"
 #include "frontend/AST/as_type_context.h"
@@ -45,6 +47,22 @@ namespace NativeTemplateMaterializationTests
 		return Instance.GetTemplateDefinition()->GetDefinitions()->MaterializeNativeTemplate(*Instance.GetTemplateDefinition(), Instance.GetStableKey(), Arguments, Recursive, Definitions.GetIdentityContext()) == asEDefinitionResult::InvalidState
 			&& !Recursive;
 	}
+	asCTypeInfo* GFactoryDependency = nullptr;
+	bool CaptureNestedFactory(asCDefinitions& Definitions, asCObjectType& Instance)
+	{
+		if (!NestedFactory(Definitions, Instance)) return false;
+		if (Instance.templateSubTypes[0].GetTokenType() == ttUInt8) return true;
+		const auto Byte = Definitions.Primitive(ttUInt8);
+		for (auto* Dependency : Definitions.GetDependencies())
+		{
+			if (auto* Sibling = Dependency->FindTemplateInstance(Instance.GetTemplateDefinition(), MakeArrayView(&Byte, 1)))
+			{
+				GFactoryDependency = Sibling;
+				return true;
+			}
+		}
+		return false;
+	}
 	struct FFixture
 	{
 		asSDefinitionDestroyCounters Counts;
@@ -82,6 +100,30 @@ namespace NativeTemplateMaterializationTests
 	TEST_CLASS_WITH_FLAGS(NativeTemplateMaterialization, "Angelscript.UnitTest.NativeEngine.Definitions",
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 	{
+		TEST_METHOD(BuilderRetainsDependenciesCreatedBySourceValueFactories)
+		{
+			std::atomic<int32> Calls{0};
+			TGuardValue<std::atomic<int32>*> CallsGuard(GFactoryCalls, &Calls);
+			TGuardValue<asCTypeInfo*> DependencyGuard(GFactoryDependency, nullptr);
+			FFixture Fixture;
+			ASSERT_THAT(IsTrue(Fixture.Initialize(&CaptureNestedFactory)));
+			auto Sources = AngelscriptNativeEngineTest::MakeSourceList(TEXT("FactoryDependency.as"),
+				TEXT("struct Payload { int X; int Y; }; struct Holder { Box<Payload> Item; };"));
+			asSBuilderOptions Options;
+			Options.StableScope = TEXT("source-value-factory-dependency");
+			Options.TypeContext = Fixture.Context;
+			Options.Dependencies.Add(Fixture.Root.Get());
+			asCBuilder Builder(Sources, Options);
+			ASSERT_THAT(IsTrue(Builder.RunThrough(asEBuilderStage::DefinitionsFrozen)));
+			ASSERT_THAT(AreEqual(2, Calls.load()));
+			ASSERT_THAT(IsNotNull(GFactoryDependency));
+			const auto* Definitions = Builder.GetDefinitions();
+			ASSERT_THAT(IsNotNull(Definitions));
+			if (!Definitions || !GFactoryDependency) return;
+			ASSERT_THAT(IsTrue(Definitions->CanReference(GFactoryDependency),
+				TEXT("The frozen module must retain the sibling graph created by its native value factory")));
+			ASSERT_THAT(IsTrue(Definitions->ValidateFrozenDefinitions()));
+		}
 
         TEST_METHOD(SourceValueFactoryWaitsForCompleteFieldsAndRejectsEarlyFreeze)
         {

@@ -259,8 +259,8 @@ namespace NativeMapSetBinding
             case ttUInt: return GetTypeHash(*static_cast<const uint32*>(Address));
             case ttInt64: return GetTypeHash(*static_cast<const int64*>(Address));
             case ttUInt64: return GetTypeHash(*static_cast<const uint64*>(Address));
-            case ttFloat: return GetTypeHash(*static_cast<const float*>(Address));
-            case ttDouble: return GetTypeHash(*static_cast<const double*>(Address));
+            case ttFloat: case ttFloat32: return GetTypeHash(*static_cast<const float*>(Address));
+            case ttDouble: case ttFloat64: return GetTypeHash(*static_cast<const double*>(Address));
             default: Fail(Engine, "Container key has no supported hash operation."); return 0;
             }
         }
@@ -268,8 +268,8 @@ namespace NativeMapSetBinding
         {
             if (Handle) return *static_cast<void* const*>(A) == *static_cast<void* const*>(B);
             if (EqualsFunction) return Invoke(Engine, EqualsFunction, A, B) != 0;
-            if (Type.GetTokenType() == ttFloat) return *static_cast<const float*>(A) == *static_cast<const float*>(B);
-            if (Type.GetTokenType() == ttDouble) return *static_cast<const double*>(A) == *static_cast<const double*>(B);
+            if (Type.GetTokenType() == ttFloat || Type.GetTokenType() == ttFloat32) return *static_cast<const float*>(A) == *static_cast<const float*>(B);
+            if (Type.GetTokenType() == ttDouble || Type.GetTokenType() == ttFloat64) return *static_cast<const double*>(A) == *static_cast<const double*>(B);
             return FMemory::Memcmp(A, B, Size) == 0;
         }
         bool Managed() const { return Object && ((Handle && !(Object->flags & asOBJ_NOCOUNT)) || (Object->flags & asOBJ_GC)); }
