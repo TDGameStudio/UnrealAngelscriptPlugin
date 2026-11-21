@@ -772,8 +772,12 @@ BEGIN_AS_NAMESPACE
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,
 						TEXT("variable deferred initializer was not materialized before sealing"));
 				}
+				asCSourceRange InitializerRange = Variable.GetDeferredInitializerRange();
+				// A direct constructor also owns the type written before the
+				// variable name; the deferred range retains just its arguments.
+				if (Variable.HasDirectInitializer()) InitializerRange.Begin = Variable.GetTypeSyntax().Range.Begin;
 				if (Variable.GetInitializer() && Variable.HasDeferredInitializer()
-					&& !IsContainedRange(Variable.GetDeferredInitializerRange(),
+					&& !IsContainedRange(InitializerRange,
 						Variable.GetInitializer()->GetSourceRange()))
 				{
 					return Fail(Out, asEASTVerificationStatus::InvalidPayload, &Decl,

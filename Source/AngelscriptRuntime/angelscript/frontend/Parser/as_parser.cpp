@@ -383,14 +383,27 @@ FString asCParser::Text(int32 Index) const
 
 	bool asCParser::ParseInitializer(const asSDirectiveProcessResult& Input, asCVarDecl& Declaration)
 	{
-		asCExpr* Value = ParseConstantExpression(Input, Declaration.GetDeferredInitializerRange());
+		const asCSourceRange Range = Declaration.GetDeferredInitializerRange();
+		asCExpr* Value = nullptr;
+		if (Declaration.HasDirectInitializer())
+		{
+			LoadExpressionTokens(Input, Range);
+			TArray<asSParsedCallArgument> Arguments;
+			if (Tokens.IsEmpty() || Tokens[Cursor++].Kind != asETokenKind::LeftParen
+				|| !ParseCallArguments(Arguments) || Cursor != Tokens.Num())
+				return false;
+			asCSourceRange ConstructionRange = Range;
+			ConstructionRange.Begin = Declaration.GetTypeSyntax().Range.Begin;
+			Value = Sema.ActOnConstruct(Declaration.GetTypeSyntax(), MoveTemp(Arguments), ConstructionRange);
+		}
+		else Value = ParseConstantExpression(Input, Range);
 		return Value && Sema.ActOnInitializer(Declaration, Value);
 	}
 
-	asCExpr* asCParser::ParseConstantExpression(const asSDirectiveProcessResult& Input, asCSourceRange Range)
+	void asCParser::LoadExpressionTokens(const asSDirectiveProcessResult& Input, asCSourceRange Range)
 	{
 		Tokens.Reset(); Cursor = 0; ExpressionDepth = 0; Sources = Input.Sources;
-		if (!Input.IsValid() || !Range.IsOrdered()) return nullptr;
+		if (!Input.IsValid() || !Range.IsOrdered()) return;
 		for (const asCToken& Token : Input.ActiveTokens)
 		{
 			if (!asIsTrivia(Token.Kind) && Token.Kind != asETokenKind::EndOfFile
@@ -398,6 +411,12 @@ FString asCParser::Text(int32 Index) const
 				&& Token.Range.Begin.ByteOffset >= Range.Begin.ByteOffset && Token.Range.End.ByteOffset <= Range.End.ByteOffset)
 				Tokens.Add(Token);
 		}
+	}
+
+	asCExpr* asCParser::ParseConstantExpression(const asSDirectiveProcessResult& Input, asCSourceRange Range)
+	{
+		if (!Input.IsValid() || !Range.IsOrdered()) return nullptr;
+		LoadExpressionTokens(Input, Range);
 		asCExpr* Value = ParseExpression();
 		if (!Value || Cursor != Tokens.Num())
 		{
@@ -609,6 +628,50 @@ FString asCParser::Text(int32 Index) const
 
 		const int32 Close = FindMatching(Cursor, asETokenKind::LeftParen, asETokenKind::RightParen);
 		if (Close == INDEX_NONE) return false;
+		if (FunctionKind == asEFunctionKind::Ordinary && PrefixModifiers == asEFunctionModifiers::None
+			&& Tokens.IsValidIndex(Close + 1) && Tokens[Close + 1].Kind == asETokenKind::Semicolon)
+		{
+			// Prefer a valid function parameter list. Otherwise retain the authored
+			// parentheses for constructor analysis after all declarations are known.
+			const auto IsParameterList = [&]()
+			{
+				int32 Probe = Cursor + 1;
+				if (Probe + 1 == Close && Tokens[Probe].Kind == asETokenKind::KwVoid) return true;
+				bool bSawParameterName = false;
+				while (Probe < Close)
+				{
+					asSTypeSyntax ParameterType;
+					if (!ParseTypeSyntax(Probe, Close, ParameterType)) return bSawParameterName;
+					if (Probe < Close && Tokens[Probe].Kind == asETokenKind::Identifier)
+					{
+						++Probe;
+						bSawParameterName = true;
+					}
+					asCSourceRange Default;
+					if (Probe < Close && Tokens[Probe].Kind == asETokenKind::Equal)
+					{
+						++Probe;
+						if (!CaptureInitializerRange(Probe, Close, Default)) return bSawParameterName;
+					}
+					if (Probe == Close) return true;
+					// A typed parameter name cannot be a constructor argument.
+					// Keep malformed prototypes on the existing function recovery path.
+					if (Tokens[Probe++].Kind != asETokenKind::Comma || Probe == Close) return bSawParameterName;
+				}
+				return Probe == Close;
+			};
+			if (!IsParameterList())
+			{
+				const asCSourceRange Initializer = Span(Cursor, Close);
+				Cursor = Close + 2;
+				auto* Variable = Sema.ActOnVariable(MoveTemp(Name), Type.GetSpelling(), false, Span(Begin, Cursor - 1), Attrs);
+				Variable->SetTypeSyntax(MoveTemp(Type));
+				Variable->SetAccess(Access);
+				if (!AccessName.IsEmpty()) Variable->SetAuthoredAccessUse(AccessName, AccessKeyword, AccessColon, AccessNameRange);
+				Variable->SetDeferredInitializerRange(Initializer, true);
+				return true;
+			}
+		}
 		++Cursor;
 		struct asSParsedParameter { asSTypeSyntax Type; FString Name; asCSourceRange Range; asCSourceRange Initializer; };
 		TArray<asSParsedParameter> Parameters;

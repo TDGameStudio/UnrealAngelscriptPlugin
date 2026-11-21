@@ -239,6 +239,7 @@ struct asSAccessPermissionModifier
 			TUniquePtr<asSAuthoredAccessUse> AuthoredAccessUse;
 			uint8 SemanticQualifiers = 0;
 			bool bHasSemanticQualifiers = false;
+			bool bDirectInitializer = false;
 		};
 	public:
 		asCVarDecl(asEDeclKind Kind, FString Name, asCSourceRange Range)
@@ -258,14 +259,16 @@ struct asSAccessPermissionModifier
 			static const asSTypeSyntax UnwrittenType;
 			return SourceInfo ? SourceInfo->Type : UnwrittenType;
 		}
-		bool SetDeferredInitializerRange(asCSourceRange Range)
+		bool SetDeferredInitializerRange(asCSourceRange Range, bool bDirect = false)
 		{
 			if (!CanMutate() || !Range.IsOrdered()) return false;
 			if (!SourceInfo) SourceInfo = MakeUnique<asSVariableSourceInfo>();
-			SourceInfo->DeferredInitializerRange = MoveTemp(Range); return true;
+			SourceInfo->DeferredInitializerRange = MoveTemp(Range);
+			SourceInfo->bDirectInitializer = bDirect; return true;
 		}
 		const asCSourceRange& GetDeferredInitializerRange() const { static const asCSourceRange Empty; return SourceInfo ? SourceInfo->DeferredInitializerRange : Empty; }
 		bool HasDeferredInitializer() const { return GetDeferredInitializerRange().IsOrdered(); }
+		bool HasDirectInitializer() const { return SourceInfo && SourceInfo->bDirectInitializer; }
 		bool SetInitializer(asCExpr* Expr)
 		{
 			if (!CanMutate() || !Expr) return false;

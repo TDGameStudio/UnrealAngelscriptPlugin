@@ -57,6 +57,7 @@ enum class asEDeclarationDiagnostic : asUINT
 		asCExpr* ParsePrimaryExpression();
 		bool ParseCallArguments(TArray<asSParsedCallArgument>& Arguments, asETokenKind Closing = asETokenKind::RightParen, bool bBareIdentifierTarget = false);
 		bool CaptureInitializerRange(int32& Index, int32 End, asCSourceRange& Range) const;
+		void LoadExpressionTokens(const asSDirectiveProcessResult& Input, asCSourceRange Range);
 		bool TryParseLocalDeclaration(TArray<asCStmt*>& OutDeclarations);
 		bool CaptureStatementRange(int32& Index, asCSourceRange& Range, int32 Depth = 0) const;
 		asCStmt* ParseScopedBodyStatement();
