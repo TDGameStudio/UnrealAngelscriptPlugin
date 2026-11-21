@@ -45,6 +45,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FPlane(
 	[](FAngelscriptBinds& Binds)
 	{
 		auto FPlane_ = Binds.ExistingClassForTarget("FPlane");
+		FPlane_.Property("float64 X", static_cast<double FPlane::*>(&FPlane::X));
+		FPlane_.Property("float64 Y", static_cast<double FPlane::*>(&FPlane::Y));
+		FPlane_.Property("float64 Z", static_cast<double FPlane::*>(&FPlane::Z));
+		FPlane_.Property("float64 W", static_cast<double FPlane::*>(&FPlane::W));
 
 		FPlane_.Constructor(
 			"void f(const FVector& InLocation, const FVector& InNormal)",

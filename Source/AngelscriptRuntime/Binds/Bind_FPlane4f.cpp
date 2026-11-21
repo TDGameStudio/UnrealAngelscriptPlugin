@@ -34,8 +34,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FPlane4f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FPlane4f_ = Binds.ExistingClassForTarget("FPlane4f");
+		FPlane4f_.Property("float32 X", static_cast<float FPlane4f::*>(&FPlane4f::X));
+		FPlane4f_.Property("float32 Y", static_cast<float FPlane4f::*>(&FPlane4f::Y));
+		FPlane4f_.Property("float32 Z", static_cast<float FPlane4f::*>(&FPlane4f::Z));
+		FPlane4f_.Property("float32 W", static_cast<float FPlane4f::*>(&FPlane4f::W));
 		FPlane4f_.Constructor(
 			"void f(const FVector3f& InLocation, const FVector3f& InNormal)",
 			&FAngelscriptFPlane4fBinds::ConstructFromLocationAndNormal)
