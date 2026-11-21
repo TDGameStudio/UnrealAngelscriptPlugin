@@ -455,9 +455,21 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 				&& IsObjectHandleBinding(Actual, asCallAssessment::ValueType(Formal));
 			const bool bNumeric = Flags != asTM_OUTREF && Flags != asTM_INOUTREF && Actual.IsValid() && Formal.IsValid()
 				&& !Actual.IsHandle() && !Formal.IsHandle() && asCallAssessment::Numeric(Actual.GetType()) && asCallAssessment::Numeric(Formal.GetType());
-			if ((!bSame && !bUpcast && !bNull && !bObjectBinding && !bNumeric) || (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
+			bool bUserConversion = false;
+			if (!bSame && !bUpcast && !bNull && !bObjectBinding && !bNumeric
+				&& Request.bAllowUserConversions && Fact.Value && Flags != asTM_OUTREF && Flags != asTM_INOUTREF)
+			{
+				bool bAmbiguousConversion = false;
+				const auto ValueType = asCallAssessment::ValueType(Formal);
+				bUserConversion = SelectUserConversion(Fact.Value, ValueType, false, bAmbiguousConversion)
+					|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, ValueType, bAmbiguousConversion));
+				if (bAmbiguousConversion)
+				{ asCallAssessment::Reject(Out, asECandidateRejection::AmbiguousConversion); return Out; }
+			}
+			if ((!bSame && !bUpcast && !bNull && !bObjectBinding && !bNumeric && !bUserConversion)
+				|| (Actual.IsHandle() && Actual.IsConst() && !Formal.IsConst()))
 			{ asCallAssessment::Reject(Out, asECandidateRejection::IncompatibleArgument); return Out; }
-			Score += bSame ? 0 : 1;
+			Score += bSame ? 0 : bUserConversion ? 2 : 1;
 			continue;
 		}
 		if (Function->parameterTypes[ParameterIndex].GetTokenType() == ttQuestion)

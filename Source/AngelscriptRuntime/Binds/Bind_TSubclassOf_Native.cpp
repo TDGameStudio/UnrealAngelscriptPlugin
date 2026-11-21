@@ -26,6 +26,7 @@ namespace NativeSubclassBinding
 			static_cast<asCObjectType*>(Call->GetAuxiliary()), static_cast<UClass*>(Call->GetArgObject(0)));
 	}
 	void Get(asIScriptGeneric* Call) { Call->SetReturnObject(Self(Call).Get()); }
+	void HashValue(asIScriptGeneric* Call) { Call->SetReturnDWord(GetTypeHash(Self(Call).Get())); }
 	void IsValid(asIScriptGeneric* Call) { Call->SetReturnByte(Self(Call).Get() ? 1 : 0); }
 	void IsChildOf(asIScriptGeneric* Call) { Call->SetReturnByte(FAngelscriptSubclassOfHelpers::IsChildOf(&Self(Call), static_cast<UClass*>(Call->GetArgObject(0))) ? 1 : 0); }
 	void EqualsValue(asIScriptGeneric* Call) { Call->SetReturnByte(FAngelscriptSubclassOfHelpers::OpEquals(&Self(Call), *static_cast<FValue*>(Call->GetArgAddress(0))) ? 1 : 0); }
@@ -106,6 +107,7 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opAssign", EKind::Method, Reference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Input, 1), false, &FromClass, asBEHAVE_CONSTRUCT, true)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "Get", EKind::Method, Class, {}, true, &Get)
+		&& BindSubclassFunction(Definitions, Instance, &Instance, "GetHash", EKind::Method, Definitions.Primitive(ttUInt), {}, true, &HashValue)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "IsValid", EKind::Method, Definitions.Primitive(ttBool), {}, true, &IsValid)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "IsChildOf", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&OtherClass, 1), true, &IsChildOf)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opEquals", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Other, 1), true, &EqualsValue)
