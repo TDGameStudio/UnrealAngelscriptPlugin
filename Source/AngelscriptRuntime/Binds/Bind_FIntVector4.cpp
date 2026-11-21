@@ -103,8 +103,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntVector4(
 			"FIntVector4",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
-
 		FIntVector4_.Property("int32 X", &FIntVector4::X);
 		FIntVector4_.Property("int32 Y", &FIntVector4::Y);
 		FIntVector4_.Property("int32 Z", &FIntVector4::Z);

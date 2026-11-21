@@ -79,8 +79,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntVector2(
 			"FIntVector2",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
-
 		FIntVector2_.Property("int32 X", &FIntVector2::X);
 		FIntVector2_.Property("int32 Y", &FIntVector2::Y);
 		FIntVector2_.Method("FIntVector2& opAssign(const FIntVector2& Other)", METHODPR_TRIVIAL(FIntVector2&, FIntVector2, operator=, (const FIntVector2&)));
