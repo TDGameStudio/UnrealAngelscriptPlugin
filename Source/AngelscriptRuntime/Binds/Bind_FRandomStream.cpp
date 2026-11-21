@@ -80,7 +80,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRandomStream(
 		FRandomStream_.Constructor("void f()", &FAngelscriptFRandomStreamBinds::ConstructDefault);
 		FRandomStream_.Constructor("void f(int32 InSeed)", &FAngelscriptFRandomStreamBinds::ConstructIntSeed);
 		FRandomStream_.Constructor("void f(uint32 InSeed)", &FAngelscriptFRandomStreamBinds::ConstructUIntSeed);
-		if (Binds.IsHostTarget()) return;
 
 		FRandomStream_.Method("void Initialize(int32 InSeed)", METHODPR_TRIVIAL(void, FRandomStream, Initialize, (int32)));
 		FRandomStream_.Method("void Initialize(uint32 InSeed)", METHODPR_TRIVIAL(void, FRandomStream, Initialize, (int32)));

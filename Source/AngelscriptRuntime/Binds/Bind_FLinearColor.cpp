@@ -250,7 +250,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FLinearColor(
 				&FAngelscriptFLinearColorBinds::MakeFromHex);
 		}
 
-		if (Binds.IsHostTarget()) return;
 
 
 		FLinearColor_.Method("FLinearColor opSubAssign(const FLinearColor& ColorB)",

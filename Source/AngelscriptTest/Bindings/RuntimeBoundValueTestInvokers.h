@@ -32,6 +32,7 @@ namespace AngelscriptBoundValueTest
 		if (Id == asTYPEID_VOID) return TEXT("void");
 		if (Id == asTYPEID_BOOL) return TEXT("bool");
 		if (Id == asTYPEID_INT32) return TEXT("int");
+		if (Id == asTYPEID_UINT32) return TEXT("uint");
 		if (Id == asTYPEID_FLOAT) return TEXT("float32");
 		if (Id == asTYPEID_DOUBLE) return TEXT("float64");
 		const auto* Type = Engine.GetTypeInfoById(Id);
@@ -60,8 +61,10 @@ namespace AngelscriptBoundValueTest
 		{
 			Param.ReplaceInline(TEXT(" "), TEXT(""));
 			if (Param == TEXT("float")) Param = FloatType;
+			if (Param == TEXT("double")) Param = TEXT("float64");
 		}
 		if (ReturnType == TEXT("float")) ReturnType = FloatType;
+		if (ReturnType == TEXT("double")) ReturnType = TEXT("float64");
 		asIScriptFunction* Match = nullptr;
 		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
 		{
@@ -160,13 +163,13 @@ namespace AngelscriptBoundValueTest
 
 		template<typename T> T CallAndReturn(T Fallback)
 		{
-			static_assert(std::is_same_v<T, int32> || std::is_same_v<T, bool> || std::is_same_v<T, double>);
-			constexpr int32 TypeId = std::is_same_v<T, bool> ? asTYPEID_BOOL : std::is_same_v<T, double> ? asTYPEID_DOUBLE : asTYPEID_INT32;
+			static_assert(std::is_same_v<T, int32> || std::is_same_v<T, uint32> || std::is_same_v<T, bool> || std::is_same_v<T, double>);
+			constexpr int32 TypeId = std::is_same_v<T, bool> ? asTYPEID_BOOL : std::is_same_v<T, double> ? asTYPEID_DOUBLE : std::is_same_v<T, uint32> ? asTYPEID_UINT32 : asTYPEID_INT32;
 			if (!IsValid() || !Test.TestEqual(TEXT("Original SDK scalar return"), Function->GetReturnTypeId(), TypeId) ||
 				!Execute()) return Fallback;
 			if constexpr (std::is_same_v<T, bool>) return Context->GetReturnByte() != 0;
 			else if constexpr (std::is_same_v<T, double>) return Context->GetReturnDouble();
-			else return static_cast<int32>(Context->GetReturnDWord());
+			else return static_cast<T>(Context->GetReturnDWord());
 		}
 
 		template<typename T> bool ExecuteAndExtractStruct(T& Result)
