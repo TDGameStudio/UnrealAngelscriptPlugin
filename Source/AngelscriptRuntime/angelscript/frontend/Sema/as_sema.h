@@ -130,7 +130,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			asCSourceRange ColonRange);
 		asCFallthroughStmt* ActOnFallthrough(asCSourceRange Range);
 		bool FinishSwitch(asCSwitchStmt& Switch);
-		bool TryActOnNativeArrayForeach(const asSParsedForeachVariable& Value,
+		bool TryActOnNativeContainerForeach(const asSParsedForeachVariable& Value,
 			const asSParsedForeachVariable& Key, asCExpr* RangeExpression,
 			asCSourceRange HeaderRange, asSNativeForeachLowering& Out);
 		asCForeachStmt* ActOnForeachStart(asSParsedForeachVariable Value,

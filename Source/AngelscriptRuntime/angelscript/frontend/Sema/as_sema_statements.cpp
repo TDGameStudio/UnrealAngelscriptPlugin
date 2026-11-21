@@ -366,16 +366,19 @@ namespace
 		return bValid;
 	}
 
-	bool asCSema::TryActOnNativeArrayForeach(const asSParsedForeachVariable& Value,
+	bool asCSema::TryActOnNativeContainerForeach(const asSParsedForeachVariable& Value,
 		const asSParsedForeachVariable& Key, asCExpr* RangeExpression,
 		asCSourceRange HeaderRange, asSNativeForeachLowering& Out)
 	{
 		const auto* Generic = RangeExpression ? dyn_cast<asCGenericType>(RangeExpression->GetExpressionType()) : nullptr;
 		const auto* Template = Generic ? dyn_cast<asCNominalType>(Generic->GetTemplateType()) : nullptr;
 		asSNominalTypeDescriptor NativeType;
-		if (!Template || Generic->GetArguments().Num() != 1
+		if (!Template
 			|| Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Template->GetDeclarationIdentity(), NativeType) != asETypeIdentityStatus::Succeeded
-			|| !NativeType.NamespacePath.IsEmpty() || NativeType.Name != TEXT("TArray")) return false;
+			|| !NativeType.NamespacePath.IsEmpty()) return false;
+		const bool bMap = NativeType.Name == TEXT("TMap");
+		if ((!bMap && NativeType.Name != TEXT("TArray") && NativeType.Name != TEXT("TSet"))
+			|| Generic->GetArguments().Num() != (bMap ? 2 : 1)) return false;
 		// Reuse the owning native iterator, including its mutation and const rules.
 		// Existing typed declaration/for nodes retain the normal codec and cleanup path.
 		Out.Outer = ActOnCompound({}, HeaderRange);
@@ -400,7 +403,7 @@ namespace
 		Out.Outer->AddStatement(Iterator);
 		asCExpr* Condition = ActOnMember(Ref(Iterator), TEXT("CanProceed"), HeaderRange, HeaderRange);
 		TArray<asCExpr*> Increments;
-		if (Key.IsValid())
+		if (Key.IsValid() && !bMap)
 		{
 			auto* Counter = ActOnLocalVariable(TEXT("int"), Stem + TEXT("_index"), ActOnIntegerLiteral(0, HeaderRange), HeaderRange);
 			Out.Outer->AddStatement(Counter);
@@ -408,7 +411,17 @@ namespace
 			asCExpr* Increment = ActOnUnary(asEUnaryOperator::PostIncrement, Ref(Counter), HeaderRange, HeaderRange);
 			FinishExpressionStatement(Increment); Increments.Add(Increment);
 		}
-		asCExpr* Element = ActOnMemberCall(Ref(Iterator), TEXT("Proceed"), {}, HeaderRange, HeaderRange);
+		if (bMap)
+		{
+			asCExpr* Advance = ActOnMemberCall(Ref(Iterator), TEXT("Proceed"), {}, HeaderRange, HeaderRange);
+			FinishExpressionStatement(Advance); Out.IterationStatements.Add(Advance);
+			if (Key.IsValid())
+			{
+				asCExpr* MapKey = ActOnMemberCall(Ref(Iterator), TEXT("GetKey"), {}, HeaderRange, HeaderRange);
+				Out.IterationStatements.Add(ActOnLocalVariable(Key.Type, Key.Name, MapKey, HeaderRange));
+			}
+		}
+		asCExpr* Element = ActOnMemberCall(Ref(Iterator), bMap ? TEXT("GetValue") : TEXT("Proceed"), {}, HeaderRange, HeaderRange);
 		Out.IterationStatements.Add(ActOnLocalVariable(Value.Type, Value.Name, Element, HeaderRange));
 		Out.Loop = ActOnForStart({}, Condition, MoveTemp(Increments), HeaderRange);
 		return true;

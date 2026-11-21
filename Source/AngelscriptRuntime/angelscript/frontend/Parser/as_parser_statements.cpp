@@ -308,7 +308,7 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 		Sema.PushBodyScope();
 		ON_SCOPE_EXIT { Sema.PopBodyScope(); };
 		asSNativeForeachLowering Native;
-		if (Sema.TryActOnNativeArrayForeach(Value, Key, RangeExpression, HeaderRange, Native))
+		if (Sema.TryActOnNativeContainerForeach(Value, Key, RangeExpression, HeaderRange, Native))
 		{
 			if (Native.Loop) Sema.PushControlTarget(Native.Loop);
 			asCStmt* Body = ParseScopedBodyStatement();
