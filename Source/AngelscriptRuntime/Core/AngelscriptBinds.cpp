@@ -981,6 +981,20 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::ForceConstArgumentExpressi
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::DeterminesOutputType(const int32 ArgumentIndex)
 {
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.DeterminesOutputTypeArgument = ArgumentIndex; });
+	if (HostMetadataFunction)
+	{
+		auto* Function = static_cast<asCScriptFunction*>(HostMetadataFunction);
+		asSNativeFunctionFacts Facts;
+		Facts.Traits = Function->traits.traits;
+		Facts.CompileOut = Function->compileOutType;
+		Facts.DeterminesOutputTypeArgument = ArgumentIndex;
+#if WITH_EDITOR
+		Facts.DeprecationMessage = Function->deprecationMessage;
+#endif
+		const auto Result = Function->GetDefinitions()->SetNativeFunctionFacts(*Function, Facts);
+		checkf(Result == asEDefinitionResult::Succeeded, TEXT("Host output-type argument %d could not be recorded (%d)"), ArgumentIndex, static_cast<int32>(Result));
+		return *this;
+	}
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
 		Function->determinesOutputTypeArgumentIndex = static_cast<int8>(ArgumentIndex);
@@ -3046,7 +3060,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethod(FBindString Signature, a
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
@@ -3105,7 +3119,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
@@ -3238,7 +3252,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionForTarget(FBindSt
 			RecordRegistrationFailure(TEXT("host global function"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
 	if (HasRegistrationFailure())
 	{
@@ -3290,7 +3304,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionDirectForTarget(
 			RecordRegistrationFailure(TEXT("host global function"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
 	if (HasRegistrationFailure())
 	{
@@ -3353,7 +3367,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethodDirectForTarget(
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Created->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
 	if (HasRegistrationFailure())
 	{

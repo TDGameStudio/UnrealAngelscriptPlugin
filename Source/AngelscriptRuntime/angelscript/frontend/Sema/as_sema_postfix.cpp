@@ -472,6 +472,62 @@ namespace asPostfixSema
 				Callable.Function ? FString(UTF8_TO_TCHAR(Callable.Function->name.AddressOf())) : Callable.QualifiedName.RightChop(Callable.QualifiedName.Find(TEXT("::"), ESearchCase::CaseSensitive, ESearchDir::FromEnd) + 2), MemberRange, Range))
 			: static_cast<asCExpr*>(Context.Create<asCDeclRefExpr>(Callable.Function, Callable.Key, Range));
 		Callee->SetExpressionSemantics(SignatureType, asEValueCategory::PRValue);
+
+		// Preserve the callee's canonical native ABI; specialize this call's result.
+		if (Callable.Function && Callable.Function->determinesOutputTypeArgumentIndex >= 0
+			&& Return.IsHandle() && !Return.IsReference())
+		{
+			const int32 Index = Callable.Function->determinesOutputTypeArgumentIndex;
+			asCExpr* ClassValue = Converted.IsValidIndex(Index) ? Converted[Index] : nullptr;
+			asCType* ResultClass = nullptr;
+			auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+			TSet<const asCExpr*> Seen;
+			while (ClassValue && !Seen.Contains(ClassValue))
+			{
+				Seen.Add(ClassValue);
+				if (const auto* Paren = dyn_cast<asCParenExpr>(ClassValue)) { ClassValue = Paren->GetSubExpr(); continue; }
+				if (const auto* Cast = dyn_cast<asCImplicitCastExpr>(ClassValue)) { ClassValue = Cast->GetOperand(); continue; }
+				// Only compiler-inserted constructors erase their source class constraint.
+				if (const auto* Construct = dyn_cast<asCConstructExpr>(ClassValue); Construct
+					&& Construct->GetTypeSyntax().NameParts.IsEmpty() && Construct->GetArguments().Num() == 1)
+				{ ClassValue = Construct->GetArguments()[0]; continue; }
+				if (const auto* Generic = dyn_cast<asCGenericType>(ClassValue->GetExpressionType()))
+				{
+					const auto* Template = dyn_cast<asCNominalType>(Generic->GetTemplateType());
+					asSNominalTypeDescriptor TemplateDescriptor;
+					if (Template && Registry.ResolveNominalType(Template->GetDeclarationIdentity(), TemplateDescriptor) == asETypeIdentityStatus::Succeeded
+						&& TemplateDescriptor.NamespacePath.IsEmpty() && TemplateDescriptor.Name == TEXT("TSubclassOf") && Generic->GetArguments().Num() == 1)
+						ResultClass = Generic->GetArguments()[0].GetType();
+				}
+				if (!ResultClass)
+					if (const auto* Call = dyn_cast<asCCallExpr>(ClassValue); Call && Call->GetArguments().IsEmpty())
+					{
+						if (const auto* Member = dyn_cast<asCMemberExpr>(Call->GetCallee()); Member && Member->GetExternalFunction()
+							&& Member->GetExternalFunction()->funcType == asFUNC_SYSTEM
+							&& (Member->GetExternalFunction()->name == "opImplConv" || Member->GetExternalFunction()->name == "opImplCast"))
+						{ ClassValue = Member->GetBase(); continue; }
+						const auto* Ref = dyn_cast<asCDeclRefExpr>(Call->GetCallee());
+						const auto* Getter = Ref ? Ref->GetExternalFunction() : nullptr;
+						if (Getter && Getter->funcType == asFUNC_SYSTEM && Getter->name == "StaticClass" && Getter->GetParamCount() == 0
+							&& Getter->returnType.GetTypeInfo() && FCStringAnsi::Strcmp(Getter->returnType.GetTypeInfo()->GetName(), "UClass") == 0
+							&& *Getter->GetNamespace() && BodyTypeLookup)
+							ResultClass = BodyTypeLookup(UTF8_TO_TCHAR(Getter->GetNamespace()));
+					}
+				break;
+			}
+			if (ResultClass)
+			{
+				const auto* Nominal = dyn_cast<asCNominalType>(ResultClass);
+				asSNominalTypeDescriptor ClassDescriptor; asCQualType Determined;
+				if (!Nominal || Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(), ClassDescriptor) != asETypeIdentityStatus::Succeeded
+					|| ClassDescriptor.Kind != asETypeDeclKind::Class
+					|| !asCQualType::TryCreateRaw(ResultClass, static_cast<uint8>(Return.GetQualifiers()), Determined)
+					|| !IsReferenceUpcast(Determined, Return))
+					return ActOnRecoveryExpression(Range, TEXT("invalid-determined-output-type"));
+				Return = Determined;
+			}
+		}
+
 		auto* Call = Context.Create<asCCallExpr>(Callee, Range);
 		for (asCExpr* Value : Converted) Call->AddArgument(Value);
 		Call->SetArgumentSourceOrdinals(MoveTemp(Ordinals));

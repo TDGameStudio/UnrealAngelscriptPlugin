@@ -290,6 +290,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 struct ANGELSCRIPTRUNTIME_API FAngelscriptBoundFunction
 {
 	FAngelscriptBoundFunction() = default;
+	// Detached Host metadata edits do not expose a live SDK function identifier.
+	static FAngelscriptBoundFunction ForHostMetadata(asIScriptFunction* Function)
+	{
+		FAngelscriptBoundFunction Result;
+		Result.FunctionId = 0;
+		Result.HostMetadataFunction = Function;
+		return Result;
+	}
 	FAngelscriptBoundFunction(FAngelscriptTypeBindInfoStore* Store, FAngelscriptTypeBindMemberHandle Handle)
 		: RecordingStore(Store), RecordingHandle(Handle) {}
 	FAngelscriptBoundFunction(FAngelscriptEngine* InTargetEngine, int32 InFunctionId)
@@ -352,6 +360,7 @@ private:
 	FAngelscriptBoundFunction& RecordRecipe(FAngelscriptNativeBindRecipe Recipe);
 	FAngelscriptTypeBindInfoStore* RecordingStore = nullptr;
 	FAngelscriptTypeBindMemberHandle RecordingHandle;
+	asIScriptFunction* HostMetadataFunction = nullptr;
 	FAngelscriptEngine* TargetEngine = nullptr;
 	int32 FunctionId = asERROR;
 };

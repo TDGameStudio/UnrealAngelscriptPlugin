@@ -264,22 +264,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 		Binds.BindGlobalFunctionForTarget("bool IsValid(const UObject Object) no_discard", FUNCPR_TRIVIAL(bool, ::IsValid, (UObject*)))
 			.Documentation(TEXT("Returns true if the object is usable: non-null and not pending kill"));
 
-		if (Binds.IsHostTarget())
-		{
-			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
-			Binds.ExistingClassForTarget("UObject").Method("FName GetName() const", METHODPR_TRIVIAL(FName, UObject, GetFName, () const));
-			Binds.ExistingClassForTarget("UObject").Method("UObject GetOuter() const", METHOD_TRIVIAL(UObject, GetOuter));
-			Binds.ExistingClassForTarget("UObject").Method("UClass GetClass() const", METHOD_TRIVIAL(UObject, GetClass));
-			Binds.ExistingClassForTarget("UObject").Method("bool IsA(const UClass Class) const", &FAngelscriptUObjectBinds::IsA);
-			Binds.ExistingClassForTarget("UObject").Method("bool IsTransient() const", &FAngelscriptUObjectBinds::IsTransient);
-			Binds.ExistingClassForTarget("UObject").Method("void SetTransactional(bool bTransactional)", &FAngelscriptUObjectBinds::SetTransactional);
-			Binds.ExistingClassForTarget("UObject").Method("void AddToRoot()", METHOD_TRIVIAL(UObject, AddToRoot));
-			Binds.ExistingClassForTarget("UObject").Method("void RemoveFromRoot()", METHOD_TRIVIAL(UObject, RemoveFromRoot));
-			Binds.ExistingClassForTarget("UObject").Method("UPackage GetOutermost() const", METHOD_TRIVIAL(UObject, GetOutermost));
-			Binds.ExistingClassForTarget("UObject").Method("FString GetPathName(const UObject StopOuter = nullptr) const",
-				METHODPR_TRIVIAL(FString, UObject, GetPathName, (const UObject*) const));
-			return;
-		}
 		auto UObject_ = Binds.ExistingClassForTarget("UObject");
 		UObject_.Method("void AddToRoot()", METHOD_TRIVIAL(UObject, AddToRoot));
 		UObject_.Method("void RemoveFromRoot()", METHOD_TRIVIAL(UObject, RemoveFromRoot));
@@ -356,7 +340,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UClass_Base(
 		auto UClass_ = Binds.ExistingClassForTarget("UClass");
 		UClass_.Method("bool IsChildOf(UClass Other) const", METHODPR_TRIVIAL(bool, UClass, IsChildOf, (const UStruct*) const))
 			.Documentation(TEXT("Returns true if this class either is the same class, or is a child class of the other class."));
-		if (Binds.IsHostTarget()) return;
 		UClass_.Method("UObject GetDefaultObject() const", &FAngelscriptUObjectBinds::GetDefaultObject);
 		UClass_.Method("FString GetSourceFilePath() const", &FAngelscriptUObjectBinds::GetClassSourceFilePath);
 		UClass_.Method("FString GetScriptModuleName() const", &FAngelscriptUObjectBinds::GetScriptModuleName);
