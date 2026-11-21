@@ -2,6 +2,7 @@
 #include "Binds/Bind_NativeReferenceDeclarations.h"
 #include "Core/AngelscriptEngine.h"
 #include "Binds/Bind_TSubclassOf.h"
+#include "Binds/Bind_UObject.h"
 #include "as_definitions.h"
 #include "as_objecttype.h"
 #include "as_namespace.h"
@@ -26,6 +27,12 @@ namespace NativeSubclassBinding
 			static_cast<asCObjectType*>(Call->GetAuxiliary()), static_cast<UClass*>(Call->GetArgObject(0)));
 	}
 	void Get(asIScriptGeneric* Call) { Call->SetReturnObject(Self(Call).Get()); }
+	void GetDefaultObject(asIScriptGeneric* Call) { Call->SetReturnObject(Self(Call).GetDefaultObject()); }
+	void AddReversedString(asIScriptGeneric* Call)
+	{
+		auto* Result = new (Call->GetAddressOfReturnLocation()) FString(*static_cast<const FString*>(Call->GetArgAddress(0)));
+		FAngelscriptUObjectBinds::AppendToString(Self(Call).Get(), *Result);
+	}
 	void HashValue(asIScriptGeneric* Call) { Call->SetReturnDWord(GetTypeHash(Self(Call).Get())); }
 	void IsValid(asIScriptGeneric* Call) { Call->SetReturnByte(Self(Call).Get() ? 1 : 0); }
 	void IsChildOf(asIScriptGeneric* Call) { Call->SetReturnByte(FAngelscriptSubclassOfHelpers::IsChildOf(&Self(Call), static_cast<UClass*>(Call->GetArgObject(0))) ? 1 : 0); }
@@ -95,18 +102,20 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 	if (!ClassType) return false;
 	asCDataType Class = asCDataType::CreateType(ClassType, false); Class.MakeHandle(true);
 	asCDataType Value = asCDataType::CreateType(&Instance, false);
+	asCDataType DefaultObject = asCDataType::CreateType(Subtype, false); DefaultObject.MakeHandle(true);
 	asCDataType Reference = Value; Reference.MakeReference(true);
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = Reference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Input; Input.Name = "Class"; Input.Type = Class;
 	asSDefinitionParameter OtherClass = Input; OtherClass.Name = "Other";
 	using EKind = AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind;
 	const asCDataType Void = Definitions.Primitive(ttVoid);
-	return BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, {}, false, &Construct, asBEHAVE_CONSTRUCT)
+	const bool bBound = BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, {}, false, &Construct, asBEHAVE_CONSTRUCT)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyConstruct, asBEHAVE_CONSTRUCT)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "~TSubclassOf", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opAssign", EKind::Method, Reference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Input, 1), false, &FromClass, asBEHAVE_CONSTRUCT, true)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "Get", EKind::Method, Class, {}, true, &Get)
+		&& BindSubclassFunction(Definitions, Instance, &Instance, "GetDefaultObject", EKind::Method, DefaultObject, {}, true, &GetDefaultObject)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opImplCast", EKind::Method, Class, {}, true, &Get)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opImplConv", EKind::Method, Class, {}, true, &Get)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "GetHash", EKind::Method, Definitions.Primitive(ttUInt), {}, true, &HashValue)
@@ -114,5 +123,13 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "IsChildOf", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&OtherClass, 1), true, &IsChildOf)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opEquals", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Other, 1), true, &EqualsValue)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opEquals", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&OtherClass, 1), true, &EqualsClass);
+	if (!bBound) return false;
+	auto* StringInfo = Instance.GetTemplateDefinition()->GetDefinitions()->FindType("FString");
+	if (!StringInfo) return true;
+	asCDataType String = asCDataType::CreateType(StringInfo, false);
+	asSDefinitionParameter Prefix; Prefix.Name = "Prefix"; Prefix.Type = String;
+	Prefix.Type.MakeReference(true); Prefix.Type.MakeReadOnly(true); Prefix.Flags = asTM_INREF;
+	return BindSubclassFunction(Definitions, Instance, &Instance, "opAdd_r", EKind::Method, String, MakeArrayView(&Prefix, 1), true, &AddReversedString);
+
 }
 }

@@ -1,4 +1,5 @@
 #include "Bind_FString.h"
+#include "Bind_UObject.h"
 
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
@@ -1458,6 +1459,17 @@ static void BindFStringConversion(FAngelscriptBinds& Binds)
 		BindPrimitiveStringConversion<double>(Binds, TEXT("float64"));
 		BindPrimitiveStringConversion<bool>(Binds, TEXT("bool"));
 
+		constexpr const ANSICHAR* ObjectConcat = "FString opAdd(const UObject Value) const";
+		if (Binds.CanResolveHostFunctionSignature(ObjectConcat))
+		{
+			auto String = Binds.ExistingClassForTarget("FString");
+			String.Method(ObjectConcat, [](const FString& Text, const UObject* Value)
+			{
+				FString Result = Text;
+				FAngelscriptUObjectBinds::AppendToString(const_cast<UObject*>(Value), Result);
+				return Result;
+			});
+		}
 		constexpr const ANSICHAR* VectorConcat = "FString opAdd(const FVector& Value) const";
 		if (Binds.CanResolveHostFunctionSignature(VectorConcat))
 		{

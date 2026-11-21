@@ -115,9 +115,13 @@ namespace asConversionSema
 			&& TargetGeneric->GetArguments().Num() == 1 && SourceGeneric->GetArguments().Num() == 1)
 		{
 			const auto* SourceTemplate = dyn_cast<asCNominalType>(SourceGeneric->GetTemplateType());
-			if (SourceTemplate && SourceTemplate->GetDeclarationIdentity() == Nominal->GetDeclarationIdentity()
-				&& IsReferenceUpcast(SourceGeneric->GetArguments()[0], TargetGeneric->GetArguments()[0]))
-				Request.bAllowUserConversions = true;
+			if (SourceTemplate && SourceTemplate->GetDeclarationIdentity() == Nominal->GetDeclarationIdentity())
+			{
+				asCQualType Constraint = SourceGeneric->GetArguments()[0];
+				if (asCType* Known = ResolveClassValueType(Value))
+					asCQualType::TryCreateRaw(Known, static_cast<uint8>(Constraint.GetQualifiers()), Constraint);
+				if (IsReferenceUpcast(Constraint, TargetGeneric->GetArguments()[0])) Request.bAllowUserConversions = true;
+			}
 		}
 		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
 		{

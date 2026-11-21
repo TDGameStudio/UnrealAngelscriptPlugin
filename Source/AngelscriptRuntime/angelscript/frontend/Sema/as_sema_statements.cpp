@@ -366,6 +366,54 @@ namespace
 		return bValid;
 	}
 
+	bool asCSema::TryActOnNativeArrayForeach(const asSParsedForeachVariable& Value,
+		const asSParsedForeachVariable& Key, asCExpr* RangeExpression,
+		asCSourceRange HeaderRange, asSNativeForeachLowering& Out)
+	{
+		const auto* Generic = RangeExpression ? dyn_cast<asCGenericType>(RangeExpression->GetExpressionType()) : nullptr;
+		const auto* Template = Generic ? dyn_cast<asCNominalType>(Generic->GetTemplateType()) : nullptr;
+		asSNominalTypeDescriptor NativeType;
+		if (!Template || Generic->GetArguments().Num() != 1
+			|| Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Template->GetDeclarationIdentity(), NativeType) != asETypeIdentityStatus::Succeeded
+			|| !NativeType.NamespacePath.IsEmpty() || NativeType.Name != TEXT("TArray")) return false;
+		// Reuse the owning native iterator, including its mutation and const rules.
+		// Existing typed declaration/for nodes retain the normal codec and cleanup path.
+		Out.Outer = ActOnCompound({}, HeaderRange);
+		const FString Stem = FString::Printf(TEXT("__as_native_foreach_%u_%d"), HeaderRange.Begin.ByteOffset, BodyScopes.Num());
+		auto AutoType = [&]() { asSTypeSyntax Type; Type.NameParts.Add(TEXT("auto")); Type.ComponentRanges.Add(HeaderRange); Type.Range = HeaderRange; return Type; };
+		auto Ref = [&](asCDeclStmt* Statement)
+		{
+			auto* Expression = Context.Create<asCDeclRefExpr>(Statement->GetDeclaration(), HeaderRange);
+			Expression->SetExpressionQualType(Statement->GetDeclaration()->GetResolvedQualType(), asEValueCategory::LValue);
+			return Expression;
+		};
+		asCExpr* Receiver = RangeExpression;
+		if (RangeExpression->GetValueCategory() != asEValueCategory::LValue)
+		{
+			auto Type = AutoType(); Type.bConst = RangeExpression->GetExpressionQualType().IsConst();
+			auto* Range = ActOnLocalVariable(MoveTemp(Type), Stem + TEXT("_range"), RangeExpression, HeaderRange);
+			Out.Outer->AddStatement(Range); Receiver = Ref(Range);
+		}
+		asCExpr* IteratorValue = ActOnMemberCall(Receiver, TEXT("Iterator"), {}, HeaderRange, HeaderRange);
+		if (!IteratorValue || IteratorValue->IsInvalid()) { Out.Outer->MarkInvalid(); return true; }
+		auto* Iterator = ActOnLocalVariable(AutoType(), Stem + TEXT("_iterator"), IteratorValue, HeaderRange);
+		Out.Outer->AddStatement(Iterator);
+		asCExpr* Condition = ActOnMember(Ref(Iterator), TEXT("CanProceed"), HeaderRange, HeaderRange);
+		TArray<asCExpr*> Increments;
+		if (Key.IsValid())
+		{
+			auto* Counter = ActOnLocalVariable(TEXT("int"), Stem + TEXT("_index"), ActOnIntegerLiteral(0, HeaderRange), HeaderRange);
+			Out.Outer->AddStatement(Counter);
+			Out.IterationStatements.Add(ActOnLocalVariable(Key.Type, Key.Name, Ref(Counter), HeaderRange));
+			asCExpr* Increment = ActOnUnary(asEUnaryOperator::PostIncrement, Ref(Counter), HeaderRange, HeaderRange);
+			FinishExpressionStatement(Increment); Increments.Add(Increment);
+		}
+		asCExpr* Element = ActOnMemberCall(Ref(Iterator), TEXT("Proceed"), {}, HeaderRange, HeaderRange);
+		Out.IterationStatements.Add(ActOnLocalVariable(Value.Type, Value.Name, Element, HeaderRange));
+		Out.Loop = ActOnForStart({}, Condition, MoveTemp(Increments), HeaderRange);
+		return true;
+	}
+
 	asCForeachStmt* asCSema::ActOnForeachStart(
 		asSParsedForeachVariable Value,
 		asSParsedForeachVariable Key,

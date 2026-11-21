@@ -43,6 +43,13 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		bool IsValid() const { return Type.IsValid() && !Name.IsEmpty() && Range.IsOrdered(); }
 	};
 
+	struct asSNativeForeachLowering
+	{
+		asCCompoundStmt* Outer = nullptr;
+		asCForStmt* Loop = nullptr;
+		TArray<asCStmt*> IterationStatements;
+	};
+
 	class ANGELSCRIPTRUNTIME_API asCSema
 	{
 	public:
@@ -123,6 +130,9 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 			asCSourceRange ColonRange);
 		asCFallthroughStmt* ActOnFallthrough(asCSourceRange Range);
 		bool FinishSwitch(asCSwitchStmt& Switch);
+		bool TryActOnNativeArrayForeach(const asSParsedForeachVariable& Value,
+			const asSParsedForeachVariable& Key, asCExpr* RangeExpression,
+			asCSourceRange HeaderRange, asSNativeForeachLowering& Out);
 		asCForeachStmt* ActOnForeachStart(asSParsedForeachVariable Value,
 			asSParsedForeachVariable Key, asCExpr* RangeExpression,
 			asCSourceRange HeaderRange, asCSourceRange ColonRange);
@@ -190,6 +200,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		void AttachTypoSuggestions(asSDiagnosticGroup& Group, const asCSourceRange& Range, const FString& Written);
 		asCExpr* ConvertTo(asCExpr* Value, asCType* Type);
 		asCExpr* ConvertTo(asCExpr* Value, asCQualType Type);
+		asCType* ResolveClassValueType(asCExpr* Value) const;
 		asCRecordDecl* ResolveRecord(const asCType* Type) const;
 		struct asSMemberAccess { bool Read = false; bool Write = false; bool Edit = false; };
 		asSMemberAccess GetMemberAccess(const asCDecl* Member) const;

@@ -102,12 +102,13 @@ bool DescribeNativeSubclassInstance(asCASTContext& Context, const asCDefinitions
     asCQualType HashType;
     asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::UInt32), asETypeQualifiers::None, HashType);
     if (!D.Template || !Class.IsValid()) return false;
-    return D.Add(D.Descriptor.Name, K::Constructor, D.Void)
+    const bool bBound = D.Add(D.Descriptor.Name, K::Constructor, D.Void)
         && D.Add(D.Descriptor.Name, K::Constructor, D.Void, {Qualify(D.Self, ConstRef)}, {TEXT("Other")}, {M::In})
         && D.Add(D.Descriptor.Name, K::Constructor, D.Void, {Class}, {TEXT("Class")}, {M::Value}, false, true)
         && D.Add(TEXT("~TSubclassOf"), K::Destructor, D.Void)
         && D.Add(TEXT("opAssign"), K::Method, Qualify(D.Self, Ref), {Qualify(D.Self, ConstRef)}, {TEXT("Other")}, {M::In})
         && D.Add(TEXT("Get"), K::Method, Class, {}, {}, {}, true)
+        && D.Add(TEXT("GetDefaultObject"), K::Method, D.Object, {}, {}, {}, true)
         && D.Add(TEXT("opImplCast"), K::Method, Class, {}, {}, {}, true)
         && D.Add(TEXT("opImplConv"), K::Method, Class, {}, {}, {}, true)
         && D.Add(TEXT("GetHash"), K::Method, HashType, {}, {}, {}, true)
@@ -115,6 +116,10 @@ bool DescribeNativeSubclassInstance(asCASTContext& Context, const asCDefinitions
         && D.Add(TEXT("IsChildOf"), K::Method, D.Bool, {Class}, {TEXT("Other")}, {M::Value}, true)
         && D.Add(TEXT("opEquals"), K::Method, D.Bool, {Qualify(D.Self, ConstRef)}, {TEXT("Other")}, {M::In}, true)
         && D.Add(TEXT("opEquals"), K::Method, D.Bool, {Class}, {TEXT("Other")}, {M::Value}, true);
+    if (!bBound) return false;
+    const auto String = D.HostType("FString", false);
+    return !String.IsValid() || D.Add(TEXT("opAdd_r"), K::Method, String, {Qualify(String, ConstRef)}, {TEXT("Prefix")}, {M::In}, true);
+
 }
 
 bool DescribeNativeWeakReferenceInstance(asCASTContext& Context, const asCDefinitions& Host,

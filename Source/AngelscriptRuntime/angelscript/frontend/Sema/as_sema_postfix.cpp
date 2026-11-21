@@ -8,6 +8,7 @@
 #include "as_datatype.h"
 #include "as_typeinfo.h"
 #include "as_property.h"
+#include "as_namespace.h"
 #include "Containers/Set.h"
 
 BEGIN_AS_NAMESPACE
@@ -424,6 +425,62 @@ namespace asPostfixSema
 		return Best;
 	}
 
+	asCType* asCSema::ResolveClassValueType(asCExpr* ClassValue) const
+	{
+		asCType* ResultClass = nullptr;
+		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+		TSet<const asCExpr*> Seen;
+		while (ClassValue && !Seen.Contains(ClassValue))
+		{
+			Seen.Add(ClassValue);
+			if (const auto* Paren = dyn_cast<asCParenExpr>(ClassValue)) { ClassValue = Paren->GetSubExpr(); continue; }
+			if (const auto* Cast = dyn_cast<asCImplicitCastExpr>(ClassValue)) { ClassValue = Cast->GetOperand(); continue; }
+			// Only compiler-inserted constructors erase their source class constraint.
+			if (const auto* Construct = dyn_cast<asCConstructExpr>(ClassValue); Construct
+				&& Construct->GetTypeSyntax().NameParts.IsEmpty() && Construct->GetArguments().Num() == 1)
+			{ ClassValue = Construct->GetArguments()[0]; continue; }
+			// Native immutable class cells have a stable class identity independent
+			// of the shared UObject wrapper used for their physical storage.
+			if (const auto* Ref = dyn_cast<asCDeclRefExpr>(ClassValue); Ref && Ref->GetExternalGlobal() && BodyTypeLookup)
+			{
+				const auto* Global = Ref->GetExternalGlobal();
+				FString Name(UTF8_TO_TCHAR(Global->name.AddressOf()));
+				const auto* Info = Global->type.GetTypeInfo();
+				if (Global->IsNativeDeclaration() && Global->type.IsReadOnly() && Global->GetDefinitions()->IsFrozen()
+					&& Info && FCStringAnsi::Strcmp(Info->GetName(), "TSubclassOf") == 0 && Name.RemoveFromStart(TEXT("__StaticType_")))
+				{
+					const FString Namespace = Global->nameSpace ? UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf()) : TEXT("");
+					ResultClass = BodyTypeLookup(Namespace.IsEmpty() ? Name : Namespace + TEXT("::") + Name);
+				}
+			}
+			if (!ResultClass)
+			if (const auto* Generic = dyn_cast<asCGenericType>(ClassValue->GetExpressionType()))
+			{
+				const auto* Template = dyn_cast<asCNominalType>(Generic->GetTemplateType());
+				asSNominalTypeDescriptor TemplateDescriptor;
+				if (Template && Registry.ResolveNominalType(Template->GetDeclarationIdentity(), TemplateDescriptor) == asETypeIdentityStatus::Succeeded
+					&& TemplateDescriptor.NamespacePath.IsEmpty() && TemplateDescriptor.Name == TEXT("TSubclassOf") && Generic->GetArguments().Num() == 1)
+					ResultClass = Generic->GetArguments()[0].GetType();
+			}
+			if (!ResultClass)
+				if (const auto* Call = dyn_cast<asCCallExpr>(ClassValue); Call && Call->GetArguments().IsEmpty())
+				{
+					if (const auto* Member = dyn_cast<asCMemberExpr>(Call->GetCallee()); Member && Member->GetExternalFunction()
+						&& Member->GetExternalFunction()->funcType == asFUNC_SYSTEM
+						&& (Member->GetExternalFunction()->name == "opImplConv" || Member->GetExternalFunction()->name == "opImplCast"))
+					{ ClassValue = Member->GetBase(); continue; }
+					const auto* Ref = dyn_cast<asCDeclRefExpr>(Call->GetCallee());
+					const auto* Getter = Ref ? Ref->GetExternalFunction() : nullptr;
+					if (Getter && Getter->funcType == asFUNC_SYSTEM && Getter->name == "StaticClass" && Getter->GetParamCount() == 0
+						&& Getter->returnType.GetTypeInfo() && FCStringAnsi::Strcmp(Getter->returnType.GetTypeInfo()->GetName(), "UClass") == 0
+						&& *Getter->GetNamespace() && BodyTypeLookup)
+						ResultClass = BodyTypeLookup(UTF8_TO_TCHAR(Getter->GetNamespace()));
+				}
+			break;
+		}
+		return ResultClass;
+	}
+
 	asCExpr* asCSema::ActOnExternalCall(const asSExternalCallable& Callable, TArray<asCExpr*> Converted,
 		TArray<int32> Ordinals, asCSourceRange Range, asCExpr* Receiver, asCSourceRange MemberRange)
 	{
@@ -479,42 +536,8 @@ namespace asPostfixSema
 		{
 			const int32 Index = Callable.Function->determinesOutputTypeArgumentIndex;
 			asCExpr* ClassValue = Converted.IsValidIndex(Index) ? Converted[Index] : nullptr;
-			asCType* ResultClass = nullptr;
+			asCType* ResultClass = ResolveClassValueType(ClassValue);
 			auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
-			TSet<const asCExpr*> Seen;
-			while (ClassValue && !Seen.Contains(ClassValue))
-			{
-				Seen.Add(ClassValue);
-				if (const auto* Paren = dyn_cast<asCParenExpr>(ClassValue)) { ClassValue = Paren->GetSubExpr(); continue; }
-				if (const auto* Cast = dyn_cast<asCImplicitCastExpr>(ClassValue)) { ClassValue = Cast->GetOperand(); continue; }
-				// Only compiler-inserted constructors erase their source class constraint.
-				if (const auto* Construct = dyn_cast<asCConstructExpr>(ClassValue); Construct
-					&& Construct->GetTypeSyntax().NameParts.IsEmpty() && Construct->GetArguments().Num() == 1)
-				{ ClassValue = Construct->GetArguments()[0]; continue; }
-				if (const auto* Generic = dyn_cast<asCGenericType>(ClassValue->GetExpressionType()))
-				{
-					const auto* Template = dyn_cast<asCNominalType>(Generic->GetTemplateType());
-					asSNominalTypeDescriptor TemplateDescriptor;
-					if (Template && Registry.ResolveNominalType(Template->GetDeclarationIdentity(), TemplateDescriptor) == asETypeIdentityStatus::Succeeded
-						&& TemplateDescriptor.NamespacePath.IsEmpty() && TemplateDescriptor.Name == TEXT("TSubclassOf") && Generic->GetArguments().Num() == 1)
-						ResultClass = Generic->GetArguments()[0].GetType();
-				}
-				if (!ResultClass)
-					if (const auto* Call = dyn_cast<asCCallExpr>(ClassValue); Call && Call->GetArguments().IsEmpty())
-					{
-						if (const auto* Member = dyn_cast<asCMemberExpr>(Call->GetCallee()); Member && Member->GetExternalFunction()
-							&& Member->GetExternalFunction()->funcType == asFUNC_SYSTEM
-							&& (Member->GetExternalFunction()->name == "opImplConv" || Member->GetExternalFunction()->name == "opImplCast"))
-						{ ClassValue = Member->GetBase(); continue; }
-						const auto* Ref = dyn_cast<asCDeclRefExpr>(Call->GetCallee());
-						const auto* Getter = Ref ? Ref->GetExternalFunction() : nullptr;
-						if (Getter && Getter->funcType == asFUNC_SYSTEM && Getter->name == "StaticClass" && Getter->GetParamCount() == 0
-							&& Getter->returnType.GetTypeInfo() && FCStringAnsi::Strcmp(Getter->returnType.GetTypeInfo()->GetName(), "UClass") == 0
-							&& *Getter->GetNamespace() && BodyTypeLookup)
-							ResultClass = BodyTypeLookup(UTF8_TO_TCHAR(Getter->GetNamespace()));
-					}
-				break;
-			}
 			if (ResultClass)
 			{
 				const auto* Nominal = dyn_cast<asCNominalType>(ResultClass);

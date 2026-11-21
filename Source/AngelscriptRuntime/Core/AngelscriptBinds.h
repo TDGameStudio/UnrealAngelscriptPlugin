@@ -522,6 +522,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		void* UserData = nullptr);
 
 	FAngelscriptBoundProperty BindGlobalVariableForTarget(FBindString Signature, const void* Address);
+	FAngelscriptBoundProperty BindOwnedHostGlobalVariable(FBindString Signature, const void* Address,
+		TSharedPtr<void, ESPMode::ThreadSafe> Storage);
 
 	/*
 	* Class-specific binding.

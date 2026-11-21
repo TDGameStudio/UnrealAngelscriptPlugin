@@ -3215,6 +3215,18 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 	return FAngelscriptBoundProperty(&Manager, PropertyId, false);
 }
 
+FAngelscriptBoundProperty FAngelscriptBinds::BindOwnedHostGlobalVariable(FBindString Signature, const void* Address,
+	TSharedPtr<void, ESPMode::ThreadSafe> Storage)
+{
+	if (!HostDefinitions || !Address || !Storage.IsValid()
+		|| HostDefinitions->RetainNativeResource(MoveTemp(Storage)) != asEDefinitionResult::Succeeded)
+	{
+		RecordRegistrationFailure(TEXT("owned host global storage"), Signature, asINVALID_ARG);
+		return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
+	}
+	return BindGlobalVariableForTarget(Signature, Address);
+}
+
 FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionForTarget(FBindString Signature, asSFuncPtr Function, ASAutoCaller::FunctionCaller Caller, void* UserData)
 {
 	if (IsRecording()) return RecordCallable(Signature, Function, Caller, asCALL_CDECL, UserData, asBEHAVE_MAX, nullptr, true);

@@ -307,6 +307,21 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 
 		Sema.PushBodyScope();
 		ON_SCOPE_EXIT { Sema.PopBodyScope(); };
+		asSNativeForeachLowering Native;
+		if (Sema.TryActOnNativeArrayForeach(Value, Key, RangeExpression, HeaderRange, Native))
+		{
+			if (Native.Loop) Sema.PushControlTarget(Native.Loop);
+			asCStmt* Body = ParseScopedBodyStatement();
+			if (Native.Loop) Sema.PopControlTarget();
+			if (!Body || !Native.Loop) return RecoverBody(Begin, TEXT("invalid-native-foreach"));
+			const auto FullRange = Span(Begin, Cursor - 1);
+			Native.IterationStatements.Add(Body);
+			if (!Native.Loop->SetBody(Sema.ActOnCompound(MoveTemp(Native.IterationStatements), FullRange)))
+				return RecoverBody(Begin, TEXT("missing-native-foreach-body"));
+			Native.Loop->SetSourceRange(FullRange);
+			Native.Outer->AddStatement(Native.Loop); Native.Outer->SetSourceRange(FullRange);
+			return Native.Outer;
+		}
 		asCForeachStmt* Foreach = Sema.ActOnForeachStart(MoveTemp(Value), MoveTemp(Key),
 			RangeExpression, HeaderRange, ColonRange);
 		Sema.PushControlTarget(Foreach);

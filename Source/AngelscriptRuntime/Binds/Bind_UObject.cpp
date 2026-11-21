@@ -251,8 +251,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
         if (!Binds.IsHostTarget()) return;
         for (const TObjectPtr<UClass>& Class : CaptureHostObjectClasses(Binds))
         {
-            FAngelscriptBinds::FNamespace Namespace(Binds, FAngelscriptType::GetBoundClassName(Class.Get()));
-            Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(BoundNativeStaticClass), Class.Get());
+            const FString TypeName = FAngelscriptType::GetBoundClassName(Class.Get());
+            {
+                FAngelscriptBinds::FNamespace Namespace(Binds, TypeName);
+                Binds.BindGlobalFunctionForTarget("UClass StaticClass()", FUNC_TRIVIAL(BoundNativeStaticClass), Class.Get());
+            }
+            // The frozen graph owns each class-value cell for every retained SDK lease.
+            auto Cell = MakeShared<TSubclassOf<UObject>, ESPMode::ThreadSafe>(Class.Get());
+            Binds.BindOwnedHostGlobalVariable(
+                FString::Printf(TEXT("const TSubclassOf<UObject> __StaticType_%s"), *TypeName), &Cell.Get(), Cell);
         }
     });
 
@@ -457,6 +464,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 		if (Binds.IsHostTarget())
 		{
 			Binds.BindGlobalFunctionForTarget("UPackage GetTransientPackage()", FUNC_TRIVIAL(GetTransientPackage));
+			Binds.BindGlobalFunctionForTarget("UClass FindClass(const FString& Name)", &FAngelscriptUObjectBinds::FindClassByScriptName);
+			Binds.BindGlobalFunctionForTarget("void GetAllClasses(TArray<UClass>& OutClasses)", &FAngelscriptUObjectBinds::GetAllClasses);
 			Binds.BindGlobalFunctionForTarget(
 				"UObject NewObject(UObject Outer, const TSubclassOf<UObject>& Class, FName Name = NAME_None, bool bTransient = false)",
 				&FAngelscriptUObjectBinds::CreateObject).DeterminesOutputType(1);
