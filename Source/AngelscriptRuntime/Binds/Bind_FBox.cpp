@@ -119,7 +119,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox(
 			true)
 			.NoDiscard();
 		FBox_.Constructor("void f(const FBox3f& Box)", &FAngelscriptFBoxBinds::ConstructFromBox3f, "FBox", true).NoDiscard();
-		if (Binds.IsHostTarget()) return;
 
 		FBox_.Property("FVector Min", &FBox::Min);
 		FBox_.Property("FVector Max", &FBox::Max);

@@ -280,7 +280,6 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			{
 				int32 Source = 0;
 				if (!asEmitExpr(Frame, Initializer, Source) || !asEmitNativeValueCopy(Frame, Type, Local, Source, true)) return false;
-				Frame.ConstructionSites.Add(Local, Frame.Builder->GetInstructionCount() - 1);
 			}
 			else if (!asEmitCallDefaultConstructor(Frame, Type, Local)) return false;
 			if (!asEmitNoteLiveObject(Frame, Local, Type)) return false;

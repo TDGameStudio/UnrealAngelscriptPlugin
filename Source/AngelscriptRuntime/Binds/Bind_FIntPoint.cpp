@@ -95,7 +95,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntPoint(
 			"FIntPoint",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
 
 		FIntPoint_.Property("int32 X", &FIntPoint::X);
 		FIntPoint_.Property("int32 Y", &FIntPoint::Y);

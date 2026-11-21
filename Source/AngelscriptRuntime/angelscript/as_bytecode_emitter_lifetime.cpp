@@ -250,7 +250,10 @@ bool asEmitNativeValueCopy(asSByteCodeEmitFrame& Frame, asCObjectType* Type, int
 	asUINT Slot = 0;
 	if (Frame.Builder->AddFunctionRequirement(*Operation, Slot) != asEByteCodeImageStatus::Succeeded) return false;
 	asSByteCodeOperand Function; Function.Kind = asEByteCodeOperandKind::FunctionSlot; Function.Slot = Slot;
-	return Frame.Builder->Emit(Operation->funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL, MakeArrayView(&Function, 1)) == asEByteCodeImageStatus::Succeeded;
+	const asUINT CopyInstruction = Frame.Builder->GetInstructionCount();
+	if (Frame.Builder->Emit(Operation->funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL, MakeArrayView(&Function, 1)) != asEByteCodeImageStatus::Succeeded) return false;
+	if (bConstruct) Frame.ConstructionSites.Add(Destination, CopyInstruction);
+	return true;
 }
 
 bool asEmitFinishConstructor(asSByteCodeEmitFrame& Frame)
@@ -294,10 +297,12 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
         if (Constructor)
 		{
 			if (!asEmitConstructorCall(Frame, *Constructor, Construct->GetArguments(), DestLocal)) return false;
+			Frame.ConstructionSites.Add(DestLocal, Frame.Builder->GetInstructionCount() - 1);
 		}
 		else if (Construct->GetArguments().IsEmpty())
 		{
 			if (!asEmitCallDefaultConstructor(Frame, Type, DestLocal)) return false;
+			Frame.ConstructionSites.Add(DestLocal, Frame.Builder->GetInstructionCount() - 1);
 		}
 		else
 		{
@@ -305,7 +310,6 @@ bool asEmitConstructInto(asSByteCodeEmitFrame& Frame, asCConstructExpr* Construc
 			int32 Source = 0;
 			if (!asEmitExpr(Frame, Construct->GetArguments()[0], Source) || !asEmitNativeValueCopy(Frame, Type, DestLocal, Source, true)) return false;
 		}
-		Frame.ConstructionSites.Add(DestLocal, Frame.Builder->GetInstructionCount() - 1);
 		return true;
 	}
 	asUINT TypeSlot = 0;

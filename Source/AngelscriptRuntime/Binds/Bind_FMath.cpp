@@ -796,6 +796,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 			? "Math": "FMath"
 		);
 		Binds.BindGlobalFunctionForTarget("float64 Abs(float64 Value) no_discard", FUNC_TRIVIAL(FMath::Abs<double>));
+		Binds.BindGlobalFunctionForTarget("bool IsNearlyEqual(float64 A, float64 B, float64 ErrorTolerance = SMALL_NUMBER) no_discard",
+			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (double, double, double)));
+		Binds.BindGlobalFunctionForTarget("bool IsNearlyEqual(float32 A, float32 B, float32 ErrorTolerance = SMALL_NUMBER) no_discard",
+			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (float, float, float)));
 		if (Binds.IsHostTarget())
 		{
 			AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
@@ -843,10 +847,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 				"@param  InPhase  Optional phase amount, between 0.0 and 1.0 (to synchronize pulses)\n"
 				"@return  Pulsating value (0.0-1.0)"));
 
-		Binds.BindGlobalFunctionForTarget("bool IsNearlyEqual(float64 A, float64 B, float64 ErrorTolerance = SMALL_NUMBER) no_discard",
-			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (double, double, double)));
-		Binds.BindGlobalFunctionForTarget("bool IsNearlyEqual(float32 A, float32 B, float32 ErrorTolerance = SMALL_NUMBER) no_discard",
-			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (float, float, float)));
+
 
 		Binds.BindGlobalFunctionForTarget("bool IsNearlyZero(float64 Value, float64 ErrorTolerance = SMALL_NUMBER) no_discard",
 			FUNCPR_TRIVIAL(bool, FMath::IsNearlyZero, (double, double)));

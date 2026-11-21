@@ -890,7 +890,6 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 					// Both paths construct the same result slot. Only their temporary
 					// values are destroyed before the lifetime states merge.
 					if (!asEmitNativeValueCopy(Frame, ResultType, OutLocal, Value, true)) return false;
-					Frame.ConstructionSites.Add(OutLocal, Frame.Builder->GetInstructionCount() - 1);
 					if (!asEmitNoteLiveObject(Frame, OutLocal, ResultType)) return false;
 					Frame.LiveObjects.Pop();
 				}

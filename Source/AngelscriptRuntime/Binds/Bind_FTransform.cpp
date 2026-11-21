@@ -270,16 +270,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 		FTransform_.Method("FVector InverseTransformVector(const FVector& V) const", METHOD_TRIVIAL(FTransform, InverseTransformVector));
 		FTransform_.Method("FVector TransformVector(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformVector));
 
-		if (Binds.IsHostTarget())
-		{
-			FTransform_.Method("FVector GetLocation() const", METHOD_TRIVIAL(FTransform, GetLocation));
-			FTransform_.Method("FQuat GetRotation() const", METHOD_TRIVIAL(FTransform, GetRotation));
-			FTransform_.Method("FVector GetScale3D() const", METHOD_TRIVIAL(FTransform, GetScale3D));
-			FTransform_.Method("void SetLocation(const FVector& Origin)", METHOD_TRIVIAL(FTransform, SetLocation));
-			FTransform_.Method("void SetRotation(const FQuat& NewRotation)", METHOD_TRIVIAL(FTransform, SetRotation));
-			FTransform_.Method("void SetScale3D(const FVector& NewScale3D)", METHOD_TRIVIAL(FTransform, SetScale3D));
-			return;
-		}
 
 	FTransform_.Method("FTransform& opAssign(const FTransform& Other)", METHODPR_TRIVIAL(FTransform&, FTransform, operator=, (const FTransform&)));
 
