@@ -26,9 +26,29 @@ namespace AngelscriptBoundValueTest
 	template<typename T> struct TBoundValueType<TArray<T>> { using Property = FArrayProperty; };
 	template<> struct TBoundValueType<FVector2D> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector2D"); };
 	template<> struct TBoundValueType<double> { using Property = FDoubleProperty; static constexpr auto Name = TEXT("float64"); };
+	template<> struct TBoundValueType<FBox> { using Property = FStructProperty; static constexpr auto Name = TEXT("FBox"); };
+	template<> struct TBoundValueType<FPlane> { using Property = FStructProperty; static constexpr auto Name = TEXT("FPlane"); };
+	template<> struct TBoundValueType<FVector4> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector4"); };
+	template<> struct TBoundValueType<FIntPoint> { using Property = FStructProperty; static constexpr auto Name = TEXT("FIntPoint"); };
+	template<> struct TBoundValueType<FIntVector> { using Property = FStructProperty; static constexpr auto Name = TEXT("FIntVector"); };
 
-	inline FString FormatType(asIScriptEngine& Engine, int32 Id)
+	template<typename T> struct TBoundCppTypeName
 	{
+		static FString Get() { return TBoundValueType<std::remove_cv_t<T>>::Name; }
+	};
+	template<typename T> struct TBoundCppTypeName<TArray<T>>
+	{
+		static FString Get() { return TEXT("TArray<") + TBoundCppTypeName<std::remove_cv_t<T>>::Get() + TEXT(">"); }
+	};
+	template<typename K, typename V> struct TBoundCppTypeName<TMap<K, V>>
+	{
+		static FString Get() { return TEXT("TMap<") + TBoundCppTypeName<std::remove_cv_t<K>>::Get() + TEXT(",")
+			+ TBoundCppTypeName<std::remove_cv_t<V>>::Get() + TEXT(">"); }
+	};
+
+	inline FString FormatType(asIScriptEngine& Engine, int32 Id, int32 Depth = 0)
+	{
+		if (Depth > 16) return FString();
 		if (Id == asTYPEID_VOID) return TEXT("void");
 		if (Id == asTYPEID_BOOL) return TEXT("bool");
 		if (Id == asTYPEID_INT32) return TEXT("int");
@@ -36,7 +56,23 @@ namespace AngelscriptBoundValueTest
 		if (Id == asTYPEID_FLOAT) return TEXT("float32");
 		if (Id == asTYPEID_DOUBLE) return TEXT("float64");
 		const auto* Type = Engine.GetTypeInfoById(Id);
-		return Type && !(Id & asTYPEID_OBJHANDLE) ? FString(UTF8_TO_TCHAR(Type->GetName())) : FString();
+		if (!Type || (Id & asTYPEID_OBJHANDLE)) return FString();
+		FString Name(UTF8_TO_TCHAR(Type->GetName()));
+		if (*Type->GetNamespace()) Name = FString(UTF8_TO_TCHAR(Type->GetNamespace())) + TEXT("::") + Name;
+		if (Type->GetSubTypeCount() && !Name.Contains(TEXT("<")))
+		{
+			Name += TEXT("<");
+			for (asUINT Index = 0; Index < Type->GetSubTypeCount(); ++Index)
+			{
+				if (Index) Name += TEXT(",");
+				const FString Argument = FormatType(Engine, Type->GetSubTypeId(Index), Depth + 1);
+				if (Argument.IsEmpty()) return FString();
+				Name += Argument;
+			}
+			Name += TEXT(">");
+		}
+		Name.ReplaceInline(TEXT(" "), TEXT(""));
+		return Name;
 	}
 
 	inline bool BorrowsAuthoredValue(const asIScriptFunction& Function, asUINT Index)
@@ -50,11 +86,32 @@ namespace AngelscriptBoundValueTest
 		const FString Signature(Declaration);
 		int32 Open = INDEX_NONE;
 		FString ReturnType, Name;
-		if (!Signature.FindChar(TEXT('('), Open) || !Signature.EndsWith(TEXT(")")) ||
-			!Signature.Left(Open).Split(TEXT(" "), &ReturnType, &Name)) return nullptr;
+		if (!Signature.FindChar(TEXT('('), Open) || !Signature.EndsWith(TEXT(")"))) return nullptr;
+		const FString Prefix = Signature.Left(Open).TrimStartAndEnd();
+		int32 Separator = INDEX_NONE;
+		if (!Prefix.FindLastChar(TEXT(' '), Separator)) return nullptr;
+		ReturnType = Prefix.Left(Separator).TrimStartAndEnd();
+		ReturnType.ReplaceInline(TEXT(" "), TEXT(""));
+		Name = Prefix.Mid(Separator + 1);
 
 		TArray<FString> Params;
-		Signature.Mid(Open + 1, Signature.Len() - Open - 2).ParseIntoArray(Params, TEXT(","), true);
+		const FString Parameters = Signature.Mid(Open + 1, Signature.Len() - Open - 2);
+		int32 Depth = 0, Begin = 0;
+		for (int32 Index = 0; Index < Parameters.Len(); ++Index)
+		{
+			if (Parameters[Index] == TEXT('<')) ++Depth;
+			else if (Parameters[Index] == TEXT('>')) { if (--Depth < 0) return nullptr; }
+			else if (Parameters[Index] == TEXT(',') && Depth == 0)
+			{
+				const FString Parameter = Parameters.Mid(Begin, Index - Begin).TrimStartAndEnd();
+				if (Parameter.IsEmpty()) return nullptr;
+				Params.Add(Parameter); Begin = Index + 1;
+			}
+		}
+		if (Depth != 0) return nullptr;
+		const FString Last = Parameters.Mid(Begin).TrimStartAndEnd();
+		if (!Last.IsEmpty()) Params.Add(Last);
+		else if (!Params.IsEmpty()) return nullptr;
 		asIScriptEngine& Engine = *Module.GetEngine();
 		const TCHAR* FloatType = Engine.GetEngineProperty(asEP_FLOAT_IS_FLOAT64) ? TEXT("float64") : TEXT("float32");
 		for (FString& Param : Params)
@@ -151,6 +208,17 @@ namespace AngelscriptBoundValueTest
 			bArgumentsValid = Test.TestEqual(TEXT("Store original scalar argument"), Context->SetArgDouble(NextArg++, Value), int32(asSUCCESS));
 			return *this;
 		}
+		FBoundValueVmInvoker& AddArg(int32 Value)
+		{
+			if (!IsValid()) return *this;
+			int32 TypeId = 0; asDWORD Flags = 0;
+			bArgumentsValid = Test.TestTrue(TEXT("Original scalar argument is int32 by value"),
+				Function->GetParam(NextArg, &TypeId, &Flags) >= 0 && TypeId == asTYPEID_INT32 && !(Flags & asTM_INOUTREF));
+			if (!bArgumentsValid) return *this;
+			FAngelscriptEngineScope Scope(*Owner);
+			bArgumentsValid = Test.TestEqual(TEXT("Store original int32 argument"), Context->SetArgDWord(NextArg++, static_cast<asDWORD>(Value)), int32(asSUCCESS));
+			return *this;
+		}
 
 		bool Execute()
 		{
@@ -193,12 +261,14 @@ namespace AngelscriptBoundValueTest
 			const bool bBorrowedValue = BorrowsAuthoredValue(*Function, NextArg);
 			const bool bSourceReference = bStorageReference && !bBorrowedValue;
 			bArgumentsValid = Test.TestTrue(TEXT("Match the original SDK argument type and reference mode"),
-				bParameterExists && FormatType(SDK, TypeId) == TBoundValueType<T>::Name &&
+				bParameterExists && FormatType(SDK, TypeId) == TBoundCppTypeName<std::remove_cv_t<T>>::Get() &&
 				bSourceReference == bByReference &&
+				(!std::is_const_v<T> || !bSourceReference || (Flags & asTM_CONST)) &&
 				(!bBorrowedValue || ((Flags & asTM_INOUTREF) == asTM_INREF && (Flags & asTM_CONST))));
 			if (!bArgumentsValid) return;
 			FAngelscriptEngineScope Scope(*Owner);
-			const int32 Status = bStorageReference ? Context->SetArgAddress(NextArg, &Value) : Context->SetArgObject(NextArg, &Value);
+			void* Address = const_cast<std::remove_const_t<T>*>(&Value);
+			const int32 Status = bStorageReference ? Context->SetArgAddress(NextArg, Address) : Context->SetArgObject(NextArg, Address);
 			bArgumentsValid = Test.TestEqual(TEXT("Store original SDK argument"), Status, int32(asSUCCESS));
 			++NextArg;
 		}

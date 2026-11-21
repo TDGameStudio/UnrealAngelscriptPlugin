@@ -11,14 +11,6 @@
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 using namespace AngelscriptPreprocessorTestUtils;
-namespace AngelscriptBoundValueTest
-{
-    template<> struct TBoundValueType<FBox> { using Property = FStructProperty; static constexpr auto Name = TEXT("FBox"); };
-    template<> struct TBoundValueType<FPlane> { using Property = FStructProperty; static constexpr auto Name = TEXT("FPlane"); };
-    template<> struct TBoundValueType<FVector4> { using Property = FStructProperty; static constexpr auto Name = TEXT("FVector4"); };
-    template<> struct TBoundValueType<FIntPoint> { using Property = FStructProperty; static constexpr auto Name = TEXT("FIntPoint"); };
-    template<> struct TBoundValueType<FIntVector> { using Property = FStructProperty; static constexpr auto Name = TEXT("FIntVector"); };
-}
 TEST_CLASS_WITH_FLAGS(GeometricValueCoverage, "Angelscript.UnitTest.Runtime",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
