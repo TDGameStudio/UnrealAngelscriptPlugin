@@ -26,6 +26,11 @@ namespace NativeSubclassBinding
 		FAngelscriptSubclassOfHelpers::ImplicitConstruct(static_cast<FValue*>(Call->GetObject()),
 			static_cast<asCObjectType*>(Call->GetAuxiliary()), static_cast<UClass*>(Call->GetArgObject(0)));
 	}
+	void AssignClass(asIScriptGeneric* Call)
+	{
+		FAngelscriptSubclassOfHelpers::SetClass(&Self(Call),
+			static_cast<asCObjectType*>(Call->GetAuxiliary()), static_cast<UClass*>(Call->GetArgObject(0)));
+	}
 	void Get(asIScriptGeneric* Call) { Call->SetReturnObject(Self(Call).Get()); }
 	void GetDefaultObject(asIScriptGeneric* Call) { Call->SetReturnObject(Self(Call).GetDefaultObject()); }
 	void AddReversedString(asIScriptGeneric* Call)
@@ -113,6 +118,7 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Other, 1), false, &CopyConstruct, asBEHAVE_CONSTRUCT)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "~TSubclassOf", EKind::Destructor, Void, {}, false, &Destruct, asBEHAVE_DESTRUCT)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opAssign", EKind::Method, Reference, MakeArrayView(&Other, 1), false, &Assign)
+		&& BindSubclassFunction(Definitions, Instance, &Instance, "opAssign", EKind::Method, Void, MakeArrayView(&Input, 1), false, &AssignClass)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Input, 1), false, &FromClass, asBEHAVE_CONSTRUCT, true)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "Get", EKind::Method, Class, {}, true, &Get)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "GetDefaultObject", EKind::Method, DefaultObject, {}, true, &GetDefaultObject)

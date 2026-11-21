@@ -1040,6 +1040,9 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		const TCHAR* Overload = nullptr;
 		switch (Operator)
 		{
+		case asEBinaryOperator::Assign:
+			if (!Left->GetExpressionQualType().IsHandle()) Overload = TEXT("opAssign");
+			break;
 		case asEBinaryOperator::Add: Overload = TEXT("opAdd"); break;
 		case asEBinaryOperator::Subtract: Overload = TEXT("opSub"); break;
 		case asEBinaryOperator::Multiply: Overload = TEXT("opMul"); break;

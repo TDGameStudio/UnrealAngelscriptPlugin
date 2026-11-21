@@ -107,6 +107,7 @@ bool DescribeNativeSubclassInstance(asCASTContext& Context, const asCDefinitions
         && D.Add(D.Descriptor.Name, K::Constructor, D.Void, {Class}, {TEXT("Class")}, {M::Value}, false, true)
         && D.Add(TEXT("~TSubclassOf"), K::Destructor, D.Void)
         && D.Add(TEXT("opAssign"), K::Method, Qualify(D.Self, Ref), {Qualify(D.Self, ConstRef)}, {TEXT("Other")}, {M::In})
+        && D.Add(TEXT("opAssign"), K::Method, D.Void, {Class}, {TEXT("Class")}, {M::Value})
         && D.Add(TEXT("Get"), K::Method, Class, {}, {}, {}, true)
         && D.Add(TEXT("GetDefaultObject"), K::Method, D.Object, {}, {}, {}, true)
         && D.Add(TEXT("opImplCast"), K::Method, Class, {}, {}, {}, true)

@@ -70,6 +70,7 @@ namespace NativeReferenceValues
     void SoftAssign(asIScriptGeneric* Call){FAngelscriptTSoftObjectPtrBinds::AssignOther(&Soft(Call),*static_cast<FSoftObjectPtr*>(Call->GetArgAddress(0)));Call->SetReturnAddress(&Soft(Call));}
     void SoftAssignPath(asIScriptGeneric* Call){FAngelscriptTSoftObjectPtrBinds::AssignPath(&Soft(Call),*static_cast<FSoftObjectPath*>(Call->GetArgAddress(0)));Call->SetReturnAddress(&Soft(Call));}
     void SoftAssignObject(asIScriptGeneric* Call){FAngelscriptTSoftObjectPtrBinds::AssignObject(&Soft(Call),static_cast<UObject*>(Call->GetArgObject(0)));Call->SetReturnAddress(&Soft(Call));}
+    void SoftAssignClass(asIScriptGeneric* Call){FAngelscriptTSoftObjectPtrBinds::AssignClass(&Soft(Call),static_cast<UClass*>(Call->GetArgObject(0)));Call->SetReturnAddress(&Soft(Call));}
     void SoftEquals(asIScriptGeneric* Call){Call->SetReturnByte(FAngelscriptTSoftObjectPtrBinds::EqualsOther(&Soft(Call),*static_cast<FSoftObjectPtr*>(Call->GetArgAddress(0)))?1:0);}
     void SoftEqualsObject(asIScriptGeneric* Call){Call->SetReturnByte(FAngelscriptTSoftObjectPtrBinds::EqualsObject(&Soft(Call),static_cast<UObject*>(Call->GetArgObject(0)))?1:0);}
     void SoftString(asIScriptGeneric* Call){new(Call->GetAddressOfReturnLocation()) FString(FAngelscriptTSoftObjectPtrBinds::ToString(&Soft(Call)));}
@@ -133,7 +134,7 @@ bool BindNativeSoftReferenceInstance(asCDefinitions& Definitions,asCObjectType& 
         &&Bind("~SoftReference",K::Destructor,Void,{},false,&SoftDestroy,asBEHAVE_DESTRUCT)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Other,1),false,&SoftAssign)
         &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Path,1),false,&SoftAssignPath)
-        &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Object,1),false,&SoftAssignObject)
+        &&Bind("opAssign",K::Method,Reference,MakeArrayView(&Object,1),false,bClass?&SoftAssignClass:&SoftAssignObject)
         &&Bind("opEquals",K::Method,Bool,MakeArrayView(&Other,1),true,&SoftEquals)
         &&Bind("opEquals",K::Method,Bool,MakeArrayView(&Object,1),true,&SoftEqualsObject)
         &&Bind("ToString",K::Method,asCDataType::CreateType(StringType,false),{},true,&SoftString)
