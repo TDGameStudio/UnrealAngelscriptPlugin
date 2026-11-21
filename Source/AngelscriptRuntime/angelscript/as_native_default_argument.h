@@ -2,6 +2,8 @@
 #pragma once
 
 #include "as_definitions.h"
+#include "frontend/AST/as_type_context.h"
+#include "frontend/Basic/as_string_literal_text.h"
 #include "as_namespace.h"
 #include "as_property.h"
 #include "as_scriptfunction.h"
@@ -12,12 +14,13 @@
 
 BEGIN_AS_NAMESPACE
 
-enum class asENativeDefaultKind : asBYTE { Scalar, NullHandle, Global };
+enum class asENativeDefaultKind : asBYTE { Scalar, NullHandle, Global, StringLiteral };
 struct asSNativeDefaultArgument
 {
 	asENativeDefaultKind Kind = asENativeDefaultKind::Scalar;
 	uint64 Bits = 0;
 	asCGlobalProperty* Global = nullptr;
+	FString Text;
 };
 
 // Only side-effect-free literals and typed, immutable native globals are admitted.
@@ -76,6 +79,26 @@ inline bool asResolveNativeDefaultArgument(const asCScriptFunction& Function, in
 			if (bUnsigned && !Spelling.StartsWith(TEXT("-")) && LexTryParseString(Unsigned, *Spelling)
 				&& (Width == 64 || Unsigned < (uint64(1) << Width)))
 			{ Out.Bits = Unsigned; return true; }
+		}
+	}
+	if (asCTypeInfo* String = Type.GetTypeInfo(); String && !Type.IsObjectHandle()
+		&& String->GetTypeInfoKind() == asETypeInfoKind::HostProcess && (String->flags & asOBJ_VALUE)
+		&& (!Function.parameterTypes[Index].IsReference() || Function.parameterTypes[Index].IsReadOnly()))
+	{
+		const auto Context = Owner->GetIdentityContext();
+		const FString Namespace = String->nameSpace ? UTF8_TO_TCHAR(String->nameSpace->name.AddressOf()) : TEXT("");
+		const FString Qualified = Namespace.IsEmpty() ? UTF8_TO_TCHAR(String->GetName())
+			: Namespace + TEXT("::") + UTF8_TO_TCHAR(String->GetName());
+		FString LiteralTypeName = Context ? Context->GetOptions().StringLiteralTypeName : FString();
+		LiteralTypeName.RemoveFromStart(TEXT("::"));
+		const bool bTriple = Spelling.Len() >= 6 && Spelling[0] == Spelling[1] && Spelling[1] == Spelling[2];
+		const bool bCharacter = Context && Context->GetOptions().UseCharacterLiterals && !bTriple && Spelling[0] == TEXT('\'');
+		if (Qualified == LiteralTypeName && !bCharacter
+			&& (Spelling[0] == TEXT('"') || Spelling[0] == TEXT('\'')))
+		{
+			if (asDecodeStringLiteralText(Spelling, Out.Text)) return false;
+			Out.Kind = asENativeDefaultKind::StringLiteral;
+			return true;
 		}
 	}
 	const FString Scope = Function.nameSpace ? UTF8_TO_TCHAR(Function.nameSpace->name.AddressOf()) : TEXT("");

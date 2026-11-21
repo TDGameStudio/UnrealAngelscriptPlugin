@@ -1,5 +1,6 @@
 #include "frontend/Sema/as_sema.h"
 #include "as_native_default_argument.h"
+#include "frontend/Basic/as_string_literal_text.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type_context.h"
 #include "frontend/Parser/as_type_syntax.h"
@@ -1242,68 +1243,12 @@ namespace asPostfixSema
 	asCExpr* asCSema::ActOnStringLiteral(FString Spelling, asCSourceRange Range)
 	{
 		const bool bTriple = Spelling.Len() >= 6 && Spelling[0] == Spelling[1] && Spelling[1] == Spelling[2];
-		const int32 Delimiter = bTriple ? 3 : 1;
-		if (Spelling.Len() < Delimiter * 2) return ActOnRecoveryExpression(Range, TEXT("unterminated-string-literal"));
 		const auto& Options = Context.GetTypeContext()->GetOptions();
-		const bool bCharacter = Options.UseCharacterLiterals && !bTriple && Spelling[0] == TEXT('\'');
+		const bool bCharacter = Options.UseCharacterLiterals && !bTriple && !Spelling.IsEmpty() && Spelling[0] == TEXT('\'');
 		FString Value;
 		TOptional<uint32> FirstCharacter;
-		auto AppendCodeUnit = [&](TCHAR Code)
-		{
-			// FString drops NUL on append, so retain the first decoded unit separately.
-			if (bCharacter && !FirstCharacter.IsSet()) FirstCharacter = static_cast<uint32>(Code);
-			Value.AppendChar(Code);
-		};
-		auto AppendCodePoint = [&](uint32 Code)
-		{
-			if (Code > 0x10FFFF || (Code >= 0xD800 && Code <= 0xDFFF)) return false;
-			if (bCharacter && !FirstCharacter.IsSet()) FirstCharacter = Code;
-			if (Code <= 0xFFFF) Value.AppendChar(static_cast<TCHAR>(Code));
-			else
-			{
-				Code -= 0x10000;
-				Value.AppendChar(static_cast<TCHAR>(0xD800 + (Code >> 10)));
-				Value.AppendChar(static_cast<TCHAR>(0xDC00 + (Code & 0x3FF)));
-			}
-			return true;
-		};
-		for (int32 Index = Delimiter; Index < Spelling.Len() - Delimiter; ++Index)
-		{
-			TCHAR Character = Spelling[Index];
-			if (bTriple || Character != TEXT('\\')) { AppendCodeUnit(Character); continue; }
-			if (++Index >= Spelling.Len() - Delimiter) return ActOnRecoveryExpression(Range, TEXT("incomplete-string-escape"));
-			Character = Spelling[Index];
-			switch (Character)
-			{
-			case TEXT('n'): AppendCodeUnit(TEXT('\n')); break;
-			case TEXT('r'): AppendCodeUnit(TEXT('\r')); break;
-			case TEXT('t'): AppendCodeUnit(TEXT('\t')); break;
-			case TEXT('0'): AppendCodeUnit(TCHAR(0)); break;
-			case TEXT('b'): AppendCodeUnit(TEXT('\b')); break;
-			case TEXT('f'): AppendCodeUnit(TEXT('\f')); break;
-			case TEXT('v'): AppendCodeUnit(TEXT('\v')); break;
-			case TEXT('a'): AppendCodeUnit(TCHAR(7)); break;
-			case TEXT('\\'): case TEXT('"'): case TEXT('\''): AppendCodeUnit(Character); break;
-			case TEXT('x'): case TEXT('u'): case TEXT('U'):
-			{
-				const int32 Digits = Character == TEXT('x') ? 2 : Character == TEXT('u') ? 4 : 8;
-				uint32 Code = 0;
-				for (int32 DigitIndex = 0; DigitIndex < Digits; ++DigitIndex)
-				{
-					if (++Index >= Spelling.Len() - Delimiter) return ActOnRecoveryExpression(Range, TEXT("incomplete-string-escape"));
-					const TCHAR Hex = Spelling[Index];
-					const int32 Digit = Hex >= TEXT('0') && Hex <= TEXT('9') ? Hex - TEXT('0')
-						: Hex >= TEXT('a') && Hex <= TEXT('f') ? Hex - TEXT('a') + 10
-						: Hex >= TEXT('A') && Hex <= TEXT('F') ? Hex - TEXT('A') + 10 : -1;
-					if (Digit < 0) return ActOnRecoveryExpression(Range, TEXT("invalid-string-escape"));
-					Code = (Code << 4) | static_cast<uint32>(Digit);
-				}
-				if (!AppendCodePoint(Code)) return ActOnRecoveryExpression(Range, TEXT("invalid-string-codepoint"));
-				break;
-			}
-			default: return ActOnRecoveryExpression(Range, TEXT("unknown-string-escape"));
-			}
-		}
+		if (const TCHAR* Error = asDecodeStringLiteralText(Spelling, Value, bCharacter ? &FirstCharacter : nullptr))
+			return ActOnRecoveryExpression(Range, Error);
 		if (bCharacter)
 		{
 			if (!FirstCharacter.IsSet()) return ActOnRecoveryExpression(Range, TEXT("invalid-character-literal"));

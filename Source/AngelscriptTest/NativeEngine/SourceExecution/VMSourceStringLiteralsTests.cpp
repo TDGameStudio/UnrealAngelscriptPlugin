@@ -7,6 +7,8 @@
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace
 {
+	FString* GMeasuredDefaultString = nullptr;
+	int32* GMeasuredDefaultCalls = nullptr;
 	struct FSourceStringFactory final : asIStringFactory
 	{
 		int32 Acquires = 0;
@@ -38,13 +40,16 @@ namespace
 	};
 	void MeasureSourceString(asIScriptGeneric* Call)
 	{
-		Call->SetReturnDWord(static_cast<const FString*>(Call->GetArgAddress(0))->Len());
+		const FString& Value = *static_cast<const FString*>(Call->GetArgAddress(0));
+		if (GMeasuredDefaultString) *GMeasuredDefaultString = Value;
+		if (GMeasuredDefaultCalls) ++*GMeasuredDefaultCalls;
+		Call->SetReturnDWord(Value.Len());
 	}
 	struct FSourceStringHost
 	{
 		FDetachedDefinitionFixture Fixture;
 		asCDefinitionGraphLease Graph;
-		bool Initialize()
+		bool Initialize(const char* DefaultSpelling = nullptr)
 		{
 			asSDefinitionOptions Options; Options.Kind = asETypeInfoKind::HostProcess;
 			Fixture.Set = asCDefinitions::Create(Options);
@@ -57,6 +62,7 @@ namespace
 			asSDefinitionParameter Value;
 			Value.Name = "Value"; Value.Type = asCDataType::CreateType(String, true);
 			Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
+			if (DefaultSpelling) Value.DefaultArgument = DefaultSpelling;
 			asCScriptFunction* Measure = Fixture.DefineFunction(TEXT("Measure"), TEXT(""), asFUNC_SYSTEM,
 				Fixture.Set->Primitive(ttInt), MakeArrayView(&Value, 1));
 			if (!Measure || Fixture.Set->BindNativeFunction(*Measure, asFUNCTION(MeasureSourceString), asCALL_GENERIC) != asEDefinitionResult::Succeeded
@@ -66,9 +72,10 @@ namespace
 		}
 	};
 	bool CompileStringImage(FSourceStringHost& Host, asCScriptEngine& Engine, bool bRoundTrip,
-		TUniquePtr<asCByteCodeImage>& Image, asCScriptFunction*& Function, FString& Error)
+		TUniquePtr<asCByteCodeImage>& Image, asCScriptFunction*& Function, FString& Error,
+		const FString& Source = TEXT("int Run() { return Measure(\"head\\u5C3E\\u5DF4\") + Measure(\"head\\u5C3E\\u5DF4\"); }"))
 	{
-		FSourceExecutionInput Input(TEXT("int Run() { return Measure(\"head\\u5C3E\\u5DF4\") + Measure(\"head\\u5C3E\\u5DF4\"); }"), Host.Fixture.Context, Host.Graph.Get());
+		FSourceExecutionInput Input(Source, Host.Fixture.Context, Host.Graph.Get());
 		asCBuilder Builder(Input.Sources, Input.Options);
 		if (!Builder.RunThrough()) { Error = DescribeBuilderFailure(Builder); return false; }
 		Function = FindSourceFunction(Builder, "Run");
@@ -96,6 +103,62 @@ namespace
 TEST_CLASS_WITH_FLAGS(VMSourceStringLiterals, "Angelscript.UnitTest.NativeEngine.SourceExecution",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 {
+	void VerifyNativeStringDefault(const char* Spelling, const FString& Expected, bool bRoundTrip)
+	{
+		FSourceStringHost Host; ASSERT_THAT(IsTrue(Host.Initialize(Spelling)));
+		FSourceStringFactory Factory;
+		FNativeEngineOwner Engine;
+		TUniquePtr<asCByteCodeImage> Image; asCScriptFunction* Function = nullptr; FString Error;
+		const bool bCompiled = CompileStringImage(Host, *Engine.Ptr, bRoundTrip, Image, Function, Error,
+			TEXT("int Run() { return Measure() + Measure(); }"));
+		ASSERT_THAT(IsTrue(bCompiled, *Error));
+		if (!bCompiled) return;
+		ASSERT_THAT(AreEqual(0, Engine.Ptr->RegisterStringFactory("FString", &Factory)));
+		asCExecutableSnapshot* Snapshot = nullptr;
+		ASSERT_THAT(AreEqual(asEByteCodeLinkStatus::Succeeded, asLinkByteCodeImage(*Engine.Ptr, *Image, Snapshot)));
+		asIScriptContext* Context = Engine.Ptr->CreateContext();
+		ON_SCOPE_EXIT { if (Context) Context->Release(); if (Snapshot) Snapshot->Release(); };
+		FString Captured(TEXT("not invoked")); int32 Calls = 0;
+		TGuardValue<FString*> Capture(GMeasuredDefaultString, &Captured);
+		TGuardValue<int32*> Count(GMeasuredDefaultCalls, &Calls);
+		ASSERT_THAT(AreEqual(1, Factory.Acquires));
+		ASSERT_THAT(AreEqual(0, Context->Prepare(Function)));
+		ASSERT_THAT(AreEqual(asEXECUTION_FINISHED, Context->Execute()));
+		ASSERT_THAT(AreEqual(Expected.Len() * 2, static_cast<int32>(Context->GetReturnDWord())));
+		ASSERT_THAT(AreEqual(2, Calls));
+		ASSERT_THAT(AreEqual(Expected, Captured));
+		Snapshot->Release(); Snapshot = nullptr;
+		Engine.Reset();
+		ASSERT_THAT(AreEqual(0, Factory.Releases));
+		Context->Release(); Context = nullptr;
+		ASSERT_THAT(AreEqual(1, Factory.Releases));
+	}
+	TEST_METHOD(NativeDefaultsEmptyLiteralUsesTypedFactoryAndRetainsContextLease)
+	{
+		VerifyNativeStringDefault("\"\"", FString(), false);
+	}
+	TEST_METHOD(NativeDefaultsEscapedUnicodeSurvivesSerialization)
+	{
+		FString Expected(TEXT("head\n\"\\\u5C3E\u5DF4"));
+		Expected.AppendChar(TCHAR(0xD83D)); Expected.AppendChar(TCHAR(0xDE42));
+		VerifyNativeStringDefault("\"head\\n\\\"\\\\\\u5C3E\\u5DF4\\U0001F642\"", Expected, true);
+	}
+	TEST_METHOD(NativeDefaultsRawLiteralLeavesEscapesUntouched)
+	{
+		VerifyNativeStringDefault("\"\"\"line\\nraw\"\"\"", TEXT("line\\nraw"), true);
+	}
+	TEST_METHOD(NativeDefaultsRejectExpressionsAndMalformedLiterals)
+	{
+		for (const char* Spelling : {"\"x\" + SideEffect()", "\"x\" + \"y\"", "\"\\q\"", "\"\\uD800\"",
+			"\"\\U00110000\"", "\"unterminated", "FString()"})
+		{
+			FSourceStringHost Host; ASSERT_THAT(IsTrue(Host.Initialize(Spelling)));
+			FSourceExecutionInput Input(TEXT("int Run() { return Measure(); }"), Host.Fixture.Context, Host.Graph.Get());
+			asCBuilder Builder(Input.Sources, Input.Options);
+			ASSERT_THAT(IsFalse(Builder.RunThrough()));
+			ASSERT_THAT(IsTrue(DescribeBuilderFailure(Builder).Contains(TEXT("unsupported-default"))));
+		}
+	}
 	TEST_METHOD(UnicodeRoundTripDeduplicatesAndRetainsConstantsUntilContextRelease)
 	{
 		FSourceStringHost Host; ASSERT_THAT(IsTrue(Host.Initialize()));

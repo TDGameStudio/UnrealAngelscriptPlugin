@@ -412,6 +412,18 @@ namespace
 		return Frame.Builder->Emit(Opcode, MakeArrayView(&Operand, 1)) == asEByteCodeImageStatus::Succeeded;
 	}
 
+	bool EmitStringLiteral(asSByteCodeEmitFrame& Frame, asCObjectType& Type, const FString& Value, int32& OutLocal)
+	{
+		asUINT Slot = 0;
+		if (Frame.Builder->AddStringLiteral(Type, Value, Slot) != asEByteCodeImageStatus::Succeeded) return false;
+		asSByteCodeOperand String; String.Kind = asEByteCodeOperandKind::GlobalSlot; String.Slot = Slot;
+		if (Frame.Builder->Emit(asBC_PGA, MakeArrayView(&String, 1)) != asEByteCodeImageStatus::Succeeded
+			|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
+		OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
+		Frame.PointerValueLocals.Add(OutLocal);
+		return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+	}
+
 	bool EmitGlobalAddress(asSByteCodeEmitFrame& Frame, const asCGlobalProperty& Global)
 	{
 		asUINT Slot = 0;
@@ -1041,6 +1053,11 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 				return EmitLocalOperand(Frame, asBC_ClrVPtr, OutLocal);
 			}
 			if (Value.Kind == asENativeDefaultKind::Global) return EmitGlobalRead(Frame, *Value.Global, OutLocal);
+			if (Value.Kind == asENativeDefaultKind::StringLiteral)
+			{
+				asCObjectType* String = CastToObjectType(Type.GetTypeInfo());
+				return String && EmitStringLiteral(Frame, *String, Value.Text, OutLocal);
+			}
 			const int32 Width = Type.GetSizeOnStackDWords();
 			if (Width != 1 && Width != 2) return false;
 			OutLocal = static_cast<int32>(Frame.AllocLocal(Width));
@@ -1059,16 +1076,9 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 	if (auto* Literal = dyn_cast<asCStringLiteral>(Expr))
 	{
 		asCObjectType* Type = asEmitFindObjectType(Frame, Literal->GetExpressionType());
-		if (!Type) return false;
-		asUINT Slot = 0;
-		if (Frame.Builder->AddStringLiteral(*Type, Literal->GetValue(), Slot) != asEByteCodeImageStatus::Succeeded) return false;
-		asSByteCodeOperand String; String.Kind = asEByteCodeOperandKind::GlobalSlot; String.Slot = Slot;
-		if (Frame.Builder->Emit(asBC_PGA, MakeArrayView(&String, 1)) != asEByteCodeImageStatus::Succeeded
-			|| Frame.Builder->Emit(asBC_PopRPtr, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
-		OutLocal = static_cast<int32>(Frame.AllocLocal(AS_PTR_SIZE));
-		Frame.PointerValueLocals.Add(OutLocal);
-		return EmitLocalOperand(Frame, asBC_CpyRtoV8, OutLocal);
+		return Type && EmitStringLiteral(Frame, *Type, Literal->GetValue(), OutLocal);
 	}
+
 	if (auto* Literal = dyn_cast<asCIntegerLiteral>(Expr))
 	{
 		const asEPrimitiveType Primitive = PrimitiveOf(Literal);

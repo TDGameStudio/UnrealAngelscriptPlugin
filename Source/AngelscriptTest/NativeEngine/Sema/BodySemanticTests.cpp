@@ -917,6 +917,26 @@ namespace BodySemanticTests
 			}
 		}
 
+		TEST_METHOD(CharacterLiteralDecodingPreservesNullAndSupplementaryCodePoints)
+		{
+			AS_NAMESPACE_QUALIFIER asSTypeContextOptions Options; Options.UseCharacterLiterals = true;
+			auto Context = MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>(Options);
+			const TPair<const TCHAR*, uint64> Cases[] = {
+				{TEXT("'\\0'"), 0}, {TEXT("'\\u5C3E'"), 0x5C3E},
+				{TEXT("'\\U0001F642'"), 0x1F642}, {TEXT("'\\\\'"), 0x5C}
+			};
+			for (const auto& Case : Cases)
+			{
+				FSessionRun Run({{TEXT("Character.as"), FString::Printf(TEXT("uint F() { return %s; }"), Case.Key)}}, {}, Context);
+				ASSERT_THAT(IsTrue(Run.ResolveDeclarations()));
+				ASSERT_THAT(IsTrue(Run.Session->AnalyzeBodies(1)));
+				const auto* Literal = AS_NAMESPACE_QUALIFIER dyn_cast<AS_NAMESPACE_QUALIFIER asCIntegerLiteral>(Returned(Run));
+				ASSERT_THAT(IsNotNull(Literal));
+				if (Literal) ASSERT_THAT(AreEqual(Case.Value, Literal->GetUnsignedValue()));
+				ASSERT_THAT(IsTrue(Run.Session->VerifyAST()));
+			}
+		}
+
 		TEST_METHOD(StringEscapesUseDeclaredProviderAndDecodedValue)
 		{
 			FSessionRun Run({{TEXT("String.as"), TEXT("class FString {} FString F() { return \"line\\n\\u0041\"; }")}});

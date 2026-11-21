@@ -1403,5 +1403,61 @@ public:
 		}
 	}
 
+	TEST_METHOD(NativeStringDefaultValuesAreCopiedAndExplicitArgumentsOverride)
+	{
+		FScopedAngelscriptModule Module(*TestRunner, TEXT("NativeStringValueDefaults"), TEXT(R"AS(
+			int CheckNativeStringValues()
+			{
+				int First = CoverageNativeDefaults::MutableValue();
+				int Second = CoverageNativeDefaults::MutableValue();
+				int Explicit = CoverageNativeDefaults::MutableValue("override");
+				return First + Second + Explicit;
+			}
+		)AS"));
+		ASSERT_THAT(IsTrue(Module.IsValid()));
+		if (!Module.IsValid()) return;
+		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Module.GetModule(), TEXT("int CheckNativeStringValues()"),
+			TEXT("Native by-value defaults must copy immutable literal storage and explicit arguments must override"), 2)));
+	}
+
+	TEST_METHOD(OmittedHelpConstructorsPreserveNativeDefaultValues)
+	{
+		FCoverageConsoleScope ConsoleScope(*TestRunner);
+		const FString IntName = ConsoleScope.MakeName(TEXT("default-help-int"));
+		const FString BoolName = ConsoleScope.MakeName(TEXT("default-help-bool"));
+		const FString FloatName = ConsoleScope.MakeName(TEXT("default-help-float"));
+		const FString StringName = ConsoleScope.MakeName(TEXT("default-help-string"));
+		const FString Source = MakeScriptSource(TEXT(R"AS(
+			int ExerciseOmittedHelp()
+			{
+				FConsoleVariable IntValue("$ARG0$", 11);
+				FConsoleVariable BoolValue("$ARG1$", true);
+				FConsoleVariable FloatValue("$ARG2$", 1.25f);
+				FConsoleVariable StringValue("$ARG3$", "ready");
+				int Score = 0;
+				if (IntValue.GetInt() == 11) Score += 1;
+				if (BoolValue.GetBool()) Score += 2;
+				if (FloatValue.GetFloat() == 1.25f) Score += 4;
+				if (StringValue.GetString() == "ready") Score += 8;
+				return Score;
+			}
+		)AS"), {&IntName, &BoolName, &FloatName, &StringName});
+		FScopedAngelscriptModule Module(*TestRunner, TEXT("CVarOmittedHelp"), Source);
+		ASSERT_THAT(IsTrue(Module.IsValid()));
+		if (!Module.IsValid()) return;
+		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Module.GetModule(), TEXT("int ExerciseOmittedHelp()"),
+			TEXT("Four native overloads should apply the omitted empty FString Help default"), 15)));
+		ASSERT_THAT(IsTrue(ConsoleScope.VerifyInt(IntName, 11, TEXT("Default Help integer constructor"))));
+		ASSERT_THAT(IsTrue(ConsoleScope.VerifyInt(BoolName, 1, TEXT("Default Help bool constructor"))));
+		ASSERT_THAT(IsTrue(ConsoleScope.VerifyFloat(FloatName, 1.25f, TEXT("Default Help float constructor"))));
+		ASSERT_THAT(IsTrue(ConsoleScope.VerifyString(StringName, TEXT("ready"), TEXT("Default Help FString constructor"))));
+		for (const FString* Name : {&IntName, &BoolName, &FloatName, &StringName})
+		{
+			const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(**Name);
+			ASSERT_THAT(IsNotNull(Variable));
+			if (Variable) ASSERT_THAT(AreEqual(FString(), FString(Variable->GetHelp())));
+		}
+	}
+
 };
 #endif
