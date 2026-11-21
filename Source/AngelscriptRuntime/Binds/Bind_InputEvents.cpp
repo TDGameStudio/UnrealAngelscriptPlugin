@@ -298,49 +298,8 @@
 
 
 
-AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents_ToStringContribution(
-	TEXT("InputEvents.FKeyToStringContribution"),
-	EAngelscriptBindPhase::TypeInfrastructure,
-	[](FAngelscriptBinds& Binds)
-	{
-		if (Binds.IsHostTarget()) return;
-		FToStringHelper::Register(Binds, TEXT("FKey"), &FAngelscriptInputEventsBinds::AppendKeyToString);
-	});
-
-AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
-	TEXT("InputEvents.Manual"),
-	EAngelscriptBindPhase::ExplicitBindings,
-	[](FAngelscriptBinds& Binds)
-	{
-		if (Binds.IsHostTarget())
-		{
-			auto FKey_ = Binds.ExistingClassForTarget("FKey");
-			FKey_.Method("FName GetKeyName() const", &FKey::GetFName);
-			auto FKeyEvent_ = Binds.ExistingClassForTarget("FKeyEvent");
-			FKeyEvent_.Method("bool IsRepeat() const", &FKeyEvent::IsRepeat);
-			FKeyEvent_.Method("bool IsShiftDown() const", &FKeyEvent::IsShiftDown);
-			FKeyEvent_.Method("bool IsControlDown() const", &FKeyEvent::IsControlDown);
-			FKeyEvent_.Method("uint32 GetUserIndex() const", &FKeyEvent::GetUserIndex);
-			FKeyEvent_.Method("FKey GetKey() const", &FKeyEvent::GetKey);
-			FKeyEvent_.Method("uint32 GetCharacter() const", &FKeyEvent::GetCharacter);
-			FKeyEvent_.Method("uint32 GetKeyCode() const", &FKeyEvent::GetKeyCode);
-			auto FPointerEvent_ = Binds.ExistingClassForTarget("FPointerEvent");
-			FPointerEvent_.Method("bool IsShiftDown() const", &FPointerEvent::IsShiftDown);
-			FPointerEvent_.Method("bool IsControlDown() const", &FPointerEvent::IsControlDown);
-			FPointerEvent_.Method("uint32 GetUserIndex() const", &FPointerEvent::GetUserIndex);
-			FPointerEvent_.Method("FVector2D GetScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetScreenSpacePosition);
-			FPointerEvent_.Method("FVector2D GetLastScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetLastScreenSpacePosition);
-			FPointerEvent_.Method("FVector2D GetCursorDelta() const", &FAngelscriptInputEventsBinds::GetCursorDelta);
-			FPointerEvent_.Method("FKey GetEffectingButton() const", &FPointerEvent::GetEffectingButton);
-			FPointerEvent_.Method("float32 GetWheelDelta() const", &FPointerEvent::GetWheelDelta);
-			FPointerEvent_.Method("uint32 GetPointerIndex() const", &FPointerEvent::GetPointerIndex);
-			{
-				FAngelscriptBinds::FNamespace Namespace(Binds, "FEventReply");
-				Binds.BindGlobalFunctionForTarget("FEventReply Handled()", &FAngelscriptInputEventsBinds::MakeHandledReply);
-				Binds.BindGlobalFunctionForTarget("FEventReply Unhandled()", &FAngelscriptInputEventsBinds::MakeUnhandledReply);
-			}
-			return;
-		}
+static void BindInputKeyValues(FAngelscriptBinds& Binds)
+{
 		auto FKey_ = Binds.ExistingClassForTarget("FKey");
 		FKey_.Constructor("void f(const FName& KeyName)", &FAngelscriptInputEventsBinds::ConstructKey);
 
@@ -366,159 +325,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
 			"void f(const FKey& Key, bool bShift, bool bCtrl, bool bAlt, bool bCmd)",
 			&FAngelscriptInputEventsBinds::ConstructInputChordWithModifiers);
 
-		auto FKeyEvent_ = Binds.ExistingClassForTarget("FKeyEvent");
-		FKeyEvent_.Method("bool IsRepeat() const", &FKeyEvent::IsRepeat);
-		FKeyEvent_.Method("bool IsShiftDown() const", &FKeyEvent::IsShiftDown);
-		FKeyEvent_.Method("bool IsLeftShiftDown() const", &FKeyEvent::IsLeftShiftDown);
-		FKeyEvent_.Method("bool IsRightShiftDown() const", &FKeyEvent::IsRightShiftDown);
-		FKeyEvent_.Method("bool IsControlDown() const", &FKeyEvent::IsControlDown);
-		FKeyEvent_.Method("bool IsLeftControlDown() const", &FKeyEvent::IsLeftControlDown);
-		FKeyEvent_.Method("bool IsRightControlDown() const", &FKeyEvent::IsRightControlDown);
-		FKeyEvent_.Method("bool IsAltDown() const", &FKeyEvent::IsAltDown);
-		FKeyEvent_.Method("bool IsLeftAltDown() const", &FKeyEvent::IsLeftAltDown);
-		FKeyEvent_.Method("bool IsRightAltDown() const", &FKeyEvent::IsRightAltDown);
-		FKeyEvent_.Method("bool IsCommandDown() const", &FKeyEvent::IsCommandDown);
-		FKeyEvent_.Method("bool IsLeftCommandDown() const", &FKeyEvent::IsLeftCommandDown);
-		FKeyEvent_.Method("bool IsRightCommandDown() const", &FKeyEvent::IsRightCommandDown);
-		FKeyEvent_.Method("bool AreCapsLocked() const", &FKeyEvent::AreCapsLocked);
-		FKeyEvent_.Method("uint32 GetUserIndex() const", &FKeyEvent::GetUserIndex);
-		FKeyEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FKeyEvent::GetPlatformUserId);
-		FKeyEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FKeyEvent::GetInputDeviceId);
+}
 
-		FKeyEvent_.Method("FKey GetKey() const", &FKeyEvent::GetKey);
-		FKeyEvent_.Method("uint32 GetCharacter() const", &FKeyEvent::GetCharacter);
-		FKeyEvent_.Method("uint32 GetKeyCode() const", &FKeyEvent::GetKeyCode);
-
-		auto FPointerEvent_ = Binds.ExistingClassForTarget("FPointerEvent");
-		FPointerEvent_.Method("bool IsRepeat() const", &FPointerEvent::IsRepeat);
-		FPointerEvent_.Method("bool IsShiftDown() const", &FPointerEvent::IsShiftDown);
-		FPointerEvent_.Method("bool IsLeftShiftDown() const", &FPointerEvent::IsLeftShiftDown);
-		FPointerEvent_.Method("bool IsRightShiftDown() const", &FPointerEvent::IsRightShiftDown);
-		FPointerEvent_.Method("bool IsControlDown() const", &FPointerEvent::IsControlDown);
-		FPointerEvent_.Method("bool IsLeftControlDown() const", &FPointerEvent::IsLeftControlDown);
-		FPointerEvent_.Method("bool IsRightControlDown() const", &FPointerEvent::IsRightControlDown);
-		FPointerEvent_.Method("bool IsAltDown() const", &FPointerEvent::IsAltDown);
-		FPointerEvent_.Method("bool IsLeftAltDown() const", &FPointerEvent::IsLeftAltDown);
-		FPointerEvent_.Method("bool IsRightAltDown() const", &FPointerEvent::IsRightAltDown);
-		FPointerEvent_.Method("bool IsCommandDown() const", &FPointerEvent::IsCommandDown);
-		FPointerEvent_.Method("bool IsLeftCommandDown() const", &FPointerEvent::IsLeftCommandDown);
-		FPointerEvent_.Method("bool IsRightCommandDown() const", &FPointerEvent::IsRightCommandDown);
-		FPointerEvent_.Method("bool AreCapsLocked() const", &FPointerEvent::AreCapsLocked);
-		FPointerEvent_.Method("uint32 GetUserIndex() const", &FPointerEvent::GetUserIndex);
-		FPointerEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FPointerEvent::GetPlatformUserId);
-		FPointerEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FPointerEvent::GetInputDeviceId);
-
-		FPointerEvent_.Method("FVector2D GetScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetScreenSpacePosition);
-		FPointerEvent_.Method("FVector2D GetLastScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetLastScreenSpacePosition);
-		FPointerEvent_.Method("FVector2D GetCursorDelta() const", &FAngelscriptInputEventsBinds::GetCursorDelta);
-		FPointerEvent_.Method("FVector2D GetGestureDelta() const", &FAngelscriptInputEventsBinds::GetGestureDelta);
-
-		FPointerEvent_.Method("bool IsMouseButtonDown(FKey MouseButton) const", &FPointerEvent::IsMouseButtonDown);
-		FPointerEvent_.Method("FKey GetEffectingButton() const", &FPointerEvent::GetEffectingButton);
-		FPointerEvent_.Method("float32 GetWheelDelta() const", &FPointerEvent::GetWheelDelta);
-		FPointerEvent_.Method("uint32 GetPointerIndex() const", &FPointerEvent::GetPointerIndex);
-		FPointerEvent_.Method("uint32 GetTouchpadIndex() const", &FAngelscriptInputEventsBinds::GetTouchpadIndex);
-		FPointerEvent_.Method("float32 GetTouchForce() const", &FPointerEvent::GetTouchForce);
-		FPointerEvent_.Method("bool IsTouchEvent() const", &FPointerEvent::IsTouchEvent);
-		FPointerEvent_.Method("bool IsTouchForceChangedEvent() const", &FPointerEvent::IsTouchForceChangedEvent);
-		FPointerEvent_.Method("bool IsTouchFirstMoveEvent() const", &FPointerEvent::IsTouchFirstMoveEvent);
-		FPointerEvent_.Method("bool IsDirectionInvertedFromDevice() const", &FPointerEvent::IsDirectionInvertedFromDevice);
-
-		auto FEventReply_ = Binds.ExistingClassForTarget("FEventReply");
-		FEventReply_.Method("FEventReply& PreventThrottling() accept_temporary_this", &FAngelscriptInputEventsBinds::PreventThrottling);
-
-		FEventReply_.Method("FEventReply& SetUserFocus(UWidget Widget, EFocusCause FocusCause = EFocusCause::SetDirectly, bool bAllUsers = false) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::SetUserFocus);
-
-		FEventReply_.Method("FEventReply& ClearUserFocus(bool bAllUsers = false) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::ClearUserFocus);
-
-		FEventReply_.Method("FEventReply& CaptureMouse(UWidget Widget) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::CaptureMouse);
-
-		FEventReply_.Method("FEventReply& UseHighPrecisionMouseMovement(UWidget Widget) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::UseHighPrecisionMouseMovement);
-
-		FEventReply_.Method("FEventReply& ReleaseMouseCapture() accept_temporary_this",
-			&FAngelscriptInputEventsBinds::ReleaseMouseCapture);
-
-		FEventReply_.Method("FEventReply& LockMouseToWidget(UWidget Widget) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::LockMouseToWidget);
-
-		FEventReply_.Method("FEventReply& ReleaseMouseLock() accept_temporary_this",
-			&FAngelscriptInputEventsBinds::ReleaseMouseLock);
-
-		FEventReply_.Method("FEventReply& SetMousePos(const FIntPoint& NewMousePos) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::SetMousePosition);
-
-		FEventReply_.Method("FEventReply& SetNavigation(EUINavigation NavigationType, ENavigationGenesis Genesis, ENavigationSource Source = ENavigationSource::FocusedWidget) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::SetNavigation);
-
-		FEventReply_.Method("FEventReply& SetNavigation(UWidget NavigationDestination, ENavigationGenesis Genesis, ENavigationSource Source = ENavigationSource::FocusedWidget) accept_temporary_this",
-			&FAngelscriptInputEventsBinds::SetNavigationDestination);
-
-		{
-			FAngelscriptBinds::FNamespace Namespace(Binds, "FEventReply");
-			Binds.BindGlobalFunctionForTarget("FEventReply Handled()", &FAngelscriptInputEventsBinds::MakeHandledReply);
-			Binds.BindGlobalFunctionForTarget("FEventReply Unhandled()", &FAngelscriptInputEventsBinds::MakeUnhandledReply);
-		}
-
-		auto FNavigationEvent_ = Binds.ExistingClassForTarget("FNavigationEvent");
-		FNavigationEvent_.Method("bool IsRepeat() const", &FNavigationEvent::IsRepeat);
-		FNavigationEvent_.Method("bool IsShiftDown() const", &FNavigationEvent::IsShiftDown);
-		FNavigationEvent_.Method("bool IsLeftShiftDown() const", &FNavigationEvent::IsLeftShiftDown);
-		FNavigationEvent_.Method("bool IsRightShiftDown() const", &FNavigationEvent::IsRightShiftDown);
-		FNavigationEvent_.Method("bool IsControlDown() const", &FNavigationEvent::IsControlDown);
-		FNavigationEvent_.Method("bool IsLeftControlDown() const", &FNavigationEvent::IsLeftControlDown);
-		FNavigationEvent_.Method("bool IsRightControlDown() const", &FNavigationEvent::IsRightControlDown);
-		FNavigationEvent_.Method("bool IsAltDown() const", &FNavigationEvent::IsAltDown);
-		FNavigationEvent_.Method("bool IsLeftAltDown() const", &FNavigationEvent::IsLeftAltDown);
-		FNavigationEvent_.Method("bool IsRightAltDown() const", &FNavigationEvent::IsRightAltDown);
-		FNavigationEvent_.Method("bool IsCommandDown() const", &FNavigationEvent::IsCommandDown);
-		FNavigationEvent_.Method("bool IsLeftCommandDown() const", &FNavigationEvent::IsLeftCommandDown);
-		FNavigationEvent_.Method("bool IsRightCommandDown() const", &FNavigationEvent::IsRightCommandDown);
-		FNavigationEvent_.Method("bool AreCapsLocked() const", &FNavigationEvent::AreCapsLocked);
-		FNavigationEvent_.Method("uint32 GetUserIndex() const", &FNavigationEvent::GetUserIndex);
-		FNavigationEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FNavigationEvent::GetPlatformUserId);
-		FNavigationEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FNavigationEvent::GetInputDeviceId);
-
-		FNavigationEvent_.Method("EUINavigation GetNavigationType() const", &FNavigationEvent::GetNavigationType);
-		FNavigationEvent_.Method("ENavigationGenesis GetNavigationGenesis() const", &FNavigationEvent::GetNavigationGenesis);
-
-		auto FAnalogInputEvent_ = Binds.ExistingClassForTarget("FAnalogInputEvent");
-		FAnalogInputEvent_.Method("float32 GetAnalogValue() const", &FAnalogInputEvent::GetAnalogValue);
-		FAnalogInputEvent_.Method("uint32 GetUserIndex() const", &FAnalogInputEvent::GetUserIndex);
-		FAnalogInputEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FAnalogInputEvent::GetPlatformUserId);
-		FAnalogInputEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FAnalogInputEvent::GetInputDeviceId);
-		FAnalogInputEvent_.Method("FKey GetKey() const", &FAnalogInputEvent::GetKey);
-		FAnalogInputEvent_.Method("uint32 GetKeyCode() const", &FAnalogInputEvent::GetKeyCode);
-
-		auto FFocusEvent_ = Binds.ExistingClassForTarget("FFocusEvent");
-		FFocusEvent_.Method("EFocusCause GetCause() const", &FFocusEvent::GetCause);
-		FFocusEvent_.Method("uint32 GetUser() const", &FFocusEvent::GetUser);
-
-		auto FCharacterEvent_ = Binds.ExistingClassForTarget("FCharacterEvent");
-		FCharacterEvent_.Method("bool IsRepeat() const", &FCharacterEvent::IsRepeat);
-		FCharacterEvent_.Method("bool IsShiftDown() const", &FCharacterEvent::IsShiftDown);
-		FCharacterEvent_.Method("bool IsLeftShiftDown() const", &FCharacterEvent::IsLeftShiftDown);
-		FCharacterEvent_.Method("bool IsRightShiftDown() const", &FCharacterEvent::IsRightShiftDown);
-		FCharacterEvent_.Method("bool IsControlDown() const", &FCharacterEvent::IsControlDown);
-		FCharacterEvent_.Method("bool IsLeftControlDown() const", &FCharacterEvent::IsLeftControlDown);
-		FCharacterEvent_.Method("bool IsRightControlDown() const", &FCharacterEvent::IsRightControlDown);
-		FCharacterEvent_.Method("bool IsAltDown() const", &FCharacterEvent::IsAltDown);
-		FCharacterEvent_.Method("bool IsLeftAltDown() const", &FCharacterEvent::IsLeftAltDown);
-		FCharacterEvent_.Method("bool IsRightAltDown() const", &FCharacterEvent::IsRightAltDown);
-		FCharacterEvent_.Method("bool IsCommandDown() const", &FCharacterEvent::IsCommandDown);
-		FCharacterEvent_.Method("bool IsLeftCommandDown() const", &FCharacterEvent::IsLeftCommandDown);
-		FCharacterEvent_.Method("bool IsRightCommandDown() const", &FCharacterEvent::IsRightCommandDown);
-		FCharacterEvent_.Method("bool AreCapsLocked() const", &FCharacterEvent::AreCapsLocked);
-		FCharacterEvent_.Method("uint32 GetUserIndex() const", &FCharacterEvent::GetUserIndex);
-		FCharacterEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FCharacterEvent::GetPlatformUserId);
-		FCharacterEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FCharacterEvent::GetInputDeviceId);
-
-		FCharacterEvent_.Method("uint16 GetCharacter() const", &FCharacterEvent::GetCharacter);
-		FCharacterEvent_.Method("FString GetString() const", &FAngelscriptInputEventsBinds::GetCharacterString);
-
+static void BindCanonicalInputKeys(FAngelscriptBinds& Binds)
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "EKeys");
 
@@ -757,4 +566,204 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
 
 	#undef BIND_EKEYS
 	}
+
+
+AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents_ToStringContribution(
+	TEXT("InputEvents.FKeyToStringContribution"),
+	EAngelscriptBindPhase::TypeInfrastructure,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (Binds.IsHostTarget()) return;
+		FToStringHelper::Register(Binds, TEXT("FKey"), &FAngelscriptInputEventsBinds::AppendKeyToString);
 	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
+	TEXT("InputEvents.Manual"),
+	EAngelscriptBindPhase::ExplicitBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (Binds.IsHostTarget())
+		{
+			BindInputKeyValues(Binds);
+			BindCanonicalInputKeys(Binds);
+			auto FKeyEvent_ = Binds.ExistingClassForTarget("FKeyEvent");
+			FKeyEvent_.Method("bool IsRepeat() const", &FKeyEvent::IsRepeat);
+			FKeyEvent_.Method("bool IsShiftDown() const", &FKeyEvent::IsShiftDown);
+			FKeyEvent_.Method("bool IsControlDown() const", &FKeyEvent::IsControlDown);
+			FKeyEvent_.Method("uint32 GetUserIndex() const", &FKeyEvent::GetUserIndex);
+			FKeyEvent_.Method("FKey GetKey() const", &FKeyEvent::GetKey);
+			FKeyEvent_.Method("uint32 GetCharacter() const", &FKeyEvent::GetCharacter);
+			FKeyEvent_.Method("uint32 GetKeyCode() const", &FKeyEvent::GetKeyCode);
+			auto FPointerEvent_ = Binds.ExistingClassForTarget("FPointerEvent");
+			FPointerEvent_.Method("bool IsShiftDown() const", &FPointerEvent::IsShiftDown);
+			FPointerEvent_.Method("bool IsControlDown() const", &FPointerEvent::IsControlDown);
+			FPointerEvent_.Method("uint32 GetUserIndex() const", &FPointerEvent::GetUserIndex);
+			FPointerEvent_.Method("FVector2D GetScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetScreenSpacePosition);
+			FPointerEvent_.Method("FVector2D GetLastScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetLastScreenSpacePosition);
+			FPointerEvent_.Method("FVector2D GetCursorDelta() const", &FAngelscriptInputEventsBinds::GetCursorDelta);
+			FPointerEvent_.Method("FKey GetEffectingButton() const", &FPointerEvent::GetEffectingButton);
+			FPointerEvent_.Method("float32 GetWheelDelta() const", &FPointerEvent::GetWheelDelta);
+			FPointerEvent_.Method("uint32 GetPointerIndex() const", &FPointerEvent::GetPointerIndex);
+			{
+				FAngelscriptBinds::FNamespace Namespace(Binds, "FEventReply");
+				Binds.BindGlobalFunctionForTarget("FEventReply Handled()", &FAngelscriptInputEventsBinds::MakeHandledReply);
+				Binds.BindGlobalFunctionForTarget("FEventReply Unhandled()", &FAngelscriptInputEventsBinds::MakeUnhandledReply);
+			}
+			return;
+		}
+		BindInputKeyValues(Binds);
+
+		auto FKeyEvent_ = Binds.ExistingClassForTarget("FKeyEvent");
+		FKeyEvent_.Method("bool IsRepeat() const", &FKeyEvent::IsRepeat);
+		FKeyEvent_.Method("bool IsShiftDown() const", &FKeyEvent::IsShiftDown);
+		FKeyEvent_.Method("bool IsLeftShiftDown() const", &FKeyEvent::IsLeftShiftDown);
+		FKeyEvent_.Method("bool IsRightShiftDown() const", &FKeyEvent::IsRightShiftDown);
+		FKeyEvent_.Method("bool IsControlDown() const", &FKeyEvent::IsControlDown);
+		FKeyEvent_.Method("bool IsLeftControlDown() const", &FKeyEvent::IsLeftControlDown);
+		FKeyEvent_.Method("bool IsRightControlDown() const", &FKeyEvent::IsRightControlDown);
+		FKeyEvent_.Method("bool IsAltDown() const", &FKeyEvent::IsAltDown);
+		FKeyEvent_.Method("bool IsLeftAltDown() const", &FKeyEvent::IsLeftAltDown);
+		FKeyEvent_.Method("bool IsRightAltDown() const", &FKeyEvent::IsRightAltDown);
+		FKeyEvent_.Method("bool IsCommandDown() const", &FKeyEvent::IsCommandDown);
+		FKeyEvent_.Method("bool IsLeftCommandDown() const", &FKeyEvent::IsLeftCommandDown);
+		FKeyEvent_.Method("bool IsRightCommandDown() const", &FKeyEvent::IsRightCommandDown);
+		FKeyEvent_.Method("bool AreCapsLocked() const", &FKeyEvent::AreCapsLocked);
+		FKeyEvent_.Method("uint32 GetUserIndex() const", &FKeyEvent::GetUserIndex);
+		FKeyEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FKeyEvent::GetPlatformUserId);
+		FKeyEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FKeyEvent::GetInputDeviceId);
+
+		FKeyEvent_.Method("FKey GetKey() const", &FKeyEvent::GetKey);
+		FKeyEvent_.Method("uint32 GetCharacter() const", &FKeyEvent::GetCharacter);
+		FKeyEvent_.Method("uint32 GetKeyCode() const", &FKeyEvent::GetKeyCode);
+
+		auto FPointerEvent_ = Binds.ExistingClassForTarget("FPointerEvent");
+		FPointerEvent_.Method("bool IsRepeat() const", &FPointerEvent::IsRepeat);
+		FPointerEvent_.Method("bool IsShiftDown() const", &FPointerEvent::IsShiftDown);
+		FPointerEvent_.Method("bool IsLeftShiftDown() const", &FPointerEvent::IsLeftShiftDown);
+		FPointerEvent_.Method("bool IsRightShiftDown() const", &FPointerEvent::IsRightShiftDown);
+		FPointerEvent_.Method("bool IsControlDown() const", &FPointerEvent::IsControlDown);
+		FPointerEvent_.Method("bool IsLeftControlDown() const", &FPointerEvent::IsLeftControlDown);
+		FPointerEvent_.Method("bool IsRightControlDown() const", &FPointerEvent::IsRightControlDown);
+		FPointerEvent_.Method("bool IsAltDown() const", &FPointerEvent::IsAltDown);
+		FPointerEvent_.Method("bool IsLeftAltDown() const", &FPointerEvent::IsLeftAltDown);
+		FPointerEvent_.Method("bool IsRightAltDown() const", &FPointerEvent::IsRightAltDown);
+		FPointerEvent_.Method("bool IsCommandDown() const", &FPointerEvent::IsCommandDown);
+		FPointerEvent_.Method("bool IsLeftCommandDown() const", &FPointerEvent::IsLeftCommandDown);
+		FPointerEvent_.Method("bool IsRightCommandDown() const", &FPointerEvent::IsRightCommandDown);
+		FPointerEvent_.Method("bool AreCapsLocked() const", &FPointerEvent::AreCapsLocked);
+		FPointerEvent_.Method("uint32 GetUserIndex() const", &FPointerEvent::GetUserIndex);
+		FPointerEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FPointerEvent::GetPlatformUserId);
+		FPointerEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FPointerEvent::GetInputDeviceId);
+
+		FPointerEvent_.Method("FVector2D GetScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetScreenSpacePosition);
+		FPointerEvent_.Method("FVector2D GetLastScreenSpacePosition() const", &FAngelscriptInputEventsBinds::GetLastScreenSpacePosition);
+		FPointerEvent_.Method("FVector2D GetCursorDelta() const", &FAngelscriptInputEventsBinds::GetCursorDelta);
+		FPointerEvent_.Method("FVector2D GetGestureDelta() const", &FAngelscriptInputEventsBinds::GetGestureDelta);
+
+		FPointerEvent_.Method("bool IsMouseButtonDown(FKey MouseButton) const", &FPointerEvent::IsMouseButtonDown);
+		FPointerEvent_.Method("FKey GetEffectingButton() const", &FPointerEvent::GetEffectingButton);
+		FPointerEvent_.Method("float32 GetWheelDelta() const", &FPointerEvent::GetWheelDelta);
+		FPointerEvent_.Method("uint32 GetPointerIndex() const", &FPointerEvent::GetPointerIndex);
+		FPointerEvent_.Method("uint32 GetTouchpadIndex() const", &FAngelscriptInputEventsBinds::GetTouchpadIndex);
+		FPointerEvent_.Method("float32 GetTouchForce() const", &FPointerEvent::GetTouchForce);
+		FPointerEvent_.Method("bool IsTouchEvent() const", &FPointerEvent::IsTouchEvent);
+		FPointerEvent_.Method("bool IsTouchForceChangedEvent() const", &FPointerEvent::IsTouchForceChangedEvent);
+		FPointerEvent_.Method("bool IsTouchFirstMoveEvent() const", &FPointerEvent::IsTouchFirstMoveEvent);
+		FPointerEvent_.Method("bool IsDirectionInvertedFromDevice() const", &FPointerEvent::IsDirectionInvertedFromDevice);
+
+		auto FEventReply_ = Binds.ExistingClassForTarget("FEventReply");
+		FEventReply_.Method("FEventReply& PreventThrottling() accept_temporary_this", &FAngelscriptInputEventsBinds::PreventThrottling);
+
+		FEventReply_.Method("FEventReply& SetUserFocus(UWidget Widget, EFocusCause FocusCause = EFocusCause::SetDirectly, bool bAllUsers = false) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::SetUserFocus);
+
+		FEventReply_.Method("FEventReply& ClearUserFocus(bool bAllUsers = false) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::ClearUserFocus);
+
+		FEventReply_.Method("FEventReply& CaptureMouse(UWidget Widget) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::CaptureMouse);
+
+		FEventReply_.Method("FEventReply& UseHighPrecisionMouseMovement(UWidget Widget) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::UseHighPrecisionMouseMovement);
+
+		FEventReply_.Method("FEventReply& ReleaseMouseCapture() accept_temporary_this",
+			&FAngelscriptInputEventsBinds::ReleaseMouseCapture);
+
+		FEventReply_.Method("FEventReply& LockMouseToWidget(UWidget Widget) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::LockMouseToWidget);
+
+		FEventReply_.Method("FEventReply& ReleaseMouseLock() accept_temporary_this",
+			&FAngelscriptInputEventsBinds::ReleaseMouseLock);
+
+		FEventReply_.Method("FEventReply& SetMousePos(const FIntPoint& NewMousePos) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::SetMousePosition);
+
+		FEventReply_.Method("FEventReply& SetNavigation(EUINavigation NavigationType, ENavigationGenesis Genesis, ENavigationSource Source = ENavigationSource::FocusedWidget) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::SetNavigation);
+
+		FEventReply_.Method("FEventReply& SetNavigation(UWidget NavigationDestination, ENavigationGenesis Genesis, ENavigationSource Source = ENavigationSource::FocusedWidget) accept_temporary_this",
+			&FAngelscriptInputEventsBinds::SetNavigationDestination);
+
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FEventReply");
+			Binds.BindGlobalFunctionForTarget("FEventReply Handled()", &FAngelscriptInputEventsBinds::MakeHandledReply);
+			Binds.BindGlobalFunctionForTarget("FEventReply Unhandled()", &FAngelscriptInputEventsBinds::MakeUnhandledReply);
+		}
+
+		auto FNavigationEvent_ = Binds.ExistingClassForTarget("FNavigationEvent");
+		FNavigationEvent_.Method("bool IsRepeat() const", &FNavigationEvent::IsRepeat);
+		FNavigationEvent_.Method("bool IsShiftDown() const", &FNavigationEvent::IsShiftDown);
+		FNavigationEvent_.Method("bool IsLeftShiftDown() const", &FNavigationEvent::IsLeftShiftDown);
+		FNavigationEvent_.Method("bool IsRightShiftDown() const", &FNavigationEvent::IsRightShiftDown);
+		FNavigationEvent_.Method("bool IsControlDown() const", &FNavigationEvent::IsControlDown);
+		FNavigationEvent_.Method("bool IsLeftControlDown() const", &FNavigationEvent::IsLeftControlDown);
+		FNavigationEvent_.Method("bool IsRightControlDown() const", &FNavigationEvent::IsRightControlDown);
+		FNavigationEvent_.Method("bool IsAltDown() const", &FNavigationEvent::IsAltDown);
+		FNavigationEvent_.Method("bool IsLeftAltDown() const", &FNavigationEvent::IsLeftAltDown);
+		FNavigationEvent_.Method("bool IsRightAltDown() const", &FNavigationEvent::IsRightAltDown);
+		FNavigationEvent_.Method("bool IsCommandDown() const", &FNavigationEvent::IsCommandDown);
+		FNavigationEvent_.Method("bool IsLeftCommandDown() const", &FNavigationEvent::IsLeftCommandDown);
+		FNavigationEvent_.Method("bool IsRightCommandDown() const", &FNavigationEvent::IsRightCommandDown);
+		FNavigationEvent_.Method("bool AreCapsLocked() const", &FNavigationEvent::AreCapsLocked);
+		FNavigationEvent_.Method("uint32 GetUserIndex() const", &FNavigationEvent::GetUserIndex);
+		FNavigationEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FNavigationEvent::GetPlatformUserId);
+		FNavigationEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FNavigationEvent::GetInputDeviceId);
+
+		FNavigationEvent_.Method("EUINavigation GetNavigationType() const", &FNavigationEvent::GetNavigationType);
+		FNavigationEvent_.Method("ENavigationGenesis GetNavigationGenesis() const", &FNavigationEvent::GetNavigationGenesis);
+
+		auto FAnalogInputEvent_ = Binds.ExistingClassForTarget("FAnalogInputEvent");
+		FAnalogInputEvent_.Method("float32 GetAnalogValue() const", &FAnalogInputEvent::GetAnalogValue);
+		FAnalogInputEvent_.Method("uint32 GetUserIndex() const", &FAnalogInputEvent::GetUserIndex);
+		FAnalogInputEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FAnalogInputEvent::GetPlatformUserId);
+		FAnalogInputEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FAnalogInputEvent::GetInputDeviceId);
+		FAnalogInputEvent_.Method("FKey GetKey() const", &FAnalogInputEvent::GetKey);
+		FAnalogInputEvent_.Method("uint32 GetKeyCode() const", &FAnalogInputEvent::GetKeyCode);
+
+		auto FFocusEvent_ = Binds.ExistingClassForTarget("FFocusEvent");
+		FFocusEvent_.Method("EFocusCause GetCause() const", &FFocusEvent::GetCause);
+		FFocusEvent_.Method("uint32 GetUser() const", &FFocusEvent::GetUser);
+
+		auto FCharacterEvent_ = Binds.ExistingClassForTarget("FCharacterEvent");
+		FCharacterEvent_.Method("bool IsRepeat() const", &FCharacterEvent::IsRepeat);
+		FCharacterEvent_.Method("bool IsShiftDown() const", &FCharacterEvent::IsShiftDown);
+		FCharacterEvent_.Method("bool IsLeftShiftDown() const", &FCharacterEvent::IsLeftShiftDown);
+		FCharacterEvent_.Method("bool IsRightShiftDown() const", &FCharacterEvent::IsRightShiftDown);
+		FCharacterEvent_.Method("bool IsControlDown() const", &FCharacterEvent::IsControlDown);
+		FCharacterEvent_.Method("bool IsLeftControlDown() const", &FCharacterEvent::IsLeftControlDown);
+		FCharacterEvent_.Method("bool IsRightControlDown() const", &FCharacterEvent::IsRightControlDown);
+		FCharacterEvent_.Method("bool IsAltDown() const", &FCharacterEvent::IsAltDown);
+		FCharacterEvent_.Method("bool IsLeftAltDown() const", &FCharacterEvent::IsLeftAltDown);
+		FCharacterEvent_.Method("bool IsRightAltDown() const", &FCharacterEvent::IsRightAltDown);
+		FCharacterEvent_.Method("bool IsCommandDown() const", &FCharacterEvent::IsCommandDown);
+		FCharacterEvent_.Method("bool IsLeftCommandDown() const", &FCharacterEvent::IsLeftCommandDown);
+		FCharacterEvent_.Method("bool IsRightCommandDown() const", &FCharacterEvent::IsRightCommandDown);
+		FCharacterEvent_.Method("bool AreCapsLocked() const", &FCharacterEvent::AreCapsLocked);
+		FCharacterEvent_.Method("uint32 GetUserIndex() const", &FCharacterEvent::GetUserIndex);
+		FCharacterEvent_.Method("FPlatformUserId GetPlatformUserid() const", &FCharacterEvent::GetPlatformUserId);
+		FCharacterEvent_.Method("FInputDeviceId GetInputDeviceId() const", &FCharacterEvent::GetInputDeviceId);
+
+		FCharacterEvent_.Method("uint16 GetCharacter() const", &FCharacterEvent::GetCharacter);
+		FCharacterEvent_.Method("FString GetString() const", &FAngelscriptInputEventsBinds::GetCharacterString);
+
+		BindCanonicalInputKeys(Binds);	});

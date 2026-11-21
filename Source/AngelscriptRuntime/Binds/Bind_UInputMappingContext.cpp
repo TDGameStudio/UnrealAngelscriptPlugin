@@ -5,6 +5,16 @@
 #include "EnhancedActionKeyMapping.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "InputTriggers.h"
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UInputTriggerChordAction_HostProperty(
+	TEXT("UInputTriggerChordAction.ChordAction"), EAngelscriptBindPhase::ExplicitBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsHostTarget()) return;
+		auto Trigger = Binds.ExistingClassForTarget("UInputTriggerChordAction");
+		Trigger.Property("TObjectPtr<const UInputAction> ChordAction", &UInputTriggerChordAction::ChordAction);
+	});
 
 /**
  * Enhanced Input action, mapping, and mapping-context mutation surface.
@@ -71,7 +81,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputAction_Late(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Action_ = Binds.ExistingClassForTarget("UInputAction");
 		Action_.Method("void SetValueType(EInputActionValueType InValueType)", &FAngelscriptUInputMappingContextBinds::SetValueType);
 		Action_.Method("EInputActionValueType GetValueType() const", &FAngelscriptUInputMappingContextBinds::GetValueType);
@@ -88,7 +97,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FEnhancedActionKeyMapping_Late(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Mapping_ = Binds.ExistingClassForTarget("FEnhancedActionKeyMapping");
 		Mapping_.Constructor(
 			"void f(const UInputAction InAction, FKey InKey)",
@@ -115,7 +123,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputMappingContext_Late(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Context_ = Binds.ExistingClassForTarget("UInputMappingContext");
 		Context_.Method("FEnhancedActionKeyMapping& MapKey(const UInputAction Action, FKey ToKey)", &FAngelscriptUInputMappingContextBinds::MapKey);
 		Context_.Method(

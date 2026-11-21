@@ -5,12 +5,16 @@ struct FAngelscriptFInputBindingHandleBinds
 {
 	static uint32 GetActionEventHandle(const FEnhancedInputActionEventBinding& Binding);
 	static void ConstructActionValueDefault(FEnhancedInputActionValueBinding* Address);
-	static void ConstructActionValueFromAction(FEnhancedInputActionEventBinding* Address, const UInputAction* Action);
+	static void ConstructActionValueFromAction(FEnhancedInputActionValueBinding* Address, const UInputAction* Action);
 };
 
 #include "AngelscriptBinds.h"
+#include "Binds/Bind_NativeSingleCastDelegate.h"
 
 #include "EnhancedInputComponent.h"
+
+using FEnhancedActionDelegateHost = AngelscriptNativeSingleCastDelegateBinds::TEvent<FEnhancedInputActionHandlerDynamicSignature>;
+using FInputDebugDelegateHost = AngelscriptNativeSingleCastDelegateBinds::TEvent<FInputDebugKeyHandlerDynamicSignature>;
 
 /**
  * Enhanced Input binding handles, action bindings, value access, and dispatch helpers.
@@ -64,12 +68,22 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputBindingHandle_Types(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		const FBindFlags Flags;
 		Binds.ValueClassForTarget<FInputBindingHandle>("FInputBindingHandle", Flags);
 		Binds.ValueClassForTarget<FEnhancedInputActionEventBinding>("FEnhancedInputActionEventBinding", Flags);
 		Binds.ValueClassForTarget<FEnhancedInputActionValueBinding>("FEnhancedInputActionValueBinding", Flags);
 		Binds.ValueClassForTarget<FInputDebugKeyBinding>("FInputDebugKeyBinding", Flags);
+		if (Binds.IsHostTarget())
+		{
+			UEnhancedInputComponent::StaticClass();
+			FEnhancedActionDelegateHost::Declare(Binds, TEXT("FEnhancedInputActionHandlerDynamicSignature"),
+				FindObject<UDelegateFunction>(nullptr, TEXT("/Script/EnhancedInput.EnhancedInputActionHandlerDynamicSignature__DelegateSignature")),
+				TEXT("EnhancedInputComponent.h"));
+			FInputDebugDelegateHost::Declare(Binds, TEXT("FInputDebugKeyHandlerDynamicSignature"),
+				FindObject<UDelegateFunction>(nullptr, TEXT("/Script/EnhancedInput.InputDebugKeyHandlerDynamicSignature__DelegateSignature")),
+				TEXT("EnhancedInputComponent.h"));
+			return;
+		}
 		Binds.ValueClassForTarget<FEnhancedInputActionHandlerDynamicSignature>(
 			"FEnhancedInputActionHandlerDynamicSignature", Flags);
 		Binds.ValueClassForTarget<FInputDebugKeyHandlerDynamicSignature>(
@@ -81,7 +95,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputBindingHandle(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			FEnhancedActionDelegateHost::Bind(Binds, TEXT("FEnhancedInputActionHandlerDynamicSignature"));
+			FInputDebugDelegateHost::Bind(Binds, TEXT("FInputDebugKeyHandlerDynamicSignature"));
+		}
 		auto FInputBindingHandle_ = Binds.ExistingClassForTarget("FInputBindingHandle");
 		FInputBindingHandle_.Method("bool opEquals(const FInputBindingHandle& Other) const", METHODPR_TRIVIAL(bool, FInputBindingHandle, operator==, (const FInputBindingHandle&) const));
 		FInputBindingHandle_.Method("uint32 GetHandle() const", METHOD_TRIVIAL(FInputBindingHandle, GetHandle));
@@ -114,7 +132,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputBindingHandle(
 		auto FInputDebugKeyBinding_ = Binds.ExistingClassForTarget("FInputDebugKeyBinding");
 		FInputDebugKeyBinding_.Method("bool opEquals(const FInputDebugKeyBinding& Other) const", METHODPR_TRIVIAL(bool, FInputDebugKeyBinding, operator==, (const FInputDebugKeyBinding&) const));
 		FInputDebugKeyBinding_.Method("uint32 GetHandle() const", METHOD_TRIVIAL(FInputDebugKeyBinding, GetHandle));
-		FInputDebugKeyBinding_.Method("void Execute(const FInputActionValue& ActionValue) const", METHODPR_TRIVIAL(void, FEnhancedInputActionEventBinding, Execute, (const FInputActionValue&) const));
+		FInputDebugKeyBinding_.Method("void Execute(const FInputActionValue& ActionValue) const", METHODPR_TRIVIAL(void, FInputDebugKeyBinding, Execute, (const FInputActionValue&) const));
 	});
 
 uint32 FAngelscriptFInputBindingHandleBinds::GetActionEventHandle(const FEnhancedInputActionEventBinding& Binding)
@@ -128,7 +146,7 @@ void FAngelscriptFInputBindingHandleBinds::ConstructActionValueDefault(FEnhanced
 }
 
 void FAngelscriptFInputBindingHandleBinds::ConstructActionValueFromAction(
-	FEnhancedInputActionEventBinding* Address,
+	FEnhancedInputActionValueBinding* Address,
 	const UInputAction* Action)
 {
 	new (Address) FEnhancedInputActionValueBinding(Action);
