@@ -184,7 +184,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FDateTime(
 			true)
 			.NoDiscard();
 
-		if (Binds.IsHostTarget()) return;
 
 		FDateTime_.Method("bool opEquals(const FDateTime& Other) const", METHODPR_TRIVIAL(bool, FDateTime, operator==, (const FDateTime&) const));
 		FDateTime_.Method("FDateTime GetDate() const", METHODPR_TRIVIAL(FDateTime, FDateTime, GetDate, () const));
