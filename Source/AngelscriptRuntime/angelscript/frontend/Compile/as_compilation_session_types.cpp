@@ -520,7 +520,11 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		{
 			if (!Dimension.IsOrdered()) return Fail(TEXT("unresolved-type"));
 			asCQualType Element;
-			if (!asCQualType::TryCreate(Type, asETypeQualifiers::None, Element)) return Fail(TEXT("invalid-qualifier"));
+			asETypeQualifiers ElementQualifiers = asETypeQualifiers::None;
+			if (const auto* Nominal = dyn_cast<asCNominalType>(Type))
+				if ((GetInheritedReferenceFlags(Nominal->GetDeclarationIdentity()) & asOBJ_IMPLICIT_HANDLE) != 0)
+					ElementQualifiers = asETypeQualifiers::Handle;
+			if (!asCQualType::TryCreate(Type, ElementQualifiers, Element)) return Fail(TEXT("invalid-qualifier"));
 			asCType* Template = LookupType(Context.GetTypeContext()->GetOptions().ArrayTemplateTypeName, false);
 			Type = Instantiate(Template, {Element});
 			if (!Type) return {};

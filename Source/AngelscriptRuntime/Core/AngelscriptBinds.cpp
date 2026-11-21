@@ -333,8 +333,12 @@ namespace UE::Angelscript::Private
 			OutDiagnostic = TEXT("Failed to create HostProcess definitions.");
 			return false;
 		}
-		static TSharedRef<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe> ProcessHostTypeContext =
-			MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>();
+		static TSharedRef<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe> ProcessHostTypeContext = []
+		{
+			AS_NAMESPACE_QUALIFIER asSTypeContextOptions HostTypeOptions;
+			HostTypeOptions.ArrayTemplateTypeName = TEXT("TArray");
+			return MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>(HostTypeOptions);
+		}();
 		if (BuildingHost->SetIdentityContext(ProcessHostTypeContext) != asEDefinitionResult::Succeeded)
 		{
 			OutDiagnostic = TEXT("Failed to attach HostProcess identity context.");
