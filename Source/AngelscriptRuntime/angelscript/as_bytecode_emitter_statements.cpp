@@ -234,10 +234,13 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			if (!asEmitInitHandle(Frame, Local, Type)) return false;
 			if (Initializer)
 			{
+				const int32 FirstTemporary = Frame.LiveObjects.Num();
 				int32 Source = 0;
 				if (!asEmitExpr(Frame, Initializer, Source)
 					|| Frame.Builder->Emit(asBC_LDV, MakeArrayView(&Operand, 1)) != asEByteCodeImageStatus::Succeeded
 					|| !asEmitReferenceCopy(Frame, Type, Source)) return false;
+				// The declared handle owns its reference before initializer owners retire.
+				if (!asEmitDestroyFrom(Frame, FirstTemporary)) return false;
 			}
 			return true;
 		}

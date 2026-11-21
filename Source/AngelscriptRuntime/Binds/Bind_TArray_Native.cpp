@@ -73,6 +73,20 @@ namespace NativeArrayBinding
 			}
 			return nullptr;
 		}
+		asCScriptFunction* EqualityFunction() const
+		{
+			if (EqualsFunction) return EqualsFunction;
+			if (!Object) return nullptr;
+			// Native templates can precede completion of their element method capture.
+			// Read the published metadata without writing the shared operations cache.
+			for (asUINT Index = 0; Index < Object->metadataMethods.GetLength(); ++Index)
+			{
+				asCScriptFunction* Method = Object->metadataMethods[Index];
+				if (Method && Method->IsReadOnly() && Method->name == "opEquals" && Method->GetParamCount() == 1
+					&& Method->parameterTypes[0].GetTypeInfo() == Object && Method->returnType.GetTokenType() == ttBool) return Method;
+			}
+			return nullptr;
+		}
 		void* ReadHandle(void* Address) const
 		{
 			return NativeReference ? NativeReference->Read(Address, Object) : *static_cast<void**>(Address);
@@ -84,11 +98,12 @@ namespace NativeArrayBinding
 			if (Object)
 			{
 				// Match the retained query contract: a non-comparable value has no match.
-				if (!EqualsFunction) return false;
+				asCScriptFunction* Equals = EqualityFunction();
+				if (!Equals) return false;
 				asIScriptContext* Outer = asGetActiveContext();
 				asIScriptContext* Context = Engine.CreateContext();
 				if (!Context) return Fail(Engine, "Could not create array equality context.");
-				int Result = Context->Prepare(EqualsFunction);
+				int Result = Context->Prepare(Equals);
 				if (Result >= 0) Result = Context->SetObject(ElementAddress);
 				if (Result >= 0) Result = Context->SetArgAddress(0, Value);
 				if (Result >= 0) Result = Context->Execute();
@@ -394,6 +409,16 @@ namespace NativeArrayBinding
 			Constructed = 0;
 			return true;
 		}
+		bool MoveAssignFrom(asCScriptEngine& Engine, FScriptArray& Destination, FScriptArray& Source) const
+		{
+			if (!CanMutate(Engine, Destination) || !CanMutate(Engine, Source)) return false;
+			if (&Destination == &Source) return Fail(Engine, "Cannot move assign an array into itself.");
+			ElementLifetimeArrays.Add(&Destination); ElementLifetimeArrays.Add(&Source);
+			ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Source); ElementLifetimeArrays.Remove(&Destination); };
+			DestroyElements(Engine, Destination);
+			Destination.MoveAssign(Source, Size, Alignment);
+			return !Failed(Engine);
+		}
 		bool Insert(asCScriptEngine& Engine, FScriptArray& Array, void* Source, int32 Index) const
 		{
 			if (!CanMutate(Engine, Array)) return false;
@@ -420,7 +445,7 @@ namespace NativeArrayBinding
 		}
 
 
-		bool CanCompareForEquality() const { return bHandle || !Object || EqualsFunction; }
+		bool CanCompareForEquality() const { return bHandle || !Object || EqualityFunction(); }
 		bool AddUnique(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
 		{
 			if (!CanMutate(Engine, Array)) return false;
@@ -469,6 +494,21 @@ namespace NativeArrayBinding
 				Array.Remove(Index, 1, Size, Alignment);
 			}
 			return Matches.Num();
+		}
+		int32 RemoveSingle(asCScriptEngine& Engine, FScriptArray& Array, void* Value) const
+		{
+			if (!CanMutate(Engine, Array)) return 0;
+			if (!CanCompareForEquality())
+			{ Fail(Engine, "Cannot RemoveSingle, array element type cannot be compared for equality"); return 0; }
+			int32 Found = INDEX_NONE;
+			{
+				EqualityArrays.Add(&Array); ON_SCOPE_EXIT { EqualityArrays.Remove(&Array); };
+				Found = FindIndex(Engine, Array, Value);
+				if (Failed(Engine) || Found == INDEX_NONE) return 0;
+			}
+			ElementLifetimeArrays.Add(&Array); ON_SCOPE_EXIT { ElementLifetimeArrays.Remove(&Array); };
+			DestroyElement(Engine, At(Array, Found)); Array.Remove(Found, 1, Size, Alignment);
+			return 1;
 		}
 		bool Append(asCScriptEngine& Engine, FScriptArray& Destination, FScriptArray& Source) const
 		{
@@ -530,6 +570,9 @@ namespace NativeArrayBinding
 	{
 		if (Ops(Call).Assign(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0)))) Call->SetReturnAddress(Call->GetObject());
 	}
+	void MoveAssignFrom(asIScriptGeneric* Call) { Ops(Call).MoveAssignFrom(Engine(Call), Self(Call), *static_cast<FScriptArray*>(Call->GetArgAddress(0))); }
+	void RemoveSingle(asIScriptGeneric* Call) { Call->SetReturnDWord(Ops(Call).RemoveSingle(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
+	void IsEmpty(asIScriptGeneric* Call) { Call->SetReturnByte(Self(Call).Num() == 0); }
 	void Add(asIScriptGeneric* Call) { Ops(Call).Add(Engine(Call), Self(Call), Call->GetArgAddress(0)); }
 
 	void AddUnique(asIScriptGeneric* Call) { Call->SetReturnByte(Ops(Call).AddUnique(Engine(Call), Self(Call), Call->GetArgAddress(0))); }
@@ -609,6 +652,25 @@ namespace NativeArrayBinding
 		Call->SetReturnAddress(Ops(Call).At(Self(Call), Offset));
 	}
 
+	int32 LastIndex(asIScriptGeneric* Call)
+	{
+		const int32 FromEnd = static_cast<int32>(Call->GetArgDWord(0));
+		if (FromEnd < 0 || FromEnd >= Self(Call).Num())
+		{ Ops(Call).Fail(Engine(Call), "Array index out of bounds."); return INDEX_NONE; }
+		return Self(Call).Num() - 1 - FromEnd;
+	}
+	void Last(asIScriptGeneric* Call)
+	{
+		const int32 Offset = LastIndex(Call); if (Offset == INDEX_NONE) return;
+		Call->SetReturnAddress(Ops(Call).At(Self(Call), Offset));
+	}
+	void LastHandleValue(asIScriptGeneric* Call)
+	{
+		const int32 Offset = LastIndex(Call); if (Offset == INDEX_NONE) return;
+		void* Handle = Ops(Call).ReadHandle(Ops(Call).At(Self(Call), Offset));
+		if (Handle) Engine(Call).AddRefScriptObject(Handle, Ops(Call).Object);
+		Call->SetReturnAddress(Handle);
+	}
 	void IndexHandleValue(asIScriptGeneric* Call)
 	{
 		const int32 Offset = static_cast<int32>(Call->GetArgDWord(0));
@@ -716,6 +778,11 @@ bool DescribeNativeArrayInstance(asCASTContext& Context, const asCDefinitions&, 
 		&& AddDeclaration("Empty", Kind::Method, Void, {Int}, {TEXT("ReservedSize")}, {Mode::Value}, false, {true})
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, false), {}, {}, {})
 		&& AddDeclaration("Iterator", Kind::Method, DescribeIteratorType(Context, Generic, true), {}, {}, {}, true)
+		&& AddDeclaration("MoveAssignFrom", Kind::Method, Void, {Qualify(Array, Ref)}, {TEXT("OtherArray")}, {Mode::InOut})
+		&& AddDeclaration("RemoveSingle", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In})
+		&& AddDeclaration("IsEmpty", Kind::Method, Bool, {}, {}, {}, true)
+		&& AddDeclaration("Last", Kind::Method, Qualify(Element, Ref), {Int}, {TEXT("IndexFromEnd")}, {Mode::Value}, false, {true})
+		&& AddDeclaration("Last", Kind::Method, ConstIndexReturn, {Int}, {TEXT("IndexFromEnd")}, {Mode::Value}, true, {true})
 		&& AddDeclaration("Num", Kind::Method, Int, {}, {}, {}, true)
 		&& AddDeclaration("IsValidIndex", Kind::Method, Bool, {Int}, {TEXT("Index")}, {Mode::Value}, true)
 		&& AddDeclaration("FindIndex", Kind::Method, Int, {Qualify(Element, ConstRef)}, {TEXT("Value")}, {Mode::In}, true)
@@ -769,6 +836,8 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 	asSDefinitionParameter Other; Other.Name = "Other"; Other.Type = ArrayReference; Other.Type.MakeReadOnly(true); Other.Flags = asTM_INREF;
 	asSDefinitionParameter Value; Value.Name = "Value"; Value.Type = Operations->Element; Value.Type.MakeReadOnly(true); Value.Type.MakeReference(true); Value.Flags = asTM_INREF;
 	asSDefinitionParameter Offset; Offset.Name = "Index"; Offset.Type = Definitions.Primitive(ttInt);
+	asSDefinitionParameter FromEnd = Offset; FromEnd.Name = "IndexFromEnd"; FromEnd.DefaultArgument = "0";
+	asSDefinitionParameter MoveSource = Other; MoveSource.Name = "OtherArray"; MoveSource.Type.MakeReadOnly(false); MoveSource.Flags = asTM_INOUTREF;
 	asSDefinitionParameter FirstSwap = Offset; FirstSwap.Name = "FirstIndexToSwap";
 	asSDefinitionParameter SecondSwap = Offset; SecondSwap.Name = "SecondIndexToSwap";
 	const asSDefinitionParameter SwapParameters[] = {FirstSwap, SecondSwap};
@@ -811,6 +880,11 @@ bool BindNativeArrayInstance(asCDefinitions& Definitions, asCObjectType& Instanc
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Empty", EKind::Method, Void, MakeArrayView(&Reserved, 1), false, &Empty)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(MutableIterator, false), {}, false, &CreateIterator)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Iterator", EKind::Method, asCDataType::CreateType(ConstIterator, false), {}, true, &CreateIterator)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "MoveAssignFrom", EKind::Method, Void, MakeArrayView(&MoveSource, 1), false, &MoveAssignFrom)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "RemoveSingle", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), false, &RemoveSingle)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "IsEmpty", EKind::Method, Definitions.Primitive(ttBool), {}, true, &IsEmpty)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Last", EKind::Method, ElementReference, MakeArrayView(&FromEnd, 1), false, &Last)
+		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Last", EKind::Method, ConstIndexReturn, MakeArrayView(&FromEnd, 1), true, Operations->Element.IsObjectHandle() ? &LastHandleValue : &Last)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "Num", EKind::Method, Definitions.Primitive(ttInt), {}, true, &Num)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "IsValidIndex", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&Offset, 1), true, &IsValidIndex)
 		&& BindNativeContainerFunction(Definitions, Instance, &Operations.Get(), "FindIndex", EKind::Method, Definitions.Primitive(ttInt), MakeArrayView(&Value, 1), true, &FindIndex)
