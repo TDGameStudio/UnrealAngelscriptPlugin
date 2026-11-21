@@ -61,7 +61,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputActionValue(
 		Value_.Constructor("void f(EInputActionValueType InValueType, FVector InValue)", &FAngelscriptFInputActionValueBinds::ConstructTyped, "FInputActionValue", true);
 		Value_.Method("FInputActionValue& opAddAssign(const FInputActionValue& Other)", METHODPR_TRIVIAL(FInputActionValue&, FInputActionValue, operator+=, (const FInputActionValue&)));
 		Value_.Method("FInputActionValue& opMulAssign(float32 Scalar)", METHODPR_TRIVIAL(FInputActionValue&, FInputActionValue, operator*=, (float)));
-		Value_.Method("bool IsNonZero(float32 Tolerance = KINDA_SMALL_NUMBER) const", METHOD_TRIVIAL(FInputActionValue, IsNonZero));
+		Value_.Method("bool IsNonZero(float32 Tolerance = __KINDA_SMALL_NUMBER_flt) const", METHOD_TRIVIAL(FInputActionValue, IsNonZero));
 		Value_.Method("FInputActionValue& ConvertToType(EInputActionValueType Type)", &FAngelscriptFInputActionValueBinds::ConvertToType);
 		Value_.Method("FInputActionValue& ConvertToType(const FInputActionValue& Other)", &FAngelscriptFInputActionValueBinds::ConvertToOtherType);
 		Value_.Method("bool Get() const", METHOD_TRIVIAL(FInputActionValue, Get<bool>));
