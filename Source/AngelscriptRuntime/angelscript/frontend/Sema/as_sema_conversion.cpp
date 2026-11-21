@@ -106,6 +106,19 @@ namespace asConversionSema
 		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
 		if (Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return false;
 		asSCallAssessmentRequest Request; Request.bAllowUserConversions = false; Request.Range = Value->GetSourceRange();
+		// Native TSubclassOf has a covariant converting constructor. Its existing
+		// UClass constructor validates the destination constraint; accept the
+		// declared class conversion only for a statically proven subtype upcast.
+		const auto* TargetGeneric = dyn_cast<asCGenericType>(Target.GetType());
+		const auto* SourceGeneric = dyn_cast<asCGenericType>(Value->GetExpressionType());
+		if (Descriptor.Name == TEXT("TSubclassOf") && TargetGeneric && SourceGeneric
+			&& TargetGeneric->GetArguments().Num() == 1 && SourceGeneric->GetArguments().Num() == 1)
+		{
+			const auto* SourceTemplate = dyn_cast<asCNominalType>(SourceGeneric->GetTemplateType());
+			if (SourceTemplate && SourceTemplate->GetDeclarationIdentity() == Nominal->GetDeclarationIdentity()
+				&& IsReferenceUpcast(SourceGeneric->GetArguments()[0], TargetGeneric->GetArguments()[0]))
+				Request.bAllowUserConversions = true;
+		}
 		for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Descriptor.Name))
 		{
 			if (Candidate.OwnerKey != Owner || !Candidate.Signature || Candidate.Signature->GetParameterTypes().Num() != 1) continue;
