@@ -110,8 +110,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector4f(
 			true)
 			.NoDiscard();
 
-		if (Binds.IsHostTarget()) return;
-
 		FVector4f_.Property("float32 X", &FVector4f::X);
 		FVector4f_.Property("float32 Y", &FVector4f::Y);
 		FVector4f_.Property("float32 Z", &FVector4f::Z);
