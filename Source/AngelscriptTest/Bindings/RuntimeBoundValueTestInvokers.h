@@ -119,9 +119,11 @@ namespace AngelscriptBoundValueTest
 			Param.ReplaceInline(TEXT(" "), TEXT(""));
 			if (Param == TEXT("float")) Param = FloatType;
 			if (Param == TEXT("double")) Param = TEXT("float64");
+			if (Param == TEXT("int32")) Param = TEXT("int");
 		}
 		if (ReturnType == TEXT("float")) ReturnType = FloatType;
 		if (ReturnType == TEXT("double")) ReturnType = TEXT("float64");
+		if (ReturnType == TEXT("int32")) ReturnType = TEXT("int");
 		asIScriptFunction* Match = nullptr;
 		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
 		{

@@ -59,7 +59,12 @@ namespace
 
 	bool HostMathAppendProduction(UE::Angelscript::Private::FAngelscriptBindCollection& Collection, FString& Diagnostic)
 	{
-		return HostMathAppendNamed(Collection, TEXT("FVector.TypeDeclarations"), Diagnostic)
+		// The complete FVector surface references these companion types in its signatures.
+		return HostMathAppendNamed(Collection, TEXT("FRotator.Type"), Diagnostic)
+			&& HostMathAppendNamed(Collection, TEXT("FQuat.Type"), Diagnostic)
+			&& HostMathAppendNamed(Collection, TEXT("FString.TypeDeclarations"), Diagnostic)
+			&& HostMathAppendNamed(Collection, TEXT("FVector3f.TypeDeclarations"), Diagnostic)
+			&& HostMathAppendNamed(Collection, TEXT("FVector.TypeDeclarations"), Diagnostic)
 			&& HostMathAppendNamed(Collection, TEXT("FVector.TypeInfrastructure"), Diagnostic)
 			&& HostMathAppendNamed(Collection, TEXT("FVector"), Diagnostic)
 			&& HostMathAppendNamed(Collection, TEXT("FVector.ToStringContribution"), Diagnostic);

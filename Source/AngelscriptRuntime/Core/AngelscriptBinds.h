@@ -393,6 +393,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	bool IsRecording() const { return RecordingStore != nullptr; }
 	bool IsDeclarationOnly() const { return bDeclarationOnly; }
 	FAngelscriptTypeBindInfoStore* GetRecordingStore() const { return RecordingStore; }
+	bool IsScriptFloat64ForTarget() const;
 
 	FAngelscriptEngine& GetTargetEngine() const;
 	asIScriptEngine& GetTargetScriptEngine() const;

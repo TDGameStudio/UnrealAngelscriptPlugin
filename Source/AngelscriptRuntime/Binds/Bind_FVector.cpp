@@ -1,4 +1,5 @@
 #include "Bind_FVector.h"
+#include "FunctionLibraries/AngelscriptMathLibrary.h"
 
 #include "Misc/DefaultValueHelper.h"
 
@@ -382,14 +383,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		FVector_.Method("float64& opIndex(int32 Index)", &IndexVector);
 		FVector_.Method("float64 opIndex(int32 Index) const", &IndexConstVector);
-
+		// Reuse the owning native mixin library; Host has no legacy auto-mixin pass.
 		if (Binds.IsHostTarget())
 		{
-			// UE 5.8 returns an independent FVector value after modifying the receiver.
-			FVector_.Method("FVector opAddAssign(const FVector& Other)", METHODPR_TRIVIAL(FVector, FVector, operator+=, (const FVector&)));
-			FVector_.Method("bool Equals(const FVector& Other, float64 Tolerance = 0.0001f) const", METHOD_TRIVIAL(FVector, Equals));
-			return;
+			FVector_.Method("float64 AngularDistance(const FVector& Other) const", FUNC_TRIVIAL(UAngelscriptFVectorMixinLibrary::AngularDistance));
+			FVector_.Method("FVector ConstrainToDirection(const FVector& Direction) const", FUNC_TRIVIAL(UAngelscriptFVectorMixinLibrary::ConstrainToDirection));
 		}
+
+
 
 
 

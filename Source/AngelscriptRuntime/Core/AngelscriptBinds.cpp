@@ -2248,6 +2248,15 @@ asSStableKey FAngelscriptBinds::MakeHostBindKey(const char* Kind, const char* Na
 	return Key;
 }
 
+bool FAngelscriptBinds::IsScriptFloat64ForTarget() const
+{
+	if (HostDefinitions) return HostDefinitions->GetOptions().FloatIsFloat64;
+	if (RecordingStore) return RecordingStore->GetPolicy().bScriptFloatIsFloat64;
+	const UAngelscriptSettings* Settings = GetTargetEngine().ConfigSettings;
+	check(Settings != nullptr);
+	return Settings->bScriptFloatIsFloat64;
+}
+
 FAngelscriptEngine& FAngelscriptBinds::GetTargetEngine() const
 {
 	if (TargetEngine == nullptr && HostBindState)

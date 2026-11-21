@@ -111,7 +111,7 @@ namespace
 			.PureConstant(RawValue);
 
 #if WITH_EDITOR
-		if (!Binds.IsRecording() && BoundConstant.IsValid() && Documentation != nullptr)
+		if (!Binds.IsRecording() && !Binds.IsHostTarget() && BoundConstant.IsValid() && Documentation != nullptr)
 		{
 			FAngelscriptDocs::AddDocumentationForGlobalVariable(
 				Binds.GetTargetEngine(),
@@ -280,15 +280,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
-		const UAngelscriptSettings* ConfigSettings = Binds.IsRecording()
+		const UAngelscriptSettings* ConfigSettings = (Binds.IsRecording() || Binds.IsHostTarget())
 			? nullptr : Binds.GetTargetEngine().ConfigSettings;
-		const bool bDeprecateDoubleType = Binds.IsRecording()
-			? Binds.GetRecordingStore()->GetPolicy().bDeprecateDoubleType
-			: ConfigSettings->bDeprecateDoubleType;
-		const bool bScriptFloatIsFloat64 = Binds.IsRecording()
-			? Binds.GetRecordingStore()->GetPolicy().bScriptFloatIsFloat64
-			: ConfigSettings->bScriptFloatIsFloat64;
+		const bool bDeprecateDoubleType = Binds.IsHostTarget() ? false : Binds.IsRecording()
+			? Binds.GetRecordingStore()->GetPolicy().bDeprecateDoubleType : ConfigSettings->bDeprecateDoubleType;
+		const bool bScriptFloatIsFloat64 = Binds.IsScriptFloat64ForTarget();
 
 		BindPrimitiveConstant(Binds, "const uint8 MIN_uint8", &AS_MIN_uint8, TEXT("Lowest number a uint8 can hold (0)"));
 		BindPrimitiveConstant(Binds, "const uint16 MIN_uint16", &AS_MIN_uint16, TEXT("Lowest number a uint16 can hold (0)"));

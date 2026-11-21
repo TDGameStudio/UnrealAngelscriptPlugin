@@ -800,12 +800,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (double, double, double)));
 		Binds.BindGlobalFunctionForTarget("bool IsNearlyEqual(float32 A, float32 B, float32 ErrorTolerance = SMALL_NUMBER) no_discard",
 			FUNCPR_TRIVIAL(bool, FMath::IsNearlyEqual, (float, float, float)));
-		if (Binds.IsHostTarget())
-		{
-			AngelscriptIntegerDivisionBindings_Private::Bind(Binds);
-			Binds.BindGlobalFunctionForTarget("FVector Lerp(const FVector& A, const FVector& B, const float64& Alpha) no_discard", &FMath::Lerp<FVector, double>);
-			return;
-		}
+
 		const bool bDeprecateDouble = UAngelscriptSettings::Get().bDeprecateDoubleType;
 
 		Binds.BindGlobalFunctionForTarget("int32 RandHelper(int32 Max) no_discard", FUNCPR_TRIVIAL(int32, FMath::RandHelper, (int32)));
