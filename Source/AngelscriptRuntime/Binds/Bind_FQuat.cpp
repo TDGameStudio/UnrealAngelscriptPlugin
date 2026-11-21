@@ -275,13 +275,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 			Binds.BindGlobalFunctionForTarget("void CalcTangents(const FQuat& PrevP, const FQuat& P, const FQuat& NextP, float64 Tension, FQuat& OutTan)", FUNC_TRIVIAL(FQuat::CalcTangents)).NoDiscard();
 		}
 
-		if (Binds.IsHostTarget())
-		{
-			FQuat_.Constructor("void f(const FRotator& R)", &FAngelscriptFQuatBinds::ConstructFromRotator, "FQuat", true).NoDiscard();
-			FQuat_.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
-			return;
-		}
-
 		FQuat_.Method("FQuat opAddAssign(const FQuat& Other)", METHOD_TRIVIAL(FQuat, operator+=));
 		FQuat_.Method("FQuat opSubAssign(const FQuat& Other)", METHOD_TRIVIAL(FQuat, operator-=));
 		FQuat_.Method("FQuat opMulAssign(float64 Scale)", METHODPR_TRIVIAL(FQuat, FQuat, operator*=, (const double)));
