@@ -10,6 +10,11 @@ struct FAngelscriptSystemTimersBinds
 	static void PauseTimer(FTimerHandle Handle);
 	static void UnpauseTimer(FTimerHandle Handle);
 	static void ClearAndInvalidateTimer(FTimerHandle& Handle);
+	static bool IsValid(FTimerHandle Handle);
+	static bool IsActive(FTimerHandle Handle);
+	static bool Exists(FTimerHandle Handle);
+	static float GetElapsed(FTimerHandle Handle);
+	static float GetRemaining(FTimerHandle Handle);
 };
 
 #include "AngelscriptBinds.h"
@@ -44,8 +49,29 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SystemTimers(
 			// FTimerHandle layout and lifetime are supplied by UStruct.HostTypeDeclarations/HostBehaviors.
 			FAngelscriptBinds::FNamespace Namespace(Binds, "System");
 			Binds.BindGlobalFunctionForTarget(
+				"FTimerHandle SetTimer(const UObject Object, const FName& FunctionName, float32 Time, bool bLooping = false)",
+				&FAngelscriptSystemTimersBinds::SetTimer);
+			Binds.BindGlobalFunctionForTarget("bool IsTimerPausedHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::IsTimerPaused)
+				.WorldContext();
+			Binds.BindGlobalFunctionForTarget("void PauseTimerHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::PauseTimer)
+				.WorldContext();
+			Binds.BindGlobalFunctionForTarget("void UnPauseTimerHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::UnpauseTimer)
+				.WorldContext();
+			Binds.BindGlobalFunctionForTarget(
 				"void ClearAndInvalidateTimerHandle(FTimerHandle& Handle)",
 				&FAngelscriptSystemTimersBinds::ClearAndInvalidateTimer);
+			{
+				FAngelscriptBinds::FNamespace LibraryNamespace(Binds, "SystemLibrary");
+				Binds.BindGlobalFunctionForTarget("bool IsValidTimerHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::IsValid);
+				Binds.BindGlobalFunctionForTarget("bool IsTimerActiveHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::IsActive)
+					.WorldContext();
+				Binds.BindGlobalFunctionForTarget("bool TimerExistsHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::Exists)
+					.WorldContext();
+				Binds.BindGlobalFunctionForTarget("float32 GetTimerElapsedTimeHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::GetElapsed)
+					.WorldContext();
+				Binds.BindGlobalFunctionForTarget("float32 GetTimerRemainingTimeHandle(FTimerHandle Handle)", &FAngelscriptSystemTimersBinds::GetRemaining)
+					.WorldContext();
+			}
 			return;
 		}
 		FAngelscriptBinds::FNamespace Namespace(Binds, "System");
@@ -99,4 +125,29 @@ void FAngelscriptSystemTimersBinds::UnpauseTimer(FTimerHandle Handle)
 void FAngelscriptSystemTimersBinds::ClearAndInvalidateTimer(FTimerHandle& Handle)
 {
 	UKismetSystemLibrary::K2_ClearAndInvalidateTimerHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
+}
+
+bool FAngelscriptSystemTimersBinds::IsValid(FTimerHandle Handle)
+{
+	return Handle.IsValid();
+}
+
+bool FAngelscriptSystemTimersBinds::IsActive(FTimerHandle Handle)
+{
+	return UKismetSystemLibrary::K2_IsTimerActiveHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
+}
+
+bool FAngelscriptSystemTimersBinds::Exists(FTimerHandle Handle)
+{
+	return UKismetSystemLibrary::K2_TimerExistsHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
+}
+
+float FAngelscriptSystemTimersBinds::GetElapsed(FTimerHandle Handle)
+{
+	return UKismetSystemLibrary::K2_GetTimerElapsedTimeHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
+}
+
+float FAngelscriptSystemTimersBinds::GetRemaining(FTimerHandle Handle)
+{
+	return UKismetSystemLibrary::K2_GetTimerRemainingTimeHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
 }
