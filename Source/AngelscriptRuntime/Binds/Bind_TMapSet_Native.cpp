@@ -272,6 +272,7 @@ namespace NativeMapSetBinding
             if (Type.GetTokenType() == ttDouble || Type.GetTokenType() == ttFloat64) return *static_cast<const double*>(A) == *static_cast<const double*>(B);
             return FMemory::Memcmp(A, B, Size) == 0;
         }
+        bool Comparable() const { return Handle || !Object || EqualsFunction; }
         bool Managed() const { return Object && ((Handle && !(Object->flags & asOBJ_NOCOUNT)) || (Object->flags & asOBJ_GC)); }
         void Enum(asCScriptEngine& Engine, void* Address) const
         {
@@ -438,6 +439,40 @@ namespace NativeMapSetBinding
                 if(!Append(static_cast<uint8*>(Output.GetData())+I*Element.Size)) return false;
             for(int32 I=0;I<Output.Num();++I) Element.Destroy(Engine,static_cast<uint8*>(Output.GetData())+I*Element.Size);
             Output.MoveAssign(Copy,Element.Size,Element.Alignment); Constructed=0; return !Failed(Engine);
+        }
+        static void Equals(asIScriptGeneric* Call)
+        {
+            auto& E=Engine(Call); auto& O=Ops(Call); auto& Left=Self(Call);
+            auto& Right=*static_cast<Container*>(Call->GetArgAddress(0));
+            Call->SetReturnByte(false);
+            if(!O.Key.Comparable() || (IsMap && !O.Value.Comparable()))
+            {
+                Fail(E,IsMap?"Cannot compare map key/value type for equality.":"Cannot compare set element type for equality."); return;
+            }
+            FMapReadScope ReadLeft(&Left),ReadRight(&Right);
+            if(Left.Num()!=Right.Num()) return;
+            for(int32 I=0;I<Left.GetMaxIndex();++I) if(Left.IsValidIndex(I))
+            {
+                void* Pair=O.Pair(Left,I); const int32 Found=O.Find(E,Right,Pair);
+                if(Found==INDEX_NONE || Failed(E)) return;
+                if constexpr(IsMap)
+                    if(!O.Value.Equal(E,O.ValueAt(Pair),O.ValueAt(O.Pair(Right,Found))) || Failed(E)) return;
+            }
+            Call->SetReturnByte(true);
+        }
+        static void RemoveAndCopyValue(asIScriptGeneric* Call)
+        {
+            auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
+            Call->SetReturnByte(false);
+            if(!CanRestructure(E,&Items)) return;
+            FMapReadScope Read(&Items);
+            const int32 Index=O.Find(E,Items,Call->GetArgAddress(0));
+            if(Index==INDEX_NONE || Failed(E)) return;
+            FTemporary Copy(O.Value,E); if(!Copy.Copy(O.ValueAt(O.Pair(Items,Index)))) return;
+            // Capture before writing: the output can alias another map value.
+            void* Output=Call->GetArgAddress(1); O.Value.Destroy(E,Output); Copy.Relocate(Output);
+            if(Failed(E)) return;
+            O.Remove(E,Items,Index); Call->SetReturnByte(!Failed(E));
         }
         static void FindValue(asIScriptGeneric* Call)
         { Call->SetReturnByte(Ops(Call).CopyFound(Engine(Call),Self(Call),Call->GetArgAddress(0),Call->GetArgAddress(1))); }
@@ -699,6 +734,7 @@ namespace NativeMapSetBinding
             || !Add(Name, Kind::Constructor, Void, {Q(Self, ConstRef)}, {TEXT("Other")}, {Mode::In})
             || !Add(IsMap ? "~TMap" : "~TSet", Kind::Destructor, Void, {}, {}, {})
             || !Add("opAssign", Kind::Method, Q(Self, Ref), {Q(Self, ConstRef)}, {TEXT("Other")}, {Mode::In})
+            || !Add("opEquals", Kind::Method, Bool, {Q(Self, ConstRef)}, {TEXT("Other")}, {Mode::In}, true)
             || !Add("Contains", Kind::Method, Bool, {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In}, true)
             || !Add("Remove", Kind::Method, Bool, {Q(Key, ConstRef)}, {TEXT("Key")}, {Mode::In})
             || !Add("Num", Kind::Method, Int, {}, {}, {}, true) || !Add("IsEmpty", Kind::Method, Bool, {}, {}, {}, true)
@@ -717,6 +753,7 @@ namespace NativeMapSetBinding
                 && Add("FindOrAdd",Kind::Method,Q(Value,Ref),{Q(Key,ConstRef)},{TEXT("Key")},{Mode::In})
                 && Add("FindOrAdd",Kind::Method,Q(Value,Ref),{Q(Key,ConstRef),Q(Value,ConstRef)},{TEXT("Key"),TEXT("DefaultValue")},{Mode::In,Mode::In})
                 && Add("Find",Kind::Method,Bool,{Q(Key,ConstRef),Q(Value,Ref)},{TEXT("Key"),TEXT("OutValue")},{Mode::In,Mode::Out},true)
+                && Add("RemoveAndCopyValue",Kind::Method,Bool,{Q(Key,ConstRef),Q(Value,Ref)},{TEXT("Key"),TEXT("OutValue")},{Mode::In,Mode::Out})
                 && Add("GetKeys",Kind::Method,Void,{Q(Keys,Ref)},{TEXT("OutKeys")},{Mode::InOut},true)
                 && Add("GetValues",Kind::Method,Void,{Q(Values,Ref)},{TEXT("OutValues")},{Mode::InOut},true)
                 && Add("Iterator",Kind::Method,Iterator,{},{},{})
@@ -772,6 +809,7 @@ namespace NativeMapSetBinding
             || !Add(Instance.GetName(), Kind::Constructor, Void, MakeArrayView(&Other, 1), false, &Ops::CopyConstruct, asBEHAVE_CONSTRUCT)
             || !Add(IsMap ? "~TMap" : "~TSet", Kind::Destructor, Void, {}, false, &Ops::Destruct, asBEHAVE_DESTRUCT)
             || !Add("opAssign", Kind::Method, SelfRef, MakeArrayView(&Other, 1), false, static_cast<asGENFUNC_t>(&Ops::Assign))
+            || !Add("opEquals", Kind::Method, Bool, MakeArrayView(&Other, 1), true, &Ops::Equals)
             || !Add("Contains", Kind::Method, Bool, MakeArrayView(&Key, 1), true, &Ops::Contains)
             || !Add("Remove", Kind::Method, Bool, MakeArrayView(&Key, 1), false, static_cast<asGENFUNC_t>(&Ops::Remove))
             || !Add("Num", Kind::Method, Definitions.Primitive(ttInt), {}, true, &Ops::Num)
@@ -803,6 +841,7 @@ namespace NativeMapSetBinding
             ValueRef.MakeReadOnly(true);
             return Add("opIndex", Kind::Method, ValueRef, MakeArrayView(&Key, 1), true, &Ops::Index)
                 && Add("Find",Kind::Method,Bool,MakeArrayView(Lookup),true,&Ops::FindValue)
+                && Add("RemoveAndCopyValue",Kind::Method,Bool,MakeArrayView(Lookup),false,&Ops::RemoveAndCopyValue)
                 && Add("GetKeys",Kind::Method,Void,MakeArrayView(&OutKeys,1),true,&Ops::GetKeys)
                 && Add("GetValues",Kind::Method,Void,MakeArrayView(&OutValues,1),true,&Ops::GetValues)
                 && Add("Iterator",Kind::Method,asCDataType::CreateType(Iterator,false),{},false,&Ops::CreateIterator)
