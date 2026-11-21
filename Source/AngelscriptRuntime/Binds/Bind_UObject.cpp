@@ -273,6 +273,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 			Binds.ExistingClassForTarget("UObject").Method("bool IsA(const UClass Class) const", &FAngelscriptUObjectBinds::IsA);
 			Binds.ExistingClassForTarget("UObject").Method("bool IsTransient() const", &FAngelscriptUObjectBinds::IsTransient);
 			Binds.ExistingClassForTarget("UObject").Method("void SetTransactional(bool bTransactional)", &FAngelscriptUObjectBinds::SetTransactional);
+			Binds.ExistingClassForTarget("UObject").Method("void AddToRoot()", METHOD_TRIVIAL(UObject, AddToRoot));
+			Binds.ExistingClassForTarget("UObject").Method("void RemoveFromRoot()", METHOD_TRIVIAL(UObject, RemoveFromRoot));
 			Binds.ExistingClassForTarget("UObject").Method("UPackage GetOutermost() const", METHOD_TRIVIAL(UObject, GetOutermost));
 			Binds.ExistingClassForTarget("UObject").Method("FString GetPathName(const UObject StopOuter = nullptr) const",
 				METHODPR_TRIVIAL(FString, UObject, GetPathName, (const UObject*) const));
