@@ -255,8 +255,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector3f(
 		FVector3f_.Constructor("void f(const FVector3f& Other)", &FAngelscriptFVector3fBinds::ConstructCopy, "FVector3f", true)
 			.NoDiscard();
 
-		if (Binds.IsHostTarget()) return;
-
 		FVector3f_.Property("float32 X", &FVector3f::X);
 		FVector3f_.Property("float32 Y", &FVector3f::Y);
 		FVector3f_.Property("float32 Z", &FVector3f::Z);

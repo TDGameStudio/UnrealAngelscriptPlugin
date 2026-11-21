@@ -58,7 +58,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSphere3f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FSphere3f_ = Binds.ExistingClassForTarget("FSphere3f");
 		FSphere3f_.Constructor("void f()", &FAngelscriptFSphere3fBinds::ConstructDefault)
 			.NoDiscard()
@@ -89,9 +88,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSphere3f(
 		FSphere3f_.Property("FVector3f Center", &FSphere3f::Center);
 		FSphere3f_.Method("FSphere3f opAdd(const FSphere3f& Other) const", METHODPR_TRIVIAL(FSphere3f, FSphere3f, operator+, (const FSphere3f&) const));
 		FSphere3f_.Method("FSphere3f& opAddAssign(const FSphere3f& Other)", METHODPR_TRIVIAL(FSphere3f&, FSphere3f, operator+=, (const FSphere3f&)));
-		FSphere3f_.Method("bool Equals(const FSphere3f& Sphere, float32 Tolerance = KINDA_SMALL_NUMBER) const", METHODPR_TRIVIAL(bool, FSphere3f, Equals, (const FSphere3f&, float) const));
-		FSphere3f_.Method("bool IsInside(const FSphere3f& Other, float32 Tolerance = KINDA_SMALL_NUMBER) const", METHODPR_TRIVIAL(bool, FSphere3f, IsInside, (const FSphere3f&, float) const));
-		FSphere3f_.Method("bool Intersects(const FSphere3f& Other, float32 Tolerance = KINDA_SMALL_NUMBER) const", METHODPR_TRIVIAL(bool, FSphere3f, Intersects, (const FSphere3f&, float) const));
+		FSphere3f_.Method("bool Equals(const FSphere3f& Sphere, float32 Tolerance = __KINDA_SMALL_NUMBER_flt) const", METHODPR_TRIVIAL(bool, FSphere3f, Equals, (const FSphere3f&, float) const));
+		FSphere3f_.Method("bool IsInside(const FSphere3f& Other, float32 Tolerance = __KINDA_SMALL_NUMBER_flt) const", METHODPR_TRIVIAL(bool, FSphere3f, IsInside, (const FSphere3f&, float) const));
+		FSphere3f_.Method("bool Intersects(const FSphere3f& Other, float32 Tolerance = __KINDA_SMALL_NUMBER_flt) const", METHODPR_TRIVIAL(bool, FSphere3f, Intersects, (const FSphere3f&, float) const));
 		FSphere3f_.Method("float32 GetVolume() const", METHOD_TRIVIAL(FSphere3f, GetVolume));
 	});
 

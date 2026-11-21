@@ -181,7 +181,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FTransform3f_ = Binds.ExistingClassForTarget("FTransform3f");
 
 		FTransform3f_.Constructor(

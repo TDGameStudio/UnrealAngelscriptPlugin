@@ -101,8 +101,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds3f(
 			"FBoxSphereBounds3f",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
-
 		FBoxSphereBounds3f_.Constructor(
 			"void f(const FBoxSphereBounds& Bounds)",
 			&FAngelscriptFBoxSphereBounds3fBinds::ConstructFromBounds,
@@ -145,7 +143,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds3f(
 		FBoxSphereBounds3f_.Method("FBoxSphereBounds3f TransformBy( const FTransform3f& M ) const", METHODPR_TRIVIAL(FBoxSphereBounds3f, FBoxSphereBounds3f, TransformBy, (const FTransform3f&) const));
 
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FBoxSphereBounds3f");
-		Binds.BindGlobalFunctionForTarget("bool SpheresIntersect(const FBoxSphereBounds3f& A, const FBoxSphereBounds3f& B, float32 Tolerance = KINDA_SMALL_NUMBER)", FUNC_TRIVIAL(FBoxSphereBounds3f::SpheresIntersect)).NoDiscard();
+		Binds.BindGlobalFunctionForTarget("bool SpheresIntersect(const FBoxSphereBounds3f& A, const FBoxSphereBounds3f& B, float32 Tolerance = __KINDA_SMALL_NUMBER_flt)", FUNC_TRIVIAL(FBoxSphereBounds3f::SpheresIntersect)).NoDiscard();
 		Binds.BindGlobalFunctionForTarget("bool BoxesIntersect(const FBoxSphereBounds3f& A, const FBoxSphereBounds3f& B)", FUNC_TRIVIAL(FBoxSphereBounds3f::BoxesIntersect)).NoDiscard();
 	});
 

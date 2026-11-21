@@ -94,8 +94,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBoxSphereBounds(
 			"FBoxSphereBounds",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
-
 		FBoxSphereBounds_.Constructor(
 			"void f(const FBox& Box, const FSphere& Sphere)",
 			&FAngelscriptFBoxSphereBoundsBinds::ConstructBoxSphere,

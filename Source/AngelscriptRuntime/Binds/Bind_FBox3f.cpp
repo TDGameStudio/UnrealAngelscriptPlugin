@@ -106,8 +106,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox3f(
 			"FBox3f",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
-
 		FBox3f_.Property("FVector3f Min", &FBox3f::Min);
 		FBox3f_.Property("FVector3f Max", &FBox3f::Max);
 		FBox3f_.Method("FBox3f opAdd(const FBox3f& Other) const", METHODPR_TRIVIAL(FBox3f, FBox3f, operator+, (const FBox3f&) const));
