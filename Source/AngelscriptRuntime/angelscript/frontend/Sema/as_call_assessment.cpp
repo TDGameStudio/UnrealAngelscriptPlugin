@@ -287,6 +287,7 @@ asSCandidateAssessment asCSema::AssessScriptCandidate(
 			bool bAmbiguousConversion = false;
 			if (Request.bAllowUserConversions && Fact.Value
 				&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)
+					|| (!bAmbiguousConversion && SelectNativeUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion))
 					|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, asCallAssessment::ValueType(Formal), bAmbiguousConversion))))
 			{
 				Score += 2;
@@ -462,6 +463,7 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 				bool bAmbiguousConversion = false;
 				const auto ValueType = asCallAssessment::ValueType(Formal);
 				bUserConversion = SelectUserConversion(Fact.Value, ValueType, false, bAmbiguousConversion)
+					|| (!bAmbiguousConversion && SelectNativeUserConversion(Fact.Value, ValueType, false, bAmbiguousConversion))
 					|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, ValueType, bAmbiguousConversion));
 				if (bAmbiguousConversion)
 				{ asCallAssessment::Reject(Out, asECandidateRejection::AmbiguousConversion); return Out; }
@@ -533,7 +535,8 @@ asSCandidateAssessment asCSema::AssessHostCandidate(
 				bool bAmbiguousConversion = false;
 				if (Request.bAllowUserConversions && Formal.IsValid()
 					&& (SelectUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion)
-						|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, asCallAssessment::ValueType(Formal), bAmbiguousConversion))))
+						|| (!bAmbiguousConversion && SelectNativeUserConversion(Fact.Value, asCallAssessment::ValueType(Formal), false, bAmbiguousConversion))
+					|| (!bAmbiguousConversion && SelectNativeImplicitConstructor(Fact.Value, asCallAssessment::ValueType(Formal), bAmbiguousConversion))))
 				{
 					Score += 2;
 					continue;

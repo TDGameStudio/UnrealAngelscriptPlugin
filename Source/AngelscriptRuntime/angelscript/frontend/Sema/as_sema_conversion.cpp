@@ -130,6 +130,45 @@ namespace asConversionSema
 		return true;
 	}
 
+	bool asCSema::SelectNativeUserConversion(asCExpr* Value, asCQualType Target, bool bExplicit, bool& bAmbiguous,
+		asSExternalCallable* Out) const
+	{
+		bAmbiguous = false;
+		if (!Value || Value->IsInvalid() || !Target.IsValid() || !ExternalCallableLookup) return false;
+		const auto Source = Value->GetExpressionQualType();
+		if (!Source.IsValid() || Source.IsHandle()) return false;
+		const asCType* SourceType = Source.GetType(); asSStableKey Owner;
+		if (const auto* Generic = dyn_cast<asCGenericType>(SourceType))
+		{ Owner = Generic->GetStableIdentity(); SourceType = Generic->GetTemplateType(); }
+		const auto* Nominal = dyn_cast<asCNominalType>(SourceType); asSNominalTypeDescriptor Descriptor;
+		if (!Nominal || Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(
+			Nominal->GetDeclarationIdentity(), Descriptor) != asETypeIdentityStatus::Succeeded) return false;
+		if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
+		const FString Implicit = Target.IsHandle() ? TEXT("opImplCast") : TEXT("opImplConv");
+		const FString Explicit = Target.IsHandle() ? TEXT("opCast") : TEXT("opConv");
+		const asSExternalCallable* Best = nullptr; int32 BestScore = MAX_int32;
+		for (const FString& Name : {Implicit, Explicit})
+		{
+			if (Name == Explicit && !bExplicit) continue;
+			for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
+			{
+				if (Candidate.OwnerKey != Owner || !Candidate.Signature || Candidate.Signature->GetParameterTypes().Num() != 0
+					|| (Value->IsReadOnly() && !Candidate.bConstMethod)) continue;
+				const auto Return = Candidate.Signature->GetReturnType();
+				int32 Rank = asConversionSema::DestinationRank(Return, Target);
+				if (Rank == INDEX_NONE && IsReferenceUpcast(Return, Target)) Rank = 1;
+				if (Rank == INDEX_NONE) continue;
+				const int32 Score = Rank * 4 + (!Value->IsReadOnly() && Candidate.bConstMethod ? 2 : 0)
+					+ (bExplicit && Name == Implicit ? 1 : 0);
+				if (Score < BestScore) { Best = &Candidate; BestScore = Score; bAmbiguous = false; }
+				else if (Score == BestScore && Best && Best->Key != Candidate.Key) bAmbiguous = true;
+			}
+		}
+		if (!Best || bAmbiguous) return false;
+		if (Out) *Out = *Best;
+		return true;
+	}
+
 	asCExpr* asCSema::ConvertUserDefined(asCExpr* Value, asCQualType Target, bool bExplicit)
 	{
 		bool Ambiguous = false;
@@ -137,50 +176,14 @@ namespace asConversionSema
 		if (Ambiguous) ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion"));
 		if (!Function && !Ambiguous)
 		{
-			// Native value wrappers expose the same conversion methods as source
-			// records. Select by the destination before committing the call AST.
-			const auto Source = Value->GetExpressionQualType();
-			if (!Source.IsHandle() && ExternalCallableLookup)
+			asSExternalCallable Conversion;
+			if (SelectNativeUserConversion(Value, Target, bExplicit, Ambiguous, &Conversion))
 			{
-				const asCType* SourceType = Source.GetType();
-				asSStableKey Owner;
-				if (const auto* Generic = dyn_cast<asCGenericType>(SourceType))
-				{ Owner = Generic->GetStableIdentity(); SourceType = Generic->GetTemplateType(); }
-				const auto* Nominal = dyn_cast<asCNominalType>(SourceType);
-				asSNominalTypeDescriptor Descriptor;
-				if (Nominal && Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(Nominal->GetDeclarationIdentity(), Descriptor) == asETypeIdentityStatus::Succeeded)
-				{
-					if (Owner.IsZero()) Owner = Nominal->GetDeclarationIdentity();
-					const FString Implicit = Target.IsHandle() ? TEXT("opImplCast") : TEXT("opImplConv");
-					const FString Explicit = Target.IsHandle() ? TEXT("opCast") : TEXT("opConv");
-					const asSExternalCallable* Best = nullptr;
-					int32 BestScore = MAX_int32;
-					for (const FString& Name : {Implicit, Explicit})
-					{
-						if (Name == Explicit && !bExplicit) continue;
-						for (const auto& Candidate : ExternalCallableLookup(Descriptor.Name + TEXT("::") + Name))
-						{
-							if (Candidate.OwnerKey != Owner || !Candidate.Signature || Candidate.Signature->GetParameterTypes().Num() != 0
-								|| (Value->IsReadOnly() && !Candidate.bConstMethod)) continue;
-							const auto Return = Candidate.Signature->GetReturnType();
-							int32 Rank = asConversionSema::DestinationRank(Return, Target);
-							if (Rank == INDEX_NONE && IsReferenceUpcast(Return, Target)) Rank = 1;
-							if (Rank == INDEX_NONE) continue;
-							const int32 Score = Rank * 4 + (!Value->IsReadOnly() && Candidate.bConstMethod ? 2 : 0)
-								+ (bExplicit && Name == Implicit ? 1 : 0);
-							if (Score < BestScore) { Best = &Candidate; BestScore = Score; Ambiguous = false; }
-							else if (Score == BestScore && Best && Best->Key != Candidate.Key) Ambiguous = true;
-						}
-					}
-					if (Best && !Ambiguous)
-					{
-						asCExpr* Call = ActOnExternalCall(*Best, {}, {}, Value->GetSourceRange(), Value, Value->GetSourceRange());
-						if (!Call) return nullptr;
-						return asConversionSema::SameType(Call->GetExpressionType(), Target.GetType()) ? Call : ConvertTo(Call, Target);
-					}
-					if (Ambiguous) { ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion")); return nullptr; }
-				}
+				asCExpr* Call = ActOnExternalCall(Conversion, {}, {}, Value->GetSourceRange(), Value, Value->GetSourceRange());
+				if (!Call) return nullptr;
+				return asConversionSema::SameType(Call->GetExpressionType(), Target.GetType()) ? Call : ConvertTo(Call, Target);
 			}
+			if (Ambiguous) { ReportBodyError(Value->GetSourceRange(), TEXT("ambiguous-user-conversion")); return nullptr; }
 			asSExternalCallable Native;
 			if (SelectNativeImplicitConstructor(Value, Target, Ambiguous, &Native))
 			{

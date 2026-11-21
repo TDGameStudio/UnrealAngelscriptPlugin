@@ -108,6 +108,8 @@ bool DescribeNativeSubclassInstance(asCASTContext& Context, const asCDefinitions
         && D.Add(TEXT("~TSubclassOf"), K::Destructor, D.Void)
         && D.Add(TEXT("opAssign"), K::Method, Qualify(D.Self, Ref), {Qualify(D.Self, ConstRef)}, {TEXT("Other")}, {M::In})
         && D.Add(TEXT("Get"), K::Method, Class, {}, {}, {}, true)
+        && D.Add(TEXT("opImplCast"), K::Method, Class, {}, {}, {}, true)
+        && D.Add(TEXT("opImplConv"), K::Method, Class, {}, {}, {}, true)
         && D.Add(TEXT("GetHash"), K::Method, HashType, {}, {}, {}, true)
         && D.Add(TEXT("IsValid"), K::Method, D.Bool, {}, {}, {}, true)
         && D.Add(TEXT("IsChildOf"), K::Method, D.Bool, {Class}, {TEXT("Other")}, {M::Value}, true)

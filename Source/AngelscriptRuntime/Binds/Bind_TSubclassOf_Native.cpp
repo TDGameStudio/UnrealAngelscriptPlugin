@@ -107,6 +107,8 @@ bool BindNativeSubclassInstance(asCDefinitions& Definitions, asCObjectType& Inst
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "opAssign", EKind::Method, Reference, MakeArrayView(&Other, 1), false, &Assign)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, Instance.GetName(), EKind::Constructor, Void, MakeArrayView(&Input, 1), false, &FromClass, asBEHAVE_CONSTRUCT, true)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "Get", EKind::Method, Class, {}, true, &Get)
+		&& BindSubclassFunction(Definitions, Instance, &Instance, "opImplCast", EKind::Method, Class, {}, true, &Get)
+		&& BindSubclassFunction(Definitions, Instance, &Instance, "opImplConv", EKind::Method, Class, {}, true, &Get)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "GetHash", EKind::Method, Definitions.Primitive(ttUInt), {}, true, &HashValue)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "IsValid", EKind::Method, Definitions.Primitive(ttBool), {}, true, &IsValid)
 		&& BindSubclassFunction(Definitions, Instance, &Instance, "IsChildOf", EKind::Method, Definitions.Primitive(ttBool), MakeArrayView(&OtherClass, 1), true, &IsChildOf)

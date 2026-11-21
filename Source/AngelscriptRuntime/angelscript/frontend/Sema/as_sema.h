@@ -202,6 +202,8 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCFunctionDecl* SelectUserConversion(asCExpr* Value, asCQualType Target, bool bExplicit, bool& bAmbiguous) const;
 		bool SelectNativeImplicitConstructor(asCExpr* Value, asCQualType Target, bool& bAmbiguous,
 			asSExternalCallable* Out = nullptr) const;
+		bool SelectNativeUserConversion(asCExpr* Value, asCQualType Target, bool bExplicit, bool& bAmbiguous,
+			asSExternalCallable* Out = nullptr) const;
 		asCExpr* ConvertUserDefined(asCExpr* Value, asCQualType Target, bool bExplicit);
 		asCExpr* TryActOnMixinCall(asCExpr* Base, const FString& Name, TConstArrayView<asSParsedCallArgument> Arguments, asCSourceRange Range);
 		void LookupMembers(asCRecordDecl* Record, const FString& Name, TArray<asCDecl*>& Out, int32 Depth = 0) const;

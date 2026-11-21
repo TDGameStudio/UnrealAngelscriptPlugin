@@ -269,6 +269,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 			Binds.ExistingClassForTarget("UObject").Method("UWorld GetWorld() const", METHOD_TRIVIAL(UObject, GetWorld));
 			Binds.ExistingClassForTarget("UObject").Method("FName GetName() const", METHODPR_TRIVIAL(FName, UObject, GetFName, () const));
 			Binds.ExistingClassForTarget("UObject").Method("UObject GetOuter() const", METHOD_TRIVIAL(UObject, GetOuter));
+			Binds.ExistingClassForTarget("UObject").Method("UClass GetClass() const", METHOD_TRIVIAL(UObject, GetClass));
+			Binds.ExistingClassForTarget("UObject").Method("bool IsA(const UClass Class) const", &FAngelscriptUObjectBinds::IsA);
+			Binds.ExistingClassForTarget("UObject").Method("bool IsTransient() const", &FAngelscriptUObjectBinds::IsTransient);
+			Binds.ExistingClassForTarget("UObject").Method("void SetTransactional(bool bTransactional)", &FAngelscriptUObjectBinds::SetTransactional);
+			Binds.ExistingClassForTarget("UObject").Method("UPackage GetOutermost() const", METHOD_TRIVIAL(UObject, GetOutermost));
+			Binds.ExistingClassForTarget("UObject").Method("FString GetPathName(const UObject StopOuter = nullptr) const",
+				METHODPR_TRIVIAL(FString, UObject, GetPathName, (const UObject*) const));
 			return;
 		}
 		auto UObject_ = Binds.ExistingClassForTarget("UObject");
