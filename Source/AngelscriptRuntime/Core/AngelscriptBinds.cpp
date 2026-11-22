@@ -931,6 +931,22 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::GeneratedAccessor(const bo
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::NoDiscard(const bool bNoDiscard)
 {
 	if (RecordingStore) return RecordTrait(EAngelscriptBindFunctionTrait::NoDiscard, bNoDiscard);
+	if (HostMetadataFunction)
+	{
+		auto* Function = static_cast<asCScriptFunction*>(HostMetadataFunction);
+		auto Traits = Function->traits;
+		Traits.SetTrait(asTRAIT_NODISCARD, bNoDiscard);
+		asSNativeFunctionFacts Facts;
+		Facts.Traits = Traits.traits;
+		Facts.CompileOut = Function->compileOutType;
+		Facts.DeterminesOutputTypeArgument = Function->determinesOutputTypeArgumentIndex;
+#if WITH_EDITOR
+		Facts.DeprecationMessage = Function->deprecationMessage;
+#endif
+		const auto Result = Function->GetDefinitions()->SetNativeFunctionFacts(*Function, Facts);
+		checkf(Result == asEDefinitionResult::Succeeded, TEXT("Host nodiscard trait could not be recorded (%d)"), static_cast<int32>(Result));
+		return *this;
+	}
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
 		Function->traits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, bNoDiscard);
@@ -2986,7 +3002,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternBehaviour(asEBehaviours B
 			RecordRegistrationFailure(TEXT("host object behaviour"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
-		return FAngelscriptBoundFunction(TargetEngine, 0);
+		return FAngelscriptBoundFunction::ForHostMetadata(Function);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{

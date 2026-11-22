@@ -210,6 +210,67 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return TEXT("asCBuilder failed");
 	}
 
+	void ForwardBuilderSuccessDiagnostics(const asCBuilder& Builder, const FAngelscriptModuleDesc& Host, asCScriptEngine& ScriptEngine)
+	{
+		FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(&ScriptEngine);
+		if (!Owner) return;
+		const auto Result = Builder.CaptureDiagnosticResult();
+		const auto Forward = [&](const asSDiagnosticRecord& Record)
+		{
+			if (Record.Severity == asEDiagnosticSeverity::Error) return;
+			const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID);
+			if (!Descriptor) return;
+			FAngelscriptEngine::FDiagnostic Diagnostic;
+			Diagnostic.Message = asCDiagnosticRenderer::Render(Descriptor->Format, Record);
+			Diagnostic.bIsError = false;
+			Diagnostic.bIsInfo = Record.Severity != asEDiagnosticSeverity::Warning;
+			Diagnostic.Row = 0; Diagnostic.Column = 0;
+			FString Filename = Host.ModuleName;
+			TConstArrayView<uint8> Bytes;
+			if (Record.bHasLocation && Result->GetSources().TryGetBytes(Record.PrimaryRange.Begin.FileID, Bytes)
+				&& Record.PrimaryRange.Begin.ByteOffset <= uint32(Bytes.Num()))
+			{
+				const FUTF8ToTCHAR Prefix(reinterpret_cast<const ANSICHAR*>(Bytes.GetData()), int32(Record.PrimaryRange.Begin.ByteOffset));
+				int32 Offset = Prefix.Length();
+				for (const auto& Section : Host.Code)
+				{
+					const int32 Length = Section.Code.Len();
+					const int32 AddedNewline = Length && !Section.Code.EndsWith(TEXT("\n")) ? 1 : 0;
+					if (Offset > Length || (Offset == Length && &Section != &Host.Code.Last()))
+					{ Offset -= Length + AddedNewline; continue; }
+					Filename = Section.AbsoluteFilename.IsEmpty() ? Section.RelativeFilename : Section.AbsoluteFilename;
+					Diagnostic.Row = 1; Diagnostic.Column = 1;
+					int32 Begin = 0;
+					bool bGeneratedAnchor = false;
+					for (const auto& Provenance : Section.SourceProvenance)
+					{
+						if (Offset < Provenance.ProcessedCodeUnitOffset || Offset >= Provenance.ProcessedCodeUnitOffset + Provenance.ProcessedCodeUnitLength) continue;
+						const FAngelscriptSourceProvenanceAnchor* Anchor = Provenance.bHasAuthoredOrigin ? &Provenance.AuthoredOrigin
+							: Provenance.bHasGeneratedAuthoredAnchor ? &Provenance.GeneratedAuthoredAnchor : nullptr;
+						if (Anchor && Anchor->Row && Anchor->Column)
+						{
+							if (!Anchor->Section.IsEmpty()) Filename = Anchor->Section;
+							Diagnostic.Row = int32(Anchor->Row); Diagnostic.Column = int32(Anchor->Column);
+							Begin = Provenance.ProcessedCodeUnitOffset; bGeneratedAnchor = !Provenance.bHasAuthoredOrigin;
+						}
+						break;
+					}
+					if (!bGeneratedAnchor)
+						for (int32 Index = Begin; Index < FMath::Min(Offset, Length); ++Index)
+							if (Section.Code[Index] == TEXT('\n')) { ++Diagnostic.Row; Diagnostic.Column = 1; }
+							else ++Diagnostic.Column;
+					break;
+				}
+			}
+			Owner->ScriptCompileError(Filename, Diagnostic);
+		};
+		for (const auto& Group : Result->GetVisibleGroups())
+		{
+			Forward(Group.Primary);
+			for (const auto& Note : Group.Notes) Forward(Note);
+		}
+	}
+
 	void FillScriptConstructBehavior(asCObjectType& Type)
 	{
 		if (Type.beh.construct != 0 || Type.engine == nullptr)
@@ -567,6 +628,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 			OutError = BuilderFailure(Builder);
 			return false;
 		}
+		ForwardBuilderSuccessDiagnostics(Builder, Host, ScriptEngine);
 		const asCCompileOutput* Output = Builder.GetCompileOutput();
 		if (!Output)
 		{
@@ -2374,7 +2436,20 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Published;
 	// Reuse the existing ClassGen handoff on the already compiled module shells.
 	// The Builder join skips these shells; no legacy Engine initialization runs.
+	const auto BuilderDiagnostics = Diagnostics;
 	const ECompileResult Result = CompileModules(ECompileType::Initial, Modules, Published);
+	// ClassGen's compile entry resets diagnostics; retain successful Builder warnings.
+	for (const auto& File : BuilderDiagnostics)
+	{
+		for (const FDiagnostic& Captured : File.Value.Diagnostics)
+		{
+			const FDiagnostics* Existing = Diagnostics.Find(File.Key);
+			const bool bAlreadyPresent = Existing && Existing->Diagnostics.ContainsByPredicate([&Captured](const FDiagnostic& Current)
+			{ return Current.Row == Captured.Row && Current.Column == Captured.Column && Current.Message == Captured.Message
+				&& Current.bIsError == Captured.bIsError && Current.bIsInfo == Captured.bIsInfo; });
+			if (!bAlreadyPresent) ScriptCompileError(File.Key, Captured);
+		}
+	}
 	if (Result != ECompileResult::FullyHandled || Published.Num() != Modules.Num())
 	{
 		OutDiagnostic = TEXT("Runtime type publication failed: ") + FormatDiagnostics();

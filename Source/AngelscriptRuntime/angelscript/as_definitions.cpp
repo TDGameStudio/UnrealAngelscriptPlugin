@@ -876,6 +876,22 @@ asEDefinitionResult asCDefinitions::SetNativeFunctionFacts(asCScriptFunction& Fu
 		Facts.CompileOut < asECompileOutType::CompileCalls || Facts.CompileOut > asECompileOutType::CompileOutAsMethodChain)
 		return asEDefinitionResult::InvalidArgument;
 	if ((Facts.Traits & asTRAIT_PRIVATE) && (Facts.Traits & asTRAIT_PROTECTED)) return asEDefinitionResult::InvalidArgument;
+	const bool bNoDiscard = (Facts.Traits & asTRAIT_NODISCARD) != 0;
+	if (IdentityContext && bNoDiscard != Function.traits.GetTrait(asTRAIT_NODISCARD))
+	{
+		auto MutableContext = ConstCastSharedPtr<asCTypeContext>(IdentityContext);
+		auto& Registry = MutableContext->GetIdentityRegistry();
+		asSFunctionIdentityDescriptor Descriptor;
+		// Opaque low-level behaviours retain the existing shell contract. Authenticated
+		// functions must keep their local definition facts consistent with metadata.
+		if (Registry.ResolveFunction(Function.GetStableKey(), Descriptor) == asETypeIdentityStatus::Succeeded)
+		{
+			const uint16 Mask = uint16(asEFunctionDefinitionModifiers::NoDiscard);
+			const auto Desired = static_cast<asEFunctionDefinitionModifiers>((uint16(Descriptor.DefinitionModifiers) & ~Mask) | (bNoDiscard ? Mask : 0));
+			if (Desired != Descriptor.DefinitionModifiers && Registry.AmendOwnedFunctionDefinitionModifiers(Function.GetStableKey(), Descriptor.DefinitionModifiers, Desired) != asETypeIdentityStatus::Succeeded)
+				return asEDefinitionResult::InvalidSignature;
+		}
+	}
 	Function.traits.traits = Facts.Traits;
 	Function.compileOutType = Facts.CompileOut;
 	Function.determinesOutputTypeArgumentIndex = int8(Facts.DeterminesOutputTypeArgument);
@@ -1563,6 +1579,8 @@ namespace
 		return Left.GetTokenType() == Right.GetTokenType()
 			&& Left.GetTypeInfo() == Right.GetTypeInfo()
 			&& Left.IsObjectHandle() == Right.IsObjectHandle()
+			&& Left.IsReadOnly() == Right.IsReadOnly()
+			&& Left.IsHandleToConst() == Right.IsHandleToConst()
 			&& Left.IsReference() == Right.IsReference();
 	}
 

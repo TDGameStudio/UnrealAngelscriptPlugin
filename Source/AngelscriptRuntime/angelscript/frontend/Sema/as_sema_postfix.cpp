@@ -1316,6 +1316,21 @@ namespace asPostfixSema
 				&& (static_cast<uint16>(Function->GetModifiers()) & static_cast<uint16>(asEFunctionModifiers::NoDiscard)) != 0)
 				ReportBodyWarning(Expression->GetSourceRange(), TEXT("nodiscard-call-result-unused"));
 		}
+		else if (auto* Construction = dyn_cast<asCConstructExpr>(RootExpression))
+		{
+			bool bNoDiscard = false;
+			if (const auto* ScriptConstructor = Construction->GetConstructor())
+				bNoDiscard = (static_cast<uint16>(ScriptConstructor->GetModifiers()) & static_cast<uint16>(asEFunctionModifiers::NoDiscard)) != 0;
+			else if (const auto* NativeConstructor = Construction->GetExternalConstructor())
+				bNoDiscard = NativeConstructor->traits.GetTrait(asTRAIT_NODISCARD);
+			else if (!Construction->GetExternalConstructorIdentity().IsZero())
+			{
+				asSFunctionIdentityDescriptor Identity;
+				if (Context.GetTypeContext()->GetIdentityRegistry().ResolveFunction(Construction->GetExternalConstructorIdentity(), Identity) == asETypeIdentityStatus::Succeeded)
+					bNoDiscard = (static_cast<uint16>(Identity.DefinitionModifiers) & static_cast<uint16>(asEFunctionDefinitionModifiers::NoDiscard)) != 0;
+			}
+			if (bNoDiscard) ReportBodyWarning(Expression->GetSourceRange(), TEXT("nodiscard-call-result-unused"));
+		}
 		return !Expression->IsInvalid();
 	}
 

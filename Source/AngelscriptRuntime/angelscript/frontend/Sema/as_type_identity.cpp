@@ -504,6 +504,25 @@ namespace
 		return InternCanonicalLocked(MoveTemp(Candidate), OutKey);
 	}
 
+	asETypeIdentityStatus asCStableIdentityRegistry::AmendOwnedFunctionDefinitionModifiers(
+		const asSStableKey& Key, asEFunctionDefinitionModifiers Expected, asEFunctionDefinitionModifiers Desired)
+	{
+		FScopeLock Lock(&Mutex);
+		const asUINT* Index = IdentityRecordByKey.Find(Key);
+		// Native definition authoring may amend its own facts, never dependency records.
+		if (!Index || !IdentityRecords.IsValidIndex(int32(*Index))) return asETypeIdentityStatus::InvalidOwner;
+		auto& Record = IdentityRecords[int32(*Index)];
+		if (Record.Role != asEStableIdentityRole::Function) return asETypeIdentityStatus::InvalidRole;
+		if (Record.Function.DefinitionModifiers != Expected) return asETypeIdentityStatus::DescriptorMismatch;
+		auto Updated = Record.Function; Updated.DefinitionModifiers = Desired;
+		TArray<uint8> Description;
+		const auto Status = EncodeFunctionIdentity(Updated, Description);
+		if (Status != asETypeIdentityStatus::Succeeded) return Status;
+		if (!EqualBytes(MakeArrayView(Description), MakeArrayView(Record.CanonicalDescription))) return asETypeIdentityStatus::DescriptorMismatch;
+		Record.Function.DefinitionModifiers = Desired;
+		return asETypeIdentityStatus::Succeeded;
+	}
+
 	asETypeIdentityStatus asCStableIdentityRegistry::InternDeclaration(
 		const asSDeclarationIdentityDescriptor& Descriptor,
 		asSStableKey& OutKey)

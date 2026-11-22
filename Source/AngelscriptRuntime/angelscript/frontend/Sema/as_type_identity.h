@@ -338,6 +338,9 @@ enum class asETypeIdentityStatus : uint8
 		asUINT GetIdentityCount() const;
 
 	private:
+		friend class asCDefinitions;
+		asETypeIdentityStatus AmendOwnedFunctionDefinitionModifiers(
+			const asSStableKey& Key, asEFunctionDefinitionModifiers Expected, asEFunctionDefinitionModifiers Desired);
 		struct asSCanonicalIdentityRecord
 		{
 			asSStableKey Key;
