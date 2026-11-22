@@ -324,6 +324,15 @@ namespace UE::Angelscript::Private
 			OutDiagnostic.Reset();
 			return true;
 		}
+		#if WITH_DEV_AUTOMATION_TESTS
+		bool bExecutionSucceeded = false;
+		// Host capture has no receiving Engine; retain zero EngineIdentity.
+		FAngelscriptBindExecutionObservation::BeginObservationPass();
+		ON_SCOPE_EXIT
+		{
+			FAngelscriptBindExecutionObservation::EndObservationPass(bExecutionSucceeded, OutDiagnostic);
+		};
+		#endif
 		asSDefinitionOptions Options;
 		Options.Kind = asETypeInfoKind::HostProcess;
 		HostBindState.HostWriteWorkerCount = FAngelscriptBindWriteWorkers::ResolveCount();
@@ -353,6 +362,10 @@ namespace UE::Angelscript::Private
 			TGuardValue<EAngelscriptBindPhase> ActivePhaseGuard(HostBindState.ActiveBindPhase, Record.Phase);
 			TGuardValue<const ANSICHAR*> ActiveSourceFileGuard(HostBindState.ActiveBindSourceFile, Record.SourceFile);
 			TGuardValue<int32> ActiveSourceLineGuard(HostBindState.ActiveBindSourceLine, Record.SourceLine);
+			#if WITH_DEV_AUTOMATION_TESTS
+			FAngelscriptBindExecutionObservation::BeginProvider(
+				Record.OwnerModule, Record.BindName, Record.Phase, Record.SourceFile, Record.SourceLine);
+			#endif
 			++CallbackInvocationCounts.FindOrAdd(Record.BindName);
 			Record.Callback(HostBinds);
 			if (HostBinds.HasRegistrationFailure())
@@ -364,9 +377,15 @@ namespace UE::Angelscript::Private
 						TEXT("HostProcess bind '%s' failed without a diagnostic."),
 						*Record.BindName.ToString());
 				}
+				#if WITH_DEV_AUTOMATION_TESTS
+				FAngelscriptBindExecutionObservation::EndProvider(false, OutDiagnostic);
+				#endif
 				BuildingHost.Reset();
 				return false;
 			}
+			#if WITH_DEV_AUTOMATION_TESTS
+			FAngelscriptBindExecutionObservation::EndProvider(true);
+			#endif
 		}
 		if (BuildingHost->FinalizeLayouts() != asEDefinitionResult::Succeeded
 			|| BuildingHost->Freeze() != asEDefinitionResult::Succeeded)
@@ -377,6 +396,9 @@ namespace UE::Angelscript::Private
 		}
 		FrozenHost = asCDefinitions::AdoptGraph(MoveTemp(BuildingHost));
 		CaptureHostInspection();
+		#if WITH_DEV_AUTOMATION_TESTS
+		bExecutionSucceeded = true;
+		#endif
 		OutDiagnostic.Reset();
 		return true;
 	}
