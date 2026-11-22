@@ -379,6 +379,8 @@ public:
 	void PublishExecutable(const asSStableKey& Key, class asCExecutableFunction* Executable);
 	void UnpublishExecutable(const asSStableKey& Key, class asCExecutableFunction* Executable);
 	asCTypeInfo* FindType(const char* Namespace, const char* Name) const;
+	// Internal declaration parser only; caller already holds registrationMutex.
+	asCTypeInfo* ResolveLiveDeclarationType(const char* Name) const;
 	asCTypeInfo* FindType(const asSStableKey& Key) const;
 	asCScriptFunction* FindFunction(const asSStableKey& Key) const;
 	asCScriptFunction* FindRegisteredFunction(const asSStableKey& Key) const;

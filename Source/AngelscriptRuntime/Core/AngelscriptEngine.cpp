@@ -1937,6 +1937,19 @@ uint64 FAngelscriptEngine::GetBindingNativeEngineAllocationCountForTesting()
 }
 #endif
 
+static void SeedHostClassFunctionBindings(FAngelscriptBindState& State,
+    const UE::Angelscript::Private::FAngelscriptBindCollection& Host)
+{
+    for (const auto& ClassEntry : Host.GetHostClassFunctionBindings())
+    {
+        auto& TargetFunctions = State.ClassFunctionBindings.FindOrAdd(ClassEntry.Key);
+        for (const auto& FunctionEntry : ClassEntry.Value)
+        {
+            TargetFunctions.FindOrAdd(FunctionEntry.Key, FunctionEntry.Value);
+        }
+    }
+}
+
 TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(FAngelscriptBindingDiagnostic& Diagnostic)
 {
 	Diagnostic.Stage = EAngelscriptBindingStage::Recording;
@@ -1989,6 +2002,7 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(
 	Owner->BindState = MakeUnique<FAngelscriptBindState>();
 	Owner->BindState->SkipBindNames = Collection.GetHostSkipFunctionNames();
 	Owner->BindState->SkipBindClasses = Collection.GetHostSkipClasses();
+	SeedHostClassFunctionBindings(*Owner->BindState, Collection);
 	Owner->ToStringList = MakeUnique<TArray<FToStringType>>();
 	const asERegistrationResult Injected = Owner->Engine->InjectDefinitions(*Graph);
 	if (Injected != asERegistrationResult::Succeeded
@@ -4512,6 +4526,7 @@ bool FAngelscriptEngine::BindScriptTypes()
 	{
 		TargetState->SkipBindNames = Host->GetHostSkipFunctionNames();
 		TargetState->SkipBindClasses = Host->GetHostSkipClasses();
+		SeedHostClassFunctionBindings(*TargetState, *Host);
 	}
 
 	// HostProcess inject does not replay Bind_BlueprintType TypeDatabase

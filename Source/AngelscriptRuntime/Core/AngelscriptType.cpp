@@ -290,6 +290,11 @@ FAngelscriptTypeUsage FAngelscriptTypeUsage::FromProperty(FAngelscriptTypeDataba
 
 	if (Property->HasAnyPropertyFlags(CPF_ConstParm))
 		Usage.bIsConst = true;
+#if WITH_EDITOR
+	// UE 5.8 retains const UObject pointees as NativeConst metadata.
+	if (Property->HasMetaData(TEXT("NativeConst")))
+		Usage.bIsConst = true;
+#endif
 
 	const bool bIsReferenceProperty = Property->HasAnyPropertyFlags(CPF_ReferenceParm)
 		|| (Property->HasAnyPropertyFlags(CPF_OutParm) && !Property->HasAnyPropertyFlags(CPF_ReturnParm));

@@ -44,6 +44,7 @@ namespace UE::Angelscript::Private
 		const asCDefinitions* GetHostDefinitions() const;
 		const TSet<TTuple<FName, FName>>& GetHostSkipFunctionNames() const { return HostBindState.SkipBindNames; }
 		const TSet<FName>& GetHostSkipClasses() const { return HostBindState.SkipBindClasses; }
+		const TMap<UClass*, TMap<FString, FAngelscriptFunctionBinding>>& GetHostClassFunctionBindings() const { return HostBindState.ClassFunctionBindings; }
 		const TMap<FString, TSharedRef<FAngelscriptType>>& GetHostTypeAdapters() const { return HostBindState.HostTypeAdapters; }
 		const TArray<TObjectPtr<UScriptStruct>>& GetHostStructTypes() const { return HostBindState.UStructTypeSnapshot; }
 		asCDefinitionGraphLease RetainHostGraph() const;

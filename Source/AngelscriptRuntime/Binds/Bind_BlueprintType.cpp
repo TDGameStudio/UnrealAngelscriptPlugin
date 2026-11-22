@@ -3279,4 +3279,48 @@ void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
 		FAngelscriptType::Register(Database, MakeShared<FSoftObjectPtrType>(BindDatabase));
 	if (Definitions.FindType("TSoftClassPtr") && !Database.TypesByAngelscriptName.Contains(TEXT("TSoftClassPtr")))
 		FAngelscriptType::Register(Database, MakeShared<FSoftClassPtrType>(BindDatabase));
+    if (!Database.bRuntimeObjectPropertyFinderInstalled)
+    {
+        Database.TypeFinders.Add([TargetDatabase = &Database](FProperty* Property, FAngelscriptTypeUsage& Usage)
+        {
+            if (const auto* Interface = CastField<FInterfaceProperty>(Property))
+            {
+                Usage = GetClassUsageForTarget(*TargetDatabase, Interface->InterfaceClass);
+                return Usage.IsValid();
+            }
+            UClass* InnerClass = nullptr;
+            const TCHAR* WrapperName = nullptr;
+            if (const auto* Weak = CastField<FWeakObjectProperty>(Property))
+            {
+                InnerClass = Weak->PropertyClass;
+                WrapperName = TEXT("TWeakObjectPtr");
+            }
+            else if (const auto* Object = CastField<FObjectProperty>(Property))
+            {
+                InnerClass = Object->PropertyClass;
+                if (Object->HasAnyPropertyFlags(CPF_TObjectPtr)) WrapperName = TEXT("TObjectPtr");
+                else if (const auto* Class = CastField<FClassProperty>(Property); Class && Class->HasAnyPropertyFlags(CPF_UObjectWrapper))
+                {
+                    InnerClass = Class->MetaClass;
+                    WrapperName = TEXT("TSubclassOf");
+                }
+            }
+            else return false;
+            FAngelscriptTypeUsage Inner = GetClassUsageForTarget(*TargetDatabase, InnerClass);
+            if (!Inner.IsValid()) return false;
+            if (!WrapperName)
+            {
+                Usage = MoveTemp(Inner);
+                return true;
+            }
+            auto Wrapper = FAngelscriptType::GetByAngelscriptTypeName(*TargetDatabase, WrapperName);
+            if (!Wrapper.IsValid()) return false;
+            Usage.Type = MoveTemp(Wrapper);
+            Usage.SubTypes.SetNum(1);
+            Usage.SubTypes[0] = MoveTemp(Inner);
+            return true;
+        });
+        Database.bRuntimeObjectPropertyFinderInstalled = true;
+    }
+
 }

@@ -1646,24 +1646,104 @@ namespace
 		return Out.GetLength() > 0;
 	}
 
-	bool ParseLiveDataType(asCScriptEngine& Engine, asCDefinitions& Graph, const char*& Cursor, asCDataType& Out)
+	bool ParseLiveDataType(asCScriptEngine& Engine, asCDefinitions& Graph, const char*& Cursor, asCDataType& Out, asDWORD* OutFlags = nullptr)
 	{
 		asCString Name;
 		if (!ParseLiveIdent(Cursor, Name)) return false;
-		if (Name == "void") { Out = Graph.Primitive(ttVoid); return true; }
-		if (Name == "int" || Name == "int32") { Out = Graph.Primitive(ttInt); return true; }
-		if (Name == "int8") { Out = Graph.Primitive(ttInt8); return true; }
-		if (Name == "int16") { Out = Graph.Primitive(ttInt16); return true; }
-		if (Name == "int64") { Out = Graph.Primitive(ttInt64); return true; }
-		if (Name == "uint" || Name == "uint32") { Out = Graph.Primitive(ttUInt); return true; }
-		if (Name == "uint8") { Out = Graph.Primitive(ttUInt8); return true; }
-		if (Name == "uint16") { Out = Graph.Primitive(ttUInt16); return true; }
-		if (Name == "uint64") { Out = Graph.Primitive(ttUInt64); return true; }
-		if (Name == "float") { Out = Graph.Primitive(ttFloat); return true; }
-		if (Name == "double") { Out = Graph.Primitive(ttDouble); return true; }
-		if (Name == "bool") { Out = Graph.Primitive(ttBool); return true; }
-		(void)Engine;
-		return false;
+		const bool ReadOnly = Name == "const";
+		if (ReadOnly && !ParseLiveIdent(Cursor, Name)) return false;
+		while (Cursor[0] == ':' && Cursor[1] == ':')
+		{
+			Cursor += 2;
+			asCString Part;
+			if (!ParseLiveIdent(Cursor, Part)) return false;
+			Name += "::";
+			Name += Part;
+		}
+		if (Name == "void") Out = Graph.Primitive(ttVoid);
+		else if (Name == "int" || Name == "int32") Out = Graph.Primitive(ttInt);
+		else if (Name == "int8") Out = Graph.Primitive(ttInt8);
+		else if (Name == "int16") Out = Graph.Primitive(ttInt16);
+		else if (Name == "int64") Out = Graph.Primitive(ttInt64);
+		else if (Name == "uint" || Name == "uint32") Out = Graph.Primitive(ttUInt);
+		else if (Name == "uint8") Out = Graph.Primitive(ttUInt8);
+		else if (Name == "uint16") Out = Graph.Primitive(ttUInt16);
+		else if (Name == "uint64") Out = Graph.Primitive(ttUInt64);
+		else if (Name == "float") Out = Graph.Primitive(ttFloat);
+		else if (Name == "double") Out = Graph.Primitive(ttDouble);
+		else if (Name == "bool") Out = Graph.Primitive(ttBool);
+		else
+		{
+			asCTypeInfo* Type = Engine.ResolveLiveDeclarationType(Name.AddressOf());
+			if (!Type || (Type->GetEngine() && Type->GetEngine() != &Engine)) return false;
+			if (!Graph.CanReference(Type)
+				&& Graph.AddDependency(Type->GetDefinitions()) != asEDefinitionResult::Succeeded) return false;
+			Out = asCDataType::CreateType(Type, false);
+			if ((Type->GetFlags() & asOBJ_IMPLICIT_HANDLE) && Out.MakeHandle(true) < 0) return false;
+		}
+		SkipLiveWs(Cursor);
+		if (*Cursor == '@')
+		{
+			if (Out.MakeHandle(true) < 0) return false;
+			++Cursor;
+			SkipLiveWs(Cursor);
+		}
+		if (Out.IsObjectHandle()) Out.MakeHandleToConst(ReadOnly);
+		else Out.MakeReadOnly(ReadOnly);
+		if (OutFlags) *OutFlags = asTM_NONE;
+		if (*Cursor == '&')
+		{
+			++Cursor;
+			Out.MakeReference(true);
+			SkipLiveWs(Cursor);
+			asDWORD Flags = ReadOnly ? asTM_INREF : asTM_INOUTREF;
+			const char* DirectionStart = Cursor;
+			asCString Direction;
+			if (ParseLiveIdent(Cursor, Direction))
+			{
+				if (Direction == "in") Flags = asTM_INREF;
+				else if (Direction == "out") Flags = asTM_OUTREF;
+				else if (Direction == "inout") Flags = asTM_INOUTREF;
+				else Cursor = DirectionStart;
+			}
+			if (OutFlags) *OutFlags = Flags;
+		}
+		return true;
+	}
+
+	bool ParseLiveDefaultArgument(const char*& Cursor, asCString& Out)
+	{
+		SkipLiveWs(Cursor);
+		const char* Begin = Cursor;
+		TArray<char> Closers;
+		char Quote = 0;
+		for (; *Cursor; ++Cursor)
+		{
+			const char Ch = *Cursor;
+			if (Quote)
+			{
+				if (Ch == '\\') { if (!Cursor[1]) return false; ++Cursor; }
+				else if (Ch == Quote) Quote = 0;
+				continue;
+			}
+			if (Ch == '\"' || Ch == '\'') { Quote = Ch; continue; }
+			if (Ch == '(') Closers.Add(')');
+			else if (Ch == '[') Closers.Add(']');
+			else if (Ch == '{') Closers.Add('}');
+			else if (Ch == ')' || Ch == ']' || Ch == '}')
+			{
+				if (Closers.IsEmpty()) { if (Ch == ')') break; return false; }
+				if (Closers.Last() != Ch) return false;
+				Closers.Pop(EAllowShrinking::No);
+			}
+			else if (Ch == ',' && Closers.IsEmpty()) break;
+		}
+		if (Quote || !Closers.IsEmpty()) return false;
+		const char* End = Cursor;
+		while (End > Begin && (End[-1] == ' ' || End[-1] == '\t' || End[-1] == '\r' || End[-1] == '\n')) --End;
+		if (End == Begin) return false;
+		Out = asCString(Begin, static_cast<int>(End - Begin));
+		return true;
 	}
 
 	bool ParseLiveProperty(asCScriptEngine& Engine, asCDefinitions& Graph, const char* Declaration,
@@ -1694,10 +1774,16 @@ namespace
 			for (;;)
 			{
 				asSDefinitionParameter Parameter;
-				if (!ParseLiveDataType(Engine, Graph, Cursor, Parameter.Type)) return false;
+				if (!ParseLiveDataType(Engine, Graph, Cursor, Parameter.Type, &Parameter.Flags)) return false;
 				asCString ParameterName;
 				ParseLiveIdent(Cursor, ParameterName);
 				Parameter.Name = ParameterName;
+				SkipLiveWs(Cursor);
+				if (*Cursor == '=')
+				{
+					++Cursor;
+					if (!ParseLiveDefaultArgument(Cursor, Parameter.DefaultArgument)) return false;
+				}
 				Parameters.Add(Parameter);
 				SkipLiveWs(Cursor);
 				if (*Cursor == ',') { ++Cursor; continue; }
@@ -1719,6 +1805,18 @@ namespace
 	{
 		return Type && Type->GetTypeInfoKind() == asETypeInfoKind::LiveRegister && Type->GetEngine() == Engine;
 	}
+}
+
+asCTypeInfo* asCScriptEngine::ResolveLiveDeclarationType(const char* Name) const
+{
+    if (!Name) return nullptr;
+    const FString QualifiedName = UTF8_TO_TCHAR(Name);
+    int32 Scope = QualifiedName.Find(TEXT("::"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+    if (Scope != INDEX_NONE)
+        return typesByName.FindRef(QualifiedName);
+    const char* Namespace = defaultNamespace ? defaultNamespace->name.AddressOf() : "";
+    if (asCTypeInfo* Type = typesByName.FindRef(LiveDirectoryName(Namespace, Name))) return Type;
+    return typesByName.FindRef(LiveDirectoryName("", Name));
 }
 
 asCDefinitions* asCScriptEngine::EnsureLiveDefinitions()

@@ -619,6 +619,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptTypeDatabase
 	TMap<void*, TSharedRef<FAngelscriptType>> TypesByData;
 
 	TArray<FAngelscriptType::FTypeFinder> TypeFinders;
+	bool bRuntimeObjectPropertyFinderInstalled = false;
 	TArray<TSharedRef<FAngelscriptType>> TypesImplementingProperties;
 	TSharedPtr<FAngelscriptType> ScriptObjectType;
 	TSharedPtr<FAngelscriptType> ScriptEnumType;
