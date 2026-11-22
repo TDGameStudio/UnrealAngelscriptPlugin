@@ -1048,9 +1048,13 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::DeterminesOutputType(const
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::PassScriptFunctionAsFirstParam()
 {
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.FirstParameter = EAngelscriptBindFirstParameter::ScriptFunction; });
-	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()); Function != nullptr && Function->sysFuncIntf != nullptr)
+	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction());
+		Function != nullptr && TargetEngine != nullptr && Function->GetEngine() == TargetEngine->GetScriptEngine())
 	{
-		Function->sysFuncIntf->passFirstParamMetaData = asEFirstParamMetaData::ScriptFunction;
+		if (const auto Interface = Function->GetProcessInterface())
+			Interface->passFirstParamMetaData = asEFirstParamMetaData::ScriptFunction;
+		else if (Function->sysFuncIntf != nullptr)
+			Function->sysFuncIntf->passFirstParamMetaData = asEFirstParamMetaData::ScriptFunction;
 	}
 	return *this;
 }
@@ -1058,9 +1062,13 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::PassScriptFunctionAsFirstP
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::PassScriptObjectTypeAsFirstParam()
 {
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.FirstParameter = EAngelscriptBindFirstParameter::ScriptObjectType; });
-	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()); Function != nullptr && Function->sysFuncIntf != nullptr)
+	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction());
+		Function != nullptr && TargetEngine != nullptr && Function->GetEngine() == TargetEngine->GetScriptEngine())
 	{
-		Function->sysFuncIntf->passFirstParamMetaData = asEFirstParamMetaData::ScriptObjectType;
+		if (const auto Interface = Function->GetProcessInterface())
+			Interface->passFirstParamMetaData = asEFirstParamMetaData::ScriptObjectType;
+		else if (Function->sysFuncIntf != nullptr)
+			Function->sysFuncIntf->passFirstParamMetaData = asEFirstParamMetaData::ScriptObjectType;
 	}
 	return *this;
 }
@@ -1537,8 +1545,8 @@ bool FAngelscriptBoundProperty::IsValid() const
 	{
 		return true;
 	}
-	return static_cast<asUINT>(PropertyId) < TargetEngine->Engine->globalProperties.GetLength()
-		&& TargetEngine->Engine->globalProperties[PropertyId] != nullptr;
+	return static_cast<asUINT>(PropertyId) < TargetEngine->Engine->registeredGlobalProps.GetLength()
+		&& TargetEngine->Engine->registeredGlobalProps[PropertyId] != nullptr;
 }
 
 FAngelscriptEngine& FAngelscriptBoundProperty::GetTargetEngine() const
@@ -1565,7 +1573,7 @@ FAngelscriptBoundProperty& FAngelscriptBoundProperty::PureConstant(const asQWORD
 	}
 	if (IsValid() && bGlobal)
 	{
-		asCGlobalProperty* Property = TargetEngine->Engine->globalProperties[PropertyId];
+		asCGlobalProperty* Property = TargetEngine->Engine->registeredGlobalProps[PropertyId];
 		Property->isPureConstant = true;
 		Property->storage = ConstantValue;
 	}
@@ -3507,13 +3515,14 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindGlobalVariableForTarget(FBindSt
 	{
 		return FAngelscriptBoundProperty(TargetEngine, asERROR, true);
 	}
-	const int32 PropertyId = GetTargetScriptEngine().RegisterGlobalProperty(Signature.ToCString(), const_cast<void*>(Address));
-	if (PropertyId < 0)
+	const int32 PropertyIndex = static_cast<int32>(GetTargetScriptEngine().GetGlobalPropertyCount());
+	const int32 Result = GetTargetScriptEngine().RegisterGlobalProperty(Signature.ToCString(), const_cast<void*>(Address));
+	if (Result < 0)
 	{
-		RecordRegistrationFailure(TEXT("global property"), Signature, PropertyId);
-		return FAngelscriptBoundProperty(TargetEngine, PropertyId, true);
+		RecordRegistrationFailure(TEXT("global property"), Signature, Result);
+		return FAngelscriptBoundProperty(TargetEngine, Result, true);
 	}
-	return FAngelscriptBoundProperty(TargetEngine, PropertyId, true);
+	return FAngelscriptBoundProperty(TargetEngine, PropertyIndex, true);
 }
 
 FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalGenericFunctionForTarget(

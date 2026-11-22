@@ -2978,6 +2978,14 @@ FAngelscriptNativeFormState* FAngelscriptEngine::GetNativeFormState() const
 {
 	return NativeFormState.Get();
 }
+
+FAngelscriptNativeFormState* FAngelscriptEngine::EnsureNativeFormState()
+{
+	check(Engine != nullptr && bCollectStaticJITCompatibilityBinds);
+	if (!NativeFormState)
+		NativeFormState = MakeUnique<FAngelscriptNativeFormState>();
+	return NativeFormState.Get();
+}
 #endif
 
 TArray<FToStringType>* FAngelscriptEngine::GetToStringList() const

@@ -43,13 +43,14 @@ namespace
 
 	void AddNativeForm(FAngelscriptEngine& Engine, asIScriptFunction* ScriptFunction, FScriptFunctionNativeForm* NativeForm)
 	{
-		if (ScriptFunction == nullptr || NativeForm == nullptr || !Engine.bCollectStaticJITCompatibilityBinds)
+		if (ScriptFunction == nullptr || NativeForm == nullptr || !Engine.bCollectStaticJITCompatibilityBinds
+			|| Engine.GetScriptEngine() == nullptr || ScriptFunction->GetEngine() != Engine.GetScriptEngine())
 		{
 			delete NativeForm;
 			return;
 		}
 
-		FAngelscriptNativeFormState* State = Engine.GetNativeFormState();
+		FAngelscriptNativeFormState* State = Engine.EnsureNativeFormState();
 		check(State != nullptr);
 		Engine.GetScriptEngine()->SetUserData(State, GetNativeFormUserDataType());
 		if (FScriptFunctionNativeForm** Existing = State->Forms.Find(ScriptFunction))
@@ -102,7 +103,7 @@ bool FAngelscriptStaticJITNativeCallRegistry::Attach(
 		return false;
 	}
 
-	FAngelscriptNativeFormState* State = Engine.GetNativeFormState();
+	FAngelscriptNativeFormState* State = Engine.EnsureNativeFormState();
 	check(State != nullptr);
 	Engine.GetScriptEngine()->SetUserData(State, GetNativeFormUserDataType());
 	if (FAngelscriptStaticJITNativeCallDescriptor* Existing =

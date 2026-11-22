@@ -1180,6 +1180,7 @@ public:
 	FAngelscriptDocumentationState* GetDocumentationState() const;
 #if AS_CAN_GENERATE_JIT
 	FAngelscriptNativeFormState* GetNativeFormState() const;
+	FAngelscriptNativeFormState* EnsureNativeFormState();
 #endif
 
 	TMap<FName, class asITypeInfo*>& GetScriptEnumTypeLookup() { return ScriptEnumTypeLookupByName; }
