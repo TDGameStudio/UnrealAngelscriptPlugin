@@ -58,6 +58,26 @@ namespace AngelscriptSnippet_Private
 		return Identity;
 	}
 
+	asIScriptFunction* FindEntryPoint(asIScriptModule& Module, const FString& EntryPointName)
+	{
+		asIScriptFunction* Match = nullptr;
+		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
+		{
+			asIScriptFunction* Function = Module.GetFunctionByIndex(Index);
+			if (Function == nullptr || Function->GetObjectType() != nullptr
+				|| Function->GetNamespace()[0] != '\0'
+				|| EntryPointName != UTF8_TO_TCHAR(Function->GetName())
+				|| Function->GetParamCount() != 0
+				|| Function->GetReturnTypeId() != asTYPEID_VOID)
+			{
+				continue;
+			}
+			if (Match != nullptr) return nullptr;
+			Match = Function;
+		}
+		return Match;
+	}
+
 	FString MakeVirtualPath(const FSnippetIdentity& Identity)
 	{
 		const FAngelscriptVirtualPath VirtualPath = FAngelscriptVirtualPath::FromMemoryRelativePath(
@@ -320,8 +340,9 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		return Result;
 	}
 
-	const FTCHARToUTF8 EntryPointDeclarationUtf8(*Result.EntryPointDeclaration);
-	asIScriptFunction* EntryFunction = Module->ScriptModule->GetFunctionByDecl(EntryPointDeclarationUtf8.Get());
+	const FString EntryPointName = Request.SourceMode == EAngelscriptSnippetSourceMode::Statements
+		? Identity.EntryPointName : FString(TEXT("Main"));
+	asIScriptFunction* EntryFunction = FindEntryPoint(*Module->ScriptModule, EntryPointName);
 	if (EntryFunction == nullptr)
 	{
 		Result.ResultCode = EAngelscriptSnippetResultCode::EntryPointMissing;
