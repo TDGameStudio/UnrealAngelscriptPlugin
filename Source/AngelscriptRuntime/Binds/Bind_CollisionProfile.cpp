@@ -40,17 +40,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_CollisionProfile(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FAngelscriptBinds::FNamespace Namespace(Binds, "CollisionProfile");
 
 		TArray<TSharedPtr<FName>> CollisionProfiles;
 		UCollisionProfile::GetProfileNames(CollisionProfiles);
 
-		static TArray<FName> CollisionProfileNames;
-		static TSet<FString> BoundIdentifiers;
-
-		CollisionProfileNames.Empty(CollisionProfiles.Num());
-		BoundIdentifiers.Empty(CollisionProfiles.Num());
+		// Frozen Hosts borrow these addresses across captures and Runtime lifetimes.
+		// Retain each immutable name independently of enumeration order or growth.
+		static TMap<FName, TSharedPtr<FName>> CollisionProfileNames;
+		TSet<FString> BoundIdentifiers;
 
 		for (int32 Index = 0; Index < CollisionProfiles.Num(); ++Index)
 		{
@@ -69,10 +67,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_CollisionProfile(
 			}
 
 			BoundIdentifiers.Add(Identifier);
-			CollisionProfileNames.Add(CollisionProfileName);
+			TSharedPtr<FName>& BoundName = CollisionProfileNames.FindOrAdd(CollisionProfileName);
+			if (!BoundName.IsValid())
+			{
+				BoundName = CollisionProfiles[Index];
+			}
 
 			const FString Declaration = TEXT("const FName ") + Identifier;
-			FAngelscriptBoundProperty BoundProfile = Binds.BindGlobalVariableForTarget(TCHAR_TO_ANSI(*Declaration), &CollisionProfileNames.Last());
+			FAngelscriptBoundProperty BoundProfile = Binds.BindGlobalVariableForTarget(TCHAR_TO_ANSI(*Declaration), BoundName.Get());
 
 #if WITH_EDITORONLY_DATA
 			FCollisionResponseTemplate CollisionResponseTemplate;
