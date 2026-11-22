@@ -1678,8 +1678,9 @@ namespace
 	}
 
 	bool ParseLiveFunction(asCScriptEngine& Engine, asCDefinitions& Graph, const char* Declaration,
-		asCDataType& ReturnType, asCString& Name, TArray<asSDefinitionParameter>& Parameters)
+		asCDataType& ReturnType, asCString& Name, TArray<asSDefinitionParameter>& Parameters, bool* ReadOnly = nullptr)
 	{
+		if (ReadOnly) *ReadOnly = false;
 		if (!Declaration) return false;
 		const char* Cursor = Declaration;
 		if (!ParseLiveDataType(Engine, Graph, Cursor, ReturnType)) return false;
@@ -1709,7 +1710,9 @@ namespace
 		asCString Trailing;
 		if (ParseLiveIdent(Cursor, Trailing) && Trailing != "const") return false;
 		SkipLiveWs(Cursor);
-		return *Cursor == 0;
+		if (*Cursor != 0) return false;
+		if (ReadOnly) *ReadOnly = Trailing == "const";
+		return true;
 	}
 
 	bool IsMutableLiveType(asCTypeInfo* Type, asCScriptEngine* Engine)
@@ -1801,15 +1804,20 @@ int asCScriptEngine::RegisterLiveCallable(asCObjectType& Type, const char* Decla
 	asCDataType ReturnType;
 	asCString Name;
 	TArray<asSDefinitionParameter> Parameters;
-	if (!ParseLiveFunction(*this, *Graph, Declaration, ReturnType, Name, Parameters))
+	bool ReadOnly = false;
+	if (!ParseLiveFunction(*this, *Graph, Declaration, ReturnType, Name, Parameters, &ReadOnly))
 	{
 		return ConfigError(asINVALID_DECLARATION, Behaviour ? "RegisterObjectBehaviour" : "RegisterObjectMethod", Type.GetName(), Declaration);
 	}
 	const char* KeyKind = Behaviour ? "behaviour" : "method";
 	asCScriptFunction* Function = nullptr;
 	if (Graph->CreateFunction(MakeLiveStableKey(KeyKind, Type.GetNamespace(), Name.AddressOf()),
-		Name.AddressOf(), Type.GetNamespace(), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
-		|| Graph->DefineFunction(*Function, ReturnType, Parameters, &Type) != asEDefinitionResult::Succeeded
+		Name.AddressOf(), Type.GetNamespace(), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded)
+	{
+		return ConfigError(asINVALID_DECLARATION, Behaviour ? "RegisterObjectBehaviour" : "RegisterObjectMethod", Type.GetName(), Declaration);
+	}
+	Function->SetReadOnly(ReadOnly);
+	if (Graph->DefineFunction(*Function, ReturnType, Parameters, &Type) != asEDefinitionResult::Succeeded
 		|| Graph->BindNativeFunction(*Function, FunctionPtr, CallConv, Caller, Auxiliary) != asEDefinitionResult::Succeeded)
 	{
 		return ConfigError(asINVALID_DECLARATION, Behaviour ? "RegisterObjectBehaviour" : "RegisterObjectMethod", Type.GetName(), Declaration);
