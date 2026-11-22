@@ -1987,6 +1987,8 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(
 	Owner->Engine->SetNativeReferenceCastCallback(&AngelscriptEngineBuilderJoin_Private::CastNativeUObjectReference);
 	Owner->TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
 	Owner->BindState = MakeUnique<FAngelscriptBindState>();
+	Owner->BindState->SkipBindNames = Collection.GetHostSkipFunctionNames();
+	Owner->BindState->SkipBindClasses = Collection.GetHostSkipClasses();
 	Owner->ToStringList = MakeUnique<TArray<FToStringType>>();
 	const asERegistrationResult Injected = Owner->Engine->InjectDefinitions(*Graph);
 	if (Injected != asERegistrationResult::Succeeded
@@ -4503,6 +4505,13 @@ bool FAngelscriptEngine::BindScriptTypes()
 	{
 		UE_LOG(Angelscript, Error, TEXT("Could not inject the retained HostProcess graph."));
 		return false;
+	}
+
+	// Non-type Host effects are copied into each context,never shared as mutable state.
+	if (FAngelscriptBindState* TargetState = GetBindState())
+	{
+		TargetState->SkipBindNames = Host->GetHostSkipFunctionNames();
+		TargetState->SkipBindClasses = Host->GetHostSkipClasses();
 	}
 
 	// HostProcess inject does not replay Bind_BlueprintType TypeDatabase
