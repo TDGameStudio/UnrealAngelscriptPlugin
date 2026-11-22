@@ -80,8 +80,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging(
 			&FAngelscriptDebuggingBinds::CheckWithMessage)
 			.CompileOutAsCheck();
 
-		if (Binds.IsHostTarget()) return;
-		Binds.BindGlobalFunctionForTarget("void throw(const FString& Message)", &FAngelscriptDebuggingBinds::Throw);
+		if (!Binds.IsHostTarget())
+			Binds.BindGlobalFunctionForTarget("void throw(const FString& Message)", &FAngelscriptDebuggingBinds::Throw);
+	});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_Debugging_Callstack(
+	TEXT("Debugging.Callstack"),
+	EAngelscriptBindPhase::PostReflectionBindings,
+	[](FAngelscriptBinds& Binds)
+	{
+		// Native container signatures require the completed reflected Host type surface.
 		Binds.BindGlobalFunctionForTarget(
 			"TArray<FString> GetAngelscriptCallstack()",
 			&FAngelscriptDebuggingBinds::GetCallstack);
