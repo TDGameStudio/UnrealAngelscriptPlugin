@@ -104,11 +104,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FHitResult(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			Binds.ExistingClassForTarget("FHitResult").Property("FVector Normal", &FHitResult::Normal);
-			return;
-		}
 		auto FHitResult_ = Binds.ExistingClassForTarget("FHitResult");
 
 		FHitResult_.Constructor(
