@@ -1047,10 +1047,12 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		case asEBinaryOperator::Subtract: Overload = TEXT("opSub"); break;
 		case asEBinaryOperator::Multiply: Overload = TEXT("opMul"); break;
 		case asEBinaryOperator::Divide: Overload = TEXT("opDiv"); break;
+		case asEBinaryOperator::Modulo: Overload = TEXT("opMod"); break;
 		case asEBinaryOperator::AddAssign: Overload = TEXT("opAddAssign"); break;
 		case asEBinaryOperator::SubtractAssign: Overload = TEXT("opSubAssign"); break;
 		case asEBinaryOperator::MultiplyAssign: Overload = TEXT("opMulAssign"); break;
 		case asEBinaryOperator::DivideAssign: Overload = TEXT("opDivAssign"); break;
+		case asEBinaryOperator::ModuloAssign: Overload = TEXT("opModAssign"); break;
 		case asEBinaryOperator::Equal:
 		case asEBinaryOperator::NotEqual:
 			if (!Left->GetExpressionQualType().IsHandle()) Overload = TEXT("opEquals");
