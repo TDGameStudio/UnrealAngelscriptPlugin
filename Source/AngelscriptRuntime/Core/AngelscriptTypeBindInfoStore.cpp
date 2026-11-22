@@ -490,6 +490,7 @@ AS_NAMESPACE_QUALIFIER asETypeQueryResult FAngelscriptTypeBindInfoStore::GetPubl
 			Published.Kind = Member.Kind;
 			Published.PropertyOffset = Member.PropertyOffset;
 			Published.NativeStorageByteSize = Member.NativeStorageByteSize;
+			Published.bAllowPrimitiveOverlap = Member.bAllowPrimitiveOverlap;
 			Published.PublishedFunctionId = Member.PublishedFunctionId;
 			SplitPublishedMember(Member.Declaration, Published.TypeName, Published.Name);
 			Out.Members.Add(MoveTemp(Published));

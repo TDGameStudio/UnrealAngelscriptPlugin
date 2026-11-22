@@ -78,6 +78,9 @@ namespace
 		TEXT("FString.TypeDeclarations"),
 		TEXT("FString.ExplicitBindings"),
 		TEXT("FVector.TypeDeclarations"),
+		TEXT("FRotator.Type"),
+		TEXT("FQuat.Type"),
+		TEXT("FVector3f.TypeDeclarations"),
 		TEXT("FVector"),
 		TEXT("TArray.Declaration"),
 		TEXT("TMap.Declaration"),
@@ -243,7 +246,9 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		FString Diagnostic;
 		ASSERT_THAT(IsTrue(HostProductionAppendEligible(Collection, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
-		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
+		const bool bHostBuilt = Collection.ExecuteToHost(Diagnostic);
+		TestRunner->AddInfo(TEXT("HostProductionBuildDiagnostic: ") + Diagnostic);
+		ASSERT_THAT(IsTrue(bHostBuilt, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
 		auto A = FAngelscriptEngine::CreateForBindings(Collection, BindingDiagnostic);
 		auto B = FAngelscriptEngine::CreateForBindings(Collection, BindingDiagnostic);
@@ -255,6 +260,9 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(A->Engine != B->Engine));
 		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
 		ASSERT_THAT(IsNotNull(Graph));
+		ASSERT_THAT(IsNotNull(Graph->FindType("FRotator")));
+		ASSERT_THAT(IsNotNull(Graph->FindType("FQuat")));
+		ASSERT_THAT(IsNotNull(Graph->FindType("FVector3f")));
 		asCObjectType* StringType = static_cast<asCObjectType*>(Graph->FindType("FString"));
 		asCObjectType* VectorType = static_cast<asCObjectType*>(Graph->FindType("FVector"));
 		asCObjectType* ArrayType = HostProductionIntArray(*Graph);
@@ -349,7 +357,9 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 			HostProductionMakeRecord(TEXT("HostProduction.Extension"), EAngelscriptBindPhase::ExplicitBindings, &HostProductionRegisterExtension, 40),
 			Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
-		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
+		const bool bHostBuilt = Collection.ExecuteToHost(Diagnostic);
+		TestRunner->AddInfo(TEXT("HostProductionBuildDiagnostic: ") + Diagnostic);
+		ASSERT_THAT(IsTrue(bHostBuilt, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
 		bool bFoundExtension = false;
 		for (const FAngelscriptBindRecord& Record : Collection.GetRecords())
 		{
@@ -381,7 +391,9 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		FString Diagnostic;
 		ASSERT_THAT(IsTrue(HostProductionAppendEligible(Healthy, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.Finalize(Diagnostic), *Diagnostic));
-		ASSERT_THAT(IsTrue(Healthy.ExecuteToHost(Diagnostic), Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
+		const bool bHostBuilt = Healthy.ExecuteToHost(Diagnostic);
+		TestRunner->AddInfo(TEXT("HostProductionBuildDiagnostic: ") + Diagnostic);
+		ASSERT_THAT(IsTrue(bHostBuilt, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
 		auto B = FAngelscriptEngine::CreateForBindings(Healthy, BindingDiagnostic);
 		ASSERT_THAT(IsTrue(B.IsValid(), BindingDiagnostic.Message.IsEmpty() ? TEXT("<empty create diagnostic>") : *BindingDiagnostic.Message));

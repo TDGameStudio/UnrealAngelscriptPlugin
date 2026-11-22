@@ -2617,7 +2617,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::RecordCallable(FBindString Signatur
 }
 
 FAngelscriptBoundProperty FAngelscriptBinds::RecordProperty(FBindString Signature,
-	SIZE_T Offset, const FAngelscriptType::FBindParams* Params, const void* Address, bool bGlobal, uint8 NativeStorageByteSize)
+	SIZE_T Offset, const FAngelscriptType::FBindParams* Params, const void* Address, bool bGlobal, uint8 NativeStorageByteSize, bool bAllowPrimitiveOverlap)
 {
 	if (bDeclarationOnly) return {};
 	FAngelscriptTypeBindInfoMember Member;
@@ -2625,6 +2625,7 @@ FAngelscriptBoundProperty FAngelscriptBinds::RecordProperty(FBindString Signatur
 	Member.Declaration = Signature.ToFString();
 	Member.PropertyOffset = Offset;
 	Member.NativeStorageByteSize = NativeStorageByteSize;
+	Member.bAllowPrimitiveOverlap = bAllowPrimitiveOverlap;
 	Member.GlobalAddress = Address;
 	Member.GlobalStorageLifetime = Address == nullptr
 		? EAngelscriptBindHostLifetime::None
@@ -3147,9 +3148,9 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 	return OnBindForTarget(FunctionId, UserData, &BindParams, TEXT("object method"), Signature);
 }
 
-FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize)
+FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize, bool bAllowPrimitiveOverlap)
 {
-	if (IsRecording()) return RecordProperty(Signature, Offset, nullptr, nullptr, false, NativeStorageByteSize);
+	if (IsRecording()) return RecordProperty(Signature, Offset, nullptr, nullptr, false, NativeStorageByteSize, bAllowPrimitiveOverlap);
 	if (HostDefinitions)
 	{
 		if (!IsHostExplicitAuthoringEnabled()) return FAngelscriptBoundProperty(TargetEngine, 0, false);
@@ -3180,6 +3181,7 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 		Address.Mode = asENativeAddressMode::Direct;
 		Address.Offset = static_cast<int>(Offset);
 		Address.StorageByteSize = NativeStorageByteSize;
+		Address.AllowPrimitiveOverlap = bAllowPrimitiveOverlap;
 		asCObjectProperty* Property = nullptr;
 		if (HostDefinitions->DefineNativeProperty(*Type, Name.AddressOf(), PropertyType, Address, Property)
 			!= asEDefinitionResult::Succeeded || !Property)
@@ -3191,6 +3193,11 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
+		return FAngelscriptBoundProperty(TargetEngine, asERROR, false);
+	}
+	if (bAllowPrimitiveOverlap)
+	{
+		RecordRegistrationFailure(TEXT("primitive property alias requires Host definitions"), Signature, asNOT_SUPPORTED);
 		return FAngelscriptBoundProperty(TargetEngine, asERROR, false);
 	}
 	auto& Manager = ResolveTargetEngine();

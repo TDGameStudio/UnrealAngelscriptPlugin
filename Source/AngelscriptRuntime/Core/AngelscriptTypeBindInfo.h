@@ -257,6 +257,7 @@ struct FAngelscriptTypeBindInfoMember
 	FString Declaration;
 	SIZE_T PropertyOffset = 0;
 	uint8 NativeStorageByteSize = 0;
+	bool bAllowPrimitiveOverlap = false;
 	int32 EnumValue = 0;
 	const void* GlobalAddress = nullptr;
 	EAngelscriptBindHostLifetime GlobalStorageLifetime = EAngelscriptBindHostLifetime::None;
@@ -295,6 +296,7 @@ struct FAngelscriptPublishedMemberInfo
 	EAngelscriptTypeBindMemberKind Kind = EAngelscriptTypeBindMemberKind::Method;
 	SIZE_T PropertyOffset = 0;
 	uint8 NativeStorageByteSize = 0;
+	bool bAllowPrimitiveOverlap = false;
 	int PublishedFunctionId = -1;
 };
 

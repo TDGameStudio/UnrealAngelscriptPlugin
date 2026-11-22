@@ -109,6 +109,10 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FColor(
 		FLinearColor_.Method("FColor ToFColor(bool bSRGB) const", METHOD_TRIVIAL(FLinearColor, ToFColor));
 
 		FColor_.Property("uint DWColor", 0);
+		FColor_.PrimitivePropertyAlias("uint8 R", &FColor::R);
+		FColor_.PrimitivePropertyAlias("uint8 G", &FColor::G);
+		FColor_.PrimitivePropertyAlias("uint8 B", &FColor::B);
+		FColor_.PrimitivePropertyAlias("uint8 A", &FColor::A);
 
 		FColor_.Method("bool opEquals(const FColor& ColorB) const",
 			METHODPR_TRIVIAL(bool, FColor, operator==, (const FColor&) const));

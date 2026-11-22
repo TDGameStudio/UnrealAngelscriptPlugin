@@ -1074,6 +1074,10 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 	if (!Native) return asEDefinitionResult::IncompleteDefinition;
 	auto Result = ValidateDataType(Type, false);
 	if (Result != asEDefinitionResult::Succeeded) return Result;
+	// Explicit native unions may expose primitive views without introducing owners.
+	if (Address.AllowPrimitiveOverlap && (Address.Mode != asENativeAddressMode::Direct
+		|| !Type.IsPrimitive() || Type.IsReference() || Type.IsObjectHandle()))
+		return asEDefinitionResult::InvalidLayout;
 	for (asUINT Index = 0; Index < Owner.localProperties.GetLength(); ++Index)
 		if (Owner.localProperties[Index]->name == Name) return asEDefinitionResult::DuplicateName;
 	asUINT MemberSize = 0;
@@ -1148,7 +1152,10 @@ asEDefinitionResult asCDefinitions::DefineNativeProperty(asCObjectType& Owner, c
 			|| !ApplyNativeEnumStorage(Existing->type, Existing->nativeStorageByteSize, ExistingSize, ExistingAlign)) return asEDefinitionResult::InvalidLayout;
 		const int ExistingEnd = Existing->byteOffset + static_cast<int>(ExistingSize);
 		const int NewEnd = ResolvedOffset + static_cast<int>(MemberSize);
-		if (ResolvedOffset < ExistingEnd && Existing->byteOffset < NewEnd) return asEDefinitionResult::InvalidLayout;
+		if (ResolvedOffset < ExistingEnd && Existing->byteOffset < NewEnd
+			&& (!Address.AllowPrimitiveOverlap || !Existing->type.IsPrimitive()
+				|| Existing->type.IsReference() || Existing->type.IsObjectHandle()))
+			return asEDefinitionResult::InvalidLayout;
 	}
 	Out = asNEW(asCObjectProperty);
 	Out->name = Name;

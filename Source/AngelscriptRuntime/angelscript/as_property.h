@@ -67,6 +67,8 @@ struct asSNativePropertyAddress
 	asCTypeInfo* CompositeStorageType = nullptr;
 	// Zero uses the public type layout. Narrow native enums retain their public type.
 	asBYTE StorageByteSize = 0;
+	// Admission-only opt-in for overlapping direct primitive views of native memory.
+	bool AllowPrimitiveOverlap = false;
 };
 
 class asCObjectProperty
