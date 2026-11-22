@@ -118,7 +118,7 @@ namespace AngelscriptSnippet_Private
 		TArray<FAngelscriptSnippetDiagnostic>& OutDiagnostics)
 	{
 		const FAngelscriptEngine::FDiagnostics* Diagnostics = Engine.Diagnostics.Find(VirtualPath);
-		if (Diagnostics == nullptr)
+		if (Diagnostics == nullptr || Diagnostics->Diagnostics.IsEmpty())
 		{
 			Diagnostics = Engine.Diagnostics.Find(FString());
 		}
