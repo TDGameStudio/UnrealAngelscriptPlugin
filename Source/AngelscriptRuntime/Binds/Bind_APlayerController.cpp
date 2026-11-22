@@ -89,6 +89,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerController(
 			auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
 			APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
 			APlayerController_.Method("APlayerState GetPlayerState() const", &FAngelscriptAPlayerControllerBinds::GetPlayerState);
+			APlayerController_.Method("APlayerCameraManager GetPlayerCameraManager() const", &FAngelscriptAPlayerControllerBinds::GetPlayerCameraManager);
 			return;
 		}
 		auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");

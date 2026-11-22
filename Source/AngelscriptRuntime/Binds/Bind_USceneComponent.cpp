@@ -48,6 +48,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 		if (Binds.IsHostTarget())
 		{
 			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
+			SceneComponent.Method("int32 GetNumChildrenComponents() const", METHOD_TRIVIAL(USceneComponent, GetNumChildrenComponents));
+			SceneComponent.Method("USceneComponent GetChildComponentByClass(TSubclassOf<USceneComponent> ComponentClass)", &FAngelscriptUSceneComponentBinds::GetChildComponentByClass).DeterminesOutputType(0);
+			SceneComponent.Method("void GetChildrenComponentsByClass(UClass ComponentClass, bool bIncludeAllDescendants, ?& OutChildren)", &FAngelscriptUSceneComponentBinds::GetChildrenComponentsByClass);
+			SceneComponent.Method("FVector GetRelativeLocation() const", METHOD_TRIVIAL(USceneComponent, GetRelativeLocation));
+			SceneComponent.Method("void SetComponentVelocity(const FVector& Velocity)", &FAngelscriptUSceneComponentBinds::SetComponentVelocity);
+			SceneComponent.Method("FVector GetComponentVelocity() const", METHOD_TRIVIAL(USceneComponent, GetComponentVelocity));
 			SceneComponent.Method("void SetRelativeLocation(const FVector& NewLocation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocation);
 			SceneComponent.Method("bool IsVisible() const", METHOD_TRIVIAL(USceneComponent, IsVisible));
 			SceneComponent.Method("void SetVisibility(bool bNewVisibility, bool bPropagateToChildren = false)", METHODPR_TRIVIAL(void, USceneComponent, SetVisibility, (bool, bool)));
@@ -128,10 +134,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent_NativeProperties(
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructure(
 	TEXT("FScopedMovementUpdate.TypeInfrastructure"),
-	EAngelscriptBindPhase::TypeDeclarations,
+	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto FScopedMovementUpdate_ = Binds.ValueClassForTarget<FAngelscriptUSceneComponentBinds::FScriptScopedMovementUpdate>(
 			"FScopedMovementUpdate",
 			FBindFlags());
@@ -142,4 +147,4 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructu
 		FScopedMovementUpdate_.Destructor(
 			"void f()",
 			&FAngelscriptUSceneComponentBinds::DestructScopedMovementUpdate);
-	});
+	}, true);
