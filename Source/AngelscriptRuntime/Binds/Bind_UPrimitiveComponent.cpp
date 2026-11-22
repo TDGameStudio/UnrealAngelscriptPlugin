@@ -90,7 +90,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
             Component.Property("FComponentHitSignature OnComponentHit",&UPrimitiveComponent::OnComponentHit);
             Component.Property("FComponentBeginOverlapSignature OnComponentBeginOverlap",&UPrimitiveComponent::OnComponentBeginOverlap);
             Component.Property("FComponentEndOverlapSignature OnComponentEndOverlap",&UPrimitiveComponent::OnComponentEndOverlap);
-            return;
         }
 		auto PrimitiveComponent_ = Binds.ExistingClassForTarget("UPrimitiveComponent");
 		PrimitiveComponent_.Method("FVector GetBoundingBoxExtents() const", &FAngelscriptUPrimitiveComponentBinds::GetBoundingBoxExtents);
