@@ -178,6 +178,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_World(
 		UWorld_.Method("ALevelScriptActor GetLevelScriptActor() const", &FAngelscriptUWorldBinds::GetWorldLevelScriptActor);
 		UWorld_.Method("ULevel GetPersistentLevel() const", &FAngelscriptUWorldBinds::GetPersistentLevel);
 		UWorld_.Method("EWorldType GetWorldType() const", &FAngelscriptUWorldBinds::GetWorldType);
+		UWorld_.Property("const EWorldType WorldType", &UWorld::WorldType);
 
 		Binds.BindGlobalVariableForTarget("uint GFrameNumber", &GFrameNumber);
 
