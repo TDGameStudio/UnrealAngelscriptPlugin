@@ -212,7 +212,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 				Binds.BindGlobalFunctionForTarget("FRotator ApplyRelative(const FRotator& ParentWorldRotation, const FRotator& ChildRelativeRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::ApplyRelative);
 			}
 		}
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsHostTarget())
+		{
+			FRotator_.Method("FRotator Compose(const FRotator& Other) const", &UAngelscriptFRotatorLibrary::Compose);
+			FRotator_.Method("float64 AngularDistance(const FRotator& Other) const", &UAngelscriptFRotatorLibrary::AngularDistance);
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FRotator");
+			Binds.BindGlobalFunctionForTarget("FRotator MakeFromAxes(const FVector& Forward, const FVector& Right, const FVector& Up)", &UAngelscriptFRotatorLibrary::MakeFromAxes);
+		}
 		FRotator_.Method("FRotator GetDenormalized() const", METHOD_TRIVIAL(FRotator, GetDenormalized));
 		FRotator_.Method("bool ContainsNaN()", METHOD_TRIVIAL(FRotator, ContainsNaN));
 

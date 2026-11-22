@@ -1,6 +1,7 @@
 #include "Bind_FQuat.h"
 
 #include "AngelscriptBinds.h"
+#include "FunctionLibraries/AngelscriptMathLibrary.h"
 
 #include "Helper_ToString.h"
 
@@ -318,5 +319,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		FQuat_.Method("FVector GetRotationAxis() const", METHOD_TRIVIAL(FQuat, GetRotationAxis));
 		FQuat_.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
 		FQuat_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FQuat, InitFromString));
+
+		if (Binds.IsHostTarget())
+		{
+			FAngelscriptBinds::FNamespace Namespace(Binds, "FQuat");
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromX(const FVector& XAxis)", &UAngelscriptFQuatLibrary::MakeFromX);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromY(const FVector& YAxis)", &UAngelscriptFQuatLibrary::MakeFromY);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromZ(const FVector& ZAxis)", &UAngelscriptFQuatLibrary::MakeFromZ);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromXY(const FVector& XAxis, const FVector& YAxis)", &UAngelscriptFQuatLibrary::MakeFromXY);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromXZ(const FVector& XAxis, const FVector& ZAxis)", &UAngelscriptFQuatLibrary::MakeFromXZ);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromYX(const FVector& YAxis, const FVector& XAxis)", &UAngelscriptFQuatLibrary::MakeFromYX);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromYZ(const FVector& YAxis, const FVector& ZAxis)", &UAngelscriptFQuatLibrary::MakeFromYZ);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromZX(const FVector& ZAxis, const FVector& XAxis)", &UAngelscriptFQuatLibrary::MakeFromZX);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromZY(const FVector& ZAxis, const FVector& YAxis)", &UAngelscriptFQuatLibrary::MakeFromZY);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeFromAxes(const FVector& Forward, const FVector& Right, const FVector& Up)", &UAngelscriptFQuatLibrary::MakeFromAxes);
+			Binds.BindGlobalFunctionForTarget("FQuat GetDelta(const FQuat& OriginRotation, const FQuat& TargetRotation) no_discard", &UAngelscriptFQuatStaticLibrary::GetDelta);
+			Binds.BindGlobalFunctionForTarget("FQuat ApplyDelta(const FQuat& OriginRotation, const FQuat& DeltaRotation) no_discard", &UAngelscriptFQuatStaticLibrary::ApplyDelta);
+			Binds.BindGlobalFunctionForTarget("FQuat GetRelative(const FQuat& ParentWorldRotation, const FQuat& ChildWorldRotation) no_discard", &UAngelscriptFQuatStaticLibrary::GetRelative);
+			Binds.BindGlobalFunctionForTarget("FQuat ApplyRelative(const FQuat& ParentWorldRotation, const FQuat& ChildRelativeRotation) no_discard", &UAngelscriptFQuatStaticLibrary::ApplyRelative);
+			Binds.BindGlobalFunctionForTarget("FQuat MakeDeltaRotationFromAngularVelocity(const FVector& AngularVelocity, float32 DeltaTime) no_discard", &UAngelscriptFQuatStaticLibrary::MakeDeltaRotationFromAngularVelocity);
+			Binds.BindGlobalFunctionForTarget("FVector MakeAngularVelocityFromDeltaRotation(const FQuat& DeltaRotation, float32 DeltaTime) no_discard", &UAngelscriptFQuatStaticLibrary::MakeAngularVelocityFromDeltaRotation);
+		}
 
 	});

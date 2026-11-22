@@ -1,6 +1,7 @@
 #include "Bind_FTransform.h"
 
 #include "AngelscriptBinds.h"
+#include "FunctionLibraries/AngelscriptMathLibrary.h"
 #include "AngelscriptEngine.h"
 
 #include "Helper_ToString.h"
@@ -340,4 +341,14 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 
 	FTransform_.Method("void SetScale3D(const FVector& NewScale3D)", METHOD_TRIVIAL(FTransform, SetScale3D));
 	FTransform_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FTransform, InitFromString));
+
+	if (Binds.IsHostTarget())
+	{
+		FTransform_.Method("void SetRotation(const FRotator& NewRotation)", &UAngelscriptFTransformLibrary::SetRotationRotator);
+		FAngelscriptBinds::FNamespace Namespace(Binds, "FTransform");
+		Binds.BindGlobalFunctionForTarget("FTransform GetDelta(const FTransform& OriginTransform, const FTransform& TargetTransform) no_discard", &UAngelscriptFTransformStaticLibrary::GetDelta);
+		Binds.BindGlobalFunctionForTarget("FTransform ApplyDelta(const FTransform& OriginTransform, const FTransform& DeltaTransform) no_discard", &UAngelscriptFTransformStaticLibrary::ApplyDelta);
+		Binds.BindGlobalFunctionForTarget("FTransform GetRelative(const FTransform& ParentWorldTransform, const FTransform& ChildWorldTransform) no_discard", &UAngelscriptFTransformStaticLibrary::GetRelative);
+		Binds.BindGlobalFunctionForTarget("FTransform ApplyRelative(const FTransform& ParentWorldTransform, const FTransform& ChildRelativeTransform) no_discard", &UAngelscriptFTransformStaticLibrary::ApplyRelative);
+	}
 	});
