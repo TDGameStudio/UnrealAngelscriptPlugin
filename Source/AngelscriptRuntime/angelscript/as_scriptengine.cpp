@@ -1907,6 +1907,39 @@ int asCScriptEngine::RegisterLiveCallable(asCObjectType& Type, const char* Decla
 	{
 		return ConfigError(asINVALID_DECLARATION, Behaviour ? "RegisterObjectBehaviour" : "RegisterObjectMethod", Type.GetName(), Declaration);
 	}
+	if (!Behaviour)
+	{
+		const bool ReturnDistinguishesOverload = Name == "opConv" || Name == "opImplConv"
+			|| Name == "opCast" || Name == "opImplCast";
+		for (asUINT Index = 0; Index < Type.GetMethodCount(); ++Index)
+		{
+			const auto* Existing = static_cast<const asCScriptFunction*>(Type.GetMethodByIndex(Index));
+			if (!Existing || Existing->name != Name || Existing->IsReadOnly() != ReadOnly
+				|| Existing->parameterTypes.GetLength() != static_cast<asUINT>(Parameters.Num())) continue;
+			bool IsBehaviour = false;
+			for (asUINT BehaviourIndex = 0; BehaviourIndex < Type.GetBehaviourCount(); ++BehaviourIndex)
+			{
+				if (Type.GetBehaviourByIndex(BehaviourIndex, nullptr) == Existing)
+				{
+					IsBehaviour = true;
+					break;
+				}
+			}
+			if (IsBehaviour) continue;
+			bool SameParameters = true;
+			for (int32 ParameterIndex = 0; ParameterIndex < Parameters.Num(); ++ParameterIndex)
+			{
+				if (Existing->parameterTypes[ParameterIndex] != Parameters[ParameterIndex].Type
+					|| static_cast<asDWORD>(Existing->inOutFlags[ParameterIndex]) != Parameters[ParameterIndex].Flags)
+				{
+					SameParameters = false;
+					break;
+				}
+			}
+			if (SameParameters && (!ReturnDistinguishesOverload || Existing->returnType == ReturnType))
+				return ConfigError(asALREADY_REGISTERED, "RegisterObjectMethod", Type.GetName(), Declaration);
+		}
+	}
 	const char* KeyKind = Behaviour ? "behaviour" : "method";
 	asCScriptFunction* Function = nullptr;
 	if (Graph->CreateFunction(MakeLiveStableKey(KeyKind, Type.GetNamespace(), Name.AddressOf()),
