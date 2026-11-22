@@ -2,6 +2,7 @@
 
 #include "AngelscriptBinds.h"
 #include "AngelscriptType.h"
+#include "Binds/Bind_Delegates.h"
 #include "WorldCollision.h"
 
 /**
@@ -415,6 +416,17 @@ namespace
 	void CopyConstructScriptOverlapDelegate(FScriptOverlapDelegate* Address, const FScriptOverlapDelegate& Other) { new(Address) FScriptOverlapDelegate(Other); }
 	FScriptOverlapDelegate& AssignScriptOverlapDelegate(FScriptOverlapDelegate* Address, const FScriptOverlapDelegate& Other) { return *Address = Other; }
 
+	void BindScriptTraceTarget(FScriptTraceDelegate* Address, UObject* Object, const FName& Name)
+	{
+		UDelegateFunction* Signature = FindObject<UDelegateFunction>(UWorldCollisionStatics::StaticClass()->GetOutermost(), TEXT("ScriptTraceDelegate__DelegateSignature"));
+		FAngelscriptDelegateOperations::BindUFunction_Signature(static_cast<FScriptDelegate*>(Address), Object, Name, Signature);
+	}
+	void BindScriptOverlapTarget(FScriptOverlapDelegate* Address, UObject* Object, const FName& Name)
+	{
+		UDelegateFunction* Signature = FindObject<UDelegateFunction>(UWorldCollisionStatics::StaticClass()->GetOutermost(), TEXT("ScriptOverlapDelegate__DelegateSignature"));
+		FAngelscriptDelegateOperations::BindUFunction_Signature(static_cast<FScriptDelegate*>(Address), Object, Name, Signature);
+	}
+
 	void BindAsyncTraceTypeDeclarations(FAngelscriptBinds& Binds)
 	{
 		auto TraceType = Binds.EnumForTarget("EAsyncTraceType");
@@ -458,6 +470,7 @@ namespace
 		TraceHandle.Method("bool IsValid() const", METHOD_TRIVIAL(FTraceHandle, IsValid));
 		TraceHandle.Property("uint32 _FrameNumber", (size_t)&(((FTraceHandle*)nullptr)->_Data.FrameNumber));
 		TraceHandle.Property("uint32 _Index", (size_t)&(((FTraceHandle*)nullptr)->_Data.Index));
+		TraceHandle.PrimitivePropertyAlias("uint64 _Handle", &FTraceHandle::_Handle);
 	}
 
 	void BindTraceDatumTypeDeclarations(FAngelscriptBinds& Binds)
@@ -599,6 +612,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_WorldCollision_ManualBindings(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
+		Binds.ExistingClassForTarget("FScriptTraceDelegate").Method("void BindUFunction(UObject Object, const FName& FunctionName)", &BindScriptTraceTarget);
+		Binds.ExistingClassForTarget("FScriptOverlapDelegate").Method("void BindUFunction(UObject Object, const FName& FunctionName)", &BindScriptOverlapTarget);
 		BindTraceHandle(Binds);
 		BindTraceDatum(Binds);
 		BindOverlapDatum(Binds);
