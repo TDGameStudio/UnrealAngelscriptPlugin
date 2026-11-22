@@ -570,7 +570,7 @@ struct FAngelscriptFunctionSignature
 
 	void ModifyScriptFunction(FAngelscriptBoundFunction& BoundFunction)
 	{
-		if (!BoundFunction.IsValid())
+		if (!BoundFunction.IsValid() || BoundFunction.GetFunction() == nullptr)
 		{
 			return;
 		}

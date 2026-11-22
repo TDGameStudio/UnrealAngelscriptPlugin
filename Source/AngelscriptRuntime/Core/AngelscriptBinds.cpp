@@ -867,6 +867,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::RecordRecipe(FAngelscriptN
 bool FAngelscriptBoundFunction::IsValid() const
 {
 	if (RecordingStore) return RecordingStore->GetMember(RecordingHandle) != nullptr;
+	if (HostMetadataFunction) return true;
 	return TargetEngine != nullptr && FunctionId >= 0 && GetFunction() != nullptr;
 }
 
@@ -1046,7 +1047,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::Documentation(FStringView 
 {
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.Documentation = FString(Documentation); Member.Category = FString(Category); Member.DocumentationFunction = UnrealFunction; });
 #if WITH_EDITOR
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FAngelscriptDocs::AddUnrealDocumentation(GetTargetEngine(), FunctionId, Documentation, Category, UnrealFunction);
 	}
@@ -1064,7 +1065,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeConstructor(const AN
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeConstructor(GetTargetEngine(), GetFunction(), Name, bTrivial, CustomForm);
 	}
@@ -1082,7 +1083,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeDestructor(const ANS
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeDestructor(GetTargetEngine(), GetFunction(), Name, bTrivial);
 	}
@@ -1100,7 +1101,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeAssignment(const ANS
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeAssignment(GetTargetEngine(), GetFunction(), Name, bTrivial);
 	}
@@ -1121,7 +1122,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeUObjectCast(const FS
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeUObjectCast(GetTargetEngine(), GetFunction(), TargetType, bGuaranteed);
 	}
@@ -1142,7 +1143,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeMethod(const ANSICHA
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeMethod(GetTargetEngine(), GetFunction(), Name, bTrivial);
 	}
@@ -1163,7 +1164,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeFunction(const ANSIC
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeFunction(GetTargetEngine(), GetFunction(), Name, bTrivial);
 	}
@@ -1184,7 +1185,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeFunctionHeader(const
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindNativeFunctionHeader(GetTargetEngine(), GetFunction(), Name, bTrivial, Header);
 	}
@@ -1207,7 +1208,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::ExternalNativeCall(
 		Recipe.ExternalCall = MakeShared<FAngelscriptStaticJITNativeCallDescriptor>(Descriptor);
 		return RecordRecipe(MoveTemp(Recipe));
 	}
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FAngelscriptStaticJITNativeCallRegistry::Attach(
 			GetTargetEngine(), GetFunction(), Descriptor);
@@ -1227,7 +1228,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeUFunction(UFunction*
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindUFunction(GetTargetEngine(), GetFunction(), Function, Name, bTrivial);
 	}
@@ -1249,7 +1250,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeTArrayIndex()
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindTArrayIndex(GetTargetEngine(), GetFunction());
 	}
@@ -1267,7 +1268,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeTArrayIteratorCreate
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindTArrayIteratorCreate(GetTargetEngine(), GetFunction());
 	}
@@ -1285,7 +1286,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeTArrayIteratorProcee
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindTArrayIteratorProceed(GetTargetEngine(), GetFunction());
 	}
@@ -1307,7 +1308,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeTemplateInstantiated
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindTemplateInstantiatedCall(
 			GetTargetEngine(),
@@ -1336,7 +1337,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeDelegateExecute()
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindDelegateExecute(GetTargetEngine(), GetFunction());
 	}
@@ -1354,7 +1355,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeMulticastExecute()
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindMulticastExecute(GetTargetEngine(), GetFunction());
 	}
@@ -1372,7 +1373,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativeEventFunctionExecute
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindEventFunctionExecute(GetTargetEngine(), GetFunction());
 	}
@@ -1390,7 +1391,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativePushArgument()
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindPushArg(GetTargetEngine(), GetFunction());
 	}
@@ -1408,7 +1409,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NativePushArgumentRef()
 		return RecordRecipe(MoveTemp(Recipe));
 	}
 #if AS_CAN_GENERATE_JIT
-	if (IsValid())
+	if (TargetEngine != nullptr && IsValid())
 	{
 		FScriptFunctionNativeForm::BindPushArgRef(GetTargetEngine(), GetFunction());
 	}
