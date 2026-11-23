@@ -107,6 +107,7 @@
 #include "as_module.h"
 #include "as_builder.h"
 #include "as_definitions.h"
+#include "as_execution_snapshot.h"
 #include "as_engine_compile_registration.h"
 #include "as_namespace.h"
 #include "as_property.h"
@@ -738,6 +739,20 @@ namespace AngelscriptEngineBuilderJoin_Private
 			return false;
 		}
 		if (!AttachHostDescriptorsToShell(ScriptEngine, Host, OutError)) return false;
+        // The detached Builder groups declarations by module identity. Keep the
+        // memory provider's authored source identity on both registered views.
+        if (Host.Code.Num() == 1 && Host.Code[0].AbsoluteFilename.IsEmpty() && !Host.Code[0].VirtualPath.IsEmpty())
+        {
+            const int SectionIndex = ScriptEngine.GetScriptSectionNameIndex(TCHAR_TO_UTF8(*Host.Code[0].VirtualPath));
+            for (asCScriptFunction* Function : RegisteredDefinitions->GetFunctions())
+            {
+                if (!Function || !Function->scriptData) continue;
+                Function->scriptData->scriptSectionIdx = SectionIndex;
+                if (asCExecutableFunction* Executable = ScriptEngine.FindPublishedExecutable(Function->GetStableKey()); Executable && Executable->scriptData)
+                    Executable->scriptData->scriptSectionIdx = SectionIndex;
+            }
+        }
+
 		Host.RuntimeDefinitions = MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RegisteredDefinitions->RetainGraph());
 		OutDefinitions = RegisteredDefinitions;
 		return true;

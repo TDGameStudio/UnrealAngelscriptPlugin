@@ -1836,11 +1836,11 @@ const char *asCScriptFunction::GetDeclaration(bool includeObjectName, bool inclu
 // interface
 const char *asCScriptFunction::GetScriptSectionName() const
 {
-	if (!engine) return nullptr;
-	if( scriptData && scriptData->scriptSectionIdx >= 0 )
-		return engine->scriptSectionNames[scriptData->scriptSectionIdx]->AddressOf();
-
-	return 0;
+    auto* BoundEngine = static_cast<asCScriptEngine*>(GetEngine());
+    if (!BoundEngine) return nullptr;
+    if (scriptData && scriptData->scriptSectionIdx >= 0)
+        return BoundEngine->scriptSectionNames[scriptData->scriptSectionIdx]->AddressOf();
+    return nullptr;
 }
 
 // interface
