@@ -210,20 +210,20 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return TEXT("asCBuilder failed");
 	}
 
-	void ForwardBuilderSuccessDiagnostics(const asCBuilder& Builder, const FAngelscriptModuleDesc& Host, asCScriptEngine& ScriptEngine)
+	void ForwardBuilderDiagnostics(const asCBuilder& Builder, const FAngelscriptModuleDesc& Host, asCScriptEngine& ScriptEngine)
 	{
 		FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(&ScriptEngine);
 		if (!Owner) return;
 		const auto Result = Builder.CaptureDiagnosticResult();
 		const auto Forward = [&](const asSDiagnosticRecord& Record)
 		{
-			if (Record.Severity == asEDiagnosticSeverity::Error) return;
 			const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID);
 			if (!Descriptor) return;
 			FAngelscriptEngine::FDiagnostic Diagnostic;
 			Diagnostic.Message = asCDiagnosticRenderer::Render(Descriptor->Format, Record);
-			Diagnostic.bIsError = false;
-			Diagnostic.bIsInfo = Record.Severity != asEDiagnosticSeverity::Warning;
+			Diagnostic.bIsError = Record.Severity == asEDiagnosticSeverity::Error;
+			Diagnostic.bIsInfo = !Diagnostic.bIsError && Record.Severity != asEDiagnosticSeverity::Warning;
+			if (Diagnostic.bIsError) Diagnostic.Message += TEXT("\n") + BuilderFailure(Builder);
 			Diagnostic.Row = 0; Diagnostic.Column = 0;
 			FString Filename = Host.ModuleName;
 			TConstArrayView<uint8> Bytes;
@@ -238,7 +238,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 					const int32 AddedNewline = Length && !Section.Code.EndsWith(TEXT("\n")) ? 1 : 0;
 					if (Offset > Length || (Offset == Length && &Section != &Host.Code.Last()))
 					{ Offset -= Length + AddedNewline; continue; }
-					Filename = Section.AbsoluteFilename.IsEmpty() ? Section.RelativeFilename : Section.AbsoluteFilename;
+					Filename = !Section.AbsoluteFilename.IsEmpty() ? Section.AbsoluteFilename
+						: !Section.VirtualPath.IsEmpty() ? Section.VirtualPath : Section.RelativeFilename;
 					Diagnostic.Row = 1; Diagnostic.Column = 1;
 					int32 Begin = 0;
 					bool bGeneratedAnchor = false;
@@ -585,6 +586,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		if (!Builder.RunThrough(asEBuilderStage::LayoutsFinalized))
 		{
 			OutError = BuilderFailure(Builder);
+			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
 			return false;
 		}
 
@@ -626,9 +628,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 		if (!Builder.RunThrough(asEBuilderStage::ByteCodeEmitted))
 		{
 			OutError = BuilderFailure(Builder);
+			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
 			return false;
 		}
-		ForwardBuilderSuccessDiagnostics(Builder, Host, ScriptEngine);
+		ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
 		const asCCompileOutput* Output = Builder.GetCompileOutput();
 		if (!Output)
 		{
@@ -7049,11 +7052,15 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			TempNameIndex,
 			BuilderError))
 		{
+			bool bHasLocatedError = false;
+			for (const auto& Pair : Diagnostics)
+				bHasLocatedError |= Pair.Value.Diagnostics.ContainsByPredicate([](const FDiagnostic& Diagnostic)
+				{ return Diagnostic.bIsError && Diagnostic.Row > 0; });
 			for (const TSharedRef<FAngelscriptModuleDesc>& Module : InModules)
 			{
 				Module->bCompileError = true;
 				Module->ScriptModule = nullptr;
-				ScriptCompileError(Module, 1, BuilderError);
+				if (!bHasLocatedError) ScriptCompileError(Module, 1, BuilderError);
 			}
 			bHadCompileErrors = true;
 		}
