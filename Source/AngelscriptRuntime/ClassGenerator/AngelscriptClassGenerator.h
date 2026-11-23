@@ -168,6 +168,7 @@ private:
 
 	void Analyze(FModuleData& Module);
 	void Analyze(FModuleData& Module, FClassData& Class);
+	void ValidateAbstractDefaultComponents(FModuleData& Module, FClassData& Class);
 	void Analyze(FModuleData& Module, FDelegateData& Class);
 	void TryGenerateClassRenameRedirects(FModuleData& Module);
 

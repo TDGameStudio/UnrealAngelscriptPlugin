@@ -46,6 +46,98 @@
 
 using namespace AngelscriptClassGeneratorNames;
 
+void FAngelscriptClassGenerator::ValidateAbstractDefaultComponents(FModuleData& ModuleData, FClassData& ClassData)
+{
+#if WITH_EDITOR
+    const auto& ClassDesc = ClassData.NewClass;
+    if (!ClassDesc.IsValid() || ClassDesc->bIsStruct || ClassDesc->bAbstract
+        || ClassData.ReloadReq == EReloadRequirement::Error
+        || ClassDesc->CodeSuperClass == nullptr
+        || !ClassDesc->CodeSuperClass->IsChildOf(AActor::StaticClass())) return;
+
+    struct FComponentType
+    {
+        bool bAbstract = false;
+        FString Name;
+        FString DeclaredIn;
+    };
+    TMap<FName, FComponentType> Components;
+    // Match the existing abstract-native-parent rule without constructing a CDO.
+    for (UClass* Parent = ClassDesc->CodeSuperClass;
+        Parent && Parent->HasAnyClassFlags(CLASS_Abstract); Parent = Parent->GetSuperClass())
+    {
+        for (TFieldIterator<FProperty> It(Parent, EFieldIteratorFlags::ExcludeSuper); It; ++It)
+        {
+            const auto* Property = CastField<FObjectPropertyBase>(*It);
+            if (Property && Property->HasAnyPropertyFlags(CPF_InstancedReference)
+                && Property->PropertyClass
+                && Property->PropertyClass->IsChildOf(UActorComponent::StaticClass()))
+            {
+                Components.Add(Property->GetFName(), {
+                    Property->PropertyClass->HasAnyClassFlags(CLASS_Abstract),
+                    Property->PropertyClass->GetName(), Parent->GetName()});
+            }
+        }
+    }
+
+    auto ResolveComponentType = [this](const FAngelscriptTypeUsage& Usage, const FString& DeclaredIn)
+    {
+        FComponentType Result;
+        Result.Name = Usage.GetAngelscriptDeclaration();
+        Result.DeclaredIn = DeclaredIn;
+        // A newly declared concrete script subclass may have an abstract native
+        // code superclass; use the candidate declaration before UE classes exist.
+        if (Usage.ScriptClass)
+        {
+            FModuleData* TypeModule = nullptr;
+            FClassData* TypeClass = nullptr;
+            FDelegateData* TypeDelegate = nullptr;
+            GetDataFor(Usage.ScriptClass, TypeModule, TypeClass, TypeDelegate);
+            if (TypeClass && TypeClass->NewClass.IsValid())
+            {
+                Result.bAbstract = TypeClass->NewClass->bAbstract;
+                return Result;
+            }
+        }
+        if (UClass* TypeClass = Usage.GetClass())
+            Result.bAbstract = TypeClass->HasAnyClassFlags(CLASS_Abstract);
+        return Result;
+    };
+
+    TArray<TSharedPtr<FAngelscriptClassDesc>> Hierarchy;
+    for (auto Current = ClassDesc; Current.IsValid();)
+    {
+        Hierarchy.Add(Current);
+        if (Current->bSuperIsCodeClass) break;
+        Current = EnsureClassAnalyzed(Current->SuperClass);
+    }
+    // Apply base declarations first,then progressively more-derived overrides.
+    for (int32 Index = Hierarchy.Num() - 1; Index >= 0; --Index)
+    {
+        const auto& Current = Hierarchy[Index];
+        for (const auto& Property : Current->Properties)
+        {
+            if (!Property->PropertyType.IsValid()) continue;
+            if (Property->Meta.Contains(NAME_Actor_DefaultComponent))
+                Components.Add(FName(*Property->PropertyName),
+                    ResolveComponentType(Property->PropertyType, Current->ClassName));
+            else if (const FString* Target = Property->Meta.Find(NAME_Actor_OverrideComponent))
+                Components.Add(FName(**Target),
+                    ResolveComponentType(Property->PropertyType, Current->ClassName));
+        }
+    }
+    for (const auto& Entry : Components)
+    {
+        if (!Entry.Value.bAbstract) continue;
+        FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, ClassDesc->LineNumber,
+            FString::Printf(TEXT("DefaultComponent %s inherited by concrete actor %s still has abstract type %s from %s; provide a concrete OverrideComponent."),
+                *Entry.Key.ToString(), *ClassDesc->ClassName, *Entry.Value.Name, *Entry.Value.DeclaredIn));
+        ClassData.ReloadReq = EReloadRequirement::Error;
+        ModuleData.ReloadReq = EReloadRequirement::Error;
+    }
+#endif
+}
+
 void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& ClassData)
 {
 	// Ignore if we've already analyzed this class
@@ -1521,6 +1613,8 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 		}
 	}
 #endif
+
+	ValidateAbstractDefaultComponents(ModuleData, ClassData);
 
 #if WITH_EDITOR
 	// Apply additional compile errors that the code class wants if applicable
