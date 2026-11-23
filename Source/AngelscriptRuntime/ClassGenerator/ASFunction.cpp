@@ -187,8 +187,10 @@ FString UASFunction::GetSourceFilePath() const
 {
 	if (ScriptFunction == nullptr)
 		return TEXT("");
-	auto& Manager = FAngelscriptEngine::Get();
-	auto Module = Manager.GetModule(static_cast<const asCScriptFunction*>(ScriptFunction)->module);
+	auto* Manager = FAngelscriptEngine::TryGetByScriptEngine(ScriptFunction->GetEngine());
+	if (Manager == nullptr)
+		return TEXT("");
+	auto Module = Manager->GetModuleForFunction(ScriptFunction);
 	if (!Module.IsValid())
 		return TEXT("");
 	if (Module->Code.Num() == 0)

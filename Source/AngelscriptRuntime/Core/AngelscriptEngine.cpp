@@ -6712,6 +6712,36 @@ TSharedPtr<struct FAngelscriptModuleDesc> FAngelscriptEngine::GetModule(asIScrip
 	return *FoundModule;
 }
 
+TSharedPtr<FAngelscriptModuleDesc> FAngelscriptEngine::GetModuleForFunction(const asIScriptFunction* Function) const
+{
+	if (Function == nullptr || Function->GetEngine() != Engine)
+		return nullptr;
+
+	// Detached compiled functions need not have the legacy module field set.
+	// Match exact published metadata identities, never a name in another owner.
+	for (const auto& Entry : ActiveModules)
+	{
+		const auto& Module = Entry.Value;
+		if (Module->ScriptModule != nullptr)
+		{
+			for (asUINT Index = 0; Index < Module->ScriptModule->GetFunctionCount(); ++Index)
+			{
+				if (Module->ScriptModule->GetFunctionByIndex(Index) == Function)
+					return Module;
+			}
+		}
+		for (const auto& Class : Module->Classes)
+		{
+			for (const auto& Method : Class->Methods)
+			{
+				if (Method->ScriptFunction == Function)
+					return Module;
+			}
+		}
+	}
+	return nullptr;
+}
+
 TSharedPtr<FAngelscriptModuleDesc> FAngelscriptEngine::GetModuleByModuleName(const FString& ModuleName)
 {
 	auto ModulePtr = GetModule(ModuleName);

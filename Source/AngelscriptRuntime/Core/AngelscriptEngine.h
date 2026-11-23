@@ -800,6 +800,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	}
 
 	TSharedPtr<struct FAngelscriptModuleDesc> GetModule(asIScriptModule* Module);
+	// Locate the active module publishing this owner's function metadata.
+	TSharedPtr<struct FAngelscriptModuleDesc> GetModuleForFunction(const asIScriptFunction* Function) const;
 	TSharedPtr<struct FAngelscriptModuleDesc> GetModuleByFilename(const FString& Filename);
 
 	TSharedPtr<struct FAngelscriptClassDesc> GetClass(const FString& ClassName, TSharedPtr<struct FAngelscriptModuleDesc>* FoundInModule = nullptr);
