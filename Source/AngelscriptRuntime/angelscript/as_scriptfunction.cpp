@@ -1084,7 +1084,8 @@ int asCScriptFunction::GetVar(asUINT index, const char **out_name, int *out_type
 	if( out_name )
 		*out_name = scriptData->variables[index]->name.AddressOf();
 	if( out_typeId )
-		*out_typeId = engine->GetTypeIdFromDataType(scriptData->variables[index]->type);
+		*out_typeId = definitions ? definitions->GetBoundDataTypeId(scriptData->variables[index]->type)
+            : engine ? engine->GetTypeIdFromDataType(scriptData->variables[index]->type) : -1;
 
 	return asSUCCESS;
 }

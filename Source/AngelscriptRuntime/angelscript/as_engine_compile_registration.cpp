@@ -233,6 +233,15 @@ asERegistrationResult asCEngineCompileRegistration::Register(
             Function->scriptData->IndirectCallSignatures = Executable->IndirectCallSignatures;
 			Function->scriptData->stackNeeded = Executable->scriptData->stackNeeded;
 			Function->scriptData->variableSpace = Executable->scriptData->variableSpace;
+            for (asUINT LocalIndex = 0; LocalIndex < Function->scriptData->variables.GetLength(); ++LocalIndex)
+                asDELETE(Function->scriptData->variables[LocalIndex], asSScriptVariable);
+            Function->scriptData->variables.SetLength(0);
+            for (asUINT LocalIndex = 0; LocalIndex < Executable->scriptData->variables.GetLength(); ++LocalIndex)
+            {
+                auto* Variable = asNEW(asSScriptVariable)(*Executable->scriptData->variables[LocalIndex]);
+                if (!Variable) return asERegistrationResult::InvalidState;
+                Function->scriptData->variables.PushLast(Variable);
+            }
 			Function->scriptData->objVariablePos = Executable->scriptData->objVariablePos;
 			Function->scriptData->objVariableTypes = Executable->scriptData->objVariableTypes;
 			Function->scriptData->objVariableInfo = Executable->scriptData->objVariableInfo;

@@ -603,6 +603,19 @@ namespace
 			}
 		}
 
+        for (const asSSourceLocalVariable& Local : Executable.Declaration->GetSourceLocalVariables())
+        {
+            if (Local.StackOffset <= 0 || asUINT(Local.StackOffset) >= LocalDwords
+                || Local.DeclarationInstruction > asUINT(Offsets.Num()) || Local.ScopeEndInstruction > asUINT(Offsets.Num())
+                || Local.ScopeEndInstruction < Local.DeclarationInstruction) return asEByteCodeLinkStatus::InvalidArgument;
+            auto* Variable = asNEW(asSScriptVariable);
+            if (!Variable) return asEByteCodeLinkStatus::InvalidArgument;
+            Variable->name = Local.Name; Variable->type = Local.Type; Variable->stackOffset = Local.StackOffset;
+            Variable->onHeap = Local.OnHeap;
+            Variable->declaredAtProgramPos = Local.DeclarationInstruction < asUINT(Offsets.Num()) ? Offsets[Local.DeclarationInstruction] : Cursor;
+            Variable->scopeEndProgramPos = Local.ScopeEndInstruction < asUINT(Offsets.Num()) ? Offsets[Local.ScopeEndInstruction] : Cursor;
+            Executable.scriptData->variables.PushLast(Variable);
+        }
 		if (Body.Source.Num() > 0)
 		{
 			if (Body.Source[0].FileStringSlot < static_cast<asUINT>(Image.Strings.Num()))

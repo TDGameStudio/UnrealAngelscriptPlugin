@@ -10,6 +10,8 @@ asCExecutableFunction::~asCExecutableFunction()
 {
 	if (scriptData)
 	{
+		for (asUINT Index = 0; Index < scriptData->variables.GetLength(); ++Index)
+            asDELETE(scriptData->variables[Index], asSScriptVariable);
 		typedef asCScriptFunction::ScriptFunctionData ScriptData;
 		asDELETE(scriptData, ScriptData);
 		scriptData = nullptr;

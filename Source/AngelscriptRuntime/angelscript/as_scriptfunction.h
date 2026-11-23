@@ -68,6 +68,18 @@ class asCGlobalProperty;
 class asCCallableType;
 struct asSNameSpace;
 
+// Source locals belong to the compiled declaration, without Engine IDs or AST pointers.
+// Instruction positions are translated to runtime DWORD positions only at Link.
+struct asSSourceLocalVariable
+{
+    asCString Name;
+    asCDataType Type;
+    int StackOffset = 0;
+    asUINT DeclarationInstruction = 0;
+    asUINT ScopeEndInstruction = asUINT(-1);
+    bool OnHeap = false;
+};
+
 struct asSScriptVariable
 {
 	asCString   name;
@@ -77,6 +89,7 @@ struct asSScriptVariable
 	bool        onHeap = false;
 	//[UE--]
 	asUINT      declaredAtProgramPos;
+	asUINT      scopeEndProgramPos = asUINT(-1);
 };
 
 //[UE++]: Carry in the stock restore try/catch metadata container surface for later 3-way merge work.
@@ -282,6 +295,8 @@ public:
 	asDWORD             *GetByteCode(asUINT *length = 0);
 	TConstArrayView<asDWORD> GetStableByteCode() const;
 	void SetStableByteCode(TArray<asDWORD> Bytes);
+    TConstArrayView<asSSourceLocalVariable> GetSourceLocalVariables() const { return MakeArrayView(sourceLocalVariables); }
+    void SetSourceLocalVariables(TArray<asSSourceLocalVariable> Variables) { sourceLocalVariables = MoveTemp(Variables); }
 
 	// User data
 	void                *SetUserData(void *userData, asPWORD type);
@@ -549,6 +564,7 @@ public:
 	};
 	ScriptFunctionData          *scriptData;
 	TArray<asDWORD>              stableByteCode;
+    TArray<asSSourceLocalVariable> sourceLocalVariables;
 
 	// Used by asFUNC_SYSTEM
 	asSSystemFunctionInterface  *sysFuncIntf;

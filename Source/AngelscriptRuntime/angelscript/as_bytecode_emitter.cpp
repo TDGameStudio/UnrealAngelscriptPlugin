@@ -17,6 +17,43 @@ BEGIN_AS_NAMESPACE
 
 namespace
 {
+    bool ResolveSourceLocalType(const asSByteCodeEmitFrame& Frame, const asCQualType& Input, asCDataType& Out)
+    {
+        if (!Input.IsValid()) return false;
+        if (const auto* Builtin = dyn_cast<asCBuiltinType>(Input.GetType()))
+        {
+            eTokenType Token = ttUnrecognizedToken;
+            switch (Builtin->GetPrimitive())
+            {
+            case asEPrimitiveType::Bool: Token = ttBool; break;
+            case asEPrimitiveType::Int8: Token = ttInt8; break;
+            case asEPrimitiveType::Int16: Token = ttInt16; break;
+            case asEPrimitiveType::Int32: Token = ttInt; break;
+            case asEPrimitiveType::Int64: Token = ttInt64; break;
+            case asEPrimitiveType::UInt8: Token = ttUInt8; break;
+            case asEPrimitiveType::UInt16: Token = ttUInt16; break;
+            case asEPrimitiveType::UInt32: Token = ttUInt; break;
+            case asEPrimitiveType::UInt64: Token = ttUInt64; break;
+            case asEPrimitiveType::Float32: Token = ttFloat32; break;
+            case asEPrimitiveType::Float64: Token = ttFloat64; break;
+            default: return false;
+            }
+            Out = asCDataType::CreatePrimitive(Token, false);
+        }
+        else
+        {
+            asCTypeInfo* Type = nullptr;
+            if (const auto* Nominal = dyn_cast<asCNominalType>(Input.GetType())) Type = Frame.TypeInfos.FindRef(Nominal->GetDeclarationIdentity());
+            else if (const auto* Generic = dyn_cast<asCGenericType>(Input.GetType())) Type = Frame.TypeInfos.FindRef(Generic->GetStableIdentity());
+            if (!Type) return false;
+            Out = asCDataType::CreateType(Type, false);
+        }
+        if (Input.IsHandle() && Out.MakeHandle(true, true) < 0) return false;
+        if (Input.IsConst()) { if (Input.IsHandle()) Out.MakeHandleToConst(true); else Out.MakeReadOnly(true); }
+        if (Input.IsReference()) Out.MakeReference(true);
+        Out.SetMetadataNullable(Input.IsNullable());
+        return true;
+    }
 	constexpr asUINT DefaultFrameDWords = 64;
 	constexpr asUINT DiagnosticNotReady = 5101;
 	constexpr asUINT DiagnosticInvalidInput = 5102;
@@ -244,6 +281,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 	}
 
 	bool bEmittedAny = false;
+    TMap<asCScriptFunction*, TArray<asSSourceLocalVariable>> PendingSourceLocals;
 	for (const asCBodyFragment& Fragment : Session->GetBodyFragments())
 	{
 		asCScriptFunction* Current = FunctionsByKey.FindRef(Fragment.GetWorkItem().StableFunctionKey);
@@ -344,12 +382,34 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		asSByteCodeOperand Ret;
 		Ret.Kind = asEByteCodeOperandKind::ImmediateS16;
 		Ret.Immediate = static_cast<int64>(ParamSize);
-		if (ImageBuilder.Emit(asBC_RET, MakeArrayView(&Ret, 1)) != asEByteCodeImageStatus::Succeeded
-			|| ImageBuilder.EndFunction() != asEByteCodeImageStatus::Succeeded)
+		if (ImageBuilder.Emit(asBC_RET, MakeArrayView(&Ret, 1)) != asEByteCodeImageStatus::Succeeded)
 		{
 			FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, TEXT("end-function"));
 			return Result;
 		}
+        Frame.EndLocalScope(0);
+        if (ImageBuilder.EndFunction() != asEByteCodeImageStatus::Succeeded)
+        {
+            FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, TEXT("end-function"));
+            return Result;
+        }
+        TArray<asSSourceLocalVariable>& Locals = PendingSourceLocals.Add(Current);
+        for (const auto& SourceLocal : Frame.SourceLocals)
+        {
+            asSSourceLocalVariable Local;
+            Local.Name = TCHAR_TO_UTF8(*SourceLocal.Declaration->GetName());
+            if (!ResolveSourceLocalType(Frame, SourceLocal.Declaration->GetResolvedQualType(), Local.Type))
+            {
+                FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, SourceLocal.Declaration, TEXT("local-debug-type"));
+                return Result;
+            }
+            Local.StackOffset = SourceLocal.Offset;
+            Local.DeclarationInstruction = SourceLocal.Begin;
+            Local.ScopeEndInstruction = SourceLocal.End;
+            Local.OnHeap = Local.Type.IsObject() && !Local.Type.IsReference() && !Local.Type.IsObjectHandle()
+                && Frame.PointerValueLocals.Contains(SourceLocal.Offset);
+            Locals.Add(MoveTemp(Local));
+        }
 		bEmittedAny = true;
 	}
 	TMap<asSStableKey, const asCVarDecl*> GlobalDeclarations;
@@ -407,6 +467,7 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 		FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, nullptr, Session->GetTranslationUnit(), TEXT("finish-image"));
 		return Result;
 	}
+    for (auto& Pair : PendingSourceLocals) Pair.Key->SetSourceLocalVariables(MoveTemp(Pair.Value));
 	OutImage = MoveTemp(Image);
 	Result.EmissionStatus = asEByteCodeEmissionStatus::Succeeded;
 	return Result;

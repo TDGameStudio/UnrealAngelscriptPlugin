@@ -6293,6 +6293,7 @@ bool asCContext::IsVarInScope(asUINT varIndex, asUINT stackLevel)
 	// First determine if the program position is after the variable declaration
 	if( func->scriptData->variables.GetLength() <= varIndex ) return false;
 	if( func->scriptData->variables[varIndex]->declaredAtProgramPos > pos ) return false;
+    if (pos >= func->scriptData->variables[varIndex]->scopeEndProgramPos) return false;
 
 	// Reference variables must have been declared on a previous line.
 	// We don't consider them alive if we're on the current line.

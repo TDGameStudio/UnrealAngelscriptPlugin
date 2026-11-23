@@ -1,6 +1,7 @@
 #include "as_bytecode_emitter_internal.h"
 #include "as_bytecode_opcode.h"
 #include "as_config.h"
+#include "Misc/ScopeExit.h"
 #include "frontend/AST/as_type.h"
 
 BEGIN_AS_NAMESPACE
@@ -170,6 +171,11 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	{
 		asCVarDecl* Decl = DeclStmt->GetDeclaration();
 		if (!Decl) return false;
+        ON_SCOPE_EXIT
+        {
+            if (const int32* Offset = Frame.Locals.Find(Decl))
+                Frame.SourceLocals.Add({Decl, *Offset, Frame.Builder->GetInstructionCount(), asUINT(-1)});
+        };
 		asCExpr* Initializer = DeclStmt->GetInitializer() ? DeclStmt->GetInitializer() : Decl->GetInitializer();
 		if (Decl->GetResolvedQualType().IsReference())
 		{
@@ -303,6 +309,8 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	}
 	if (auto* Compound = dyn_cast<asCCompoundStmt>(Stmt))
 	{
+        const int32 FirstLocal = Frame.SourceLocals.Num();
+        ON_SCOPE_EXIT { Frame.EndLocalScope(FirstLocal); };
 		const int32 ScopeLive = Frame.LiveObjects.Num();
 		for (asCStmt* Child : Compound->GetStatements())
 		{
@@ -385,6 +393,8 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	}
 	if (auto* ForStmt = dyn_cast<asCForStmt>(Stmt))
 	{
+        const int32 FirstLocal = Frame.SourceLocals.Num();
+        ON_SCOPE_EXIT { Frame.EndLocalScope(FirstLocal); };
 		const int32 InitLive = Frame.LiveObjects.Num();
 		for (asCStmt* Initializer : ForStmt->GetInitializers())
 		{

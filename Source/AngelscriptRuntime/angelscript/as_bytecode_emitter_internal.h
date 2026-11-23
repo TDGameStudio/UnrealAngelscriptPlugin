@@ -27,6 +27,19 @@ struct asSByteCodeEmitFrame
 	asUINT MaxFrameDWords = 64;
 	asUINT ParameterDwords = 0;
 	TMap<asCDecl*, int32> Locals;
+    struct FSourceLocal
+    {
+        const asCVarDecl* Declaration = nullptr;
+        int32 Offset = 0;
+        asUINT Begin = 0;
+        asUINT End = asUINT(-1);
+    };
+    TArray<FSourceLocal> SourceLocals;
+    void EndLocalScope(int32 First)
+    {
+        for (int32 Index = First; Index < SourceLocals.Num(); ++Index)
+            if (SourceLocals[Index].End == asUINT(-1)) SourceLocals[Index].End = Builder->GetInstructionCount();
+    }
 	TMap<const asCMemberExpr*, int32> CallableMemberAddresses;
 	TMap<const asCExpr*, int32> NativeReferenceAddresses;
 	TSet<int32> PointerValueLocals;
