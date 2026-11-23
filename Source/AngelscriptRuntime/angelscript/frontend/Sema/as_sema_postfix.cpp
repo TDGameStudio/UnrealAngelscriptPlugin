@@ -270,8 +270,9 @@ namespace asPostfixSema
 	}
 
 	asCFunctionDecl* asCSema::ResolveCall(TConstArrayView<asCDecl*> Candidates, TConstArrayView<asSParsedCallArgument> Arguments,
-		TArray<asCExpr*>& OutArguments, TArray<int32>& OutOrdinals, asCSourceRange Range, bool bPreferNonConstOnTie)
+		TArray<asCExpr*>& OutArguments, TArray<int32>& OutOrdinals, asCSourceRange Range, bool bPreferNonConstOnTie, asCFunctionDecl** OutContextRejected)
 	{
+		if (OutContextRejected) *OutContextRejected = nullptr;
 		asSCallAssessmentRequest Request;
 		Request.ScriptCandidates.Append(Candidates.GetData(), Candidates.Num());
 		Request.Range = Range;
@@ -286,7 +287,15 @@ namespace asPostfixSema
 		}
 		const asSCallAssessment Assessment = AssessCall(Request);
 		asCFunctionDecl* Best = Assessment.SelectedScript();
-		if (!Best || Assessment.bAmbiguous) return nullptr;
+		if (!Best || Assessment.bAmbiguous)
+		{
+			// Defer reporting until member/mixin/native fallbacks also fail.
+			if (OutContextRejected && !Assessment.bAmbiguous)
+				for (const asSCandidateAssessment& Candidate : Assessment.Candidates)
+					if (Candidate.Rejection == asECandidateRejection::ContextRejected)
+					{ *OutContextRejected = Candidate.ScriptFunction; break; }
+			return nullptr;
+		}
 		if (!CheckCallContext(*Best, Range)) return nullptr;
 		OutOrdinals = Assessment.Selected()->FormalToSource;
 		for (int32 Index = 0; Index < OutOrdinals.Num(); ++Index)
@@ -650,7 +659,8 @@ namespace asPostfixSema
 			for (asCDecl* Candidate : BodyLookup(Name))
 				if (auto* FunctionCandidate = dyn_cast<asCFunctionDecl>(Candidate))
 					if ((static_cast<uint16>(FunctionCandidate->GetModifiers()) & static_cast<uint16>(asEFunctionModifiers::Mixin)) == 0) GlobalCandidates.Add(Candidate);
-		asCFunctionDecl* Function = ResolveCall(GlobalCandidates, Arguments, Converted, Ordinals, Range);
+		asCFunctionDecl* ContextRejected = nullptr;
+		asCFunctionDecl* Function = ResolveCall(GlobalCandidates, Arguments, Converted, Ordinals, Range, false, &ContextRejected);
 		if (!Function && GetCurrentRecord())
 			if (asCExpr* MixinCall = TryActOnMixinCall(nullptr, Name, Arguments, Range)) return MixinCall;
 		if (!Function && ExternalCallableLookup)
@@ -660,7 +670,11 @@ namespace asPostfixSema
 			if (const asSExternalCallable* Host = ResolveExternalCall(ExternalCallableLookup(Name), Arguments, HostConverted, HostOrdinals, Range))
 				return ActOnExternalCall(*Host, MoveTemp(HostConverted), MoveTemp(HostOrdinals), Range);
 		}
-		if (!Function) return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-call:%s"), *Name));
+		if (!Function)
+		{
+			if (ContextRejected) CheckCallContext(*ContextRejected, Range);
+			return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-call:%s"), *Name));
+		}
 		auto* Callee = Context.Create<asCDeclRefExpr>(Function, Range);
 		Callee->SetExpressionSemantics(Function->GetResolvedSignature(), asEValueCategory::PRValue);
 		auto* Call = Context.Create<asCCallExpr>(Callee, Range);
@@ -1015,12 +1029,17 @@ namespace asPostfixSema
 		if (Base && Base->IsReadOnly()) Candidates.RemoveAll([](asCDecl* Decl) { const auto* Function = dyn_cast<asCFunctionDecl>(Decl); return Function && !Function->IsConstMethod(); });
 		TArray<asCExpr*> Converted;
 		TArray<int32> Ordinals;
-		asCFunctionDecl* Function = ResolveCall(Candidates, Arguments, Converted, Ordinals, Range, Base && !Base->IsReadOnly());
+		asCFunctionDecl* ContextRejected = nullptr;
+		asCFunctionDecl* Function = ResolveCall(Candidates, Arguments, Converted, Ordinals, Range, Base && !Base->IsReadOnly(), &ContextRejected);
 		if (!Function)
 			if (asCExpr* MixinCall = TryActOnMixinCall(Base, Name, Arguments, Range)) return MixinCall;
 		if (!Function)
 			if (asCExpr* External = TryActOnExternalMemberCall(Base, Name, Arguments, Range, NameRange)) return External;
-		if (!Function) return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member-call:%s"), *Name));
+		if (!Function)
+		{
+			if (ContextRejected) CheckCallContext(*ContextRejected, Range);
+			return ActOnRecoveryExpression(Range, FString::Printf(TEXT("unresolved-member-call:%s"), *Name));
+		}
 		auto* Callee = Context.Create<asCMemberExpr>(Base, Function, NameRange, Range);
 		Callee->SetExpressionSemantics(Function->GetResolvedSignature(), asEValueCategory::PRValue);
 		auto* Call = Context.Create<asCCallExpr>(Callee, Range);

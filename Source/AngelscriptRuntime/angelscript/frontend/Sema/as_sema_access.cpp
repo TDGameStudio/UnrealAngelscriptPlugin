@@ -158,6 +158,8 @@ namespace asAccessSema
 		const asCFunctionDecl* Caller = GetCurrentFunction();
 		const asCRecordDecl* Record = GetCurrentRecord();
 		return Caller && (Caller->GetFunctionKind() == asEFunctionKind::ClassDefault
+			// UE lowers authored defaults to an ordinary method on its owning record.
+			|| (Record && Caller->GetName() == TEXT("__InitDefaults"))
 			|| (Caller->GetFunctionKind() == asEFunctionKind::Constructor && Record && Record->GetDeclaredTypeKind() == asETypeDeclKind::Class));
 	}
 

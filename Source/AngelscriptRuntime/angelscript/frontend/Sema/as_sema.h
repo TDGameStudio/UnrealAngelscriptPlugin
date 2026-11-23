@@ -224,7 +224,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asSCandidateAssessment AssessIndirectCandidate(asCFunctionType* Signature, const asSCallAssessmentRequest& Request) const;
 		asCFunctionDecl* ResolveCall(TConstArrayView<asCDecl*> Candidates, TConstArrayView<asSParsedCallArgument> Arguments,
 			TArray<asCExpr*>& OutArguments, TArray<int32>& OutOrdinals, asCSourceRange Range,
-			bool bPreferNonConstOnTie = false);
+			bool bPreferNonConstOnTie = false, asCFunctionDecl** OutContextRejected = nullptr);
 		const asSExternalCallable* ResolveExternalCall(TConstArrayView<asSExternalCallable> Candidates,
 			TConstArrayView<asSParsedCallArgument> Arguments, TArray<asCExpr*>& OutArguments,
 			TArray<int32>& OutOrdinals, asCSourceRange Range, bool bPreferNonConstOnTie = false);
