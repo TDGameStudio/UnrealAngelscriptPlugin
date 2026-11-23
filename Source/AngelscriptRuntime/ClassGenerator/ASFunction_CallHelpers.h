@@ -79,7 +79,26 @@ FORCEINLINE static asCScriptFunction* ResolveScriptVirtual(UASFunction* Function
 {
 	asCScriptFunction* VirtualScriptFunction = (asCScriptFunction*)Function->ScriptFunction;
 	if (VirtualScriptFunction->vfTableIdx == -1)
+	{
+		// Current compiled definitions do not populate the legacy virtual table.
+		// UE records the exact reflected override relation through SuperFunction.
+		UASClass* ScriptClass = Object != nullptr ? UASClass::GetFirstASClass(Object) : nullptr;
+		UASFunction* Override = ScriptClass != nullptr
+			? Cast<UASFunction>(ScriptClass->FindFunctionByName(Function->GetFName()))
+			: nullptr;
+		if (Override != nullptr && Override != Function && Override->ScriptFunction != nullptr
+			&& Override->ScriptFunction->GetEngine() == VirtualScriptFunction->GetEngine())
+		{
+			for (UFunction* Super = Override->GetSuperFunction(); Super != nullptr; Super = Super->GetSuperFunction())
+			{
+				if (Super == Function)
+				{
+					return static_cast<asCScriptFunction*>(Override->ScriptFunction);
+				}
+			}
+		}
 		return VirtualScriptFunction;
+	}
 
 	UASClass* asClass = UASClass::GetFirstASClass(Object);
 	if (asClass == nullptr) return VirtualScriptFunction;
