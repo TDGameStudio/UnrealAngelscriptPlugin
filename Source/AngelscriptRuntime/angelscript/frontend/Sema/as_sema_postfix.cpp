@@ -83,9 +83,24 @@ namespace asPostfixSema
 			&& (asPostfixSema::SameType(From.GetType(), To.GetType()) || IsReferenceUpcast(Handle, To));
 	}
 
+	asCExpr* asCSema::ReadHandleSlotValue(asCExpr* Value)
+	{
+		if (!Value || !Value->IsReadOnly() || !asCanReadMutableHandleSlot(Value)) return Value;
+		const asCQualType Actual = Value->GetExpressionQualType();
+		asCQualType ReadType;
+		const uint8 Qualifiers = static_cast<uint8>(Actual.GetQualifiers())
+			& ~static_cast<uint8>(asETypeQualifiers::Const)
+			& ~static_cast<uint8>(asETypeQualifiers::Reference);
+		if (!asCQualType::TryCreateRaw(Actual.GetType(), Qualifiers, ReadType)) return Value;
+		auto* Read = Context.Create<asCImplicitCastExpr>(Value, asEImplicitConversionKind::LValueToRValue, Value->GetSourceRange());
+		Read->SetExpressionQualType(ReadType, asEValueCategory::PRValue);
+		return Read;
+	}
+
 	asCExpr* asCSema::ConvertTo(asCExpr* Value, asCQualType Target)
 	{
 		if (!Value || !Target.IsValid()) return nullptr;
+		if (Target.IsHandle() && !Target.IsReference()) Value = ReadHandleSlotValue(Value);
 		if (asCInitListExpr* List = dyn_cast<asCInitListExpr>(Value)) return ConvertInitList(*List, Target);
 		if (asCNullPtrLiteral* Null = dyn_cast<asCNullPtrLiteral>(Value))
 		{
@@ -211,6 +226,7 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnMember(asCExpr* Base, FString Name, asCSourceRange NameRange, asCSourceRange Range)
 	{
+		Base = ReadHandleSlotValue(Base);
 		TArray<asCDecl*> Members;
 		if (Base) LookupMembers(ResolveRecord(Base->GetExpressionType()), Name, Members);
 		if (Members.IsEmpty() && Base)
@@ -771,6 +787,7 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnMemberCall(asCExpr* Base, FString Name, TArray<asSParsedCallArgument> Arguments, asCSourceRange NameRange, asCSourceRange Range)
 	{
+		Base = ReadHandleSlotValue(Base);
 		if (asCCallableTypeDecl* Callable = CallableDeclFromExpr(Base, NominalDeclLookup))
 		{
 			if (Name == TEXT("IsBound"))
@@ -1128,6 +1145,7 @@ namespace asPostfixSema
 
 	asCExpr* asCSema::ActOnSubscript(asCExpr* Base, TArray<asCExpr*> Arguments, asCSourceRange Range)
 	{
+		Base = ReadHandleSlotValue(Base);
 		if (!Base || Arguments.IsEmpty()) return ActOnRecoveryExpression(Range, TEXT("invalid-subscript"));
 		asCQualType Element;
 		asCFunctionDecl* Operator = nullptr;

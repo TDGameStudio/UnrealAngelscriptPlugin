@@ -200,6 +200,7 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		void AttachTypoSuggestions(asSDiagnosticGroup& Group, const asCSourceRange& Range, const FString& Written);
 		asCExpr* ConvertTo(asCExpr* Value, asCType* Type);
 		asCExpr* ConvertTo(asCExpr* Value, asCQualType Type);
+		asCExpr* ReadHandleSlotValue(asCExpr* Value);
 		asCType* ResolveClassValueType(asCExpr* Value) const;
 		asCRecordDecl* ResolveRecord(const asCType* Type) const;
 		struct asSMemberAccess { bool Read = false; bool Write = false; bool Edit = false; };

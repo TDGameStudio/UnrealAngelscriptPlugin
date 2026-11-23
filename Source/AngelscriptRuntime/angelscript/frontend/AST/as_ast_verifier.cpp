@@ -1018,7 +1018,9 @@ BEGIN_AS_NAMESPACE
 					if (Operand->GetValueCategory() == asEValueCategory::LValue
 						&& Cast.GetValueCategory() == asEValueCategory::PRValue
 						&& ControlSameUnqualifiedType(Source, Target)
-						&& Source.IsHandle() == Target.IsHandle()) return true;
+						&& Source.IsHandle() == Target.IsHandle()
+						&& (!Source.IsHandle() || !Source.IsConst() || Target.IsConst()
+							|| asCanReadMutableHandleSlot(Operand))) return true;
 					break;
 				case asEImplicitConversionKind::NullToHandle:
 					if (isa<asCNullPtrLiteral>(Operand) && Target.IsHandle() && !Target.IsReference()

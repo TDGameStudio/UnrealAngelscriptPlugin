@@ -345,4 +345,7 @@ class ANGELSCRIPTRUNTIME_API asCBooleanLiteral final : public asCExpr
 		static bool classof(const asCASTNode* Node) { return Node && Node->GetFamily() == asEASTNodeFamily::Stmt && Node->GetRawKind() == static_cast<uint16>(asEStmtKind::RecoveryExpr); }
 	};
 
+// A read-only member slot may still hold a handle to a mutable object.
+ANGELSCRIPTRUNTIME_API bool asCanReadMutableHandleSlot(const asCExpr* Expression);
+
 END_AS_NAMESPACE
