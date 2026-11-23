@@ -30,7 +30,7 @@ public:
 		static const FName ModuleName(TEXT("TestScriptClassScriptInheritance"));
 
 
-		static const FString ScriptSource = NormalizeInlineASSource(TEXT(R"AS(
+		static const FString ScriptSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			UCLASS()
 			class ATestScriptInheritanceParent : AActor
 			{
@@ -129,7 +129,7 @@ public:
 
 		UClass* ScriptClass = AngelscriptFunctionalTestUtils::CompileScriptModule(*TestRunner, Runtime, ModuleName,
 			TEXT("TestScriptClassEmptyActor.as"),
-			NormalizeInlineASSource(TEXT(R"AS(
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 				UCLASS()
 				class AEmptyScriptActor : AActor
 				{

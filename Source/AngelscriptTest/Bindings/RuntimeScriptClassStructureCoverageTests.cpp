@@ -31,7 +31,7 @@ public:
 		static const FName ModuleName(TEXT("ASFunctionOnlyScriptClassStructure"));
 
 
-		static const FString ScriptSource = NormalizeInlineASSource(TEXT(R"AS(
+		static const FString ScriptSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			UCLASS()
 			class UFunctionOnlyScriptClass : UObject
 			{
@@ -88,7 +88,7 @@ public:
 		static const FName ModuleName(TEXT("ASNamespacedScriptClassStructure"));
 
 
-		static const FString ScriptSource = NormalizeInlineASSource(TEXT(R"AS(
+		static const FString ScriptSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			namespace ScriptClassNamespace
 			{
 				UCLASS()
