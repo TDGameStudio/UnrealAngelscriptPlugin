@@ -544,7 +544,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const bool bReplaceExisting,
 		int32& TempNameIndex,
 		FString& OutError,
-		asCDefinitions*& OutDefinitions)
+		asCDefinitions*& OutDefinitions,
+        const TFunction<void(bool)>& ObserveParse)
 	{
 		OutDefinitions = nullptr;
 		FString Code;
@@ -584,6 +585,16 @@ namespace AngelscriptEngineBuilderJoin_Private
 			Options.Dependencies.AddUnique(Set);
 		}
 		asCBuilder Builder(Sources, Options);
+        const bool bParsed = Builder.RunThrough(asEBuilderStage::DeclarationsCollected);
+        if (ObserveParse)
+            if (const auto* ParseResult = Builder.GetStageResult(asEBuilderStage::DeclarationsCollected))
+                ObserveParse(ParseResult->Succeeded);
+        if (!bParsed)
+        {
+            OutError = BuilderFailure(Builder);
+            ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
+            return false;
+        }
 		if (!Builder.RunThrough(asEBuilderStage::LayoutsFinalized))
 		{
 			OutError = BuilderFailure(Builder);
@@ -764,7 +775,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const bool bReplaceExisting,
 		int32& TempNameIndex,
 		FString& OutError,
-		FString* OutFailureFilename = nullptr)
+		FString* OutFailureFilename = nullptr,
+        const TFunction<void(const TSharedRef<FAngelscriptModuleDesc>&,bool)>& ObserveParse = {})
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Pending;
 		TSet<FString> SeenNames;
@@ -905,7 +917,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 				bReplaceExisting,
 				TempNameIndex,
 				OutError,
-				CompiledDefinitions))
+				CompiledDefinitions,
+                [&](bool bSucceeded) { if (ObserveParse) ObserveParse(Module,bSucceeded); }))
 			{
 				if (OutFailureFilename && !Module->Code.IsEmpty()) *OutFailureFilename = Module->Code[0].AbsoluteFilename;
 				return false;
@@ -7065,7 +7078,14 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			InModules,
 			CompileType != ECompileType::Initial,
 			TempNameIndex,
-			BuilderError))
+			BuilderError,
+            nullptr,
+            [&](const TSharedRef<FAngelscriptModuleDesc>& Module,bool bSucceeded)
+            {
+                AngelscriptEngineCompilationEvents_Private::BroadcastModuleEvent(
+                    EAngelscriptCompilationEventType::CompileModuleParse,TEXT("Compile.ModuleParse"),
+                    CompilationContext.GetRunId(),CompileType,CompilationContext.GetCachePolicy(),Module,bSucceeded);
+            }))
 		{
 			bool bHasLocatedError = false;
 			for (const auto& Pair : Diagnostics)
