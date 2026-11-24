@@ -315,7 +315,12 @@ namespace AngelscriptBoundValueTest
 	{
 	public:
 		FBoundValueUFunctionInvoker(FAutomationTestBase& InTest, UObject* InActor, const TCHAR* Name)
-			: Test(InTest), Actor(InActor), Function(FindOwnBoundFunction(Actor->GetClass(), Name)), Parameters(Function)
+			: FBoundValueUFunctionInvoker(InTest, InActor, Name, FindOwnBoundFunction(InActor->GetClass(), Name))
+		{
+		}
+
+		FBoundValueUFunctionInvoker(FAutomationTestBase& InTest, UObject* InActor, const TCHAR* Name, UFunction* InFunction)
+			: Test(InTest), Actor(InActor), Function(InFunction), Parameters(Function)
 		{
 			if (!Test.TestNotNull(Name, Function)) return;
 			for (TFieldIterator<FProperty> It(Function, EFieldIteratorFlags::ExcludeSuper); It; ++It)
