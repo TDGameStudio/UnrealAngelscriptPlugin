@@ -545,7 +545,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		int32& TempNameIndex,
 		FString& OutError,
 		asCDefinitions*& OutDefinitions,
-        const TFunction<void(bool)>& ObserveParse)
+        const TFunction<void(asEBuilderStage,bool)>& ObserveStage)
 	{
 		OutDefinitions = nullptr;
 		FString Code;
@@ -585,22 +585,23 @@ namespace AngelscriptEngineBuilderJoin_Private
 			Options.Dependencies.AddUnique(Set);
 		}
 		asCBuilder Builder(Sources, Options);
-        const bool bParsed = Builder.RunThrough(asEBuilderStage::DeclarationsCollected);
-        if (ObserveParse)
-            if (const auto* ParseResult = Builder.GetStageResult(asEBuilderStage::DeclarationsCollected))
-                ObserveParse(ParseResult->Succeeded);
-        if (!bParsed)
+        const auto RunObserved = [&](asEBuilderStage Stage)
         {
-            OutError = BuilderFailure(Builder);
-            ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
-            return false;
+            const bool bSucceeded = Builder.RunThrough(Stage);
+            if (ObserveStage)
+                if (const auto* Result = Builder.GetStageResult(Stage)) ObserveStage(Stage,Result->Succeeded);
+            return bSucceeded;
+        };
+        for (asEBuilderStage Stage : {asEBuilderStage::SourceReady,asEBuilderStage::DeclarationsCollected,
+            asEBuilderStage::DefinitionsBuilt,asEBuilderStage::LayoutsFinalized})
+        {
+            if (!RunObserved(Stage))
+            {
+                OutError = BuilderFailure(Builder);
+                ForwardBuilderDiagnostics(Builder,Host,ScriptEngine);
+                return false;
+            }
         }
-		if (!Builder.RunThrough(asEBuilderStage::LayoutsFinalized))
-		{
-			OutError = BuilderFailure(Builder);
-			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
-			return false;
-		}
 
 		if (asCDefinitions* Definitions = Builder.GetDefinitions())
 		{
@@ -637,7 +638,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 			};
 			for (auto& Pair : OriginalSizes) Rebase(Pair.Key);
 		}
-		if (!Builder.RunThrough(asEBuilderStage::ByteCodeEmitted))
+		if (!RunObserved(asEBuilderStage::ByteCodeEmitted))
 		{
 			OutError = BuilderFailure(Builder);
 			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
@@ -776,7 +777,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		int32& TempNameIndex,
 		FString& OutError,
 		FString* OutFailureFilename = nullptr,
-        const TFunction<void(const TSharedRef<FAngelscriptModuleDesc>&,bool)>& ObserveParse = {})
+        const TFunction<void(const TSharedRef<FAngelscriptModuleDesc>&,asEBuilderStage,bool)>& ObserveStage = {})
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Pending;
 		TSet<FString> SeenNames;
@@ -918,7 +919,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				TempNameIndex,
 				OutError,
 				CompiledDefinitions,
-                [&](bool bSucceeded) { if (ObserveParse) ObserveParse(Module,bSucceeded); }))
+                [&](asEBuilderStage Stage,bool bSucceeded) { if (ObserveStage) ObserveStage(Module,Stage,bSucceeded); }))
 			{
 				if (OutFailureFilename && !Module->Code.IsEmpty()) *OutFailureFilename = Module->Code[0].AbsoluteFilename;
 				return false;
@@ -7080,11 +7081,31 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			TempNameIndex,
 			BuilderError,
             nullptr,
-            [&](const TSharedRef<FAngelscriptModuleDesc>& Module,bool bSucceeded)
+            [&](const TSharedRef<FAngelscriptModuleDesc>& Module,asEBuilderStage Stage,bool bSucceeded)
             {
-                AngelscriptEngineCompilationEvents_Private::BroadcastModuleEvent(
-                    EAngelscriptCompilationEventType::CompileModuleParse,TEXT("Compile.ModuleParse"),
-                    CompilationContext.GetRunId(),CompileType,CompilationContext.GetCachePolicy(),Module,bSucceeded);
+                const auto Emit = [&](EAngelscriptCompilationEventType Type,const TCHAR* Phase)
+                {
+                    AngelscriptEngineCompilationEvents_Private::BroadcastModuleEvent(Type,FName(Phase),
+                        CompilationContext.GetRunId(),CompileType,CompilationContext.GetCachePolicy(),Module,bSucceeded);
+                };
+                switch (Stage)
+                {
+                case asEBuilderStage::SourceReady:
+                    Emit(EAngelscriptCompilationEventType::CompileModuleAssembly,TEXT("Compile.ModuleAssembly"));break;
+                case asEBuilderStage::DeclarationsCollected:
+                    Emit(EAngelscriptCompilationEventType::CompileModuleParse,TEXT("Compile.ModuleParse"));break;
+                case asEBuilderStage::DefinitionsBuilt:
+                    // The definition consumer materializes both products in this completed stage.
+                    Emit(EAngelscriptCompilationEventType::CompileModuleGenerateTypes,TEXT("Compile.ModuleGenerateTypes"));
+                    Emit(EAngelscriptCompilationEventType::CompileModuleGenerateFunctions,TEXT("Compile.ModuleGenerateFunctions"));break;
+                case asEBuilderStage::LayoutsFinalized:
+                    Emit(EAngelscriptCompilationEventType::CompileModuleLayout,TEXT("Compile.ModuleLayout"));break;
+                case asEBuilderStage::ByteCodeEmitted:
+                    // Emission also compiles the source-global initializer functions.
+                    Emit(EAngelscriptCompilationEventType::CompileModuleCompileCode,TEXT("Compile.ModuleCompileCode"));
+                    Emit(EAngelscriptCompilationEventType::CompileModuleGlobals,TEXT("Compile.ModuleGlobals"));break;
+                default:break;
+                }
             }))
 		{
 			bool bHasLocatedError = false;

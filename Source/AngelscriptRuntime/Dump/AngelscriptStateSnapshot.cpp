@@ -13,6 +13,7 @@
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
 #include "as_typeinfo.h"
+#include "as_definitions.h"
 #include "EndAngelscriptHeaders.h"
 
 namespace
@@ -591,12 +592,18 @@ FAngelscriptStateSnapshot FAngelscriptStateSnapshotBuilder::Capture(FAngelscript
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("ScriptModulesByNameCount"), ScriptModulesByNameCount, Source);
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("AllRegisteredTypesCount"), CountAsMapEntries(ScriptEngine->allRegisteredTypes), Source);
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("AllScriptGlobalFunctionCount"), CountAsMapEntries(ScriptEngine->allScriptGlobalFunctions), Source);
-		int32 AllScriptDeclaredTypeCount = 0;
-		ScriptEngine->allScriptDeclaredTypes.IterateAll(
-			[&AllScriptDeclaredTypeCount](asCTypeInfo*)
-			{
-				++AllScriptDeclaredTypeCount;
-			});
+        TSet<const asCTypeInfo*> ScriptDeclaredTypes;
+        ScriptEngine->allScriptDeclaredTypes.IterateAll(
+            [&ScriptDeclaredTypes](asCTypeInfo* Type) { if (Type) ScriptDeclaredTypes.Add(Type); });
+        // Detached source definitions do not populate the retired declaration directory.
+        // Count only the currently published view, excluding frozen Host and old generations.
+        for (const asCDefinitions* Definitions : ScriptEngine->GetRegisteredDefinitions())
+        {
+            if (!Definitions || Definitions->GetOptions().Kind != asETypeInfoKind::ScriptEngine) continue;
+            for (const asCTypeInfo* Type : Definitions->GetTypes())
+                if (Type && ScriptEngine->FindType(Type->GetStableKey()) == Type) ScriptDeclaredTypes.Add(Type);
+        }
+        const int32 AllScriptDeclaredTypeCount = ScriptDeclaredTypes.Num();
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("AllScriptDeclaredTypeCount"), AllScriptDeclaredTypeCount, Source);
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("AllScriptGlobalVariableCount"), CountAsMapEntries(ScriptEngine->allScriptGlobalVariables), Source);
 		AddCountRow(Snapshot, TEXT("AsEngineInternal"), TEXT("ScriptEngine"), TEXT("VarAddressMapCount"), ScriptEngine->varAddressMap.Num(), Source);
