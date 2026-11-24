@@ -751,6 +751,16 @@ namespace AngelscriptEngineBuilderJoin_Private
 			return false;
 		}
 		if (!AttachHostDescriptorsToShell(ScriptEngine, Host, OutError)) return false;
+		// Pure script interfaces have no UE reflection descriptor, but still
+		// belong to the module that compiled their definition graph.
+		for (asCTypeInfo* Type : RegisteredDefinitions->GetTypes())
+		{
+			if (asCObjectType* Object = CastToObjectType(Type);
+				Object && Object->IsInterface() && Object->GetDefinitions() == RegisteredDefinitions)
+			{
+				AttachRegisteredType(*Host.ScriptModule, Object);
+			}
+		}
         // The detached Builder groups declarations by module identity. Keep the
         // memory provider's authored source identity on both registered views.
         if (Host.Code.Num() == 1 && Host.Code[0].AbsoluteFilename.IsEmpty() && !Host.Code[0].VirtualPath.IsEmpty())
