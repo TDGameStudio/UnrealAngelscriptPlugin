@@ -78,6 +78,15 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
             Component.Method("bool IsGravityEnabled() const", METHOD_TRIVIAL(UPrimitiveComponent, IsGravityEnabled));
             Component.Method("void AddImpulse(FVector Impulse, FName BoneName = NAME_None, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddImpulse));
             Component.Method("void AddForce(FVector Force, FName BoneName = NAME_None, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddForce));
+            Component.Method("void AddTorqueInDegrees(FVector Torque, FName BoneName = NAME_None, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddTorqueInDegrees));
+            Component.Method("void AddAngularImpulseInDegrees(FVector Impulse, FName BoneName = NAME_None, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddAngularImpulseInDegrees));
+            Component.Method("void AddRadialForce(FVector Origin, float32 Radius, float32 Strength, ERadialImpulseFalloff Falloff, bool bAccelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddRadialForce));
+            Component.Method("void AddRadialImpulse(FVector Origin, float32 Radius, float32 Strength, ERadialImpulseFalloff Falloff, bool bVelChange = false)", METHOD_TRIVIAL(UPrimitiveComponent, AddRadialImpulse));
+            Component.Method("void SetLinearDamping(float32 InDamping)", METHOD_TRIVIAL(UPrimitiveComponent, SetLinearDamping));
+            Component.Method("float32 GetLinearDamping() const", METHOD_TRIVIAL(UPrimitiveComponent, GetLinearDamping));
+            Component.Method("void SetAngularDamping(float32 InDamping)", METHOD_TRIVIAL(UPrimitiveComponent, SetAngularDamping));
+            Component.Method("float32 GetAngularDamping() const", METHOD_TRIVIAL(UPrimitiveComponent, GetAngularDamping));
+            Component.Method("void SetCenterOfMass(FVector CenterOfMassOffset, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetCenterOfMass));
             Component.Method("void SetMassOverrideInKg(FName BoneName, float32 MassInKg, bool bOverrideMass = true)", METHOD_TRIVIAL(UPrimitiveComponent, SetMassOverrideInKg));
             Component.Method("float32 GetMass() const", METHOD_TRIVIAL(UPrimitiveComponent, GetMass));
             Component.Method("void SetPhysicsLinearVelocity(FVector NewVel, bool bAddToCurrent = false, FName BoneName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, SetPhysicsLinearVelocity));
