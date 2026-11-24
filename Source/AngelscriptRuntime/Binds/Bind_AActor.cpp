@@ -10,6 +10,35 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "UObject/UObjectIterator.h"
+#include "Binds/Bind_NativeSparseDelegate.h"
+
+using FActorHitEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FActorHitSignature,AActor>;
+using FActorBeginOverlapEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FActorBeginOverlapSignature,AActor>;
+using FActorEndOverlapEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FActorEndOverlapSignature,AActor>;
+
+AS_FORCE_LINK const FAngelscriptBind Bind_AActor_DynamicEventTypes(
+    TEXT("AActor.DynamicEventTypes"), EAngelscriptBindPhase::TypeDeclarations,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        FActorHitEventHost::Declare(Binds,TEXT("FActorHitSignature"),TEXT("OnActorHit"));
+        FActorBeginOverlapEventHost::Declare(Binds,TEXT("FActorBeginOverlapSignature"),TEXT("OnActorBeginOverlap"));
+        FActorEndOverlapEventHost::Declare(Binds,TEXT("FActorEndOverlapSignature"),TEXT("OnActorEndOverlap"));
+    });
+
+AS_FORCE_LINK const FAngelscriptBind Bind_AActor_DynamicEvents(
+    TEXT("AActor.DynamicEvents"), EAngelscriptBindPhase::ExplicitBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        FActorHitEventHost::Bind(Binds,TEXT("FActorHitSignature"));
+        FActorBeginOverlapEventHost::Bind(Binds,TEXT("FActorBeginOverlapSignature"));
+        FActorEndOverlapEventHost::Bind(Binds,TEXT("FActorEndOverlapSignature"));
+        auto Actor=Binds.ExistingClassForTarget("AActor");
+        Actor.Property("FActorHitSignature OnActorHit",&AActor::OnActorHit);
+        Actor.Property("FActorBeginOverlapSignature OnActorBeginOverlap",&AActor::OnActorBeginOverlap);
+        Actor.Property("FActorEndOverlapSignature OnActorEndOverlap",&AActor::OnActorEndOverlap);
+    });
 
 /**
  * AActor binding surface (manual bindings and post-reflection actor factories).
