@@ -2,6 +2,7 @@
 
 class AActor;
 class UPrimitiveComponent;
+class UPhysicalMaterial;
 struct FHitResult;
 
 struct FAngelscriptFHitResultBinds
@@ -22,6 +23,8 @@ struct FAngelscriptFHitResultBinds
 	static void SetBlockingHit(FHitResult* HitResult, bool bIsBlocking);
 	static bool GetStartPenetrating(FHitResult* HitResult);
 	static void SetStartPenetrating(FHitResult* HitResult, bool bStartPenetrating);
+	static UPhysicalMaterial* GetPhysMaterial(const FHitResult* HitResult);
+	static void SetPhysMaterial(FHitResult* HitResult, UPhysicalMaterial* Material);
 };
 
 #include "AngelscriptBinds.h"
@@ -29,6 +32,7 @@ struct FAngelscriptFHitResultBinds
 #include "Components/PrimitiveComponent.h"
 #include "Engine/EngineTypes.h"
 #include "GameFramework/Actor.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 
 /**
  * FHitResult construction, fields, and actor/component access.
@@ -145,7 +149,19 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FHitResult(
 		FHitResult_.Method("void SetbBlockingHit(bool bIsBlocking)", &FAngelscriptFHitResultBinds::SetBlockingHit);
 		FHitResult_.Method("bool GetbStartPenetrating() const", &FAngelscriptFHitResultBinds::GetStartPenetrating);
 		FHitResult_.Method("void SetbStartPenetrating(bool bStartPenetrating)", &FAngelscriptFHitResultBinds::SetStartPenetrating);
+		FHitResult_.Method("UPhysicalMaterial GetPhysMaterial() const", &FAngelscriptFHitResultBinds::GetPhysMaterial);
+		FHitResult_.Method("void SetPhysMaterial(UPhysicalMaterial Material)", &FAngelscriptFHitResultBinds::SetPhysMaterial);
 	});
+
+UPhysicalMaterial* FAngelscriptFHitResultBinds::GetPhysMaterial(const FHitResult* HitResult)
+{
+	return HitResult->PhysMaterial.Get();
+}
+
+void FAngelscriptFHitResultBinds::SetPhysMaterial(FHitResult* HitResult, UPhysicalMaterial* Material)
+{
+	HitResult->PhysMaterial = Material;
+}
 
 #include "Components/PrimitiveComponent.h"
 #include "Engine/EngineTypes.h"
