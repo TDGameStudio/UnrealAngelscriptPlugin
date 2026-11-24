@@ -4,6 +4,7 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptSettings.h"
 #include "Core/AngelscriptType.h"
 #include "UObject/GCObject.h"
 #include "Core/AngelscriptSourceProvider.h"
@@ -188,6 +189,15 @@ void FAngelscriptRuntime::PrepareHost()
 	if (!Candidate->Engine)
 	{ FailStartup(TEXT("Could not create the Runtime-owned native Engine.")); return; }
 	++NativeEngineCreateCount;
+	const bool bRequestedFloat64 = GetDefault<UAngelscriptSettings>()->bScriptFloatIsFloat64;
+	const bool bNativeFloat64 = Candidate->Engine->GetEngineProperty(asEP_FLOAT_IS_FLOAT64) != 0;
+	if (bRequestedFloat64 != bNativeFloat64)
+	{
+		Candidate.Reset();
+		++NativeEngineReleaseCount;
+		FailStartup(TEXT("Requested script float setting does not match the immutable native Engine float profile."));
+		return;
+	}
 	const asERegistrationResult Registered = Candidate->Engine->InjectDefinitions(*Definitions);
 	if (Registered != asERegistrationResult::Succeeded && Registered != asERegistrationResult::AlreadyRegistered)
 	{
