@@ -54,3 +54,17 @@ void FAngelscriptUProjectileMovementComponentBinds::SetHomingTargetComponent(
 {
 	Component->HomingTargetComponent = HomingTargetComponent;
 }
+
+// Match the native float storage independently of the script's float alias.
+AS_FORCE_LINK const FAngelscriptBind Bind_UProjectileMovementComponent_NativeProperties(
+    TEXT("UProjectileMovementComponent.NativeProperties"),
+    EAngelscriptBindPhase::PostReflectionBindings,
+    [](FAngelscriptBinds& Binds)
+    {
+        if (!Binds.IsHostTarget()) return;
+        auto Component = Binds.ExistingClassForTarget("UProjectileMovementComponent");
+        Component.Property("float32 InitialSpeed", &UProjectileMovementComponent::InitialSpeed);
+        Component.Property("float32 MaxSpeed", &UProjectileMovementComponent::MaxSpeed);
+        Component.Property("float32 Bounciness", &UProjectileMovementComponent::Bounciness);
+        Component.Property("float32 ProjectileGravityScale", &UProjectileMovementComponent::ProjectileGravityScale);
+    });
