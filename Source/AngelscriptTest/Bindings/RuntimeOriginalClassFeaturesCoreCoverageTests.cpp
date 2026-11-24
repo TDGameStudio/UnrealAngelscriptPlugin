@@ -1810,3 +1810,814 @@ public:
 
 }
 #endif
+
+#include "CQTest.h"
+#include "RuntimeCompilerStringMetadataUtils.h"
+#include "StartAngelscriptHeaders.h"
+#include "as_objecttype.h"
+#include "EndAngelscriptHeaders.h"
+#include "Core/AngelscriptType.h"
+#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeScriptClassCoverageUtils.h"
+#include "RuntimeBoundValueTestInvokers.h"
+#include "RuntimeTestPropertyPaths.h"
+#include "Components/ActorTestSpawner.h"
+#include "GameFramework/Actor.h"
+#include "UObject/UnrealType.h"
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace OriginalClassAccessInterfaceCoveragePrivate
+{
+using namespace ScriptClassCoverageUtils;
+using namespace ScriptClassCoverageUtils::AngelscriptFunctionalTestUtils;
+using AngelscriptTestPropertyPaths::VerifyByPath;
+template<typename P,typename T>
+static bool VerifyByPath(FAutomationTestBase& Test,const UObject* Object,FStringView Path,const T& Expected,const TCHAR* Label)
+{
+    const FString OwnedPath(Path);
+    return AngelscriptTestPropertyPaths::VerifyByPath<P,T>(Test,Object,*OwnedPath,Expected,Label);
+}
+static bool GetObjectByPath(FAutomationTestBase& Test,UObject* Object,FStringView Path,UObject*& OutValue)
+{
+    OutValue=nullptr;const FProperty* Field=nullptr;const void* Value=nullptr;const FString OwnedPath(Path);
+    if(!Test.TestNotNull(TEXT("Original object path has a native object"),Object)
+        ||!Test.TestTrue(TEXT("Resolve actual original object property path"),AngelscriptTestPropertyPaths::ResolvePropertyPath(Object,*OwnedPath,Field,Value)))return false;
+    const auto* Property=CastField<FObjectPropertyBase>(Field);
+    if(!Test.TestNotNull(TEXT("Original object path resolves a native object property"),Property))return false;
+    OutValue=Property->GetObjectPropertyValue(Value);return true;
+}
+struct FFunctionInvoker : AngelscriptBoundValueTest::FBoundValueUFunctionInvoker
+{
+    FAutomationTestBase& Test;bool ArgumentsValid=true;
+    FFunctionInvoker(FAutomationTestBase& InTest,UObject* Object,const TCHAR* Name)
+        :FBoundValueUFunctionInvoker(InTest,Object,Name,Object->FindFunction(FName(Name))),Test(InTest){}
+    bool IsValid()const{return ArgumentsValid&&FBoundValueUFunctionInvoker::IsValid();}
+    template<typename T> FFunctionInvoker& AddParam(const T& Value)
+    {
+        if(!ArgumentsValid)return *this;
+        if constexpr(std::is_pointer_v<T> && std::is_base_of_v<UObject,std::remove_pointer_t<T>>)
+        {
+            FProperty* Property=nullptr;void* Storage=nullptr;
+            if(!AddParamSlot(Property,Storage)){ArgumentsValid=false;return *this;}
+            auto* ObjectProperty=CastField<FObjectPropertyBase>(Property);
+            ArgumentsValid=Test.TestNotNull(TEXT("Actual UObject reflection argument"),ObjectProperty);
+            if(!ArgumentsValid)return *this;
+            ArgumentsValid=Test.TestTrue(TEXT("Original object argument matches reflected class"),!Value||Value->IsA(ObjectProperty->PropertyClass));
+            if(ArgumentsValid)ObjectProperty->SetObjectPropertyValue(Storage,Value);
+        }
+        else FBoundValueUFunctionInvoker::AddParam<T>(Value);
+        return *this;
+    }
+    bool Call(){return ArgumentsValid&&FBoundValueUFunctionInvoker::Call();}
+    template<typename T>T CallAndReturn(T Fallback)
+    {return ArgumentsValid?FBoundValueUFunctionInvoker::CallAndReturn<T>(Fallback):Fallback;}
+};
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary;
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceDiagnosticSummary;
+static bool CompileRejectedSource(FAutomationTestBase& Test,FAngelscriptEngine* Engine,ECompileType Type,FName ModuleName,
+    const FString& Filename,const FString& Source,bool UsePreprocessor,FAngelscriptCompileTraceSummary& Summary,bool)
+{
+    Summary={};if(!Engine)return false;
+    if(!Test.TestEqual(TEXT("Original rejection uses complete compilation"),Type,ECompileType::FullReload)
+        ||!Test.TestTrue(TEXT("Original rejection uses actual preprocessing"),UsePreprocessor))return false;
+    AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Candidate(Test);
+    AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
+    Summary.bCompileSucceeded=Candidate.Compile(ModuleName,Filename,Source,Observation);
+    Summary.bUsedPreprocessor=Observation.bUsedPreprocessor;
+    Summary.CompileResult=Observation.CompileResult;Summary.ModuleDescCount=1;
+    Summary.CompiledModuleCount=Observation.CompiledModuleCount;Summary.ModuleNames.Add(ModuleName.ToString());
+    for(const auto& D:Observation.Diagnostics)Summary.Diagnostics.Add({Filename,0,0,D.bIsError,false,D.Message});
+    return Summary.bCompileSucceeded;
+}
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const TCHAR* Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	Test.AddInfo(FString(CaseLabel));
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		Test.AddExpectedErrorPlain(
+			ExpectedFragment,
+			EAutomationExpectedErrorFlags::Contains,
+			-1);
+	}
+	Test.AddExpectedErrorPlain(
+		TEXT("Hot reload failed due to script compile errors"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+	Test.AddExpectedErrorPlain(
+		TEXT("An error was encountered during angelscript hot reload"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+
+	FAngelscriptCompileTraceSummary Summary;
+	const FString ModuleNameString(ModuleName);
+	const FString Filename = FString::Printf(TEXT("%s.as"), *ModuleNameString);
+	CompileRejectedSource(
+		Test, &Engine,
+		ECompileType::FullReload,
+		FName(*ModuleNameString),
+		Filename,
+		FString(Source),
+		true,
+		Summary,
+		true);
+
+	bool bPassed = true;
+	bPassed &= Test.TestFalse(
+		*FString::Printf(TEXT("%s should fail to compile as an explicit binding boundary"), *FString(CaseLabel)),
+		Summary.bCompileSucceeded);
+	bPassed &= Test.TestEqual(
+		*FString::Printf(TEXT("%s compile result should be Error"), *FString(CaseLabel)),
+		Summary.CompileResult,
+		ECompileResult::Error);
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		bool bFoundFragment = false;
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			if (Diagnostic.bIsError && Diagnostic.Message.Contains(ExpectedFragment))
+			{
+				bFoundFragment = true;
+				break;
+			}
+		}
+
+		bPassed &= Test.TestTrue(
+			*FString::Printf(TEXT("%s diagnostics should contain '%s'"),
+				*FString(CaseLabel),
+				*ExpectedFragment),
+			bFoundFragment);
+	}
+
+	if (!bPassed || Summary.Diagnostics.Num() == 0)
+	{
+		Test.AddInfo(FString::Printf(TEXT("%s compile diagnostics: %d"),
+			*FString(CaseLabel),
+			Summary.Diagnostics.Num()));
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			Test.AddInfo(FString::Printf(
+				TEXT("  %s Row%d:Col%d %s"),
+				Diagnostic.bIsError ? TEXT("ERROR") : (Diagnostic.bIsInfo ? TEXT("INFO") : TEXT("WARN")),
+				Diagnostic.Row,
+				Diagnostic.Column,
+				*Diagnostic.Message));
+		}
+	}
+
+	Engine.DiscardModule(*ModuleNameString);
+	return bPassed;
+}
+
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const FString& Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	return CompileAndExpectFailure(
+		Test,
+		Engine,
+		ModuleName,
+		*Source,
+		CaseLabel,
+		ExpectedDiagnosticFragments);
+}
+namespace AngelscriptNativeInterfaceTestHelpers
+{
+static void EnsureNativeInterfaceBound(FAutomationTestBase& Test,FAngelscriptEngine& Engine,UClass* InterfaceClass)
+{
+    if(!Test.TestNotNull(TEXT("Original native interface has its retained UE declaration"),InterfaceClass))return;
+    Test.TestTrue(TEXT("Original native declaration retains native interface flags"),InterfaceClass->HasAnyClassFlags(CLASS_Interface|CLASS_Native));
+    const FString Name=FAngelscriptType::GetBoundClassName(InterfaceClass);
+    auto* Type=Engine.GetScriptEngine()->GetTypeInfoByName(TCHAR_TO_UTF8(*Name));
+    if(!Test.TestNotNull(TEXT("Frozen current Host already contains the original native interface"),Type))return;
+    for(const char* Method:{"GetNativeValue","SetNativeMarker","AdjustNativeValue"})
+        Test.TestNotNull(TEXT("Frozen original interface method exists without per-engine binding replay"),Type->GetMethodByName(Method));
+}
+}
+TEST_CLASS_WITH_FLAGS(OriginalClassAccessInterfaceCoverage,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	static bool ExpectBoolByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, bool Expected, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(VerifyByPath<FBoolProperty, bool>(Test, Object, Path, Expected, Message), Message);
+	}
+
+	static bool ExpectIntByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, int32 Expected, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(VerifyByPath<FIntProperty, int32>(Test, Object, Path, Expected, Message), Message);
+	}
+
+	static bool ExpectObjectByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, UObject*& OutValue, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(GetObjectByPath(Test, Object, Path, OutValue), Message);
+	}
+
+	static UClass* FindGeneratedClassChecked(FAutomationTestBase& Test, FAngelscriptEngine& Engine, FName ClassName)
+	{
+		UClass* GeneratedClass = FindGeneratedClass(&Engine, ClassName);
+		FNoDiscardAsserter LocalAssert(Test);
+		const bool bFoundGeneratedClass = LocalAssert.IsNotNull(
+			GeneratedClass,
+			*FString::Printf(TEXT("Generated class '%s' should exist"), *ClassName.ToString()));
+		if (!bFoundGeneratedClass)
+		{
+			return nullptr;
+		}
+		return GeneratedClass;
+	}
+
+	static bool ExpectCompileBoundaryRejected(
+		FAutomationTestBase& Test,
+		FAngelscriptEngine& Engine,
+		const TCHAR* ModuleName,
+		const FString& Source,
+		const TCHAR* Label,
+		TArrayView<const FString> ExpectedDiagnostics)
+	{
+		return CompileAndExpectFailure(
+			Test,
+			Engine,
+			ModuleName,
+			Source,
+			Label,
+			ExpectedDiagnostics);
+	}
+
+public:
+#if 0 // Whole old access/interface negative contract retained; current behavior is verified independently.
+	TEST_METHOD(AccessModifiers)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		static const FName ModuleName(TEXT("ASCoverageFeatures_AccessModifiers"));
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*ModuleName.ToString());
+		};
+
+		UClass* ScriptClass = CompileScriptModule(
+			*TestRunner,
+			Fixture,
+			ModuleName,
+			TEXT("ASCoverageFeaturesAccessModifiers.as"),
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class AAccessModifierBase : AActor
+			{
+				private int PrivateValue = 100;
+
+				protected int ProtectedValue = 200;
+
+				int PublicValue = 300;
+
+				UPROPERTY()
+				int TestResult = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Test access within same class
+					PrivateValue = 111;
+					ProtectedValue = 222;
+					PublicValue = 333;
+
+					if (PrivateValue == 111 && ProtectedValue == 222 && PublicValue == 333)
+					{
+						TestResult = 1;
+					}
+				}
+			}
+
+			UCLASS()
+			class AAccessModifierDerived : AAccessModifierBase
+			{
+				UPROPERTY()
+				int DerivedTestResult = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Super::BeginPlay();
+
+					// Derived class can access protected members
+					ProtectedValue = 444;
+
+					// Derived class can access default-public members
+					PublicValue = 555;
+
+					if (ProtectedValue == 444 && PublicValue == 555)
+					{
+						DerivedTestResult = 1;
+					}
+				}
+			}
+			)AS")),
+			TEXT("AAccessModifierBase"));
+		ASSERT_THAT(IsNotNull(ScriptClass, TEXT("Access modifier base class should compile")));
+		if (ScriptClass == nullptr)
+		{
+			return;
+		}
+
+		FActorTestSpawner Spawner;
+		Spawner.InitializeGameSubsystems();
+		AActor* Actor = SpawnScriptActor(*TestRunner, Spawner, ScriptClass);
+		ASSERT_THAT(IsNotNull(Actor, TEXT("Access modifier actor should spawn")));
+		if (Actor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *Actor);
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("TestResult"), 1, TEXT("Base class should access all modifiers"))));
+
+		// Test derived class access
+		UClass* DerivedClass = FindGeneratedClass(&Engine, TEXT("AAccessModifierDerived"));
+		ASSERT_THAT(IsNotNull(DerivedClass, TEXT("Derived class should compile")));
+		if (DerivedClass == nullptr)
+		{
+			return;
+		}
+
+		AActor* DerivedActor = SpawnScriptActor(*TestRunner, Spawner, DerivedClass);
+		ASSERT_THAT(IsNotNull(DerivedActor, TEXT("Derived actor should spawn")));
+		if (DerivedActor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *DerivedActor);
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, DerivedActor, TEXT("DerivedTestResult"), 1, TEXT("Derived class should access protected and public"))));
+
+		TArray<FString> PublicKeywordDiagnostics;
+		PublicKeywordDiagnostics.Add(TEXT("Expected method or property"));
+		PublicKeywordDiagnostics.Add(TEXT("Instead found identifier 'public'"));
+
+		const FString PublicKeywordSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class AAccessModifierPublicKeywordBoundary : AActor
+			{
+				public int UnsupportedPublicKeyword = 1;
+			}
+			)AS"));
+
+		ASSERT_THAT(IsTrue(ExpectCompileBoundaryRejected(
+			*TestRunner,
+			Engine,
+			TEXT("ASCoverageFeatures_AccessModifiers_PublicKeywordBoundary"),
+			PublicKeywordSource,
+			TEXT("public member keyword remains an unsupported AngelScript UCLASS boundary"),
+			MakeArrayView(PublicKeywordDiagnostics))));
+	}
+#endif
+
+#if 0 // Whole old access/interface negative contract retained; current behavior is verified independently.
+	TEST_METHOD(InterfaceImplementation)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		TArray<FString> ScriptInterfaceDiagnostics;
+		ScriptInterfaceDiagnostics.Add(TEXT("Virtual property syntax has been removed"));
+
+		const FString ScriptInterfaceSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			interface IClassFeaturesScriptInterface
+			{
+				void Interact();
+			}
+			)AS"));
+
+		ASSERT_THAT(IsTrue(ExpectCompileBoundaryRejected(
+			*TestRunner,
+			Engine,
+			TEXT("ASCoverageFeatures_ScriptInterfaceBoundary"),
+			ScriptInterfaceSource,
+			TEXT("script-level interface declarations remain unsupported in this fork"),
+			MakeArrayView(ScriptInterfaceDiagnostics))));
+
+		AngelscriptNativeInterfaceTestHelpers::EnsureNativeInterfaceBound(*TestRunner,Engine,UAngelscriptNativeParentInterface::StaticClass());
+
+		static const FName ModuleName(TEXT("ASCoverageFeatures_Interface"));
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*ModuleName.ToString());
+		};
+
+		UClass* ScriptClass = CompileScriptModule(
+			*TestRunner,
+			Fixture,
+			ModuleName,
+			TEXT("ASCoverageFeaturesInterface.as"),
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class ANativeInterfaceFeatureActor : AActor, UAngelscriptNativeParentInterface
+			{
+				UPROPERTY()
+				int NativeValue = 100;
+
+				UPROPERTY()
+				FName NativeMarker = NAME_None;
+
+				UPROPERTY()
+				int AdjustedValue = 0;
+
+				UPROPERTY()
+				bool InterfaceCastWorked = false;
+
+				UFUNCTION()
+				int GetNativeValue() const
+				{
+					return NativeValue;
+				}
+
+				UFUNCTION()
+				void SetNativeMarker(FName Marker)
+				{
+					NativeMarker = Marker;
+				}
+
+				UFUNCTION()
+				void AdjustNativeValue(int Delta, int& Value)
+				{
+					Value += Delta;
+				}
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					UObject Self = this;
+					UAngelscriptNativeParentInterface InterfaceRef = Cast<UAngelscriptNativeParentInterface>(Self);
+					if (InterfaceRef != nullptr)
+					{
+						InterfaceCastWorked = true;
+						NativeValue = InterfaceRef.GetNativeValue();
+						InterfaceRef.SetNativeMarker(n"FromClassFeatures");
+
+						int Value = 5;
+						InterfaceRef.AdjustNativeValue(7, Value);
+						AdjustedValue = Value;
+					}
+				}
+			}
+			)AS")),
+			TEXT("ANativeInterfaceFeatureActor"));
+		ASSERT_THAT(IsNotNull(ScriptClass, TEXT("Native interface class should compile")));
+		if (ScriptClass == nullptr)
+		{
+			return;
+		}
+
+		FActorTestSpawner Spawner;
+		Spawner.InitializeGameSubsystems();
+		AActor* Actor = SpawnScriptActor(*TestRunner, Spawner, ScriptClass);
+		ASSERT_THAT(IsNotNull(Actor, TEXT("Native interface actor should spawn")));
+		if (Actor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *Actor);
+		ASSERT_THAT(IsTrue(ExpectBoolByPath(*TestRunner, Actor, TEXT("InterfaceCastWorked"), true, TEXT("Native interface cast should work"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("NativeValue"), 100, TEXT("Native interface getter should dispatch"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FNameProperty, FName>(*TestRunner, Actor, TEXT("NativeMarker"), FName(TEXT("FromClassFeatures")), TEXT("Native interface setter should dispatch"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("AdjustedValue"), 12, TEXT("Native interface ref parameter should dispatch"))));
+	}
+#endif
+};
+TEST_CLASS_WITH_FLAGS(ClassAccessInterfaceCurrentContracts,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	static bool ExpectBoolByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, bool Expected, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(VerifyByPath<FBoolProperty, bool>(Test, Object, Path, Expected, Message), Message);
+	}
+
+	static bool ExpectIntByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, int32 Expected, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(VerifyByPath<FIntProperty, int32>(Test, Object, Path, Expected, Message), Message);
+	}
+
+	static bool ExpectObjectByPath(FAutomationTestBase& Test, UObject* Object, FStringView Path, UObject*& OutValue, const TCHAR* Message)
+	{
+		FNoDiscardAsserter LocalAssert(Test);
+		return LocalAssert.IsTrue(GetObjectByPath(Test, Object, Path, OutValue), Message);
+	}
+
+	static UClass* FindGeneratedClassChecked(FAutomationTestBase& Test, FAngelscriptEngine& Engine, FName ClassName)
+	{
+		UClass* GeneratedClass = FindGeneratedClass(&Engine, ClassName);
+		FNoDiscardAsserter LocalAssert(Test);
+		const bool bFoundGeneratedClass = LocalAssert.IsNotNull(
+			GeneratedClass,
+			*FString::Printf(TEXT("Generated class '%s' should exist"), *ClassName.ToString()));
+		if (!bFoundGeneratedClass)
+		{
+			return nullptr;
+		}
+		return GeneratedClass;
+	}
+
+	static bool ExpectCompileBoundaryRejected(
+		FAutomationTestBase& Test,
+		FAngelscriptEngine& Engine,
+		const TCHAR* ModuleName,
+		const FString& Source,
+		const TCHAR* Label,
+		TArrayView<const FString> ExpectedDiagnostics)
+	{
+		return CompileAndExpectFailure(
+			Test,
+			Engine,
+			ModuleName,
+			Source,
+			Label,
+			ExpectedDiagnostics);
+	}
+
+public:
+	TEST_METHOD(PrivateProtectedAndDefaultPublicFieldsExecuteAcrossInheritance)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		static const FName ModuleName(TEXT("ASCoverageFeatures_AccessModifiers"));
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*ModuleName.ToString());
+		};
+
+		UClass* ScriptClass = CompileScriptModule(
+			*TestRunner,
+			Fixture,
+			ModuleName,
+			TEXT("ASCoverageFeaturesAccessModifiers.as"),
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class AAccessModifierBase : AActor
+			{
+				private int PrivateValue = 100;
+
+				protected int ProtectedValue = 200;
+
+				int PublicValue = 300;
+
+				UPROPERTY()
+				int TestResult = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					// Test access within same class
+					PrivateValue = 111;
+					ProtectedValue = 222;
+					PublicValue = 333;
+
+					if (PrivateValue == 111 && ProtectedValue == 222 && PublicValue == 333)
+					{
+						TestResult = 1;
+					}
+				}
+			}
+
+			UCLASS()
+			class AAccessModifierDerived : AAccessModifierBase
+			{
+				UPROPERTY()
+				int DerivedTestResult = 0;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					Super::BeginPlay();
+
+					// Derived class can access protected members
+					ProtectedValue = 444;
+
+					// Derived class can access default-public members
+					PublicValue = 555;
+
+					if (ProtectedValue == 444 && PublicValue == 555)
+					{
+						DerivedTestResult = 1;
+					}
+				}
+			}
+			)AS")),
+			TEXT("AAccessModifierBase"));
+		ASSERT_THAT(IsNotNull(ScriptClass, TEXT("Access modifier base class should compile")));
+		if (ScriptClass == nullptr)
+		{
+			return;
+		}
+
+		FActorTestSpawner Spawner;
+		Spawner.InitializeGameSubsystems();
+		AActor* Actor = SpawnScriptActor(*TestRunner, Spawner, ScriptClass);
+		ASSERT_THAT(IsNotNull(Actor, TEXT("Access modifier actor should spawn")));
+		if (Actor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *Actor);
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("TestResult"), 1, TEXT("Base class should access all modifiers"))));
+
+		// Test derived class access
+		UClass* DerivedClass = FindGeneratedClass(&Engine, TEXT("AAccessModifierDerived"));
+		ASSERT_THAT(IsNotNull(DerivedClass, TEXT("Derived class should compile")));
+		if (DerivedClass == nullptr)
+		{
+			return;
+		}
+
+		AActor* DerivedActor = SpawnScriptActor(*TestRunner, Spawner, DerivedClass);
+		ASSERT_THAT(IsNotNull(DerivedActor, TEXT("Derived actor should spawn")));
+		if (DerivedActor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *DerivedActor);
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, DerivedActor, TEXT("DerivedTestResult"), 1, TEXT("Derived class should access protected and public"))));
+
+	}
+    TEST_METHOD(PublicKeywordBoundaryReportsCurrentLocatedDiagnosticWithoutPublishing)
+    {
+        CompilerStringMetadataUtils::FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* Engine=Fixture.Start();
+        ASSERT_THAT(IsNotNull(Engine));if(!Engine)return;FAngelscriptEngineScope Scope(*Engine);
+        const int32 Before=Fixture.Runtime.CompiledOwner->GetPublishedModuleCount();
+        const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class AAccessModifierPublicKeywordBoundary : AActor
+			{
+				public int UnsupportedPublicKeyword = 1;
+			}
+			)AS"));
+        CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary Summary;
+        ASSERT_THAT(IsFalse(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,TEXT("CurrentPublicBoundary"),TEXT("CurrentPublicBoundary.as"),Source,true,Summary,true)));
+        ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));
+        ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
+        {
+            TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
+            return D.bIsError&&D.Row==4&&D.Column==2&&FPaths::GetCleanFilename(D.Section)==TEXT("CurrentPublicBoundary.as")
+                &&Lines.Num()>0&&Lines[0]==TEXT("malformed declaration");
+        })));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.CompiledOwner->IsReady()));
+        ASSERT_THAT(AreEqual(Before,Fixture.Runtime.CompiledOwner->GetPublishedModuleCount()));
+        const auto Rejected=Engine->GetModuleByModuleName(TEXT("CurrentPublicBoundary"));
+        ASSERT_THAT(IsTrue(!Rejected.IsValid()||!Rejected->ScriptModule));
+    }
+
+    TEST_METHOD(OriginalScriptInterfacePublishesOwnedTypeAndMethodMetadata)
+    {
+        CompilerStringMetadataUtils::FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* Engine=Fixture.Start();
+        ASSERT_THAT(IsNotNull(Engine));if(!Engine)return;FAngelscriptEngineScope Scope(*Engine);
+        const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			interface IClassFeaturesScriptInterface
+			{
+				void Interact();
+			}
+			)AS"));
+        CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary Summary;
+        ASSERT_THAT(IsTrue(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,TEXT("CurrentClassScriptInterface"),TEXT("CurrentClassScriptInterface.as"),Source,true,Summary,true)));
+        ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));ASSERT_THAT(AreEqual(1,Summary.CompiledModuleCount));
+        auto* Module=Engine->GetScriptEngine()->GetModule("CurrentClassScriptInterface");
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        auto* Type=Module->GetTypeInfoByName("IClassFeaturesScriptInterface");
+        ASSERT_THAT(IsNotNull(Type));if(!Type)return;
+        ASSERT_THAT(IsTrue((Type->GetFlags()&asOBJ_SCRIPT_OBJECT)!=0));
+        ASSERT_THAT(IsTrue(static_cast<asCObjectType*>(Type)->IsInterface()));
+        ASSERT_THAT(IsTrue(static_cast<asCTypeInfo*>(Type)->module==Module));
+        ASSERT_THAT(AreEqual(asUINT(1),Type->GetMethodCount()));
+        auto* Method=Type->GetMethodByIndex(0);ASSERT_THAT(IsNotNull(Method));if(!Method)return;
+        ASSERT_THAT(AreEqual(FString(TEXT("Interact")),FString(UTF8_TO_TCHAR(Method->GetName()))));
+        ASSERT_THAT(AreEqual(asTYPEID_VOID,Method->GetReturnTypeId()));ASSERT_THAT(AreEqual(asUINT(0),Method->GetParamCount()));
+    }
+
+	TEST_METHOD(NativeInterfaceWorldDispatchMatchesRetainedDeclaration)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		AngelscriptNativeInterfaceTestHelpers::EnsureNativeInterfaceBound(*TestRunner,Engine,UAngelscriptNativeParentInterface::StaticClass());
+
+		static const FName ModuleName(TEXT("ASCoverageFeatures_Interface"));
+		ON_SCOPE_EXIT
+		{
+			Engine.DiscardModule(*ModuleName.ToString());
+		};
+
+		UClass* ScriptClass = CompileScriptModule(
+			*TestRunner,
+			Fixture,
+			ModuleName,
+			TEXT("ASCoverageFeaturesInterface.as"),
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			UCLASS()
+			class ANativeInterfaceFeatureActor : AActor, UAngelscriptNativeParentInterface
+			{
+				UPROPERTY()
+				int NativeValue = 100;
+
+				UPROPERTY()
+				FName NativeMarker = NAME_None;
+
+				UPROPERTY()
+				int AdjustedValue = 0;
+
+				UPROPERTY()
+				bool InterfaceCastWorked = false;
+
+				UFUNCTION()
+				int GetNativeValue() const
+				{
+					return NativeValue;
+				}
+
+				UFUNCTION()
+				void SetNativeMarker(FName Marker)
+				{
+					NativeMarker = Marker;
+				}
+
+				UFUNCTION()
+				void AdjustNativeValue(int Delta, int& Value)
+				{
+					Value += Delta;
+				}
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					UObject Self = this;
+					UAngelscriptNativeParentInterface InterfaceRef = Cast<UAngelscriptNativeParentInterface>(Self);
+					if (InterfaceRef != nullptr)
+					{
+						InterfaceCastWorked = true;
+						NativeValue = InterfaceRef.GetNativeValue();
+						InterfaceRef.SetNativeMarker(n"FromClassFeatures");
+
+						int Value = 5;
+						InterfaceRef.AdjustNativeValue(7, Value);
+						AdjustedValue = Value;
+					}
+				}
+			}
+			)AS")),
+			TEXT("ANativeInterfaceFeatureActor"));
+		ASSERT_THAT(IsNotNull(ScriptClass, TEXT("Native interface class should compile")));
+		if (ScriptClass == nullptr)
+		{
+			return;
+		}
+
+		FActorTestSpawner Spawner;
+		Spawner.InitializeGameSubsystems();
+		AActor* Actor = SpawnScriptActor(*TestRunner, Spawner, ScriptClass);
+		ASSERT_THAT(IsNotNull(Actor, TEXT("Native interface actor should spawn")));
+		if (Actor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *Actor);
+		ASSERT_THAT(IsTrue(ExpectBoolByPath(*TestRunner, Actor, TEXT("InterfaceCastWorked"), true, TEXT("Native interface cast should work"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("NativeValue"), 100, TEXT("Native interface getter should dispatch"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FNameProperty, FName>(*TestRunner, Actor, TEXT("NativeMarker"), FName(TEXT("FromClassFeatures")), TEXT("Native interface setter should dispatch"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FIntProperty, int32>(*TestRunner, Actor, TEXT("AdjustedValue"), 12, TEXT("Native interface ref parameter should dispatch"))));
+        ASSERT_THAT(IsTrue(ScriptClass->ImplementsInterface(UAngelscriptNativeParentInterface::StaticClass())));
+        ASSERT_THAT(AreEqual(100,IAngelscriptNativeParentInterface::Execute_GetNativeValue(Actor)));
+        IAngelscriptNativeParentInterface::Execute_SetNativeMarker(Actor,FName(TEXT("FromNativeCaller")));
+        ASSERT_THAT(IsTrue(VerifyByPath<FNameProperty,FName>(*TestRunner,Actor,TEXT("NativeMarker"),FName(TEXT("FromNativeCaller")),TEXT("Native caller reaches script setter"))));
+        int32 RefValue=10;IAngelscriptNativeParentInterface::Execute_AdjustNativeValue(Actor,7,RefValue);
+        ASSERT_THAT(AreEqual(17,RefValue,TEXT("Native caller writes back the actual reference parameter")));
+
+	}
+};
+
+}
+#endif
