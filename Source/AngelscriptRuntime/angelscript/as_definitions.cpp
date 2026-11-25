@@ -25,7 +25,8 @@ namespace
  bool IsStorableScriptGlobalType(const asCDataType& Type)
  {
   if (Type.IsReference() || Type.IsHandleToConst()) return false;
-  if (Type.IsPrimitive()) return !Type.IsReadOnly() && Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
+  if (Type.IsPrimitive()) return (!Type.IsReadOnly() || Type.IsFloatType() || Type.IsDoubleType())
+   && Type.GetTokenType() != ttVoid && Type.GetSizeOfVariableBytes() <= 8;
   const asCObjectType* ValueType = CastToObjectType(Type.GetTypeInfo());
   if (!ValueType || (ValueType->flags & asOBJ_CALLABLE_TYPE)) return false;
   if (ValueType->flags & asOBJ_REF) return !Type.IsReadOnly() && (Type.IsObjectHandle() || (ValueType->flags & asOBJ_IMPLICIT_HANDLE));

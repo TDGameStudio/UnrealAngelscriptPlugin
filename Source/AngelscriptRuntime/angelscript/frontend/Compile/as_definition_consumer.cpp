@@ -368,7 +368,7 @@ namespace
 						!(ValueType->flags & asOBJ_SCRIPT_OBJECT) && !Type.IsObjectHandle();
 					if (Variable->GetResolvedQualType().GetStableIdentity(TypeContext->GetIdentityRegistry(), TypeKey) != asETypeIdentityStatus::Succeeded)
 						Status = asEDefinitionResult::InvalidSignature;
-					else if ((!Type.IsReadOnly() && !Type.IsHandleToConst()) || bNativeValue)
+					else if ((!Type.IsReadOnly() && !Type.IsHandleToConst()) || bNativeValue || Type.IsFloatType() || Type.IsDoubleType())
 					{
 						Status = Set->CreateScriptGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
