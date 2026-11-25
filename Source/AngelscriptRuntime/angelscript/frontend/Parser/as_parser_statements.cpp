@@ -346,13 +346,14 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 				|| Next == asETokenKind::KwNullptr || Next == asETokenKind::KwTrue || Next == asETokenKind::KwFalse
 				|| Next == asETokenKind::Plus || Next == asETokenKind::Minus || Next == asETokenKind::Bang
 				|| Next == asETokenKind::Tilde || Next == asETokenKind::At;
-			const int32 CatchClose = Name == TEXT("catch") && Next == asETokenKind::LeftParen
+			const int32 CatchClose = Name.Equals(TEXT("catch"), ESearchCase::CaseSensitive) && Next == asETokenKind::LeftParen
 				? FindMatching(Cursor + 1, asETokenKind::LeftParen, asETokenKind::RightParen) : INDEX_NONE;
-			const bool bCatch = Name == TEXT("catch") && (bBlock || (CatchClose != INDEX_NONE
+			const bool bCatch = Name.Equals(TEXT("catch"), ESearchCase::CaseSensitive) && (bBlock || (CatchClose != INDEX_NONE
 				&& Tokens.IsValidIndex(CatchClose + 1) && Tokens[CatchClose + 1].Kind == asETokenKind::LeftBrace));
-			const bool bException = (Name == TEXT("try") && bBlock) || bCatch
-				|| (Name == TEXT("throw") && (bStatementValue || Next == asETokenKind::LeftParen));
-			const bool bCoroutine = (Name == TEXT("coroutine") && bBlock) || (Name == TEXT("yield") && bStatementValue);
+			const bool bException = (Name.Equals(TEXT("try"), ESearchCase::CaseSensitive) && bBlock) || bCatch
+				|| (Name.Equals(TEXT("throw"), ESearchCase::CaseSensitive) && (bStatementValue || Next == asETokenKind::LeftParen));
+			const bool bCoroutine = (Name.Equals(TEXT("coroutine"), ESearchCase::CaseSensitive) && bBlock)
+				|| (Name.Equals(TEXT("yield"), ESearchCase::CaseSensitive) && bStatementValue);
 			if (bException || bCoroutine)
 			{
 				Sema.DiagnoseRemovedFeature(bException ? asERemovedLanguageFeature::ScriptException

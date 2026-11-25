@@ -170,12 +170,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			&FAngelscriptLoggingBinds::WarningCategoryIf)
 			.CompileOutIfNoLog();
 
-		// Logging overloads share the frozen host; later services still use their
-		// existing engine-side registration until separately integrated.
-		if (Binds.IsHostTarget()) return;
-
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
+		// Logging and context-local exceptions share the frozen Host. World,
+		// screen and debugger services retain their separate integration boundary.
+		if (Binds.IsHostTarget()) return;
 
 #if AS_CAN_GENERATE_JIT
 		FAngelscriptStaticJITNativeCallDescriptor PrintDescriptor;
