@@ -830,6 +830,8 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCExpr* Expression, int32& OutLoca
 	}
 	if (bReturnOnStack && !EmitLocal(Frame, asBC_PshVPtr, ReturnLocal)) return false;
 	if (ThisLocal != MAX_int32 && !EmitLocal(Frame, bThisPointerValue ? asBC_PshVPtr : asBC_PSF, ThisLocal)) return false;
+	if (ThisLocal != MAX_int32 && bThisPointerValue && Target->objectType && Target->funcType == asFUNC_SCRIPT
+		&& (!asEmitNoteSource(Frame, Expression) || !EmitLocal(Frame, asBC_ChkNullV, ThisLocal))) return false;
 	for (int32 Local : OwnedArguments)
 	{
 		if (!EmitLocal(Frame, asBC_ClrVPtr, Local)) return false;

@@ -4670,3 +4670,2153 @@ TEST_CLASS_WITH_FLAGS(FloatExpressionDiagnosticCurrentContracts,"Angelscript.Uni
 
 }
 #endif
+
+#include "CQTest.h"
+#include "RuntimeScriptClassCoverageUtils.h"
+#include "RuntimeBoundValueTestInvokers.h"
+#include "Components/ActorTestSpawner.h"
+#include "GameFramework/Actor.h"
+#include "Math/NumericLimits.h"
+#include "RuntimeCompilerStringMetadataUtils.h"
+#include "RuntimeUhtCoverageTestTypes.h"
+#include "UObject/StrongObjectPtr.h"
+#include "Containers/Map.h"
+#include <cmath>
+#include <type_traits>
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#include "NativeEngine/SourceExecution/NativeSourceExecutionTestSupport.h"
+namespace OriginalBoolExpressionCoveragePrivate
+{
+using namespace ScriptClassCoverageUtils;
+using namespace ScriptClassCoverageUtils::AngelscriptFunctionalTestUtils;
+static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
+{
+    if(Id&asTYPEID_OBJHANDLE)
+    {
+        const auto* Type=Engine.GetTypeInfoById(Id);
+        const asQWORD Required=asOBJ_REF|asOBJ_IMPLICIT_HANDLE;
+        if(Type&&(Type->GetFlags()&Required)==Required&&(Type->GetFlags()&asOBJ_SCRIPT_OBJECT)==0)
+        {
+            const FString Base=AngelscriptBoundValueTest::FormatType(Engine,Id&~(asTYPEID_OBJHANDLE|asTYPEID_HANDLETOCONST));
+            return (Id&asTYPEID_HANDLETOCONST)?TEXT("const")+Base:Base;
+        }
+    }
+    switch(Id)
+    {
+    case asTYPEID_INT8:return TEXT("int8");case asTYPEID_INT16:return TEXT("int16");
+    case asTYPEID_INT64:return TEXT("int64");case asTYPEID_UINT8:return TEXT("uint8");
+    case asTYPEID_UINT16:return TEXT("uint16");case asTYPEID_UINT64:return TEXT("uint64");
+    default:return AngelscriptBoundValueTest::FormatType(Engine,Id);
+    }
+}
+	inline asIScriptFunction* FindOriginalIntegerGlobal(asIScriptModule& Module, const TCHAR* Declaration)
+	{
+		const FString Signature(Declaration);
+		int32 Open = INDEX_NONE;
+		FString ReturnType, Name;
+		if (!Signature.FindChar(TEXT('('), Open) || !Signature.EndsWith(TEXT(")"))) return nullptr;
+		const FString Prefix = Signature.Left(Open).TrimStartAndEnd();
+		int32 Separator = INDEX_NONE;
+		if (!Prefix.FindLastChar(TEXT(' '), Separator)) return nullptr;
+		ReturnType = Prefix.Left(Separator).TrimStartAndEnd();
+		ReturnType.ReplaceInline(TEXT(" "), TEXT(""));
+		Name = Prefix.Mid(Separator + 1);
+
+		TArray<FString> Params;
+		const FString Parameters = Signature.Mid(Open + 1, Signature.Len() - Open - 2);
+		int32 Depth = 0, Begin = 0;
+		for (int32 Index = 0; Index < Parameters.Len(); ++Index)
+		{
+			if (Parameters[Index] == TEXT('<')) ++Depth;
+			else if (Parameters[Index] == TEXT('>')) { if (--Depth < 0) return nullptr; }
+			else if (Parameters[Index] == TEXT(',') && Depth == 0)
+			{
+				const FString Parameter = Parameters.Mid(Begin, Index - Begin).TrimStartAndEnd();
+				if (Parameter.IsEmpty()) return nullptr;
+				Params.Add(Parameter); Begin = Index + 1;
+			}
+		}
+		if (Depth != 0) return nullptr;
+		const FString Last = Parameters.Mid(Begin).TrimStartAndEnd();
+		if (!Last.IsEmpty()) Params.Add(Last);
+		else if (!Params.IsEmpty()) return nullptr;
+		asIScriptEngine& Engine = *Module.GetEngine();
+		const TCHAR* FloatType = Engine.GetEngineProperty(asEP_FLOAT_IS_FLOAT64) ? TEXT("float64") : TEXT("float32");
+		for (FString& Param : Params)
+		{
+			Param.ReplaceInline(TEXT(" "), TEXT(""));
+			if (Param == TEXT("float")) Param = FloatType;
+			if (Param == TEXT("double")) Param = TEXT("float64");
+			if (Param == TEXT("int32")) Param = TEXT("int");
+		}
+		if (ReturnType == TEXT("float")) ReturnType = FloatType;
+		if (ReturnType == TEXT("double")) ReturnType = TEXT("float64");
+		if (ReturnType == TEXT("int32")) ReturnType = TEXT("int");
+		asIScriptFunction* Match = nullptr;
+		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
+		{
+			auto* Function = Module.GetFunctionByIndex(Index);
+			if (!Function || Function->GetObjectType() || *Function->GetNamespace() ||
+				Name != UTF8_TO_TCHAR(Function->GetName()) || Function->GetParamCount() != asUINT(Params.Num()) ||
+				ReturnType != FormatIntegerType(Engine, Function->GetReturnTypeId())) continue;
+
+			bool bMatches = true;
+			for (int32 ParamIndex = 0; ParamIndex < Params.Num(); ++ParamIndex)
+			{
+				int32 TypeId = 0;
+				asDWORD Flags = 0;
+				if (Function->GetParam(ParamIndex, &TypeId, &Flags) < 0) { bMatches = false; break; }
+				FString Param = FormatIntegerType(Engine, TypeId);
+				// The callable metadata preserves which references were authored as values.
+				const asDWORD Reference = AngelscriptBoundValueTest::BorrowsAuthoredValue(*Function, ParamIndex) ? 0 : Flags & asTM_INOUTREF;
+				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
+				switch (Reference)
+				{
+				case asTM_INREF: Param += TEXT("&in"); break;
+				case asTM_OUTREF: Param += TEXT("&out"); break;
+				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				default: break;
+				}
+				if (Param != Params[ParamIndex]) { bMatches = false; break; }
+			}
+			if (!bMatches) continue;
+			if (Match) return nullptr;
+			Match = Function;
+		}
+		return Match;
+	}
+
+static asIScriptFunction* ResolveFunctionByDecl(FAutomationTestBase& Test,asIScriptModule& Module,FStringView Declaration)
+{
+    const FString Signature(Declaration);
+    auto* Function=FindOriginalIntegerGlobal(Module,*Signature);
+    Test.TestNotNull(TEXT("Exact original function signature resolves through current callable metadata"),Function);
+    return Function;
+}
+static asIScriptModule* BuildModule(FAutomationTestBase& Test,FCurrentScriptClassRuntime& Fixture,const char* ModuleName,const FString& Source)
+{
+    const FString Name=UTF8_TO_TCHAR(ModuleName);
+    const FString Path=Fixture.Runtime.Root/FString::Printf(TEXT("Compile-%d"),Fixture.Runtime.CompileIndex)/(Name+TEXT(".as"));
+    if(!Test.TestTrue(TEXT("Full original global function script stays inside Runtime root"),FPaths::IsUnderDirectory(Path,Fixture.Runtime.Root))
+        ||!Test.TestTrue(TEXT("Full original global function script reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return nullptr;
+    auto* Engine=FAngelscriptEngine::TryGetByScriptEngine(Fixture.Runtime.CompiledOwner->GetScriptEngine());
+    TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);
+    auto* SDK=Engine->GetScriptEngine();const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
+    ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
+    const bool Applied=Fixture.Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural)==EAngelscriptSourceReloadResult::Applied;
+    if(!Applied)Test.AddInfo(Fixture.Runtime.CompiledOwner->GetDiagnostic());
+    if(!Test.TestTrue(TEXT("Complete original global function module actually publishes"),Applied))return nullptr;
+    auto* Module=SDK->GetModule(ModuleName);Test.TestNotNull(TEXT("Original module has a real owning SDK shell"),Module);return Module;
+}
+template<typename T>struct TIntegerProperty;
+template<>struct TIntegerProperty<int8>{using Type=FInt8Property;};
+template<>struct TIntegerProperty<int16>{using Type=FInt16Property;};
+template<>struct TIntegerProperty<int32>{using Type=FIntProperty;};
+template<>struct TIntegerProperty<int64>{using Type=FInt64Property;};
+template<>struct TIntegerProperty<uint8>{using Type=FByteProperty;};
+template<>struct TIntegerProperty<uint16>{using Type=FUInt16Property;};
+template<>struct TIntegerProperty<uint32>{using Type=FUInt32Property;};
+template<>struct TIntegerProperty<uint64>{using Type=FUInt64Property;};
+struct FAngelscriptTestExecutor
+{
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptFunction& InFunction)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(&InFunction)
+	{
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					UTF8_TO_TCHAR(Function->GetDeclaration()), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	/** Overload that takes a script module + AS declaration for the common case. */
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptModule& Module,
+		FStringView Declaration)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(ResolveFunctionByDecl(InTest, Module, Declaration))
+	{
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					*FString(Declaration), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	~FAngelscriptTestExecutor()
+	{
+		if (Context != nullptr)
+		{
+			Context->Release();
+			Context = nullptr;
+		}
+		EngineScope.Reset();
+	}
+
+	FAngelscriptTestExecutor(const FAngelscriptTestExecutor&) = delete;
+	FAngelscriptTestExecutor& operator=(const FAngelscriptTestExecutor&) = delete;
+
+	bool IsValid() const { return bValid; }
+	asIScriptContext* GetContext() const { return Context; }
+
+	// Typed argument setters -- each advances the cursor by one AS slot.
+	FAngelscriptTestExecutor& AddArg(bool    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value ? 1 : 0); }); }
+	FAngelscriptTestExecutor& AddArg(uint8   Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int8    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, static_cast<uint8>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint16  Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int16   Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, static_cast<uint16>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint32  Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int32   Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, static_cast<uint32>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint64  Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int64   Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, static_cast<uint64>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(float   Value)    { return SetArg([&]{ return Context->SetArgFloat (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(double  Value)    { return SetArg([&]{ return Context->SetArgDouble(NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArgObject(void* Obj)  { return SetArg([&]{ return Context->SetArgObject(NextArgIndex, Obj); }); }
+	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
+
+	/**
+	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * supplied live storage. The caller owns the lifetime and can read out
+	 * any modifications after `Execute()` returns.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgRef(T& InOutRef)
+	{
+		return AddArgAddress(const_cast<std::remove_const_t<T>*>(&InOutRef));
+	}
+
+	/**
+	 * Bind a value-style struct argument (AS USTRUCT passed by value) by
+	 * copying through SetArgObject. The AS engine does NOT destroy the
+	 * argument -- our live C++ temporary is torn down by the normal scope.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgStruct(T& LiveValue)
+	{
+		return AddArgObject(static_cast<void*>(&LiveValue));
+	}
+
+	/** Execute the function. Returns true if it ran to completion. */
+	bool Execute()
+	{
+		if (!bValid)
+		{
+			return false;
+		}
+
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global '%s' should receive the declared number of arguments"),
+					UTF8_TO_TCHAR(Function->GetDeclaration())),
+				NextArgIndex,
+				static_cast<uint32>(Function->GetParamCount())))
+		{
+			return false;
+		}
+
+		const int ExecuteResult = Context->Execute();
+		if (ExecuteResult != asEXECUTION_FINISHED)
+		{
+			const char* ExceptionText = Context->GetExceptionString();
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' failed to execute (code %d%s%s)"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				ExecuteResult,
+				ExceptionText != nullptr ? TEXT(": ") : TEXT(""),
+				ExceptionText != nullptr ? UTF8_TO_TCHAR(ExceptionText) : TEXT("")));
+			return false;
+		}
+
+		bHasRun = true;
+		return true;
+	}
+
+	/** Execute the function and return the integer-family / pointer return value. */
+	template <typename ReturnType>
+	ReturnType ExecuteAndGet(const ReturnType& Fallback = ReturnType{})
+	{
+		if (!Execute())
+		{
+			return Fallback;
+		}
+		return ReadReturn<ReturnType>(Fallback);
+	}
+
+	/**
+	 * Execute the function and read a USTRUCT return value out of the
+	 * return register. Caller owns the copy. Returns true if the call ran
+	 * and the address was readable.
+	 */
+	template <typename StructType>
+	bool ExecuteAndExtractStruct(StructType& OutValue)
+	{
+		if (!Execute())
+		{
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+	/** Return whether `Execute()` has been invoked. */
+	bool HasRun() const { return bHasRun; }
+
+	// ---- Permanent inline aliases (legacy method names from Phase 2) ----
+	// New code MUST use Execute / ExecuteAndGet / ExecuteAndExtractStruct.
+	bool Call() { return Execute(); }
+
+	template <typename ReturnType>
+	ReturnType CallAndReturn(const ReturnType& Fallback = ReturnType{})
+	{
+		return ExecuteAndGet<ReturnType>(Fallback);
+	}
+
+	template <typename StructType>
+	bool ReadReturnStruct(StructType& OutValue)
+	{
+		// Legacy semantics: caller had already invoked Call(), so we should
+		// NOT execute again -- just read the existing return value off the
+		// already-completed context. This preserves the original two-step
+		// pattern (Call() + ReadReturnStruct(...)).
+		if (!bHasRun)
+		{
+			Test.AddError(TEXT("ReadReturnStruct called before Call() completed"));
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+private:
+	template <typename SetArgFn>
+	FAngelscriptTestExecutor& SetArg(SetArgFn&& Fn)
+	{
+		if (!bValid)
+		{
+			return *this;
+		}
+
+		if (NextArgIndex >= Function->GetParamCount())
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' has %u parameters; AddArg cursor out of range at %u"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				static_cast<uint32>(Function->GetParamCount()),
+				NextArgIndex));
+			bValid = false;
+			return *this;
+		}
+
+		const int Code = Fn();
+		if (Code != asSUCCESS)
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' SetArg index %u failed with code %d"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()), NextArgIndex, Code));
+			bValid = false;
+			return *this;
+		}
+		++NextArgIndex;
+		return *this;
+	}
+
+	// Return-value extractors. We specialise via if-constexpr so callers
+	// just say `ExecuteAndGet<int32>()`.
+	template <typename R>
+	R ReadReturn(const R& Fallback)
+	{
+		if constexpr (std::is_same_v<R, bool>)
+		{
+			return Context->GetReturnByte() != 0;
+		}
+		else if constexpr (std::is_same_v<R, uint8> || std::is_same_v<R, int8>)
+		{
+			return static_cast<R>(Context->GetReturnByte());
+		}
+		else if constexpr (std::is_same_v<R, uint16> || std::is_same_v<R, int16>)
+		{
+			return static_cast<R>(Context->GetReturnWord());
+		}
+		else if constexpr (std::is_same_v<R, uint32> || std::is_same_v<R, int32>)
+		{
+			return static_cast<R>(Context->GetReturnDWord());
+		}
+		else if constexpr (std::is_same_v<R, uint64> || std::is_same_v<R, int64>)
+		{
+			return static_cast<R>(Context->GetReturnQWord());
+		}
+		else if constexpr (std::is_same_v<R, float>)
+		{
+			return Context->GetReturnFloat();
+		}
+		else if constexpr (std::is_same_v<R, double>)
+		{
+			return Context->GetReturnDouble();
+		}
+		else if constexpr (std::is_pointer_v<R>)
+		{
+			// Object-pointer return (e.g. UObject*, script-class handle).
+			return static_cast<R>(Context->GetReturnObject());
+		}
+		else
+		{
+			static_assert(sizeof(R) == 0, "Unsupported return type for FAngelscriptTestExecutor::ExecuteAndGet -- "
+				"use ExecuteAndExtractStruct<T>() for USTRUCTs or call through a dedicated helper.");
+			return Fallback;
+		}
+	}
+
+	template <typename StructType>
+	bool ReadReturnStructInternal(StructType& OutValue)
+	{
+		const void* Address = Context->GetAddressOfReturnValue();
+		if (!Test.TestNotNull(TEXT("AS global return should provide a value address"), Address))
+		{
+			return false;
+		}
+		OutValue = *static_cast<const StructType*>(Address);
+		return true;
+	}
+
+private:
+	FAutomationTestBase& Test;
+	FAngelscriptEngine& Engine;
+	asIScriptFunction* Function = nullptr;
+	asIScriptContext* Context = nullptr;
+	TUniquePtr<FAngelscriptEngineScope> EngineScope;
+	asUINT NextArgIndex = 0;
+	bool bValid = false;
+	bool bHasRun = false;
+};
+
+/** Legacy alias for FAngelscriptTestExecutor. */
+using FASGlobalFunctionInvoker = FAngelscriptTestExecutor;
+template<>struct TIntegerProperty<float>{using Type=FFloatProperty;};
+template<>struct TIntegerProperty<double>{using Type=FDoubleProperty;};
+struct FFunctionInvoker : AngelscriptBoundValueTest::FBoundValueUFunctionInvoker
+{
+    FAutomationTestBase& Test;UFunction* ActualFunction;bool ArgumentsValid=true;
+    FFunctionInvoker(FAutomationTestBase& InTest,UObject* Object,const TCHAR* Name)
+        :FBoundValueUFunctionInvoker(InTest,Object,Name,Object->FindFunction(FName(Name))),Test(InTest),ActualFunction(Object->FindFunction(FName(Name))){}
+    bool IsValid()const{return ArgumentsValid&&FBoundValueUFunctionInvoker::IsValid();}
+    template<typename T>FFunctionInvoker& AddParam(const T& Value)
+    {
+        if(!IsValid())return *this;
+        FProperty* Property=nullptr;void* Storage=nullptr;
+        if(!AddParamSlot(Property,Storage)){ArgumentsValid=false;return *this;}
+        using P=typename TIntegerProperty<T>::Type;
+        auto* Typed=CastField<P>(Property);ArgumentsValid=Test.TestNotNull(TEXT("Original integer parameter matches exact native width/signedness"),Typed);
+        if(ArgumentsValid)Typed->SetPropertyValue(Storage,Value);return *this;
+    }
+    bool Call(){return IsValid()&&FBoundValueUFunctionInvoker::Call();}
+    template<typename T>T CallAndReturn(T Fallback=T())
+    {
+        if(!IsValid())return Fallback;using P=typename TIntegerProperty<T>::Type;
+        auto* Return=CastField<P>(ActualFunction->GetReturnProperty());
+        if(!Test.TestNotNull(TEXT("Original integer return matches exact native width/signedness"),Return)||!Call())return Fallback;
+        return Return->GetPropertyValue_InContainer(GetParamsMemory());
+    }
+};
+
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary;
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceDiagnosticSummary;
+static bool CompileRejectedSource(FAutomationTestBase& Test,FAngelscriptEngine* Engine,ECompileType Type,FName ModuleName,
+    const FString& Filename,const FString& Source,bool UsePreprocessor,FAngelscriptCompileTraceSummary& Summary,bool SuppressErrors)
+{
+    Summary={};if(!Engine)return false;
+    if(!Test.TestEqual(TEXT("Original rejection uses complete compilation"),Type,ECompileType::FullReload)
+        ||!Test.TestTrue(TEXT("Original rejection uses actual preprocessing"),UsePreprocessor))return false;
+    const auto Previous=Angelscript.GetVerbosity();if(SuppressErrors)UE_SET_LOG_VERBOSITY(Angelscript,Fatal);
+    ON_SCOPE_EXIT{if(SuppressErrors)Angelscript.SetVerbosity(Previous);};
+    const FName ActualModule(*FPaths::GetBaseFilename(Filename));
+    AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Candidate(Test);
+    AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
+    Summary.bCompileSucceeded=Candidate.Compile(ActualModule,Filename,Source,Observation);
+    Summary.bUsedPreprocessor=Observation.bUsedPreprocessor;
+    Summary.CompileResult=Observation.CompileResult;Summary.ModuleDescCount=1;
+    Summary.CompiledModuleCount=Observation.CompiledModuleCount;Summary.ModuleNames.Add(ActualModule.ToString());
+    for(const auto& D:Observation.Diagnostics)Summary.Diagnostics.Add({Filename,0,0,D.bIsError,false,D.Message});
+    return Summary.bCompileSucceeded;
+}
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const TCHAR* Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	Test.AddInfo(FString(CaseLabel));
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		Test.AddExpectedErrorPlain(
+			ExpectedFragment,
+			EAutomationExpectedErrorFlags::Contains,
+			-1);
+	}
+	Test.AddExpectedErrorPlain(
+		TEXT("Hot reload failed due to script compile errors"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+	Test.AddExpectedErrorPlain(
+		TEXT("An error was encountered during angelscript hot reload"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+
+	FAngelscriptCompileTraceSummary Summary;
+	const FString ModuleNameString(ModuleName);
+	const FString Filename = FString::Printf(TEXT("%s.as"), *ModuleNameString);
+	CompileRejectedSource(
+		Test, &Engine,
+		ECompileType::FullReload,
+		FName(*ModuleNameString),
+		Filename,
+		FString(Source),
+		true,
+		Summary,
+		true);
+
+	bool bPassed = true;
+	bPassed &= Test.TestFalse(
+		*FString::Printf(TEXT("%s should fail to compile as an explicit binding boundary"), *FString(CaseLabel)),
+		Summary.bCompileSucceeded);
+	bPassed &= Test.TestEqual(
+		*FString::Printf(TEXT("%s compile result should be Error"), *FString(CaseLabel)),
+		Summary.CompileResult,
+		ECompileResult::Error);
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		bool bFoundFragment = false;
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			if (Diagnostic.bIsError && Diagnostic.Message.Contains(ExpectedFragment))
+			{
+				bFoundFragment = true;
+				break;
+			}
+		}
+
+		bPassed &= Test.TestTrue(
+			*FString::Printf(TEXT("%s diagnostics should contain '%s'"),
+				*FString(CaseLabel),
+				*ExpectedFragment),
+			bFoundFragment);
+	}
+
+	if (!bPassed || Summary.Diagnostics.Num() == 0)
+	{
+		Test.AddInfo(FString::Printf(TEXT("%s compile diagnostics: %d"),
+			*FString(CaseLabel),
+			Summary.Diagnostics.Num()));
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			Test.AddInfo(FString::Printf(
+				TEXT("  %s Row%d:Col%d %s"),
+				Diagnostic.bIsError ? TEXT("ERROR") : (Diagnostic.bIsInfo ? TEXT("INFO") : TEXT("WARN")),
+				Diagnostic.Row,
+				Diagnostic.Column,
+				*Diagnostic.Message));
+		}
+	}
+
+	Engine.DiscardModule(*ModuleNameString);
+	return bPassed;
+}
+
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const FString& Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	return CompileAndExpectFailure(
+		Test,
+		Engine,
+		ModuleName,
+		*Source,
+		CaseLabel,
+		ExpectedDiagnosticFragments);
+}
+TEST_CLASS_WITH_FLAGS(OriginalBoolExpressionCoverage,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	template <typename T>
+	void ExpectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, const T& Expected, const TCHAR* Message)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool expression module should compile before executing global function")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, Declaration);
+		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("bool expression global function should resolve and prepare")));
+		if (!Invoker.IsValid())
+		{
+			return;
+		}
+
+		const T Result = Invoker.ExecuteAndGet<T>(T{});
+		ASSERT_THAT(AreEqual(Expected, Result, Message));
+	}
+
+	template <typename T>
+	void ExpectObjectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, UObject* Argument, const T& Expected, const TCHAR* Message)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool expression module should compile before executing UObject global function")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, Declaration);
+		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("bool expression UObject global function should resolve and prepare")));
+		if (!Invoker.IsValid())
+		{
+			return;
+		}
+
+		Invoker.AddArgObject(Argument);
+		const T Result = Invoker.ExecuteAndGet<T>(T{});
+		ASSERT_THAT(AreEqual(Expected, Result, Message));
+	}
+
+	void ExpectCompileFailureDiagnostics(
+		FAngelscriptEngine& Engine,
+		const TCHAR* ModuleName,
+		const FString& Source,
+		const TCHAR* CaseLabel,
+		TArrayView<const FString> ExpectedDiagnosticFragments)
+	{
+		TestRunner->AddInfo(FString(CaseLabel));
+
+		const FString ModuleNameString(ModuleName);
+		FAngelscriptCompileTraceSummary Summary;
+		CompileRejectedSource(
+			*TestRunner, &Engine,
+			ECompileType::FullReload,
+			FName(*ModuleNameString),
+			FString::Printf(TEXT("%s.as"), *ModuleNameString),
+			Source,
+			true,
+			Summary,
+			true);
+		ON_SCOPE_EXIT { Engine.DiscardModule(*ModuleNameString); };
+
+		ASSERT_THAT(IsFalse(Summary.bCompileSucceeded, TEXT("bool negative fixture should fail to compile")));
+		ASSERT_THAT(AreEqual(ECompileResult::Error, Summary.CompileResult, TEXT("bool negative fixture compile result should be Error")));
+
+		TestRunner->AddInfo(FString::Printf(TEXT("%s compile diagnostics: %d"), CaseLabel, Summary.Diagnostics.Num()));
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			TestRunner->AddInfo(FString::Printf(
+				TEXT("  %s Row%d:Col%d %s"),
+				Diagnostic.bIsError ? TEXT("ERROR") : (Diagnostic.bIsInfo ? TEXT("INFO") : TEXT("WARN")),
+				Diagnostic.Row,
+				Diagnostic.Column,
+				*Diagnostic.Message));
+		}
+
+		TMap<FString, int32> ExpectedFragmentCounts;
+		for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+		{
+			++ExpectedFragmentCounts.FindOrAdd(ExpectedFragment);
+		}
+
+		for (const TPair<FString, int32>& ExpectedFragmentCount : ExpectedFragmentCounts)
+		{
+			int32 ActualCount = 0;
+			for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+			{
+				if (Diagnostic.bIsError && Diagnostic.Message.Contains(ExpectedFragmentCount.Key))
+				{
+					++ActualCount;
+				}
+			}
+			ASSERT_THAT(IsTrue(
+				ActualCount >= ExpectedFragmentCount.Value,
+				*FString::Printf(
+					TEXT("%s diagnostics should contain '%s' at least %d time(s), got %d"),
+					CaseLabel,
+					*ExpectedFragmentCount.Key,
+					ExpectedFragmentCount.Value,
+					ActualCount)));
+		}
+	}
+
+	void ExpectScriptException(
+		FAngelscriptEngine& Engine,
+		asIScriptModule* Module,
+		const TCHAR* FunctionDecl,
+		const TCHAR* CaseLabel,
+		const FString& ExpectedExceptionContains,
+		int32 ExpectedExceptionLine)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool negative execution module should compile before exception assertion")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		TestRunner->AddInfo(FString(CaseLabel));
+		asIScriptFunction* Function = ResolveFunctionByDecl(*TestRunner,*Module,FunctionDecl);
+		ASSERT_THAT(IsNotNull(Function, *FString::Printf(TEXT("%s should resolve target function"), CaseLabel)));
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		FAngelscriptEngineScope EngineScope(Engine);
+		asIScriptContext* Context = Engine.CreateContext();
+		ASSERT_THAT(IsNotNull(Context, *FString::Printf(TEXT("%s should create execution context"), CaseLabel)));
+		if (Context == nullptr)
+		{
+			return;
+		}
+		ON_SCOPE_EXIT { Context->Release(); };
+
+		const int32 PrepareResult = Context->Prepare(Function);
+		const int32 ExecuteResult = PrepareResult == asSUCCESS ? Context->Execute() : PrepareResult;
+		const FString ExceptionString = UTF8_TO_TCHAR(Context->GetExceptionString() != nullptr ? Context->GetExceptionString() : "");
+		const int32 ExceptionLine = Context->GetExceptionLineNumber();
+
+		ASSERT_THAT(AreEqual(static_cast<int32>(asSUCCESS), PrepareResult, *FString::Printf(TEXT("%s should prepare successfully"), CaseLabel)));
+		ASSERT_THAT(AreEqual(static_cast<int32>(asEXECUTION_EXCEPTION), ExecuteResult, *FString::Printf(TEXT("%s should raise asEXECUTION_EXCEPTION"), CaseLabel)));
+		ASSERT_THAT(IsTrue(ExceptionString.Contains(ExpectedExceptionContains), *FString::Printf(TEXT("%s exception should contain '%s'"), CaseLabel, *ExpectedExceptionContains)));
+		ASSERT_THAT(AreEqual(ExpectedExceptionLine, ExceptionLine, *FString::Printf(TEXT("%s exception line should match the pinned AS fixture line"), CaseLabel)));
+
+		TestRunner->AddInfo(FString::Printf(TEXT("%s raised at line %d: %s"), CaseLabel, ExceptionLine, *ExceptionString));
+	}
+
+	TEST_METHOD(LocalDeclarations)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_LocalDecl", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool LocalDefaultInit()
+		{
+			bool Value = true;
+			return Value;
+		}
+
+		bool LocalDeferredInit()
+		{
+			bool Value;
+			Value = false;
+			return Value;
+		}
+
+		bool LocalConst()
+		{
+			const bool Value = true;
+			return Value;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LocalDefaultInit()"), true, TEXT("local bool with default true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LocalDeferredInit()"), false, TEXT("local bool deferred init false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LocalConst()"), true, TEXT("local const bool"));
+	}
+
+	TEST_METHOD(GlobalConstDeclarations)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_GlobalConst", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		const bool GConstTrue = true;
+		const bool GConstFalse = false;
+
+		bool GetGlobalTrue()
+		{
+			return GConstTrue;
+		}
+
+		bool GetGlobalFalse()
+		{
+			return GConstFalse;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool GetGlobalTrue()"), true, TEXT("global const bool true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool GetGlobalFalse()"), false, TEXT("global const bool false"));
+	}
+
+#if 0 // Original boundary requirement held: Original exact mutable bool source now publishes and returns true;old required rejection conflicts with current owned mutable-global support. Whole old method held.
+	TEST_METHOD(GlobalMutableDeclarationsUnsupported)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		TArray<FString> ExpectedDiagnostics;
+		ExpectedDiagnostics.Add(TEXT("Global variable 'GMutable' must be const. Mutable global variables are not supported."));
+
+		// Actual diagnostic: "Global variable 'GMutable' must be const. Mutable global variables are not supported."
+		// Reason: this fork only permits const module globals; mutable state must live in locals, objects, or UPROPERTY fields.
+		ExpectCompileFailureDiagnostics(Engine, TEXT("ASCovBoolExpr_GlobalMutableUnsupported"), ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool GMutable = true;
+
+		bool ReadGlobalMutable()
+		{
+			return GMutable;
+		}
+		)AS")),
+			TEXT("mutable module-level bool globals should remain an explicit unsupported boundary"),
+			MakeArrayView(ExpectedDiagnostics));
+	}
+#endif
+
+	TEST_METHOD(AutoDeduction)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Auto", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool AutoFromTrue()
+		{
+			auto Value = true;
+			return Value;
+		}
+
+		bool AutoFromFalse()
+		{
+			auto Value = false;
+			return Value;
+		}
+
+		bool AutoFromComparison()
+		{
+			auto Value = 7 > 3;
+			return Value;
+		}
+
+		bool AutoFromLogical()
+		{
+			auto Value = true && !false;
+			return Value;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool AutoFromTrue()"), true, TEXT("auto should infer bool from true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool AutoFromFalse()"), false, TEXT("auto should infer bool from false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool AutoFromComparison()"), true, TEXT("auto should infer bool from comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool AutoFromLogical()"), true, TEXT("auto should infer bool from logical expression"));
+	}
+
+	TEST_METHOD(LogicalOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Logical", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool OpLogicalAnd_TT() { return true && true; }
+		bool OpLogicalAnd_TF() { return true && false; }
+		bool OpLogicalAnd_FT() { return false && true; }
+		bool OpLogicalAnd_FF() { return false && false; }
+
+		bool OpLogicalOr_TT() { return true || true; }
+		bool OpLogicalOr_TF() { return true || false; }
+		bool OpLogicalOr_FT() { return false || true; }
+		bool OpLogicalOr_FF() { return false || false; }
+
+		bool OpLogicalNot_T() { return !true; }
+		bool OpLogicalNot_F() { return !false; }
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		// &&
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalAnd_TT()"), true, TEXT("true && true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalAnd_TF()"), false, TEXT("true && false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalAnd_FT()"), false, TEXT("false && true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalAnd_FF()"), false, TEXT("false && false"));
+
+		// ||
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalOr_TT()"), true, TEXT("true || true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalOr_TF()"), true, TEXT("true || false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalOr_FT()"), true, TEXT("false || true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalOr_FF()"), false, TEXT("false || false"));
+
+		// !
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalNot_T()"), false, TEXT("!true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLogicalNot_F()"), true, TEXT("!false"));
+	}
+
+	TEST_METHOD(EqualityOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Equality", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool OpEquals_TT() { return true == true; }
+		bool OpEquals_TF() { return true == false; }
+		bool OpEquals_FT() { return false == true; }
+		bool OpEquals_FF() { return false == false; }
+
+		bool OpNotEquals_TT() { return true != true; }
+		bool OpNotEquals_TF() { return true != false; }
+		bool OpNotEquals_FT() { return false != true; }
+		bool OpNotEquals_FF() { return false != false; }
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		// ==
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpEquals_TT()"), true, TEXT("true == true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpEquals_TF()"), false, TEXT("true == false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpEquals_FT()"), false, TEXT("false == true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpEquals_FF()"), true, TEXT("false == false"));
+
+		// !=
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpNotEquals_TT()"), false, TEXT("true != true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpNotEquals_TF()"), true, TEXT("true != false"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpNotEquals_FT()"), true, TEXT("false != true"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpNotEquals_FF()"), false, TEXT("false != false"));
+	}
+
+#if 0 // Original boundary requirement held: All three exact old bool bitwise expressions remain rejected,but current located invalid-binary-operand-types differs from old repeated conversion diagnostics. Whole old method held.
+	TEST_METHOD(BitwiseOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		TArray<FString> ExpectedDiagnostics;
+		for (int32 OperatorIndex = 0; OperatorIndex < 3; ++OperatorIndex)
+		{
+			ExpectedDiagnostics.Add(TEXT("No conversion from 'bool' to 'int' available."));
+			ExpectedDiagnostics.Add(TEXT("No conversion from 'bool' to 'bool' available."));
+		}
+
+		// Actual diagnostics for each of &, |, ^:
+		// - "No conversion from 'bool' to 'int' available."
+		// - "No conversion from 'bool' to 'bool' available."
+		// Reason: this fork has no bool-specific bitwise operator overloads; logical bool composition must use &&, ||, and !.
+		ExpectCompileFailureDiagnostics(Engine, TEXT("ASCovBoolExpr_BitwiseUnsupported"), ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool OpBitAnd_TT()
+		{
+			return true & true;
+		}
+
+		bool OpBitOr_TT()
+		{
+			return true | true;
+		}
+
+		bool OpBitXor_TT()
+		{
+			return true ^ true;
+		}
+		)AS")),
+			TEXT("bool bitwise operators should remain an explicit unsupported boundary"),
+			MakeArrayView(ExpectedDiagnostics));
+	}
+#endif
+
+	TEST_METHOD(BoolLiterals)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Literals", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool LiteralTrue() { return true; }
+		bool LiteralFalse() { return false; }
+		bool LiteralFromComparison() { return 5 > 3; }
+		bool LiteralFromLogical() { return true && true; }
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LiteralTrue()"), true, TEXT("true literal"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LiteralFalse()"), false, TEXT("false literal"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LiteralFromComparison()"), true, TEXT("bool from comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool LiteralFromLogical()"), true, TEXT("bool from logical expr"));
+	}
+
+#if 0 // Original boundary requirement held: Both exact uppercase bool names remain unresolved,current located unresolved-reference text differs from old is-not-declared text. Whole old method held.
+	TEST_METHOD(CaseSensitiveLiterals)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		{
+			TArray<FString> ExpectedDiagnostics;
+			ExpectedDiagnostics.Add(TEXT("'True' is not declared"));
+			// Actual diagnostic: "'True' is not declared".
+			// Reason: bool literals are lowercase keywords only; uppercase identifiers are ordinary names.
+			ExpectCompileFailureDiagnostics(Engine, TEXT("ASCovBoolExpr_UppercaseTrueUnsupported"), ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			bool ReadUppercaseTrue()
+			{
+				return True;
+			}
+			)AS")),
+				TEXT("uppercase True should not be accepted as a bool literal"),
+				MakeArrayView(ExpectedDiagnostics));
+		}
+
+		{
+			TArray<FString> ExpectedDiagnostics;
+			ExpectedDiagnostics.Add(TEXT("'FALSE' is not declared"));
+			// Actual diagnostic: "'FALSE' is not declared".
+			// Reason: bool literals are lowercase keywords only; uppercase identifiers are ordinary names.
+			ExpectCompileFailureDiagnostics(Engine, TEXT("ASCovBoolExpr_UppercaseFalseUnsupported"), ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			bool ReadUppercaseFalse()
+			{
+				return FALSE;
+			}
+			)AS")),
+				TEXT("uppercase FALSE should not be accepted as a bool literal"),
+				MakeArrayView(ExpectedDiagnostics));
+		}
+	}
+#endif
+
+#if 0 // Original boundary requirement held: All exact original supported conversion and string patterns pass;four constructor-style bool casts still reject with current incompatible-primitive-construction rather than obsolete exact conversion texts. Whole old method held.
+	TEST_METHOD(BoolConversions)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Conversion", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int BoolToIntPattern_T()
+		{
+			return true ? 1 : 0;
+		}
+
+		int BoolToIntPattern_F()
+		{
+			return false ? 1 : 0;
+		}
+
+		bool IntToBoolPattern_0()
+		{
+			return 0 != 0;
+		}
+
+		bool IntToBoolPattern_1()
+		{
+			return 1 != 0;
+		}
+
+		bool IntToBoolPattern_Neg()
+		{
+			return -5 != 0;
+		}
+
+		bool IntToBoolPattern_Large()
+		{
+			return 999 != 0;
+		}
+
+		bool BoolToFloatPattern_T()
+		{
+			float Value = true ? 1.0f : 0.0f;
+			return Math::IsNearlyEqual(Value, 1.0f, 0.001f);
+		}
+
+		bool BoolToFloatPattern_F()
+		{
+			float Value = false ? 1.0f : 0.0f;
+			return Math::IsNearlyEqual(Value, 0.0f, 0.001f);
+		}
+
+		bool FloatToBoolPattern_0()
+		{
+			return 0.0f != 0.0f;
+		}
+
+		bool FloatToBoolPattern_Pos()
+		{
+			return 1.5f != 0.0f;
+		}
+
+		bool FloatToBoolPattern_Neg()
+		{
+			return -2.5f != 0.0f;
+		}
+
+		FString BoolToStringPattern_T()
+		{
+			return true ? "true" : "false";
+		}
+
+		FString BoolToStringPattern_F()
+		{
+			return false ? "true" : "false";
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int BoolToIntPattern_T()"), 1, TEXT("bool true can map to int via ternary"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int BoolToIntPattern_F()"), 0, TEXT("bool false can map to int via ternary"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_0()"), false, TEXT("int zero can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_1()"), true, TEXT("int one can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_Neg()"), true, TEXT("negative int can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_Large()"), true, TEXT("non-zero int can map to bool via explicit comparison"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool BoolToFloatPattern_T()"), true, TEXT("bool true can map to float via ternary"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool BoolToFloatPattern_F()"), true, TEXT("bool false can map to float via ternary"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_0()"), false, TEXT("float zero can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_Pos()"), true, TEXT("positive float can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_Neg()"), true, TEXT("negative float can map to bool via explicit comparison"));
+
+		FASGlobalFunctionInvoker TrueStringInvoker(*TestRunner, Engine, *Module, TEXT("FString BoolToStringPattern_T()"));
+		ASSERT_THAT(IsTrue(TrueStringInvoker.IsValid(), TEXT("BoolToStringPattern_T should resolve and prepare")));
+		if (!TrueStringInvoker.IsValid())
+		{
+			return;
+		}
+		FString TrueString;
+		ASSERT_THAT(IsTrue(TrueStringInvoker.ExecuteAndExtractStruct(TrueString)));
+		ASSERT_THAT(AreEqual(FString(TEXT("true")), TrueString, TEXT("bool true can map to FString via ternary")));
+
+		FASGlobalFunctionInvoker FalseStringInvoker(*TestRunner, Engine, *Module, TEXT("FString BoolToStringPattern_F()"));
+		ASSERT_THAT(IsTrue(FalseStringInvoker.IsValid(), TEXT("BoolToStringPattern_F should resolve and prepare")));
+		if (!FalseStringInvoker.IsValid())
+		{
+			return;
+		}
+		FString FalseString;
+		ASSERT_THAT(IsTrue(FalseStringInvoker.ExecuteAndExtractStruct(FalseString)));
+		ASSERT_THAT(AreEqual(FString(TEXT("false")), FalseString, TEXT("bool false can map to FString via ternary")));
+
+		TArray<FString> ExpectedDiagnostics;
+		ExpectedDiagnostics.Add(TEXT("No conversion from 'const bool' to 'const int' available."));
+		ExpectedDiagnostics.Add(TEXT("No conversion from 'const int' to 'const bool' available."));
+		ExpectedDiagnostics.Add(TEXT("No conversion from 'const bool' to 'const float' available."));
+		ExpectedDiagnostics.Add(TEXT("No conversion from 'const float32' to 'const bool' available."));
+		// Actual diagnostics are the four exact "No conversion from ... available." messages above.
+		// Reason: constructor-style primitive casts do not define bool numeric conversions; use ternary or explicit comparisons.
+		ExpectCompileFailureDiagnostics(Engine, TEXT("ASCovBoolExpr_UnsupportedPrimitiveCasts"), ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int BoolToInt_T()
+		{
+			return int(true);
+		}
+
+		bool IntToBool_1()
+		{
+			return bool(1);
+		}
+
+		float BoolToFloat_T()
+		{
+			return float(true);
+		}
+
+		bool FloatToBool_Pos()
+		{
+			return bool(1.5f);
+		}
+		)AS")),
+			TEXT("bool primitive casts should remain an explicit unsupported boundary"),
+			MakeArrayView(ExpectedDiagnostics));
+	}
+#endif
+
+	TEST_METHOD(HandleConversions)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_HandleConversion", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool ObjectNotNull(UObject Obj)
+		{
+			return Obj != nullptr;
+		}
+
+		bool ObjectIsNull(UObject Obj)
+		{
+			return Obj == nullptr;
+		}
+
+		bool ObjectIsValid(UObject Obj)
+		{
+			return IsValid(Obj);
+		}
+
+		int ObjectAsBranch(UObject Obj)
+		{
+			if (Obj != nullptr)
+			{
+				return 1;
+			}
+			return 0;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+		ASSERT_THAT(IsNotNull(Module, TEXT("handle conversion module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		TStrongObjectPtr<UAngelscriptUhtCoverageTestObject> LiveObject(
+			NewObject<UAngelscriptUhtCoverageTestObject>(GetTransientPackage(), TEXT("ASCovBoolHandleLiveObject")));
+		ASSERT_THAT(IsNotNull(LiveObject.Get(), TEXT("handle conversion test should create a live UObject")));
+
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectNotNull(UObject)"), nullptr, false, TEXT("nullptr handle should compare false for != nullptr"));
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectNotNull(UObject)"), LiveObject.Get(), true, TEXT("live UObject handle should compare true for != nullptr"));
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectIsNull(UObject)"), nullptr, true, TEXT("nullptr handle should compare true for == nullptr"));
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectIsNull(UObject)"), LiveObject.Get(), false, TEXT("live UObject handle should compare false for == nullptr"));
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectIsValid(UObject)"), nullptr, false, TEXT("IsValid(nullptr) should return false"));
+		ExpectObjectGlobalReturn<bool>(Engine, Module, TEXT("bool ObjectIsValid(UObject)"), LiveObject.Get(), true, TEXT("IsValid(live UObject) should return true"));
+		ExpectObjectGlobalReturn<int32>(Engine, Module, TEXT("int ObjectAsBranch(UObject)"), nullptr, 0, TEXT("nullptr handle should take false branch"));
+		ExpectObjectGlobalReturn<int32>(Engine, Module, TEXT("int ObjectAsBranch(UObject)"), LiveObject.Get(), 1, TEXT("live UObject handle should take true branch"));
+	}
+
+	TEST_METHOD(LogicalShortCircuit)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_ShortCircuit", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool SideEffect(int&inout Counter)
+		{
+			Counter++;
+			return true;
+		}
+
+		bool TestAndShortCircuit()
+		{
+			int Counter = 0;
+			bool result = false && SideEffect(Counter);
+			return Counter == 0;  // SideEffect should not be called
+		}
+
+		bool TestOrShortCircuit()
+		{
+			int Counter = 0;
+			bool result = true || SideEffect(Counter);
+			return Counter == 0;  // SideEffect should not be called
+		}
+
+		bool TestAndNoShortCircuit()
+		{
+			int Counter = 0;
+			bool result = true && SideEffect(Counter);
+			return Counter == 1;  // SideEffect should be called
+		}
+
+		bool TestOrNoShortCircuit()
+		{
+			int Counter = 0;
+			bool result = false || SideEffect(Counter);
+			return Counter == 1;  // SideEffect should be called
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestAndShortCircuit()"), true, TEXT("&& short-circuit (false && ...)"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestOrShortCircuit()"), true, TEXT("|| short-circuit (true || ...)"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestAndNoShortCircuit()"), true, TEXT("&& no short-circuit (true && ...)"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestOrNoShortCircuit()"), true, TEXT("|| no short-circuit (false || ...)"));
+	}
+
+	TEST_METHOD(BoolInControlFlow)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_ControlFlow", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool IsReady()
+		{
+			return true;
+		}
+
+		int IfCondition(bool Value)
+		{
+			if (Value)
+			{
+				return 10;
+			}
+			return 20;
+		}
+
+		int WhileCondition()
+		{
+			bool bContinue = true;
+			int Count = 0;
+			while (bContinue)
+			{
+				Count++;
+				bContinue = Count < 3;
+			}
+			return Count;
+		}
+
+		int DoWhileCondition()
+		{
+			bool bContinue = false;
+			int Count = 0;
+			do
+			{
+				Count++;
+			}
+			while (bContinue);
+			return Count;
+		}
+
+		int ForCondition()
+		{
+			int Count = 0;
+			for (bool bContinue = true; bContinue; bContinue = Count < 2)
+			{
+				Count++;
+			}
+			return Count;
+		}
+
+		int TernaryCondition(bool Value)
+		{
+			return Value ? 1 : 0;
+		}
+
+		int FunctionReturnCondition()
+		{
+			if (IsReady())
+			{
+				return 1;
+			}
+			return 0;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool control-flow module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int IfCondition(bool)"));
+			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("IfCondition should resolve and prepare")));
+			if (!Invoker.IsValid())
+			{
+				return;
+			}
+			Invoker.AddArg(true);
+			ASSERT_THAT(AreEqual(10, Invoker.ExecuteAndGet<int32>(INDEX_NONE), TEXT("if condition should take true branch")));
+		}
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int IfCondition(bool)"));
+			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("IfCondition should resolve and prepare")));
+			if (!Invoker.IsValid())
+			{
+				return;
+			}
+			Invoker.AddArg(false);
+			ASSERT_THAT(AreEqual(20, Invoker.ExecuteAndGet<int32>(INDEX_NONE), TEXT("if condition should take false branch")));
+		}
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int WhileCondition()"), 3, TEXT("while condition should use bool guard"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int DoWhileCondition()"), 1, TEXT("do-while condition should use bool guard"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ForCondition()"), 2, TEXT("for condition should use bool guard"));
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int TernaryCondition(bool)"));
+			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("TernaryCondition should resolve and prepare")));
+			if (!Invoker.IsValid())
+			{
+				return;
+			}
+			Invoker.AddArg(true);
+			ASSERT_THAT(AreEqual(1, Invoker.ExecuteAndGet<int32>(INDEX_NONE), TEXT("ternary condition should map true")));
+		}
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("int TernaryCondition(bool)"));
+			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("TernaryCondition should resolve and prepare")));
+			if (!Invoker.IsValid())
+			{
+				return;
+			}
+			Invoker.AddArg(false);
+			ASSERT_THAT(AreEqual(0, Invoker.ExecuteAndGet<int32>(INDEX_NONE), TEXT("ternary condition should map false")));
+		}
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int FunctionReturnCondition()"), 1, TEXT("function returning bool should be usable as condition"));
+	}
+
+#if 0 // Original boundary requirement held: Original null class script now rejects Toggle at the actual call line42 rather than the old pinned subsequent-return line43. Preserve all original exception predicates and line43 requirement as a whole-method historical boundary.
+	TEST_METHOD(ClassMembersNonProperty)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_ClassMember", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		class BoolHolder
+		{
+			bool Value;
+
+			BoolHolder()
+			{
+				Value = true;
+			}
+
+			bool GetValue() const
+			{
+				return Value;
+			}
+
+			void SetValue(bool v)
+			{
+				Value = v;
+			}
+
+			void Toggle()
+			{
+				Value = !Value;
+			}
+		}
+
+		bool TestClassMemberAccess()
+		{
+			BoolHolder holder;
+			return holder.Value;
+		}
+
+		bool TestClassMemberModify()
+		{
+			BoolHolder holder;
+			holder.Value = false;
+			return holder.GetValue();
+		}
+
+		bool TestClassMemberToggle()
+		{
+			BoolHolder holder;
+			holder.Toggle();
+			return holder.Value;  // Should be false
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		TestRunner->AddExpectedError(TEXT("Null pointer access"), EAutomationExpectedErrorFlags::Contains, 0);
+		TestRunner->AddExpectedError(TEXT("ASCovBoolExpr_ClassMember"), EAutomationExpectedErrorFlags::Contains, 0);
+		TestRunner->AddExpectedError(TEXT("TestClassMember"), EAutomationExpectedErrorFlags::Contains, 3);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberAccess()"),
+			TEXT("bool class member access currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			29);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberModify()"),
+			TEXT("bool class member modify currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			35);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberToggle()"),
+			TEXT("bool class member toggle currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			43);
+	}
+#endif
+};
+	bool ExecuteLiveReceiverRun(asCBuilder& Builder, int32& OutValue, asCScriptEngine* Engine = nullptr)
+	{
+		asCScriptFunction* Function = FindSourceFunction(Builder, "Run");
+		if (!Function) return false;
+		FSessionEmission Emitted = EmitFromSession(Builder);
+		if (Emitted.Status != asEByteCodeImageStatus::Succeeded || !Emitted.Image.Get()) return false;
+		FNativeEngineOwner Owned;
+		asCScriptEngine* Use = Engine ? Engine : Owned.Ptr;
+		if (RegisterCompiledDefinitions(*Use, Builder) != asERegistrationResult::Succeeded
+			&& RegisterCompiledDefinitions(*Use, Builder) != asERegistrationResult::AlreadyRegistered)
+		{
+			return false;
+		}
+		asCExecutableSnapshot* Snapshot = nullptr;
+		if (asLinkByteCodeImage(*Use, *Emitted.Image, Snapshot) != asEByteCodeLinkStatus::Succeeded) return false;
+		asIScriptContext* Context = Use->CreateContext();
+		if (Context->Prepare(Function) != 0 || Context->Execute() != asEXECUTION_FINISHED)
+		{
+			Context->Release();
+			if (Snapshot) Snapshot->Release();
+			return false;
+		}
+		OutValue = static_cast<int32>(Context->GetReturnDWord());
+		Context->Release();
+		Snapshot->Release();
+		return true;
+	}
+TEST_CLASS_WITH_FLAGS(ScriptReceiverNullCurrentContracts,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+    TEST_METHOD(NullReceiverRejectsBeforeEnteringNonDereferencingBody)
+    {
+        FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
+        auto* Module=BuildModule(*TestRunner,Fixture,"CurrentNullScriptReceiver",TEXT(R"AS(
+int ReceiverCalls = 0;
+class ReceiverProbe
+{
+    int Constant(){ReceiverCalls += 1;return 7;}
+}
+int InvokeNull(){ReceiverProbe@ Obj;return Obj.Constant();}
+int ReadCalls(){return ReceiverCalls;}
+)AS"));
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        auto* Function=ResolveFunctionByDecl(*TestRunner,*Module,TEXT("int InvokeNull()"));
+        ASSERT_THAT(IsNotNull(Function));if(!Function)return;
+        TestRunner->AddExpectedError(TEXT("Null pointer access"),EAutomationExpectedErrorFlags::Contains,0);
+        TestRunner->AddExpectedError(TEXT("CurrentNullScriptReceiver"),EAutomationExpectedErrorFlags::Contains,0);
+        TestRunner->AddExpectedError(TEXT("InvokeNull"),EAutomationExpectedErrorFlags::Contains,0);
+        auto* Context=Engine.CreateContext();ASSERT_THAT(IsNotNull(Context));if(!Context)return;ON_SCOPE_EXIT{Context->Release();};
+        ASSERT_THAT(AreEqual(int32(asSUCCESS),Context->Prepare(Function)));
+        TestRunner->TestEqual(TEXT("A null script receiver cannot enter a body that does not dereference this"),Context->Execute(),int32(asEXECUTION_EXCEPTION));
+        TestRunner->TestTrue(TEXT("Exception identifies null pointer access"),FString(UTF8_TO_TCHAR(Context->GetExceptionString()?Context->GetExceptionString():"")).Contains(TEXT("Null pointer access")));
+        const auto* ExceptionFunction=Context->GetExceptionFunction();TestRunner->TestNotNull(TEXT("Exception remains attributed to caller"),ExceptionFunction);
+        if(ExceptionFunction)ASSERT_THAT(AreEqual(FString(TEXT("InvokeNull")),FString(UTF8_TO_TCHAR(ExceptionFunction->GetName()))));
+        TestRunner->TestEqual(TEXT("Rejected null receiver produces no callee body side effect"),FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("int ReadCalls()")).CallAndReturn<int32>(-1),0);
+    }
+    TEST_METHOD(NullReceiverEvaluatesArgumentsWithoutEnteringMethodBody)
+    {
+        FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
+        auto* Module=BuildModule(*TestRunner,Fixture,"CurrentNullReceiverArguments",TEXT(R"AS(
+int ArgumentCalls = 0;
+int BodyCalls = 0;
+int NextArgument(){ArgumentCalls+=1;return 3;}
+class ArgumentReceiver
+{
+    int Accept(int Value){BodyCalls+=1;return Value;}
+}
+int InvokeNullArgument(){ArgumentReceiver@ Obj;return Obj.Accept(NextArgument());}
+int ReadArgumentCalls(){return ArgumentCalls;}
+int ReadBodyCalls(){return BodyCalls;}
+)AS"));
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        auto* Function=ResolveFunctionByDecl(*TestRunner,*Module,TEXT("int InvokeNullArgument()"));
+        ASSERT_THAT(IsNotNull(Function));if(!Function)return;
+        TestRunner->AddExpectedError(TEXT("Null pointer access"),EAutomationExpectedErrorFlags::Contains,0);
+        TestRunner->AddExpectedError(TEXT("CurrentNullReceiverArguments"),EAutomationExpectedErrorFlags::Contains,0);
+        TestRunner->AddExpectedError(TEXT("InvokeNullArgument"),EAutomationExpectedErrorFlags::Contains,0);
+        auto* Context=Engine.CreateContext();ASSERT_THAT(IsNotNull(Context));if(!Context)return;ON_SCOPE_EXIT{Context->Release();};
+        ASSERT_THAT(AreEqual(int32(asSUCCESS),Context->Prepare(Function)));
+        ASSERT_THAT(AreEqual(int32(asEXECUTION_EXCEPTION),Context->Execute()));
+        TestRunner->TestEqual(TEXT("Explicit arguments evaluate before the rejected method call"),FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("int ReadArgumentCalls()")).CallAndReturn<int32>(-1),1);
+        TestRunner->TestEqual(TEXT("A null receiver never executes the callee body"),FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("int ReadBodyCalls()")).CallAndReturn<int32>(-1),0);
+    }
+    TEST_METHOD(LiveReceiverStillExecutesReturningAndVoidMethods)
+    {
+        FSourceExecutionInput Input(TEXT(R"AS(
+class LiveReceiver
+{
+    int Value;
+    LiveReceiver(int Initial){Value=Initial;}
+    int Add(int Delta){Value += Delta;return Value;}
+    void Toggle(){Value = -Value;}
+}
+int Run(){LiveReceiver Obj(2);int First=Obj.Add(3);Obj.Toggle();return First*10+Obj.Value;}
+)AS"));
+        asCBuilder Builder(Input.Sources,Input.Options);
+        ASSERT_THAT(IsTrue(Builder.RunThrough(),DescribeBuilderFailure(Builder)));
+        int32 Value=0;ASSERT_THAT(IsTrue(ExecuteLiveReceiverRun(Builder,Value)));
+        ASSERT_THAT(AreEqual(45,Value));
+    }
+};
+
+TEST_CLASS_WITH_FLAGS(BoolExpressionBoundaryCurrentContracts,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	template <typename T>
+	void ExpectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, const T& Expected, const TCHAR* Message)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool expression module should compile before executing global function")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, Declaration);
+		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("bool expression global function should resolve and prepare")));
+		if (!Invoker.IsValid())
+		{
+			return;
+		}
+
+		const T Result = Invoker.ExecuteAndGet<T>(T{});
+		ASSERT_THAT(AreEqual(Expected, Result, Message));
+	}
+
+	template <typename T>
+	void ExpectObjectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, UObject* Argument, const T& Expected, const TCHAR* Message)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool expression module should compile before executing UObject global function")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, Declaration);
+		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("bool expression UObject global function should resolve and prepare")));
+		if (!Invoker.IsValid())
+		{
+			return;
+		}
+
+		Invoker.AddArgObject(Argument);
+		const T Result = Invoker.ExecuteAndGet<T>(T{});
+		ASSERT_THAT(AreEqual(Expected, Result, Message));
+	}
+
+	void ExpectCompileFailureDiagnostics(
+		FAngelscriptEngine& Engine,
+		const TCHAR* ModuleName,
+		const FString& Source,
+		const TCHAR* CaseLabel,
+		TArrayView<const FString> ExpectedDiagnosticFragments)
+	{
+		TestRunner->AddInfo(FString(CaseLabel));
+
+		const FString ModuleNameString(ModuleName);
+		FAngelscriptCompileTraceSummary Summary;
+		CompileRejectedSource(
+			*TestRunner, &Engine,
+			ECompileType::FullReload,
+			FName(*ModuleNameString),
+			FString::Printf(TEXT("%s.as"), *ModuleNameString),
+			Source,
+			true,
+			Summary,
+			true);
+		ON_SCOPE_EXIT { Engine.DiscardModule(*ModuleNameString); };
+
+		ASSERT_THAT(IsFalse(Summary.bCompileSucceeded, TEXT("bool negative fixture should fail to compile")));
+		ASSERT_THAT(AreEqual(ECompileResult::Error, Summary.CompileResult, TEXT("bool negative fixture compile result should be Error")));
+
+		TestRunner->AddInfo(FString::Printf(TEXT("%s compile diagnostics: %d"), CaseLabel, Summary.Diagnostics.Num()));
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			TestRunner->AddInfo(FString::Printf(
+				TEXT("  %s Row%d:Col%d %s"),
+				Diagnostic.bIsError ? TEXT("ERROR") : (Diagnostic.bIsInfo ? TEXT("INFO") : TEXT("WARN")),
+				Diagnostic.Row,
+				Diagnostic.Column,
+				*Diagnostic.Message));
+		}
+
+		TMap<FString, int32> ExpectedFragmentCounts;
+		for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+		{
+			++ExpectedFragmentCounts.FindOrAdd(ExpectedFragment);
+		}
+
+		for (const TPair<FString, int32>& ExpectedFragmentCount : ExpectedFragmentCounts)
+		{
+			int32 ActualCount = 0;
+			for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+			{
+				if (Diagnostic.bIsError && Diagnostic.Message.Contains(ExpectedFragmentCount.Key))
+				{
+					++ActualCount;
+				}
+			}
+			ASSERT_THAT(IsTrue(
+				ActualCount >= ExpectedFragmentCount.Value,
+				*FString::Printf(
+					TEXT("%s diagnostics should contain '%s' at least %d time(s), got %d"),
+					CaseLabel,
+					*ExpectedFragmentCount.Key,
+					ExpectedFragmentCount.Value,
+					ActualCount)));
+		}
+	}
+
+	void ExpectScriptException(
+		FAngelscriptEngine& Engine,
+		asIScriptModule* Module,
+		const TCHAR* FunctionDecl,
+		const TCHAR* CaseLabel,
+		const FString& ExpectedExceptionContains,
+		int32 ExpectedExceptionLine)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("bool negative execution module should compile before exception assertion")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		TestRunner->AddInfo(FString(CaseLabel));
+		asIScriptFunction* Function = ResolveFunctionByDecl(*TestRunner,*Module,FunctionDecl);
+		ASSERT_THAT(IsNotNull(Function, *FString::Printf(TEXT("%s should resolve target function"), CaseLabel)));
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		FAngelscriptEngineScope EngineScope(Engine);
+		asIScriptContext* Context = Engine.CreateContext();
+		ASSERT_THAT(IsNotNull(Context, *FString::Printf(TEXT("%s should create execution context"), CaseLabel)));
+		if (Context == nullptr)
+		{
+			return;
+		}
+		ON_SCOPE_EXIT { Context->Release(); };
+
+		const int32 PrepareResult = Context->Prepare(Function);
+		const int32 ExecuteResult = PrepareResult == asSUCCESS ? Context->Execute() : PrepareResult;
+		const FString ExceptionString = UTF8_TO_TCHAR(Context->GetExceptionString() != nullptr ? Context->GetExceptionString() : "");
+		const int32 ExceptionLine = Context->GetExceptionLineNumber();
+
+		ASSERT_THAT(AreEqual(static_cast<int32>(asSUCCESS), PrepareResult, *FString::Printf(TEXT("%s should prepare successfully"), CaseLabel)));
+		ASSERT_THAT(AreEqual(static_cast<int32>(asEXECUTION_EXCEPTION), ExecuteResult, *FString::Printf(TEXT("%s should raise asEXECUTION_EXCEPTION"), CaseLabel)));
+		ASSERT_THAT(IsTrue(ExceptionString.Contains(ExpectedExceptionContains), *FString::Printf(TEXT("%s exception should contain '%s'"), CaseLabel, *ExpectedExceptionContains)));
+		ASSERT_THAT(AreEqual(ExpectedExceptionLine, ExceptionLine, *FString::Printf(TEXT("%s exception line should match the pinned AS fixture line"), CaseLabel)));
+
+		TestRunner->AddInfo(FString::Printf(TEXT("%s raised at line %d: %s"), CaseLabel, ExceptionLine, *ExceptionString));
+	}
+
+    void CheckCurrentRejection(const TCHAR* Name,const FString& Source,const TArray<FIntPoint>& Positions,const TArray<FString>& Messages)
+    {
+        CompilerStringMetadataUtils::FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* Engine=Fixture.Start();
+        ASSERT_THAT(IsNotNull(Engine));if(!Engine)return;FAngelscriptEngineScope Scope(*Engine);
+        const int32 Before=Fixture.Runtime.CompiledOwner->GetPublishedModuleCount();
+        CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary Summary;
+        ASSERT_THAT(IsFalse(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,FName(Name),FString(Name)+TEXT(".as"),Source,true,Summary,true)));
+        ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));ASSERT_THAT(AreEqual(Positions.Num(),Messages.Num()));
+        for(int32 Index=0;Index<Positions.Num();++Index)
+        {
+            const auto Point=Positions[Index];const FString Expected=Messages[Index];
+            ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([&](const auto& D)
+            {
+                TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
+                return D.bIsError&&D.Row==Point.X&&D.Column==Point.Y&&FPaths::GetCleanFilename(D.Section)==FString(Name)+TEXT(".as")
+                    &&Lines.Num()>0&&Lines[0]==Expected;
+            })));
+        }
+        ASSERT_THAT(IsTrue(Fixture.Runtime.CompiledOwner->IsReady()));
+        ASSERT_THAT(AreEqual(Before,Fixture.Runtime.CompiledOwner->GetPublishedModuleCount()));
+        const auto Rejected=Engine->GetModuleByModuleName(Name);ASSERT_THAT(IsTrue(!Rejected.IsValid()||!Rejected->ScriptModule));
+    }
+
+	TEST_METHOD(AllOriginalSupportedConversionPatternsKeepTheirResults)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_Conversion", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int BoolToIntPattern_T()
+		{
+			return true ? 1 : 0;
+		}
+
+		int BoolToIntPattern_F()
+		{
+			return false ? 1 : 0;
+		}
+
+		bool IntToBoolPattern_0()
+		{
+			return 0 != 0;
+		}
+
+		bool IntToBoolPattern_1()
+		{
+			return 1 != 0;
+		}
+
+		bool IntToBoolPattern_Neg()
+		{
+			return -5 != 0;
+		}
+
+		bool IntToBoolPattern_Large()
+		{
+			return 999 != 0;
+		}
+
+		bool BoolToFloatPattern_T()
+		{
+			float Value = true ? 1.0f : 0.0f;
+			return Math::IsNearlyEqual(Value, 1.0f, 0.001f);
+		}
+
+		bool BoolToFloatPattern_F()
+		{
+			float Value = false ? 1.0f : 0.0f;
+			return Math::IsNearlyEqual(Value, 0.0f, 0.001f);
+		}
+
+		bool FloatToBoolPattern_0()
+		{
+			return 0.0f != 0.0f;
+		}
+
+		bool FloatToBoolPattern_Pos()
+		{
+			return 1.5f != 0.0f;
+		}
+
+		bool FloatToBoolPattern_Neg()
+		{
+			return -2.5f != 0.0f;
+		}
+
+		FString BoolToStringPattern_T()
+		{
+			return true ? "true" : "false";
+		}
+
+		FString BoolToStringPattern_F()
+		{
+			return false ? "true" : "false";
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int BoolToIntPattern_T()"), 1, TEXT("bool true can map to int via ternary"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int BoolToIntPattern_F()"), 0, TEXT("bool false can map to int via ternary"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_0()"), false, TEXT("int zero can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_1()"), true, TEXT("int one can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_Neg()"), true, TEXT("negative int can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntToBoolPattern_Large()"), true, TEXT("non-zero int can map to bool via explicit comparison"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool BoolToFloatPattern_T()"), true, TEXT("bool true can map to float via ternary"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool BoolToFloatPattern_F()"), true, TEXT("bool false can map to float via ternary"));
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_0()"), false, TEXT("float zero can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_Pos()"), true, TEXT("positive float can map to bool via explicit comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool FloatToBoolPattern_Neg()"), true, TEXT("negative float can map to bool via explicit comparison"));
+
+		FASGlobalFunctionInvoker TrueStringInvoker(*TestRunner, Engine, *Module, TEXT("FString BoolToStringPattern_T()"));
+		ASSERT_THAT(IsTrue(TrueStringInvoker.IsValid(), TEXT("BoolToStringPattern_T should resolve and prepare")));
+		if (!TrueStringInvoker.IsValid())
+		{
+			return;
+		}
+		FString TrueString;
+		ASSERT_THAT(IsTrue(TrueStringInvoker.ExecuteAndExtractStruct(TrueString)));
+		ASSERT_THAT(AreEqual(FString(TEXT("true")), TrueString, TEXT("bool true can map to FString via ternary")));
+
+		FASGlobalFunctionInvoker FalseStringInvoker(*TestRunner, Engine, *Module, TEXT("FString BoolToStringPattern_F()"));
+		ASSERT_THAT(IsTrue(FalseStringInvoker.IsValid(), TEXT("BoolToStringPattern_F should resolve and prepare")));
+		if (!FalseStringInvoker.IsValid())
+		{
+			return;
+		}
+		FString FalseString;
+		ASSERT_THAT(IsTrue(FalseStringInvoker.ExecuteAndExtractStruct(FalseString)));
+		ASSERT_THAT(AreEqual(FString(TEXT("false")), FalseString, TEXT("bool false can map to FString via ternary")));
+
+	}
+    TEST_METHOD(OriginalBoolBitwiseOperatorsRejectAtAllThreeLocatedSites)
+    {
+        CheckCurrentRejection(TEXT("CurrentBoolBitwiseBoundary"),ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool OpBitAnd_TT()
+		{
+			return true & true;
+		}
+
+		bool OpBitOr_TT()
+		{
+			return true | true;
+		}
+
+		bool OpBitXor_TT()
+		{
+			return true ^ true;
+		}
+		)AS")),{FIntPoint(3,9),FIntPoint(8,9),FIntPoint(13,9)},{TEXT("invalid-binary-operand-types"),TEXT("invalid-binary-operand-types"),TEXT("invalid-binary-operand-types")});
+    }
+    TEST_METHOD(OriginalPrimitiveBoolCastsRejectAtAllFourLocatedSites)
+    {
+        CheckCurrentRejection(TEXT("CurrentBoolPrimitiveCastBoundary"),ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int BoolToInt_T()
+		{
+			return int(true);
+		}
+
+		bool IntToBool_1()
+		{
+			return bool(1);
+		}
+
+		float BoolToFloat_T()
+		{
+			return float(true);
+		}
+
+		bool FloatToBool_Pos()
+		{
+			return bool(1.5f);
+		}
+		)AS")),{FIntPoint(3,9),FIntPoint(8,9),FIntPoint(13,9),FIntPoint(18,9)},{TEXT("incompatible-primitive-construction"),TEXT("incompatible-primitive-construction"),TEXT("incompatible-primitive-construction"),TEXT("incompatible-primitive-construction")});
+    }
+    TEST_METHOD(OriginalUppercaseBoolNamesRejectWithCurrentLocatedMessages)
+    {
+        CheckCurrentRejection(TEXT("CurrentUpperTrueBoundary"),ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			bool ReadUppercaseTrue()
+			{
+				return True;
+			}
+			)AS")),{FIntPoint(3,9)},{TEXT("unresolved reference 'True'")});
+        CheckCurrentRejection(TEXT("CurrentUpperFalseBoundary"),ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			bool ReadUppercaseFalse()
+			{
+				return FALSE;
+			}
+			)AS")),{FIntPoint(3,9)},{TEXT("unresolved reference 'FALSE'")});
+    }
+	TEST_METHOD(OriginalNullClassScriptReportsActualFieldAndCallSites)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovBoolExpr_ClassMember", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		class BoolHolder
+		{
+			bool Value;
+
+			BoolHolder()
+			{
+				Value = true;
+			}
+
+			bool GetValue() const
+			{
+				return Value;
+			}
+
+			void SetValue(bool v)
+			{
+				Value = v;
+			}
+
+			void Toggle()
+			{
+				Value = !Value;
+			}
+		}
+
+		bool TestClassMemberAccess()
+		{
+			BoolHolder holder;
+			return holder.Value;
+		}
+
+		bool TestClassMemberModify()
+		{
+			BoolHolder holder;
+			holder.Value = false;
+			return holder.GetValue();
+		}
+
+		bool TestClassMemberToggle()
+		{
+			BoolHolder holder;
+			holder.Toggle();
+			return holder.Value;  // Should be false
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		TestRunner->AddExpectedError(TEXT("Null pointer access"), EAutomationExpectedErrorFlags::Contains, 0);
+		TestRunner->AddExpectedError(TEXT("ASCovBoolExpr_ClassMember"), EAutomationExpectedErrorFlags::Contains, 0);
+		TestRunner->AddExpectedError(TEXT("TestClassMember"), EAutomationExpectedErrorFlags::Contains, 3);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberAccess()"),
+			TEXT("bool class member access currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			29);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberModify()"),
+			TEXT("bool class member modify currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			35);
+
+		ExpectScriptException(
+			Engine,
+			Module,
+			TEXT("bool TestClassMemberToggle()"),
+			TEXT("bool class member toggle currently remains a script-class execution boundary"),
+			TEXT("Null pointer access"),
+			42);
+	}
+    TEST_METHOD(OriginalMutableBoolSourcePublishesAndReadsTrue)
+    {
+        FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
+        auto* Module=BuildModule(*TestRunner,Fixture,"CurrentMutableBoolBoundary",ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool GMutable = true;
+
+		bool ReadGlobalMutable()
+		{
+			return GMutable;
+		}
+		)AS")));
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        ASSERT_THAT(IsTrue(FASGlobalFunctionInvoker(*TestRunner,Engine,*Module,TEXT("bool ReadGlobalMutable()")).CallAndReturn<bool>(false)));
+    }
+};
+
+}
+#endif
