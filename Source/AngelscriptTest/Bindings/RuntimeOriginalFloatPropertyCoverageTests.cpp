@@ -15389,3 +15389,714 @@ int ReadCounter(){return CurrentExceptionCounter;}
 
 }
 #endif
+
+#include "CQTest.h"
+#include "RuntimeScriptClassCoverageUtils.h"
+#include "RuntimeBoundValueTestInvokers.h"
+#include "Components/ActorTestSpawner.h"
+#include "GameFramework/Actor.h"
+#include "Math/NumericLimits.h"
+#include "RuntimeCompilerStringMetadataUtils.h"
+#include <cmath>
+#include <type_traits>
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+namespace OriginalSpecialControlFlowCoveragePrivate
+{
+using namespace ScriptClassCoverageUtils;
+using namespace ScriptClassCoverageUtils::AngelscriptFunctionalTestUtils;
+static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
+{
+    switch(Id)
+    {
+    case asTYPEID_INT8:return TEXT("int8");case asTYPEID_INT16:return TEXT("int16");
+    case asTYPEID_INT64:return TEXT("int64");case asTYPEID_UINT8:return TEXT("uint8");
+    case asTYPEID_UINT16:return TEXT("uint16");case asTYPEID_UINT64:return TEXT("uint64");
+    default:return AngelscriptBoundValueTest::FormatType(Engine,Id);
+    }
+}
+	inline asIScriptFunction* FindOriginalIntegerGlobal(asIScriptModule& Module, const TCHAR* Declaration)
+	{
+		const FString Signature(Declaration);
+		int32 Open = INDEX_NONE;
+		FString ReturnType, Name;
+		if (!Signature.FindChar(TEXT('('), Open) || !Signature.EndsWith(TEXT(")"))) return nullptr;
+		const FString Prefix = Signature.Left(Open).TrimStartAndEnd();
+		int32 Separator = INDEX_NONE;
+		if (!Prefix.FindLastChar(TEXT(' '), Separator)) return nullptr;
+		ReturnType = Prefix.Left(Separator).TrimStartAndEnd();
+		ReturnType.ReplaceInline(TEXT(" "), TEXT(""));
+		Name = Prefix.Mid(Separator + 1);
+
+		TArray<FString> Params;
+		const FString Parameters = Signature.Mid(Open + 1, Signature.Len() - Open - 2);
+		int32 Depth = 0, Begin = 0;
+		for (int32 Index = 0; Index < Parameters.Len(); ++Index)
+		{
+			if (Parameters[Index] == TEXT('<')) ++Depth;
+			else if (Parameters[Index] == TEXT('>')) { if (--Depth < 0) return nullptr; }
+			else if (Parameters[Index] == TEXT(',') && Depth == 0)
+			{
+				const FString Parameter = Parameters.Mid(Begin, Index - Begin).TrimStartAndEnd();
+				if (Parameter.IsEmpty()) return nullptr;
+				Params.Add(Parameter); Begin = Index + 1;
+			}
+		}
+		if (Depth != 0) return nullptr;
+		const FString Last = Parameters.Mid(Begin).TrimStartAndEnd();
+		if (!Last.IsEmpty()) Params.Add(Last);
+		else if (!Params.IsEmpty()) return nullptr;
+		asIScriptEngine& Engine = *Module.GetEngine();
+		const TCHAR* FloatType = Engine.GetEngineProperty(asEP_FLOAT_IS_FLOAT64) ? TEXT("float64") : TEXT("float32");
+		for (FString& Param : Params)
+		{
+			Param.ReplaceInline(TEXT(" "), TEXT(""));
+			if (Param == TEXT("float")) Param = FloatType;
+			if (Param == TEXT("double")) Param = TEXT("float64");
+			if (Param == TEXT("int32")) Param = TEXT("int");
+		}
+		if (ReturnType == TEXT("float")) ReturnType = FloatType;
+		if (ReturnType == TEXT("double")) ReturnType = TEXT("float64");
+		if (ReturnType == TEXT("int32")) ReturnType = TEXT("int");
+		asIScriptFunction* Match = nullptr;
+		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
+		{
+			auto* Function = Module.GetFunctionByIndex(Index);
+			if (!Function || Function->GetObjectType() || *Function->GetNamespace() ||
+				Name != UTF8_TO_TCHAR(Function->GetName()) || Function->GetParamCount() != asUINT(Params.Num()) ||
+				ReturnType != FormatIntegerType(Engine, Function->GetReturnTypeId())) continue;
+
+			bool bMatches = true;
+			for (int32 ParamIndex = 0; ParamIndex < Params.Num(); ++ParamIndex)
+			{
+				int32 TypeId = 0;
+				asDWORD Flags = 0;
+				if (Function->GetParam(ParamIndex, &TypeId, &Flags) < 0) { bMatches = false; break; }
+				FString Param = FormatIntegerType(Engine, TypeId);
+				// The callable metadata preserves which references were authored as values.
+				const asDWORD Reference = AngelscriptBoundValueTest::BorrowsAuthoredValue(*Function, ParamIndex) ? 0 : Flags & asTM_INOUTREF;
+				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
+				switch (Reference)
+				{
+				case asTM_INREF: Param += TEXT("&in"); break;
+				case asTM_OUTREF: Param += TEXT("&out"); break;
+				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				default: break;
+				}
+				if (Param != Params[ParamIndex]) { bMatches = false; break; }
+			}
+			if (!bMatches) continue;
+			if (Match) return nullptr;
+			Match = Function;
+		}
+		return Match;
+	}
+
+static asIScriptFunction* ResolveFunctionByDecl(FAutomationTestBase& Test,asIScriptModule& Module,FStringView Declaration)
+{
+    const FString Signature(Declaration);
+    auto* Function=FindOriginalIntegerGlobal(Module,*Signature);
+    Test.TestNotNull(TEXT("Exact original function signature resolves through current callable metadata"),Function);
+    return Function;
+}
+static asIScriptModule* BuildModule(FAutomationTestBase& Test,FCurrentScriptClassRuntime& Fixture,const char* ModuleName,const FString& Source)
+{
+    const FString Name=UTF8_TO_TCHAR(ModuleName);
+    const FString Path=Fixture.Runtime.Root/FString::Printf(TEXT("Compile-%d"),Fixture.Runtime.CompileIndex)/(Name+TEXT(".as"));
+    if(!Test.TestTrue(TEXT("Full original global function script stays inside Runtime root"),FPaths::IsUnderDirectory(Path,Fixture.Runtime.Root))
+        ||!Test.TestTrue(TEXT("Full original global function script reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return nullptr;
+    auto* Engine=FAngelscriptEngine::TryGetByScriptEngine(Fixture.Runtime.CompiledOwner->GetScriptEngine());
+    TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);
+    auto* SDK=Engine->GetScriptEngine();const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
+    ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
+    const bool Applied=Fixture.Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural)==EAngelscriptSourceReloadResult::Applied;
+    if(!Applied)Test.AddInfo(Fixture.Runtime.CompiledOwner->GetDiagnostic());
+    if(!Test.TestTrue(TEXT("Complete original global function module actually publishes"),Applied))return nullptr;
+    auto* Module=SDK->GetModule(ModuleName);Test.TestNotNull(TEXT("Original module has a real owning SDK shell"),Module);return Module;
+}
+template<typename T>struct TIntegerProperty;
+template<>struct TIntegerProperty<int8>{using Type=FInt8Property;};
+template<>struct TIntegerProperty<int16>{using Type=FInt16Property;};
+template<>struct TIntegerProperty<int32>{using Type=FIntProperty;};
+template<>struct TIntegerProperty<int64>{using Type=FInt64Property;};
+template<>struct TIntegerProperty<uint8>{using Type=FByteProperty;};
+template<>struct TIntegerProperty<uint16>{using Type=FUInt16Property;};
+template<>struct TIntegerProperty<uint32>{using Type=FUInt32Property;};
+template<>struct TIntegerProperty<uint64>{using Type=FUInt64Property;};
+struct FAngelscriptTestExecutor
+{
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptFunction& InFunction)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(&InFunction)
+	{
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					UTF8_TO_TCHAR(Function->GetDeclaration()), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	/** Overload that takes a script module + AS declaration for the common case. */
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptModule& Module,
+		FStringView Declaration)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(ResolveFunctionByDecl(InTest, Module, Declaration))
+	{
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					*FString(Declaration), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	~FAngelscriptTestExecutor()
+	{
+		if (Context != nullptr)
+		{
+			Context->Release();
+			Context = nullptr;
+		}
+		EngineScope.Reset();
+	}
+
+	FAngelscriptTestExecutor(const FAngelscriptTestExecutor&) = delete;
+	FAngelscriptTestExecutor& operator=(const FAngelscriptTestExecutor&) = delete;
+
+	bool IsValid() const { return bValid; }
+	asIScriptContext* GetContext() const { return Context; }
+
+	// Typed argument setters -- each advances the cursor by one AS slot.
+	FAngelscriptTestExecutor& AddArg(bool    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value ? 1 : 0); }); }
+	FAngelscriptTestExecutor& AddArg(uint8   Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int8    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, static_cast<uint8>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint16  Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int16   Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, static_cast<uint16>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint32  Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int32   Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, static_cast<uint32>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint64  Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int64   Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, static_cast<uint64>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(float   Value)    { return SetArg([&]{ return Context->SetArgFloat (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(double  Value)    { return SetArg([&]{ return Context->SetArgDouble(NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArgObject(void* Obj)  { return SetArg([&]{ return Context->SetArgObject(NextArgIndex, Obj); }); }
+	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
+
+	/**
+	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * supplied live storage. The caller owns the lifetime and can read out
+	 * any modifications after `Execute()` returns.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgRef(T& InOutRef)
+	{
+		return AddArgAddress(const_cast<std::remove_const_t<T>*>(&InOutRef));
+	}
+
+	/**
+	 * Bind a value-style struct argument (AS USTRUCT passed by value) by
+	 * copying through SetArgObject. The AS engine does NOT destroy the
+	 * argument -- our live C++ temporary is torn down by the normal scope.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgStruct(T& LiveValue)
+	{
+		return AddArgObject(static_cast<void*>(&LiveValue));
+	}
+
+	/** Execute the function. Returns true if it ran to completion. */
+	bool Execute()
+	{
+		if (!bValid)
+		{
+			return false;
+		}
+
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global '%s' should receive the declared number of arguments"),
+					UTF8_TO_TCHAR(Function->GetDeclaration())),
+				NextArgIndex,
+				static_cast<uint32>(Function->GetParamCount())))
+		{
+			return false;
+		}
+
+		const int ExecuteResult = Context->Execute();
+		if (ExecuteResult != asEXECUTION_FINISHED)
+		{
+			const char* ExceptionText = Context->GetExceptionString();
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' failed to execute (code %d%s%s)"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				ExecuteResult,
+				ExceptionText != nullptr ? TEXT(": ") : TEXT(""),
+				ExceptionText != nullptr ? UTF8_TO_TCHAR(ExceptionText) : TEXT("")));
+			return false;
+		}
+
+		bHasRun = true;
+		return true;
+	}
+
+	/** Execute the function and return the integer-family / pointer return value. */
+	template <typename ReturnType>
+	ReturnType ExecuteAndGet(const ReturnType& Fallback = ReturnType{})
+	{
+		if (!Execute())
+		{
+			return Fallback;
+		}
+		return ReadReturn<ReturnType>(Fallback);
+	}
+
+	/**
+	 * Execute the function and read a USTRUCT return value out of the
+	 * return register. Caller owns the copy. Returns true if the call ran
+	 * and the address was readable.
+	 */
+	template <typename StructType>
+	bool ExecuteAndExtractStruct(StructType& OutValue)
+	{
+		if (!Execute())
+		{
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+	/** Return whether `Execute()` has been invoked. */
+	bool HasRun() const { return bHasRun; }
+
+	// ---- Permanent inline aliases (legacy method names from Phase 2) ----
+	// New code MUST use Execute / ExecuteAndGet / ExecuteAndExtractStruct.
+	bool Call() { return Execute(); }
+
+	template <typename ReturnType>
+	ReturnType CallAndReturn(const ReturnType& Fallback = ReturnType{})
+	{
+		return ExecuteAndGet<ReturnType>(Fallback);
+	}
+
+	template <typename StructType>
+	bool ReadReturnStruct(StructType& OutValue)
+	{
+		// Legacy semantics: caller had already invoked Call(), so we should
+		// NOT execute again -- just read the existing return value off the
+		// already-completed context. This preserves the original two-step
+		// pattern (Call() + ReadReturnStruct(...)).
+		if (!bHasRun)
+		{
+			Test.AddError(TEXT("ReadReturnStruct called before Call() completed"));
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+private:
+	template <typename SetArgFn>
+	FAngelscriptTestExecutor& SetArg(SetArgFn&& Fn)
+	{
+		if (!bValid)
+		{
+			return *this;
+		}
+
+		if (NextArgIndex >= Function->GetParamCount())
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' has %u parameters; AddArg cursor out of range at %u"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				static_cast<uint32>(Function->GetParamCount()),
+				NextArgIndex));
+			bValid = false;
+			return *this;
+		}
+
+		const int Code = Fn();
+		if (Code != asSUCCESS)
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' SetArg index %u failed with code %d"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()), NextArgIndex, Code));
+			bValid = false;
+			return *this;
+		}
+		++NextArgIndex;
+		return *this;
+	}
+
+	// Return-value extractors. We specialise via if-constexpr so callers
+	// just say `ExecuteAndGet<int32>()`.
+	template <typename R>
+	R ReadReturn(const R& Fallback)
+	{
+		if constexpr (std::is_same_v<R, bool>)
+		{
+			return Context->GetReturnByte() != 0;
+		}
+		else if constexpr (std::is_same_v<R, uint8> || std::is_same_v<R, int8>)
+		{
+			return static_cast<R>(Context->GetReturnByte());
+		}
+		else if constexpr (std::is_same_v<R, uint16> || std::is_same_v<R, int16>)
+		{
+			return static_cast<R>(Context->GetReturnWord());
+		}
+		else if constexpr (std::is_same_v<R, uint32> || std::is_same_v<R, int32>)
+		{
+			return static_cast<R>(Context->GetReturnDWord());
+		}
+		else if constexpr (std::is_same_v<R, uint64> || std::is_same_v<R, int64>)
+		{
+			return static_cast<R>(Context->GetReturnQWord());
+		}
+		else if constexpr (std::is_same_v<R, float>)
+		{
+			return Context->GetReturnFloat();
+		}
+		else if constexpr (std::is_same_v<R, double>)
+		{
+			return Context->GetReturnDouble();
+		}
+		else if constexpr (std::is_pointer_v<R>)
+		{
+			// Object-pointer return (e.g. UObject*, script-class handle).
+			return static_cast<R>(Context->GetReturnObject());
+		}
+		else
+		{
+			static_assert(sizeof(R) == 0, "Unsupported return type for FAngelscriptTestExecutor::ExecuteAndGet -- "
+				"use ExecuteAndExtractStruct<T>() for USTRUCTs or call through a dedicated helper.");
+			return Fallback;
+		}
+	}
+
+	template <typename StructType>
+	bool ReadReturnStructInternal(StructType& OutValue)
+	{
+		const void* Address = Context->GetAddressOfReturnValue();
+		if (!Test.TestNotNull(TEXT("AS global return should provide a value address"), Address))
+		{
+			return false;
+		}
+		OutValue = *static_cast<const StructType*>(Address);
+		return true;
+	}
+
+private:
+	FAutomationTestBase& Test;
+	FAngelscriptEngine& Engine;
+	asIScriptFunction* Function = nullptr;
+	asIScriptContext* Context = nullptr;
+	TUniquePtr<FAngelscriptEngineScope> EngineScope;
+	asUINT NextArgIndex = 0;
+	bool bValid = false;
+	bool bHasRun = false;
+};
+
+/** Legacy alias for FAngelscriptTestExecutor. */
+using FASGlobalFunctionInvoker = FAngelscriptTestExecutor;
+template<>struct TIntegerProperty<float>{using Type=FFloatProperty;};
+template<>struct TIntegerProperty<double>{using Type=FDoubleProperty;};
+struct FFunctionInvoker : AngelscriptBoundValueTest::FBoundValueUFunctionInvoker
+{
+    FAutomationTestBase& Test;UFunction* ActualFunction;bool ArgumentsValid=true;
+    FFunctionInvoker(FAutomationTestBase& InTest,UObject* Object,const TCHAR* Name)
+        :FBoundValueUFunctionInvoker(InTest,Object,Name,Object->FindFunction(FName(Name))),Test(InTest),ActualFunction(Object->FindFunction(FName(Name))){}
+    bool IsValid()const{return ArgumentsValid&&FBoundValueUFunctionInvoker::IsValid();}
+    template<typename T>FFunctionInvoker& AddParam(const T& Value)
+    {
+        if(!IsValid())return *this;
+        FProperty* Property=nullptr;void* Storage=nullptr;
+        if(!AddParamSlot(Property,Storage)){ArgumentsValid=false;return *this;}
+        using P=typename TIntegerProperty<T>::Type;
+        auto* Typed=CastField<P>(Property);ArgumentsValid=Test.TestNotNull(TEXT("Original integer parameter matches exact native width/signedness"),Typed);
+        if(ArgumentsValid)Typed->SetPropertyValue(Storage,Value);return *this;
+    }
+    bool Call(){return IsValid()&&FBoundValueUFunctionInvoker::Call();}
+    template<typename T>T CallAndReturn(T Fallback=T())
+    {
+        if(!IsValid())return Fallback;using P=typename TIntegerProperty<T>::Type;
+        auto* Return=CastField<P>(ActualFunction->GetReturnProperty());
+        if(!Test.TestNotNull(TEXT("Original integer return matches exact native width/signedness"),Return)||!Call())return Fallback;
+        return Return->GetPropertyValue_InContainer(GetParamsMemory());
+    }
+};
+
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary;
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceDiagnosticSummary;
+static bool CompileObservedSource(FAutomationTestBase& Test,FAngelscriptEngine* Engine,ECompileType Type,FName ModuleName,
+    const FString& Filename,const FString& Source,bool UsePreprocessor,FAngelscriptCompileTraceSummary& Summary,bool SuppressErrors)
+{
+    if(!Engine)return false;
+    CompilerStringMetadataUtils::FCurrentCompilerStringRuntime Candidate(Test);auto* Owner=Candidate.Start();
+    if(!Owner)return false;FAngelscriptEngineScope Scope(*Owner);
+    return CompilerStringMetadataUtils::CompileModuleWithSummary(&Candidate,Type,ModuleName,Filename,Source,UsePreprocessor,Summary,SuppressErrors);
+}
+namespace SyntaxTestHelpers
+{
+	inline FString MakeSyntaxFilename(const TCHAR* SectionName)
+	{
+		return FString::Printf(TEXT("%s.as"), SectionName);
+	}
+	inline void ReportCompileDiagnostics(
+		FAutomationTestBase& Test,
+		const TCHAR* Description,
+		const TCHAR* Source,
+		const FAngelscriptCompileTraceSummary& Summary)
+	{
+		Test.AddInfo(FString::Printf(TEXT("[Syntax] %s"), Description));
+		Test.AddInfo(FString::Printf(TEXT("  Source: %s"), Source));
+		Test.AddInfo(FString::Printf(TEXT("  CompileResult: %s (Diagnostics: %d)"),
+			Summary.bCompileSucceeded ? TEXT("Success") : TEXT("Failed"),
+			Summary.Diagnostics.Num()));
+
+		for (int32 I = 0; I < Summary.Diagnostics.Num(); ++I)
+		{
+			const FAngelscriptCompileTraceDiagnosticSummary& D = Summary.Diagnostics[I];
+			const TCHAR* Severity = D.bIsError ? TEXT("ERROR") : (D.bIsInfo ? TEXT("INFO") : TEXT("WARN"));
+			Test.AddInfo(FString::Printf(TEXT("  [%d] %s @Row%d:Col%d - %s"),
+				I + 1,
+				Severity,
+				D.Row, D.Column,
+				*D.Message));
+		}
+	}
+	inline bool AssertFailsWithError(
+		FAutomationTestBase& Test,
+		FAngelscriptEngine& Engine,
+		const TCHAR* SectionName,
+		const TCHAR* Source,
+		const TCHAR* ExpectedErrorFragment,
+		const TCHAR* Description)
+	{
+		FAngelscriptCompileTraceSummary Summary;
+		const FString Filename = MakeSyntaxFilename(SectionName);
+		CompileObservedSource(
+			Test, &Engine,
+			ECompileType::FullReload,
+			FName(SectionName),
+			Filename,
+			FString(Source),
+			true,
+			Summary,
+			true /* bSuppressCompileErrorLogs */);
+
+		ReportCompileDiagnostics(Test, Description, Source, Summary);
+
+		bool bResult = true;
+
+		bResult &= Test.TestFalse(
+			FString::Printf(TEXT("[Negative] %s — should NOT compile"), Description),
+			Summary.bCompileSucceeded);
+
+		bResult &= Test.TestEqual(
+			FString::Printf(TEXT("[Negative] %s — CompileResult should be Error"), Description),
+			Summary.CompileResult,
+			ECompileResult::Error);
+
+		// Search diagnostics for expected error fragment.
+		const FAngelscriptCompileTraceDiagnosticSummary* FoundDiag = nullptr;
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diag : Summary.Diagnostics)
+		{
+			if (Diag.bIsError && Diag.Message.Contains(ExpectedErrorFragment))
+			{
+				FoundDiag = &Diag;
+				break;
+			}
+		}
+
+		bResult &= Test.TestNotNull(
+			FString::Printf(TEXT("[Negative] %s — expected error containing: '%s'"), Description, ExpectedErrorFragment),
+			FoundDiag);
+
+		if (FoundDiag != nullptr)
+		{
+			bResult &= Test.TestTrue(
+				FString::Printf(TEXT("[Negative] %s — diagnostic row > 0"), Description),
+				FoundDiag->Row > 0);
+		}
+
+		return bResult;
+	}
+}
+TEST_CLASS_WITH_FLAGS(OriginalSpecialControlFlowCoverage,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	template <typename T>
+	void ExpectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, const T& Expected, const TCHAR* Message)
+	{
+		if (Module == nullptr)
+		{
+			TestRunner->AddError(FString::Printf(TEXT("%s: backing module failed to build"), Message));
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, Declaration);
+		ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("special control flow global function should resolve and prepare")));
+		if (!Invoker.IsValid())
+		{
+			return;
+		}
+
+		const T Result = Invoker.CallAndReturn<T>();
+		ASSERT_THAT(AreEqual(Expected, Result, Message));
+	}
+
+	TEST_METHOD(ShortCircuitSkipsRightHandSide)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovSpecialControlFlow_ShortCircuit", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			bool RecordTrue(int&inout Calls)
+			{
+				Calls += 1;
+				return true;
+			}
+
+			bool RecordFalse(int&inout Calls)
+			{
+				Calls += 1;
+				return false;
+			}
+
+			int AndSkipsRightSide()
+			{
+				int Calls = 0;
+				if (false && RecordTrue(Calls))
+				{
+					return -1;
+				}
+				return Calls;
+			}
+
+			int OrSkipsRightSide()
+			{
+				int Calls = 0;
+				if (true || RecordFalse(Calls))
+				{
+					return Calls;
+				}
+				return -1;
+			}
+
+			int RightSideEvaluatesWhenNeeded()
+			{
+				int Calls = 0;
+				if (true && RecordTrue(Calls))
+				{
+					return Calls;
+				}
+				return -1;
+			}
+			)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int AndSkipsRightSide()"), 0, TEXT("&& should not evaluate RHS when LHS is false"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OrSkipsRightSide()"), 0, TEXT("|| should not evaluate RHS when LHS is true"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int RightSideEvaluatesWhenNeeded()"), 1, TEXT("&& should evaluate RHS when LHS is true"));
+	}
+
+	TEST_METHOD(CommaExpressionUnsupportedOutsideForClauses)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		const FString CommaExpressionSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			int CommaExpression()
+			{
+				int A = 1;
+				int B = 2;
+				int C = 3;
+				int X = (A, B, C);
+				return X;
+			}
+			)AS"));
+		ASSERT_THAT(IsTrue(SyntaxTestHelpers::AssertFailsWithError(
+			*TestRunner,
+			Engine,
+			TEXT("ASCovSpecialControlFlow_CommaExpressionUnsupported"),
+			*CommaExpressionSource,
+			TEXT("Expected ')'"),
+			TEXT("comma expression outside a for clause is not supported by this fork"))));
+	}
+
+	TEST_METHOD(ForCommaClausesCompileAndExecute)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovSpecialControlFlow_ForCommaClauses", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			int ForCommaClauses()
+			{
+				int Sum = 0;
+				for (int i = 0, j = 10; i < 5; i++, j--)
+				{
+					Sum += i + j;
+				}
+				return Sum;
+			}
+			)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ForCommaClauses()"), 50, TEXT("for init/update comma clauses should execute"));
+	}
+};
+}
+#endif
