@@ -242,13 +242,15 @@ namespace asPostfixSema
 				if ((Property->isPrivate && !bOwner) || (Property->isProtected && !bDerived))
 					return ActOnInaccessibleProperty(Name, Property->isPrivate ? asEAccessSpecifier::Private : asEAccessSpecifier::Protected,
 						bDerived && !bOwner, MoveTemp(NameRange), MoveTemp(Range));
-				if (Property->accessSpecifier || !Property->Readable())
+				const bool bDefaultsContext = IsEditDefaultsContext();
+				if (Property->accessSpecifier || (!Property->Readable() && !(bDefaultsContext && Property->Editable())))
 					return ActOnRecoveryExpression(Range, TEXT("inaccessible-member"));
 				const asCQualType Type = QualTypeFromHost(Context, Property->type);
 				if (!Type.IsValid()) return ActOnRecoveryExpression(Range, TEXT("unresolved-external-property-type"));
 				auto* Result = Context.Create<asCMemberExpr>(Base, Property, External.Key, Name, NameRange, Range);
 				Result->SetExpressionQualType(Type, asEValueCategory::LValue);
-				if (Base->IsReadOnly() || !Property->Writeable()) Result->SetReadOnly(true);
+				const bool bCanWrite = bDefaultsContext ? Property->Editable() : Property->Writeable();
+				if (Base->IsReadOnly() || !bCanWrite) Result->SetReadOnly(true);
 				return Result;
 			}
 		}

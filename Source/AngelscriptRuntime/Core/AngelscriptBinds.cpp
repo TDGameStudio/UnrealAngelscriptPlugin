@@ -3195,9 +3195,9 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindExternMethod(FBindString Signat
 	return OnBindForTarget(FunctionId, UserData, &BindParams, TEXT("object method"), Signature);
 }
 
-FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize, bool bAllowPrimitiveOverlap)
+FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize, bool bAllowPrimitiveOverlap, const FAngelscriptType::FBindParams* BindParams)
 {
-	if (IsRecording()) return RecordProperty(Signature, Offset, nullptr, nullptr, false, NativeStorageByteSize, bAllowPrimitiveOverlap);
+	if (IsRecording()) return RecordProperty(Signature, Offset, BindParams, nullptr, false, NativeStorageByteSize, bAllowPrimitiveOverlap);
 	if (HostDefinitions)
 	{
 		if (!IsHostExplicitAuthoringEnabled()) return FAngelscriptBoundProperty(TargetEngine, 0, false);
@@ -3236,6 +3236,19 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 			RecordRegistrationFailure(TEXT("host object property"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundProperty(TargetEngine, asERROR, false);
 		}
+		if (BindParams)
+		{
+			asSNativePropertyFacts Facts;
+			Facts.Readable = BindParams->bCanRead;
+			Facts.Writeable = BindParams->bCanWrite;
+			Facts.Editable = BindParams->bCanEdit;
+			Facts.Protected = BindParams->bProtected;
+			if (HostDefinitions->SetNativePropertyFacts(*Type, *Property, Facts) != asEDefinitionResult::Succeeded)
+			{
+				RecordRegistrationFailure(TEXT("host object property access"), Signature, asINVALID_DECLARATION);
+				return FAngelscriptBoundProperty(TargetEngine, asERROR, false);
+			}
+		}
 		return FAngelscriptBoundProperty(TargetEngine, 0, false);
 	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
@@ -3259,6 +3272,7 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature, size_t Offset, const FAngelscriptType::FBindParams& BindParams)
 {
 	if (IsRecording()) return RecordProperty(Signature, Offset, &BindParams);
+	if (HostDefinitions) return BindProperty(Signature, Offset, 0, false, &BindParams);
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
 		return FAngelscriptBoundProperty(TargetEngine, asERROR, false);

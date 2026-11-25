@@ -920,7 +920,7 @@ private:
 	FAngelscriptBoundFunction BindMethod(FBindString Signature, asSFuncPtr Ptr, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
 	FAngelscriptBoundFunction BindExternMethod(FBindString Signature, asSFuncPtr Ptr, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
 	FAngelscriptBoundFunction BindExternMethod(FBindString Signature, asSFuncPtr Ptr, const FAngelscriptType::FBindParams& BindParams, ASAutoCaller::FunctionCaller Caller, void* UserData = nullptr);
-	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize = 0, bool bAllowPrimitiveOverlap = false);
+	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset, uint8 NativeStorageByteSize = 0, bool bAllowPrimitiveOverlap = false, const FAngelscriptType::FBindParams* BindParams = nullptr);
 	FAngelscriptBoundProperty BindProperty(FBindString Signature, size_t Offset, const FAngelscriptType::FBindParams& BindParams);
 
 	friend struct FAngelscriptEngine;
