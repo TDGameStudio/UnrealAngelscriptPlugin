@@ -10,6 +10,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "UObject/UObjectIterator.h"
+#include "UObject/UnrealType.h"
 #include "Binds/Bind_NativeSparseDelegate.h"
 
 using FActorHitEventHost = AngelscriptNativeSparseDelegateBinds::TEvent<FActorHitSignature,AActor>;
@@ -156,6 +157,22 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		// Reflected UFunctions are not yet imported into the immutable host graph.
 		if (Binds.IsHostTarget())
 		{
+			// Borrow the real embedded tick function. Its native struct provider owns
+			// construction/destruction and deliberately supplies no copy operations.
+			const auto* PrimaryTick = FindFProperty<FStructProperty>(AActor::StaticClass(), TEXT("PrimaryActorTick"));
+			const auto* Interval = FindFProperty<FFloatProperty>(FActorTickFunction::StaticStruct(), TEXT("TickInterval"));
+			check(PrimaryTick && PrimaryTick->Struct == FActorTickFunction::StaticStruct() && Interval);
+			const auto DefaultAccess = [](const FProperty& Property)
+			{
+				FAngelscriptType::FBindParams Access;
+				Access.bCanRead = Property.HasAnyPropertyFlags(CPF_BlueprintVisible);
+				Access.bCanWrite = Access.bCanRead && !Property.HasAnyPropertyFlags(CPF_BlueprintReadOnly);
+				Access.bCanEdit = Property.HasAnyPropertyFlags(CPF_Edit) && !Property.HasAnyPropertyFlags(CPF_EditConst);
+				return Access;
+			};
+			AActorType.Property("FActorTickFunction PrimaryActorTick", static_cast<size_t>(PrimaryTick->GetOffset_ForInternal()), DefaultAccess(*PrimaryTick));
+			auto TickType = Binds.ExistingClassForTarget("FActorTickFunction");
+			TickType.Property("float32 TickInterval", static_cast<size_t>(Interval->GetOffset_ForInternal()), DefaultAccess(*Interval));
 			AActorType.Method("void DestroyActor()", METHOD_TRIVIAL(AActor, K2_DestroyActor));
 			AActorType.Method("void SetOwner(AActor NewOwner)", METHOD_TRIVIAL(AActor, SetOwner));
 			AActorType.Method("AActor GetOwner() const", METHODPR_TRIVIAL(AActor*, AActor, GetOwner, () const));
