@@ -172,8 +172,31 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
-		// Logging and context-local exceptions share the frozen Host. World,
-		// screen and debugger services retain their separate integration boundary.
+		Binds.BindGlobalFunctionForTarget(
+			"void PrintFromObject(const UObject WorldContextObject, const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
+			&FAngelscriptLoggingBinds::PrintFromObject)
+			.CompileOutIfNoLog();
+		Binds.BindGlobalFunctionForTarget(
+			"void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
+			&FAngelscriptLoggingBinds::PrintToScreen)
+			.CompileOutIfNoLog()
+			.WorldContext();
+		Binds.BindGlobalFunctionForTarget(
+			"void PrintDirectToScreen(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
+			&FAngelscriptLoggingBinds::PrintDirectToScreen)
+			.CompileOutIfNoLog();
+		Binds.BindGlobalFunctionForTarget(
+			"void PrintWarning(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Yellow)",
+			&FAngelscriptLoggingBinds::PrintWarning)
+			.CompileOutIfNoLog()
+			.WorldContext();
+		Binds.BindGlobalFunctionForTarget(
+			"void PrintError(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Red)",
+			&FAngelscriptLoggingBinds::PrintError)
+			.CompileOutIfNoLog()
+			.WorldContext();
+		// Current-context diagnostics share the frozen Host. JIT descriptors and
+		// the remaining debug-draw binding keep their separate integration boundary.
 		if (Binds.IsHostTarget()) return;
 
 #if AS_CAN_GENERATE_JIT
@@ -216,30 +239,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 		}
 #endif
 		Binds.BindGlobalFunctionForTarget(
-			"void PrintFromObject(const UObject WorldContextObject, const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintFromObject)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintToScreen(const FString& Text, float32 Duration = 0.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintToScreen)
-			.CompileOutIfNoLog()
-			.WorldContext();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintDirectToScreen(const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::LucBlue)",
-			&FAngelscriptLoggingBinds::PrintDirectToScreen)
-			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
 			"void DrawDebugStringFromObject(const UObject WorldContextObject, const FVector& TextLocation, const FString& Text, float32 Duration = 5.f, FLinearColor Color = FLinearColor::White)",
 			&FAngelscriptLoggingBinds::DrawDebugStringFromObject)
 			.CompileOutIfNoLog();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintWarning(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Yellow)",
-			&FAngelscriptLoggingBinds::PrintWarning)
-			.CompileOutIfNoLog()
-			.WorldContext();
-		Binds.BindGlobalFunctionForTarget(
-			"void PrintError(const FString& Text, float32 Duration = 8.f, FLinearColor Color = FLinearColor::Red)",
-			&FAngelscriptLoggingBinds::PrintError)
-			.CompileOutIfNoLog()
-			.WorldContext();
 	});
