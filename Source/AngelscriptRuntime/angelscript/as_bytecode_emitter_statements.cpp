@@ -427,6 +427,8 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 	{
 		int32 Selector = 0;
 		if (!asEmitExpr(Frame, SwitchStmt->GetSelector(), Selector)) return false;
+		const asEPrimitiveType SelectorPrimitive = StmtPrimitive(SwitchStmt->GetSelector()->GetExpressionType());
+		const bool bWideSelector = StmtDwordWidth(SelectorPrimitive) == 2;
 		const asUINT EndLabel = Frame.Builder->NewLabel();
 		TArray<asUINT> ClauseLabels;
 		asUINT DefaultLabel = EndLabel;
@@ -436,32 +438,33 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			ClauseLabels.Add(Label);
 			if (dyn_cast<asCDefaultStmt>(Clause)) DefaultLabel = Label;
 		}
-		int32 CaseValue = static_cast<int32>(Frame.AllocLocal());
+		int32 CaseValue = static_cast<int32>(Frame.AllocLocal(bWideSelector ? 2 : 1));
 		for (int32 Index = 0; Index < SwitchStmt->GetClauses().Num(); ++Index)
 		{
 			if (auto* Case = dyn_cast<asCCaseStmt>(SwitchStmt->GetClauses()[Index]))
 			{
-				int32 Immediate = 0;
+				int64 Immediate = 0;
 				if (Case->HasResolvedValue())
 				{
-					Immediate = static_cast<int32>(Case->GetResolvedValueBits());
+					Immediate = static_cast<int64>(Case->GetResolvedValueBits());
 				}
 				else if (auto* Literal = dyn_cast<asCIntegerLiteral>(Case->GetLabel()))
 				{
-					Immediate = static_cast<int32>(Literal->GetValue());
+					Immediate = static_cast<int64>(Literal->GetValue());
 				}
 				asSByteCodeOperand SetOps[2];
 				SetOps[0].Kind = asEByteCodeOperandKind::Local;
 				SetOps[0].Immediate = CaseValue;
-				SetOps[1].Kind = asEByteCodeOperandKind::ImmediateS32;
-				SetOps[1].Immediate = Immediate;
-				if (Frame.Builder->Emit(asBC_SetV4, MakeArrayView(SetOps, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+				SetOps[1].Kind = bWideSelector ? asEByteCodeOperandKind::ImmediateS64 : asEByteCodeOperandKind::ImmediateS32;
+				SetOps[1].Immediate = bWideSelector ? Immediate : static_cast<int32>(Immediate);
+				if (Frame.Builder->Emit(bWideSelector ? asBC_SetV8 : asBC_SetV4, MakeArrayView(SetOps, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 				asSByteCodeOperand Cmp[2];
 				Cmp[0].Kind = asEByteCodeOperandKind::Local;
 				Cmp[0].Immediate = Selector;
 				Cmp[1].Kind = asEByteCodeOperandKind::Local;
 				Cmp[1].Immediate = CaseValue;
-				if (Frame.Builder->Emit(asBC_CMPi, MakeArrayView(Cmp, 2)) != asEByteCodeImageStatus::Succeeded) return false;
+				const asEBCInstr Compare = bWideSelector ? (SelectorPrimitive == asEPrimitiveType::UInt64 ? asBC_CMPu64 : asBC_CMPi64) : asBC_CMPi;
+				if (Frame.Builder->Emit(Compare, MakeArrayView(Cmp, 2)) != asEByteCodeImageStatus::Succeeded) return false;
 				if (Frame.Builder->Emit(asBC_TZ, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded) return false;
 				if (!EmitStmtJump(Frame, asBC_JNZ, ClauseLabels[Index])) return false;
 			}
@@ -473,19 +476,17 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 			if (Frame.Builder->BindLabel(ClauseLabels[Index]) != asEByteCodeImageStatus::Succeeded) return false;
 			PushBreak(Frame, EndLabel, SwitchLive);
 			asCSwitchClause* Clause = SwitchStmt->GetClauses()[Index];
-			bool bFallthrough = false;
 			for (asCStmt* Child : Clause->GetStatements())
 			{
 				if (dyn_cast<asCFallthroughStmt>(Child))
 				{
-					bFallthrough = true;
 					continue;
 				}
 				if (!asEmitStmt(Frame, Child)) return false;
 			}
 			if (!asEmitDestroyFrom(Frame, SwitchLive)) return false;
 			PopBreak(Frame);
-			if (!bFallthrough && !EmitStmtJump(Frame, asBC_JMP, EndLabel)) return false;
+			// Clauses continue into the following label unless authored control flow exits.
 		}
 		if (Frame.Builder->BindLabel(EndLabel) != asEByteCodeImageStatus::Succeeded) return false;
 		return Frame.Builder->Emit(asBC_SUSPEND, TConstArrayView<asSByteCodeOperand>()) == asEByteCodeImageStatus::Succeeded;
