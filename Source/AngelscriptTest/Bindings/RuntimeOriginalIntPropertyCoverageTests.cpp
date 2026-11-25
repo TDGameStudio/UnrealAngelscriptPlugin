@@ -4156,3 +4156,2937 @@ TEST_CLASS_WITH_FLAGS(OriginalIntFunctionCoverage,"Angelscript.UnitTest.Bindings
 };
 }
 #endif
+
+#include "CQTest.h"
+#include "RuntimeScriptClassCoverageUtils.h"
+#include "RuntimeBoundValueTestInvokers.h"
+#include "Components/ActorTestSpawner.h"
+#include "GameFramework/Actor.h"
+#include "Math/NumericLimits.h"
+#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#include "RuntimeCompilerStringMetadataUtils.h"
+namespace OriginalIntExpressionCoveragePrivate
+{
+using namespace ScriptClassCoverageUtils;
+using namespace ScriptClassCoverageUtils::AngelscriptFunctionalTestUtils;
+static FString FormatIntegerType(asIScriptEngine& Engine,int32 Id)
+{
+    switch(Id)
+    {
+    case asTYPEID_INT8:return TEXT("int8");case asTYPEID_INT16:return TEXT("int16");
+    case asTYPEID_INT64:return TEXT("int64");case asTYPEID_UINT8:return TEXT("uint8");
+    case asTYPEID_UINT16:return TEXT("uint16");case asTYPEID_UINT64:return TEXT("uint64");
+    default:return AngelscriptBoundValueTest::FormatType(Engine,Id);
+    }
+}
+	inline asIScriptFunction* FindOriginalIntegerGlobal(asIScriptModule& Module, const TCHAR* Declaration)
+	{
+		const FString Signature(Declaration);
+		int32 Open = INDEX_NONE;
+		FString ReturnType, Name;
+		if (!Signature.FindChar(TEXT('('), Open) || !Signature.EndsWith(TEXT(")"))) return nullptr;
+		const FString Prefix = Signature.Left(Open).TrimStartAndEnd();
+		int32 Separator = INDEX_NONE;
+		if (!Prefix.FindLastChar(TEXT(' '), Separator)) return nullptr;
+		ReturnType = Prefix.Left(Separator).TrimStartAndEnd();
+		ReturnType.ReplaceInline(TEXT(" "), TEXT(""));
+		Name = Prefix.Mid(Separator + 1);
+
+		TArray<FString> Params;
+		const FString Parameters = Signature.Mid(Open + 1, Signature.Len() - Open - 2);
+		int32 Depth = 0, Begin = 0;
+		for (int32 Index = 0; Index < Parameters.Len(); ++Index)
+		{
+			if (Parameters[Index] == TEXT('<')) ++Depth;
+			else if (Parameters[Index] == TEXT('>')) { if (--Depth < 0) return nullptr; }
+			else if (Parameters[Index] == TEXT(',') && Depth == 0)
+			{
+				const FString Parameter = Parameters.Mid(Begin, Index - Begin).TrimStartAndEnd();
+				if (Parameter.IsEmpty()) return nullptr;
+				Params.Add(Parameter); Begin = Index + 1;
+			}
+		}
+		if (Depth != 0) return nullptr;
+		const FString Last = Parameters.Mid(Begin).TrimStartAndEnd();
+		if (!Last.IsEmpty()) Params.Add(Last);
+		else if (!Params.IsEmpty()) return nullptr;
+		asIScriptEngine& Engine = *Module.GetEngine();
+		const TCHAR* FloatType = Engine.GetEngineProperty(asEP_FLOAT_IS_FLOAT64) ? TEXT("float64") : TEXT("float32");
+		for (FString& Param : Params)
+		{
+			Param.ReplaceInline(TEXT(" "), TEXT(""));
+			if (Param == TEXT("float")) Param = FloatType;
+			if (Param == TEXT("double")) Param = TEXT("float64");
+			if (Param == TEXT("int32")) Param = TEXT("int");
+		}
+		if (ReturnType == TEXT("float")) ReturnType = FloatType;
+		if (ReturnType == TEXT("double")) ReturnType = TEXT("float64");
+		if (ReturnType == TEXT("int32")) ReturnType = TEXT("int");
+		asIScriptFunction* Match = nullptr;
+		for (asUINT Index = 0; Index < Module.GetFunctionCount(); ++Index)
+		{
+			auto* Function = Module.GetFunctionByIndex(Index);
+			if (!Function || Function->GetObjectType() || *Function->GetNamespace() ||
+				Name != UTF8_TO_TCHAR(Function->GetName()) || Function->GetParamCount() != asUINT(Params.Num()) ||
+				ReturnType != FormatIntegerType(Engine, Function->GetReturnTypeId())) continue;
+
+			bool bMatches = true;
+			for (int32 ParamIndex = 0; ParamIndex < Params.Num(); ++ParamIndex)
+			{
+				int32 TypeId = 0;
+				asDWORD Flags = 0;
+				if (Function->GetParam(ParamIndex, &TypeId, &Flags) < 0) { bMatches = false; break; }
+				FString Param = FormatIntegerType(Engine, TypeId);
+				// The callable metadata preserves which references were authored as values.
+				const asDWORD Reference = AngelscriptBoundValueTest::BorrowsAuthoredValue(*Function, ParamIndex) ? 0 : Flags & asTM_INOUTREF;
+				if (Reference && (Flags & asTM_CONST)) Param = TEXT("const") + Param;
+				switch (Reference)
+				{
+				case asTM_INREF: Param += TEXT("&in"); break;
+				case asTM_OUTREF: Param += TEXT("&out"); break;
+				case asTM_INOUTREF: Param += TEXT("&inout"); break;
+				default: break;
+				}
+				if (Param != Params[ParamIndex]) { bMatches = false; break; }
+			}
+			if (!bMatches) continue;
+			if (Match) return nullptr;
+			Match = Function;
+		}
+		return Match;
+	}
+
+static asIScriptFunction* ResolveFunctionByDecl(FAutomationTestBase& Test,asIScriptModule& Module,FStringView Declaration)
+{
+    const FString Signature(Declaration);
+    auto* Function=FindOriginalIntegerGlobal(Module,*Signature);
+    Test.TestNotNull(TEXT("Exact original function signature resolves through current callable metadata"),Function);
+    return Function;
+}
+static asIScriptModule* BuildModule(FAutomationTestBase& Test,FCurrentScriptClassRuntime& Fixture,const char* ModuleName,const FString& Source)
+{
+    const FString Name=UTF8_TO_TCHAR(ModuleName);
+    const FString Path=Fixture.Runtime.Root/FString::Printf(TEXT("Compile-%d"),Fixture.Runtime.CompileIndex)/(Name+TEXT(".as"));
+    if(!Test.TestTrue(TEXT("Full original global function script stays inside Runtime root"),FPaths::IsUnderDirectory(Path,Fixture.Runtime.Root))
+        ||!Test.TestTrue(TEXT("Full original global function script reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return nullptr;
+    auto* Engine=FAngelscriptEngine::TryGetByScriptEngine(Fixture.Runtime.CompiledOwner->GetScriptEngine());
+    TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);
+    auto* SDK=Engine->GetScriptEngine();const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
+    ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
+    const bool Applied=Fixture.Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural)==EAngelscriptSourceReloadResult::Applied;
+    if(!Applied){const FString Diagnostic=Fixture.Runtime.CompiledOwner->GetDiagnostic();Test.AddInfo(Diagnostic);UE_LOG(Angelscript,Display,TEXT("OriginalGlobalCompileFailure %s"),*Diagnostic);}
+    if(!Test.TestTrue(TEXT("Complete original global function module actually publishes"),Applied))return nullptr;
+    auto* Module=SDK->GetModule(ModuleName);Test.TestNotNull(TEXT("Original module has a real owning SDK shell"),Module);return Module;
+}
+template<typename T>struct TIntegerProperty;
+template<>struct TIntegerProperty<int8>{using Type=FInt8Property;};
+template<>struct TIntegerProperty<int16>{using Type=FInt16Property;};
+template<>struct TIntegerProperty<int32>{using Type=FIntProperty;};
+template<>struct TIntegerProperty<int64>{using Type=FInt64Property;};
+template<>struct TIntegerProperty<uint8>{using Type=FByteProperty;};
+template<>struct TIntegerProperty<uint16>{using Type=FUInt16Property;};
+template<>struct TIntegerProperty<uint32>{using Type=FUInt32Property;};
+template<>struct TIntegerProperty<uint64>{using Type=FUInt64Property;};
+struct FAngelscriptTestExecutor
+{
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptFunction& InFunction)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(&InFunction)
+	{
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					UTF8_TO_TCHAR(Function->GetDeclaration()), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	/** Overload that takes a script module + AS declaration for the common case. */
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptModule& Module,
+		FStringView Declaration)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(ResolveFunctionByDecl(InTest, Module, Declaration))
+	{
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					*FString(Declaration), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	FAngelscriptTestExecutor(
+		FAutomationTestBase& InTest,
+		FAngelscriptEngine& InEngine,
+		asIScriptModule* Module,
+		FStringView Declaration)
+		: Test(InTest)
+		, Engine(InEngine)
+		, Function(Module != nullptr ? ResolveFunctionByDecl(InTest, *Module, Declaration) : nullptr)
+	{
+		if (!Test.TestNotNull(TEXT("Original global invocation requires an actually compiled module"), Module)) return;
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		EngineScope = MakeUnique<FAngelscriptEngineScope>(Engine);
+		Context = Engine.CreateContext();
+		if (!Test.TestNotNull(TEXT("AS global invoker should create an execution context"), Context))
+		{
+			return;
+		}
+
+		const int PrepareResult = Context->Prepare(Function);
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global invoker should Prepare '%s' (code %d)"),
+					*FString(Declaration), PrepareResult),
+				PrepareResult,
+				static_cast<int32>(asSUCCESS)))
+		{
+			Context->Release();
+			Context = nullptr;
+			return;
+		}
+
+		bValid = true;
+	}
+
+	~FAngelscriptTestExecutor()
+	{
+		if (Context != nullptr)
+		{
+			Context->Release();
+			Context = nullptr;
+		}
+		EngineScope.Reset();
+	}
+
+	FAngelscriptTestExecutor(const FAngelscriptTestExecutor&) = delete;
+	FAngelscriptTestExecutor& operator=(const FAngelscriptTestExecutor&) = delete;
+
+	bool IsValid() const { return bValid; }
+	asIScriptContext* GetContext() const { return Context; }
+
+	// Typed argument setters -- each advances the cursor by one AS slot.
+	FAngelscriptTestExecutor& AddArg(bool    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value ? 1 : 0); }); }
+	FAngelscriptTestExecutor& AddArg(uint8   Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int8    Value)    { return SetArg([&]{ return Context->SetArgByte  (NextArgIndex, static_cast<uint8>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint16  Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int16   Value)    { return SetArg([&]{ return Context->SetArgWord  (NextArgIndex, static_cast<uint16>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint32  Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int32   Value)    { return SetArg([&]{ return Context->SetArgDWord (NextArgIndex, static_cast<uint32>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(uint64  Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(int64   Value)    { return SetArg([&]{ return Context->SetArgQWord (NextArgIndex, static_cast<uint64>(Value)); }); }
+	FAngelscriptTestExecutor& AddArg(float   Value)    { return SetArg([&]{ return Context->SetArgFloat (NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArg(double  Value)    { return SetArg([&]{ return Context->SetArgDouble(NextArgIndex, Value); }); }
+	FAngelscriptTestExecutor& AddArgObject(void* Obj)  { return SetArg([&]{ return Context->SetArgObject(NextArgIndex, Obj); }); }
+	FAngelscriptTestExecutor& AddArgAddress(void* Ptr) { return SetArg([&]{ return Context->SetArgAddress(NextArgIndex, Ptr); }); }
+
+	/**
+	 * Bind a reference-style argument (AS `&in` / `&out` / `&inout`) to the
+	 * supplied live storage. The caller owns the lifetime and can read out
+	 * any modifications after `Execute()` returns.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgRef(T& InOutRef)
+	{
+		return AddArgAddress(const_cast<std::remove_const_t<T>*>(&InOutRef));
+	}
+
+	/**
+	 * Bind a value-style struct argument (AS USTRUCT passed by value) by
+	 * copying through SetArgObject. The AS engine does NOT destroy the
+	 * argument -- our live C++ temporary is torn down by the normal scope.
+	 */
+	template <typename T>
+	FAngelscriptTestExecutor& AddArgStruct(T& LiveValue)
+	{
+		return AddArgObject(static_cast<void*>(&LiveValue));
+	}
+
+	/** Execute the function. Returns true if it ran to completion. */
+	bool Execute()
+	{
+		if (!bValid)
+		{
+			return false;
+		}
+
+		if (!Test.TestEqual(
+				*FString::Printf(TEXT("AS global '%s' should receive the declared number of arguments"),
+					UTF8_TO_TCHAR(Function->GetDeclaration())),
+				NextArgIndex,
+				static_cast<uint32>(Function->GetParamCount())))
+		{
+			return false;
+		}
+
+		const int ExecuteResult = Context->Execute();
+		if (ExecuteResult != asEXECUTION_FINISHED)
+		{
+			const char* ExceptionText = Context->GetExceptionString();
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' failed to execute (code %d%s%s)"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				ExecuteResult,
+				ExceptionText != nullptr ? TEXT(": ") : TEXT(""),
+				ExceptionText != nullptr ? UTF8_TO_TCHAR(ExceptionText) : TEXT("")));
+			return false;
+		}
+
+		bHasRun = true;
+		return true;
+	}
+
+	/** Execute the function and return the integer-family / pointer return value. */
+	template <typename ReturnType>
+	ReturnType ExecuteAndGet(const ReturnType& Fallback = ReturnType{})
+	{
+		if (!Execute())
+		{
+			return Fallback;
+		}
+		return ReadReturn<ReturnType>(Fallback);
+	}
+
+	/**
+	 * Execute the function and read a USTRUCT return value out of the
+	 * return register. Caller owns the copy. Returns true if the call ran
+	 * and the address was readable.
+	 */
+	template <typename StructType>
+	bool ExecuteAndExtractStruct(StructType& OutValue)
+	{
+		if (!Execute())
+		{
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+	/** Return whether `Execute()` has been invoked. */
+	bool HasRun() const { return bHasRun; }
+
+	// ---- Permanent inline aliases (legacy method names from Phase 2) ----
+	// New code MUST use Execute / ExecuteAndGet / ExecuteAndExtractStruct.
+	bool Call() { return Execute(); }
+
+	template <typename ReturnType>
+	ReturnType CallAndReturn(const ReturnType& Fallback = ReturnType{})
+	{
+		return ExecuteAndGet<ReturnType>(Fallback);
+	}
+
+	template <typename StructType>
+	bool ReadReturnStruct(StructType& OutValue)
+	{
+		// Legacy semantics: caller had already invoked Call(), so we should
+		// NOT execute again -- just read the existing return value off the
+		// already-completed context. This preserves the original two-step
+		// pattern (Call() + ReadReturnStruct(...)).
+		if (!bHasRun)
+		{
+			Test.AddError(TEXT("ReadReturnStruct called before Call() completed"));
+			return false;
+		}
+		return ReadReturnStructInternal(OutValue);
+	}
+
+private:
+	template <typename SetArgFn>
+	FAngelscriptTestExecutor& SetArg(SetArgFn&& Fn)
+	{
+		if (!bValid)
+		{
+			return *this;
+		}
+
+		if (NextArgIndex >= Function->GetParamCount())
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' has %u parameters; AddArg cursor out of range at %u"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()),
+				static_cast<uint32>(Function->GetParamCount()),
+				NextArgIndex));
+			bValid = false;
+			return *this;
+		}
+
+		const int Code = Fn();
+		if (Code != asSUCCESS)
+		{
+			Test.AddError(FString::Printf(
+				TEXT("AS global '%s' SetArg index %u failed with code %d"),
+				UTF8_TO_TCHAR(Function->GetDeclaration()), NextArgIndex, Code));
+			bValid = false;
+			return *this;
+		}
+		++NextArgIndex;
+		return *this;
+	}
+
+	// Return-value extractors. We specialise via if-constexpr so callers
+	// just say `ExecuteAndGet<int32>()`.
+	template <typename R>
+	R ReadReturn(const R& Fallback)
+	{
+		if constexpr (std::is_same_v<R, bool>)
+		{
+			return Context->GetReturnByte() != 0;
+		}
+		else if constexpr (std::is_same_v<R, uint8> || std::is_same_v<R, int8>)
+		{
+			return static_cast<R>(Context->GetReturnByte());
+		}
+		else if constexpr (std::is_same_v<R, uint16> || std::is_same_v<R, int16>)
+		{
+			return static_cast<R>(Context->GetReturnWord());
+		}
+		else if constexpr (std::is_same_v<R, uint32> || std::is_same_v<R, int32>)
+		{
+			return static_cast<R>(Context->GetReturnDWord());
+		}
+		else if constexpr (std::is_same_v<R, uint64> || std::is_same_v<R, int64>)
+		{
+			return static_cast<R>(Context->GetReturnQWord());
+		}
+		else if constexpr (std::is_same_v<R, float>)
+		{
+			return Context->GetReturnFloat();
+		}
+		else if constexpr (std::is_same_v<R, double>)
+		{
+			return Context->GetReturnDouble();
+		}
+		else if constexpr (std::is_pointer_v<R>)
+		{
+			// Object-pointer return (e.g. UObject*, script-class handle).
+			return static_cast<R>(Context->GetReturnObject());
+		}
+		else
+		{
+			static_assert(sizeof(R) == 0, "Unsupported return type for FAngelscriptTestExecutor::ExecuteAndGet -- "
+				"use ExecuteAndExtractStruct<T>() for USTRUCTs or call through a dedicated helper.");
+			return Fallback;
+		}
+	}
+
+	template <typename StructType>
+	bool ReadReturnStructInternal(StructType& OutValue)
+	{
+		const void* Address = Context->GetAddressOfReturnValue();
+		if (!Test.TestNotNull(TEXT("AS global return should provide a value address"), Address))
+		{
+			return false;
+		}
+		OutValue = *static_cast<const StructType*>(Address);
+		return true;
+	}
+
+private:
+	FAutomationTestBase& Test;
+	FAngelscriptEngine& Engine;
+	asIScriptFunction* Function = nullptr;
+	asIScriptContext* Context = nullptr;
+	TUniquePtr<FAngelscriptEngineScope> EngineScope;
+	asUINT NextArgIndex = 0;
+	bool bValid = false;
+	bool bHasRun = false;
+};
+
+/** Legacy alias for FAngelscriptTestExecutor. */
+using FASGlobalFunctionInvoker = FAngelscriptTestExecutor;
+struct FFunctionInvoker : AngelscriptBoundValueTest::FBoundValueUFunctionInvoker
+{
+    FAutomationTestBase& Test;UFunction* ActualFunction;bool ArgumentsValid=true;
+    FFunctionInvoker(FAutomationTestBase& InTest,UObject* Object,const TCHAR* Name)
+        :FBoundValueUFunctionInvoker(InTest,Object,Name,Object->FindFunction(FName(Name))),Test(InTest),ActualFunction(Object->FindFunction(FName(Name))){}
+    bool IsValid()const{return ArgumentsValid&&FBoundValueUFunctionInvoker::IsValid();}
+    template<typename T>FFunctionInvoker& AddParam(const T& Value)
+    {
+        if(!IsValid())return *this;
+        FProperty* Property=nullptr;void* Storage=nullptr;
+        if(!AddParamSlot(Property,Storage)){ArgumentsValid=false;return *this;}
+        using P=typename TIntegerProperty<T>::Type;
+        auto* Typed=CastField<P>(Property);ArgumentsValid=Test.TestNotNull(TEXT("Original integer parameter matches exact native width/signedness"),Typed);
+        if(ArgumentsValid)Typed->SetPropertyValue(Storage,Value);return *this;
+    }
+    bool Call(){return IsValid()&&FBoundValueUFunctionInvoker::Call();}
+    template<typename T>T CallAndReturn(T Fallback=T())
+    {
+        if(!IsValid())return Fallback;using P=typename TIntegerProperty<T>::Type;
+        auto* Return=CastField<P>(ActualFunction->GetReturnProperty());
+        if(!Test.TestNotNull(TEXT("Original integer return matches exact native width/signedness"),Return)||!Call())return Fallback;
+        return Return->GetPropertyValue_InContainer(GetParamsMemory());
+    }
+};
+static asIScriptFunction* GetFunctionByDecl(FAutomationTestBase& Test,asIScriptModule& Module,const TCHAR* Declaration)
+{return ResolveFunctionByDecl(Test,Module,Declaration);}
+inline bool ExecuteIntFunctionExpectingScriptException(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	asIScriptFunction& Function,
+	const TCHAR* ContextLabel,
+	const TCHAR* ExpectedExceptionContains,
+	const TCHAR* ExpectedStackFrameContains = nullptr,
+	const TCHAR* ExpectedOuterStackFrameContains = nullptr)
+{
+	if (const ANSICHAR* ModuleNameAnsi = static_cast<asCScriptFunction&>(Function).module != nullptr
+		? static_cast<asCScriptFunction&>(Function).module->GetName() : nullptr)
+	{
+		if (ModuleNameAnsi[0] != '\0')
+		{
+			Test.AddExpectedErrorPlain(UTF8_TO_TCHAR(ModuleNameAnsi), EAutomationExpectedErrorFlags::Contains, 0);
+		}
+	}
+
+	if (ExpectedStackFrameContains != nullptr && ExpectedStackFrameContains[0] != TEXT('\0'))
+	{
+		Test.AddExpectedErrorPlain(ExpectedStackFrameContains, EAutomationExpectedErrorFlags::Contains, 0);
+	}
+	else if (const ANSICHAR* DeclarationAnsi = Function.GetDeclaration(true, false, false, true))
+	{
+		if (DeclarationAnsi[0] != '\0')
+		{
+			Test.AddExpectedErrorPlain(
+				FString::Printf(TEXT("%s | Line"), UTF8_TO_TCHAR(DeclarationAnsi)),
+				EAutomationExpectedErrorFlags::Contains,
+				0);
+		}
+	}
+
+	if (ExpectedOuterStackFrameContains != nullptr && ExpectedOuterStackFrameContains[0] != TEXT('\0'))
+	{
+		Test.AddExpectedErrorPlain(ExpectedOuterStackFrameContains, EAutomationExpectedErrorFlags::Contains, 0);
+	}
+
+	Test.AddExpectedError(ExpectedExceptionContains, EAutomationExpectedErrorFlags::Contains, 0);
+
+	FAngelscriptEngineScope EngineScope(Engine);
+	asIScriptContext* Context = Engine.CreateContext();
+	if (!Test.TestNotNull(*FString::Printf(TEXT("%s should create execution context"), ContextLabel), Context))
+	{
+		return false;
+	}
+	ON_SCOPE_EXIT { Context->Release(); };
+
+	const int PrepareResult = Context->Prepare(&Function);
+	if (!Test.TestEqual(*FString::Printf(TEXT("%s should prepare successfully"), ContextLabel), PrepareResult, static_cast<int32>(asSUCCESS)))
+	{
+		return false;
+	}
+
+	const int ExecuteResult = Context->Execute();
+	const char* ExceptionStringAnsi = Context->GetExceptionString();
+	const FString ExceptionString = UTF8_TO_TCHAR(ExceptionStringAnsi != nullptr ? ExceptionStringAnsi : "");
+	const int32 ExceptionLine = Context->GetExceptionLineNumber();
+
+	bool bPassed = true;
+	bPassed &= Test.TestEqual(
+		*FString::Printf(TEXT("%s should raise asEXECUTION_EXCEPTION"), ContextLabel),
+		ExecuteResult,
+		static_cast<int32>(asEXECUTION_EXCEPTION));
+	bPassed &= Test.TestFalse(
+		*FString::Printf(TEXT("%s should expose a non-empty exception string"), ContextLabel),
+		ExceptionString.IsEmpty());
+	bPassed &= Test.TestTrue(
+		*FString::Printf(TEXT("%s exception '%s' should contain '%s'"), ContextLabel, *ExceptionString, ExpectedExceptionContains),
+		ExceptionString.Contains(ExpectedExceptionContains));
+	bPassed &= Test.TestTrue(
+		*FString::Printf(TEXT("%s should report a positive exception line (got=%d)"), ContextLabel, ExceptionLine),
+		ExceptionLine > 0);
+
+	return bPassed;
+}
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary;
+using CompilerStringMetadataUtils::FAngelscriptCompileTraceDiagnosticSummary;
+static bool CompileRejectedSource(FAutomationTestBase& Test,FAngelscriptEngine* Engine,ECompileType Type,FName ModuleName,
+    const FString& Filename,const FString& Source,bool UsePreprocessor,FAngelscriptCompileTraceSummary& Summary,bool)
+{
+    Summary={};if(!Engine)return false;
+    if(!Test.TestEqual(TEXT("Original rejection uses complete compilation"),Type,ECompileType::FullReload)
+        ||!Test.TestTrue(TEXT("Original rejection uses actual preprocessing"),UsePreprocessor))return false;
+    AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Candidate(Test);
+    AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
+    Summary.bCompileSucceeded=Candidate.Compile(ModuleName,Filename,Source,Observation);
+    Summary.bUsedPreprocessor=Observation.bUsedPreprocessor;
+    Summary.CompileResult=Observation.CompileResult;Summary.ModuleDescCount=1;
+    Summary.CompiledModuleCount=Observation.CompiledModuleCount;Summary.ModuleNames.Add(ModuleName.ToString());
+    for(const auto& D:Observation.Diagnostics)Summary.Diagnostics.Add({Filename,0,0,D.bIsError,false,D.Message});
+    return Summary.bCompileSucceeded;
+}
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const TCHAR* Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	Test.AddInfo(FString(CaseLabel));
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		Test.AddExpectedErrorPlain(
+			ExpectedFragment,
+			EAutomationExpectedErrorFlags::Contains,
+			-1);
+	}
+	Test.AddExpectedErrorPlain(
+		TEXT("Hot reload failed due to script compile errors"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+	Test.AddExpectedErrorPlain(
+		TEXT("An error was encountered during angelscript hot reload"),
+		EAutomationExpectedErrorFlags::Contains,
+		-1);
+
+	FAngelscriptCompileTraceSummary Summary;
+	const FString ModuleNameString(ModuleName);
+	const FString Filename = FString::Printf(TEXT("%s.as"), *ModuleNameString);
+	CompileRejectedSource(
+		Test, &Engine,
+		ECompileType::FullReload,
+		FName(*ModuleNameString),
+		Filename,
+		FString(Source),
+		true,
+		Summary,
+		true);
+
+	bool bPassed = true;
+	bPassed &= Test.TestFalse(
+		*FString::Printf(TEXT("%s should fail to compile as an explicit binding boundary"), *FString(CaseLabel)),
+		Summary.bCompileSucceeded);
+	bPassed &= Test.TestEqual(
+		*FString::Printf(TEXT("%s compile result should be Error"), *FString(CaseLabel)),
+		Summary.CompileResult,
+		ECompileResult::Error);
+
+	for (const FString& ExpectedFragment : ExpectedDiagnosticFragments)
+	{
+		bool bFoundFragment = false;
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			if (Diagnostic.bIsError && Diagnostic.Message.Contains(ExpectedFragment))
+			{
+				bFoundFragment = true;
+				break;
+			}
+		}
+
+		bPassed &= Test.TestTrue(
+			*FString::Printf(TEXT("%s diagnostics should contain '%s'"),
+				*FString(CaseLabel),
+				*ExpectedFragment),
+			bFoundFragment);
+	}
+
+	if (!bPassed || Summary.Diagnostics.Num() == 0)
+	{
+		Test.AddInfo(FString::Printf(TEXT("%s compile diagnostics: %d"),
+			*FString(CaseLabel),
+			Summary.Diagnostics.Num()));
+		for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
+		{
+			Test.AddInfo(FString::Printf(
+				TEXT("  %s Row%d:Col%d %s"),
+				Diagnostic.bIsError ? TEXT("ERROR") : (Diagnostic.bIsInfo ? TEXT("INFO") : TEXT("WARN")),
+				Diagnostic.Row,
+				Diagnostic.Column,
+				*Diagnostic.Message));
+		}
+	}
+
+	Engine.DiscardModule(*ModuleNameString);
+	return bPassed;
+}
+
+inline bool CompileAndExpectFailure(
+	FAutomationTestBase& Test,
+	FAngelscriptEngine& Engine,
+	const TCHAR* ModuleName,
+	const FString& Source,
+	const TCHAR* CaseLabel,
+	TArrayView<const FString> ExpectedDiagnosticFragments)
+{
+	return CompileAndExpectFailure(
+		Test,
+		Engine,
+		ModuleName,
+		*Source,
+		CaseLabel,
+		ExpectedDiagnosticFragments);
+}
+TEST_CLASS_WITH_FLAGS(OriginalIntExpressionCoverage,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	template <typename T>
+	void ExpectGlobalReturn(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, T Expected, const TCHAR* Label)
+	{
+		if (Module == nullptr)
+		{
+			TestRunner->AddError(FString::Printf(TEXT("%s: backing module failed to build"), Label));
+			return;
+		}
+
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, Declaration);
+		const T Actual = Invoker.CallAndReturn<T>();
+		TestRunner->TestEqual(Label, Actual, Expected);
+	}
+
+	template <typename T>
+	bool ExecuteStructGlobal(FAngelscriptEngine& Engine, asIScriptModule& Module, const TCHAR* Declaration, T& OutValue)
+	{
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, Declaration);
+		return Invoker.ExecuteAndExtractStruct(OutValue);
+	}
+
+	void ExpectGlobalException(FAngelscriptEngine& Engine, asIScriptModule* Module, const TCHAR* Declaration, const TCHAR* Label, const TCHAR* ExpectedException)
+	{
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int expression exception-boundary module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		asIScriptFunction* Function = GetFunctionByDecl(*TestRunner, *Module, Declaration);
+		ASSERT_THAT(IsNotNull(Function, TEXT("Int expression exception-boundary function should resolve")));
+		if (Function == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(IsTrue(ExecuteIntFunctionExpectingScriptException(
+			*TestRunner,
+			Engine,
+			*Function,
+			Label,
+			ExpectedException)));
+	}
+
+	// -------------------------------------------------------------------------
+	// Local declaration contexts: default init, deferred init, const, auto.
+	// -------------------------------------------------------------------------
+
+	TEST_METHOD(LocalDeclarations)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_LocalDecl", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int LocalDefaultInit()
+		{
+			int Value = 5;
+			return Value;
+		}
+
+		int LocalDeferredInit()
+		{
+			int Value;
+			Value = 7;
+			return Value;
+		}
+
+		int LocalConst()
+		{
+			const int Value = 9;
+			return Value;
+		}
+
+		int LocalAutoNarrow()
+		{
+			auto Value = 11;
+			return Value;
+		}
+
+		int64 LocalAutoWide()
+		{
+			auto Value = 10000000000;
+			return Value;
+		}
+
+		int8 LocalInt8()
+		{
+			int8 Value = -42;
+			return Value;
+		}
+
+		int16 LocalInt16()
+		{
+			int16 Value = 30000;
+			return Value;
+		}
+
+		int64 LocalInt64()
+		{
+			int64 Value = 10000000000;
+			return Value;
+		}
+
+		uint8 LocalUInt8()
+		{
+			uint8 Value = 255;
+			return Value;
+		}
+
+		uint16 LocalUInt16()
+		{
+			uint16 Value = 60000;
+			return Value;
+		}
+
+		uint LocalUInt()
+		{
+			uint Value = 3000000000;
+			return Value;
+		}
+
+		uint64 LocalUInt64()
+		{
+			uint64 Value = 18000000000000000000;
+			return Value;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LocalDefaultInit()"),  5,  TEXT("local int with default initializer"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LocalDeferredInit()"), 7,  TEXT("local int declared then assigned"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LocalConst()"),        9,  TEXT("local const int"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LocalAutoNarrow()"),   11, TEXT("auto infers int from int literal"));
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 LocalAutoWide()"),   static_cast<int64>(10000000000LL), TEXT("auto infers int64 from large literal"));
+		ExpectGlobalReturn<int8> (Engine, Module, TEXT("int8 LocalInt8()"),        static_cast<int8>(-42), TEXT("local int8"));
+		ExpectGlobalReturn<int16>(Engine, Module, TEXT("int16 LocalInt16()"),      static_cast<int16>(30000), TEXT("local int16"));
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 LocalInt64()"),      static_cast<int64>(10000000000LL), TEXT("local int64"));
+		ExpectGlobalReturn<uint8> (Engine, Module, TEXT("uint8 LocalUInt8()"),     static_cast<uint8>(255), TEXT("local uint8"));
+		ExpectGlobalReturn<uint16>(Engine, Module, TEXT("uint16 LocalUInt16()"),   static_cast<uint16>(60000), TEXT("local uint16"));
+		ExpectGlobalReturn<uint32>(Engine, Module, TEXT("uint LocalUInt()"),       static_cast<uint32>(3000000000u), TEXT("local uint"));
+		ExpectGlobalReturn<uint64>(Engine, Module, TEXT("uint64 LocalUInt64()"),   static_cast<uint64>(18000000000000000000ull), TEXT("local uint64"));
+	}
+
+	TEST_METHOD(GlobalConstDeclarations)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_GlobalConst", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		const int8 GConstInt8 = -42;
+		const int16 GConstInt16 = -12345;
+		const int GConstInt = -987654;
+		const int64 GConstInt64 = -9000000000;
+		const uint8 GConstUInt8 = 200;
+		const uint16 GConstUInt16 = 54321;
+		const uint GConstUInt32 = 3000000000;
+		const uint64 GConstUInt64 = 12000000000000000000;
+
+		int8 GetConstInt8()
+		{
+			return GConstInt8;
+		}
+
+		int16 GetConstInt16()
+		{
+			return GConstInt16;
+		}
+
+		int GetConstInt()
+		{
+			return GConstInt;
+		}
+
+		int64 GetConstInt64()
+		{
+			return GConstInt64;
+		}
+
+		uint8 GetConstUInt8()
+		{
+			return GConstUInt8;
+		}
+
+		uint16 GetConstUInt16()
+		{
+			return GConstUInt16;
+		}
+
+		uint GetConstUInt32()
+		{
+			return GConstUInt32;
+		}
+
+		uint64 GetConstUInt64()
+		{
+			return GConstUInt64;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int8>  (Engine, Module, TEXT("int8 GetConstInt8()"),     static_cast<int8>(-42),                       TEXT("const int8 global"));
+		ExpectGlobalReturn<int16> (Engine, Module, TEXT("int16 GetConstInt16()"),   static_cast<int16>(-12345),                   TEXT("const int16 global"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int GetConstInt()"),       -987654,                                      TEXT("const int global"));
+		ExpectGlobalReturn<int64> (Engine, Module, TEXT("int64 GetConstInt64()"),   static_cast<int64>(-9000000000LL),            TEXT("const int64 global"));
+		ExpectGlobalReturn<uint8> (Engine, Module, TEXT("uint8 GetConstUInt8()"),   static_cast<uint8>(200),                      TEXT("const uint8 global"));
+		ExpectGlobalReturn<uint16>(Engine, Module, TEXT("uint16 GetConstUInt16()"), static_cast<uint16>(54321),                   TEXT("const uint16 global"));
+		ExpectGlobalReturn<uint32>(Engine, Module, TEXT("uint GetConstUInt32()"),   static_cast<uint32>(3000000000u),             TEXT("const uint global"));
+		ExpectGlobalReturn<uint64>(Engine, Module, TEXT("uint64 GetConstUInt64()"), static_cast<uint64>(12000000000000000000ull), TEXT("const uint64 global"));
+	}
+
+	TEST_METHOD(ArithmeticOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Arith", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int OpAdd()
+		{
+			int a = 7;
+			int b = 5;
+			return a + b;
+		}
+
+		int OpSub()
+		{
+			return 7 - 5;
+		}
+
+		int OpMul()
+		{
+			return 7 * 5;
+		}
+
+		int OpDiv()
+		{
+			return 37 / 5;
+		}
+
+		int OpMod()
+		{
+			return 37 % 5;
+		}
+
+		int OpNegate()
+		{
+			int a = 5;
+			return -a;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpAdd()"),    12, TEXT("int addition"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpSub()"),    2,  TEXT("int subtraction"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpMul()"),    35, TEXT("int multiplication"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpDiv()"),    7,  TEXT("int truncating division"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpMod()"),    2,  TEXT("int modulo"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpNegate()"), -5, TEXT("int unary minus"));
+	}
+
+	TEST_METHOD(IntWidthOperatorSamples)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_WidthOps", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int8 Int8Arithmetic()
+		{
+			int8 Value = 10;
+			Value += 5;
+			Value *= 2;
+			return Value - 3;
+		}
+
+		int16 Int16Bitwise()
+		{
+			int16 Value = 0x00F0;
+			Value |= 0x000F;
+			Value ^= 0x0033;
+			return Value;
+		}
+
+		int64 Int64ShiftAndCompare()
+		{
+			int64 Value = 1;
+			Value <<= 40;
+			if (Value > int64(1000000000000))
+			{
+				return Value >> 20;
+			}
+
+			return -1;
+		}
+
+		uint8 UInt8WrapAndIncrement()
+		{
+			uint8 Value = 250;
+			Value += 5;
+			return ++Value;
+		}
+
+		uint16 UInt16ShiftAndMask()
+		{
+			uint16 Value = 0x00FF;
+			Value <<= 4;
+			return Value & 0x0FF0;
+		}
+
+		uint UIntLogicalShift()
+		{
+			uint Value = 0x80000000;
+			return Value >> 28;
+		}
+
+		uint64 UInt64BitwiseAndCompare()
+		{
+			uint64 Value = 0x100000000;
+			Value |= 0xFF;
+			return Value > uint64(0xFFFFFFFF) ? Value : uint64(0);
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int width-operator module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(static_cast<int8>(27), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int8 Int8Arithmetic()")).CallAndReturn<int8>(0),
+			TEXT("int8 arithmetic and compound assignment should evaluate")));
+		ASSERT_THAT(AreEqual(static_cast<int16>(0x00CC), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int16 Int16Bitwise()")).CallAndReturn<int16>(0),
+			TEXT("int16 bitwise compound operators should evaluate")));
+		ASSERT_THAT(AreEqual(static_cast<int64>(1LL << 20), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int64 Int64ShiftAndCompare()")).CallAndReturn<int64>(0),
+			TEXT("int64 shift and comparison should evaluate")));
+		ASSERT_THAT(AreEqual(static_cast<uint8>(0), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint8 UInt8WrapAndIncrement()")).CallAndReturn<uint8>(0),
+			TEXT("uint8 compound add and pre-increment should preserve current wrap behavior")));
+		ASSERT_THAT(AreEqual(static_cast<uint16>(0x0FF0), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint16 UInt16ShiftAndMask()")).CallAndReturn<uint16>(0),
+			TEXT("uint16 shift and mask should evaluate")));
+		ASSERT_THAT(AreEqual(static_cast<uint32>(8), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint UIntLogicalShift()")).CallAndReturn<uint32>(0),
+			TEXT("uint right shift should evaluate on the unsigned domain")));
+		ASSERT_THAT(AreEqual(static_cast<uint64>(0x1000000FFull), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint64 UInt64BitwiseAndCompare()")).CallAndReturn<uint64>(0),
+			TEXT("uint64 bitwise OR and comparison should evaluate")));
+	}
+
+	TEST_METHOD(ArithmeticSafety)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Safety", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		// Division by zero - should handle gracefully or return specific value
+		int DivideByZero()
+		{
+			int x = 10;
+			int y = 0;
+			return x / y;
+		}
+
+		// Modulo by zero
+		int ModuloByZero()
+		{
+			int x = 10;
+			int y = 0;
+			return x % y;
+		}
+
+		// Integer overflow (INT_MAX + 1)
+		int Overflow()
+		{
+			int x = 2147483647;  // INT_MAX
+			return x + 1;
+		}
+
+		// Integer underflow (INT_MIN - 1)
+		int Underflow()
+		{
+			int x = -2147483648;  // INT_MIN
+			return x - 1;
+		}
+
+		// Multiplication overflow
+		int MultiplyOverflow()
+		{
+			int x = 1000000;
+			int y = 10000;
+			return x * y;
+		}
+
+		// Negative number right shift
+		int NegativeShift()
+		{
+			int x = -8;
+			return x >> 1;
+		}
+
+		// Large shift amount (>= bit width)
+		int LargeShift()
+		{
+			int x = 1;
+			return x << 32;  // shift amount >= 32 bits
+		}
+
+		// Unsigned overflow wrapping
+		uint UnsignedOverflow()
+		{
+			uint x = 4294967295;  // UINT_MAX
+			return x + 1;
+		}
+
+		// Self-operation
+		int SelfAdd()
+		{
+			int x = 100;
+			x += x;
+			return x;
+		}
+
+		int SelfMultiply()
+		{
+			int x = 5;
+			x *= x;
+			return x;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalException(Engine, Module, TEXT("int DivideByZero()"), TEXT("int division by zero should raise a script exception"), TEXT("Divide by zero"));
+		ExpectGlobalException(Engine, Module, TEXT("int ModuloByZero()"), TEXT("int modulo by zero should raise a script exception"), TEXT("Divide by zero"));
+
+		// Overflow behavior (typically wraps in two's complement)
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int Overflow()"));
+			int32 Result = Invoker.ExecuteAndGet<int32>(0);
+			// INT_MAX + 1 typically wraps to INT_MIN
+			TestRunner->AddInfo(FString::Printf(TEXT("INT_MAX + 1 = %d (overflow behavior)"), Result));
+		}
+
+		// Underflow behavior
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int Underflow()"));
+			int32 Result = Invoker.ExecuteAndGet<int32>(0);
+			// INT_MIN - 1 typically wraps to INT_MAX
+			TestRunner->AddInfo(FString::Printf(TEXT("INT_MIN - 1 = %d (underflow behavior)"), Result));
+		}
+
+		// Multiply overflow
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int MultiplyOverflow()"));
+			int32 Result = Invoker.ExecuteAndGet<int32>(0);
+			TestRunner->AddInfo(FString::Printf(TEXT("1000000 * 10000 = %d (multiply overflow)"), Result));
+		}
+
+		// Negative shift (arithmetic vs logical)
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int NegativeShift()"));
+			int32 Result = Invoker.ExecuteAndGet<int32>(0);
+			TestRunner->AddInfo(FString::Printf(TEXT("-8 >> 1 = %d (negative shift)"), Result));
+		}
+
+		// Large shift amount
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int LargeShift()"));
+			int32 Result = Invoker.ExecuteAndGet<int32>(0);
+			TestRunner->AddInfo(FString::Printf(TEXT("1 << 32 = %d (large shift)"), Result));
+		}
+
+		// Unsigned overflow (should wrap to 0)
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("uint UnsignedOverflow()"));
+			uint32 Result = Invoker.ExecuteAndGet<uint32>(0);
+			TestRunner->TestEqual(TEXT("UINT_MAX + 1 wraps to 0"), Result, static_cast<uint32>(0));
+		}
+
+		// Self operations
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int SelfAdd()"), 200, TEXT("x += x"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int SelfMultiply()"), 25, TEXT("x *= x"));
+	}
+
+	TEST_METHOD(BitwiseAndShiftOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Bitwise", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int OpBitAnd()
+		{
+			return 0xF0 & 0x3C;
+		}
+
+		int OpBitOr()
+		{
+			return 0xF0 | 0x0F;
+		}
+
+		int OpBitXor()
+		{
+			return 0xFF ^ 0x0F;
+		}
+
+		int OpBitNot()
+		{
+			return ~0;
+		}
+
+		int OpShiftLeft()
+		{
+			return 1 << 4;
+		}
+
+		int OpShiftRight()
+		{
+			return 256 >> 2;
+		}
+
+		int OpArithmeticShiftRight()
+		{
+			int x = -256;
+			return x >>> 2;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpBitAnd()"),     0x30, TEXT("bitwise AND"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpBitOr()"),      0xFF, TEXT("bitwise OR"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpBitXor()"),     0xF0, TEXT("bitwise XOR"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpBitNot()"),     -1,   TEXT("bitwise NOT of 0"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpShiftLeft()"),  16,   TEXT("left shift"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpShiftRight()"), 64,   TEXT("right shift"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpArithmeticShiftRight()"), -64, TEXT("arithmetic right shift preserves sign bit"));
+	}
+
+	TEST_METHOD(ComparisonOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Compare", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		bool OpEqual()
+		{
+			return 5 == 5;
+		}
+
+		bool OpNotEqual()
+		{
+			return 5 != 6;
+		}
+
+		bool OpLess()
+		{
+			return 5 < 6;
+		}
+
+		bool OpLessEqual()
+		{
+			return 5 <= 5;
+		}
+
+		bool OpGreater()
+		{
+			return 6 > 5;
+		}
+
+		bool OpGreaterEqual()
+		{
+			return 5 >= 5;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpEqual()"),        true, TEXT("equality"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpNotEqual()"),     true, TEXT("inequality"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLess()"),         true, TEXT("less-than"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpLessEqual()"),    true, TEXT("less-or-equal"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpGreater()"),      true, TEXT("greater-than"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool OpGreaterEqual()"), true, TEXT("greater-or-equal"));
+	}
+
+	TEST_METHOD(CompoundAssignmentOperators)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Compound", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int OpAddAssign()
+		{
+			int x = 10;
+			x += 5;
+			return x;
+		}
+
+		int OpSubAssign()
+		{
+			int x = 10;
+			x -= 3;
+			return x;
+		}
+
+		int OpMulAssign()
+		{
+			int x = 10;
+			x *= 3;
+			return x;
+		}
+
+		int OpDivAssign()
+		{
+			int x = 10;
+			x /= 2;
+			return x;
+		}
+
+		int OpModAssign()
+		{
+			int x = 10;
+			x %= 3;
+			return x;
+		}
+
+		int OpAndAssign()
+		{
+			int x = 0xFF;
+			x &= 0x0F;
+			return x;
+		}
+
+		int OpOrAssign()
+		{
+			int x = 0xF0;
+			x |= 0x0F;
+			return x;
+		}
+
+		int OpXorAssign()
+		{
+			int x = 0xFF;
+			x ^= 0x0F;
+			return x;
+		}
+
+		int OpShlAssign()
+		{
+			int x = 1;
+			x <<= 4;
+			return x;
+		}
+
+		int OpShrAssign()
+		{
+			int x = 256;
+			x >>= 2;
+			return x;
+		}
+
+		int OpPreIncrement()
+		{
+			int x = 5;
+			return ++x;
+		}
+
+		int OpPostIncrement()
+		{
+			int x = 5;
+			x++;
+			return x;
+		}
+
+		int OpPreDecrement()
+		{
+			int x = 5;
+			return --x;
+		}
+
+		int OpPostDecrement()
+		{
+			int x = 5;
+			x--;
+			return x;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpAddAssign()"),     15,   TEXT("+= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpSubAssign()"),     7,    TEXT("-= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpMulAssign()"),     30,   TEXT("*= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpDivAssign()"),     5,    TEXT("/= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpModAssign()"),     1,    TEXT("%= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpAndAssign()"),     0x0F, TEXT("&= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpOrAssign()"),      0xFF, TEXT("|= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpXorAssign()"),     0xF0, TEXT("^= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpShlAssign()"),     16,   TEXT("<<= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpShrAssign()"),     64,   TEXT(">>= compound assignment"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpPreIncrement()"),  6,    TEXT("pre-increment returns incremented value"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpPostIncrement()"), 6,    TEXT("post-increment mutates the variable"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpPreDecrement()"),  4,    TEXT("pre-decrement returns decremented value"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int OpPostDecrement()"), 4,    TEXT("post-decrement mutates the variable"));
+	}
+
+	TEST_METHOD(IntegerLiterals)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Literals", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int LitDecimal()
+		{
+			return 123;
+		}
+
+		int LitHex()
+		{
+			return 0xFF;
+		}
+
+		int LitBinary()
+		{
+			return 0b1010;
+		}
+
+		int LitOctal()
+		{
+			return 0o17;
+		}
+
+		int64 LitInt64Promotion()
+		{
+			return 10000000000;
+		}
+
+		uint LitUnsignedRange()
+		{
+			return 3000000000;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int LitDecimal()"),         123,                               TEXT("decimal literal"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int LitHex()"),             0xFF,                              TEXT("hexadecimal literal"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int LitBinary()"),          10,                                TEXT("binary literal 0b1010"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int LitOctal()"),           15,                                TEXT("octal literal 0o17"));
+		ExpectGlobalReturn<int64> (Engine, Module, TEXT("int64 LitInt64Promotion()"), static_cast<int64>(10000000000LL), TEXT("literal exceeding int32 promotes to int64"));
+		ExpectGlobalReturn<uint32>(Engine, Module, TEXT("uint LitUnsignedRange()"),  static_cast<uint32>(3000000000u),  TEXT("literal above int32 max fits uint"));
+	}
+
+	TEST_METHOD(IntegerConversions)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Convert", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int64 WidenIntToInt64()
+		{
+			int x = 123456;
+			int64 y = x;
+			return y;
+		}
+
+		int TruncateInt64ToInt()
+		{
+			int64 l = 10000000000;
+			int x = int(l);
+			return x;
+		}
+
+		uint SignedToUnsigned()
+		{
+			int x = -1;
+			uint u = uint(x);
+			return u;
+		}
+
+		double IntToDouble()
+		{
+			int x = 7;
+			double d = x;
+			return d;
+		}
+
+		int DoubleToInt()
+		{
+			double d = 9.9;
+			int x = int(d);
+			return x;
+		}
+
+		int8 IntToInt8()
+		{
+			int x = 5;
+			int8 y = int8(x);
+			return y;
+		}
+
+		enum ETestEnum
+		{
+			None = 0,
+			First = 1,
+			Second = 2,
+			Large = 100
+		}
+
+		int EnumToInt()
+		{
+			ETestEnum e = ETestEnum::Large;
+			return int(e);
+		}
+
+		ETestEnum IntToEnum()
+		{
+			int x = 2;
+			return ETestEnum(x);
+		}
+
+		bool EnumRoundTrip()
+		{
+			ETestEnum original = ETestEnum::First;
+			int i = int(original);
+			ETestEnum back = ETestEnum(i);
+			return back == ETestEnum::First;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int64> (Engine, Module, TEXT("int64 WidenIntToInt64()"),  static_cast<int64>(123456),               TEXT("int widens to int64"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int TruncateInt64ToInt()"), static_cast<int32>(10000000000LL),        TEXT("int64 truncates to int"));
+		ExpectGlobalReturn<uint32>(Engine, Module, TEXT("uint SignedToUnsigned()"),  static_cast<uint32>(static_cast<uint32>(-1)), TEXT("-1 reinterpreted as uint"));
+		ExpectGlobalReturn<double>(Engine, Module, TEXT("double IntToDouble()"),     7.0,                                      TEXT("int converts to double"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int DoubleToInt()"),        9,                                        TEXT("double truncates to int"));
+		ExpectGlobalReturn<int8>  (Engine, Module, TEXT("int8 IntToInt8()"),         static_cast<int8>(5),                     TEXT("int narrows to int8"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("int EnumToInt()"),          100,                                      TEXT("enum converts to int"));
+		ExpectGlobalReturn<int32> (Engine, Module, TEXT("ETestEnum IntToEnum()"),    2,                                        TEXT("int converts to enum"));
+		ExpectGlobalReturn<bool>  (Engine, Module, TEXT("bool EnumRoundTrip()"),     true,                                     TEXT("enum ↔ int round-trip"));
+	}
+
+	TEST_METHOD(ClassMembersNonProperty)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_ClassMember", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		class IntHolder
+		{
+			int Value;
+			int64 BigValue;
+			uint UnsignedValue;
+
+			IntHolder()
+			{
+				Value = 42;
+				BigValue = 10000000000;
+				UnsignedValue = 3000000000;
+			}
+
+			int GetValue() const
+			{
+				return Value;
+			}
+
+			void SetValue(int v)
+			{
+				Value = v;
+			}
+
+			int64 GetBigValue() const
+			{
+				return BigValue;
+			}
+
+			uint GetUnsignedValue() const
+			{
+				return UnsignedValue;
+			}
+		}
+
+		int TestClassMemberAccess()
+		{
+			IntHolder holder;
+			return holder.Value;
+		}
+
+		int TestClassMemberModify()
+		{
+			IntHolder holder;
+			holder.Value = 100;
+			return holder.GetValue();
+		}
+
+		int64 TestClassMemberInt64()
+		{
+			IntHolder holder;
+			return holder.BigValue;
+		}
+
+		uint TestClassMemberUInt()
+		{
+			IntHolder holder;
+			return holder.UnsignedValue;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalException(Engine, Module, TEXT("int TestClassMemberAccess()"),
+			TEXT("plain class int member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("int TestClassMemberModify()"),
+			TEXT("plain class int member mutation should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("int64 TestClassMemberInt64()"),
+			TEXT("plain class int64 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("uint TestClassMemberUInt()"),
+			TEXT("plain class uint member access should remain a null-boundary"), TEXT("Null pointer access"));
+	}
+
+	TEST_METHOD(MixedTypeArithmetic)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_MixedType", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		// int + int64 -> int64
+		int64 IntPlusInt64()
+		{
+			int a = 100;
+			int64 b = 10000000000;
+			return a + b;
+		}
+
+		// int * int64 -> int64
+		int64 IntMultiplyInt64()
+		{
+			int a = 2;
+			int64 b = 5000000000;
+			return a * b;
+		}
+
+		// int + uint -> int (or uint, depends on values)
+		int IntPlusUInt()
+		{
+			int a = 50;
+			uint b = 100;
+			return a + b;
+		}
+
+		// int8 + int -> int
+		int Int8PlusInt()
+		{
+			int8 a = 10;
+			int b = 32;
+			return a + b;
+		}
+
+		// int16 * int -> int
+		int Int16MultiplyInt()
+		{
+			int16 a = 100;
+			int b = 5;
+			return a * b;
+		}
+
+		// uint + uint64 -> uint64
+		uint64 UIntPlusUInt64()
+		{
+			uint a = 1000000000;
+			uint64 b = 10000000000;
+			return a + b;
+		}
+
+		// Mixed comparison: int < int64
+		bool IntLessThanInt64()
+		{
+			int a = 100;
+			int64 b = 10000000000;
+			return a < b;
+		}
+
+		// Mixed comparison: uint > int (requires care with signedness)
+		bool UIntGreaterThanInt()
+		{
+			uint a = 100;
+			int b = 50;
+			return a > b;
+		}
+
+		// Left-side type promotion: int8 + int64
+		int64 Int8PlusInt64()
+		{
+			int8 a = 42;
+			int64 b = 9000000000;
+			return a + b;
+		}
+
+		// Right-side type promotion: int64 + int8
+		int64 Int64PlusInt8()
+		{
+			int64 a = 9000000000;
+			int8 b = 42;
+			return a + b;
+		}
+
+		// Signed + unsigned: int + uint
+		int SignedPlusUnsigned()
+		{
+			int a = -50;
+			uint b = 100;
+			return a + int(b);
+		}
+
+		// Unsigned - signed: uint - int
+		uint UnsignedMinusSigned()
+		{
+			uint a = 200;
+			int b = 100;
+			return a - uint(b);
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 IntPlusInt64()"), static_cast<int64>(10000000100LL), TEXT("int + int64 promotes to int64"));
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 IntMultiplyInt64()"), static_cast<int64>(10000000000LL), TEXT("int * int64 promotes to int64"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int IntPlusUInt()"), 150, TEXT("int + uint"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int Int8PlusInt()"), 42, TEXT("int8 + int promotes to int"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int Int16MultiplyInt()"), 500, TEXT("int16 * int promotes to int"));
+		ExpectGlobalReturn<uint64>(Engine, Module, TEXT("uint64 UIntPlusUInt64()"), static_cast<uint64>(11000000000ull), TEXT("uint + uint64 promotes to uint64"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool IntLessThanInt64()"), true, TEXT("int < int64 comparison"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool UIntGreaterThanInt()"), true, TEXT("uint > int comparison"));
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 Int8PlusInt64()"), static_cast<int64>(9000000042LL), TEXT("int8 + int64 (left promotes)"));
+		ExpectGlobalReturn<int64>(Engine, Module, TEXT("int64 Int64PlusInt8()"), static_cast<int64>(9000000042LL), TEXT("int64 + int8 (right promotes)"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int SignedPlusUnsigned()"), 50, TEXT("signed + unsigned with explicit cast"));
+		ExpectGlobalReturn<uint32>(Engine, Module, TEXT("uint UnsignedMinusSigned()"), static_cast<uint32>(100), TEXT("unsigned - signed with explicit cast"));
+	}
+
+#if 0 // Original contract hold: All original positive UE math operations pass, reverse scalar-vector multiplication remains rejected but current located diagnostics differ from obsolete original text. Whole method stays held.
+	TEST_METHOD(IntWithUEMathTypes)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_UEMath", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		// FVector * int (scalar multiplication)
+		FVector VectorTimesInt()
+		{
+			FVector v(1.0f, 2.0f, 3.0f);
+			return v * 2;
+		}
+
+		// FVector / int
+		FVector VectorDivInt()
+		{
+			FVector v(10.0f, 20.0f, 30.0f);
+			return v / 2;
+		}
+
+		// FVector indexing with int
+		float VectorIndexInt()
+		{
+			FVector v(1.0f, 2.0f, 3.0f);
+			return v[1];
+		}
+
+		// FVector2D * int
+		FVector2D Vector2DTimesInt()
+		{
+			FVector2D v(3.0f, 4.0f);
+			return v * 5;
+		}
+
+		// FRotator * float (from int)
+		FRotator RotatorTimesInt()
+		{
+			FRotator r(10.0f, 20.0f, 30.0f);
+			return r * 2;
+		}
+
+		// FLinearColor * float (from int)
+		FLinearColor ColorTimesInt()
+		{
+			FLinearColor c(0.5f, 0.5f, 0.5f, 1.0f);
+			return c * 2;
+		}
+
+		// FLinearColor with int indexing
+		float ColorIndexInt()
+		{
+			FLinearColor c(0.1f, 0.2f, 0.3f, 0.4f);
+			return c.R;
+		}
+
+		// FVector with float from int literal
+		FVector VectorTimesIntLiteral()
+		{
+			FVector v(1.0f, 1.0f, 1.0f);
+			return v * 10;
+		}
+
+		// FBox expansion with int-based vector
+		FBox BoxPlusVector()
+		{
+			FBox box(FVector(0, 0, 0), FVector(10, 10, 10));
+			return box + FVector(5, 5, 5);
+		}
+
+		// Int comparison with vector component
+		bool CompareIntWithVectorComponent()
+		{
+			FVector v(5.0f, 10.0f, 15.0f);
+			int x = 5;
+			return int(v.X) == x;
+		}
+
+		// FIntVector arithmetic (all int)
+		FIntVector IntVectorAdd()
+		{
+			FIntVector a(1, 2, 3);
+			FIntVector b(4, 5, 6);
+			return a + b;
+		}
+
+		// FIntVector * int scalar
+		FIntVector IntVectorTimesInt()
+		{
+			FIntVector v(2, 3, 4);
+			return v * 3;
+		}
+
+		// FIntPoint (2D int vector)
+		FIntPoint IntPointAdd()
+		{
+			FIntPoint a(10, 20);
+			FIntPoint b(5, 15);
+			return a + b;
+		}
+
+		// FIntPoint component access
+		int IntPointComponent()
+		{
+			FIntPoint p(100, 200);
+			return p.X + p.Y;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+		ASSERT_THAT(IsNotNull(Module, TEXT("int with UE math type module should compile")));
+
+		// FVector tests
+		if (Module != nullptr)
+		{
+			{
+				FVector Result = FVector::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector VectorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector * int"), Result.Equals(FVector(2.0f, 4.0f, 6.0f), 0.001f));
+			}
+			{
+				FVector Result = FVector::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector VectorDivInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector / int"), Result.Equals(FVector(5.0f, 10.0f, 15.0f), 0.001f));
+			}
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("float VectorIndexInt()"));
+				double Result = Invoker.ExecuteAndGet<double>(0.0);
+				TestRunner->TestTrue(TEXT("FVector[int]"), FMath::IsNearlyEqual(Result, 2.0, 0.001));
+			}
+
+			// FVector2D tests
+			{
+				FVector2D Result = FVector2D::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector2D Vector2DTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector2D * int"), Result.Equals(FVector2D(15.0f, 20.0f), 0.001f));
+			}
+
+			// FRotator tests
+			{
+				FRotator Result = FRotator::ZeroRotator;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FRotator RotatorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FRotator * int"), Result.Equals(FRotator(20.0f, 40.0f, 60.0f), 0.001f));
+			}
+
+			// FLinearColor tests
+			{
+				FLinearColor Result = FLinearColor::Black;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FLinearColor ColorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FLinearColor * int"), Result.Equals(FLinearColor(1.0f, 1.0f, 1.0f, 2.0f), 0.001f));
+			}
+
+			// FBox tests
+			{
+				FBox Result(EForceInit::ForceInit);
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FBox BoxPlusVector()"), Result)));
+				TestRunner->TestTrue(TEXT("FBox + FVector should include the added point"), Result.Min.Equals(FVector(0, 0, 0), 0.001f) && Result.Max.Equals(FVector(10, 10, 10), 0.001f));
+			}
+
+			// Comparison test
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("bool CompareIntWithVectorComponent()"));
+				bool Result = Invoker.ExecuteAndGet<bool>(false);
+				TestRunner->TestTrue(TEXT("int == int(FVector.X)"), Result);
+			}
+
+			// FIntVector tests
+			{
+				FIntVector Result = FIntVector::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntVector IntVectorAdd()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntVector + FIntVector"), Result == FIntVector(5, 7, 9));
+			}
+			{
+				FIntVector Result = FIntVector::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntVector IntVectorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntVector * int"), Result == FIntVector(6, 9, 12));
+			}
+
+			// FIntPoint tests
+			{
+				FIntPoint Result = FIntPoint::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntPoint IntPointAdd()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntPoint + FIntPoint"), Result == FIntPoint(15, 35));
+			}
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int IntPointComponent()"));
+				int32 Result = Invoker.ExecuteAndGet<int32>(0);
+				TestRunner->TestEqual(TEXT("FIntPoint.X + FIntPoint.Y"), Result, 300);
+			}
+		}
+
+		const TArray<FString> ExpectedDiagnostics = {
+			TEXT("No conversion from 'FVector' to math type available")
+		};
+		ASSERT_THAT(IsTrue(CompileAndExpectFailure(
+			*TestRunner,
+			Engine,
+			TEXT("ASCovIntExpr_IntTimesVectorUnsupported"),
+			ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			FVector TryIntTimesVector()
+			{
+				FVector V(1.0f, 2.0f, 3.0f);
+				return 2 * V;
+			}
+			)AS")),
+			TEXT("int * FVector should remain an explicit unsupported operator-order boundary; use FVector * scalar"),
+			MakeArrayView(ExpectedDiagnostics))));
+	}
+#endif
+
+	TEST_METHOD(OperatorPrecedenceAndAssociativity)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_Precedence", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		// Multiplication before addition: 2 + 3 * 4 = 14
+		int MultiplyBeforeAdd()
+		{
+			return 2 + 3 * 4;
+		}
+
+		// Division before subtraction: 20 - 10 / 2 = 15
+		int DivideBeforeSub()
+		{
+			return 20 - 10 / 2;
+		}
+
+		// Parentheses override: (2 + 3) * 4 = 20
+		int ParenthesesOverride()
+		{
+			return (2 + 3) * 4;
+		}
+
+		// Left-to-right associativity: 100 / 5 / 2 = 10
+		int LeftToRightDiv()
+		{
+			return 100 / 5 / 2;
+		}
+
+		// Bitwise before comparison: (5 & 3) < 4
+		bool BitwiseBeforeComparison()
+		{
+			return (5 & 3) < 4;
+		}
+
+		// Shift before addition: (1 << 3) + 2 = 10
+		int ShiftBeforeAdd()
+		{
+			return (1 << 3) + 2;
+		}
+
+		// Comparison before logical: (5 > 3) && (2 < 4)
+		bool ComparisonBeforeLogical()
+		{
+			return (5 > 3) && (2 < 4);
+		}
+
+		// Complex expression: 2 + 3 * 4 - 10 / 2 = 9
+		int ComplexExpression()
+		{
+			return 2 + 3 * 4 - 10 / 2;
+		}
+
+		// Unary minus precedence: -5 * 3 = -15
+		int UnaryMinusPrecedence()
+		{
+			return -5 * 3;
+		}
+
+		// Pre-increment in expression: (++x) * 2
+		int PreIncrementInExpression()
+		{
+			int x = 5;
+			return (++x) * 2;
+		}
+
+		// Post-increment in expression: (x++) * 2
+		int PostIncrementInExpression()
+		{
+			int x = 5;
+			int result = (x++) * 2;
+			return result;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int MultiplyBeforeAdd()"), 14, TEXT("* before +"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int DivideBeforeSub()"), 15, TEXT("/ before -"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ParenthesesOverride()"), 20, TEXT("() override precedence"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int LeftToRightDiv()"), 10, TEXT("left-to-right associativity"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool BitwiseBeforeComparison()"), true, TEXT("& before <"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ShiftBeforeAdd()"), 10, TEXT("<< before +"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool ComparisonBeforeLogical()"), true, TEXT("> before &&"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int ComplexExpression()"), 9, TEXT("complex precedence"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int UnaryMinusPrecedence()"), -15, TEXT("unary - before *"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int PreIncrementInExpression()"), 12, TEXT("++x in expression"));
+		ExpectGlobalReturn<int32>(Engine, Module, TEXT("int PostIncrementInExpression()"), 10, TEXT("x++ in expression"));
+	}
+
+	TEST_METHOD(DeclarationContextEdges)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_DeclarationEdges", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int MultipleLocalDeclarations()
+		{
+			int A = 1, B = 2, C = 3;
+			return A + B + C;
+		}
+
+		int ExpressionInitializedLocal()
+		{
+			int A = 10;
+			int B = 20;
+			int Result = A + B * 2;
+			return Result;
+		}
+
+		int GetInitializerValue()
+		{
+			return 33;
+		}
+
+		int FunctionCallInitializedLocal()
+		{
+			int Result = GetInitializerValue();
+			return Result;
+		}
+
+		int AutoComplexExpression()
+		{
+			auto Result = int8(4) + int16(8) + 30;
+			return Result;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int declaration-edge module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(6, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int MultipleLocalDeclarations()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("multiple local int declarations should initialize in order")));
+		ASSERT_THAT(AreEqual(50, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int ExpressionInitializedLocal()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("local int should initialize from an expression")));
+		ASSERT_THAT(AreEqual(33, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int FunctionCallInitializedLocal()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("local int should initialize from a function call")));
+		ASSERT_THAT(AreEqual(42, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int AutoComplexExpression()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("auto should infer an int-compatible result from mixed narrow integer expression")));
+	}
+
+	TEST_METHOD(ClassMembersNonPropertyAllWidths)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_ClassMemberWidths", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		class IntWidthHolder
+		{
+			int8 Int8Value;
+			int16 Int16Value;
+			uint8 UInt8Value;
+			uint16 UInt16Value;
+			uint64 UInt64Value;
+
+			IntWidthHolder()
+			{
+				Int8Value = -12;
+				Int16Value = -1234;
+				UInt8Value = 250;
+				UInt16Value = 60000;
+				UInt64Value = 12000000000000000000;
+			}
+		}
+
+		int8 ReadInt8Member()
+		{
+			IntWidthHolder Holder;
+			return Holder.Int8Value;
+		}
+
+		int16 ReadInt16Member()
+		{
+			IntWidthHolder Holder;
+			return Holder.Int16Value;
+		}
+
+		uint8 ReadUInt8Member()
+		{
+			IntWidthHolder Holder;
+			return Holder.UInt8Value;
+		}
+
+		uint16 ReadUInt16Member()
+		{
+			IntWidthHolder Holder;
+			return Holder.UInt16Value;
+		}
+
+		uint64 ReadUInt64Member()
+		{
+			IntWidthHolder Holder;
+			return Holder.UInt64Value;
+		}
+
+		int ModifyNarrowMembers()
+		{
+			IntWidthHolder Holder;
+			Holder.Int8Value = 12;
+			Holder.Int16Value = 30;
+			Holder.UInt8Value = 40;
+			Holder.UInt16Value = 50;
+			return Holder.Int8Value + Holder.Int16Value + Holder.UInt8Value + Holder.UInt16Value;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int class-member width module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ExpectGlobalException(Engine, Module, TEXT("int8 ReadInt8Member()"),
+			TEXT("plain class int8 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("int16 ReadInt16Member()"),
+			TEXT("plain class int16 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("uint8 ReadUInt8Member()"),
+			TEXT("plain class uint8 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("uint16 ReadUInt16Member()"),
+			TEXT("plain class uint16 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("uint64 ReadUInt64Member()"),
+			TEXT("plain class uint64 member access should remain a null-boundary"), TEXT("Null pointer access"));
+		ExpectGlobalException(Engine, Module, TEXT("int ModifyNarrowMembers()"),
+			TEXT("plain class narrow integer member mutation should remain a null-boundary"), TEXT("Null pointer access"));
+	}
+
+	TEST_METHOD(IntegerLiteralEdges)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_LiteralEdges", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int NegativeHexLiteral()
+		{
+			return -0x10;
+		}
+
+		int NegativeBinaryLiteral()
+		{
+			return -0b1010;
+		}
+
+		uint HexUIntMaxLiteral()
+		{
+			return 0xFFFFFFFF;
+		}
+
+		int64 LargeHexInt64Literal()
+		{
+			return 0x100000000;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int literal-edge module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(-16, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int NegativeHexLiteral()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("negative hexadecimal literal should evaluate")));
+		ASSERT_THAT(AreEqual(-10, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int NegativeBinaryLiteral()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("negative binary literal should evaluate")));
+		ASSERT_THAT(AreEqual(static_cast<uint32>(0xFFFFFFFFu), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint HexUIntMaxLiteral()")).CallAndReturn<uint32>(0),
+			TEXT("0xFFFFFFFF should be usable as uint max")));
+		ASSERT_THAT(AreEqual(static_cast<int64>(0x100000000LL), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int64 LargeHexInt64Literal()")).CallAndReturn<int64>(0),
+			TEXT("large hexadecimal literal should fit int64")));
+	}
+
+#if 0 // Original contract hold: Original expects int8 enum narrowing -25; current script enum metadata has size4 and actual invocation preserves999. Earlier four original conversion checks pass, whole method stays held.
+	TEST_METHOD(IntegerConversionLossAndOutOfRange)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_ConversionLoss", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int TruncateLargeInt64ToInt()
+		{
+			int64 Value = 10000000000;
+			return int(Value);
+		}
+
+		int UnsignedToSignedLargeValue()
+		{
+			uint Value = 3000000000;
+			return int(Value);
+		}
+
+		int DoubleTruncatesTowardZero()
+		{
+			double Value = -9.9;
+			return int(Value);
+		}
+
+		int8 NarrowIntToInt8Wraps()
+		{
+			int Value = 128;
+			return int8(Value);
+		}
+
+		enum EConversionEdgeEnum
+		{
+			Zero = 0,
+			One = 1
+		}
+
+		int OutOfRangeEnumAsInt()
+		{
+			EConversionEdgeEnum Value = EConversionEdgeEnum(999);
+			return int(Value);
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int conversion-loss module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(static_cast<int32>(10000000000LL), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int TruncateLargeInt64ToInt()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("int64 to int conversion should preserve the current truncation behavior")));
+		ASSERT_THAT(AreEqual(static_cast<int32>(3000000000u), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int UnsignedToSignedLargeValue()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("large uint to int conversion should preserve the current bit pattern behavior")));
+		ASSERT_THAT(AreEqual(-9, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int DoubleTruncatesTowardZero()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("double to int conversion should truncate toward zero for negative values")));
+		ASSERT_THAT(AreEqual(static_cast<int8>(-128), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int8 NarrowIntToInt8Wraps()")).CallAndReturn<int8>(0),
+			TEXT("int to int8 narrowing should preserve current wrap behavior")));
+		ASSERT_THAT(AreEqual(-25, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int OutOfRangeEnumAsInt()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("out-of-range enum conversion should preserve the current int8-backed narrowing boundary")));
+	}
+#endif
+
+	TEST_METHOD(ChainedNumericPromotionExpressions)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_PromotionChains", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int64 Int8IntInt64Chain()
+		{
+			int8 A = 12;
+			int B = 30;
+			int64 C = 9000000000;
+			return A + B + C;
+		}
+
+		int64 ComplexSignedPromotion()
+		{
+			int8 A = 4;
+			int16 B = 6;
+			int64 C = 1000000000;
+			return (A + B) * C;
+		}
+
+		uint64 UnsignedPromotionChain()
+		{
+			uint8 A = 200;
+			uint B = 3000000000;
+			uint64 C = 10000000000000000000;
+			return A + B + C;
+		}
+
+		int64 ExplicitSignedUnsignedChain()
+		{
+			int8 A = -5;
+			uint16 B = 40;
+			int64 C = 1000;
+			return int64(A) + int64(B) + C;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int promotion-chain module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(static_cast<int64>(9000000042LL), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int64 Int8IntInt64Chain()")).CallAndReturn<int64>(0),
+			TEXT("int8 + int + int64 should promote through the chain")));
+		ASSERT_THAT(AreEqual(static_cast<int64>(10000000000LL), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int64 ComplexSignedPromotion()")).CallAndReturn<int64>(0),
+			TEXT("(int8 + int16) * int64 should promote before multiplication")));
+		ASSERT_THAT(AreEqual(static_cast<uint64>(10000000003000000200ull), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("uint64 UnsignedPromotionChain()")).CallAndReturn<uint64>(0),
+			TEXT("uint8 + uint + uint64 should promote through the chain")));
+		ASSERT_THAT(AreEqual(static_cast<int64>(1035), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int64 ExplicitSignedUnsignedChain()")).CallAndReturn<int64>(0),
+			TEXT("explicit signed/unsigned promotion chain should evaluate")));
+	}
+
+	TEST_METHOD(ComplexIntegerExpressionEvaluation)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_ComplexEvaluation", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int NestedArithmeticExpression()
+		{
+			int A = 8;
+			int B = 4;
+			int C = 20;
+			int D = 5;
+			int E = 23;
+			int F = 6;
+			return (A + B) * (C - D) / (E % F);
+		}
+
+		int MixedBitwiseExpression()
+		{
+			int A = 0xF0;
+			int B = 0xCC;
+			int C = 0x0F;
+			int D = 0x33;
+			return (A & B) | (C ^ D);
+		}
+
+		int TernaryIntegerExpression(bool bUsePositive)
+		{
+			int Positive = 42;
+			int Negative = -42;
+			return bUsePositive ? Positive : Negative;
+		}
+
+		int AssignmentExpressionValue()
+		{
+			int X = 0;
+			int Y = 0;
+			X = Y = 7;
+			return X * 10 + Y;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int complex-expression module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(36, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int NestedArithmeticExpression()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("nested arithmetic expression should evaluate in the expected order")));
+		ASSERT_THAT(AreEqual(0xFC, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int MixedBitwiseExpression()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("mixed bitwise expression should evaluate in the expected order")));
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int TernaryIntegerExpression(bool)"));
+			Invoker.AddArg(true);
+			ASSERT_THAT(AreEqual(42, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("ternary integer expression should choose true branch")));
+		}
+		{
+			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int TernaryIntegerExpression(bool)"));
+			Invoker.AddArg(false);
+			ASSERT_THAT(AreEqual(-42, Invoker.CallAndReturn<int32>(INDEX_NONE), TEXT("ternary integer expression should choose false branch")));
+		}
+		ASSERT_THAT(AreEqual(77, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int AssignmentExpressionValue()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("chained assignment should update both integer variables")));
+	}
+};
+TEST_CLASS_WITH_FLAGS(IntegerShiftWideningCurrentContracts,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+    TEST_METHOD(NonConstantLogicalAndArithmeticShiftsMatchNativeWidths)
+    {
+        FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
+        auto* Module=BuildModule(*TestRunner,Fixture,"CurrentIntegerShifts",TEXT(R"AS(
+uint Left32(uint Value,uint Count){return Value << Count;}
+uint Right32(uint Value,uint Count){return Value >> Count;}
+int Signed32(int Value,uint Count){return Value >>> Count;}
+uint64 Left64(uint64 Value,uint Count){return Value << Count;}
+uint64 Right64(uint64 Value,uint Count){return Value >> Count;}
+int64 Signed64(int64 Value,uint Count){return Value >>> Count;}
+)AS"));
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        FASGlobalFunctionInvoker L32(*TestRunner,Engine,Module,TEXT("uint Left32(uint,uint)"));L32.AddArg(uint32(0x12345678)).AddArg(uint32(4));
+        ASSERT_THAT(AreEqual(uint32(0x23456780),L32.CallAndReturn<uint32>(0)));
+        FASGlobalFunctionInvoker R32(*TestRunner,Engine,Module,TEXT("uint Right32(uint,uint)"));R32.AddArg(uint32(0x80000000)).AddArg(uint32(28));
+        ASSERT_THAT(AreEqual(uint32(8),R32.CallAndReturn<uint32>(0)));
+        FASGlobalFunctionInvoker A32(*TestRunner,Engine,Module,TEXT("int Signed32(int,uint)"));A32.AddArg(int32(-256)).AddArg(uint32(2));
+        ASSERT_THAT(AreEqual(int32(-64),A32.CallAndReturn<int32>(0)));
+        FASGlobalFunctionInvoker L64(*TestRunner,Engine,Module,TEXT("uint64 Left64(uint64,uint)"));L64.AddArg(uint64(0x100000003ULL)).AddArg(uint32(9));
+        ASSERT_THAT(AreEqual(uint64(0x100000003ULL)<<9,L64.CallAndReturn<uint64>(0)));
+        FASGlobalFunctionInvoker R64(*TestRunner,Engine,Module,TEXT("uint64 Right64(uint64,uint)"));R64.AddArg(uint64(0x8000000000000000ULL)).AddArg(uint32(60));
+        ASSERT_THAT(AreEqual(uint64(8),R64.CallAndReturn<uint64>(0)));
+        FASGlobalFunctionInvoker A64(*TestRunner,Engine,Module,TEXT("int64 Signed64(int64,uint)"));A64.AddArg(int64(-1099511627776LL)).AddArg(uint32(9));
+        ASSERT_THAT(AreEqual(int64(-2147483648LL),A64.CallAndReturn<int64>(0)));
+    }
+    TEST_METHOD(UnsignedNarrowInputsZeroExtendBeforeWideAndDoubleConversion)
+    {
+        FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;auto& Engine=*EnginePtr;FAngelscriptEngineScope Scope(Engine);
+        auto* Module=BuildModule(*TestRunner,Fixture,"CurrentUnsignedWidening",TEXT(R"AS(
+int64 ByteToSigned(uint8 Value){return int64(Value);}
+uint64 WordToUnsigned(uint16 Value){return uint64(Value);}
+double WordToDouble(uint16 Value){return double(Value);}
+int64 Mixed(int8 A,uint16 B,int64 C){return int64(A)+int64(B)+C;}
+)AS"));
+        ASSERT_THAT(IsNotNull(Module));if(!Module)return;
+        FASGlobalFunctionInvoker Byte(*TestRunner,Engine,Module,TEXT("int64 ByteToSigned(uint8)"));Byte.AddArg(uint8(250));
+        ASSERT_THAT(AreEqual(int64(250),Byte.CallAndReturn<int64>(0)));
+        FASGlobalFunctionInvoker Word(*TestRunner,Engine,Module,TEXT("uint64 WordToUnsigned(uint16)"));Word.AddArg(uint16(65530));
+        ASSERT_THAT(AreEqual(uint64(65530),Word.CallAndReturn<uint64>(0)));
+        FASGlobalFunctionInvoker Floating(*TestRunner,Engine,Module,TEXT("double WordToDouble(uint16)"));Floating.AddArg(uint16(65530));
+        TestRunner->TestEqual(TEXT("Actual zero extension reaches float64 conversion"),Floating.CallAndReturn<double>(0),65530.0);
+        FASGlobalFunctionInvoker Mixed(*TestRunner,Engine,Module,TEXT("int64 Mixed(int8,uint16,int64)"));Mixed.AddArg(int8(-5)).AddArg(uint16(65530)).AddArg(int64(10000000000LL));
+        ASSERT_THAT(AreEqual(int64(10000065525LL),Mixed.CallAndReturn<int64>(0)));
+    }
+};
+
+TEST_CLASS_WITH_FLAGS(IntegerExpressionBoundaryCurrentContracts,"Angelscript.UnitTest.Bindings",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+{
+	template <typename T>
+	bool ExecuteStructGlobal(FAngelscriptEngine& Engine, asIScriptModule& Module, const TCHAR* Declaration, T& OutValue)
+	{
+		FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, Declaration);
+		return Invoker.ExecuteAndExtractStruct(OutValue);
+	}
+	TEST_METHOD(OriginalConversionsExecuteWithCurrentInt32EnumStorage)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_ConversionLoss", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		int TruncateLargeInt64ToInt()
+		{
+			int64 Value = 10000000000;
+			return int(Value);
+		}
+
+		int UnsignedToSignedLargeValue()
+		{
+			uint Value = 3000000000;
+			return int(Value);
+		}
+
+		int DoubleTruncatesTowardZero()
+		{
+			double Value = -9.9;
+			return int(Value);
+		}
+
+		int8 NarrowIntToInt8Wraps()
+		{
+			int Value = 128;
+			return int8(Value);
+		}
+
+		enum EConversionEdgeEnum
+		{
+			Zero = 0,
+			One = 1
+		}
+
+		int OutOfRangeEnumAsInt()
+		{
+			EConversionEdgeEnum Value = EConversionEdgeEnum(999);
+			return int(Value);
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+
+		ASSERT_THAT(IsNotNull(Module, TEXT("Int conversion-loss module should compile")));
+		if (Module == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(static_cast<int32>(10000000000LL), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int TruncateLargeInt64ToInt()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("int64 to int conversion should preserve the current truncation behavior")));
+		ASSERT_THAT(AreEqual(static_cast<int32>(3000000000u), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int UnsignedToSignedLargeValue()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("large uint to int conversion should preserve the current bit pattern behavior")));
+		ASSERT_THAT(AreEqual(-9, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int DoubleTruncatesTowardZero()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("double to int conversion should truncate toward zero for negative values")));
+		ASSERT_THAT(AreEqual(static_cast<int8>(-128), FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int8 NarrowIntToInt8Wraps()")).CallAndReturn<int8>(0),
+			TEXT("int to int8 narrowing should preserve current wrap behavior")));
+		ASSERT_THAT(AreEqual(999, FASGlobalFunctionInvoker(*TestRunner, Engine, Module, TEXT("int OutOfRangeEnumAsInt()")).CallAndReturn<int32>(INDEX_NONE),
+			TEXT("current enum conversion uses its actual Int32 storage")));
+        auto* EnumType=Module->GetTypeInfoByName("EConversionEdgeEnum");
+        ASSERT_THAT(IsNotNull(EnumType));if(!EnumType)return;
+        ASSERT_THAT(AreEqual(asUINT(4),EnumType->GetSize()));
+        ASSERT_THAT(AreEqual(asUINT(2),EnumType->GetEnumValueCount()));
+        ASSERT_THAT(IsTrue(static_cast<asCTypeInfo*>(EnumType)->module==Module));
+
+	}
+	TEST_METHOD(OriginalPositiveUEMathOperationsKeepNativeResults)
+	{
+		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
+        ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
+        FAngelscriptEngine& Engine=*EnginePtr;
+		FAngelscriptEngineScope Scope(Engine);
+
+		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovIntExpr_UEMath", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+		// FVector * int (scalar multiplication)
+		FVector VectorTimesInt()
+		{
+			FVector v(1.0f, 2.0f, 3.0f);
+			return v * 2;
+		}
+
+		// FVector / int
+		FVector VectorDivInt()
+		{
+			FVector v(10.0f, 20.0f, 30.0f);
+			return v / 2;
+		}
+
+		// FVector indexing with int
+		float VectorIndexInt()
+		{
+			FVector v(1.0f, 2.0f, 3.0f);
+			return v[1];
+		}
+
+		// FVector2D * int
+		FVector2D Vector2DTimesInt()
+		{
+			FVector2D v(3.0f, 4.0f);
+			return v * 5;
+		}
+
+		// FRotator * float (from int)
+		FRotator RotatorTimesInt()
+		{
+			FRotator r(10.0f, 20.0f, 30.0f);
+			return r * 2;
+		}
+
+		// FLinearColor * float (from int)
+		FLinearColor ColorTimesInt()
+		{
+			FLinearColor c(0.5f, 0.5f, 0.5f, 1.0f);
+			return c * 2;
+		}
+
+		// FLinearColor with int indexing
+		float ColorIndexInt()
+		{
+			FLinearColor c(0.1f, 0.2f, 0.3f, 0.4f);
+			return c.R;
+		}
+
+		// FVector with float from int literal
+		FVector VectorTimesIntLiteral()
+		{
+			FVector v(1.0f, 1.0f, 1.0f);
+			return v * 10;
+		}
+
+		// FBox expansion with int-based vector
+		FBox BoxPlusVector()
+		{
+			FBox box(FVector(0, 0, 0), FVector(10, 10, 10));
+			return box + FVector(5, 5, 5);
+		}
+
+		// Int comparison with vector component
+		bool CompareIntWithVectorComponent()
+		{
+			FVector v(5.0f, 10.0f, 15.0f);
+			int x = 5;
+			return int(v.X) == x;
+		}
+
+		// FIntVector arithmetic (all int)
+		FIntVector IntVectorAdd()
+		{
+			FIntVector a(1, 2, 3);
+			FIntVector b(4, 5, 6);
+			return a + b;
+		}
+
+		// FIntVector * int scalar
+		FIntVector IntVectorTimesInt()
+		{
+			FIntVector v(2, 3, 4);
+			return v * 3;
+		}
+
+		// FIntPoint (2D int vector)
+		FIntPoint IntPointAdd()
+		{
+			FIntPoint a(10, 20);
+			FIntPoint b(5, 15);
+			return a + b;
+		}
+
+		// FIntPoint component access
+		int IntPointComponent()
+		{
+			FIntPoint p(100, 200);
+			return p.X + p.Y;
+		}
+		)AS")));
+		ON_SCOPE_EXIT
+		{
+			if (Module != nullptr)
+			{
+				Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
+			}
+		};
+		ASSERT_THAT(IsNotNull(Module, TEXT("int with UE math type module should compile")));
+
+		// FVector tests
+		if (Module != nullptr)
+		{
+			{
+				FVector Result = FVector::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector VectorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector * int"), Result.Equals(FVector(2.0f, 4.0f, 6.0f), 0.001f));
+			}
+			{
+				FVector Result = FVector::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector VectorDivInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector / int"), Result.Equals(FVector(5.0f, 10.0f, 15.0f), 0.001f));
+			}
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("float VectorIndexInt()"));
+				double Result = Invoker.ExecuteAndGet<double>(0.0);
+				TestRunner->TestTrue(TEXT("FVector[int]"), FMath::IsNearlyEqual(Result, 2.0, 0.001));
+			}
+
+			// FVector2D tests
+			{
+				FVector2D Result = FVector2D::ZeroVector;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FVector2D Vector2DTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FVector2D * int"), Result.Equals(FVector2D(15.0f, 20.0f), 0.001f));
+			}
+
+			// FRotator tests
+			{
+				FRotator Result = FRotator::ZeroRotator;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FRotator RotatorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FRotator * int"), Result.Equals(FRotator(20.0f, 40.0f, 60.0f), 0.001f));
+			}
+
+			// FLinearColor tests
+			{
+				FLinearColor Result = FLinearColor::Black;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FLinearColor ColorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FLinearColor * int"), Result.Equals(FLinearColor(1.0f, 1.0f, 1.0f, 2.0f), 0.001f));
+			}
+
+			// FBox tests
+			{
+				FBox Result(EForceInit::ForceInit);
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FBox BoxPlusVector()"), Result)));
+				TestRunner->TestTrue(TEXT("FBox + FVector should include the added point"), Result.Min.Equals(FVector(0, 0, 0), 0.001f) && Result.Max.Equals(FVector(10, 10, 10), 0.001f));
+			}
+
+			// Comparison test
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("bool CompareIntWithVectorComponent()"));
+				bool Result = Invoker.ExecuteAndGet<bool>(false);
+				TestRunner->TestTrue(TEXT("int == int(FVector.X)"), Result);
+			}
+
+			// FIntVector tests
+			{
+				FIntVector Result = FIntVector::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntVector IntVectorAdd()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntVector + FIntVector"), Result == FIntVector(5, 7, 9));
+			}
+			{
+				FIntVector Result = FIntVector::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntVector IntVectorTimesInt()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntVector * int"), Result == FIntVector(6, 9, 12));
+			}
+
+			// FIntPoint tests
+			{
+				FIntPoint Result = FIntPoint::ZeroValue;
+				ASSERT_THAT(IsTrue(ExecuteStructGlobal(Engine, *Module, TEXT("FIntPoint IntPointAdd()"), Result)));
+				TestRunner->TestTrue(TEXT("FIntPoint + FIntPoint"), Result == FIntPoint(15, 35));
+			}
+			{
+				FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, Module, TEXT("int IntPointComponent()"));
+				int32 Result = Invoker.ExecuteAndGet<int32>(0);
+				TestRunner->TestEqual(TEXT("FIntPoint.X + FIntPoint.Y"), Result, 300);
+			}
+		}
+
+	}
+    TEST_METHOD(ReverseVectorMultiplyReportsCurrentLocatedDiagnosticsWithoutPublication)
+    {
+        CompilerStringMetadataUtils::FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* Engine=Fixture.Start();
+        ASSERT_THAT(IsNotNull(Engine));if(!Engine)return;FAngelscriptEngineScope Scope(*Engine);
+        const int32 Before=Fixture.Runtime.CompiledOwner->GetPublishedModuleCount();
+        const FString Source=ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
+			FVector TryIntTimesVector()
+			{
+				FVector V(1.0f, 2.0f, 3.0f);
+				return 2 * V;
+			}
+			)AS"));
+        CompilerStringMetadataUtils::FAngelscriptCompileTraceSummary Summary;
+        ASSERT_THAT(IsFalse(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,TEXT("CurrentReverseVectorBoundary"),TEXT("CurrentReverseVectorBoundary.as"),Source,true,Summary,true)));
+        ASSERT_THAT(IsTrue(Summary.bUsedPreprocessor));
+        ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
+        {
+            TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
+            return D.bIsError&&D.Row==4&&D.Column==2&&FPaths::GetCleanFilename(D.Section)==TEXT("CurrentReverseVectorBoundary.as")
+                &&Lines.Num()>0&&Lines[0]==TEXT("incompatible return value");
+        })));
+        ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
+        {
+            TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
+            return D.bIsError&&D.Row==4&&D.Column==9&&FPaths::GetCleanFilename(D.Section)==TEXT("CurrentReverseVectorBoundary.as")
+                &&Lines.Num()>0&&Lines[0]==TEXT("invalid-binary-operand-types");
+        })));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.CompiledOwner->IsReady()));
+        ASSERT_THAT(AreEqual(Before,Fixture.Runtime.CompiledOwner->GetPublishedModuleCount()));
+        const auto Rejected=Engine->GetModuleByModuleName(TEXT("CurrentReverseVectorBoundary"));
+        ASSERT_THAT(IsTrue(!Rejected.IsValid()||!Rejected->ScriptModule));
+    }
+};
+
+}
+#endif

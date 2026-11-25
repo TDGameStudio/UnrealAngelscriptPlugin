@@ -158,6 +158,14 @@ namespace
 			Source = Widened;
 			StepFrom = asEPrimitiveType::Int32;
 		}
+		if ((From == asEPrimitiveType::UInt8 || From == asEPrimitiveType::UInt16)
+			&& (To == asEPrimitiveType::Float64 || To == asEPrimitiveType::Int64 || To == asEPrimitiveType::UInt64))
+		{
+			int32 Widened = 0;
+			if (!EmitNumericConversion(Frame, Source, From, asEPrimitiveType::UInt32, Widened)) return false;
+			Source = Widened;
+			StepFrom = asEPrimitiveType::UInt32;
+		}
 		const asEBCInstr Opcode = ConversionOpcode(StepFrom, To);
 		if (Opcode == asBC_MAXBYTECODE)
 		{
@@ -1449,6 +1457,9 @@ bool asEmitExpr(asSByteCodeEmitFrame& Frame, asCExpr* Expr, int32& OutLocal)
 		case asEBinaryOperator::BitwiseOr:
 		case asEBinaryOperator::BitwiseAnd:
 		case asEBinaryOperator::BitwiseXor:
+		case asEBinaryOperator::ShiftLeft:
+		case asEBinaryOperator::ShiftRight:
+		case asEBinaryOperator::ShiftRightArithmetic:
 			break;
 		default: return false;
 		}
