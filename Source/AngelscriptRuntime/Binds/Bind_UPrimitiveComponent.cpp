@@ -1,4 +1,6 @@
 #include "Components/PrimitiveComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 
 struct FAngelscriptUPrimitiveComponentBinds
 {
@@ -57,6 +59,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
         {
             auto Component=Binds.ReferenceClassForTarget("UPrimitiveComponent",UPrimitiveComponent::StaticClass());
             Component.Method("int32 GetNumMaterials() const", METHOD_TRIVIAL(UPrimitiveComponent, GetNumMaterials));
+            Component.Method("UMaterialInterface GetMaterial(int32 ElementIndex) const", METHOD_TRIVIAL(UPrimitiveComponent, GetMaterial));
+            Component.Method("void SetMaterial(int32 ElementIndex, UMaterialInterface Material)", METHOD_TRIVIAL(UPrimitiveComponent, SetMaterial));
+            Component.Method("UMaterialInstanceDynamic CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface SourceMaterial = nullptr, FName OptionalName = NAME_None)", METHOD_TRIVIAL(UPrimitiveComponent, CreateDynamicMaterialInstance));
             Component.Method("void SetCastShadow(bool NewCastShadow)", METHOD_TRIVIAL(UPrimitiveComponent, SetCastShadow));
             Component.Method("void SetRenderCustomDepth(bool bValue)", METHOD_TRIVIAL(UPrimitiveComponent, SetRenderCustomDepth));
             Component.Method("void SetCustomDepthStencilValue(int32 Value)", METHOD_TRIVIAL(UPrimitiveComponent, SetCustomDepthStencilValue));
