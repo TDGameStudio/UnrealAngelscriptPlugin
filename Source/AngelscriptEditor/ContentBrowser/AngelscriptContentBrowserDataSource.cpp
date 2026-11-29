@@ -1,4 +1,6 @@
 #include "ContentBrowser/AngelscriptContentBrowserDataSource.h"
+#include "AngelscriptRuntimeModule.h"
+#include "Runtime/AngelscriptRuntime.h"
 #include "AngelscriptEngine.h"
 #include "AssetThumbnail.h"
 
@@ -80,8 +82,27 @@ void UAngelscriptContentBrowserDataSource::EnumerateItemsMatchingFilter(const FC
 	if (EnumHasAnyFlags(InFilter.ItemTypeFilter, EContentBrowserItemTypeFilter::IncludeFiles)
 		&& EnumHasAnyFlags(InFilter.ItemCategoryFilter, EContentBrowserItemCategoryFilter::IncludeAssets))
 	{
+		UPackage* AssetsPackage = nullptr;
+		if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+		{
+			if (FAngelscriptEngine* RuntimeEngine = Runtime->GetScriptEngine()
+				? FAngelscriptEngine::TryGetByScriptEngine(Runtime->GetScriptEngine())
+				: nullptr)
+			{
+				AssetsPackage = RuntimeEngine->AssetsPackage;
+			}
+		}
+		if (AssetsPackage == nullptr && FAngelscriptEngine::IsInitialized())
+		{
+			AssetsPackage = FAngelscriptEngine::Get().AssetsPackage;
+		}
+		if (AssetsPackage == nullptr)
+		{
+			return;
+		}
+
 		TArray<UObject*> Assets;
-		GetObjectsWithOuter(FAngelscriptEngine::Get().AssetsPackage, Assets);
+		GetObjectsWithOuter(AssetsPackage, Assets);
 
 		for (UObject* Object : Assets)
 		{

@@ -1,10 +1,16 @@
 #include "SourceNavigation/AngelscriptSourceCodeNavigation.h"
 #include "SourceCodeNavigation.h"
 #include "AngelscriptEngine.h"
+#include "AngelscriptRuntimeModule.h"
 #include "AngelscriptSettings.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
 #include "Misc/Paths.h"
+#include "Runtime/AngelscriptRuntime.h"
+
+#include "StartAngelscriptHeaders.h"
+#include "angelscript.h"
+#include "EndAngelscriptHeaders.h"
 
 namespace
 {
@@ -182,11 +188,18 @@ private:
 		FString ScriptRootDirectory;
 		if (Settings != nullptr && Settings->bOpenFolderOnVSCodeSourceLinks)
 		{
-			if (FAngelscriptEngine::TryGetCurrentEngine() != nullptr)
+			if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+			{
+				if (!Runtime->GetSourceRoots().IsEmpty())
+				{
+					ScriptRootDirectory = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Runtime->GetSourceRoots()[0]);
+				}
+			}
+			if (ScriptRootDirectory.IsEmpty() && FAngelscriptEngine::TryGetCurrentEngine() != nullptr)
 			{
 				ScriptRootDirectory = FAngelscriptEngine::GetScriptRootDirectory();
 			}
-			else
+			if (ScriptRootDirectory.IsEmpty())
 			{
 				UE_LOG(Angelscript, Warning, TEXT("[SourceNavigation] No Angelscript engine is current; opening source file without Script workspace folder."));
 			}
@@ -198,18 +211,70 @@ private:
 		FPlatformMisc::OsExecute(nullptr, TEXT("code"), *Params);
 	}
 
+	static FAngelscriptEngine* ResolveOwningEngine(const UStruct* Struct)
+	{
+		if (const UASClass* ASClass = Cast<const UASClass>(Struct))
+		{
+			if (ASClass->OwnerScriptEngine != nullptr)
+			{
+				if (FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(static_cast<asIScriptEngine*>(ASClass->OwnerScriptEngine)))
+				{
+					return Owner;
+				}
+			}
+		}
+		if (const UASStruct* ASStruct = Cast<const UASStruct>(Struct))
+		{
+			if (ASStruct->ScriptType != nullptr)
+			{
+				if (asIScriptEngine* SE = static_cast<asITypeInfo*>(ASStruct->ScriptType)->GetEngine())
+				{
+					if (FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(SE))
+					{
+						return Owner;
+					}
+				}
+			}
+		}
+		if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+		{
+			if (asIScriptEngine* SE = Runtime->GetScriptEngine())
+			{
+				if (FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(SE))
+				{
+					return Owner;
+				}
+			}
+		}
+		return FAngelscriptEngine::TryGetCurrentEngine();
+	}
+
 	TSharedPtr<FAngelscriptClassDesc> GetClassDesc(const UStruct* Struct, TSharedPtr<FAngelscriptModuleDesc>* OutModule = nullptr)
 	{
+		FAngelscriptEngine* Engine = ResolveOwningEngine(Struct);
+		if (Engine == nullptr)
+		{
+			return nullptr;
+		}
+
 		auto* ASClass = Cast<const UASClass>(Struct);
 		if (ASClass != nullptr)
 		{
-			return FAngelscriptEngine::Get().GetClass(ASClass->GetPrefixCPP() + ASClass->GetName(), OutModule);
+			if (TSharedPtr<FAngelscriptClassDesc> Exact = Engine->GetClass(ASClass->GetName(), OutModule))
+			{
+				return Exact;
+			}
+			return Engine->GetClass(ASClass->GetPrefixCPP() + ASClass->GetName(), OutModule);
 		}
 
 		auto* ASStruct = Cast<const UASStruct>(Struct);
 		if (ASStruct != nullptr)
 		{
-			return FAngelscriptEngine::Get().GetClass(ASStruct->GetPrefixCPP() + ASStruct->GetName(), OutModule);
+			if (TSharedPtr<FAngelscriptClassDesc> Prefixed = Engine->GetClass(ASStruct->GetPrefixCPP() + ASStruct->GetName(), OutModule))
+			{
+				return Prefixed;
+			}
+			return Engine->GetClass(ASStruct->GetName(), OutModule);
 		}
 
 		return nullptr;

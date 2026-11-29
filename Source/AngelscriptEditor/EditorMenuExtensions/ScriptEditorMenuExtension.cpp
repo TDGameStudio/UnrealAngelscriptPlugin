@@ -4,6 +4,7 @@
 #include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptEngineExtensionRegistry.h"
 #include "AngelscriptRuntimeModule.h"
+#include "Runtime/AngelscriptRuntime.h"
 #include "IStructureDetailsView.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Widgets/Input/SButton.h"
@@ -113,7 +114,9 @@ void UScriptEditorMenuExtension::InitializeExtensions()
 		UScriptEditorMenuExtension::UnregisterExtensions();
 	});
 
-	if (FAngelscriptEngine::IsInitialized() && FAngelscriptEngine::Get().IsInitialCompileFinished())
+	const bool bNewRuntimeReady = FAngelscriptRuntimeModule::GetRuntime() != nullptr
+		&& FAngelscriptRuntimeModule::GetRuntime()->IsReady();
+	if (bNewRuntimeReady || (FAngelscriptEngine::IsInitialized() && FAngelscriptEngine::Get().IsInitialCompileFinished()))
 	{
 		UScriptEditorMenuExtension::RegisterExtensions();
 	}

@@ -916,13 +916,23 @@ void OnLiteralAssetSaved(UObject* Object)
 
 void OnLiteralAssetPreSave(UObject* Object, FObjectPreSaveContext SaveContext)
 {
-	if (!FAngelscriptEngine::IsInitialized())
+	if (!GIsEditor || Object == nullptr)
 		return;
-	if (!GIsEditor)
-		return;
-	if (Object == nullptr)
-		return;
-	if (Object->GetOutermost() == FAngelscriptEngine::Get().AssetsPackage)
+	UPackage* AssetsPackage = nullptr;
+	if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+	{
+		if (FAngelscriptEngine* RuntimeEngine = Runtime->GetScriptEngine()
+			? FAngelscriptEngine::TryGetByScriptEngine(Runtime->GetScriptEngine())
+			: nullptr)
+		{
+			AssetsPackage = RuntimeEngine->AssetsPackage;
+		}
+	}
+	if (AssetsPackage == nullptr && FAngelscriptEngine::IsInitialized())
+	{
+		AssetsPackage = FAngelscriptEngine::Get().AssetsPackage;
+	}
+	if (AssetsPackage != nullptr && Object->GetOutermost() == AssetsPackage)
 		OnLiteralAssetSaved(Object);
 }
 
@@ -937,6 +947,7 @@ void FAngelscriptEditorModule::StartupModule()
 	{
 		RuntimeSourceWatcher = MakeUnique<FAngelscriptRuntimeSourceWatcher>(*Runtime);
 	}
+	RegisterAngelscriptSourceNavigation();
 	// UMG's compiler only detects Tick events declared by the Blueprint itself.
 	// Restore the inherited AS event gate after its CDO defaults are finalized.
 	WidgetBlueprintDefaultsHandle = FCoreUObjectDelegates::OnObjectPostCDOCompiled.AddLambda(

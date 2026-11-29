@@ -206,7 +206,7 @@ int UASFunction::GetSourceLineNumber() const
 	auto* RealFunc = ((asCScriptFunction*)ScriptFunction);
 	auto* scriptData = RealFunc->scriptData;
 	if (scriptData == nullptr)
-		return -1;
+		return GeneratedSourceLineNumber;
 
 	return (scriptData->declaredAt & 0xFFFFF) + 1;
 }
