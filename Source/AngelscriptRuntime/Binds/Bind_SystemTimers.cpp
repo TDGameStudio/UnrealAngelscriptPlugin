@@ -151,3 +151,5 @@ float FAngelscriptSystemTimersBinds::GetRemaining(FTimerHandle Handle)
 {
 	return UKismetSystemLibrary::K2_GetTimerRemainingTimeHandle(FAngelscriptEngine::TryGetCurrentWorldContextObject(), Handle);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_SystemTimers() { return 1; } }

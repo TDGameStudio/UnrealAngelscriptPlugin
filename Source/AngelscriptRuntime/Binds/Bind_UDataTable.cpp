@@ -153,3 +153,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable(
 	{
 		if (!Binds.IsHostTarget()) BindDataTableMethods(Binds);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UDataTable() { return 1; } }

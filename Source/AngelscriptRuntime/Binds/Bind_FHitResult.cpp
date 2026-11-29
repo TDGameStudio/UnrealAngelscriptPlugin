@@ -226,3 +226,5 @@ void FAngelscriptFHitResultBinds::SetStartPenetrating(FHitResult* HitResult, con
 {
 	HitResult->bStartPenetrating = bStartPenetrating;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FHitResult() { return 1; } }

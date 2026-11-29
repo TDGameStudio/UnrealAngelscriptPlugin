@@ -254,3 +254,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f(
 		Binds.BindGlobalVariableForTarget("const FVector2f ZeroVector", &FVector2f::ZeroVector);
 		Binds.BindGlobalVariableForTarget("const FVector2f UnitVector", &FVector2f::UnitVector);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FVector2f() { return 1; } }

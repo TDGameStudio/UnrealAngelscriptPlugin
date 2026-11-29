@@ -17,3 +17,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPanelWidget_Layout(
         Control.Method("UPanelSlot AddChild(UWidget Content)", METHODPR_TRIVIAL(UPanelSlot*, UPanelWidget, AddChild, (UWidget*)));
         Control.Method("bool RemoveChild(UWidget Content)", METHOD_TRIVIAL(UPanelWidget, RemoveChild));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPanelWidget() { return 1; } }

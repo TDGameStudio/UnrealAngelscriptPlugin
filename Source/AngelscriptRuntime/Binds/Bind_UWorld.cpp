@@ -260,3 +260,5 @@ const TArray<AActor*>& FAngelscriptUWorldBinds::GetLevelActors(ULevel* Level)
 {
 	return Level->Actors;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UWorld() { return 1; } }

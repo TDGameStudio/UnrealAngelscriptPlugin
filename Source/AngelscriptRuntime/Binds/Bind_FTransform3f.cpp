@@ -339,3 +339,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f(
 
 	FTransform3f_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FTransform3f, InitFromString));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FTransform3f() { return 1; } }

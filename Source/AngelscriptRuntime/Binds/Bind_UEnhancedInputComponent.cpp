@@ -136,3 +136,5 @@ FInputDebugKeyBinding& FAngelscriptUEnhancedInputComponentBinds::BindDebugKey(
 		Delegate.GetFunctionName(),
 		bExecuteWhenPaused);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UEnhancedInputComponent() { return 1; } }

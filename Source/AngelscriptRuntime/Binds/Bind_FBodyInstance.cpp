@@ -30,3 +30,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBodyInstance(
 		FBodyInstance_.Method("void UnWeld(FBodyInstance& TheirBI)", METHOD_TRIVIAL(FBodyInstance, UnWeld));
 		FBodyInstance_.Method("void SetUseCCD(bool bInUseCCD)", METHOD_TRIVIAL(FBodyInstance, SetUseCCD));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FBodyInstance() { return 1; } }

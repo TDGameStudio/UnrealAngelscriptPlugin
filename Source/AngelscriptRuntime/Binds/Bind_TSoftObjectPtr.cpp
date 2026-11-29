@@ -324,3 +324,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_Functions(
 		TSoftClassPtr_.Method("void LoadAsync(FOnSoftClassLoaded OnLoaded) const", &FAngelscriptTSoftObjectPtrBinds::LoadClassAsync)
 			.Documentation(TEXT("Asynchronously loads the package that contains the referenced class.\nDelegate may be called immediately if class is already loaded."));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_TSoftObjectPtr() { return 1; } }

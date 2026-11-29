@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UProgressBar_CommonControls(
         Control.Method("void SetPercent(float32 InPercent)", METHOD_TRIVIAL(UProgressBar, SetPercent));
         Control.Method("void SetFillColorAndOpacity(FLinearColor InColor)", METHOD_TRIVIAL(UProgressBar, SetFillColorAndOpacity));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UProgressBar() { return 1; } }

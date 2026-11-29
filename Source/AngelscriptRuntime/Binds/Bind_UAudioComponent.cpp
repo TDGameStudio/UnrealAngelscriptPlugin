@@ -30,3 +30,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAudioComponent(
         Audio.Method("void SetSound(USoundBase NewSound)", METHOD_TRIVIAL(UAudioComponent, SetSound));
         Audio.Method("void SetAttenuationSettings(USoundAttenuation InAttenuationSettings)", METHOD_TRIVIAL(UAudioComponent, SetAttenuationSettings));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UAudioComponent() { return 1; } }

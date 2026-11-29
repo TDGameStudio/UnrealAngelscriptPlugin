@@ -23,3 +23,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USkinnedMeshComponent(
 		USkinnedMeshComponent_.Method("void UpdateLODStatus()", METHOD_TRIVIAL(USkinnedMeshComponent, UpdateLODStatus));
 		USkinnedMeshComponent_.Method("void InvalidateCachedBounds()", METHOD_TRIVIAL(USkinnedMeshComponent, InvalidateCachedBounds));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USkinnedMeshComponent() { return 1; } }

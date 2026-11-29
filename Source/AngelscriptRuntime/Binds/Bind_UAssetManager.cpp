@@ -116,3 +116,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
 			"void LoadPrimaryAssets(const TArray<FPrimaryAssetId>& AssetsToLoad, const TArray<FName>& LoadBundles, int32 Priority = 0, UObject OptionalCallbackObject = nullptr, FName OptionalFinishedCallbackFunctionName = NAME_None, FName OptionalCanceledCallbackName = NAME_None)",
 			&FAngelscriptUAssetManagerBinds::LoadPrimaryAssets);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UAssetManager() { return 1; } }

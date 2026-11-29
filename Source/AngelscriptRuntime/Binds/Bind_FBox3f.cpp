@@ -147,3 +147,5 @@ void FAngelscriptFBox3fBinds::AppendToString(void* Ptr, FString& Str)
 {
 	Str += static_cast<FBox3f*>(Ptr)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FBox3f() { return 1; } }

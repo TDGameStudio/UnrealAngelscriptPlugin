@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UVerticalBox_Layout(
         auto Control = Binds.ExistingClassForTarget("UVerticalBox");
         Control.Method("UVerticalBoxSlot AddChildToVerticalBox(UWidget Content)", METHOD_TRIVIAL(UVerticalBox, AddChildToVerticalBox));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UVerticalBox() { return 1; } }

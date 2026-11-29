@@ -142,3 +142,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeBlueprintEvents(
             Arguments += FString::Printf(TEXT(", ?&inout Arg%d"), Count);
         }
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_RuntimeBlueprintEvent() { return 1; } }

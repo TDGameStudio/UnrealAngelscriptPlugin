@@ -10,3 +10,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UListViewBase_Entries(
         View.Method("TSubclassOf<UUserWidget> GetEntryWidgetClass() const",METHOD_TRIVIAL(UListViewBase,GetEntryWidgetClass));
         View.Method("void RegenerateAllEntries()",METHOD_TRIVIAL(UListViewBase,RegenerateAllEntries));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UListViewBase() { return 1; } }

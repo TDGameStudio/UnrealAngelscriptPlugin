@@ -47,3 +47,5 @@ void FAngelscriptFCommandLineBinds::Parse(
 {
 	FCommandLine::Parse(*CommandLine, OutTokens, OutSwitches);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FCommandLine() { return 1; } }

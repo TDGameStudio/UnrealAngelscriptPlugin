@@ -48,3 +48,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFrameTime(
 		FrameTime.Method("float64 AsDecimal() const", METHOD_TRIVIAL(FFrameTime, AsDecimal));
 		FrameTime.Method("FFrameTime opMul(float64 Scalar) const", &FAngelscriptFrameTimeBinds::Multiply);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FFrameTime() { return 1; } }

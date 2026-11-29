@@ -149,3 +149,5 @@ FString FAngelscriptFPlatformProcessBinds::GameBundleId()
 {
 	return FPlatformProcess::GetGameBundleId();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPlatformProcess() { return 1; } }

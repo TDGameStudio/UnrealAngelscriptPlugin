@@ -21,3 +21,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAnimInstance(
         Animation.Method("FName Montage_GetCurrentSection(const UAnimMontage Montage = nullptr) const", METHOD_TRIVIAL(UAnimInstance, Montage_GetCurrentSection));
         Animation.Method("bool GetCurveValueWithDefault(FName CurveName, float32 DefaultValue, float32&out OutValue) const", METHOD_TRIVIAL(UAnimInstance, GetCurveValueWithDefault));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UAnimInstance() { return 1; } }

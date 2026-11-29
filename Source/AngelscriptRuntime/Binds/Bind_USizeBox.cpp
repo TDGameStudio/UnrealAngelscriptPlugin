@@ -12,3 +12,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USizeBox_Layout(
         Control.Method("void SetHeightOverride(float32 InHeightOverride)", METHOD_TRIVIAL(USizeBox, SetHeightOverride));
         Control.Method("void SetMinDesiredWidth(float32 InMinDesiredWidth)", METHOD_TRIVIAL(USizeBox, SetMinDesiredWidth));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USizeBox() { return 1; } }

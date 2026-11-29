@@ -80,3 +80,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMemoryReader(
 		Reader_.Method("TArray<uint8> ReadBytes(int Count)", &FAngelscriptFMemoryReaderBinds::ReadBytes);
 		Reader_.Method("FString ReadAnsiString(int Count)", &FAngelscriptFMemoryReaderBinds::ReadAnsiString);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FMemoryReader() { return 1; } }

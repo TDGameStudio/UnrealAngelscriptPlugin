@@ -177,3 +177,5 @@ void FAngelscriptSoftObjectPathBinds::AppendClassPathToString(void* Address, FSt
 {
 	String += static_cast<FSoftClassPath*>(Address)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_SoftObjectPath() { return 1; } }

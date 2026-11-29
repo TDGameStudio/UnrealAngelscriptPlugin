@@ -151,3 +151,5 @@ void FAngelscriptFInputBindingHandleBinds::ConstructActionValueFromAction(
 {
 	new (Address) FEnhancedInputActionValueBinding(Action);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FInputBindingHandle() { return 1; } }

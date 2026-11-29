@@ -135,3 +135,5 @@ void FAngelscriptStatsBinds::DestructScope(FScriptScopeCycleCounter* Counter)
 {
 	Counter->~FScriptScopeCycleCounter();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Stats() { return 1; } }

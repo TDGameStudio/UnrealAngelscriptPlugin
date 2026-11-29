@@ -148,3 +148,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructu
 			"void f()",
 			&FAngelscriptUSceneComponentBinds::DestructScopedMovementUpdate);
 	}, true);
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USceneComponent() { return 1; } }

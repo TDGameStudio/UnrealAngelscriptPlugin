@@ -314,3 +314,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat4f(
 		FQuat4f_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FQuat4f, InitFromString));
 
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FQuat4f() { return 1; } }

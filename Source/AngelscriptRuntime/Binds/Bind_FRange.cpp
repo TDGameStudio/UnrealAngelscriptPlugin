@@ -299,3 +299,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRange(
 			Binds.BindGlobalFunctionForTarget("FInt32Range LessThan(int32 Value)", &FInt32RangeBinds::LessThan);
 		}
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FRange() { return 1; } }

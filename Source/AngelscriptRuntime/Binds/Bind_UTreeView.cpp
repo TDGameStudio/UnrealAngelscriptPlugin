@@ -8,3 +8,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTreeView_Expansion(
         auto View=Binds.ExistingClassForTarget("UTreeView");
         View.Method("void SetItemExpansion(UObject Item, bool Expand)",METHOD_TRIVIAL(UTreeView,SetItemExpansion));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTreeView() { return 1; } }

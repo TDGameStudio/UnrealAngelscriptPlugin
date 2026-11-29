@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateColor_HostStyle(
             "void f(EStyleColor InColorTableId)",
             &FAngelscriptUUserWidgetBinds::ConstructSlateColorStyle).NoDiscard();
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FSlateColor() { return 1; } }

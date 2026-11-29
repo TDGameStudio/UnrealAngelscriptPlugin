@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCanvasPanel_Layout(
         auto Control = Binds.ExistingClassForTarget("UCanvasPanel");
         Control.Method("UCanvasPanelSlot AddChildToCanvas(UWidget Content)", METHOD_TRIVIAL(UCanvasPanel, AddChildToCanvas));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCanvasPanel() { return 1; } }

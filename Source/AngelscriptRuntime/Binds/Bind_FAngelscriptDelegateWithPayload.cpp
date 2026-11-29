@@ -283,3 +283,5 @@ void FAngelscriptDelegateWithPayloadBinds::BindWithPayload(
 {
 	Delegate.BindUFunctionWithPayload(Object, FunctionName, Payload, PayloadScriptTypeId);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FAngelscriptDelegateWithPayload() { return 1; } }

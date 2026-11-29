@@ -20,3 +20,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UFXSystemComponent(
 
 		FXSystemComponent.Method("void DeactivateImmediate()", METHODPR_TRIVIAL(void, UFXSystemComponent, DeactivateImmediate, ()));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UFXSystemComponent() { return 1; } }

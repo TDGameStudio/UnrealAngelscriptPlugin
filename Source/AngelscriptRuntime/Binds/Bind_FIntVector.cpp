@@ -135,3 +135,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntVector(
 		FIntVector_.Method("int32 Size() const", METHOD_TRIVIAL(FIntVector, Size));
 		FIntVector_.Method("bool IsZero() const", METHOD_TRIVIAL(FIntVector, IsZero));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FIntVector() { return 1; } }

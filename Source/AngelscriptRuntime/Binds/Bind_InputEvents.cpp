@@ -767,3 +767,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputEvents(
 		FCharacterEvent_.Method("FString GetString() const", &FAngelscriptInputEventsBinds::GetCharacterString);
 
 		BindCanonicalInputKeys(Binds);	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_InputEvents() { return 1; } }

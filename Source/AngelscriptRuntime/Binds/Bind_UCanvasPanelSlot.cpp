@@ -12,3 +12,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCanvasPanelSlot_Layout(
         Control.Method("void SetSize(FVector2D InSize)", METHOD_TRIVIAL(UCanvasPanelSlot, SetSize));
         Control.Method("void SetAnchors(FAnchors InAnchors)", METHOD_TRIVIAL(UCanvasPanelSlot, SetAnchors));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCanvasPanelSlot() { return 1; } }

@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerState(
         PlayerState.Method("FString GetPlayerName() const", METHOD_TRIVIAL(APlayerState, GetPlayerName));
         PlayerState.Method("float32 GetScore() const", METHOD_TRIVIAL(APlayerState, GetScore));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_APlayerState() { return 1; } }

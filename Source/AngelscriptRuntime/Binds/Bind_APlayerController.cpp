@@ -130,3 +130,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APawn(
 		APawn_.Method("void AddControllerYawInput(float32 Val)", &FAngelscriptAPlayerControllerBinds::AddControllerYawInput);
 		APawn_.Method("void AddControllerPitchInput(float32 Val)", &FAngelscriptAPlayerControllerBinds::AddControllerPitchInput);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_APlayerController() { return 1; } }

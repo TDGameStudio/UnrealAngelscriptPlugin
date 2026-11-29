@@ -85,3 +85,5 @@ void FAngelscriptFAnchorsBinds::ConstructRange(FAnchors* Address, float MinX, fl
 {
 	new (Address) FAnchors(MinX, MinY, MaxX, MaxY);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FAnchors() { return 1; } }

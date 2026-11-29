@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UOverlay_Layout(
         auto Control = Binds.ExistingClassForTarget("UOverlay");
         Control.Method("UOverlaySlot AddChildToOverlay(UWidget Content)", METHOD_TRIVIAL(UOverlay, AddChildToOverlay));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UOverlay() { return 1; } }

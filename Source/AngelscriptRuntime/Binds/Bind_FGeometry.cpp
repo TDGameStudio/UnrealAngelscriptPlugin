@@ -75,3 +75,5 @@ FGeometry FAngelscriptFGeometryBinds::MakeChild(FGeometry* Geometry, const FVect
 {
 	return Geometry->MakeChild(FVector2f(Size), FSlateLayoutTransform(FVector2f(Position)));
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FGeometry() { return 1; } }

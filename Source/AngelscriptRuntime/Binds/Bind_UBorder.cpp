@@ -15,3 +15,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UBorder_State(
         Border.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UBorder, SetHorizontalAlignment));
         Border.Method("void SetVerticalAlignment(EVerticalAlignment InVerticalAlignment)", METHOD_TRIVIAL(UBorder, SetVerticalAlignment));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UBorder() { return 1; } }

@@ -773,3 +773,5 @@ bool ValidateMapOperations(asITypeInfo* TemplateType, asCString* ErrorMessage)
 
 	return Ops->bValid;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_TMap() { return 1; } }

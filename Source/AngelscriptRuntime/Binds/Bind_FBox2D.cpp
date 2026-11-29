@@ -38,3 +38,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FBox2D(
 		Box.Method("bool Intersect(const FBox2D& Other) const", METHOD_TRIVIAL(FBox2D, Intersect));
 		Box.Method("bool IsInside(const FVector2D& Point) const", METHODPR_TRIVIAL(bool, FBox2D, IsInside, (const FVector2D&) const));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FBox2D() { return 1; } }

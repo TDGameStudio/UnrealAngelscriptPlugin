@@ -24,6 +24,7 @@ namespace UnrealBuildTool.Rules
 				"Engine",
 				"UnrealEd",
 				"EditorSubsystem",
+				"AngelscriptCore",
 				"AngelscriptRuntime",
 				"BlueprintGraph",
 				"Kismet",

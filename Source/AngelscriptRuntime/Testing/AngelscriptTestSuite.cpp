@@ -180,3 +180,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AngelscriptScriptTestSuite(
 	TEXT("AngelscriptScriptTestSuite.ExplicitBindings"),
 	EAngelscriptBindPhase::ExplicitBindings,
 	&BindAngelscriptScriptTestSuite);
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Testing_AngelscriptTestSuite() { return 1; } }

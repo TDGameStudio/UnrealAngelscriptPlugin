@@ -12,3 +12,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UOverlaySlot_Layout(
         Control.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetHorizontalAlignment));
         Control.Method("void SetVerticalAlignment(EVerticalAlignment InVerticalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetVerticalAlignment));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UOverlaySlot() { return 1; } }

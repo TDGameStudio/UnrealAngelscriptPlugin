@@ -523,3 +523,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector_ToStringContribution(
 	{
 		FToStringHelper::Register(Binds, TEXT("FVector"), &FAngelscriptFVectorBinds::AppendToString);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FVector() { return 1; } }

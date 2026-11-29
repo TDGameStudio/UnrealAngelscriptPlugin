@@ -340,3 +340,5 @@ void FAngelscriptFLinearColorBinds::AppendToString(void* Address, FString& OutSt
 {
 	OutString += static_cast<FLinearColor*>(Address)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FLinearColor() { return 1; } }

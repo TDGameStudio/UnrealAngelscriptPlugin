@@ -27,3 +27,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UShapeComponent_NativeDimensions(
         Capsule.Method("float32 GetUnscaledCapsuleRadius() const",METHOD_TRIVIAL(UCapsuleComponent,GetUnscaledCapsuleRadius));
         Capsule.Method("float32 GetUnscaledCapsuleHalfHeight() const",METHOD_TRIVIAL(UCapsuleComponent,GetUnscaledCapsuleHalfHeight));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UShapeComponent() { return 1; } }

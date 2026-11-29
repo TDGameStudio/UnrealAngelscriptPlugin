@@ -172,3 +172,5 @@ void FAngelscriptFColorBinds::AppendToString(void* Address, FString& OutString)
 {
 	OutString += static_cast<FColor*>(Address)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FColor() { return 1; } }

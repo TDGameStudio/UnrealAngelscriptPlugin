@@ -118,3 +118,5 @@ void FAngelscriptFSphere3fBinds::ConstructFromPoints(FSphere3f* Address, TArray<
 {
 	new (Address) FSphere3f(Points.GetData(), Points.Num());
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FSphere3f() { return 1; } }

@@ -83,3 +83,5 @@ void FAngelscriptFOverlapResultBinds::SetBlockingHit(FOverlapResult* OverlapResu
 {
 	OverlapResult->bBlockingHit = bIsBlocking;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FOverlapResult() { return 1; } }

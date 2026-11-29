@@ -115,3 +115,5 @@ bool FAngelscriptFFileHelperBinds::SaveStringToFile(
 {
 	return FFileHelper::SaveStringToFile(String, *Filename, EncodingOptions, &IFileManager::Get(), WriteFlags);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FFileHelper() { return 1; } }

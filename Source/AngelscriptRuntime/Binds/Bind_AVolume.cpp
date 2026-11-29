@@ -68,3 +68,5 @@ void FAngelscriptAVolumeBinds::SetBrushColor(AVolume* Volume, FLinearColor Brush
 	Volume->BrushColor = BrushColor.ToFColor(true);
 	Volume->bColored = true;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AVolume() { return 1; } }

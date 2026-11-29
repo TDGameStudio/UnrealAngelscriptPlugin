@@ -31,3 +31,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Skip(
 	TEXT("SkipBinds.Defaults"),
 	EAngelscriptBindPhase::ExplicitBindings,
 	&BindDefaultSkipConfiguration);
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Core_AngelscriptSkipBinds() { return 1; } }

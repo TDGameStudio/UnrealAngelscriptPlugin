@@ -149,3 +149,5 @@ void FAngelscriptUPrimitiveComponentBinds::SetLightmapType(UPrimitiveComponent* 
 {
 	Component->SetLightmapType(Type);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPrimitiveComponent() { return 1; } }

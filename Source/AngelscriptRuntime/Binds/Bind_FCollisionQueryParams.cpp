@@ -482,3 +482,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FCollisionQueryParams_ManualBindings(
 		BindFCollisionResponseContainer(Binds);
 		BindFCollisionResponseParamsLate(Binds);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FCollisionQueryParams() { return 1; } }

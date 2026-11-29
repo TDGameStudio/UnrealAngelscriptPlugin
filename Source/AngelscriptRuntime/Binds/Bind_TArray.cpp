@@ -1571,3 +1571,5 @@ FArrayOperations* ValidateArrayOperations(asITypeInfo* TemplateType, asCString* 
 
 	return Ops;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_TArray() { return 1; } }

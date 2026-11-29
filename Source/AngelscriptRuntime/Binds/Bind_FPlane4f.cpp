@@ -77,3 +77,5 @@ void FAngelscriptFPlane4fBinds::ConstructFromPlane(FPlane4f* Address, const FPla
 {
 	new (Address) FPlane4f(Plane);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPlane4f() { return 1; } }

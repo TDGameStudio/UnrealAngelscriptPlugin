@@ -37,7 +37,7 @@ namespace UnrealBuildTool.Rules
 				return false;
 			}
 
-			string? ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
+			string ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
 			if (string.IsNullOrEmpty(ProjectDirectory))
 			{
 				return false;
@@ -101,21 +101,14 @@ namespace UnrealBuildTool.Rules
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			NumIncludedBytesPerUnityCPPOverride = 131072;
 			FunctionBindingSettings BindingSettings = ReadFunctionBindingSettings(Target);
-			PrivateDefinitions.Add("ANGELSCRIPT_EXPORT=1");
 			PublicDefinitions.Add("WITH_ANGELSCRIPT=1");
 			PublicDefinitions.Add("ANGELSCRIPT_RUNTIME_UNITTEST_POLICY_OWNER=1");
-			PublicDefinitions.Add("WITH_ANGELSCRIPT_UNITTESTS=" + (
-				AngelscriptBuildSettings.ShouldCompileUnitTests(Target, this) ? "1" : "0"));
-			PublicDefinitions.Add("WITH_ANGELSCRIPT_TESTS=" + (
-				AngelscriptBuildSettings.ShouldCompileTests(Target, this) ? "1" : "0"));
-			PublicDefinitions.Add("AS_REFERENCE_DEBUGGING=" + (Target.bBuildEditor ? "1" : "0"));
 			PublicDefinitions.Add("WITH_AS_DEBUGSERVER=" + (
 				Target.Configuration != UnrealTargetConfiguration.Test
 				&& Target.Configuration != UnrealTargetConfiguration.Shipping
 					? "1"
 					: "0"));
 			PublicDefinitions.Add("WITH_ANGELSCRIPT_NATIVE_MODULE_FUNCTION_ADDRESS=" + (BindingSettings.Method == FunctionBindingMethod.NativeModuleFunctionAddress ? "1" : "0"));
-			PublicDefinitions.Add("ANGELSCRIPT_DLL_LIBRARY_IMPORT=1");
 
 			PublicIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(ModuleDirectory);
@@ -125,7 +118,6 @@ namespace UnrealBuildTool.Rules
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Core", "Commandlets"));
 
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "angelscript"));
-			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Private", "Bytecode"));
 
 			if (Target.Configuration == UnrealTargetConfiguration.Debug || Target.Configuration == UnrealTargetConfiguration.DebugGame)
 			{
@@ -135,6 +127,7 @@ namespace UnrealBuildTool.Rules
 			/* Link to libraries used in core angelscript code */
 			PublicDependencyModuleNames.AddRange(new string[]
 			{
+				"AngelscriptCore",
 				"ApplicationCore",
 				"Core",
 				"CoreUObject",
@@ -273,7 +266,7 @@ namespace UnrealBuildTool.Rules
 				return new FunctionBindingSettings(FunctionBindingMethod.NativeRuntimeLinked, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
 			}
 
-			string? ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
+			string ProjectDirectory = Path.GetDirectoryName(Target.ProjectFile.FullName);
 			if (string.IsNullOrEmpty(ProjectDirectory))
 			{
 				return new FunctionBindingSettings(FunctionBindingMethod.NativeRuntimeLinked, RuntimeLinkedModules, NativeModuleFunctionAddressModules);
@@ -403,7 +396,7 @@ namespace UnrealBuildTool.Rules
 				return true;
 			}
 
-			for (DirectoryInfo? Directory = new DirectoryInfo(NormalizedEngineDirectory); Directory != null; Directory = Directory.Parent)
+			for (DirectoryInfo Directory = new DirectoryInfo(NormalizedEngineDirectory); Directory != null; Directory = Directory.Parent)
 			{
 				if (File.Exists(Path.Combine(Directory.FullName, ".git")) || System.IO.Directory.Exists(Path.Combine(Directory.FullName, ".git")))
 				{

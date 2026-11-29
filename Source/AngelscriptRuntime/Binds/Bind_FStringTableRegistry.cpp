@@ -127,3 +127,5 @@ FText FAngelscriptFStringTableRegistryBinds::FindText(FName TableId, const FStri
 {
 	return FStringTableRegistry::Get().Internal_FindLocTableEntry(TableId, Key, EStringTableLoadingPolicy::FindOrLoad);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FStringTableRegistry() { return 1; } }

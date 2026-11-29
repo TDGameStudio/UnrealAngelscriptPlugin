@@ -1,5 +1,6 @@
 #pragma once
 
+#include "StaticJIT/StaticJITConfig.h"
 #include "Helper_AngelscriptArguments.h"
 #include "Helper_PODType.h"
 

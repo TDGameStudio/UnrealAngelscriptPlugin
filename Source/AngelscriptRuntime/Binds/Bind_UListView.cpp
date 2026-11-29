@@ -13,3 +13,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UListView_Items(
         View.Method("void RemoveItem(UObject Item)",METHOD_TRIVIAL(UListView,RemoveItem));
         View.Method("void ClearListItems()",METHOD_TRIVIAL(UListView,ClearListItems));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UListView() { return 1; } }

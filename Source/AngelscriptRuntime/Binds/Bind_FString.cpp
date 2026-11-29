@@ -1650,3 +1650,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostStaticAndParsing(
 		BindFStringStaticFunctions(Binds);
 		BindFStringArrayParsing(Binds);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FString() { return 1; } }

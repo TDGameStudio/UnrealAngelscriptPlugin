@@ -103,3 +103,5 @@ uint64 FAngelscriptHashBinds::CityHash64BytesWithSeeds(const TArray<int8>& Buffe
 		Seed0,
 		Seed1);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Hash() { return 1; } }

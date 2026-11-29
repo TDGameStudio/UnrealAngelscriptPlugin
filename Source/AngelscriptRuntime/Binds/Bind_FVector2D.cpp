@@ -225,3 +225,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2D(
 		FVector2D_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FVector2D, InitFromString));
 
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FVector2D() { return 1; } }

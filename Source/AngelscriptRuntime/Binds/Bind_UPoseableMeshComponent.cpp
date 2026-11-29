@@ -41,3 +41,5 @@ void FAngelscriptUPoseableMeshComponentBinds::RefreshBoneTransforms(UPoseableMes
 {
 	Component->RefreshBoneTransforms();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPoseableMeshComponent() { return 1; } }

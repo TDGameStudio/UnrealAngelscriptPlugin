@@ -973,3 +973,5 @@ bool FAngelscriptMulticastDelegateOperations::AddScriptIntListener(
 	});
 	return OutHandle.IsValid();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Delegates() { return 1; } }

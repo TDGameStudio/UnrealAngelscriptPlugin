@@ -77,3 +77,5 @@ ULocalPlayer* FAngelscriptUGameInstanceBinds::FindLocalPlayerFromUniqueNetId(
 {
 	return GameInstance->FindLocalPlayerFromUniqueNetId(*UniqueNetId);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UGameInstance() { return 1; } }

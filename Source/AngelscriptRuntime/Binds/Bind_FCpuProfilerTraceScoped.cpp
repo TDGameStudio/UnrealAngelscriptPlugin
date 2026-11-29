@@ -38,3 +38,5 @@ void FAngelscriptFCpuProfilerTraceScopedBinds::Construct(FCpuProfilerTraceScoped
 {
 	new (Address) FCpuProfilerTraceScoped(EventId);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FCpuProfilerTraceScoped() { return 1; } }

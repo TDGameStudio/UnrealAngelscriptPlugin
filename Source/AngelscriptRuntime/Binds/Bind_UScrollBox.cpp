@@ -12,3 +12,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UScrollBox_Layout(
         Control.Method("void ScrollToStart()", METHOD_TRIVIAL(UScrollBox, ScrollToStart));
         Control.Method("void ScrollToEnd()", METHOD_TRIVIAL(UScrollBox, ScrollToEnd));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UScrollBox() { return 1; } }

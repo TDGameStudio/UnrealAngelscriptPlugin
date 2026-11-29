@@ -15,3 +15,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFontOutlineSettings_HostFields(
         Font.Property("UObject OutlineMaterial", &FFontOutlineSettings::OutlineMaterial);
         Font.Property("FLinearColor OutlineColor", &FFontOutlineSettings::OutlineColor);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FFontOutlineSettings() { return 1; } }

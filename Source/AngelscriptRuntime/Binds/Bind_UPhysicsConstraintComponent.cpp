@@ -19,3 +19,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPhysicsConstraintComponent_NativeMeth
         Constraint.Method("void SetLinearPositionTarget(const FVector& InPosTarget)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetLinearPositionTarget));
         Constraint.Method("void BreakConstraint()",METHOD_TRIVIAL(UPhysicsConstraintComponent,BreakConstraint));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPhysicsConstraintComponent() { return 1; } }

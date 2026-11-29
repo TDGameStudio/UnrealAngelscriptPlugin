@@ -76,3 +76,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_NativeInterfaceMethods(
             }
         }
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_NativeInterface() { return 1; } }

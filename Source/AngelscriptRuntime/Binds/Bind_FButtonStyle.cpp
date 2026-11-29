@@ -15,3 +15,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FButtonStyle_HostResources(
         Style.Property("FMargin NormalPadding", &FButtonStyle::NormalPadding);
         Style.Property("FMargin PressedPadding", &FButtonStyle::PressedPadding);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FButtonStyle() { return 1; } }

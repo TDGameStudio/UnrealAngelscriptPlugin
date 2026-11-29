@@ -430,3 +430,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector3f(
 		FVector3f_.Constructor("void f(const FVector& Other)", &FAngelscriptFVector3fBinds::ConstructFromVector, "FVector3f", true)
 			.NoDiscard();
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FVector3f() { return 1; } }

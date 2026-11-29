@@ -67,3 +67,5 @@ void FAngelscriptFLatentActionInfoBinds::Construct(
 	Address->ExecutionFunction = FunctionName;
 	Address->CallbackTarget = CallbackTarget;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FLatentActionInfo() { return 1; } }

@@ -620,3 +620,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_WorldCollision_ManualBindings(
 		BindSyncQueries(Binds);
 		BindAsyncQueries(Binds);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_WorldCollision() { return 1; } }

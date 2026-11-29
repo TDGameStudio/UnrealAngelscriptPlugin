@@ -28,3 +28,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UComboBoxString_Options(
         FOnSelectionChangedEvent__ComboBoxStringHost::Bind(Binds,TEXT("FOnSelectionChangedEvent__ComboBoxString"));
         Binds.ExistingClassForTarget("UComboBoxString").Property("FOnSelectionChangedEvent__ComboBoxString OnSelectionChanged",&UComboBoxString::OnSelectionChanged);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UComboBoxString() { return 1; } }

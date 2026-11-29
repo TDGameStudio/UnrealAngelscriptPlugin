@@ -61,3 +61,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ConfigEnums(
 		EObjectTypeQuery_["WorldDynamic"] = (int32)Collision->ConvertToObjectType(ECC_WorldDynamic);
 		EObjectTypeQuery_["PhysicsBody"] = (int32)Collision->ConvertToObjectType(ECC_PhysicsBody);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_ConfigEnums() { return 1; } }

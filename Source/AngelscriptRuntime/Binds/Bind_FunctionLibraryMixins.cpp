@@ -186,3 +186,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 			URuntimeFloatCurveMixinLibrary::GetTimeRange(Target, MinTime, MaxTime);
 		});
 });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FunctionLibraryMixins() { return 1; } }

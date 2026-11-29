@@ -168,3 +168,5 @@ void FAngelscriptActorSpawnParametersBinds::SetAllowDuringConstructionScript(
 {
 	Parameters->bAllowDuringConstructionScript = bAllowDuringConstructionScript;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FActorSpawnParameters() { return 1; } }

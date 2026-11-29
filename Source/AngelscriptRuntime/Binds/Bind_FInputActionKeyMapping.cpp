@@ -21,3 +21,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputActionKeyMapping(
 
 		FInputActionKeyMapping_.Method("bool opEquals(const FInputActionKeyMapping& Other) const", METHOD_TRIVIAL(FInputActionKeyMapping, operator==));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FInputActionKeyMapping() { return 1; } }

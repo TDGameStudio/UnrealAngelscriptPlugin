@@ -17,6 +17,11 @@
 
 	"Modules": [
 		{
+			"Name": "AngelscriptCore",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
 			"Name": "AngelscriptRuntime",
 			"Type": "Runtime",
 			"LoadingPhase": "PostDefault"
@@ -30,6 +35,11 @@
 			"Name": "AngelscriptTestJIT",
 			"Type": "Editor",
 			"LoadingPhase": "PostDefault"
+		},
+		{
+			"Name": "AngelscriptTestCore",
+			"Type": "Editor",
+			"LoadingPhase": "PreDefault"
 		},
 		{
 			"Name": "AngelscriptTest",

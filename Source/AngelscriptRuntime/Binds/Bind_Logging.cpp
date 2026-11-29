@@ -243,3 +243,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			&FAngelscriptLoggingBinds::DrawDebugStringFromObject)
 			.CompileOutIfNoLog();
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Logging() { return 1; } }

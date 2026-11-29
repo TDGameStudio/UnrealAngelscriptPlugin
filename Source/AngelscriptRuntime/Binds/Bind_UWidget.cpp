@@ -19,3 +19,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UWidget_State(
         Widget.Method("void SetUserFocus(APlayerController PlayerController)", METHOD_TRIVIAL(UWidget, SetUserFocus));
         Widget.Method("UPanelWidget GetParent() const", METHOD_TRIVIAL(UWidget, GetParent));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UWidget() { return 1; } }

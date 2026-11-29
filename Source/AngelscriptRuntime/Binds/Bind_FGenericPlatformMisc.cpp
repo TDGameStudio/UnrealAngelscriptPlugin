@@ -28,3 +28,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FGenericPlatformMisc(
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FGenericPlatformMisc");
 		Binds.BindGlobalFunctionForTarget("void RequestExit(bool Force)", &RequestExit);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FGenericPlatformMisc() { return 1; } }

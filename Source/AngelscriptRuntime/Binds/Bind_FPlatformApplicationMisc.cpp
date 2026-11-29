@@ -39,3 +39,5 @@ void FAngelscriptFPlatformApplicationMiscBinds::ClipboardCopy(const FString& Str
 {
 	FPlatformApplicationMisc::ClipboardCopy(*String);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPlatformApplicationMisc() { return 1; } }

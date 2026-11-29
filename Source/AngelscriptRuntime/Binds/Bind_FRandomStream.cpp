@@ -125,3 +125,5 @@ void FAngelscriptFRandomStreamBinds::AppendToString(void* Address, FString& Stri
 {
 	String += static_cast<FRandomStream*>(Address)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FRandomStream() { return 1; } }

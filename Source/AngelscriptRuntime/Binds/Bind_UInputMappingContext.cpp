@@ -138,3 +138,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputMappingContext_Late(
 		Context_.Method("int32 GetMappingCount() const", &FAngelscriptUInputMappingContextBinds::GetMappingCount);
 		Context_.Method("FEnhancedActionKeyMapping& GetMapping(int32 Index)", &FAngelscriptUInputMappingContextBinds::GetMapping);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UInputMappingContext() { return 1; } }

@@ -169,3 +169,5 @@ void FAngelscriptFFormatArgumentValueBinds::ConstructGender(FFormatArgumentValue
 {
 	new (Address) FFormatArgumentValue(Value);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FFormatArgumentValue() { return 1; } }

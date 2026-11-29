@@ -397,3 +397,5 @@ bool FAngelscriptUActorComponentBinds::IsVisualizationComponent(UActorComponent*
 	return false;
 #endif
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UActorComponent() { return 1; } }

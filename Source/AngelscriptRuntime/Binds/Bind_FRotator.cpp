@@ -243,3 +243,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 		FRotator_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FRotator, InitFromString));
 
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FRotator() { return 1; } }

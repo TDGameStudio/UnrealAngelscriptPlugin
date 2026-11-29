@@ -117,3 +117,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 			FUNC(FAngelscriptFInstancedStructBinds::Make))
 			.Documentation(TEXT("Creates a new FInstancedStruct from struct."));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FInstancedStruct() { return 1; } }

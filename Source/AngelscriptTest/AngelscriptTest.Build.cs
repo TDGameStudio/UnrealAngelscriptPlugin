@@ -24,7 +24,9 @@ namespace UnrealBuildTool.Rules
 				"Core",
 				"CoreUObject",
 				"Engine",
+				"AngelscriptCore",
 				"AngelscriptRuntime",
+				"AngelscriptTestCore",
 			});
 
 			if (bCompileLegacyTests)

@@ -25,3 +25,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCheckBox_CommonControls(
         FOnCheckBoxComponentStateChangedHost::Bind(Binds,TEXT("FOnCheckBoxComponentStateChanged"));
         Binds.ExistingClassForTarget("UCheckBox").Property("FOnCheckBoxComponentStateChanged OnCheckStateChanged",&UCheckBox::OnCheckStateChanged);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCheckBox() { return 1; } }

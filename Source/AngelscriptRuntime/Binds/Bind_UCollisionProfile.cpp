@@ -58,3 +58,5 @@ ETraceTypeQuery FAngelscriptUCollisionProfileBinds::ConvertToTraceType(ECollisio
 {
 	return UCollisionProfile::Get()->ConvertToTraceType(CollisionChannel);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCollisionProfile() { return 1; } }

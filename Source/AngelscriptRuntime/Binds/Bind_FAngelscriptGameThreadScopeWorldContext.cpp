@@ -52,3 +52,5 @@ void FAngelscriptFAngelscriptGameThreadScopeWorldContextBinds::Destruct(
 {
 	Scope.~FAngelscriptGameThreadScopeWorldContext();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FAngelscriptGameThreadScopeWorldContext() { return 1; } }

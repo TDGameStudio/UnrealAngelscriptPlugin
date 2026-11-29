@@ -47,3 +47,5 @@ bool FAngelscriptLandscapeProxyBinds::GetHeightAtLocation(
 	OutHeight = Height.GetValue();
 	return true;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_LandscapeProxy() { return 1; } }

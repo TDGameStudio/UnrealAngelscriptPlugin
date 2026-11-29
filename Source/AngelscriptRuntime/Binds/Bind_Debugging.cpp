@@ -97,3 +97,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging_Callstack(
 			"FString FormatAngelscriptCallstack()",
 			&FAngelscriptDebuggingBinds::FormatCallstack);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Debugging() { return 1; } }

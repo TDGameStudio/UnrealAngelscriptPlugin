@@ -41,3 +41,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UButton_CommonControls(
         Binds.ExistingClassForTarget("UButton").Property("FOnButtonHoverEvent OnHovered",&UButton::OnHovered);
         Binds.ExistingClassForTarget("UButton").Property("FOnButtonHoverEvent OnUnhovered",&UButton::OnUnhovered);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UButton() { return 1; } }

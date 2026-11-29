@@ -23,3 +23,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ULocalPlayer(
 		ULocalPlayer_.Method("UGameInstance GetGameInstance() const", METHOD_TRIVIAL(ULocalPlayer, GetGameInstance));
 		ULocalPlayer_.Method("int32 GetControllerId() const", METHOD_TRIVIAL(ULocalPlayer, GetControllerId));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_ULocalPlayer() { return 1; } }

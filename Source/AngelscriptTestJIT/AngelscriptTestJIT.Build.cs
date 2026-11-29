@@ -19,12 +19,14 @@ namespace UnrealBuildTool.Rules
 			{
 				"Core",
 				"CoreUObject",
+				"AngelscriptCore",
 				"AngelscriptRuntime",
 			});
 
 			if (bCompileReplacementTests)
 			{
 				PrivateDependencyModuleNames.Add("AngelscriptTest");
+				PrivateDependencyModuleNames.Add("AngelscriptTestCore");
 			}
 		}
 	}

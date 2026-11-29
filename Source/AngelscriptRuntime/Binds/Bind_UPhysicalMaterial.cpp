@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPhysicalMaterial_NativeProperties(
         Material.Property("const float32 Restitution", &UPhysicalMaterial::Restitution);
         Material.Property("const float32 Density", &UPhysicalMaterial::Density);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPhysicalMaterial() { return 1; } }

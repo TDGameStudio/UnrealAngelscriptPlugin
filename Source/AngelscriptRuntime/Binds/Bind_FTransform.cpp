@@ -352,3 +352,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 		Binds.BindGlobalFunctionForTarget("FTransform ApplyRelative(const FTransform& ParentWorldTransform, const FTransform& ChildRelativeTransform) no_discard", &UAngelscriptFTransformStaticLibrary::ApplyRelative);
 	}
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FTransform() { return 1; } }

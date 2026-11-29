@@ -1,4 +1,5 @@
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptRuntimeBindRegistration.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSettings.h"
@@ -39,6 +40,7 @@ FAngelscriptRuntimeModule::~FAngelscriptRuntimeModule() = default;
 
 void FAngelscriptRuntimeModule::StartupModule()
 {
+	RegisterAngelscriptRuntimeBinds();
 	Runtime = MakeUnique<FAngelscriptRuntime>();
 	FAngelscriptRuntimeStartupRequest Request;
 	Request.SourceRoots = GetDefault<UAngelscriptSettings>()->RuntimeSourceRoots;

@@ -740,3 +740,5 @@ void GAngelscriptNativeModuleFunctionBindingGenericThunk(asIScriptGeneric* Gener
 }
 
 #endif
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_NativeModuleFunctionBinding() { return 1; } }

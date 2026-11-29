@@ -179,3 +179,5 @@ bool FVector4fType::GetCppForm(const FAngelscriptTypeUsage& Usage, FCppForm& Out
 	OutCppForm.CppType = GetAngelscriptTypeName();
 	return true;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FVector4f() { return 1; } }

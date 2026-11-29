@@ -15,3 +15,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UImage_CommonControls(
         Control.Method("void SetDesiredSizeOverride(FVector2D DesiredSize)", METHOD_TRIVIAL(UImage, SetDesiredSizeOverride));
         Control.Method("void SetBrush(const FSlateBrush& InBrush)", METHOD_TRIVIAL(UImage, SetBrush));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UImage() { return 1; } }

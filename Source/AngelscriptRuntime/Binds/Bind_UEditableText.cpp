@@ -31,3 +31,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_CommonControls(
         Binds.ExistingClassForTarget("UEditableText").Property("FOnEditableTextChangedEvent__EditableText OnTextChanged",&UEditableText::OnTextChanged);
         Binds.ExistingClassForTarget("UEditableText").Property("FOnEditableTextCommittedEvent__EditableText OnTextCommitted",&UEditableText::OnTextCommitted);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UEditableText() { return 1; } }

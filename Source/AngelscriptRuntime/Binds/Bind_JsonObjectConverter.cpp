@@ -64,3 +64,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_JsonObjectConverter(
 			"int SkipFlags = 0)";
 		Binds.BindGlobalFunctionForTarget(StringToStructSignature, &FAngelscriptJsonObjectConverterBinds::JsonObjectStringToUStruct);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_JsonObjectConverter() { return 1; } }

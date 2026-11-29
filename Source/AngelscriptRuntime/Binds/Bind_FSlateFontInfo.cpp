@@ -19,3 +19,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateFontInfo_HostFields(
         Font.Property("bool bMaterialIsStencil", &FSlateFontInfo::bMaterialIsStencil);
         Font.Property("float32 MonospacedWidth", &FSlateFontInfo::MonospacedWidth);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FSlateFontInfo() { return 1; } }

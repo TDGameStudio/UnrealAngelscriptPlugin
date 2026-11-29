@@ -778,6 +778,7 @@ void DescribeReflectedStruct(UScriptStruct* Struct, const FAngelscriptBindRecord
 		TEXT("FVector4"), TEXT("FVector4f"), TEXT("FIntPoint"), TEXT("FIntVector"), TEXT("FIntVector2"), TEXT("FIntVector4"),
 		TEXT("FRandomStream"), TEXT("FSphere"), TEXT("FSphere3f")};
 	Out.bEligible = !NativeFamilies.Contains(Declaration.Name) && !!(Struct->StructFlags & (STRUCT_NoExport | STRUCT_Native));
+#if WITH_METADATA
 	if (Struct->GetPathName() == TEXT("/Script/Engine.OverlapResult") || FAngelscriptReflectionMetadata::Has(Struct, TEXT("ForceAngelscriptBind"))) {}
 	else if (FAngelscriptReflectionMetadata::Has(Struct, TEXT("NoAutoAngelscriptBind")) || FAngelscriptReflectionMetadata::Has(Struct, TEXT("NotInAngelscript"))) Out.bEligible = false;
 	else if (!FAngelscriptReflectionMetadata::GetBool(Struct, TEXT("BlueprintType")))
@@ -788,6 +789,9 @@ void DescribeReflectedStruct(UScriptStruct* Struct, const FAngelscriptBindRecord
 		Out.bEligible &= !FAngelscriptReflectionMetadata::GetBool(Struct, TEXT("NotBlueprintType")) && HasExposedProperty;
 	}
 #endif
+#endif
 	if (!Out.bEligible) Out.ExclusionReason = TEXT("Struct is owned by an explicit native provider or is excluded by the native reflection policy.");
 }
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UStruct() { return 1; } }

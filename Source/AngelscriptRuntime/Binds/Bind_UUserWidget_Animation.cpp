@@ -45,3 +45,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget_Animation(
         Widget.Method("void UnbindFromAnimationStarted(UWidgetAnimation Animation,FWidgetAnimationDynamicEvent Delegate)",METHOD_TRIVIAL(UUserWidget,UnbindFromAnimationStarted));
         Widget.Method("void UnbindFromAnimationFinished(UWidgetAnimation Animation,FWidgetAnimationDynamicEvent Delegate)",METHOD_TRIVIAL(UUserWidget,UnbindFromAnimationFinished));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UUserWidget_Animation() { return 1; } }

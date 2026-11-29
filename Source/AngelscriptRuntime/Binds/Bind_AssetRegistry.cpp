@@ -227,3 +227,5 @@ uint32 FAngelscriptAssetRegistryBinds::GetTopLevelAssetPathHash(const FTopLevelA
 {
 	return GetTypeHash(*Self);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AssetRegistry() { return 1; } }

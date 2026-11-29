@@ -142,3 +142,5 @@ void FAngelscriptFCollisionShapeBinds::SetBox(FCollisionShape* Shape, const FVec
 {
 	Shape->SetBox(FVector3f(HalfExtent));
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FCollisionShape() { return 1; } }

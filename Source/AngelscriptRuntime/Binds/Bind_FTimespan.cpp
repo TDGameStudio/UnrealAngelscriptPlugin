@@ -243,3 +243,5 @@ FString FAngelscriptFTimespanBinds::ToStringFormat(FTimespan* Timespan, FString 
 {
 	return Timespan->ToString(*Format);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FTimespan() { return 1; } }

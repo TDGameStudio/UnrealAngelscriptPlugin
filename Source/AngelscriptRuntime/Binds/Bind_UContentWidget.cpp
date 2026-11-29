@@ -12,3 +12,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UContentWidget_Content(
         Content.Method("UPanelSlot SetContent(UWidget Content)", METHOD_TRIVIAL(UContentWidget, SetContent));
         Content.Method("UWidget GetContent() const", METHOD_TRIVIAL(UContentWidget, GetContent));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UContentWidget() { return 1; } }

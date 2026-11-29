@@ -85,3 +85,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FIntVector2(
 		FIntVector2_.Method("const int32& opIndex(int32 Index)", METHODPR_TRIVIAL(int32&, FIntVector2, operator[], (const int32)));
 		FIntVector2_.Method("bool opEquals(const FIntVector2& Other) const", METHODPR_TRIVIAL(bool, FIntVector2, operator==, (const FIntVector2&) const));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FIntVector2() { return 1; } }

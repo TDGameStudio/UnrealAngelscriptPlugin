@@ -71,3 +71,5 @@ bool FAngelscriptFParseBinds::Bool(const FString& Stream, const FString& Match, 
 {
 	return FParse::Bool(*Stream, *Match, bValue);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FParse() { return 1; } }

@@ -190,3 +190,5 @@ void FAngelscriptFBoxSphereBounds3fBinds::AppendToString(void* Ptr, FString& Str
 {
 	Str += static_cast<FBoxSphereBounds3f*>(Ptr)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FBoxSphereBounds3f() { return 1; } }

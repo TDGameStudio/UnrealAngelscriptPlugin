@@ -57,3 +57,5 @@ FString FAngelscriptFPlatformMiscBinds::GetEnvironmentVariable(const FString& Va
 {
 	return FPlatformMisc::GetEnvironmentVariable(*VariableName);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPlatformMisc() { return 1; } }

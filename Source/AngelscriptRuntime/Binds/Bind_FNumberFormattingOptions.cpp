@@ -91,3 +91,5 @@ uint32 FAngelscriptFNumberFormattingOptionsBinds::Hash(const FNumberFormattingOp
 {
 	return GetTypeHash(Options);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FNumberFormattingOptions() { return 1; } }

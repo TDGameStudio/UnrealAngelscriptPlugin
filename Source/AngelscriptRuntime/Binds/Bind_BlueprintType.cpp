@@ -3324,3 +3324,5 @@ void PrepareRuntimeUObjectTypeAdapters(FAngelscriptTypeDatabase& Database,
     }
 
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_BlueprintType() { return 1; } }

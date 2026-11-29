@@ -1362,3 +1362,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMath(
 		}
 #endif
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FMath() { return 1; } }

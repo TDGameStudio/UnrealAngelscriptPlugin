@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Core/AngelscriptDescriptors.h"
+#include "frontend/Compile/as_builder_stages.h"
 #include "frontend/Compile/as_compilation_session.h"
 #include "frontend/Compile/as_dependency_graph.h"
 
@@ -40,5 +41,13 @@ enum class EAngelscriptPreprocessResultState : uint8
 
 		void RejectPublishableOutput();
 	};
+
+	ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessResult asCompileDeclarations(
+		const asCSourceManager& SourceManager,
+		const asCPreprocessorConfiguration& Configuration,
+		asCDiagnosticsEngine& Diagnostics,
+		TConstArrayView<asSSemanticSourceInput> Sources,
+		FString StableScope,
+		int32 WorkerCount = 1);
 
 END_AS_NAMESPACE

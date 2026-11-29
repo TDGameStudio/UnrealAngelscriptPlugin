@@ -1145,3 +1145,5 @@ void BindDelegateEvent(FAngelscriptBinds& Binds, UFunction* Function, bool bIsMu
 			&FAngelscriptBlueprintEventHelperBinds::CallDelegateEvent<false, false>, Sig);
 	}
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_BlueprintEvent() { return 1; } }

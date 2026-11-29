@@ -127,3 +127,5 @@ bool FAngelscriptFPlaneBinds::SegmentPlaneIntersection(
 {
 	return FMath::SegmentPlaneIntersection(StartPoint, EndPoint, Plane, OutIntersectionPoint);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPlane() { return 1; } }

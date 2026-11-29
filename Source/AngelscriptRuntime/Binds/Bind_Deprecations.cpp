@@ -31,3 +31,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Deprecations(
 	});
 
 #endif
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Deprecations() { return 1; } }

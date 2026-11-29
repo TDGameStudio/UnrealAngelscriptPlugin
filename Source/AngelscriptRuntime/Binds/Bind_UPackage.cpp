@@ -19,3 +19,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPackage(
 
 		UPackage_.Method("bool IsDirty() const", METHOD_TRIVIAL(UPackage, IsDirty));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UPackage() { return 1; } }

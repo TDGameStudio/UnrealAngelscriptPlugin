@@ -152,3 +152,5 @@ void FAngelscriptFIntPointBinds::AppendToString(void* Address, FString& String)
 {
 	String += static_cast<FIntPoint*>(Address)->ToString();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FIntPoint() { return 1; } }

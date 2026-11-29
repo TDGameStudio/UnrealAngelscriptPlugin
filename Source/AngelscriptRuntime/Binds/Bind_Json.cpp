@@ -241,3 +241,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Json(
 			Binds.BindGlobalFunctionForTarget("FJsonObject ParseString(const FString& JsonStr)", &FAngelscriptJsonBinds::ParseString);
 		}
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Json() { return 1; } }

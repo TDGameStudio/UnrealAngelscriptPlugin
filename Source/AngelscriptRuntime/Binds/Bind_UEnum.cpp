@@ -407,3 +407,5 @@ void DescribeReflectedEnum(UEnum* Enum, const FAngelscriptBindRecordingPolicy& P
 	}
 }
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UEnum() { return 1; } }

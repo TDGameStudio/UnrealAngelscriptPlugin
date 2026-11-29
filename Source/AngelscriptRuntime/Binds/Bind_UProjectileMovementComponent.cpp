@@ -68,3 +68,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UProjectileMovementComponent_NativePro
         Component.Property("float32 Bounciness", &UProjectileMovementComponent::Bounciness);
         Component.Property("float32 ProjectileGravityScale", &UProjectileMovementComponent::ProjectileGravityScale);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UProjectileMovementComponent() { return 1; } }

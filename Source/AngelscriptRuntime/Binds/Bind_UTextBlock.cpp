@@ -15,3 +15,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTextBlock_TextAndColor(
         TextBlock.Method("void SetFontSize(float32 DisplayFontSize)", METHOD_TRIVIAL(UTextBlock, SetFontSize));
         TextBlock.Method("void SetMinDesiredWidth(float32 InMinDesiredWidth)", METHOD_TRIVIAL(UTextBlock, SetMinDesiredWidth));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTextBlock() { return 1; } }

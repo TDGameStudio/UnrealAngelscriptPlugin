@@ -276,3 +276,5 @@ bool FAngelscriptFDateTimeBinds::ParseIso8601(const FString& DateTimeString, FDa
 {
 	return FDateTime::ParseIso8601(*DateTimeString, OutDateTime);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FDateTime() { return 1; } }

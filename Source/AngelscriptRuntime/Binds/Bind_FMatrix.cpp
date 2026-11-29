@@ -73,3 +73,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMatrix(
 		Binds.BindGlobalFunctionForTarget("FMatrix Identity()", &FAngelscriptFMatrixBinds::Identity);
 		Binds.BindGlobalFunctionForTarget("FMatrix Zero()", &FAngelscriptFMatrixBinds::Zero);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FMatrix() { return 1; } }

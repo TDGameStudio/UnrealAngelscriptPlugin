@@ -27,3 +27,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USlider_CommonControls(
         FOnFloatValueChangedEventHost::Bind(Binds,TEXT("FOnFloatValueChangedEvent"));
         Binds.ExistingClassForTarget("USlider").Property("FOnFloatValueChangedEvent OnValueChanged",&USlider::OnValueChanged);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USlider() { return 1; } }

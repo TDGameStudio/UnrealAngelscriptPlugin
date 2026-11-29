@@ -347,3 +347,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 				Class);
 		}
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AActor() { return 1; } }

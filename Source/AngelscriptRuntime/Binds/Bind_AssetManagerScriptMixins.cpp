@@ -68,3 +68,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins_Host(
 		AssetManager.Method("void CallOrRegister_OnCompletedInitialScan(UObject Object, const FName& FunctionName)",
 			&UAssetManagerMixinLibrary::CallOrRegister_OnCompletedInitialScan);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AssetManagerScriptMixins() { return 1; } }

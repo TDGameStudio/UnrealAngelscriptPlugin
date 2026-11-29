@@ -219,3 +219,5 @@ FString FAngelscriptFPathsBinds::ConvertRelativePathToFullFromBase(const FString
 {
 	return FPaths::ConvertRelativePathToFull(BasePath, Path);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FPaths() { return 1; } }

@@ -14,3 +14,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UMaterialInstanceDynamic(
         Material.Method("float32 GetScalarParameterValue(FName ParameterName)", METHOD_TRIVIAL(UMaterialInstanceDynamic, K2_GetScalarParameterValue));
         Material.Method("FLinearColor GetVectorParameterValue(FName ParameterName)", METHOD_TRIVIAL(UMaterialInstanceDynamic, K2_GetVectorParameterValue));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UMaterialInstanceDynamic() { return 1; } }

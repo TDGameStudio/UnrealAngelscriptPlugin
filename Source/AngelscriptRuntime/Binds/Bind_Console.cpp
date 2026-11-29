@@ -111,3 +111,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ConsoleCommands(
 		Command_.Destructor("void f()", &FAngelscriptConsoleBinds::DestructCommand);
 	},
 	&AreConsoleCommandsAvailable);
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Console() { return 1; } }

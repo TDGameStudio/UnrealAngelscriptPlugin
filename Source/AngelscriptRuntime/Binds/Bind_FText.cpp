@@ -246,3 +246,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 				"Only string literals can be used as input arguments from Angelscript.\n"
 				"Using variables (like FString) will run but will cause errors when strings are gathered for localization."));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FText() { return 1; } }

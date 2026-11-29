@@ -91,3 +91,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_CoreGlobals(
 		Binds.BindGlobalFunctionForTarget("UClass GetRunningCommandletClass() no_discard", &GetRunningCommandletClass)
 			.NativeFunction("GetRunningCommandletClass", true);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_CoreGlobals() { return 1; } }

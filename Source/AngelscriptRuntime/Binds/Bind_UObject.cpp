@@ -521,3 +521,5 @@ IAssetRegistry* GetBindAssetRegistry()
 
 	return AssetRegistry;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UObject() { return 1; } }

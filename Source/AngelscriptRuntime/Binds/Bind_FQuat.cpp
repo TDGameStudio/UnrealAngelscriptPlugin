@@ -342,3 +342,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		}
 
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FQuat() { return 1; } }

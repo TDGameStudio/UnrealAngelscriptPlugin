@@ -69,3 +69,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputSettings_HostArrays(
 		Settings.Method("const TArray<FInputActionSpeechMapping>& GetSpeechMappings() const", METHODPR_TRIVIAL(const TArray<FInputActionSpeechMapping>&, UInputSettings, GetSpeechMappings, ()));
 		PRAGMA_ENABLE_DEPRECATION_WARNINGS
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UInputSettings() { return 1; } }

@@ -138,3 +138,5 @@ uint32 FAngelscriptFGuidBinds::Hash(const FGuid& Guid)
 {
 	return GetTypeHash(Guid);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FGuid() { return 1; } }

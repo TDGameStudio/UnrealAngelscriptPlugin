@@ -131,3 +131,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputComponentHostArrays(
 		Player.Method("const TArray<FInputActionKeyMapping>& GetKeysForAction(const FName ActionName)", &UPlayerInputScriptMixinLibrary::GetKeysForAction);
 		Player.Method("const TArray<FInputAxisKeyMapping>& GetKeysForAxis(const FName AxisName)", &UPlayerInputScriptMixinLibrary::GetKeysForAxis);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_InputComponentScriptMixins() { return 1; } }

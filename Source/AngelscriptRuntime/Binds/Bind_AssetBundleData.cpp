@@ -90,3 +90,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetBundleData(
 		Data.Method("void Reset()", METHOD_TRIVIAL(FAssetBundleData, Reset));
 		Data.Method("FString ToDebugString() const", METHOD_TRIVIAL(FAssetBundleData, ToDebugString));
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AssetBundleData() { return 1; } }

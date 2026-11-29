@@ -214,3 +214,5 @@ bool FAngelscriptFNameBinds::EqualsString(const FName& Name, const FString& Stri
 {
 	return Name == *String;
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FName() { return 1; } }

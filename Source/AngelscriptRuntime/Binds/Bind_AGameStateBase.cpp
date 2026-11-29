@@ -13,3 +13,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AGameStateBase_NativeProperties(
         Binds.ExistingClassForTarget("AGameStateBase").Property(
             "const TArray<APlayerState> PlayerArray", &AGameStateBase::PlayerArray);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_AGameStateBase() { return 1; } }

@@ -61,3 +61,5 @@ EAppReturnType::Type FAngelscriptFMessageDialogBinds::OpenWithCategory(
 {
 	return FMessageDialog::Open(MessageCategory, MessageType, Message, OptionalTitle);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FMessageDialog() { return 1; } }

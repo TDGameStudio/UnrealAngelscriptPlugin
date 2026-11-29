@@ -23,3 +23,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateBrush_HostResources(
         Brush.Constructor("void f(UTexture2D Texture, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White)",
             &FAngelscriptUUserWidgetBinds::ConstructSlateBrushTexture).NoDiscard();
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FSlateBrush() { return 1; } }

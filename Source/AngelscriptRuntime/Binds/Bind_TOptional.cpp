@@ -362,3 +362,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_TypeInfrastructure(
 			return true;
 		});
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_TOptional() { return 1; } }

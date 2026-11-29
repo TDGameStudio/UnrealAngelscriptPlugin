@@ -346,3 +346,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes(
 		BindPrimitiveConstant(Binds, "const float32 __THRESH_NORMALS_ARE_PARALLEL_flt", &AS_THRESH_NORMALS_ARE_PARALLEL_flt);
 		BindPrimitiveConstant(Binds, "const float32 __THRESH_NORMALS_ARE_ORTHOGONAL_flt", &AS_THRESH_NORMALS_ARE_ORTHOGONAL_flt);
 	});
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_Primitives() { return 1; } }

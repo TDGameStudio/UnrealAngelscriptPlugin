@@ -10,3 +10,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCameraComponent_NativeProperties(
         auto Component=Binds.ReferenceClassForTarget("UCameraComponent",UCameraComponent::StaticClass());
         Component.Property("float32 FieldOfView",&UCameraComponent::FieldOfView);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCameraComponent() { return 1; } }

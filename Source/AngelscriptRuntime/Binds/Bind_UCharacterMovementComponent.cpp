@@ -26,3 +26,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCharacterMovementComponent_NativeProp
         Component.Method("bool IsSwimming() const",METHOD(UCharacterMovementComponent,IsSwimming));
         Component.Method("bool IsFlying() const",METHOD(UCharacterMovementComponent,IsFlying));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UCharacterMovementComponent() { return 1; } }

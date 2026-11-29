@@ -142,3 +142,5 @@ float FAngelscriptFMarginBinds::GetTotalSpaceAlongVertical(const FMargin& Margin
 {
 	return Margin.GetTotalSpaceAlong<Orient_Vertical>();
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FMargin() { return 1; } }

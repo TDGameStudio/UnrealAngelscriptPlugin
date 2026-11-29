@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USpringArmComponent_NativeProperties(
         Component.Property("float32 TargetArmLength",&USpringArmComponent::TargetArmLength);
         Component.Property("float32 CameraLagSpeed",&USpringArmComponent::CameraLagSpeed);
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_USpringArmComponent() { return 1; } }

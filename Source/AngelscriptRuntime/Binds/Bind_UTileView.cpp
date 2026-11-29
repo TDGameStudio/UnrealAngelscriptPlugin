@@ -11,3 +11,5 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTileView_Dimensions(
         View.Method("float32 GetEntryWidth() const",METHOD_TRIVIAL(UTileView,GetEntryWidth));
         View.Method("float32 GetEntryHeight() const",METHOD_TRIVIAL(UTileView,GetEntryHeight));
     });
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UTileView() { return 1; } }

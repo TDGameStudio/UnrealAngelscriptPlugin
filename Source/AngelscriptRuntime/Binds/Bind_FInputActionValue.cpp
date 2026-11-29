@@ -110,3 +110,5 @@ FInputActionValue& FAngelscriptFInputActionValueBinds::ConvertToOtherType(
 {
 	return Value->ConvertToType(Other);
 }
+
+namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FInputActionValue() { return 1; } }
