@@ -447,7 +447,7 @@ TEST_CLASS_WITH_FLAGS(UClassRejectionCoverage, "Angelscript.UnitTest.Runtime",
 			MakeArrayView(NonComponentOverrideDiagnostics))));
 
 		TArray<FString> AbstractOverrideComponentDiagnostics;
-		AbstractOverrideComponentDiagnostics.Add(TEXT("was marked as OverrideComponent, but the component class is abstract and cannot be used"));
+		AbstractOverrideComponentDiagnostics.Add(TEXT("still has abstract type UCoverageUClassAbstractOverrideSceneComponent"));
 
 		const FString AbstractOverrideComponentSource = TEXT(R"AS(
 			UCLASS(Abstract)
@@ -479,7 +479,7 @@ TEST_CLASS_WITH_FLAGS(UClassRejectionCoverage, "Angelscript.UnitTest.Runtime",
 			MakeArrayView(AbstractOverrideComponentDiagnostics))));
 
 		TArray<FString> AbstractDefaultComponentDiagnostics;
-		AbstractDefaultComponentDiagnostics.Add(TEXT("was marked as DefaultComponent, but the component class is abstract and cannot be added"));
+		AbstractDefaultComponentDiagnostics.Add(TEXT("still has abstract type UCoverageUClassAbstractDefaultSceneComponent"));
 
 		const FString AbstractDefaultComponentSource = TEXT(R"AS(
 			UCLASS(Abstract)

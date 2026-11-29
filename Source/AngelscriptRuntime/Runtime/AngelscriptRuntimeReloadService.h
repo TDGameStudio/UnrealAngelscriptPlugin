@@ -5,6 +5,7 @@
 #include "Templates/UniquePtr.h"
 
 struct FAngelscriptEngine;
+class UPackage;
 
 /** One synchronous reload attempt. Destruction detaches its engine callbacks. */
 class IAngelscriptRuntimeReloadSession
@@ -21,4 +22,5 @@ public:
     virtual ~IAngelscriptRuntimeReloadService() = default;
     virtual TUniquePtr<IAngelscriptRuntimeReloadSession> BeginReload(
         FAngelscriptEngine& Context, FString& Diagnostic) = 0;
+    virtual void NotifyRuntimeStopped(UPackage* ScriptPackage) {}
 };

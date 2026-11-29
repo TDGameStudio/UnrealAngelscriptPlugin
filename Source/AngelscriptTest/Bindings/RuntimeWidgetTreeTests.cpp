@@ -421,7 +421,8 @@ TEST_CLASS_WITH_FLAGS(WidgetTree, "Angelscript.UnitTest.Runtime",
 			int InvalidClassConstructRejectsNonWidgetClass()
 			{
 				UUserWidget Widget = WithTreeWidget();
-				UWidget InvalidWidget = Widget.ConstructWidget(AActor::StaticClass(), n"BadWidget");
+				UClass InvalidWidgetClass = AActor::StaticClass();
+				UWidget InvalidWidget = Widget.ConstructWidget(InvalidWidgetClass, n"BadWidget");
 				return InvalidWidget == nullptr && Widget.GetRootWidget() == nullptr ? 1 : 0;
 			}
 

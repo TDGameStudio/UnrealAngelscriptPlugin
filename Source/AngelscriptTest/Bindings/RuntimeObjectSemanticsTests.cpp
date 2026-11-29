@@ -172,22 +172,19 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			"class URuntimeSkippedDerivedDefaults : URuntimeBaseDefaultsFailure\n{\n"
 			" UPROPERTY()\n int Marker = 0;\n default Marker = 99;\n"
 			" UFUNCTION()\n int Read() { return Marker; }\n}\n"))));
-		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 2);
-		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 2);
-		TestRunner->AddExpectedError(TEXT("URuntimeBaseDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 2);
+		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
+		TestRunner->AddExpectedError(TEXT("URuntimeBaseDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
 		FAngelscriptRuntime Runtime;
 		Runtime.Start(Fixture.Request());
-		// Inspect the private materialized CDO independently of publication status.
+		// Inspect the private materialized class independently of publication status.
 		UASClass* MaterializedChild = nullptr;
 		for (UASClass* Class : TObjectRange<UASClass>())
 			if (Class->GetName() == TEXT("URuntimeSkippedDerivedDefaults")
 				&& Class->GetOutermost()->GetName().StartsWith(Fixture.Request().ScriptPackageName)) MaterializedChild = Class;
-		ASSERT_THAT(IsNotNull(MaterializedChild, TEXT("The failure must follow real class and CDO materialization")));
+		ASSERT_THAT(IsNotNull(MaterializedChild, TEXT("The failure must follow real class materialization")));
 		UObject* CDO = MaterializedChild->GetDefaultObject(false);
-		ASSERT_THAT(IsNotNull(CDO));
-		FIntProperty* Marker = FindFProperty<FIntProperty>(MaterializedChild, TEXT("Marker"));
-		ASSERT_THAT(IsNotNull(Marker));
-		ASSERT_THAT(AreEqual(0, Marker->GetPropertyValue_InContainer(CDO), TEXT("A base defaults exception must stop the derived defaults chain")));
+		ASSERT_THAT(IsNull(CDO, TEXT("A base defaults exception must stop before materializing derived CDOs")));
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));

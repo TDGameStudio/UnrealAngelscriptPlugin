@@ -1,7 +1,13 @@
 #include "HotReload/AngelscriptRuntimeReloadService.h"
 #include "HotReload/ClassReloadHelper.h"
+#include "ClassGenerator/ASClass.h"
+#include "ClassGenerator/ASStruct.h"
 #include "Core/AngelscriptEngine.h"
+#include "K2Node_BreakStruct.h"
+#include "K2Node_MakeStruct.h"
+#include "K2Node_SetFieldsInStruct.h"
 #include "UObject/GCObject.h"
+#include "UObject/UObjectIterator.h"
 
 namespace
 {
@@ -112,4 +118,35 @@ TUniquePtr<IAngelscriptRuntimeReloadSession> FAngelscriptRuntimeReloadService::B
         return {};
     }
     return MakeUnique<FRuntimeReloadSession>(Context);
+}
+
+void FAngelscriptRuntimeReloadService::NotifyRuntimeStopped(UPackage* ScriptPackage)
+{
+    check(IsInGameThread());
+    FBlueprintActionDatabase* Database = FBlueprintActionDatabase::TryGet();
+    if (!Database) return;
+    UPackage* TransientPkg = GetTransientPackage();
+    for (TObjectIterator<UASStruct> It; It; ++It)
+    {
+        UASStruct* Struct = *It;
+        if (Struct && (Struct->ScriptType == nullptr
+            || Struct->GetOutermost() == TransientPkg
+            || (ScriptPackage != nullptr && Struct->GetOutermost() == ScriptPackage)))
+        {
+            Database->ClearAssetActions(Struct);
+        }
+    }
+    Database->ClearAssetActions(UK2Node_MakeStruct::StaticClass());
+    Database->ClearAssetActions(UK2Node_BreakStruct::StaticClass());
+    Database->ClearAssetActions(UK2Node_SetFieldsInStruct::StaticClass());
+    for (TObjectIterator<UASClass> It; It; ++It)
+    {
+        UASClass* Class = *It;
+        if (Class && (Class->OwnerScriptEngine == nullptr
+            || Class->GetOutermost() == TransientPkg
+            || (ScriptPackage != nullptr && Class->GetOutermost() == ScriptPackage)))
+        {
+            Database->ClearAssetActions(Class);
+        }
+    }
 }

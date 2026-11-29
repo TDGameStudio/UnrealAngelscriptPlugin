@@ -185,10 +185,11 @@ void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 			const asCStableIdentityRegistry& Registry)
 		{
 			static std::mutex CacheMutex;
-			static TMap<const asCDefinitions*, TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe>> Cache;
+			static TMap<uint64, TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe>> Cache;
+			const uint64 RootId = Root ? Root->GetInstanceId() : 0;
 			{
 				std::lock_guard<std::mutex> Lock(CacheMutex);
-				if (const auto* Existing = Cache.Find(Root))
+				if (const auto* Existing = Cache.Find(RootId))
 				{
 					return *Existing;
 				}
@@ -300,11 +301,11 @@ void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 			}
 
 			std::lock_guard<std::mutex> Lock(CacheMutex);
-			if (const auto* Existing = Cache.Find(Root))
+			if (const auto* Existing = Cache.Find(RootId))
 			{
 				return *Existing;
 			}
-			Cache.Add(Root, Built);
+			Cache.Add(RootId, Built);
 			return Built;
 		}
 	}

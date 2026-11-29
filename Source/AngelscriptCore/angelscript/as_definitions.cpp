@@ -60,7 +60,11 @@ TUniquePtr<asCDefinitions> asCDefinitions::Create(const asSDefinitionOptions& Op
 
 asCDefinitions::asCDefinitions() : asCDefinitions(asSDefinitionOptions{}) {}
 
-asCDefinitions::asCDefinitions(const asSDefinitionOptions& InOptions) : Options(InOptions) {}
+asCDefinitions::asCDefinitions(const asSDefinitionOptions& InOptions) : Options(InOptions)
+{
+	static std::atomic<uint64> NextInstanceId{0};
+	InstanceId = NextInstanceId.fetch_add(1, std::memory_order_relaxed) + 1;
+}
 
 asCDefinitionGraphLease::asCDefinitionGraphLease(TUniquePtr<asCDefinitions>&& Producer)
 {

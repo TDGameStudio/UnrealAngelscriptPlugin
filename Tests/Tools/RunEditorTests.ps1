@@ -128,7 +128,6 @@ $ArgsList = @(
 	"-NoSplash",
 	"-NoP4",
 	"-NoLiveCoding",
-	"-NoShaderCompile",
 	"-NoAssetRegistryCacheWrite",
 	"-NoStdoutLog",
 	"`"-AbsLog=$LogFile`""

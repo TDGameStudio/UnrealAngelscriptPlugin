@@ -266,13 +266,15 @@ namespace
 		const bool bCacheableHostType = Defs
 			&& Defs->IsFrozen()
 			&& Defs->GetOptions().Kind == asETypeInfoKind::HostProcess
+			&& (Defs->GetTypes().Num() + Defs->GetFunctions().Num() >= 1000)
 			&& !Type.GetStableKey().IsZero();
 		static std::mutex HostTypeReqCacheMutex;
-		static TMap<asSStableKey, asSByteCodeRequirement> HostTypeReqCache;
+		static TMap<TPair<uint64, asSStableKey>, asSByteCodeRequirement> HostTypeReqCache;
+		const TPair<uint64, asSStableKey> CacheKey{bCacheableHostType ? Defs->GetInstanceId() : 0, Type.GetStableKey()};
 		if (bCacheableHostType)
 		{
 			std::lock_guard<std::mutex> Lock(HostTypeReqCacheMutex);
-			if (const asSByteCodeRequirement* Cached = HostTypeReqCache.Find(Type.GetStableKey()))
+			if (const asSByteCodeRequirement* Cached = HostTypeReqCache.Find(CacheKey))
 			{
 				OutRequirement = *Cached;
 				return asEByteCodeImageStatus::Succeeded;
@@ -285,7 +287,7 @@ namespace
 		if (bCacheableHostType)
 		{
 			std::lock_guard<std::mutex> Lock(HostTypeReqCacheMutex);
-			HostTypeReqCache.Add(Type.GetStableKey(), OutRequirement);
+			HostTypeReqCache.Add(CacheKey, OutRequirement);
 		}
 		return asEByteCodeImageStatus::Succeeded;
 	}

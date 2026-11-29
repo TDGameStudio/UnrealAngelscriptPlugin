@@ -7,4 +7,5 @@ class FAngelscriptRuntimeReloadService final : public IAngelscriptRuntimeReloadS
 public:
     TUniquePtr<IAngelscriptRuntimeReloadSession> BeginReload(
         FAngelscriptEngine& Context, FString& Diagnostic) override;
+    void NotifyRuntimeStopped(UPackage* ScriptPackage) override;
 };

@@ -158,6 +158,7 @@ public:
 	asCDefinitions& operator=(const asCDefinitions&) = delete;
 
 	const asSDefinitionOptions& GetOptions() const { return Options; }
+	uint64 GetInstanceId() const { return InstanceId; }
 	asEDefinitionState GetState() const { return State.load(std::memory_order_acquire); }
 	bool IsFrozen() const { return GetState() != asEDefinitionState::Building; }
 	bool IsImmutable() const { return IsFrozen(); }
@@ -410,6 +411,7 @@ private:
 	};
 	mutable TMap<const asCTypeInfo*, asSCachedFingerprint> Fingerprints;
 	TUniquePtr<asCByteCodeImage> EmittedByteCode;
+	uint64 InstanceId = 0;
 	asEFingerprintStatus EnsureFingerprintsLocked(const asCTypeInfo& Type, const asSCachedFingerprint*& Out) const;
 };
 

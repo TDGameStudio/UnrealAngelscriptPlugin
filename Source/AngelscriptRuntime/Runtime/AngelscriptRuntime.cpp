@@ -291,7 +291,14 @@ void FAngelscriptRuntime::Stop()
 	bEngineInitialized = false;
 	PublishedModuleCount = 0;
 	Stopping.Broadcast();
+	UPackage* StoppedPackage = (Resources && Resources->Context) ? Resources->Context->GetPackageInstance() : nullptr;
 	if (Resources) { Resources.Reset(); ++NativeEngineReleaseCount; }
+	for (IAngelscriptRuntimeReloadService* Service :
+		IModularFeatures::Get().GetModularFeatureImplementations<IAngelscriptRuntimeReloadService>(
+			IAngelscriptRuntimeReloadService::GetFeatureName()))
+	{
+		if (Service) Service->NotifyRuntimeStopped(StoppedPackage);
+	}
 	StartupRequest.SourceProvider.Reset();
 	State = EAngelscriptRuntimeState::Stopped;
 }

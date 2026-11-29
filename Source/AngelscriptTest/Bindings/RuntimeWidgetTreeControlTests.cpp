@@ -238,7 +238,8 @@ int VerifyMissing()
 int InvalidClass()
 {
     UUserWidget Widget = Cast<UUserWidget>(FindObject("__WITH__"));
-    Widget.ConstructWidget(AActor::StaticClass(), n"Invalid");
+    UClass InvalidWidgetClass = AActor::StaticClass();
+    Widget.ConstructWidget(InvalidWidgetClass, n"Invalid");
     return 1;
 }
 int RootStillPresent()
