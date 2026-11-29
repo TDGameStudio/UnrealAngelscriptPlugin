@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Game/HeadlessGameWorld.h"
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptEngine.h"

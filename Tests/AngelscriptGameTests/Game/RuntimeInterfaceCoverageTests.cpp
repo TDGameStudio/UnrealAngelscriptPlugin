@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Bindings/RuntimeMultipleInterfaceTestTypes.h"
+#include "Game/RuntimeMultipleInterfaceTestTypes.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"

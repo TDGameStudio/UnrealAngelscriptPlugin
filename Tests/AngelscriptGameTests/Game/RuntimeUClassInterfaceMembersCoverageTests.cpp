@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "Game/RuntimeReloadNativeInterfaceTestTypes.h"
 #include "Bindings/RuntimePreprocessorTestUtils.h"
 #include "Bindings/RuntimeTestPropertyPaths.h"
 #include "GameFramework/Actor.h"

@@ -1,7 +1,6 @@
 #include "Core/AngelscriptPerformanceStats.h"
 
 #include "BindTestHarness.h"
-#include "Game/HeadlessGameWorld.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 

@@ -1,6 +1,5 @@
 #pragma once
 #include "Core/AngelscriptEngine.h"
-#include "Game/HeadlessGameWorld.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -209,10 +208,10 @@ inline bool ExecuteGeneratedIntEventOnGameThread(FAngelscriptEngine* Engine, UOb
             auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Fixture.Runtime.CompiledOwner->GetScriptEngine());
             UClass* Class=FindGeneratedClass(Owner,ClassName);Test.TestNotNull(TEXT("Original expected generated class is actually published"),Class);return Class;
         }
-	template <typename ActorType = AActor>
+	template <typename ActorType = AActor, typename SpawnerType>
 	inline ActorType* SpawnScriptActor(
 		FAutomationTestBase& Test,
-		FActorTestSpawner& Spawner,
+		SpawnerType& Spawner,
 		UClass* ScriptClass,
 		const FActorSpawnParameters& SpawnParameters = FActorSpawnParameters(),
 		const FVector& Location = FVector::ZeroVector,
@@ -222,7 +221,7 @@ inline bool ExecuteGeneratedIntEventOnGameThread(FAngelscriptEngine* Engine, UOb
 		{
 			return nullptr;
 		}
-		return &Spawner.SpawnActorAt<ActorType>(Location, Rotation, SpawnParameters, ScriptClass);
+		return &Spawner.template SpawnActorAt<ActorType>(Location, Rotation, SpawnParameters, ScriptClass);
 	}
 	template <typename PropertyType, typename ValueType>
 	inline bool ReadPropertyValue(

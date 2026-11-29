@@ -37,7 +37,6 @@ foreach ($Item in $Tiers)
 $Results = New-Object System.Collections.Generic.List[object]
 $OverallSw = [System.Diagnostics.Stopwatch]::StartNew()
 $AnyFailed = $false
-$BindBuilt = $false
 
 foreach ($Tier in $SelectedTiers)
 {
@@ -62,16 +61,11 @@ foreach ($Tier in $SelectedTiers)
 		"bind"
 		{
 			$CmdArgs = @{
-				Filter = "~[Game]"
 				Jobs = $Jobs
 				Configuration = $Configuration
 				ReportOut = $ReportPath
 			}
-			if ($Build -and -not $BindBuilt)
-			{
-				$CmdArgs["Build"] = $true
-				$BindBuilt = $true
-			}
+			if ($Build) { $CmdArgs["Build"] = $true }
 			Write-Host "`n=== [Tier: Bind] ===" -ForegroundColor Cyan
 			& (Join-Path $ScriptDir "RunBindTests.ps1") @CmdArgs
 			$ExitCode = $LASTEXITCODE
@@ -79,18 +73,13 @@ foreach ($Tier in $SelectedTiers)
 		"game"
 		{
 			$CmdArgs = @{
-				Filter = "[Game]"
 				Jobs = $Jobs
 				Configuration = $Configuration
 				ReportOut = $ReportPath
 			}
-			if ($Build -and -not $BindBuilt)
-			{
-				$CmdArgs["Build"] = $true
-				$BindBuilt = $true
-			}
+			if ($Build) { $CmdArgs["Build"] = $true }
 			Write-Host "`n=== [Tier: Game] ===" -ForegroundColor Cyan
-			& (Join-Path $ScriptDir "RunBindTests.ps1") @CmdArgs
+			& (Join-Path $ScriptDir "RunGameTests.ps1") @CmdArgs
 			$ExitCode = $LASTEXITCODE
 		}
 		"editor"
