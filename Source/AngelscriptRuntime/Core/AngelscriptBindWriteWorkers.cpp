@@ -15,7 +15,7 @@ static TAutoConsoleVariable<int32> CVarBindWriteWorkers(
 	TEXT("as.Bind.ParallelPrepare remains an independent prepare switch."),
 	ECVF_Default);
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 namespace
 {
 	std::atomic<int32> GActiveWorkers{0};
@@ -43,7 +43,7 @@ bool FAngelscriptBindWriteWorkers::RunClassWave(int32 ItemCount, TFunctionRef<vo
 	const int32 WorkerCount = ResolveCount();
 	std::atomic<int32> Next{0};
 	std::atomic<bool> bFailed{false};
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	std::atomic<int32> Arrived{0};
 #endif
 
@@ -56,7 +56,7 @@ bool FAngelscriptBindWriteWorkers::RunClassWave(int32 ItemCount, TFunctionRef<vo
 			{
 				return;
 			}
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			if (GFailAtIndex.load(std::memory_order_relaxed) == Index)
 			{
 				bFailed.store(true, std::memory_order_relaxed);
@@ -82,7 +82,7 @@ bool FAngelscriptBindWriteWorkers::RunClassWave(int32 ItemCount, TFunctionRef<vo
 			GClaimedItems.fetch_add(1, std::memory_order_relaxed);
 #endif
 			Work(Index);
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			GActiveWorkers.fetch_sub(1, std::memory_order_relaxed);
 #endif
 		}
@@ -99,7 +99,7 @@ bool FAngelscriptBindWriteWorkers::RunClassWave(int32 ItemCount, TFunctionRef<vo
 	return !bFailed.load(std::memory_order_relaxed);
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 void FAngelscriptBindWriteWorkers::ResetProbe()
 {
 	GActiveWorkers.store(0);

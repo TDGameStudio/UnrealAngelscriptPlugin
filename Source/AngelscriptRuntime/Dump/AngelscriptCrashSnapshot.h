@@ -19,7 +19,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptCrashSnapshot
 	static FWriteResult WriteSnapshotForTesting(const FString& OutputDir, const FString& Marker = FString());
 	static void ConfigureForTesting(const FString& OutputDir, const FString& Marker);
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static bool IsHandlerRegisteredForTesting();
 #endif
 
@@ -36,7 +36,7 @@ public:
 	static FDelegateHandle Startup();
 	static void Shutdown(FDelegateHandle& Handle);
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static int32 GetActiveEngineCountForTesting();
 #endif
 };

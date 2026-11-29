@@ -3,8 +3,6 @@
 #include "CoreMinimal.h"
 #include "Internationalization/Text.h"
 #include "Misc/AutomationTest.h"
-#include "PropertyBindingDataView.h"
-#include "PropertyBindingPath.h"
 #include "UObject/Object.h"
 #include "UObject/NoExportTypes.h"
 #include "UObject/SoftObjectPath.h"
@@ -15,6 +13,15 @@
 #if WITH_ANGELSCRIPT_TESTS
 namespace AngelscriptStructMemberAccess
 {
+struct FPropertyBindingPathIndirection
+{
+	const FProperty* Property = nullptr;
+	const void* Address = nullptr;
+
+	const FProperty* GetProperty() const { return Property; }
+	const void* GetPropertyAddress() const { return Address; }
+};
+
 inline bool ResolvePathOnObject(
 	FAutomationTestBase& Test,
 	UObject* Object,
@@ -27,32 +34,106 @@ inline bool ResolvePathOnObject(
 		return false;
 	}
 
-	FPropertyBindingPath BindingPath;
-	if (!BindingPath.FromString(Path))
+	const UStruct* CurrentStruct = Object->GetClass();
+	const void* CurrentContainer = Object;
+	const FProperty* CurrentProp = nullptr;
+	const void* CurrentAddr = nullptr;
+
+	TArray<FString> Segments;
+	FString(Path).ParseIntoArray(Segments, TEXT("."), true);
+	if (Segments.IsEmpty())
 	{
+		if (OutError) *OutError = TEXT("Empty property path");
 		Test.AddError(FString::Printf(TEXT("Failed to parse property path '%.*s'"), Path.Len(), Path.GetData()));
 		return false;
 	}
 
-	TArray<FPropertyBindingPathIndirection> Indirections;
-	FString LocalError;
-	const bool bResolved = BindingPath.ResolveIndirectionsWithValue(
-		FPropertyBindingDataView(Object->GetClass(), Object),
-		Indirections,
-		OutError != nullptr ? OutError : &LocalError);
-
-	if (!bResolved || Indirections.Num() == 0)
+	for (int32 SegIdx = 0; SegIdx < Segments.Num(); ++SegIdx)
 	{
-		const FString& ErrorText = OutError != nullptr ? *OutError : LocalError;
-		Test.AddError(FString::Printf(
-			TEXT("Failed to resolve property path '%.*s' on %s: %s"),
-			Path.Len(), Path.GetData(),
-			*Object->GetClass()->GetName(),
-			ErrorText.IsEmpty() ? TEXT("<no detail>") : *ErrorText));
-		return false;
+		FString Seg = Segments[SegIdx];
+		int32 ArrayIndex = INDEX_NONE;
+		int32 OpenBracket = INDEX_NONE;
+		if (Seg.FindChar(TEXT('['), OpenBracket))
+		{
+			int32 CloseBracket = INDEX_NONE;
+			if (!Seg.FindChar(TEXT(']'), CloseBracket) || CloseBracket <= OpenBracket + 1)
+			{
+				if (OutError) *OutError = TEXT("Malformed array index");
+				Test.AddError(FString::Printf(TEXT("Failed to parse property path '%.*s'"), Path.Len(), Path.GetData()));
+				return false;
+			}
+			ArrayIndex = FCString::Atoi(*Seg.Mid(OpenBracket + 1, CloseBracket - OpenBracket - 1));
+			Seg = Seg.Left(OpenBracket);
+		}
+
+		if (!CurrentStruct || !CurrentContainer)
+		{
+			if (OutError) *OutError = TEXT("Null intermediate container");
+			Test.AddError(FString::Printf(TEXT("Failed to resolve property path '%.*s' on %s"), Path.Len(), Path.GetData(), *Object->GetClass()->GetName()));
+			return false;
+		}
+
+		const FProperty* Prop = CurrentStruct->FindPropertyByName(FName(*Seg));
+		if (!Prop)
+		{
+			if (OutError) *OutError = FString::Printf(TEXT("Property '%s' not found on '%s'"), *Seg, *CurrentStruct->GetName());
+			Test.AddError(FString::Printf(TEXT("Failed to resolve property path '%.*s' on %s"), Path.Len(), Path.GetData(), *Object->GetClass()->GetName()));
+			return false;
+		}
+
+		const void* ValuePtr = Prop->ContainerPtrToValuePtr<void>(CurrentContainer);
+		if (ArrayIndex != INDEX_NONE)
+		{
+			if (const FArrayProperty* ArrayProp = CastField<const FArrayProperty>(Prop))
+			{
+				FScriptArrayHelper Helper(ArrayProp, ValuePtr);
+				if (!Helper.IsValidIndex(ArrayIndex))
+				{
+					if (OutError) *OutError = TEXT("Array index out of bounds");
+					Test.AddError(FString::Printf(TEXT("Array index out of bounds in '%.*s'"), Path.Len(), Path.GetData()));
+					return false;
+				}
+				Prop = ArrayProp->Inner;
+				ValuePtr = Helper.GetRawPtr(ArrayIndex);
+			}
+			else if (ArrayIndex >= 0 && ArrayIndex < Prop->ArrayDim)
+			{
+				ValuePtr = Prop->ContainerPtrToValuePtr<void>(CurrentContainer, ArrayIndex);
+			}
+			else
+			{
+				if (OutError) *OutError = TEXT("Indexed non-array property");
+				Test.AddError(FString::Printf(TEXT("Failed to index '%.*s'"), Path.Len(), Path.GetData()));
+				return false;
+			}
+		}
+
+		CurrentProp = Prop;
+		CurrentAddr = ValuePtr;
+
+		if (SegIdx + 1 < Segments.Num())
+		{
+			if (const FStructProperty* StructProp = CastField<const FStructProperty>(Prop))
+			{
+				CurrentStruct = StructProp->Struct;
+				CurrentContainer = ValuePtr;
+			}
+			else if (const FObjectPropertyBase* ObjProp = CastField<const FObjectPropertyBase>(Prop))
+			{
+				UObject* SubObj = ObjProp->GetObjectPropertyValue(ValuePtr);
+				CurrentStruct = SubObj ? SubObj->GetClass() : nullptr;
+				CurrentContainer = SubObj;
+			}
+			else
+			{
+				CurrentStruct = nullptr;
+				CurrentContainer = nullptr;
+			}
+		}
 	}
 
-	OutLeaf = Indirections.Last();
+	OutLeaf.Property = CurrentProp;
+	OutLeaf.Address = CurrentAddr;
 	return true;
 }
 

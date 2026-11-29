@@ -129,11 +129,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBind
 	static const UE::Angelscript::Private::FAngelscriptBindCollection& GetRegisteredCollection();
 	static bool EnsureProcessHostCollection(FString& OutDiagnostic);
 	static const UE::Angelscript::Private::FAngelscriptBindCollection* GetProcessHostCollection();
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static int32 GetProcessHostCaptureCountForTesting();
 #endif
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FAngelscriptBind(
 		UE::Angelscript::Private::FAngelscriptBindCollection& Collection,
 		FName BindName,
@@ -282,7 +282,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindState
 	int32 HostWriteWorkerCount = 1;
 	// Native property adapters are retained separately from frozen SDK definitions.
 	TMap<FString, TSharedRef<FAngelscriptType>> HostTypeAdapters;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	int32 DirectCallbackExecutionCountForTesting = 0;
 #endif
 };

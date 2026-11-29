@@ -241,7 +241,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineConfig
 	UPROPERTY()
 	bool bRunningCommandlet = false;
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	// Test-only fault injection used to prove binding failures cannot publish a
 	// partially initialized engine. Production configuration has no equivalent.
 	bool bInjectDirectBindFailureForTesting = false;
@@ -367,7 +367,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPluginScriptRoot
 	FString ScriptRoot;
 };
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 /** Read-only observation of process package ownership used by containment tests. */
 struct ANGELSCRIPTRUNTIME_API FAngelscriptProcessPackageReferenceCounts
 {
@@ -455,7 +455,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 		const UE::Angelscript::Private::FAngelscriptBindCollection& Collection,
 		FAngelscriptBindingDiagnostic& Diagnostic);
 	asERegistrationResult InjectDefinitions(const asCDefinitions& Graph);
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static uint64 GetBindingNativeEngineAllocationCountForTesting();
 #endif
 	const FAngelscriptTypeBindInfoInstallation* GetBindingInstallation() const;
@@ -583,7 +583,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	static bool IsSimulatingCookedForCurrentContext();
 	static bool IsTestingErrorsForCurrentContext();
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	void EnsureScriptTestHotReloadRunnerForTesting();
 	bool ShouldInjectDirectBindFailureForTesting() const
 	{
@@ -616,7 +616,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 
 	/* Initially bind all engine types to angelscript. */
 	bool BindScriptTypes();
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static void SetForcedProcessHostCaptureFailureForTesting(const FString& Diagnostic);
 #endif
 
@@ -880,7 +880,7 @@ private:
 	bool ShouldInitializeThreaded();
 	void AcquireProcessPackages();
 	void ReleaseProcessPackages();
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	#endif
 	void PreInitialize_GameThread();
 	bool Initialize_AnyThread();
@@ -1011,7 +1011,7 @@ private:
 	bool bRuntimeAssetsPackagePublished = false;
 	TArray<TWeakObjectPtr<UObject>> RuntimeLiteralAssets;
 	TArray<TFunction<void()>>* LiteralAssetNotificationSink = nullptr;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FString RuntimePublicationFailureForTesting;
 #endif
 	struct FBindingConstruction {};
@@ -1069,7 +1069,7 @@ private:
 	friend struct FAngelscriptTestEngineScopeAccess;
 	friend struct FStaticJITDiagnostics;
 	friend struct FAngelscriptStateSnapshotBuilder;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	friend struct FAngelscriptInterfaceSignatureTestAccess;
 #endif
 
@@ -1188,7 +1188,7 @@ public:
 	TMap<FName, class asITypeInfo*>& GetScriptEnumTypeLookup() { return ScriptEnumTypeLookupByName; }
 	const TMap<FName, class asITypeInfo*>& GetScriptEnumTypeLookup() const { return ScriptEnumTypeLookupByName; }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	int32 GetToStringEntryCountForTesting() const;
 	FAngelscriptBindDatabase& GetBindDatabaseForTesting() const;
 	static int32 GetLocalPooledContextCountForTesting(asIScriptEngine* ScriptEngine);
@@ -1337,7 +1337,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineContextStack
 	static FAngelscriptEngine* Peek();
 	static bool IsEmpty();
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static TArray<FAngelscriptEngine*> SnapshotAndClear();
 	static void RestoreSnapshot(TArray<FAngelscriptEngine*>&& SavedStack);
 	static void PushEngineResolutionSuppressionForTesting();
@@ -1346,7 +1346,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineContextStack
 #endif
 };
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 /**
  * Lets automation tests exercise legacy no-current-engine branches without
  * mutating the editor-owned primary engine subsystem.

@@ -28,7 +28,7 @@
 
 void GAngelscriptNativeModuleFunctionBindingGenericThunk(asIScriptGeneric* Generic);
 void GAngelscriptNativeModuleFunctionBindingUnregisterEngine(FAngelscriptEngine& Engine);
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 ANGELSCRIPTRUNTIME_API void GAngelscriptNativeModuleFunctionBindingEnsureRegisteredForTesting();
 ANGELSCRIPTRUNTIME_API int32 GAngelscriptNativeModuleFunctionBindingBindGlobalFunctionForTesting(
 	FAngelscriptEngine& Engine,
@@ -676,7 +676,7 @@ void GAngelscriptNativeModuleFunctionBindingUnregisterEngine(FAngelscriptEngine&
 	UnregisterNativeModuleFunctionBindingTarget(Engine);
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 void GAngelscriptNativeModuleFunctionBindingEnsureRegisteredForTesting()
 {
 	EnsureNativeModuleFunctionBindingSubscription();

@@ -116,7 +116,7 @@
 
 #include "Testing/AngelscriptBindExecutionObservation.h"
 #include "Testing/AngelscriptEnumTableBaselineProbe.h"
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 #include "Testing/AngelscriptScriptTestAutomation.h"
 #endif
 #include "Testing/AngelscriptScriptTestHotReloadRunner.h"
@@ -943,7 +943,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 }
 
 static TArray<FAngelscriptEngine*> GAngelscriptEngineContextStack;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 static thread_local int32 GAngelscriptEngineResolutionSuppressionDepthForTesting = 0;
 #endif
 static TArray<FName> GLegacyStaticNames;
@@ -1371,7 +1371,7 @@ bool FAngelscriptEngineContextStack::IsEmpty()
 	return GAngelscriptEngineContextStack.Num() == 0;
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 TArray<FAngelscriptEngine*> FAngelscriptEngineContextStack::SnapshotAndClear()
 {
 	TArray<FAngelscriptEngine*> Saved = MoveTemp(GAngelscriptEngineContextStack);
@@ -1872,7 +1872,7 @@ bool FAngelscriptEngine::IsInitialized()
 		return true;
 	}
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	if (FAngelscriptEngineContextStack::IsEngineResolutionSuppressedForTesting())
 	{
 		return false;
@@ -1931,7 +1931,7 @@ FAngelscriptEngine* FAngelscriptEngine::TryGetCurrentEngine()
 		return ScopedEngine;
 	}
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	if (FAngelscriptEngineContextStack::IsEngineResolutionSuppressedForTesting())
 	{
 		return nullptr;
@@ -1945,7 +1945,7 @@ FAngelscriptEngine* FAngelscriptEngine::TryGetCurrentEngine()
 namespace
 {
 	uint8 GAngelscriptRuntimeEngineOwnerUserDataKey = 0;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	uint64 GBindingNativeEngineAllocationCount = 0;
 #endif
 
@@ -1972,7 +1972,7 @@ FAngelscriptEngine* FAngelscriptEngine::TryGetByScriptEngine(
 		: nullptr;
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 uint64 FAngelscriptEngine::GetBindingNativeEngineAllocationCountForTesting()
 {
 	return GBindingNativeEngineAllocationCount;
@@ -2030,7 +2030,7 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(
 	}
 	auto Owner = TUniquePtr<FAngelscriptEngine>(new FAngelscriptEngine(FBindingConstruction{}));
 	Owner->Engine = static_cast<asCScriptEngine*>(asCreateScriptEngine());
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	++GBindingNativeEngineAllocationCount;
 #endif
 	if (!Owner->Engine)
@@ -2318,7 +2318,7 @@ namespace
 	}
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 ANGELSCRIPTRUNTIME_API bool GAngelscriptRunThreadedInitializationResultTransportForTesting(
 	const bool bWorkerResult)
 {
@@ -2529,7 +2529,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 				return false;
 			}
 	}
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	if (!RuntimePublicationFailureForTesting.IsEmpty())
 	{
 		OutDiagnostic = RuntimePublicationFailureForTesting;
@@ -2735,7 +2735,7 @@ bool FAngelscriptEngine::Initialize()
 
 		if (!bInitializationSucceeded)
 		{
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::RecordPublicationResult(this, false);
 			#endif
 			return false;
@@ -2745,7 +2745,7 @@ bool FAngelscriptEngine::Initialize()
 	{
 		if (!Initialize_AnyThread())
 		{
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::RecordPublicationResult(this, false);
 			#endif
 			return false;
@@ -2759,7 +2759,7 @@ bool FAngelscriptEngine::Initialize()
 		FAngelscriptEngineExtensionRegistry::Get().AttachEngine(*this);
 		bExtensionsAttached = true;
 	}
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FAngelscriptBindExecutionObservation::RecordPublicationResult(this, true);
 	#endif
 	return true;
@@ -2873,7 +2873,7 @@ bool FAngelscriptEngine::InitializeWithoutInitialCompile()
 		FAngelscriptEngineScope ScopedTestingEngine(*this);
 		if (!BindScriptTypes())
 		{
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::RecordPublicationResult(this, false);
 			#endif
 			return false;
@@ -2916,7 +2916,7 @@ bool FAngelscriptEngine::InitializeWithoutInitialCompile()
 		FAngelscriptEngineExtensionRegistry::Get().AttachEngine(*this);
 		bExtensionsAttached = true;
 	}
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FAngelscriptBindExecutionObservation::RecordPublicationResult(this, true);
 	#endif
 	return true;
@@ -3040,7 +3040,7 @@ FAngelscriptBindDatabase* FAngelscriptEngine::GetBindDatabase() const
 	return BindDatabase.Get();
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 int32 FAngelscriptEngine::GetLocalPooledContextCountForTesting(asIScriptEngine* ScriptEngine)
 {
 	int32 MatchCount = 0;
@@ -3335,7 +3335,7 @@ bool FAngelscriptEngine::AreEnginesReleasedForExit()
 	return GAngelscriptEnginesReleasedForExit;
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 void FAngelscriptEngine::EnsureScriptTestHotReloadRunnerForTesting()
 {
 	if (ScriptTestHotReloadRunner == nullptr)
@@ -3490,7 +3490,7 @@ void FAngelscriptEngine::Shutdown()
 		FAngelscriptScriptTestRunner::CancelEngine(
 			this,
 			TEXT("The owning AngelScript engine is shutting down."));
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		FAngelscriptScriptTestAutomation::Get()
 			.CancelEngineBeforeShutdown(this);
 #endif
@@ -4511,7 +4511,7 @@ FAngelscriptContextPool::~FAngelscriptContextPool()
 		Context->Release();
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 static FString GForcedProcessHostCaptureFailureForTesting;
 
 void FAngelscriptEngine::SetForcedProcessHostCaptureFailureForTesting(const FString& Diagnostic)
@@ -4526,7 +4526,7 @@ bool FAngelscriptEngine::BindScriptTypes()
 	LLM_SCOPE_BYTAG(Angelscript);
 	MALLOCLEAK_SCOPED_CONTEXT(TEXT("Angelscript/BindScriptTypes"));
 
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FAngelscriptBindExecutionObservation::BeginBindScriptTypesTiming();
 	FAngelscriptEnumTableBaselineProbe::Reset();
 	ON_SCOPE_EXIT
@@ -4537,7 +4537,7 @@ bool FAngelscriptEngine::BindScriptTypes()
 	#endif
 
 	FString HostDiagnostic;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	if (!GForcedProcessHostCaptureFailureForTesting.IsEmpty())
 	{
 		UE_LOG(
@@ -5781,7 +5781,7 @@ bool FAngelscriptEngine::PerformHotReload(
 		FAngelscriptScriptTestRunner::CancelModules(
 			ReloadedModuleNames,
 			TEXT("the owning AngelScript module is being hot reloaded"));
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		FAngelscriptScriptTestAutomation::Get().
 			CancelModulesBeforeReload(ReloadedModuleNames);
 #endif
@@ -5890,7 +5890,7 @@ bool FAngelscriptEngine::PerformHotReload(
 			if (PostCompileDelegate.IsBound())
 				PostCompileDelegate.Broadcast(CompiledModules);
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		if (bIsInitialCompileFinished && bCompletedAssetScan)
 		{
 			// Publish exactly once at the successful hot-reload transaction

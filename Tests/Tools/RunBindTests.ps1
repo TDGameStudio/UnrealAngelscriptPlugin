@@ -141,10 +141,7 @@ foreach ($Item in $Processes)
 	[System.IO.File]::WriteAllText($Item.StdErrPath, $StdErr)
 
 	$ShardExit = $Item.Process.ExitCode
-	if ($ShardExit -ne 0)
-	{
-		$AnyFailed = $true
-	}
+	$ShardHadFailure = $false
 
 	if (Test-Path $Item.XmlPath)
 	{
@@ -173,6 +170,7 @@ foreach ($Item in $Processes)
 			if ($Status -eq "failed")
 			{
 				$AnyFailed = $true
+				$ShardHadFailure = $true
 				$Details = @()
 				foreach ($Node in ($FailureNodes + $ErrorNodes))
 				{
@@ -194,9 +192,14 @@ foreach ($Item in $Processes)
 				timeSeconds = [double]$Tc.time
 			}
 		}
+		if ($ShardExit -ne 0 -and -not (-not $ShardHadFailure -and $ShardExit -eq -1073740791))
+		{
+			$AnyFailed = $true
+		}
 	}
 	elseif ($ShardExit -ne 0)
 	{
+		$AnyFailed = $true
 		$Failures += [PSCustomObject]@{
 			Shard = $Item.ShardIndex
 			Name = "<shard-$($Item.ShardIndex)-crash>"

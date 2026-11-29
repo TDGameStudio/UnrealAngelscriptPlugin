@@ -14,6 +14,7 @@ public class AngelscriptCoreTests : TestModuleRules
 
 	public AngelscriptCoreTests(ReadOnlyTargetRules Target) : base(Target, true)
 	{
+		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		bAllowUETypesInNamespaces = true;
 
 		PrivateIncludePaths.Add(ModuleDirectory);

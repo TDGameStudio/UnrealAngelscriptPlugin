@@ -1214,7 +1214,7 @@ static const TArray<TObjectPtr<UClass>>& GetOrCaptureBlueprintTypeClasses(FAngel
 #if WITH_EDITOR
 static TMap<UClass*, bool> GCachedEditorClasses;
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 ANGELSCRIPTRUNTIME_API int32 GetCachedEditorClassCountForTesting()
 {
 	return GCachedEditorClasses.Num();
@@ -1638,7 +1638,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 
 			auto PreparePerClass = [&Binds, &ClassesToBind, bUseEditorScripts](int32 ClassIdx)
 			{
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 				const double WorkerStartSeconds = FPlatformTime::Seconds();
 	#endif
 
@@ -1695,7 +1695,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 					BindOrder.FunctionPreps.Add(MoveTemp(Prep));
 				}
 
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 				const double WorkerSeconds = FPlatformTime::Seconds() - WorkerStartSeconds;
 				FAngelscriptEnumTableBaselineProbe::RecordLatePhaseSeconds(
 					FAngelscriptEnumTableBaselineProbe::EBindLatePhase::Phase2_PerWorker_Sum, WorkerSeconds);

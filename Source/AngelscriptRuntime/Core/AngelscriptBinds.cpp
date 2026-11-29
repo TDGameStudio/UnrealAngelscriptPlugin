@@ -116,7 +116,7 @@ namespace UE::Angelscript::Private
 					*DescribeBindRecord(Record));
 			}
 			OutDiagnostic = LateRegistrationFailureDiagnostic;
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::RecordLateRegistration(OutDiagnostic);
 			#endif
 			return false;
@@ -140,7 +140,7 @@ namespace UE::Angelscript::Private
 			return true;
 		}
 
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		const double FinalizationStartTime = FPlatformTime::Seconds();
 		bool bFinalizationSucceeded = false;
 		ON_SCOPE_EXIT
@@ -240,7 +240,7 @@ namespace UE::Angelscript::Private
 
 		bSealed = true;
 		OutDiagnostic.Reset();
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		bFinalizationSucceeded = true;
 		#endif
 		return true;
@@ -324,7 +324,7 @@ namespace UE::Angelscript::Private
 			OutDiagnostic.Reset();
 			return true;
 		}
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		bool bExecutionSucceeded = false;
 		// Host capture has no receiving Engine; retain zero EngineIdentity.
 		FAngelscriptBindExecutionObservation::BeginObservationPass();
@@ -362,7 +362,7 @@ namespace UE::Angelscript::Private
 			TGuardValue<EAngelscriptBindPhase> ActivePhaseGuard(HostBindState.ActiveBindPhase, Record.Phase);
 			TGuardValue<const ANSICHAR*> ActiveSourceFileGuard(HostBindState.ActiveBindSourceFile, Record.SourceFile);
 			TGuardValue<int32> ActiveSourceLineGuard(HostBindState.ActiveBindSourceLine, Record.SourceLine);
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::BeginProvider(
 				Record.OwnerModule, Record.BindName, Record.Phase, Record.SourceFile, Record.SourceLine);
 			#endif
@@ -377,13 +377,13 @@ namespace UE::Angelscript::Private
 						TEXT("HostProcess bind '%s' failed without a diagnostic."),
 						*Record.BindName.ToString());
 				}
-				#if WITH_DEV_AUTOMATION_TESTS
+				#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 				FAngelscriptBindExecutionObservation::EndProvider(false, OutDiagnostic);
 				#endif
 				BuildingHost.Reset();
 				return false;
 			}
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::EndProvider(true);
 			#endif
 		}
@@ -396,7 +396,7 @@ namespace UE::Angelscript::Private
 		}
 		FrozenHost = asCDefinitions::AdoptGraph(MoveTemp(BuildingHost));
 		CaptureHostInspection();
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		bExecutionSucceeded = true;
 		#endif
 		OutDiagnostic.Reset();
@@ -509,7 +509,7 @@ namespace UE::Angelscript::Private
 			return false;
 		}
 
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		bool bExecutionSucceeded = false;
 		FAngelscriptBindExecutionObservation::BeginObservationPass(&Binds.GetTargetEngine());
 		ON_SCOPE_EXIT
@@ -534,7 +534,7 @@ namespace UE::Angelscript::Private
 			TGuardValue<EAngelscriptBindPhase> ActivePhaseGuard(BindState.ActiveBindPhase, Record.Phase);
 			TGuardValue<const ANSICHAR*> ActiveSourceFileGuard(BindState.ActiveBindSourceFile, Record.SourceFile);
 			TGuardValue<int32> ActiveSourceLineGuard(BindState.ActiveBindSourceLine, Record.SourceLine);
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::BeginProvider(
 				Record.OwnerModule,
 				Record.BindName,
@@ -546,17 +546,17 @@ namespace UE::Angelscript::Private
 			if (Binds.HasRegistrationFailure())
 			{
 				OutDiagnostic = Binds.GetRegistrationFailureDiagnostic();
-				#if WITH_DEV_AUTOMATION_TESTS
+				#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 				FAngelscriptBindExecutionObservation::EndProvider(false, OutDiagnostic);
 				#endif
 				return false;
 			}
-			#if WITH_DEV_AUTOMATION_TESTS
+			#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			FAngelscriptBindExecutionObservation::EndProvider(true);
 			#endif
 		}
 		OutDiagnostic.Reset();
-		#if WITH_DEV_AUTOMATION_TESTS
+		#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		bExecutionSucceeded = true;
 		#endif
 		return true;
@@ -610,7 +610,7 @@ const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptBind::Ge
 	return GProcessHostCollection.Get();
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 int32 FAngelscriptBind::GetProcessHostCaptureCountForTesting()
 {
 	return GProcessHostCaptureCount;
@@ -637,7 +637,7 @@ TArray<FAngelscriptBindMetadata> FAngelscriptBind::GetRegisteredBindMetadata()
 	return Metadata;
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 static int32 PrepareInvocationCountForTesting = 0;
 #endif
 
@@ -710,7 +710,7 @@ FAngelscriptBind::FAngelscriptBind(
 	}
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 FAngelscriptBind::FAngelscriptBind(
 	UE::Angelscript::Private::FAngelscriptBindCollection& Collection,
 	const FName BindName,
@@ -735,7 +735,7 @@ bool FAngelscriptBind::FinalizeRegisteredBinds(FString& OutDiagnostic)
 
 bool FAngelscriptBind::PrepareForEngineInitialization(FString& OutDiagnostic)
 {
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	++PrepareInvocationCountForTesting;
 #endif
 
@@ -774,7 +774,7 @@ bool FAngelscriptBind::PrepareForEngineInitialization(FString& OutDiagnostic)
 		OutDiagnostic);
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 void FAngelscriptBind::ResetPrepareInvocationCountForTesting()
 {
 	PrepareInvocationCountForTesting = 0;
@@ -815,7 +815,7 @@ bool FAngelscriptBind::ExecuteRegisteredBindPhases(
 	return GetRegisteredBindCollection().Execute(Binds, FirstPhase, LastPhase, OutDiagnostic);
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 static void CDECL InjectedDirectBindPublicationFailure()
 {
 }
@@ -2444,7 +2444,7 @@ void FAngelscriptBinds::AddDirectBindArchitectureProbeEffect() const
 		Effect.Source = RecordingStore->GetSource(); FString Diagnostic;
 		RecordingStore->RecordEffect(MoveTemp(Effect), Diagnostic); return;
 	}
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	++GetTargetBindState().DirectCallbackExecutionCountForTesting;
 #endif
 }
@@ -3687,7 +3687,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 	}
 	asIScriptEngine& ScriptEngine = Bind->ResolveScriptEngine();
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	const double DedupeStartSeconds = FPlatformTime::Seconds();
 	int32 DedupeStrcmpCount = 0;
 	bool bSkippedByDedupe = false;
@@ -3699,7 +3699,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 		{
 			int ExistingValue = 0;
 			const char* ExistingName = ExistingEnum->GetEnumValueByIndex(Index, &ExistingValue);
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 			if (ExistingName != nullptr)
 			{
 				++DedupeStrcmpCount;
@@ -3707,7 +3707,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 #endif
 			if (ExistingName != nullptr && FCStringAnsi::Strcmp(ExistingName, Name.ToCString()) == 0)
 			{
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 				bSkippedByDedupe = true;
 				const double DedupeElapsedSeconds = FPlatformTime::Seconds() - DedupeStartSeconds;
 				FAngelscriptEnumTableBaselineProbe::RecordEnumValueRegister(
@@ -3722,7 +3722,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 		}
 	}
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	const double DedupeElapsedSeconds = FPlatformTime::Seconds() - DedupeStartSeconds;
 	const double RegisterStartSeconds = FPlatformTime::Seconds();
 #endif
@@ -3730,7 +3730,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 	auto AnsiEnumName = Bind->EnumName.ToCString();
 	const int Result = ScriptEngine.RegisterEnumValue(AnsiEnumName, Name.ToCString(), Value);
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	const double RegisterElapsedSeconds = FPlatformTime::Seconds() - RegisterStartSeconds;
 	FAngelscriptEnumTableBaselineProbe::RecordEnumValueRegister(
 		AnsiEnumName,

@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "Core/AngelscriptBinds.h"
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 
 enum class EAngelscriptBindProviderStatus : uint8
 {

@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/AngelscriptEngine.h"
+#include "Game/HeadlessGameWorld.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -186,31 +187,43 @@ inline bool ExecuteGeneratedIntEventOnGameThread(FAngelscriptEngine* Engine, UOb
 }
     struct FCurrentScriptClassRuntime
     {
+        AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture SeedRuntime;
         AngelscriptPreprocessorTestUtils::FRuntimeLiteralFixture Runtime;
-        explicit FCurrentScriptClassRuntime(FAutomationTestBase& Test):Runtime(Test){}
+        explicit FCurrentScriptClassRuntime(FAutomationTestBase& Test):SeedRuntime(Test),Runtime(Test){}
         FAngelscriptEngine* Start()
         {
             AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
-            if(!Runtime.Compile(TEXT("ScriptClassCoverageSeed"),TEXT("ScriptClassCoverageSeed.as"),TEXT("int ScriptClassCoverageSeed(){return 1;}"),Observation))return nullptr;
-            return FAngelscriptEngine::TryGetByScriptEngine(Runtime.CompiledOwner->GetScriptEngine());
+            if(!SeedRuntime.Compile(TEXT("ScriptClassCoverageSeed"),TEXT("ScriptClassCoverageSeed.as"),TEXT("int ScriptClassCoverageSeed(){return 1;}"),Observation))return nullptr;
+            return FAngelscriptEngine::TryGetByScriptEngine(SeedRuntime.CompiledOwner->GetScriptEngine());
         }
     };
     namespace AngelscriptFunctionalTestUtils
     {
         static UClass* CompileScriptModule(FAutomationTestBase& Test,FCurrentScriptClassRuntime& Fixture,FName ModuleName,const FString& Filename,const FString& Source,FName ClassName)
         {
-            // Legacy memory compilation accepted an independent diagnostic
-            // filename. Disk Runtime derives module identity from its basename.
             Test.AddInfo(TEXT("OriginalScriptClassSourceFilename: ")+Filename);
-            const FString Path=Fixture.Runtime.Root/FString::Printf(TEXT("Compile-%d"),Fixture.Runtime.CompileIndex)/(ModuleName.ToString()+TEXT(".as"));
-            if(!Test.TestTrue(TEXT("Complete original script class source stays under Runtime root"),FPaths::IsUnderDirectory(Path,Fixture.Runtime.Root))
-                ||!Test.TestTrue(TEXT("Complete original script class source reaches disk"),FFileHelper::SaveStringToFile(Source,*Path)))return nullptr;
-            const bool Applied=Fixture.Runtime.CompiledOwner->ReloadSources(EAngelscriptSourceReloadMode::Structural)==EAngelscriptSourceReloadResult::Applied;
-            if(!Applied)Test.AddInfo(Fixture.Runtime.CompiledOwner->GetDiagnostic());
+            AngelscriptPreprocessorTestUtils::FCompileObservation Observation;
+            const bool Applied = Fixture.Runtime.Compile(ModuleName, ModuleName.ToString() + TEXT(".as"), Source, Observation);
+            if(!Applied && Fixture.Runtime.CompiledOwner)Test.AddInfo(Fixture.Runtime.CompiledOwner->GetDiagnostic());
             if(!Test.TestTrue(TEXT("Original script class module actually publishes"),Applied))return nullptr;
             auto* Owner=FAngelscriptEngine::TryGetByScriptEngine(Fixture.Runtime.CompiledOwner->GetScriptEngine());
             UClass* Class=FindGeneratedClass(Owner,ClassName);Test.TestNotNull(TEXT("Original expected generated class is actually published"),Class);return Class;
         }
+	template <typename ActorType = AActor>
+	inline ActorType* SpawnScriptActor(
+		FAutomationTestBase& Test,
+		FActorTestSpawner& Spawner,
+		UClass* ScriptClass,
+		const FActorSpawnParameters& SpawnParameters = FActorSpawnParameters(),
+		const FVector& Location = FVector::ZeroVector,
+		const FRotator& Rotation = FRotator::ZeroRotator)
+	{
+		if (!Test.TestNotNull(TEXT("Test actor class should be valid for spawning"), ScriptClass))
+		{
+			return nullptr;
+		}
+		return &Spawner.SpawnActorAt<ActorType>(Location, Rotation, SpawnParameters, ScriptClass);
+	}
 	template <typename PropertyType, typename ValueType>
 	inline bool ReadPropertyValue(
 		FAutomationTestBase& Test,

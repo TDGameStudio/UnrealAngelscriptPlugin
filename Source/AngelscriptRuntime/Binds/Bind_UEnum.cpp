@@ -159,7 +159,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Enums(
 		FAngelscriptEngine& TargetEngine = Binds.GetTargetEngine();
 		Binds.GetTargetEngine().GetScriptEnumTypeLookup().Reset();
 
-	#if WITH_DEV_AUTOMATION_TESTS
+	#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		// Phase 0 baseline probe: capture filtered candidate enums up-front so the
 		// per-enum-loop segment can be measured cleanly without re-running the
 		// TObjectRange + ShouldBindEngineType filter inside the timing scope.

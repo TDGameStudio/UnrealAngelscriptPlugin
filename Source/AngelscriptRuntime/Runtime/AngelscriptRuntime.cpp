@@ -173,7 +173,7 @@ void FAngelscriptRuntime::FailStartup(FString Message)
 void FAngelscriptRuntime::PrepareHost()
 {
 	State = EAngelscriptRuntimeState::PreparingHost;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	if (!InjectedHostFailure.IsEmpty()) { FailStartup(InjectedHostFailure); return; }
 #endif
 	if (!FAngelscriptBind::EnsureProcessHostCollection(Diagnostic))
@@ -241,7 +241,7 @@ void FAngelscriptRuntime::LoadInitialSources()
 	for (const FString& Root : StartupRequest.SourceRoots)
 		Resources->Context->AllScriptRoots.Add(FAngelscriptSourceRoot::FromGameRoot(
 			FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Root)));
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	Resources->Context->RuntimePublicationFailureForTesting = InjectedPublicationFailure;
 #endif
 	// Scope retained callbacks to this borrowed context; never publish an ambient

@@ -3,6 +3,7 @@
 
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptRuntimeBindRegistration.h"
+#include "Game/HeadlessGameWorld.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Internationalization/Internationalization.h"
@@ -10,6 +11,7 @@
 #include "Misc/Paths.h"
 
 extern CORE_API const TCHAR* GForeignEngineDir;
+extern ENGINE_API void InitializeRenderingCVarsCaching();
 
 namespace
 {
@@ -50,6 +52,8 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	FInternationalization::Get();
 	InitAll(true, false);
 	UseDefaultPlatformFile();
+	AngelscriptBindTests::EnsureHeadlessGameEngine();
+	InitializeRenderingCVarsCaching();
 	RegisterAngelscriptRuntimeBinds();
 
 	FString Diagnostic;
@@ -59,5 +63,8 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 
 GROUP_AFTER_GLOBAL(Catch::DefaultGroup)
 {
+	AngelscriptBindTests::ShutdownHeadlessGameEngine();
+	FModuleManager::Get().UnloadModule(TEXT("ChaosSolvers"), true);
+	FModuleManager::Get().UnloadModule(TEXT("Landscape"), true);
 	CleanupAll();
 }

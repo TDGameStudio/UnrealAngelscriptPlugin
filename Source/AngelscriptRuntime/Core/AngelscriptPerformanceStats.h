@@ -28,7 +28,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPerformanceStats
 {
 	static const TArray<FName>& GetKnownScopeNames();
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static TArray<FName> GetKnownScopeNamesForTesting();
 #endif
 };

@@ -24,7 +24,7 @@
 // console command (manual trigger).
 // =====================================================================
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptEnumTableBaselineProbe
 {
@@ -143,7 +143,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBindLatePhaseScope
 
 #endif // WITH_DEV_AUTOMATION_TESTS
 
-#if !WITH_DEV_AUTOMATION_TESTS
+#if !(WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS)
 // No-op fallback so production callers can use AS_BIND_PHASE_SCOPE without #if guards.
 #define AS_BIND_PHASE_SCOPE(PhaseEnumValue) ((void)0)
 #endif

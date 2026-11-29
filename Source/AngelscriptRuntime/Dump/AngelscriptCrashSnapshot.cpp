@@ -204,7 +204,7 @@ namespace AngelscriptCrashSnapshot_Private
 		UE_LOG(LogAngelscriptCrashSnapshot, Log, TEXT("Configured Angelscript crash snapshot output dir '%s' marker '%s'."), *OutputDir, *Marker);
 	}
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FAutoConsoleCommand GConfigureCrashSnapshotCommand(
 		TEXT("as.Test.ConfigureCrashSnapshot"),
 		TEXT("Configure Angelscript crash snapshot output before an isolated crash test."),
@@ -244,7 +244,7 @@ void FAngelscriptCrashSnapshot::ConfigureForTesting(const FString& OutputDir, co
 	AngelscriptCrashSnapshot_Private::GMarker = Marker;
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 bool FAngelscriptCrashSnapshot::IsHandlerRegisteredForTesting()
 {
 	return AngelscriptCrashSnapshot_Private::GSystemErrorHandle.IsValid();
@@ -346,7 +346,7 @@ void FAngelscriptCrashSnapshotExtension::Shutdown(FDelegateHandle& Handle)
 	FAngelscriptCrashSnapshot::Shutdown();
 }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 int32 FAngelscriptCrashSnapshotExtension::GetActiveEngineCountForTesting()
 {
 	return AngelscriptCrashSnapshot_Private::GActiveEngineCount.load();

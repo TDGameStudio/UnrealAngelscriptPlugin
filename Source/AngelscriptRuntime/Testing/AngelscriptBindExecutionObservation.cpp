@@ -1,6 +1,6 @@
 #include "Testing/AngelscriptBindExecutionObservation.h"
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 
 #include "Core/AngelscriptEngine.h"
 

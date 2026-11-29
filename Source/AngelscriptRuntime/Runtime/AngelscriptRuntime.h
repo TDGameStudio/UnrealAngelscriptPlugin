@@ -91,7 +91,7 @@ public:
 	uint32 GetNativeEngineCreateCount() const { return NativeEngineCreateCount; }
 	uint32 GetNativeEngineReleaseCount() const { return NativeEngineReleaseCount; }
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	void FailHostPreparationForTesting(FString Message) { InjectedHostFailure = MoveTemp(Message); }
 	void FailTypePublicationForTesting(FString Message) { InjectedPublicationFailure = MoveTemp(Message); }
 #endif
@@ -106,7 +106,7 @@ private:
 	bool bLoadingInitialSources = false;
 	uint32 NativeEngineCreateCount = 0;
 	uint32 NativeEngineReleaseCount = 0;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FString InjectedHostFailure;
 	FString InjectedPublicationFailure;
 #endif

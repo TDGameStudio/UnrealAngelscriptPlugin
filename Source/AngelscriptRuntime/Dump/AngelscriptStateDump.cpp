@@ -64,7 +64,7 @@ namespace
 		}
 	}
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FString BindProviderStatusToString(const EAngelscriptBindProviderStatus Status)
 	{
 		switch (Status)
@@ -1046,7 +1046,7 @@ FAngelscriptStateDump::FTableResult FAngelscriptStateDump::DumpBindRegistrations
 		? TEXT("Published")
 		: TEXT("NotPublished");
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	const FAngelscriptBindExecutionSnapshot ExecutionSnapshot =
 		FAngelscriptBindExecutionObservation::GetLastSnapshot();
 	const bool bSnapshotMatchesEngine = ExecutionSnapshot.EngineIdentity
@@ -1079,7 +1079,7 @@ FAngelscriptStateDump::FTableResult FAngelscriptStateDump::DumpBindRegistrations
 		FString DurationSeconds;
 		FString FailureDiagnostic;
 		FString ExecutionEpoch;
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 		if (bSnapshotMatchesEngine)
 		{
 			const FAngelscriptBindProviderExecutionRecord* ExecutionRecord =
