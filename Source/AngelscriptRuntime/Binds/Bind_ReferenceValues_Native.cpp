@@ -82,6 +82,9 @@ namespace NativeReferenceValues
     void SoftNull(asIScriptGeneric* Call){Call->SetReturnByte(Soft(Call).IsNull()?1:0);}
     void SoftReset(asIScriptGeneric* Call){Soft(Call).Reset();}
     void SoftGet(asIScriptGeneric* Call){Call->SetReturnObject(TypedObject(Call,Soft(Call).Get()));}
+#if WITH_EDITOR
+    void SoftEditorOnlyLoadSynchronous(asIScriptGeneric* Call){Call->SetReturnObject(TypedObject(Call,FAngelscriptTSoftObjectPtrBinds::EditorOnlyLoadSynchronous(&Soft(Call))));}
+#endif
     void SoftClassGet(asIScriptGeneric* Call)
     {
         auto* Class=Cast<UClass>(Soft(Call).Get());auto* Base=SubtypeClass(Call);
@@ -152,7 +155,14 @@ bool BindNativeSoftReferenceInstance(asCDefinitions& Definitions,asCObjectType& 
     {
         return false;
     }
-    if(!bClass){MarkImplicitConstructors(Definitions,Instance,Object.Type.GetTypeInfo());return Bind("Get",K::Method,Object.Type,{},true,&SoftGet);}
+    if(!bClass)
+    {
+        MarkImplicitConstructors(Definitions,Instance,Object.Type.GetTypeInfo());
+#if WITH_EDITOR
+        if(!Bind("EditorOnlyLoadSynchronous",K::Method,Object.Type,{},true,&SoftEditorOnlyLoadSynchronous)) return false;
+#endif
+        return Bind("Get",K::Method,Object.Type,{},true,&SoftGet);
+    }
     asCObjectType* Subclass=SubclassType(Definitions,Instance);if(!Subclass)return false;
     return Bind("Get",K::Method,asCDataType::CreateType(Subclass,false),{},true,&SoftClassGet);
 }

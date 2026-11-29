@@ -1,7 +1,29 @@
 #include "AngelscriptBinds.h"
+#include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptReflectionMetadata.h"
+#include "Core/AngelscriptType.h"
+#include "Binds/Bind_Delegates.h"
+#include "Binds/BlueprintCallableReflectiveFallback.h"
+#include "Components/SceneComponent.h"
+#include "Curves/CurveFloat.h"
 #include "Curves/CurveLinearColor.h"
 #include "Engine/LevelStreaming.h"
+#include "FunctionLibraries/GameplayLibrary.h"
+#include "Slate/WidgetTransform.h"
+#include "UObject/EnumProperty.h"
+#include "UObject/Package.h"
+#include "UObject/PropertyOptional.h"
+#include "UObject/UObjectIterator.h"
+#include "UObject/UnrealType.h"
 
+#include "StartAngelscriptHeaders.h"
+#include "as_definitions.h"
+#include "as_objecttype.h"
+#include "as_scriptfunction.h"
+#include "as_typeinfo.h"
+#include "EndAngelscriptHeaders.h"
+
+#include "FunctionLibraries/AngelscriptFrameTimeMixinLibrary.h"
 #include "FunctionLibraries/AngelscriptLevelStreamingLibrary.h"
 #include "FunctionLibraries/RuntimeCurveLinearColorMixinLibrary.h"
 #include "FunctionLibraries/RuntimeFloatCurveMixinLibrary.h"
@@ -12,9 +34,24 @@ namespace
 		const ANSICHAR* Declaration,
 		const bool bFloatIsFloat64)
 	{
-		const FString Source = UTF8_TO_TCHAR(Declaration != nullptr ? Declaration : "");
+		FString Source = UTF8_TO_TCHAR(Declaration != nullptr ? Declaration : "");
+		// Strip return type so overload collision detection matches AngelScript's
+		// (Name, ParamTypes, const) identity regardless of return-type spelling.
+		int32 OpenParen = INDEX_NONE;
+		if (Source.FindChar(TEXT('('), OpenParen))
+		{
+			int32 NameEnd = OpenParen;
+			while (NameEnd > 0 && FChar::IsWhitespace(Source[NameEnd - 1])) --NameEnd;
+			int32 NameStart = NameEnd;
+			while (NameStart > 0 && (FChar::IsAlnum(Source[NameStart - 1]) || Source[NameStart - 1] == TEXT('_'))) --NameStart;
+			if (NameStart < NameEnd)
+			{
+				Source = Source.Mid(NameStart);
+			}
+		}
 		FString Canonical;
 		Canonical.Reserve(Source.Len());
+		int32 ParenDepth = 0;
 
 		for (int32 Index = 0; Index < Source.Len();)
 		{
@@ -22,6 +59,22 @@ namespace
 			if (FChar::IsWhitespace(Character))
 			{
 				++Index;
+				continue;
+			}
+			if (Character == TEXT('(')) { ++ParenDepth; Canonical.AppendChar(Character); ++Index; continue; }
+			if (Character == TEXT(')')) { --ParenDepth; Canonical.AppendChar(Character); ++Index; continue; }
+			if (Character == TEXT('&') && ParenDepth > 0)
+			{
+				// Skip '&', '&in', '&inout', '&out' modifiers inside parameter list for collision matching.
+				++Index;
+				while (Index < Source.Len() && FChar::IsWhitespace(Source[Index])) ++Index;
+				const int32 ModStart = Index;
+				while (Index < Source.Len() && FChar::IsAlpha(Source[Index])) ++Index;
+				const FStringView Mod(&Source[ModStart], Index - ModStart);
+				if (!Mod.Equals(TEXTVIEW("in")) && !Mod.Equals(TEXTVIEW("out")) && !Mod.Equals(TEXTVIEW("inout")))
+				{
+					Index = ModStart;
+				}
 				continue;
 			}
 
@@ -35,6 +88,10 @@ namespace
 				}
 
 				const FStringView Identifier(&Source[IdentifierStart], Index - IdentifierStart);
+				if (ParenDepth > 0 && Identifier.Equals(TEXTVIEW("const")))
+				{
+					continue;
+				}
 				if (Identifier.Equals(TEXTVIEW("float")))
 				{
 					Canonical += bFloatIsFloat64 ? TEXT("float64") : TEXT("float32");
@@ -42,6 +99,14 @@ namespace
 				else if (Identifier.Equals(TEXTVIEW("double")))
 				{
 					Canonical += TEXT("float64");
+				}
+				else if (Identifier.Equals(TEXTVIEW("int32")))
+				{
+					Canonical += TEXT("int");
+				}
+				else if (Identifier.Equals(TEXTVIEW("uint32")))
+				{
+					Canonical += TEXT("uint");
 				}
 				else
 				{
@@ -65,10 +130,25 @@ namespace
 
 		asIScriptEngine* ScriptEngine = TypeInfo->GetEngine();
 		const bool bFloatIsFloat64 = ScriptEngine != nullptr
-			&& ScriptEngine->GetEngineProperty(asEP_FLOAT_IS_FLOAT64) != 0;
+			? (ScriptEngine->GetEngineProperty(asEP_FLOAT_IS_FLOAT64) != 0)
+			: true;
 		const FString Expected = CanonicalizeFunctionDeclaration(
 			Declaration,
 			bFloatIsFloat64);
+		if (const asCDefinitions* Defs = static_cast<const asCTypeInfo*>(TypeInfo)->GetDefinitions())
+		{
+			for (const asCScriptFunction* Method : Defs->GetFunctions())
+			{
+				if (Method != nullptr
+					&& Method->objectType == TypeInfo
+					&& CanonicalizeFunctionDeclaration(
+						Method->GetDeclaration(false, false, false, false),
+						bFloatIsFloat64) == Expected)
+				{
+					return true;
+				}
+			}
+		}
 		for (asUINT Index = 0; Index < TypeInfo->GetMethodCount(); ++Index)
 		{
 			asIScriptFunction* Method = TypeInfo->GetMethodByIndex(Index);
@@ -82,23 +162,445 @@ namespace
 		}
 		return false;
 	}
+	FString GetPrimaryScriptNameMeta(const FString& Raw)
+	{
+		FString Primary = Raw;
+		int32 Semi = INDEX_NONE;
+		if (Primary.FindChar(TEXT(';'), Semi))
+		{
+			Primary = Primary.Left(Semi);
+		}
+		return Primary.TrimStartAndEnd();
+	}
+
+	FString DescribeHostPropertyType(FProperty* Property)
+	{
+		if (!Property) return FString();
+		if (auto* Arr = CastField<FArrayProperty>(Property))
+		{
+			const FString Inner = DescribeHostPropertyType(Arr->Inner);
+			return Inner.IsEmpty() ? FString() : FString::Printf(TEXT("TArray<%s>"), *Inner);
+		}
+		if (auto* Set = CastField<FSetProperty>(Property))
+		{
+			const FString Inner = DescribeHostPropertyType(Set->ElementProp);
+			return Inner.IsEmpty() ? FString() : FString::Printf(TEXT("TSet<%s>"), *Inner);
+		}
+		if (auto* Map = CastField<FMapProperty>(Property))
+		{
+			const FString K = DescribeHostPropertyType(Map->KeyProp);
+			const FString V = DescribeHostPropertyType(Map->ValueProp);
+			return (K.IsEmpty() || V.IsEmpty()) ? FString() : FString::Printf(TEXT("TMap<%s, %s>"), *K, *V);
+		}
+		if (auto* Opt = CastField<FOptionalProperty>(Property))
+		{
+			const FString Inner = DescribeHostPropertyType(Opt->GetValueProperty());
+			return Inner.IsEmpty() ? FString() : FString::Printf(TEXT("TOptional<%s>"), *Inner);
+		}
+		if (auto* EnumProp = CastField<FEnumProperty>(Property))
+		{
+			return EnumProp->GetEnum() ? EnumProp->GetEnum()->GetName() : FString();
+		}
+		if (auto* ByteProp = CastField<FByteProperty>(Property))
+		{
+			return ByteProp->Enum ? ByteProp->Enum->GetName() : TEXT("uint8");
+		}
+		if (auto* ClassProp = CastField<FClassProperty>(Property))
+		{
+			if (ClassProp->HasAnyPropertyFlags(CPF_UObjectWrapper) && ClassProp->MetaClass)
+			{
+				return FString::Printf(TEXT("TSubclassOf<%s>"), *FAngelscriptType::GetBoundClassName(ClassProp->MetaClass));
+			}
+			return TEXT("UClass");
+		}
+		if (auto* SoftClassProp = CastField<FSoftClassProperty>(Property))
+		{
+			return SoftClassProp->MetaClass
+				? FString::Printf(TEXT("TSoftClassPtr<%s>"), *FAngelscriptType::GetBoundClassName(SoftClassProp->MetaClass))
+				: FString();
+		}
+		if (auto* SoftObjProp = CastField<FSoftObjectProperty>(Property))
+		{
+			return SoftObjProp->PropertyClass
+				? FString::Printf(TEXT("TSoftObjectPtr<%s>"), *FAngelscriptType::GetBoundClassName(SoftObjProp->PropertyClass))
+				: FString();
+		}
+		if (auto* ObjProp = CastField<FObjectPropertyBase>(Property))
+		{
+			return ObjProp->PropertyClass ? FAngelscriptType::GetBoundClassName(ObjProp->PropertyClass) : FString();
+		}
+		if (auto* StructProp = CastField<FStructProperty>(Property))
+		{
+			return StructProp->Struct ? StructProp->Struct->GetStructCPPName() : FString();
+		}
+		if (auto* DelegateProp = CastField<FDelegateProperty>(Property))
+		{
+			if (DelegateProp->SignatureFunction)
+			{
+				FString Name = DelegateProp->SignatureFunction->GetName();
+				Name.RemoveFromEnd(TEXT("__DelegateSignature"));
+				return TEXT("F") + Name;
+			}
+			return FString();
+		}
+		if (CastField<FInt8Property>(Property)) return TEXT("int8");
+		if (CastField<FInt16Property>(Property)) return TEXT("int16");
+		if (CastField<FIntProperty>(Property)) return TEXT("int");
+		if (CastField<FInt64Property>(Property)) return TEXT("int64");
+		if (CastField<FUInt16Property>(Property)) return TEXT("uint16");
+		if (CastField<FUInt32Property>(Property)) return TEXT("uint");
+		if (CastField<FUInt64Property>(Property)) return TEXT("uint64");
+		if (CastField<FFloatProperty>(Property)) return TEXT("float32");
+		if (CastField<FDoubleProperty>(Property)) return TEXT("double");
+		if (CastField<FBoolProperty>(Property)) return TEXT("bool");
+		if (CastField<FStrProperty>(Property)) return TEXT("FString");
+		if (CastField<FNameProperty>(Property)) return TEXT("FName");
+		if (CastField<FTextProperty>(Property)) return TEXT("FText");
+		return FString();
+	}
+
+	bool IsValueByRefInScript(FProperty* Property)
+	{
+		return CastField<FStructProperty>(Property) != nullptr
+			|| CastField<FStrProperty>(Property) != nullptr
+			|| CastField<FTextProperty>(Property) != nullptr
+			|| CastField<FArrayProperty>(Property) != nullptr
+			|| CastField<FSetProperty>(Property) != nullptr
+			|| CastField<FMapProperty>(Property) != nullptr
+			|| CastField<FOptionalProperty>(Property) != nullptr
+			|| CastField<FDelegateProperty>(Property) != nullptr;
+	}
+
+	void CallHostReflectedFunctionLibrary(asIScriptGeneric* Generic)
+	{
+		UFunction* Function = static_cast<UFunction*>(Generic ? Generic->GetAuxiliary() : nullptr);
+		UClass* OwnerClass = Function ? Function->GetOuterUClass() : nullptr;
+		const bool bStatic = Function && Function->HasAnyFunctionFlags(FUNC_Static);
+		const bool bMixin = bStatic && OwnerClass && !FAngelscriptReflectionMetadata::Get(OwnerClass, TEXT("ScriptMixin")).IsEmpty();
+		UObject* Target = (bStatic && OwnerClass) ? OwnerClass->GetDefaultObject() : static_cast<UObject*>(Generic ? Generic->GetObject() : nullptr);
+		if (!InvokeReflectionFallbackFromGenericCall(Generic, Target, Function, bMixin))
+		{
+			FAngelscriptEngine::Throw("Reflected FunctionLibrary UFunction invocation failed.");
+		}
+	}
+	template<typename Delegate>
+	void ConstructGameplayDelegate(Delegate* Address) { new (Address) Delegate(); }
+
+	template<typename Delegate>
+	void CopyGameplayDelegate(Delegate* Address, const Delegate& Other) { new (Address) Delegate(Other); }
+
+	template<typename Delegate>
+	void DestroyGameplayDelegate(Delegate* Address) { Address->~Delegate(); }
+
+	template<typename Delegate>
+	void BindGameplayDelegateCallback(Delegate* Self, UObject* Target, const FName& FunctionName)
+	{
+		const TCHAR* Name = std::is_same_v<Delegate, FAsyncSaveGameToSlotDynamicDelegate>
+			? TEXT("AsyncSaveGameToSlotDynamicDelegate__DelegateSignature")
+			: TEXT("AsyncLoadGameFromSlotDynamicDelegate__DelegateSignature");
+		auto* Signature = FindObject<UDelegateFunction>(UGameplayLibrary::StaticClass()->GetOutermost(), Name);
+		FAngelscriptDelegateOperations::BindUFunction_Signature(Self, Target, FunctionName, Signature);
+	}
+
+	template<typename Delegate>
+	void BindGameplayDelegate(FAngelscriptBinds& Binds, const TCHAR* TypeName)
+	{
+		auto Type = Binds.ExistingClassForTarget(FString(TypeName));
+		Type.Constructor("void f()", &ConstructGameplayDelegate<Delegate>);
+		Type.Constructor(FString::Printf(TEXT("void f(const %s& Other)"), TypeName), &CopyGameplayDelegate<Delegate>);
+		Type.Destructor("void f()", &DestroyGameplayDelegate<Delegate>);
+		Type.Method("void BindUFunction(UObject Object, const FName& FunctionName)", &BindGameplayDelegateCallback<Delegate>);
+	}
 }
+
+AS_FORCE_LINK const FAngelscriptBind Bind_GameplaySaveLoadDelegateTypes(
+	TEXT("GameplayLibrary.HostDelegateTypes"),
+	EAngelscriptBindPhase::TypeDeclarations,
+	[](FAngelscriptBinds& Binds)
+{
+	if (!Binds.IsHostTarget()) return;
+	Binds.ValueClassForTarget<FAsyncSaveGameToSlotDynamicDelegate>("FAsyncSaveGameToSlotDynamicDelegate", {});
+	Binds.ValueClassForTarget<FAsyncLoadGameFromSlotDynamicDelegate>("FAsyncLoadGameFromSlotDynamicDelegate", {});
+});
+
+AS_FORCE_LINK const FAngelscriptBind Bind_GameplaySaveLoadDelegateOperations(
+	TEXT("GameplayLibrary.HostDelegateOperations"),
+	EAngelscriptBindPhase::TypeInfrastructure,
+	[](FAngelscriptBinds& Binds)
+{
+	if (!Binds.IsHostTarget()) return;
+	BindGameplayDelegate<FAsyncSaveGameToSlotDynamicDelegate>(Binds, TEXT("FAsyncSaveGameToSlotDynamicDelegate"));
+	BindGameplayDelegate<FAsyncLoadGameFromSlotDynamicDelegate>(Binds, TEXT("FAsyncLoadGameFromSlotDynamicDelegate"));
+});
+
+#if WITH_METADATA
+AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
+	TEXT("FunctionLibraries.HostReflection"),
+	EAngelscriptBindPhase::Finalization,
+	[](FAngelscriptBinds& Binds)
+{
+	if (!Binds.IsHostTarget()) return;
+
+	static const FName NAME_ModuleRelativePath(TEXT("ModuleRelativePath"));
+	static const FName NAME_NotInAngelscript(TEXT("NotInAngelscript"));
+	static const FName NAME_ScriptCallable(TEXT("ScriptCallable"));
+	static const FName NAME_ScriptMixin(TEXT("ScriptMixin"));
+	static const FName NAME_ScriptName(TEXT("ScriptName"));
+	static const FName NAME_WorldContext(TEXT("WorldContext"));
+	static const FName NAME_DeterminesOutputType(TEXT("DeterminesOutputType"));
+	static const FName NAME_NotAngelscriptProperty(TEXT("NotAngelscriptProperty"));
+	static const FName NAME_CustomThunk(TEXT("CustomThunk"));
+
+	TArray<UClass*> TargetClasses;
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* Class = *It;
+		if (!Class) continue;
+		if (Class == USceneComponent::StaticClass())
+		{
+			TargetClasses.Add(Class);
+			continue;
+		}
+		if (Class->GetOutermost()->GetName() != TEXT("/Script/AngelscriptRuntime")) continue;
+		// Explicitly bound by dedicated Host providers with full default-arg/const parity.
+		if (Class->GetName() == TEXT("AssetManagerMixinLibrary")
+			|| Class->GetName() == TEXT("InputComponentScriptMixinLibrary"))
+		{
+			continue;
+		}
+		FString RelPath = Class->GetMetaData(NAME_ModuleRelativePath);
+		RelPath.ReplaceInline(TEXT("\\"), TEXT("/"));
+		if (RelPath.StartsWith(TEXT("FunctionLibraries/")))
+		{
+			TargetClasses.Add(Class);
+		}
+	}
+
+	static const TSet<FName> SceneComponentTransformFunctions = {
+		TEXT("K2_SetRelativeLocation"), TEXT("K2_SetRelativeRotation"), TEXT("K2_SetRelativeTransform"),
+		TEXT("K2_SetRelativeLocationAndRotation"), TEXT("K2_AddRelativeLocation"), TEXT("K2_AddRelativeRotation"),
+		TEXT("K2_AddLocalOffset"), TEXT("K2_AddLocalRotation"), TEXT("K2_AddLocalTransform"),
+		TEXT("K2_SetWorldLocation"), TEXT("K2_SetWorldRotation"), TEXT("K2_SetWorldTransform"),
+		TEXT("K2_SetWorldLocationAndRotation"), TEXT("K2_AddWorldOffset"), TEXT("K2_AddWorldRotation"),
+		TEXT("K2_AddWorldTransform"),
+	};
+
+	TSet<FString> BoundGlobalKeys;
+	TSet<FString> BoundMethodKeys;
+	if (asITypeInfo* UObjType = Binds.ExistingClassForTarget("UObject").GetTypeInfo())
+	{
+		if (const asCDefinitions* HostDefs = static_cast<asCTypeInfo*>(UObjType)->GetDefinitions())
+		{
+			for (const asCScriptFunction* ExistingFn : HostDefs->GetFunctions())
+			{
+				if (!ExistingFn) continue;
+				const FString Canon = CanonicalizeFunctionDeclaration(ExistingFn->GetDeclaration(false, false, false, false), true);
+				if (ExistingFn->objectType == nullptr)
+				{
+					const FString Ns = ExistingFn->GetNamespace() ? UTF8_TO_TCHAR(ExistingFn->GetNamespace()) : FString();
+					BoundGlobalKeys.Add(Ns + TEXT("::") + Canon);
+				}
+				else
+				{
+					const FString OwnerName = ExistingFn->objectType->GetName() ? UTF8_TO_TCHAR(ExistingFn->objectType->GetName()) : FString();
+					BoundMethodKeys.Add(OwnerName + TEXT("::") + Canon);
+				}
+			}
+		}
+	}
+
+	for (UClass* Class : TargetClasses)
+	{
+		const bool bIsSceneComponent = (Class == USceneComponent::StaticClass());
+		const FString ClassMixinMeta = Class->GetMetaData(NAME_ScriptMixin);
+		TArray<FString> MixinTargets;
+		if (!ClassMixinMeta.IsEmpty())
+		{
+			ClassMixinMeta.ParseIntoArrayWS(MixinTargets);
+		}
+		const FString ClassScriptNameMeta = GetPrimaryScriptNameMeta(Class->GetMetaData(NAME_ScriptName));
+		const FString StaticNamespace = !ClassScriptNameMeta.IsEmpty()
+			? ClassScriptNameMeta
+			: FAngelscriptType::GetBoundClassName(Class);
+
+		for (TFieldIterator<UFunction> FnIt(Class, EFieldIteratorFlags::ExcludeSuper); FnIt; ++FnIt)
+		{
+			UFunction* Function = *FnIt;
+			if (!Function || Function->GetOuter() != Class) continue;
+			if (bIsSceneComponent && !SceneComponentTransformFunctions.Contains(Function->GetFName())) continue;
+			if (Function->HasMetaData(NAME_NotInAngelscript) || Function->HasMetaData(NAME_CustomThunk)) continue;
+			const bool bCallable = Function->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure)
+				|| Function->HasMetaData(NAME_ScriptCallable);
+			if (!bCallable) continue;
+
+			FString ScriptName = Function->GetMetaData(NAME_ScriptName);
+			if (!ScriptName.IsEmpty())
+			{
+				ScriptName = GetPrimaryScriptNameMeta(ScriptName);
+			}
+			else
+			{
+				ScriptName = Function->GetName();
+				ScriptName.RemoveFromStart(TEXT("K2_"));
+				ScriptName.RemoveFromStart(TEXT("BP_"));
+				ScriptName.RemoveFromStart(TEXT("AS_"));
+			}
+			if (ScriptName.IsEmpty() || ScriptName == TEXT("-")) continue;
+
+			const bool bStaticInUnreal = Function->HasAnyFunctionFlags(FUNC_Static);
+			FProperty* ReturnProp = nullptr;
+			TArray<FProperty*> Params;
+			for (TFieldIterator<FProperty> PropIt(Function); PropIt && PropIt->HasAnyPropertyFlags(CPF_Parm); ++PropIt)
+			{
+				if (PropIt->HasAnyPropertyFlags(CPF_ReturnParm)) ReturnProp = *PropIt;
+				else Params.Add(*PropIt);
+			}
+
+			bool bBindAsMethod = !bStaticInUnreal;
+			FString TargetTypeName = bBindAsMethod ? FAngelscriptType::GetBoundClassName(Class) : StaticNamespace;
+			int32 ParamStartIndex = 0;
+			bool bMethodConst = (!bStaticInUnreal && Function->HasAnyFunctionFlags(FUNC_Const));
+
+			if (bStaticInUnreal && !MixinTargets.IsEmpty() && Params.Num() > 0)
+			{
+				const FString FirstType = DescribeHostPropertyType(Params[0]);
+				if (!FirstType.IsEmpty() && MixinTargets.Contains(FirstType))
+				{
+					bBindAsMethod = true;
+					TargetTypeName = FirstType;
+					ParamStartIndex = 1;
+					bMethodConst = Params[0]->HasAnyPropertyFlags(CPF_ConstParm);
+				}
+			}
+
+			FString ReturnDecl = ReturnProp ? DescribeHostPropertyType(ReturnProp) : TEXT("void");
+			if (ReturnDecl.IsEmpty()) continue;
+
+			const FString WorldContextName = Function->GetMetaData(NAME_WorldContext);
+			const FString DeterminesOutputName = Function->GetMetaData(NAME_DeterminesOutputType);
+			int32 WorldContextArgIndex = -1;
+			int32 DeterminesOutputArgIndex = -1;
+
+			TArray<FString> ParamDecls;
+			TArray<FString> ParamDeclsNoNames;
+			bool bAllValid = true;
+			for (int32 i = ParamStartIndex; i < Params.Num(); ++i)
+			{
+				FProperty* P = Params[i];
+				FString TypeDecl = DescribeHostPropertyType(P);
+				if (TypeDecl.IsEmpty()) { bAllValid = false; break; }
+
+				const int32 PublicIndex = i - ParamStartIndex;
+				if (!WorldContextName.IsEmpty() && P->GetName() == WorldContextName)
+				{
+					WorldContextArgIndex = PublicIndex;
+				}
+				if (!DeterminesOutputName.IsEmpty() && P->GetName() == DeterminesOutputName)
+				{
+					DeterminesOutputArgIndex = PublicIndex;
+				}
+
+				const bool bIsOut = P->HasAnyPropertyFlags(CPF_OutParm) && !P->HasAnyPropertyFlags(CPF_ConstParm);
+				const bool bIsRef = P->HasAnyPropertyFlags(CPF_ReferenceParm);
+				const bool bIsConst = P->HasAnyPropertyFlags(CPF_ConstParm);
+
+				FString TypeWithMod;
+				if (bIsOut && bIsRef)
+				{
+					TypeWithMod = FString::Printf(TEXT("%s&"), *TypeDecl);
+				}
+				else if (bIsOut)
+				{
+					TypeWithMod = FString::Printf(TEXT("%s&out"), *TypeDecl);
+				}
+				else if (bIsConst && IsValueByRefInScript(P))
+				{
+					TypeWithMod = FString::Printf(TEXT("const %s&"), *TypeDecl);
+				}
+				else
+				{
+					TypeWithMod = TypeDecl;
+				}
+				ParamDeclsNoNames.Add(TypeWithMod);
+				ParamDecls.Add(FString::Printf(TEXT("%s %s"), *TypeWithMod, *P->GetName()));
+			}
+			if (!bAllValid) continue;
+
+			FString Decl = FString::Printf(TEXT("%s %s(%s)%s"),
+				*ReturnDecl,
+				*ScriptName,
+				*FString::Join(ParamDecls, TEXT(", ")),
+				bMethodConst ? TEXT(" const") : TEXT(""));
+			FString DeclNoNames = FString::Printf(TEXT("%s %s(%s)%s"),
+				*ReturnDecl,
+				*ScriptName,
+				*FString::Join(ParamDeclsNoNames, TEXT(", ")),
+				bMethodConst ? TEXT(" const") : TEXT(""));
+
+			if (!Binds.CanResolveHostFunctionSignature(TCHAR_TO_UTF8(*Decl))) continue;
+
+			FAngelscriptBoundFunction Bound;
+			if (bBindAsMethod)
+			{
+				auto TargetClassBind = Binds.ExistingClassForTarget(TCHAR_TO_UTF8(*TargetTypeName));
+				asITypeInfo* TargetTypeInfo = TargetClassBind.GetTypeInfo();
+				if (!TargetTypeInfo
+					|| Binds.HasHostMethodSignature(TCHAR_TO_UTF8(*TargetTypeName), TCHAR_TO_UTF8(*Decl))
+					|| HasExactMethod(TargetTypeInfo, TCHAR_TO_UTF8(*DeclNoNames)))
+				{
+					continue;
+				}
+				Bound = Binds.BindMethodDirectForTarget(
+					TCHAR_TO_UTF8(*TargetTypeName),
+					TCHAR_TO_UTF8(*Decl),
+					asFUNCTION(CallHostReflectedFunctionLibrary),
+					asCALL_GENERIC,
+					ASAutoCaller::FunctionCaller::Make(),
+					Function);
+			}
+			else
+			{
+				FAngelscriptBinds::FNamespace Ns(Binds, TCHAR_TO_UTF8(*TargetTypeName));
+				if (Binds.HasHostGlobalFunctionSignature(TCHAR_TO_UTF8(*Decl))) continue;
+				Bound = Binds.BindGlobalGenericFunctionForTarget(
+					TCHAR_TO_UTF8(*Decl),
+					&CallHostReflectedFunctionLibrary,
+					Function);
+			}
+
+			if (WorldContextArgIndex >= 0)
+			{
+				Bound.WorldContext(true);
+			}
+			if (DeterminesOutputArgIndex >= 0)
+			{
+				Bound.DeterminesOutputType(DeterminesOutputArgIndex);
+			}
+			if (ReturnProp != nullptr && Function->HasAnyFunctionFlags(FUNC_BlueprintPure))
+			{
+				Bound.NoDiscard(true);
+			}
+		}
+	}
+});
+#endif
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 	TEXT("FunctionLibraryMixins.PostReflection"),
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 {
-	if (Binds.IsHostTarget()) return;
+	auto HasMethodAlready = [&](const char* ClassName, asITypeInfo* TypeInfo, const char* Decl) -> bool
+	{
+		return Binds.IsHostTarget()
+			? Binds.HasHostMethodSignature(ClassName, Decl)
+			: HasExactMethod(TypeInfo, Decl);
+	};
+
 	auto LevelStreaming_ = Binds.ExistingClassForTarget("ULevelStreaming");
 #if WITH_EDITOR
-	// Phase 2 of Bind_Defaults (EOrder::Late+100) auto-registers this member via the
-	// UAngelscriptLevelStreamingLibrary ScriptMixin-annotated UFUNCTION. We run at
-	// EOrder::Late+110, so guard against re-registering the same signature — otherwise
-	// AngelScript returns asALREADY_REGISTERED and the asIScriptEngine is left in a
-	// broken state (breaks MultiEngine/DependencyInjection tests that rebind on clone).
 	asITypeInfo* LevelStreamingType = LevelStreaming_.GetTypeInfo();
-	if (!HasExactMethod(LevelStreamingType, "bool GetShouldBeVisibleInEditor() const"))
+	if (!HasMethodAlready("ULevelStreaming", LevelStreamingType, "bool GetShouldBeVisibleInEditor() const"))
 	{
 		LevelStreaming_.Method("bool GetShouldBeVisibleInEditor() const", [](const ULevelStreaming* LevelStreaming) -> bool
 		{
@@ -109,7 +611,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 
 	auto RuntimeCurveLinearColor_ = Binds.ExistingClassForTarget("FRuntimeCurveLinearColor");
 	asITypeInfo* RuntimeCurveLinearColorType = RuntimeCurveLinearColor_.GetTypeInfo();
-	if (!HasExactMethod(RuntimeCurveLinearColorType, "void AddDefaultKey(float32, FLinearColor)"))
+	if (!HasMethodAlready("FRuntimeCurveLinearColor", RuntimeCurveLinearColorType, "void AddDefaultKey(float32 InTime, FLinearColor InColor)"))
 	{
 		RuntimeCurveLinearColor_.Method(
 			"void AddDefaultKey(float32 InTime, FLinearColor InColor)",
@@ -124,7 +626,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 
 	auto RuntimeFloatCurve_ = Binds.ExistingClassForTarget("FRuntimeFloatCurve");
 	asITypeInfo* RuntimeFloatCurveType = RuntimeFloatCurve_.GetTypeInfo();
-	if (!HasExactMethod(RuntimeFloatCurveType, "void AddDefaultKey(float32, float32)"))
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void AddDefaultKey(float32 InTime, float32 InValue)"))
 	{
 		RuntimeFloatCurve_.Method(
 			"void AddDefaultKey(float32 InTime, float32 InValue)",
@@ -133,7 +635,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				URuntimeFloatCurveMixinLibrary::AddDefaultKey(*Target, InTime, InValue);
 			});
 	}
-	if (!HasExactMethod(RuntimeFloatCurveType, "int GetNumKeys() const"))
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "int GetNumKeys() const"))
 	{
 		RuntimeFloatCurve_.Method(
 			"int GetNumKeys() const",
@@ -142,12 +644,30 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				return URuntimeFloatCurveMixinLibrary::GetNumKeys(*Target);
 			});
 	}
-	// Bind_Defaults (EOrder::Late+100) may already have registered these exact
-	// ScriptMixin overloads. Compare the complete declaration so another valid
-	// overload with the same name never suppresses the supplement.
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float32&out MinTime, float32&out MaxTime) const"))
+	{
+		RuntimeFloatCurve_.Method(
+			"void GetTimeRange(float32&out MinTime, float32&out MaxTime) const",
+			[](const FRuntimeFloatCurve* Target, float& MinTime, float& MaxTime)
+			{
+				URuntimeFloatCurveMixinLibrary::GetTimeRange(*Target, MinTime, MaxTime);
+			});
+	}
+
+	auto QualifiedFrameTime_ = Binds.ExistingClassForTarget("FQualifiedFrameTime");
+	if (QualifiedFrameTime_.GetTypeInfo() != nullptr
+		&& !HasMethodAlready("FQualifiedFrameTime", QualifiedFrameTime_.GetTypeInfo(), "double AsSeconds() const"))
+	{
+		QualifiedFrameTime_.Method(
+			"double AsSeconds() const",
+			[](const FQualifiedFrameTime* Target) -> double
+			{
+				return Target ? UAngelscriptFrameTimeMixinLibrary::AsSeconds(*Target) : 0.0;
+			});
+	}
 	auto CurveFloat_ = Binds.ExistingClassForTarget("UCurveFloat");
 	asITypeInfo* CurveFloatType = CurveFloat_.GetTypeInfo();
-	if (!HasExactMethod(CurveFloatType, "FCurveKeyHandle AddAutoCurveKey(float32, float32)"))
+	if (!HasMethodAlready("UCurveFloat", CurveFloatType, "FCurveKeyHandle AddAutoCurveKey(float32 InTime, float32 InValue)"))
 	{
 		CurveFloat_.Method(
 			"FCurveKeyHandle AddAutoCurveKey(float32 InTime, float32 InValue)",
@@ -156,7 +676,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				return URuntimeFloatCurveMixinLibrary::AddAutoCurveKey(Curve, InTime, InValue);
 			});
 	}
-	if (!HasExactMethod(CurveFloatType, "void SetKeyInterpMode(FCurveKeyHandle, ERichCurveInterpMode, bool)"))
+	if (!HasMethodAlready("UCurveFloat", CurveFloatType, "void SetKeyInterpMode(FCurveKeyHandle KeyHandle, ERichCurveInterpMode NewInterpMode, bool bAutoSetTangents)"))
 	{
 		CurveFloat_.Method(
 			"void SetKeyInterpMode(FCurveKeyHandle KeyHandle, ERichCurveInterpMode NewInterpMode, bool bAutoSetTangents)",
@@ -165,26 +685,53 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				URuntimeFloatCurveMixinLibrary::SetKeyInterpMode(Curve, KeyHandle, NewInterpMode, bAutoSetTangents);
 			});
 	}
+	if (!HasMethodAlready("UCurveFloat", CurveFloatType, "float32 GetFloatValue(float32 InTime) const"))
+	{
+		CurveFloat_.Method(
+			"float32 GetFloatValue(float32 InTime) const",
+			[](const UCurveFloat* Curve, float InTime) -> float
+			{
+				return Curve ? Curve->GetFloatValue(InTime) : 0.0f;
+			});
+	}
 
-	FAngelscriptBinds::FNamespace RuntimeCurveLinearColorHelperNs(
-		Binds,
-		"URuntimeCurveLinearColorMixinLibrary");
-	Binds.BindGlobalFunctionForTarget(
-		"void AddDefaultKey(FRuntimeCurveLinearColor& Target, float32 InTime, FLinearColor InColor)",
-		[](FRuntimeCurveLinearColor& Target, float InTime, const FLinearColor& InColor)
+	if (Binds.IsHostTarget())
+	{
+		auto WidgetTransform_ = Binds.ExistingClassForTarget("FWidgetTransform");
+		if (WidgetTransform_.GetTypeInfo() != nullptr)
 		{
-			URuntimeCurveLinearColorMixinLibrary::AddDefaultKey(Target, InTime, InColor);
-		});
+			WidgetTransform_.Property("FVector2D Translation", offsetof(FWidgetTransform, Translation));
+			WidgetTransform_.Property("FVector2D Scale", offsetof(FWidgetTransform, Scale));
+			WidgetTransform_.Property("FVector2D Shear", offsetof(FWidgetTransform, Shear));
+			WidgetTransform_.Property("float32 Angle", offsetof(FWidgetTransform, Angle));
+		}
+	}
 
-	FAngelscriptBinds::FNamespace RuntimeFloatCurveHelperNs(
-		Binds,
-		"URuntimeFloatCurveMixinLibrary");
-	Binds.BindGlobalFunctionForTarget(
-		"void GetTimeRange(const FRuntimeFloatCurve& Target, float32&out MinTime, float32&out MaxTime)",
-		[](const FRuntimeFloatCurve& Target, float& MinTime, float& MaxTime)
+	{
+		FAngelscriptBinds::FNamespace RuntimeCurveLinearColorHelperNs(Binds, "URuntimeCurveLinearColorMixinLibrary");
+		if (!Binds.HasHostGlobalFunctionSignature("void AddDefaultKey(FRuntimeCurveLinearColor& Target, float32 InTime, FLinearColor InColor)"))
 		{
-			URuntimeFloatCurveMixinLibrary::GetTimeRange(Target, MinTime, MaxTime);
-		});
+			Binds.BindGlobalFunctionForTarget(
+				"void AddDefaultKey(FRuntimeCurveLinearColor& Target, float32 InTime, FLinearColor InColor)",
+				[](FRuntimeCurveLinearColor& Target, float InTime, const FLinearColor& InColor)
+				{
+					URuntimeCurveLinearColorMixinLibrary::AddDefaultKey(Target, InTime, InColor);
+				});
+		}
+	}
+
+	{
+		FAngelscriptBinds::FNamespace RuntimeFloatCurveHelperNs(Binds, "URuntimeFloatCurveMixinLibrary");
+		if (!Binds.HasHostGlobalFunctionSignature("void GetTimeRange(const FRuntimeFloatCurve& Target, float32&out MinTime, float32&out MaxTime)"))
+		{
+			Binds.BindGlobalFunctionForTarget(
+				"void GetTimeRange(const FRuntimeFloatCurve& Target, float32&out MinTime, float32&out MaxTime)",
+				[](const FRuntimeFloatCurve& Target, float& MinTime, float& MaxTime)
+				{
+					URuntimeFloatCurveMixinLibrary::GetTimeRange(Target, MinTime, MaxTime);
+				});
+		}
+	}
 });
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_FunctionLibraryMixins() { return 1; } }

@@ -3570,65 +3570,82 @@ int asCScriptEngine::RegisterGlobalFunction(const char *declaration, const asSFu
 #endif // Dormant backend reference.
 }
 
+void asCScriptEngine::EnsureGlobalFunctionsCacheLocked() const
+{
+	auto Mix = [](uint64& Hash, uint64 Value)
+	{
+		Hash ^= Value + 0x9e3779b97f4a7c15ULL + (Hash << 6) + (Hash >> 2);
+	};
+
+	uint64 Stamp = 0x517cc1b727220a95ULL;
+	Mix(Stamp, static_cast<uint64>(definitionSets.Num()));
+	for (const auto& Set : definitionSets)
+	{
+		if (const asCDefinitions* Defs = Set.Get())
+		{
+			Mix(Stamp, Defs->GetInstanceId());
+			Mix(Stamp, static_cast<uint64>(Defs->GetFunctions().Num()));
+		}
+	}
+	if (const asCDefinitions* Live = liveDefinitions.Get())
+	{
+		Mix(Stamp, Live->GetInstanceId());
+		Mix(Stamp, static_cast<uint64>(Live->GetFunctions().Num()));
+	}
+	Mix(Stamp, static_cast<uint64>(admittedHostGraphs.Num()));
+	for (const asCDefinitionGraphLease& Lease : admittedHostGraphs)
+	{
+		if (const asCDefinitions* Defs = Lease.Get())
+		{
+			Mix(Stamp, Defs->GetInstanceId());
+			Mix(Stamp, static_cast<uint64>(Defs->GetFunctions().Num()));
+		}
+	}
+	Mix(Stamp, static_cast<uint64>(functionsByKey.Num()));
+	Mix(Stamp, static_cast<uint64>(liveIdentitySerial));
+
+	if (bCachedGlobalFunctionsValid && cachedGlobalFunctionsStamp == Stamp)
+	{
+		return;
+	}
+
+	cachedGlobalFunctions.Reset();
+	auto CollectSet = [&](const asCDefinitions* Set)
+	{
+		if (!Set) return;
+		for (auto* Function : Set->GetFunctions())
+		{
+			if (Function && Function->objectType == nullptr && Function->funcType != asFUNC_CALLABLE_SIGNATURE
+				&& (Function->id > 0 || Set->GetBoundFunctionId(Function) > 0))
+			{
+				cachedGlobalFunctions.Add(Function);
+			}
+		}
+	};
+	for (const auto& Set : definitionSets) CollectSet(Set.Get());
+	CollectSet(liveDefinitions.Get());
+	for (const asCDefinitionGraphLease& Lease : admittedHostGraphs)
+	{
+		CollectSet(Lease.Get());
+	}
+	cachedGlobalFunctionsStamp = Stamp;
+	bCachedGlobalFunctionsValid = true;
+}
+
 // interface
 asUINT asCScriptEngine::GetGlobalFunctionCount() const
 {
 	std::lock_guard<std::mutex> Lock(registrationMutex);
-	asUINT Count = 0;
-	auto CountSet = [&](const asCDefinitions* Set)
-	{
-		if (!Set) return;
-		for (auto* Function : Set->GetFunctions())
-			if (Function && Function->objectType == nullptr && Function->funcType != asFUNC_CALLABLE_SIGNATURE
-				&& (Function->id > 0 || Set->GetBoundFunctionId(Function) > 0)) ++Count;
-	};
-	for (const auto& Set : definitionSets) CountSet(Set.Get());
-	CountSet(liveDefinitions.Get());
-	for (const asCDefinitionGraphLease& Lease : admittedHostGraphs)
-	{
-		CountSet(Lease.Get());
-	}
-	return Count;
+	EnsureGlobalFunctionsCacheLocked();
+	return static_cast<asUINT>(cachedGlobalFunctions.Num());
 }
 
 // interface
 asIScriptFunction *asCScriptEngine::GetGlobalFunctionByIndex(asUINT index) const
 {
 	std::lock_guard<std::mutex> Lock(registrationMutex);
-	auto VisitSet = [&](const asCDefinitions* Set) -> asIScriptFunction*
-	{
-		if (!Set) return nullptr;
-		for (auto* Function : Set->GetFunctions())
-		{
-			if (!Function || Function->objectType != nullptr || Function->funcType == asFUNC_CALLABLE_SIGNATURE
-				|| (Function->id <= 0 && Set->GetBoundFunctionId(Function) <= 0))
-			{
-				continue;
-			}
-			if (index == 0) return Function;
-			--index;
-		}
-		return nullptr;
-	};
-	for (const auto& Set : definitionSets)
-	{
-		if (asIScriptFunction* Function = VisitSet(Set.Get()))
-		{
-			return Function;
-		}
-	}
-	if (asIScriptFunction* Function = VisitSet(liveDefinitions.Get()))
-	{
-		return Function;
-	}
-	for (const asCDefinitionGraphLease& Lease : admittedHostGraphs)
-	{
-		if (asIScriptFunction* Function = VisitSet(Lease.Get()))
-		{
-			return Function;
-		}
-	}
-	return nullptr;
+	EnsureGlobalFunctionsCacheLocked();
+	return index < static_cast<asUINT>(cachedGlobalFunctions.Num()) ? cachedGlobalFunctions[index] : nullptr;
 }
 
 // interface

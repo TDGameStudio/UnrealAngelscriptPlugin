@@ -663,6 +663,193 @@ class URuntimeInterfaceArrayUniqueRemove
         Holder->ProcessEvent(Clear,nullptr); CollectGarbage(RF_NoFlags,true); ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
     }
 
+    void ScriptMapStoresCompleteNativeInterfaceValuesAndRetainsGcRoots()
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceMapHolder
+{
+    UPROPERTY() TMap<int, URuntimeQueryInterface> Entries;
+    UFUNCTION() void Populate(UObject First, UObject Second)
+    {
+        Entries.Add(10, Cast<URuntimeQueryInterface>(First));
+        Entries.Add(20, Cast<URuntimeQueryInterface>(Second));
+    }
+    UFUNCTION() int ReadSum()
+    {
+        URuntimeQueryInterface A = nullptr;
+        URuntimeQueryInterface B = nullptr;
+        if (!Entries.Find(10, A) || !Entries.Find(20, B)) return -1;
+        return A.QueryValue(1) + B.QueryValue(2);
+    }
+    UFUNCTION() int IterateCount()
+    {
+        int Sum = 0;
+        for (auto It : Entries)
+        {
+            if (It.GetValue() != nullptr) Sum += It.GetValue().QueryValue(1);
+        }
+        return Sum;
+    }
+    UFUNCTION() void ReplaceFirst(UObject Replacement)
+    {
+        Entries.Add(10, Cast<URuntimeQueryInterface>(Replacement));
+    }
+    UFUNCTION() void RemoveFirst() { Entries.Remove(10); }
+    UFUNCTION() void Clear() { Entries.Empty(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceMapHolder"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FMapProperty>(Class, TEXT("Entries"));
+        ASSERT_THAT(IsNotNull(Property));
+        auto* ValueProp = CastField<FInterfaceProperty>(Property->ValueProp);
+        ASSERT_THAT(IsNotNull(ValueProp));
+        ASSERT_THAT(AreEqual(int32(sizeof(FScriptInterface)), ValueProp->GetElementSize()));
+
+        UFunction* Populate = Class->FindFunctionByName(TEXT("Populate"));
+        UFunction* ReadSum = Class->FindFunctionByName(TEXT("ReadSum"));
+        UFunction* IterateCount = Class->FindFunctionByName(TEXT("IterateCount"));
+        UFunction* ReplaceFirst = Class->FindFunctionByName(TEXT("ReplaceFirst"));
+        UFunction* RemoveFirst = Class->FindFunctionByName(TEXT("RemoveFirst"));
+        UFunction* Clear = Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Populate)); ASSERT_THAT(IsNotNull(ReadSum)); ASSERT_THAT(IsNotNull(IterateCount));
+        ASSERT_THAT(IsNotNull(ReplaceFirst)); ASSERT_THAT(IsNotNull(RemoveFirst)); ASSERT_THAT(IsNotNull(Clear));
+
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear, nullptr); };
+
+        struct FPairInput { UObject* First; UObject* Second; } Input{First.Get(), Second.Get()};
+        Holder->ProcessEvent(Populate, &Input);
+
+        FScriptMapHelper Helper(Property, Property->ContainerPtrToValuePtr<void>(Holder.Get()));
+        ASSERT_THAT(AreEqual(2, Helper.Num()));
+        int32 Key10 = 10, Key20 = 20;
+        const auto* Val10 = reinterpret_cast<const FScriptInterface*>(Helper.FindValueFromHash(&Key10));
+        const auto* Val20 = reinterpret_cast<const FScriptInterface*>(Helper.FindValueFromHash(&Key20));
+        ASSERT_THAT(IsNotNull(Val10)); ASSERT_THAT(IsNotNull(Val20));
+        ASSERT_THAT(AreEqual(static_cast<UObject*>(First.Get()), Val10->GetObject()));
+        ASSERT_THAT(AreEqual(First->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), Val10->GetInterface()));
+        ASSERT_THAT(AreEqual(static_cast<UObject*>(Second.Get()), Val20->GetObject()));
+        ASSERT_THAT(AreEqual(Second->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), Val20->GetInterface()));
+
+        struct FIntResult { int32 Value = 0; } SumRes;
+        Holder->ProcessEvent(ReadSum, &SumRes);
+        ASSERT_THAT(AreEqual(83, SumRes.Value));
+        SumRes.Value = 0;
+        Holder->ProcessEvent(IterateCount, &SumRes);
+        ASSERT_THAT(AreEqual(82, SumRes.Value));
+
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()), WeakSecond(Second.Get());
+        First.Reset(); Second.Reset();
+        CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsTrue(WeakFirst.IsValid()));
+        ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+
+        Holder->ProcessEvent(RemoveFirst, nullptr);
+        CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakFirst.IsValid()));
+        ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+
+        Holder->ProcessEvent(Clear, nullptr);
+        CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
+    void ScriptSetStoresCompleteNativeInterfaceValuesAndRetainsGcRoots()
+    {
+        FRuntimeInterfaceArrayFixture Fixture;
+        const bool Started = Fixture.Start(TEXT(R"AS(
+class URuntimeInterfaceSetHolder
+{
+    UPROPERTY() TSet<URuntimeQueryInterface> Items;
+    UFUNCTION() void Populate(UObject First, UObject Second)
+    {
+        URuntimeQueryInterface A = Cast<URuntimeQueryInterface>(First);
+        URuntimeQueryInterface B = Cast<URuntimeQueryInterface>(Second);
+        Items.Add(A);
+        Items.Add(A);
+        Items.Add(B);
+    }
+    UFUNCTION() bool Has(UObject Target)
+    {
+        return Items.Contains(Cast<URuntimeQueryInterface>(Target));
+    }
+    UFUNCTION() int SumValues()
+    {
+        int Sum = 0;
+        for (URuntimeQueryInterface Item : Items)
+        {
+            if (Item != nullptr) Sum += Item.QueryValue(1);
+        }
+        return Sum;
+    }
+    UFUNCTION() void RemoveTarget(UObject Target)
+    {
+        Items.Remove(Cast<URuntimeQueryInterface>(Target));
+    }
+    UFUNCTION() void Clear() { Items.Empty(); }
+}
+)AS"));
+        ASSERT_THAT(IsTrue(Started, *Fixture.Error));
+        UClass* Class = Fixture.Runtime.FindScriptClass(TEXT("URuntimeInterfaceSetHolder"));
+        ASSERT_THAT(IsNotNull(Class));
+        auto* Property = FindFProperty<FSetProperty>(Class, TEXT("Items"));
+        ASSERT_THAT(IsNotNull(Property));
+        auto* ElemProp = CastField<FInterfaceProperty>(Property->ElementProp);
+        ASSERT_THAT(IsNotNull(ElemProp));
+        ASSERT_THAT(AreEqual(int32(sizeof(FScriptInterface)), ElemProp->GetElementSize()));
+
+        UFunction* Populate = Class->FindFunctionByName(TEXT("Populate"));
+        UFunction* Has = Class->FindFunctionByName(TEXT("Has"));
+        UFunction* SumValues = Class->FindFunctionByName(TEXT("SumValues"));
+        UFunction* RemoveTarget = Class->FindFunctionByName(TEXT("RemoveTarget"));
+        UFunction* Clear = Class->FindFunctionByName(TEXT("Clear"));
+        ASSERT_THAT(IsNotNull(Populate)); ASSERT_THAT(IsNotNull(Has)); ASSERT_THAT(IsNotNull(SumValues));
+        ASSERT_THAT(IsNotNull(RemoveTarget)); ASSERT_THAT(IsNotNull(Clear));
+
+        TStrongObjectPtr<UObject> Holder(NewObject<UObject>(GetTransientPackage(), Class));
+        TStrongObjectPtr<URuntimeNativeQueryObject> First(NewObject<URuntimeNativeQueryObject>());
+        TStrongObjectPtr<URuntimeNativeQueryObject> Second(NewObject<URuntimeNativeQueryObject>());
+        ON_SCOPE_EXIT { Holder->ProcessEvent(Clear, nullptr); };
+
+        struct FPairInput { UObject* First; UObject* Second; } Input{First.Get(), Second.Get()};
+        Holder->ProcessEvent(Populate, &Input);
+
+        FScriptSetHelper Helper(Property, Property->ContainerPtrToValuePtr<void>(Holder.Get()));
+        ASSERT_THAT(AreEqual(2, Helper.Num()));
+        for (int32 Idx = 0; Idx < Helper.GetMaxIndex(); ++Idx)
+        {
+            if (!Helper.IsValidIndex(Idx)) continue;
+            const auto* Pair = reinterpret_cast<const FScriptInterface*>(Helper.GetElementPtr(Idx));
+            ASSERT_THAT(IsNotNull(Pair->GetObject()));
+            ASSERT_THAT(AreEqual(Pair->GetObject()->GetInterfaceAddress(URuntimeQueryInterface::StaticClass()), Pair->GetInterface()));
+        }
+
+        struct FHasArgs { UObject* Target; bool ReturnValue = false; } HasArgs{First.Get(), false};
+        Holder->ProcessEvent(Has, &HasArgs);
+        ASSERT_THAT(IsTrue(HasArgs.ReturnValue));
+
+        struct FIntResult { int32 Value = 0; } SumRes;
+        Holder->ProcessEvent(SumValues, &SumRes);
+        ASSERT_THAT(AreEqual(82, SumRes.Value));
+
+        TWeakObjectPtr<UObject> WeakFirst(First.Get()), WeakSecond(Second.Get());
+        struct FRemoveArgs { UObject* Target; } RemArgs{First.Get()};
+        Holder->ProcessEvent(RemoveTarget, &RemArgs);
+        First.Reset(); Second.Reset();
+        CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakFirst.IsValid()));
+        ASSERT_THAT(IsTrue(WeakSecond.IsValid()));
+
+        Holder->ProcessEvent(Clear, nullptr);
+        CollectGarbage(RF_NoFlags, true);
+        ASSERT_THAT(IsFalse(WeakSecond.IsValid()));
+    }
+
 };
 
 TEST_CASE("AngelscriptBind.Bindings.InterfaceContainers.ScriptArrayStoresEveryNativeInterfaceValue", "[Bindings][InterfaceContainers]")
@@ -739,6 +926,16 @@ TEST_CASE("AngelscriptBind.Bindings.InterfaceContainers.UniqueAndRemoveKeepInter
 {
 	FBindFixture_RuntimeInterfaceContainerTests_InterfaceContainers_0 FixtureInstance;
 	FixtureInstance.UniqueAndRemoveKeepInterfaceIdentityCompletePairsAndGcRoots();
+}
+TEST_CASE("AngelscriptBind.Bindings.InterfaceContainers.ScriptMapStoresCompleteNativeInterfaceValuesAndRetainsGcRoots", "[Bindings][InterfaceContainers]")
+{
+	FBindFixture_RuntimeInterfaceContainerTests_InterfaceContainers_0 FixtureInstance;
+	FixtureInstance.ScriptMapStoresCompleteNativeInterfaceValuesAndRetainsGcRoots();
+}
+TEST_CASE("AngelscriptBind.Bindings.InterfaceContainers.ScriptSetStoresCompleteNativeInterfaceValuesAndRetainsGcRoots", "[Bindings][InterfaceContainers]")
+{
+	FBindFixture_RuntimeInterfaceContainerTests_InterfaceContainers_0 FixtureInstance;
+	FixtureInstance.ScriptSetStoresCompleteNativeInterfaceValuesAndRetainsGcRoots();
 }
 
 #endif

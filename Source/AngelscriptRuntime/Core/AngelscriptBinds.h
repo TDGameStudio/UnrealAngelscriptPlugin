@@ -427,6 +427,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 		const FString& Name,
 		FAngelscriptFunctionBinding Binding) const;
 	bool CanResolveHostFunctionSignature(FBindString Signature) const;
+	bool HasHostMethodSignature(FBindString ObjectTypeName, FBindString Signature) const;
+	bool HasHostGlobalFunctionSignature(FBindString Signature) const;
 	bool HasRegistrationFailure() const;
 	const FString& GetRegistrationFailureDiagnostic() const;
 	FAngelscriptBinds SpecializeTemplateForTarget(FBindString TemplateName, FBindString ArgumentDecl);

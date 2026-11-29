@@ -172,6 +172,9 @@ bool DescribeNativeSoftReferenceInstance(asCASTContext& Context, const asCDefini
         && D.Add(TEXT("IsNull"), K::Method, D.Bool, {}, {}, {}, true)
         && D.Add(TEXT("Reset"), K::Method, D.Void)
         && D.Add(TEXT("LoadAsync"), K::Method, D.Void, {Qualify(OnLoaded, ConstRef)}, {TEXT("OnLoaded")}, {M::In}, true)
+#if WITH_EDITOR
+        && (ClassReference || D.Add(TEXT("EditorOnlyLoadSynchronous"), K::Method, GetReturn, {}, {}, {}, true))
+#endif
         && D.Add(TEXT("Get"), K::Method, GetReturn, {}, {}, {}, true);
 }
 }

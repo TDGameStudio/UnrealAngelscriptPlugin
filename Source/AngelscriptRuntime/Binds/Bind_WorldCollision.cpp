@@ -577,6 +577,12 @@ namespace
 		Binds.BindGlobalFunctionForTarget("FTraceHandle AsyncOverlapByChannel(const FVector& Pos, const FQuat& Rot, ECollisionChannel TraceChannel, const FCollisionShape& CollisionShape, const FCollisionQueryParams& Params = FCollisionQueryParams::DefaultQueryParam, const FCollisionResponseParams& ResponseParam = FCollisionResponseParams::DefaultResponseParam, const FScriptOverlapDelegate& InDelegate = FScriptOverlapDelegate(), uint32 UserData = 0)", &FAngelscriptWorldCollisionBinds::AsyncOverlapByChannel);
 		Binds.BindGlobalFunctionForTarget("FTraceHandle AsyncOverlapByObjectType(const FVector& Pos, const FQuat& Rot, const FCollisionObjectQueryParams& ObjectQueryParams, const FCollisionShape& CollisionShape, const FCollisionQueryParams& Params = FCollisionQueryParams::DefaultQueryParam, const FScriptOverlapDelegate& InDelegate = FScriptOverlapDelegate(), uint32 UserData = 0)", &FAngelscriptWorldCollisionBinds::AsyncOverlapByObjectType);
 		Binds.BindGlobalFunctionForTarget("FTraceHandle AsyncOverlapByProfile(const FVector& Pos, const FQuat& Rot, FName ProfileName, const FCollisionShape& CollisionShape, const FCollisionQueryParams& Params = FCollisionQueryParams::DefaultQueryParam, const FScriptOverlapDelegate& InDelegate = FScriptOverlapDelegate(), uint32 UserData = 0)", &FAngelscriptWorldCollisionBinds::AsyncOverlapByProfile);
+		Binds.BindGlobalFunctionForTarget(
+			"FTraceHandle AsyncOverlapByProfile(const FVector& Pos, const FQuat& Rot, FName ProfileName, const FCollisionShape& CollisionShape, const FCollisionQueryParams& Params = FCollisionQueryParams::DefaultQueryParam)",
+			[](const FVector& Pos, const FQuat& Rot, FName ProfileName, const FCollisionShape& CollisionShape, const FCollisionQueryParams& Params) -> FTraceHandle
+			{
+				return FAngelscriptWorldCollisionBinds::AsyncOverlapByProfile(Pos, Rot, ProfileName, CollisionShape, Params, FScriptOverlapDelegate(), 0);
+			});
 		Binds.BindGlobalFunctionForTarget("bool QueryTraceData(const FTraceHandle& Handle, FTraceDatum& OutData)", &FAngelscriptWorldCollisionBinds::QueryTraceData);
 		Binds.BindGlobalFunctionForTarget("bool QueryOverlapData(const FTraceHandle& Handle, FOverlapDatum& OutData)", &FAngelscriptWorldCollisionBinds::QueryOverlapData);
 		Binds.BindGlobalFunctionForTarget("bool IsTraceHandleValid(const FTraceHandle& Handle, bool bOverlapTrace) no_discard", &FAngelscriptWorldCollisionBinds::IsTraceHandleValid);

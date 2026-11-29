@@ -747,6 +747,10 @@ private:
 	TArray<asCDefinitionGraphLease> definitionSets;
 	TArray<asCDefinitionGraphLease> admittedHostGraphs;
 	TUniquePtr<asCDefinitions> liveDefinitions;
+	mutable TArray<asCScriptFunction*> cachedGlobalFunctions;
+	mutable uint64 cachedGlobalFunctionsStamp = 0;
+	mutable bool bCachedGlobalFunctionsValid = false;
+	void EnsureGlobalFunctionsCacheLocked() const;
 	uint32 liveIdentitySerial = 1;
 	asCDefinitions* EnsureLiveDefinitions();
 	asSStableKey MakeLiveStableKey(const char* Kind, const char* Namespace, const char* Name);

@@ -980,6 +980,22 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::NoDiscard(const bool bNoDi
 FAngelscriptBoundFunction& FAngelscriptBoundFunction::WorldContext(const bool bRequiresWorldContext)
 {
 	if (RecordingStore) return RecordTrait(EAngelscriptBindFunctionTrait::WorldContext, bRequiresWorldContext);
+	if (HostMetadataFunction)
+	{
+		auto* Function = static_cast<asCScriptFunction*>(HostMetadataFunction);
+		auto Traits = Function->traits;
+		Traits.SetTrait(asTRAIT_USES_WORLDCONTEXT, bRequiresWorldContext);
+		asSNativeFunctionFacts Facts;
+		Facts.Traits = Traits.traits;
+		Facts.CompileOut = Function->compileOutType;
+		Facts.DeterminesOutputTypeArgument = Function->determinesOutputTypeArgumentIndex;
+#if WITH_EDITOR
+		Facts.DeprecationMessage = Function->deprecationMessage;
+#endif
+		const auto Result = Function->GetDefinitions()->SetNativeFunctionFacts(*Function, Facts);
+		checkf(Result == asEDefinitionResult::Succeeded, TEXT("Host world-context trait could not be recorded (%d)"), static_cast<int32>(Result));
+		return *this;
+	}
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
 		Function->traits.SetTrait(asEFuncTrait::asTRAIT_USES_WORLDCONTEXT, bRequiresWorldContext);
@@ -1472,11 +1488,11 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::CompileOutInTest()
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.CompileOut = EAngelscriptBindCompileOut::InTest; });
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
-		if (UE_BUILD_TEST || UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine->bSimulateCooked))
+		if (UE_BUILD_TEST || UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine != nullptr && TargetEngine->bSimulateCooked))
 		{
 			Function->compileOutType = asECompileOutType::CompileOutEntirely;
 		}
-		if (TargetEngine->ConfigSettings != nullptr && TargetEngine->ConfigSettings->bForceConstWithinDevelopmentOnlyFunctions)
+		if (TargetEngine != nullptr && TargetEngine->ConfigSettings != nullptr && TargetEngine->ConfigSettings->bForceConstWithinDevelopmentOnlyFunctions)
 		{
 			Function->traits.SetTrait(asEFuncTrait::asTRAIT_FORCE_CONST_ARGUMENT_EXPRESSIONS, true);
 		}
@@ -1496,7 +1512,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::CompileOutAsEnsure()
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
 		Function->traits.SetTrait(asEFuncTrait::asTRAIT_NODISCARD, true);
-		if (UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine->bSimulateCooked))
+		if (UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine != nullptr && TargetEngine->bSimulateCooked))
 		{
 			Function->compileOutType = asECompileOutType::ReplaceWithFirstParam;
 		}
@@ -1509,11 +1525,11 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::CompileOutAsCheck()
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.CompileOut = EAngelscriptBindCompileOut::Check; });
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
-		if (UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine->bSimulateCooked))
+		if (UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine != nullptr && TargetEngine->bSimulateCooked))
 		{
 			Function->compileOutType = asECompileOutType::CompileOutEntirely;
 		}
-		if (TargetEngine->ConfigSettings != nullptr && TargetEngine->ConfigSettings->bForceConstWithinDevelopmentOnlyFunctions)
+		if (TargetEngine != nullptr && TargetEngine->ConfigSettings != nullptr && TargetEngine->ConfigSettings->bForceConstWithinDevelopmentOnlyFunctions)
 		{
 			Function->traits.SetTrait(asEFuncTrait::asTRAIT_FORCE_CONST_ARGUMENT_EXPRESSIONS, true);
 		}
@@ -1526,7 +1542,7 @@ FAngelscriptBoundFunction& FAngelscriptBoundFunction::ReplaceWithFirstArgInTest(
 	if (RecordingStore) return EditRecord([&](auto& Member) { Member.CompileOut = EAngelscriptBindCompileOut::ReplaceFirstArgumentInTest; });
 	if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(GetFunction()))
 	{
-		if (UE_BUILD_TEST || UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine->bSimulateCooked))
+		if (UE_BUILD_TEST || UE_BUILD_SHIPPING || (WITH_EDITOR && TargetEngine != nullptr && TargetEngine->bSimulateCooked))
 		{
 			Function->compileOutType = asECompileOutType::ReplaceWithFirstParam;
 		}
@@ -3410,6 +3426,39 @@ bool FAngelscriptBinds::CanResolveHostFunctionSignature(FBindString Signature) c
 	asCString Name;
 	TArray<asSDefinitionParameter> Parameters;
 	return ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters);
+}
+
+bool FAngelscriptBinds::HasHostMethodSignature(FBindString ObjectTypeName, FBindString Signature) const
+{
+	if (!HostDefinitions) return false;
+	asCObjectType* Type = CastToObjectType(HostDefinitions->FindType(ObjectTypeName.ToCString()));
+	if (!Type) return false;
+	asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+	asCString Name;
+	TArray<asSDefinitionParameter> Parameters;
+	asSStableKey Key;
+	if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters)
+		|| !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), Key))
+	{
+		return false;
+	}
+	return HostDefinitions->FindFunction(Key) != nullptr;
+}
+
+bool FAngelscriptBinds::HasHostGlobalFunctionSignature(FBindString Signature) const
+{
+	if (!HostDefinitions) return false;
+	asCDataType ReturnType = HostDefinitions->Primitive(ttVoid);
+	asCString Name;
+	TArray<asSDefinitionParameter> Parameters;
+	asSStableKey Key;
+	if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters)
+		|| !MakeHostMethodIdentity(*HostDefinitions, nullptr, Name, ReturnType, Parameters, Signature.ToCString(),
+			Key, AS_NAMESPACE_QUALIFIER asEFunctionIdentityKind::Global, HostNamespace))
+	{
+		return false;
+	}
+	return HostDefinitions->FindFunction(Key) != nullptr;
 }
 
 FAngelscriptBoundFunction FAngelscriptBinds::BindMethodDirectForTarget(

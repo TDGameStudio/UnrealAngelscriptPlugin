@@ -383,6 +383,40 @@ int asCScriptEngine::InitializeScriptGlobals(FString& OutDiagnostic)
     return asINIT_GLOBAL_VARS_FAILED;
    }
    initializingScriptGlobals.Add(Key);
+   asCGlobalProperty* const MutableGlobal = const_cast<asCGlobalProperty*>(Global);
+   asCModule* const PreviousGlobalModule = MutableGlobal->module;
+   if (MutableGlobal->module == nullptr)
+   {
+    asCModule* OwnerModule = Initializer ? Initializer->module : nullptr;
+    for (asUINT ModIdx = 0; !OwnerModule && ModIdx < scriptModules.GetLength(); ++ModIdx)
+    {
+     if (asCModule* Mod = scriptModules[ModIdx])
+     {
+      for (asUINT FnIdx = 0; !OwnerModule && FnIdx < Mod->GetFunctionCount(); ++FnIdx)
+      {
+       auto* Fn = static_cast<asCScriptFunction*>(Mod->GetFunctionByIndex(FnIdx));
+       if (Fn && Fn->GetDefinitions() == Set) { OwnerModule = Mod; }
+      }
+      for (asUINT TypeIdx = 0; !OwnerModule && TypeIdx < Mod->GetObjectTypeCount(); ++TypeIdx)
+      {
+       auto* Type = static_cast<asCTypeInfo*>(Mod->GetObjectTypeByIndex(TypeIdx));
+       if (Type && Type->GetDefinitions() == Set) { OwnerModule = Mod; }
+      }
+      for (asUINT GlobIdx = 0; !OwnerModule && GlobIdx < Mod->scriptGlobalsList.GetLength(); ++GlobIdx)
+      {
+       if (Mod->scriptGlobalsList[GlobIdx] == Global) { OwnerModule = Mod; }
+      }
+     }
+    }
+    MutableGlobal->module = OwnerModule;
+   }
+   asCGlobalProperty* const PreviousInitializingGlobal = asCModule::InitializingGlobalProperty;
+   asCModule::InitializingGlobalProperty = MutableGlobal;
+   ON_SCOPE_EXIT
+   {
+    asCModule::InitializingGlobalProperty = PreviousInitializingGlobal;
+    MutableGlobal->module = PreviousGlobalModule;
+   };
    if (!Context) Context = CreateContext();
    int Executed = Context ? asEXECUTION_FINISHED : asERROR;
    if (Value && !Value->Reference && !Initializer && !Value->Constructed && Context)

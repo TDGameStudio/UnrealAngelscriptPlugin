@@ -132,6 +132,7 @@ namespace NativeMapSetBinding
     {
         asCDataType Type;
         asCObjectType* Object = nullptr;
+        const asSNativeReferenceStorage* NativeReference = nullptr;
         int32 Size = 0;
         uint32 Alignment = 1;
         bool Handle = false;
@@ -139,12 +140,21 @@ namespace NativeMapSetBinding
         asCScriptFunction* HashFunction = nullptr;
         asCScriptFunction* EqualsFunction = nullptr;
 
+        void* ReadHandle(const void* Address) const
+        {
+            return NativeReference ? NativeReference->Read(const_cast<void*>(Address), Object) : *static_cast<void* const*>(Address);
+        }
+
         bool Initialize(const asCDataType& InType, bool RequireHash)
         {
             Type = InType; Object = CastToObjectType(Type.GetTypeInfo());
             Handle = Type.IsObjectHandle() || (Object && (Object->flags & asOBJ_REF));
+            NativeReference = (Handle && Object && Object->GetNativeReferenceStorage().Size)
+                ? &Object->GetNativeReferenceStorage() : nullptr;
             asUINT NativeSize = 0, NativeAlignment = 0;
-            if (Object && !Handle && Object->GetDefinitions()->TryGetNativeLayout(*Object, NativeSize, NativeAlignment))
+            if (NativeReference)
+            { Size = static_cast<int32>(NativeReference->Size); Alignment = NativeReference->Alignment; }
+            else if (Object && !Handle && Object->GetDefinitions()->TryGetNativeLayout(*Object, NativeSize, NativeAlignment))
             { Size = static_cast<int32>(NativeSize); Alignment = NativeAlignment; }
             else
             { Size = Handle ? sizeof(void*) : Type.GetSizeInMemoryBytes(); Alignment = Handle ? alignof(void*) : Object ? Object->alignment : FMath::Min(Size, 8); }
@@ -170,12 +180,18 @@ namespace NativeMapSetBinding
                 && (!Object || Handle || (Object->flags & asOBJ_POD) || Copy)
                 && (!RequireHash || !Object || Handle || (HashFunction && EqualsFunction));
         }
-        bool CopyTo(asCScriptEngine& Engine, void* Destination, const void* Source) const
+        bool CopyTo(asCScriptEngine& Engine, void* Destination, const void* Source, bool bNativeSource = true) const
         {
             if (Handle)
             {
-                *static_cast<void**>(Destination) = *static_cast<void* const*>(Source);
-                Engine.AddRefScriptObject(*static_cast<void**>(Destination), Object); return true;
+                void* Value = bNativeSource ? ReadHandle(Source) : *static_cast<void* const*>(Source);
+                if (NativeReference)
+                {
+                    FMemory::Memzero(Destination, Size);
+                    NativeReference->Write(Destination, Value, Object);
+                }
+                else *static_cast<void**>(Destination) = Value;
+                Engine.AddRefScriptObject(Value, Object); return true;
             }
             if (!Object || (Object->flags & asOBJ_POD)) { FMemory::Memcpy(Destination, Source, Size); return true; }
             if (Copy) if (auto Interface = Engine.AcquireSystemInterface(Copy))
@@ -184,6 +200,26 @@ namespace NativeMapSetBinding
                 return !Failed(Engine);
             }
             return Fail(Engine, "Container element has no usable copy constructor.");
+        }
+        bool CopyToVmOutput(asCScriptEngine& Engine, void* VmOutput, const void* NativeSource) const
+        {
+            if (Handle)
+            {
+                void* Value = ReadHandle(NativeSource);
+                Engine.AddRefScriptObject(Value, Object);
+                void* Previous = *static_cast<void**>(VmOutput);
+                *static_cast<void**>(VmOutput) = Value;
+                if (Previous) Engine.ReleaseScriptObject(Previous, Object);
+                return true;
+            }
+            void* Temp = FMemory::Malloc(Size, Alignment);
+            if (!Temp) return false;
+            bool bCopied = CopyTo(Engine, Temp, NativeSource, true);
+            if (!bCopied) { FMemory::Free(Temp); return false; }
+            Destroy(Engine, VmOutput);
+            FMemory::Memcpy(VmOutput, Temp, Size);
+            FMemory::Free(Temp);
+            return !Failed(Engine);
         }
 
         bool DefaultTo(asCScriptEngine& Engine,void* Destination) const
@@ -221,7 +257,8 @@ namespace NativeMapSetBinding
         {
             if (Handle)
             {
-                void* Held = *static_cast<void**>(Address); *static_cast<void**>(Address) = nullptr;
+                void* Held = ReadHandle(Address);
+                FMemory::Memzero(Address, Size);
                 if (Held) Engine.ReleaseScriptObject(Held, Object);
             }
             else if (Object) asVmInvokeDestruct(Address, Object, &Engine);
@@ -245,7 +282,7 @@ namespace NativeMapSetBinding
         }
         uint32 Hash(asCScriptEngine& Engine, const void* Address) const
         {
-            if (Handle) return GetTypeHash(*static_cast<void* const*>(Address));
+            if (Handle) return GetTypeHash(ReadHandle(Address));
             if (HashFunction) return Invoke(Engine, HashFunction, Address);
             if (Type.IsEnumType()) return GetTypeHash(*static_cast<const int32*>(Address));
             switch (Type.GetTokenType())
@@ -266,7 +303,7 @@ namespace NativeMapSetBinding
         }
         bool Equal(asCScriptEngine& Engine, const void* A, const void* B) const
         {
-            if (Handle) return *static_cast<void* const*>(A) == *static_cast<void* const*>(B);
+            if (Handle) return ReadHandle(A) == ReadHandle(B);
             if (EqualsFunction) return Invoke(Engine, EqualsFunction, A, B) != 0;
             if (Type.GetTokenType() == ttFloat || Type.GetTokenType() == ttFloat32) return *static_cast<const float*>(A) == *static_cast<const float*>(B);
             if (Type.GetTokenType() == ttDouble || Type.GetTokenType() == ttFloat64) return *static_cast<const double*>(A) == *static_cast<const double*>(B);
@@ -277,7 +314,7 @@ namespace NativeMapSetBinding
         void Enum(asCScriptEngine& Engine, void* Address) const
         {
             if (!Managed()) return;
-            if (Handle) { if (void* Held = *static_cast<void**>(Address)) Engine.GCEnumCallback(Held); }
+            if (Handle) { if (void* Held = ReadHandle(Address)) Engine.GCEnumCallback(Held); }
             else Engine.ForwardGCEnumReferences(Address, Object);
         }
     };
@@ -286,7 +323,7 @@ namespace NativeMapSetBinding
         const FElement& Element; asCScriptEngine& Engine; void* Address; bool Constructed = false;
         FTemporary(const FElement& InElement, asCScriptEngine& InEngine) : Element(InElement), Engine(InEngine), Address(FMemory::Malloc(Element.Size, Element.Alignment)) {}
         ~FTemporary() { if (Constructed) Element.Destroy(Engine, Address); FMemory::Free(Address); }
-        bool Copy(const void* Source) { return Constructed = Address && Element.CopyTo(Engine, Address, Source); }
+        bool Copy(const void* Source, bool bNativeSource = true) { return Constructed = Address && Element.CopyTo(Engine, Address, Source, bNativeSource); }
         bool Default() { return Constructed=Address&&Element.DefaultTo(Engine,Address); }
         void Relocate(void* Destination) { FMemory::Memcpy(Destination, Address, Element.Size); Constructed = false; }
     };
@@ -363,25 +400,35 @@ namespace NativeMapSetBinding
         { if constexpr (IsMap) Value.Destroy(Engine, ValueAt(Address)); Key.Destroy(Engine, Address); }
         void DestroyAll(asCScriptEngine& Engine, Container& Items) const
         { for (int32 Index = Items.GetMaxIndex(); Index-- > 0;) if (Items.IsValidIndex(Index)) DestroyPair(Engine, Pair(Items, Index)); }
-        int32 Find(asCScriptEngine& Engine, Container& Items, const void* Address) const
+        int32 Find(asCScriptEngine& Engine, Container& Items, const void* Address, bool bNativeKey = false) const
         {
+            void* KeyStorage = nullptr;
+            const void* LookupKey = Address;
+            if (Key.NativeReference && !bNativeKey)
+            {
+                KeyStorage = FMemory::Malloc(Key.Size, Key.Alignment);
+                FMemory::Memzero(KeyStorage, Key.Size);
+                Key.NativeReference->Write(KeyStorage, *static_cast<void* const*>(Address), Key.Object);
+                LookupKey = KeyStorage;
+            }
+            ON_SCOPE_EXIT { if (KeyStorage) FMemory::Free(KeyStorage); };
             auto Hash = [&](const void* P) { return Key.Hash(Engine, P); };
             auto Equal = [&](const void* A, const void* B) { return Key.Equal(Engine, A, B); };
-            if constexpr (IsMap) return Items.FindPairIndex(Address, Layout(), Hash, Equal);
-            else return Items.FindIndex(Address, Layout(), Hash, Equal);
+            if constexpr (IsMap) return Items.FindPairIndex(LookupKey, Layout(), Hash, Equal);
+            else return Items.FindIndex(LookupKey, Layout(), Hash, Equal);
         }
-        bool AddCopy(asCScriptEngine& Engine, Container& Items, const void* K, const void* V = nullptr) const
+        bool AddCopy(asCScriptEngine& Engine, Container& Items, const void* K, const void* V = nullptr, bool bNativeSource = false) const
         {
             if(!CanRestructure(Engine,&Items)) return false;
             // Preserve aliased keys/values before the UE container grows or replaces a pair.
             FTemporary SavedKey(Key, Engine);
-            if (!SavedKey.Copy(K)) return false;
+            if (!SavedKey.Copy(K, bNativeSource)) return false;
             auto Hash = [&](const void* P) { return Key.Hash(Engine, P); };
             auto Equal = [&](const void* A, const void* B) { return Key.Equal(Engine, A, B); };
             if constexpr (IsMap)
             {
                 FTemporary SavedValue(Value, Engine);
-                if (!SavedValue.Copy(V)) return false;
+                if (!SavedValue.Copy(V, bNativeSource)) return false;
                 Items.Add(SavedKey.Address, SavedValue.Address, Layout(), Hash, Equal,
                     [&](void* P) { SavedKey.Relocate(P); }, [&](void* P) { SavedValue.Relocate(P); },
                     [&](void*) {}, [&](void* P) { Key.Destroy(Engine, P); }, [&](void* P) { Value.Destroy(Engine, P); });
@@ -399,7 +446,7 @@ namespace NativeMapSetBinding
             for (int32 Index = 0; Index < Source.GetMaxIndex(); ++Index) if (Source.IsValidIndex(Index))
             {
                 void* P = Pair(Source, Index);
-                if (!AddCopy(Engine, Copy, P, IsMap ? ValueAt(P) : nullptr)) return false;
+                if (!AddCopy(Engine, Copy, P, IsMap ? ValueAt(P) : nullptr, true)) return false;
             }
             DestroyAll(Engine, Destination); Destination.MoveAssign(Copy, Layout()); return true;
         }
@@ -413,11 +460,9 @@ namespace NativeMapSetBinding
         }
         bool CopyFound(asCScriptEngine& Engine,Container& Items,const void* K,void* Output) const
         {
-            FMapReadScope Read(&Items); const int32 Index=Find(Engine,Items,K);
+            FMapReadScope Read(&Items); const int32 Index=Find(Engine,Items,K,false);
             if(Index==INDEX_NONE||Failed(Engine)) return false;
-            FTemporary Copy(Value,Engine); if(!Copy.Copy(ValueAt(Pair(Items,Index)))) return false;
-            // Capture first: Output may be the very map value being copied.
-            Value.Destroy(Engine,Output); Copy.Relocate(Output); return !Failed(Engine);
+            return Value.CopyToVmOutput(Engine,Output,ValueAt(Pair(Items,Index)));
         }
         bool Export(asCScriptEngine& Engine,Container& Items,FScriptArray& Output,const FElement& Element,bool Values) const
         {
@@ -453,7 +498,7 @@ namespace NativeMapSetBinding
             if(Left.Num()!=Right.Num()) return;
             for(int32 I=0;I<Left.GetMaxIndex();++I) if(Left.IsValidIndex(I))
             {
-                void* Pair=O.Pair(Left,I); const int32 Found=O.Find(E,Right,Pair);
+                void* Pair=O.Pair(Left,I); const int32 Found=O.Find(E,Right,Pair,true);
                 if(Found==INDEX_NONE || Failed(E)) return;
                 if constexpr(IsMap)
                     if(!O.Value.Equal(E,O.ValueAt(Pair),O.ValueAt(O.Pair(Right,Found))) || Failed(E)) return;
@@ -466,12 +511,9 @@ namespace NativeMapSetBinding
             Call->SetReturnByte(false);
             if(!CanRestructure(E,&Items)) return;
             FMapReadScope Read(&Items);
-            const int32 Index=O.Find(E,Items,Call->GetArgAddress(0));
+            const int32 Index=O.Find(E,Items,Call->GetArgAddress(0),false);
             if(Index==INDEX_NONE || Failed(E)) return;
-            FTemporary Copy(O.Value,E); if(!Copy.Copy(O.ValueAt(O.Pair(Items,Index)))) return;
-            // Capture before writing: the output can alias another map value.
-            void* Output=Call->GetArgAddress(1); O.Value.Destroy(E,Output); Copy.Relocate(Output);
-            if(Failed(E)) return;
+            if(!O.Value.CopyToVmOutput(E,Call->GetArgAddress(1),O.ValueAt(O.Pair(Items,Index)))) return;
             O.Remove(E,Items,Index); Call->SetReturnByte(!Failed(E));
         }
         static void FindValue(asIScriptGeneric* Call)
@@ -527,7 +569,7 @@ namespace NativeMapSetBinding
                     FMapReadScope ReadDestination(&Items),ReadSource(&Source);
                     if(!O.Assign(E,Staged,Items)) return;
                     for(int32 I=0;I<Source.GetMaxIndex();++I) if(Source.IsValidIndex(I))
-                        if(!O.AddCopy(E,Staged,O.Pair(Source,I))) return;
+                        if(!O.AddCopy(E,Staged,O.Pair(Source,I),nullptr,true)) return;
                 }
                 O.DestroyAll(E,Items); Items.MoveAssign(Staged,O.Layout());
             }
@@ -544,7 +586,7 @@ namespace NativeMapSetBinding
                     FMapReadScope ReadDestination(&Items);
                     if(!O.Assign(E,Staged,Items)) return;
                     for(int32 I=0;I<Source.Num();++I)
-                        if(!O.AddCopy(E,Staged,static_cast<const uint8*>(Source.GetData())+I*O.Key.Size)) return;
+                        if(!O.AddCopy(E,Staged,static_cast<const uint8*>(Source.GetData())+I*O.Key.Size,nullptr,true)) return;
                 }
                 O.DestroyAll(E,Items); Items.MoveAssign(Staged,O.Layout());
             }
@@ -554,18 +596,18 @@ namespace NativeMapSetBinding
             auto& E=Engine(Call); auto& O=Ops(Call); auto& Items=Self(Call);
             if(!CanMutate(E,Call->GetObject())) return;
             const void* Key=Call->GetArgAddress(0);
-            int32 Found=O.Find(E,Items,Key); if(Failed(E)) return;
+            int32 Found=O.Find(E,Items,Key,false); if(Failed(E)) return;
             if(Found==INDEX_NONE)
             {
                 if(!CanRestructure(E,Call->GetObject())) return;
                 // Preserve the lookup key and supplied default across container
                 // growth and constructors before returning an element reference.
-                FTemporary SavedKey(O.Key,E); if(!SavedKey.Copy(Key)) return;
+                FTemporary SavedKey(O.Key,E); if(!SavedKey.Copy(Key,false)) return;
                 FTemporary Value(O.Value,E);
-                if(Call->GetArgCount()==2) { if(!Value.Copy(Call->GetArgAddress(1))) return; }
+                if(Call->GetArgCount()==2) { if(!Value.Copy(Call->GetArgAddress(1),false)) return; }
                 else if(!Value.Default()) return;
-                if(!O.AddCopy(E,Items,SavedKey.Address,Value.Address)) return;
-                Found=O.Find(E,Items,SavedKey.Address);
+                if(!O.AddCopy(E,Items,SavedKey.Address,Value.Address,true)) return;
+                Found=O.Find(E,Items,SavedKey.Address,true);
                 if(Found==INDEX_NONE||Failed(E)) { Fail(E,"Map default insertion could not be found."); return; }
             }
             Call->SetReturnAddress(O.ValueAt(O.Pair(Items,Found)));
@@ -647,7 +689,7 @@ namespace NativeMapSetBinding
         else
         {
             // Readonly handle slots yield an owned copy, without making the pointee const.
-            void* Object=*static_cast<void**>(Address);
+            void* Object=Element.ReadHandle(Address);
             static_cast<asCScriptEngine*>(Call->GetEngine())->AddRefScriptObject(Object,Element.Object);
             Call->SetReturnAddress(Object);
         }
@@ -669,7 +711,7 @@ namespace NativeMapSetBinding
         auto* Owner=CheckIterator(Call,true); if(!Owner) return;
         if(ReadDepths.Contains(Owner->Map)) { Fail(*Owner->Engine,"Cannot modify a map during a read copy."); return; }
         const auto& Ops=*static_cast<TOperations<true>*>(Owner->Operations); FMapReadScope Read(Owner->Map);
-        FTemporary Saved(Ops.Value,*Owner->Engine); if(!Saved.Copy(Call->GetArgAddress(0))) return;
+        FTemporary Saved(Ops.Value,*Owner->Engine); if(!Saved.Copy(Call->GetArgAddress(0),false)) return;
         void* Value=Ops.ValueAt(Ops.Pair(*Owner->Map,IteratorSelf(Call).Index));
         Ops.Value.Destroy(*Owner->Engine,Value); Saved.Relocate(Value);
     }
