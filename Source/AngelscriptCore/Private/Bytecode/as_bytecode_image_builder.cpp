@@ -9,6 +9,7 @@
 #include "frontend/Sema/as_type_identity.h"
 #include "Containers/StringConv.h"
 #include "HAL/UnrealMemory.h"
+#include <mutex>
 
 BEGIN_AS_NAMESPACE
 
@@ -229,60 +230,105 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::AddRequirement(const asSByteCode
 	{
 		asEncodeByteCodeRequirementContract(Stored, Stored.ContractWitness);
 	}
-	for (int32 Index = 0; Index < Requirements.Num(); ++Index)
+	const TPair<uint8, asSStableKey> LookupKey{static_cast<uint8>(Stored.Role), Stored.Key};
+	if (const asUINT* ExistingSlot = RequirementIndexByRoleAndKey.Find(LookupKey))
 	{
-		if (Requirements[Index].Role == Stored.Role && Requirements[Index].Key == Stored.Key)
+		const asSByteCodeRequirement& Existing = Requirements[*ExistingSlot];
+		if (Existing.Schema == Stored.Schema
+			&& Existing.SchemaWitness != Stored.SchemaWitness
+			&& Stored.SchemaWitness.Num() > 0 && Existing.SchemaWitness.Num() > 0)
 		{
-			if (Requirements[Index].Schema == Stored.Schema
-				&& Requirements[Index].SchemaWitness != Stored.SchemaWitness
-				&& Stored.SchemaWitness.Num() > 0 && Requirements[Index].SchemaWitness.Num() > 0)
-			{
-				return asEByteCodeImageStatus::CorruptWitness;
-			}
-			if (!SameContract(Requirements[Index], Stored)
-				|| Requirements[Index].ContractWitness != Stored.ContractWitness)
-			{
-				return asEByteCodeImageStatus::Duplicate;
-			}
-			OutSlot = static_cast<asUINT>(Index);
-			return asEByteCodeImageStatus::Succeeded;
+			return asEByteCodeImageStatus::CorruptWitness;
 		}
+		if (!SameContract(Existing, Stored)
+			|| Existing.ContractWitness != Stored.ContractWitness)
+		{
+			return asEByteCodeImageStatus::Duplicate;
+		}
+		OutSlot = *ExistingSlot;
+		return asEByteCodeImageStatus::Succeeded;
 	}
 	OutSlot = static_cast<asUINT>(Requirements.Num());
+	RequirementIndexByRoleAndKey.Add(LookupKey, OutSlot);
+	if (Stored.Role == asEByteCodeRequirementRole::Type)
+	{
+		KnownTypeKeys.Add(Stored.Key);
+	}
 	Requirements.Add(MoveTemp(Stored));
 	return asEByteCodeImageStatus::Succeeded;
 }
 
+namespace
+{
+	asEByteCodeImageStatus BuildTypeRequirementCached(const asCTypeInfo& Type, asSByteCodeRequirement& OutRequirement)
+	{
+		const asCDefinitions* Defs = Type.GetDefinitions();
+		const bool bCacheableHostType = Defs
+			&& Defs->IsFrozen()
+			&& Defs->GetOptions().Kind == asETypeInfoKind::HostProcess
+			&& !Type.GetStableKey().IsZero();
+		static std::mutex HostTypeReqCacheMutex;
+		static TMap<asSStableKey, asSByteCodeRequirement> HostTypeReqCache;
+		if (bCacheableHostType)
+		{
+			std::lock_guard<std::mutex> Lock(HostTypeReqCacheMutex);
+			if (const asSByteCodeRequirement* Cached = HostTypeReqCache.Find(Type.GetStableKey()))
+			{
+				OutRequirement = *Cached;
+				return asEByteCodeImageStatus::Succeeded;
+			}
+		}
+		OutRequirement = MakeTypeRequirement(Type);
+		const asEByteCodeImageStatus Fingerprint = CaptureTypeFingerprints(Type, OutRequirement);
+		if (Fingerprint != asEByteCodeImageStatus::Succeeded) return Fingerprint;
+		asEncodeByteCodeRequirementContract(OutRequirement, OutRequirement.ContractWitness);
+		if (bCacheableHostType)
+		{
+			std::lock_guard<std::mutex> Lock(HostTypeReqCacheMutex);
+			HostTypeReqCache.Add(Type.GetStableKey(), OutRequirement);
+		}
+		return asEByteCodeImageStatus::Succeeded;
+	}
+}
+
 asEByteCodeImageStatus asCByteCodeImageBuilder::AddTypeRequirement(const asCTypeInfo& Type, asUINT& OutSlot)
 {
-	asSByteCodeRequirement Requirement = MakeTypeRequirement(Type);
-	const asEByteCodeImageStatus Fingerprint = CaptureTypeFingerprints(Type, Requirement);
-	if (Fingerprint != asEByteCodeImageStatus::Succeeded) return Fingerprint;
-	asEncodeByteCodeRequirementContract(Requirement, Requirement.ContractWitness);
+	const TPair<uint8, asSStableKey> RootKey{static_cast<uint8>(asEByteCodeRequirementRole::Type), Type.GetStableKey()};
+	if (const asUINT* ExistingSlot = RequirementIndexByRoleAndKey.Find(RootKey))
+	{
+		OutSlot = *ExistingSlot;
+		return asEByteCodeImageStatus::Succeeded;
+	}
+	asSByteCodeRequirement Requirement;
+	const asEByteCodeImageStatus Built = BuildTypeRequirementCached(Type, Requirement);
+	if (Built != asEByteCodeImageStatus::Succeeded) return Built;
 	const asEByteCodeImageStatus Status = AddRequirement(Requirement, OutSlot);
 	if (Status != asEByteCodeImageStatus::Succeeded) return Status;
 	TArray<asSStableKey> Pending = Requirement.ReferencedKeys;
+	TSet<asSStableKey> Queued;
+	Queued.Reserve(Pending.Num() * 2);
+	Queued.Add(Type.GetStableKey());
+	for (const asSStableKey& Initial : Pending) Queued.Add(Initial);
 	const asCDefinitions* Set = Type.GetDefinitions();
 	while (Pending.Num() > 0)
 	{
-		const asSStableKey Key = Pending.Pop();
+		const asSStableKey Key = Pending.Pop(EAllowShrinking::No);
+		if (KnownTypeKeys.Contains(Key)) continue;
 		asCTypeInfo* Referenced = FindTypeInSetOrDependencies(Set, Key);
 		if (!Referenced) return asEByteCodeImageStatus::Incomplete;
 		asUINT Nested = 0;
-		asSByteCodeRequirement NestedRequirement = MakeTypeRequirement(*Referenced);
-		const asEByteCodeImageStatus NestedFingerprint = CaptureTypeFingerprints(*Referenced, NestedRequirement);
-		if (NestedFingerprint != asEByteCodeImageStatus::Succeeded) return NestedFingerprint;
-		asEncodeByteCodeRequirementContract(NestedRequirement, NestedRequirement.ContractWitness);
+		asSByteCodeRequirement NestedRequirement;
+		const asEByteCodeImageStatus NestedBuilt = BuildTypeRequirementCached(*Referenced, NestedRequirement);
+		if (NestedBuilt != asEByteCodeImageStatus::Succeeded) return NestedBuilt;
 		const asEByteCodeImageStatus NestedStatus = AddRequirement(NestedRequirement, Nested);
 		if (NestedStatus != asEByteCodeImageStatus::Succeeded) return NestedStatus;
 		for (const asSStableKey& Child : NestedRequirement.ReferencedKeys)
 		{
-			bool bKnown = Child == Type.GetStableKey();
-			for (const asSByteCodeRequirement& Existing : Requirements)
+			if (!KnownTypeKeys.Contains(Child) && !Queued.Contains(Child))
 			{
-				if (Existing.Key == Child) { bKnown = true; break; }
+				Queued.Add(Child);
+				Pending.Add(Child);
 			}
-			if (!bKnown) Pending.Add(Child);
 		}
 	}
 	return asEByteCodeImageStatus::Succeeded;
@@ -582,19 +628,11 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::Finish(TUniquePtr<asCByteCodeIma
 		if (Left.Role != Right.Role) return static_cast<uint8>(Left.Role) < static_cast<uint8>(Right.Role);
 		return CompareKeys(Left.Key, Right.Key) < 0;
 	});
-	TMap<TPair<uint8, FString>, asUINT> SlotRemap;
-	for (int32 Index = 0; Index < Requirements.Num(); ++Index)
+	TMap<TPair<uint8, asSStableKey>, asUINT> SlotRemap;
+	SlotRemap.Reserve(SortedRequirements.Num());
+	for (int32 Sorted = 0; Sorted < SortedRequirements.Num(); ++Sorted)
 	{
-		const FString KeyHex = Requirements[Index].Key.ToHexString();
-		for (int32 Sorted = 0; Sorted < SortedRequirements.Num(); ++Sorted)
-		{
-			if (SortedRequirements[Sorted].Role == Requirements[Index].Role
-				&& SortedRequirements[Sorted].Key == Requirements[Index].Key)
-			{
-				SlotRemap.Add({static_cast<uint8>(Requirements[Index].Role), KeyHex}, static_cast<asUINT>(Sorted));
-				break;
-			}
-		}
+		SlotRemap.Add({static_cast<uint8>(SortedRequirements[Sorted].Role), SortedRequirements[Sorted].Key}, static_cast<asUINT>(Sorted));
 	}
 	TArray<asSByteCodeFunctionBody> SortedFunctions;
 	for (const asSDraftFunction& Function : Functions)
@@ -615,8 +653,7 @@ asEByteCodeImageStatus asCByteCodeImageBuilder::Finish(TUniquePtr<asCByteCodeIma
 				? asEByteCodeRequirementRole::String : asEByteCodeRequirementRole::Global;
 		else if (Kind == asEByteCodeOperandKind::StringSlot) return Slot;
 		if (Slot >= static_cast<asUINT>(Requirements.Num())) return Slot;
-		const FString KeyHex = Requirements[Slot].Key.ToHexString();
-		if (const asUINT* Found = SlotRemap.Find({static_cast<uint8>(Role), KeyHex})) return *Found;
+		if (const asUINT* Found = SlotRemap.Find({static_cast<uint8>(Role), Requirements[Slot].Key})) return *Found;
 		return Slot;
 	};
 	TArray<FString> SortedStrings = Strings;

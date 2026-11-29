@@ -378,7 +378,7 @@ namespace
 					if (auto* Alias = dyn_cast<asCTypeAliasDecl>(*Found)) return ResolveAlias(Alias);
 					return GetDeclaredType((*Found)->GetStableIdentity());
 				}
-				if (auto* External = ExternalTypes.Find(JoinScope(Scope, TypeName))) return *External;
+				if (auto* External = FindExternalType(JoinScope(Scope, TypeName))) return External;
 				if (Scope.IsEmpty()) return nullptr;
 				int32 Separator = INDEX_NONE;
 				if (Scope.FindLastChar(TEXT(':'), Separator)) Scope.LeftInline(FMath::Max(0, Separator - 1));
@@ -433,7 +433,7 @@ namespace
                 asSNominalTypeDescriptor Descriptor;
                 if(Registry.ResolveNominalType(Nominal->GetDeclarationIdentity(),Descriptor)!=asETypeIdentityStatus::Succeeded) return false;
                 Scalar=Descriptor.Kind==asETypeDeclKind::Enum;
-                const auto* External=ExternalObjects.FindRef(Nominal->GetDeclarationIdentity());
+                const auto* External=FindExternalObject(Nominal->GetDeclarationIdentity());
                 // Callable types are reference types even when their physical storage is compact.
                 Value=(External&&(External->flags&asOBJ_VALUE))||Descriptor.Kind==asETypeDeclKind::Struct;
             }

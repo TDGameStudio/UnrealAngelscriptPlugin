@@ -135,25 +135,50 @@ bool asCDefinitions::CaptureAccessSnapshot()
 
 bool asCDefinitions::ValidateAccessSnapshot() const
 {
-	TMap<const asSAccessSpecifier*, asSAccessPolicySnapshot> Policies;
-	TMap<const asCObjectProperty*, asSMemberAccessSnapshot> Properties;
-	TMap<const asCScriptFunction*, asSMemberAccessSnapshot> Methods;
-	if (!CollectAccessSnapshot(Policies, Properties, Methods) || Policies.Num() != FrozenAccessPolicies.Num()
-		|| Properties.Num() != FrozenPropertyAccess.Num() || Methods.Num() != FrozenFunctionAccess.Num()) return false;
-	for (const auto& Pair : Policies)
+	TSet<const asSAccessSpecifier*> SeenPolicies;
+	SeenPolicies.Reserve(FrozenAccessPolicies.Num());
+	int32 PropertyCount = 0;
+	for (const asCTypeInfo* Type : Types)
 	{
-		const auto* Frozen = FrozenAccessPolicies.Find(Pair.Key);
-		if (!Frozen || Frozen->Owner != Pair.Value.Owner || Frozen->Encoding != Pair.Value.Encoding) return false;
+		const asCObjectType* Object = CastToObjectType(const_cast<asCTypeInfo*>(Type));
+		if (!Object) continue;
+		const asUINT PolicyLen = Object->accessSpecifiers.GetLength();
+		if (PolicyLen > 0)
+		{
+			TSet<FString> Names;
+			Names.Reserve(PolicyLen);
+			for (asUINT Index = 0; Index < PolicyLen; ++Index)
+			{
+				const asSAccessSpecifier* Policy = Object->accessSpecifiers[Index];
+				if (!Policy || SeenPolicies.Contains(Policy) || !asMetadataAccess::ValidPolicy(*Policy)) return false;
+				const FString Name = UTF8_TO_TCHAR(Policy->name.AddressOf());
+				if (Names.Contains(Name)) return false;
+				const auto* Frozen = FrozenAccessPolicies.Find(Policy);
+				if (!Frozen || Frozen->Owner != Object || Frozen->Encoding != asMetadataAccess::Encode(*Policy)) return false;
+				Names.Add(Name);
+				SeenPolicies.Add(Policy);
+			}
+		}
+		for (asUINT Index = 0; Index < Object->localProperties.GetLength(); ++Index)
+		{
+			const asCObjectProperty* Property = Object->localProperties[Index];
+			if (!Property || (Property->isPrivate && Property->isProtected)
+				|| (Property->accessSpecifier && !CanUseAccessSpecifier(*Object, Property->accessSpecifier))) return false;
+			const auto* Frozen = FrozenPropertyAccess.Find(Property);
+			const asSMemberAccessSnapshot Current{Property->accessSpecifier, uint8(uint8(Property->isPrivate) | (uint8(Property->isProtected) << 1))};
+			if (!Frozen || !(*Frozen == Current)) return false;
+			++PropertyCount;
+		}
 	}
-	for (const auto& Pair : Properties)
+	if (SeenPolicies.Num() != FrozenAccessPolicies.Num() || PropertyCount != FrozenPropertyAccess.Num()) return false;
+	if (Functions.Num() != FrozenFunctionAccess.Num()) return false;
+	for (const asCScriptFunction* Function : Functions)
 	{
-		const auto* Frozen = FrozenPropertyAccess.Find(Pair.Key);
-		if (!Frozen || !(*Frozen == Pair.Value)) return false;
-	}
-	for (const auto& Pair : Methods)
-	{
-		const auto* Frozen = FrozenFunctionAccess.Find(Pair.Key);
-		if (!Frozen || !(*Frozen == Pair.Value)) return false;
+		if (!Function || (Function->IsPrivate() && Function->IsProtected()) || (Function->accessSpecifier &&
+			(!Function->objectType || !CanUseAccessSpecifier(*Function->objectType, Function->accessSpecifier)))) return false;
+		const auto* Frozen = FrozenFunctionAccess.Find(Function);
+		const asSMemberAccessSnapshot Current{Function->accessSpecifier, uint8(uint8(Function->IsPrivate()) | (uint8(Function->IsProtected()) << 1))};
+		if (!Frozen || !(*Frozen == Current)) return false;
 	}
 	return true;
 }

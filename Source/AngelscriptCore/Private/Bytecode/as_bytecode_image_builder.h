@@ -48,6 +48,8 @@ private:
 	};
 
 	TArray<asSByteCodeRequirement> Requirements;
+	TMap<TPair<uint8, asSStableKey>, asUINT> RequirementIndexByRoleAndKey;
+	TSet<asSStableKey> KnownTypeKeys;
 	TArray<asSDraftFunction> Functions;
 	TArray<FString> Strings;
 	asSDraftFunction* Current = nullptr;

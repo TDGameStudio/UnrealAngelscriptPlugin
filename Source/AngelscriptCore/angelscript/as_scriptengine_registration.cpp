@@ -605,6 +605,16 @@ asERegistrationResult asCScriptEngine::InjectDefinitions(const asCDefinitions& G
 		}
 		if (!Item->ValidateAccessSnapshot()) return asERegistrationResult::InvalidState;
 	}
+	int32 AdditionalTypes = 0;
+	int32 AdditionalFunctions = 0;
+	int32 AdditionalGlobals = 0;
+	for (asCDefinitions* Item : Closure)
+	{
+		if (IsAdmitted(Item)) continue;
+		AdditionalTypes += Item->Types.Num();
+		AdditionalFunctions += Item->Functions.Num();
+		AdditionalGlobals += Item->Globals.Num();
+	}
 	auto TypesByKey = typesByKey;
 	auto TypesByName = typesByName;
 	auto TypesById = typesById;
@@ -612,6 +622,13 @@ asERegistrationResult asCScriptEngine::InjectDefinitions(const asCDefinitions& G
 	auto FunctionsById = functionsById;
 	auto GlobalsByKey = globalsByKey;
 	auto GlobalsByName = globalsByName;
+	TypesByKey.Reserve(TypesByKey.Num() + AdditionalTypes);
+	TypesByName.Reserve(TypesByName.Num() + AdditionalTypes);
+	TypesById.Reserve(TypesById.Num() + AdditionalTypes);
+	FunctionsByKey.Reserve(FunctionsByKey.Num() + AdditionalFunctions);
+	FunctionsById.Reserve(FunctionsById.Num() + AdditionalFunctions);
+	GlobalsByKey.Reserve(GlobalsByKey.Num() + AdditionalGlobals);
+	GlobalsByName.Reserve(GlobalsByName.Num() + AdditionalGlobals);
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
 	for (asCDefinitions* Item : Closure)
@@ -779,6 +796,16 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 
 	// Prepare a complete replacement index, including IDs, without touching any
 	// visible Engine or Set state. Failure leaves the prior snapshot intact.
+	int32 AdditionalTypes = 0;
+	int32 AdditionalFunctions = 0;
+	int32 AdditionalGlobals = 0;
+	for (asCDefinitions* Item : Closure)
+	{
+		if (IsAdmitted(Item)) continue;
+		AdditionalTypes += Item->Types.Num();
+		AdditionalFunctions += Item->Functions.Num();
+		AdditionalGlobals += Item->Globals.Num();
+	}
 	auto TypesByKey = typesByKey;
 	auto TypesByName = typesByName;
 	auto TypesById = typesById;
@@ -786,6 +813,13 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 	auto FunctionsById = functionsById;
 	auto GlobalsByKey = globalsByKey;
 	auto GlobalsByName = globalsByName;
+	TypesByKey.Reserve(TypesByKey.Num() + AdditionalTypes);
+	TypesByName.Reserve(TypesByName.Num() + AdditionalTypes);
+	TypesById.Reserve(TypesById.Num() + AdditionalTypes);
+	FunctionsByKey.Reserve(FunctionsByKey.Num() + AdditionalFunctions);
+	FunctionsById.Reserve(FunctionsById.Num() + AdditionalFunctions);
+	GlobalsByKey.Reserve(GlobalsByKey.Num() + AdditionalGlobals);
+	GlobalsByName.Reserve(GlobalsByName.Num() + AdditionalGlobals);
 	int NextType = nextTypeId;
 	int NextFunction = nextFunctionId;
 	auto GlobalBindings = globalBindings;

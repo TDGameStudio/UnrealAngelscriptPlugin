@@ -11,6 +11,7 @@
 BEGIN_AS_NAMESPACE
 
 class asCDefinitions;
+struct asSFrozenHostExternalIndex;
 
 enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, DeclarationsResolved, BodiesAnalyzed, ASTVerified, Failed };
 
@@ -74,6 +75,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 
 	private:
 		bool ImportExternalDefinitions(asCDefinitions* Set);
+		asCType* FindExternalType(const FString& Name) const;
+		asCObjectType* FindExternalObject(const asSStableKey& Key) const;
 		bool EnsureNativeTemplateInstance(const asCGenericType& Generic);
 		bool ResolveConstantDeclarations();
 		bool ResolveInferredDeclarations();
@@ -88,7 +91,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 			TConstArrayView<asCSourceRange> RelatedRanges = {});
 
 		asECompilationPhase Phase = asECompilationPhase::Collecting;
-		asCASTContext Context;
+		mutable asCASTContext Context;
 		asCDiagnosticsEngine& Diagnostics;
 		asCSema Sema;
 		FString StableScope;
@@ -103,13 +106,15 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		TMap<asSStableKey, asCType*> DeclaredTypes;
 		TMap<asSStableKey, asCRecordDecl*> RecordDeclarations;
 		TMap<asSStableKey, asCNamedDecl*> NominalDeclarations;
-		TMap<FString, asCType*> ExternalTypes;
+		mutable TMap<FString, asCType*> ExternalTypes;
 		TMap<FString, TArray<const asCGlobalProperty*>> ExternalGlobals;
 		TMap<FString, asSExternalGlobal> ExternalEnumConstants;
 		TArray<asCDefinitions*> ExternalDefinitions;
-		TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
+		mutable TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
 		// Keep prior immutable views alive while another body imports a new closed instance.
-		TArray<TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallableStorage;
+		mutable TArray<TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallableStorage;
+		TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe> FrozenHostIndex;
+		mutable TSet<FString> MaterializedHostCallableNames;
 		TSet<asSStableKey> DeclaredNativeTemplateInstances;
 		TArray<asCDefinitionGraphLease> GeneratedExternalDefinitions;
 		mutable std::mutex ExternalDefinitionsMutex;
