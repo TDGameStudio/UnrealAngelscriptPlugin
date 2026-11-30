@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "HotReload/AngelscriptScriptTestAutomationRefresh.h"
 #include "Modules/ModuleManager.h"
 
 class FAngelscriptRuntimeReloadService;
@@ -105,7 +104,6 @@ private:
 #endif
 	TUniquePtr<FAngelscriptRuntimeReloadService> RuntimeReloadService;
 	TUniquePtr<FAngelscriptRuntimeSourceWatcher> RuntimeSourceWatcher;
-	void StartRetainedServices();
 	void RegisterToolsMenuEntries();
 	void GenerateRefreshStaticJIT();
 	TArray<TPair<FString, FDelegateHandle>> DirectoryWatchHandles;
@@ -113,12 +111,9 @@ private:
 	FDelegateHandle WidgetBlueprintDefaultsHandle;
 	FDelegateHandle DebugListAssetsBridgeHandle;
 	FDelegateHandle EditorCreateBlueprintBridgeHandle;
-	TUniquePtr<FAngelscriptScriptTestAutomationRefresh>
-		ScriptTestAutomationRefresh;
 	TSharedPtr<AngelscriptEditor::StaticJIT::FAngelscriptJITRefreshService>
 		StaticJITRefreshService;
 	IConsoleObject* StaticJITRefreshConsoleCommand = nullptr;
-	bool bLegacyServicesStarted = false;
 };
 
 #if WITH_DEV_AUTOMATION_TESTS

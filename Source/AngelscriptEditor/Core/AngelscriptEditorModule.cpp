@@ -1,6 +1,5 @@
 #include "Core/AngelscriptEditorModule.h"
 #include "HotReload/AngelscriptDirectoryWatcherInternal.h"
-#include "HotReload/AngelscriptScriptTestAutomationRefresh.h"
 #include "HotReload/ClassReloadHelper.h"
 #include "HotReload/AngelscriptRuntimeReloadService.h"
 #include "HotReload/AngelscriptRuntimeSourceWatcher.h"
@@ -15,7 +14,6 @@
 #include "ClassGenerator/ASFunction.h"
 #include "Blueprint/UserWidget.h"
 #include "EditorMenuExtensions/ScriptEditorMenuExtension.h"
-#include "Snippet/AngelscriptSnippetRunnerWindow.h"
 #include "StaticJIT/AngelscriptJITRefreshService.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "KismetCompilerModule.h"
@@ -493,8 +491,6 @@ namespace
 			return;
 		}
 #endif
-
-		FAngelscriptSnippetRunnerWindow::OpenWindow();
 	}
 }
 
@@ -982,109 +978,6 @@ void FAngelscriptEditorModule::StartupModule()
 	{
 		CompileOptionsSection->OnModified().BindStatic(&ValidateFunctionBindingMethod);
 	}
-
-	// Retained editor runtime services are not wired into the new lifecycle yet.
-}
-
-void FAngelscriptEditorModule::StartRetainedServices()
-{
-
-	bLegacyServicesStarted = true;
-	FClassReloadHelper::Init();
-	RegisterAngelscriptSourceNavigation();
-	if (!StaticJITRefreshService.IsValid())
-	{
-		StaticJITRefreshService =
-			AngelscriptEditor::StaticJIT::FAngelscriptJITRefreshService::
-				CreateDefault();
-	}
-	if (IConsoleManager::Get().FindConsoleObject(
-		TEXT("as.StaticJIT.EditorRefresh")) == nullptr)
-	{
-		StaticJITRefreshConsoleCommand =
-			IConsoleManager::Get().RegisterConsoleCommand(
-				TEXT("as.StaticJIT.EditorRefresh"),
-				TEXT("Explicitly generate or refresh project AngelScript JIT sources and request a Live Coding patch."),
-				FConsoleCommandDelegate::CreateRaw(
-					this,
-					&FAngelscriptEditorModule::GenerateRefreshStaticJIT));
-	}
-	if (!ScriptTestAutomationRefresh.IsValid())
-	{
-		ScriptTestAutomationRefresh =
-			MakeUnique<FAngelscriptScriptTestAutomationRefresh>();
-		ScriptTestAutomationRefresh->Startup();
-	}
-
-	if (FAngelscriptEngine::IsInitialized() && FAngelscriptEngine::Get().IsInitialCompileFinished())
-	{
-		FComponentTypeRegistry::Get().Invalidate();
-		RequestClassViewerHierarchyRefreshForEditorModule();
-	}
-
-	if (!GOnPostEngineInitHandle.IsValid())
-	{
-		GOnPostEngineInitHandle = FCoreDelegates::GetOnPostEngineInit().AddStatic(&OnEngineInitDone);
-#if WITH_DEV_AUTOMATION_TESTS
-		GOnPostEngineInitRegistrationCountForTesting = 1;
-#endif
-	}
-
-	UScriptEditorMenuExtension::InitializeExtensions();
-	AngelscriptEditor::Private::RegisterStateDumpExtension(StateDumpExtensionHandle);
-
-	// Register a directory watch on the script directory so we know when to reload
-	IDirectoryWatcher* DirectoryWatcher = ResolveDirectoryWatcher();
-
-	if (ensure(DirectoryWatcher != nullptr))
-	{
-		UnregisterDirectoryWatchers(DirectoryWatchHandles, DirectoryWatcher);
-
-		TArray<FString> AllRootPaths = FAngelscriptEngine::MakeAllScriptRoots();
-		for (const auto& RootPath : AllRootPaths)
-		{
-			FDelegateHandle WatchHandle;
-			if (DirectoryWatcher->RegisterDirectoryChangedCallback_Handle(
-				*RootPath,
-				IDirectoryWatcher::FDirectoryChanged::CreateStatic(&OnScriptFileChanges),
-				WatchHandle,
-				IDirectoryWatcher::IncludeDirectoryChanges) && WatchHandle.IsValid())
-			{
-				DirectoryWatchHandles.Emplace(RootPath, WatchHandle);
-			}
-		}
-	}
-
-	// Helper to pop open the content browser or asset editor from the debug server
-	if (DebugListAssetsBridgeHandle.IsValid())
-	{
-		FAngelscriptEditorDebugBridge::GetDebugListAssets().Remove(DebugListAssetsBridgeHandle);
-		DebugListAssetsBridgeHandle.Reset();
-	}
-	DebugListAssetsBridgeHandle = FAngelscriptEditorDebugBridge::GetDebugListAssets().AddLambda(
-		[](TArray<FString> AssetPaths, UASClass* BaseClass)
-		{
-			FAngelscriptEditorModule::ShowAssetListPopup(AssetPaths, BaseClass);
-		}
-	);
-
-	// Helper to create a new blueprint from a script class
-	if (EditorCreateBlueprintBridgeHandle.IsValid())
-	{
-		FAngelscriptEditorDebugBridge::GetEditorCreateBlueprint().Remove(EditorCreateBlueprintBridgeHandle);
-		EditorCreateBlueprintBridgeHandle.Reset();
-	}
-	EditorCreateBlueprintBridgeHandle = FAngelscriptEditorDebugBridge::GetEditorCreateBlueprint().AddLambda(
-		[](UASClass* ScriptClass)
-		{
-			FAngelscriptEditorModule::ShowCreateBlueprintPopup(ScriptClass);
-		}
-	);
-
-	GLiteralAssetPreSaveHandle = FCoreUObjectDelegates::OnObjectPreSave.AddStatic(&OnLiteralAssetPreSave);
-
-	// Register a callback that notifies us when the editor is ready for us to register UI extensions
-	UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateRaw(this, &FAngelscriptEditorModule::RegisterToolsMenuEntries));
 }
 
 void FAngelscriptEditorModule::ShowCreateBlueprintPopup(UASClass* Class)
@@ -1271,71 +1164,11 @@ void FAngelscriptEditorModule::ShutdownModule()
 	}
 	FCoreUObjectDelegates::OnObjectPostCDOCompiled.Remove(WidgetBlueprintDefaultsHandle);
 	WidgetBlueprintDefaultsHandle.Reset();
-	if (!bLegacyServicesStarted)
-	{
-		if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
-		{
-			SettingsModule->UnregisterSettings("Project", "Plugins", "Angelscript");
-			SettingsModule->UnregisterSettings("Project", "Plugins", "AngelscriptCompileOptions");
-		}
-		return;
-	}
-
-	bLegacyServicesStarted = false;
-	if (StaticJITRefreshConsoleCommand != nullptr)
-	{
-		IConsoleManager::Get().UnregisterConsoleObject(
-			StaticJITRefreshConsoleCommand,
-			false);
-		StaticJITRefreshConsoleCommand = nullptr;
-	}
-	StaticJITRefreshService.Reset();
-
-	if (ScriptTestAutomationRefresh.IsValid())
-	{
-		ScriptTestAutomationRefresh->Shutdown();
-		ScriptTestAutomationRefresh.Reset();
-	}
-
-	if (GOnPostEngineInitHandle.IsValid())
-	{
-		FCoreDelegates::GetOnPostEngineInit().Remove(GOnPostEngineInitHandle);
-		GOnPostEngineInitHandle.Reset();
-	}
-#if WITH_DEV_AUTOMATION_TESTS
-	GOnPostEngineInitRegistrationCountForTesting = 0;
-#endif
-
-	if (DebugListAssetsBridgeHandle.IsValid())
-	{
-		FAngelscriptEditorDebugBridge::GetDebugListAssets().Remove(DebugListAssetsBridgeHandle);
-		DebugListAssetsBridgeHandle.Reset();
-	}
-	if (EditorCreateBlueprintBridgeHandle.IsValid())
-	{
-		FAngelscriptEditorDebugBridge::GetEditorCreateBlueprint().Remove(EditorCreateBlueprintBridgeHandle);
-		EditorCreateBlueprintBridgeHandle.Reset();
-	}
-
-	if (GLiteralAssetPreSaveHandle.IsValid())
-	{
-		FCoreUObjectDelegates::OnObjectPreSave.Remove(GLiteralAssetPreSaveHandle);
-		GLiteralAssetPreSaveHandle.Reset();
-	}
-
-	AngelscriptEditor::Private::UnregisterStateDumpExtension(StateDumpExtensionHandle);
-
-	UnregisterDirectoryWatchers(DirectoryWatchHandles, ResolveDirectoryWatcher());
-
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
 		SettingsModule->UnregisterSettings("Project", "Plugins", "Angelscript");
 		SettingsModule->UnregisterSettings("Project", "Plugins", "AngelscriptCompileOptions");
 	}
-
-	// Unregister the tool menu extension
-	UToolMenus::UnRegisterStartupCallback(this);
-	UToolMenus::UnregisterOwner(this);
 }
 
 void FAngelscriptEditorModule::RegisterToolsMenuEntries()
