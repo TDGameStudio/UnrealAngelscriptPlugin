@@ -7,7 +7,6 @@
 #include "StaticJIT/AngelscriptStaticJITGenerationSnapshot.h"
 
 #include "StartAngelscriptHeaders.h"
-#include "as_bytecode.h"
 #include "as_module.h"
 #include "as_objecttype.h"
 #include "as_property.h"

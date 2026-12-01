@@ -205,6 +205,13 @@ public:
 	bool bEnableStaticCodeChecks = false;
 
 	/**
+	 * Enable verifier-gated L1/L2 bytecode image optimization (jump folding, unreachable block pruning,
+	 * redundant stack peepholes, and constant branch folding). Disabled by default while opt-in.
+	 */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript")
+	bool bOptimizeByteCode = false;
+
+	/**
 	 * Script package names (/Script/ModuleName) that should be considered editor-only for the purposes of checking for incorrect usage.
 	 */
 	UPROPERTY(Config)

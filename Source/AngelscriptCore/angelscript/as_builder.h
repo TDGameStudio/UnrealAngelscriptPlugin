@@ -46,6 +46,7 @@ public:
 	TUniquePtr<asCDefinitions> TakeDefinitions();
 	const asCCompileOutput* GetCompileOutput() const;
 	TUniquePtr<asCCompileOutput> TakeCompileOutput();
+	bool ShouldOptimizeByteCode() const;
 #if WITH_ANGELSCRIPT_TESTS
 	static void DebugResetDeclarationsResolvedEntries();
 	static int32 DebugGetDeclarationsResolvedEntries();

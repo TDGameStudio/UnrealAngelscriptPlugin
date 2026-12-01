@@ -591,6 +591,11 @@ asCCompilationSession* asCBuilder::GetCompilationSession()
 	return frontendState ? frontendState->Session.Get() : nullptr;
 }
 
+bool asCBuilder::ShouldOptimizeByteCode() const
+{
+	return frontendState && frontendState->Options.bOptimizeByteCode;
+}
+
 TConstArrayView<asSDirectiveProcessResult> asCBuilder::GetPreprocessedSources() const
 {
 	return frontendState ? MakeArrayView(frontendState->Preprocessed) : TConstArrayView<asSDirectiveProcessResult>{};

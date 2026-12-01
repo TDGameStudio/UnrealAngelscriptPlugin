@@ -36,6 +36,8 @@ class asCBuilderState;
         bool TagSourceValueStorage=false;
         // Embedders may borrow authored value parameters as const references and keep scalar parameters read-only.
         bool ReadOnlyValueParameters=false;
+		// Opt-in L1/L2 symbolic bytecode image optimization (verifier-gated).
+		bool bOptimizeByteCode = false;
 	};
 
 	// An immutable observation of a completed attempt, not another AST or an

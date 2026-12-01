@@ -45,7 +45,6 @@
 #include "as_callfunc.h"
 #include "as_generic.h"
 #include "as_debug.h" // mkdir()
-#include "as_bytecode.h"
 #include "as_scriptobject.h"
 #include "as_vm_object.h"
 #include "as_objecttype.h"

@@ -423,7 +423,6 @@ public:
 	friend class asCDataType;
 	friend class asCModule;
 	friend class asCRestore;
-	friend class asCByteCode;
 	friend int PrepareSystemFunction(asCScriptFunction *func, asSSystemFunctionInterface *internal, asCScriptEngine *engine);
 
 	int RegisterMethodToObjectType(asCObjectType *objectType, const char *declaration, const asSFuncPtr &funcPointer, asDWORD callConv, asFunctionCaller caller, void *auxiliary = 0, int compositeOffset = 0, bool isCompositeIndirect = false, const asUINT accessorType = 255);

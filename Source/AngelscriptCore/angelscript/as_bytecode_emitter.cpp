@@ -2,6 +2,7 @@
 #include "as_bytecode_emitter_internal.h"
 #include "as_bytecode_image.h"
 #include "as_bytecode_image_builder.h"
+#include "as_bytecode_optimizer.h"
 #include "as_definitions.h"
 #include "as_objecttype.h"
 #include "as_scriptfunction.h"
@@ -493,6 +494,25 @@ asSByteCodeEmissionResult asCByteCodeEmitter::Emit(asCBuilder& Builder)
 	if (Result.EmissionStatus != asEByteCodeEmissionStatus::Succeeded) return Result;
 	asCDefinitions* Set = Builder.GetDefinitions();
 	if (!Set || !Image) return Result;
+	if (Builder.ShouldOptimizeByteCode())
+	{
+		const asEByteCodeVerifyStatus OptVerifyStatus = asCByteCodeOptimizer::Optimize(
+			*Image,
+			asSByteCodeOptimizeOptions(),
+			nullptr,
+			Set);
+		if (OptVerifyStatus != asEByteCodeVerifyStatus::Succeeded)
+		{
+			FailEmission(
+				Result,
+				Builder.GetCompilationSession(),
+				asEByteCodeEmissionStatus::InvalidInput,
+				nullptr,
+				Builder.GetCompilationSession() ? Builder.GetCompilationSession()->GetTranslationUnit() : nullptr,
+				TEXT("bytecode-optimize-verify-failed"));
+			return Result;
+		}
+	}
 	for (const asSByteCodeFunctionBody& Body : Image->GetFunctions())
 	{
 		asCScriptFunction* Function = Set->FindFunction(Body.FunctionKey);

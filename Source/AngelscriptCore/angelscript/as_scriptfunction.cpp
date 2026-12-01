@@ -44,7 +44,6 @@
 #include "as_scriptengine.h"
 #include "as_module.h"
 #include "as_callfunc.h"
-#include "as_bytecode.h"
 #include "as_texts.h"
 #include "as_builder.h"
 

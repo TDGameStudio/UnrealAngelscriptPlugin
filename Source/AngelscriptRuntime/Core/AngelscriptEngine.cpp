@@ -604,6 +604,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const UAngelscriptSettings& DiagSettings = UAngelscriptSettings::Get();
 		Options.Diagnostics.bWarningsAsErrors = DiagSettings.bTreatAngelscriptWarningsAsErrors;
 		Options.Diagnostics.ErrorReportLimit = FMath::Max(0, DiagSettings.DiagnosticErrorReportLimit);
+		Options.bOptimizeByteCode = DiagSettings.bOptimizeByteCode;
         Options.TagSourceValueStorage=true;
         Options.ReadOnlyValueParameters=true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
