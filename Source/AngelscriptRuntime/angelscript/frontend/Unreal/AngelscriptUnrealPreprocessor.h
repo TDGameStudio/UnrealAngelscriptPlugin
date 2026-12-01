@@ -361,7 +361,4 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 
 
 	void StripCommentsFromLine(FString& Line);
-
-	FString GetPushArgumentSuffix(const FString& Type);
-
 };

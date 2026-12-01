@@ -3206,15 +3206,12 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		ASSERT_THAT(IsTrue(Predicate(Result), Message));
 	}
 
-#if 0 // Original diagnostic requirement pending: All original local value checks pass,but the mandatory pair of old uninitialized-value warnings is absent. Diagnostic capability remains pending;retain whole original requirement,not restored.
 	TEST_METHOD(LocalDeclarations)
 	{
 		FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
         FAngelscriptEngine& Engine=*EnginePtr;
 		FAngelscriptEngineScope Scope(Engine);
-
-		TestRunner->AddExpectedError(TEXT("'Value' may not be initialized"), EAutomationExpectedErrorFlags::Contains, 2);
 
 		asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovFloatExpr_LocalDecl", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 		float LocalNoDefault()
@@ -3286,6 +3283,20 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 			return;
 		}
 
+		int32 UninitializedWarningCount = 0;
+		for (const auto& FileEntry : Engine.Diagnostics)
+		{
+			for (const FAngelscriptEngine::FDiagnostic& Diagnostic : FileEntry.Value.Diagnostics)
+			{
+				if (!Diagnostic.bIsError && !Diagnostic.bIsInfo
+					&& Diagnostic.Message.Contains(TEXT("'Value' may not be initialized")))
+				{
+					++UninitializedWarningCount;
+				}
+			}
+		}
+		ASSERT_THAT(AreEqual(2, UninitializedWarningCount, TEXT("Float local declarations without initializers should emit two uninitialized-value warnings")));
+
 		{
 			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("float LocalNoDefault()"));
 			ASSERT_THAT(IsTrue(Invoker.IsValid(), TEXT("local float without initializer should compile and remain resolvable as a warning boundary")));
@@ -3303,7 +3314,6 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		ExpectGlobalReturn<double>(Engine, Module, TEXT("double LocalAutoDouble()"), 13.13,  TEXT("auto infers double from no suffix"));
 		ExpectGlobalReturn<double>(Engine, Module, TEXT("double LocalDouble()"),     1.234567890123456, TEXT("local double"));
 	}
-#endif
 
 	TEST_METHOD(GlobalConstDeclarations)
 	{
@@ -4623,6 +4633,20 @@ TEST_CLASS_WITH_FLAGS(FloatExpressionDiagnosticCurrentContracts,"Angelscript.Uni
 		{
 			return;
 		}
+
+		int32 UninitializedWarningCount = 0;
+		for (const auto& FileEntry : Engine.Diagnostics)
+		{
+			for (const FAngelscriptEngine::FDiagnostic& Diagnostic : FileEntry.Value.Diagnostics)
+			{
+				if (!Diagnostic.bIsError && !Diagnostic.bIsInfo
+					&& Diagnostic.Message.Contains(TEXT("'Value' may not be initialized")))
+				{
+					++UninitializedWarningCount;
+				}
+			}
+		}
+		ASSERT_THAT(AreEqual(2, UninitializedWarningCount, TEXT("Float local declarations without initializers should emit two uninitialized-value warnings")));
 
 		{
 			FASGlobalFunctionInvoker Invoker(*TestRunner, Engine, *Module, TEXT("float LocalNoDefault()"));
@@ -8123,18 +8147,12 @@ TEST_CLASS_WITH_FLAGS(OriginalConditionalCoverage,"Angelscript.UnitTest.Bindings
 		}
 #endif
 
-#if 0 // Original diagnostic requirement held: Original source compiles and enum values execute,but missing-enum-case warning capability is not restored. Keep whole original warning requirement pending.
 		TEST_METHOD(SwitchEnumMissingCaseWarns)
 		{
 			FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
             ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
             FAngelscriptEngine& Engine=*EnginePtr;
 			FAngelscriptEngineScope Scope(Engine);
-
-			TestRunner->AddExpectedError(
-				TEXT("Switch is missing cases. Add a default case or add cases for: Third"),
-				EAutomationExpectedErrorFlags::Contains,
-				1);
 
 			FAngelscriptCompileTraceSummary Summary;
 			const FString MissingCaseSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
@@ -8176,7 +8194,7 @@ TEST_CLASS_WITH_FLAGS(OriginalConditionalCoverage,"Angelscript.UnitTest.Bindings
 			bool bFoundMissingCaseWarning = false;
 			for (const FAngelscriptCompileTraceDiagnosticSummary& Diagnostic : Summary.Diagnostics)
 			{
-				if (!Diagnostic.bIsError && Diagnostic.Message.Contains(TEXT("Switch is missing cases")))
+				if (!Diagnostic.bIsError && Diagnostic.Message.Contains(TEXT("Switch is missing cases. Add a default case or add cases for: Third")))
 				{
 					bFoundMissingCaseWarning = true;
 					break;
@@ -8184,7 +8202,6 @@ TEST_CLASS_WITH_FLAGS(OriginalConditionalCoverage,"Angelscript.UnitTest.Bindings
 			}
 			ASSERT_THAT(IsTrue(bFoundMissingCaseWarning, TEXT("enum switch with a missing case should emit a missing-case warning")));
 		}
-#endif
 };
 TEST_CLASS_WITH_FLAGS(SwitchFallthroughCurrentContracts,"Angelscript.UnitTest.Bindings",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -13471,18 +13488,12 @@ TEST_CLASS_WITH_FLAGS(OriginalNamespaceCoverage,"Angelscript.UnitTest.Bindings",
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int GlobalAndNamespaceScope()"), 18, TEXT("global and namespace scope"));
 		}
 
-#if 0 // Original shadow warning capability pending: All original scope and native actor values pass,but the required shadowing warning is absent from current structured diagnostics as well as logs. Warning capability remains pending;whole old method unaccepted.
 		TEST_METHOD(ScopeShadowing)
 		{
 			FCurrentScriptClassRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
             ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
             FAngelscriptEngine& Engine=*EnginePtr;
 			FAngelscriptEngineScope Scope(Engine);
-
-			TestRunner->AddExpectedError(
-				TEXT("shadows another variable of same name in outer scope"),
-				EAutomationExpectedErrorFlags::Contains,
-				0);
 
 			asIScriptModule* Module = BuildModule(*TestRunner, Fixture, "ASCovNamespace_ScopeShadowing", ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			UCLASS()
@@ -13587,6 +13598,20 @@ TEST_CLASS_WITH_FLAGS(OriginalNamespaceCoverage,"Angelscript.UnitTest.Bindings",
 				}
 			};
 
+			int32 ShadowWarningCount = 0;
+			for (const auto& FileEntry : Engine.Diagnostics)
+			{
+				for (const FAngelscriptEngine::FDiagnostic& Diagnostic : FileEntry.Value.Diagnostics)
+				{
+					if (!Diagnostic.bIsError && !Diagnostic.bIsInfo
+						&& Diagnostic.Message.Contains(TEXT("shadows another variable of same name in outer scope")))
+					{
+						++ShadowWarningCount;
+					}
+				}
+			}
+			ASSERT_THAT(IsTrue(ShadowWarningCount > 0, TEXT("Scope shadowing cases should emit structured shadowing warnings")));
+
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int LocalShadowsGlobal()"), 50, TEXT("local shadows global"));
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int InnerShadowsOuter()"), 20, TEXT("inner shadows outer"));
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int MultipleShadowLevels()"), 3, TEXT("multiple shadow levels"));
@@ -13625,7 +13650,6 @@ TEST_CLASS_WITH_FLAGS(OriginalNamespaceCoverage,"Angelscript.UnitTest.Bindings",
 			const int32 ShadowResult = Invoker.CallAndReturn<int32>(INDEX_NONE);
 			ASSERT_THAT(AreEqual(105, ShadowResult, TEXT("parameter should shadow member and this.Value should access the member")));
 		}
-#endif
 
 		TEST_METHOD(ScopeLifecycle)
 		{
@@ -13969,6 +13993,20 @@ TEST_CLASS_WITH_FLAGS(NamespaceShadowCurrentContracts,"Angelscript.UnitTest.Bind
 					Engine.DiscardModule(UTF8_TO_TCHAR(Module->GetName()));
 				}
 			};
+
+			int32 ShadowWarningCount = 0;
+			for (const auto& FileEntry : Engine.Diagnostics)
+			{
+				for (const FAngelscriptEngine::FDiagnostic& Diagnostic : FileEntry.Value.Diagnostics)
+				{
+					if (!Diagnostic.bIsError && !Diagnostic.bIsInfo
+						&& Diagnostic.Message.Contains(TEXT("shadows another variable of same name in outer scope")))
+					{
+						++ShadowWarningCount;
+					}
+				}
+			}
+			ASSERT_THAT(IsTrue(ShadowWarningCount > 0, TEXT("Scope shadowing cases should emit structured shadowing warnings")));
 
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int LocalShadowsGlobal()"), 50, TEXT("local shadows global"));
 			ExpectGlobalReturn<int>(Engine, Module, TEXT("int InnerShadowsOuter()"), 20, TEXT("inner shadows outer"));

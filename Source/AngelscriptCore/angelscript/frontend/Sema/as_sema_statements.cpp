@@ -188,6 +188,56 @@ namespace
 			Declaration->MarkInvalid();
 			ReportBodyError(Range, FString::Printf(TEXT("duplicate-local:%s"), *Name));
 		}
+		else if (!Declaration->IsInvalid() && !Name.IsEmpty() && !Name.StartsWith(TEXT("__")))
+		{
+			bool bShadowsOuter = false;
+			for (int32 ScopeIndex = 0; !bShadowsOuter && ScopeIndex + 1 < BodyScopes.Num(); ++ScopeIndex)
+			{
+				bShadowsOuter = BodyScopes[ScopeIndex].Contains(Name);
+			}
+			if (!bShadowsOuter && CurrentBody && CurrentBody->GetWorkItem().Function)
+			{
+				for (const asCVarDecl* Parameter : CurrentBody->GetWorkItem().Function->GetParameters())
+				{
+					if (Parameter && Parameter->GetName() == Name)
+					{
+						bShadowsOuter = true;
+						break;
+					}
+				}
+			}
+			if (!bShadowsOuter && BodyLookup)
+			{
+				for (const asCDecl* Found : BodyLookup(Name))
+				{
+					if (isa<asCVarDecl>(Found))
+					{
+						bShadowsOuter = true;
+						break;
+					}
+				}
+			}
+			if (!bShadowsOuter)
+			{
+				if (asCRecordDecl* Record = GetCurrentRecord())
+				{
+					TArray<asCDecl*> Members;
+					LookupMembers(Record, Name, Members);
+					for (const asCDecl* Member : Members)
+					{
+						if (isa<asCVarDecl>(Member))
+						{
+							bShadowsOuter = true;
+							break;
+						}
+					}
+				}
+			}
+			if (bShadowsOuter)
+			{
+				ReportBodyWarning(Range, asEDiagnosticCatalogID::ShadowedVariable, Name);
+			}
+		}
 		if (!Declaration->IsInvalid() && !BodyScopes.IsEmpty()) BodyScopes.Last().Add(Name, Declaration);
 		return Context.Create<asCDeclStmt>(Declaration, Initializer, MoveTemp(Range));
 	}
@@ -361,6 +411,54 @@ namespace
 		{
 			bValid = false;
 			ReportBodyError(Switch.GetSourceRange(), TEXT("empty-switch"));
+		}
+		if (bValid && DefaultCount == 0 && Switch.GetSelector() && NominalDeclLookup)
+		{
+			if (const auto* Nominal = dyn_cast<asCNominalType>(Switch.GetSelector()->GetExpressionType()))
+			{
+				asSNominalTypeDescriptor Descriptor;
+				if (Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(
+					Nominal->GetDeclarationIdentity(), Descriptor) == asETypeIdentityStatus::Succeeded
+					&& Descriptor.Kind == asETypeDeclKind::Enum)
+				{
+					if (const auto* EnumDecl = dyn_cast<asCRecordDecl>(
+						NominalDeclLookup(Nominal->GetDeclarationIdentity())))
+					{
+						TArray<FString> MissingCases;
+						TSet<uint64> SeenMissingValues;
+						for (const asCDecl* Member : EnumDecl->GetDecls())
+						{
+							const auto* Constant = dyn_cast<asCEnumConstantDecl>(Member);
+							if (!Constant || !Constant->HasResolvedValue())
+							{
+								continue;
+							}
+							asSIntegralConstantEvaluation Eval;
+							Eval.Status = asEConstantEvaluationStatus::Succeeded;
+							Eval.Bits = static_cast<uint64>(Constant->GetValue());
+							Eval.BitWidth = 64;
+							Eval.bSigned = true;
+							uint64 Converted = 0;
+							if (!asTryConvertIntegralConstant(Eval, Switch.GetSelector()->GetExpressionQualType(), Converted))
+							{
+								continue;
+							}
+							if (!Values.Contains(Converted) && !SeenMissingValues.Contains(Converted))
+							{
+								SeenMissingValues.Add(Converted);
+								MissingCases.Add(Constant->GetName());
+							}
+						}
+						if (!MissingCases.IsEmpty())
+						{
+							ReportBodyWarning(
+								Switch.GetSourceRange(),
+								asEDiagnosticCatalogID::SwitchMissingEnumCases,
+								FString::Join(MissingCases, TEXT(", ")));
+						}
+					}
+				}
+			}
 		}
 		if (!bValid) Switch.MarkInvalid();
 		return bValid;
@@ -587,6 +685,326 @@ namespace
 		Group.Primary.bHasLocation = Range.IsOrdered() || Range.Begin.IsValid();
 		Group.Primary.Arguments.Add(asSDiagnosticArgument::FromText(Message));
 		DiagnosticFragment->ReportGroup(MoveTemp(Group));
+	}
+
+	void asCSema::ReportBodyWarning(const asCSourceRange& Range, asEDiagnosticCatalogID CatalogID, FString Argument)
+	{
+		if (!DiagnosticFragment) return;
+		asSDiagnosticGroup Group;
+		Group.Primary.DiagnosticID = static_cast<asUINT>(CatalogID);
+		Group.Primary.Severity = asEDiagnosticSeverity::Warning;
+		Group.Primary.PrimaryRange = Range;
+		Group.Primary.bHasLocation = Range.IsOrdered() || Range.Begin.IsValid();
+		if (!Argument.IsEmpty())
+		{
+			Group.Primary.Arguments.Add(asSDiagnosticArgument::FromText(MoveTemp(Argument)));
+		}
+		DiagnosticFragment->ReportGroup(MoveTemp(Group));
+	}
+
+	void asCSema::CheckUninitializedLocals(const asCStmt* Body)
+	{
+		if (!Body || !DiagnosticFragment) return;
+
+		auto IsTrackedUninitializedType = [this](asCQualType QualType) -> bool
+		{
+			if (!QualType.IsValid() || QualType.IsHandle() || QualType.IsReference()) return false;
+			const asCType* Type = QualType.GetType();
+			if (!Type) return false;
+			if (const auto* Builtin = dyn_cast<asCBuiltinType>(Type))
+			{
+				return Builtin->GetPrimitive() != asEPrimitiveType::Void;
+			}
+			if (const auto* Nominal = dyn_cast<asCNominalType>(Type))
+			{
+				asSNominalTypeDescriptor Descriptor;
+				return Context.GetTypeContext()->GetIdentityRegistry().ResolveNominalType(
+					Nominal->GetDeclarationIdentity(), Descriptor) == asETypeIdentityStatus::Succeeded
+					&& Descriptor.Kind == asETypeDeclKind::Enum;
+			}
+			return false;
+		};
+
+		auto UnwrapDeclRef = [](const asCExpr* Expr) -> const asCDeclRefExpr*
+		{
+			while (Expr)
+			{
+				if (const auto* Paren = dyn_cast<asCParenExpr>(Expr))
+				{
+					Expr = Paren->GetSubExpr();
+					continue;
+				}
+				if (const auto* Cast = dyn_cast<asCImplicitCastExpr>(Expr))
+				{
+					Expr = Cast->GetOperand();
+					continue;
+				}
+				return dyn_cast<asCDeclRefExpr>(Expr);
+			}
+			return nullptr;
+		};
+
+		auto IsOutReferenceParam = [](const asCCallExpr* Call, int32 ArgIndex) -> bool
+		{
+			const asCExpr* Callee = Call ? Call->GetCallee() : nullptr;
+			if (const auto* Ref = dyn_cast<asCDeclRefExpr>(Callee))
+			{
+				if (const auto* Fn = dyn_cast<asCFunctionDecl>(Ref->GetDecl()))
+				{
+					if (ArgIndex >= 0 && ArgIndex < Fn->GetParameters().Num())
+					{
+						const asCQualType ParamType = Fn->GetParameters()[ArgIndex]->GetResolvedQualType();
+						return ParamType.IsReference() && !ParamType.IsConst();
+					}
+				}
+				if (const asCScriptFunction* ExtFn = Ref->GetExternalFunction())
+				{
+					return ArgIndex >= 0 && static_cast<asUINT>(ArgIndex) < ExtFn->inOutFlags.GetLength()
+						&& (ExtFn->inOutFlags[ArgIndex] & asTM_OUTREF) != 0;
+				}
+			}
+			else if (const auto* Member = dyn_cast<asCMemberExpr>(Callee))
+			{
+				if (const auto* Fn = dyn_cast<asCFunctionDecl>(Member->GetMember()))
+				{
+					if (ArgIndex >= 0 && ArgIndex < Fn->GetParameters().Num())
+					{
+						const asCQualType ParamType = Fn->GetParameters()[ArgIndex]->GetResolvedQualType();
+						return ParamType.IsReference() && !ParamType.IsConst();
+					}
+				}
+				if (const asCScriptFunction* ExtFn = Member->GetExternalFunction())
+				{
+					return ArgIndex >= 0 && static_cast<asUINT>(ArgIndex) < ExtFn->inOutFlags.GetLength()
+						&& (ExtFn->inOutFlags[ArgIndex] & asTM_OUTREF) != 0;
+				}
+			}
+			return false;
+		};
+
+		TSet<const asCVarDecl*> Warned;
+		TFunction<void(const asCExpr*, TSet<const asCVarDecl*>&)> WalkExpr;
+		TFunction<void(const asCStmt*, TSet<const asCVarDecl*>&)> WalkStmt;
+
+		WalkExpr = [&](const asCExpr* Expr, TSet<const asCVarDecl*>& Uninitialized)
+		{
+			if (!Expr) return;
+			if (const auto* Ref = dyn_cast<asCDeclRefExpr>(Expr))
+			{
+				if (const auto* Var = dyn_cast<asCVarDecl>(Ref->GetDecl()))
+				{
+					if (Uninitialized.Contains(Var) && !Warned.Contains(Var))
+					{
+						Warned.Add(Var);
+						ReportBodyWarning(Ref->GetSourceRange(), asEDiagnosticCatalogID::UninitializedLocalVariable, Var->GetName());
+					}
+				}
+				return;
+			}
+			if (const auto* Bin = dyn_cast<asCBinaryOperator>(Expr))
+			{
+				if (Bin->GetOperator() == asEBinaryOperator::Assign)
+				{
+					WalkExpr(Bin->GetRight(), Uninitialized);
+					if (const asCDeclRefExpr* LhsRef = UnwrapDeclRef(Bin->GetLeft()))
+					{
+						if (const auto* Var = dyn_cast<asCVarDecl>(LhsRef->GetDecl()))
+						{
+							Uninitialized.Remove(Var);
+							return;
+						}
+					}
+					WalkExpr(Bin->GetLeft(), Uninitialized);
+					return;
+				}
+				WalkExpr(Bin->GetLeft(), Uninitialized);
+				WalkExpr(Bin->GetRight(), Uninitialized);
+				return;
+			}
+			if (const auto* Unary = dyn_cast<asCUnaryOperator>(Expr))
+			{
+				WalkExpr(Unary->GetOperand(), Uninitialized);
+				return;
+			}
+			if (const auto* Paren = dyn_cast<asCParenExpr>(Expr))
+			{
+				WalkExpr(Paren->GetSubExpr(), Uninitialized);
+				return;
+			}
+			if (const auto* Cond = dyn_cast<asCConditionalOperator>(Expr))
+			{
+				WalkExpr(Cond->GetCondition(), Uninitialized);
+				TSet<const asCVarDecl*> TrueSet = Uninitialized;
+				TSet<const asCVarDecl*> FalseSet = Uninitialized;
+				WalkExpr(Cond->GetTrueExpr(), TrueSet);
+				WalkExpr(Cond->GetFalseExpr(), FalseSet);
+				Uninitialized = MoveTemp(TrueSet);
+				Uninitialized.Append(FalseSet);
+				return;
+			}
+			if (const auto* Call = dyn_cast<asCCallExpr>(Expr))
+			{
+				WalkExpr(Call->GetCallee(), Uninitialized);
+				const TConstArrayView<asCExpr*> Args = Call->GetArguments();
+				for (int32 ArgIdx = 0; ArgIdx < Args.Num(); ++ArgIdx)
+				{
+					if (IsOutReferenceParam(Call, ArgIdx))
+					{
+						if (const asCDeclRefExpr* ArgRef = UnwrapDeclRef(Args[ArgIdx]))
+						{
+							if (const auto* Var = dyn_cast<asCVarDecl>(ArgRef->GetDecl()))
+							{
+								Uninitialized.Remove(Var);
+								continue;
+							}
+						}
+					}
+					WalkExpr(Args[ArgIdx], Uninitialized);
+				}
+				return;
+			}
+			if (const auto* Member = dyn_cast<asCMemberExpr>(Expr))
+			{
+				WalkExpr(Member->GetBase(), Uninitialized);
+				return;
+			}
+			if (const auto* Subscript = dyn_cast<asCArraySubscriptExpr>(Expr))
+			{
+				WalkExpr(Subscript->GetBase(), Uninitialized);
+				for (const asCExpr* Arg : Subscript->GetArguments()) WalkExpr(Arg, Uninitialized);
+				return;
+			}
+			if (const auto* Cast = dyn_cast<asCExplicitCastExpr>(Expr))
+			{
+				WalkExpr(Cast->GetOperand(), Uninitialized);
+				return;
+			}
+			if (const auto* ImpCast = dyn_cast<asCImplicitCastExpr>(Expr))
+			{
+				WalkExpr(ImpCast->GetOperand(), Uninitialized);
+				return;
+			}
+			if (const auto* UserConv = dyn_cast<asCUserConversionExpr>(Expr))
+			{
+				WalkExpr(UserConv->GetOperand(), Uninitialized);
+				return;
+			}
+			if (const auto* Construct = dyn_cast<asCConstructExpr>(Expr))
+			{
+				for (const asCExpr* Arg : Construct->GetArguments()) WalkExpr(Arg, Uninitialized);
+				return;
+			}
+			if (const auto* InitList = dyn_cast<asCInitListExpr>(Expr))
+			{
+				for (const asCExpr* Elem : InitList->GetElements()) WalkExpr(Elem, Uninitialized);
+				return;
+			}
+		};
+
+		WalkStmt = [&](const asCStmt* Stmt, TSet<const asCVarDecl*>& Uninitialized)
+		{
+			if (!Stmt) return;
+			if (const auto* Expr = dyn_cast<asCExpr>(Stmt))
+			{
+				WalkExpr(Expr, Uninitialized);
+				return;
+			}
+			if (const auto* Compound = dyn_cast<asCCompoundStmt>(Stmt))
+			{
+				for (const asCStmt* Child : Compound->GetStatements()) WalkStmt(Child, Uninitialized);
+				return;
+			}
+			if (const auto* DeclStmt = dyn_cast<asCDeclStmt>(Stmt))
+			{
+				WalkExpr(DeclStmt->GetInitializer(), Uninitialized);
+				const asCVarDecl* Var = DeclStmt->GetDeclaration();
+				if (Var && !DeclStmt->GetInitializer() && !Var->IsInvalid()
+					&& !Var->GetName().StartsWith(TEXT("__"))
+					&& IsTrackedUninitializedType(Var->GetResolvedQualType()))
+				{
+					Uninitialized.Add(Var);
+				}
+				return;
+			}
+			if (const auto* Group = dyn_cast<asCDeclGroupStmt>(Stmt))
+			{
+				for (const asCStmt* Child : Group->GetDeclarations()) WalkStmt(Child, Uninitialized);
+				return;
+			}
+			if (const auto* Ret = dyn_cast<asCReturnStmt>(Stmt))
+			{
+				WalkExpr(Ret->GetValue(), Uninitialized);
+				return;
+			}
+			if (const auto* If = dyn_cast<asCIfStmt>(Stmt))
+			{
+				WalkExpr(If->GetCondition(), Uninitialized);
+				TSet<const asCVarDecl*> ThenSet = Uninitialized;
+				WalkStmt(If->GetThen(), ThenSet);
+				if (If->GetElse())
+				{
+					TSet<const asCVarDecl*> ElseSet = Uninitialized;
+					WalkStmt(If->GetElse(), ElseSet);
+					Uninitialized = MoveTemp(ThenSet);
+					Uninitialized.Append(ElseSet);
+				}
+				return;
+			}
+			if (const auto* While = dyn_cast<asCWhileStmt>(Stmt))
+			{
+				WalkExpr(While->GetCondition(), Uninitialized);
+				TSet<const asCVarDecl*> BodySet = Uninitialized;
+				WalkStmt(While->GetBody(), BodySet);
+				return;
+			}
+			if (const auto* Do = dyn_cast<asCDoStmt>(Stmt))
+			{
+				WalkStmt(Do->GetBody(), Uninitialized);
+				WalkExpr(Do->GetCondition(), Uninitialized);
+				return;
+			}
+			if (const auto* For = dyn_cast<asCForStmt>(Stmt))
+			{
+				for (const asCStmt* Init : For->GetInitializers()) WalkStmt(Init, Uninitialized);
+				WalkExpr(For->GetCondition(), Uninitialized);
+				TSet<const asCVarDecl*> BodySet = Uninitialized;
+				WalkStmt(For->GetBody(), BodySet);
+				for (const asCExpr* Inc : For->GetIncrements()) WalkExpr(Inc, BodySet);
+				return;
+			}
+			if (const auto* Foreach = dyn_cast<asCForeachStmt>(Stmt))
+			{
+				WalkExpr(Foreach->GetRangeExpression(), Uninitialized);
+				TSet<const asCVarDecl*> BodySet = Uninitialized;
+				WalkStmt(Foreach->GetBody(), BodySet);
+				return;
+			}
+			if (const auto* Switch = dyn_cast<asCSwitchStmt>(Stmt))
+			{
+				WalkExpr(Switch->GetSelector(), Uninitialized);
+				bool bHasDefault = false;
+				TSet<const asCVarDecl*> Merged;
+				bool bFirstClause = true;
+				for (const asCSwitchClause* Clause : Switch->GetClauses())
+				{
+					if (isa<asCDefaultStmt>(Clause)) bHasDefault = true;
+					TSet<const asCVarDecl*> ClauseSet = Uninitialized;
+					for (const asCStmt* ClauseStmt : Clause->GetStatements()) WalkStmt(ClauseStmt, ClauseSet);
+					if (bFirstClause) { Merged = MoveTemp(ClauseSet); bFirstClause = false; }
+					else { Merged.Append(ClauseSet); }
+				}
+				if (bHasDefault) Uninitialized = MoveTemp(Merged);
+				return;
+			}
+			if (const auto* ClassDef = dyn_cast<asCClassDefaultStmt>(Stmt))
+			{
+				WalkStmt(ClassDef->GetStatement(), Uninitialized);
+				return;
+			}
+		};
+
+		TSet<const asCVarDecl*> Uninitialized;
+		WalkStmt(Body, Uninitialized);
 	}
 
 	asCRecoveryExpr* asCSema::ActOnRecoveryExpression(asCSourceRange Range, FString Message)

@@ -210,33 +210,6 @@ TArray<FSpecifier> ParseSpecifiers(const FString& Str, int32 Start, int32 End)
 	return Specs;
 }
 
-FString FAngelscriptPreprocessor::GetPushArgumentSuffix(const FString& Type)
-{
-	if (Type.Contains(TEXT("<")))
-	{
-		// Template types are always passed using the generic push argument syntax
-		return TEXT("");
-	}
-
-	FString PushType = Type;
-	PushType.RemoveFromStart(TEXT("const "));
-
-	int RefIndex;
-	if (PushType.FindLastChar('&', RefIndex))
-		PushType = PushType.Mid(0, RefIndex);
-
-	PushType.TrimStartAndEndInline();
-
-	// If we don't have a specialization for this type, call the generic push functions
-	if(!FAngelscriptEngine::Get().BoundBlueprintEventArgumentSpecializations.Contains(PushType))
-	{
-		return TEXT("");
-	}
-
-	PushType = TEXT("__") + PushType;
-	return PushType;
-}
-
 void FAngelscriptPreprocessor::DetectClasses(FFile& File)
 {
 	for (FChunk& Chunk : File.ChunkedCode)

@@ -68,7 +68,7 @@ TEST_CLASS_WITH_FLAGS(UClassComponentOverrideCoverage, "Angelscript.UnitTest.Run
 		int32 Count = 0;
 		for (UActorComponent* Component : Actor->GetComponents())
 		{
-			if (Component != nullptr && Component->IsA(ComponentClass))
+			if (Component != nullptr && !Component->IsVisualizationComponent() && Component->IsA(ComponentClass))
 			{
 				++Count;
 			}
@@ -301,6 +301,174 @@ TEST_CLASS_WITH_FLAGS(UClassComponentOverrideCoverage, "Angelscript.UnitTest.Run
 		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Character, TEXT("NativeOverrideTypesMaterialized"), true, TEXT("Native parent component accessors should see the script replacement classes"))));
 		ASSERT_THAT(IsTrue(Character->GetCapsuleComponent()->IsA(CapsuleClass), TEXT("ACharacter capsule component should materialize as the script replacement class")));
 		ASSERT_THAT(IsTrue(Character->GetMesh()->IsA(MeshClass), TEXT("ACharacter mesh component should materialize as the script replacement class")));
+	}
+
+	TEST_METHOD(UClassOverrideComponentSpecifierMatrix)
+	{
+		FRuntimeLiteralFixture Runtime(*TestRunner);
+		static const FName ModuleName(TEXT("ASCoverageUClass_OverrideComponentSpecifierMatrix"));
+
+		const FString ScriptSource = TEXT(R"AS(
+			UCLASS()
+			class UCoverageUClassOverrideRootComponent : USceneComponent
+			{
+			}
+
+			UCLASS()
+			class UCoverageUClassOverrideBaseSceneComponent : USceneComponent
+			{
+			}
+
+			UCLASS()
+			class UCoverageUClassOverrideDerivedSceneComponent : UCoverageUClassOverrideBaseSceneComponent
+			{
+			}
+
+			UCLASS()
+			class UCoverageUClassOverrideBaseLogicComponent : UActorComponent
+			{
+			}
+
+			UCLASS()
+			class UCoverageUClassOverrideDerivedLogicComponent : UCoverageUClassOverrideBaseLogicComponent
+			{
+			}
+
+			UCLASS()
+			class ACoverageUClassOverrideBaseActor : AActor
+			{
+				UPROPERTY(DefaultComponent, RootComponent)
+				UCoverageUClassOverrideRootComponent Root;
+
+				UPROPERTY(DefaultComponent, Attach=Root, AttachSocket="BaseSocket")
+				UCoverageUClassOverrideBaseSceneComponent BaseScene;
+
+				UPROPERTY(DefaultComponent)
+				UCoverageUClassOverrideBaseLogicComponent BaseLogic;
+			}
+
+			UCLASS()
+			class ACoverageUClassOverrideChildActor : ACoverageUClassOverrideBaseActor
+			{
+				UPROPERTY(OverrideComponent=BaseScene)
+				UCoverageUClassOverrideDerivedSceneComponent ReplacementScene;
+
+				UPROPERTY(OverrideComponent=BaseLogic)
+				UCoverageUClassOverrideDerivedLogicComponent ReplacementLogic;
+
+				UPROPERTY(DefaultComponent)
+				UCameraComponent Camera;
+
+				UPROPERTY()
+				bool ReplacementPropertiesAssigned = false;
+
+				UPROPERTY()
+				bool ReplacementAttachmentPreserved = false;
+
+				UPROPERTY()
+				bool ReplacementLogicAssigned = false;
+
+				UPROPERTY()
+				bool ChildDefaultAttachedToInheritedRoot = false;
+
+				UFUNCTION(BlueprintOverride)
+				void BeginPlay()
+				{
+					if (ReplacementScene == nullptr ||
+						ReplacementLogic == nullptr ||
+						Camera == nullptr ||
+						Root == nullptr)
+					{
+						return;
+					}
+
+					ReplacementPropertiesAssigned = true;
+					ReplacementAttachmentPreserved =
+						ReplacementScene.GetAttachParent() == Root &&
+						ReplacementScene.GetAttachSocketName() == n"BaseSocket";
+					ReplacementLogicAssigned =
+						ReplacementLogic.GetOwner() == this;
+					ChildDefaultAttachedToInheritedRoot =
+						Camera.GetAttachParent() == Root;
+				}
+			}
+			)AS");
+
+		ASSERT_THAT(IsTrue(CompileUClassFixture(*TestRunner, Runtime, ModuleName, TEXT("ASCoverageUClassOverrideComponentSpecifierMatrix.as"), ScriptSource)));
+		auto* CompiledEngine = FAngelscriptEngine::TryGetByScriptEngine(Runtime.CompiledOwner->GetScriptEngine());
+		ASSERT_THAT(IsNotNull(CompiledEngine));
+		if (!CompiledEngine) return;
+		FAngelscriptEngine& Engine = *CompiledEngine;
+		FAngelscriptEngineScope Scope(Engine);
+
+		UClass* BaseSceneClass = Runtime.CompiledOwner->FindScriptClass(TEXT("UCoverageUClassOverrideBaseSceneComponent"));
+		UClass* DerivedSceneClass = Runtime.CompiledOwner->FindScriptClass(TEXT("UCoverageUClassOverrideDerivedSceneComponent"));
+		UClass* BaseLogicClass = Runtime.CompiledOwner->FindScriptClass(TEXT("UCoverageUClassOverrideBaseLogicComponent"));
+		UClass* DerivedLogicClass = Runtime.CompiledOwner->FindScriptClass(TEXT("UCoverageUClassOverrideDerivedLogicComponent"));
+		UClass* ChildActorClass = Runtime.CompiledOwner->FindScriptClass(TEXT("ACoverageUClassOverrideChildActor"));
+		ASSERT_THAT(IsNotNull(BaseSceneClass, TEXT("Override base scene component class should be generated")));
+		ASSERT_THAT(IsNotNull(DerivedSceneClass, TEXT("Override derived scene component class should be generated")));
+		ASSERT_THAT(IsNotNull(BaseLogicClass, TEXT("Override base logic component class should be generated")));
+		ASSERT_THAT(IsNotNull(DerivedLogicClass, TEXT("Override derived logic component class should be generated")));
+		ASSERT_THAT(IsNotNull(ChildActorClass, TEXT("Override child actor class should be generated")));
+		if (BaseSceneClass == nullptr || DerivedSceneClass == nullptr || BaseLogicClass == nullptr || DerivedLogicClass == nullptr || ChildActorClass == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(IsTrue(DerivedSceneClass->IsChildOf(BaseSceneClass), TEXT("Scene replacement class should inherit the base scene component class")));
+		ASSERT_THAT(IsTrue(DerivedLogicClass->IsChildOf(BaseLogicClass), TEXT("Logic replacement class should inherit the base logic component class")));
+
+		FObjectPropertyBase* ReplacementSceneProperty = FindFProperty<FObjectPropertyBase>(ChildActorClass, TEXT("ReplacementScene"));
+		FObjectPropertyBase* ReplacementLogicProperty = FindFProperty<FObjectPropertyBase>(ChildActorClass, TEXT("ReplacementLogic"));
+		FObjectPropertyBase* CameraProperty = FindFProperty<FObjectPropertyBase>(ChildActorClass, TEXT("Camera"));
+		ASSERT_THAT(IsNotNull(ReplacementSceneProperty, TEXT("ReplacementScene override component property should be reflected")));
+		ASSERT_THAT(IsNotNull(ReplacementLogicProperty, TEXT("ReplacementLogic override component property should be reflected")));
+		ASSERT_THAT(IsNotNull(CameraProperty, TEXT("Camera child default component property should be reflected")));
+		if (ReplacementSceneProperty == nullptr || ReplacementLogicProperty == nullptr || CameraProperty == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(DerivedSceneClass, ReplacementSceneProperty->PropertyClass, TEXT("ReplacementScene should preserve the derived script scene component type")));
+		ASSERT_THAT(AreEqual(DerivedLogicClass, ReplacementLogicProperty->PropertyClass, TEXT("ReplacementLogic should preserve the derived script logic component type")));
+		ASSERT_THAT(AreEqual(FString(TEXT("BaseScene")), ReplacementSceneProperty->GetMetaData(TEXT("OverrideComponent")), TEXT("ReplacementScene should target the base scene component by name")));
+		ASSERT_THAT(AreEqual(FString(TEXT("BaseLogic")), ReplacementLogicProperty->GetMetaData(TEXT("OverrideComponent")), TEXT("ReplacementLogic should target the base logic component by name")));
+		ASSERT_THAT(IsFalse(CameraProperty->HasMetaData(TEXT("Attach")), TEXT("New child default components should not need explicit inherited attach metadata")));
+
+		FActorTestSpawner Spawner;
+		Spawner.InitializeGameSubsystems();
+		AActor* Actor = SpawnScriptActor(*TestRunner, Spawner, ChildActorClass);
+		ASSERT_THAT(IsNotNull(Actor, TEXT("Override component actor should spawn")));
+		if (Actor == nullptr)
+		{
+			return;
+		}
+
+		BeginPlayActor(Engine, *Actor);
+		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Actor, TEXT("ReplacementPropertiesAssigned"), true, TEXT("OverrideComponent properties should point at created replacement instances"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Actor, TEXT("ReplacementAttachmentPreserved"), true, TEXT("OverrideComponent should preserve the base component attachment metadata"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Actor, TEXT("ReplacementLogicAssigned"), true, TEXT("Non-scene OverrideComponent should be owned by the actor"))));
+		ASSERT_THAT(IsTrue(VerifyByPath<FBoolProperty, bool>(*TestRunner, Actor, TEXT("ChildDefaultAttachedToInheritedRoot"), true, TEXT("DefaultComponent should attach to an inherited default component while overrides are present"))));
+
+		UObject* ReplacementSceneObject = nullptr;
+		UObject* ReplacementLogicObject = nullptr;
+		ASSERT_THAT(IsTrue(GetObjectByPath(*TestRunner, Actor, TEXT("ReplacementScene"), ReplacementSceneObject), TEXT("ReplacementScene property should be readable")));
+		ASSERT_THAT(IsTrue(GetObjectByPath(*TestRunner, Actor, TEXT("ReplacementLogic"), ReplacementLogicObject), TEXT("ReplacementLogic property should be readable")));
+		UActorComponent* BaseSceneComponent = FindActorComponentByName(Actor, TEXT("BaseScene"));
+		UActorComponent* BaseLogicComponent = FindActorComponentByName(Actor, TEXT("BaseLogic"));
+		ASSERT_THAT(IsNotNull(BaseSceneComponent, TEXT("Overridden scene component should keep the base component object name")));
+		ASSERT_THAT(IsNotNull(BaseLogicComponent, TEXT("Overridden logic component should keep the base component object name")));
+		if (ReplacementSceneObject == nullptr || ReplacementLogicObject == nullptr || BaseSceneComponent == nullptr || BaseLogicComponent == nullptr)
+		{
+			return;
+		}
+
+		ASSERT_THAT(AreEqual(static_cast<UObject*>(BaseSceneComponent), ReplacementSceneObject, TEXT("ReplacementScene property should point at the overridden BaseScene object")));
+		ASSERT_THAT(AreEqual(static_cast<UObject*>(BaseLogicComponent), ReplacementLogicObject, TEXT("ReplacementLogic property should point at the overridden BaseLogic object")));
+		ASSERT_THAT(IsTrue(BaseSceneComponent->IsA(DerivedSceneClass), TEXT("BaseScene object should materialize as the derived replacement scene component")));
+		ASSERT_THAT(IsTrue(BaseLogicComponent->IsA(DerivedLogicClass), TEXT("BaseLogic object should materialize as the derived replacement logic component")));
+		ASSERT_THAT(AreEqual(4, CountActorComponentsByClass(Actor, UActorComponent::StaticClass()), TEXT("Override actor should own root, two replacements, and the extra camera component")));
 	}
 };
 

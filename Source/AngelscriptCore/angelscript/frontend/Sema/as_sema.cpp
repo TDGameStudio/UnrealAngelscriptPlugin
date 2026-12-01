@@ -312,10 +312,37 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 		}
 		DiagnosticFragment = MakeUnique<asCDiagnosticFragment>(
 			Diagnostics.CreateFragment(FragmentKey));
+		if (CurrentBody && CurrentBody->GetWorkItem().Function)
+		{
+			if (asCRecordDecl* Record = GetCurrentRecord())
+			{
+				for (const asCVarDecl* Parameter : CurrentBody->GetWorkItem().Function->GetParameters())
+				{
+					if (!Parameter || Parameter->GetName().IsEmpty() || Parameter->GetName().StartsWith(TEXT("__")))
+					{
+						continue;
+					}
+					TArray<asCDecl*> Members;
+					LookupMembers(Record, Parameter->GetName(), Members);
+					for (const asCDecl* Member : Members)
+					{
+						if (isa<asCVarDecl>(Member))
+						{
+							ReportBodyWarning(Parameter->GetSourceRange(), asEDiagnosticCatalogID::ShadowedVariable, Parameter->GetName());
+							break;
+						}
+					}
+				}
+			}
+		}
 	}
 
 	void asCSema::EndBody()
 	{
+		if (CurrentBody && CurrentBody->GetBody() && !CurrentBody->HasErrors())
+		{
+			CheckUninitializedLocals(CurrentBody->GetBody());
+		}
 		if (DiagnosticFragment) Diagnostics.Submit(MoveTemp(*DiagnosticFragment));
 		DiagnosticFragment.Reset();
 		BodyLookup = {};

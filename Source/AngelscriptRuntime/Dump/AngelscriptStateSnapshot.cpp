@@ -555,11 +555,6 @@ FAngelscriptStateSnapshot FAngelscriptStateSnapshotBuilder::Capture(FAngelscript
 		Snapshot.AddRow(TEXT("EngineCollection"), Identity, TEXT("Name"), Pair.Key.ToString(), TEXT("Name"), EngineSource);
 		AddPointerRow(Snapshot, TEXT("EngineCollection"), Identity, TEXT("TypeInfo"), Pair.Value, EngineSource);
 	}
-	AddCountRow(Snapshot, TEXT("EngineCollection"), TEXT("BoundBlueprintEventArgumentSpecializations"), TEXT("Count"), Engine.BoundBlueprintEventArgumentSpecializations.Num(), EngineSource);
-	for (const FString& Specialization : Engine.BoundBlueprintEventArgumentSpecializations)
-	{
-		Snapshot.AddRow(TEXT("EngineCollection"), FString::Printf(TEXT("BoundBlueprintEventArgumentSpecializations/%s"), *Specialization), TEXT("Specialization"), Specialization, TEXT("String"), EngineSource);
-	}
 
 	asCScriptEngine* ScriptEngine = static_cast<asCScriptEngine*>(Engine.GetScriptEngine());
 	if (ScriptEngine != nullptr)

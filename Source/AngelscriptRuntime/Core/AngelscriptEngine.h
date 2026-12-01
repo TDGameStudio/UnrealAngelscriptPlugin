@@ -1156,10 +1156,6 @@ public:
 
 	static bool IsCollectingStaticJITCompatibilityBinds();
 
-	// Argument type specializations that were bound by Bind_BlueprintEvent.cpp,
-	// the preprocessor uses this list to look up what push argument function to call
-	TSet<FString> BoundBlueprintEventArgumentSpecializations;
-
 	void StartHotReloadThread();
 	bool bHotReloadThreadStarted = false;
 

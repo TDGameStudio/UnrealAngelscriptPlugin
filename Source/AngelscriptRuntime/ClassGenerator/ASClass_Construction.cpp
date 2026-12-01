@@ -479,6 +479,12 @@ static FORCEINLINE_DEBUGGABLE void ApplyOverrideComponents(const FObjectInitiali
 #endif
 
 		Initializer.SetDefaultSubobjectClass(Override.OverrideComponentName, ComponentClass);
+		if (const FProperty* OverrideProperty = ScriptClass->FindPropertyByName(Override.VariableName))
+		{
+			PRAGMA_DISABLE_DEPRECATION_WARNINGS
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyToSubobjectExclusionList(OverrideProperty);
+			PRAGMA_ENABLE_DEPRECATION_WARNINGS
+		}
 	}
 
 	// Parent classes afterward
@@ -510,6 +516,40 @@ static FORCEINLINE_DEBUGGABLE void FillOverrideComponentVariablesForClass(AActor
 		if (OverrideComponent != nullptr)
 			*VariablePtr = OverrideComponent;
 	}
+}
+
+static FORCEINLINE_DEBUGGABLE void FillDefaultComponentVariablesForClass(AActor* Actor, UASClass* ScriptClass)
+{
+	for (int32 i = 0, Count = ScriptClass->DefaultComponents.Num(); i < Count; ++i)
+	{
+		const auto& DefaultComponent = ScriptClass->DefaultComponents[i];
+		UActorComponent** VariablePtr = (UActorComponent**)((SIZE_T)Actor + DefaultComponent.VariableOffset);
+		UActorComponent* FoundComponent = Cast<UActorComponent>(Actor->GetDefaultSubobjectByName(DefaultComponent.ComponentName));
+		if (FoundComponent == nullptr)
+		{
+			for (UActorComponent* CheckComponent : Actor->GetComponents())
+			{
+				if (CheckComponent != nullptr && CheckComponent->GetFName() == DefaultComponent.ComponentName)
+				{
+					FoundComponent = CheckComponent;
+					break;
+				}
+			}
+		}
+		if (FoundComponent != nullptr)
+		{
+			*VariablePtr = FoundComponent;
+		}
+	}
+}
+
+static FORCEINLINE_DEBUGGABLE void FillDefaultComponentVariables(AActor* Actor, UASClass* ScriptClass)
+{
+	if (UASClass* ParentClass = Cast<UASClass>(ScriptClass->GetSuperClass()))
+	{
+		FillDefaultComponentVariables(Actor, ParentClass);
+	}
+	FillDefaultComponentVariablesForClass(Actor, ScriptClass);
 }
 
 static FORCEINLINE_DEBUGGABLE void FillOverrideComponentVariables(AActor* Actor, UASClass* ScriptClass)
@@ -563,6 +603,13 @@ static FORCEINLINE_DEBUGGABLE void CreateDefaultComponents(const FObjectInitiali
 				true,
 				false
 			);
+		}
+
+		if (const FProperty* DefaultCompProperty = ScriptClass->FindPropertyByName(DefaultComponent.ComponentName))
+		{
+			PRAGMA_DISABLE_DEPRECATION_WARNINGS
+			const_cast<FObjectInitializer&>(Initializer).AddPropertyToSubobjectExclusionList(DefaultCompProperty);
+			PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		}
 
 		// Handle the case where we tried to create an abstract component on a non-abstract actor class,
@@ -768,6 +815,7 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 					// UE's inherited-property initialization can copy a null native
 					// root over the root selected by script default-subobject creation.
 					if (ConstructedRoot) Actor->SetRootComponent(ConstructedRoot);
+					FillDefaultComponentVariables(Actor, Class);
 					FillOverrideComponentVariables(Actor, Class);
 					Construct();
 				});
@@ -779,6 +827,7 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 			const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback([Actor, Class, Archetype]()
 			{
 				RestoreBlueprintNativeConstructionProperties(Actor, Class, Archetype);
+				FillDefaultComponentVariables(Actor, Class);
 				FillOverrideComponentVariables(Actor, Class);
 			});
 		}

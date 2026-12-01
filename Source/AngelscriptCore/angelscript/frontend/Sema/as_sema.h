@@ -197,6 +197,8 @@ using asFBodyNameLookup = TFunction<TConstArrayView<asCDecl*>(const FString&)>;
 		asCExpr* ConvertInitList(asCInitListExpr& List, asCQualType Target);
 		void ReportBodyError(const asCSourceRange& Range, FString Message, TConstArrayView<asSDiagnosticRecord> Notes = {});
 		void ReportBodyWarning(const asCSourceRange& Range, FString Message);
+		void ReportBodyWarning(const asCSourceRange& Range, asEDiagnosticCatalogID CatalogID, FString Argument);
+		void CheckUninitializedLocals(const asCStmt* Body);
 		void AttachTypoSuggestions(asSDiagnosticGroup& Group, const asCSourceRange& Range, const FString& Written);
 		asCExpr* ConvertTo(asCExpr* Value, asCType* Type);
 		asCExpr* ConvertTo(asCExpr* Value, asCQualType Type);
