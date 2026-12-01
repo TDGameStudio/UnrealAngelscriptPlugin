@@ -198,6 +198,13 @@ public:
 	bool bUseClangStyleDiagnostics = true;
 
 	/**
+	 * Run pluggable Clang-Tidy style AST static checks (AS4201/4204/4205, AS8001-AS8006)
+	 * during non-shipping AngelScript compilation. Disabled by default for zero overhead.
+	 */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Warnings and Errors")
+	bool bEnableStaticCodeChecks = false;
+
+	/**
 	 * Script package names (/Script/ModuleName) that should be considered editor-only for the purposes of checking for incorrect usage.
 	 */
 	UPROPERTY(Config)

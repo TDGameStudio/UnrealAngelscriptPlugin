@@ -21,6 +21,7 @@
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "frontend/Basic/as_diagnostic_renderer.h"
 #include "frontend/Basic/as_diagnostics.h"
+#include "frontend/Sema/as_ast_checks.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
 #include "ClassGenerator/AngelscriptReloadObjectState.h"
 #include "ClassGenerator/ASClass.h"
@@ -241,6 +242,14 @@ namespace AngelscriptEngineBuilderJoin_Private
 			Diagnostic.bIsError = Record.Severity == asEDiagnosticSeverity::Error;
 			Diagnostic.bIsInfo = !Diagnostic.bIsError && Record.Severity != asEDiagnosticSeverity::Warning;
 			if (Diagnostic.bIsError) Diagnostic.Message += TEXT("\n") + BuilderFailure(Builder);
+			else if (!Diagnostic.bIsInfo && UAngelscriptSettings::Get().bUseClangStyleDiagnostics)
+			{
+				Diagnostic.Message = FString::Printf(TEXT("[AS%u] %s"), Record.DiagnosticID, *Diagnostic.Message);
+				if (const TCHAR* Advice = asFindDiagnosticAdvice(Record.DiagnosticID))
+				{
+					Diagnostic.Message += FString::Printf(TEXT(" (help: %s)"), Advice);
+				}
+			}
 			Diagnostic.Row = 0; Diagnostic.Column = 0;
 			FString Filename = Host.ModuleName;
 			TConstArrayView<uint8> Bytes;
@@ -663,6 +672,21 @@ namespace AngelscriptEngineBuilderJoin_Private
 			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
 			return false;
 		}
+#if !UE_BUILD_SHIPPING
+		if (DiagSettings.bEnableStaticCodeChecks && Builder.GetCompilationSession() != nullptr)
+		{
+			asCASTCheckRunner CheckRunner;
+			CheckRunner.AddDefaultAICodeChecks();
+			CheckRunner.Run(*Builder.GetCompilationSession(), Builder.GetCompilationSession()->GetDiagnosticsEngine());
+			if (DiagSettings.bTreatAngelscriptWarningsAsErrors
+				&& Builder.CaptureDiagnosticResult()->HasWarningPolicyFailure())
+			{
+				OutError = BuilderFailure(Builder);
+				ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
+				return false;
+			}
+		}
+#endif
 		ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
 		const asCCompileOutput* Output = Builder.GetCompileOutput();
 		if (!Output)
