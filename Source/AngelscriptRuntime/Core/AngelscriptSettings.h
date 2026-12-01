@@ -185,6 +185,18 @@ public:
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Warnings and Errors")
 	bool bWarnOnIncrementDecrementInComplexExpression = true;
 
+	/** Promote compiler warnings to errors during AngelScript compilation. */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Warnings and Errors")
+	bool bTreatAngelscriptWarningsAsErrors = false;
+
+	/** Maximum number of errors reported per compilation (0 = unlimited). */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Warnings and Errors", Meta = (ClampMin = "0"))
+	int32 DiagnosticErrorReportLimit = 0;
+
+	/** Render AngelScript diagnostics with Clang-style line gutters, source snippets, carets (^~~~), and FixIt hints. */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Warnings and Errors")
+	bool bUseClangStyleDiagnostics = true;
+
 	/**
 	 * Script package names (/Script/ModuleName) that should be considered editor-only for the purposes of checking for incorrect usage.
 	 */

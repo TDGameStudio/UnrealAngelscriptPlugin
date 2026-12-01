@@ -823,7 +823,14 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 			Emitted = asCByteCodeEmitter::Emit(*this);
 			Emission = &Emitted;
 			Success = Emitted.EmissionStatus == asEByteCodeEmissionStatus::Succeeded;
-			if (!Success) Error = Emitted.Failure.StableFragmentKey.IsEmpty() ? TEXT("bytecode-emit-failed") : Emitted.Failure.StableFragmentKey;
+			if (!Success)
+			{
+				Error = Emitted.Failure.StableFragmentKey.IsEmpty() ? TEXT("bytecode-emit-failed") : Emitted.Failure.StableFragmentKey;
+				asCDiagnosticFragment Fragment = State.Diagnostics.CreateFragment(TEXT("bytecode"));
+				Fragment.DiagUnlocated(static_cast<asUINT>(asEDiagnosticCatalogID::BytecodeEmissionFailed))
+					<< FStringView(Error);
+				State.Diagnostics.Submit(MoveTemp(Fragment));
+			}
 		}
 		break;
 	default: return false;

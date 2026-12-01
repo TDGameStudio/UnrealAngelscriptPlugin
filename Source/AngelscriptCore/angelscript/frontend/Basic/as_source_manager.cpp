@@ -74,6 +74,8 @@ public:
 
 	TArray<TUniquePtr<asSFile>> Files;
 	TArray<asSSourceOriginRecord> Origins;
+	mutable std::mutex PresumedMutex;
+	TArray<asSPresumedLocationMapping> PresumedMappings;
 	uint64 SnapshotID = 0;
 	bool bReady = false;
 
@@ -334,6 +336,70 @@ bool asCSourceManager::TryGetLineColumn(
 	const int32 LineIndex = FMath::Max(0, Low - 1);
 	OutLineColumn.Line = static_cast<asUINT>(LineIndex + 1);
 	OutLineColumn.Column = Location.ByteOffset - File.LineStarts[LineIndex] + 1;
+	return true;
+}
+
+void asCSourceManager::AddPresumedLocationMapping(asSPresumedLocationMapping Mapping)
+{
+	if (!Index.IsValid() || !IsValidFileID(Mapping.FileID) || Mapping.PresumedFilePath.IsEmpty())
+	{
+		return;
+	}
+	std::lock_guard<std::mutex> Lock(Index->PresumedMutex);
+	Index->PresumedMappings.Add(MoveTemp(Mapping));
+}
+
+bool asCSourceManager::TryGetPresumedLocation(
+	const asCSourceLocation& Location,
+	asSPresumedLocation& OutLocation) const
+{
+	OutLocation = asSPresumedLocation();
+	if (!IsValidLocation(Location))
+	{
+		return false;
+	}
+
+	{
+		std::lock_guard<std::mutex> Lock(Index->PresumedMutex);
+		for (int32 MappingIdx = Index->PresumedMappings.Num() - 1; MappingIdx >= 0; --MappingIdx)
+		{
+			const asSPresumedLocationMapping& Mapping = Index->PresumedMappings[MappingIdx];
+			if (Mapping.FileID == Location.FileID
+				&& Location.ByteOffset >= Mapping.ByteBegin
+				&& Location.ByteOffset <= Mapping.ByteEnd)
+			{
+				asSSourceLineColumn BeginLC;
+				asSSourceLineColumn CurLC;
+				OutLocation.FilePath = Mapping.PresumedFilePath;
+				if (TryGetLineColumn(MakeLocation(Mapping.FileID, Mapping.ByteBegin), BeginLC)
+					&& TryGetLineColumn(Location, CurLC)
+					&& CurLC.Line >= BeginLC.Line)
+				{
+					const asUINT LineDelta = CurLC.Line - BeginLC.Line;
+					OutLocation.Line = Mapping.PresumedLine + LineDelta;
+					OutLocation.Column = (LineDelta == 0 && CurLC.Column >= BeginLC.Column)
+						? (Mapping.PresumedColumn + (CurLC.Column - BeginLC.Column))
+						: CurLC.Column;
+				}
+				else
+				{
+					OutLocation.Line = Mapping.PresumedLine;
+					OutLocation.Column = Mapping.PresumedColumn;
+				}
+				return true;
+			}
+		}
+	}
+
+	FStringView LogicalKey;
+	asSSourceLineColumn LineCol;
+	if (!TryGetLogicalSourceKey(Location.FileID, LogicalKey) || !TryGetLineColumn(Location, LineCol))
+	{
+		return false;
+	}
+	OutLocation.FilePath = FString(LogicalKey);
+	OutLocation.Line = LineCol.Line;
+	OutLocation.Column = LineCol.Column;
 	return true;
 }
 

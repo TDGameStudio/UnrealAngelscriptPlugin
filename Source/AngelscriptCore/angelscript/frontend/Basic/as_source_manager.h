@@ -21,6 +21,23 @@ struct asSSourceLineColumn
 	asUINT Column = 0;
 };
 
+struct ANGELSCRIPTCORE_API asSPresumedLocation
+{
+	FString FilePath;
+	asUINT Line = 0;
+	asUINT Column = 0;
+};
+
+struct ANGELSCRIPTCORE_API asSPresumedLocationMapping
+{
+	asCSourceFileID FileID;
+	asUINT ByteBegin = 0;
+	asUINT ByteEnd = 0;
+	FString PresumedFilePath;
+	asUINT PresumedLine = 1;
+	asUINT PresumedColumn = 1;
+};
+
 ANGELSCRIPTCORE_API bool asTryConvertSourceByteLength(uint64 ByteCount, asUINT& OutLength);
 
 class asSSourceIndex;
@@ -53,6 +70,8 @@ public:
 	bool TryGetBytes(const asCSourceRange& Range, TConstArrayView<uint8>& OutBytes) const;
 	bool HasMaterializedLineMap(asCSourceFileID FileID) const;
 	bool TryGetLineColumn(const asCSourceLocation& Location, asSSourceLineColumn& OutLineColumn) const;
+	void AddPresumedLocationMapping(asSPresumedLocationMapping Mapping);
+	bool TryGetPresumedLocation(const asCSourceLocation& Location, asSPresumedLocation& OutLocation) const;
 	asCSourceOriginID AddOrigin(const asSSourceOriginRecord& Record);
 	bool FindOrigins(const asCSourceRange& Range, TArray<asSSourceOriginRecord>& OutRecords) const;
 	bool TryResolveOriginChain(

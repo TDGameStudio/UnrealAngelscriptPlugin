@@ -40,6 +40,11 @@ enum class asEDiagnosticSeverity : uint8
 		Sema,
 		Builder,
 		Driver,
+		Bytecode,
+		Verifier,
+		Linker,
+		ClassGen,
+		StaticCheck,
 	};
 
 	enum class asEDiagnosticCategory : uint8
@@ -49,6 +54,8 @@ enum class asEDiagnosticSeverity : uint8
 		Semantic,
 		Driver,
 		Internal,
+		Backend,
+		StaticAnalysis,
 	};
 
 	enum class asEDiagnosticWarningGroup : uint8
@@ -56,6 +63,18 @@ enum class asEDiagnosticSeverity : uint8
 		None,
 		Unused,
 		Deprecated,
+		Correctness,
+		Performance,
+		Unreal,
+		Style,
+	};
+
+	enum class asEDiagnosticPolicy : uint8
+	{
+		Default,
+		Ignored,
+		Warning,
+		Error,
 	};
 
 	enum class asEDiagnosticCatalogID : asUINT
@@ -77,6 +96,9 @@ enum class asEDiagnosticSeverity : uint8
 	};
 
 	ANGELSCRIPTCORE_API const asSDiagnosticCatalogDescriptor* asFindDiagnosticCatalog(asUINT ID);
+	ANGELSCRIPTCORE_API TConstArrayView<asSDiagnosticCatalogDescriptor> asGetDiagnosticCatalog();
+	ANGELSCRIPTCORE_API const TCHAR* asFindDiagnosticAdvice(asUINT ID);
+	ANGELSCRIPTCORE_API const TCHAR* asDiagnosticWarningGroupName(asEDiagnosticWarningGroup Group);
 	ANGELSCRIPTCORE_API asUINT asDiagnosticIdFromSyntaxReason(FStringView Reason);
 	ANGELSCRIPTCORE_API asUINT asDiagnosticIdFromSemanticReason(FStringView Reason);
 
@@ -153,6 +175,8 @@ enum class asEDiagnosticSeverity : uint8
 		bool bSuppressDisplay = false;
 		TMap<asUINT, bool> PerDiagnosticEnabled;
 		TMap<asEDiagnosticWarningGroup, bool> PerWarningGroupEnabled;
+		TMap<asUINT, asEDiagnosticPolicy> PerDiagnosticPolicy;
+		TMap<asEDiagnosticWarningGroup, asEDiagnosticPolicy> PerWarningGroupPolicy;
 	};
 
 	class ANGELSCRIPTCORE_API asCDiagnosticResult
@@ -181,7 +205,8 @@ enum class asEDiagnosticSeverity : uint8
 	{
 	public:
 		virtual ~asIDiagnosticConsumer() = default;
-		virtual void HandleDiagnostics(TConstArrayView<asSDiagnosticRecord> OrderedRecords) = 0;
+		virtual void HandleDiagnostics(TConstArrayView<asSDiagnosticRecord> OrderedRecords) {}
+		virtual void HandleDiagnosticResult(const asCDiagnosticResult& Result);
 	};
 
 	class ANGELSCRIPTCORE_API asCCollectingDiagnosticConsumer final : public asIDiagnosticConsumer
@@ -193,6 +218,16 @@ enum class asEDiagnosticSeverity : uint8
 
 	private:
 		TArray<asSDiagnosticRecord> Records;
+	};
+
+	class ANGELSCRIPTCORE_API asCChainedDiagnosticConsumer final : public asIDiagnosticConsumer
+	{
+	public:
+		void AddConsumer(asIDiagnosticConsumer* Consumer);
+		void HandleDiagnosticResult(const asCDiagnosticResult& Result) override;
+
+	private:
+		TArray<asIDiagnosticConsumer*> Consumers;
 	};
 
 	class asCDiagnosticsEngine;

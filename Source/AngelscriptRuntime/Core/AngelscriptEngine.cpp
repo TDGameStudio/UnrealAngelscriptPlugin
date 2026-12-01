@@ -181,25 +181,41 @@ namespace AngelscriptEngineBuilderJoin_Private
 					TEXT("Stage %d: %s"),
 					int32(Stage),
 					*Result->Error);
-				// Preserve semantic arguments in the frontend result and render only
-				// visible groups at this user-facing boundary. Keep the raw trace below.
+				// Preserve compact file:line:col: message lines for existing diagnostic consumers
+				// and append Clang-style source snippets, carets (^~~~), notes, and FixIt hints.
 				const auto DiagnosticResult = Builder.CaptureDiagnosticResult();
-				const auto AppendDisplay = [&Failure, &DiagnosticResult](const asSDiagnosticRecord& Record)
+				const auto AppendCompact = [&Failure, &DiagnosticResult](const asSDiagnosticRecord& Record)
 				{
 					if (const auto* Descriptor = asFindDiagnosticCatalog(Record.DiagnosticID))
 					{
 						const FString Message = asCDiagnosticRenderer::Render(Descriptor->Format, Record);
-						asSSourceLineColumn Location;
-						if (Record.bHasLocation && DiagnosticResult->GetSources().TryGetLineColumn(Record.PrimaryRange.Begin, Location))
-							Failure += FString::Printf(TEXT("\n%s:%u:%u: %s"), *Record.StableSourceKey, Location.Line, Location.Column, *Message);
+						asSPresumedLocation Location;
+						if (Record.bHasLocation && DiagnosticResult->GetSources().TryGetPresumedLocation(Record.PrimaryRange.Begin, Location))
+						{
+							Failure += FString::Printf(TEXT("\n%s:%u:%u: %s"), *Location.FilePath, Location.Line, Location.Column, *Message);
+						}
 						else
+						{
 							Failure += TEXT("\n") + Message;
+						}
 					}
 				};
 				for (const auto& Group : DiagnosticResult->GetVisibleGroups())
 				{
-					AppendDisplay(Group.Primary);
-					for (const auto& Note : Group.Notes) AppendDisplay(Note);
+					AppendCompact(Group.Primary);
+					for (const auto& Note : Group.Notes)
+					{
+						AppendCompact(Note);
+					}
+				}
+				if (UAngelscriptSettings::Get().bUseClangStyleDiagnostics)
+				{
+					const asCDiagnosticRenderer Renderer;
+					const FString ClangRendered = Renderer.FormatAllClang(*DiagnosticResult);
+					if (!ClangRendered.IsEmpty())
+					{
+						Failure += TEXT("\n") + ClangRendered;
+					}
 				}
 				if (!Result->Json.IsEmpty())
 				{
@@ -576,6 +592,9 @@ namespace AngelscriptEngineBuilderJoin_Private
 		asSBuilderOptions Options;
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
 		Options.TypeContext = TypeContext;
+		const UAngelscriptSettings& DiagSettings = UAngelscriptSettings::Get();
+		Options.Diagnostics.bWarningsAsErrors = DiagSettings.bTreatAngelscriptWarningsAsErrors;
+		Options.Diagnostics.ErrorReportLimit = FMath::Max(0, DiagSettings.DiagnosticErrorReportLimit);
         Options.TagSourceValueStorage=true;
         Options.ReadOnlyValueParameters=true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};

@@ -560,27 +560,44 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 			}
 		}
 		TArray<FString> Matches;
+		const int32 MaxDistance = Written.Len() >= 5 ? 2 : 1;
+		int32 BestDistance = MaxDistance + 1;
 		for (const TPair<FString, asCVarDecl*>& Candidate : Visible)
 		{
 			if (Candidate.Key.Equals(Written, ESearchCase::CaseSensitive)) continue;
-			const int32 LengthDelta = FMath::Abs(Candidate.Key.Len() - Written.Len());
-			if (LengthDelta > 1) continue;
-			TArray<int32> Previous;
-			TArray<int32> Current;
-			Previous.SetNum(Written.Len() + 1);
-			Current.SetNum(Written.Len() + 1);
-			for (int32 Column = 0; Column <= Written.Len(); ++Column) Previous[Column] = Column;
-			for (int32 Row = 1; Row <= Candidate.Key.Len(); ++Row)
+			int32 Distance = MaxDistance + 1;
+			if (Candidate.Key.Equals(Written, ESearchCase::IgnoreCase))
 			{
-				Current[0] = Row;
-				for (int32 Column = 1; Column <= Written.Len(); ++Column)
-				{
-					const int32 Cost = Candidate.Key[Row - 1] == Written[Column - 1] ? 0 : 1;
-					Current[Column] = FMath::Min3(Current[Column - 1] + 1, Previous[Column] + 1, Previous[Column - 1] + Cost);
-				}
-				Swap(Previous, Current);
+				Distance = 1;
 			}
-			if (Previous[Written.Len()] == 1) Matches.Add(Candidate.Key);
+			else
+			{
+				const int32 LengthDelta = FMath::Abs(Candidate.Key.Len() - Written.Len());
+				if (LengthDelta > MaxDistance) continue;
+				TArray<int32> Previous;
+				TArray<int32> Current;
+				Previous.SetNum(Written.Len() + 1);
+				Current.SetNum(Written.Len() + 1);
+				for (int32 Column = 0; Column <= Written.Len(); ++Column) Previous[Column] = Column;
+				for (int32 Row = 1; Row <= Candidate.Key.Len(); ++Row)
+				{
+					Current[0] = Row;
+					for (int32 Column = 1; Column <= Written.Len(); ++Column)
+					{
+						const int32 Cost = FChar::ToLower(Candidate.Key[Row - 1]) == FChar::ToLower(Written[Column - 1]) ? 0 : 1;
+						Current[Column] = FMath::Min3(Current[Column - 1] + 1, Previous[Column] + 1, Previous[Column - 1] + Cost);
+					}
+					Swap(Previous, Current);
+				}
+				Distance = Previous[Written.Len()];
+			}
+			if (Distance > MaxDistance || Distance > BestDistance) continue;
+			if (Distance < BestDistance)
+			{
+				BestDistance = Distance;
+				Matches.Reset();
+			}
+			Matches.Add(Candidate.Key);
 		}
 		Matches.Sort();
 		for (const FString& Match : Matches)
@@ -1043,6 +1060,10 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 	asCExpr* asCSema::ActOnBinary(asEBinaryOperator Operator, asCExpr* Left, asCExpr* Right, asCSourceRange OperatorRange, asCSourceRange Range)
 	{
 		if (!Left || !Right) return ActOnRecoveryExpression(Range, TEXT("missing-binary-operand"));
+		if (Left->IsInvalid() || isa<asCRecoveryExpr>(Left) || Right->IsInvalid() || isa<asCRecoveryExpr>(Right))
+		{
+			return Context.Create<asCRecoveryExpr>(Context.Create<asCErrorType>(), MoveTemp(Range));
+		}
 		asCType* LeftType = Left->GetExpressionType();
 		asCType* RightType = Right->GetExpressionType();
 		const bool bAssignment = IsAssignment(Operator);
@@ -1218,6 +1239,7 @@ asCSema::asCSema(asCASTContext& InContext, asCDiagnosticsEngine& InDiagnostics, 
 	bool asCSema::CheckCondition(asCExpr*& Condition)
 	{
 		if (Condition && IsBoolBodyType(Condition->GetExpressionType())) return true;
+		if (Condition && (Condition->IsInvalid() || isa<asCRecoveryExpr>(Condition))) return false;
 		asCQualType BoolType;
 		asCQualType::TryCreate(Context.GetBuiltinType(asEPrimitiveType::Bool), asETypeQualifiers::None, BoolType);
 		if (asCExpr* Converted = ConvertUserDefined(Condition, BoolType, false)) { Condition = Converted; return true; }

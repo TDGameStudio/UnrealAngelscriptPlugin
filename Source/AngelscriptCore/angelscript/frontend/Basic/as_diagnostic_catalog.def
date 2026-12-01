@@ -70,6 +70,21 @@ AS_DIAGNOSTIC(ReservedOrdering4301, 4301, Sema, Semantic, Error, None, "{0}")
 /* Builder / driver */
 AS_DIAGNOSTIC(BuilderStage, 5001, Builder, Internal, Error, None, "{0}")
 AS_DIAGNOSTIC(InputAdmission, 5002, Driver, Driver, Error, None, "{0}")
+/* Backend: Bytecode / Verifier / Linker 5101-5103 */
+AS_DIAGNOSTIC(BytecodeEmissionFailed, 5101, Bytecode, Backend, Error, None, "bytecode emission failed: {0}")
+AS_DIAGNOSTIC(BytecodeVerificationFailed, 5102, Verifier, Backend, Error, None, "bytecode verification failed: {0}")
+AS_DIAGNOSTIC(BytecodeLinkFailed, 5103, Linker, Backend, Error, None, "bytecode link failed: {0}")
+/* Notes 6001-6003 */
 AS_DIAGNOSTIC(AttachedNote, 6001, Driver, Driver, Note, None, "{0}")
 AS_DIAGNOSTIC(DidYouMean, 6002, Sema, Semantic, Note, None, "did you mean '{0}'?")
 AS_DIAGNOSTIC(PropertyAccessDetail, 6003, Sema, Semantic, Note, None, "Illegal access to {0} property '{1}'")
+/* Engine / Registration 7001-7002 */
+AS_DIAGNOSTIC(EngineRegistrationFailed, 7001, Driver, Backend, Error, None, "engine registration failed: {0}")
+AS_DIAGNOSTIC(EngineRuntimeMessage, 7002, Driver, Backend, Error, None, "{0}")
+/* Static analysis / AI code audit checks 8001-8006 */
+AS_DIAGNOSTIC(UnreachableStatement, 8001, StaticCheck, StaticAnalysis, Warning, Correctness, "unreachable code after terminating statement")
+AS_DIAGNOSTIC(EmptyControlFlowBody, 8002, StaticCheck, StaticAnalysis, Warning, Correctness, "empty '{0}' statement body")
+AS_DIAGNOSTIC(ConstantBranchCondition, 8003, StaticCheck, StaticAnalysis, Warning, Correctness, "condition in '{0}' is always {1}")
+AS_DIAGNOSTIC(UncheckedCastDereference, 8004, StaticCheck, StaticAnalysis, Warning, Correctness, "result of 'Cast<{0}>' may be null; check before dereferencing")
+AS_DIAGNOSTIC(LargeValueParameterByValue, 8005, StaticCheck, StaticAnalysis, Warning, Performance, "parameter '{0}' of type '{1}' is passed by value; consider 'const {1}&'")
+AS_DIAGNOSTIC(ExpensiveCallInTick, 8006, StaticCheck, StaticAnalysis, Warning, Unreal, "potentially expensive call '{0}' inside '{1}'")

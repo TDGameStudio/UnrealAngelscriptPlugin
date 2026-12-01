@@ -94,7 +94,12 @@ namespace
 		if (!bValid)
 		{
 			Return->MarkInvalid();
-			ReportBodyError(Range, TEXT("incompatible-return-value"));
+			const bool bValueAlreadyInvalid = Value != nullptr
+				&& (Value->IsInvalid() || Value->GetKind() == asEStmtKind::RecoveryExpr);
+			if (!bValueAlreadyInvalid)
+			{
+				ReportBodyError(Range, TEXT("incompatible-return-value"));
+			}
 		}
 		return Return;
 	}
@@ -179,7 +184,10 @@ namespace
 				else
 				{
 					Declaration->MarkInvalid();
-					ReportBodyError(Range, TEXT("incompatible-local-initializer"));
+					if (!Initializer->IsInvalid() && !isa<asCRecoveryExpr>(Initializer))
+					{
+						ReportBodyError(Range, TEXT("incompatible-local-initializer"));
+					}
 				}
 			}
 		}
@@ -616,7 +624,10 @@ namespace
 			if (!Resolved.IsValid() || !StatementCanInitialize(Declaration->GetResolvedQualType(), Produced))
 			{
 				Declaration->MarkInvalid();
-				ReportBodyError(Parsed.Range, TEXT("foreach-variable-conversion-failed"));
+				if (!Resolved.IsValid() || Produced.IsValid())
+				{
+					ReportBodyError(Parsed.Range, TEXT("foreach-variable-conversion-failed"));
+				}
 			}
 			if (!BodyScopes.IsEmpty() && BodyScopes.Last().Contains(Parsed.Name))
 			{
