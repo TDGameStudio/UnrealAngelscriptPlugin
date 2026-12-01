@@ -12,7 +12,7 @@
 #include "UObject/ObjectKey.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/UObjectGlobals.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
 #include "Templates/UnrealTemplate.h"

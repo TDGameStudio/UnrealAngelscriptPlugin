@@ -11,7 +11,7 @@
 #include "Cache/AngelscriptCacheEnvironment.h"
 #include "Cache/AngelscriptCacheEnvironmentProfile.h"
 #include "Cache/AngelscriptCacheStableSymbolIdentity.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "StaticJIT/PrecompiledData.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"

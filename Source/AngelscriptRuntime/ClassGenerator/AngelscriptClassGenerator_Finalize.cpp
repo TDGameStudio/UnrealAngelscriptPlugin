@@ -943,6 +943,18 @@ void FAngelscriptClassGenerator::UpdateConstructAndDefaultsFunctions(TSharedPtr<
 		{
 			DefaultsLookup = ObjType->GetMethodByDecl("void __InitDefaults()");
 		}
+		if (DefaultsLookup == nullptr && ObjType->GetDefinitions() != nullptr)
+		{
+			for (asCScriptFunction* Candidate : ObjType->GetDefinitions()->GetFunctions())
+			{
+				if (Candidate != nullptr && Candidate->objectType == ObjType
+					&& Candidate->GetDeclarationKind() == asEFunctionIdentityKind::ClassDefault)
+				{
+					DefaultsLookup = Candidate;
+					break;
+				}
+			}
+		}
 		auto* DefaultsFunction = (asCScriptFunction*)DefaultsLookup;
 		if (DefaultsFunction != nullptr && DefaultsFunction->objectType == ObjType)
 			Class->DefaultsFunction = DefaultsFunction;

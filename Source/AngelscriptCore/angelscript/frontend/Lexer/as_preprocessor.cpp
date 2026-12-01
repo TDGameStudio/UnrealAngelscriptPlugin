@@ -338,7 +338,16 @@ namespace
 				return asEConditionEvaluation::Invalid;
 			}
 
-			bool bValue = Configuration.ContainsFlag(FlagName);
+			bool bValue = false;
+			if (Configuration.IfdefRequiresEnabled())
+			{
+				bool bEnabled = false;
+				bValue = Configuration.TryGetFlag(FlagName, bEnabled) && bEnabled;
+			}
+			else
+			{
+				bValue = Configuration.ContainsFlag(FlagName);
+			}
 			if (Line.Kind == asEDirectiveKind::Ifndef) { bValue = !bValue; }
 			return bValue ? asEConditionEvaluation::True : asEConditionEvaluation::False;
 		}
@@ -380,24 +389,38 @@ namespace
 				Report(Diagnostics, asEPreprocessorDiagnosticID::MissingRestrictionPattern, Line.ConditionRange);
 				return false;
 			}
-			if (Line.Arguments.Num() > 3)
+			// Allow contiguous tokens (e.g. Game.* or Foo/Bar/*) as a single pattern,
+			// while still rejecting whitespace-separated extra arguments.
+			for (int32 ArgIdx = 3; ArgIdx < Line.Arguments.Num(); ++ArgIdx)
 			{
-				Report(Diagnostics, asEPreprocessorDiagnosticID::ExtraRestrictionArgument, Line.Arguments[3]->Range);
-				return false;
+				if (Line.Arguments[ArgIdx]->Range.Begin.ByteOffset != Line.Arguments[ArgIdx - 1]->Range.End.ByteOffset)
+				{
+					Report(Diagnostics, asEPreprocessorDiagnosticID::ExtraRestrictionArgument, Line.Arguments[ArgIdx]->Range);
+					return false;
+				}
 			}
 
+			const asCSourceRange PatternRange = SourceManager.MakeRange(
+				Line.Arguments[2]->Range.Begin.FileID,
+				Line.Arguments[2]->Range.Begin.ByteOffset,
+				Line.Arguments.Last()->Range.End.ByteOffset);
 			FString Pattern;
-			if (!TryGetTokenText(SourceManager, *Line.Arguments[2], Pattern) || Pattern.IsEmpty())
+			TConstArrayView<uint8> PatternBytes;
+			if (!SourceManager.TryGetBytes(PatternRange, PatternBytes) || PatternBytes.IsEmpty())
 			{
-				Report(Diagnostics, asEPreprocessorDiagnosticID::MissingRestrictionPattern, Line.Arguments[2]->Range);
+				Report(Diagnostics, asEPreprocessorDiagnosticID::MissingRestrictionPattern, PatternRange);
 				return false;
+			}
+			{
+				FUTF8ToTCHAR Converted(reinterpret_cast<const ANSICHAR*>(PatternBytes.GetData()), PatternBytes.Num());
+				Pattern = FString(Converted.Length(), Converted.Get());
 			}
 			OutRestriction.Policy = Policy == TEXT("allow")
 				? asERestrictionPolicy::Allow
 				: asERestrictionPolicy::Disallow;
 			OutRestriction.Pattern = MoveTemp(Pattern);
 			OutRestriction.DirectiveRange = Line.DirectiveRange;
-			OutRestriction.PatternRange = Line.Arguments[2]->Range;
+			OutRestriction.PatternRange = PatternRange;
 			OutRestriction.DirectiveRecordIndex = DirectiveRecordIndex;
 			OutRestriction.BranchIndex = BranchIndex;
 			OutRestriction.bActive = true;
@@ -405,7 +428,8 @@ namespace
 		}
 	}
 
-	asCPreprocessorConfiguration::asCPreprocessorConfiguration(TMap<FString, bool> InFlags)
+	asCPreprocessorConfiguration::asCPreprocessorConfiguration(TMap<FString, bool> InFlags, bool bInIfdefRequiresEnabled)
+		: bIfdefRequiresEnabled(bInIfdefRequiresEnabled)
 	{
 		Flags.Reserve(InFlags.Num());
 		for (TPair<FString, bool>& Pair : InFlags)

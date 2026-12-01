@@ -2,7 +2,7 @@
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Curves/CurveFloat.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"

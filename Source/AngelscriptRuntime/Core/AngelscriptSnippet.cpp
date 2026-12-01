@@ -8,7 +8,7 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "Misc/OutputDevice.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_context.h"

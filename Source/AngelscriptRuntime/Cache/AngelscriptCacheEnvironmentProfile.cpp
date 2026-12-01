@@ -8,7 +8,7 @@
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptInclude.h"
 #include "Core/UnrealAngelscriptVersion.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "GenericPlatform/GenericPlatformProperties.h"
 

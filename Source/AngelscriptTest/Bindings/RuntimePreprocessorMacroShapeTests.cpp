@@ -1,5 +1,5 @@
 #include "RuntimePreprocessorTestUtils.h"
-#include "Preprocessor/Helper_CommentFormat.h"
+#include "frontend/Unreal/Helper_CommentFormat.h"
 #include "UObject/UnrealType.h"
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"

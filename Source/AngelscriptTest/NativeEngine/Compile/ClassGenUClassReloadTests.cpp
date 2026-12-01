@@ -5,7 +5,7 @@
 #include "AngelscriptDescriptors.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_module.h"

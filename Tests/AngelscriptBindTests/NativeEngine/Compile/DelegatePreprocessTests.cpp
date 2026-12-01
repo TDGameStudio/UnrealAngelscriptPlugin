@@ -1,7 +1,7 @@
 #include "BindTestHarness.h"
 
 #include "unreal/AngelscriptSource.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #if WITH_ANGELSCRIPT_TESTS
 

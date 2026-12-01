@@ -4,7 +4,7 @@
 #include "AngelscriptEngine.h"
 #include "Binds/Bind_Delegates.h"
 #include "AngelscriptDescriptors.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_context.h"

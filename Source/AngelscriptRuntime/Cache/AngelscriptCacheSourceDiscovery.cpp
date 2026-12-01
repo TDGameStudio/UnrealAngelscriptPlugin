@@ -3,7 +3,7 @@
 #include "Algo/Sort.h"
 #include "Hash/Blake3.h"
 #include "Internationalization/TextChar.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 namespace AngelscriptCacheSourceDiscovery_Private
 {

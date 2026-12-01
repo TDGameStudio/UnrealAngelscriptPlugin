@@ -1,7 +1,7 @@
 #include "BindTestHarness.h"
 #include "Framework/RuntimeCompilationTestOwner.h"
 #include "Core/AngelscriptEngine.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "Misc/Crc.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"

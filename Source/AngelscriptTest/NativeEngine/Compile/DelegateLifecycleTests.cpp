@@ -3,7 +3,7 @@
 #include "AngelscriptBinds.h"
 #include "AngelscriptEngine.h"
 #include "NativeEngine/Compile/DelegateNativeFixtures.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_context.h"

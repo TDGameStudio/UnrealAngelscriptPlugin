@@ -18,7 +18,7 @@
 #include "Binds/Bind_Delegates.h"
 #include "Binds/Helper_GetTypeInfo.h"
 #include "Binds/Helper_ToString.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "frontend/Basic/as_diagnostic_renderer.h"
 #include "frontend/Basic/as_diagnostics.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"

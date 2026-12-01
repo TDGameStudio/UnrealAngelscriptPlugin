@@ -45,7 +45,7 @@ class asCIdentifierTable;
 	class ANGELSCRIPTCORE_API asCPreprocessorConfiguration
 	{
 	public:
-		explicit asCPreprocessorConfiguration(TMap<FString, bool> InFlags = {});
+		explicit asCPreprocessorConfiguration(TMap<FString, bool> InFlags = {}, bool bInIfdefRequiresEnabled = false);
 
 		asCPreprocessorConfiguration(const asCPreprocessorConfiguration&) = default;
 		asCPreprocessorConfiguration(asCPreprocessorConfiguration&&) = default;
@@ -54,12 +54,14 @@ class asCIdentifierTable;
 
 		bool ContainsFlag(FStringView Name) const;
 		bool TryGetFlag(FStringView Name, bool& OutEnabled) const;
+		bool IfdefRequiresEnabled() const { return bIfdefRequiresEnabled; }
 		uint64 GetDigest() const { return ConfigurationDigest; }
 		TConstArrayView<asSPreprocessorFlag> GetFlags() const { return MakeArrayView(Flags); }
 
 	private:
 		TArray<asSPreprocessorFlag> Flags;
 		uint64 ConfigurationDigest = 0;
+		bool bIfdefRequiresEnabled = false;
 	};
 
 	struct ANGELSCRIPTCORE_API asSDirectiveProcessResult

@@ -13,7 +13,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "Serialization/JsonWriter.h"
 
 namespace AngelscriptCacheDiagnostics_Private

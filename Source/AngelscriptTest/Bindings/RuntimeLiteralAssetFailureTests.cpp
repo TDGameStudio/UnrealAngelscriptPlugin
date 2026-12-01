@@ -1,7 +1,7 @@
 #include "CQTest.h"
 #include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "ClassGenerator/ASClass.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"

@@ -7,7 +7,7 @@
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
-#include "Preprocessor/AngelscriptPreprocessor.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #if WITH_ANGELSCRIPT_TESTS
 namespace ComposeRejectionCoveragePrivate
 {
