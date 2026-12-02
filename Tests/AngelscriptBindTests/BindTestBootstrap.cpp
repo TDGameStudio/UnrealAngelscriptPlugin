@@ -4,6 +4,7 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptRuntimeBindRegistration.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
 #include "Internationalization/Internationalization.h"
 #include "Misc/AssertionMacros.h"
@@ -12,8 +13,24 @@
 extern CORE_API const TCHAR* GForeignEngineDir;
 extern ENGINE_API void InitializeRenderingCVarsCaching();
 
-namespace
+namespace BindTestBootstrap_Private
 {
+	void ConfigureProjectFilePathIfNeeded()
+	{
+		if (FPaths::IsProjectFilePathSet())
+		{
+			return;
+		}
+		const TCHAR* BaseDir = FPlatformProcess::BaseDir();
+		const FString ProjectDir = FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../"));
+		TArray<FString> ProjectFiles;
+		IFileManager::Get().FindFiles(ProjectFiles, *(ProjectDir / TEXT("*.uproject")), true, false);
+		if (!ProjectFiles.IsEmpty())
+		{
+			FPaths::SetProjectFilePath(ProjectDir / ProjectFiles[0]);
+		}
+	}
+
 	void ConfigureForeignEngineDirIfNeeded()
 	{
 		if (GForeignEngineDir != nullptr)
@@ -22,13 +39,16 @@ namespace
 		}
 		static FString ResolvedEngineDir;
 		const TCHAR* BaseDir = FPlatformProcess::BaseDir();
-		const TCHAR* Candidates[] = {
-			TEXT("../../../../Engine/Engine/"),
-			TEXT("../../../Engine/"),
-		};
-		for (const TCHAR* Relative : Candidates)
+		TArray<FString> Candidates;
+		Candidates.Add(FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../../Engine/Engine/")));
+		Candidates.Add(FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../Engine/")));
+		const FString EnvEngineRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("UE_ENGINE_ROOT"));
+		if (!EnvEngineRoot.IsEmpty())
 		{
-			FString Candidate = FPaths::ConvertRelativePathToFull(BaseDir, Relative);
+			Candidates.Add(EnvEngineRoot / TEXT("Engine/"));
+		}
+		for (FString& Candidate : Candidates)
+		{
 			FPaths::NormalizeDirectoryName(Candidate);
 			if (!Candidate.EndsWith(TEXT("/")))
 			{
@@ -47,7 +67,8 @@ namespace
 
 GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 {
-	ConfigureForeignEngineDirIfNeeded();
+	BindTestBootstrap_Private::ConfigureProjectFilePathIfNeeded();
+	BindTestBootstrap_Private::ConfigureForeignEngineDirIfNeeded();
 	FInternationalization::Get();
 	InitAll(true, false);
 	UseDefaultPlatformFile();

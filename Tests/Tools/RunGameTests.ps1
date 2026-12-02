@@ -258,10 +258,15 @@ if ($Failures.Count -gt 0)
 
 if (-not $KeepScratch)
 {
-	$FallbackAgentTemp = Join-Path $ProjectDir "Engine\Programs\AngelscriptProject\Saved\AgentTemp"
-	if (Test-Path $FallbackAgentTemp)
+	$FallbackProgramDir = Join-Path $ProjectDir "Engine\Programs\AngelscriptProject"
+	if (Test-Path $FallbackProgramDir)
 	{
-		Remove-Item -Recurse -Force $FallbackAgentTemp -ErrorAction SilentlyContinue
+		Remove-Item -Recurse -Force $FallbackProgramDir -ErrorAction SilentlyContinue
+	}
+	$FallbackEngineDir = Join-Path $ProjectDir "Engine"
+	if ((Test-Path $FallbackEngineDir) -and @(Get-ChildItem -Path $FallbackEngineDir -Recurse -File -Force -ErrorAction SilentlyContinue).Count -eq 0)
+	{
+		Remove-Item -Recurse -Force $FallbackEngineDir -ErrorAction SilentlyContinue
 	}
 }
 
