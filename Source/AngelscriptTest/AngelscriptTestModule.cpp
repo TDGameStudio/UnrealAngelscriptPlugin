@@ -2,7 +2,7 @@
 
 #if WITH_ANGELSCRIPT_TESTS
 #include "Framework/Catalog/AngelscriptTestCode.h"
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "CoreGlobals.h"
 #include "Misc/CoreDelegates.h"
 #endif

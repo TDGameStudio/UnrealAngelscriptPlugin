@@ -15,7 +15,9 @@ namespace UnrealBuildTool.Rules
 			bool bCompileReplacementTests = AngelscriptBuildSettings.ShouldCompileTests(Target, this);
 
 			PublicIncludePaths.Add(ModuleDirectory);
+			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Bindings", "Support"));
 			PrivateIncludePaths.Add(ModuleDirectory);
+			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Bindings", "Support"));
 			PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(
 				ModuleDirectory, "..", "AngelscriptRuntime", "Private", "Bytecode")));
 
