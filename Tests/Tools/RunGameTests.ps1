@@ -8,7 +8,8 @@ param(
 	[string]$ExePath = "",
 	[string]$EngineRoot = "",
 	[string]$ProjectFile = "",
-	[string]$ReportOut = ""
+	[string]$ReportOut = "",
+	[switch]$KeepScratch
 )
 
 $ErrorActionPreference = "Stop"
@@ -252,6 +253,15 @@ if ($Failures.Count -gt 0)
 	foreach ($Fail in $Failures)
 	{
 		Write-Host "  [FAIL][shard $($Fail.Shard)] $($Fail.Name): $($Fail.Message)" -ForegroundColor Red
+	}
+}
+
+if (-not $KeepScratch)
+{
+	$FallbackAgentTemp = Join-Path $ProjectDir "Engine\Programs\AngelscriptProject\Saved\AgentTemp"
+	if (Test-Path $FallbackAgentTemp)
+	{
+		Remove-Item -Recurse -Force $FallbackAgentTemp -ErrorAction SilentlyContinue
 	}
 }
 
