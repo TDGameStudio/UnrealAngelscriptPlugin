@@ -37,6 +37,7 @@
 #include "AngelscriptSettings.h"
 
 #include "Testing/AngelscriptEnumTableBaselineProbe.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 #include "Async/ParallelFor.h"
 
 #if WITH_EDITOR
@@ -1632,7 +1633,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 		// ClassesToBind[ClassIdx].FunctionPreps, so the loop is safely parallelizable.
 		// The NameArray prewarm in Phase 1.5 guards against UClass::FindFunctionByName
 		// triggering lazy mutation from worker threads.
-		const bool bRunParallelPrepare = CVarBindParallelPrepare.GetValueOnGameThread();
+		const bool bRunParallelPrepare = FAngelscriptThreadingPolicy::IsThreadingEnabled()
+			&& CVarBindParallelPrepare.GetValueOnGameThread();
 		{
 			AS_BIND_PHASE_SCOPE(EBindLatePhase::Phase2_Prepare);
 
@@ -1763,8 +1765,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 		// ---- Phase 4: Inherit + BindProperties + DB write ----
 		// Shell/base relations are established first. Own-member property writes
 		// then claim one UClass at a time through as.Bind.WriteWorkers.
-		const int32 WriteWorkers = FAngelscriptBindWriteWorkers::ResolveCount();
-		(void)WriteWorkers;
+		const int32 WriteWorkers = Binds.GetTargetBindState().HostWriteWorkerCount > 0
+			? Binds.GetTargetBindState().HostWriteWorkerCount
+			: FAngelscriptBindWriteWorkers::ResolveCount();
 		for (auto& BindOrder : ClassesToBind)
 		{
 			if (BindOrder.ScriptType == nullptr)
@@ -1776,7 +1779,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 				BindOrder.ScriptType->CopySystemType(BindOrder.InheritScriptType);
 			}
 		}
-		const bool bWroteMembers = FAngelscriptBindWriteWorkers::RunClassWave(ClassesToBind.Num(),
+		const bool bWroteMembers = FAngelscriptBindWriteWorkers::RunClassWave(
+			ClassesToBind.Num(),
 			[&Binds, &ClassesToBind](int32 Index)
 			{
 				FBindOrder& BindOrder = ClassesToBind[Index];
@@ -1789,7 +1793,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 				BindProperties(ClassBinds, BindOrder.Type.ToSharedRef(), BindOrder.DBBind.Properties);
 				BindOrder.DBBind.TypeName = TypeName;
 				BindOrder.DBBind.UnrealPath = BindOrder.Class->GetPathName();
-			});
+			},
+			WriteWorkers);
 		if (!bWroteMembers)
 		{
 			return;

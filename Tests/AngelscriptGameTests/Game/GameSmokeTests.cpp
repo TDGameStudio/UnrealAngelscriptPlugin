@@ -9,7 +9,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "TimerManager.h"
 #include "UObject/UnrealType.h"
 
@@ -20,7 +20,7 @@ namespace AngelscriptBindTests::GameSmoke
 		FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 		FString Root = FPaths::ConvertRelativePathToFull(
 			FPaths::ProjectSavedDir() / TEXT("AgentTemp/game-tests-migration/smoke") / Id);
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 
 		bool Start(const FString& Source, FString& OutError)
 		{
@@ -30,7 +30,7 @@ namespace AngelscriptBindTests::GameSmoke
 				OutError = TEXT("Failed to write GameSmoke.as");
 				return false;
 			}
-			FAngelscriptRuntimeStartupRequest Req{true, true};
+			FAngelscriptEngineStartupRequest Req{true, true};
 			Req.SourceRoots.Add(Root);
 			Req.ScriptPackageName = TEXT("/Script/ASGameSmoke_") + Id;
 			Runtime.Start(Req);

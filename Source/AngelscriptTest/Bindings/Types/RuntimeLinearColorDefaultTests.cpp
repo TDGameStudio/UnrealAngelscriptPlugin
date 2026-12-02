@@ -1,7 +1,7 @@
 #include "CQTest.h"
 #include "Core/AngelscriptBindsInternal.h"
 #include "Core/AngelscriptType.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -21,7 +21,7 @@ namespace AngelscriptLinearColorDefaultTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/linear-color-default-controls")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -30,7 +30,7 @@ namespace AngelscriptLinearColorDefaultTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write parameter control script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASLinearColorDefault_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing parameter control Actor class"); return false; }

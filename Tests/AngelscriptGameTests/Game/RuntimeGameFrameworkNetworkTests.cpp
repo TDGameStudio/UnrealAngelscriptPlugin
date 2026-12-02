@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "Core/AngelscriptEngine.h"
@@ -83,12 +82,12 @@ namespace AngelscriptRuntimeGameFrameworkNetworkTests
     struct FGameFrameworkNetworkRuntime
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(FAutomationTestBase& Test,const FString& Source,const TCHAR* Filename)
         {
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-game-framework-network")/Id);
             if(!Test.TestTrue(TEXT("Write retained networking source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASGameFrameworkNetwork_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASGameFrameworkNetwork_")+Id;
             Runtime.Start(Request);return Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());
         }
     };
@@ -349,11 +348,11 @@ static bool CompileAndExpectFailure(FAutomationTestBase& Test,FGameFrameworkNetw
     const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/game-framework-network-boundaries")/Id);
     if(!Test.TestTrue(TEXT("Write actual console/travel boundary source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("ConsoleTravelBoundary.as")))))return false;
-    FAngelscriptRuntime Candidate;FAngelscriptRuntimeStartupRequest Request{true,true};
+    FAngelscriptEngine Candidate;FAngelscriptEngineStartupRequest Request{true,true};
     Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASConsoleTravelBoundary_")+Id;
     Candidate.Start(Request);
     bool Good=Test.TestFalse(Label,Candidate.IsReady());
-    Good&=Test.TestEqual(TEXT("Rejected boundary candidate state"),Candidate.GetState(),EAngelscriptRuntimeState::Failed);
+    Good&=Test.TestEqual(TEXT("Rejected boundary candidate state"),Candidate.GetState(),EAngelscriptEngineState::Failed);
     Good&=Test.TestEqual(TEXT("Rejected boundary source discovered"),Candidate.GetDiscoveredSourceCount(),1);
     Good&=Test.TestEqual(TEXT("Rejected boundary publishes no module"),Candidate.GetPublishedModuleCount(),0);
     Good&=Test.TestNull(TEXT("Rejected boundary releases its SDK engine"),Candidate.GetScriptEngine());

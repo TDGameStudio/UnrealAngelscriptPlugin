@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "ClassGenerator/ASClass.h"
@@ -31,7 +30,7 @@ namespace AngelscriptLiteralFailureFile
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/literal-failure") / Id);
         const FString PackageName = TEXT("/Script/ASLiteralFailure_") + Id;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         int32 Created = 0, Setup = 0, Replaced = 0, Ready = 0;
         FDelegateHandle CreatedHandle, SetupHandle, ReplacedHandle, ReadyHandle;
         explicit FFixture(FAutomationTestBase& InTest) : Test(InTest)
@@ -48,8 +47,8 @@ namespace AngelscriptLiteralFailureFile
         }
         bool Write(const FString& Code)
         { return IFileManager::Get().MakeDirectory(*Root, true) && FFileHelper::SaveStringToFile(Code, *(Root / TEXT("LiteralFailure.as"))); }
-        FAngelscriptRuntimeStartupRequest Request() const
-        { FAngelscriptRuntimeStartupRequest R{true, true}; R.SourceRoots.Add(Root); R.ScriptPackageName = PackageName; return R; }
+        FAngelscriptEngineStartupRequest Request() const
+        { FAngelscriptEngineStartupRequest R{true, true}; R.SourceRoots.Add(Root); R.ScriptPackageName = PackageName; return R; }
         bool Start(const FString& Code)
         { if (!Write(Code)) return false; Runtime.Start(Request()); return Runtime.IsReady(); }
         FAngelscriptEngine* Context() const { return FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()); }
@@ -107,10 +106,10 @@ TEST_CLASS_WITH_FLAGS(LiteralAssetFailure, "Angelscript.UnitTest.Runtime",
         FFixture Fixture(*TestRunner); ExpectFault(*TestRunner);
         ASSERT_THAT(IsTrue(Fixture.Write(FFixture::Code(false, true, false))));
         Fixture.Runtime.Start(Fixture.Request());
-        bool Good = TestRunner->TestEqual(TEXT("Literal initializer failure rejects startup"), Fixture.Runtime.GetState(), EAngelscriptRuntimeState::Failed);
+        bool Good = TestRunner->TestEqual(TEXT("Literal initializer failure rejects startup"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
         TestRunner->AddInfo(FString::Printf(TEXT("LiteralFailureStartup State=%d ReadyEvents=%d Releases=%u Diagnostic=%s"), int32(Fixture.Runtime.GetState()), Fixture.Ready, Fixture.Runtime.GetNativeEngineReleaseCount(), *Fixture.Runtime.GetDiagnostic()));
         Good &= TestRunner->TestEqual(TEXT("No Ready event for rejected literal"), Fixture.Ready, 0);
-        Good &= TestRunner->TestEqual(TEXT("Failure attributed to publication"), Fixture.Runtime.GetStartupFailureStage(), EAngelscriptRuntimeState::Publishing);
+        Good &= TestRunner->TestEqual(TEXT("Failure attributed to publication"), Fixture.Runtime.GetStartupFailureStage(), EAngelscriptEngineState::Publishing);
         Good &= TestRunner->TestNull(TEXT("Rejected literal SDK released"), Fixture.Runtime.GetScriptEngine());
         Good &= TestRunner->TestEqual(TEXT("Rejected literal owner releases one SDK"), Fixture.Runtime.GetNativeEngineReleaseCount(), uint32(1));
         Good &= TestRunner->TestEqual(TEXT("No rejected module accepted"), Fixture.Runtime.GetPublishedModuleCount(), 0);
@@ -158,7 +157,7 @@ TEST_CLASS_WITH_FLAGS(LiteralAssetFailure, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsTrue(Fixture.Write(FFixture::Code(false, false, false))));
         Fixture.Runtime.Start(Fixture.Request());
         bool Good = TestRunner->TestEqual(TEXT("Publication failure observed exact owner"), Observed, 1);
-        Good &= TestRunner->TestEqual(TEXT("Injected publication failure rejects candidate"), Fixture.Runtime.GetState(), EAngelscriptRuntimeState::Failed);
+        Good &= TestRunner->TestEqual(TEXT("Injected publication failure rejects candidate"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
         Good &= TestRunner->TestTrue(TEXT("Publication rejection preserves reason"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("literal publication rejected")));
         Good &= TestRunner->TestEqual(TEXT("Rejected publication emits no created hook"), Fixture.Created, 0);
         Good &= TestRunner->TestEqual(TEXT("Rejected publication emits no setup hook"), Fixture.Setup, 0);

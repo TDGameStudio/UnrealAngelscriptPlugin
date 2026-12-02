@@ -13,6 +13,7 @@
 #include "Templates/Function.h"
 #include "Containers/Set.h"
 #include <atomic>
+#include "Async/ParallelFor.h"
 #include <thread>
 #include <vector>
 
@@ -839,13 +840,13 @@ namespace
 			else Fragment.MarkError(TEXT("body-result-missing"));
 			}
 		};
-		if (BodyStatistics.StartedWorkers == 1) Analyze(0);
+		if (BodyStatistics.StartedWorkers == 1)
+		{
+			Analyze(0);
+		}
 		else if (BodyStatistics.StartedWorkers > 1)
 		{
-			std::vector<std::thread> Workers;
-			Workers.reserve(BodyStatistics.StartedWorkers);
-			for (int32 Index = 0; Index < BodyStatistics.StartedWorkers; ++Index) Workers.emplace_back(Analyze, Index);
-			for (std::thread& Worker : Workers) Worker.join();
+			ParallelFor(BodyStatistics.StartedWorkers, Analyze, EParallelForFlags::Unbalanced);
 		}
 		for (int32 Index = 0; Index < Functions.Num(); ++Index)
 		{

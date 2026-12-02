@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "GameFramework/Actor.h"
@@ -72,12 +72,12 @@ namespace AngelscriptRuntimeNetworkSurfaceTests
     struct FNetworkSurfaceRuntime
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(FAutomationTestBase& Test,const FString& Source,const TCHAR* Filename)
         {
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-network-surfaces")/Id);
             if(!Test.TestTrue(TEXT("Write retained networking source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkSurfaces_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkSurfaces_")+Id;
             Runtime.Start(Request);return Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());
         }
     };

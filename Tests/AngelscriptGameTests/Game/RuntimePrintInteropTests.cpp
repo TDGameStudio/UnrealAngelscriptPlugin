@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -85,8 +84,8 @@ class ARuntimePrintProbe : AActor
 }
 )AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Print.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASPrint_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASPrint_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimePrintProbe")); ASSERT_THAT(IsNotNull(Class));
         auto* Color=FindFProperty<FStructProperty>(Class,TEXT("Color")); ASSERT_THAT(IsNotNull(Color));

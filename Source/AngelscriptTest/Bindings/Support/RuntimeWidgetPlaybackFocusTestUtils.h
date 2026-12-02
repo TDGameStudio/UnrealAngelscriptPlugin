@@ -40,7 +40,7 @@ namespace AngelscriptWidgetPlaybackFocusTests
     struct FWidgetFixture
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         TStrongObjectPtr<UGameViewportClient> Viewport;
         UWorld* World = nullptr;
@@ -52,7 +52,7 @@ namespace AngelscriptWidgetPlaybackFocusTests
             if (!Test.TestTrue(TEXT("Write widget control source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / TEXT("WidgetControl.as"))))) return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetPlaybackFocus_") + Id;
             Runtime.Start(Request);

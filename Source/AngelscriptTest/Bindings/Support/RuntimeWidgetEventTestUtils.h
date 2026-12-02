@@ -1,6 +1,6 @@
 #pragma once
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -14,13 +14,13 @@ namespace AngelscriptWidgetEventTests
     struct FEventRuntime
     {
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         UClass* LoadClass(FAutomationTestBase& Test,const FString& Source,const TCHAR* ClassName)
         {
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-widget-events")/Id);
             if(!Test.TestTrue(TEXT("Write retained Widget event disk source"),IFileManager::Get().MakeDirectory(*Root,true)
                 && FFileHelper::SaveStringToFile(Source,*(Root/TEXT("WidgetEvents.as")))))return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASWidgetEvents_")+Id;
             Runtime.Start(Request);
             if(!Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady()))return nullptr;

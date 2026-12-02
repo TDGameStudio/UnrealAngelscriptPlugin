@@ -2,7 +2,6 @@
 #include "as_definitions.h"
 #include "as_scriptfunction.h"
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Components/ActorComponent.h"
 #include "Components/SceneComponent.h"
@@ -67,14 +66,14 @@ namespace AngelscriptRuntimePrimitiveComponentTests
     struct FPrimitiveComponentRuntime
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FAutomationTestBase* Test=nullptr;
         bool Start(FAutomationTestBase& InTest,const FString& Source,const TCHAR* Filename)
         {
             Test=&InTest;
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-primitive-components")/Id);
             if(!Test->TestTrue(TEXT("Write exact retained PrimitiveComponent disk source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASPrimitiveComponents_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASPrimitiveComponents_")+Id;
             Runtime.Start(Request);return Test->TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());
         }
     };

@@ -5,7 +5,7 @@
 struct ANGELSCRIPTRUNTIME_API FAngelscriptBindWriteWorkers
 {
 	static int32 ResolveCount();
-	static bool RunClassWave(int32 ItemCount, TFunctionRef<void(int32 Index)> Work);
+	static bool RunClassWave(int32 ItemCount, TFunctionRef<void(int32 Index)> Work, int32 WorkerCountOverride = 0);
 
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static void ResetProbe();

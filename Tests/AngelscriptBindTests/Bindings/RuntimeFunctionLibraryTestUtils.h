@@ -1,7 +1,6 @@
 #pragma once
 
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -14,7 +13,7 @@ namespace AngelscriptBindTest
 {
 struct FRuntimeTestModule
 {
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	FString ModuleName;
 	FString Diagnostic;
 	bool bReady = false;
@@ -33,7 +32,7 @@ struct FRuntimeTestModule
 			return;
 		}
 
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLib_") + Id;
 		Runtime.Start(Request);

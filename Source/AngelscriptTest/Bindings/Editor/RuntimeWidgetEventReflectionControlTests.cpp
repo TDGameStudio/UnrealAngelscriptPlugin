@@ -459,7 +459,7 @@ int Wrong(UButton Button) { FOnButtonPressedEvent Pressed = Button.OnClicked; re
 )AS");
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/widget-event-nominal")/Invalid.Id);
         ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(BadSource,*(Root/TEXT("WrongNominal.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASWidgetNominal_")+Invalid.Id;Invalid.Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASWidgetNominal_")+Invalid.Id;Invalid.Runtime.Start(Request);
         ASSERT_THAT(IsFalse(Invalid.Runtime.IsReady()));ASSERT_THAT(IsTrue(Invalid.Runtime.GetDiagnostic().Contains(TEXT("Stage 5"))));
         ASSERT_THAT(IsNull(Invalid.Runtime.FindScriptClass(TEXT("UWidgetNominalRejected"))));
         TestRunner->AddInfo(TEXT("Widget event reflection Host: fields=10 nativeOffsets=10 nativeToAsAdapters=10 nominalTypes=9 equalShapeAssignmentRejected=1 diskFieldUse=1"));

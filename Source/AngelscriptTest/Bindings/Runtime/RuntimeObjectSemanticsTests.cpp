@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -33,9 +32,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("Objects.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptObjectTest_") + Id;
 			return Result;
@@ -57,7 +56,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			"class URuntimeOrderedDefaultsChild : URuntimeOrderedDefaultsBase\n{\n"
 			" URuntimeOrderedDefaultsChild() { Value = Value * 10 + 4; }\n"
 			" default Value = Value * 10 + 5;\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Base = Runtime.FindScriptClass(TEXT("URuntimeOrderedDefaultsBase"));
@@ -103,10 +102,10 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("URuntimeFailingDefaults::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing CDO default statement must reject the generation")));
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -148,10 +147,10 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("URuntimeDerivedDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing derived CDO default statement must reject the generation")));
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -175,7 +174,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("URuntimeBaseDefaultsFailure::__InitDefaults()"), EAutomationExpectedErrorFlags::Contains, 1);
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		// Inspect the private materialized class independently of publication status.
 		UASClass* MaterializedChild = nullptr;
@@ -186,7 +185,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		UObject* CDO = MaterializedChild->GetDefaultObject(false);
 		ASSERT_THAT(IsNull(CDO, TEXT("A base defaults exception must stop before materializing derived CDOs")));
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(IsNull(MaterializedChild->ScriptTypePtr));
 		ASSERT_THAT(IsNull(MaterializedChild->OwnerScriptEngine));
@@ -214,10 +213,10 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		TestRunner->AddExpectedError(TEXT("Angelscript: Divide by zero"), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("Angelscript: "), EAutomationExpectedErrorFlags::Exact, 1);
 		TestRunner->AddExpectedError(TEXT("URuntimeFailingConstructor::URuntimeFailingConstructor()"), EAutomationExpectedErrorFlags::Contains, 1);
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsFalse(Runtime.IsReady(), TEXT("A failing script CDO constructor must not publish a ready generation")));
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
 		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.Request().ScriptPackageName)));
@@ -260,7 +259,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UFUNCTION()\n"
 			" int Add(int Delta) { Value += Delta; return Value; }\n"
 			"}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimePropertyObject"));
@@ -317,7 +316,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UPROPERTY()\n int First = 17;\n"
 			" UPROPERTY()\n int Second = First + 5;\n"
 			" UFUNCTION()\n int Read() { return First * 100 + Second; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeImplicitObject"));
@@ -347,7 +346,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimePrivateBase { private int Hidden = 7; }"))));
 		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT(
 			"class URuntimePrivateDerived : URuntimePrivateBase\n{\n UFUNCTION()\n int Read() { return Hidden; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("inaccessible-member")), *Runtime.GetDiagnostic()));
@@ -366,7 +365,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			"class URuntimeProtectedDerived : URuntimeProtectedBase\n{\n"
 			" int Other = Value + 5;\n URuntimeProtectedDerived() { Value += 2; Other += 1; }\n"
 			" UFUNCTION()\n int Read() { return Value * 100 + Other; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeProtectedDerived"));
@@ -392,7 +391,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UPROPERTY()\n int Derived = Base + 5;\n"
 			" URuntimeFileDerived() { Base += 2; Derived += 1; }\n"
 			" UFUNCTION()\n int Read() { return Base * 100 + Derived; }\n}\n"), *(Fixture.Root / TEXT("ADerived.as")))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		ASSERT_THAT(AreEqual(2, Runtime.GetPublishedModuleCount()));
@@ -428,7 +427,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UPROPERTY()\n int Derived = Base + 5;\n"
 			" URuntimeConstructionDerived() { Base += 2; Derived += 1; }\n"
 			" UFUNCTION()\n int Read() { return Base * 100 + Derived; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* BaseClass = Runtime.FindScriptClass(TEXT("URuntimeConstructionBase"));
@@ -461,7 +460,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			"class URuntimeDestructorBase { ~URuntimeDestructorBase() { DestructionOrder = DestructionOrder * 10 + 1; } }\n"
 			"class URuntimeDestructorDerived : URuntimeDestructorBase { ~URuntimeDestructorDerived() { DestructionOrder = DestructionOrder * 10 + 2; } }\n"
 			"class URuntimeDestructorReader { UFUNCTION()\n int Read() { return DestructionOrder; } }\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* TargetClass = Runtime.FindScriptClass(TEXT("URuntimeDestructorDerived"));
@@ -496,7 +495,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UFUNCTION()\n"
 			" int ReadTarget() { return Target.Value; }\n"
 			"}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* LeafClass = Runtime.FindScriptClass(TEXT("URuntimeGcLeaf"));
@@ -543,7 +542,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 			" UFUNCTION()\n"
 			" int ReadCount() { return RuntimeDestructionCount; }\n"
 			"}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* TargetClass = Runtime.FindScriptClass(TEXT("URuntimeDestructionTarget"));
@@ -579,7 +578,7 @@ TEST_CLASS_WITH_FLAGS(ObjectSemantics, "Angelscript.UnitTest.Runtime",
 		const FString Code = TEXT("int RuntimeDestructionCount; class URuntimeOwnedTarget { ~URuntimeOwnedTarget() { RuntimeDestructionCount += 1; } }");
 		ASSERT_THAT(IsTrue(FixtureA.Write(Code)));
 		ASSERT_THAT(IsTrue(FixtureB.Write(Code)));
-		FAngelscriptRuntime A, B;
+		FAngelscriptEngine A, B;
 		A.Start(FixtureA.Request());
 		B.Start(FixtureB.Request());
 		ASSERT_THAT(IsTrue(A.IsReady(), *A.GetDiagnostic()));

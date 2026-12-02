@@ -104,6 +104,8 @@ private:
 #endif
 	TUniquePtr<FAngelscriptRuntimeReloadService> RuntimeReloadService;
 	TUniquePtr<FAngelscriptRuntimeSourceWatcher> RuntimeSourceWatcher;
+	FDelegateHandle SubsystemInitHandle;
+	FDelegateHandle SubsystemDeinitHandle;
 	void RegisterToolsMenuEntries();
 	void GenerateRefreshStaticJIT();
 	TArray<TPair<FString, FDelegateHandle>> DirectoryWatchHandles;

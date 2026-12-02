@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -15,14 +14,14 @@ namespace AngelscriptRuntimeReloadHookTests
         FString Label;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/reload-hook-isolation") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FAngelscriptEngine* Context = nullptr;
         FRuntimeReloadHookContext(FAutomationTestBase& InTest, const TCHAR* InLabel) : Test(InTest), Label(InLabel)
         {
             const FString SourceFile = Root / TEXT("HookOwner.as");
             if (!Test.TestTrue(TEXT("Write the isolated Runtime hook-owner source"), IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(TEXT("int ReloadHookOwnerValue() { return 7; }\n"), *SourceFile))) return;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASReloadHook_") + Id;
             Runtime.Start(Request);

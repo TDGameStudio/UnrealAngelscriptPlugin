@@ -2,10 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/ConfigCacheIni.h"
@@ -40,7 +40,7 @@ namespace
             if (Phase == EPhase::WaitForStop)
             {
                 if (FPlatformTime::Seconds() < Deadline) return false;
-                if (!Test->TestEqual(TEXT("A later root save leaves the Runtime stopped"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Stopped))
+                if (!Test->TestEqual(TEXT("A later root save leaves the Runtime stopped"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::Stopped))
                     || !Test->TestNull(TEXT("Stopped Runtime releases its only SDK"), Runtime->GetScriptEngine())
                     || !Test->TestEqual(TEXT("Root recreation never creates another SDK"), Runtime->GetNativeEngineCreateCount(), uint32(1))
                     || !Test->TestEqual(TEXT("Stop releases the SDK exactly once"), Runtime->GetNativeEngineReleaseCount(), uint32(1))) return true;
@@ -76,7 +76,7 @@ namespace
         enum class EPhase { Setup, WaitForRemoval, WaitForRecreation, WaitForBody, WaitForStop };
         FAutomationTestBase* Test;
         EPhase Phase = EPhase::Setup;
-        FAngelscriptRuntime* Runtime = nullptr;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
         UClass* InitialClass = nullptr;
         TStrongObjectPtr<UObject> Object;
@@ -100,7 +100,7 @@ namespace
         }
         bool CheckIdentity()
         {
-            return Test->TestTrue(TEXT("Root recreation keeps the sole module Runtime"), FAngelscriptRuntimeModule::GetRuntime() == Runtime && Runtime->IsReady())
+            return Test->TestTrue(TEXT("Root recreation keeps the sole module Runtime"), UAngelscriptSubsystem::GetPrimaryEngine() == Runtime && Runtime->IsReady())
                 && Test->TestTrue(TEXT("Root recreation keeps its active SDK"), Runtime->GetScriptEngine() == InitialSDK)
                 && Test->TestTrue(TEXT("Root recreation preserves the live object's class"), Object && Object->GetClass() == InitialClass
                     && Runtime->FindScriptClass(TEXT("URuntimeWatchedObject")) == InitialClass)
@@ -122,7 +122,7 @@ namespace
                 FPaths::IsUnderDirectory(SourceRoot, SafeRoot) && SourceRoot != SafeRoot
                     && FPaths::GetCleanFilename(SourceRoot) == TEXT("Sources") && FPaths::GetCleanFilename(SourceFile) == TEXT("WatchedEntry.as"))
                 || !Test->TestTrue(TEXT("The configured directory exists at real process startup"), IFileManager::Get().DirectoryExists(*SourceRoot))) return true;
-            Runtime = FAngelscriptRuntimeModule::GetRuntime();
+            Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
             if (!Test->TestNotNull(TEXT("Module owns the automatically started Runtime"), Runtime)) return true;
             InitialSDK = Runtime->GetScriptEngine();
             InitialClass = Runtime->FindScriptClass(TEXT("URuntimeWatchedObject"));

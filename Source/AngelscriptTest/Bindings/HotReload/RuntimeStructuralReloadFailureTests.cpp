@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
@@ -15,7 +15,7 @@ namespace AngelscriptRuntimeStructuralReloadFailureTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/structural-failures") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -24,7 +24,7 @@ namespace AngelscriptRuntimeStructuralReloadFailureTests
         bool Start(const FString& Source)
         {
             if (!Write(Source)) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASStructuralFailure_") + Id;
             Runtime.Start(Request);

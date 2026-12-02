@@ -40,6 +40,7 @@
 #include "Compilation/AngelscriptCompilationContext.h"
 #include "Compilation/AngelscriptCompilationEvents.h"
 #include "Core/AngelscriptEngineExtensionRegistry.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 
 #include "Containers/Utf8String.h"
 #include "Containers/StringConv.h"
@@ -560,19 +561,25 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return Matches(SourceClass) && Matches(TargetClass) ? Object : nullptr;
 	}
 
-	bool CompileOneModuleThroughBuilder(
-		asCScriptEngine& ScriptEngine,
-		FAngelscriptModuleDesc& Host,
+	struct FBuiltModuleCandidate
+	{
+		TUniquePtr<asCBuilder> Builder;
+		TUniquePtr<asCDefinitions> Definitions;
+		TMap<asSStableKey, std::shared_ptr<void>> ClassValues;
+		TArray<TPair<asEBuilderStage, bool>> ObservedStages;
+		FString Error;
+		bool bSucceeded = false;
+	};
+
+	void BuildModuleCandidateThroughBuilder(
+		const FAngelscriptModuleDesc& Host,
 		const asCDefinitions* Graph,
 		const TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>& TypeContext,
-		const TArray<asCDefinitions*>& AttachedScriptSets,
-		const bool bReplaceExisting,
-		int32& TempNameIndex,
-		FString& OutError,
-		asCDefinitions*& OutDefinitions,
-        const TFunction<void(asEBuilderStage,bool)>& ObserveStage)
+		const TConstArrayView<asCDefinitions*> AttachedScriptSets,
+		const int32 InnerWorkerCount,
+		FBuiltModuleCandidate& OutCandidate)
 	{
-		OutDefinitions = nullptr;
+		OutCandidate = FBuiltModuleCandidate();
 		FString Code;
 		for (const FAngelscriptModuleDesc::FCodeSection& Section : Host.Code)
 		{
@@ -587,10 +594,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 		// deleted-file candidates must still compile before old types retire.
 		if (Host.Code.IsEmpty())
 		{
-			OutError = FString::Printf(
+			OutCandidate.Error = FString::Printf(
 				TEXT("Module %s has no source for Initial Builder join."),
 				*Host.ModuleName);
-			return false;
+			return;
 		}
 
 		TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> Sources;
@@ -601,36 +608,39 @@ namespace AngelscriptEngineBuilderJoin_Private
 		asSBuilderOptions Options;
 		Options.StableScope = FString::Printf(TEXT("compile-modules-initial:%s"), *Host.ModuleName);
 		Options.TypeContext = TypeContext;
+		Options.WorkerCount = FMath::Max(1, InnerWorkerCount);
 		const UAngelscriptSettings& DiagSettings = UAngelscriptSettings::Get();
 		Options.Diagnostics.bWarningsAsErrors = DiagSettings.bTreatAngelscriptWarningsAsErrors;
 		Options.Diagnostics.ErrorReportLimit = FMath::Max(0, DiagSettings.DiagnosticErrorReportLimit);
 		Options.bOptimizeByteCode = DiagSettings.bOptimizeByteCode;
-        Options.TagSourceValueStorage=true;
-        Options.ReadOnlyValueParameters=true;
+		Options.TagSourceValueStorage = true;
+		Options.ReadOnlyValueParameters = true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
 		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
 		for (asCDefinitions* Set : AttachedScriptSets)
 		{
 			Options.Dependencies.AddUnique(Set);
 		}
-		asCBuilder Builder(Sources, Options);
-        const auto RunObserved = [&](asEBuilderStage Stage)
-        {
-            const bool bSucceeded = Builder.RunThrough(Stage);
-            if (ObserveStage)
-                if (const auto* Result = Builder.GetStageResult(Stage)) ObserveStage(Stage,Result->Succeeded);
-            return bSucceeded;
-        };
-        for (asEBuilderStage Stage : {asEBuilderStage::SourceReady,asEBuilderStage::DeclarationsCollected,
-            asEBuilderStage::DefinitionsBuilt,asEBuilderStage::LayoutsFinalized})
-        {
-            if (!RunObserved(Stage))
-            {
-                OutError = BuilderFailure(Builder);
-                ForwardBuilderDiagnostics(Builder,Host,ScriptEngine);
-                return false;
-            }
-        }
+		OutCandidate.Builder = MakeUnique<asCBuilder>(Sources, Options);
+		asCBuilder& Builder = *OutCandidate.Builder;
+		const auto RunObserved = [&](asEBuilderStage Stage)
+		{
+			const bool bSucceeded = Builder.RunThrough(Stage);
+			if (const auto* Result = Builder.GetStageResult(Stage))
+			{
+				OutCandidate.ObservedStages.Emplace(Stage, Result->Succeeded);
+			}
+			return bSucceeded;
+		};
+		for (asEBuilderStage Stage : {asEBuilderStage::SourceReady, asEBuilderStage::DeclarationsCollected,
+			asEBuilderStage::DefinitionsBuilt, asEBuilderStage::LayoutsFinalized})
+		{
+			if (!RunObserved(Stage))
+			{
+				OutCandidate.Error = BuilderFailure(Builder);
+				return;
+			}
+		}
 
 		if (asCDefinitions* Definitions = Builder.GetDefinitions())
 		{
@@ -669,9 +679,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		if (!RunObserved(asEBuilderStage::ByteCodeEmitted))
 		{
-			OutError = BuilderFailure(Builder);
-			ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
-			return false;
+			OutCandidate.Error = BuilderFailure(Builder);
+			return;
 		}
 #if !UE_BUILD_SHIPPING
 		if (DiagSettings.bEnableStaticCodeChecks && Builder.GetCompilationSession() != nullptr)
@@ -682,46 +691,84 @@ namespace AngelscriptEngineBuilderJoin_Private
 			if (DiagSettings.bTreatAngelscriptWarningsAsErrors
 				&& Builder.CaptureDiagnosticResult()->HasWarningPolicyFailure())
 			{
-				OutError = BuilderFailure(Builder);
-				ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
-				return false;
+				OutCandidate.Error = BuilderFailure(Builder);
+				return;
 			}
 		}
 #endif
-		ForwardBuilderDiagnostics(Builder, Host, ScriptEngine);
-		const asCCompileOutput* Output = Builder.GetCompileOutput();
-		if (!Output)
+		if (!Builder.GetCompileOutput())
 		{
-			OutError = TEXT("Builder produced no CompileOutput.");
-			return false;
+			OutCandidate.Error = TEXT("Builder produced no CompileOutput.");
+			return;
 		}
-		TArray<TUniquePtr<asCDefinitions>> Units;
-		Units.Add(Builder.TakeDefinitions());
-		if (!Units[0])
+		OutCandidate.Definitions = Builder.TakeDefinitions();
+		if (!OutCandidate.Definitions)
 		{
-			OutError = TEXT("Builder produced no definitions.");
-			return false;
+			OutCandidate.Error = TEXT("Builder produced no definitions.");
+			return;
 		}
-		TMap<asSStableKey, std::shared_ptr<void>> ClassValues;
 		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Host.Classes)
 		{
-			if (ClassDesc->StaticClassGlobalVariableName.IsEmpty()) continue;
+			if (ClassDesc->StaticClassGlobalVariableName.IsEmpty())
+			{
+				continue;
+			}
 			const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
 			const asCGlobalProperty* Variable = nullptr;
-			for (const asCGlobalProperty* Global : Units[0]->GetGlobals())
+			for (const asCGlobalProperty* Global : OutCandidate.Definitions->GetGlobals())
+			{
 				if (ClassDesc->StaticClassGlobalVariableName == UTF8_TO_TCHAR(Global->name.AddressOf())
-					&& Namespace == UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf())) { Variable = Global; break; }
+					&& Namespace == UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf()))
+				{
+					Variable = Global;
+					break;
+				}
+			}
 			const asCObjectType* Type = Variable ? CastToObjectType(Variable->type.GetTypeInfo()) : nullptr;
 			if (!Type || !Variable->type.IsReadOnly() || Variable->type.IsObjectHandle()
 				|| Type->GetTemplateDefinition() != Graph->FindType("TSubclassOf") || Type->templateSubTypes.GetLength() != 1
 				|| Type->templateSubTypes[0].GetTypeInfo() != Graph->FindType("UObject")
 				|| Type->size != sizeof(TSubclassOf<UObject>))
 			{
-				OutError = TEXT("Missing or invalid generated class-value declaration: ") + ClassDesc->StaticClassGlobalVariableName;
-				return false;
+				OutCandidate.Error = TEXT("Missing or invalid generated class-value declaration: ") + ClassDesc->StaticClassGlobalVariableName;
+				return;
 			}
-			ClassValues.Add(Variable->GetStableKey(), std::make_shared<TSubclassOf<UObject>>(nullptr));
+			OutCandidate.ClassValues.Add(Variable->GetStableKey(), std::make_shared<TSubclassOf<UObject>>(nullptr));
 		}
+		OutCandidate.bSucceeded = true;
+	}
+
+	bool CommitBuiltModuleCandidate(
+		asCScriptEngine& ScriptEngine,
+		FAngelscriptModuleDesc& Host,
+		FBuiltModuleCandidate& Candidate,
+		const bool bReplaceExisting,
+		int32& TempNameIndex,
+		FString& OutError,
+		asCDefinitions*& OutDefinitions,
+		const TFunction<void(asEBuilderStage, bool)>& ObserveStage)
+	{
+		OutDefinitions = nullptr;
+		if (ObserveStage)
+		{
+			for (const TPair<asEBuilderStage, bool>& Observed : Candidate.ObservedStages)
+			{
+				ObserveStage(Observed.Key, Observed.Value);
+			}
+		}
+		if (Candidate.Builder)
+		{
+			ForwardBuilderDiagnostics(*Candidate.Builder, Host, ScriptEngine);
+		}
+		if (!Candidate.bSucceeded)
+		{
+			OutError = Candidate.Error;
+			return false;
+		}
+
+		const asCCompileOutput* Output = Candidate.Builder->GetCompileOutput();
+		TArray<TUniquePtr<asCDefinitions>> Units;
+		Units.Add(MoveTemp(Candidate.Definitions));
 		asCModule* Relocated = nullptr;
 		FString RelocatedName;
 		if (bReplaceExisting)
@@ -738,7 +785,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 				Relocated->SetName(TCHAR_TO_ANSI(*TrashName));
 			}
 		}
-		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(ClassValues));
+		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(Candidate.ClassValues));
 		asCDefinitions* const RegisteredDefinitions = Units[0].Get();
 		const asERegistrationResult Registered =
 			Registration.Register(MoveTemp(Units), *Output);
@@ -877,7 +924,12 @@ namespace AngelscriptEngineBuilderJoin_Private
 			OutError = TEXT("HostProcess graph is not frozen.");
 			return false;
 		}
-		if (FAngelscriptTypeDatabase* TypeDatabase = FAngelscriptEngine::Get().GetTypeDatabase())
+		FAngelscriptEngine* OwningEngine = FAngelscriptEngine::TryGetByScriptEngine(&ScriptEngine);
+		if (OwningEngine == nullptr)
+		{
+			OwningEngine = FAngelscriptEngine::TryGetCurrentEngine();
+		}
+		if (FAngelscriptTypeDatabase* TypeDatabase = OwningEngine ? OwningEngine->GetTypeDatabase() : nullptr)
 		{
 			if (!TypeDatabase->TypesByAngelscriptName.Contains(TEXT("int")))
 			{
@@ -929,58 +981,126 @@ namespace AngelscriptEngineBuilderJoin_Private
 				if (Owner && *Owner != INDEX_NONE && *Owner != Index) Dependencies[Index].Add(*Owner);
 			}
 		}
-		TArray<TSharedRef<FAngelscriptModuleDesc>> Ordered;
+		// Partition modules into Kahn topological waves: modules in the same wave
+		// have no mutual dependencies and can compile in parallel against the
+		// frozen Host graph and prior waves' registered definitions.
+		TArray<TArray<int32>> Waves;
 		TSet<int32> Completed;
-		while (Ordered.Num() < Pending.Num())
+		while (Completed.Num() < Pending.Num())
 		{
-			bool bAdvanced = false;
+			TArray<int32> CurrentWave;
 			for (int32 Index = 0; Index < Pending.Num(); ++Index)
 			{
-				if (Completed.Contains(Index)) continue;
+				if (Completed.Contains(Index))
+				{
+					continue;
+				}
 				bool bReady = true;
-				for (int32 Dependency : Dependencies[Index]) if (!Completed.Contains(Dependency)) { bReady = false; break; }
-				if (!bReady) continue;
-				Ordered.Add(Pending[Index]);
-				Completed.Add(Index);
-				bAdvanced = true;
+				for (int32 Dependency : Dependencies[Index])
+				{
+					if (!Completed.Contains(Dependency))
+					{
+						bReady = false;
+						break;
+					}
+				}
+				if (bReady)
+				{
+					CurrentWave.Add(Index);
+				}
 			}
-			if (!bAdvanced)
+			if (CurrentWave.IsEmpty())
 			{
 				OutError = TEXT("Cyclic script base or module import dependency.");
 				for (int32 Index = 0; Index < Pending.Num(); ++Index)
+				{
 					if (!Completed.Contains(Index))
 					{
 						OutError += TEXT(" ") + Pending[Index]->ModuleName;
-						if (OutFailureFilename && OutFailureFilename->IsEmpty() && !Pending[Index]->Code.IsEmpty()) *OutFailureFilename = Pending[Index]->Code[0].AbsoluteFilename;
+						if (OutFailureFilename && OutFailureFilename->IsEmpty() && !Pending[Index]->Code.IsEmpty())
+						{
+							*OutFailureFilename = Pending[Index]->Code[0].AbsoluteFilename;
+						}
 					}
+				}
 				return false;
 			}
+			for (int32 Index : CurrentWave)
+			{
+				Completed.Add(Index);
+			}
+			Waves.Add(MoveTemp(CurrentWave));
 		}
-		Pending = MoveTemp(Ordered);
 
 		const auto TypeContext = CreateCompilationTypeContext(Graph, ScriptEngine);
+		const int32 TotalWorkers = FAngelscriptThreadingPolicy::ResolveCompilerWorkerCount();
 		TArray<asCDefinitions*> AttachedScriptSets;
-		for (const TSharedRef<FAngelscriptModuleDesc>& Module : Pending)
+
+		for (const TArray<int32>& Wave : Waves)
 		{
-			asCDefinitions* CompiledDefinitions = nullptr;
-			if (!CompileOneModuleThroughBuilder(
-				ScriptEngine,
-				*Module,
-				Graph,
-				TypeContext,
-				AttachedScriptSets,
-				bReplaceExisting,
-				TempNameIndex,
-				OutError,
-				CompiledDefinitions,
-                [&](asEBuilderStage Stage,bool bSucceeded) { if (ObserveStage) ObserveStage(Module,Stage,bSucceeded); }))
+			TArray<FBuiltModuleCandidate> Candidates;
+			Candidates.SetNum(Wave.Num());
+
+			if (TotalWorkers > 1 && Wave.Num() > 1)
 			{
-				if (OutFailureFilename && !Module->Code.IsEmpty()) *OutFailureFilename = Module->Code[0].AbsoluteFilename;
-				return false;
+				const TConstArrayView<asCDefinitions*> PriorWaveSets(AttachedScriptSets);
+				ParallelFor(Wave.Num(), [&](int32 Slot)
+				{
+					const TSharedRef<FAngelscriptModuleDesc>& Module = Pending[Wave[Slot]];
+					BuildModuleCandidateThroughBuilder(
+						*Module,
+						Graph,
+						TypeContext,
+						PriorWaveSets,
+						/*InnerWorkerCount=*/ 1,
+						Candidates[Slot]);
+				}, EParallelForFlags::Unbalanced);
 			}
-			// Global-only modules have no class/function descriptor from which
-			// to infer their owner. Carry the actual registered definitions.
-			AttachedScriptSets.AddUnique(CompiledDefinitions);
+			else
+			{
+				const int32 InnerWorkers = Wave.Num() == 1 ? TotalWorkers : 1;
+				for (int32 Slot = 0; Slot < Wave.Num(); ++Slot)
+				{
+					const TSharedRef<FAngelscriptModuleDesc>& Module = Pending[Wave[Slot]];
+					BuildModuleCandidateThroughBuilder(
+						*Module,
+						Graph,
+						TypeContext,
+						AttachedScriptSets,
+						InnerWorkers,
+						Candidates[Slot]);
+				}
+			}
+
+			// Commit every wave in deterministic lexical module order on the calling thread.
+			for (int32 Slot = 0; Slot < Wave.Num(); ++Slot)
+			{
+				const TSharedRef<FAngelscriptModuleDesc>& Module = Pending[Wave[Slot]];
+				asCDefinitions* CompiledDefinitions = nullptr;
+				if (!CommitBuiltModuleCandidate(
+					ScriptEngine,
+					*Module,
+					Candidates[Slot],
+					bReplaceExisting,
+					TempNameIndex,
+					OutError,
+					CompiledDefinitions,
+					[&](asEBuilderStage Stage, bool bSucceeded)
+					{
+						if (ObserveStage)
+						{
+							ObserveStage(Module, Stage, bSucceeded);
+						}
+					}))
+				{
+					if (OutFailureFilename && !Module->Code.IsEmpty())
+					{
+						*OutFailureFilename = Module->Code[0].AbsoluteFilename;
+					}
+					return false;
+				}
+				AttachedScriptSets.AddUnique(CompiledDefinitions);
+			}
 		}
 		return true;
 	}
@@ -1744,8 +1864,9 @@ FAngelscriptEngineDependencies FAngelscriptEngineDependencies::CreateDefault()
 }
 
 FAngelscriptEngine::FAngelscriptEngine()
-	: FAngelscriptEngine(FAngelscriptEngineConfig::FromCurrentProcess(), FAngelscriptEngineDependencies::CreateDefault())
+	: LifetimeToken(MakeShared<FAngelscriptEngineLifetimeToken>())
 {
+	bRuntimeContext = true;
 }
 
 FAngelscriptEngine::FAngelscriptEngine(FBindingConstruction)
@@ -2374,15 +2495,7 @@ ANGELSCRIPTRUNTIME_API bool GAngelscriptRunThreadedInitializationResultTransport
 #endif
 
 
-// Compatibility state for retained preprocessor/ClassGen/call algorithms.
-// It borrows the new Runtime's SDK Engine and never runs legacy initialization.
-FAngelscriptEngine::FAngelscriptEngine(FRuntimeContextConstruction)
-	: LifetimeToken(MakeShared<FAngelscriptEngineLifetimeToken>())
-{
-	bRuntimeContext = true;
-}
-
-namespace
+namespace AngelscriptEngineRuntimeHelpers_Private
 {
 #if WITH_METADATA
 	void RehashRuntimePackageMetadata(UPackage& Package)
@@ -2392,7 +2505,9 @@ namespace
 		auto RemappedMetadata = MoveTemp(ObjectMetadata);
 		ObjectMetadata.Reserve(RemappedMetadata.Num());
 		for (auto& Entry : RemappedMetadata)
+		{
 			ObjectMetadata.Add(Entry.Key, MoveTemp(Entry.Value));
+		}
 	}
 #endif
 
@@ -2409,30 +2524,27 @@ namespace
 	}
 }
 
-TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateRuntimeContext(
-	asIScriptEngine& BorrowedEngine, FString& OutDiagnostic)
+bool FAngelscriptEngine::InitializeRuntimeSubsystems(FString& OutDiagnostic)
 {
-	auto Context = TUniquePtr<FAngelscriptEngine>(new FAngelscriptEngine(FRuntimeContextConstruction{}));
-	Context->Engine = static_cast<asCScriptEngine*>(&BorrowedEngine);
-	Context->Engine->SetUserData(Context.Get(), GetAngelscriptRuntimeEngineOwnerUserDataType());
-	Context->ConfigSettings = GetMutableDefault<UAngelscriptSettings>();
-	Context->RuntimeConfig.bUseCanonicalStagedCompiler = true;
-	Context->RuntimeConfig.bIsEditor = GIsEditor;
-	Context->RuntimeConfig.bRunningCommandlet = IsRunningCommandlet();
-	Context->bUseEditorScripts = WITH_EDITOR && GIsEditor && !IsRunningCommandlet();
-	Context->bUseAutomaticImportMethod = Context->ConfigSettings->bAutomaticImports;
-	Context->TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
-	Context->BindState = MakeUnique<FAngelscriptBindState>();
-	Context->ToStringList = MakeUnique<TArray<FToStringType>>();
-	Context->BindDatabase = MakeUnique<FAngelscriptBindDatabase>();
-	Context->BlueprintEventSignatureRegistry = MakeUnique<FBlueprintEventSignatureRegistry>();
-	Context->DocumentationState = MakeUnique<FAngelscriptDocumentationState>();
-	if (!Context->Engine->SetCompilerPipeline(asCOMPILER_PIPELINE_CANONICAL))
+	check(bRuntimeContext && Engine != nullptr);
+	Engine->SetUserData(this, GetAngelscriptRuntimeEngineOwnerUserDataType());
+	ConfigSettings = GetMutableDefault<UAngelscriptSettings>();
+	RuntimeConfig.bUseCanonicalStagedCompiler = true;
+	RuntimeConfig.bIsEditor = GIsEditor;
+	RuntimeConfig.bRunningCommandlet = IsRunningCommandlet();
+	bUseEditorScripts = WITH_EDITOR && GIsEditor && !IsRunningCommandlet();
+	bUseAutomaticImportMethod = ConfigSettings->bAutomaticImports;
+	TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
+	BindState = MakeUnique<FAngelscriptBindState>();
+	ToStringList = MakeUnique<TArray<FToStringType>>();
+	BindDatabase = MakeUnique<FAngelscriptBindDatabase>();
+	BlueprintEventSignatureRegistry = MakeUnique<FBlueprintEventSignatureRegistry>();
+	DocumentationState = MakeUnique<FAngelscriptDocumentationState>();
+	if (!Engine->SetCompilerPipeline(asCOMPILER_PIPELINE_CANONICAL))
 	{
 		OutDiagnostic = TEXT("Runtime requires the canonical compiler pipeline.");
-		Context->Engine = nullptr;
-		BorrowedEngine.SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
-		return {};
+		Engine->SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
+		return false;
 	}
 	struct FProperty { asEEngineProp Name; asPWORD Value; } Properties[] = {
 		{asEP_ALLOW_UNSAFE_REFERENCES, 1}, {asEP_USE_CHARACTER_LITERALS, 1},
@@ -2443,28 +2555,30 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateRuntimeContext(
 		{asEP_ALWAYS_IMPL_DEFAULT_CONSTRUCT, 1}, {asEP_ALWAYS_IMPL_DEFAULT_COPY, 1},
 		{asEP_ALWAYS_IMPL_DEFAULT_COPY_CONSTRUCT, 1}, {asEP_MEMBER_INIT_MODE, 0},
 		{asEP_TYPECHECK_SWITCH_ENUMS, 1},
-		{asEP_FLOAT_IS_FLOAT64, Context->ConfigSettings->bScriptFloatIsFloat64 ? 1u : 0u},
+		{asEP_FLOAT_IS_FLOAT64, ConfigSettings->bScriptFloatIsFloat64 ? 1u : 0u},
 	};
-	for (const FProperty& Property : Properties) BorrowedEngine.SetEngineProperty(Property.Name, Property.Value);
-	BorrowedEngine.SetMessageCallback(asFUNCTION(CaptureRuntimeCompilerMessage), Context.Get(), asCALL_CDECL);
-	BorrowedEngine.SetContextCallbacks(&AngelscriptRequestContext, &AngelscriptReturnContext, nullptr);
+	for (const FProperty& Property : Properties)
+	{
+		Engine->SetEngineProperty(Property.Name, Property.Value);
+	}
+	Engine->SetMessageCallback(asFUNCTION(AngelscriptEngineRuntimeHelpers_Private::CaptureRuntimeCompilerMessage), this, asCALL_CDECL);
+	Engine->SetContextCallbacks(&AngelscriptRequestContext, &AngelscriptReturnContext, nullptr);
 	// These are the shared UObject allocation hooks, not a legacy startup service.
 	asSetAllocScriptObjectFunction(&UASClass::AllocScriptObject, &UASClass::FinishConstructObject);
 	asSetAbortConstructObjectFunction(&UASClass::AbortConstructObject);
 	GameThreadTLD = asCThreadManager::GetLocalData();
 	{
-		FAngelscriptEngineScope Scope(*Context);
-		if (!Context->BindScriptTypes())
+		FAngelscriptEngineScope Scope(*this);
+		if (!BindScriptTypes())
 		{
 			OutDiagnostic = TEXT("Runtime host type adapter preparation failed.");
-			BorrowedEngine.ClearMessageCallback();
-			Context->Engine = nullptr;
-			BorrowedEngine.SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
-			return {};
+			Engine->ClearMessageCallback();
+			Engine->SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
+			return false;
 		}
 	}
-	Context->Engine->SetNativeReferenceCastCallback(&AngelscriptEngineBuilderJoin_Private::CastNativeUObjectReference);
-	return Context;
+	Engine->SetNativeReferenceCastCallback(&AngelscriptEngineBuilderJoin_Private::CastNativeUObjectReference);
+	return true;
 }
 
 bool FAngelscriptEngine::CompileRuntimeModules(
@@ -2586,7 +2700,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 #if WITH_METADATA
-	RehashRuntimePackageMetadata(*AssetsPackage);
+	AngelscriptEngineRuntimeHelpers_Private::RehashRuntimePackageMetadata(*AssetsPackage);
 #endif
 	AssetsPackage->ClearFlags(RF_Transient);
 	AssetsPackage->SetPackageFlags(PKG_CompiledIn);
@@ -2597,7 +2711,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 #if WITH_METADATA
-	RehashRuntimePackageMetadata(*AngelscriptPackage);
+	AngelscriptEngineRuntimeHelpers_Private::RehashRuntimePackageMetadata(*AngelscriptPackage);
 #endif
 	AngelscriptPackage->ClearFlags(RF_Transient);
 	AngelscriptPackage->SetPackageFlags(PKG_CompiledIn);
@@ -2717,7 +2831,7 @@ void FAngelscriptEngine::RetireRuntimeContext()
 				&& Package->Rename(*RetiredName, nullptr, RenameFlags))
 			{
 #if WITH_METADATA
-				RehashRuntimePackageMetadata(*Package);
+				AngelscriptEngineRuntimeHelpers_Private::RehashRuntimePackageMetadata(*Package);
 #endif
 				Package->ClearPackageFlags(PKG_CompiledIn);
 				Package->SetFlags(RF_Transient);
@@ -2741,6 +2855,10 @@ void FAngelscriptEngine::RetireRuntimeContext()
 	ActiveDelegatesByName.Reset();
 	ActiveModules.Reset();
 	ModulesByScriptModule.Reset();
+	RuntimeGlobalReferences.Reset();
+	AssetsPackage = nullptr;
+	AngelscriptPackage = nullptr;
+	Engine->SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
 }
 
 bool FAngelscriptEngine::Initialize()
@@ -3418,7 +3536,11 @@ void FAngelscriptEngine::WriteRequestedCacheV2ProcessReport() const
 
 void FAngelscriptEngine::Shutdown()
 {
-	if (bRuntimeContext) { RetireRuntimeContext(); return; }
+	if (bRuntimeContext)
+	{
+		Stop();
+		return;
+	}
 	if (bBindingOnly)
 	{
 		ShutdownBindings(); return;
@@ -6528,6 +6650,10 @@ static bool HasGameWorld()
 
 void FAngelscriptEngine::Tick(float DeltaTime)
 {
+	if (bRuntimeContext)
+	{
+		return;
+	}
 	TickPackagedRuntimeReload();
 	if (JITCoordinator != nullptr)
 	{

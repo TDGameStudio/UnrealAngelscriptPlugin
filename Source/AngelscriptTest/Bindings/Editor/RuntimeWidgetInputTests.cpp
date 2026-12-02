@@ -7,7 +7,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "UObject/UnrealType.h"
 
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
@@ -16,7 +16,7 @@ namespace AngelscriptWidgetInputTests
     struct FWidgetRuntime
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         UClass* LoadWidgetClass(FAutomationTestBase& Test, const FString& Source,
             const TCHAR* Filename, const TCHAR* ClassName)
         {
@@ -25,7 +25,7 @@ namespace AngelscriptWidgetInputTests
             if (!Test.TestTrue(TEXT("Write retained widget input source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / Filename)))) return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetInput_") + Id;
             Runtime.Start(Request);

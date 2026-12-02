@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASFunction.h"
 #include "AngelscriptInclude.h"
 #include "Misc/ScopeExit.h"
@@ -27,9 +27,9 @@ namespace
 				" UFUNCTION() UObject Up(URuntimeCastProduct Value) { return Value; }\n"
 				" UFUNCTION() URuntimeCastProduct Down(UObject Value) { return Cast<URuntimeCastProduct>(Value); }\n}\n"), *(Root / TEXT("ReferenceCasts.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptCasts_") + Id; return Result;
 		}
 	};
@@ -53,7 +53,7 @@ struct FBindFixture_RuntimeReferenceCastTests_ReferenceCasts_0 : ::AngelscriptBi
 	}
 	void ScriptObjectUpcastsToTheOriginalUObject()
 	{
-		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptRuntime Runtime; Runtime.Start(Source.Request());
+		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptEngine Runtime; Runtime.Start(Source.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* ProductClass = Runtime.FindScriptClass(TEXT("URuntimeCastProduct")); UClass* FactoryClass = Runtime.FindScriptClass(TEXT("URuntimeCastFactory"));
 		ASSERT_THAT(IsNotNull(ProductClass)); ASSERT_THAT(IsNotNull(FactoryClass));
@@ -65,7 +65,7 @@ struct FBindFixture_RuntimeReferenceCastTests_ReferenceCasts_0 : ::AngelscriptBi
 	}
 	void CheckedDowncastPreservesTheRealScriptObject()
 	{
-		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptRuntime Runtime; Runtime.Start(Source.Request());
+		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptEngine Runtime; Runtime.Start(Source.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* ProductClass = Runtime.FindScriptClass(TEXT("URuntimeCastProduct")); UClass* FactoryClass = Runtime.FindScriptClass(TEXT("URuntimeCastFactory"));
 		ASSERT_THAT(IsNotNull(ProductClass)); ASSERT_THAT(IsNotNull(FactoryClass));
@@ -79,7 +79,7 @@ struct FBindFixture_RuntimeReferenceCastTests_ReferenceCasts_0 : ::AngelscriptBi
 	}
 	void CheckedDowncastRejectsNullAndWrongUObjects()
 	{
-		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptRuntime Runtime; Runtime.Start(Source.Request());
+		FRuntimeCastSource Source; ASSERT_THAT(IsTrue(Source.Write())); FAngelscriptEngine Runtime; Runtime.Start(Source.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* OtherClass = Runtime.FindScriptClass(TEXT("URuntimeCastOther")); UClass* FactoryClass = Runtime.FindScriptClass(TEXT("URuntimeCastFactory"));
 		ASSERT_THAT(IsNotNull(OtherClass)); ASSERT_THAT(IsNotNull(FactoryClass));
@@ -89,7 +89,7 @@ struct FBindFixture_RuntimeReferenceCastTests_ReferenceCasts_0 : ::AngelscriptBi
 	void IdenticalSourceRuntimesKeepTheirCastTargetsSeparate()
 	{
 		FRuntimeCastSource FirstSource, SecondSource; ASSERT_THAT(IsTrue(FirstSource.Write())); ASSERT_THAT(IsTrue(SecondSource.Write()));
-		FAngelscriptRuntime First, Second; First.Start(FirstSource.Request()); Second.Start(SecondSource.Request());
+		FAngelscriptEngine First, Second; First.Start(FirstSource.Request()); Second.Start(SecondSource.Request());
 		ASSERT_THAT(IsTrue(First.IsReady(), *First.GetDiagnostic())); ASSERT_THAT(IsTrue(Second.IsReady(), *Second.GetDiagnostic()));
 		UClass* FirstClass = First.FindScriptClass(TEXT("URuntimeCastProduct")); UClass* SecondClass = Second.FindScriptClass(TEXT("URuntimeCastProduct"));
 		UClass* FirstFactory = First.FindScriptClass(TEXT("URuntimeCastFactory")); UClass* SecondFactory = Second.FindScriptClass(TEXT("URuntimeCastFactory"));

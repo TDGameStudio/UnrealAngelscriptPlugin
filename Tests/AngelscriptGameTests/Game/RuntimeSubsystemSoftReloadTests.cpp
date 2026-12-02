@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -112,7 +111,7 @@ namespace AngelscriptRuntimeSubsystemReloadTests
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/subsystem-soft-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString Filename;
         FString SourceFile;
@@ -148,7 +147,7 @@ namespace AngelscriptRuntimeSubsystemReloadTests
         const FString& Filename, const FString& Source)
     {
         if (!Fixture || !Fixture->Write(ModuleName, Filename, Source)) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
         Request.ScriptPackageName = TEXT("/Script/ASSubsystemReload_") + Fixture->Id;
         Fixture->Runtime.Start(Request); Fixture->SDK = Fixture->Runtime.GetScriptEngine();
         if (!Fixture->Runtime.IsReady()) { Fixture->Test.AddInfo(TEXT("SubsystemReloadStartupFailure: ") + Fixture->Runtime.GetDiagnostic()); return false; }

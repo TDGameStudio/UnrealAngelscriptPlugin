@@ -1,6 +1,5 @@
 #pragma once
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "HAL/FileManager.h"
@@ -44,8 +43,8 @@ struct FRuntimeLiteralFixture
     FAutomationTestBase& Test;
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/source-literals") / Id);
-    FAngelscriptRuntime PreprocessOwner;
-    TUniquePtr<FAngelscriptRuntime> CompiledOwner;
+    FAngelscriptEngine PreprocessOwner;
+    TUniquePtr<FAngelscriptEngine> CompiledOwner;
     int32 CompileIndex = 0;
     bool bUseAutomaticImportMethod = GetDefault<UAngelscriptSettings>()->bAutomaticImports;
     bool bUseCompiledOwnerForPreprocess = false;
@@ -59,7 +58,7 @@ struct FRuntimeLiteralFixture
         const FString OwnerRoot = Root / TEXT("PreprocessOwner");
         if (!Test.TestTrue(TEXT("Preprocess owner root exists"), IFileManager::Get().MakeDirectory(*OwnerRoot, true))
             || !Test.TestTrue(TEXT("Preprocess owner bootstrap reaches disk"), FFileHelper::SaveStringToFile(TEXT("class ULiteralPreprocessOwner : UObject {}"), *(OwnerRoot / TEXT("Owner.as"))))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(OwnerRoot);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(OwnerRoot);
         Request.ScriptPackageName = TEXT("/Script/ASLiteralPreprocess_") + Id;
         PreprocessOwner.Start(Request);
         return Test.TestTrue(TEXT("New Runtime owns preprocessor context"), PreprocessOwner.IsReady());
@@ -105,7 +104,7 @@ struct FRuntimeLiteralFixture
         if (!Test.TestTrue(TEXT("Original literal path stays inside compile root"), FPaths::IsUnderDirectory(AbsolutePath, CompileRoot))
             || !Test.TestTrue(TEXT("Original literal nested directory exists"), IFileManager::Get().MakeDirectory(*FPaths::GetPath(AbsolutePath), true))
             || !Test.TestTrue(TEXT("Original literal source reaches disk"), FFileHelper::SaveStringToFile(TrimLeadingNewline(Source), *AbsolutePath))) return false;
-        CompiledOwner = MakeUnique<FAngelscriptRuntime>();
+        CompiledOwner = MakeUnique<FAngelscriptEngine>();
         const FDelegateHandle Hook = FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
         {
             const auto Summary = Processor.GetSummary();
@@ -115,14 +114,14 @@ struct FRuntimeLiteralFixture
                 { Observation.bUsedPreprocessor = true; ++Observation.ObservedFiles; }
         });
         ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
         Request.ScriptPackageName = FString::Printf(TEXT("/Script/ASSourceLiteral_%s_%d"), *Id, CompileIndex);
         CompiledOwner->Start(Request);
         const FString Diagnostic = CompiledOwner->GetDiagnostic();
-        if (!Diagnostic.IsEmpty()) Observation.Diagnostics.Add({Diagnostic, CompiledOwner->GetState() == EAngelscriptRuntimeState::Failed});
+        if (!Diagnostic.IsEmpty()) Observation.Diagnostics.Add({Diagnostic, CompiledOwner->GetState() == EAngelscriptEngineState::Failed});
         Observation.CompileResult = CompiledOwner->IsReady() ? ECompileResult::FullyHandled : ECompileResult::Error;
         if (!Observation.bUsedPreprocessor
-            && CompiledOwner->GetStartupFailureStage() == EAngelscriptRuntimeState::Preprocessing
+            && CompiledOwner->GetStartupFailureStage() == EAngelscriptEngineState::Preprocessing
             && CompiledOwner->GetDiscoveredSourceCount() == 1
             && Diagnostic.StartsWith(TEXT("Preprocess failed: "))
             && Diagnostic.Contains(FPaths::GetCleanFilename(RelativePath)))
@@ -141,7 +140,7 @@ struct FRuntimeLiteralFixture
             Test.TestNotEqual(TEXT("Compiled Runtime owns a separate SDK from preprocessing"), CompiledOwner->GetScriptEngine(), PreprocessOwner.GetScriptEngine());
         if (!CompiledOwner->IsReady())
         {
-            Test.TestEqual(TEXT("Malformed literal fails Runtime compilation"), CompiledOwner->GetState(), EAngelscriptRuntimeState::Failed);
+            Test.TestEqual(TEXT("Malformed literal fails Runtime compilation"), CompiledOwner->GetState(), EAngelscriptEngineState::Failed);
             Test.TestEqual(TEXT("Malformed literal publishes no modules"), CompiledOwner->GetPublishedModuleCount(), 0);
             Test.TestNull(TEXT("Malformed literal SDK is released"), CompiledOwner->GetScriptEngine());
             Test.TestTrue(TEXT("Malformed literal diagnostic identifies original source"), Diagnostic.Contains(FPaths::GetCleanFilename(RelativePath)));
@@ -169,7 +168,7 @@ struct FRuntimeLiteralFixture
                 SourceFiles.Add(Destination);
             }
         if (!Test.TestTrue(TEXT("Import compilation has actual source files"), SourceFiles.Num() > 0)) return ECompileResult::Error;
-        StopCompiled(); CompiledOwner = MakeUnique<FAngelscriptRuntime>();
+        StopCompiled(); CompiledOwner = MakeUnique<FAngelscriptEngine>();
         UAngelscriptSettings* Settings = GetMutableDefault<UAngelscriptSettings>();
         TGuardValue<bool> RuntimeImportMode(Settings->bAutomaticImports, false);
         int32 ObservedSourceCount = 0;
@@ -181,7 +180,7 @@ struct FRuntimeLiteralFixture
             Test.TestEqual(TEXT("New compiled SDK uses explicit imports"), CompiledOwner->GetScriptEngine()->GetEngineProperty(asEP_AUTOMATIC_IMPORTS), asPWORD(0));
         });
         ON_SCOPE_EXIT { FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook); };
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(CompileRoot);
         Request.ScriptPackageName = FString::Printf(TEXT("/Script/ASImportCompile_%s_%d"), *Id, CompileIndex);
         CompiledOwner->Start(Request);
         if (!CompiledOwner->IsReady()) Test.AddInfo(TEXT("ImportRuntimeStartupFailure: ") + CompiledOwner->GetDiagnostic());

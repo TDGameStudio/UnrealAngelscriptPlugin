@@ -2,7 +2,6 @@
 #include "CQTest.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Blueprint/UserWidget.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -15,7 +14,7 @@ namespace AngelscriptWidgetViewportTests
     struct FViewportRuntime
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Load(FAutomationTestBase& Test, const FString& ClassSource, const FString& HelperSource,
             const FString& AdditionalSource = FString())
         {
@@ -26,7 +25,7 @@ namespace AngelscriptWidgetViewportTests
                 && FFileHelper::SaveStringToFile(ClassSource, *(Root / TEXT("WidgetClass.as")))
                 && FFileHelper::SaveStringToFile(HelperSource, *(Root / TEXT("ViewportHelpers.as")))
                 && (AdditionalSource.IsEmpty() || FFileHelper::SaveStringToFile(AdditionalSource, *(Root / TEXT("ViewportControls.as")))))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetViewport_") + Id;
             Runtime.Start(Request);

@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "as_objecttype.h"
 #include "as_property.h"
@@ -21,9 +21,9 @@ namespace
 		{
 			return IFileManager::Get().MakeDirectory(*Root, true) && FFileHelper::SaveStringToFile(Code, *(Root / TEXT("NativeReferences.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptNativeReferences_") + Id; return Result;
 		}
 	};
@@ -34,7 +34,7 @@ struct FBindFixture_RuntimeNativeReferenceTests_NativeReferences_0 : ::Angelscri
 	void VerifyPublishedClass(const TCHAR* Code, const TCHAR* Name, int32 Expected)
 	{
 		FRuntimeReferenceSource Source; ASSERT_THAT(IsTrue(Source.Write(Code)));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		auto* Class = Cast<UASClass>(Runtime.FindScriptClass(Name)); ASSERT_THAT(IsNotNull(Class));
 		auto* Type = static_cast<asCObjectType*>(Class->ScriptTypePtr); ASSERT_THAT(IsNotNull(Type));
 		ASSERT_THAT(IsTrue(bool(Type->flags & asOBJ_IMPLICIT_HANDLE))); ASSERT_THAT(IsTrue(bool(Type->flags & asOBJ_NOCOUNT)));

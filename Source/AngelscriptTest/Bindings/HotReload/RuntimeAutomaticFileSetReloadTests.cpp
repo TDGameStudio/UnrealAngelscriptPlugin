@@ -2,10 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/ConfigCacheIni.h"
@@ -93,7 +93,7 @@ namespace
         enum class EPhase { Setup, WaitForRejectedAddition, WaitForAddition, WaitForRemoval, WaitForRecreation, WaitForEmptyRoot, WaitForRestoration };
         FAutomationTestBase* Test;
         EPhase Phase = EPhase::Setup;
-        FAngelscriptRuntime* Runtime = nullptr;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
         TStrongObjectPtr<UObject> Control;
         FString SourceFile;
@@ -116,7 +116,7 @@ namespace
         }
         bool CheckOwner()
         {
-            return Test->TestTrue(TEXT("Automatic file changes keep the module Runtime"), FAngelscriptRuntimeModule::GetRuntime() == Runtime)
+            return Test->TestTrue(TEXT("Automatic file changes keep the module Runtime"), UAngelscriptSubsystem::GetPrimaryEngine() == Runtime)
                 && Test->TestTrue(TEXT("Automatic file changes keep Runtime ready"), Runtime->IsReady())
                 && Test->TestTrue(TEXT("Automatic file changes keep its SDK"), Runtime->GetScriptEngine() == InitialSDK)
                 && Test->TestEqual(TEXT("File changes do not create another SDK"), Runtime->GetNativeEngineCreateCount(), uint32(1))
@@ -162,7 +162,7 @@ namespace
                 SourceFile.StartsWith(SafeRoot, ESearchCase::IgnoreCase) && SourceFile.EndsWith(TEXT(".as")))) return true;
             AddedFile = FPaths::GetPath(SourceFile) / TEXT("AddedFileSet.as");
             if (!Test->TestFalse(TEXT("Additional file is absent at process start"), IFileManager::Get().FileExists(*AddedFile))) return true;
-            Runtime = FAngelscriptRuntimeModule::GetRuntime();
+            Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
             if (!Test->TestNotNull(TEXT("Module owns the automatic Runtime"), Runtime)) return true;
             InitialSDK = Runtime->GetScriptEngine();
             const auto Observation = AngelscriptTest::GetRuntimeStartupObservation();

@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -19,7 +19,7 @@ namespace AngelscriptParameterDefaultVectorTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/parameter-default-vector-controls")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -28,7 +28,7 @@ namespace AngelscriptParameterDefaultVectorTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write parameter control script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASParameterControl_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing parameter control Actor class"); return false; }
@@ -91,7 +91,7 @@ TEST_CLASS_WITH_FLAGS(ParameterDefaultVectorControls,"Angelscript.UnitTest.Runti
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits),Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/parameter-default-vector-const")/Id);
         const FString Source=TEXT("UCLASS() class AConstVectorControl:AActor { UFUNCTION() void Run(){const FVector Value(1.0,2.0,3.0);Value+=FVector(2.0,3.0,4.0);} }");
         if(!TestRunner->TestTrue(TEXT("Const vector fixture directory"),IFileManager::Get().MakeDirectory(*Root,true))||!TestRunner->TestTrue(TEXT("Const vector fixture source"),FFileHelper::SaveStringToFile(Source,*(Root/TEXT("ConstVector.as")))))return;
-        FAngelscriptRuntime Runtime;FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASConstVectorControl_")+Id;Runtime.Start(Request);
+        FAngelscriptEngine Runtime;FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASConstVectorControl_")+Id;Runtime.Start(Request);
         TestRunner->TestFalse(TEXT("Const vector cannot be modified"),Runtime.IsReady());
         TestRunner->TestTrue(TEXT("Const vector rejection must preserve assignment diagnostics"),Runtime.GetDiagnostic().Contains(TEXT("assignment-requires-modifiable-lvalue")));
     }

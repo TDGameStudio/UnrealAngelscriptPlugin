@@ -91,6 +91,25 @@ struct FAngelscriptBindMetadata
 	int32 SourceLine = 0;
 };
 
+struct FAngelscriptHostBindOptions
+{
+	/** 0 uses FAngelscriptThreadingPolicy::ResolveBindWriteWorkerCount(); >=1 overrides write wave workers. */
+	int32 WriteWorkerCount = 0;
+};
+
+struct ANGELSCRIPTRUNTIME_API FAngelscriptIsolatedHostSnapshot
+{
+	FAngelscriptIsolatedHostSnapshot();
+	~FAngelscriptIsolatedHostSnapshot();
+	FAngelscriptIsolatedHostSnapshot(const FAngelscriptIsolatedHostSnapshot&) = delete;
+	FAngelscriptIsolatedHostSnapshot& operator=(const FAngelscriptIsolatedHostSnapshot&) = delete;
+
+	const asCDefinitions* GetHostDefinitions() const;
+	const UE::Angelscript::Private::FAngelscriptBindCollection* GetCollection() const;
+
+	TUniquePtr<UE::Angelscript::Private::FAngelscriptBindCollection> Collection;
+};
+
 struct ANGELSCRIPTRUNTIME_API FAngelscriptBind
 {
 	FAngelscriptBind(
@@ -129,6 +148,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBind
 	static const UE::Angelscript::Private::FAngelscriptBindCollection& GetRegisteredCollection();
 	static bool EnsureProcessHostCollection(FString& OutDiagnostic);
 	static const UE::Angelscript::Private::FAngelscriptBindCollection* GetProcessHostCollection();
+	/**
+	 * Build a fresh, self-contained frozen Host Bind snapshot using an isolated
+	 * FAngelscriptBindCollection and asCTypeContext without mutating or reading
+	 * the process-wide GProcessHostCollection singleton.
+	 */
+	static TUniquePtr<FAngelscriptIsolatedHostSnapshot> BuildIsolatedHostSnapshot(
+		const FAngelscriptHostBindOptions& Options,
+		FString& OutDiagnostic);
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	static int32 GetProcessHostCaptureCountForTesting();
 #endif

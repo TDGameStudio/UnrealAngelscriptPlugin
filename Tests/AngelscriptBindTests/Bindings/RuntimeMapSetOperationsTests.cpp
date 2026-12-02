@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -20,9 +20,9 @@ namespace
             return IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Code, *(Root / TEXT("MapSetOperations.as")));
         }
-        FAngelscriptRuntimeStartupRequest Request() const
+        FAngelscriptEngineStartupRequest Request() const
         {
-            FAngelscriptRuntimeStartupRequest Result{true, true};
+            FAngelscriptEngineStartupRequest Result{true, true};
             Result.SourceRoots.Add(Root);
             Result.ScriptPackageName = TEXT("/Script/AngelscriptMapSet_") + Id;
             return Result;
@@ -37,7 +37,7 @@ struct FBindFixture_RuntimeMapSetOperationsTests_MapSetOperations_0 : ::Angelscr
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
             "class URuntimeIntegerMap\n{\n UFUNCTION()\n TMap<int, int> Copy(const TMap<int, int>& Source)\n"
             " { TMap<int, int> Result = Source; Result.Add(7, 31); if (Result.Contains(2)) Result.Remove(2); return Result; }\n}\n"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntegerMap")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -58,7 +58,7 @@ struct FBindFixture_RuntimeMapSetOperationsTests_MapSetOperations_0 : ::Angelscr
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
             "class URuntimeIntegerSet\n{\n UFUNCTION()\n TSet<int> Copy(const TSet<int>& Source)\n"
             " { TSet<int> Result = Source; Result.Add(17); Result.Add(31); Result.Remove(29); return Result; }\n}\n"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntegerSet")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -79,7 +79,7 @@ struct FBindFixture_RuntimeMapSetOperationsTests_MapSetOperations_0 : ::Angelscr
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
             "class URuntimeStringMap\n{\n UFUNCTION()\n TMap<FString, FString> Copy(const TMap<FString, FString>& Source, const FString& Key, const FString& Value)\n"
             " { TMap<FString, FString> Result = Source; Result.Add(Key, Value); return Result; }\n}\n"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringMap")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -114,7 +114,7 @@ class URuntimeMapReplacement
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeMapReplacement")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -142,7 +142,7 @@ class URuntimeStringSet
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringSet")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -171,7 +171,7 @@ class URuntimeNameMap
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNameMap")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -199,7 +199,7 @@ class URuntimeNestedArrayMap
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNestedArrayMap")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -235,7 +235,7 @@ class URuntimeEmptyMapSet
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeEmptyMapSet")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));

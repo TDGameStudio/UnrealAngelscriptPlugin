@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/Compilation/AngelscriptCompilationEvents.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
@@ -133,7 +132,7 @@ struct FAngelscriptCompileTraceSummary
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/structural-properties") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FAngelscriptEngine& Context() const
         {
             auto* Context = FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine());
@@ -147,15 +146,13 @@ struct FAngelscriptCompileTraceSummary
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASStructuralProperty_") + Id;
             Runtime.Start(Request); return Runtime.IsReady();
         }
         void DiscardModule(const TCHAR*) { Runtime.Stop(); }
     };
-}
-using namespace AngelscriptRuntimeStructuralPropertyReloadTests;
 
 TEST_CLASS_WITH_FLAGS(StructuralPropertyReload, "Angelscript.UnitTest.Runtime",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -890,6 +887,7 @@ public:
         TestRunner->AddInfo(TEXT("Retained structural property reload: MultiClassModuleReloadUpdatesChangedClassAndKeepsSiblingQueryable originalAssertions=20 originalScripts=2"));
 	}
 };
+}
 #undef ASTEST_RESET_ENGINE
 #undef ASTEST_AS
 #endif

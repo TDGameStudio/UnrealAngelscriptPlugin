@@ -1,6 +1,7 @@
 #include "AngelscriptBindWriteWorkers.h"
 
 #include "Async/ParallelFor.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
@@ -29,18 +30,27 @@ namespace
 
 int32 FAngelscriptBindWriteWorkers::ResolveCount()
 {
+	if (!FAngelscriptThreadingPolicy::IsThreadingEnabled())
+	{
+		return 1;
+	}
 	const int32 Requested = CVarBindWriteWorkers.GetValueOnAnyThread();
 	return FMath::Max(1, Requested);
 }
 
-bool FAngelscriptBindWriteWorkers::RunClassWave(int32 ItemCount, TFunctionRef<void(int32 Index)> Work)
+bool FAngelscriptBindWriteWorkers::RunClassWave(
+	int32 ItemCount,
+	TFunctionRef<void(int32 Index)> Work,
+	int32 WorkerCountOverride)
 {
 	if (ItemCount <= 0)
 	{
 		return true;
 	}
 
-	const int32 WorkerCount = ResolveCount();
+	const int32 WorkerCount = WorkerCountOverride > 0
+		? WorkerCountOverride
+		: ResolveCount();
 	std::atomic<int32> Next{0};
 	std::atomic<bool> bFailed{false};
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS

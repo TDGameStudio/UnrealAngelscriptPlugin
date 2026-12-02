@@ -9,7 +9,7 @@
 
 #include "AngelscriptEditorDebugBridge.h"
 #include "AngelscriptEngine.h"
-#include "AngelscriptRuntimeModule.h"
+#include "AngelscriptSubsystem.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "Blueprint/UserWidget.h"
@@ -915,14 +915,9 @@ void OnLiteralAssetPreSave(UObject* Object, FObjectPreSaveContext SaveContext)
 	if (!GIsEditor || Object == nullptr)
 		return;
 	UPackage* AssetsPackage = nullptr;
-	if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+	if (const FAngelscriptEngine* RuntimeEngine = UAngelscriptSubsystem::GetPrimaryEngine())
 	{
-		if (FAngelscriptEngine* RuntimeEngine = Runtime->GetScriptEngine()
-			? FAngelscriptEngine::TryGetByScriptEngine(Runtime->GetScriptEngine())
-			: nullptr)
-		{
-			AssetsPackage = RuntimeEngine->AssetsPackage;
-		}
+		AssetsPackage = RuntimeEngine->AssetsPackage;
 	}
 	if (AssetsPackage == nullptr && FAngelscriptEngine::IsInitialized())
 	{
@@ -939,9 +934,22 @@ void FAngelscriptEditorModule::StartupModule()
 {
 	RuntimeReloadService = MakeUnique<FAngelscriptRuntimeReloadService>();
 	IModularFeatures::Get().RegisterModularFeature(IAngelscriptRuntimeReloadService::GetFeatureName(), RuntimeReloadService.Get());
-	if (FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+	SubsystemInitHandle = UAngelscriptSubsystem::OnSubsystemInitialized().AddLambda(
+		[this](UAngelscriptSubsystem& Subsystem)
+		{
+			if (FAngelscriptEngine* RuntimeEngine = Subsystem.GetEngine())
+			{
+				RuntimeSourceWatcher = MakeUnique<FAngelscriptRuntimeSourceWatcher>(*RuntimeEngine);
+			}
+		});
+	SubsystemDeinitHandle = UAngelscriptSubsystem::OnSubsystemDeinitializing().AddLambda(
+		[this](UAngelscriptSubsystem&)
+		{
+			RuntimeSourceWatcher.Reset();
+		});
+	if (FAngelscriptEngine* RuntimeEngine = UAngelscriptSubsystem::GetPrimaryEngine())
 	{
-		RuntimeSourceWatcher = MakeUnique<FAngelscriptRuntimeSourceWatcher>(*Runtime);
+		RuntimeSourceWatcher = MakeUnique<FAngelscriptRuntimeSourceWatcher>(*RuntimeEngine);
 	}
 	RegisterAngelscriptSourceNavigation();
 	// UMG's compiler only detects Tick events declared by the Blueprint itself.
@@ -1156,6 +1164,10 @@ void FAngelscriptEditorModule::ShowAssetListPopup(const TArray<FString>& AssetPa
 
 void FAngelscriptEditorModule::ShutdownModule()
 {
+	UAngelscriptSubsystem::OnSubsystemInitialized().Remove(SubsystemInitHandle);
+	UAngelscriptSubsystem::OnSubsystemDeinitializing().Remove(SubsystemDeinitHandle);
+	SubsystemInitHandle.Reset();
+	SubsystemDeinitHandle.Reset();
 	RuntimeSourceWatcher.Reset();
 	if (RuntimeReloadService)
 	{

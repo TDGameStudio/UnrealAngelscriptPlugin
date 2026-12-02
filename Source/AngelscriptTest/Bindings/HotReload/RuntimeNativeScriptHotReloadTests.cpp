@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Interfaces/IPluginManager.h"
@@ -16,7 +15,7 @@ namespace AngelscriptRuntimeNativeScriptReloadTests
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/native-script-phases") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* InitialSDK = nullptr;
         FString SourceFile;
         FString Filename;
@@ -52,7 +51,7 @@ namespace AngelscriptRuntimeNativeScriptReloadTests
             || !FFileHelper::SaveStringToFile(Source, *Fixture->SourceFile)) return false;
         if (Type == ECompileType::FullReload)
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Fixture->Root);
             Request.ScriptPackageName = TEXT("/Script/ASNativeScriptReload_") + Fixture->Id;
             Fixture->Runtime.Start(Request);

@@ -2,7 +2,6 @@
 #include "CQTest.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -21,7 +20,7 @@ namespace AngelscriptWidgetLayoutTests
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString FixtureName = TEXT("CoverageWidgetLayout_") + Id;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FString LoadedHelpers;
         bool WriteAndStart(FAutomationTestBase& Test, const FString& Source, const FString& Filename)
         {
@@ -30,7 +29,7 @@ namespace AngelscriptWidgetLayoutTests
             if (!Test.TestTrue(TEXT("Write retained Widget layout disk source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / Filename)))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetLayout_") + Id;
             Runtime.Start(Request);

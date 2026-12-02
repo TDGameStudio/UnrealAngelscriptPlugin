@@ -22,7 +22,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessorContext
 	EAngelscriptStaticClassMode StaticClassDeprecation = EAngelscriptStaticClassMode::Allowed;
 	bool bScriptFloatIsFloat64 = true;
 
+	/** Optional explicit hooks to run preprocessing off-GameThread without TLS FAngelscriptEngine::Get(). */
+	const FAngelscriptTypeDatabase* TypeDatabase = nullptr;
+	TFunction<TSharedPtr<FAngelscriptClassDesc>(const FString&, TSharedPtr<FAngelscriptModuleDesc>*)> ClassLookup;
+	TFunction<void(const FString&, const FAngelscriptEngine::FDiagnostic&)> DiagnosticSink;
+	TFunction<int32(const FName&)> StaticNameInterner;
+
 	static FAngelscriptPreprocessorContext CreateFromCurrentEngineContext();
+	static FAngelscriptPreprocessorContext CreateFromEngine(FAngelscriptEngine& InEngine);
 };
 
 enum class EAngelscriptPreprocessorSummaryStage : uint8
@@ -346,6 +353,16 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	FString ExtractArgumentList(FChunk& Chunk, FMacro& Macro, TArray<FString>& OutArgNames, TArray<FString>& OutArgTypes, bool& OutConst, bool &OutProperty);
 	FString ExtractReturnType(FChunk& Chunk, FMacro& Macro, bool& OutIsConst, FString& OutAccessSpecifier);
 	void GenerateBlueprintEventWrapper(FFile& File, FChunk& Chunk, FMacro& Macro, TSharedPtr<FAngelscriptFunctionDesc> FunctionDesc);
+
+	const FAngelscriptTypeDatabase* TypeDatabase = nullptr;
+	TFunction<TSharedPtr<FAngelscriptClassDesc>(const FString&, TSharedPtr<FAngelscriptModuleDesc>*)> ClassLookup;
+	TFunction<void(const FString&, const FAngelscriptEngine::FDiagnostic&)> DiagnosticSink;
+	TFunction<int32(const FName&)> StaticNameInterner;
+
+	TSharedPtr<FAngelscriptType> LookupAngelscriptType(const FString& TypeName) const;
+	void EmitDiagnostic(const FString& Filename, const FAngelscriptEngine::FDiagnostic& Diagnostic);
+	TSharedPtr<FAngelscriptClassDesc> LookupExistingClass(const FString& ClassName, TSharedPtr<FAngelscriptModuleDesc>* OutModule = nullptr) const;
+	int32 InternStaticName(const FName& Name) const;
 
 	void FileWideError(FFile& File, const FString& Message);
 	void FileWideWarning(FFile& File, const FString& Message);

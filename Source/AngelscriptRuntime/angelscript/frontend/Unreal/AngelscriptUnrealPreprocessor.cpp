@@ -356,6 +356,53 @@ namespace AngelscriptPreprocessor_Private
 	}
 }
 
+FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromEngine(FAngelscriptEngine& InEngine)
+{
+	FAngelscriptPreprocessorContext Context;
+	const bool bUseEditor = InEngine.bUseEditorScripts;
+	Context.PreprocessorFlags.Add(TEXT("EDITOR"), bUseEditor);
+	Context.PreprocessorFlags.Add(TEXT("EDITORONLY_DATA"), WITH_EDITORONLY_DATA && ((!IsRunningGame() && !IsRunningDedicatedServer()) || bUseEditor));
+	Context.PreprocessorFlags.Add(TEXT("COOK_COMMANDLET"), IsRunningCookCommandlet());
+	Context.PreprocessorFlags.Add(TEXT("RELEASE"), UE_BUILD_SHIPPING || UE_BUILD_TEST);
+	Context.PreprocessorFlags.Add(TEXT("TEST"), !UE_BUILD_SHIPPING);
+	Context.PreprocessorFlags.Add(TEXT("WITH_SERVER_CODE"), WITH_SERVER_CODE);
+
+	const UAngelscriptSettings* AngelscriptSettings = InEngine.ConfigSettings != nullptr
+		? InEngine.ConfigSettings
+		: GetDefault<UAngelscriptSettings>();
+	Context.bUseAutomaticImportMethod = InEngine.ShouldUseAutomaticImportMethod();
+
+	for (const FString& Flag : AngelscriptSettings->PreprocessorFlags)
+	{
+		Context.PreprocessorFlags.Add(Flag, true);
+	}
+
+	Context.bWarnOnManualImportStatements = AngelscriptSettings->bWarnOnManualImportStatements;
+	Context.bDefaultFunctionBlueprintCallable = AngelscriptSettings->bDefaultFunctionBlueprintCallable;
+	Context.DefaultPropertyEditSpecifier = AngelscriptSettings->DefaultPropertyEditSpecifier;
+	Context.DefaultPropertyEditSpecifierForStructs = AngelscriptSettings->DefaultPropertyEditSpecifierForStructs;
+	Context.DefaultPropertyBlueprintSpecifier = AngelscriptSettings->DefaultPropertyBlueprintSpecifier;
+	Context.StaticClassDeprecation = AngelscriptSettings->StaticClassDeprecation;
+	Context.bScriptFloatIsFloat64 = AngelscriptSettings->bScriptFloatIsFloat64;
+
+	if (InEngine.bOverrideTargetPreprocessorFlags)
+	{
+		Context.PreprocessorFlags.Add(TEXT("EDITOR"), InEngine.bTargetEditor);
+		Context.PreprocessorFlags.Add(TEXT("EDITORONLY_DATA"), InEngine.bTargetEditorOnlyData);
+	}
+
+	Context.TypeDatabase = InEngine.GetTypeDatabase();
+	Context.ClassLookup = [&InEngine](const FString& ClassName, TSharedPtr<FAngelscriptModuleDesc>* OutModule)
+	{
+		return InEngine.GetClass(ClassName, OutModule);
+	};
+	Context.DiagnosticSink = [&InEngine](const FString& Filename, const FAngelscriptEngine::FDiagnostic& Diagnostic)
+	{
+		InEngine.ScriptCompileError(Filename, Diagnostic);
+	};
+	return Context;
+}
+
 FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext()
 {
 	FAngelscriptPreprocessorContext Context;
@@ -443,6 +490,10 @@ FAngelscriptPreprocessor::FAngelscriptPreprocessor(const FAngelscriptPreprocesso
 	DefaultPropertyBlueprintSpecifier = InContext.DefaultPropertyBlueprintSpecifier;
 	StaticClassDeprecation = InContext.StaticClassDeprecation;
 	bScriptFloatIsFloat64 = InContext.bScriptFloatIsFloat64;
+	TypeDatabase = InContext.TypeDatabase;
+	ClassLookup = InContext.ClassLookup;
+	DiagnosticSink = InContext.DiagnosticSink;
+	StaticNameInterner = InContext.StaticNameInterner;
 }
 
 TArray<TSharedRef<FAngelscriptModuleDesc>> FAngelscriptPreprocessor::GetModulesToCompile()
@@ -1990,6 +2041,60 @@ void FAngelscriptPreprocessor::ReplaceWithBlankFilePos(FFile& File, int32 StartP
 	ReplaceWithBlank(Chunk, StartInChunk, EndInChunk);
 }
 
+TSharedPtr<FAngelscriptType> FAngelscriptPreprocessor::LookupAngelscriptType(const FString& TypeName) const
+{
+	if (TypeDatabase != nullptr)
+	{
+		if (const TSharedRef<FAngelscriptType>* Found = TypeDatabase->TypesByAngelscriptName.Find(TypeName))
+		{
+			return *Found;
+		}
+		return nullptr;
+	}
+	if (FAngelscriptEngine::TryGetCurrentEngine() != nullptr)
+	{
+		return FAngelscriptType::GetByAngelscriptTypeName(TypeName);
+	}
+	return nullptr;
+}
+
+void FAngelscriptPreprocessor::EmitDiagnostic(const FString& Filename, const FAngelscriptEngine::FDiagnostic& Diagnostic)
+{
+	if (DiagnosticSink)
+	{
+		DiagnosticSink(Filename, Diagnostic);
+		return;
+	}
+	if (FAngelscriptEngine* CurrentEngine = FAngelscriptEngine::TryGetCurrentEngine())
+	{
+		CurrentEngine->ScriptCompileError(Filename, Diagnostic);
+	}
+}
+
+TSharedPtr<FAngelscriptClassDesc> FAngelscriptPreprocessor::LookupExistingClass(
+	const FString& ClassName,
+	TSharedPtr<FAngelscriptModuleDesc>* OutModule) const
+{
+	if (ClassLookup)
+	{
+		return ClassLookup(ClassName, OutModule);
+	}
+	if (FAngelscriptEngine* CurrentEngine = FAngelscriptEngine::TryGetCurrentEngine())
+	{
+		return CurrentEngine->GetClass(ClassName, OutModule);
+	}
+	return nullptr;
+}
+
+int32 FAngelscriptPreprocessor::InternStaticName(const FName& Name) const
+{
+	if (StaticNameInterner)
+	{
+		return StaticNameInterner(Name);
+	}
+	return FAngelscriptEngine::GetOrAddStaticName(Name);
+}
+
 void FAngelscriptPreprocessor::FileWideError(FFile& File, const FString& Message)
 {
 	FAngelscriptEngine::FDiagnostic Diagnostic;
@@ -1999,7 +2104,7 @@ void FAngelscriptPreprocessor::FileWideError(FFile& File, const FString& Message
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::FileWideWarning(FFile& File, const FString& Message)
@@ -2011,7 +2116,7 @@ void FAngelscriptPreprocessor::FileWideWarning(FFile& File, const FString& Messa
 	Diagnostic.bIsError = false;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::LineError(FFile& File, int32 Line, const FString& Message)
@@ -2023,7 +2128,7 @@ void FAngelscriptPreprocessor::LineError(FFile& File, int32 Line, const FString&
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::LineWarning(FFile& File, int32 Line, const FString& Message)
@@ -2035,7 +2140,7 @@ void FAngelscriptPreprocessor::LineWarning(FFile& File, int32 Line, const FStrin
 	Diagnostic.bIsError = false;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::ChunkError(FFile& File, FChunk& Chunk, const FString& Message)
@@ -2047,7 +2152,7 @@ void FAngelscriptPreprocessor::ChunkError(FFile& File, FChunk& Chunk, const FStr
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::MacroError(FFile& File, FMacro& Macro, const FString& Message)
@@ -2059,8 +2164,7 @@ void FAngelscriptPreprocessor::MacroError(FFile& File, FMacro& Macro, const FStr
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	FAngelscriptEngine::Get().ScriptCompileError(File.AbsoluteFilename, Diagnostic);
-
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::StripCommentsFromLine(FString& Line)

@@ -3,7 +3,7 @@
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "CoreGlobals.h"
 #include "Editor.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
@@ -24,7 +24,7 @@ namespace AngelscriptRuntimeNetworkConditionsTests
     // inheritance/default-value scenarios remain separate and unchanged.
     struct FConditionalNetworkSession
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         AngelscriptNetworkTestUtils::FScopedInactiveWorldCleanup WorldCleanup;
         TUniquePtr<UE::Net::FTestWorlds> Worlds;
         AActor* Server=nullptr;
@@ -82,7 +82,7 @@ class AConditionalReplicationActor : AConditionalReplicationParent
 }
 )AS");
             if(!Test.TestTrue(TEXT("Write conditional networking script"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("ConditionalReplication.as")))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkConditions_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkConditions_")+Id;
             Runtime.Start(Request);
             if(!Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady()))return false;
             UClass* Class=Runtime.FindScriptClass(TEXT("AConditionalReplicationActor"));

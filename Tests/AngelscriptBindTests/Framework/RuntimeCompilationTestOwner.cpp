@@ -2,7 +2,6 @@
 
 #if WITH_ANGELSCRIPT_TESTS
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -10,7 +9,7 @@
 
 struct FAngelscriptRuntimeTestOwner::FState
 {
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     FAngelscriptEngine* Context = nullptr;
 };
 
@@ -33,7 +32,7 @@ FAngelscriptRuntimeTestOwner FAngelscriptRuntimeTestOwner::Create(FString& OutDi
         OutDiagnostic = TEXT("Could not write the compilation runtime's source fixture.");
         return {};
     }
-    FAngelscriptRuntimeStartupRequest Request{true, true};
+    FAngelscriptEngineStartupRequest Request{true, true};
     Request.SourceRoots.Add(Root);
     Request.ScriptPackageName = TEXT("/Script/AngelscriptCompilationTest_") + Id;
     Owner.State->Runtime.Start(Request);

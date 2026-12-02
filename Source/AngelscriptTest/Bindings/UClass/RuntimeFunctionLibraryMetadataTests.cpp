@@ -3,7 +3,6 @@
 // - FrameTime: AsSecondsMixinCompiles (1)
 // - Script: GlobalInitContext, GlobalInitContextHotReloadName (2)
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Curves/CurveFloat.h"
 #include "Curves/CurveLinearColor.h"
@@ -21,7 +20,7 @@ namespace RuntimeFunctionLibraryMetadataTestsPrivate
 {
 struct FEditorRuntimeModule
 {
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	FString ModuleName;
 	bool bReady = false;
 
@@ -37,7 +36,7 @@ struct FEditorRuntimeModule
 			Test.AddError(TEXT("Failed to write temporary FunctionLibrary editor test script."));
 			return;
 		}
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibEd_") + Id;
 		Runtime.Start(Request);

@@ -1,6 +1,6 @@
 #include "CQTest.h"
 #include "Blueprint/UserWidget.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Components/ActorComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/AudioComponent.h"
@@ -29,7 +29,7 @@ namespace AngelscriptClassLifecycleRemainingTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-class-lifecycle-remaining")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         FString Error;
@@ -37,7 +37,7 @@ namespace AngelscriptClassLifecycleRemainingTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             {Error=TEXT("Could not write old component source");return false;}
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASLifecycleRemaining_")+Id;
             Runtime.Start(Request);Error=Runtime.GetDiagnostic();return Runtime.IsReady();
         }
@@ -115,7 +115,7 @@ namespace AngelscriptClassLifecycleRemainingTests
         FLifecycleFixture Candidate;const bool Ready=Candidate.Load(Source,TEXT("LifecycleBoundary.as"));
         Test.AddInfo(FString::Printf(TEXT("Original remaining lifecycle boundary [%s] Ready=%d State=%d Diagnostic=%s"),Label,Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));
         bool Passed=Test.TestFalse(TEXT("Original unsupported lifecycle source must fail"),Ready);
-        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptRuntimeState::Failed)&&Passed;
+        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptEngineState::Failed)&&Passed;
         Passed=Test.TestEqual(TEXT("Boundary source discovered"),Candidate.Runtime.GetDiscoveredSourceCount(),1)&&Passed;
         Passed=Test.TestEqual(TEXT("Rejected source cannot publish a module"),Candidate.Runtime.GetPublishedModuleCount(),0)&&Passed;
         Passed=Test.TestNull(TEXT("Rejected source cannot expose an engine"),Candidate.Runtime.GetScriptEngine())&&Passed;

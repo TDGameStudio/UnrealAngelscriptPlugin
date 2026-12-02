@@ -8,7 +8,6 @@
 #include "Components/ActorTestSpawner.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASStruct.h"
 #include "HAL/FileManager.h"
@@ -26,7 +25,7 @@ namespace AngelscriptRuntimeStructuralStructMigrationTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/struct-migration") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(bool Changed)
         {
             const FString Source = FString(TEXT("USTRUCT()\nstruct FStructuralLivePayload {\nUPROPERTY() int Value = 3;\nUPROPERTY() FString Label = \"initial\";\n"))
@@ -41,7 +40,7 @@ namespace AngelscriptRuntimeStructuralStructMigrationTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASStructMigration_") + Id;
             Runtime.Start(Request); return Runtime.IsReady();

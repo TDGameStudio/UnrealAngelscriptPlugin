@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptWorldFunctionLibraryTests.cpp (all 2 methods).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Components/ActorTestSpawner.h"
 #include "Engine/LevelStreaming.h"
@@ -17,7 +16,7 @@
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace RuntimeWorldFunctionLibraryTestsPrivate
 {
-static bool StartModule(FAutomationTestBase& Test, FAngelscriptRuntime& Runtime, const TCHAR* ModuleName, const FString& Source)
+static bool StartModule(FAutomationTestBase& Test, FAngelscriptEngine& Runtime, const TCHAR* ModuleName, const FString& Source)
 {
 	const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/funclib-world") / Id);
@@ -27,7 +26,7 @@ static bool StartModule(FAutomationTestBase& Test, FAngelscriptRuntime& Runtime,
 		Test.AddError(TEXT("Failed to write World FunctionLibrary test script."));
 		return false;
 	}
-	FAngelscriptRuntimeStartupRequest Request{ true, true };
+	FAngelscriptEngineStartupRequest Request{ true, true };
 	Request.SourceRoots.Add(Root);
 	Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibWorld_") + Id;
 	Runtime.Start(Request);
@@ -44,7 +43,7 @@ TEST_CLASS_WITH_FLAGS(WorldFunctionLibrary, "Angelscript.UnitTest.Bindings",
 {
 	TEST_METHOD(WorldStreamingNullGuards)
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartModule(*TestRunner, Runtime, TEXT("ASWorldStreamingNullGuards"), TEXT(R"AS(
 			int GetStreamingLevelCount(UWorld World)
 			{
@@ -170,7 +169,7 @@ TEST_CLASS_WITH_FLAGS(WorldFunctionLibrary, "Angelscript.UnitTest.Bindings",
 			}
 		)AS");
 
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartModule(*TestRunner, Runtime, TEXT("ASWorldStreamingAccess"), Source)) return;
 
 		asIScriptEngine* SE = Runtime.GetScriptEngine();

@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -23,7 +23,7 @@ namespace AngelscriptRuntimeSubclassOperationsTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/subclass-operations")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -32,7 +32,7 @@ namespace AngelscriptRuntimeSubclassOperationsTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write UFunction return/object script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASSubclassOperations_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing UFunction return/object Actor class"); return false; }

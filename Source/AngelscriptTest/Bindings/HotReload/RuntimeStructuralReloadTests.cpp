@@ -2,7 +2,6 @@
 #include "Components/ActorTestSpawner.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -109,7 +108,7 @@ namespace AngelscriptRuntimeStructuralReloadTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/structural-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Filename, const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -117,7 +116,7 @@ namespace AngelscriptRuntimeStructuralReloadTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASStructuralReload_") + Id;
             Runtime.Start(Request);

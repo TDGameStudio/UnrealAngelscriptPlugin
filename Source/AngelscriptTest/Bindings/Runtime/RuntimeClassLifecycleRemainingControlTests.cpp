@@ -9,7 +9,7 @@
 #include "Layout/Geometry.h"
 #include "Widgets/SWidget.h"
 #include "Blueprint/UserWidget.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Components/ActorComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/AudioComponent.h"
@@ -38,7 +38,7 @@ namespace AngelscriptClassLifecycleRemainingControlTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/class-lifecycle-remaining-controls")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         FString Error;
@@ -46,7 +46,7 @@ namespace AngelscriptClassLifecycleRemainingControlTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             {Error=TEXT("Could not write old component source");return false;}
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASLifecycleRemainingControl_")+Id;
             Runtime.Start(Request);Error=Runtime.GetDiagnostic();return Runtime.IsReady();
         }
@@ -124,7 +124,7 @@ namespace AngelscriptClassLifecycleRemainingControlTests
         FLifecycleFixture Candidate;const bool Ready=Candidate.Load(Source,TEXT("LifecycleBoundary.as"));
         Test.AddInfo(FString::Printf(TEXT("Original remaining lifecycle boundary [%s] Ready=%d State=%d Diagnostic=%s"),Label,Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));
         bool Passed=Test.TestFalse(TEXT("Original unsupported lifecycle source must fail"),Ready);
-        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptRuntimeState::Failed)&&Passed;
+        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptEngineState::Failed)&&Passed;
         Passed=Test.TestEqual(TEXT("Boundary source discovered"),Candidate.Runtime.GetDiscoveredSourceCount(),1)&&Passed;
         Passed=Test.TestEqual(TEXT("Rejected source cannot publish a module"),Candidate.Runtime.GetPublishedModuleCount(),0)&&Passed;
         Passed=Test.TestNull(TEXT("Rejected source cannot expose an engine"),Candidate.Runtime.GetScriptEngine())&&Passed;
@@ -313,7 +313,7 @@ UCLASS() class UTickDefaultBoundaryControl : UActorComponent
 )AS"),TEXT("TickDefaultBoundary.as"));
         TestRunner->AddInfo(FString::Printf(TEXT("Independent Tick default boundary Ready=%d State=%d Diagnostic=%s"),Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));
         TestRunner->TestFalse(TEXT("Direct native Tick flag default stays unsupported"),Ready);
-        TestRunner->TestEqual(TEXT("Failed isolated Tick default"),Candidate.Runtime.GetState(),EAngelscriptRuntimeState::Failed);
+        TestRunner->TestEqual(TEXT("Failed isolated Tick default"),Candidate.Runtime.GetState(),EAngelscriptEngineState::Failed);
         TestRunner->TestEqual(TEXT("One isolated source"),Candidate.Runtime.GetDiscoveredSourceCount(),1);
         TestRunner->TestEqual(TEXT("No failed module publication"),Candidate.Runtime.GetPublishedModuleCount(),0);
         TestRunner->TestNull(TEXT("No failed candidate engine"),Candidate.Runtime.GetScriptEngine());

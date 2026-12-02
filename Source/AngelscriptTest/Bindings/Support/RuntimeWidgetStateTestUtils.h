@@ -2,7 +2,6 @@
 #include "CQTest.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -21,7 +20,7 @@ namespace AngelscriptWidgetStateTests
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString FixtureName = TEXT("CoverageWidgetState_") + Id;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FString LoadedHelpers;
         bool WriteAndStart(FAutomationTestBase& Test, const FString& Source, const FString& Filename)
         {
@@ -30,7 +29,7 @@ namespace AngelscriptWidgetStateTests
             if (!Test.TestTrue(TEXT("Write retained Widget state disk source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / Filename)))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetState_") + Id;
             Runtime.Start(Request);
@@ -160,7 +159,7 @@ namespace AngelscriptWidgetStateTests
         if (!Program.WriteAndStart(Test, Source, FString(ModuleName) + TEXT(".as"))) return false;
         const FString Diagnostic = Program.Runtime.GetDiagnostic();
         bool Passed = Test.TestFalse(TEXT("Retained explicit binding boundary must not compile"), Program.Runtime.IsReady());
-        Passed = Test.TestTrue(TEXT("Retained boundary compile result is Error"), Program.Runtime.GetState() == EAngelscriptRuntimeState::Failed) && Passed;
+        Passed = Test.TestTrue(TEXT("Retained boundary compile result is Error"), Program.Runtime.GetState() == EAngelscriptEngineState::Failed) && Passed;
         for (const FString& Fragment : ExpectedFragments)
             Passed = Test.TestTrue(*Diagnostic, Diagnostic.Contains(Fragment)) && Passed;
         Passed = Test.TestTrue(TEXT("Boundary fails at the missing member call"), Diagnostic.Contains(TEXT("unresolved-member-call:GetWidgetFromName"))) && Passed;

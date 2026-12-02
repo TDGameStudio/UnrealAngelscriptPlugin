@@ -30,6 +30,12 @@ public:
 class ANGELSCRIPTCORE_API asCASTCheckRunner
 {
 public:
+	asCASTCheckRunner() = default;
+	asCASTCheckRunner(const asCASTCheckRunner&) = delete;
+	asCASTCheckRunner& operator=(const asCASTCheckRunner&) = delete;
+	asCASTCheckRunner(asCASTCheckRunner&&) = default;
+	asCASTCheckRunner& operator=(asCASTCheckRunner&&) = default;
+
 	void AddCheck(TUniquePtr<asIASTCheck> Check);
 	void AddDefaultAICodeChecks();
 	bool Run(const asCCompilationSession& Session, asCDiagnosticsEngine& Diagnostics) const;

@@ -1,6 +1,5 @@
 #include "CQTest.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "HAL/FileManager.h"
@@ -109,7 +108,7 @@ namespace ASClassMetadataCoveragePrivate
         FAutomationTestBase& Test;
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/asclass-metadata")/Id);
-        FAngelscriptRuntime Owner;
+        FAngelscriptEngine Owner;
         TMap<FName,FString> ModuleFiles;
         explicit FCurrentASClassMetadataRuntime(FAutomationTestBase& InTest):Test(InTest){}
         bool Write(const FString& Filename,const FString& Source)
@@ -122,7 +121,7 @@ namespace ASClassMetadataCoveragePrivate
         FAngelscriptEngine* Start()
         {
             if(!Write(TEXT("ASClassMetadataSeed.as"),TEXT("int ASClassMetadataSeed(){return 1;}")))return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASClassMetadata_")+Id;Owner.Start(Request);
             if(!Test.TestTrue(TEXT("Metadata fixture starts actual Runtime"),Owner.IsReady()))return nullptr;
             return FAngelscriptEngine::TryGetByScriptEngine(Owner.GetScriptEngine());

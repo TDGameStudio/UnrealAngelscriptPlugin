@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "RuntimeInterfaceTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -20,7 +20,7 @@ namespace
 {
     struct FRuntimeInterfaceFixture
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FString Error;
         bool Start(const FString& Source)
         {
@@ -29,7 +29,7 @@ namespace
             if (!IFileManager::Get().MakeDirectory(*Root, true)
                 || !FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Interfaces.as"))))
             { Error = TEXT("Could not write interface source"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/AngelscriptInterface_") + Id;
             Runtime.Start(Request); Error = Runtime.GetDiagnostic(); return Runtime.IsReady();
         }

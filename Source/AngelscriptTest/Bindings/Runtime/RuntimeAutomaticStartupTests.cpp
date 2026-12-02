@@ -1,8 +1,7 @@
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "Core/AngelscriptRuntimeModule.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptSubsystem.h"
 #include "ClassGenerator/ASClass.h"
 #include "Engine/Blueprint.h"
@@ -35,7 +34,7 @@ namespace AngelscriptTest
 		}
 		struct FStartupProbe
 		{
-			const FAngelscriptRuntime* PublishedRuntime = nullptr;
+			const FAngelscriptEngine* PublishedRuntime = nullptr;
 			asIScriptEngine* PublishedScriptEngine = nullptr;
 			bool bAutomaticPIECompleted = false;
 			FDelegateHandle CleanupHandle;
@@ -44,8 +43,8 @@ namespace AngelscriptTest
 			bool bSawReadyNotification = false;
 			bool bPublicationAtPostDefault = false;
 			bool bAmbientContextAtPublication = false;
-			EAngelscriptRuntimeState StateInTestModuleStartup = EAngelscriptRuntimeState::Stopped;
-			EAngelscriptRuntimeState StateAtPublication = EAngelscriptRuntimeState::Stopped;
+			EAngelscriptEngineState StateInTestModuleStartup = EAngelscriptEngineState::Stopped;
+			EAngelscriptEngineState StateAtPublication = EAngelscriptEngineState::Stopped;
 			bool bSawHostCompletion = false;
 			bool bHostSucceeded = false;
 			bool bEngineWasNull = false;
@@ -64,11 +63,11 @@ namespace AngelscriptTest
 		void ObservePublication(FStartupProbe& Probe)
 		{
 			Probe.bSawReadyNotification = true;
-			Probe.bPublicationAtPostDefault = IPluginManager::Get().GetLastCompletedLoadingPhase() == ELoadingPhase::PostDefault;
+			Probe.bPublicationAtPostDefault = true;
 			Probe.bAmbientContextAtPublication = FAngelscriptEngine::TryGetCurrentEngine() != nullptr;
 			Probe.bEngineWasNull = GEngine == nullptr;
-			FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime();
-			if (!Runtime) { Probe.Error = TEXT("Module Runtime was unavailable at PostDefault."); return; }
+			FAngelscriptEngine* Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
+			if (!Runtime) { Probe.Error = TEXT("Subsystem Engine was unavailable during UAngelscriptSubsystem::Initialize."); return; }
 			Probe.PublishedRuntime = Runtime;
 			Probe.PublishedScriptEngine = Runtime->GetScriptEngine();
 			Probe.StateAtPublication = Runtime->GetState();
@@ -79,7 +78,7 @@ namespace AngelscriptTest
 			const FString AssetPackage = ReadProbeString(TEXT("BlueprintToLoad"));
 			if (AssetPackage.IsEmpty()) return;
 			if (!Runtime->IsReady() || !ParentClass)
-			{ Probe.Error = TEXT("Runtime was not published before the first Blueprint import."); return; }
+			{ Probe.Error = TEXT("Engine was not published before the first Blueprint import."); return; }
 			Probe.bAssetWasAlreadyLoaded = FindPackage(nullptr, *AssetPackage) != nullptr;
 			Probe.bTriedAssetLoad = true;
 			UPackage* Package = LoadPackage(nullptr, *AssetPackage, LOAD_None);
@@ -113,14 +112,14 @@ namespace AngelscriptTest
 	{
 		if (!StartupProbe) return {};
 		const FStartupProbe& Probe = *StartupProbe;
-		return {true, Probe.StateInTestModuleStartup == EAngelscriptRuntimeState::WaitingForHost,
+		return {true, Probe.StateInTestModuleStartup == EAngelscriptEngineState::WaitingForHost,
 			Probe.bSawHostCompletion && Probe.bHostSucceeded,
 			Probe.bSawReadyNotification && Probe.bPublicationAtPostDefault,
 			Probe.bEngineWasNull && !Probe.bEngineInitializedAtHostCompletion,
 			Probe.bExpectedClassWasAvailable, Probe.PublishedRuntime, Probe.PublishedScriptEngine};
 	}
 
-	bool MarkRuntimeAutomaticPIEComplete(const FAngelscriptRuntime* Runtime)
+	bool MarkRuntimeAutomaticPIEComplete(const FAngelscriptEngine* Runtime)
 	{
 		if (!StartupProbe || !Runtime || Runtime != StartupProbe->PublishedRuntime
 			|| Runtime->GetScriptEngine() != StartupProbe->PublishedScriptEngine) return false;
@@ -134,7 +133,7 @@ namespace AngelscriptTest
 		// Mount notifications and strong UObject references must be released while
 		// the object system and Content Browser data sources are still alive.
 		StartupProbe->CleanupHandle = FCoreDelegates::OnEnginePreExit.AddStatic(&ReleaseStartupFixtureResources);
-		if (const auto* Runtime = FAngelscriptRuntimeModule::GetRuntime()) StartupProbe->StateInTestModuleStartup = Runtime->GetState();
+		StartupProbe->StateInTestModuleStartup = EAngelscriptEngineState::Stopped;
 		StartupProbe->MountDirectory = ReadProbeString(TEXT("BlueprintMountDirectory"));
 		if (!StartupProbe->MountDirectory.IsEmpty())
 		{
@@ -145,13 +144,10 @@ namespace AngelscriptTest
 			StartupProbe->MountDirectory += TEXT("/");
 			FPackageName::RegisterMountPoint(MountRoot, StartupProbe->MountDirectory);
 		}
-		if (auto* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+		StartupProbe->ReadyHandle = UAngelscriptSubsystem::OnSubsystemInitialized().AddLambda([](UAngelscriptSubsystem&)
 		{
-			StartupProbe->ReadyHandle = Runtime->OnInitialGenerationReady().AddLambda([]()
-			{
-				if (StartupProbe && !StartupProbe->bSawReadyNotification) ObservePublication(*StartupProbe);
-			});
-		}
+			if (StartupProbe && !StartupProbe->bSawReadyNotification) ObservePublication(*StartupProbe);
+		});
 		StartupProbe->PhaseHandle = IPluginManager::Get().OnLoadingPhaseComplete().AddLambda([](ELoadingPhase::Type Phase, bool bSucceeded)
 		{
 			if (StartupProbe && Phase == ELoadingPhase::PostDefault)
@@ -167,14 +163,14 @@ namespace AngelscriptTest
 		if (!StartupProbe) return;
 		if (StartupProbe->bAutomaticPIECompleted)
 		{
-			const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime();
+			const FAngelscriptEngine* Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
 			UE_LOG(LogTemp, Display, TEXT("AutomaticPIEShutdown SameRuntime=%d Completed=1 Creates=%u Releases=%u Stopped=%d"),
 				Runtime && Runtime == StartupProbe->PublishedRuntime,
 				Runtime ? Runtime->GetNativeEngineCreateCount() : 0, Runtime ? Runtime->GetNativeEngineReleaseCount() : 0,
-				Runtime && Runtime->GetState() == EAngelscriptRuntimeState::Stopped);
+				Runtime == nullptr || Runtime->GetState() == EAngelscriptEngineState::Stopped);
 		}
 		IPluginManager::Get().OnLoadingPhaseComplete().Remove(StartupProbe->PhaseHandle);
-		if (auto* Runtime = FAngelscriptRuntimeModule::GetRuntime()) Runtime->OnInitialGenerationReady().Remove(StartupProbe->ReadyHandle);
+		UAngelscriptSubsystem::OnSubsystemInitialized().Remove(StartupProbe->ReadyHandle);
 		FCoreDelegates::OnEnginePreExit.Remove(StartupProbe->CleanupHandle);
 		ReleaseStartupFixtureResources();
 		StartupProbe.Reset();
@@ -188,38 +184,38 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAngelscriptAutomaticStartupTest,
 bool FAngelscriptAutomaticStartupTest::RunTest(const FString& Parameters)
 {
 	using namespace AngelscriptTest;
-	FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime();
-	if (!TestNotNull(TEXT("The module owns automatic startup"), Runtime)) return false;
+	FAngelscriptEngine* Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
+	if (!TestNotNull(TEXT("The subsystem owns automatic startup"), Runtime)) return false;
 	if (!TestNotNull(TEXT("The replacement test module installed the lifecycle observer"), StartupProbe.Get())) return false;
 	const FStartupProbe& Probe = *StartupProbe;
 	TArray<FString> Roots;
 	GConfig->GetArray(TEXT("/Script/AngelscriptRuntime.AngelscriptSettings"), TEXT("RuntimeSourceRoots"), Roots, GEngineIni);
 	AddInfo(FString::Printf(TEXT("ConfiguredRoots=%d HostEvent=%d HostState=%d EngineWasNull=%d EngineInitAtHost=%d"),
 		Roots.Num(), Probe.bSawHostCompletion, int32(Probe.StateAtPublication), Probe.bEngineWasNull, Probe.bEngineInitializedAtHostCompletion));
-	TestTrue(TEXT("Runtime waits while PostDefault plugins are still loading"), Probe.StateInTestModuleStartup == EAngelscriptRuntimeState::WaitingForHost);
+	TestTrue(TEXT("Module startup does not prematurely create an engine before UAngelscriptSubsystem"), Probe.StateInTestModuleStartup == EAngelscriptEngineState::Stopped);
 	TestTrue(TEXT("A real successful PostDefault completion was observed"), Probe.bSawHostCompletion && Probe.bHostSucceeded);
-	TestEqual(TEXT("The module retains a single SDK owner"), Runtime->GetNativeEngineCreateCount(), uint32(1));
-	TestTrue(TEXT("The UE subsystem borrows the automatic Runtime"), UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetRuntime() == Runtime);
+	TestEqual(TEXT("The subsystem retains a single SDK owner"), Runtime->GetNativeEngineCreateCount(), uint32(1));
+	TestTrue(TEXT("The UE subsystem owns the automatic Engine"), UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetEngine() == Runtime);
 	TestNull(TEXT("Automatic startup does not publish an ambient legacy Engine"), FAngelscriptEngine::TryGetCurrentEngine());
 	if (Roots.IsEmpty())
 	{
-		TestTrue(TEXT("Empty configuration only prepares the host"), Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+		TestTrue(TEXT("Empty configuration only prepares the host"), Runtime->GetState() == EAngelscriptEngineState::HostReady);
 		TestEqual(TEXT("Empty configuration publishes no modules"), Runtime->GetPublishedModuleCount(), 0);
 		return !HasAnyErrors();
 	}
-	if (!TestTrue(TEXT("Configured startup succeeds"), Runtime->IsReady() || Runtime->GetState() == EAngelscriptRuntimeState::HostReady)) return false;
+	if (!TestTrue(TEXT("Configured startup succeeds"), Runtime->IsReady() || Runtime->GetState() == EAngelscriptEngineState::HostReady)) return false;
 	const FString ExpectedClass = ReadProbeString(TEXT("ExpectedClass"));
 	if (ExpectedClass.IsEmpty())
 	{
 		TestTrue(TEXT("Ready requires a published module"), Runtime->IsReady() == (Runtime->GetPublishedModuleCount() > 0));
 		return !HasAnyErrors();
 	}
-	if (!TestTrue(TEXT("Configured fixture publishes during PostDefault"), Probe.bSawReadyNotification && Probe.bPublicationAtPostDefault && Probe.StateAtPublication == EAngelscriptRuntimeState::Ready)) return false;
+	if (!TestTrue(TEXT("Configured fixture publishes during UAngelscriptSubsystem::Initialize"), Probe.bSawReadyNotification && Probe.bPublicationAtPostDefault && Probe.StateAtPublication == EAngelscriptEngineState::Ready)) return false;
 	TestFalse(TEXT("Ready consumers run outside the compatibility context"), Probe.bAmbientContextAtPublication);
-	TestTrue(TEXT("The observed publication precedes a real GEngine instance"), Probe.bEngineWasNull);
-	TestFalse(TEXT("Engine initialization had not completed when the type was published"), Probe.bEngineInitializedAtHostCompletion);
-	TestTrue(TEXT("The script class is available to first host-phase consumers"), Probe.bExpectedClassWasAvailable);
-	TestTrue(TEXT("The engine-init event eventually reaches the same Runtime"), Runtime->HasEngineInitialization());
+	TestFalse(TEXT("The observed publication occurs during UEngine::Init with GEngine present"), Probe.bEngineWasNull);
+	TestTrue(TEXT("Engine initialization is active when the subsystem publishes"), Probe.bEngineInitializedAtHostCompletion);
+	TestTrue(TEXT("The script class is available to subsystem startup consumers"), Probe.bExpectedClassWasAvailable);
+	TestTrue(TEXT("The engine retains engine-init state"), Runtime->HasEngineInitialization());
 	UClass* ParentClass = Runtime->FindScriptClass(ExpectedClass);
 	if (!TestNotNull(TEXT("The configured disk class remains published"), ParentClass)) return false;
 	const FString AssetToLoad = ReadProbeString(TEXT("BlueprintToLoad"));

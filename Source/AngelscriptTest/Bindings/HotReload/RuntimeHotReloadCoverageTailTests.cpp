@@ -1,6 +1,6 @@
 // HotReload coverage tail: Actor DefaultComponent structural reload, Delegate/BlueprintEvent reload, and .as file removal retirement.
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Components/ActorTestSpawner.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Actor.h"
@@ -69,8 +69,8 @@ class __CLASS__ : AActor
 		ASSERT_THAT(IsTrue(WriteScriptFile(FilePath, SourceV1)));
 		ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*Root, false, true); };
 
-		FAngelscriptRuntime Runtime;
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngine Runtime;
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptCompReload_") + Id;
 		Runtime.Start(Request);
@@ -157,8 +157,8 @@ class __CLASS__ : UObject
 		ASSERT_THAT(IsTrue(WriteScriptFile(FilePath, SourceV1)));
 		ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*Root, false, true); };
 
-		FAngelscriptRuntime Runtime;
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngine Runtime;
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptBPEventReload_") + Id;
 		Runtime.Start(Request);
@@ -206,8 +206,8 @@ class __CLASS__ : UObject
 		ASSERT_THAT(IsTrue(WriteScriptFile(RemovePath, RemoveSource)));
 		ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*Root, false, true); };
 
-		FAngelscriptRuntime Runtime;
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngine Runtime;
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFileRemove_") + Id;
 		Runtime.Start(Request);

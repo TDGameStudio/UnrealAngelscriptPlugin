@@ -11,13 +11,13 @@ struct FProviderRuntime
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/source-provider-owners") / Id);
     const FString SeedFile = Root / TEXT("Owner.as");
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     explicit FProviderRuntime(FAutomationTestBase& InTest) : Test(InTest) {}
     bool Start(TSharedPtr<IAngelscriptSourceProvider> Provider = {}, bool ExpectReady = true)
     {
         if (!Test.TestTrue(TEXT("Provider owner root exists"), IFileManager::Get().MakeDirectory(*Root, true))
             || !Test.TestTrue(TEXT("Provider owner seed reaches disk"), FFileHelper::SaveStringToFile(TEXT("int Entry(){return 0;}"), *SeedFile))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASProviderOwner_") + Id;
         Request.SourceProvider = MoveTemp(Provider);
         Runtime.Start(Request);

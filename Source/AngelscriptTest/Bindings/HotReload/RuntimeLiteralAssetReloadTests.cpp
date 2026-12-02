@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "HAL/FileManager.h"
@@ -111,7 +110,7 @@ namespace Helpers
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/literal-asset-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString SourceFile;
         UClass* ActiveClass = nullptr;
@@ -154,7 +153,7 @@ namespace Helpers
     static bool CompileAnnotatedModuleFromMemory(FRuntimeLiteralAssetFixture* Fixture, FName Module, const FString& Filename, const FString& Source)
     {
         if (!Fixture || !Fixture->Write(Module, Filename, Source)) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
         Request.ScriptPackageName = TEXT("/Script/ASLiteralAsset_") + Fixture->Id;
         Fixture->Runtime.Start(Request); Fixture->SDK = Fixture->Runtime.GetScriptEngine();
         if (!Fixture->Runtime.IsReady()) { Fixture->Test.AddInfo(TEXT("LiteralAssetStartupFailure: ") + Fixture->Runtime.GetDiagnostic()); return false; }
@@ -377,7 +376,7 @@ TEST_CLASS_WITH_FLAGS(LiteralAssetOwnership, "Angelscript.UnitTest.Runtime",
             "class ULiteralRejectedAsset { UPROPERTY() int Value = 19; }\n"
             "asset ReloadExampleAsset of ULiteralRejectedAsset\n{}\n");
         ASSERT_THAT(IsFalse(CompileAnnotatedModuleFromMemory(&Fixture, TEXT("Rejected"), TEXT("Rejected.as"), Source)));
-        ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Fixture.Runtime.GetState()));
+        ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
         ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("literal owner failure after materialization"))));
         ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
         ASSERT_THAT(AreEqual(uint32(1), Fixture.Runtime.GetNativeEngineCreateCount()));

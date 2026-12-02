@@ -1,10 +1,10 @@
 #include "CQTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "ClassGenerator/ASClass.h"
 #include "DirectoryWatcherModule.h"
 #include "IDirectoryWatcher.h"
@@ -64,8 +64,8 @@ namespace
     }
     struct FRuntimePIEReloadFixture
     {
-        TUniquePtr<FAngelscriptRuntime> OwnedRuntime;
-        FAngelscriptRuntime* Runtime = nullptr;
+        TUniquePtr<FAngelscriptEngine> OwnedRuntime;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
         FString SourceFile;
         FString Root;
@@ -85,7 +85,7 @@ namespace
         {
             return Runtime && Runtime->IsReady() && Runtime->GetScriptEngine() == InitialSDK
                 && Runtime->GetNativeEngineCreateCount() == 1 && Runtime->GetNativeEngineReleaseCount() == 0
-                && (!bModuleOwned || FAngelscriptRuntimeModule::GetRuntime() == Runtime);
+                && (!bModuleOwned || UAngelscriptSubsystem::GetPrimaryEngine() == Runtime);
         }
         bool Start(const FString& Filename, const FString& Source, FAutomationTestBase& Test)
         {
@@ -93,7 +93,7 @@ namespace
             bModuleOwned = !SourceFile.IsEmpty();
             if (bModuleOwned)
             {
-                Runtime = FAngelscriptRuntimeModule::GetRuntime();
+                Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
                 Root = FPaths::GetPath(SourceFile);
                 FString Disk;
                 if (!Test.TestTrue(TEXT("The module fixture has the exact original V1 source"), FFileHelper::LoadFileToString(Disk, *SourceFile)
@@ -108,8 +108,8 @@ namespace
                 Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/pie-required") / Id);
                 SourceFile = Root / Filename;
                 if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Source, *SourceFile)) return false;
-                OwnedRuntime = MakeUnique<FAngelscriptRuntime>(); Runtime = OwnedRuntime.Get();
-                FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+                OwnedRuntime = MakeUnique<FAngelscriptEngine>(); Runtime = OwnedRuntime.Get();
+                FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
                 Request.ScriptPackageName = TEXT("/Script/ASPIERequired_") + Id;
                 Runtime->Start(Request);
             }

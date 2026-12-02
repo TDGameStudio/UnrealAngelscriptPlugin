@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -22,7 +22,7 @@ namespace AngelscriptRuntimeReferenceValueTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/reference-value-controls")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -31,7 +31,7 @@ namespace AngelscriptRuntimeReferenceValueTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write reference value script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASReferenceValue_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing reference value Actor class"); return false; }
@@ -128,7 +128,7 @@ struct FBindFixture_RuntimeReferenceValuesTests_ReferenceValues_0 : ::Angelscrip
             const FString Source=FString::Printf(TEXT("UCLASS() class ANullValueBoundary:AActor { UFUNCTION() void Run(){%s Value=nullptr;} }"),Type);
             if(!TestRunner->TestTrue(TEXT("Null boundary fixture directory"),IFileManager::Get().MakeDirectory(*Root,true)))return;
             if(!TestRunner->TestTrue(TEXT("Null boundary fixture source"),FFileHelper::SaveStringToFile(Source,*(Root/TEXT("NullBoundary.as")))))return;
-            FAngelscriptRuntime Runtime;FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNullValueBoundary_")+Id;Runtime.Start(Request);
+            FAngelscriptEngine Runtime;FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNullValueBoundary_")+Id;Runtime.Start(Request);
             TestRunner->TestFalse(FString(Type)+TEXT(" must reject nullptr initialization"),Runtime.IsReady());
             TestRunner->TestTrue(FString(Type)+TEXT(" must identify incompatible initialization"),Runtime.GetDiagnostic().Contains(TEXT("incompatible-local-initializer")));
         }
@@ -141,7 +141,7 @@ struct FBindFixture_RuntimeReferenceValuesTests_ReferenceValues_0 : ::Angelscrip
             const FString Source=FString::Printf(TEXT("struct FInvalidReferenceValue {int Number;} %s<FInvalidReferenceValue> Invalid;"),Type);
             if(!TestRunner->TestTrue(TEXT("Invalid reference fixture directory"),IFileManager::Get().MakeDirectory(*Root,true)))return;
             if(!TestRunner->TestTrue(TEXT("Invalid reference fixture source"),FFileHelper::SaveStringToFile(Source,*(Root/TEXT("InvalidReference.as")))))return;
-            FAngelscriptRuntime Runtime;FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASInvalidReference_")+Id;Runtime.Start(Request);
+            FAngelscriptEngine Runtime;FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASInvalidReference_")+Id;Runtime.Start(Request);
             TestRunner->TestFalse(FString(Type)+TEXT(" rejects a value subtype"),Runtime.IsReady());
             TestRunner->TestTrue(FString(Type)+TEXT(" reports a declaration failure"),!Runtime.GetDiagnostic().IsEmpty());
         }

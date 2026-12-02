@@ -307,7 +307,10 @@ namespace UE::Angelscript::Private
 		}
 	}
 
-	bool FAngelscriptBindCollection::ExecuteToHost(FString& OutDiagnostic)
+	bool FAngelscriptBindCollection::ExecuteToHost(
+		FString& OutDiagnostic,
+		int32 WriteWorkerCountOverride,
+		bool bIsolatedTypeContext)
 	{
 		if (!bSealed)
 		{
@@ -335,20 +338,33 @@ namespace UE::Angelscript::Private
 		#endif
 		asSDefinitionOptions Options;
 		Options.Kind = asETypeInfoKind::HostProcess;
-		HostBindState.HostWriteWorkerCount = FAngelscriptBindWriteWorkers::ResolveCount();
+		HostBindState.HostWriteWorkerCount = WriteWorkerCountOverride > 0
+			? WriteWorkerCountOverride
+			: FAngelscriptBindWriteWorkers::ResolveCount();
 		BuildingHost = asCDefinitions::Create(Options);
 		if (!BuildingHost)
 		{
 			OutDiagnostic = TEXT("Failed to create HostProcess definitions.");
 			return false;
 		}
-		static TSharedRef<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe> ProcessHostTypeContext = []
+		TSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe> IdentityContext;
+		if (bIsolatedTypeContext)
 		{
-			AS_NAMESPACE_QUALIFIER asSTypeContextOptions HostTypeOptions;
-			HostTypeOptions.ArrayTemplateTypeName = TEXT("TArray");
-			return MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>(HostTypeOptions);
-		}();
-		if (BuildingHost->SetIdentityContext(ProcessHostTypeContext) != asEDefinitionResult::Succeeded)
+			AS_NAMESPACE_QUALIFIER asSTypeContextOptions IsolatedTypeOptions;
+			IsolatedTypeOptions.ArrayTemplateTypeName = TEXT("TArray");
+			IdentityContext = MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>(IsolatedTypeOptions);
+		}
+		else
+		{
+			static TSharedRef<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe> ProcessHostTypeContext = []
+			{
+				AS_NAMESPACE_QUALIFIER asSTypeContextOptions HostTypeOptions;
+				HostTypeOptions.ArrayTemplateTypeName = TEXT("TArray");
+				return MakeShared<AS_NAMESPACE_QUALIFIER asCTypeContext, ESPMode::ThreadSafe>(HostTypeOptions);
+			}();
+			IdentityContext = ProcessHostTypeContext;
+		}
+		if (BuildingHost->SetIdentityContext(IdentityContext.ToSharedRef()) != asEDefinitionResult::Succeeded)
 		{
 			OutDiagnostic = TEXT("Failed to attach HostProcess identity context.");
 			BuildingHost.Reset();
@@ -608,6 +624,41 @@ bool FAngelscriptBind::EnsureProcessHostCollection(FString& OutDiagnostic)
 const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptBind::GetProcessHostCollection()
 {
 	return GProcessHostCollection.Get();
+}
+
+FAngelscriptIsolatedHostSnapshot::FAngelscriptIsolatedHostSnapshot() = default;
+FAngelscriptIsolatedHostSnapshot::~FAngelscriptIsolatedHostSnapshot() = default;
+
+const asCDefinitions* FAngelscriptIsolatedHostSnapshot::GetHostDefinitions() const
+{
+	return Collection ? Collection->GetHostDefinitions() : nullptr;
+}
+
+const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptIsolatedHostSnapshot::GetCollection() const
+{
+	return Collection.Get();
+}
+
+TUniquePtr<FAngelscriptIsolatedHostSnapshot> FAngelscriptBind::BuildIsolatedHostSnapshot(
+	const FAngelscriptHostBindOptions& Options,
+	FString& OutDiagnostic)
+{
+	auto Snapshot = MakeUnique<FAngelscriptIsolatedHostSnapshot>();
+	Snapshot->Collection = MakeUnique<UE::Angelscript::Private::FAngelscriptBindCollection>();
+	for (const FAngelscriptBindRecord& Record : GetRegisteredBindCollection().GetRecords())
+	{
+		if (!Snapshot->Collection->Append(Record, OutDiagnostic))
+		{
+			return nullptr;
+		}
+	}
+	if (!Snapshot->Collection->Finalize(OutDiagnostic)
+		|| !Snapshot->Collection->ExecuteToHost(OutDiagnostic, Options.WriteWorkerCount, /*bIsolatedTypeContext=*/ true))
+	{
+		return nullptr;
+	}
+	OutDiagnostic.Reset();
+	return Snapshot;
 }
 
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS

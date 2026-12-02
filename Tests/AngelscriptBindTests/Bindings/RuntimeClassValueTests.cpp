@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -18,9 +18,9 @@ namespace
 		{
 			return IFileManager::Get().MakeDirectory(*Root, true) && FFileHelper::SaveStringToFile(Code, *(Root / TEXT("ClassValues.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptClassValues_") + Id; return Result;
 		}
 	};
@@ -37,7 +37,7 @@ struct FBindFixture_RuntimeClassValueTests_ClassValues_0 : ::AngelscriptBindTest
 	void StaticClassReturnsThePublishedScriptClass()
 	{
 		FRuntimeClassValueFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeClassValue")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
 		VerifyRead(Object.Get(), Class);
@@ -45,7 +45,7 @@ struct FBindFixture_RuntimeClassValueTests_ClassValues_0 : ::AngelscriptBindTest
 	void IdenticalSourceUsesEachRuntimesOwnClassValue()
 	{
 		FRuntimeClassValueFixture FixtureA, FixtureB; ASSERT_THAT(IsTrue(FixtureA.Write())); ASSERT_THAT(IsTrue(FixtureB.Write()));
-		FAngelscriptRuntime A, B; A.Start(FixtureA.Request()); B.Start(FixtureB.Request());
+		FAngelscriptEngine A, B; A.Start(FixtureA.Request()); B.Start(FixtureB.Request());
 		ASSERT_THAT(IsTrue(A.IsReady(), *A.GetDiagnostic())); ASSERT_THAT(IsTrue(B.IsReady(), *B.GetDiagnostic()));
 		UClass* ClassA = A.FindScriptClass(TEXT("URuntimeClassValue")); UClass* ClassB = B.FindScriptClass(TEXT("URuntimeClassValue"));
 		ASSERT_THAT(IsNotNull(ClassA)); ASSERT_THAT(IsNotNull(ClassB)); ASSERT_THAT(IsTrue(ClassA != ClassB));
@@ -58,7 +58,7 @@ struct FBindFixture_RuntimeClassValueTests_ClassValues_0 : ::AngelscriptBindTest
 		FRuntimeClassValueFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeClassProduct { UPROPERTY() int Value = 37; }"
 			"class URuntimeClassFactory { UFUNCTION() UObject Create() { return NewObject(nullptr, URuntimeClassProduct::StaticClass()); } }"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* FactoryClass = Runtime.FindScriptClass(TEXT("URuntimeClassFactory")); UClass* ProductClass = Runtime.FindScriptClass(TEXT("URuntimeClassProduct"));
 		ASSERT_THAT(IsNotNull(FactoryClass)); ASSERT_THAT(IsNotNull(ProductClass));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), FactoryClass));

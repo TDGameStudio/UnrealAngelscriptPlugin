@@ -1,7 +1,6 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptGameplayFunctionLibraryTests.cpp (all 2 methods).
 #include "CQTest.h"
 #include "RuntimeGameplayFunctionLibraryTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Async/TaskGraphInterfaces.h"
 #include "Containers/Ticker.h"
@@ -54,7 +53,7 @@ static bool WaitUntil(FAutomationTestBase& Test, TFunctionRef<bool()> Predicate,
 	return false;
 }
 
-static bool StartRuntimeModule(FAutomationTestBase& Test, FAngelscriptRuntime& Runtime, const TCHAR* ModuleName, const FString& Source)
+static bool StartRuntimeModule(FAutomationTestBase& Test, FAngelscriptEngine& Runtime, const TCHAR* ModuleName, const FString& Source)
 {
 	const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/funclib-gameplay") / Id);
@@ -64,7 +63,7 @@ static bool StartRuntimeModule(FAutomationTestBase& Test, FAngelscriptRuntime& R
 		Test.AddError(TEXT("Failed to write Gameplay FunctionLibrary test script."));
 		return false;
 	}
-	FAngelscriptRuntimeStartupRequest Request{ true, true };
+	FAngelscriptEngineStartupRequest Request{ true, true };
 	Request.SourceRoots.Add(Root);
 	Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibGameplay_") + Id;
 	Runtime.Start(Request);
@@ -94,7 +93,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 			UGameplayStatics::DeleteGameInSlot(MissingSlotName, UserIndex);
 		};
 
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartRuntimeModule(*TestRunner, Runtime, TEXT("ASGameplayAsyncSaveLoad"), TEXT(R"AS(
 			UCLASS()
 			class UAsyncSaveLoadScriptHarness : UObject
@@ -194,7 +193,7 @@ TEST_CLASS_WITH_FLAGS(GameplayFunctionLibrary, "Angelscript.UnitTest.Bindings",
 		UGameplayStatics::DeleteGameInSlot(MissingSlotName, UserIndex);
 		ON_SCOPE_EXIT { UGameplayStatics::DeleteGameInSlot(MissingSlotName, UserIndex); };
 
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartRuntimeModule(*TestRunner, Runtime, TEXT("ASGameplayImmediateFailure"), TEXT(R"AS(
 			UCLASS()
 			class UAsyncSaveLoadImmediateFailureScriptHarness : UObject

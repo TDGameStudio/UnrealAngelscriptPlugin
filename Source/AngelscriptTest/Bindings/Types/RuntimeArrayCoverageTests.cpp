@@ -3,7 +3,7 @@
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
 #include "Misc/ScopeExit.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -49,7 +49,7 @@ namespace
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-array-boundaries")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Source,const TCHAR* Filename) const
         {
             return IFileManager::Get().MakeDirectory(*Root,true)
@@ -57,7 +57,7 @@ namespace
         }
         void Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASArrayBoundary_")+Id; Runtime.Start(Request);
         }
     };
@@ -140,9 +140,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("ActorArray.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASActorArray_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayActorRefsActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -204,9 +204,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("ArrayFind.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArrayFind_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayFindActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -265,9 +265,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayInsertAndRemoveAt.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArrayMutation_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayInsertActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -312,9 +312,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayFVector.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArrayMutation_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayVectorActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -359,9 +359,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArraySortAndReverse.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArraySort_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArraySortActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -417,9 +417,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("TArrayFString.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArraySort_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayStringSortActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -475,9 +475,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Reserve.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArrayReserve_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArrayReserveActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -563,9 +563,9 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Resize.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASArrayResize_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeArraySetNumActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -642,8 +642,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Swap.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArraySwap_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArraySwap_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArraySwapActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -723,8 +723,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Iteration.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayIteration_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayIteration_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayForEachActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -807,8 +807,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Append.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayAppend_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayAppend_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayAppendActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -893,8 +893,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("UniqueRemove.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayUniqueRemove_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayUniqueRemove_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayUniqueRemoveActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -980,8 +980,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayAdvancedSearchActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
@@ -1049,8 +1049,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayFNameActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
@@ -1127,8 +1127,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayEmptyEdgeActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
@@ -1238,8 +1238,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayBulkActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
@@ -1330,8 +1330,8 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source,*(Root/TEXT("QueryEdges.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASArrayQueryEdges_")+Id;
+        FAngelscriptEngine Runtime; Runtime.Start(Request); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeArrayDuplicatesActor")); ASSERT_THAT(IsNotNull(Class));
         FArrayCoverageWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor=Fixture.World->SpawnActor<AActor>(Class,FTransform::Identity); ASSERT_THAT(IsNotNull(Actor));
@@ -1361,7 +1361,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
             ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedContainers_0.as")))); Fixture.Start();
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedContainers_0.as")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
@@ -1378,7 +1378,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
             ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedContainers_1.as")))); Fixture.Start();
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedContainers_1.as")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
@@ -1401,7 +1401,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
             ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedMapAndSetContainers_0.as")))); Fixture.Start();
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedMapAndSetContainers_0.as")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
@@ -1418,7 +1418,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
             ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayNestedMapAndSetContainers_1.as")))); Fixture.Start();
-            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(TEXT("TArrayNestedMapAndSetContainers_1.as")),*Fixture.Runtime.GetDiagnostic()));
             ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));
@@ -1448,7 +1448,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayUnsupportedApiAliases.as")))); Fixture.Start();
-        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
         const FString& Diagnostic=Fixture.Runtime.GetDiagnostic();
         ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("TArrayUnsupportedApiAliases.as")),*Diagnostic));
         ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:Find")),*Diagnostic));
@@ -1569,7 +1569,7 @@ TEST_CLASS_WITH_FLAGS(ArrayCoverage, "Angelscript.UnitTest.Runtime",
 			}
 			)AS");
         ASSERT_THAT(IsTrue(Fixture.Write(Source,TEXT("TArrayUnsupportedAlgorithms.as")))); Fixture.Start();
-        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Runtime.GetDiagnostic()));
         const FString& Diagnostic=Fixture.Runtime.GetDiagnostic();
         ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("TArrayUnsupportedAlgorithms.as")),*Diagnostic));
         ASSERT_THAT(IsTrue(HasArrayBoundaryReason(Diagnostic,TEXT("unresolved-member-call:StableSort")),*Diagnostic));
@@ -1612,7 +1612,7 @@ class URuntimeUnreflectedArrayBoundary
         ASSERT_THAT(IsTrue(Bad.Write(Rejected,TEXT("RejectedReflection.as"))));
         TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload. Keeping old angelscript code active."),EAutomationExpectedErrorFlags::Contains,1);
         Bad.Start();
-        ASSERT_THAT(IsTrue(Bad.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Bad.Runtime.GetDiagnostic()));
+        ASSERT_THAT(IsTrue(Bad.Runtime.GetState()==EAngelscriptEngineState::Failed,*Bad.Runtime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(Bad.Runtime.GetDiagnostic().Contains(TEXT("Containers cannot be nested in other containers")),*Bad.Runtime.GetDiagnostic()));
         ASSERT_THAT(IsNull(Bad.Runtime.GetScriptEngine())); ASSERT_THAT(AreEqual(0,Bad.Runtime.GetPublishedModuleCount()));
         CollectGarbage(RF_NoFlags,true);

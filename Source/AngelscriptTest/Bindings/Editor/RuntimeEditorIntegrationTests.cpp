@@ -1,4 +1,4 @@
-// Verifies AngelscriptEditor core integration entry points use FAngelscriptRuntime safely.
+// Verifies AngelscriptEditor core integration entry points use FAngelscriptEngine safely.
 #include "CQTest.h"
 #include "ContentBrowser/AngelscriptContentBrowserDataSource.h"
 #include "ContentBrowserDataFilter.h"

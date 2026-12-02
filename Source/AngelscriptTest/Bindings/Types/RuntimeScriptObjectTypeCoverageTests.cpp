@@ -1,6 +1,5 @@
 #include "CQTest.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "ClassGenerator/ASClass.h"
 #include "RuntimeUhtCoverageTestTypes.h"
 #include "HAL/FileManager.h"
@@ -21,7 +20,7 @@ namespace ScriptObjectTypeCoveragePrivate
         FAutomationTestBase& Test;
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/script-object-types")/Id);
-        FAngelscriptRuntime Owner;
+        FAngelscriptEngine Owner;
         explicit FCurrentScriptObjectTypeRuntime(FAutomationTestBase& InTest):Test(InTest){}
         bool Write(const FString& Filename,const FString& Source)
         {
@@ -33,7 +32,7 @@ namespace ScriptObjectTypeCoveragePrivate
         FAngelscriptEngine* Start()
         {
             if(!Write(TEXT("ScriptObjectTypeSeed.as"),TEXT("int ScriptObjectTypeSeed(){return 1;}")))return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASObjectType_")+Id;
             Owner.Start(Request);
             if(!Test.TestTrue(TEXT("Script-object fixture starts actual disk Runtime"),Owner.IsReady()))return nullptr;

@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -20,7 +20,7 @@ namespace AngelscriptUFunctionParameterTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-ufunction-parameters")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -29,7 +29,7 @@ namespace AngelscriptUFunctionParameterTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write UFunction parameter script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASUFunctionParameters_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing UFunction parameter Actor class"); return false; }
@@ -324,7 +324,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 			)AS");
         FUFunctionParameterFixture InvalidFixture;
         const bool bInvalidUParamCompiled=InvalidFixture.Start(InvalidUParamSource,TEXT("ASCoverageUFunctionInvalidUParamSyntax.as"),TEXT("ACoverageUFunctionInvalidUParamActor"));
-        const FRuntimeCompileFailureSummary InvalidUParamSummary{InvalidFixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,InvalidFixture.Error};
+        const FRuntimeCompileFailureSummary InvalidUParamSummary{InvalidFixture.Runtime.GetState()==EAngelscriptEngineState::Failed,InvalidFixture.Error};
         TestRunner->AddInfo(TEXT("UPARAM rejection diagnostic: ")+InvalidUParamSummary.Diagnostic);
 		ASSERT_THAT(IsFalse(bInvalidUParamCompiled,
 			TEXT("UPARAM(...) parameter macro syntax is not parsed by the current fork and should remain an explicit boundary")));

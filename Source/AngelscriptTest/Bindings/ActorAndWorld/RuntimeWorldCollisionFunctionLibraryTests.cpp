@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptWorldCollisionFunctionLibrary{Component,Trace}Tests.cpp (all 2 methods).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Components/ActorTestSpawner.h"
 #include "Components/BoxComponent.h"
@@ -31,7 +30,7 @@ static UBoxComponent* AddCollisionBox(AActor& Owner, FName Name, const FVector& 
 	return Box;
 }
 
-static bool StartModule(FAutomationTestBase& Test, FAngelscriptRuntime& Runtime, const TCHAR* ModuleName, const FString& Source)
+static bool StartModule(FAutomationTestBase& Test, FAngelscriptEngine& Runtime, const TCHAR* ModuleName, const FString& Source)
 {
 	const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/funclib-worldcollision") / Id);
@@ -41,7 +40,7 @@ static bool StartModule(FAutomationTestBase& Test, FAngelscriptRuntime& Runtime,
 		Test.AddError(TEXT("Failed to write WorldCollision FunctionLibrary test script."));
 		return false;
 	}
-	FAngelscriptRuntimeStartupRequest Request{ true, true };
+	FAngelscriptEngineStartupRequest Request{ true, true };
 	Request.SourceRoots.Add(Root);
 	Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibWorldCol_") + Id;
 	Runtime.Start(Request);
@@ -58,7 +57,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 {
 	TEST_METHOD(ComponentQueryEntrypointSmoke)
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartModule(*TestRunner, Runtime, TEXT("ASWorldCollisionComponentSmoke"), TEXT(R"AS(
 			int VerifyComponentQueryEntrypointSmoke(UPrimitiveComponent QueryComponent)
 			{
@@ -151,7 +150,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 
 	TEST_METHOD(TraceFunctionLibraryEntrypointSmoke)
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		if (!StartModule(*TestRunner, Runtime, TEXT("ASWorldCollisionTraceSmoke"), TEXT(R"AS(
 			int VerifyTraceFunctionLibraryEntrypointSmoke()
 			{

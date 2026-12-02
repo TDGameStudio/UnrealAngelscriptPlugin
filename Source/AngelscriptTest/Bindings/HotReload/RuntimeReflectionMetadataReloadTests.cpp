@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -111,7 +110,7 @@ namespace AngelscriptRuntimeReflectionReloadTests
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/reflection-metadata-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString Filename;
         FString SourceFile;
@@ -165,7 +164,7 @@ namespace AngelscriptRuntimeReflectionReloadTests
     static bool CompileAnnotatedModuleFromMemory(FRuntimeReflectionReloadFixture* Fixture, FName Module, const FString& Filename, const FString& Source)
     {
         if (!Fixture || !Fixture->Write(Module, Filename, Source)) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
         Request.ScriptPackageName = TEXT("/Script/ASReflectionReload_") + Fixture->Id;
         Fixture->Runtime.Start(Request); Fixture->SDK = Fixture->Runtime.GetScriptEngine();
         if (!Fixture->Runtime.IsReady()) { Fixture->Test.AddInfo(TEXT("ReflectionReloadStartupFailure: ") + Fixture->Runtime.GetDiagnostic()); return false; }

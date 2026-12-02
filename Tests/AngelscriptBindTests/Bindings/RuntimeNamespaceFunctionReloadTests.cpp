@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Async/Async.h"
 #include "HAL/FileManager.h"
@@ -21,7 +20,7 @@ namespace AngelscriptRuntimeNamespaceReloadTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/namespace-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Filename, const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -29,7 +28,7 @@ namespace AngelscriptRuntimeNamespaceReloadTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASNamespaceReload_") + Id;
             Runtime.Start(Request);

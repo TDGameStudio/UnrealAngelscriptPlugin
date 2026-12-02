@@ -15,7 +15,7 @@ struct FReloadOwner
     FAutomationTestBase& Test;
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/global-only-reload") / Id);
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     explicit FReloadOwner(FAutomationTestBase& InTest) : Test(InTest) {}
     bool WriteProvider(const FString& Code)
     {
@@ -35,7 +35,7 @@ class UGlobalOnlyReloadConsumer : UObject
 }
 )AS");
         if (!Test.TestTrue(TEXT("Global-only Consumer reaches disk"), FFileHelper::SaveStringToFile(Consumer, *(Root / TEXT("Consumer.as"))))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASGlobalOnlyReload_") + Id;
         TGuardValue<bool> Imports(GetMutableDefault<UAngelscriptSettings>()->bAutomaticImports, false);
         Runtime.Start(Request);

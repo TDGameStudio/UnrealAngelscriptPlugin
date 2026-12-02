@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -30,9 +30,9 @@ namespace
             Source.ReplaceInline(TEXT("URuntimeGlobalProbe"), *ProbeName);
             return IFileManager::Get().MakeDirectory(*Root, true) && FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Globals.as")));
         }
-        FAngelscriptRuntimeStartupRequest Request() const
+        FAngelscriptEngineStartupRequest Request() const
         {
-            FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
             Result.ScriptPackageName = TEXT("/Script/AngelscriptGlobalReferences_") + Id; return Result;
         }
     };
@@ -69,7 +69,7 @@ struct FBindFixture_RuntimeGlobalReferenceTests_GlobalReferences_0 : ::Angelscri
     void GlobalReferenceRetainsTargetUntilCleared()
     {
         FRuntimeReferenceGlobalFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write()));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* LeafClass = Runtime.FindScriptClass(Fixture.LeafName); ASSERT_THAT(IsNotNull(LeafClass));
         UClass* ProbeClass = Runtime.FindScriptClass(Fixture.ProbeName); ASSERT_THAT(IsNotNull(ProbeClass));
@@ -92,7 +92,7 @@ struct FBindFixture_RuntimeGlobalReferenceTests_GlobalReferences_0 : ::Angelscri
     void InitializerCreatesAReferenceThatSurvivesCollection()
     {
         FRuntimeReferenceGlobalFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write(true)));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* ProbeClass = Runtime.FindScriptClass(Fixture.ProbeName); ASSERT_THAT(IsNotNull(ProbeClass));
         TStrongObjectPtr<UObject> Probe(NewObject<UObject>(GetTransientPackage(), ProbeClass));
@@ -107,7 +107,7 @@ struct FBindFixture_RuntimeGlobalReferenceTests_GlobalReferences_0 : ::Angelscri
     void StoppingRuntimeReleasesItsGlobalReferenceRoot()
     {
         FRuntimeReferenceGlobalFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write()));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* ProbeClass = Runtime.FindScriptClass(Fixture.ProbeName); ASSERT_THAT(IsNotNull(ProbeClass));
         UClass* LeafClass = Runtime.FindScriptClass(Fixture.LeafName); ASSERT_THAT(IsNotNull(LeafClass));
@@ -123,7 +123,7 @@ struct FBindFixture_RuntimeGlobalReferenceTests_GlobalReferences_0 : ::Angelscri
     void StoppingOneOwnerPreservesTheOtherOwnersGlobalRoot()
     {
         FRuntimeReferenceGlobalFixture A, B; ASSERT_THAT(IsTrue(A.Write() && B.Write()));
-        FAngelscriptRuntime First, Second; First.Start(A.Request()); Second.Start(B.Request());
+        FAngelscriptEngine First, Second; First.Start(A.Request()); Second.Start(B.Request());
         ASSERT_THAT(IsTrue(First.IsReady(), *First.GetDiagnostic())); ASSERT_THAT(IsTrue(Second.IsReady(), *Second.GetDiagnostic()));
         UClass* ProbeAClass = First.FindScriptClass(A.ProbeName); UClass* ProbeBClass = Second.FindScriptClass(B.ProbeName);
         UClass* LeafAClass = First.FindScriptClass(A.LeafName); UClass* LeafBClass = Second.FindScriptClass(B.LeafName);

@@ -4,19 +4,19 @@
 #include "Containers/Ticker.h"
 #include "IDirectoryWatcher.h"
 
-class FAngelscriptRuntime;
+struct FAngelscriptEngine;
 
-/** Watches one explicit Runtime owner's configured sources without a legacy Engine. */
+/** Watches one explicit Engine owner's configured sources. */
 class ANGELSCRIPTEDITOR_API FAngelscriptRuntimeSourceWatcher final
 {
 public:
-    explicit FAngelscriptRuntimeSourceWatcher(FAngelscriptRuntime& InRuntime);
-    ~FAngelscriptRuntimeSourceWatcher();
-    FAngelscriptRuntimeSourceWatcher(const FAngelscriptRuntimeSourceWatcher&) = delete;
-    FAngelscriptRuntimeSourceWatcher& operator=(const FAngelscriptRuntimeSourceWatcher&) = delete;
+	explicit FAngelscriptRuntimeSourceWatcher(FAngelscriptEngine& InEngine);
+	~FAngelscriptRuntimeSourceWatcher();
+	FAngelscriptRuntimeSourceWatcher(const FAngelscriptRuntimeSourceWatcher&) = delete;
+	FAngelscriptRuntimeSourceWatcher& operator=(const FAngelscriptRuntimeSourceWatcher&) = delete;
 
 private:
-    FAngelscriptRuntime& Runtime;
+	FAngelscriptEngine& Engine;
     IDirectoryWatcher* DirectoryWatcher = nullptr;
     TArray<TPair<FString, FDelegateHandle>> WatchHandles;
     FDelegateHandle SourceRootsHandle;

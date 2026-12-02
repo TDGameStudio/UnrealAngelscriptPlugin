@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "GameFramework/Actor.h"
 #include "Components/SceneComponent.h"
@@ -116,17 +115,17 @@ namespace Helpers
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/literal-postinit") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool bStopped = false;
         explicit FRuntimeLiteralPostInitFixture(FAutomationTestBase& InTest) : Test(InTest) {}
         UPackage* AssetsPackage() const
         { auto* Owner = FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()); return Owner ? Owner->AssetsPackage : nullptr; }
         bool Compile(FName Module, const FString& Filename, const FString& Source)
         {
-            if (Runtime.GetState() != EAngelscriptRuntimeState::Stopped || FPaths::GetBaseFilename(Filename) != Module.ToString()) return false;
+            if (Runtime.GetState() != EAngelscriptEngineState::Stopped || FPaths::GetBaseFilename(Filename) != Module.ToString()) return false;
             const FString File = FPaths::ConvertRelativePathToFull(Root / Filename);
             if (!FPaths::IsUnderDirectory(File, Root) || !IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Source, *File)) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASLiteralPostInit_") + Id;
             Runtime.Start(Request);
             if (!Runtime.IsReady()) { Test.AddInfo(TEXT("LiteralPostInitFailure: ") + Runtime.GetDiagnostic()); return false; }

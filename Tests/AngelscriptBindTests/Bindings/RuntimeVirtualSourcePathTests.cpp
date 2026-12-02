@@ -26,12 +26,12 @@ struct FMemoryRuntime
     FAutomationTestBase& Test;
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/virtual-memory-runtime") / Id);
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     explicit FMemoryRuntime(FAutomationTestBase& InTest) : Test(InTest) {}
     bool Start(const TSharedRef<FMemoryProvider>& Provider)
     {
         if (!Test.TestTrue(TEXT("Memory provider request root exists"), IFileManager::Get().MakeDirectory(*Root, true))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASVirtualMemory_") + Id;
         Request.SourceProvider = Provider;
         Runtime.Start(Request);

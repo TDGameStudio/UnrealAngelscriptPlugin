@@ -2,7 +2,6 @@
 #include "CQTest.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
@@ -23,7 +22,7 @@ namespace AngelscriptWidgetFontTests
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString FixtureName = TEXT("CoverageWidgetFont_") + Id;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FString LoadedHelpers;
         static FString BuildOriginalFontBody();
         static uint32 OriginalOptionalMask();
@@ -39,7 +38,7 @@ namespace AngelscriptWidgetFontTests
             if (!Test.TestTrue(TEXT("Write retained Widget font disk source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / Filename)))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetFont_") + Id;
             Runtime.Start(Request);

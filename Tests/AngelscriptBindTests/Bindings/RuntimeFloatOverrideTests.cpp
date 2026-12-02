@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "GameFramework/Actor.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -19,9 +19,9 @@ namespace
 			const FString Code=FString::Printf(TEXT("class ARuntimeFloatOverride : AActor { UPROPERTY() float64 Seen = -1.0; UFUNCTION(BlueprintOverride) void Tick(%s DeltaSeconds) { Seen = DeltaSeconds; } }\n"),ParameterType);
 			return IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Code,*(Root/TEXT("FloatOverride.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true,true}; Result.SourceRoots.Add(Root); Result.ScriptPackageName=TEXT("/Script/AngelscriptFloat_")+Id; return Result;
+			FAngelscriptEngineStartupRequest Result{true,true}; Result.SourceRoots.Add(Root); Result.ScriptPackageName=TEXT("/Script/AngelscriptFloat_")+Id; return Result;
 		}
 	};
 }
@@ -29,7 +29,7 @@ struct FBindFixture_RuntimeFloatOverrideTests_FloatOverrides_0 : ::AngelscriptBi
 {
 	void CheckInput(const TCHAR* Type)
 	{
-		FFloatOverrideSource Source; ASSERT_THAT(IsTrue(Source.Write(Type))); FAngelscriptRuntime Runtime; Runtime.Start(Source.Request());
+		FFloatOverrideSource Source; ASSERT_THAT(IsTrue(Source.Write(Type))); FAngelscriptEngine Runtime; Runtime.Start(Source.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(),*Runtime.GetDiagnostic()));
 		UClass* Class=Runtime.FindScriptClass(TEXT("ARuntimeFloatOverride")); ASSERT_THAT(IsNotNull(Class));
 		UFunction* Tick=Class->FindFunctionByName(TEXT("ReceiveTick")); ASSERT_THAT(IsNotNull(Tick)); ASSERT_THAT(IsTrue(Tick->GetOuter()==Class));
@@ -48,7 +48,7 @@ struct FBindFixture_RuntimeFloatOverrideTests_FloatOverrides_0 : ::AngelscriptBi
 	{
 		FFloatOverrideSource Source; ASSERT_THAT(IsTrue(Source.Write(TEXT("int"))));
 		TestRunner->AddExpectedError(TEXT("Angelscript: An error was encountered during angelscript hot reload."),EAutomationExpectedErrorFlags::Contains,1);
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsFalse(Runtime.IsReady()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("does not match function signature")),*Runtime.GetDiagnostic()));
 	}
 };

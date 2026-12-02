@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -20,9 +20,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("ArrayOperations.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptArrayOperations_") + Id;
 			return Result;
@@ -40,7 +40,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 			" UFUNCTION()\n TArray<int> Copy(const TArray<int>& Source)\n"
 			" { TArray<int> Empty = TArray<int>(); Empty.Add(31);"
 			" TArray<int> Result = TArray<int>(Source); Result.Add(Empty[0]); return Result; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeExplicitIntArray")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -64,7 +64,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 			"class URuntimeExplicitStringArray\n{\n"
 			" UFUNCTION()\n TArray<FString> Copy(const TArray<FString>& Source, const FString& Extra)\n"
 			" { TArray<FString> Result = TArray<FString>(Source); Result.Add(Extra); return Result; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeExplicitStringArray")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -86,7 +86,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeIntArrayWrite\n{\n UPROPERTY()\n TArray<int> Values;\n"
 			" UFUNCTION()\n void Write(int Index, int Value) { Values[Index] = Value; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayWrite")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -106,7 +106,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 			"class URuntimeIntArrayCompound\n{\n UPROPERTY()\n TArray<int> Values;\n UPROPERTY()\n int Calls = 0;\n"
 			" int NextIndex() { Calls += 1; return 0; }\n"
 			" UFUNCTION()\n int Mutate() { Values[NextIndex()] += 3; return Values[NextIndex()]++; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayCompound")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -128,7 +128,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 			"class URuntimeIntArrayInOut\n{\n UPROPERTY()\n TArray<int> Values;\n"
 			" void Change(int&inout Value) { Value += 13; }\n"
 			" UFUNCTION()\n void Mutate() { Change(Values[1]); }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayInOut")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -145,7 +145,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeStringArrayWrite\n{\n UPROPERTY()\n TArray<FString> Values;\n"
 			" UFUNCTION()\n void Write(const FString& Value) { Values[0] = Value; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayWrite")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -164,7 +164,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeConstArrayWrite\n{\n"
 			" void Change(const TArray<int>& Values) { Values[0] = 99; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("assignment-requires-modifiable-lvalue")), *Runtime.GetDiagnostic()));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -178,7 +178,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeByteArrayWrite\n{\n UPROPERTY()\n TArray<uint8> Values;\n"
 			" UFUNCTION()\n void Write(uint8 Value) { Values[1] = Value; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeByteArrayWrite")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -199,7 +199,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeDoubleArrayWrite\n{\n UPROPERTY()\n TArray<double> Values;\n"
 			" UFUNCTION()\n void Write(double Value) { Values[1] = Value; Values[1] += 1.25; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeDoubleArrayWrite")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -220,7 +220,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
             "class URuntimeSourceObjectArray {\n"
             " UFUNCTION() TArray<URuntimeArrayElement> Make(URuntimeArrayElement Value) {\n"
             "  TArray<URuntimeArrayElement> Result; Result.Add(Value); return Result; }\n}\n"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeSourceObjectArray")); ASSERT_THAT(IsNotNull(Class));
         UClass* ElementClass = Runtime.FindScriptClass(TEXT("URuntimeArrayElement")); ASSERT_THAT(IsNotNull(ElementClass));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
@@ -238,7 +238,7 @@ struct FBindFixture_RuntimeArrayOperationsTests_ArrayOperations_0 : ::Angelscrip
             " UPROPERTY() TArray<FString> Values;\n"
             " UFUNCTION() void ClearDefault() { Values.Empty(); }\n"
             " UFUNCTION() void Clear(int ReservedSize) { Values.Empty(ReservedSize); }\n}\n"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeArrayEmpty")); ASSERT_THAT(IsNotNull(Class));
         FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -269,7 +269,7 @@ class URuntimeStringArrayMutation
     UFUNCTION() void Mutate(const FString& Value) { Values.Insert(Value, 1); Values.RemoveAt(0); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayMutation")); ASSERT_THAT(IsNotNull(Class));
         auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
@@ -300,7 +300,7 @@ class URuntimeStringArrayReserve
     UFUNCTION() void Append(const FString& Value) { Values.Add(Value); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayReserve")); ASSERT_THAT(IsNotNull(Class));
         auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
@@ -347,7 +347,7 @@ class URuntimeIntArrayResize
     UFUNCTION() void Defaults() { Values.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayResize")); ASSERT_THAT(IsNotNull(Class));
         auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
@@ -379,7 +379,7 @@ class URuntimeStringArrayResize
     UFUNCTION() void Reset() { Values.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArrayResize")); ASSERT_THAT(IsNotNull(Class));
         auto* Property = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
@@ -410,7 +410,7 @@ class URuntimeStringArraySwap
     UFUNCTION() void Clear() { Values.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeStringArraySwap")); ASSERT_THAT(IsNotNull(Class));
         auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Values")); ASSERT_THAT(IsNotNull(Property));
@@ -446,7 +446,7 @@ class URuntimeArrayIterationStrings
     UFUNCTION() void Clear() { Words.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayIterationStrings")); ASSERT_THAT(IsNotNull(Class));
         auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Words")); ASSERT_THAT(IsNotNull(Property));
         UFunction* Read=Class->FindFunctionByName(TEXT("Read")); UFunction* Modify=Class->FindFunctionByName(TEXT("Modify"));
@@ -478,7 +478,7 @@ class URuntimeArrayAppendStrings
     UFUNCTION() void Clear() { Source.Reset(); Values.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayAppendStrings")); ASSERT_THAT(IsNotNull(Class));
         auto* SourceProperty=FindFProperty<FArrayProperty>(Class,TEXT("Source")); auto* ValuesProperty=FindFProperty<FArrayProperty>(Class,TEXT("Values"));
         ASSERT_THAT(IsNotNull(SourceProperty)); ASSERT_THAT(IsNotNull(ValuesProperty));
@@ -511,7 +511,7 @@ class URuntimeArrayUniqueStrings
     UFUNCTION() void Clear() { Words.Reset(); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeArrayUniqueStrings")); ASSERT_THAT(IsNotNull(Class));
         auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Words")); ASSERT_THAT(IsNotNull(Property));
         UFunction* Add=Class->FindFunctionByName(TEXT("AddFlags")); UFunction* Remove=Class->FindFunctionByName(TEXT("RemoveAlias"));
@@ -540,7 +540,7 @@ class URuntimeNativeNameSort
     UFUNCTION() void Descending() { Names.Sort(true); }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeNativeNameSort")); ASSERT_THAT(IsNotNull(Class));
         auto* Property=FindFProperty<FArrayProperty>(Class,TEXT("Names")); ASSERT_THAT(IsNotNull(Property));
         UFunction* Ascending=Class->FindFunctionByName(TEXT("Ascending")); UFunction* Descending=Class->FindFunctionByName(TEXT("Descending"));

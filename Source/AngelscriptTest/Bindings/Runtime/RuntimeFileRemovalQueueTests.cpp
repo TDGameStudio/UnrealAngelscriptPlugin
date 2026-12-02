@@ -1,7 +1,6 @@
 #include "CQTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HotReload/AngelscriptDirectoryWatcherInternal.h"
 #include "HAL/FileManager.h"
@@ -22,7 +21,7 @@ private:
     inline static FString ActiveFixtureRoot;
     struct FRuntimeFileRemovalFixture
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool bReady = false;
         explicit FRuntimeFileRemovalFixture(FAutomationTestBase& Test)
         {
@@ -33,7 +32,7 @@ private:
             if (!Test.TestTrue(TEXT("Write disk seed for the new Runtime queue fixture"),
                 IFileManager::Get().MakeDirectory(*ActiveFixtureRoot, true)
                 && FFileHelper::SaveStringToFile(Seed, *(ActiveFixtureRoot / TEXT("RuntimeFileRemovalSeed.as"))))) return;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(ActiveFixtureRoot);
             Request.ScriptPackageName = TEXT("/Script/ASFileRemoval_") + Id;
             Runtime.Start(Request);

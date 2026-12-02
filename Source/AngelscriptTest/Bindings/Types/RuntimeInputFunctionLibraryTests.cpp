@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptInputFunctionLibraryTests.cpp (all 2 methods).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "GameFramework/PlayerInput.h"
 #include "HAL/FileManager.h"
@@ -14,7 +13,7 @@
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 namespace RuntimeInputFunctionLibraryTestsPrivate
 {
-static bool StartModule(FAngelscriptRuntime& Runtime, const TCHAR* ModuleName, const FString& Source, FString& OutDiag)
+static bool StartModule(FAngelscriptEngine& Runtime, const TCHAR* ModuleName, const FString& Source, FString& OutDiag)
 {
 	const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/funclib-input") / Id);
@@ -24,7 +23,7 @@ static bool StartModule(FAngelscriptRuntime& Runtime, const TCHAR* ModuleName, c
 		OutDiag = TEXT("Failed to write input test script.");
 		return false;
 	}
-	FAngelscriptRuntimeStartupRequest Request{ true, true };
+	FAngelscriptEngineStartupRequest Request{ true, true };
 	Request.SourceRoots.Add(Root);
 	Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibInput_") + Id;
 	Runtime.Start(Request);
@@ -37,7 +36,7 @@ TEST_CLASS_WITH_FLAGS(InputFunctionLibrary, "Angelscript.UnitTest.Bindings",
 {
 	TEST_METHOD(ParameterlessMappingGettersDispatchWithNativeParity)
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		FString Diag;
 		const bool bOk = StartModule(Runtime, TEXT("ASInput_ParameterlessMappings"), TEXT(R"AS(
 			int GetActionMappingCount(UPlayerInput PlayerInput)
@@ -86,7 +85,7 @@ TEST_CLASS_WITH_FLAGS(InputFunctionLibrary, "Angelscript.UnitTest.Bindings",
 
 	TEST_METHOD(LegacyMappingGetterArgumentsDoNotCompile)
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		FString Diag;
 		const bool bOk = StartModule(Runtime, TEXT("ASInput_LegacyMappingArguments"), TEXT(R"AS(
 			void UseLegacyMappingArguments(UPlayerInput PlayerInput)

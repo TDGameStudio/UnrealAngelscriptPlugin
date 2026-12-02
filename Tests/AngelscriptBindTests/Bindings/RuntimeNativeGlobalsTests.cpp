@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -22,9 +22,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Source.Replace(TEXT("URuntimeNativeGlobals"), *ClassName), *(Root / TEXT("NativeGlobals.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptNativeGlobals_") + Id; return Result;
 		}
 	};
@@ -36,7 +36,7 @@ struct FBindFixture_RuntimeNativeGlobalsTests_NativeGlobals_0 : ::AngelscriptBin
 	void VerifyReturn(const TCHAR* Source, const TValue& Expected)
 	{
 		FRuntimeNativeGlobalsFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Write(Source)));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(Fixture.ClassName); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class)); ASSERT_THAT(IsNotNull(Object.Get()));

@@ -20,7 +20,7 @@
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Slate/SObjectWidget.h"
 #include "UObject/GarbageCollection.h"
 #include "UObject/Package.h"
@@ -37,7 +37,7 @@ namespace AngelscriptWidgetInputControlTests
     struct FWidgetFixture
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         TStrongObjectPtr<UGameViewportClient> Viewport;
         UWorld* World = nullptr;
@@ -49,7 +49,7 @@ namespace AngelscriptWidgetInputControlTests
             if (!Test.TestTrue(TEXT("Write widget control source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / TEXT("WidgetControl.as"))))) return nullptr;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetInputControl_") + Id;
             Runtime.Start(Request);

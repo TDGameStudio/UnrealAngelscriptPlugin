@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "as_definitions.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
@@ -16,7 +16,7 @@ namespace AngelscriptNativeIntegerDivisionTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/integer-division-host")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start()
         {
             const FString Source=TEXT(R"AS(
@@ -26,7 +26,7 @@ uint32 MathUnsigned32(uint32 Value,uint32 Divisor) { return Math::IntegerDivisio
 uint64 MathUnsigned64(uint64 Value,uint64 Divisor) { return Math::IntegerDivisionTrunc(Value,Divisor); }
 )AS");
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/TEXT("NativeIntegerDivision.as")))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASIntegerDivision_")+Id;
             Runtime.Start(Request); return Runtime.IsReady();
         }

@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -112,7 +111,7 @@ struct FRuntimeAssetFixture
     FAutomationTestBase& Test;
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/literal-coverage") / Id);
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     FString ModuleName;
     explicit FRuntimeAssetFixture(FAutomationTestBase& InTest) : Test(InTest) {}
     FAngelscriptEngine* Context() const { return FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()); }
@@ -121,7 +120,7 @@ struct FRuntimeAssetFixture
         ModuleName = Name;
         if (!Test.TestTrue(TEXT("Literal coverage source root exists"), IFileManager::Get().MakeDirectory(*Root, true))
             || !Test.TestTrue(TEXT("Original normalized asset source reaches disk"), FFileHelper::SaveStringToFile(Source, *(Root / (Name + TEXT(".as")))))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true};
+        FAngelscriptEngineStartupRequest Request{true, true};
         Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/ASLiteralCoverage_") + Id;
         Runtime.Start(Request);
         if (!Runtime.IsReady()) Test.AddInfo(TEXT("LiteralCoverageStartupFailure: ") + Runtime.GetDiagnostic());

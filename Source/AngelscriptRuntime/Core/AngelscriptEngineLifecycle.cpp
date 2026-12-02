@@ -1,0 +1,723 @@
+#include "Core/AngelscriptEngine.h"
+
+#include "Binds/BlueprintEventSignatureRegistry.h"
+#include "ClassGenerator/ASClass.h"
+#include "Core/AngelscriptBinds.h"
+#include "Core/AngelscriptBindsInternal.h"
+#include "Core/AngelscriptDocs.h"
+#include "Core/AngelscriptSettings.h"
+#include "Core/AngelscriptSourceProvider.h"
+#include "Core/AngelscriptType.h"
+#include "Features/IModularFeatures.h"
+#include "HAL/FileManager.h"
+#include "Misc/PackageName.h"
+#include "Misc/Paths.h"
+#include "Runtime/AngelscriptRuntimeReloadService.h"
+#include "Templates/UnrealTemplate.h"
+#include "UObject/GCObject.h"
+#include "UObject/ObjectKey.h"
+#include "UObject/UObjectGlobals.h"
+#include "UObject/UObjectIterator.h"
+#include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+
+#include "StartAngelscriptHeaders.h"
+#include "as_definitions.h"
+#include "as_property.h"
+#include "as_scriptengine.h"
+#include "as_vm_object.h"
+#include "EndAngelscriptHeaders.h"
+
+namespace AngelscriptEngineLifecycle_Private
+{
+	FString RuntimeSourceKey(const FString& AbsoluteFilename, const FString& VirtualPath)
+	{
+		return AbsoluteFilename.IsEmpty() ? VirtualPath : AbsoluteFilename;
+	}
+
+	// Freeze the exact authoritative text used by hashing and preprocessing. A save
+	// during compilation is observed by the next request, never silently lost.
+	bool ReadRuntimeSources(
+		const TArray<FString>& Inputs,
+		IAngelscriptSourceProvider& Provider,
+		TArray<FAngelscriptSource>& Sources,
+		TMap<FString, FAngelscriptHash256>& Hashes,
+		FString& OutDiagnostic)
+	{
+		TArray<FAngelscriptSourceRoot> Roots;
+		for (const FString& Input : Inputs)
+		{
+			const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Input);
+			if (!IFileManager::Get().DirectoryExists(*Root))
+			{
+				OutDiagnostic = TEXT("Source directory does not exist: ") + Root;
+				return false;
+			}
+			Roots.Add(FAngelscriptSourceRoot::FromGameRoot(Root));
+		}
+
+		Provider.FindSources(Roots, false, false, Sources);
+		Sources.Sort([](const FAngelscriptSource& A, const FAngelscriptSource& B)
+		{
+			return A.Path < B.Path;
+		});
+
+		for (FAngelscriptSource& Source : Sources)
+		{
+			FString Text;
+			if (Source.bHasSourceText)
+			{
+				Text = FString(Source.GetSourceText());
+			}
+			else if (!Provider.LoadSourceText(Source, Text))
+			{
+				OutDiagnostic = TEXT("Could not read Runtime source: ")
+					+ RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString());
+				return false;
+			}
+
+			Hashes.Add(
+				RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString()),
+				BuildAngelscriptSourceTextHash(Text));
+			Source.SourceText = FUtf8String(Text);
+			Source.bHasSourceText = true;
+		}
+		return true;
+	}
+}
+
+struct FAngelscriptEngine::FManagedLifecycle final : FGCObject
+{
+	FAngelscriptEngine& Owner;
+	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;
+	FDelegateHandle PostReachabilityHandle;
+	TSet<FObjectKey> DestructedInstances;
+	TMap<FString, FAngelscriptHash256> PublishedSourceHashes;
+	bool bReloadingSources = false;
+
+	explicit FManagedLifecycle(FAngelscriptEngine& InOwner)
+		: Owner(InOwner)
+	{
+	}
+
+	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
+	{
+		if (!Owner.Engine || !Owner.GetTypeDatabase())
+		{
+			return;
+		}
+		Owner.CollectRuntimeGlobalReferences(Collector);
+	}
+
+	virtual FString GetReferencerName() const override
+	{
+		return TEXT("FAngelscriptEngine::FManagedLifecycle");
+	}
+
+	void AttachObjectLifecycle()
+	{
+		check(!PostReachabilityHandle.IsValid());
+		PostReachabilityHandle = FCoreUObjectDelegates::PostReachabilityAnalysis.AddLambda([this]()
+		{
+			check(IsInGameThread());
+			for (auto It = DestructedInstances.CreateIterator(); It; ++It)
+			{
+				if (!It->ResolveObjectPtrEvenIfUnreachable())
+				{
+					It.RemoveCurrent();
+				}
+			}
+
+			if (!Owner.Engine)
+			{
+				return;
+			}
+
+			FAngelscriptEngineScope Scope(Owner);
+			for (FRawObjectIterator It(true); It; ++It)
+			{
+				UObject* Object = static_cast<UObject*>(It->GetObject());
+				if (!Object->IsUnreachable() || Object->HasAnyFlags(RF_ClassDefaultObject))
+				{
+					continue;
+				}
+				UASClass* Class = UASClass::GetFirstASClass(Object);
+				if (!Class || !Class->ScriptTypePtr || Class->OwnerScriptEngine != Owner.Engine)
+				{
+					continue;
+				}
+				const FObjectKey Key(Object);
+				if (DestructedInstances.Contains(Key))
+				{
+					continue;
+				}
+				DestructedInstances.Add(Key);
+				Class->RuntimeDestroyObject(Object);
+			}
+		});
+	}
+
+	void DetachObjectLifecycle()
+	{
+		if (PostReachabilityHandle.IsValid())
+		{
+			FCoreUObjectDelegates::PostReachabilityAnalysis.Remove(PostReachabilityHandle);
+			PostReachabilityHandle.Reset();
+		}
+		DestructedInstances.Reset();
+	}
+
+	virtual ~FManagedLifecycle() override
+	{
+		UnregisterGCObject();
+		DetachObjectLifecycle();
+	}
+};
+
+void FAngelscriptEngine::FManagedLifecycleDeleter::operator()(FManagedLifecycle* Ptr) const
+{
+	delete Ptr;
+}
+
+void FAngelscriptEngine::ReleaseManagedEngineResources()
+{
+	if (ManagedLifecycle)
+	{
+		ManagedLifecycle.Reset();
+	}
+
+	if (Engine != nullptr)
+	{
+		RetireRuntimeContext();
+		asCScriptEngine* ScriptEngine = Engine;
+		Engine = nullptr;
+		ScriptEngine->ShutDownAndRelease();
+		++NativeEngineReleaseCount;
+	}
+
+	TypeDatabase.Reset();
+	BindState.Reset();
+	ToStringList.Reset();
+	BindDatabase.Reset();
+	BlueprintEventSignatureRegistry.Reset();
+	DocumentationState.Reset();
+	Diagnostics.Reset();
+	AllScriptRoots.Reset();
+	ClassAnalyze.Unbind();
+	PreGenerateClasses.Clear();
+	PostCompileClassCollection.Clear();
+	OnLiteralAssetCreated.Clear();
+	PostLiteralAssetSetup.Clear();
+	OnLiteralAssetReload.Clear();
+	OnClassReload.Clear();
+	OnStructReload.Clear();
+	OnDelegateReload.Clear();
+	OnEnumChanged.Clear();
+	OnEnumCreated.Clear();
+	OnFullReload.Clear();
+	OnPostReload.Clear();
+	bIsInitialCompileFinished = false;
+	bReadyForPublication = false;
+}
+
+void FAngelscriptEngine::Start(const FAngelscriptEngineStartupRequest& Request)
+{
+	check(IsInGameThread());
+	bRuntimeContext = true;
+
+	if (EngineState != EAngelscriptEngineState::Stopped)
+	{
+		if (Request.bEngineInitialized)
+		{
+			NotifyEngineInitialized();
+		}
+		return;
+	}
+
+	StartupDiagnostic.Reset();
+	StartupFailureStage = EAngelscriptEngineState::Stopped;
+	for (const FString& Root : Request.SourceRoots)
+	{
+		if (Root.TrimStartAndEnd().IsEmpty())
+		{
+			FailStartup(TEXT("A Runtime source root cannot be empty."));
+			return;
+		}
+	}
+
+	if (!FPackageName::IsValidLongPackageName(Request.ScriptPackageName, true)
+		|| !FPackageName::IsScriptPackage(Request.ScriptPackageName))
+	{
+		FailStartup(TEXT("Runtime requires a valid /Script/ package: ") + Request.ScriptPackageName);
+		return;
+	}
+
+	StartupRequest = Request;
+	DiscoveredSourceCount = 0;
+	PublishedModuleCount = 0;
+	bEngineInitialized = Request.bEngineInitialized;
+	EngineState = EAngelscriptEngineState::WaitingForHost;
+	SourceRootsConfigured.Broadcast();
+	if (Request.bHostModulesReady)
+	{
+		NotifyHostModulesLoaded(true);
+	}
+}
+
+void FAngelscriptEngine::NotifyHostModulesLoaded(bool bSucceeded)
+{
+	check(IsInGameThread());
+	if (EngineState != EAngelscriptEngineState::WaitingForHost)
+	{
+		return;
+	}
+	if (!bSucceeded)
+	{
+		FailStartup(TEXT("Required PostDefault modules did not finish loading successfully."));
+		return;
+	}
+	PrepareHost();
+}
+
+void FAngelscriptEngine::FailStartup(FString Message)
+{
+	StartupDiagnostic = MoveTemp(Message);
+	StartupFailureStage = EngineState;
+	EngineState = EAngelscriptEngineState::Failed;
+	PublishedModuleCount = 0;
+	ReleaseManagedEngineResources();
+}
+
+void FAngelscriptEngine::PrepareHost()
+{
+	EngineState = EAngelscriptEngineState::PreparingHost;
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
+	if (!InjectedHostFailure.IsEmpty())
+	{
+		FailStartup(InjectedHostFailure);
+		return;
+	}
+#endif
+
+	if (!FAngelscriptBind::EnsureProcessHostCollection(StartupDiagnostic))
+	{
+		FailStartup(StartupDiagnostic);
+		return;
+	}
+
+	const auto* Host = FAngelscriptBind::GetProcessHostCollection();
+	const asCDefinitions* Definitions = Host ? Host->GetHostDefinitions() : nullptr;
+	if (!Definitions || Definitions->GetState() != asEDefinitionState::Frozen)
+	{
+		FailStartup(TEXT("Runtime startup requires frozen Host definitions."));
+		return;
+	}
+
+	TUniquePtr<FManagedLifecycle, FManagedLifecycleDeleter> CandidateLifecycle(new FManagedLifecycle(*this));
+	CandidateLifecycle->SourceProvider = StartupRequest.SourceProvider.IsValid()
+		? StartupRequest.SourceProvider
+		: MakeShared<FAngelscriptDiskSourceProvider>();
+
+	asCScriptEngine* CandidateEngine = static_cast<asCScriptEngine*>(asCreateScriptEngine());
+	if (!CandidateEngine)
+	{
+		FailStartup(TEXT("Could not create the owned native Engine."));
+		return;
+	}
+	++NativeEngineCreateCount;
+
+	const bool bRequestedFloat64 = GetDefault<UAngelscriptSettings>()->bScriptFloatIsFloat64;
+	const bool bNativeFloat64 = CandidateEngine->GetEngineProperty(asEP_FLOAT_IS_FLOAT64) != 0;
+	if (bRequestedFloat64 != bNativeFloat64)
+	{
+		CandidateEngine->ShutDownAndRelease();
+		++NativeEngineReleaseCount;
+		FailStartup(TEXT("Requested script float setting does not match the immutable native Engine float profile."));
+		return;
+	}
+
+	const asERegistrationResult Registered = CandidateEngine->InjectDefinitions(*Definitions);
+	if (Registered != asERegistrationResult::Succeeded && Registered != asERegistrationResult::AlreadyRegistered)
+	{
+		CandidateEngine->ShutDownAndRelease();
+		++NativeEngineReleaseCount;
+		FailStartup(FString::Printf(TEXT("Host definition injection failed: %d"), int32(Registered)));
+		return;
+	}
+
+	for (asCGlobalProperty* Global : Definitions->GetGlobals())
+	{
+		if (!Global || !Global->IsNativeDeclaration())
+		{
+			continue;
+		}
+		const auto Bound = CandidateEngine->BindGlobalStorage(Global->GetStableKey(), Global->GetRegisteredAddress());
+		if (Bound != asEByteCodeLinkStatus::Succeeded)
+		{
+			CandidateEngine->ShutDownAndRelease();
+			++NativeEngineReleaseCount;
+			FailStartup(FString::Printf(
+				TEXT("Host global binding failed for %s: %d"),
+				UTF8_TO_TCHAR(Global->name.AddressOf()),
+				int32(Bound)));
+			return;
+		}
+	}
+
+	Engine = CandidateEngine;
+	ManagedLifecycle = MoveTemp(CandidateLifecycle);
+	EngineState = EAngelscriptEngineState::HostReady;
+	StartupFailureStage = EAngelscriptEngineState::Stopped;
+
+	if (!StartupRequest.SourceRoots.IsEmpty())
+	{
+		LoadInitialSources();
+	}
+}
+
+void FAngelscriptEngine::LoadInitialSources()
+{
+	TGuardValue<bool> LoadingGuard(bLoadingInitialSources, true);
+	EngineState = EAngelscriptEngineState::LoadingSources;
+
+	IAngelscriptSourceProvider& Provider = *ManagedLifecycle->SourceProvider;
+	TArray<FAngelscriptSource> Sources;
+	TMap<FString, FAngelscriptHash256> SourceHashes;
+	if (!AngelscriptEngineLifecycle_Private::ReadRuntimeSources(
+		StartupRequest.SourceRoots,
+		Provider,
+		Sources,
+		SourceHashes,
+		StartupDiagnostic))
+	{
+		FailStartup(StartupDiagnostic);
+		return;
+	}
+
+	DiscoveredSourceCount = Sources.Num();
+	if (Sources.IsEmpty())
+	{
+		EngineState = EAngelscriptEngineState::HostReady;
+		return;
+	}
+
+	if (!InitializeRuntimeSubsystems(StartupDiagnostic))
+	{
+		FailStartup(StartupDiagnostic);
+		return;
+	}
+
+	Dependencies = FAngelscriptEngineDependencies::CreateDefault();
+	Dependencies.SourceProvider = ManagedLifecycle->SourceProvider;
+	AllScriptRoots.Reset();
+	for (const FString& Root : StartupRequest.SourceRoots)
+	{
+		AllScriptRoots.Add(FAngelscriptSourceRoot::FromGameRoot(
+			FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Root)));
+	}
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
+	RuntimePublicationFailureForTesting = InjectedPublicationFailure;
+#endif
+
+	bool bPublished = false;
+	{
+		FAngelscriptEngineScope Scope(*this);
+		bPublished = [&]()
+		{
+			EngineState = EAngelscriptEngineState::Preprocessing;
+			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+			Preprocessor.SetSourceProvider(&Provider);
+			for (const FAngelscriptSource& Source : Sources)
+			{
+				Preprocessor.AddSource(Source);
+			}
+			if (!Preprocessor.Preprocess())
+			{
+				StartupDiagnostic = TEXT("Preprocess failed: ") + FormatDiagnostics();
+				return false;
+			}
+
+			auto Modules = Preprocessor.GetModulesToCompile();
+			EngineState = EAngelscriptEngineState::Compiling;
+			if (!CompileRuntimeModules(
+				Modules,
+				StartupRequest.ScriptPackageName,
+				[this]()
+				{
+					EngineState = EAngelscriptEngineState::Publishing;
+				},
+				StartupDiagnostic))
+			{
+				return false;
+			}
+
+			PublishedModuleCount = Modules.Num();
+			EngineState = EAngelscriptEngineState::Ready;
+			return true;
+		}();
+	}
+
+	if (!bPublished)
+	{
+		FailStartup(StartupDiagnostic);
+		return;
+	}
+
+	ManagedLifecycle->PublishedSourceHashes = MoveTemp(SourceHashes);
+	ManagedLifecycle->AttachObjectLifecycle();
+	InitialGenerationReady.Broadcast();
+}
+
+void FAngelscriptEngine::NotifyEngineInitialized()
+{
+	check(IsInGameThread());
+	// Engine readiness is a lifecycle fact even while a source candidate failed.
+	if (EngineState != EAngelscriptEngineState::Stopped && EngineState != EAngelscriptEngineState::Stopping)
+	{
+		bEngineInitialized = true;
+	}
+}
+
+void FAngelscriptEngine::NotifyEngineShutdown()
+{
+	bEngineInitialized = false;
+}
+
+void FAngelscriptEngine::Stop()
+{
+	check(IsInGameThread());
+	if (EngineState == EAngelscriptEngineState::Stopped || EngineState == EAngelscriptEngineState::Stopping)
+	{
+		return;
+	}
+
+	EngineState = EAngelscriptEngineState::Stopping;
+	bEngineInitialized = false;
+	PublishedModuleCount = 0;
+	Stopping.Broadcast();
+
+	UPackage* StoppedPackage = GetPackageInstance();
+	ReleaseManagedEngineResources();
+
+	for (IAngelscriptRuntimeReloadService* Service :
+		IModularFeatures::Get().GetModularFeatureImplementations<IAngelscriptRuntimeReloadService>(
+			IAngelscriptRuntimeReloadService::GetFeatureName()))
+	{
+		if (Service)
+		{
+			Service->NotifyRuntimeStopped(StoppedPackage);
+		}
+	}
+
+	StartupRequest.SourceProvider.Reset();
+	EngineState = EAngelscriptEngineState::Stopped;
+}
+
+UClass* FAngelscriptEngine::FindScriptClass(const FString& Name) const
+{
+	if (!IsReady() || !Engine)
+	{
+		return nullptr;
+	}
+	auto Class = const_cast<FAngelscriptEngine*>(this)->GetClass(Name);
+	return Class ? Class->Class : nullptr;
+}
+
+bool FAngelscriptEngine::CanReloadSources() const
+{
+	if (bLoadingInitialSources || StartupRequest.SourceRoots.IsEmpty())
+	{
+		return false;
+	}
+	if (IsReady() || EngineState == EAngelscriptEngineState::HostReady)
+	{
+		return true;
+	}
+	return EngineState == EAngelscriptEngineState::Failed
+		&& StartupFailureStage >= EAngelscriptEngineState::LoadingSources
+		&& StartupFailureStage <= EAngelscriptEngineState::Publishing;
+}
+
+EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSourceReloadMode Mode)
+{
+	check(IsInGameThread());
+	if (!CanReloadSources())
+	{
+		return EAngelscriptSourceReloadResult::NotReady;
+	}
+
+	if (EngineState == EAngelscriptEngineState::HostReady || EngineState == EAngelscriptEngineState::Failed)
+	{
+		StartupDiagnostic.Reset();
+		// Empty startup retains its prepared SDK. A failed source candidate was
+		// already released, so rebuild through the same frozen Host path.
+		if (EngineState == EAngelscriptEngineState::Failed)
+		{
+			PrepareHost();
+		}
+		else
+		{
+			LoadInitialSources();
+		}
+		if (IsReady())
+		{
+			return EAngelscriptSourceReloadResult::Applied;
+		}
+		if (EngineState == EAngelscriptEngineState::Failed)
+		{
+			return EAngelscriptSourceReloadResult::Failed;
+		}
+		return EAngelscriptSourceReloadResult::NoChanges;
+	}
+
+	if (!IsReady() || !Engine || !ManagedLifecycle || ManagedLifecycle->bReloadingSources)
+	{
+		return EAngelscriptSourceReloadResult::NotReady;
+	}
+
+	// Reload only between script invocations. Never mutate the current VM stack.
+	if (asIScriptContext* Active = asGetActiveContext(); Active && Active->GetEngine() == Engine)
+	{
+		return EAngelscriptSourceReloadResult::NotReady;
+	}
+
+	TGuardValue<bool> ReloadGuard(ManagedLifecycle->bReloadingSources, true);
+	StartupDiagnostic.Reset();
+
+	IAngelscriptSourceProvider& Provider = *ManagedLifecycle->SourceProvider;
+	TArray<FAngelscriptSource> Sources;
+	TMap<FString, FAngelscriptHash256> Hashes;
+	if (!AngelscriptEngineLifecycle_Private::ReadRuntimeSources(
+		StartupRequest.SourceRoots,
+		Provider,
+		Sources,
+		Hashes,
+		StartupDiagnostic))
+	{
+		return EAngelscriptSourceReloadResult::Failed;
+	}
+
+	if (Hashes.OrderIndependentCompareEqual(ManagedLifecycle->PublishedSourceHashes))
+	{
+		Diagnostics.Reset();
+		return EAngelscriptSourceReloadResult::NoChanges;
+	}
+
+	FAngelscriptEngineScope Scope(*this);
+	Diagnostics.Reset();
+
+	FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+	Preprocessor.SetSourceProvider(&Provider);
+	for (const FAngelscriptSource& Source : Sources)
+	{
+		Preprocessor.AddSource(Source);
+	}
+
+	TArray<FString> RemovedModules;
+	if (Mode == EAngelscriptSourceReloadMode::Structural)
+	{
+		// Compile deleted files as empty candidates first, so dependent modules
+		// are checked before retiring their old types and execution routes.
+		for (const auto& Module : GetActiveModules())
+		{
+			bool bAnySourcePresent = false;
+			for (const auto& Section : Module->Code)
+			{
+				bAnySourcePresent |= Hashes.Contains(
+					AngelscriptEngineLifecycle_Private::RuntimeSourceKey(Section.AbsoluteFilename, Section.VirtualPath));
+			}
+			if (bAnySourcePresent)
+			{
+				continue;
+			}
+			RemovedModules.Add(Module->ModuleName);
+			for (const auto& Section : Module->Code)
+			{
+				FAngelscriptSource Deleted = FAngelscriptSource::FromGameFile(Section.RelativeFilename, Section.AbsoluteFilename);
+				Deleted.ModuleName = Module->ModuleName;
+				if (!Section.VirtualPath.IsEmpty())
+				{
+					FAngelscriptVirtualPath::TryParse(Section.VirtualPath, Deleted.VirtualPath);
+				}
+				Preprocessor.AddSource(Deleted, false, true);
+			}
+		}
+	}
+
+	if (!Preprocessor.Preprocess())
+	{
+		StartupDiagnostic = TEXT("Source reload preprocessing failed: ") + FormatDiagnostics();
+		return EAngelscriptSourceReloadResult::Failed;
+	}
+
+	auto Modules = Preprocessor.GetModulesToCompile();
+	const auto CurrentActiveModules = GetActiveModules();
+
+	// Adding/removing files needs the editor's complete structural transaction.
+	// Keep every active module available until that transaction is permitted.
+	bool bSameModuleSet = Modules.Num() == CurrentActiveModules.Num();
+	for (const auto& Module : Modules)
+	{
+		if (!GetModuleByModuleName(Module->ModuleName).IsValid())
+		{
+			bSameModuleSet = false;
+		}
+	}
+	if (!bSameModuleSet && Mode == EAngelscriptSourceReloadMode::Compatible)
+	{
+		StartupDiagnostic = TEXT("Source file additions or removals require an editor structural reload.");
+		return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+	}
+
+	TUniquePtr<IAngelscriptRuntimeReloadSession> EditorReload;
+	if (Mode == EAngelscriptSourceReloadMode::Structural)
+	{
+#if WITH_EDITOR
+		auto Services = IModularFeatures::Get().GetModularFeatureImplementations<IAngelscriptRuntimeReloadService>(
+			IAngelscriptRuntimeReloadService::GetFeatureName());
+		if (Services.Num() != 1)
+		{
+			StartupDiagnostic = TEXT("Structural reload requires one available Angelscript Editor reload service.");
+			return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+		}
+		EditorReload = Services[0]->BeginReload(*this, StartupDiagnostic);
+		if (!EditorReload)
+		{
+			return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+		}
+#else
+		StartupDiagnostic = TEXT("Structural source reload is available only in the Editor.");
+		return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+#endif
+	}
+
+	FAngelscriptCompileOptions Options;
+	Options.bRejectStructuralChanges = Mode == EAngelscriptSourceReloadMode::Compatible;
+	TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
+	TGuardValue<bool> HotReloadGuard(bIsHotReloading, true);
+	const ECompileType CompileType = Mode == EAngelscriptSourceReloadMode::Structural
+		? ECompileType::FullReload
+		: ECompileType::SoftReloadOnly;
+	const ECompileResult Result = CompileModules(CompileType, Modules, Compiled, Options);
+	if (Result != ECompileResult::FullyHandled)
+	{
+		StartupDiagnostic = FormatDiagnostics();
+		if (StartupDiagnostic.IsEmpty())
+		{
+			StartupDiagnostic = TEXT("Runtime source reload did not apply the complete candidate.");
+		}
+		return Result == ECompileResult::ErrorNeedFullReload
+			? EAngelscriptSourceReloadResult::RequiresStructuralReload
+			: EAngelscriptSourceReloadResult::Failed;
+	}
+
+	for (const FString& Module : RemovedModules)
+	{
+		DiscardModule(*Module);
+	}
+	ManagedLifecycle->PublishedSourceHashes = MoveTemp(Hashes);
+	DiscoveredSourceCount = Sources.Num();
+	PublishedModuleCount = GetActiveModules().Num();
+	PreviouslyFailedReloadFiles.Reset();
+	QueuedFullReloadFiles.Reset();
+	return EAngelscriptSourceReloadResult::Applied;
+}

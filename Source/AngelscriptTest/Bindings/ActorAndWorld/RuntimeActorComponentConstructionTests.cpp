@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -27,11 +26,11 @@ namespace AngelscriptRuntimeConstructionOrderTests
     {
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/actor-component-construction")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Source){return IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("Construction.as")));}
-        FAngelscriptRuntimeStartupRequest Request()const
+        FAngelscriptEngineStartupRequest Request()const
         {
-            FAngelscriptRuntimeStartupRequest R{true,true};R.SourceRoots.Add(Root);R.ScriptPackageName=TEXT("/Script/ASUnifiedConstruction_")+Id;return R;
+            FAngelscriptEngineStartupRequest R{true,true};R.SourceRoots.Add(Root);R.ScriptPackageName=TEXT("/Script/ASUnifiedConstruction_")+Id;return R;
         }
         bool Start(FAutomationTestBase& Test,const FString& Source)
         {
@@ -192,7 +191,7 @@ class UUnifiedConstructionChild : UUnifiedConstructionParent
         if(IsActor)Test.AddExpectedError(TEXT("Angelscript:     (Actor: Default__")+Name+TEXT(" (Label: ")+Name+TEXT("))"),EAutomationExpectedErrorFlags::Exact,1,false);
         Program.Runtime.Start(Program.Request());
         bool Good=Test.TestFalse(TEXT("Failed script CDO is not published"),Program.Runtime.IsReady());
-        Good&=Test.TestEqual(TEXT("Failed state"),Program.Runtime.GetState(),EAngelscriptRuntimeState::Failed);
+        Good&=Test.TestEqual(TEXT("Failed state"),Program.Runtime.GetState(),EAngelscriptEngineState::Failed);
         Good&=Test.TestNull(TEXT("Failed engine released"),Program.Runtime.GetScriptEngine());
         Good&=Test.TestEqual(TEXT("Exactly one failed native engine released"),Program.Runtime.GetNativeEngineReleaseCount(),uint32(1));
         Good&=Test.TestEqual(TEXT("No failed modules published"),Program.Runtime.GetPublishedModuleCount(),0);

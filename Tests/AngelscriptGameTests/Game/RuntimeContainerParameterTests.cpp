@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -25,7 +25,7 @@ namespace
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-container-parameters")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -34,7 +34,7 @@ namespace
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write container parameter script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASContainerParameters_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing container parameter Actor class"); return false; }
@@ -69,7 +69,7 @@ struct FBindFixture_RuntimeContainerParameterTests_ContainerParameters_0 : ::Ang
     void CheckReadOnlyRejection(const FString& Source,const TCHAR* Filename,const TCHAR* ClassName)
     {
         FContainerParameterFixture Fixture; const bool Started=Fixture.Start(Source,Filename,ClassName);
-        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Error));
+        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Error));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(Filename),*Fixture.Error));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT(":unresolved-member-call:Add")),*Fixture.Error));
         ASSERT_THAT(AreEqual(0,Fixture.Runtime.GetPublishedModuleCount()));

@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -34,9 +34,9 @@ class URuntimeScalarArraySort
 }
 )AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("ScalarSort.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASScalarSort_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeScalarArraySort")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));

@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "Engine/Engine.h"
@@ -22,11 +22,11 @@ namespace AngelscriptUFunctionStaticWorldContextTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-ufunction-static-world-context")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(const FString& Source,const FString& Filename)
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};
+            FAngelscriptEngineStartupRequest Request{true,true};
             Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASUFunctionStaticWorldContext_")+Id;
             Runtime.Start(Request);return Runtime.IsReady();
         }

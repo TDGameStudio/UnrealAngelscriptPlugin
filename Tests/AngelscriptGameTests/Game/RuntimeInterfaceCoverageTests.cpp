@@ -1,7 +1,7 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
 #include "Game/RuntimeMultipleInterfaceTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -107,9 +107,9 @@ class ARuntimeMultipleInterfaceActor : AActor, URuntimeMultiParentInterface, URu
 }
 )AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("MultipleInterfaces.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true};
+        FAngelscriptEngineStartupRequest Request{true, true};
         Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/ASInterfaceCoverage_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeMultipleInterfaceActor"));
         ASSERT_THAT(IsNotNull(Class));
@@ -154,9 +154,9 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 }
 )AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("InvalidInput.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASInvalidInterfaceInput_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsFalse(Ready));
         ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("SetSecondaryLabel")), *Runtime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("incompatible signature")), *Runtime.GetDiagnostic()));
@@ -309,9 +309,9 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("PolymorphicInterfaces.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASInterfacePolymorphism_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeInterfacePolymorphicCollector"));
         UClass* BaseClass = Runtime.FindScriptClass(TEXT("ARuntimeInterfaceBaseActor"));
@@ -405,9 +405,9 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("SingleInterface.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASSingleInterface_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeSingleInterfaceActor")); ASSERT_THAT(IsNotNull(Class));
         ASSERT_THAT(IsTrue(Class->ImplementsInterface(URuntimeMultiParentInterface::StaticClass())));
@@ -500,9 +500,9 @@ class UInvalidMutableInterfaceInput : UObject, URuntimeMultiSecondaryInterface
 			}
 			)AS");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("InterfaceMember.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASInterfaceMember_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeInterfaceReferenceActor")); ASSERT_THAT(IsNotNull(Class));
         ASSERT_THAT(IsTrue(Class->ImplementsInterface(URuntimeMultiParentInterface::StaticClass())));

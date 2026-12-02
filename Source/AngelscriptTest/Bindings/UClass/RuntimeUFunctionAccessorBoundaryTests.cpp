@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -19,7 +19,7 @@ namespace AngelscriptUFunctionAccessorBoundaryTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/accessor-ordinary-methods")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -28,7 +28,7 @@ namespace AngelscriptUFunctionAccessorBoundaryTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write ordinary accessor-named method script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASAccessorOrdinary_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing ordinary accessor-named method Actor class"); return false; }
@@ -115,11 +115,11 @@ namespace AngelscriptUFunctionAccessorBoundaryTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/accessor-boundary")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(const FString& Source)
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/TEXT("AccessorBoundary.as"))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASAccessorBoundary_")+Id;
             Runtime.Start(Request);return true;
         }
@@ -158,7 +158,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionAccessorBoundary,"Angelscript.UnitTest.Runtime",E
             int32 Line=1;for(int32 I=0;I<MarkerAt;++I)if(Case.Source[I]==TEXT('\n'))++Line;
             TestRunner->AddInfo(FString::Printf(TEXT("AccessorBoundary %s Ready=%d Modules=%d State=%d Diagnostic=%s"),*Case.Label,Ready,Compile.Runtime.GetPublishedModuleCount(),int32(Compile.Runtime.GetState()),*Diagnostic));
             TestRunner->TestFalse(Case.Label+TEXT(" must reject before publication"),Ready);
-            TestRunner->TestTrue(Case.Label+TEXT(" retains Failed state"),Compile.Runtime.GetState()==EAngelscriptRuntimeState::Failed);
+            TestRunner->TestTrue(Case.Label+TEXT(" retains Failed state"),Compile.Runtime.GetState()==EAngelscriptEngineState::Failed);
             TestRunner->TestEqual(Case.Label+TEXT(" publishes no modules"),Compile.Runtime.GetPublishedModuleCount(),0);
             TestRunner->TestNull(Case.Label+TEXT(" exposes no SDK engine"),Compile.Runtime.GetScriptEngine());
             TestRunner->TestNull(Case.Label+TEXT(" exposes no script class"),Compile.Runtime.FindScriptClass(TEXT("UAccessorBoundaryObject")));

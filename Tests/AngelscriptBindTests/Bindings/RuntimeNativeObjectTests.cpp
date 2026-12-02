@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Components/SceneComponent.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -40,9 +39,9 @@ namespace
 				" { Kept = NewObject(Outer, Class, Name, true); }\n"
 				" UFUNCTION()\n void Clear() { Kept = nullptr; }\n}\n"));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptNativeObject_") + Id;
 			return Result;
@@ -69,7 +68,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void NewObjectPreservesNativeClassOuterNameAndFlags()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteFactory()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
@@ -99,7 +98,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void ParameterStructInvocationCopiesNativeValuesWithoutChangingCallerStorage()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteFactory()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
@@ -124,7 +123,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void NullOuterUsesTransientPackageAndForcesTransient()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteFactory()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
@@ -140,7 +139,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void ReflectedReferenceKeepsNativeObjectAliveUntilCleared()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteKeeper()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeKeeper")); ASSERT_THAT(IsNotNull(Class));
 		FObjectProperty* Kept = FindFProperty<FObjectProperty>(Class, TEXT("Kept")); ASSERT_THAT(IsNotNull(Kept));
@@ -164,7 +163,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void StopPreservesNativeReferencesWithoutKeepingSdkRoutes()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteKeeper()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeKeeper")); ASSERT_THAT(IsNotNull(Class));
 		FObjectProperty* Kept = FindFProperty<FObjectProperty>(Class, TEXT("Kept")); ASSERT_THAT(IsNotNull(Kept));
@@ -189,7 +188,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	{
 		FRuntimeNativeObjectFixture FixtureA, FixtureB;
 		ASSERT_THAT(IsTrue(FixtureA.WriteFactory())); ASSERT_THAT(IsTrue(FixtureB.WriteFactory()));
-		FAngelscriptRuntime A, B; A.Start(FixtureA.Request()); B.Start(FixtureB.Request());
+		FAngelscriptEngine A, B; A.Start(FixtureA.Request()); B.Start(FixtureB.Request());
 		ASSERT_THAT(IsTrue(A.IsReady(), *A.GetDiagnostic())); ASSERT_THAT(IsTrue(B.IsReady(), *B.GetDiagnostic()));
 		UClass* ClassA = A.FindScriptClass(TEXT("URuntimeNativeFactory"));
 		UClass* ClassB = B.FindScriptClass(TEXT("URuntimeNativeFactory"));
@@ -214,7 +213,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void NullClassRaisesExceptionWithoutCreatingObjectAndCanRecover()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteFactory()));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
@@ -239,7 +238,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	void DefaultFactoryArgumentsUseGeneratedNameAndNonTransientFlag()
 	{
 		FRuntimeNativeObjectFixture Fixture; ASSERT_THAT(IsTrue(Fixture.WriteFactory(TEXT("return NewObject(Outer, Class);"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
@@ -257,7 +256,7 @@ struct FBindFixture_RuntimeNativeObjectTests_NativeObjects_0 : ::AngelscriptBind
 	{
 		FRuntimeNativeObjectFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.WriteFactory(TEXT("return NewObject(Outer, USceneComponent::StaticClass(), Name, bTransient);"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));

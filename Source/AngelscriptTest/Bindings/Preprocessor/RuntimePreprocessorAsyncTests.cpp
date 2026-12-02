@@ -66,14 +66,14 @@ struct FConstantProgram
 {
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/imported-constant-controls") / Id);
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     bool Start(FAutomationTestBase& Test, const TArray<TPair<FString, FString>>& Files)
     {
         if (!Test.TestTrue(TEXT("Constant-control source root exists"), IFileManager::Get().MakeDirectory(*Root, true))) return false;
         for (const auto& File : Files)
             if (!Test.TestTrue(TEXT("Constant-control source reaches real disk"), FFileHelper::SaveStringToFile(File.Value, *(Root / File.Key)))) return false;
         TGuardValue<bool> Imports(GetMutableDefault<UAngelscriptSettings>()->bAutomaticImports, false);
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASConstantControl_") + Id;
         Runtime.Start(Request);
         if (!Runtime.IsReady()) Test.AddInfo(TEXT("ImportedConstantDiagnostic ") + Runtime.GetDiagnostic());

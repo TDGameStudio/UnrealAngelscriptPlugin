@@ -1,6 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
-class FAngelscriptRuntime;
+struct FAngelscriptEngine;
 class asIScriptEngine;
 namespace AngelscriptTest
 {
@@ -13,11 +13,11 @@ namespace AngelscriptTest
 		bool bPublishedAtPostDefault = false;
 		bool bPublishedBeforeEngineInit = false;
 		bool bExpectedClassAvailable = false;
-		const FAngelscriptRuntime* Runtime = nullptr;
+		const FAngelscriptEngine* Runtime = nullptr;
 		asIScriptEngine* ScriptEngine = nullptr;
 	};
 	FRuntimeStartupObservation GetRuntimeStartupObservation();
-	bool MarkRuntimeAutomaticPIEComplete(const FAngelscriptRuntime* Runtime);
+	bool MarkRuntimeAutomaticPIEComplete(const FAngelscriptEngine* Runtime);
 	void InstallRuntimeStartupProbe();
 	void ShutdownRuntimeStartupProbe();
 #else

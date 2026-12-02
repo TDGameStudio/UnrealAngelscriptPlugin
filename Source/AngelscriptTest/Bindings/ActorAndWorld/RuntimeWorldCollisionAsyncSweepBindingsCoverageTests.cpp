@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASFunction.h"
 #include "Components/ActorTestSpawner.h"
@@ -19,14 +18,14 @@ namespace WorldCollisionAsyncSweepCoverageHelpers
     struct FAsyncCollisionRuntime
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FAngelscriptEngine* Owner(){return Runtime.IsReady()?FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()):nullptr;}
     };
     UClass* CompileScriptModule(FAutomationTestBase& Test,FAsyncCollisionRuntime& Program,FName,const FString& Filename,const FString& Source,FName ClassName)
     {
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/world-collision-async")/Program.Id);
         if(!Test.TestTrue(TEXT("Write exact original async collision disk program"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return nullptr;
-        FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASWorldCollisionAsync_")+Program.Id;Program.Runtime.Start(Request);
+        FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASWorldCollisionAsync_")+Program.Id;Program.Runtime.Start(Request);
         if(!Test.TestTrue(*Program.Runtime.GetDiagnostic(),Program.Runtime.IsReady()))return nullptr;
         UClass* Class=Program.Runtime.FindScriptClass(ClassName.ToString());Test.TestNotNull(TEXT("Original async script actor class published by new Runtime"),Class);return Class;
     }

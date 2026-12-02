@@ -3,7 +3,7 @@
 #include "RuntimeScriptClassCoverageUtils.h"
 #include "RuntimeBoundValueTestInvokers.h"
 #include "Misc/Crc.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #if WITH_ANGELSCRIPT_TESTS
 namespace OriginalFloatProfileCoveragePrivate
 {
@@ -336,7 +336,7 @@ struct FBindFixture_RuntimeOriginalFloatProfileCoverageTests_OriginalFloatProfil
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/float-profile-mismatch")/Id);
         ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root,true)));
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT("int Run(){return 42;}"),*(Root/TEXT("Mismatch.as")))));
-        FAngelscriptRuntime Candidate;FAngelscriptRuntimeStartupRequest Request{true,true};
+        FAngelscriptEngine Candidate;FAngelscriptEngineStartupRequest Request{true,true};
         Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASFloatMismatch_")+Id;
         {
             auto* Settings=GetMutableDefault<UAngelscriptSettings>();
@@ -346,9 +346,9 @@ struct FBindFixture_RuntimeOriginalFloatProfileCoverageTests_OriginalFloatProfil
         }
         TestRunner->AddInfo(FString::Printf(TEXT("FloatMismatchObserved: state=%d;ready=%d;published=%d;created=%u;released=%u;diagnostic=%s"),
             int(Candidate.GetState()),Candidate.IsReady(),Candidate.GetPublishedModuleCount(),Candidate.GetNativeEngineCreateCount(),Candidate.GetNativeEngineReleaseCount(),*Candidate.GetDiagnostic()));
-        ASSERT_THAT(IsTrue(Candidate.GetState()==EAngelscriptRuntimeState::Failed));
+        ASSERT_THAT(IsTrue(Candidate.GetState()==EAngelscriptEngineState::Failed));
         ASSERT_THAT(IsFalse(Candidate.IsReady()));
-        ASSERT_THAT(IsTrue(Candidate.GetStartupFailureStage()==EAngelscriptRuntimeState::PreparingHost));
+        ASSERT_THAT(IsTrue(Candidate.GetStartupFailureStage()==EAngelscriptEngineState::PreparingHost));
         ASSERT_THAT(IsTrue(Candidate.GetDiagnostic().Contains(TEXT("immutable native Engine float profile"))));
         ASSERT_THAT(AreEqual(0,Candidate.GetDiscoveredSourceCount()));
         ASSERT_THAT(AreEqual(0,Candidate.GetPublishedModuleCount()));

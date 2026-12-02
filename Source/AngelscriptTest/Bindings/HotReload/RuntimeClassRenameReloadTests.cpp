@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/AngelscriptClassRedirects.h"
@@ -37,7 +36,7 @@ namespace AngelscriptRuntimeClassRenameTests
         TArray<uint8> OriginalHostConfig;
         bool bConfigExisted = false;
         bool bConfigCaptured = false;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         explicit FRuntimeClassRenameFixture(FAutomationTestBase& InTest) : Test(InTest)
         {
             bConfigExisted = IFileManager::Get().FileExists(*HostConfig);
@@ -74,7 +73,7 @@ namespace AngelscriptRuntimeClassRenameTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             // Use the product default package: the retained CoreRedirect contract
             // and all original helper paths name /Script/Angelscript.

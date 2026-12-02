@@ -10,7 +10,6 @@
 #include "Misc/ScopeExit.h"
 #include "UObject/Package.h"
 #include "Blueprint/UserWidget.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Components/ActorComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/AudioComponent.h"
@@ -39,7 +38,7 @@ namespace AngelscriptSubsystemFunctionalTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-subsystems")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         FString Error;
@@ -47,7 +46,7 @@ namespace AngelscriptSubsystemFunctionalTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             {Error=TEXT("Could not write old component source");return false;}
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASSubsystem_")+Id;
             Runtime.Start(Request);Error=Runtime.GetDiagnostic();return Runtime.IsReady();
         }

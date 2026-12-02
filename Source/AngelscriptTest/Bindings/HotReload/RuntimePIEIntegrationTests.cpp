@@ -2,11 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptRuntimeModule.h"
 #include "Core/AngelscriptSubsystem.h"
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Interfaces/IPluginManager.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Components/ActorComponent.h"
@@ -46,8 +45,8 @@ namespace
     }
     struct FRuntimePIEState
     {
-        TUniquePtr<FAngelscriptRuntime> OwnedRuntime;
-        FAngelscriptRuntime* Runtime = nullptr;
+        TUniquePtr<FAngelscriptEngine> OwnedRuntime;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialScriptEngine = nullptr;
         bool bUsesModuleRuntime = false;
         TStrongObjectPtr<UObject> Probe;
@@ -143,8 +142,8 @@ namespace
                     || !Check(ReadPIEInt(State->EditorComponent.Get(), TEXT("BeginCount")) == 0, TEXT("PIE never dispatches BeginPlay to the editor Component"))
                     || !Check(State->Runtime->IsReady() && State->Runtime->GetNativeEngineCreateCount() == 1
                         && State->Runtime->GetScriptEngine() == State->InitialScriptEngine, TEXT("Both PIE sessions share one live runtime generation and SDK"))
-                    || !Check(!State->bUsesModuleRuntime || (FAngelscriptRuntimeModule::GetRuntime() == State->Runtime
-                        && UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetRuntime() == State->Runtime), TEXT("PIE preserves module and subsystem ownership"))
+                    || !Check(!State->bUsesModuleRuntime || (UAngelscriptSubsystem::GetPrimaryEngine() == State->Runtime
+                        && UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetEngine() == State->Runtime), TEXT("PIE preserves module and subsystem ownership"))
                     || !Check(FAngelscriptEngine::TryGetCurrentEngine() == nullptr, TEXT("PIE callbacks restore the current runtime scope"))) return Fail(TEXT("PIE teardown validation failed."));
                 Test->AddInfo(FString::Printf(TEXT("RealPIESession=%d ActorBegin=%d ActorEnd=%d ComponentBegin=%d ComponentEnd=%d WorldsReleased=1 Owner=%s SDKCreates=%u SameSDK=%d"), Session,
                     State->ReadProbe(TEXT("ActorBegins")), State->ReadProbe(TEXT("ActorEnds")), State->ReadProbe(TEXT("ComponentBegins")), State->ReadProbe(TEXT("ComponentEnds")),
@@ -157,7 +156,7 @@ namespace
                         TEXT("PIE teardown leaves the borrowed module Runtime alive"));
                     Check(AngelscriptTest::MarkRuntimeAutomaticPIEComplete(State->Runtime), TEXT("The startup observer retains the completed module owner"));
                     Test->AddInfo(FString::Printf(TEXT("AutomaticPIEComplete SameRuntime=%d Creates=%u Releases=%u"),
-                        FAngelscriptRuntimeModule::GetRuntime() == State->Runtime, State->Runtime->GetNativeEngineCreateCount(), State->Runtime->GetNativeEngineReleaseCount()));
+                        UAngelscriptSubsystem::GetPrimaryEngine() == State->Runtime, State->Runtime->GetNativeEngineCreateCount(), State->Runtime->GetNativeEngineReleaseCount()));
                 }
                 else Check(State->Runtime->GetNativeEngineReleaseCount() == 1, TEXT("The runtime's SDK owner is released once after PIE acceptance"));
                 return true;
@@ -187,7 +186,7 @@ namespace
             GConfig->GetBool(TEXT("AngelscriptTest.RuntimeStartup"), TEXT("UseModuleRuntimeForPIE"), State->bUsesModuleRuntime, GEngineIni);
             if (State->bUsesModuleRuntime)
             {
-                State->Runtime = FAngelscriptRuntimeModule::GetRuntime();
+                State->Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
                 const AngelscriptTest::FRuntimeStartupObservation Observation = AngelscriptTest::GetRuntimeStartupObservation();
                 if (!Check(State->Runtime != nullptr, TEXT("The Runtime module owns automatic PIE startup"))
                     || !Check(Observation.bInstalled && Observation.bWaitedForHost && Observation.bHostSucceeded, TEXT("Automatic PIE observes real successful host phase completion"))
@@ -195,7 +194,7 @@ namespace
                         TEXT("The configured PIE types publish before the engine is initialized"))
                     || !Check(Observation.Runtime == State->Runtime && Observation.ScriptEngine == State->Runtime->GetScriptEngine(),
                         TEXT("PIE borrows the Runtime and SDK that published during startup"))
-                    || !Check(UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetRuntime() == State->Runtime,
+                    || !Check(UAngelscriptSubsystem::Get() && UAngelscriptSubsystem::Get()->GetEngine() == State->Runtime,
                         TEXT("The engine subsystem borrows the same module Runtime"))) return Fail(TEXT("Automatic PIE startup ownership validation failed."));
                 Test->AddInfo(FString::Printf(TEXT("AutomaticPIEStartup Owner=module BeforeEngineInit=1 SameRuntime=1 SDKCreates=%u"), State->Runtime->GetNativeEngineCreateCount()));
             }
@@ -208,8 +207,8 @@ namespace
                 if (!Plugin || !FFileHelper::LoadFileToString(Code, *(Plugin->GetBaseDir() / TEXT("Source/AngelscriptTest/Bindings/Fixtures/RuntimePIE.as"))))
                     return Fail(TEXT("Could not load the shared PIE script fixture."));
                 if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Code, *(Root / TEXT("RuntimePIE.as")))) return Fail(TEXT("Could not write PIE script fixtures."));
-                FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/AngelscriptPIE_") + Id;
-                State->OwnedRuntime = MakeUnique<FAngelscriptRuntime>();
+                FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root); Request.ScriptPackageName = TEXT("/Script/AngelscriptPIE_") + Id;
+                State->OwnedRuntime = MakeUnique<FAngelscriptEngine>();
                 State->Runtime = State->OwnedRuntime.Get();
                 State->Runtime->Start(Request);
             }

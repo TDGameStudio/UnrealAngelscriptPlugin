@@ -14,6 +14,7 @@
 #include "frontend/Lexer/as_tokenizer.h"
 #include "Async/Async.h"
 #include "Async/Future.h"
+#include "Async/ParallelFor.h"
 #include "Dom/JsonObject.h"
 #include "HAL/PlatformTLS.h"
 #include "Math/UnrealMathUtility.h"
@@ -443,19 +444,10 @@ namespace
 		}
 		else
 		{
-			TArray<TFuture<void>> Workers;
-			Workers.Reserve(WorkerCount);
-			for (int32 Index = 0; Index < WorkerCount; ++Index)
+			ParallelFor(WorkerCount, [&Context](int32 Index)
 			{
-				Workers.Add(Async(EAsyncExecution::Thread, [&Context, Index]()
-				{
-					RunLexWorker(Context, Index);
-				}));
-			}
-			for (TFuture<void>& Worker : Workers)
-			{
-				Worker.Wait();
-			}
+				RunLexWorker(Context, Index);
+			}, EParallelForFlags::Unbalanced);
 		}
 
 		TArray<asSLexFileProduct> Joined;

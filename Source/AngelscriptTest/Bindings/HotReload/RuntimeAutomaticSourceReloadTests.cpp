@@ -2,10 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
@@ -61,7 +61,7 @@ namespace
         enum class EPhase { Setup, WaitForEdit, WaitForFailure, WaitForRecovery };
         FAutomationTestBase* Test;
         EPhase Phase = EPhase::Setup;
-        FAngelscriptRuntime* Runtime = nullptr;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
         UClass* InitialClass = nullptr;
         TStrongObjectPtr<UObject> Object;
@@ -79,7 +79,7 @@ namespace
         }
         bool CheckIdentity()
         {
-            return Test->TestTrue(TEXT("Module keeps its Runtime owner during automatic reload"), FAngelscriptRuntimeModule::GetRuntime() == Runtime)
+            return Test->TestTrue(TEXT("Module keeps its Runtime owner during automatic reload"), UAngelscriptSubsystem::GetPrimaryEngine() == Runtime)
                 && Test->TestTrue(TEXT("Automatic reload keeps the native SDK"), Runtime->GetScriptEngine() == InitialSDK)
                 && Test->TestTrue(TEXT("Compatible automatic edits keep the generated class"), Object->GetClass() == InitialClass && Runtime->FindScriptClass(TEXT("URuntimeWatchedObject")) == InitialClass)
                 && Test->TestTrue(TEXT("Failed candidate keeps Runtime ready"), Runtime->IsReady())
@@ -99,7 +99,7 @@ namespace
             FString SafeRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/automatic-reload")) + TEXT("/");
             FPaths::NormalizeFilename(SafeRoot);
             if (!Test->TestTrue(TEXT("Source write stays in the isolated automatic reload fixture"), SourceFile.StartsWith(SafeRoot, ESearchCase::IgnoreCase) && SourceFile.EndsWith(TEXT(".as")))) return true;
-            Runtime = FAngelscriptRuntimeModule::GetRuntime();
+            Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
             if (!Test->TestNotNull(TEXT("Module owns the automatic Runtime"), Runtime)
                 || !Test->TestTrue(TEXT("Configured disk script published during module startup"), Runtime->IsReady())) return true;
             InitialSDK = Runtime->GetScriptEngine();

@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -23,7 +22,7 @@ namespace AngelscriptRuntimeSourceReloadTests
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/source-reload") / Id);
         FString Package = TEXT("/Script/ASSourceReload_") + Id;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Filename, const FString& Code)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -31,7 +30,7 @@ namespace AngelscriptRuntimeSourceReloadTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true,true};
+            FAngelscriptEngineStartupRequest Request{true,true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=Package;
             Runtime.Start(Request);
@@ -80,8 +79,6 @@ namespace AngelscriptRuntimeSourceReloadTests
         if (Object) if (UFunction* Function=Object->FindFunction(TEXT("GetValue"))) Object->ProcessEvent(Function,&Result);
         return Result;
     }
-}
-using namespace AngelscriptRuntimeSourceReloadTests;
 
 TEST_CLASS_WITH_FLAGS(SourceReload, "Angelscript.UnitTest.Runtime",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -370,5 +367,6 @@ public:
         ASSERT_THAT(AreEqual(3,Value(Object.Get())));
     }
 };
+}
 #undef ASTEST_AS
 #endif

@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Curves/CurveFloat.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
@@ -19,7 +19,7 @@ namespace AngelscriptRuntimeReloadNativeLifetimeTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/reload-native-lifetime") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -28,7 +28,7 @@ namespace AngelscriptRuntimeReloadNativeLifetimeTests
         bool Start(const FString& Source)
         {
             if (!Write(Source)) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASReloadNativeLifetime_") + Id;
             Runtime.Start(Request);

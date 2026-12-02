@@ -6,7 +6,6 @@
 #include "frontend/Compile/as_compilation_session.h"
 #include "frontend/AST/as_type_context.h"
 #include "frontend/Sema/as_call_assessment.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -28,9 +27,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("Arrays.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptArrayTest_") + Id;
 			return Result;
@@ -119,7 +118,7 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 			" UFUNCTION()\n void Add(int Value) { Values.Add(Value); }\n"
 			" UFUNCTION()\n int Count() { return Values.Num(); }\n"
 			" UFUNCTION()\n int Read(int Index) { return Values[Index]; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArray"));
@@ -157,7 +156,7 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 			"class URuntimeIntArrayReturn\n{\n UPROPERTY()\n TArray<int> Values;\n"
 			" UFUNCTION()\n TArray<int> CopyAndAppend(int Value)\n"
 			" { TArray<int> Result = Values; Result.Add(Value); return Result; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeIntArrayReturn"));
@@ -193,7 +192,7 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 			"class URuntimeDoubleArray\n{\n UPROPERTY()\n TArray<double> Values;\n"
 			" UFUNCTION()\n void Append(double Value) { Values.Add(Value); }\n"
 			" UFUNCTION()\n double First() { return Values[0]; }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+		FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeDoubleArray")); ASSERT_THAT(IsNotNull(Class));
 		FArrayProperty* Values = FindFProperty<FArrayProperty>(Class, TEXT("Values")); ASSERT_THAT(IsNotNull(Values));
@@ -215,7 +214,7 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 			"class URuntimeArrayValueArgument\n{\n"
 			" int Change(TArray<int> Input) { TArray<int> Copy=Input; Copy.Add(99); return Copy.Num(); }\n"
 			" UFUNCTION()\n int Invoke(const TArray<int>& Source) { return Change(Source); }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeArrayValueArgument"));
@@ -236,8 +235,8 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
     {
         FRuntimeArrayFixture Fixture;
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeArrayReadOnlyParameter { int Change(TArray<int> Input) { Input.Add(99); return Input.Num(); } }"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
-        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptEngineState::Failed,*Runtime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT(":unresolved-member-call:Add")),*Runtime.GetDiagnostic()));
         ASSERT_THAT(AreEqual(0,Runtime.GetPublishedModuleCount())); ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
     }
@@ -245,8 +244,8 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
     {
         FRuntimeArrayFixture Fixture;
         ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeNameReadOnlyParameter { void Change(FName Input, FName Other) { Input=Other; } }"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
-        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
+        ASSERT_THAT(IsTrue(Runtime.GetState()==EAngelscriptEngineState::Failed,*Runtime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Stage 5")),*Runtime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("body-analysis-failed")),*Runtime.GetDiagnostic()));
         ASSERT_THAT(AreEqual(0,Runtime.GetPublishedModuleCount())); ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
@@ -260,7 +259,7 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 			" UFUNCTION()\n void Add(const FString& Value) { Values.Add(Value); }\n"
 			" UFUNCTION()\n FString First() { return Values[0]; }\n"
 			" UFUNCTION()\n TArray<FString> Copy() { return Values; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringArray"));

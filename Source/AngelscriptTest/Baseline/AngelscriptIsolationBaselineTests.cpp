@@ -1,7 +1,6 @@
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptEngineExtensionRegistry.h"
 #include "Core/AngelscriptRuntimeModule.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptSettings.h"
 #include "Features/IModularFeatures.h"
@@ -46,21 +45,21 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FAngelscriptRuntimeDormantByDefaultTest::RunTest(const FString& Parameters)
 {
-	auto* Runtime = FAngelscriptRuntimeModule::GetRuntime();
+	auto* Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
 	TestNotNull(TEXT("The Runtime module owns the new lifecycle"), Runtime);
 	UAngelscriptSubsystem* Subsystem = UAngelscriptSubsystem::Get();
 	TestNotNull(TEXT("The UE adapter remains available"), Subsystem);
 	if (Subsystem && Runtime)
 	{
-		TestTrue(TEXT("Subsystem borrows the module Runtime"), Subsystem->GetRuntime() == Runtime);
+		TestTrue(TEXT("Subsystem borrows the module Runtime"), Subsystem->GetEngine() == Runtime);
 		if (GetDefault<UAngelscriptSettings>()->RuntimeSourceRoots.IsEmpty())
 		{
-			TestTrue(TEXT("Empty source configuration only prepares the Host"), Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+			TestTrue(TEXT("Empty source configuration only prepares the Host"), Runtime->GetState() == EAngelscriptEngineState::HostReady);
 			TestFalse(TEXT("An unpublished generation cannot tick"), Subsystem->IsAllowedToTick());
 		}
 		else
 		{
-			TestTrue(TEXT("Configured startup is usable or explicitly empty"), Runtime->IsReady() || Runtime->GetState() == EAngelscriptRuntimeState::HostReady);
+			TestTrue(TEXT("Configured startup is usable or explicitly empty"), Runtime->IsReady() || Runtime->GetState() == EAngelscriptEngineState::HostReady);
 			TestTrue(TEXT("Ready is tied to real published modules"), Runtime->IsReady() == (Runtime->GetPublishedModuleCount() > 0));
 		}
 	}

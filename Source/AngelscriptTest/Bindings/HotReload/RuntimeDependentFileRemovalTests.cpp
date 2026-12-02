@@ -2,10 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/ConfigCacheIni.h"
@@ -92,7 +92,7 @@ namespace
         FAutomationTestBase* Test;
         bool bClassDependency;
         EPhase Phase = EPhase::Setup;
-        FAngelscriptRuntime* Runtime = nullptr;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* SDK = nullptr;
         UClass* OriginalClass = nullptr;
         TStrongObjectPtr<UObject> Object;
@@ -117,7 +117,7 @@ namespace
         bool Write(const FString& File, const FString& Source) { return Test->TestTrue(TEXT("Write the real dependency fixture file"), FFileHelper::SaveStringToFile(Source, *File)); }
         bool CheckOwner()
         {
-            return Test->TestTrue(TEXT("Automatic dependency edits keep the module Runtime"), FAngelscriptRuntimeModule::GetRuntime() == Runtime)
+            return Test->TestTrue(TEXT("Automatic dependency edits keep the module Runtime"), UAngelscriptSubsystem::GetPrimaryEngine() == Runtime)
                 && Test->TestTrue(TEXT("Rejected dependency edits keep Runtime ready"), Runtime->IsReady())
                 && Test->TestTrue(TEXT("Dependency edits keep the same SDK"), Runtime->GetScriptEngine() == SDK)
                 && Test->TestEqual(TEXT("Dependency edits allocate no additional SDK"), Runtime->GetNativeEngineCreateCount(), uint32(1))
@@ -152,7 +152,7 @@ namespace
             if (!Test->TestTrue(TEXT("Mutate only the isolated configured dependency fixture"), SourceRoot.StartsWith(SafeRoot, ESearchCase::IgnoreCase))) return true;
             ProviderFile = SourceRoot / TEXT("AProvider.as");
             ConsumerFile = SourceRoot / TEXT("ZConsumer.as");
-            Runtime = FAngelscriptRuntimeModule::GetRuntime();
+            Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
             if (!Test->TestNotNull(TEXT("Module owns the dependency Runtime"), Runtime)) return true;
             SDK = Runtime->GetScriptEngine();
             const auto Observation = AngelscriptTest::GetRuntimeStartupObservation();

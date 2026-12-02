@@ -18,8 +18,8 @@ bool VerifyOriginalWindowsModulesExecute(FRuntimeLiteralFixture& Fixture, const 
             || !Test.TestTrue(TEXT("Windows module directory exists"), IFileManager::Get().MakeDirectory(*FPaths::GetPath(Destination), true))
             || !Test.TestTrue(TEXT("Exact Windows fixture reaches Runtime disk root"), FFileHelper::SaveStringToFile(Source, *Destination))) return false;
     }
-    Fixture.StopCompiled(); Fixture.CompiledOwner = MakeUnique<FAngelscriptRuntime>();
-    FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(DiskRoot);
+    Fixture.StopCompiled(); Fixture.CompiledOwner = MakeUnique<FAngelscriptEngine>();
+    FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(DiskRoot);
     Request.ScriptPackageName = TEXT("/Script/ASWindowsModulePaths_") + Fixture.Id;
     Fixture.CompiledOwner->Start(Request);
     if (!Fixture.CompiledOwner->IsReady()) Test.AddInfo(TEXT("PreprocessorWindowsStartupFailure: ") + Fixture.CompiledOwner->GetDiagnostic());

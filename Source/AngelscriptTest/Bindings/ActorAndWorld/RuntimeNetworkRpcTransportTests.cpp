@@ -3,7 +3,7 @@
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 #include "CoreGlobals.h"
 #include "Editor.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/NetConnection.h"
 #include "Engine/NetDriver.h"
@@ -29,7 +29,7 @@ namespace AngelscriptRuntimeNetworkRpcTransportTests
     // declaration cases in Legacy/Networking/AngelscriptNetworkRPCTests.cpp.
     struct FRpcNetworkSession
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         AngelscriptNetworkTestUtils::FScopedInactiveWorldCleanup WorldCleanup;
         TStrongObjectPtr<AActor> ServerHold;
         TUniquePtr<UE::Net::FTestWorlds> Worlds;
@@ -103,7 +103,7 @@ class ARpcTransportActor : AActor
 }
 )AS");
             if(!Test.TestTrue(TEXT("Write real RPC transport script"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("RpcTransport.as")))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASRpcTransport_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASRpcTransport_")+Id;
             Runtime.Start(Request);if(!Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady()))return false;
             UClass* Class=Runtime.FindScriptClass(TEXT("ARpcTransportActor"));if(!Test.TestNotNull(TEXT("RPC script Actor class"),Class))return false;
             Runner=&Test;SavedWorld=GWorld;SavedPieId=UE::GetPlayInEditorID();SavedPieFlag=GIsPlayInEditorWorld;SavedContexts=GEngine->GetWorldContexts().Num();

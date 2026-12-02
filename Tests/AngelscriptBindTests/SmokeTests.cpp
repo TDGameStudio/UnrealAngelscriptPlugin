@@ -1,7 +1,7 @@
 #include "TestHarness.h"
 
 #include "Core/AngelscriptBinds.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -30,9 +30,9 @@ namespace
 				&& FFileHelper::SaveStringToFile(Code, *(Root / FileName));
 		}
 
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result;
+			FAngelscriptEngineStartupRequest Result;
 			Result.bHostModulesReady = true;
 			Result.bEngineInitialized = true;
 			Result.SourceRoots.Add(Root);
@@ -71,7 +71,7 @@ TEST_CASE("AngelscriptBind.Smoke.UObjectAndTArrayRoundTripThroughProcessEvent", 
 			"    }\n"
 			"}\n")));
 
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	Runtime.Start(Fixture.Request());
 	INFO("Diagnostic: " << TCHAR_TO_UTF8(*Runtime.GetDiagnostic()));
 	REQUIRE(Runtime.IsReady());

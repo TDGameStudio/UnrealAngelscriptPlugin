@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -49,9 +48,9 @@ namespace
             return IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Code, *(Root / TEXT("WorldContext.as")));
         }
-        FAngelscriptRuntimeStartupRequest Request() const
+        FAngelscriptEngineStartupRequest Request() const
         {
-            FAngelscriptRuntimeStartupRequest Result{true, true};
+            FAngelscriptEngineStartupRequest Result{true, true};
             Result.SourceRoots.Add(Root); Result.ScriptPackageName = TEXT("/Script/AngelscriptWorldContext_") + Id;
             return Result;
         }
@@ -115,7 +114,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     {
         FWorldContextSource FirstSource, SecondSource;
         ASSERT_THAT(IsTrue(FirstSource.Write())); ASSERT_THAT(IsTrue(SecondSource.Write()));
-        FAngelscriptRuntime FirstRuntime, SecondRuntime;
+        FAngelscriptEngine FirstRuntime, SecondRuntime;
         FirstRuntime.Start(FirstSource.Request()); ASSERT_THAT(IsTrue(FirstRuntime.IsReady(), *FirstRuntime.GetDiagnostic()));
         if (SeparateRuntimes) { SecondRuntime.Start(SecondSource.Request()); ASSERT_THAT(IsTrue(SecondRuntime.IsReady(), *SecondRuntime.GetDiagnostic())); }
         FContextWorld First, Second; ASSERT_THAT(IsTrue(First.Create())); ASSERT_THAT(IsTrue(Second.Create()));
@@ -140,7 +139,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     {
         FWorldContextSource FirstSource, SecondSource;
         ASSERT_THAT(IsTrue(FirstSource.Write())); ASSERT_THAT(IsTrue(SecondSource.Write()));
-        FAngelscriptRuntime FirstRuntime, SecondRuntime;
+        FAngelscriptEngine FirstRuntime, SecondRuntime;
         FirstRuntime.Start(FirstSource.Request()); SecondRuntime.Start(SecondSource.Request());
         ASSERT_THAT(IsTrue(FirstRuntime.IsReady(), *FirstRuntime.GetDiagnostic()));
         ASSERT_THAT(IsTrue(SecondRuntime.IsReady(), *SecondRuntime.GetDiagnostic()));
@@ -160,7 +159,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void ActorCallbacksUseTheirWorldAndClearTheContext()
     {
         FWorldContextSource Source; ASSERT_THAT(IsTrue(Source.Write()));
-        FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Actor = Fixture.Spawn(Runtime.FindScriptClass(TEXT("ARuntimeContextActor"))); ASSERT_THAT(IsNotNull(Actor));
         Fixture.World->BeginPlay(); Fixture.Tick(); ASSERT_THAT(IsTrue(Actor->Destroy()));
@@ -177,7 +176,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void ActorCanDestroyThroughTheNativeBinding()
     {
         FWorldContextSource Source; ASSERT_THAT(IsTrue(Source.Write()));
-        FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Caller = Fixture.Spawn(Runtime.FindScriptClass(TEXT("ARuntimeContextActor")));
         AActor* Peer = Fixture.World->SpawnActor<AActor>(); ASSERT_THAT(IsNotNull(Caller)); ASSERT_THAT(IsNotNull(Peer));
@@ -189,7 +188,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void ClassArgumentsPreserveRuntimeClassThroughProcessEvent()
     {
         FWorldContextSource Source, PeerSource; ASSERT_THAT(IsTrue(Source.Write())); ASSERT_THAT(IsTrue(PeerSource.Write()));
-        FAngelscriptRuntime Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
+        FAngelscriptEngine Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(PeerRuntime.IsReady(), *PeerRuntime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Caller = Fixture.Spawn(Runtime.FindScriptClass(TEXT("ARuntimeContextActor"))); ASSERT_THAT(IsNotNull(Caller));
@@ -206,7 +205,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void NativeSpawnFromForeignRuntimeRestoresTheCallingScope()
     {
         FWorldContextSource Source, PeerSource; ASSERT_THAT(IsTrue(Source.Write())); ASSERT_THAT(IsTrue(PeerSource.Write()));
-        FAngelscriptRuntime Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
+        FAngelscriptEngine Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(PeerRuntime.IsReady(), *PeerRuntime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Caller = Fixture.Spawn(Runtime.FindScriptClass(TEXT("ARuntimeContextActor"))); ASSERT_THAT(IsNotNull(Caller));
@@ -225,7 +224,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void ScriptSpawnsForeignRuntimeClassWithoutAnIntermediateLocal()
     {
         FWorldContextSource Source, PeerSource; ASSERT_THAT(IsTrue(Source.Write())); ASSERT_THAT(IsTrue(PeerSource.Write()));
-        FAngelscriptRuntime Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
+        FAngelscriptEngine Runtime, PeerRuntime; Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(PeerRuntime.IsReady(), *PeerRuntime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
         AActor* Caller = Fixture.Spawn(Runtime.FindScriptClass(TEXT("ARuntimeContextActor"))); ASSERT_THAT(IsNotNull(Caller));
@@ -241,7 +240,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void CrossRuntimeSpawnRestoresTheCallingObjectContext()
     {
         FWorldContextSource Source, PeerSource; ASSERT_THAT(IsTrue(Source.Write())); ASSERT_THAT(IsTrue(PeerSource.Write()));
-        FAngelscriptRuntime Runtime, PeerRuntime;
+        FAngelscriptEngine Runtime, PeerRuntime;
         Runtime.Start(Source.Request()); PeerRuntime.Start(PeerSource.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(PeerRuntime.IsReady(), *PeerRuntime.GetDiagnostic()));
         FContextWorld Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
@@ -264,7 +263,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void ForeignHostScopeIsRestoredAfterAReceiverCall()
     {
         FWorldContextSource Source, OtherSource; ASSERT_THAT(IsTrue(Source.Write())); ASSERT_THAT(IsTrue(OtherSource.Write()));
-        FAngelscriptRuntime Runtime, Other;
+        FAngelscriptEngine Runtime, Other;
         Runtime.Start(Source.Request()); Other.Start(OtherSource.Request());
         ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic())); ASSERT_THAT(IsTrue(Other.IsReady(), *Other.GetDiagnostic()));
         FContextWorld First, Second; ASSERT_THAT(IsTrue(First.Create())); ASSERT_THAT(IsTrue(Second.Create()));
@@ -283,7 +282,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void StoppingRuntimeRetiresPublishedStaticFunctionRoutes()
     {
         FWorldContextSource Source; ASSERT_THAT(IsTrue(Source.Write(true)));
-        FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         UASFunction* Function = FindStaticWorldFunction(Source); ASSERT_THAT(IsNotNull(Function));
         auto* Class = CastChecked<UASClass>(Function->GetOuter()); ASSERT_THAT(IsNotNull(Function->ScriptFunction));
         Runtime.Stop();
@@ -297,7 +296,7 @@ struct FBindFixture_RuntimeWorldContextTests_WorldContext_0 : ::AngelscriptBindT
     void StaticWorldArgumentControlsDirectEventDispatch()
     {
         FWorldContextSource Source; ASSERT_THAT(IsTrue(Source.Write(true)));
-        FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
         auto* Owner = FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()); ASSERT_THAT(IsNotNull(Owner));
         UASFunction* Function = FindStaticWorldFunction(Source);
         ASSERT_THAT(IsNotNull(Function)); ASSERT_THAT(IsTrue(Function->HasAnyFunctionFlags(FUNC_Static)));

@@ -1,6 +1,6 @@
-// Migrated from Legacy/Editor/AngelscriptSourceNavigationTests.cpp onto FAngelscriptRuntime.
+// Migrated from Legacy/Editor/AngelscriptSourceNavigationTests.cpp onto FAngelscriptEngine.
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
 #include "SourceNavigation/AngelscriptSourceCodeNavigation.h"
@@ -100,8 +100,8 @@ class __CLASS_NAME__ : UObject
 			IFileManager::Get().DeleteDirectory(*Root, false, true);
 		};
 
-		FAngelscriptRuntime Runtime;
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngine Runtime;
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptSourceNav_") + Id;
 		Runtime.Start(Request);

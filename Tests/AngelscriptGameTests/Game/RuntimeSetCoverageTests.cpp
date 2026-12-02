@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -25,7 +25,7 @@ namespace
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-set-coverage")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -34,7 +34,7 @@ namespace
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write set coverage script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASSetCoverage_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing map Actor class"); return false; }
@@ -79,7 +79,7 @@ struct FBindFixture_RuntimeSetCoverageTests_SetCoverage_0 : ::AngelscriptBindTes
     void CheckRejected(const FString& Source,const TCHAR* Filename,const TCHAR* ClassName,std::initializer_list<const TCHAR*> ExpectedMethods)
     {
         FSetCoverageFixture Fixture; const bool Started=Fixture.Start(Source,Filename,ClassName);
-        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Error));
+        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Error));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(Filename),*Fixture.Error));
         for(const TCHAR* Method:ExpectedMethods)
         {

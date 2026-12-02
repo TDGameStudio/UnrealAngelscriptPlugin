@@ -3,7 +3,7 @@
 #include "Components/Button.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -56,8 +56,8 @@ class UFunctionalScoreWidget : UUserWidget
         if (!TestRunner->TestTrue(TEXT("Write original widget source"),
             IFileManager::Get().MakeDirectory(*Root, true)
             && FFileHelper::SaveStringToFile(Source, *(Root / TEXT("FunctionalBindWidget.as"))))) return;
-        FAngelscriptRuntime Runtime;
-        FAngelscriptRuntimeStartupRequest Request{true, true};
+        FAngelscriptEngine Runtime;
+        FAngelscriptEngineStartupRequest Request{true, true};
         Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASWidgetBindings_") + Id;
         Runtime.Start(Request);

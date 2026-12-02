@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Components/ActorComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/AudioComponent.h"
@@ -29,7 +29,7 @@ namespace AngelscriptClassLifecycleControlTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/class-lifecycle-controls")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         FString Error;
@@ -37,7 +37,7 @@ namespace AngelscriptClassLifecycleControlTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             {Error=TEXT("Could not write old component source");return false;}
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASClassLifecycleControl_")+Id;
             Runtime.Start(Request);Error=Runtime.GetDiagnostic();return Runtime.IsReady();
         }
@@ -122,7 +122,7 @@ namespace AngelscriptClassLifecycleControlTests
         const bool Ready=Candidate.Load(Source,TEXT("ComponentBoundary.as"));
         Test.AddInfo(FString::Printf(TEXT("Original component boundary [%s] Ready=%d State=%d Diagnostic=%s"),Label,Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));
         bool Passed=Test.TestFalse(TEXT("Original unsupported component source must fail"),Ready);
-        Passed=Test.TestEqual(TEXT("Rejected Runtime state"),Candidate.Runtime.GetState(),EAngelscriptRuntimeState::Failed)&&Passed;
+        Passed=Test.TestEqual(TEXT("Rejected Runtime state"),Candidate.Runtime.GetState(),EAngelscriptEngineState::Failed)&&Passed;
         Passed=Test.TestEqual(TEXT("Rejected source discovered"),Candidate.Runtime.GetDiscoveredSourceCount(),1)&&Passed;
         Passed=Test.TestEqual(TEXT("Rejected source cannot publish a module"),Candidate.Runtime.GetPublishedModuleCount(),0)&&Passed;
         Passed=Test.TestNull(TEXT("Rejected source cannot expose an engine"),Candidate.Runtime.GetScriptEngine())&&Passed;
@@ -180,7 +180,7 @@ namespace AngelscriptClassLifecycleControlTests
         FClassLifecycleFixture Candidate;const bool Ready=Candidate.Load(Source,TEXT("LifecycleBoundary.as"));
         Test.AddInfo(FString::Printf(TEXT("Original lifecycle boundary [%s] Ready=%d State=%d Diagnostic=%s"),Label,Ready,static_cast<int32>(Candidate.Runtime.GetState()),*Candidate.Error));
         bool Passed=Test.TestFalse(TEXT("Original unsupported Pawn overrides must fail"),Ready);
-        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptRuntimeState::Failed)&&Passed;
+        Passed=Test.TestEqual(TEXT("Failed lifecycle candidate"),Candidate.Runtime.GetState(),EAngelscriptEngineState::Failed)&&Passed;
         Passed=Test.TestEqual(TEXT("Boundary source discovered"),Candidate.Runtime.GetDiscoveredSourceCount(),1)&&Passed;
         Passed=Test.TestEqual(TEXT("Rejected overrides cannot publish a module"),Candidate.Runtime.GetPublishedModuleCount(),0)&&Passed;
         Passed=Test.TestNull(TEXT("Rejected overrides cannot expose an engine"),Candidate.Runtime.GetScriptEngine())&&Passed;

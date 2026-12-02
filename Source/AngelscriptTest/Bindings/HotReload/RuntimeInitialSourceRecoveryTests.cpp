@@ -2,10 +2,10 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Bindings/RuntimeAutomaticStartupProbe.h"
+#include "Bindings/Support/RuntimeAutomaticStartupProbe.h"
 #include "Core/AngelscriptRuntimeModule.h"
+#include "Core/AngelscriptSubsystem.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Engine/Engine.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
@@ -36,7 +36,7 @@ namespace
             {
                 if (FPlatformTime::Seconds() < Deadline) return false;
                 if (!CheckOwner() || !CheckCounts(1, 1)
-                    || !Test->TestEqual(TEXT("A sibling source does not retry the missing configured root"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
+                    || !Test->TestEqual(TEXT("A sibling source does not retry the missing configured root"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::Failed))
                     || !Test->TestEqual(TEXT("Unrelated changes preserve the original missing-root diagnostic"), Runtime->GetDiagnostic(), InitialDiagnostic)
                     || !Test->TestFalse(TEXT("The configured directory is still absent before its creation"), IFileManager::Get().DirectoryExists(*FPaths::GetPath(SourceFile)))) return true;
                 Test->AddInfo(TEXT("InitialRecoveryUnrelated Mode=missing Creates=1 Releases=1 Ignored=1"));
@@ -50,7 +50,7 @@ namespace
             if (Phase == EPhase::WaitForStop)
             {
                 if (FPlatformTime::Seconds() < Deadline) return false;
-                if (!Test->TestEqual(TEXT("Stopped Runtime ignores a later save"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Stopped))
+                if (!Test->TestEqual(TEXT("Stopped Runtime ignores a later save"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::Stopped))
                     || !Test->TestNull(TEXT("Stopped Runtime has no SDK"), Runtime->GetScriptEngine())
                     || !CheckCounts(ExpectedCreates(), ExpectedCreates())
                     || !Test->TestEqual(TEXT("Stop and later save publish no second initial generation"), ReadyNotifications, 1)) return true;
@@ -109,7 +109,7 @@ namespace
         bool bFailedSource;
         bool bMissingRoot;
         EPhase Phase = EPhase::Setup;
-        FAngelscriptRuntime* Runtime = nullptr;
+        FAngelscriptEngine* Runtime = nullptr;
         asIScriptEngine* InitialSDK = nullptr;
         asIScriptEngine* PublishedSDK = nullptr;
         FDelegateHandle ReadyHandle;
@@ -123,7 +123,7 @@ namespace
         uint32 ExpectedCreates() const { return bFailedSource || bMissingRoot ? 2u : 1u; }
         bool CheckOwner()
         {
-            return Test->TestTrue(TEXT("Recovery keeps the module Runtime owner"), FAngelscriptRuntimeModule::GetRuntime() == Runtime)
+            return Test->TestTrue(TEXT("Recovery keeps the module Runtime owner"), UAngelscriptSubsystem::GetPrimaryEngine() == Runtime)
                 && Test->TestFalse(TEXT("Legacy Runtime remains dormant throughout recovery"), FAngelscriptEngine::IsInitialized());
         }
         bool CheckCounts(uint32 Creates, uint32 Releases)
@@ -153,7 +153,7 @@ namespace
             FString SafeRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/initial-source-recovery")) + TEXT("/");
             FPaths::NormalizeFilename(SafeRoot);
             if (!Test->TestTrue(TEXT("Recovery writes only its isolated process-start fixture"), SourceFile.StartsWith(SafeRoot, ESearchCase::IgnoreCase) && SourceFile.EndsWith(TEXT(".as")))) return true;
-            Runtime = FAngelscriptRuntimeModule::GetRuntime();
+            Runtime = UAngelscriptSubsystem::GetPrimaryEngine();
             if (!Test->TestNotNull(TEXT("Module owns the startup Runtime"), Runtime) || !CheckOwner()) return true;
             const auto Observation = AngelscriptTest::GetRuntimeStartupObservation();
             if (!Test->TestTrue(TEXT("Real module startup waited for successful Host completion"), Observation.bInstalled && Observation.bWaitedForHost && Observation.bHostSucceeded)
@@ -164,7 +164,7 @@ namespace
             {
                 const FString SourceRoot = FPaths::GetPath(SourceFile);
                 InitialDiagnostic = Runtime->GetDiagnostic();
-                if (!Test->TestEqual(TEXT("A missing source directory reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
+                if (!Test->TestEqual(TEXT("A missing source directory reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::Failed))
                     || !Test->TestFalse(TEXT("The source root did not exist during real module startup"), IFileManager::Get().DirectoryExists(*SourceRoot))
                     || !Test->TestFalse(TEXT("The initial source file does not exist"), IFileManager::Get().FileExists(*SourceFile))
                     || !Test->TestNull(TEXT("The missing-root candidate released its SDK"), InitialSDK)
@@ -174,14 +174,14 @@ namespace
             }
             else if (bFailedSource)
             {
-                if (!Test->TestEqual(TEXT("Bad initial source reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::Failed))
+                if (!Test->TestEqual(TEXT("Bad initial source reports startup failure"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::Failed))
                     || !Test->TestNull(TEXT("Failed initial candidate releases its SDK"), InitialSDK)
                     || !Test->TestTrue(TEXT("Initial source error is retained"), Runtime->GetDiagnostic().Contains(TEXT("MissingInitialSymbol")))
                     || !CheckCounts(1, 1)) return true;
             }
             else
             {
-                if (!Test->TestEqual(TEXT("An empty directory prepares only Host definitions"), int32(Runtime->GetState()), int32(EAngelscriptRuntimeState::HostReady))
+                if (!Test->TestEqual(TEXT("An empty directory prepares only Host definitions"), int32(Runtime->GetState()), int32(EAngelscriptEngineState::HostReady))
                     || !Test->TestNotNull(TEXT("Empty startup retains the prepared SDK"), InitialSDK)
                     || !Test->TestEqual(TEXT("Empty directory discovers no sources"), Runtime->GetDiscoveredSourceCount(), 0)
                     || !Test->TestTrue(TEXT("Empty startup has no script error"), Runtime->GetDiagnostic().IsEmpty())

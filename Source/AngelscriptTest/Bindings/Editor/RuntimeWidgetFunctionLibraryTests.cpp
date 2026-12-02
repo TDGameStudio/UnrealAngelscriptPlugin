@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptWidgetFunctionLibraryTests.cpp (1 method).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Components/Button.h"
 #include "HAL/FileManager.h"
@@ -40,8 +39,8 @@ TEST_CLASS_WITH_FLAGS(WidgetFunctionLibrary, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
 		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("ASWidget_RenderTransform.as")))));
 
-		FAngelscriptRuntime Runtime;
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngine Runtime;
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibWidget_") + Id;
 		Runtime.Start(Request);

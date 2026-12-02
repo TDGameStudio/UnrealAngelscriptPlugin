@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -18,7 +18,7 @@ namespace
         const FString LeafName = TEXT("URuntimeContainerLeaf_") + Id;
         const FString ProbeName = TEXT("URuntimeContainerProbe_") + Id;
         const FString SourceRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/global-containers") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UObject> Probe;
         UClass* LeafClass = nullptr;
         FString Error;
@@ -49,7 +49,7 @@ namespace
             Source.ReplaceInline(TEXT("URuntimeContainerProbe"), *ProbeName);
             if (!IFileManager::Get().MakeDirectory(*SourceRoot, true) || !FFileHelper::SaveStringToFile(Source, *(SourceRoot / TEXT("Containers.as"))))
             { Error = TEXT("Could not write container script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(SourceRoot);
+            FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(SourceRoot);
             Request.ScriptPackageName = TEXT("/Script/AngelscriptGlobalContainers_") + Id;
             Runtime.Start(Request); Error = Runtime.GetDiagnostic();
             if (!Runtime.IsReady()) return false;

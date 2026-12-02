@@ -3,7 +3,6 @@
 #include "UObject/StrongObjectPtr.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
@@ -20,7 +19,7 @@ namespace AngelscriptWidgetTreeControlTests
     struct FWidgetTreeRuntime
     {
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Load(FAutomationTestBase& Test, const FString& Source, const FString& Filename)
         {
             const FString Root = FPaths::ConvertRelativePathToFull(
@@ -28,7 +27,7 @@ namespace AngelscriptWidgetTreeControlTests
             if (!Test.TestTrue(TEXT("Write retained widget tree source"),
                 IFileManager::Get().MakeDirectory(*Root, true)
                 && FFileHelper::SaveStringToFile(Source, *(Root / Filename)))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASWidgetTree_") + Id;
             Runtime.Start(Request);

@@ -1,7 +1,7 @@
 #include "CQTest.h"
 
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "Engine/Engine.h"
 #include "Engine/NetDriver.h"
@@ -20,7 +20,7 @@ namespace AngelscriptRuntimeNetworkTransportTests
 {
     struct FScriptNetworkSession
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         AngelscriptNetworkTestUtils::FScopedInactiveWorldCleanup WorldCleanup;
         TUniquePtr<UE::Net::FTestWorlds> Worlds;
         UClass* Class=nullptr;
@@ -66,7 +66,7 @@ class AScriptNetworkActor : AScriptNetworkParent
 }
 )AS");
             if(!Test.TestTrue(TEXT("Write real networking script"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("ScriptNetworkTransport.as")))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkTransport_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkTransport_")+Id;
             Runtime.Start(Request);
             if(!Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady()))return false;
             Class=Runtime.FindScriptClass(TEXT("AScriptNetworkActor"));

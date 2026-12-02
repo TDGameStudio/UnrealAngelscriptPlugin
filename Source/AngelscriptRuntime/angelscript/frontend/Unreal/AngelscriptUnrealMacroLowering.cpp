@@ -316,7 +316,7 @@ void FAngelscriptPreprocessor::DetectClasses(FFile& File, FChunk& Chunk)
 	TSharedPtr<FAngelscriptClassDesc> ExistingClass;
 	TSharedPtr<FAngelscriptModuleDesc> ExistingModule;
 
-	ExistingClass = FAngelscriptEngine::Get().GetClass(ClassName, &ExistingModule);
+	ExistingClass = LookupExistingClass(ClassName, &ExistingModule);
 
 	if (ExistingClass.IsValid())
 	{
@@ -1450,7 +1450,7 @@ FString FAngelscriptPreprocessor::MakeIdentifier(const FString& Str)
 FString FAngelscriptPreprocessor::GenerateStaticName(FFile& File, const FString& InName)
 {
 	FName Name = FName(*InName);
-	const int32 Index = FAngelscriptEngine::GetOrAddStaticName(Name);
+	const int32 Index = InternStaticName(Name);
 	const FString EscapedCanonicalName =
 		Name.ToString().ReplaceCharWithEscapedChar();
 	return FString::Printf(
@@ -2314,7 +2314,7 @@ void FAngelscriptPreprocessor::ResolveSuperClass(TSharedPtr<FAngelscriptClassDes
 	ResolvingClasses.Add(ClassDesc);
 	ClassDesc->bSuperIsCodeClass = false;
 
-	auto SuperType = FAngelscriptType::GetByAngelscriptTypeName(ClassDesc->SuperClass);
+	auto SuperType = LookupAngelscriptType(ClassDesc->SuperClass);
 	if (SuperType.IsValid())
 	{
 		UClass* Class = SuperType->GetClass(FAngelscriptTypeUsage::DefaultUsage);
@@ -2353,7 +2353,7 @@ void FAngelscriptPreprocessor::ResolveSuperClass(TSharedPtr<FAngelscriptClassDes
 		SuperClassDesc = GetClassDescFor(ClassDesc->SuperClass);
 		if (!SuperClassDesc.IsValid())
 		{
-			SuperClassDesc = FAngelscriptEngine::Get().GetClass(ClassDesc->SuperClass);
+			SuperClassDesc = LookupExistingClass(ClassDesc->SuperClass);
 		}
 		else
 		{
@@ -2371,7 +2371,9 @@ void FAngelscriptPreprocessor::ResolveSuperClass(TSharedPtr<FAngelscriptClassDes
 			{
 				TSharedPtr<FAngelscriptClassDesc> CheckSuper = GetClassDescFor(Supermost->SuperClass);
 				if (!CheckSuper.IsValid())
-					CheckSuper = FAngelscriptEngine::Get().GetClass(Supermost->SuperClass);
+				{
+					CheckSuper = LookupExistingClass(Supermost->SuperClass);
+				}
 
 				if (!CheckSuper.IsValid())
 					break;

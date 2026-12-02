@@ -40,7 +40,10 @@ namespace UE::Angelscript::Private
 			EAngelscriptBindPhase FirstPhase,
 			EAngelscriptBindPhase LastPhase,
 			FString& OutDiagnostic) const;
-		bool ExecuteToHost(FString& OutDiagnostic);
+		bool ExecuteToHost(
+			FString& OutDiagnostic,
+			int32 WriteWorkerCountOverride = 0,
+			bool bIsolatedTypeContext = false);
 		const asCDefinitions* GetHostDefinitions() const;
 		const TSet<TTuple<FName, FName>>& GetHostSkipFunctionNames() const { return HostBindState.SkipBindNames; }
 		const TSet<FName>& GetHostSkipClasses() const { return HostBindState.SkipBindClasses; }

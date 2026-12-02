@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Engine/Blueprint.h"
 #include "Engine/BlueprintGeneratedClass.h"
@@ -25,9 +24,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("Strings.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptStringTest_") + Id;
 			return Result;
@@ -45,7 +44,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			"class URuntimeStringProperty\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
 			" UFUNCTION()\n int Length() { return Text.Len(); }\n"
 			" UFUNCTION()\n void Append(const FString& Suffix) { Text.Append(Suffix); }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringProperty"));
@@ -96,7 +95,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			"class URuntimeStringReturn\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
 			" UFUNCTION()\n FString CopyAndAppend(const FString& Suffix)\n"
 			" { FString Result = Text; Result.Append(Suffix); return Result; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReturn"));
@@ -135,7 +134,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			"class URuntimeStringReference\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
 			" UFUNCTION()\n void Update(FString& InOut, const FString& Suffix)\n"
 			" { InOut.Append(Suffix); Text = InOut; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReference"));
@@ -163,7 +162,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT(
 			"class URuntimeConstStringCall\n{\n UFUNCTION()\n"
 			" int Length(const FString& Value) { return Value.Len(); }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeConstStringCall"));
@@ -186,7 +185,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			" { FString Result = Value; Result.Append(Suffix); return Result; }\n"
 			" UFUNCTION()\n FString Compose(const FString& Suffix)\n"
 			" { FString First = Decorate(Text, Suffix); return Decorate(First, Suffix); }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringNestedCalls"));
@@ -217,7 +216,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			"class URuntimeStringExplicitConstruction\n{\n UPROPERTY()\n FString Text = \"seed\";\n"
 			" UFUNCTION()\n FString Construct(const FString& Suffix)\n"
 			" { FString Empty = FString(); FString Copy = FString(Text); Empty.Append(Copy); Empty.Append(Suffix); return Empty; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringExplicitConstruction"));
@@ -243,7 +242,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			"class URuntimeStringNativeReturn\n{\n UPROPERTY()\n FString Text = \"mixed\";\n"
 			" UFUNCTION()\n FString Upper(const FString& Suffix)\n"
 			" { FString Result = Text.ToUpper(); Result.Append(Suffix); return Result; }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringNativeReturn"));
@@ -272,7 +271,7 @@ TEST_CLASS_WITH_FLAGS(StringInterop, "Angelscript.UnitTest.Runtime",
 			" int ReadLength(const FString& Value) { return Value.Len(); }\n"
 			" UFUNCTION()\n int Receiver(const FString& Suffix) { return Text.Append(Suffix).Len(); }\n"
 			" UFUNCTION()\n int Argument(const FString& Suffix) { return ReadLength(Text.Append(Suffix)); }\n}\n"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeStringReferenceReturn"));
@@ -319,7 +318,7 @@ class URuntimePrimitiveStringConversion
     UFUNCTION() FString Convert_bool(bool Value) { FString Text="v="; Text+=Value; Text.Append(Value); return Text+Value; }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request());
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request());
         const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimePrimitiveStringConversion")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(),Class));
@@ -355,7 +354,7 @@ class URuntimeNameStringConversions
     }
 }
 )AS"))));
-        FAngelscriptRuntime Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
+        FAngelscriptEngine Runtime; Runtime.Start(Fixture.Request()); const bool Ready=Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready,*Runtime.GetDiagnostic()));
         UClass* Class=Runtime.FindScriptClass(TEXT("URuntimeNameStringConversions")); ASSERT_THAT(IsNotNull(Class));
         auto* Name=FindFProperty<FNameProperty>(Class,TEXT("Name")); auto* Text=FindFProperty<FStrProperty>(Class,TEXT("Text"));
         UFunction* Format=Class->FindFunctionByName(TEXT("Format")); ASSERT_THAT(IsNotNull(Name)); ASSERT_THAT(IsNotNull(Text)); ASSERT_THAT(IsNotNull(Format));

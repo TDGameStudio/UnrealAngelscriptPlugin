@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
@@ -108,7 +107,7 @@ namespace AngelscriptRuntimeReloadLifecycleTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/reload-actor-lifecycle") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Filename, const FString& Source)
         {
             return IFileManager::Get().MakeDirectory(*Root, true)
@@ -116,7 +115,7 @@ namespace AngelscriptRuntimeReloadLifecycleTests
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASReloadLifecycle_") + Id;
             Runtime.Start(Request);

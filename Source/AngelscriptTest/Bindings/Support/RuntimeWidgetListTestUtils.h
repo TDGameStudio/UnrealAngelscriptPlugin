@@ -2,7 +2,6 @@
 #include "CQTest.h"
 #include "AngelscriptInclude.h"
 #include "Core/AngelscriptEngine.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -21,13 +20,13 @@ namespace AngelscriptWidgetListTests
     struct FListRuntime
     {
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(FAutomationTestBase& Test,const FString& Source)
         {
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-widget-list")/Id);
             if(!Test.TestTrue(TEXT("Write actual Widget list source"),IFileManager::Get().MakeDirectory(*Root,true)
                 && FFileHelper::SaveStringToFile(Source,*(Root/TEXT("WidgetList.as"))))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};
+            FAngelscriptEngineStartupRequest Request{true,true};
             Request.SourceRoots.Add(Root); Request.ScriptPackageName=TEXT("/Script/ASWidgetList_")+Id;
             Runtime.Start(Request);
             return Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());

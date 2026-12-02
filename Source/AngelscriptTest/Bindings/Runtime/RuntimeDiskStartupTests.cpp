@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -25,9 +24,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Code, *(Root / TEXT("DiskEntry.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true};
+			FAngelscriptEngineStartupRequest Result{true, true};
 			Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = PackageName;
 			return Result;
@@ -46,7 +45,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		ASSERT_THAT(AreEqual(1, Runtime.GetDiscoveredSourceCount()));
@@ -76,9 +75,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	TEST_METHOD(MissingRootFailsWithoutPublication)
 	{
 		FRuntimeDiskFixture Fixture;
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(Fixture.Root)));
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeDiskObject"))));
@@ -89,9 +88,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeDiskObject { UFUNCTION() int Transform(int Value) { return MissingFunction(Value); } }"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("DiskEntry.as"))));
 		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeDiskObject"))));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -102,9 +101,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("class URuntimeDiskObject : UMissingNativeParent { UFUNCTION() int Transform(int Value) { return Value; } }"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("DiskEntry.as"))));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("Preprocess"))));
 		ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URuntimeDiskObject"))));
@@ -114,9 +113,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Fixture.Root, true)));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::HostReady, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::HostReady, Runtime.GetState()));
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(AreEqual(0, Runtime.GetDiscoveredSourceCount()));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -126,7 +125,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UASClass* Class = Cast<UASClass>(Runtime.FindScriptClass(TEXT("URuntimeDiskObject")));
@@ -149,9 +148,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
 		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(TEXT("int Broken() { return MissingSymbol(); }"), *(Fixture.Root / TEXT("ZBroken.as")))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(AreEqual(2, Runtime.GetDiscoveredSourceCount()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("ZBroken.as"))));
 		ASSERT_THAT(AreEqual(0, Runtime.GetPublishedModuleCount()));
@@ -165,9 +164,9 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(TEXT("int Broken() { return MissingSymbol(); }"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
 		Runtime.Stop();
@@ -184,7 +183,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		FRuntimeDiskFixture FixtureA, FixtureB;
 		ASSERT_THAT(IsTrue(FixtureA.Write(FRuntimeDiskFixture::ValidCode())));
 		ASSERT_THAT(IsTrue(FixtureB.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime A, B;
+		FAngelscriptEngine A, B;
 		A.Start(FixtureA.Request());
 		B.Start(FixtureB.Request());
 		ASSERT_THAT(IsTrue(A.IsReady(), *A.GetDiagnostic()));
@@ -207,10 +206,10 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.FailTypePublicationForTesting(TEXT("injected after UE materialization"));
 		Runtime.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("injected after UE materialization"))));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(IsNull(FindObject<UPackage>(nullptr, *Fixture.PackageName)));
@@ -231,22 +230,22 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 
 	TEST_METHOD(InputValidationRejectsBlankRoot)
 	{
-		FAngelscriptRuntimeStartupRequest Request;
+		FAngelscriptEngineStartupRequest Request;
 		Request.SourceRoots.Add(TEXT(" \t "));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Request);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("empty"))));
 		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
 	}
 
 	TEST_METHOD(InputValidationRejectsInvalidPackage)
 	{
-		FAngelscriptRuntimeStartupRequest Request;
+		FAngelscriptEngineStartupRequest Request;
 		Request.ScriptPackageName = TEXT("invalid package");
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Request);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("package"))));
 		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
 	}
@@ -255,7 +254,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		TStrongObjectPtr<UClass> OldClass(Runtime.FindScriptClass(TEXT("URuntimeDiskObject")));
@@ -288,7 +287,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 	{
 		FRuntimeDiskFixture Fixture;
 		ASSERT_THAT(IsTrue(Fixture.Write(FRuntimeDiskFixture::ValidCode())));
-		FAngelscriptRuntime First, Second;
+		FAngelscriptEngine First, Second;
 		First.Start(Fixture.Request());
 		ASSERT_THAT(IsTrue(First.IsReady(), *First.GetDiagnostic()));
 		UClass* Class = First.FindScriptClass(TEXT("URuntimeDiskObject"));
@@ -296,7 +295,7 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		UPackage* Package = Class->GetOutermost();
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
 		Second.Start(Fixture.Request());
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Second.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Second.GetState()));
 		ASSERT_THAT(IsTrue(Second.GetDiagnostic().Contains(TEXT("already exists"))));
 		ASSERT_THAT(IsTrue(Second.GetDiagnostic().Contains(Fixture.PackageName)));
 		ASSERT_THAT(IsNull(Second.FindScriptClass(TEXT("URuntimeDiskObject"))));

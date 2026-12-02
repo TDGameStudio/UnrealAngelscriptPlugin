@@ -440,6 +440,49 @@ enum class ECompileResult : uint8
 	FullyHandled,
 };
 
+enum class EAngelscriptEngineState : uint8
+{
+	Stopped,
+	WaitingForHost,
+	PreparingHost,
+	HostReady,
+	LoadingSources,
+	Preprocessing,
+	Compiling,
+	Publishing,
+	Ready,
+	Failed,
+	Stopping,
+};
+
+/** Result of reloading disk sources while preserving the active Engine owner. */
+enum class EAngelscriptSourceReloadResult : uint8
+{
+	NotReady,
+	NoChanges,
+	Applied,
+	RequiresStructuralReload,
+	Failed,
+};
+
+/** Compatible changes preserve layouts; Structural requires the Editor replacement service. */
+enum class EAngelscriptSourceReloadMode : uint8
+{
+	Compatible,
+	Structural,
+};
+
+struct FAngelscriptEngineStartupRequest
+{
+	// Readiness facts supplied by the UE lifecycle adapter or isolated test caller.
+	bool bHostModulesReady = false;
+	bool bEngineInitialized = false;
+	TArray<FString> SourceRoots;
+	FString ScriptPackageName = TEXT("/Script/Angelscript");
+	/** Optional source authority; the default is the built-in disk provider. */
+	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;
+};
+
 USTRUCT()
 struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 {
@@ -448,6 +491,40 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	FAngelscriptEngine();
 	explicit FAngelscriptEngine(const FAngelscriptEngineConfig& InConfig, const FAngelscriptEngineDependencies& InDependencies);
 	~FAngelscriptEngine();
+
+	void Start(const FAngelscriptEngineStartupRequest& Request = {});
+	void NotifyHostModulesLoaded(bool bSucceeded);
+	void NotifyEngineInitialized();
+	void NotifyEngineShutdown();
+	void Stop();
+	/** Reload disk sources, optionally using the Editor object/Blueprint replacement transaction. */
+	EAngelscriptSourceReloadResult ReloadSources(EAngelscriptSourceReloadMode Mode = EAngelscriptSourceReloadMode::Compatible);
+	/** Includes initial source discovery/retry after successful Host preparation. */
+	bool CanReloadSources() const;
+	/** Accepted source configuration is available before Host/source preparation. */
+	FSimpleMulticastDelegate& OnSourceRootsConfigured() { return SourceRootsConfigured; }
+	/** Broadcast after the initial generation is usable and its compatibility scope has ended. */
+	FSimpleMulticastDelegate& OnInitialGenerationReady() { return InitialGenerationReady; }
+	/** Disconnect dependent services before owned execution resources retire. */
+	FSimpleMulticastDelegate& OnStopping() { return Stopping; }
+	const TArray<FString>& GetSourceRoots() const { return StartupRequest.SourceRoots; }
+
+	EAngelscriptEngineState GetState() const { return EngineState; }
+	EAngelscriptEngineState GetStartupFailureStage() const { return StartupFailureStage; }
+	const FString& GetDiagnostic() const { return StartupDiagnostic; }
+	UClass* FindScriptClass(const FString& Name) const;
+	int32 GetDiscoveredSourceCount() const { return DiscoveredSourceCount; }
+	int32 GetPublishedModuleCount() const { return PublishedModuleCount; }
+	bool IsReady() const { return EngineState == EAngelscriptEngineState::Ready; }
+	bool HasEngineInitialization() const { return bEngineInitialized; }
+	bool CanTick() const { return IsReady() && bEngineInitialized; }
+	uint32 GetNativeEngineCreateCount() const { return NativeEngineCreateCount; }
+	uint32 GetNativeEngineReleaseCount() const { return NativeEngineReleaseCount; }
+
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
+	void FailHostPreparationForTesting(FString Message) { InjectedHostFailure = MoveTemp(Message); }
+	void FailTypePublicationForTesting(FString Message) { InjectedPublicationFailure = MoveTemp(Message); }
+#endif
 
 	static TUniquePtr<FAngelscriptEngine> Create(const FAngelscriptEngineConfig& InConfig, const FAngelscriptEngineDependencies& InDependencies);
 	static TUniquePtr<FAngelscriptEngine> CreateForBindings(FAngelscriptBindingDiagnostic& Diagnostic);
@@ -996,10 +1073,34 @@ private:
 	// MakeUnique-d during initialization. Teardown releases these in
 	// Shutdown().
 	TUniquePtr<FAngelscriptTypeDatabase> TypeDatabase;
-	friend class FAngelscriptRuntime;
-	struct FRuntimeContextConstruction {};
-	explicit FAngelscriptEngine(FRuntimeContextConstruction);
-	static TUniquePtr<FAngelscriptEngine> CreateRuntimeContext(asIScriptEngine& BorrowedEngine, FString& OutDiagnostic);
+	struct FManagedLifecycle;
+	struct ANGELSCRIPTRUNTIME_API FManagedLifecycleDeleter
+	{
+		void operator()(FManagedLifecycle* Ptr) const;
+	};
+	TUniquePtr<FManagedLifecycle, FManagedLifecycleDeleter> ManagedLifecycle;
+	EAngelscriptEngineState EngineState = EAngelscriptEngineState::Stopped;
+	EAngelscriptEngineState StartupFailureStage = EAngelscriptEngineState::Stopped;
+	FString StartupDiagnostic;
+	bool bEngineInitialized = false;
+	bool bLoadingInitialSources = false;
+	uint32 NativeEngineCreateCount = 0;
+	uint32 NativeEngineReleaseCount = 0;
+#if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
+	FString InjectedHostFailure;
+	FString InjectedPublicationFailure;
+#endif
+	FSimpleMulticastDelegate InitialGenerationReady;
+	FSimpleMulticastDelegate SourceRootsConfigured;
+	FSimpleMulticastDelegate Stopping;
+	FAngelscriptEngineStartupRequest StartupRequest;
+	int32 DiscoveredSourceCount = 0;
+	int32 PublishedModuleCount = 0;
+	bool InitializeRuntimeSubsystems(FString& OutDiagnostic);
+	void PrepareHost();
+	void LoadInitialSources();
+	void FailStartup(FString Message);
+	void ReleaseManagedEngineResources();
 	bool CompileRuntimeModules(const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic);
 	void RetireRuntimeContext();
 	void CollectRuntimeGlobalReferences(FReferenceCollector& Collector) const;

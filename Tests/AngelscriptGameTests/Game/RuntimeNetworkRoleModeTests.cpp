@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
 #include "Core/AngelscriptEngine.h"
@@ -75,12 +74,12 @@ namespace AngelscriptRuntimeNetworkRoleModeTests
     struct FNetworkRoleModeRuntime
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(FAutomationTestBase& Test,const FString& Source,const TCHAR* Filename)
         {
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-network-role-mode")/Id);
             if(!Test.TestTrue(TEXT("Write retained networking source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkRoleMode_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkRoleMode_")+Id;
             Runtime.Start(Request);return Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());
         }
     };
@@ -331,11 +330,11 @@ static bool CompileAndExpectFailure(FAutomationTestBase& Test,FNetworkRoleModeRu
     const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/network-role-boundaries")/Id);
     if(!Test.TestTrue(TEXT("Write actual role boundary source"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/TEXT("RoleBoundary.as")))))return false;
-    FAngelscriptRuntime Candidate; FAngelscriptRuntimeStartupRequest Request{true,true};
+    FAngelscriptEngine Candidate; FAngelscriptEngineStartupRequest Request{true,true};
     Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASRoleBoundary_")+Id;
     Candidate.Start(Request);
     bool Good=Test.TestFalse(Label,Candidate.IsReady());
-    Good&=Test.TestEqual(TEXT("Rejected candidate state"),Candidate.GetState(),EAngelscriptRuntimeState::Failed);
+    Good&=Test.TestEqual(TEXT("Rejected candidate state"),Candidate.GetState(),EAngelscriptEngineState::Failed);
     Good&=Test.TestEqual(TEXT("Rejected disk source discovered"),Candidate.GetDiscoveredSourceCount(),1);
     Good&=Test.TestEqual(TEXT("Rejected role source publishes no module"),Candidate.GetPublishedModuleCount(),0);
     Good&=Test.TestNull(TEXT("Rejected role candidate releases SDK engine"),Candidate.GetScriptEngine());

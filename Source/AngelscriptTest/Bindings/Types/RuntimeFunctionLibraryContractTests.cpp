@@ -1,7 +1,6 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptFunctionLibraryContractTests.cpp (all 13 methods).
 #include "CQTest.h"
 #include "RuntimeFunctionLibraryContractTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Binds/Helper_FunctionSignature.h"
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
@@ -33,7 +32,7 @@ static const FName NAME_WorldContext(TEXT("WorldContext"));
 
 struct FSeedRuntime
 {
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	bool bReady = false;
 
 	explicit FSeedRuntime(FAutomationTestBase& Test)
@@ -47,7 +46,7 @@ struct FSeedRuntime
 			Test.AddError(TEXT("Failed to create seed script for FunctionLibrary contract tests."));
 			return;
 		}
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibContract_") + Id;
 		Runtime.Start(Request);

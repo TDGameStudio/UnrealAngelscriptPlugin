@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -28,7 +27,7 @@ namespace AngelscriptRuntimeReloadExecutionTests
     {
         FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/reload-execution")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Write(const FString& Code)
         {
             return IFileManager::Get().MakeDirectory(*Root,true)
@@ -37,7 +36,7 @@ namespace AngelscriptRuntimeReloadExecutionTests
         bool Start(const FString& Code)
         {
             if (!Write(Code)) return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};
+            FAngelscriptEngineStartupRequest Request{true,true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASReloadExecution_")+Id;
             Runtime.Start(Request);
@@ -57,7 +56,7 @@ namespace AngelscriptRuntimeReloadExecutionTests
     { int32 Result=-999; if (Object && Function) Object->ProcessEvent(Function,&Result); return Result; }
     static void SetSeed(UObject* Object,int32 Seed)
     { if (UFunction* Function=Object->FindFunction(TEXT("SetSeed"))) Object->ProcessEvent(Function,&Seed); }
-    static bool HasGlobal(FAngelscriptRuntime& Runtime,const TCHAR* Name)
+    static bool HasGlobal(FAngelscriptEngine& Runtime,const TCHAR* Name)
     {
         auto* Engine=static_cast<asCScriptEngine*>(Runtime.GetScriptEngine());
         for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
@@ -72,7 +71,7 @@ namespace AngelscriptRuntimeReloadExecutionTests
         UASFunction* Function;
         FIntProperty* Property;
         TStrongObjectPtr<UObject> Object;
-        explicit FExistingProbe(FAngelscriptRuntime& Runtime)
+        explicit FExistingProbe(FAngelscriptEngine& Runtime)
             : Engine(Runtime.GetScriptEngine()),Class(Runtime.FindScriptClass(TEXT("UReloadExecutionProbe"))),
               Function(Class?Cast<UASFunction>(Class->FindFunctionByName(TEXT("Read"))):nullptr),
               Property(Class?FindFProperty<FIntProperty>(Class,TEXT("Value")):nullptr),

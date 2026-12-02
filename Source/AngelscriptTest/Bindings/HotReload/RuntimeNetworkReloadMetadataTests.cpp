@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -109,7 +108,7 @@ namespace AngelscriptRuntimeNetworkReloadTests
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/network-reload-metadata") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString Filename;
         FString SourceFile;
@@ -156,7 +155,7 @@ namespace AngelscriptRuntimeNetworkReloadTests
     static bool CompileAnnotatedModuleFromMemory(FRuntimeNetworkReloadFixture* Fixture, FName Module, const FString& Filename, const FString& Source)
     {
         if (!Fixture || !Fixture->Write(Module, Filename, Source)) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
         Request.ScriptPackageName = TEXT("/Script/ASNetworkReload_") + Fixture->Id;
         Fixture->Runtime.Start(Request); Fixture->SDK = Fixture->Runtime.GetScriptEngine();
         if (!Fixture->Runtime.IsReady()) { Fixture->Test.AddInfo(TEXT("NetworkReloadStartupFailure: ") + Fixture->Runtime.GetDiagnostic()); return false; }

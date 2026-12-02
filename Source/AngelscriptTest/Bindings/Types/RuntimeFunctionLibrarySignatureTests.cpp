@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptFunctionLibrarySignatureTests.cpp (all 5 methods).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptType.h"
@@ -26,7 +25,7 @@ static void CDECL NoOpGeneric(asIScriptGeneric*) {}
 
 struct FSignatureRuntime
 {
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	bool bReady = false;
 
 	explicit FSignatureRuntime(FAutomationTestBase& Test)
@@ -40,7 +39,7 @@ struct FSignatureRuntime
 			Test.AddError(TEXT("Failed to create seed script for FunctionLibrary signature tests."));
 			return;
 		}
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibSig_") + Id;
 		Runtime.Start(Request);

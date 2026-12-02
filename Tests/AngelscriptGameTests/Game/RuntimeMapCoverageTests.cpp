@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -25,7 +25,7 @@ namespace
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-map-queries")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         AActor* Actor=nullptr;
@@ -34,7 +34,7 @@ namespace
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             { Error=TEXT("Could not write map coverage script"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASMapCoverage_")+Id;
             Runtime.Start(Request); Error=Runtime.GetDiagnostic(); if(!Runtime.IsReady()) return false;
             UClass* Class=Runtime.FindScriptClass(ClassName); if(!Class){ Error=TEXT("Missing map Actor class"); return false; }
@@ -908,7 +908,7 @@ class AMapEnumExportActor : AActor
 			)AS");
         FMapCoverageFixture Fixture;
         const bool Started=Fixture.Start(Source,TEXT("ASCoverageTMapUnsupportedApiAliases.as"),TEXT("ACoverageTMapUnsupportedApiActor"));
-        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptRuntimeState::Failed,*Fixture.Error));
+        ASSERT_THAT(IsFalse(Started)); ASSERT_THAT(IsTrue(Fixture.Runtime.GetState()==EAngelscriptEngineState::Failed,*Fixture.Error));
         ASSERT_THAT(IsTrue(Fixture.Error.Contains(TEXT("ASCoverageTMapUnsupportedApiAliases.as")),*Fixture.Error));
         for(const TCHAR* Method:{TEXT("GenerateKeyArray"),TEXT("GenerateValueArray"),TEXT("FindRef"),TEXT("FindChecked"),TEXT("Reserve"),TEXT("Shrink"),TEXT("Append"),TEXT("FilterByPredicate")})
         { ASSERT_THAT(IsTrue(HasMapBoundaryReason(Fixture.Error,FString(TEXT("unresolved-member-call:"))+Method),*Fixture.Error)); }

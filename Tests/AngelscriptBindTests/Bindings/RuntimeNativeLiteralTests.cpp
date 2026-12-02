@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Curves/CurveFloat.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
@@ -25,13 +24,13 @@ struct FNativeLiteralFixture
     FAutomationTestBase& Test;
     const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/native-literal") / Id);
-    FAngelscriptRuntime Runtime;
+    FAngelscriptEngine Runtime;
     explicit FNativeLiteralFixture(FAutomationTestBase& InTest) : Test(InTest) {}
     FAngelscriptEngine* Context() const { return FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine()); }
     bool Load(const FString& Code, const FString& FileName = TEXT("NativeLiteral.as"))
     {
         if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Code, *(Root / FileName))) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASNativeLiteral_") + Id;
         Runtime.Start(Request);
         if (!Runtime.IsReady()) Test.AddInfo(TEXT("NativeLiteralStartupFailure: ") + Runtime.GetDiagnostic());
@@ -220,7 +219,7 @@ int Entry()
         TestRunner->AddExpectedError(TEXT("^Angelscript: (?:.*NativeLiteral.*|\\s+.*GetPreviewAsset\\(.*|\\s*)$"), EAutomationExpectedErrorFlags::Contains, 0);
         const bool Ready = Fixture.Load(TEXT("asset PreviewAsset of UObject\n{}\n"));
         bool Good = TestRunner->TestFalse(TEXT("Abstract native asset is rejected"), Ready);
-        Good &= TestRunner->TestEqual(TEXT("Abstract asset startup failure state"), Fixture.Runtime.GetState(), EAngelscriptRuntimeState::Failed);
+        Good &= TestRunner->TestEqual(TEXT("Abstract asset startup failure state"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
         Good &= TestRunner->TestTrue(TEXT("Abstract rejection explains class restriction"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("abstract class UObject")));
         Good &= TestRunner->TestTrue(TEXT("Abstract rejection identifies literal"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("PreviewAsset")));
         Good &= TestRunner->TestNull(TEXT("Abstract rejected SDK released"), Fixture.Runtime.GetScriptEngine());
@@ -458,7 +457,7 @@ int Entry()
 		ASSERT_THAT(IsFalse(bCompiled, TEXT("asset with missing type should fail")));
 
         bool Good = TestRunner->TestFalse(TEXT("Malformed literal is not published"), bCompiled);
-        Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptRuntimeState::Failed);
+        Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
         Good &= TestRunner->TestTrue(TEXT("Literal compile failure identifies original source"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("ASLiteralAssetMissingType.as")));
         Good &= TestRunner->TestTrue(TEXT("Missing type rejects the authored asset syntax"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("asset-syntax-removed")));
         Good &= TestRunner->TestTrue(TEXT("Missing type diagnostic keeps the authored row and column"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("ASLiteralAssetMissingType:4:2:")));
@@ -483,7 +482,7 @@ int Entry()
 		ASSERT_THAT(IsFalse(bCompiled, TEXT("asset inside function body should fail")));
 
         bool Good = TestRunner->TestFalse(TEXT("Malformed literal is not published"), bCompiled);
-        Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptRuntimeState::Failed);
+        Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
         Good &= TestRunner->TestTrue(TEXT("Literal compile failure identifies original source"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("ASLiteralAssetInsideFunction.as")));
         Good &= TestRunner->TestTrue(TEXT("Function-local asset is rejected as authored syntax"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("unresolved-local-type:asset")));
         Good &= TestRunner->TestTrue(TEXT("Function-local diagnostic keeps the authored row and column"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("ASLiteralAssetInsideFunction:7:3:")));

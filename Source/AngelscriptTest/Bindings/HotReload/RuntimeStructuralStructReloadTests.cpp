@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASStruct.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
@@ -112,7 +111,7 @@ inline bool IsInlineASWhitespace(const TCHAR Character)
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/structural-structs") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FOnAngelscriptStructReload UnavailableStructReload;
         FAngelscriptEngine& Context() const
         {
@@ -126,7 +125,7 @@ inline bool IsInlineASWhitespace(const TCHAR Character)
         }
         bool Start()
         {
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASStructuralStruct_") + Id;
             Runtime.Start(Request); return Runtime.IsReady();

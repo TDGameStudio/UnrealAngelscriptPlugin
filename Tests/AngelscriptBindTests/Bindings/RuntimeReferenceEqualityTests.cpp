@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "RuntimeInterfaceTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -58,9 +58,9 @@ class URuntimeReferenceEquality
 }
 )EQ");
         ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Equality.as")))));
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASReferenceEquality_") + Id;
-        FAngelscriptRuntime Runtime; Runtime.Start(Request);
+        FAngelscriptEngine Runtime; Runtime.Start(Request);
         const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsTrue(Ready, *Runtime.GetDiagnostic()));
         UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeReferenceEquality")); ASSERT_THAT(IsNotNull(Class));
         TStrongObjectPtr<UObject> Caller(NewObject<UObject>(GetTransientPackage(), Class));
@@ -126,9 +126,9 @@ class URuntimeReferenceEquality
             ASSERT_THAT(IsTrue(IFileManager::Get().MakeDirectory(*Root, true)));
             const FString Source = FString::Printf(TEXT("class URejectedReferenceComparison { UFUNCTION() bool Check(UObject First, UObject Second) { return %s; } }"), Expression);
             ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(Source, *(Root / TEXT("Rejected.as")))));
-            FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASReferenceEqualityReject_") + Id;
-            FAngelscriptRuntime Runtime; Runtime.Start(Request);
+            FAngelscriptEngine Runtime; Runtime.Start(Request);
             const bool Ready = Runtime.IsReady(); ASSERT_THAT(IsFalse(Ready, Expression));
             ASSERT_THAT(IsTrue(Runtime.GetDiagnostic().Contains(TEXT("invalid-binary-operand-types")), *Runtime.GetDiagnostic()));
             ASSERT_THAT(IsNull(Runtime.FindScriptClass(TEXT("URejectedReferenceComparison"))));

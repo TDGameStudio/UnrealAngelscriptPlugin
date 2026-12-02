@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 
 #if WITH_ANGELSCRIPT_TESTS
@@ -11,27 +10,27 @@ struct FBindFixture_RuntimeStartupTests_Startup_0 : ::AngelscriptBindTest::FBind
 public:
 	void ConstructionDoesNotAllocate()
 	{
-		FAngelscriptRuntime Runtime;
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Stopped, Runtime.GetState()));
+		FAngelscriptEngine Runtime;
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Stopped, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
 	}
 
 	void WaitsForHostModules()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start();
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::WaitingForHost, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::WaitingForHost, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(IsFalse(Runtime.CanTick()));
 	}
 
 	void HostPhaseCreatesExplicitNativeOwner()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start();
 		Runtime.NotifyHostModulesLoaded(true);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::HostReady, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::HostReady, Runtime.GetState()));
 		ASSERT_THAT(IsNotNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineCreateCount()));
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
@@ -40,7 +39,7 @@ public:
 
 	void RepeatedNotificationsKeepOneOwner()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start({true, false});
 		auto* First = Runtime.GetScriptEngine();
 		ASSERT_THAT(IsNotNull(First));
@@ -53,47 +52,47 @@ public:
 
 	void FailedHostPhaseDoesNotAllocate()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start();
 		Runtime.NotifyHostModulesLoaded(false);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(IsFalse(Runtime.GetDiagnostic().IsEmpty()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(AreEqual(uint32(0), Runtime.GetNativeEngineCreateCount()));
 		Runtime.NotifyHostModulesLoaded(true);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 	}
 
 	void PreparationFailureRetainsDiagnostic()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.FailHostPreparationForTesting(TEXT("injected host preparation failure"));
 		Runtime.Start({true, false});
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
 		ASSERT_THAT(AreEqual(FString(TEXT("injected host preparation failure")), Runtime.GetDiagnostic()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 	}
 
 	void EngineInitDoesNotPublishMissingScripts()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start({true, false});
 		Runtime.NotifyEngineInitialized();
 		ASSERT_THAT(IsTrue(Runtime.HasEngineInitialization()));
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::HostReady, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::HostReady, Runtime.GetState()));
 		ASSERT_THAT(IsFalse(Runtime.IsReady()));
 		ASSERT_THAT(IsFalse(Runtime.CanTick()));
 	}
 
 	void StopReleasesOwnerExactlyOnce()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start({true, true});
 		ASSERT_THAT(IsNotNull(Runtime.GetScriptEngine()));
 		Runtime.Stop();
 		Runtime.Stop();
 		Runtime.NotifyHostModulesLoaded(true);
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Stopped, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::Stopped, Runtime.GetState()));
 		ASSERT_THAT(IsNull(Runtime.GetScriptEngine()));
 		ASSERT_THAT(IsFalse(Runtime.HasEngineInitialization()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
@@ -101,11 +100,11 @@ public:
 
 	void ExplicitRestartCreatesFreshOwner()
 	{
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start({true, false});
 		Runtime.Stop();
 		Runtime.Start({true, true});
-		ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::HostReady, Runtime.GetState()));
+		ASSERT_THAT(AreEqual(EAngelscriptEngineState::HostReady, Runtime.GetState()));
 		ASSERT_THAT(AreEqual(uint32(2), Runtime.GetNativeEngineCreateCount()));
 		ASSERT_THAT(AreEqual(uint32(1), Runtime.GetNativeEngineReleaseCount()));
 		ASSERT_THAT(IsTrue(Runtime.HasEngineInitialization()));
@@ -115,16 +114,16 @@ public:
 	{
 		for (const bool bFailPreparation : {false, true})
 		{
-			FAngelscriptRuntime Runtime;
-			FAngelscriptRuntimeStartupRequest Request;
+			FAngelscriptEngine Runtime;
+			FAngelscriptEngineStartupRequest Request;
 			Request.SourceRoots.Add(TEXT("Saved"));
 			if (bFailPreparation) Runtime.FailHostPreparationForTesting(TEXT("host preparation control"));
 			Runtime.Start(Request);
 			Runtime.NotifyHostModulesLoaded(bFailPreparation);
 			const FString Diagnostic = Runtime.GetDiagnostic();
 			Runtime.NotifyEngineInitialized();
-			ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Runtime.GetState()));
-			ASSERT_THAT(AreEqual(bFailPreparation ? EAngelscriptRuntimeState::PreparingHost : EAngelscriptRuntimeState::WaitingForHost, Runtime.GetStartupFailureStage()));
+			ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Runtime.GetState()));
+			ASSERT_THAT(AreEqual(bFailPreparation ? EAngelscriptEngineState::PreparingHost : EAngelscriptEngineState::WaitingForHost, Runtime.GetStartupFailureStage()));
 			ASSERT_THAT(IsTrue(Runtime.HasEngineInitialization()));
 			ASSERT_THAT(IsFalse(Runtime.CanTick()));
 			ASSERT_THAT(IsFalse(Runtime.CanReloadSources()));

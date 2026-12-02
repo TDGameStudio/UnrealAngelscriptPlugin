@@ -1,7 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
 #include "Engine/EngineTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASFunction.h"
@@ -34,9 +33,9 @@ namespace
 			return IFileManager::Get().MakeDirectory(*Root, true)
 				&& FFileHelper::SaveStringToFile(Source, *(Root / TEXT("WorldLifecycle.as")));
 		}
-		FAngelscriptRuntimeStartupRequest Request() const
+		FAngelscriptEngineStartupRequest Request() const
 		{
-			FAngelscriptRuntimeStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
+			FAngelscriptEngineStartupRequest Result{true, true}; Result.SourceRoots.Add(Root);
 			Result.ScriptPackageName = TEXT("/Script/AngelscriptWorld_") + Id; return Result;
 		}
 	};
@@ -122,7 +121,7 @@ struct FBindFixture_RuntimeWorldLifecycleTests_WorldLifecycle_0 : ::AngelscriptB
 	void ScriptActorPublishesAndConstructsInARealWorld()
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(BasicActorSource())));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeWorldActor")); ASSERT_THAT(IsNotNull(Class));
 		ASSERT_THAT(IsTrue(Class->IsChildOf(AActor::StaticClass())));
 		ASSERT_THAT(AreEqual(22, ReadWorldInt(Class->GetDefaultObject(), TEXT("Seed"))));
@@ -166,7 +165,7 @@ class AFunctionalStringInterpolationActor : AActor
 	}
 }
 )AS"))));
-		FAngelscriptRuntime Runtime;
+		FAngelscriptEngine Runtime;
 		Runtime.Start(Source.Request());
 		ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture Fixture;
@@ -198,7 +197,7 @@ class AFunctionalStringInterpolationActor : AActor
 	void WorldDispatchesScriptActorBeginTickAndEnd()
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
 		AActor* Actor = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"))); ASSERT_THAT(IsNotNull(Actor));
 		ASSERT_THAT(AreEqual(0, ReadWorldInt(Actor, TEXT("BeginCount"))));
@@ -212,7 +211,7 @@ class AFunctionalStringInterpolationActor : AActor
 	{
 		FRuntimeWorldSource Source;
 		ASSERT_THAT(IsTrue(Source.Write(TEXT("class ARuntimeComponentOwner : AActor\n{\n UPROPERTY(DefaultComponent, RootComponent) USceneComponent Root;\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
 		AActor* Actor = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeComponentOwner"))); ASSERT_THAT(IsNotNull(Actor));
 		auto* Property = FindFProperty<FObjectProperty>(Actor->GetClass(), TEXT("Root")); ASSERT_THAT(IsNotNull(Property));
@@ -223,7 +222,7 @@ class AFunctionalStringInterpolationActor : AActor
 	void RegisteredScriptComponentReceivesItsOwnerWorldLifecycle()
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("URuntimeWorldComponent"), TEXT("UActorComponent")))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeWorldComponent")); ASSERT_THAT(IsNotNull(Class)); ASSERT_THAT(IsTrue(Class->IsChildOf(UActorComponent::StaticClass())));
 		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
 		AActor* Actor = Fixture.World->SpawnActor<AActor>(); ASSERT_THAT(IsNotNull(Actor));
@@ -236,7 +235,7 @@ class AFunctionalStringInterpolationActor : AActor
 	void EndingOneWorldLeavesTheOtherWorldScriptActorRunning()
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture First, Second; ASSERT_THAT(IsTrue(First.Create())); ASSERT_THAT(IsTrue(Second.Create()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"));
 		AActor* A = SpawnRuntimeActor(First.World, Class); AActor* B = SpawnRuntimeActor(Second.World, Class); ASSERT_THAT(IsNotNull(A)); ASSERT_THAT(IsNotNull(B));
@@ -248,7 +247,7 @@ class AFunctionalStringInterpolationActor : AActor
 	void StopRetiresActorCallbackRoutesWhileTheNativeWorldRemainsAlive()
 	{
 		FRuntimeWorldSource Source; ASSERT_THAT(IsTrue(Source.Write(EventSource(TEXT("ARuntimeWorldActor"), TEXT("AActor")))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
 		auto* Class = Cast<UASClass>(Runtime.FindScriptClass(TEXT("ARuntimeWorldActor"))); ASSERT_THAT(IsNotNull(Class));
 		AActor* Actor = SpawnRuntimeActor(Fixture.World, Class); ASSERT_THAT(IsNotNull(Actor)); Fixture.Begin(); Fixture.Tick();
@@ -264,7 +263,7 @@ class AFunctionalStringInterpolationActor : AActor
 			"class ARuntimeWorldFactory : AActor\n{\n"
 			" UFUNCTION() AActor SpawnChild(const TSubclassOf<AActor>& Class) { return SpawnActor(Class); }\n"
 			" UFUNCTION() UWorld ReadWorld() { return GetCurrentWorld(); }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		FRuntimeWorldFixture Fixture; ASSERT_THAT(IsTrue(Fixture.Create()));
 		AActor* Factory = SpawnRuntimeActor(Fixture.World, Runtime.FindScriptClass(TEXT("ARuntimeWorldFactory"))); ASSERT_THAT(IsNotNull(Factory));
 		UFunction* Spawn = Factory->FindFunction(TEXT("SpawnChild")); UFunction* Read = Factory->FindFunction(TEXT("ReadWorld")); ASSERT_THAT(IsNotNull(Spawn)); ASSERT_THAT(IsNotNull(Read));
@@ -338,7 +337,7 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeWorldBindings_1 : ::Angelsc
 			"  Parameters.SetOwner(Owner);\n"
 			"  Parameters.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn);\n"
 			"  return World.SpawnActor(Class, FTransform::Identity, Parameters);\n }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeWorldFactory")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Factory(NewObject<UObject>(GetTransientPackage(), Class));
 		UFunction* Create = Factory->FindFunction(TEXT("Create")); ASSERT_THAT(IsNotNull(Create));
@@ -364,7 +363,7 @@ struct FBindFixture_RuntimeWorldLifecycleTests_NativeWorldBindings_1 : ::Angelsc
 			" UFUNCTION() bool IsGame(UWorld World) { return World.IsGameWorld(); }\n"
 			" UFUNCTION() float64 ReadTime(UWorld World) { return World.GetTimeSeconds(); }\n"
 			" UFUNCTION() ULevel ReadLevel(UWorld World) { return World.GetPersistentLevel(); }\n}\n"))));
-		FAngelscriptRuntime Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
+		FAngelscriptEngine Runtime; Runtime.Start(Source.Request()); ASSERT_THAT(IsTrue(Runtime.IsReady(), *Runtime.GetDiagnostic()));
 		UClass* Class = Runtime.FindScriptClass(TEXT("URuntimeNativeWorldQueries")); ASSERT_THAT(IsNotNull(Class));
 		TStrongObjectPtr<UObject> Object(NewObject<UObject>(GetTransientPackage(), Class));
 		UFunction* IsGame = Object->FindFunction(TEXT("IsGame")); UFunction* ReadTime = Object->FindFunction(TEXT("ReadTime"));
@@ -402,7 +401,7 @@ namespace
     struct FComponentHelperFixture
     {
         FRuntimeWorldSource Source;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FRuntimeWorldFixture World;
         TStrongObjectPtr<UObject> Operations;
         AActor* Owner = nullptr;
@@ -538,7 +537,7 @@ namespace
     struct FNativeTypeHelperFixture
     {
         FRuntimeWorldSource Source;
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FRuntimeWorldFixture World;
         TStrongObjectPtr<UActorComponent> Operations;
         AActor* Owner = nullptr;

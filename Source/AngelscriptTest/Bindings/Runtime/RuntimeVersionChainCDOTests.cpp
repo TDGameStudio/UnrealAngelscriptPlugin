@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "Components/ActorTestSpawner.h"
@@ -23,7 +22,7 @@ namespace AngelscriptRuntimeVersionChainTests
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/version-chain-cdo") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString Filename;
         FString SourceFile;
@@ -125,7 +124,7 @@ namespace AngelscriptRuntimeVersionChainTests
             bool bStarted = Fixture.Write(Module, Filename, Source);
             if (bStarted)
             {
-                FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture.Root);
+                FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture.Root);
                 Request.ScriptPackageName = TEXT("/Script/ASVersionChain_") + Fixture.Id;
                 Fixture.Runtime.Start(Request); Fixture.SDK = Fixture.Runtime.GetScriptEngine(); bStarted = Fixture.Runtime.IsReady();
             }

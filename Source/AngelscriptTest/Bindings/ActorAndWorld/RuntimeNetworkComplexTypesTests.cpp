@@ -4,7 +4,7 @@
 #include "ClassGenerator/ASClass.h"
 #include "CoreGlobals.h"
 #include "Editor.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
@@ -30,13 +30,13 @@ namespace AngelscriptRuntimeNetworkComplexTypesTests
     };
     struct FComplexRuntime
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(FAutomationTestBase& Test,const FString& Source,const TCHAR* Filename)
         {
             const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
             const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-network-complex-types")/Id);
             if(!Test.TestTrue(TEXT("Write retained complex replication script"),IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename))))return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkComplexTypes_")+Id;
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);Request.ScriptPackageName=TEXT("/Script/ASNetworkComplexTypes_")+Id;
             Runtime.Start(Request);return Test.TestTrue(*Runtime.GetDiagnostic(),Runtime.IsReady());
         }
     };

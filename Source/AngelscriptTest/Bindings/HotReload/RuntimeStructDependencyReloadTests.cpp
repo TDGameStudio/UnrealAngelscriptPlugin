@@ -1,5 +1,4 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
@@ -22,7 +21,7 @@ namespace AngelscriptRuntimeStructDependencyTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/struct-dependency") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TArray<TStrongObjectPtr<UObject>> ReflectedObjects;
         int32 CompileSequence = 0;
         void ObserveCompile()
@@ -53,9 +52,9 @@ namespace AngelscriptRuntimeStructDependencyTests
         }
         bool Compile()
         {
-            if (Runtime.GetState() == EAngelscriptRuntimeState::Stopped)
+            if (Runtime.GetState() == EAngelscriptEngineState::Stopped)
             {
-                FAngelscriptRuntimeStartupRequest Request{true, true};
+                FAngelscriptEngineStartupRequest Request{true, true};
                 Request.SourceRoots.Add(Root);
                 Request.ScriptPackageName = TEXT("/Script/ASStructDependency_") + Id;
                 Runtime.Start(Request);

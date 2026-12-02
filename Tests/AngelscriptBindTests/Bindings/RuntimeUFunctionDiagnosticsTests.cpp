@@ -1,5 +1,5 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -14,13 +14,13 @@ namespace AngelscriptUFunctionDiagnosticsTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-ufunction-diagnostics")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Written=false;
         bool Start(const FString& Source,const TCHAR* Filename)
         {
             Written=IFileManager::Get().MakeDirectory(*Root,true)&&FFileHelper::SaveStringToFile(Source,*(Root/Filename));
             if(!Written)return false;
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASUFunctionDiagnostics_")+Id;
             Runtime.Start(Request);return Runtime.IsReady();
         }
@@ -48,7 +48,7 @@ struct FBindFixture_RuntimeUFunctionDiagnosticsTests_UFunctionDiagnostics_0 : ::
 			ASSERT_THAT(IsFalse(bCompiled,
 				*CompileMessage));
 			const FString ResultMessage = FString::Printf(TEXT("%s should surface a compile error result"), InvalidCase.Label);
-			ASSERT_THAT(AreEqual(EAngelscriptRuntimeState::Failed, Candidate.Runtime.GetState(),
+			ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Candidate.Runtime.GetState(),
 				*ResultMessage));
 			const FString DiagnosticMessage = FString::Printf(TEXT("%s should report expected diagnostic: %s"), InvalidCase.Label, InvalidCase.ExpectedDiagnostic);
 			ASSERT_THAT(IsTrue(Candidate.Runtime.GetDiagnostic().Contains(InvalidCase.ExpectedDiagnostic),

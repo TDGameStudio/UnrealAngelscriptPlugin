@@ -1,5 +1,5 @@
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
+#include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -24,7 +24,7 @@ namespace
 {
     struct FRuntimeEventDispatchFixture
     {
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         FString Error;
         bool Start(const FString& Code)
         {
@@ -32,7 +32,7 @@ namespace
             const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/event-dispatch") / Id);
             if (!IFileManager::Get().MakeDirectory(*Root, true) || !FFileHelper::SaveStringToFile(Code, *(Root / TEXT("EventDispatch.as"))))
             { Error = TEXT("Could not write event-dispatch source"); return false; }
-            FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/AngelscriptEventDispatch_") + Id;
             Runtime.Start(Request); Error = Runtime.GetDiagnostic(); return Runtime.IsReady();
         }

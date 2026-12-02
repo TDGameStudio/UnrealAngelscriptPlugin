@@ -1,6 +1,5 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptFunctionLibraryParityTests.cpp (all 5 methods).
 #include "CQTest.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -14,7 +13,7 @@ namespace RuntimeFunctionLibraryParityTestsPrivate
 {
 struct FParityModule
 {
-	FAngelscriptRuntime Runtime;
+	FAngelscriptEngine Runtime;
 	FString ModuleName;
 	bool bReady = false;
 
@@ -30,7 +29,7 @@ struct FParityModule
 			Test.AddError(TEXT("Failed to write temporary FunctionLibrary parity script."));
 			return;
 		}
-		FAngelscriptRuntimeStartupRequest Request{ true, true };
+		FAngelscriptEngineStartupRequest Request{ true, true };
 		Request.SourceRoots.Add(Root);
 		Request.ScriptPackageName = TEXT("/Script/AngelscriptFuncLibParity_") + Id;
 		Runtime.Start(Request);

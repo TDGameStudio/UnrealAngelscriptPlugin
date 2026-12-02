@@ -10,7 +10,6 @@
 #include "Misc/ScopeExit.h"
 #include "UObject/Package.h"
 #include "Blueprint/UserWidget.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Components/ActorComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/AudioComponent.h"
@@ -39,7 +38,7 @@ namespace AngelscriptSubsystemBindingTests
     {
         const FString Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AgentTemp/ue-integration/restored-subsystems")/Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         TStrongObjectPtr<UGameInstance> Instance;
         UWorld* World=nullptr;
         FString Error;
@@ -47,7 +46,7 @@ namespace AngelscriptSubsystemBindingTests
         {
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/Filename)))
             {Error=TEXT("Could not write old component source");return false;}
-            FAngelscriptRuntimeStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
+            FAngelscriptEngineStartupRequest Request{true,true};Request.SourceRoots.Add(Root);
             Request.ScriptPackageName=TEXT("/Script/ASSubsystem_")+Id;
             Runtime.Start(Request);Error=Runtime.GetDiagnostic();return Runtime.IsReady();
         }
@@ -80,7 +79,7 @@ namespace AngelscriptSubsystemBindingTests
 
     bool StartSource(FAutomationTestBase& Test,FSubsystemFixture& Fixture,const FString& Source,const TCHAR* Filename)
     {const bool Ready=Fixture.Load(Source,Filename);if(!Ready)Test.AddError(Fixture.Error);return Ready;}
-    bool ExecuteGlobalIntWithObjects(FAutomationTestBase& Test,FAngelscriptRuntime& Runtime,const TCHAR* Declaration,TArrayView<UObject* const> Args,UObject* WorldContext,int32& Out)
+    bool ExecuteGlobalIntWithObjects(FAutomationTestBase& Test,FAngelscriptEngine& Runtime,const TCHAR* Declaration,TArrayView<UObject* const> Args,UObject* WorldContext,int32& Out)
     {
         auto* Engine=Runtime.GetScriptEngine();if(!Test.TestNotNull(TEXT("Owned Runtime Engine"),Engine))return false;
         FString Requested(Declaration);int32 Open=INDEX_NONE,Close=INDEX_NONE;

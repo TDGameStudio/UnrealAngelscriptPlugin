@@ -1,7 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
 #include "Game/RuntimeReloadNativeInterfaceTestTypes.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -112,7 +111,7 @@ namespace Helpers
         FAutomationTestBase& Test;
         const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/native-interface-reload") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         asIScriptEngine* SDK = nullptr;
         FString Filename, SourceFile;
         TWeakObjectPtr<AActor> FirstActor;
@@ -164,7 +163,7 @@ namespace Helpers
     static bool CompileAnnotatedModuleFromMemory(FRuntimeNativeInterfaceFixture* Fixture, FName Module, const FString& Filename, const FString& Source)
     {
         if (!Fixture || !Fixture->Write(Module, Filename, Source)) return false;
-        FAngelscriptRuntimeStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
+        FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Fixture->Root);
         Request.ScriptPackageName = TEXT("/Script/ASNativeInterfaceReload_") + Fixture->Id;
         Fixture->Runtime.Start(Request); Fixture->SDK = Fixture->Runtime.GetScriptEngine();
         if (!Fixture->Runtime.IsReady()) { Fixture->Test.AddInfo(TEXT("NativeInterfaceStartupFailure: ") + Fixture->Runtime.GetDiagnostic()); return false; }

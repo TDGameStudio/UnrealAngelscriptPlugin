@@ -1,5 +1,4 @@
 #include "BindTestHarness.h"
-#include "Runtime/AngelscriptRuntime.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
@@ -108,12 +107,12 @@ namespace AngelscriptRuntimeLoggingTests
     {
         FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/runtime-logging") / Id);
-        FAngelscriptRuntime Runtime;
+        FAngelscriptEngine Runtime;
         bool Start(const FString& Name, const FString& Source)
         {
             if (!IFileManager::Get().MakeDirectory(*Root, true)
                 || !FFileHelper::SaveStringToFile(Source, *(Root / (Name + TEXT(".as"))))) return false;
-            FAngelscriptRuntimeStartupRequest Request{true, true};
+            FAngelscriptEngineStartupRequest Request{true, true};
             Request.SourceRoots.Add(Root);
             Request.ScriptPackageName = TEXT("/Script/ASRuntimeLogging_") + Id;
             Runtime.Start(Request);

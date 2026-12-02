@@ -1,12 +1,11 @@
 #include "SourceNavigation/AngelscriptSourceCodeNavigation.h"
 #include "SourceCodeNavigation.h"
 #include "AngelscriptEngine.h"
-#include "AngelscriptRuntimeModule.h"
+#include "AngelscriptSubsystem.h"
 #include "AngelscriptSettings.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
 #include "Misc/Paths.h"
-#include "Runtime/AngelscriptRuntime.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "angelscript.h"
@@ -188,11 +187,11 @@ private:
 		FString ScriptRootDirectory;
 		if (Settings != nullptr && Settings->bOpenFolderOnVSCodeSourceLinks)
 		{
-			if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+			if (const FAngelscriptEngine* RuntimeEngine = UAngelscriptSubsystem::GetPrimaryEngine())
 			{
-				if (!Runtime->GetSourceRoots().IsEmpty())
+				if (!RuntimeEngine->GetSourceRoots().IsEmpty())
 				{
-					ScriptRootDirectory = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), Runtime->GetSourceRoots()[0]);
+					ScriptRootDirectory = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), RuntimeEngine->GetSourceRoots()[0]);
 				}
 			}
 			if (ScriptRootDirectory.IsEmpty() && FAngelscriptEngine::TryGetCurrentEngine() != nullptr)
@@ -236,15 +235,9 @@ private:
 				}
 			}
 		}
-		if (const FAngelscriptRuntime* Runtime = FAngelscriptRuntimeModule::GetRuntime())
+		if (FAngelscriptEngine* RuntimeEngine = UAngelscriptSubsystem::GetPrimaryEngine())
 		{
-			if (asIScriptEngine* SE = Runtime->GetScriptEngine())
-			{
-				if (FAngelscriptEngine* Owner = FAngelscriptEngine::TryGetByScriptEngine(SE))
-				{
-					return Owner;
-				}
-			}
+			return RuntimeEngine;
 		}
 		return FAngelscriptEngine::TryGetCurrentEngine();
 	}
