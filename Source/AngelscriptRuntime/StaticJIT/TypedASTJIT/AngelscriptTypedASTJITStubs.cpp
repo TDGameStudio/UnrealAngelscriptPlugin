@@ -11,102 +11,10 @@
 
 #if AS_CAN_GENERATE_JIT
 
-bool RegisterAngelscriptTypedASTJITBackend(FString* OutError)
-{
-	if (OutError)
-	{
-		*OutError = TEXT("TypedASTJIT backend is isolated from the active compile graph.");
-	}
-	return false;
-}
-
 FString LexToString(EAngelscriptTypedASTJITDirectCapability Capabilities)
 {
 	return FString::Printf(TEXT("TypedASTJITCapabilities(%u)"),
 		static_cast<uint32>(Capabilities));
-}
-
-bool FAngelscriptTypedASTJITGenerationCapabilityProfile::IsValid() const
-{
-	return false;
-}
-
-FString FAngelscriptTypedASTJITGenerationCapabilityProfile::DumpNormalized() const
-{
-	return TEXT("isolated");
-}
-
-bool FAngelscriptTypedASTJITExecutionRequirementsSnapshot::IsValid() const
-{
-	return false;
-}
-
-FString FAngelscriptTypedASTJITExecutionRequirementsSnapshot::DumpNormalized() const
-{
-	return TEXT("isolated");
-}
-
-bool BuildAngelscriptTypedASTJITGenerationCapabilityProfile(
-	EAngelscriptTypedASTJITDirectCapability AvailableCapabilities,
-	FAngelscriptTypedASTJITGenerationCapabilityProfile& OutProfile,
-	FString* OutError)
-{
-	(void)AvailableCapabilities;
-	OutProfile = {};
-	if (OutError)
-	{
-		*OutError = TEXT("TypedASTJIT is isolated");
-	}
-	return false;
-}
-
-bool BuildAngelscriptTypedASTJITExecutionRequirementsSnapshot(
-	const FAngelscriptTypedASTJITExecutionRequirementsInput& Input,
-	FAngelscriptTypedASTJITExecutionRequirementsSnapshot& OutSnapshot,
-	FString* OutError)
-{
-	(void)Input;
-	OutSnapshot = {};
-	if (OutError)
-	{
-		*OutError = TEXT("TypedASTJIT is isolated");
-	}
-	return false;
-}
-
-bool BuildAngelscriptTypedASTJITExecutionRequirementsSnapshot(
-	EAngelscriptTypedASTJITDirectCapability RequiredCapabilities,
-	FAngelscriptTypedASTJITExecutionRequirementsSnapshot& OutSnapshot,
-	FString* OutError)
-{
-	(void)RequiredCapabilities;
-	OutSnapshot = {};
-	if (OutError)
-	{
-		*OutError = TEXT("TypedASTJIT is isolated");
-	}
-	return false;
-}
-
-FAngelscriptTypedASTJITExecutionRouteEligibility
-EvaluateAngelscriptTypedASTJITExecutionRoute(
-	const FAngelscriptTypedASTJITGenerationCapabilityProfile& Profile,
-	const FAngelscriptTypedASTJITExecutionRequirementsSnapshot& Requirements,
-	bool bDirectCalleeMismatch)
-{
-	(void)Profile;
-	(void)Requirements;
-	(void)bDirectCalleeMismatch;
-	return {};
-}
-
-FAngelscriptHash256 BuildAngelscriptTypedASTJITProfiledContentIdentity(
-	const FAngelscriptHash256& SourceExecutionHash,
-	const FAngelscriptTypedASTJITGenerationCapabilityProfile& Profile)
-{
-	(void)SourceExecutionHash;
-	(void)Profile;
-	return {};
 }
 
 bool FAngelscriptTypedASTJITVMBridgeABIIdentity::IsValid() const

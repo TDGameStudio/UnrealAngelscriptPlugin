@@ -198,18 +198,42 @@ struct FUnknownValueType
 struct FScopeInformSystemFunction
 {
 	asIScriptFunction* PrevActiveFunction;
+	void* PrevActiveNativeCallAuxiliary;
 	asCThreadLocalData* TLD;
 
 	FORCEINLINE FScopeInformSystemFunction(FScriptExecution& Execution, asIScriptFunction* ScriptFunc)
 	{
 		TLD = Execution.tld;
 		PrevActiveFunction = TLD->activeFunction;
+		PrevActiveNativeCallAuxiliary = TLD->activeNativeCallAuxiliary;
 		TLD->activeFunction = ScriptFunc;
+		void* Auxiliary = nullptr;
+		asCScriptFunction* ImplFunc = static_cast<asCScriptFunction*>(ScriptFunc);
+		if (ImplFunc != nullptr)
+		{
+			if (ImplFunc->sysFuncIntf != nullptr)
+			{
+				Auxiliary = ImplFunc->sysFuncIntf->auxiliary;
+			}
+			if (Auxiliary == nullptr && ImplFunc->funcType == asFUNC_SYSTEM)
+			{
+				asCScriptEngine* Engine = ImplFunc->engine != nullptr ? ImplFunc->engine : FAngelscriptEngine::Get().Engine;
+				if (Engine != nullptr)
+				{
+					if (auto Binding = Engine->AcquireSystemInterface(ImplFunc))
+					{
+						Auxiliary = Binding->auxiliary;
+					}
+				}
+			}
+		}
+		TLD->activeNativeCallAuxiliary = Auxiliary;
 	}
 
 	FORCEINLINE ~FScopeInformSystemFunction()
 	{
 		TLD->activeFunction = PrevActiveFunction;
+		TLD->activeNativeCallAuxiliary = PrevActiveNativeCallAuxiliary;
 	}
 };
 

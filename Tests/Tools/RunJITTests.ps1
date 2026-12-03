@@ -29,6 +29,7 @@ $Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configura
 $GenExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITGenTests\AngelscriptJITGenTests$Suffix.exe"
 $RunExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITRunTests\AngelscriptJITRunTests$Suffix.exe"
 $ManifestPath = Join-Path $PluginRoot "Tests\AngelscriptJITRunTests\Generated\JITGenManifest.json"
+$GeneratedDir = Split-Path -Parent $ManifestPath
 
 function Invoke-UbtBuild([string]$TargetName)
 {
@@ -130,6 +131,22 @@ if ($Stage -eq "All" -or $Stage -eq "Run")
 	$Summary.runElapsedMs = [int]$SwRun.ElapsedMilliseconds
 	$Summary.runPassed = ($RunExit -eq 0)
 
+	$CoveragePath = Join-Path $GeneratedDir "JITCoverageReport.json"
+	if (Test-Path $CoveragePath)
+	{
+		$Cov = Get-Content $CoveragePath -Raw | ConvertFrom-Json
+		$Summary["coverage"] = [ordered]@{
+			moduleCount               = $Cov.moduleCount
+			totalFunctions            = $Cov.totalFunctions
+			typedASTHitFunctions      = $Cov.typedASTHitFunctions
+			typedASTHitPercent        = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
+			coveredOpcodeCount        = $Cov.coveredOpcodeCount
+			totalOpcodeCount          = $Cov.totalOpcodeCount
+			opcodeCoveragePercent     = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
+			totalBytecodeInstructions = $Cov.totalBytecodeInstructions
+		}
+	}
+
 	$SummaryPath = Join-Path $SummaryDir "summary.json"
 	$Summary | ConvertTo-Json -Depth 6 | Set-Content -Path $SummaryPath -Encoding UTF8
 	Write-Host "[RunJITTests] Summary written to: $SummaryPath"
@@ -141,6 +158,22 @@ if ($Stage -eq "All" -or $Stage -eq "Run")
 }
 else
 {
+	$CoveragePath = Join-Path $GeneratedDir "JITCoverageReport.json"
+	if (Test-Path $CoveragePath)
+	{
+		$Cov = Get-Content $CoveragePath -Raw | ConvertFrom-Json
+		$Summary["coverage"] = [ordered]@{
+			moduleCount               = $Cov.moduleCount
+			totalFunctions            = $Cov.totalFunctions
+			typedASTHitFunctions      = $Cov.typedASTHitFunctions
+			typedASTHitPercent        = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
+			coveredOpcodeCount        = $Cov.coveredOpcodeCount
+			totalOpcodeCount          = $Cov.totalOpcodeCount
+			opcodeCoveragePercent     = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
+			totalBytecodeInstructions = $Cov.totalBytecodeInstructions
+		}
+	}
+
 	$SummaryPath = Join-Path $SummaryDir "summary.json"
 	$Summary | ConvertTo-Json -Depth 6 | Set-Content -Path $SummaryPath -Encoding UTF8
 	Write-Host "[RunJITTests] Summary written to: $SummaryPath"

@@ -15,6 +15,7 @@
 #include "StaticJIT/AngelscriptStaticJITGenerationProfile.h"
 #include "StaticJIT/AngelscriptStaticJITGenerationSnapshot.h"
 #include "StaticJIT/AngelscriptStaticJITGenerator.h"
+#include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITExecutionProfile.h"
 
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
@@ -46,7 +47,10 @@ namespace StaticJITGenTestsPrivate
 			}
 		}
 
-		bool CompileCuratedSuite(const TCHAR* PackageName, FString& OutError)
+		bool CompileCuratedSuite(
+			const TCHAR* PackageName,
+			FString& OutError,
+			FAngelscriptStaticJITBackendId BackendId = FAngelscriptStaticJITBackendId::Bytecode())
 		{
 			if (!AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, OutError))
 			{
@@ -54,7 +58,7 @@ namespace StaticJITGenTestsPrivate
 			}
 			FAngelscriptStaticJITGenerationProfile GenProfile;
 			if (!FAngelscriptStaticJITGenerationProfile::TryCreate(
-				FAngelscriptStaticJITBackendId::Bytecode(),
+				BackendId,
 				EAngelscriptJITTargetProfile::GameDevelopment,
 				GenProfile,
 				&OutError))
@@ -149,9 +153,26 @@ namespace StaticJITGenTestsPrivate
 		{
 			Req.Settings.ArtifactProfile = Req.GenerationSnapshot->ArtifactProfile;
 		}
-		Req.CaptureProfile = (BackendId == FAngelscriptStaticJITBackendId::TypedAST())
-			? EAngelscriptStaticJITCaptureProfile::VerifiedCanonicalAST
-			: EAngelscriptStaticJITCaptureProfile::Bytecode;
+		if (BackendId == FAngelscriptStaticJITBackendId::TypedAST())
+		{
+			BuildAngelscriptTypedASTJITGenerationCapabilityProfile(
+				EAngelscriptTypedASTJITDirectCapability::None,
+				Req.TypedASTJITCapabilityProfile,
+				&OutError);
+			BuildAngelscriptTypedASTJITExecutionRequirementsSnapshot(
+				EAngelscriptTypedASTJITDirectCapability::None,
+				Req.TypedASTJITExecutionRequirements,
+				&OutError);
+			Req.CaptureProfile = Req.GenerationSnapshot.IsValid()
+				? Req.GenerationSnapshot->CaptureProfile
+				: EAngelscriptStaticJITCaptureProfile::VerifiedCanonicalAST;
+		}
+		else
+		{
+			Req.CaptureProfile = Req.GenerationSnapshot.IsValid()
+				? Req.GenerationSnapshot->CaptureProfile
+				: EAngelscriptStaticJITCaptureProfile::Bytecode;
+		}
 		Req.CompiledSourceGraph = MakeArrayView(Suite.Modules);
 		Req.EmitModuleSet = MakeArrayView(Suite.Modules);
 		return GenerateStaticJITProviderArtifacts(Req, OutOutput, &OutError);
@@ -162,7 +183,8 @@ namespace StaticJITGenTestsPrivate
 		int32 Hits = 0;
 		for (const FAngelscriptStaticJITFunctionResult& Fn : Output.Functions)
 		{
-			if (Fn.ActualBackendId == FAngelscriptStaticJITBackendId::TypedAST())
+			if (Fn.Disposition == EAngelscriptStaticJITFunctionDisposition::Emitted
+				&& Fn.ActualBackendId == FAngelscriptStaticJITBackendId::TypedAST())
 			{
 				++Hits;
 			}
@@ -200,7 +222,22 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	INFO(TCHAR_TO_UTF8(*BcError));
 	REQUIRE(bBcOk);
 	REQUIRE(BcOutput.bHasProviderOutput);
-	CHECK(BcOutput.ProviderOutput.Functions.Num() == TotalScriptFunctions);
+	int32 BcFallbackToVMCount = 0;
+	int32 BcFallbackWithDetailCount = 0;
+	for (const FAngelscriptStaticJITFunctionResult& Rec : BcOutput.Functions)
+	{
+		if (Rec.Disposition == EAngelscriptStaticJITFunctionDisposition::Unsupported)
+		{
+			++BcFallbackToVMCount;
+			if (!Rec.Detail.IsEmpty())
+			{
+				++BcFallbackWithDetailCount;
+			}
+		}
+	}
+	CHECK(BcFallbackToVMCount >= 1); // D6_DelegateAndEventDispatch exercises explicit FallbackToVM diagnostics
+	CHECK(BcFallbackWithDetailCount >= 1);
+	CHECK(BcOutput.ProviderOutput.Functions.Num() + BcFallbackToVMCount >= TotalScriptFunctions);
 
 	// 2. Probe TypedASTJIT backend; generate & publish when active in the compile graph
 	FString TypedASTProbeError;
@@ -208,6 +245,15 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	FAngelscriptStaticJITGeneratorOutput AstOutput;
 	if (bTypedASTAvailable)
 	{
+		StaticJITGenTestsPrivate::FCompiledSuiteOwner AstSuite;
+		FString AstCompileError;
+		const bool bAstCompiled = AstSuite.CompileCuratedSuite(
+			TEXT("/Script/AngelscriptJITGenTypedASTSuite"),
+			AstCompileError,
+			FAngelscriptStaticJITBackendId::TypedAST());
+		INFO(TCHAR_TO_UTF8(*AstCompileError));
+		REQUIRE(bAstCompiled);
+
 		const FAngelscriptJITProviderGenerationSettings AstSettings =
 			StaticJITGenTestsPrivate::MakeProviderSettings(
 				AngelscriptJITTestCatalog::GetTypedASTProviderName(),
@@ -215,11 +261,11 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 				TEXT("TypedAST"));
 		FString AstError;
 		const bool bAstOk = StaticJITGenTestsPrivate::GenerateForBackend(
-			Suite, FAngelscriptStaticJITBackendId::TypedAST(), AstSettings, AstOutput, AstError);
+			AstSuite, FAngelscriptStaticJITBackendId::TypedAST(), AstSettings, AstOutput, AstError);
 		INFO(TCHAR_TO_UTF8(*AstError));
 		REQUIRE(bAstOk);
 		REQUIRE(AstOutput.bHasProviderOutput);
-		CHECK(AstOutput.ProviderOutput.Functions.Num() == TotalScriptFunctions);
+		CHECK(AstOutput.ProviderOutput.Functions.Num() == BcOutput.ProviderOutput.Functions.Num());
 	}
 
 	// 3. Verify namespace isolation & macro cleanup in generated C++ files
@@ -348,6 +394,96 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 
 	const FString ManifestPath = AngelscriptJITTestCatalog::ResolveManifestPath();
 	REQUIRE(FFileHelper::SaveStringToFile(ManifestJson, *ManifestPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM));
+
+	// 7. Write machine-readable bytecode opcode & backend coverage report JITCoverageReport.json
+	{
+		TMap<int32, int32> OpcodeHistogram;
+		int32 TotalBytecodeInstructions = 0;
+		for (asIScriptModule* Mod : Suite.Modules)
+		{
+			if (Mod == nullptr) continue;
+			auto ScanFunc = [&](asIScriptFunction* Fn)
+			{
+				asUINT BcLen = 0;
+				const asDWORD* Bc = Fn != nullptr ? Fn->GetByteCode(&BcLen) : nullptr;
+				for (asUINT Off = 0; Bc != nullptr && Off < BcLen;)
+				{
+					const asEBCInstr Op = static_cast<asEBCInstr>(*reinterpret_cast<const asBYTE*>(&Bc[Off]));
+					if (static_cast<int32>(Op) >= static_cast<int32>(asBC_MAXBYTECODE)) break;
+					const int32 Size = asBCTypeSize[asBCInfo[Op].type];
+					if (Size <= 0) break;
+					OpcodeHistogram.FindOrAdd(static_cast<int32>(Op))++;
+					++TotalBytecodeInstructions;
+					Off += static_cast<asUINT>(Size);
+				}
+			};
+			for (asUINT i = 0; i < Mod->GetFunctionCount(); ++i)
+			{
+				ScanFunc(Mod->GetFunctionByIndex(i));
+			}
+			for (asUINT t = 0; t < Mod->GetObjectTypeCount(); ++t)
+			{
+				if (asITypeInfo* TypeInfo = Mod->GetObjectTypeByIndex(t))
+				{
+					for (asUINT m = 0; m < TypeInfo->GetMethodCount(); ++m)
+					{
+						ScanFunc(TypeInfo->GetMethodByIndex(m));
+					}
+					for (asUINT f = 0; f < TypeInfo->GetFactoryCount(); ++f)
+					{
+						ScanFunc(TypeInfo->GetFactoryByIndex(f));
+					}
+				}
+			}
+		}
+
+		TArray<TSharedPtr<FJsonValue>> CoveredOpcodes;
+		TArray<TSharedPtr<FJsonValue>> UncoveredOpcodes;
+		int32 ValidOpcodeCount = 0;
+		for (int32 OpIdx = 0; OpIdx < static_cast<int32>(asBC_MAXBYTECODE); ++OpIdx)
+		{
+			const char* OpName = asBCInfo[OpIdx].name;
+			if (OpName == nullptr || OpName[0] == '\0') continue;
+			++ValidOpcodeCount;
+			if (OpcodeHistogram.Contains(OpIdx))
+			{
+				CoveredOpcodes.Add(MakeShared<FJsonValueString>(UTF8_TO_TCHAR(OpName)));
+			}
+			else
+			{
+				UncoveredOpcodes.Add(MakeShared<FJsonValueString>(UTF8_TO_TCHAR(OpName)));
+			}
+		}
+
+		const int32 EmittedFnCount = BcOutput.ProviderOutput.Functions.Num();
+		const double OpcodeCoveragePct = ValidOpcodeCount > 0
+			? (100.0 * static_cast<double>(CoveredOpcodes.Num()) / static_cast<double>(ValidOpcodeCount))
+			: 0.0;
+		const double TypedASTHitPct = EmittedFnCount > 0
+			? (100.0 * static_cast<double>(TypedASTHits) / static_cast<double>(EmittedFnCount))
+			: 0.0;
+
+		TSharedRef<FJsonObject> CovReport = MakeShared<FJsonObject>();
+		CovReport->SetNumberField(TEXT("moduleCount"), Suite.Modules.Num());
+		CovReport->SetNumberField(TEXT("caseCount"), Suite.CaseIds.Num());
+		CovReport->SetNumberField(TEXT("totalFunctions"), EmittedFnCount);
+		CovReport->SetNumberField(TEXT("bytecodeEmittedFunctions"), EmittedFnCount);
+		CovReport->SetNumberField(TEXT("typedASTHitFunctions"), TypedASTHits);
+		CovReport->SetNumberField(TEXT("typedASTHitPercent"), TypedASTHitPct);
+		CovReport->SetNumberField(TEXT("totalBytecodeInstructions"), TotalBytecodeInstructions);
+		CovReport->SetNumberField(TEXT("coveredOpcodeCount"), CoveredOpcodes.Num());
+		CovReport->SetNumberField(TEXT("totalOpcodeCount"), ValidOpcodeCount);
+		CovReport->SetNumberField(TEXT("opcodeCoveragePercent"), OpcodeCoveragePct);
+		CovReport->SetArrayField(TEXT("coveredOpcodes"), CoveredOpcodes);
+		CovReport->SetArrayField(TEXT("uncoveredOpcodes"), UncoveredOpcodes);
+
+		FString CovJson;
+		const TSharedRef<TJsonWriter<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>> CovWriter =
+			TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&CovJson);
+		REQUIRE(FJsonSerializer::Serialize(CovReport, CovWriter));
+		const FString CovPath = AngelscriptJITTestCatalog::ResolveCoverageReportPath();
+		REQUIRE(FFileHelper::SaveStringToFile(CovJson, *CovPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM));
+	}
 }
 
 TEST_CASE("AngelscriptJITGen.StaticJIT.CompatibleWithOptimizedByteCodeImage", "[JITGen][StaticJIT]")
@@ -376,4 +512,61 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.CompatibleWithOptimizedByteCodeImage", "[
 	REQUIRE(bOk);
 	CHECK(OptOutput.bHasProviderOutput);
 	CHECK(OptOutput.ProviderOutput.Functions.Num() > 0);
+}
+
+TEST_CASE("AngelscriptJITGen.StaticJIT.IncrementalSingleFileDirtyPublish", "[JITGen][StaticJIT]")
+{
+	StaticJITGenTestsPrivate::FCompiledSuiteOwner Suite;
+	FString CompileError;
+	REQUIRE(Suite.CompileCuratedSuite(TEXT("/Script/AngelscriptJITIncSuite"), CompileError));
+
+	const FAngelscriptJITProviderGenerationSettings BcSettings =
+		StaticJITGenTestsPrivate::MakeProviderSettings(
+			TEXT("AngelscriptJITTests.Incremental"),
+			TEXT("ASJIT_Incremental"),
+			TEXT("Incremental"));
+	FAngelscriptStaticJITGeneratorOutput Out;
+	FString GenError;
+	REQUIRE(StaticJITGenTestsPrivate::GenerateForBackend(
+		Suite, FAngelscriptStaticJITBackendId::Bytecode(), BcSettings, Out, GenError));
+	REQUIRE(Out.bHasProviderOutput);
+
+	const FString TempDir = FPaths::ConvertRelativePathToFull(
+		AngelscriptJITTestCatalog::ResolveSharedScriptStageDir() / TEXT("incremental-publish-proof"));
+	IFileManager::Get().DeleteDirectory(*TempDir, false, true);
+	IFileManager::Get().MakeDirectory(*TempDir, true);
+	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*TempDir, false, true); };
+
+	// Pass 1: clean publish writes all files
+	const FAngelscriptJITGeneratedFilePublication Pass1 =
+		FAngelscriptJITGeneratedFileStore::Publish(TempDir, Out.ProviderOutput);
+	INFO(TCHAR_TO_UTF8(*Pass1.Error));
+	REQUIRE(Pass1.bSuccess);
+	REQUIRE(Pass1.WrittenFiles.Num() >= 5);
+	REQUIRE(Pass1.UnchangedFiles.Num() == 0);
+
+	// Pass 2: unchanged publish writes 0 files
+	const FAngelscriptJITGeneratedFilePublication Pass2 =
+		FAngelscriptJITGeneratedFileStore::Publish(TempDir, Out.ProviderOutput);
+	INFO(TCHAR_TO_UTF8(*Pass2.Error));
+	REQUIRE(Pass2.bSuccess);
+	CHECK(Pass2.WrittenFiles.Num() == 0);
+	CHECK(Pass2.UnchangedFiles.Num() == Pass1.WrittenFiles.Num());
+
+	// Pass 3: dirty exactly 1 generated .jit.cpp file (keeping its generated header) -> republish rewrites ONLY that 1 file
+	TArray<FString> JitFiles;
+	IFileManager::Get().FindFiles(JitFiles, *(TempDir / TEXT("*.jit.cpp")), true, false);
+	REQUIRE(JitFiles.Num() >= 5);
+	const FString DirtyFile = TempDir / JitFiles[0];
+	FString ExistingContent;
+	REQUIRE(FFileHelper::LoadFileToString(ExistingContent, *DirtyFile));
+	ExistingContent += TEXT("\n// incremental-dirty-marker\n");
+	REQUIRE(FFileHelper::SaveStringToFile(ExistingContent, *DirtyFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM));
+
+	const FAngelscriptJITGeneratedFilePublication Pass3 =
+		FAngelscriptJITGeneratedFileStore::Publish(TempDir, Out.ProviderOutput);
+	INFO(TCHAR_TO_UTF8(*Pass3.Error));
+	REQUIRE(Pass3.bSuccess);
+	CHECK(Pass3.WrittenFiles.Num() == 1);
+	CHECK(Pass3.UnchangedFiles.Num() == Pass1.WrittenFiles.Num() - 1);
 }

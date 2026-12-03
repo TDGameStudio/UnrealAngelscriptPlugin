@@ -275,8 +275,13 @@ bool FEnumType::GetCppForm(const FAngelscriptTypeUsage& Usage, FCppForm& OutCppF
 {
 	if (Enum == nullptr)
 	{
-		// Script enums are _always_ 1 byte
-		check(GetValueSize(Usage) == 1);
+		const int32 ValueSize = GetValueSize(Usage);
+		if (ValueSize == 4)
+		{
+			OutCppForm.CppType = TEXT("int32");
+			return true;
+		}
+		check(ValueSize == 1);
 		OutCppForm.CppType = TEXT("uint8");
 		return true;
 	}

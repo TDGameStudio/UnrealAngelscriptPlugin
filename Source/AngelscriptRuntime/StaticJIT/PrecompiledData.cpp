@@ -12,6 +12,7 @@
 #include "as_objecttype.h"
 #include "as_module.h"
 #include "as_scriptengine.h"
+#include "as_definitions.h"
 #include "as_callfunc.h"
 #include "EndAngelscriptHeaders.h"
 
@@ -231,25 +232,43 @@ struct FAngelscriptBytecodeReferencer
 			case asBC_Cast:
 				StoreTypeId(asBC_INTARG(bc));
 			break;
+			case asBC_RefCast:
+				StoreTypeId(*(int*)(bc + 1));
+				StoreTypeId(*(int*)(bc + 2));
+			break;
 			case asBC_ADDSi:
 			case asBC_LoadThisR:
 			{
-				asCObjectProperty* Property = nullptr;
-				asCObjectType* InType = nullptr;
-				Context.ReferenceProperty(asBC_SWORDARG0(bc), asBC_INTARG(bc), &Property, &InType);
-				asBC_INTARG(bc) = InType->GetTypeId();
+				const int32 TypeId = asBC_INTARG(bc);
+				if (TypeId != 0 && Context.Engine != nullptr && Context.Engine->GetTypeInfoById(TypeId) != nullptr)
+				{
+					asCObjectProperty* Property = nullptr;
+					asCObjectType* InType = nullptr;
+					Context.ReferenceProperty(asBC_SWORDARG0(bc), TypeId, &Property, &InType);
+					if (InType != nullptr)
+					{
+						asBC_INTARG(bc) = InType->GetTypeId();
+					}
+				}
 			}
 			break;
 			case asBC_LoadRObjR:
 			case asBC_LoadVObjR:
 			{
-				asCObjectProperty* Property = nullptr;
-				asCObjectType* InType = nullptr;
-				Context.ReferenceProperty(
-					asBC_SWORDARG1(bc),
-					*(int*)(bc+2),
-					&Property, &InType);
-				*(int*)(bc+2) = InType->GetTypeId();
+				const int32 TypeId = *(int*)(bc+2);
+				if (TypeId != 0 && Context.Engine != nullptr && Context.Engine->GetTypeInfoById(TypeId) != nullptr)
+				{
+					asCObjectProperty* Property = nullptr;
+					asCObjectType* InType = nullptr;
+					Context.ReferenceProperty(
+						asBC_SWORDARG1(bc),
+						TypeId,
+						&Property, &InType);
+					if (InType != nullptr)
+					{
+						*(int*)(bc+2) = InType->GetTypeId();
+					}
+				}
 			}
 			break;
 			case asBC_SetListType:
@@ -382,10 +401,14 @@ void FAngelscriptPrecompiledFunction::InitFrom(FAngelscriptPrecompiledData& Cont
 	for (int32 i = 0; i < ParamCount; ++i)
 	{
 		ParameterTypes[i].InitFrom(Context, Function->parameterTypes[i]);
-		ParameterNames[i] = Function->parameterNames[i].AddressOf();
-		ParameterFlags[i] = (int32)Function->inOutFlags[i];
+		if (i < static_cast<int32>(Function->parameterNames.GetLength()))
+			ParameterNames[i] = Function->parameterNames[i].AddressOf();
+		else
+			ParameterNames[i].Empty();
+		ParameterFlags[i] = (i < static_cast<int32>(Function->inOutFlags.GetLength()))
+			? (int32)Function->inOutFlags[i] : 0;
 
-		if (Function->defaultArgs[i] != nullptr)
+		if (i < static_cast<int32>(Function->defaultArgs.GetLength()) && Function->defaultArgs[i] != nullptr)
 			ParameterDefaultArgs[i] = Function->defaultArgs[i]->AddressOf();
 		else
 			ParameterDefaultArgs[i].Empty();
@@ -394,6 +417,11 @@ void FAngelscriptPrecompiledFunction::InitFrom(FAngelscriptPrecompiledData& Cont
 	FunctionTraits = (int32)Function->traits.traits;
 
 	auto* scriptData = Function->scriptData;
+	if (scriptData == nullptr)
+	{
+		VariableSpace = 0;
+		return;
+	}
 	VariableSpace = (int32)scriptData->variableSpace;
 
 	int32 BytecodeCount = scriptData->byteCode.GetLength();
@@ -742,18 +770,22 @@ void FAngelscriptPrecompiledClass::InitFrom(FAngelscriptPrecompiledData& Context
 	{
 		// Structs don't have virtual methods, so read methods from the normal methods list
 		int32 MethodCount = Type->methods.GetLength();
-		Methods.SetNum(MethodCount);
+		Methods.Reserve(MethodCount);
 
 		for (int32 i = 0; i < MethodCount; ++i)
 		{
 			auto* Function = Context.Engine->GetScriptFunction(Type->methods[i]);
+			if (Function == nullptr)
+			{
+				continue;
+			}
 
 			if (Context.ClassDesc.IsValid())
 				Context.FunctionDesc = Context.ClassDesc->GetMethodByScriptName(ANSI_TO_TCHAR(Function->GetName()));
 			else
 				Context.FunctionDesc = nullptr;
 
-			Methods[i].InitFrom(Context, Module, Function);
+			Methods.Emplace_GetRef().InitFrom(Context, Module, Function);
 		}
 	}
 
@@ -774,11 +806,14 @@ void FAngelscriptPrecompiledClass::InitFrom(FAngelscriptPrecompiledData& Context
 	BehaviorRefs.Add(Context.ReferenceFunctionId(beh.copy));
 
 	int32 ConstructorCount = beh.constructors.GetLength();
-	Constructors.SetNum(ConstructorCount);
+	Constructors.Reserve(ConstructorCount);
 	for (int32 i = 0; i < ConstructorCount; ++i)
 	{
 		auto* Function = Context.Engine->GetScriptFunction(beh.constructors[i]);
-		Constructors[i].InitFrom(Context, Module, Function);
+		if (Function != nullptr)
+		{
+			Constructors.Emplace_GetRef().InitFrom(Context, Module, Function);
+		}
 	}
 
 	int32 FactoryCount = beh.factories.GetLength();
@@ -789,8 +824,11 @@ void FAngelscriptPrecompiledClass::InitFrom(FAngelscriptPrecompiledData& Context
 	if (beh.destruct != 0)
 	{
 		auto* Function = Context.Engine->GetScriptFunction(beh.destruct);
-		BehaviorFunctions.Emplace_GetRef().InitFrom(Context, Module, Function);
-		BehaviorFunctionTypes.Add(asBEHAVE_DESTRUCT);
+		if (Function != nullptr)
+		{
+			BehaviorFunctions.Emplace_GetRef().InitFrom(Context, Module, Function);
+			BehaviorFunctionTypes.Add(asBEHAVE_DESTRUCT);
+		}
 	}
 
 	// Fill preprocessor data
@@ -1859,6 +1897,10 @@ FAngelscriptPrecompiledReference FAngelscriptPrecompiledData::ReferenceTypeId(in
 		return FAngelscriptPrecompiledReference{ TypeId };
 
 	asITypeInfo* TypeInfo = Engine->GetTypeInfoById(TypeId);
+	if (TypeInfo == nullptr)
+	{
+		return FAngelscriptPrecompiledReference{ (int64)TypeId };
+	}
 	ReferenceTypeInfo(TypeInfo);
 
 	check((TypeId & (asTYPEID_MASK_SEQNBR | asTYPEID_MASK_OBJECT)) == TypeInfo->GetTypeId());
@@ -2172,9 +2214,22 @@ FAngelscriptPrecompiledReference FAngelscriptPrecompiledData::ReferenceFunctionI
 
 	asCScriptFunction* Function;
 	if ((FunctionId & AS_FUNC_IMPORTED) != 0)
-		Function = Engine->importedFunctions[FunctionId & ~AS_FUNC_IMPORTED]->importedFunctionSignature;
+	{
+		const int32 ImportIdx = FunctionId & ~AS_FUNC_IMPORTED;
+		Function = (ImportIdx >= 0 && ImportIdx < static_cast<int32>(Engine->importedFunctions.GetLength())
+			&& Engine->importedFunctions[ImportIdx] != nullptr)
+			? Engine->importedFunctions[ImportIdx]->importedFunctionSignature
+			: nullptr;
+	}
 	else
+	{
 		Function = Engine->GetScriptFunction(FunctionId);
+	}
+
+	if (Function == nullptr)
+	{
+		return FAngelscriptPrecompiledReference{ (int64)FunctionId };
+	}
 
 	check(Function->GetId() == FunctionId);
 
@@ -2224,15 +2279,72 @@ FAngelscriptPrecompiledReference FAngelscriptPrecompiledData::ReferenceGlobalVar
 		}
 		else
 		{
-			const asUINT PropCount = Engine->GetGlobalPropertyCount();
-			for (asUINT PropIdx = 0; PropIdx < PropCount; ++PropIdx)
+			for (asUINT Idx = 0; Idx < Engine->globalProperties.GetLength(); ++Idx)
 			{
-				void* PropPtr = nullptr;
-				if (Engine->GetGlobalPropertyByIndex(PropIdx, nullptr, nullptr, nullptr, nullptr, nullptr, &PropPtr) >= 0
-					&& PropPtr == GlobalPtr)
+				asCGlobalProperty* Candidate = Engine->globalProperties[Idx];
+				if (Candidate != nullptr && (Candidate->GetAddressOfValue() == GlobalPtr || &Candidate->storage == GlobalPtr))
 				{
-					Property = Engine->registeredGlobalProps[PropIdx];
+					Property = Candidate;
 					break;
+				}
+			}
+			if (Property == nullptr)
+			{
+				for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+				{
+					if (Set == nullptr)
+					{
+						continue;
+					}
+					for (asCGlobalProperty* Candidate : Set->GetGlobals())
+					{
+						if (Candidate != nullptr
+							&& (Candidate->GetAddressOfValue() == GlobalPtr
+								|| &Candidate->storage == GlobalPtr
+								|| Engine->FindBoundGlobalStorage(Candidate->GetStableKey()) == GlobalPtr))
+						{
+							Property = Candidate;
+							break;
+						}
+					}
+					if (Property != nullptr)
+					{
+						break;
+					}
+				}
+			}
+			if (Property == nullptr)
+			{
+				for (asUINT ModIdx = 0; ModIdx < Engine->scriptModules.GetLength() && Property == nullptr; ++ModIdx)
+				{
+					asCModule* Mod = Engine->scriptModules[ModIdx];
+					if (Mod == nullptr)
+					{
+						continue;
+					}
+					for (asUINT GIdx = 0; GIdx < Mod->scriptGlobalsList.GetLength(); ++GIdx)
+					{
+						asCGlobalProperty* Candidate = Mod->scriptGlobalsList[GIdx];
+						if (Candidate != nullptr && (Candidate->GetAddressOfValue() == GlobalPtr || &Candidate->storage == GlobalPtr))
+						{
+							Property = Candidate;
+							break;
+						}
+					}
+				}
+			}
+			if (Property == nullptr)
+			{
+				const asUINT PropCount = Engine->GetGlobalPropertyCount();
+				for (asUINT PropIdx = 0; PropIdx < PropCount; ++PropIdx)
+				{
+					void* PropPtr = nullptr;
+					if (Engine->GetGlobalPropertyByIndex(PropIdx, nullptr, nullptr, nullptr, nullptr, nullptr, &PropPtr) >= 0
+						&& PropPtr == GlobalPtr)
+					{
+						Property = Engine->registeredGlobalProps[PropIdx];
+						break;
+					}
 				}
 			}
 		}
@@ -2333,7 +2445,10 @@ FAngelscriptPrecompiledReference FAngelscriptPrecompiledData::ReferenceProperty(
 	check(TypeInfo != nullptr);
 	asCObjectType* FromType = nullptr;
 	asCObjectProperty* Property = TypeInfo->GetPropertyByOffset(Offset, &FromType);
-	check(Property != nullptr);
+	if (Property == nullptr || FromType == nullptr)
+	{
+		return FAngelscriptPrecompiledReference{ 0 };
+	}
 
 	if (OutProperty != nullptr)
 		*OutProperty = Property;

@@ -1,14 +1,17 @@
 #include "Binds/Bind_TArray_Native.h"
 #include "Binds/Bind_TArray_Structs.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
+#include "AngelscriptEngine.h"
 #include "Containers/ScriptArray.h"
 #include "Containers/Set.h"
 #include "Misc/ScopeExit.h"
+#include "as_context.h"
 #include "as_definitions.h"
 #include "as_objecttype.h"
 #include "as_namespace.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
+#include "as_thread.h"
 #include "as_vm_object.h"
 #include "frontend/Sema/as_call_assessment.h"
 #include "frontend/AST/as_type_context.h"
@@ -53,11 +56,20 @@ namespace NativeArrayBinding
 		void* At(FScriptArray& Array, int32 Index) const { return static_cast<uint8*>(Array.GetData()) + SIZE_T(Index) * Size; }
 		bool Failed(asCScriptEngine& Engine) const
 		{
+			if (auto* Tld = asCThreadManager::GetLocalData(); Tld && Tld->activeExecution && Tld->activeExecution->jitEngine == &Engine)
+			{
+				return Tld->activeExecution->bExceptionThrown;
+			}
 			asIScriptContext* Context = asGetActiveContext();
 			return Context && Context->GetEngine() == &Engine && Context->GetState() == asEXECUTION_EXCEPTION;
 		}
 		bool Fail(asCScriptEngine& Engine, const char* Message) const
 		{
+			if (auto* Tld = asCThreadManager::GetLocalData(); Tld && Tld->activeExecution && Tld->activeExecution->jitEngine == &Engine)
+			{
+				FAngelscriptEngine::Throw(Message);
+				return false;
+			}
 			if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == &Engine) Context->SetException(Message);
 			return false;
 		}
@@ -605,7 +617,14 @@ namespace NativeArrayBinding
 		auto& Iterator = IteratorSelf(Call);
 		if (!Iterator.Array || Iterator.Index >= uint32(Iterator.Array->Num()))
 		{
-			if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == Call->GetEngine()) Context->SetException("Iterator out of bounds.");
+			if (auto* Tld = asCThreadManager::GetLocalData(); Tld && Tld->activeExecution && Tld->activeExecution->jitEngine == Call->GetEngine())
+			{
+				FAngelscriptEngine::Throw("Iterator out of bounds.");
+			}
+			else if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == Call->GetEngine())
+			{
+				Context->SetException("Iterator out of bounds.");
+			}
 			return;
 		}
 		void* Address = static_cast<uint8*>(Iterator.Array->GetData()) + SIZE_T(Iterator.Stride) * Iterator.Index++;

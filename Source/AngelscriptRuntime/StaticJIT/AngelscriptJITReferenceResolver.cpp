@@ -1,6 +1,7 @@
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 
 #include "AngelscriptEngine.h"
+#include "Hash/Blake3.h"
 #include "Cache/AngelscriptCacheEnvironment.h"
 #include "Cache/AngelscriptCacheService.h"
 #include "Cache/AngelscriptCacheStableSymbolIdentity.h"
@@ -11,6 +12,7 @@
 #include "as_objecttype.h"
 #include "as_property.h"
 #include "as_scriptengine.h"
+#include "as_definitions.h"
 #include "as_scriptfunction.h"
 #include "as_typeinfo.h"
 #include "EndAngelscriptHeaders.h"
@@ -438,14 +440,18 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			{
 				return Function.bHasVerifiedArtifactReferences;
 			});
+	const bool bHasActiveModules = !Engine.GetActiveModules().IsEmpty();
 	const bool bOnlyEnvironmentOrGlobalOrString =
 		!RequiredReferences.IsEmpty()
 		&& !RequiredReferences.ContainsByPredicate(
-			[](const FAngelscriptArtifactReference& Ref)
+			[bHasActiveModules](const FAngelscriptArtifactReference& Ref)
 			{
 				return Ref.Kind != EAngelscriptArtifactReferenceKind::EnvironmentSymbol
 					&& Ref.Kind != EAngelscriptArtifactReferenceKind::StringLiteral
-					&& Ref.Kind != EAngelscriptArtifactReferenceKind::ScriptGlobal;
+					&& Ref.Kind != EAngelscriptArtifactReferenceKind::ScriptGlobal
+					&& !(bHasActiveModules
+						&& (Ref.Kind == EAngelscriptArtifactReferenceKind::ScriptType
+							|| Ref.Kind == EAngelscriptArtifactReferenceKind::ScriptFunction));
 			});
 	if (!Publications.Current.IsValid() && !bHasTransientReferenceAuthority
 		&& !bHasGenerationReferenceAuthority && !bOnlyEnvironmentOrGlobalOrString)
@@ -664,6 +670,30 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 		if (VarPair.Value != nullptr && VarPair.Value->module == nullptr)
 		{
 			AddLiveGlobal(VarPair.Value, VarPair.Key);
+		}
+	}
+	for (const asCDefinitions* Set : ScriptEngine->GetRegisteredDefinitions())
+	{
+		if (Set == nullptr)
+		{
+			continue;
+		}
+		for (asCGlobalProperty* Global : Set->GetGlobals())
+		{
+			if (Global == nullptr)
+			{
+				continue;
+			}
+			void* Storage = ScriptEngine->FindBoundGlobalStorage(Global->GetStableKey());
+			if (Storage == nullptr && !Global->IsNativeDeclaration() && Global->isPureConstant && Global->type.IsReadOnly())
+			{
+				Storage = &Global->storage;
+			}
+			if (Storage == nullptr)
+			{
+				Storage = Global->GetAddressOfValue();
+			}
+			AddLiveGlobal(Global, Storage);
 		}
 	}
 
@@ -927,6 +957,8 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 		switch (Reference.Kind)
 		{
 		case EAngelscriptArtifactReferenceKind::ScriptFunction:
+		{
+			bool bMatchedRoute = false;
 			if (Routes.IsValid())
 			{
 				const FAngelscriptFunctionRoute* const Route =
@@ -939,9 +971,116 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 				if (Route != nullptr && Route->Function != nullptr)
 				{
 					Index.AddScriptFunction(Reference, Route->Function);
+					bMatchedRoute = true;
+				}
+			}
+			if (!bMatchedRoute)
+			{
+				auto ComputeStaticJITFunctionKey = [](const FString& ModName, const FString& Decl) -> FAngelscriptHash256
+				{
+					static constexpr ANSICHAR Domain[] = "AS.StaticJIT.Function.v1";
+					FBlake3 Hasher;
+					Hasher.Update(Domain, sizeof(Domain));
+					auto Feed = [&](const FString& S)
+					{
+						FTCHARToUTF8 Utf8(*S);
+						const uint32 Len = static_cast<uint32>(Utf8.Length());
+						Hasher.Update(&Len, sizeof(Len));
+						if (Len > 0)
+						{
+							Hasher.Update(Utf8.Get(), Len);
+						}
+					};
+					Feed(ModName);
+					Feed(Decl);
+					FAngelscriptHash256 Out;
+					Out.Value = Hasher.Finalize();
+					return Out;
+				};
+				auto TryMatchLiveFn = [&](asIScriptFunction* RawFn, const FString& ModName) -> bool
+				{
+					if (RawFn == nullptr)
+					{
+						return false;
+					}
+					const FString Decl = UTF8_TO_TCHAR(RawFn->GetDeclaration(true, true, true));
+					if (ComputeStaticJITFunctionKey(ModName, Decl) == Reference.StableKey)
+					{
+						Index.AddScriptFunction(Reference, RawFn);
+						return true;
+					}
+					return false;
+				};
+				for (const TSharedRef<FAngelscriptModuleDesc>& Module : Engine.GetActiveModules())
+				{
+					if (Module->ScriptModule == nullptr)
+					{
+						continue;
+					}
+					const FString ModName = Module->ModuleName.IsEmpty()
+						? FString(UTF8_TO_TCHAR(Module->ScriptModule->GetName()))
+						: Module->ModuleName;
+					const asUINT FnCount = Module->ScriptModule->GetFunctionCount();
+					for (asUINT i = 0; i < FnCount && !bMatchedRoute; ++i)
+					{
+						asIScriptFunction* Fn = Module->ScriptModule->GetFunctionByIndex(i);
+						if (TryMatchLiveFn(Fn, ModName))
+						{
+							bMatchedRoute = true;
+							break;
+						}
+						// Also check synthesized script functions (e.g. struct constructors) called via asBC_CALL
+						asCScriptFunction* ScriptFn = static_cast<asCScriptFunction*>(Fn);
+						if (ScriptFn != nullptr && ScriptFn->scriptData != nullptr)
+						{
+							const asDWORD* BC = ScriptFn->scriptData->byteCode.AddressOf();
+							const asDWORD* BCEnd = BC + ScriptFn->scriptData->byteCode.GetLength();
+							while (BC < BCEnd && !bMatchedRoute)
+							{
+								const asEBCInstr Op = static_cast<asEBCInstr>(*reinterpret_cast<const asBYTE*>(BC));
+								if (Op == asBC_CALL || Op == asBC_CALLINTF)
+								{
+									const int CalleeId = asBC_INTARG(BC);
+									if (CalleeId != 0)
+									{
+										if (asCScriptFunction* Callee = static_cast<asCScriptFunction*>(ScriptEngine->GetFunctionById(CalleeId)))
+										{
+											if (TryMatchLiveFn(Callee, ModName))
+											{
+												bMatchedRoute = true;
+												break;
+											}
+										}
+									}
+								}
+								BC += asBCTypeSize[asBCInfo[Op].type];
+							}
+						}
+					}
+					const asUINT TypeCount = Module->ScriptModule->GetObjectTypeCount();
+					for (asUINT t = 0; t < TypeCount && !bMatchedRoute; ++t)
+					{
+						if (asITypeInfo* TI = Module->ScriptModule->GetObjectTypeByIndex(t))
+						{
+							const asUINT MCount = TI->GetMethodCount();
+							for (asUINT m = 0; m < MCount && !bMatchedRoute; ++m)
+							{
+								if (TryMatchLiveFn(TI->GetMethodByIndex(m), ModName))
+								{
+									bMatchedRoute = true;
+									break;
+								}
+							}
+						}
+					}
+					if (bMatchedRoute)
+					{
+						break;
+					}
 				}
 			}
 			break;
+		}
 		case EAngelscriptArtifactReferenceKind::ScriptType:
 			for (const FLiveTypeReference& Type : LiveTypes)
 			{

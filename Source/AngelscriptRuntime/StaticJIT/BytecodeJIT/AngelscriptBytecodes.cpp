@@ -289,6 +289,10 @@ struct FScriptSystemCall
 
 	bool ShouldInformSystemFunction()
 	{
+		if (ScriptFunction->userData != 0)
+			return true;
+		if (SysFunc != nullptr && SysFunc->auxiliary != nullptr)
+			return true;
 		if (bIsTrivialFunction)
 			return false;
 		if (SysFunc->passFirstParamMetaData != asEFirstParamMetaData::None)
@@ -297,8 +301,6 @@ struct FScriptSystemCall
 			return false;
 		if (NativeForm != nullptr && NativeForm->CanSkipInformSystemFunction())
 			return false;
-		if (ScriptFunction->userData != 0)
-			return true;
 		if (ScriptFunction->GetObjectType() != nullptr)
 		{
 			if (ScriptFunction->GetObjectType()->GetSubTypeCount() != 0)
@@ -1229,7 +1231,15 @@ struct FCallScriptFunction
 		Context.Line("}");
 
 		if (OverrideObjectAddress.Len() == 0)
+		{
+			if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+				|| (ScriptFunction->totalSpaceBeforeFunction == 0
+					&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+			{
+				ScriptFunction->CalculateParameterOffsets();
+			}
 			Context.PopMultiple(ScriptFunction->totalSpaceBeforeFunction);
+		}
 	}
 
 	void WriteDirectCall(FStaticJITContext& Context, asCScriptFunction* RealFunction, FAngelscriptBytecodeJIT::FGenerateFunction* GenerateData)
@@ -1682,14 +1692,41 @@ struct FCallScriptFunction
 
 void FDestructorCall::CallDestroy(FStaticJITContext& Context, const FString& AddressExpression)
 {
-	// Ignore object types that don't have any destructor
-	if (ObjectType->beh.destruct == 0)
-		return;
+	asCScriptFunction* DestroyFunc = nullptr;
+	if (ObjectType->beh.destruct != 0)
+	{
+		DestroyFunc = Context.GetEngine()->scriptFunctions[ObjectType->beh.destruct];
+	}
+	else
+	{
+		for (asUINT Index = 0; Index < ObjectType->metadataBehaviours.GetLength(); ++Index)
+		{
+			const asCObjectType::asSMetadataBehaviour& Behaviour = ObjectType->metadataBehaviours[Index];
+			if (Behaviour.kind == asBEHAVE_DESTRUCT && Behaviour.function != nullptr)
+			{
+				DestroyFunc = Behaviour.function;
+				break;
+			}
+		}
+	}
 
-	if ((ObjectType->flags & asOBJ_LIST_PATTERN) != 0)
+	if ((ObjectType->flags & asOBJ_LIST_PATTERN) != 0 && DestroyFunc == nullptr)
 	{
 		Context.Line("    SCRIPT_ENGINE->DestroyList((asBYTE*){0}, {1});",
 			AddressExpression, Context.ReferenceTypeInfo(ObjectType));
+		return;
+	}
+
+	// Ignore non-script object types that don't have any destructor
+	if (DestroyFunc == nullptr)
+	{
+		if ((ObjectType->GetFlags() & asOBJ_SCRIPT_OBJECT) != 0 && (ObjectType->GetFlags() & asOBJ_VALUE) != 0)
+		{
+			Context.Line(
+				"AngelscriptDestroyScriptObjectIsolated(Execution, SCRIPT_ENGINE, {0}, (void*){1});",
+				Context.ReferenceTypeInfo(ObjectType),
+				AddressExpression);
+		}
 		return;
 	}
 
@@ -1701,7 +1738,6 @@ void FDestructorCall::CallDestroy(FStaticJITContext& Context, const FString& Add
 	// 3. We are destroying a script struct, we have to go through the engine for this at the moment.
 
 	// Native access:
-	asCScriptFunction* DestroyFunc = Context.GetEngine()->scriptFunctions[ObjectType->beh.destruct];
 	FAngelscriptTypeUsage Usage = FAngelscriptTypeUsage::FromTypeId(ObjectType->GetTypeId());
 	auto DestructNativeForm = FScriptFunctionNativeForm::GetNativeForm(DestroyFunc);
 
@@ -1717,7 +1753,10 @@ void FDestructorCall::CallDestroy(FStaticJITContext& Context, const FString& Add
 				DestructNativeType.CppForm.CppType = DestructNativeType.CppForm.TemplateObjectForm;
 		}
 
-		if (DestructNativeForm != nullptr && DestructNativeType.HasNativeForm() && (DestructNativeForm->IsTrivialFunction(EScriptFunctionCallMethod::NativeCall) || DestroyFunc->sysFuncIntf->passFirstParamMetaData != asEFirstParamMetaData::None))
+		if (DestructNativeForm != nullptr
+			&& DestructNativeType.HasNativeForm()
+			&& DestroyFunc->sysFuncIntf != nullptr
+			&& (DestructNativeForm->IsTrivialFunction(EScriptFunctionCallMethod::NativeCall) || DestroyFunc->sysFuncIntf->passFirstParamMetaData != asEFirstParamMetaData::None))
 		{
 			FNativeFunctionContext DestructContext;
 			DestructContext.CallingFunction = DestroyFunc;
@@ -1800,6 +1839,7 @@ void FDestructorCall::CallDestroy(FStaticJITContext& Context, const FString& Add
 			if (DestructNativeForm == nullptr || !DestructNativeForm->IsTrivialFunction(EScriptFunctionCallMethod::PointerCall))
 			{
 				if (DestroyFunc->userData != 0
+					|| DestroyFunc->sysFuncIntf->auxiliary != nullptr
 					|| (DestroyFunc->objectType != nullptr && DestroyFunc->objectType->templateSubTypes.GetLength() != 0))
 				{
 					Context.Line("  asCScriptFunction* ScriptDestructor = {0};", Context.ReferenceFunction(DestroyFunc));
@@ -1828,6 +1868,15 @@ void FDestructorCall::CallDestroy(FStaticJITContext& Context, const FString& Add
 			Context.Line("}");
 			return;
 		}
+	}
+
+	if (DestroyFunc->funcType == asFUNC_SYSTEM)
+	{
+		Context.Line(
+			"    asVmInvokeDestruct((void*){0}, (asCObjectType*){1}, SCRIPT_ENGINE);",
+			AddressExpression,
+			Context.ReferenceTypeInfo(ObjectType));
+		return;
 	}
 
 	// Script struct type: isolate from the already-failed Execution so a
@@ -2683,6 +2732,14 @@ IMPL_BYTECODE_BEGIN(asBC_CALL)
 		int FunctionId = (int)asBC_DWORDARG(Context.BC);
 		auto* ScriptFunction = (asCScriptFunction*)
 			Context.JIT->Engine->GetFunctionById(FunctionId);
+		if (ScriptFunction == nullptr)
+			return 0;
+		if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+			|| (ScriptFunction->totalSpaceBeforeFunction == 0
+				&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+		{
+			ScriptFunction->CalculateParameterOffsets();
+		}
 		return -ScriptFunction->totalSpaceBeforeFunction;
 	};
 };
@@ -4028,13 +4085,22 @@ IMPL_BYTECODE_BEGIN(asBC_ALLOC)
 			Context.Line("  asDWORD* mem = (asDWORD*)SCRIPT_ENGINE->AllocScriptObject(objType);");
 			Context.Line("  ScriptObject_Construct(objType, (asCScriptObject*)mem);");
 
-			Context.Line("  asPWORD* a = (asPWORD*){0};", Context.StackValue_At(f->spaceNeededForArguments, 2));
-			Context.Line("  if(a != nullptr) *a = (asPWORD)mem;");
+			if (f != nullptr)
+			{
+				Context.Line("  asPWORD* a = (asPWORD*){0};", Context.StackValue_At(f->spaceNeededForArguments, 2));
+				Context.Line("  if(a != nullptr) *a = (asPWORD)mem;");
 
-			Context.PushPtr("mem");
+				Context.PushPtr("mem");
 
-			FCallScriptFunction Call(f, FCallScriptFunction::ELookupType::IdArg_AfterPtr);
-			Call.MakeCall(Context);
+				FCallScriptFunction Call(f, FCallScriptFunction::ELookupType::IdArg_AfterPtr);
+				Call.MakeCall(Context);
+			}
+			else
+			{
+				Context.Line("  asPWORD* a = (asPWORD*){0};", Context.StackValue_At(0, 2));
+				Context.Pop(2);
+				Context.Line("  if(a != nullptr) *a = (asPWORD)mem;");
+			}
 
 			Context.Line("}");
 		}
@@ -4078,9 +4144,16 @@ IMPL_BYTECODE_BEGIN(asBC_ALLOC)
 		int func = asBC_INTARG(Context.BC + 2);
 		asCScriptFunction* f = (func == 0) ? nullptr
 			: (asCScriptFunction*)Context.JIT->Engine->GetFunctionById(func);
-		if ((objType->flags & asOBJ_SCRIPT_OBJECT) != 0)
+		if (f != nullptr
+			&& (f->parameterOffsets.GetLength() != f->parameterTypes.GetLength()
+				|| (f->totalSpaceBeforeFunction == 0
+					&& (f->objectType != nullptr || f->parameterTypes.GetLength() > 0 || f->DoesReturnOnStack()))))
+		{
+			f->CalculateParameterOffsets();
+		}
+		if ((objType->flags & asOBJ_SCRIPT_OBJECT) != 0 && f != nullptr)
 			return -(f->totalSpaceBeforeFunction - 2);
-		else if (f)
+		else if (f != nullptr)
 			return -f->totalSpaceBeforeFunction;
 		else
 			return -2;
@@ -4155,9 +4228,16 @@ IMPL_BYTECODE_BEGIN(asBC_LOADOBJ)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
-		Context.Line("l_objectRegister = (void*){0};", Context.VArg_Var(0));
-		Context.Line("{0} = nullptr;", Context.VArg_Var(0));
+		if (Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer)
+		{
+			Context.Line("l_objectRegister = (void*){0};", Context.VArg_Var(0));
+			Context.Line("{0} = nullptr;", Context.VArg_Var(0));
+		}
+		else
+		{
+			Context.Line("l_objectRegister = *(void**){0};", Context.VArg_Address(0));
+			Context.Line("*(void**){0} = nullptr;", Context.VArg_Address(0));
+		}
 		return true;
 	}
 
@@ -4172,8 +4252,14 @@ IMPL_BYTECODE_BEGIN(asBC_STOREOBJ)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
-		Context.Line("{0} = ({1})l_objectRegister;", Context.VArg_Var(0), Context.VArg_LiteralTypename(0));
+		if (Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer)
+		{
+			Context.Line("{0} = ({1})l_objectRegister;", Context.VArg_Var(0), Context.VArg_LiteralTypename(0));
+		}
+		else
+		{
+			Context.Line("*(void**){0} = l_objectRegister;", Context.VArg_Address(0));
+		}
 		Context.Line("l_objectRegister = nullptr;");
 		return true;
 	}
@@ -4587,8 +4673,24 @@ void ByteCode_CopyVArg(FStaticJITContext& Context)
 	const bool bCompatibleIntegralCopy = Context.GetInstr() == asBC_CpyVtoV4
 		&& IsNarrowableIntegralSlot(DestinationType)
 		&& IsNarrowableIntegralSlot(SourceType);
+	const bool bCompatiblePointerQWordCopy = Context.GetInstr() == asBC_CpyVtoV8
+		&& ((DestinationType == FStaticJITContext::EVariableType::Pointer
+				&& SourceType == FStaticJITContext::EVariableType::QWord)
+			|| (DestinationType == FStaticJITContext::EVariableType::QWord
+				&& SourceType == FStaticJITContext::EVariableType::Pointer));
+	const bool bCompatible8ByteBitCopy = Context.GetInstr() == asBC_CpyVtoV8
+		&& ((DestinationType == FStaticJITContext::EVariableType::Double
+				&& SourceType == FStaticJITContext::EVariableType::QWord)
+			|| (DestinationType == FStaticJITContext::EVariableType::QWord
+				&& SourceType == FStaticJITContext::EVariableType::Double));
+	const bool bCompatible4ByteBitCopy = Context.GetInstr() == asBC_CpyVtoV4
+		&& ((DestinationType == FStaticJITContext::EVariableType::Float
+				&& SourceType == FStaticJITContext::EVariableType::DWord)
+			|| (DestinationType == FStaticJITContext::EVariableType::DWord
+				&& SourceType == FStaticJITContext::EVariableType::Float));
 	checkf(
-		SourceType == DestinationType || bCompatibleIntegralCopy,
+		SourceType == DestinationType || bCompatibleIntegralCopy || bCompatiblePointerQWordCopy
+			|| bCompatible8ByteBitCopy || bCompatible4ByteBitCopy,
 		TEXT("StaticJIT copy operand type mismatch: function=%s bytecodeOffset=%d opcode=%d destinationOffset=%d destinationType=%d sourceOffset=%d sourceType=%d"),
 		Context.ScriptFunction != nullptr
 			? UTF8_TO_TCHAR(Context.ScriptFunction->GetDeclaration())
@@ -4601,7 +4703,34 @@ void ByteCode_CopyVArg(FStaticJITContext& Context)
 		static_cast<int32>(DestinationType),
 		Context.VArg_Offset(1),
 		static_cast<int32>(SourceType));
-	Context.Line("{0} = {1};", Context.VArg_Var(0), Context.VArg_Var(1));
+	if (bCompatible8ByteBitCopy)
+	{
+		Context.Line("memcpy({0}, {1}, 8);", Context.VArg_Address(0), Context.VArg_Address(1));
+	}
+	else if (bCompatible4ByteBitCopy)
+	{
+		Context.Line("memcpy({0}, {1}, 4);", Context.VArg_Address(0), Context.VArg_Address(1));
+	}
+	else if (bCompatiblePointerQWordCopy)
+	{
+		if (DestinationType == FStaticJITContext::EVariableType::Pointer)
+		{
+			Context.Line("{0} = ({1})(asPWORD){2};", Context.VArg_Var(0), Context.VArg_LiteralTypename(0), Context.VArg_Var(1));
+		}
+		else
+		{
+			Context.Line("{0} = (asQWORD)(asPWORD){1};", Context.VArg_Var(0), Context.VArg_Var(1));
+		}
+	}
+	else if (DestinationType == FStaticJITContext::EVariableType::Pointer
+		&& SourceType == FStaticJITContext::EVariableType::Pointer)
+	{
+		Context.Line("{0} = ({1}){2};", Context.VArg_Var(0), Context.VArg_LiteralTypename(0), Context.VArg_Var(1));
+	}
+	else
+	{
+		Context.Line("{0} = {1};", Context.VArg_Var(0), Context.VArg_Var(1));
+	}
 }
 
 IMPL_BYTECODE_BEGIN(asBC_CpyVtoV4)
@@ -4758,7 +4887,7 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 		}
 		else
 		{
-			Context.MaterializeValueRegister();
+			Context.MaterializeValueRegister(true);
 			Context.Line("memcpy({0}, &l_valueRegister, 1);", Context.VArg_Address(0));
 		}
 	}
@@ -4771,7 +4900,7 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 		}
 		else
 		{
-			Context.MaterializeValueRegister();
+			Context.MaterializeValueRegister(true);
 			Context.Line("memcpy({0}, &l_valueRegister, 2);", Context.VArg_Address(0));
 		}
 	}
@@ -4784,7 +4913,7 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 		}
 		else
 		{
-			Context.MaterializeValueRegister();
+			Context.MaterializeValueRegister(true);
 			Context.Line("memcpy({0}, &l_valueRegister, 4);", Context.VArg_Address(0));
 		}
 	}
@@ -4813,8 +4942,8 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 		}
 		else
 		{
-			Context.MaterializeValueRegister();
-			Context.Line("memcpy({0}, &l_valueRegister, 8);", Context.VArg_Address(0));
+			Context.MaterializeValueRegister(true);
+			Context.Line("memcpy({0}, &l_valueRegister, 4);", Context.VArg_Address(0));
 		}
 	}
 	break;
@@ -4826,8 +4955,8 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 		}
 		else
 		{
-			Context.MaterializeValueRegister();
-			Context.Line("memcpy({0}, &l_valueRegister, 4);", Context.VArg_Address(0));
+			Context.MaterializeValueRegister(true);
+			Context.Line("memcpy({0}, &l_valueRegister, 8);", Context.VArg_Address(0));
 		}
 	}
 	break;
@@ -5265,8 +5394,9 @@ IMPL_BYTECODE_BEGIN(asBC_sbTOi)
 	bool Implement(FStaticJITContext& Context) const override
 	{
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
-		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Byte);
-		Context.Line("{0} = int({1});", Context.VArg_SignedVar(0), Context.VArg_SignedVar(1));
+		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Byte
+			|| Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
+		Context.Line("{0} = int(static_cast<int8>({1}));", Context.VArg_SignedVar(0), Context.VArg_Var(1));
 		return true;
 	}
 };
@@ -5277,8 +5407,9 @@ IMPL_BYTECODE_BEGIN(asBC_swTOi)
 	bool Implement(FStaticJITContext& Context) const override
 	{
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
-		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Word);
-		Context.Line("{0} = int({1});", Context.VArg_SignedVar(0), Context.VArg_SignedVar(1));
+		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Word
+			|| Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
+		Context.Line("{0} = int(static_cast<int16>({1}));", Context.VArg_SignedVar(0), Context.VArg_Var(1));
 		return true;
 	}
 };
@@ -5289,8 +5420,9 @@ IMPL_BYTECODE_BEGIN(asBC_ubTOi)
 	bool Implement(FStaticJITContext& Context) const override
 	{
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
-		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Byte);
-		Context.Line("{0} = int({1});", Context.VArg_SignedVar(0), Context.VArg_Var(1));
+		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Byte
+			|| Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
+		Context.Line("{0} = int(static_cast<uint8>({1}));", Context.VArg_SignedVar(0), Context.VArg_Var(1));
 		return true;
 	}
 };
@@ -5301,8 +5433,9 @@ IMPL_BYTECODE_BEGIN(asBC_uwTOi)
 	bool Implement(FStaticJITContext& Context) const override
 	{
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
-		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Word);
-		Context.Line("{0} = int({1});", Context.VArg_SignedVar(0), Context.VArg_Var(1));
+		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Word
+			|| Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
+		Context.Line("{0} = int(static_cast<uint16>({1}));", Context.VArg_SignedVar(0), Context.VArg_Var(1));
 		return true;
 	}
 };
@@ -5781,6 +5914,14 @@ IMPL_BYTECODE_BEGIN(asBC_CALLINTF)
 		int FunctionId = (int)asBC_DWORDARG(Context.BC);
 		auto* ScriptFunction = (asCScriptFunction*)
 			Context.JIT->Engine->GetFunctionById(FunctionId);
+		if (ScriptFunction == nullptr)
+			return 0;
+		if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+			|| (ScriptFunction->totalSpaceBeforeFunction == 0
+				&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+		{
+			ScriptFunction->CalculateParameterOffsets();
+		}
 		return -ScriptFunction->totalSpaceBeforeFunction;
 	};
 };
@@ -5790,7 +5931,8 @@ IMPL_BYTECODE_BEGIN(asBC_iTOb)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Byte);
+		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Byte
+			|| Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
 		Context.Line("{0} = value_as<asBYTE>({1});", Context.VArg_Var(0), Context.VArg_Var(1));
 		return true;
@@ -5802,7 +5944,8 @@ IMPL_BYTECODE_BEGIN(asBC_iTOw)
 {
 	bool Implement(FStaticJITContext& Context) const override
 {
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Word);
+		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Word
+			|| Context.VArg_Type(0) == FStaticJITContext::EVariableType::DWord);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::DWord);
 		Context.Line("{0} = value_as<asWORD>({1});", Context.VArg_Var(0), Context.VArg_Var(1));
 		return true;
@@ -5831,6 +5974,35 @@ IMPL_BYTECODE_BEGIN(asBC_SetV2)
 	}
 };
 IMPL_BYTECODE_END(asBC_SetV2)
+
+IMPL_BYTECODE_BEGIN(asBC_RefCast)
+{
+	bool Implement(FStaticJITContext& Context) const override
+	{
+		asCObjectType* FromType = Context.JIT->Engine->GetObjectTypeFromTypeId(Context.BC[1]);
+		asCObjectType* ToType = Context.JIT->Engine->GetObjectTypeFromTypeId(Context.BC[2]);
+		Context.Line("{");
+		if (Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer)
+		{
+			Context.Line("  void* Object = (void*){0};", Context.VArg_Var(0));
+		}
+		else
+		{
+			Context.Line("  void* Object = *(void**){0};", Context.VArg_Address(0));
+		}
+		Context.Line("  asCObjectType* From = (asCObjectType*){0};", Context.ReferenceTypeInfo(FromType));
+		Context.Line("  asCObjectType* To = (asCObjectType*){0};", Context.ReferenceTypeInfo(ToType));
+		Context.Line("  l_objectRegister = SCRIPT_ENGINE->CastReference(Object, From, To);");
+		Context.Line("}");
+		return true;
+	}
+
+	virtual int32 GetUsageFlags() const override
+	{
+		return BU_l_objectRegister;
+	};
+};
+IMPL_BYTECODE_END(asBC_RefCast)
 
 IMPL_BYTECODE_BEGIN(asBC_Cast)
 {
@@ -6086,7 +6258,7 @@ IMPL_BYTECODE_BEGIN(asBC_DIVi64)
 		Context.Line("{");
 		Context.Line("  asINT64 divider = {0};", Context.VArg_SignedVar(2));
 		Context.Line("  asINT64 operand = {0};", Context.VArg_SignedVar(1));
-		Context.Line("  if (divider == 0) [[unlikely]");
+		Context.Line("  if (divider == 0) [[unlikely]]");
 		Context.Line("  {");
 		Context.DebugLineNumber();
 		Context.Line("     SCRIPT_DIV0_EXCEPTION();");

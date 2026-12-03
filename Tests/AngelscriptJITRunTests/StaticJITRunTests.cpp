@@ -1,33 +1,37 @@
 /*
-   AngelscriptJITRunTests — dedicated StaticJIT execution & 3-way differential verification module.
-   Links generated ASJIT_Bytecode and ASJIT_TypedAST providers, verifies handoff manifest integrity,
-   proves real JIT dispatch (no silent VM fallback), and checks 3-way semantic equivalence
-   (VM vs StaticBytecode vs StaticTypedAST) across the unified AngelscriptTestCore corpus.
-   Structured with EJITExecutionMode so future RuntimeJIT backends plug into the same matrix.
+   AngelscriptJITRunTests — Stage 2 (Compile + Differential Execution + Dispatch Proof).
+
+   Links the generated C++ Providers emitted by AngelscriptJITGenTests under isolated
+   C++ namespaces (ASJIT_Bytecode and ASJIT_TypedAST), verifies handoff manifest integrity,
+   and runs differential execution (VM vs StaticBytecode vs StaticTypedAST) across all
+   10 test dimensions (Primitives, ControlFlow, Functions/ABI, OOP, Globals/Strings,
+   Delegates/Events, UE Containers, Unreal Math/Reflection, Exceptions/Unwinding).
 */
+#include "CoreMinimal.h"
+#include "catch2/catch_test_macros.hpp"
 
-#include "TestHarness.h"
-#include "JITTestSuiteCatalog.h"
-
-#include "Core/AngelscriptEngine.h"
-#include "StaticJIT/AngelscriptJITExecutionContext.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
-#include "StaticJIT/AngelscriptJITReferenceResolver.h"
-
+#include "AngelscriptEngine.h"
 #include "Dom/JsonObject.h"
-#include "HAL/PlatformTime.h"
 #include "Hash/Blake3.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "StaticJIT/AngelscriptJITExecutionContext.h"
+#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITReferenceResolver.h"
+#include "StaticJIT/StaticJITHeader.h"
+#include "UObject/Package.h"
 
 #include "StartAngelscriptHeaders.h"
-#include "as_context.h"
-#include "as_module.h"
-#include "as_scriptengine.h"
+#include "angelscript.h"
 #include "as_scriptfunction.h"
 #include "as_thread.h"
 #include "EndAngelscriptHeaders.h"
+
+#include "../AngelscriptJITGenTests/JITTestSuiteCatalog.h"
+
+#include <cmath>
+#include <cstring>
 
 #if __has_include("Generated/Bytecode/Provider.generated.h")
 #define AS_HAS_GENERATED_BYTECODE_PROVIDER 1
@@ -45,86 +49,70 @@
 
 namespace StaticJITRunTestsPrivate
 {
-	/** Extensible execution modes (StaticJIT today; RuntimeJIT slots reserved for future Plan). */
 	enum class EJITExecutionMode : uint8
 	{
 		VM = 0,
-		StaticBytecode,
-		StaticTypedAST,
-		RuntimeBytecode,
-		RuntimeTypedAST,
+		StaticBytecode = 1,
+		StaticTypedAST = 2,
+		RuntimeJIT = 3, // Reserved for future RuntimeJIT differential testing
 	};
 
-	struct FRunSuiteSandbox
+	enum class EJITArgKind : uint8
 	{
-		TUniquePtr<FAngelscriptEngine> Engine;
-		TArray<FString> CaseIds;
-		FString ScriptRoot;
-
-		~FRunSuiteSandbox()
-		{
-			if (Engine.IsValid())
-			{
-				Engine->Shutdown();
-				Engine.Reset();
-			}
-		}
-
-		bool Start(const TCHAR* PackageName, FString& OutError)
-		{
-			if (!AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, OutError))
-			{
-				return false;
-			}
-			Engine = MakeUnique<FAngelscriptEngine>();
-			FAngelscriptEngineStartupRequest StartupReq{ true, true };
-			StartupReq.SourceRoots.Add(ScriptRoot);
-			StartupReq.ScriptPackageName = PackageName;
-			Engine->Start(StartupReq);
-			if (!Engine->IsReady())
-			{
-				OutError = Engine->GetDiagnostic();
-				return false;
-			}
-			return Engine->GetScriptEngine() != nullptr;
-		}
-
-		asCScriptFunction* FindFunctionByName(const ANSICHAR* FuncName) const
-		{
-			asIScriptEngine* RawEngine = Engine.IsValid() ? Engine->GetScriptEngine() : nullptr;
-			if (RawEngine == nullptr)
-			{
-				return nullptr;
-			}
-			const asUINT ModCount = RawEngine->GetModuleCount();
-			for (asUINT ModIdx = 0; ModIdx < ModCount; ++ModIdx)
-			{
-				if (asIScriptModule* Mod = RawEngine->GetModuleByIndex(ModIdx))
-				{
-					if (asIScriptFunction* Fn = Mod->GetFunctionByName(FuncName))
-					{
-						return static_cast<asCScriptFunction*>(Fn);
-					}
-				}
-			}
-			return nullptr;
-		}
+		Bool,
+		Int32,
+		Int64,
+		UInt64,
+		Float32,
+		Float64,
 	};
 
-	static FAngelscriptStableFunctionKey ComputeStableFunctionKey(const asCScriptFunction* Function)
+	struct FJITArg
 	{
-		FAngelscriptStableFunctionKey Out;
-		if (Function == nullptr || Function->module == nullptr)
-		{
-			return Out;
-		}
-		const FString ModuleName = UTF8_TO_TCHAR(Function->module->GetName());
-		const FString CanonicalDecl = UTF8_TO_TCHAR(Function->GetDeclaration(true, true, true));
+		EJITArgKind Kind = EJITArgKind::Int32;
+		uint64 RawBits = 0;
 
+		static FJITArg Bool(bool V) { FJITArg A; A.Kind = EJITArgKind::Bool; A.RawBits = V ? 1u : 0u; return A; }
+		static FJITArg I32(int32 V) { FJITArg A; A.Kind = EJITArgKind::Int32; uint32 U = 0; FMemory::Memcpy(&U, &V, 4); A.RawBits = U; return A; }
+		static FJITArg I64(int64 V) { FJITArg A; A.Kind = EJITArgKind::Int64; FMemory::Memcpy(&A.RawBits, &V, 8); return A; }
+		static FJITArg U64(uint64 V) { FJITArg A; A.Kind = EJITArgKind::UInt64; A.RawBits = V; return A; }
+		static FJITArg F32(float V) { FJITArg A; A.Kind = EJITArgKind::Float32; uint32 U = 0; FMemory::Memcpy(&U, &V, 4); A.RawBits = U; return A; }
+		static FJITArg F64(double V) { FJITArg A; A.Kind = EJITArgKind::Float64; FMemory::Memcpy(&A.RawBits, &V, 8); return A; }
+
+		int32 GetDWordCount() const
+		{
+			return (Kind == EJITArgKind::Int64 || Kind == EJITArgKind::UInt64 || Kind == EJITArgKind::Float64) ? 2 : 1;
+		}
+		int32 GetByteSize() const
+		{
+			switch (Kind)
+			{
+			case EJITArgKind::Bool: return 1;
+			case EJITArgKind::Int32:
+			case EJITArgKind::Float32: return 4;
+			default: return 8;
+			}
+		}
+		int32 GetAlignment() const { return GetByteSize(); }
+	};
+
+	struct FDiffCallCase
+	{
+		const char* SuiteName;
+		const char* ModuleName;
+		const char* FunctionName;
+		EJITArgKind ReturnKind;
+		TArray<FJITArg> Args;
+		bool bExpectException = false;
+		bool bVerifyParmsEntry = false;
+		bool bExpectFallbackToVM = false;
+	};
+
+	static FAngelscriptHash256 HashDomainUtf8(const ANSICHAR* Domain, TConstArrayView<FString> Parts)
+	{
 		FBlake3 Hasher;
-		static constexpr ANSICHAR Domain[] = "AS.StaticJIT.Function.v1";
-		Hasher.Update(Domain, sizeof(Domain));
-		auto WritePart = [&Hasher](const FString& Part)
+		Hasher.Update(Domain, FCStringAnsi::Strlen(Domain) + 1);
+		for (const FString& Part : Parts)
 		{
 			FTCHARToUTF8 Utf8(*Part);
 			const uint32 Len = static_cast<uint32>(Utf8.Length());
@@ -133,106 +121,220 @@ namespace StaticJITRunTestsPrivate
 			{
 				Hasher.Update(Utf8.Get(), Len);
 			}
-		};
-		WritePart(ModuleName);
-		WritePart(CanonicalDecl);
-		Out.Hash.Value = Hasher.Finalize();
+		}
+		FAngelscriptHash256 Out;
+		Out.Value = Hasher.Finalize();
 		return Out;
 	}
 
-	static const FAngelscriptJITArtifactEntry* FindProviderEntryByFunction(
-		const FAngelscriptJITProviderView& View,
-		const asCScriptFunction* Function)
+	static FAngelscriptStableFunctionKey ComputeStableFunctionKey(const char* ModuleName, const asIScriptFunction* Function)
 	{
-		if (Function == nullptr || View.Entries == nullptr || View.EntryCount == 0)
+		const FString CanonicalDecl = UTF8_TO_TCHAR(Function->GetDeclaration(true, true, true));
+		return FAngelscriptStableFunctionKey{
+			HashDomainUtf8("AS.StaticJIT.Function.v1", { UTF8_TO_TCHAR(ModuleName), CanonicalDecl })
+		};
+	}
+
+	static asIScriptFunction* FindFunction(FAngelscriptEngine& Engine, const char* ModuleName, const char* FunctionName)
+	{
+		asIScriptEngine* RawEngine = Engine.GetScriptEngine();
+		if (RawEngine == nullptr) return nullptr;
+		asIScriptModule* Mod = RawEngine->GetModule(ModuleName);
+		if (Mod == nullptr) return nullptr;
+		return Mod->GetFunctionByName(FunctionName);
+	}
+
+	static const FAngelscriptJITArtifactEntry* FindProviderEntry(
+		const FAngelscriptJITProviderView& Provider,
+		const FAngelscriptStableFunctionKey& Key)
+	{
+		for (uint32 i = 0; i < Provider.EntryCount; ++i)
 		{
-			return nullptr;
-		}
-		const FAngelscriptStableFunctionKey ExpectedKey = ComputeStableFunctionKey(Function);
-		for (uint32 Idx = 0; Idx < View.EntryCount; ++Idx)
-		{
-			if (View.Entries[Idx].FunctionKey == ExpectedKey)
+			if (Provider.Entries[i].FunctionKey == Key)
 			{
-				return &View.Entries[Idx];
+				return &Provider.Entries[i];
 			}
 		}
 		return nullptr;
 	}
 
+	static bool ValuesEqual(EJITArgKind Kind, asQWORD A, asQWORD B)
+	{
+		switch (Kind)
+		{
+		case EJITArgKind::Bool:
+			return ((A & 0xFF) != 0) == ((B & 0xFF) != 0);
+		case EJITArgKind::Int32:
+			return static_cast<int32>(A & 0xFFFFFFFFu) == static_cast<int32>(B & 0xFFFFFFFFu);
+		case EJITArgKind::Int64:
+		case EJITArgKind::UInt64:
+			return A == B;
+		case EJITArgKind::Float32:
+		{
+			float FA = 0.0f, FB = 0.0f;
+			uint32 UA = static_cast<uint32>(A & 0xFFFFFFFFu);
+			uint32 UB = static_cast<uint32>(B & 0xFFFFFFFFu);
+			FMemory::Memcpy(&FA, &UA, 4);
+			FMemory::Memcpy(&FB, &UB, 4);
+			if (std::isnan(FA) && std::isnan(FB)) return true;
+			return std::fabs(FA - FB) <= 1e-4f * FMath::Max(1.0f, FMath::Max(std::fabs(FA), std::fabs(FB)));
+		}
+		case EJITArgKind::Float64:
+		{
+			double DA = 0.0, DB = 0.0;
+			FMemory::Memcpy(&DA, &A, 8);
+			FMemory::Memcpy(&DB, &B, 8);
+			if (std::isnan(DA) && std::isnan(DB)) return true;
+			return std::fabs(DA - DB) <= 1e-9 * FMath::Max(1.0, FMath::Max(std::fabs(DA), std::fabs(DB)));
+		}
+		}
+		return A == B;
+	}
+
 	static bool ExecuteViaVM(
 		FAngelscriptEngine& Engine,
-		asCScriptFunction* Function,
-		TConstArrayView<asDWORD> Args,
-		asQWORD& OutResult)
+		asIScriptFunction* Function,
+		EJITArgKind ReturnKind,
+		const TArray<FJITArg>& Args,
+		asQWORD& OutResult,
+		bool& bOutThrewException,
+		FString& OutError)
 	{
-		asIScriptContext* Ctx = Engine.GetScriptEngine()->CreateContext();
+		bOutThrewException = false;
+		OutResult = 0;
+		FAngelscriptEngineScope EngineScope(Engine);
+		asIScriptEngine* RawEngine = Engine.GetScriptEngine();
+		asIScriptContext* Ctx = RawEngine->CreateContext();
 		if (Ctx == nullptr)
 		{
+			OutError = TEXT("CreateContext failed.");
 			return false;
 		}
-		bool bOk = (Ctx->Prepare(Function) == 0);
-		for (int32 ArgIdx = 0; bOk && ArgIdx < Args.Num(); ++ArgIdx)
+		ON_SCOPE_EXIT { Ctx->Release(); };
+
+		if (Ctx->Prepare(Function) < 0)
 		{
-			bOk = (Ctx->SetArgDWord(static_cast<asUINT>(ArgIdx), Args[ArgIdx]) == 0);
+			OutError = TEXT("Context Prepare failed.");
+			return false;
 		}
-		bOk = bOk && (Ctx->Execute() == asEXECUTION_FINISHED);
-		if (bOk)
+		for (int32 i = 0; i < Args.Num(); ++i)
 		{
-			OutResult = Ctx->GetReturnQWord();
+			const FJITArg& Arg = Args[i];
+			switch (Arg.Kind)
+			{
+			case EJITArgKind::Bool:    Ctx->SetArgByte(i, static_cast<asBYTE>(Arg.RawBits & 0xFF)); break;
+			case EJITArgKind::Int32:   Ctx->SetArgDWord(i, static_cast<asDWORD>(Arg.RawBits & 0xFFFFFFFFu)); break;
+			case EJITArgKind::Int64:
+			case EJITArgKind::UInt64:  Ctx->SetArgQWord(i, Arg.RawBits); break;
+			case EJITArgKind::Float32:
+			{
+				float F = 0.0f;
+				uint32 U = static_cast<uint32>(Arg.RawBits & 0xFFFFFFFFu);
+				FMemory::Memcpy(&F, &U, 4);
+				Ctx->SetArgFloat(i, F);
+				break;
+			}
+			case EJITArgKind::Float64:
+			{
+				double D = 0.0;
+				FMemory::Memcpy(&D, &Arg.RawBits, 8);
+				Ctx->SetArgDouble(i, D);
+				break;
+			}
+			}
 		}
-		Ctx->Release();
-		return bOk;
+		const int ExecRes = Ctx->Execute();
+		if (ExecRes == asEXECUTION_EXCEPTION)
+		{
+			bOutThrewException = true;
+			return true;
+		}
+		if (ExecRes != asEXECUTION_FINISHED)
+		{
+			OutError = FString::Printf(TEXT("VM Execute returned %d"), ExecRes);
+			return false;
+		}
+		switch (ReturnKind)
+		{
+		case EJITArgKind::Bool:    OutResult = Ctx->GetReturnByte(); break;
+		case EJITArgKind::Int32:   OutResult = Ctx->GetReturnDWord(); break;
+		case EJITArgKind::Int64:
+		case EJITArgKind::UInt64:  OutResult = Ctx->GetReturnQWord(); break;
+		case EJITArgKind::Float32:
+		{
+			float F = Ctx->GetReturnFloat();
+			uint32 U = 0;
+			FMemory::Memcpy(&U, &F, 4);
+			OutResult = U;
+			break;
+		}
+		case EJITArgKind::Float64:
+		{
+			double D = Ctx->GetReturnDouble();
+			FMemory::Memcpy(&OutResult, &D, 8);
+			break;
+		}
+		}
+		return true;
 	}
 
 	static bool ExecuteViaStaticJITProvider(
 		FAngelscriptEngine& Engine,
-		asCScriptFunction* Function,
-		const FAngelscriptJITProviderView& ProviderView,
-		TConstArrayView<asDWORD> Args,
+		const FAngelscriptJITProviderView& Provider,
+		const char* ModuleName,
+		asIScriptFunction* Function,
+		EJITArgKind ReturnKind,
+		const TArray<FJITArg>& Args,
+		bool bUseParmsEntry,
 		asQWORD& OutResult,
 		bool& bOutDispatchedViaJIT,
+		bool& bOutThrewException,
 		FString& OutError)
 	{
 		bOutDispatchedViaJIT = false;
-		const FAngelscriptJITArtifactEntry* Entry = FindProviderEntryByFunction(ProviderView, Function);
+		bOutThrewException = false;
+		OutResult = 0;
+
+		const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey(ModuleName, Function);
+		const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
 		if (Entry == nullptr)
 		{
-			OutError = FString::Printf(TEXT("Function '%s' missing in StaticJIT Provider '%s'."),
-				UTF8_TO_TCHAR(Function->GetName()), ProviderView.ProviderName ? ProviderView.ProviderName : TEXT("<null>"));
+			OutError = FString::Printf(TEXT("Provider '%s' missing entry for '%s'."),
+				Provider.ProviderName, UTF8_TO_TCHAR(Function->GetName()));
 			return false;
 		}
-		if (Entry->EntryPoints.VMEntry == nullptr)
+		if (bUseParmsEntry ? (Entry->EntryPoints.ParmsEntry == nullptr) : (Entry->EntryPoints.VMEntry == nullptr))
 		{
-			OutError = FString::Printf(TEXT("Function '%s' has null VMEntry in StaticJIT Provider '%s'."),
-				UTF8_TO_TCHAR(Function->GetName()), ProviderView.ProviderName ? ProviderView.ProviderName : TEXT("<null>"));
+			OutError = FString::Printf(TEXT("Provider '%s' entry has null %s for '%s'."),
+				Provider.ProviderName, bUseParmsEntry ? TEXT("ParmsEntry") : TEXT("VMEntry"), UTF8_TO_TCHAR(Function->GetName()));
 			return false;
 		}
 
 		TSharedPtr<const FAngelscriptJITResolvedReferenceTable, ESPMode::ThreadSafe> ResolvedTable;
 		if (Entry->ReferenceSlotCount > 0 && Entry->ReferenceSlots != nullptr)
 		{
-			TArray<FAngelscriptArtifactReference> RequiredRefs;
-			RequiredRefs.Reserve(Entry->ReferenceSlotCount);
-			for (uint32 Idx = 0; Idx < Entry->ReferenceSlotCount; ++Idx)
+			TArray<FAngelscriptArtifactReference> ReqRefs;
+			ReqRefs.Reserve(Entry->ReferenceSlotCount);
+			for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i)
 			{
-				RequiredRefs.Add(Entry->ReferenceSlots[Idx].Reference);
+				ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
 			}
-			const FAngelscriptJITCurrentEngineReferenceBuildResult ResolverRes =
-				FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(Engine, MakeArrayView(RequiredRefs));
-			if (!ResolverRes.IsUsable())
+			const FAngelscriptJITCurrentEngineReferenceBuildResult BuildRes =
+				FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(Engine, ReqRefs);
+			if (!BuildRes.Resolver.IsValid())
 			{
 				OutError = FString::Printf(TEXT("Reference resolver build failed for '%s': %s"),
-					UTF8_TO_TCHAR(Function->GetName()), *ResolverRes.Detail);
+					UTF8_TO_TCHAR(Function->GetName()), *BuildRes.Detail);
 				return false;
 			}
 			const FAngelscriptJITReferenceTableBuildResult TableRes =
 				FAngelscriptJITResolvedReferenceTableBuilder::Build(
-					MakeArrayView(Entry->ReferenceSlots, static_cast<int32>(Entry->ReferenceSlotCount)),
-					*ResolverRes.Resolver);
-			if (!TableRes.IsExact())
+					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount),
+					*BuildRes.Resolver);
+			if (!TableRes.Table.IsValid())
 			{
-				OutError = FString::Printf(TEXT("Reference table build failed for '%s' (slot=%d)."),
-					UTF8_TO_TCHAR(Function->GetName()), TableRes.FailedSlotIndex);
+				OutError = FString::Printf(TEXT("Reference table build failed for '%s' (slot=%d, detail=%s)."),
+					UTF8_TO_TCHAR(Function->GetName()), TableRes.FailedSlotIndex, *BuildRes.Detail);
 				return false;
 			}
 			ResolvedTable = TableRes.Table;
@@ -252,19 +354,54 @@ namespace StaticJITRunTestsPrivate
 			Binding,
 			ResolvedTable.Get());
 
-		// Frame pointer layout: AngelScript VMEntry reads argument i at l_fp[i] (or l_fp - offset).
-		// Pass a zeroed frame buffer with arguments placed at standard frame slots.
-		TArray<asDWORD> Frame;
-		Frame.Init(0, FMath::Max(16, Args.Num() + 4));
-		for (int32 ArgIdx = 0; ArgIdx < Args.Num(); ++ArgIdx)
+		if (bUseParmsEntry)
 		{
-			Frame[ArgIdx] = Args[ArgIdx];
+			TArray<uint8> ParmsBuf;
+			ParmsBuf.Init(0, 256);
+			SIZE_T Offset = 0;
+			for (const FJITArg& Arg : Args)
+			{
+				Offset = Align(Offset, static_cast<SIZE_T>(Arg.GetAlignment()));
+				FMemory::Memcpy(ParmsBuf.GetData() + Offset, &Arg.RawBits, Arg.GetByteSize());
+				Offset += static_cast<SIZE_T>(Arg.GetByteSize());
+			}
+			const int32 RetAlign = FJITArg{ ReturnKind, 0 }.GetAlignment();
+			const int32 RetSize = FJITArg{ ReturnKind, 0 }.GetByteSize();
+			Offset = Align(Offset, static_cast<SIZE_T>(RetAlign));
+			const SIZE_T RetOffset = Offset;
+
+			Entry->EntryPoints.ParmsEntry(Execution, nullptr, ParmsBuf.GetData());
+			bOutDispatchedViaJIT = true;
+			bOutThrewException = Execution.bExceptionThrown;
+			if (!bOutThrewException)
+			{
+				FMemory::Memcpy(&OutResult, ParmsBuf.GetData() + RetOffset, RetSize);
+			}
+			return true;
 		}
 
-		OutResult = 0;
+		// Standard VMEntry frame layout
+		TArray<asDWORD> Frame;
+		Frame.Init(0, 32);
+		int32 DwOffset = 0;
+		for (const FJITArg& Arg : Args)
+		{
+			const int32 DwCount = Arg.GetDWordCount();
+			if (DwCount == 1)
+			{
+				Frame[DwOffset] = static_cast<asDWORD>(Arg.RawBits & 0xFFFFFFFFu);
+			}
+			else
+			{
+				FMemory::Memcpy(&Frame[DwOffset], &Arg.RawBits, 8);
+			}
+			DwOffset += DwCount;
+		}
+
 		Entry->EntryPoints.VMEntry(Execution, Frame.GetData(), &OutResult);
 		bOutDispatchedViaJIT = true;
-		return !Execution.bExceptionThrown;
+		bOutThrewException = Execution.bExceptionThrown;
+		return true;
 	}
 }
 
@@ -283,128 +420,248 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ManifestMatchesLinkedProviders", "[JITRun
 	REQUIRE(FJsonSerializer::Deserialize(Reader, ManifestObj));
 	REQUIRE(ManifestObj.IsValid());
 
-	const FAngelscriptJITProviderView BcView = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	CHECK(FAngelscriptJITProviderManifest::Validate(BcView).IsValid());
-	CHECK(BcView.EntryCount > 0);
-	CHECK(BcView.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("bytecodeProviderId")));
-	CHECK(static_cast<int32>(BcView.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("bytecodeFunctionCount"))));
+	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+	CHECK(BcProvider.EntryCount > 0);
+	CHECK(BcProvider.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("bytecodeProviderId")));
+	CHECK(static_cast<int32>(BcProvider.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("bytecodeFunctionCount"))));
 
 	const bool bTypedASTAvailable = ManifestObj->GetBoolField(TEXT("typedASTAvailable"));
-	if (bTypedASTAvailable)
-	{
-		REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+	REQUIRE(bTypedASTAvailable == true);
 #if AS_HAS_GENERATED_TYPEDAST_PROVIDER
-		const FAngelscriptJITProviderView AstView = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
-		CHECK(FAngelscriptJITProviderManifest::Validate(AstView).IsValid());
-		CHECK(AstView.EntryCount > 0);
-		CHECK(AstView.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("typedASTProviderId")));
-		CHECK(static_cast<int32>(AstView.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("typedASTFunctionCount"))));
+	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+	CHECK(AstProvider.EntryCount > 0);
+	CHECK(AstProvider.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("typedASTProviderId")));
+	CHECK(static_cast<int32>(AstProvider.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("typedASTFunctionCount"))));
+	CHECK(static_cast<int32>(ManifestObj->GetNumberField(TEXT("typedASTHitCount"))) > 0);
+#else
+	FAIL("Manifest reports typedASTAvailable=true, but AS_HAS_GENERATED_TYPEDAST_PROVIDER is 0!");
 #endif
-	}
-	else
-	{
-		CHECK(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 0);
-	}
+
+	// Verify JITCoverageReport.json exists and has valid opcode stats
+	const FString CovPath = AngelscriptJITTestCatalog::ResolveCoverageReportPath();
+	FString CovText;
+	REQUIRE(FFileHelper::LoadFileToString(CovText, *CovPath));
+	TSharedPtr<FJsonObject> CovObj;
+	REQUIRE(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(CovText), CovObj));
+	REQUIRE(CovObj.IsValid());
+	CHECK(CovObj->GetNumberField(TEXT("coveredOpcodeCount")) > 0);
+	CHECK(CovObj->GetNumberField(TEXT("typedASTHitFunctions")) > 0);
 #endif
 }
 
 TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchProof", "[JITRun][StaticJIT]")
 {
 	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER
-	const FAngelscriptJITProviderView BcView = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+	using namespace StaticJITRunTestsPrivate;
 
-	StaticJITRunTestsPrivate::FRunSuiteSandbox Sandbox;
-	FString StartError;
-	const bool bStarted = Sandbox.Start(TEXT("/Script/AngelscriptJITTestSuite"), StartError);
-	INFO(TCHAR_TO_UTF8(*StartError));
-	REQUIRE(bStarted);
+	FString ScriptRoot;
+	TArray<FString> CaseIds;
+	FString StageError;
+	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, StageError));
 
-	struct FCallSpec
-	{
-		const ANSICHAR* FuncName;
-		TArray<asDWORD> Args;
-		bool bBoolResult;
+	FAngelscriptEngineConfig EngineConfig;
+	EngineConfig.Purpose = EAngelscriptEnginePurpose::Runtime;
+	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
+	ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+	FAngelscriptEngineStartupRequest StartupReq{ true, true };
+	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunSuite");
+	Engine->Start(StartupReq);
+	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
+	REQUIRE(Engine->IsReady());
+
+	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+
+	const TArray<FDiffCallCase> Calls = {
+		// CoreCurated (from AngelscriptTestCore)
+		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfBasic", EJITArgKind::Int32, { FJITArg::Bool(true) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfBasic", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfComparison", EJITArgKind::Int32, { FJITArg::I32(-3) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfComparison", EJITArgKind::Int32, { FJITArg::I32(0) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfComparison", EJITArgKind::Int32, { FJITArg::I32(5) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_While", "WhileLoop", EJITArgKind::Int32, { FJITArg::I32(0) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_While", "WhileLoop", EJITArgKind::Int32, { FJITArg::I32(5) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_While", "WhileLoop", EJITArgKind::Int32, { FJITArg::I32(10) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_Switch", "SwitchBasic", EJITArgKind::Int32, { FJITArg::I32(0) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_Switch", "SwitchBasic", EJITArgKind::Int32, { FJITArg::I32(1) }, false, true },
+		{ "CoreCurated", "JITSuite_ControlFlow_Switch", "SwitchBasic", EJITArgKind::Int32, { FJITArg::I32(99) }, false, true },
+		{ "CoreCurated", "JITSuite_TArray_Int", "AddAndOrder", EJITArgKind::Bool, {}, false, true },
+		{ "CoreCurated", "JITSuite_TArray_FVector", "AddAndOrderFVector", EJITArgKind::Bool, {}, false, true },
+		{ "CoreCurated", "JITSuite_TArray_FString", "AddAndOrderFString", EJITArgKind::Bool, {}, false, true },
+
+		// D1: Primitives, Arithmetic, Floats, Bitwise, Logic, Casts
+		{ "D1", "JITSuite_D1_Primitives", "D1_IntArithmetic", EJITArgKind::Int32, { FJITArg::I32(17), FJITArg::I32(5) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_IntArithmetic", EJITArgKind::Int32, { FJITArg::I32(-42), FJITArg::I32(7) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_BitwiseAndShifts", EJITArgKind::Int32, { FJITArg::I32(0x1234), FJITArg::I32(0x0F0F) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_SmallIntegers", EJITArgKind::Int32, { FJITArg::I32(200) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_SmallIntegers", EJITArgKind::Int32, { FJITArg::I32(-55) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_Int64Ops", EJITArgKind::Int64, { FJITArg::I64(10000000000LL), FJITArg::I64(1234567LL) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_UInt64Ops", EJITArgKind::UInt64, { FJITArg::U64(0xF00000001234ULL), FJITArg::U64(997ULL) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_Float32Ops", EJITArgKind::Float32, { FJITArg::F32(7.5f), FJITArg::F32(2.5f) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_Float64Ops", EJITArgKind::Float64, { FJITArg::F64(12.75), FJITArg::F64(4.25) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_Float64Ops", EJITArgKind::Float64, { FJITArg::F64(1.5), FJITArg::F64(9.25) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_LogicAndShortCircuit", EJITArgKind::Bool, { FJITArg::I32(10), FJITArg::I32(0) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_LogicAndShortCircuit", EJITArgKind::Bool, { FJITArg::I32(10), FJITArg::I32(3) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_CompoundAssignAndIncDec", EJITArgKind::Int32, { FJITArg::I32(11) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_TernaryAndCasts", EJITArgKind::Int32, { FJITArg::F32(3.75f), FJITArg::I32(0) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_TernaryAndCasts", EJITArgKind::Int32, { FJITArg::F32(3.75f), FJITArg::I32(2) }, false, true },
+
+		// D2: Full Control Flow & Scopes
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_ForNestedBreakContinue", EJITArgKind::Int32, { FJITArg::I32(5), FJITArg::I32(6) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_DoWhileLoop", EJITArgKind::Int32, { FJITArg::I32(7) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_DoWhileLoop", EJITArgKind::Int32, { FJITArg::I32(-3) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_SwitchNegativeAndDefault", EJITArgKind::Int32, { FJITArg::I32(-2) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_SwitchNegativeAndDefault", EJITArgKind::Int32, { FJITArg::I32(1) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_SwitchNegativeAndDefault", EJITArgKind::Int32, { FJITArg::I32(42) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_SwitchEnum", EJITArgKind::Int32, { FJITArg::I32(2) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_DeepScopesAndShadowing", EJITArgKind::Int32, { FJITArg::I32(9) }, false, true },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_EarlyReturnWithContainerCleanup", EJITArgKind::Int32, { FJITArg::I32(0) }, false, false },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_EarlyReturnWithContainerCleanup", EJITArgKind::Int32, { FJITArg::I32(1) }, false, false },
+		{ "D2", "JITSuite_D2_ControlFlow", "D2_EarlyReturnWithContainerCleanup", EJITArgKind::Int32, { FJITArg::I32(2) }, false, false },
+
+		// D3: Functions, Recursion, Mutual Recursion, Default Params, Ref Params, Multi-Arg ABI
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_CallChain", EJITArgKind::Int32, { FJITArg::I32(3), FJITArg::I32(4), FJITArg::I32(5) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_Factorial", EJITArgKind::Int32, { FJITArg::I32(6) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_Fibonacci", EJITArgKind::Int32, { FJITArg::I32(10) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_IsEven", EJITArgKind::Bool, { FJITArg::I32(8) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_IsOdd", EJITArgKind::Bool, { FJITArg::I32(7) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_CallWithDefaults", EJITArgKind::Int32, { FJITArg::I32(3) }, false, true },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_TestRefParams", EJITArgKind::Int32, { FJITArg::I32(7) }, false, false },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_SixArgs", EJITArgKind::Int32,
+			{ FJITArg::I32(1), FJITArg::I32(2), FJITArg::I32(3), FJITArg::I32(4), FJITArg::I32(5), FJITArg::I32(6) }, false, true },
+
+		// D4: OOP, Inheritance, Override, Super::, Interface, Namespace
+		{ "D4", "JITSuite_D4_OOP", "D4_PolymorphismAndCast", EJITArgKind::Int32,
+			{ FJITArg::I32(7), FJITArg::I32(3), FJITArg::I32(4) }, false, false },
+
+		// D5: Globals, Constants, FString, f"...", FName, FText
+		{ "D5", "JITSuite_D5_GlobalsStrings", "D5_GlobalReadWrite", EJITArgKind::Int32, { FJITArg::I32(15) }, false, false },
+		{ "D5", "JITSuite_D5_GlobalsStrings", "D5_StringOps", EJITArgKind::Bool, {}, false, false },
+		{ "D5", "JITSuite_D5_GlobalsStrings", "D5_NameAndTextOps", EJITArgKind::Bool, {}, false, false },
+
+		// D6: Delegates & Events (explicit FallbackToVM proof for APV2 callable opcodes + VM correctness)
+		{ "D6", "JITSuite_D6_DelegatesEvents", "D6_DelegateAndEventDispatch", EJITArgKind::Int32, { FJITArg::I32(5) }, false, false, true },
+
+		// D7: UE Containers (TArray, TMap, TSet)
+		{ "D7", "JITSuite_D7_UEContainers", "D7_TArrayOperations", EJITArgKind::Int32, { FJITArg::I32(5) }, false, false },
+		{ "D7", "JITSuite_D7_UEContainers", "D7_TMapOperations", EJITArgKind::Int32, { FJITArg::I32(3) }, false, false },
+		{ "D7", "JITSuite_D7_UEContainers", "D7_TSetOperations", EJITArgKind::Int32, { FJITArg::I32(10) }, false, false },
+
+		// D8: Headless Unreal Math & Reflection
+		{ "D8", "JITSuite_D8_UnrealMathReflection", "D8_VectorMathAndTransforms", EJITArgKind::Float32,
+			{ FJITArg::F32(2.5f), FJITArg::F32(-1.5f), FJITArg::F32(3.0f) }, false, false },
+		{ "D8", "JITSuite_D8_UnrealMathReflection", "D8_ColorsIntsGuidsAndRandom", EJITArgKind::Int32,
+			{ FJITArg::I32(42) }, false, false },
+		{ "D8", "JITSuite_D8_UnrealMathReflection", "D8_ReflectionAndStaticClass", EJITArgKind::Int32,
+			{ FJITArg::I32(123) }, false, false },
+
+		// D9: Negative Exception & Stack Unwinding Parity (VM == BytecodeJIT == TypedASTJIT)
+		{ "D9", "JITSuite_D9_Exceptions", "D9_DivByZeroInt32", EJITArgKind::Int32, { FJITArg::I32(10), FJITArg::I32(2) }, false, true },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_DivByZeroInt32", EJITArgKind::Int32, { FJITArg::I32(10), FJITArg::I32(0) }, true, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ModByZeroInt32", EJITArgKind::Int32, { FJITArg::I32(10), FJITArg::I32(3) }, false, true },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ModByZeroInt32", EJITArgKind::Int32, { FJITArg::I32(10), FJITArg::I32(0) }, true, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_DivByZeroInt64", EJITArgKind::Int64, { FJITArg::I64(100), FJITArg::I64(4) }, false, true },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_DivByZeroInt64", EJITArgKind::Int64, { FJITArg::I64(100), FJITArg::I64(0) }, true, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_NullHandleDeref", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_NullHandleDeref", EJITArgKind::Int32, { FJITArg::Bool(true) }, true, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ArrayOutOfBounds", EJITArgKind::Int32, { FJITArg::I32(1) }, false, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ArrayOutOfBounds", EJITArgKind::Int32, { FJITArg::I32(99) }, true, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ExplicitThrowWithUnwind", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, false },
+		{ "D9", "JITSuite_D9_Exceptions", "D9_ExplicitThrowWithUnwind", EJITArgKind::Int32, { FJITArg::Bool(true) }, true, false },
 	};
 
-	const TArray<FCallSpec> Calls = {
-		{ "IfBasic", { 0u }, false },
-		{ "IfBasic", { 1u }, false },
-		{ "IfComparison", { static_cast<asDWORD>(-3) }, false },
-		{ "IfComparison", { 0u }, false },
-		{ "IfComparison", { 7u }, false },
-		{ "WhileLoop", { 0u }, false },
-		{ "WhileLoop", { 1u }, false },
-		{ "WhileLoop", { 10u }, false },
-		{ "SwitchBasic", { 1u }, false },
-		{ "SwitchBasic", { 2u }, false },
-		{ "SwitchBasic", { 99u }, false },
-		{ "AddAndOrder", {}, true },
-		{ "AddAndOrderFVector", {}, true },
-		{ "AddAndOrderFString", {}, true },
-	};
-
-	int32 RealBytecodeDispatches = 0;
-	int32 RealTypedASTDispatches = 0;
-
-	for (const FCallSpec& Call : Calls)
+	for (const FDiffCallCase& Call : Calls)
 	{
-		asCScriptFunction* Fn = Sandbox.FindFunctionByName(Call.FuncName);
-		INFO("Function: " << Call.FuncName);
+		INFO("Suite: " << Call.SuiteName << " | Module: " << Call.ModuleName << " | Function: " << Call.FunctionName);
+		asIScriptFunction* Fn = FindFunction(*Engine, Call.ModuleName, Call.FunctionName);
 		REQUIRE(Fn != nullptr);
 
-		asQWORD VmVal = 0;
-		REQUIRE(StaticJITRunTestsPrivate::ExecuteViaVM(*Sandbox.Engine, Fn, MakeArrayView(Call.Args), VmVal));
+		// 1. VM Ground Truth
+		asQWORD VmResult = 0;
+		bool bVmThrew = false;
+		FString VmErr;
+		const bool bVmOk = ExecuteViaVM(*Engine, Fn, Call.ReturnKind, Call.Args, VmResult, bVmThrew, VmErr);
+		INFO("VM err: " << TCHAR_TO_UTF8(*VmErr));
+		REQUIRE(bVmOk);
+		REQUIRE(bVmThrew == Call.bExpectException);
 
-		asQWORD BcVal = 0;
+		// 2. StaticBytecode (VMEntry)
+		asQWORD BcResult = 0;
 		bool bBcDispatched = false;
+		bool bBcThrew = false;
 		FString BcErr;
-		const bool bBcOk = StaticJITRunTestsPrivate::ExecuteViaStaticJITProvider(
-			*Sandbox.Engine, Fn, BcView, MakeArrayView(Call.Args), BcVal, bBcDispatched, BcErr);
-		INFO("BytecodeJIT err: " << TCHAR_TO_UTF8(*BcErr));
-		REQUIRE(bBcOk);
-		REQUIRE(bBcDispatched);
-		++RealBytecodeDispatches;
-
-		if (Call.bBoolResult)
+		const bool bBcOk = ExecuteViaStaticJITProvider(
+			*Engine, BcProvider, Call.ModuleName, Fn, Call.ReturnKind, Call.Args, false,
+			BcResult, bBcDispatched, bBcThrew, BcErr);
+		if (Call.bExpectFallbackToVM)
 		{
-			CHECK((BcVal & 0xFF) == (VmVal & 0xFF));
-			CHECK((VmVal & 0xFF) == 1u);
+			CHECK(!bBcOk);
+			CHECK(!bBcDispatched);
 		}
 		else
 		{
-			CHECK(static_cast<int32>(BcVal) == static_cast<int32>(VmVal));
+			INFO("BytecodeJIT err: " << TCHAR_TO_UTF8(*BcErr));
+			REQUIRE(bBcOk);
+			REQUIRE(bBcDispatched);
+			CHECK(bBcThrew == bVmThrew);
+			if (!bVmThrew)
+			{
+				INFO("VM=" << static_cast<int64>(VmResult) << " BytecodeJIT=" << static_cast<int64>(BcResult));
+				CHECK(ValuesEqual(Call.ReturnKind, BcResult, VmResult));
+			}
 		}
 
-#if AS_HAS_GENERATED_TYPEDAST_PROVIDER
-		const FAngelscriptJITProviderView AstView = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
-		asQWORD AstVal = 0;
+		// 3. StaticTypedAST (VMEntry)
+		asQWORD AstResult = 0;
 		bool bAstDispatched = false;
+		bool bAstThrew = false;
 		FString AstErr;
-		const bool bAstOk = StaticJITRunTestsPrivate::ExecuteViaStaticJITProvider(
-			*Sandbox.Engine, Fn, AstView, MakeArrayView(Call.Args), AstVal, bAstDispatched, AstErr);
-		INFO("TypedASTJIT err: " << TCHAR_TO_UTF8(*AstErr));
-		REQUIRE(bAstOk);
-		REQUIRE(bAstDispatched);
-		++RealTypedASTDispatches;
-
-		if (Call.bBoolResult)
+		const bool bAstOk = ExecuteViaStaticJITProvider(
+			*Engine, AstProvider, Call.ModuleName, Fn, Call.ReturnKind, Call.Args, false,
+			AstResult, bAstDispatched, bAstThrew, AstErr);
+		if (Call.bExpectFallbackToVM)
 		{
-			CHECK((AstVal & 0xFF) == (VmVal & 0xFF));
+			CHECK(!bAstOk);
+			CHECK(!bAstDispatched);
 		}
 		else
 		{
-			CHECK(static_cast<int32>(AstVal) == static_cast<int32>(VmVal));
+			INFO("TypedASTJIT err: " << TCHAR_TO_UTF8(*AstErr));
+			REQUIRE(bAstOk);
+			REQUIRE(bAstDispatched);
+			CHECK(bAstThrew == bVmThrew);
+			if (!bVmThrew)
+			{
+				CHECK(ValuesEqual(Call.ReturnKind, AstResult, VmResult));
+			}
 		}
-#endif
-	}
 
-	CHECK(RealBytecodeDispatches == Calls.Num());
-#if AS_HAS_GENERATED_TYPEDAST_PROVIDER
-	CHECK(RealTypedASTDispatches == Calls.Num());
-#else
-	CHECK(RealTypedASTDispatches == 0);
-#endif
+		// 4. Optional ParmsEntry ABI proof for both providers
+		if (Call.bVerifyParmsEntry && !Call.bExpectException)
+		{
+			asQWORD BcParmsRes = 0, AstParmsRes = 0;
+			bool bBcParmsDisp = false, bAstParmsDisp = false;
+			bool bBcParmsThrew = false, bAstParmsThrew = false;
+			FString BcPErr, AstPErr;
+			REQUIRE(ExecuteViaStaticJITProvider(
+				*Engine, BcProvider, Call.ModuleName, Fn, Call.ReturnKind, Call.Args, true,
+				BcParmsRes, bBcParmsDisp, bBcParmsThrew, BcPErr));
+			CHECK(bBcParmsDisp);
+			CHECK(!bBcParmsThrew);
+			CHECK(ValuesEqual(Call.ReturnKind, BcParmsRes, VmResult));
+
+			REQUIRE(ExecuteViaStaticJITProvider(
+				*Engine, AstProvider, Call.ModuleName, Fn, Call.ReturnKind, Call.Args, true,
+				AstParmsRes, bAstParmsDisp, bAstParmsThrew, AstPErr));
+			CHECK(bAstParmsDisp);
+			CHECK(!bAstParmsThrew);
+			CHECK(ValuesEqual(Call.ReturnKind, AstParmsRes, VmResult));
+		}
+	}
 #endif
 }

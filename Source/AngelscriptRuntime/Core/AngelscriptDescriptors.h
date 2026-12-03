@@ -372,6 +372,8 @@ struct FAngelscriptModuleDesc
 	asCModule* ScriptModule = nullptr;
 	// Exact registered owner for this module generation, including global-only units.
 	TSharedPtr<asCDefinitionGraphLease, ESPMode::ThreadSafe> RuntimeDefinitions;
+	// Retained only during StaticJIT generation so TypedASTJIT can read verified ASTs.
+	TSharedPtr<class asCBuilder, ESPMode::ThreadSafe> StaticJITRetainedBuilder;
 	bool bCompileError = false;
 	bool bLoadedPrecompiledCode = false;
 	bool bLoadedIncrementalCache = false;

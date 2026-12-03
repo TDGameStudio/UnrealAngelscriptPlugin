@@ -882,7 +882,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		FString& OutError,
 		asCDefinitions*& OutDefinitions,
 		const TFunction<void(asEBuilderStage, bool)>& ObserveStage,
-		const TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, FBuiltByteCodeCapture&&)>& OnModuleCommitted = {})
+		const TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, FBuiltByteCodeCapture&&)>& OnModuleCommitted = {},
+		const bool bRetainBuilder = false)
 	{
 		OutDefinitions = nullptr;
 		if (ObserveStage)
@@ -1015,6 +1016,10 @@ namespace AngelscriptEngineBuilderJoin_Private
         }
 
 		Host.RuntimeDefinitions = MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RegisteredDefinitions->RetainGraph());
+		if (bRetainBuilder && Candidate.Builder)
+		{
+			Host.StaticJITRetainedBuilder = TSharedPtr<asCBuilder, ESPMode::ThreadSafe>(Candidate.Builder.Release());
+		}
 		if (OnModuleCommitted && ByteCodeCapture.bValid)
 		{
 			OnModuleCommitted(Host, *RegisteredDefinitions, MoveTemp(ByteCodeCapture));
@@ -1034,7 +1039,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		TConstArrayView<asCDefinitions*> InitialAttachedScriptSets = {},
 		const TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, FBuiltByteCodeCapture&&)>& OnModuleCommitted = {},
 		TArray<asCDefinitions*>* OutAttachedScriptSets = nullptr,
-		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> SharedTypeContext = nullptr)
+		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> SharedTypeContext = nullptr,
+		const bool bRetainBuildersForStaticJIT = false)
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Pending;
 		TSet<FString> SeenNames;
@@ -1383,7 +1389,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 							ObserveStage(Module, Stage, bSucceeded);
 						}
 					},
-					OnModuleCommitted))
+					OnModuleCommitted,
+					bRetainBuildersForStaticJIT))
 				{
 					if (OutFailureFilename && !Module->Code.IsEmpty())
 					{
@@ -2903,8 +2910,12 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	Engine->RequestBuild();
 	Engine->PrepareEngine();
 	FString FailureFilename;
+	const bool bRetainBuildersForStaticJIT =
+		RuntimeConfig.Purpose == EAngelscriptEnginePurpose::StaticJITGeneration
+		|| RuntimeConfig.bRequireCanonicalASTForStaticJITGeneration;
 	const bool bBuilt = AngelscriptEngineBuilderJoin_Private::CompileInitialModulesThroughBuilder(
-		*Engine, Modules, false, TempNameIndex, OutDiagnostic, &FailureFilename);
+		*Engine, Modules, false, TempNameIndex, OutDiagnostic, &FailureFilename,
+		{}, {}, {}, nullptr, nullptr, bRetainBuildersForStaticJIT);
 	Engine->deferValidationOfTemplateTypes = false;
 	Engine->deferCalculatingTemplateSize = false;
 	Engine->BuildCompleted();

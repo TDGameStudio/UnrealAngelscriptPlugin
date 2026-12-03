@@ -1,13 +1,16 @@
 #include "Binds/Bind_TMapSet_Native.h"
 #include "Binds/Bind_NativeContainerFunctions.h"
+#include "AngelscriptEngine.h"
 #include "AngelscriptType.h"
 #include "Containers/Map.h"
 #include "Containers/Set.h"
 #include "Containers/ScriptArray.h"
 #include "Misc/ScopeExit.h"
+#include "as_context.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
+#include "as_thread.h"
 #include "as_vm_object.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type_context.h"
@@ -37,11 +40,20 @@ namespace NativeMapSetBinding
 {
     bool Failed(asCScriptEngine& Engine)
     {
+        if (auto* Tld = asCThreadManager::GetLocalData(); Tld && Tld->activeExecution && Tld->activeExecution->jitEngine == &Engine)
+        {
+            return Tld->activeExecution->bExceptionThrown;
+        }
         const asIScriptContext* Context = asGetActiveContext();
         return Context && Context->GetEngine() == &Engine && Context->GetState() == asEXECUTION_EXCEPTION;
     }
     bool Fail(asCScriptEngine& Engine, const char* Message)
     {
+        if (auto* Tld = asCThreadManager::GetLocalData(); Tld && Tld->activeExecution && Tld->activeExecution->jitEngine == &Engine)
+        {
+            FAngelscriptEngine::Throw(Message);
+            return false;
+        }
         if (asIScriptContext* Context = asGetActiveContext(); Context && Context->GetEngine() == &Engine) Context->SetException(Message);
         return false;
     }

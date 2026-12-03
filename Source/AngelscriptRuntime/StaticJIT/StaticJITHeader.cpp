@@ -806,6 +806,10 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 		}
 		else
 		{
+			if (valueRegister != nullptr)
+			{
+				*valueRegister = 0;
+			}
 			ReturnAddress = valueRegister;
 		}
 

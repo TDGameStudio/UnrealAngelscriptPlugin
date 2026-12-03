@@ -327,9 +327,11 @@ namespace AngelscriptJITGeneration_Private
 	static bool BuildModuleSourceRelativePaths(
 		const TArray<FAngelscriptJITGenerationModule>& Modules,
 		const EAngelscriptJITTargetProfile TargetProfile,
+		const FString& CppNamespace,
 		TArray<FString>& OutPaths,
 		FString& OutError)
 	{
+		const FString FilePrefix = CppNamespace.IsEmpty() ? FString() : (CppNamespace + TEXT("."));
 		TArray<FString> Directories;
 		TArray<FString> Stems;
 		TArray<int32> PrefixLengths;
@@ -351,7 +353,8 @@ namespace AngelscriptJITGeneration_Private
 			TMap<FString, TArray<int32>> BasenameGroups;
 			for (int32 Index = 0; Index < Modules.Num(); ++Index)
 			{
-				const FString Basename = FString::Printf(TEXT("%s.%s.%s.jit.cpp"),
+				const FString Basename = FString::Printf(TEXT("%s%s.%s.%s.jit.cpp"),
+					*FilePrefix,
 					*Stems[Index],
 					*Modules[Index].ModuleKey.Hash.ToHexString().Left(
 						PrefixLengths[Index]),
@@ -389,7 +392,8 @@ namespace AngelscriptJITGeneration_Private
 		OutPaths.SetNum(Modules.Num());
 		for (int32 Index = 0; Index < Modules.Num(); ++Index)
 		{
-			const FString Basename = FString::Printf(TEXT("%s.%s.%s.jit.cpp"),
+			const FString Basename = FString::Printf(TEXT("%s%s.%s.%s.jit.cpp"),
+				*FilePrefix,
 				*Stems[Index],
 				*Modules[Index].ModuleKey.Hash.ToHexString().Left(
 					PrefixLengths[Index]),
@@ -1798,7 +1802,7 @@ bool FAngelscriptJITGeneration::Generate(
 	TArray<FString> ModuleSourceRelativePaths;
 	FString ModulePathError;
 	if (!BuildModuleSourceRelativePaths(
-		Modules, Request.TargetProfile,
+		Modules, Request.TargetProfile, Request.CppNamespace,
 		ModuleSourceRelativePaths, ModulePathError))
 	{
 		return Fail(ModulePathError);
@@ -2241,10 +2245,13 @@ bool FAngelscriptJITGeneration::Generate(
 			DigestValidation.DiagnosticCallIndex));
 	}
 
+	const FString ProviderCppFilename = Request.CppNamespace.IsEmpty()
+		? TEXT("Provider.generated.cpp")
+		: FString::Printf(TEXT("%s.Provider.generated.cpp"), *Request.CppNamespace);
 	OutOutput.Files.Add({TEXT("Provider.generated.h"),
 		BuildProviderHeader(Request.CppNamespace),
 		EAngelscriptJITGeneratedFileKind::ProviderHeader});
-	OutOutput.Files.Add({TEXT("Provider.generated.cpp"),
+	OutOutput.Files.Add({ProviderCppFilename,
 		BuildProviderSource(Request, OutOutput),
 		EAngelscriptJITGeneratedFileKind::ProviderSource});
 	OutOutput.Files.Add({TEXT("ProviderManifest.generated.json"),

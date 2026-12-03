@@ -4,14 +4,18 @@
 
 #include "AngelscriptEngine.h"
 #include "Cache/AngelscriptCacheEnvironment.h"
+#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
 #include "Hash/Blake3.h"
 #include "Misc/ScopeLock.h"
 
 #include "StartAngelscriptHeaders.h"
+#include "as_builder.h"
 #include "as_module.h"
 #include "as_scriptengine.h"
+#include "as_definitions.h"
 #include "as_scriptfunction.h"
 #include "as_scriptobject.h"
+#include "frontend/Compile/as_compilation_session.h"
 #include "EndAngelscriptHeaders.h"
 
 namespace AngelscriptStaticJITGenerationSnapshot_Private
@@ -152,14 +156,8 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 	(void)Artifacts;
 	OutSnapshot.Reset();
 
-	if (Engine.GetRuntimeConfig().bRequireCanonicalASTForStaticJITGeneration)
-	{
-		if (OutError != nullptr)
-		{
-			*OutError = TEXT("StaticJIT Canonical AST generation is isolated");
-		}
-		return false;
-	}
+	const bool bRequireCanonicalAST =
+		Engine.GetRuntimeConfig().bRequireCanonicalASTForStaticJITGeneration;
 
 	if (Modules.IsEmpty())
 	{
@@ -172,15 +170,17 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 
 	TSharedRef<FAngelscriptStaticJITGenerationSnapshot, ESPMode::ThreadSafe> Snapshot =
 		MakeShared<FAngelscriptStaticJITGenerationSnapshot, ESPMode::ThreadSafe>();
-	Snapshot->CaptureProfile = EAngelscriptStaticJITCaptureProfile::Bytecode;
+	Snapshot->CaptureProfile = bRequireCanonicalAST
+		? EAngelscriptStaticJITCaptureProfile::VerifiedCanonicalAST
+		: EAngelscriptStaticJITCaptureProfile::Bytecode;
 	Snapshot->bDescriptorAnalysisComplete = true;
 	Snapshot->SourceCompilePassCount = 1;
 	Snapshot->ArtifactProfile = ArtifactProfile;
 	if (Snapshot->ArtifactProfile.Hash.IsZero())
 	{
 		Snapshot->ArtifactProfile.Hash = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
-			"AS.StaticJIT.BytecodeProfile.v1",
-			{ TEXT("Bytecode") });
+			bRequireCanonicalAST ? "AS.StaticJIT.CanonicalASTProfile.v1" : "AS.StaticJIT.BytecodeProfile.v1",
+			{ bRequireCanonicalAST ? TEXT("CanonicalAST") : TEXT("Bytecode") });
 	}
 
 	for (const TSharedRef<FAngelscriptModuleDesc>& ModuleDesc : Modules)
@@ -194,15 +194,28 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 		const FString ModuleName = ModuleDesc->ModuleName.IsEmpty()
 			? FString(UTF8_TO_TCHAR(ScriptModule->GetName()))
 			: ModuleDesc->ModuleName;
-		const FAngelscriptStableModuleKey ModuleKey{
-			AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
-				"AS.StaticJIT.Module.v1", { ModuleName })
-		};
+		FAngelscriptStableModuleKey ModuleKey;
+		if (!FAngelscriptCacheStableSymbolIdentity::TryBuildModuleKey(*ModuleDesc, ModuleKey))
+		{
+			ModuleKey.Hash = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+				"AS.StaticJIT.Module.v1", { ModuleName });
+		}
 
 		FString VirtualSourcePath = ModuleName;
 		if (!ModuleDesc->Code.IsEmpty() && !ModuleDesc->Code[0].RelativeFilename.IsEmpty())
 		{
 			VirtualSourcePath = ModuleDesc->Code[0].RelativeFilename;
+		}
+
+		const asCCompilationSession* ModuleCompilationSession =
+			ModuleDesc->StaticJITRetainedBuilder.IsValid()
+				? ModuleDesc->StaticJITRetainedBuilder->GetCompilationSession()
+				: nullptr;
+		const bool bModuleHasVerifiedAST =
+			ModuleCompilationSession != nullptr && ModuleCompilationSession->IsASTVerified();
+		if (bModuleHasVerifiedAST)
+		{
+			Snapshot->bHasVerifiedCanonicalAST = true;
 		}
 
 		FAngelscriptStaticJITGenerationModule& ModEntry = Snapshot->Modules.Emplace_GetRef();
@@ -212,6 +225,8 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 		ModEntry.CanonicalModuleName = ModuleName;
 		ModEntry.VirtualSourcePath = VirtualSourcePath;
 
+		TSet<asCScriptFunction*> SeenModuleFunctions;
+		TArray<asCScriptFunction*> PendingModuleFunctions;
 		auto AppendScriptFunction = [&](asIScriptFunction* RawFn)
 		{
 			if (RawFn == nullptr)
@@ -223,6 +238,11 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 			{
 				return;
 			}
+			if (SeenModuleFunctions.Contains(ScriptFn))
+			{
+				return;
+			}
+			SeenModuleFunctions.Add(ScriptFn);
 
 			const FString CanonicalDecl = UTF8_TO_TCHAR(RawFn->GetDeclaration(true, true, true));
 			const FAngelscriptStableFunctionKey FunctionKey{
@@ -279,6 +299,11 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 			FnEntry.bHasRawEntry = bHasRawEntry;
 			FnEntry.bHasParmsEntry = bHasParmsEntry;
 			FnEntry.EntryPlan = MoveTemp(EntryPlan);
+			if (bModuleHasVerifiedAST)
+			{
+				FnEntry.SealedAST = ModuleCompilationSession;
+				FnEntry.bRequiresCanonicalAST = true;
+			}
 
 			// Collect native type & function environment references used by this function's bytecode
 			auto AddDependency = [&](const FAngelscriptArtifactReference& Ref, const FString& Decl)
@@ -296,32 +321,128 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 					Snapshot->Dependencies.Add({ FunctionKey, Ref, Decl });
 				}
 			};
-			auto AddTypeRef = [&](asCTypeInfo* TypeInfo)
+			auto FindModuleKeyForScriptModule = [&](asIScriptModule* InScriptMod) -> FAngelscriptStableModuleKey
 			{
-				if (TypeInfo == nullptr || TypeInfo->module != nullptr)
+				if (InScriptMod == nullptr)
 				{
-					return;
+					return {};
 				}
-				FAngelscriptArtifactReference Ref;
-				if (FAngelscriptCacheEnvironmentIdentity::TryBuildTypeReference(*TypeInfo, Ref))
+				if (InScriptMod == ScriptModule)
 				{
-					AddDependency(Ref, UTF8_TO_TCHAR(TypeInfo->GetName()));
+					return ModuleKey;
 				}
+				if (const FAngelscriptStaticJITGenerationModule* FoundMod =
+					Snapshot->Modules.FindByPredicate([&](const FAngelscriptStaticJITGenerationModule& M)
+					{
+						return M.EngineLocalModule == InScriptMod;
+					}))
+				{
+					return FoundMod->ModuleKey;
+				}
+				const FString TargetModName = UTF8_TO_TCHAR(InScriptMod->GetName());
+				return FAngelscriptStableModuleKey{
+					AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+						"AS.StaticJIT.Module.v1", { TargetModName })
+				};
 			};
 			auto AddFuncRef = [&](asCScriptFunction* TargetFn)
 			{
-				if (TargetFn == nullptr || TargetFn->module != nullptr)
+				if (TargetFn == nullptr)
 				{
 					return;
 				}
-				if (TargetFn->objectType != nullptr)
+				asCModule* OwnerMod = TargetFn->module != nullptr
+					? TargetFn->module
+					: (TargetFn->objectType != nullptr ? TargetFn->objectType->module : nullptr);
+				if (TargetFn->funcType == asFUNC_SCRIPT && OwnerMod != nullptr)
 				{
-					AddTypeRef(TargetFn->objectType);
+					if (OwnerMod == ScriptModule && !SeenModuleFunctions.Contains(TargetFn))
+					{
+						PendingModuleFunctions.AddUnique(TargetFn);
+					}
+					const FString TargetModName = UTF8_TO_TCHAR(OwnerMod->GetName());
+					const FString TargetDecl = UTF8_TO_TCHAR(TargetFn->GetDeclaration(true, true, true));
+					FAngelscriptArtifactReference Ref;
+					Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptFunction;
+					Ref.StableKey = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+						"AS.StaticJIT.Function.v1", { TargetModName, TargetDecl });
+					Ref.ExpectedAbi = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+						"AS.StaticJIT.ScriptFuncAbi.v1", { TargetModName, TargetDecl });
+					AddDependency(Ref, TargetDecl);
+					return;
 				}
 				FAngelscriptArtifactReference Ref;
 				if (FAngelscriptCacheEnvironmentIdentity::TryBuildFunctionReference(*TargetFn, Ref))
 				{
 					AddDependency(Ref, UTF8_TO_TCHAR(TargetFn->GetDeclaration(true, true, true)));
+					return;
+				}
+				if (OwnerMod != nullptr)
+				{
+					const FString TargetModName = UTF8_TO_TCHAR(OwnerMod->GetName());
+					const FString TargetDecl = UTF8_TO_TCHAR(TargetFn->GetDeclaration(true, true, true));
+					Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptFunction;
+					Ref.StableKey = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+						"AS.StaticJIT.Function.v1", { TargetModName, TargetDecl });
+					Ref.ExpectedAbi = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+						"AS.StaticJIT.ScriptFuncAbi.v1", { TargetModName, TargetDecl });
+					AddDependency(Ref, TargetDecl);
+				}
+			};
+			auto AddTypeRef = [&](asCTypeInfo* TypeInfo)
+			{
+				if (TypeInfo == nullptr)
+				{
+					return;
+				}
+				if (TypeInfo->module != nullptr)
+				{
+					const FAngelscriptStableModuleKey TypeModKey = FindModuleKeyForScriptModule(TypeInfo->module);
+					FAngelscriptStableTypeKey TypeKey;
+					if (FAngelscriptCacheStableSymbolIdentity::TryBuildLocalTypeKey(TypeModKey, *TypeInfo, TypeKey))
+					{
+						FAngelscriptArtifactReference Ref;
+						Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptType;
+						Ref.StableKey = TypeKey.Hash;
+						Ref.ExpectedAbi = AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
+							"AS.StaticJIT.ScriptTypeAbi.v1", { UTF8_TO_TCHAR(TypeInfo->GetName()) });
+						AddDependency(Ref, UTF8_TO_TCHAR(TypeInfo->GetName()));
+					}
+				}
+				else
+				{
+					FAngelscriptArtifactReference Ref;
+					if (FAngelscriptCacheEnvironmentIdentity::TryBuildTypeReference(*TypeInfo, Ref))
+					{
+						AddDependency(Ref, UTF8_TO_TCHAR(TypeInfo->GetName()));
+					}
+				}
+				if (asCObjectType* ObjType = CastToObjectType(TypeInfo))
+				{
+					if (asCScriptEngine* RawEng = static_cast<asCScriptEngine*>(Engine.GetScriptEngine()))
+					{
+						const int BehFuncs[] = {
+							ObjType->beh.construct,
+							ObjType->beh.destruct,
+							ObjType->beh.copy,
+							ObjType->beh.copyconstruct
+						};
+						for (int BehId : BehFuncs)
+						{
+							if (BehId != 0)
+							{
+								AddFuncRef(static_cast<asCScriptFunction*>(RawEng->GetFunctionById(BehId)));
+							}
+						}
+						for (asUINT CtorIdx = 0; CtorIdx < ObjType->beh.constructors.GetLength(); ++CtorIdx)
+						{
+							const int CtorId = ObjType->beh.constructors[CtorIdx];
+							if (CtorId != 0)
+							{
+								AddFuncRef(static_cast<asCScriptFunction*>(RawEng->GetFunctionById(CtorId)));
+							}
+						}
+					}
 				}
 			};
 
@@ -332,12 +453,40 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 				{
 					return;
 				}
-				asCGlobalProperty* const* const PropPtr = RawEng->varAddressMap.Find(GlobalStorage);
-				if (PropPtr == nullptr || *PropPtr == nullptr)
+				const asCGlobalProperty* Prop = nullptr;
+				if (asCGlobalProperty* const* const PropPtr = RawEng->varAddressMap.Find(GlobalStorage))
+				{
+					Prop = *PropPtr;
+				}
+				else
+				{
+					for (const asCDefinitions* Set : RawEng->GetRegisteredDefinitions())
+					{
+						if (Set == nullptr)
+						{
+							continue;
+						}
+						for (asCGlobalProperty* Candidate : Set->GetGlobals())
+						{
+							if (Candidate != nullptr
+								&& (Candidate->GetAddressOfValue() == GlobalStorage
+									|| &Candidate->storage == GlobalStorage
+									|| RawEng->FindBoundGlobalStorage(Candidate->GetStableKey()) == GlobalStorage))
+							{
+								Prop = Candidate;
+								break;
+							}
+						}
+						if (Prop != nullptr)
+						{
+							break;
+						}
+					}
+				}
+				if (Prop == nullptr)
 				{
 					return;
 				}
-				const asCGlobalProperty* const Prop = *PropPtr;
 				const char* const CanonicalType = RawEng->GetTypeDeclaration(
 					RawEng->GetTypeIdFromDataType(Prop->type), true);
 				if (CanonicalType == nullptr)
@@ -374,8 +523,20 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 				}
 			};
 
+			AddTypeRef(ScriptFn->returnType.GetTypeInfo());
+			for (asUINT ParamIdx = 0; ParamIdx < ScriptFn->parameterTypes.GetLength(); ++ParamIdx)
+			{
+				AddTypeRef(ScriptFn->parameterTypes[ParamIdx].GetTypeInfo());
+			}
 			if (ScriptFn->scriptData != nullptr)
 			{
+				for (asUINT VarIdx = 0; VarIdx < ScriptFn->scriptData->variables.GetLength(); ++VarIdx)
+				{
+					if (const asSScriptVariable* Var = ScriptFn->scriptData->variables[VarIdx])
+					{
+						AddTypeRef(Var->type.GetTypeInfo());
+					}
+				}
 				for (asUINT ObjIdx = 0; ObjIdx < ScriptFn->scriptData->objVariableTypes.GetLength(); ++ObjIdx)
 				{
 					AddTypeRef(ScriptFn->scriptData->objVariableTypes[ObjIdx]);
@@ -407,10 +568,42 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 					case asBC_DestructScript:
 						AddTypeRef(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(BC)));
 						break;
+					case asBC_RefCast:
+						if (asCScriptEngine* RawEng = static_cast<asCScriptEngine*>(Engine.GetScriptEngine()))
+						{
+							AddTypeRef(RawEng->GetObjectTypeFromTypeId(BC[1]));
+							AddTypeRef(RawEng->GetObjectTypeFromTypeId(BC[2]));
+						}
+						break;
+					case asBC_CALL:
+					case asBC_CALLINTF:
+						if (asCScriptEngine* RawEng = static_cast<asCScriptEngine*>(Engine.GetScriptEngine()))
+						{
+							const int FnId = asBC_INTARG(BC);
+							if (FnId != 0)
+							{
+								if (asCScriptFunction* TargetFn = static_cast<asCScriptFunction*>(RawEng->GetFunctionById(FnId)))
+								{
+									if (TargetFn->objectType != nullptr)
+									{
+										AddTypeRef(TargetFn->objectType);
+									}
+									AddFuncRef(TargetFn);
+								}
+							}
+						}
+						break;
 					case asBC_CALLSYS:
 					case asBC_Thiscall1:
 					case asBC_FuncPtr:
-						AddFuncRef(reinterpret_cast<asCScriptFunction*>(asBC_PTRARG(BC)));
+						if (asCScriptFunction* TargetFn = reinterpret_cast<asCScriptFunction*>(asBC_PTRARG(BC)))
+						{
+							if (TargetFn->objectType != nullptr)
+							{
+								AddTypeRef(TargetFn->objectType);
+							}
+							AddFuncRef(TargetFn);
+						}
 						break;
 					case asBC_PGA:
 					case asBC_PshGPtr:
@@ -448,6 +641,12 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 					AppendScriptFunction(TypeInfo->GetMethodByIndex(MethodIdx));
 				}
 			}
+		}
+
+		while (PendingModuleFunctions.Num() > 0)
+		{
+			asCScriptFunction* PendingFn = PendingModuleFunctions.Pop(EAllowShrinking::No);
+			AppendScriptFunction(PendingFn);
 		}
 	}
 
