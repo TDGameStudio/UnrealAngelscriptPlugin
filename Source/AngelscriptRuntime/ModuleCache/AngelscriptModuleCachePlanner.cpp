@@ -669,7 +669,7 @@ namespace UE::Angelscript::ModuleCache
 		TMap<AS_NAMESPACE_QUALIFIER asSStableKey, FString> ConsumedSymbolProviders;
 		TSet<FString> ReferencedNames;
 
-		// 3a. From Definitions external type references (base classes, properties, function signatures, globals).
+		// 3a. From Definitions external type references (base classes, interfaces, properties, template subtypes, function signatures, globals).
 		for (asCTypeInfo* Type : Definitions.GetTypes())
 		{
 			if (const asCObjectType* Obj = CastToObjectType(Type))
@@ -685,6 +685,10 @@ namespace UE::Angelscript::ModuleCache
 					{
 						CollectTypeReference(Obj->properties[i]->type.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
 					}
+				}
+				for (asUINT i = 0; i < Obj->templateSubTypes.GetLength(); ++i)
+				{
+					CollectTypeReference(Obj->templateSubTypes[i].GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
 				}
 			}
 		}
