@@ -312,6 +312,14 @@ bool asCDefinitions::ValidateGlobalIdentity(const asCGlobalProperty& Global) con
 		return Global.definitions == this && Global.nameSpace
 			&& !Global.module && !Global.initFunc && !Global.type.IsReference();
 	}
+	if (bRestoredFromVerifiedCodec)
+	{
+		return !Global.stableKey.IsZero() && !Global.metadataTypeUseKey.IsZero()
+			&& Global.definitions == this && Global.nameSpace && !Global.module && !Global.initFunc
+			&& !Global.realAddress && !Global.memory && !Global.memoryAllocated && !Global.type.IsReference()
+			&& (Global.metadataNativeDeclaration || Global.metadataScriptStorage
+				|| Global.type.IsReadOnly() || Global.type.IsHandleToConst());
+	}
 	if (!IdentityContext || Global.definitions != this || !Global.nameSpace || Global.module || Global.initFunc ||
 		Global.realAddress || Global.memory || Global.memoryAllocated || Global.type.IsReference() ||
 		(!Global.metadataNativeDeclaration && !Global.metadataScriptStorage &&
@@ -513,8 +521,32 @@ if (!IdentityContext.IsValid()) return false;
 
 bool asCDefinitions::ValidateFrozenIdentity() const
 {
-if (!IdentityContext.IsValid()) return false;
+	if (!IdentityContext.IsValid()) return false;
 	if (!ValidateListInitializers()) return false;
+	if (bRestoredFromVerifiedCodec)
+	{
+		for (const asCGlobalProperty* Global : Globals)
+		{
+			if (!Global || !ValidateGlobalIdentity(*Global)) return false;
+		}
+		for (asCTypeInfo* Type : Types)
+		{
+			if (!Type || Type->definitions != this || Type->GetStableKey().IsZero()
+				|| TypesByKey.FindRef(Type->GetStableKey()) != Type)
+			{
+				return false;
+			}
+		}
+		for (asCScriptFunction* Function : Functions)
+		{
+			if (!Function || Function->definitions != this || Function->GetStableKey().IsZero()
+				|| FunctionsByKey.FindRef(Function->GetStableKey()) != Function)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 	const auto& Registry = IdentityContext->GetIdentityRegistry();
 	auto NamespacePath = [](const asSNameSpace* Namespace)
 	{
@@ -794,11 +826,14 @@ asEDefinitionResult asCDefinitions::CreateCallableSignature(const asSStableKey& 
 Out = nullptr;
 	std::lock_guard<std::mutex> Lock(MutationMutex);
 	if (GetState() != asEDefinitionState::Building) return asEDefinitionResult::InvalidState;
-	if (!IdentityContext.IsValid()) return asEDefinitionResult::InvalidArgument;
-	asSStableTypeUseDescriptor Descriptor;
-	if (IdentityContext->GetIdentityRegistry().ResolveTypeUse(SignatureKey, Descriptor) != asETypeIdentityStatus::Succeeded ||
-		Descriptor.Kind != asETypeUseKind::Callable || Descriptor.Qualifiers != asETypeUseQualifiers::None)
-		return asEDefinitionResult::InvalidSignature;
+	if (!bRestoredFromVerifiedCodec)
+	{
+		if (!IdentityContext.IsValid()) return asEDefinitionResult::InvalidArgument;
+		asSStableTypeUseDescriptor Descriptor;
+		if (IdentityContext->GetIdentityRegistry().ResolveTypeUse(SignatureKey, Descriptor) != asETypeIdentityStatus::Succeeded ||
+			Descriptor.Kind != asETypeUseKind::Callable || Descriptor.Qualifiers != asETypeUseQualifiers::None)
+			return asEDefinitionResult::InvalidSignature;
+	}
 	if (asCScriptFunction* Existing = FunctionsByKey.FindRef(SignatureKey))
 	{
 		if (!Existing->metadataCallableSignature) return asEDefinitionResult::DuplicateIdentity;

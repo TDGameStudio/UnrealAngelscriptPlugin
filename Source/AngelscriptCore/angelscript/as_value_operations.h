@@ -16,6 +16,7 @@ ANGELSCRIPTCORE_API void asReleaseValueTypeTag(void* Value);
 ANGELSCRIPTCORE_API asCObjectType* asValueTypeFromTag(const void* Value);
 // Installs implicit operations only when the source did not author them.
 asEDefinitionResult asInstallImplicitValueOperations(asCDefinitions& Definitions,asCObjectType& Type);
+asEDefinitionResult asBindImplicitValueOperationForCodec(asCDefinitions& Definitions,asCObjectType& Type,asCScriptFunction& Function);
 ANGELSCRIPTCORE_API bool asCopyConstructValue(asCScriptEngine& Engine,void* Destination,const void* Source,asCObjectType& Type);
 ANGELSCRIPTCORE_API bool asAssignValue(asCScriptEngine& Engine,void* Destination,const void* Source,asCObjectType& Type);
 END_AS_NAMESPACE

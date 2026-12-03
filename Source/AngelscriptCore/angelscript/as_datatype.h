@@ -176,6 +176,7 @@ public:
 	}
 
 protected:
+	friend class asCDefinitionsCodec;
 	// Base object type
 	eTokenType tokenType;
 

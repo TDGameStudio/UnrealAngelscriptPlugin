@@ -428,6 +428,63 @@ namespace
 		return InternCanonicalLocked(MoveTemp(Candidate), OutKey);
 	}
 
+	asETypeIdentityStatus asCStableIdentityRegistry::RegisterVerifiedNominalKey(
+		const asSStableKey& Key,
+		const asSNominalTypeDescriptor& Descriptor)
+	{
+		if (Key.IsZero())
+		{
+			return asETypeIdentityStatus::InvalidDescriptor;
+		}
+		FScopeLock Lock(&Mutex);
+		asSCanonicalIdentityRecord Existing;
+		if (FindRecordLocked(Key, Existing))
+		{
+			return asETypeIdentityStatus::Succeeded;
+		}
+		asSCanonicalIdentityRecord Candidate;
+		Candidate.Role = asEStableIdentityRole::NominalType;
+		Candidate.NominalType = Descriptor;
+		const asUINT NewIndex = static_cast<asUINT>(IdentityRecords.Num());
+		IdentityRecords.Add(MoveTemp(Candidate));
+		IdentityRecordByKey.Add(Key, NewIndex);
+		return asETypeIdentityStatus::Succeeded;
+	}
+
+	asETypeIdentityStatus asCStableIdentityRegistry::RegisterVerifiedFunctionKey(
+		const asSStableKey& Key,
+		const asSFunctionIdentityDescriptor& Descriptor)
+	{
+		if (Key.IsZero()) return asETypeIdentityStatus::InvalidDescriptor;
+		FScopeLock Lock(&Mutex);
+		asSCanonicalIdentityRecord Existing;
+		if (FindRecordLocked(Key, Existing)) return asETypeIdentityStatus::Succeeded;
+		asSCanonicalIdentityRecord Candidate;
+		Candidate.Role = asEStableIdentityRole::Function;
+		Candidate.Function = Descriptor;
+		const asUINT NewIndex = static_cast<asUINT>(IdentityRecords.Num());
+		IdentityRecords.Add(MoveTemp(Candidate));
+		IdentityRecordByKey.Add(Key, NewIndex);
+		return asETypeIdentityStatus::Succeeded;
+	}
+
+	asETypeIdentityStatus asCStableIdentityRegistry::RegisterVerifiedDeclarationKey(
+		const asSStableKey& Key,
+		const asSDeclarationIdentityDescriptor& Descriptor)
+	{
+		if (Key.IsZero()) return asETypeIdentityStatus::InvalidDescriptor;
+		FScopeLock Lock(&Mutex);
+		asSCanonicalIdentityRecord Existing;
+		if (FindRecordLocked(Key, Existing)) return asETypeIdentityStatus::Succeeded;
+		asSCanonicalIdentityRecord Candidate;
+		Candidate.Role = asEStableIdentityRole::Declaration;
+		Candidate.Declaration = Descriptor;
+		const asUINT NewIndex = static_cast<asUINT>(IdentityRecords.Num());
+		IdentityRecords.Add(MoveTemp(Candidate));
+		IdentityRecordByKey.Add(Key, NewIndex);
+		return asETypeIdentityStatus::Succeeded;
+	}
+
 	asETypeIdentityStatus asCStableIdentityRegistry::InternTypeUse(
 		const asSStableTypeUseDescriptor& Descriptor,
 		asSStableKey& OutKey)

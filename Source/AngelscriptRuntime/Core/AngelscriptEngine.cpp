@@ -41,6 +41,9 @@
 #include "Compilation/AngelscriptCompilationEvents.h"
 #include "Core/AngelscriptEngineExtensionRegistry.h"
 #include "Core/AngelscriptThreadingPolicy.h"
+#include "ModuleCache/AngelscriptModuleCachePlanner.h"
+#include "ModuleCache/AngelscriptModuleCacheStore.h"
+#include "ModuleCache/AngelscriptModuleDescCodec.h"
 
 #include "Containers/Utf8String.h"
 #include "Containers/StringConv.h"
@@ -109,6 +112,9 @@
 #include "as_module.h"
 #include "as_builder.h"
 #include "as_definitions.h"
+#include "as_definitions_codec.h"
+#include "as_bytecode_image.h"
+#include "as_bytecode_image_codec.h"
 #include "as_execution_snapshot.h"
 #include "as_engine_compile_registration.h"
 #include "as_namespace.h"
@@ -738,6 +744,135 @@ namespace AngelscriptEngineBuilderJoin_Private
 		OutCandidate.bSucceeded = true;
 	}
 
+	struct FBuiltByteCodeCapture
+	{
+		TArray<uint8> EncodedBytes;
+		TArray<asSByteCodeRequirement> Requirements;
+		bool bValid = false;
+	};
+
+	bool CommitCachedModuleArtifact(
+		asCScriptEngine& ScriptEngine,
+		const asCDefinitions* HostGraph,
+		FAngelscriptModuleDesc& Host,
+		TUniquePtr<asCDefinitions> DecodedDefs,
+		TUniquePtr<asCByteCodeImage> ByteCode,
+		FString& OutError,
+		asCDefinitions*& OutDefinitions)
+	{
+		OutDefinitions = nullptr;
+		if (!DecodedDefs || !ByteCode || !HostGraph)
+		{
+			OutError = TEXT("Cached module artifact missing definitions or bytecode.");
+			return false;
+		}
+
+		TMap<asSStableKey, std::shared_ptr<void>> ClassValues;
+		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Host.Classes)
+		{
+			if (ClassDesc->StaticClassGlobalVariableName.IsEmpty())
+			{
+				continue;
+			}
+			const FString Namespace = ClassDesc->Namespace.IsSet() ? ClassDesc->Namespace.GetValue() : FString();
+			const asCGlobalProperty* Variable = nullptr;
+			for (const asCGlobalProperty* Global : DecodedDefs->GetGlobals())
+			{
+				if (ClassDesc->StaticClassGlobalVariableName == UTF8_TO_TCHAR(Global->name.AddressOf())
+					&& Namespace == UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf()))
+				{
+					Variable = Global;
+					break;
+				}
+			}
+			const asCObjectType* Type = Variable ? CastToObjectType(Variable->type.GetTypeInfo()) : nullptr;
+			if (!Type || !Variable->type.IsReadOnly() || Variable->type.IsObjectHandle()
+				|| Type->GetTemplateDefinition() != HostGraph->FindType("TSubclassOf") || Type->templateSubTypes.GetLength() != 1
+				|| Type->templateSubTypes[0].GetTypeInfo() != HostGraph->FindType("UObject")
+				|| Type->size != sizeof(TSubclassOf<UObject>))
+			{
+				OutError = TEXT("Cached module missing or invalid generated class-value declaration: ") + ClassDesc->StaticClassGlobalVariableName;
+				return false;
+			}
+			ClassValues.Add(Variable->GetStableKey(), std::make_shared<TSubclassOf<UObject>>(nullptr));
+		}
+
+		DecodedDefs->AdoptEmittedByteCode(MoveTemp(ByteCode));
+		TArray<TUniquePtr<asCDefinitions>> Units;
+		Units.Add(MoveTemp(DecodedDefs));
+		asCDefinitions* const RegisteredDefinitions = Units[0].Get();
+
+		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(ClassValues));
+		const asERegistrationResult Registered = Registration.Register(MoveTemp(Units));
+		if (Registered != asERegistrationResult::Succeeded)
+		{
+			FAngelscriptEngine* OwningEng = FAngelscriptEngine::TryGetByScriptEngine(&ScriptEngine);
+			const FString Diag = OwningEng ? OwningEng->FormatDiagnostics() : FString();
+			OutError = FString::Printf(TEXT("Cached module Register failed for %s: %d%s%s"),
+				*Host.ModuleName, int32(Registered), Diag.IsEmpty() ? TEXT("") : TEXT(" | "), *Diag);
+			return false;
+		}
+
+		const FTCHARToUTF8 NameUtf8(*Host.ModuleName);
+		if (ScriptEngine.GetModule(NameUtf8.Get()))
+		{
+			OutError = FString::Printf(TEXT("Cached module shell name conflict: %s"), *Host.ModuleName);
+			return false;
+		}
+		asCModule* Shell = asNEW(asCModule)(NameUtf8.Get(), &ScriptEngine);
+		if (!Shell)
+		{
+			OutError = FString::Printf(TEXT("Could not allocate asCModule shell for cached module %s."), *Host.ModuleName);
+			return false;
+		}
+		ScriptEngine.scriptModules.PushLast(Shell);
+		ScriptEngine.scriptModulesByName.Add(Shell);
+		Host.ScriptModule = Shell;
+
+		for (const TSharedRef<FAngelscriptFunctionDesc>& FunctionDesc : Host.GlobalFunctions)
+		{
+			asCScriptFunction* Function = ScriptEngine.FindFunction(FunctionDesc->Semantic.StableDeclarationKey);
+			if (!Function || Shell->AttachDeclaredGlobalFunction(Function) < 0)
+			{
+				OutError = FString::Printf(TEXT("Cached module %s failed to attach global function %s."), *Host.ModuleName, *FunctionDesc->FunctionName);
+				return false;
+			}
+			FunctionDesc->ScriptFunction = Function;
+		}
+
+		if (!AttachHostDescriptorsToShell(ScriptEngine, Host, OutError))
+		{
+			return false;
+		}
+
+		for (asCTypeInfo* Type : RegisteredDefinitions->GetTypes())
+		{
+			if (asCObjectType* Object = CastToObjectType(Type);
+				Object && Object->IsInterface() && Object->GetDefinitions() == RegisteredDefinitions)
+			{
+				AttachRegisteredType(*Shell, Object);
+			}
+		}
+
+		if (Host.Code.Num() == 1 && Host.Code[0].AbsoluteFilename.IsEmpty() && !Host.Code[0].VirtualPath.IsEmpty())
+		{
+			const int SectionIndex = ScriptEngine.GetScriptSectionNameIndex(TCHAR_TO_UTF8(*Host.Code[0].VirtualPath));
+			for (asCScriptFunction* Function : RegisteredDefinitions->GetFunctions())
+			{
+				if (!Function || !Function->scriptData) continue;
+				Function->scriptData->scriptSectionIdx = SectionIndex;
+				if (asCExecutableFunction* Executable = ScriptEngine.FindPublishedExecutable(Function->GetStableKey()); Executable && Executable->scriptData)
+				{
+					Executable->scriptData->scriptSectionIdx = SectionIndex;
+				}
+			}
+		}
+
+		Host.RuntimeDefinitions = MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RegisteredDefinitions->RetainGraph());
+		OutDefinitions = RegisteredDefinitions;
+		return true;
+	}
+
 	bool CommitBuiltModuleCandidate(
 		asCScriptEngine& ScriptEngine,
 		FAngelscriptModuleDesc& Host,
@@ -746,7 +881,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		int32& TempNameIndex,
 		FString& OutError,
 		asCDefinitions*& OutDefinitions,
-		const TFunction<void(asEBuilderStage, bool)>& ObserveStage)
+		const TFunction<void(asEBuilderStage, bool)>& ObserveStage,
+		const TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, FBuiltByteCodeCapture&&)>& OnModuleCommitted = {})
 	{
 		OutDefinitions = nullptr;
 		if (ObserveStage)
@@ -787,6 +923,18 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 		asCEngineCompileRegistration Registration(ScriptEngine, MoveTemp(Candidate.ClassValues));
 		asCDefinitions* const RegisteredDefinitions = Units[0].Get();
+		FBuiltByteCodeCapture ByteCodeCapture;
+		if (OnModuleCommitted)
+		{
+			if (const asCByteCodeImage* EmittedBC = RegisteredDefinitions ? RegisteredDefinitions->PeekEmittedByteCode() : nullptr)
+			{
+				if (asCByteCodeImageCodec::Encode(*EmittedBC, ByteCodeCapture.EncodedBytes) == asEByteCodeImageStatus::Succeeded)
+				{
+					ByteCodeCapture.Requirements = EmittedBC->Requirements;
+					ByteCodeCapture.bValid = true;
+				}
+			}
+		}
 		const asERegistrationResult Registered =
 			Registration.Register(MoveTemp(Units), *Output);
 		if (Registered != asERegistrationResult::Succeeded)
@@ -867,6 +1015,10 @@ namespace AngelscriptEngineBuilderJoin_Private
         }
 
 		Host.RuntimeDefinitions = MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(RegisteredDefinitions->RetainGraph());
+		if (OnModuleCommitted && ByteCodeCapture.bValid)
+		{
+			OnModuleCommitted(Host, *RegisteredDefinitions, MoveTemp(ByteCodeCapture));
+		}
 		OutDefinitions = RegisteredDefinitions;
 		return true;
 	}
@@ -878,7 +1030,11 @@ namespace AngelscriptEngineBuilderJoin_Private
 		int32& TempNameIndex,
 		FString& OutError,
 		FString* OutFailureFilename = nullptr,
-        const TFunction<void(const TSharedRef<FAngelscriptModuleDesc>&,asEBuilderStage,bool)>& ObserveStage = {})
+        const TFunction<void(const TSharedRef<FAngelscriptModuleDesc>&,asEBuilderStage,bool)>& ObserveStage = {},
+		TConstArrayView<asCDefinitions*> InitialAttachedScriptSets = {},
+		const TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, FBuiltByteCodeCapture&&)>& OnModuleCommitted = {},
+		TArray<asCDefinitions*>* OutAttachedScriptSets = nullptr,
+		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> SharedTypeContext = nullptr)
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> Pending;
 		TSet<FString> SeenNames;
@@ -981,6 +1137,140 @@ namespace AngelscriptEngineBuilderJoin_Private
 				if (Owner && *Owner != INDEX_NONE && *Owner != Index) Dependencies[Index].Add(*Owner);
 			}
 		}
+
+		// Under bAutomaticImports = true, modules may reference types/enums/functions declared
+		// in sibling modules without explicit `import` statements. Infer non-cyclic dependency
+		// edges from unique top-level declarations so Kahn waves compile providers before consumers.
+		const UAngelscriptSettings* WaveSettings = GetDefault<UAngelscriptSettings>();
+		if ((!WaveSettings || WaveSettings->bAutomaticImports) && Pending.Num() > 1)
+		{
+			TMap<FString, int32> TopSymbolOwners;
+			auto RegisterTopSymbol = [&](const FString& Sym, int32 OwnerIdx)
+			{
+				if (Sym.Len() < 2) return;
+				if (int32* Prev = TopSymbolOwners.Find(Sym))
+				{
+					if (*Prev != OwnerIdx) *Prev = INDEX_NONE;
+				}
+				else
+				{
+					TopSymbolOwners.Add(Sym, OwnerIdx);
+				}
+			};
+			auto IsIdentStart = [](TCHAR Ch) { return FChar::IsAlpha(Ch) || Ch == TEXT('_'); };
+			auto IsIdentChar = [](TCHAR Ch) { return FChar::IsAlnum(Ch) || Ch == TEXT('_'); };
+
+			for (int32 Index = 0; Index < Pending.Num(); ++Index)
+			{
+				for (const auto& Class : Pending[Index]->Classes)
+				{
+					if (!Class->bIsStaticsClass) RegisterTopSymbol(Class->ClassName, Index);
+				}
+				for (const auto& Enum : Pending[Index]->Enums)
+				{
+					RegisterTopSymbol(Enum->EnumName, Index);
+				}
+				for (const auto& Del : Pending[Index]->Delegates)
+				{
+					RegisterTopSymbol(Del->DelegateName, Index);
+				}
+				// Scan top-level (brace depth 0) function declarations: `<ident>(`
+				for (const FAngelscriptModuleDesc::FCodeSection& Sec : Pending[Index]->Code)
+				{
+					const FString& Text = Sec.Code;
+					int32 BraceDepth = 0;
+					FString LastIdent;
+					for (int32 p = 0; p < Text.Len(); ++p)
+					{
+						const TCHAR Ch = Text[p];
+						if (Ch == TEXT('/') && p + 1 < Text.Len() && Text[p + 1] == TEXT('/'))
+						{
+							while (p < Text.Len() && Text[p] != TEXT('\n')) ++p;
+							continue;
+						}
+						if (Ch == TEXT('{')) { ++BraceDepth; LastIdent.Reset(); continue; }
+						if (Ch == TEXT('}')) { BraceDepth = FMath::Max(0, BraceDepth - 1); LastIdent.Reset(); continue; }
+						if (BraceDepth != 0) continue;
+						if (IsIdentStart(Ch))
+						{
+							int32 Start = p;
+							while (p + 1 < Text.Len() && IsIdentChar(Text[p + 1])) ++p;
+							LastIdent = Text.Mid(Start, p - Start + 1);
+						}
+						else if (Ch == TEXT('('))
+						{
+							if (!LastIdent.IsEmpty()
+								&& LastIdent != TEXT("if") && LastIdent != TEXT("for") && LastIdent != TEXT("while")
+								&& LastIdent != TEXT("switch") && LastIdent != TEXT("return")
+								&& LastIdent != TEXT("UCLASS") && LastIdent != TEXT("USTRUCT")
+								&& LastIdent != TEXT("UENUM") && LastIdent != TEXT("UFUNCTION")
+								&& LastIdent != TEXT("UPROPERTY") && LastIdent != TEXT("UMETA")
+								&& LastIdent != TEXT("event") && LastIdent != TEXT("delegate"))
+							{
+								RegisterTopSymbol(LastIdent, Index);
+							}
+							LastIdent.Reset();
+						}
+						else if (!FChar::IsWhitespace(Ch))
+						{
+							LastIdent.Reset();
+						}
+					}
+				}
+			}
+
+			// Helper to test reachability so inferred edges never introduce a cycle.
+			auto CanReach = [&](int32 From, int32 Target) -> bool
+			{
+				TArray<int32> Stack;
+				TSet<int32> Visited;
+				Stack.Add(From);
+				while (!Stack.IsEmpty())
+				{
+					const int32 Cur = Stack.Pop();
+					if (Cur == Target) return true;
+					if (Visited.Contains(Cur)) continue;
+					Visited.Add(Cur);
+					for (int32 Dep : Dependencies[Cur])
+					{
+						Stack.Add(Dep);
+					}
+				}
+				return false;
+			};
+
+			for (int32 Index = 0; Index < Pending.Num(); ++Index)
+			{
+				for (const FAngelscriptModuleDesc::FCodeSection& Sec : Pending[Index]->Code)
+				{
+					const FString& Text = Sec.Code;
+					for (int32 p = 0; p < Text.Len(); ++p)
+					{
+						const TCHAR Ch = Text[p];
+						if (Ch == TEXT('/') && p + 1 < Text.Len() && Text[p + 1] == TEXT('/'))
+						{
+							while (p < Text.Len() && Text[p] != TEXT('\n')) ++p;
+							continue;
+						}
+						if (IsIdentStart(Ch))
+						{
+							int32 Start = p;
+							while (p + 1 < Text.Len() && IsIdentChar(Text[p + 1])) ++p;
+							const FString Tok = Text.Mid(Start, p - Start + 1);
+							if (const int32* Owner = TopSymbolOwners.Find(Tok))
+							{
+								if (*Owner != INDEX_NONE && *Owner != Index
+									&& !Dependencies[Index].Contains(*Owner)
+									&& !CanReach(*Owner, Index))
+								{
+									Dependencies[Index].Add(*Owner);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		// Partition modules into Kahn topological waves: modules in the same wave
 		// have no mutual dependencies and can compile in parallel against the
 		// frozen Host graph and prior waves' registered definitions.
@@ -1032,9 +1322,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 			Waves.Add(MoveTemp(CurrentWave));
 		}
 
-		const auto TypeContext = CreateCompilationTypeContext(Graph, ScriptEngine);
+		const auto TypeContext = SharedTypeContext.IsValid() ? SharedTypeContext : CreateCompilationTypeContext(Graph, ScriptEngine);
 		const int32 TotalWorkers = FAngelscriptThreadingPolicy::ResolveCompilerWorkerCount();
 		TArray<asCDefinitions*> AttachedScriptSets;
+		AttachedScriptSets.Append(InitialAttachedScriptSets.GetData(), InitialAttachedScriptSets.Num());
 
 		for (const TArray<int32>& Wave : Waves)
 		{
@@ -1091,7 +1382,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 						{
 							ObserveStage(Module, Stage, bSucceeded);
 						}
-					}))
+					},
+					OnModuleCommitted))
 				{
 					if (OutFailureFilename && !Module->Code.IsEmpty())
 					{
@@ -1101,6 +1393,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 				}
 				AttachedScriptSets.AddUnique(CompiledDefinitions);
 			}
+		}
+		if (OutAttachedScriptSets)
+		{
+			*OutAttachedScriptSets = MoveTemp(AttachedScriptSets);
 		}
 		return true;
 	}
@@ -1957,6 +2253,7 @@ namespace
 FAngelscriptEngine::~FAngelscriptEngine()
 {
 	UE_LOG(Angelscript, Verbose, TEXT("[EngineLifecycle] Destroying engine=%p"), this);
+	FlushPendingModuleCacheTasks();
 #if WITH_ANGELSCRIPT_UNITTESTS
 	if (RuntimeConfig.Purpose == EAngelscriptEnginePurpose::StaticJITGeneration)
 	{
@@ -2722,6 +3019,629 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bLiteralSinkRestored = true;
 	if (PreviousLiteralSink) PreviousLiteralSink->Append(MoveTemp(InitialLiteralNotifications));
 	else for (auto& Notify : InitialLiteralNotifications) Notify();
+	return true;
+}
+
+struct FAngelscriptEngine::FReloadCapturedModuleArtifact
+{
+	TArray<uint8> EncodedModuleDesc;
+	TArray<uint8> EncodedByteCode;
+	TArray<asSByteCodeRequirement> Requirements;
+};
+
+bool FAngelscriptEngine::ResolveModuleCacheEnabled() const
+{
+	if (StartupRequest.bEnableModuleCache.IsSet())
+	{
+		return StartupRequest.bEnableModuleCache.GetValue();
+	}
+	if (GIsAutomationTesting)
+	{
+		// Keep isolated Editor Automation tests independent of cross-test disk cache unless explicitly opted in.
+		return false;
+	}
+	if (!UE::Angelscript::ModuleCache::FModuleCacheStore::IsCacheEnabledByGlobalConfig())
+	{
+		return false;
+	}
+	const UAngelscriptSettings* Settings = GetDefault<UAngelscriptSettings>();
+	return Settings ? Settings->bEnableModuleCache : true;
+}
+
+bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
+	const TArray<FAngelscriptSource>& Sources,
+	const TMap<FString, FAngelscriptHash256>& SourceHashes,
+	IAngelscriptSourceProvider& Provider,
+	const FString& PackageName,
+	TFunctionRef<void()> OnPublishing,
+	FString& OutDiagnostic,
+	int32& OutPublishedCount)
+{
+	using namespace UE::Angelscript::ModuleCache;
+
+	check(bRuntimeContext && Engine);
+	OutPublishedCount = 0;
+	LastModuleCacheStats = FModuleCacheStats{};
+
+	FString HostDiagnostic;
+	if (!FAngelscriptBind::EnsureProcessHostCollection(HostDiagnostic))
+	{
+		OutDiagnostic = HostDiagnostic.IsEmpty() ? TEXT("Process host capture failed.") : HostDiagnostic;
+		return false;
+	}
+	const UE::Angelscript::Private::FAngelscriptBindCollection* Host = FAngelscriptBind::GetProcessHostCollection();
+	const asCDefinitions* HostGraph = Host ? Host->GetHostDefinitions() : nullptr;
+	if (!HostGraph || HostGraph->GetState() != asEDefinitionState::Frozen)
+	{
+		OutDiagnostic = TEXT("HostProcess graph is not frozen.");
+		return false;
+	}
+
+	const UAngelscriptSettings* Settings = GetDefault<UAngelscriptSettings>();
+	const bool bAutomaticImports = Settings ? Settings->bAutomaticImports : true;
+	const bool bOptimizeByteCode = Settings ? Settings->bOptimizeByteCode : false;
+
+	FCompatFingerprintInput CompatInput;
+	CompatInput.HostDefinitions = HostGraph;
+	CompatInput.bAutomaticImports = bAutomaticImports;
+	CompatInput.bOptimizeByteCode = bOptimizeByteCode;
+	CompatInput.bFloatIsFloat64 = HostGraph->GetOptions().FloatIsFloat64;
+	CompatInput.bExpandDefaultArrayToTemplate = HostGraph->GetOptions().ExpandDefaultArrayToTemplate;
+	if (Settings)
+	{
+		CompatInput.ActivePreprocessorDefines = Settings->PreprocessorFlags;
+	}
+#if WITH_EDITOR
+	CompatInput.ActivePreprocessorDefines.AddUnique(TEXT("EDITOR"));
+#endif
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+	CompatInput.ActivePreprocessorDefines.AddUnique(TEXT("TEST"));
+#endif
+
+	const FCompatFingerprint Compat = FModuleCacheStore::ComputeCompatFingerprint(CompatInput);
+
+	FModuleCacheStoreConfig StoreConfig;
+	StoreConfig.WritableOverlayRoot = !StartupRequest.CacheOverlayRootOverride.IsEmpty()
+		? StartupRequest.CacheOverlayRootOverride
+		: FModuleCacheStore::GetDefaultWritableOverlayRoot();
+	StoreConfig.ReadOnlyCookedBaseRoot = !StartupRequest.CookedCacheBaseRootOverride.IsEmpty()
+		? StartupRequest.CookedCacheBaseRootOverride
+		: FModuleCacheStore::GetDefaultCookedBaseRoot();
+	StoreConfig.Compat = Compat;
+	StoreConfig.bAllowWrites = StartupRequest.bAllowCacheWrites;
+
+	FModuleCacheStore Store(StoreConfig);
+	if (StartupRequest.CacheOverlayRootOverride.IsEmpty() && StoreConfig.bAllowWrites)
+	{
+		FModuleCacheStore::PruneStaleCompatDirsAsync(StoreConfig.WritableOverlayRoot, Compat.ToShortDirName(), 14);
+	}
+
+	const FModuleCacheIndex CachedIndex = Store.LoadMergedIndex();
+	const TMap<FString, FModuleSourceGroup> CurrentGroups = FModuleCachePlanner::GroupSourcesByModule(Sources, SourceHashes);
+	LastModuleCacheStats.TotalModules = CurrentGroups.Num();
+
+	FStaticCachePlan Plan = FModuleCachePlanner::PlanStatic(CurrentGroups, CachedIndex, bAutomaticImports);
+
+	// 1. Pre-decode and verify all candidate hit modules in parallel (disk read + DescCodec + ByteCodeCodec + Verifier).
+	TArray<FString> CandidateHitNames;
+	CandidateHitNames.Reserve(Plan.CleanCandidateHits.Num() + Plan.EarlyCutoffCandidates.Num());
+	for (const FString& Name : Plan.CleanCandidateHits) CandidateHitNames.Add(Name);
+	for (const FString& Name : Plan.EarlyCutoffCandidates) CandidateHitNames.Add(Name);
+
+	TMap<FString, FPreDecodedModuleArtifact> PreDecodedHits;
+	FModuleCachePlanner::PreDecodeAndVerifyParallel(Store, CandidateHitNames, PreDecodedHits, LastModuleCacheStats.DecodeVerifyMs);
+
+	for (const FString& Name : CandidateHitNames)
+	{
+		const FPreDecodedModuleArtifact* Decoded = PreDecodedHits.Find(Name);
+		if (!Decoded || !Decoded->bValid)
+		{
+			UE_LOG(Angelscript, Warning, TEXT("ModuleCache: invalid or unreadable cache artifact for '%s'; falling back to source compile."), *Name);
+			Plan.DirectMissModules.Add(Name);
+			++LastModuleCacheStats.FallbackModules;
+		}
+	}
+
+	// 2. Execute topological waves: decode+link hits, compile misses with early cutoff.
+	FAngelscriptEngineScope Scope(*this);
+	FMemMark MemoryMark(FMemStack::Get());
+	Engine->BeginTemplateInstanceBuildTracking();
+	Engine->deferValidationOfTemplateTypes = true;
+	Engine->deferCalculatingTemplateSize = true;
+	Engine->RequestBuild();
+	Engine->PrepareEngine();
+
+	TArray<asCDefinitions*> AttachedScriptSets;
+	TMap<FString, const asCDefinitions*> AllScriptDefsByName;
+	TMap<FString, FModuleCacheHeader> FinalHeadersByName;
+	TMap<FString, FModuleCacheHeader> RecompiledHeadersByName;
+	TSet<FString> AccumulatedDeltaTopLevelNames = Plan.DeletedTopLevelNames;
+	TArray<TSharedRef<FAngelscriptModuleDesc>> AllPublishedModules;
+	TArray<FModuleCacheArtifact> ArtifactsToWrite;
+
+	bool bWavesSucceeded = true;
+	const int32 TotalWorkers = FAngelscriptThreadingPolicy::ResolveCompilerWorkerCount();
+	const auto SharedWaveTypeContext = AngelscriptEngineBuilderJoin_Private::CreateCompilationTypeContext(HostGraph, *Engine);
+
+	for (const TArray<FString>& Wave : Plan.TopologicalWaves)
+	{
+		TArray<FString> WaveHits;
+		TArray<FString> WaveMisses;
+
+		for (const FString& ModuleName : Wave)
+		{
+			const FPreDecodedModuleArtifact* PreDecoded = PreDecodedHits.Find(ModuleName);
+			const bool bEligibleHit = !Plan.DirectMissModules.Contains(ModuleName)
+				&& PreDecoded && PreDecoded->bValid
+				&& FModuleCachePlanner::CanModuleEarlyCutoff(
+					PreDecoded->Artifact.Header,
+					RecompiledHeadersByName,
+					Plan.DeletedModules,
+					AccumulatedDeltaTopLevelNames,
+					bAutomaticImports);
+
+			if (bEligibleHit)
+			{
+				WaveHits.Add(ModuleName);
+			}
+			else
+			{
+				WaveMisses.Add(ModuleName);
+			}
+		}
+
+		// 2a. Decode & commit WaveHits (definitions decode in parallel against read-only PriorWaveDeps; register/link serially).
+		if (!WaveHits.IsEmpty())
+		{
+			TArray<asCDefinitions*> PriorWaveDeps;
+			PriorWaveDeps.Reserve(1 + AttachedScriptSets.Num());
+			PriorWaveDeps.Add(const_cast<asCDefinitions*>(HostGraph));
+			for (asCDefinitions* Upstream : AttachedScriptSets)
+			{
+				PriorWaveDeps.Add(Upstream);
+			}
+
+			TArray<TUniquePtr<asCDefinitions>> DecodedDefsArray;
+			DecodedDefsArray.SetNum(WaveHits.Num());
+			TArray<bool> DecodedOk;
+			DecodedOk.Init(false, WaveHits.Num());
+
+			const double DecodeDefsStart = FPlatformTime::Seconds();
+			auto DecodeDefsOne = [&](int32 Slot)
+			{
+				const FPreDecodedModuleArtifact& Pre = PreDecodedHits[WaveHits[Slot]];
+				const asEDefinitionsCodecStatus Status = asCDefinitionsCodec::Decode(
+					Pre.Artifact.DefinitionsBytes,
+					PriorWaveDeps,
+					DecodedDefsArray[Slot]);
+				DecodedOk[Slot] = (Status == asEDefinitionsCodecStatus::Succeeded && DecodedDefsArray[Slot].IsValid());
+			};
+
+			if (TotalWorkers > 1 && WaveHits.Num() > 1)
+			{
+				ParallelFor(WaveHits.Num(), DecodeDefsOne, EParallelForFlags::Unbalanced);
+			}
+			else
+			{
+				for (int32 Slot = 0; Slot < WaveHits.Num(); ++Slot)
+				{
+					DecodeDefsOne(Slot);
+				}
+			}
+			LastModuleCacheStats.DecodeVerifyMs += (FPlatformTime::Seconds() - DecodeDefsStart) * 1000.0;
+
+			const double LinkStart = FPlatformTime::Seconds();
+			for (int32 Slot = 0; Slot < WaveHits.Num(); ++Slot)
+			{
+				const FString& ModuleName = WaveHits[Slot];
+				FPreDecodedModuleArtifact& Pre = PreDecodedHits[ModuleName];
+				if (!DecodedOk[Slot])
+				{
+					UE_LOG(Angelscript, Warning, TEXT("ModuleCache: asCDefinitionsCodec::Decode failed for '%s'; falling back to source compile."), *ModuleName);
+					++LastModuleCacheStats.FallbackModules;
+					WaveMisses.Add(ModuleName);
+					continue;
+				}
+
+				// Relocate cached Code section AbsoluteFilename/VirtualPath to the live workspace's Sources
+				// so cached .asmod artifacts remain 100% relocatable across machines and directories.
+				if (const FModuleSourceGroup* LiveGroup = CurrentGroups.Find(ModuleName))
+				{
+					for (FAngelscriptModuleDesc::FCodeSection& Section : Pre.ModuleDesc->Code)
+					{
+						for (int32 SrcIdx : LiveGroup->SourceIndices)
+						{
+							const FAngelscriptSource& LiveSrc = Sources[SrcIdx];
+							const FString LiveRel = !LiveSrc.RelativeFilename.IsEmpty() ? LiveSrc.RelativeFilename : LiveSrc.Path;
+							if (Section.RelativeFilename == LiveRel)
+							{
+								Section.AbsoluteFilename = LiveSrc.AbsoluteFilename;
+								if (!LiveSrc.VirtualPath.ToString().IsEmpty())
+								{
+									Section.VirtualPath = LiveSrc.VirtualPath.ToString();
+								}
+								break;
+							}
+						}
+					}
+				}
+
+				asCDefinitions* RegisteredDefs = nullptr;
+				FString CommitErr;
+				if (!AngelscriptEngineBuilderJoin_Private::CommitCachedModuleArtifact(
+					*Engine,
+					HostGraph,
+					*Pre.ModuleDesc,
+					MoveTemp(DecodedDefsArray[Slot]),
+					MoveTemp(Pre.ByteCode),
+					CommitErr,
+					RegisteredDefs))
+				{
+					OutDiagnostic = CommitErr;
+					bWavesSucceeded = false;
+					break;
+				}
+
+				AttachedScriptSets.AddUnique(RegisteredDefs);
+				AllScriptDefsByName.Add(ModuleName, RegisteredDefs);
+				FinalHeadersByName.Add(ModuleName, Pre.Artifact.Header);
+				AllPublishedModules.Add(Pre.ModuleDesc.ToSharedRef());
+
+				if (Pre.bFromOverlay) ++LastModuleCacheStats.HitFromOverlay;
+				else ++LastModuleCacheStats.HitFromCookedBase;
+				if (Plan.EarlyCutoffCandidates.Contains(ModuleName)) ++LastModuleCacheStats.EarlyCutoffHits;
+			}
+			LastModuleCacheStats.LinkRegisterMs += (FPlatformTime::Seconds() - LinkStart) * 1000.0;
+
+			if (!bWavesSucceeded)
+			{
+				break;
+			}
+		}
+
+		// 2b. Preprocess & compile WaveMisses via asCBuilder (reusing AttachedScriptSets from prior/current hit waves).
+		if (!WaveMisses.IsEmpty())
+		{
+			const double CompileStart = FPlatformTime::Seconds();
+			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
+			Preprocessor.SetSourceProvider(&Provider);
+			for (const FString& ModuleName : WaveMisses)
+			{
+				const FModuleSourceGroup& Group = CurrentGroups[ModuleName];
+				for (int32 SrcIdx : Group.SourceIndices)
+				{
+					Preprocessor.AddSource(Sources[SrcIdx]);
+				}
+			}
+			if (!Preprocessor.Preprocess())
+			{
+				OutDiagnostic = TEXT("Preprocess failed: ") + FormatDiagnostics();
+				bWavesSucceeded = false;
+				break;
+			}
+
+			TArray<TSharedRef<FAngelscriptModuleDesc>> MissedModules = Preprocessor.GetModulesToCompile();
+			FString FailureFilename;
+			TArray<asCDefinitions*> UpdatedAttachedSets;
+			const bool bBuilt = AngelscriptEngineBuilderJoin_Private::CompileInitialModulesThroughBuilder(
+				*Engine,
+				MissedModules,
+				/*bReplaceExisting=*/ false,
+				TempNameIndex,
+				OutDiagnostic,
+				&FailureFilename,
+				/*ObserveStage=*/ {},
+				AttachedScriptSets,
+				[&](const FAngelscriptModuleDesc& CommittedDesc,
+					const asCDefinitions& CommittedDefs,
+					AngelscriptEngineBuilderJoin_Private::FBuiltByteCodeCapture&& ByteCodeCapture)
+				{
+					AllScriptDefsByName.Add(CommittedDesc.ModuleName, &CommittedDefs);
+					if (const FModuleSourceGroup* Group = CurrentGroups.Find(CommittedDesc.ModuleName))
+					{
+						FModuleCacheArtifact NewArtifact;
+						if (FModuleCachePlanner::BuildModuleCacheArtifactFromCapturedByteCode(
+							Compat,
+							*Group,
+							CommittedDesc,
+							CommittedDefs,
+							MoveTemp(ByteCodeCapture.EncodedBytes),
+							ByteCodeCapture.Requirements,
+							AllScriptDefsByName,
+							FinalHeadersByName,
+							NewArtifact))
+						{
+							if (const FModuleCacheHeader* OldHeader = CachedIndex.Modules.Find(CommittedDesc.ModuleName))
+							{
+								const TSet<FString> Delta = FModuleCachePlanner::ComputeDeltaTopLevelNames(
+									OldHeader->TopLevelSymbolNames,
+									NewArtifact.Header.TopLevelSymbolNames);
+								AccumulatedDeltaTopLevelNames.Append(Delta);
+							}
+							else
+							{
+								const TSet<FString> Delta = FModuleCachePlanner::ComputeDeltaTopLevelNames(
+									{},
+									NewArtifact.Header.TopLevelSymbolNames);
+								AccumulatedDeltaTopLevelNames.Append(Delta);
+							}
+							FinalHeadersByName.Add(CommittedDesc.ModuleName, NewArtifact.Header);
+							RecompiledHeadersByName.Add(CommittedDesc.ModuleName, NewArtifact.Header);
+							ArtifactsToWrite.Add(MoveTemp(NewArtifact));
+						}
+					}
+				},
+				&UpdatedAttachedSets,
+				SharedWaveTypeContext);
+			LastModuleCacheStats.CompileMs += (FPlatformTime::Seconds() - CompileStart) * 1000.0;
+
+			if (!bBuilt)
+			{
+				const FString CompileDiagnostics = FormatDiagnostics();
+				if (!CompileDiagnostics.IsEmpty()) OutDiagnostic += TEXT("\n") + CompileDiagnostics;
+				if (!FailureFilename.IsEmpty()) OutDiagnostic = FailureFilename + TEXT(": ") + OutDiagnostic;
+				bWavesSucceeded = false;
+				break;
+			}
+
+			AttachedScriptSets = MoveTemp(UpdatedAttachedSets);
+			LastModuleCacheStats.CompiledModules += MissedModules.Num();
+			AllPublishedModules.Append(MissedModules);
+		}
+	}
+
+	Engine->deferValidationOfTemplateTypes = false;
+	Engine->deferCalculatingTemplateSize = false;
+	Engine->BuildCompleted();
+	Engine->EndTemplateInstanceBuildTracking();
+
+	if (!bWavesSucceeded)
+	{
+		return false;
+	}
+
+	// 3. Publish all modules through UE ClassGen (CompileInitialModulesThroughBuilder skips them since ScriptModule != nullptr).
+	if (!CompileRuntimeModules(AllPublishedModules, PackageName, OnPublishing, OutDiagnostic))
+	{
+		return false;
+	}
+
+	OutPublishedCount = AllPublishedModules.Num();
+	ActiveModuleCacheCompat = Compat;
+	ActiveModuleCacheHeaders = FinalHeadersByName;
+
+	// 4. Persist newly compiled artifacts + remove deleted overlay entries + save ModuleIndex.bin.
+	if (StoreConfig.bAllowWrites && (!ArtifactsToWrite.IsEmpty() || !Plan.DeletedModules.IsEmpty() || CachedIndex.Modules.Num() != FinalHeadersByName.Num()))
+	{
+		LastModuleCacheStats.WrittenModules = ArtifactsToWrite.Num();
+		FModuleCacheIndex NewIndex;
+		NewIndex.IndexVersion = CurrentIndexVersion;
+		NewIndex.Compat = Compat;
+		NewIndex.Modules = FinalHeadersByName;
+		TArray<FString> DeletedList = Plan.DeletedModules.Array();
+
+		auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedList), IndexToSave = MoveTemp(NewIndex)]()
+		{
+			FModuleCacheStore WriterStore(StoreConfig);
+			for (const FModuleCacheArtifact& Art : Artifacts)
+			{
+				WriterStore.WriteArtifact(Art);
+			}
+			for (const FString& DelMod : Deleted)
+			{
+				WriterStore.DeleteOverlayModule(DelMod);
+			}
+			WriterStore.SaveIndex(IndexToSave);
+		};
+
+		if (StartupRequest.bSynchronousCacheWrite || !GThreadPool || IsEngineExitRequested())
+		{
+			PersistWork();
+		}
+		else
+		{
+			PendingModuleCacheTasks.Add(Async(EAsyncExecution::ThreadPool, MoveTemp(PersistWork)));
+		}
+	}
+
+	UE_LOG(Angelscript, Log,
+		TEXT("ModuleCache[%s]: total=%d hit(overlay=%d,cooked=%d,earlyCutoff=%d) compiled=%d fallback=%d written=%d (decode=%.1fms compile=%.1fms link=%.1fms)"),
+		*Compat.ToShortDirName(),
+		LastModuleCacheStats.TotalModules,
+		LastModuleCacheStats.HitFromOverlay,
+		LastModuleCacheStats.HitFromCookedBase,
+		LastModuleCacheStats.EarlyCutoffHits,
+		LastModuleCacheStats.CompiledModules,
+		LastModuleCacheStats.FallbackModules,
+		LastModuleCacheStats.WrittenModules,
+		LastModuleCacheStats.DecodeVerifyMs,
+		LastModuleCacheStats.CompileMs,
+		LastModuleCacheStats.LinkRegisterMs);
+
+	return true;
+}
+
+void FAngelscriptEngine::PersistReloadedModulesToCache(
+	const TArray<FAngelscriptSource>& Sources,
+	const TMap<FString, FAngelscriptHash256>& SourceHashes,
+	const TArray<TSharedRef<FAngelscriptModuleDesc>>& CompiledModules,
+	const TArray<FString>& RemovedModules)
+{
+	using namespace UE::Angelscript::ModuleCache;
+
+	if (!ResolveModuleCacheEnabled() || !StartupRequest.bAllowCacheWrites || !ActiveModuleCacheCompat.IsValid())
+	{
+		PendingReloadCacheCaptures.Reset();
+		return;
+	}
+
+	const TMap<FString, FModuleSourceGroup> CurrentGroups =
+		FModuleCachePlanner::GroupSourcesByModule(Sources, SourceHashes);
+
+	TMap<FString, const asCDefinitions*> AllScriptDefsByName;
+	for (const TSharedRef<FAngelscriptModuleDesc>& ActiveMod : GetActiveModules())
+	{
+		if (ActiveMod->RuntimeDefinitions.IsValid() && ActiveMod->RuntimeDefinitions->Get())
+		{
+			AllScriptDefsByName.Add(ActiveMod->ModuleName, ActiveMod->RuntimeDefinitions->Get());
+		}
+	}
+
+	for (const FString& Removed : RemovedModules)
+	{
+		ActiveModuleCacheHeaders.Remove(Removed);
+	}
+
+	TArray<FModuleCacheArtifact> ArtifactsToWrite;
+	for (const TSharedRef<FAngelscriptModuleDesc>& Mod : CompiledModules)
+	{
+		TSharedPtr<FReloadCapturedModuleArtifact>* Captured = PendingReloadCacheCaptures.Find(Mod->ModuleName);
+		const FModuleSourceGroup* Group = CurrentGroups.Find(Mod->ModuleName);
+		const asCDefinitions* Defs = (Mod->RuntimeDefinitions.IsValid() ? Mod->RuntimeDefinitions->Get() : nullptr);
+		if (!Captured || !Captured->IsValid() || !Group || !Defs)
+		{
+			continue;
+		}
+		FModuleCacheArtifact Artifact;
+		TArray<uint8> ByteCodeCopy = (*Captured)->EncodedByteCode;
+		if (FModuleCachePlanner::BuildModuleCacheArtifactFromCapturedByteCode(
+			ActiveModuleCacheCompat,
+			*Group,
+			*Mod,
+			*Defs,
+			MoveTemp(ByteCodeCopy),
+			(*Captured)->Requirements,
+			AllScriptDefsByName,
+			ActiveModuleCacheHeaders,
+			Artifact))
+		{
+			if (!(*Captured)->EncodedModuleDesc.IsEmpty())
+			{
+				Artifact.ModuleDescBytes = (*Captured)->EncodedModuleDesc;
+			}
+			ActiveModuleCacheHeaders.Add(Mod->ModuleName, Artifact.Header);
+			ArtifactsToWrite.Add(MoveTemp(Artifact));
+		}
+	}
+	PendingReloadCacheCaptures.Reset();
+
+	if (ArtifactsToWrite.IsEmpty() && RemovedModules.IsEmpty())
+	{
+		return;
+	}
+
+	FModuleCacheStoreConfig StoreConfig;
+	StoreConfig.WritableOverlayRoot = !StartupRequest.CacheOverlayRootOverride.IsEmpty()
+		? StartupRequest.CacheOverlayRootOverride
+		: FModuleCacheStore::GetDefaultWritableOverlayRoot();
+	StoreConfig.ReadOnlyCookedBaseRoot = !StartupRequest.CookedCacheBaseRootOverride.IsEmpty()
+		? StartupRequest.CookedCacheBaseRootOverride
+		: FModuleCacheStore::GetDefaultCookedBaseRoot();
+	StoreConfig.Compat = ActiveModuleCacheCompat;
+	StoreConfig.bAllowWrites = StartupRequest.bAllowCacheWrites;
+
+	FModuleCacheIndex UpdatedIndex;
+	UpdatedIndex.IndexVersion = CurrentIndexVersion;
+	UpdatedIndex.Compat = ActiveModuleCacheCompat;
+	UpdatedIndex.Modules = ActiveModuleCacheHeaders;
+	TArray<FString> DeletedCopy = RemovedModules;
+
+	auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedCopy), IndexToSave = MoveTemp(UpdatedIndex)]()
+	{
+		FModuleCacheStore WriterStore(StoreConfig);
+		for (const FModuleCacheArtifact& Art : Artifacts)
+		{
+			WriterStore.WriteArtifact(Art);
+		}
+		for (const FString& DelMod : Deleted)
+		{
+			WriterStore.DeleteOverlayModule(DelMod);
+		}
+		WriterStore.SaveIndex(IndexToSave);
+	};
+
+	if (StartupRequest.bSynchronousCacheWrite || !GThreadPool || IsEngineExitRequested())
+	{
+		PersistWork();
+	}
+	else
+	{
+		PendingModuleCacheTasks.Add(Async(EAsyncExecution::ThreadPool, MoveTemp(PersistWork)));
+	}
+}
+
+void FAngelscriptEngine::FlushPendingModuleCacheTasks()
+{
+	for (TFuture<void>& Task : PendingModuleCacheTasks)
+	{
+		if (Task.IsValid())
+		{
+			Task.Wait();
+		}
+	}
+	PendingModuleCacheTasks.Reset();
+}
+
+bool FAngelscriptEngine::ExportCookedModuleCache(const FString& TargetCookedRoot, FString& OutError) const
+{
+	using namespace UE::Angelscript::ModuleCache;
+
+	if (!IsReady() || !ActiveModuleCacheCompat.IsValid())
+	{
+		OutError = TEXT("Engine is not ready or module cache compatibility fingerprint is unavailable.");
+		return false;
+	}
+	if (TargetCookedRoot.IsEmpty())
+	{
+		OutError = TEXT("TargetCookedRoot cannot be empty.");
+		return false;
+	}
+
+	FModuleCacheStoreConfig ReadConfig;
+	ReadConfig.WritableOverlayRoot = !StartupRequest.CacheOverlayRootOverride.IsEmpty()
+		? StartupRequest.CacheOverlayRootOverride
+		: FModuleCacheStore::GetDefaultWritableOverlayRoot();
+	ReadConfig.ReadOnlyCookedBaseRoot = !StartupRequest.CookedCacheBaseRootOverride.IsEmpty()
+		? StartupRequest.CookedCacheBaseRootOverride
+		: FModuleCacheStore::GetDefaultCookedBaseRoot();
+	ReadConfig.Compat = ActiveModuleCacheCompat;
+	ReadConfig.bAllowWrites = false;
+
+	FModuleCacheStore ReaderStore(ReadConfig);
+	const FString TargetCompatDir = FPaths::Combine(TargetCookedRoot, ActiveModuleCacheCompat.ToShortDirName());
+	if (!IFileManager::Get().MakeDirectory(*TargetCompatDir, true))
+	{
+		OutError = TEXT("Failed to create cooked module cache directory: ") + TargetCompatDir;
+		return false;
+	}
+
+	FModuleCacheIndex ExportedIndex;
+	ExportedIndex.IndexVersion = CurrentIndexVersion;
+	ExportedIndex.Compat = ActiveModuleCacheCompat;
+
+	for (const TPair<FString, FModuleCacheHeader>& Pair : ActiveModuleCacheHeaders)
+	{
+		FModuleCacheArtifact Art;
+		if (!ReaderStore.ReadArtifact(Pair.Key, Art))
+		{
+			OutError = TEXT("Missing cached artifact for module during cook export: ") + Pair.Key;
+			return false;
+		}
+		Art.Header.Compression = ECompressionKind::None;
+		if (!FModuleCacheStore::WriteArtifactToDirectory(TargetCompatDir, Art))
+		{
+			OutError = TEXT("Failed to write cooked artifact for module: ") + Pair.Key;
+			return false;
+		}
+		ExportedIndex.Modules.Add(Pair.Key, Art.Header);
+	}
+
+	if (!ReaderStore.SaveIndex(ExportedIndex, TargetCompatDir))
+	{
+		OutError = TEXT("Failed to write cooked ModuleIndex.bin to: ") + TargetCompatDir;
+		return false;
+	}
+
 	return true;
 }
 
@@ -7286,7 +8206,21 @@ ECompileResult FAngelscriptEngine::CompileModules(
                     Emit(EAngelscriptCompilationEventType::CompileModuleGlobals,TEXT("Compile.ModuleGlobals"));break;
                 default:break;
                 }
-            }))
+            },
+            /*InitialAttachedScriptSets=*/ {},
+            bCaptureModuleCacheArtifactsDuringReload
+                ? TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, AngelscriptEngineBuilderJoin_Private::FBuiltByteCodeCapture&&)>(
+                    [this](const FAngelscriptModuleDesc& CommittedDesc,
+                        const asCDefinitions&,
+                        AngelscriptEngineBuilderJoin_Private::FBuiltByteCodeCapture&& ByteCodeCapture)
+                    {
+                        auto Cap = MakeShared<FReloadCapturedModuleArtifact>();
+                        UE::Angelscript::ModuleCache::FModuleDescCodec::Encode(CommittedDesc, Cap->EncodedModuleDesc);
+                        Cap->EncodedByteCode = MoveTemp(ByteCodeCapture.EncodedBytes);
+                        Cap->Requirements = MoveTemp(ByteCodeCapture.Requirements);
+                        PendingReloadCacheCaptures.Add(CommittedDesc.ModuleName, MoveTemp(Cap));
+                    })
+                : TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, AngelscriptEngineBuilderJoin_Private::FBuiltByteCodeCapture&&)>()))
 		{
 			bool bHasLocatedError = false;
 			for (const auto& Pair : Diagnostics)

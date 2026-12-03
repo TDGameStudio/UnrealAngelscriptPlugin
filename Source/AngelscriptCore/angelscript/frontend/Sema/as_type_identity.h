@@ -293,6 +293,15 @@ enum class asETypeIdentityStatus : uint8
 		asETypeIdentityStatus InternNominalType(
 			const asSNominalTypeDescriptor& Descriptor,
 			asSStableKey& OutKey);
+		asETypeIdentityStatus RegisterVerifiedNominalKey(
+			const asSStableKey& Key,
+			const asSNominalTypeDescriptor& Descriptor);
+		asETypeIdentityStatus RegisterVerifiedFunctionKey(
+			const asSStableKey& Key,
+			const asSFunctionIdentityDescriptor& Descriptor);
+		asETypeIdentityStatus RegisterVerifiedDeclarationKey(
+			const asSStableKey& Key,
+			const asSDeclarationIdentityDescriptor& Descriptor);
 		asETypeIdentityStatus InternTypeUse(
 			const asSStableTypeUseDescriptor& Descriptor,
 			asSStableKey& OutKey);

@@ -2,6 +2,7 @@
 #include "TestCommon/Initialization.h"
 
 #include "Core/AngelscriptBinds.h"
+#include "Core/AngelscriptSettings.h"
 #include "Core/AngelscriptRuntimeBindRegistration.h"
 #include "Game/HeadlessGameWorld.h"
 #include "HAL/FileManager.h"
@@ -76,6 +77,8 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	AngelscriptBindTests::EnsureHeadlessGameEngine();
 	InitializeRenderingCVarsCaching();
 	RegisterAngelscriptRuntimeBinds();
+	// Keep isolated low-level unit tests independent of cross-run disk cache unless a test explicitly opts in.
+	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
 
 	FString Diagnostic;
 	const bool bHostReady = FAngelscriptBind::EnsureProcessHostCollection(Diagnostic);

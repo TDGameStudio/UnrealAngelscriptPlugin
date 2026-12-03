@@ -212,6 +212,13 @@ public:
 	bool bOptimizeByteCode = false;
 
 	/**
+	 * Enable module-level persistent script compilation cache (.asmod + ModuleIndex.bin).
+	 * Can also be overridden via -NoAngelscriptCache or as.Cache.Enabled.
+	 */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript")
+	bool bEnableModuleCache = true;
+
+	/**
 	 * Script package names (/Script/ModuleName) that should be considered editor-only for the purposes of checking for incorrect usage.
 	 */
 	UPROPERTY(Config)

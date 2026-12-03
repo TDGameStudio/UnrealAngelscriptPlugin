@@ -721,20 +721,43 @@ namespace
 		TConstArrayView<uint8> LayoutWitness;
 		if (Type.TryGetSchemaHash(Schema, &SchemaWitness) != asEFingerprintStatus::Succeeded)
 		{
+			Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, "CompareTypeRequirement: TryGetSchemaHash failed");
 			return asEByteCodeLinkStatus::SchemaMismatch;
 		}
 		if (Type.TryGetLayoutHash(Layout, &LayoutWitness) != asEFingerprintStatus::Succeeded)
 		{
+			Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, "CompareTypeRequirement: TryGetLayoutHash failed");
 			return asEByteCodeLinkStatus::SchemaMismatch;
 		}
 		if (CompareSchemaFingerprints(Requirement.Schema, Requirement.SchemaWitness, Schema, SchemaWitness)
 			!= asEFingerprintEquality::Equal)
 		{
+			int32 FirstDiff = -1;
+			const int32 MinLen = FMath::Min(Requirement.SchemaWitness.Num(), SchemaWitness.Num());
+			for (int32 i = 0; i < MinLen; ++i)
+			{
+				if (Requirement.SchemaWitness[i] != SchemaWitness[i]) { FirstDiff = i; break; }
+			}
+			const FString Msg = FString::Printf(TEXT("CompareTypeRequirement: SchemaWitness mismatch (reqLen=%d, liveLen=%d, firstDiff=%d)"),
+				Requirement.SchemaWitness.Num(), SchemaWitness.Num(), FirstDiff);
+			Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Msg));
 			return asEByteCodeLinkStatus::SchemaMismatch;
 		}
 		if (CompareLayoutFingerprints(Requirement.Layout, Requirement.LayoutWitness, Layout, LayoutWitness)
 			!= asEFingerprintEquality::Equal)
 		{
+			int32 FirstDiff = -1;
+			const int32 MinLen = FMath::Min(Requirement.LayoutWitness.Num(), LayoutWitness.Num());
+			for (int32 i = 0; i < MinLen; ++i)
+			{
+				if (Requirement.LayoutWitness[i] != LayoutWitness[i]) { FirstDiff = i; break; }
+			}
+			const FString Msg = FString::Printf(TEXT("CompareTypeRequirement: LayoutWitness mismatch (reqLen=%d, liveLen=%d, firstDiff=%d, reqB=%d, liveB=%d, liveSize=%d, liveAlign=%d)"),
+				Requirement.LayoutWitness.Num(), LayoutWitness.Num(), FirstDiff,
+				FirstDiff >= 0 ? int32(Requirement.LayoutWitness[FirstDiff]) : -1,
+				FirstDiff >= 0 ? int32(LayoutWitness[FirstDiff]) : -1,
+				Type.size, Type.alignment);
+			Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Msg));
 			return asEByteCodeLinkStatus::SchemaMismatch;
 		}
 		return asEByteCodeLinkStatus::Succeeded;
@@ -895,6 +918,8 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 			const asEByteCodeLinkStatus Compared = CompareTypeRequirement(Engine, Requirement, *Type);
 			if (Compared != asEByteCodeLinkStatus::Succeeded)
 			{
+				const FString Msg = FString::Printf(TEXT("Type requirement mismatch for '%s' (status=%d)"), *Requirement.Name, int32(Compared));
+				Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Msg));
 				Snapshot->Release();
 				return Compared;
 			}
@@ -912,6 +937,8 @@ asEByteCodeLinkStatus asLinkByteCodeImage(
 			const asEByteCodeLinkStatus Compared = CompareFunctionRequirement(Engine, Requirement, *Function);
 			if (Compared != asEByteCodeLinkStatus::Succeeded)
 			{
+				const FString Msg = FString::Printf(TEXT("Function requirement mismatch for '%s' (status=%d)"), *Requirement.Name, int32(Compared));
+				Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Msg));
 				Snapshot->Release();
 				return Compared;
 			}

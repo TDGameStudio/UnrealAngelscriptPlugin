@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Async/Future.h"
 #include "Misc/Optional.h"
 #include "Misc/CoreDelegates.h"
 #include "UObject/WeakObjectPtr.h"
@@ -12,6 +13,7 @@
 #include "AngelscriptSourceProvider.h"
 #include "AngelscriptType.h"
 #include "AngelscriptDescriptors.h"
+#include "ModuleCache/AngelscriptModuleCacheTypes.h"
 #include "AngelscriptMemoryTags.h"
 #include "RuntimeJIT/AngelscriptJITConfiguration.h"
 #include "StaticJIT/StaticJITConfig.h"
@@ -481,6 +483,16 @@ struct FAngelscriptEngineStartupRequest
 	FString ScriptPackageName = TEXT("/Script/Angelscript");
 	/** Optional source authority; the default is the built-in disk provider. */
 	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;
+	/** Optional override for module compilation cache enablement (unset = global config + UAngelscriptSettings). */
+	TOptional<bool> bEnableModuleCache;
+	/** Optional writable overlay cache root override (empty = Saved/AngelscriptCache). */
+	FString CacheOverlayRootOverride;
+	/** Optional read-only cooked cache base root override (empty = Content/ScriptCache). */
+	FString CookedCacheBaseRootOverride;
+	/** Whether cache writes to the overlay are permitted (false degrades to read-only/memory-only). */
+	bool bAllowCacheWrites = true;
+	/** When true, flush cache writes synchronously before Start()/ReloadSources() returns (useful for deterministic tests). */
+	bool bSynchronousCacheWrite = false;
 };
 
 USTRUCT()
@@ -508,6 +520,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	/** Disconnect dependent services before owned execution resources retire. */
 	FSimpleMulticastDelegate& OnStopping() { return Stopping; }
 	const TArray<FString>& GetSourceRoots() const { return StartupRequest.SourceRoots; }
+	const UE::Angelscript::ModuleCache::FModuleCacheStats& GetLastModuleCacheStats() const { return LastModuleCacheStats; }
+	bool ResolveModuleCacheEnabled() const;
+	/** Export active cached module artifacts + ModuleIndex.bin into a read-only cooked cache directory (e.g. Content/ScriptCache). */
+	bool ExportCookedModuleCache(const FString& TargetCookedRoot, FString& OutError) const;
 
 	EAngelscriptEngineState GetState() const { return EngineState; }
 	EAngelscriptEngineState GetStartupFailureStage() const { return StartupFailureStage; }
@@ -1096,12 +1112,33 @@ private:
 	FAngelscriptEngineStartupRequest StartupRequest;
 	int32 DiscoveredSourceCount = 0;
 	int32 PublishedModuleCount = 0;
+	UE::Angelscript::ModuleCache::FModuleCacheStats LastModuleCacheStats;
+	UE::Angelscript::ModuleCache::FCompatFingerprint ActiveModuleCacheCompat;
+	TMap<FString, UE::Angelscript::ModuleCache::FModuleCacheHeader> ActiveModuleCacheHeaders;
+	bool bCaptureModuleCacheArtifactsDuringReload = false;
+	struct FReloadCapturedModuleArtifact;
+	TMap<FString, TSharedPtr<FReloadCapturedModuleArtifact>> PendingReloadCacheCaptures;
+	TArray<TFuture<void>> PendingModuleCacheTasks;
+	void FlushPendingModuleCacheTasks();
+	void PersistReloadedModulesToCache(
+		const TArray<FAngelscriptSource>& Sources,
+		const TMap<FString, FAngelscriptHash256>& SourceHashes,
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& CompiledModules,
+		const TArray<FString>& RemovedModules);
 	bool InitializeRuntimeSubsystems(FString& OutDiagnostic);
 	void PrepareHost();
 	void LoadInitialSources();
 	void FailStartup(FString Message);
 	void ReleaseManagedEngineResources();
 	bool CompileRuntimeModules(const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic);
+	bool CompileRuntimeModulesFromCacheAndSources(
+		const TArray<FAngelscriptSource>& Sources,
+		const TMap<FString, FAngelscriptHash256>& SourceHashes,
+		IAngelscriptSourceProvider& Provider,
+		const FString& PackageName,
+		TFunctionRef<void()> OnPublishing,
+		FString& OutDiagnostic,
+		int32& OutPublishedCount);
 	void RetireRuntimeContext();
 	void CollectRuntimeGlobalReferences(FReferenceCollector& Collector) const;
 	TUniquePtr<class FAngelscriptGlobalReferences> RuntimeGlobalReferences;

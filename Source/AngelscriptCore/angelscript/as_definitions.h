@@ -263,6 +263,7 @@ public:
 	asEDefinitionResult CreateHostTemplateInstance(asCObjectType& Template, const asSStableKey& Key,
 		TConstArrayView<asCDataType> Arguments, asCObjectType*& Out);
 	bool ValidateFrozenDefinitions() const;
+	bool IsRestoredFromVerifiedCodec() const { return bRestoredFromVerifiedCodec; }
 	// Complete native specializations that depend on source value layouts.
 	asEDefinitionResult FinalizeNativeTemplateInstances();
 	asEDefinitionResult FinalizeLayouts();
@@ -293,6 +294,7 @@ private:
 	friend class asCBuilder;
 	friend class asCBuilderState;
 	friend class asCByteCodeEmitter;
+	friend class asCDefinitionsCodec;
 	friend class FAngelscriptTypeBindInfoDraft;
 	friend class FAngelscriptTypeBindInfoApply;
 	friend class FAngelscriptTypeBindInfoInstallation;
@@ -381,6 +383,7 @@ private:
 	asCObjectType* DefaultArrayType = nullptr;
 	bool bLayoutsFinalized = false;
 	bool bDestroying = false;
+	bool bRestoredFromVerifiedCodec = false;
 	TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> IdentityContext;
 	TMap<asCTypeInfo*, TPair<int, int>> FrozenLayouts;
 	TMap<asCTypeInfo*, asQWORD> FrozenTypeFlags;

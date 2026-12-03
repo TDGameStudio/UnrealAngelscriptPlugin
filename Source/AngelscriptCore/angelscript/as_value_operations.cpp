@@ -265,4 +265,14 @@ asEDefinitionResult asInstallImplicitValueOperations(asCDefinitions& Definitions
     if(!Assignment(Type)) return Bind(1);
     return asEDefinitionResult::Succeeded;
 }
+
+asEDefinitionResult asBindImplicitValueOperationForCodec(asCDefinitions& Definitions,asCObjectType& Type,asCScriptFunction& Function)
+{
+    if(!(Type.flags&asOBJ_SCRIPT_OBJECT)||!(Type.flags&asOBJ_VALUE)) return asEDefinitionResult::InvalidArgument;
+    if(Function.name=="$InitValueTypeTag")
+        return Definitions.BindNativeFunction(Function,asFUNCTION(InitializeTypeTag),asCALL_GENERIC);
+    if(Function.name=="opAssign")
+        return Definitions.BindNativeFunction(Function,asFUNCTION(AssignImplicit),asCALL_GENERIC);
+    return Definitions.BindNativeFunction(Function,asFUNCTION(CopyImplicit),asCALL_GENERIC);
+}
 END_AS_NAMESPACE

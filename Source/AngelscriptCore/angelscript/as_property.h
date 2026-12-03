@@ -205,6 +205,7 @@ public:
 
 private:
 	friend class asCDefinitions;
+	friend class asCDefinitionsCodec;
 	asCDefinitions* definitions = nullptr;
 	asSStableKey stableKey;
 	asSStableKey metadataTypeUseKey;

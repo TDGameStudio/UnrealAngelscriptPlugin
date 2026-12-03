@@ -622,6 +622,7 @@ public:
 
 private:
 	friend class asCDefinitions;
+	friend class asCDefinitionsCodec;
 	asCScriptFunction(asCDefinitions& owner, const asSStableKey& key, asEFuncType funcType);
 	asCDefinitions* definitions = nullptr;
 	asETypeInfoKind typeInfoKind = asETypeInfoKind::ScriptEngine;

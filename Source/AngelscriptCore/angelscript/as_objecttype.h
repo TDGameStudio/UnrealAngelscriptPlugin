@@ -215,6 +215,7 @@ public:
 	bool HasFixedTemplateLayout() const { return metadataFixedTemplateLayout; }
 	private:
 	friend class asCDefinitions;
+	friend class asCDefinitionsCodec;
 	asCObjectType* templateDefinition = nullptr;
 	bool metadataFixedTemplateLayout = false;
 	public:

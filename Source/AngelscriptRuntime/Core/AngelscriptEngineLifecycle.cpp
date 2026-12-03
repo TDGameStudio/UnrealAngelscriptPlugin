@@ -7,9 +7,12 @@
 #include "Core/AngelscriptDocs.h"
 #include "Core/AngelscriptSettings.h"
 #include "Core/AngelscriptSourceProvider.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 #include "Core/AngelscriptType.h"
+#include "Async/ParallelFor.h"
 #include "Features/IModularFeatures.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformTime.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Runtime/AngelscriptRuntimeReloadService.h"
@@ -61,8 +64,22 @@ namespace AngelscriptEngineLifecycle_Private
 			return A.Path < B.Path;
 		});
 
-		for (FAngelscriptSource& Source : Sources)
+		const int32 SourceCount = Sources.Num();
+		if (SourceCount == 0)
 		{
+			return true;
+		}
+
+		TArray<FString> LoadedTexts;
+		LoadedTexts.SetNum(SourceCount);
+		TArray<FAngelscriptHash256> ComputedHashes;
+		ComputedHashes.SetNum(SourceCount);
+		TArray<bool> LoadSucceeded;
+		LoadSucceeded.Init(false, SourceCount);
+
+		auto ProcessOne = [&](int32 Index)
+		{
+			const FAngelscriptSource& Source = Sources[Index];
 			FString Text;
 			if (Source.bHasSourceText)
 			{
@@ -70,15 +87,39 @@ namespace AngelscriptEngineLifecycle_Private
 			}
 			else if (!Provider.LoadSourceText(Source, Text))
 			{
+				return;
+			}
+			ComputedHashes[Index] = BuildAngelscriptSourceTextHash(Text);
+			LoadedTexts[Index] = MoveTemp(Text);
+			LoadSucceeded[Index] = true;
+		};
+
+		const int32 Workers = FAngelscriptThreadingPolicy::ResolveCompilerWorkerCount();
+		if (Workers > 1 && SourceCount > 1)
+		{
+			ParallelFor(SourceCount, ProcessOne, EParallelForFlags::Unbalanced);
+		}
+		else
+		{
+			for (int32 i = 0; i < SourceCount; ++i)
+			{
+				ProcessOne(i);
+			}
+		}
+
+		for (int32 i = 0; i < SourceCount; ++i)
+		{
+			FAngelscriptSource& Source = Sources[i];
+			if (!LoadSucceeded[i])
+			{
 				OutDiagnostic = TEXT("Could not read Runtime source: ")
 					+ RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString());
 				return false;
 			}
-
 			Hashes.Add(
 				RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString()),
-				BuildAngelscriptSourceTextHash(Text));
-			Source.SourceText = FUtf8String(Text);
+				ComputedHashes[i]);
+			Source.SourceText = FUtf8String(LoadedTexts[i]);
 			Source.bHasSourceText = true;
 		}
 		return true;
@@ -382,6 +423,7 @@ void FAngelscriptEngine::LoadInitialSources()
 	IAngelscriptSourceProvider& Provider = *ManagedLifecycle->SourceProvider;
 	TArray<FAngelscriptSource> Sources;
 	TMap<FString, FAngelscriptHash256> SourceHashes;
+	const double SourceHashStart = FPlatformTime::Seconds();
 	if (!AngelscriptEngineLifecycle_Private::ReadRuntimeSources(
 		StartupRequest.SourceRoots,
 		Provider,
@@ -392,6 +434,7 @@ void FAngelscriptEngine::LoadInitialSources()
 		FailStartup(StartupDiagnostic);
 		return;
 	}
+	const double SourceHashElapsedMs = (FPlatformTime::Seconds() - SourceHashStart) * 1000.0;
 
 	DiscoveredSourceCount = Sources.Num();
 	if (Sources.IsEmpty())
@@ -418,11 +461,37 @@ void FAngelscriptEngine::LoadInitialSources()
 	RuntimePublicationFailureForTesting = InjectedPublicationFailure;
 #endif
 
+	const bool bUseModuleCache = ResolveModuleCacheEnabled();
 	bool bPublished = false;
 	{
 		FAngelscriptEngineScope Scope(*this);
 		bPublished = [&]()
 		{
+			if (bUseModuleCache)
+			{
+				EngineState = EAngelscriptEngineState::Compiling;
+				int32 CachedPublishedCount = 0;
+				const bool bOk = CompileRuntimeModulesFromCacheAndSources(
+					Sources,
+					SourceHashes,
+					Provider,
+					StartupRequest.ScriptPackageName,
+					[this]()
+					{
+						EngineState = EAngelscriptEngineState::Publishing;
+					},
+					StartupDiagnostic,
+					CachedPublishedCount);
+				LastModuleCacheStats.SourceHashMs = SourceHashElapsedMs;
+				if (bOk)
+				{
+					PublishedModuleCount = CachedPublishedCount;
+					EngineState = EAngelscriptEngineState::Ready;
+					return true;
+				}
+				return false;
+			}
+
 			EngineState = EAngelscriptEngineState::Preprocessing;
 			FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
 			Preprocessor.SetSourceProvider(&Provider);
@@ -458,6 +527,23 @@ void FAngelscriptEngine::LoadInitialSources()
 
 	if (!bPublished)
 	{
+		// Transparent fallback: if cached hits were involved in a failed startup, discard candidate state
+		// and retry once with clean source compilation (without cache).
+		if (bUseModuleCache && LastModuleCacheStats.TotalHits() > 0)
+		{
+			UE_LOG(Angelscript, Warning,
+				TEXT("ModuleCache startup failed after %d cached hit(s) (%s); resetting candidate state and falling back cleanly to full source compilation."),
+				LastModuleCacheStats.TotalHits(),
+				*StartupDiagnostic);
+			const TOptional<bool> SavedCacheOpt = StartupRequest.bEnableModuleCache;
+			StartupRequest.bEnableModuleCache = false;
+			StartupDiagnostic.Reset();
+			ReleaseManagedEngineResources();
+			PrepareHost();
+			StartupRequest.bEnableModuleCache = SavedCacheOpt;
+			return;
+		}
+
 		FailStartup(StartupDiagnostic);
 		return;
 	}
@@ -493,6 +579,7 @@ void FAngelscriptEngine::Stop()
 	EngineState = EAngelscriptEngineState::Stopping;
 	bEngineInitialized = false;
 	PublishedModuleCount = 0;
+	FlushPendingModuleCacheTasks();
 	Stopping.Broadcast();
 
 	UPackage* StoppedPackage = GetPackageInstance();
@@ -694,12 +781,16 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	Options.bRejectStructuralChanges = Mode == EAngelscriptSourceReloadMode::Compatible;
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
 	TGuardValue<bool> HotReloadGuard(bIsHotReloading, true);
+	PendingReloadCacheCaptures.Reset();
+	TGuardValue<bool> CaptureCacheGuard(bCaptureModuleCacheArtifactsDuringReload,
+		ResolveModuleCacheEnabled() && StartupRequest.bAllowCacheWrites);
 	const ECompileType CompileType = Mode == EAngelscriptSourceReloadMode::Structural
 		? ECompileType::FullReload
 		: ECompileType::SoftReloadOnly;
 	const ECompileResult Result = CompileModules(CompileType, Modules, Compiled, Options);
 	if (Result != ECompileResult::FullyHandled)
 	{
+		PendingReloadCacheCaptures.Reset();
 		StartupDiagnostic = FormatDiagnostics();
 		if (StartupDiagnostic.IsEmpty())
 		{
@@ -714,6 +805,7 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	{
 		DiscardModule(*Module);
 	}
+	PersistReloadedModulesToCache(Sources, Hashes, Compiled, RemovedModules);
 	ManagedLifecycle->PublishedSourceHashes = MoveTemp(Hashes);
 	DiscoveredSourceCount = Sources.Num();
 	PublishedModuleCount = GetActiveModules().Num();

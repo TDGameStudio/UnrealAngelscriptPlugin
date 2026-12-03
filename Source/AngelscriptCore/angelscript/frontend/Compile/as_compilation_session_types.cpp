@@ -2,6 +2,7 @@
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type.h"
 #include "as_definitions.h"
+#include "as_definitions_codec.h"
 #include "as_scriptfunction.h"
 #include "as_objecttype.h"
 #include "as_property.h"
@@ -363,7 +364,8 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		TFunction<bool(asCDefinitions*)> Visit = [&](asCDefinitions* Item)
 		{
 			if (!Item || !Item->IsFrozen() || !Item->GetIdentityContext() ||
-				!Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Item->GetIdentityContext()->GetIdentityRegistry())) return false;
+				(!Item->IsRestoredFromVerifiedCodec() &&
+				 !Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Item->GetIdentityContext()->GetIdentityRegistry()))) return false;
 			if (Item->GetOptions().Kind != asETypeInfoKind::HostProcess && !Item->ValidateFrozenDefinitions()) return false;
 			if (Visited.Contains(Item) || ExternalDefinitions.Contains(Item)) return true;
 			Visited.Add(Item);
@@ -392,6 +394,16 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		TMap<FString, asCType*> Added;
 		TMap<FString, asSExternalGlobal> AddedConstants;
 		auto& Registry = Context.GetTypeContext()->GetIdentityRegistry();
+
+		// Hydrate identity registry entries for cached definitions restored via asCDefinitionsCodec,
+		// since their decoded child TypeContext is distinct from this compilation session's TypeContext.
+		for (asCDefinitions* Item : Closure)
+		{
+			if (Item && Item->IsRestoredFromVerifiedCodec())
+			{
+				asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(*Item, Registry);
+			}
+		}
 		for (const auto& Item : Closure)
 		for (const asCTypeInfo* Type : Item->GetTypes())
 		{
