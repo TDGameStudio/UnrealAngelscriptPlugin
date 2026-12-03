@@ -3414,24 +3414,18 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 	if (StoreConfig.bAllowWrites && (!ArtifactsToWrite.IsEmpty() || !Plan.DeletedModules.IsEmpty() || CachedIndex.Modules.Num() != FinalHeadersByName.Num()))
 	{
 		LastModuleCacheStats.WrittenModules = ArtifactsToWrite.Num();
-		FModuleCacheIndex NewIndex;
-		NewIndex.IndexVersion = CurrentIndexVersion;
-		NewIndex.Compat = Compat;
-		NewIndex.Modules = FinalHeadersByName;
 		TArray<FString> DeletedList = Plan.DeletedModules.Array();
 
-		auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedList), IndexToSave = MoveTemp(NewIndex)]()
+		TArray<uint8> HostSnapshotToWrite;
+		if (HostGraph && !IFileManager::Get().FileExists(*Store.GetOverlayPackPath()))
+		{
+			asCDefinitionsCodec::Encode(*HostGraph, HostSnapshotToWrite);
+		}
+
+		auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedList), HostBytes = MoveTemp(HostSnapshotToWrite)]()
 		{
 			FModuleCacheStore WriterStore(StoreConfig);
-			for (const FModuleCacheArtifact& Art : Artifacts)
-			{
-				WriterStore.WriteArtifact(Art);
-			}
-			for (const FString& DelMod : Deleted)
-			{
-				WriterStore.DeleteOverlayModule(DelMod);
-			}
-			WriterStore.SaveIndex(IndexToSave);
+			WriterStore.CommitOverlayBatch(Artifacts, Deleted, HostBytes);
 		};
 
 		if (StartupRequest.bSynchronousCacheWrite || !GThreadPool || IsEngineExitRequested())
@@ -3540,24 +3534,12 @@ void FAngelscriptEngine::PersistReloadedModulesToCache(
 	StoreConfig.Compat = ActiveModuleCacheCompat;
 	StoreConfig.bAllowWrites = StartupRequest.bAllowCacheWrites;
 
-	FModuleCacheIndex UpdatedIndex;
-	UpdatedIndex.IndexVersion = CurrentIndexVersion;
-	UpdatedIndex.Compat = ActiveModuleCacheCompat;
-	UpdatedIndex.Modules = ActiveModuleCacheHeaders;
 	TArray<FString> DeletedCopy = RemovedModules;
 
-	auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedCopy), IndexToSave = MoveTemp(UpdatedIndex)]()
+	auto PersistWork = [StoreConfig, Artifacts = MoveTemp(ArtifactsToWrite), Deleted = MoveTemp(DeletedCopy)]()
 	{
 		FModuleCacheStore WriterStore(StoreConfig);
-		for (const FModuleCacheArtifact& Art : Artifacts)
-		{
-			WriterStore.WriteArtifact(Art);
-		}
-		for (const FString& DelMod : Deleted)
-		{
-			WriterStore.DeleteOverlayModule(DelMod);
-		}
-		WriterStore.SaveIndex(IndexToSave);
+		WriterStore.CommitOverlayBatch(Artifacts, Deleted);
 	};
 
 	if (StartupRequest.bSynchronousCacheWrite || !GThreadPool || IsEngineExitRequested())
@@ -3615,10 +3597,8 @@ bool FAngelscriptEngine::ExportCookedModuleCache(const FString& TargetCookedRoot
 		return false;
 	}
 
-	FModuleCacheIndex ExportedIndex;
-	ExportedIndex.IndexVersion = CurrentIndexVersion;
-	ExportedIndex.Compat = ActiveModuleCacheCompat;
-
+	TArray<FModuleCacheArtifact> ExportedArtifacts;
+	ExportedArtifacts.Reserve(ActiveModuleCacheHeaders.Num());
 	for (const TPair<FString, FModuleCacheHeader>& Pair : ActiveModuleCacheHeaders)
 	{
 		FModuleCacheArtifact Art;
@@ -3628,17 +3608,16 @@ bool FAngelscriptEngine::ExportCookedModuleCache(const FString& TargetCookedRoot
 			return false;
 		}
 		Art.Header.Compression = ECompressionKind::None;
-		if (!FModuleCacheStore::WriteArtifactToDirectory(TargetCompatDir, Art))
-		{
-			OutError = TEXT("Failed to write cooked artifact for module: ") + Pair.Key;
-			return false;
-		}
-		ExportedIndex.Modules.Add(Pair.Key, Art.Header);
+		ExportedArtifacts.Add(MoveTemp(Art));
 	}
 
-	if (!ReaderStore.SaveIndex(ExportedIndex, TargetCompatDir))
+	TArray<uint8> HostSnapshotBytes;
+	ReaderStore.ReadHostSnapshot(HostSnapshotBytes);
+
+	const FString TargetPackPath = FPaths::Combine(TargetCompatDir, FModuleCacheStore::PackFilename);
+	if (!FModuleCacheStore::WriteCompactPackFile(TargetPackPath, ActiveModuleCacheCompat, ExportedArtifacts, HostSnapshotBytes))
 	{
-		OutError = TEXT("Failed to write cooked ModuleIndex.bin to: ") + TargetCompatDir;
+		OutError = TEXT("Failed to write cooked ModuleCache.aspack to: ") + TargetPackPath;
 		return false;
 	}
 

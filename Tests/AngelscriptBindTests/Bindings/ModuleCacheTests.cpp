@@ -277,10 +277,11 @@ TEST_CASE("AngelscriptBind.ModuleCache.CorruptArtifactAndIndexTransparentFallbac
 		Engine1.Stop();
 	}
 
-	// Corrupt every .asmod and ModuleIndex.bin file under OverlayRoot
+	// Verify single-file ModuleCache.aspack layout and corrupt it on disk
 	TArray<FString> FoundFiles;
 	IFileManager::Get().FindFilesRecursive(FoundFiles, *Fx.OverlayRoot, TEXT("*"), true, false);
-	ASSERT_THAT(IsTrue(FoundFiles.Num() >= 2));
+	ASSERT_THAT(AreEqual(1, FoundFiles.Num()));
+	ASSERT_THAT(IsTrue(FoundFiles[0].EndsWith(TEXT("ModuleCache.aspack"))));
 	const TArray<uint8> Garbage = { 0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02, 0x03 };
 	for (const FString& File : FoundFiles)
 	{

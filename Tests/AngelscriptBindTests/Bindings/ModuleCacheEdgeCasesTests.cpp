@@ -119,16 +119,22 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 			Engine1.Stop();
 		}
 
-		// Flip a byte near the end of the .asmod payload (keeping header intact) to trigger Blake3 failure
-		TArray<FString> ModFiles = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("*.asmod"));
-		ASSERT_THAT(IsTrue(ModFiles.Num() >= 1));
-		for (const FString& File : ModFiles)
+		// Flip a byte inside Alpha's module payload inside ModuleCache.aspack to trigger per-module Payload Blake3 failure
+		TArray<FString> PackFiles = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("*.aspack"));
+		ASSERT_THAT(AreEqual(1, PackFiles.Num()));
 		{
+			UE::Angelscript::ModuleCache::FModulePackToc Toc;
+			UE::Angelscript::ModuleCache::FCompatFingerprint AnyCompat;
+			ASSERT_THAT(IsTrue(UE::Angelscript::ModuleCache::FModuleCacheStore::ReadPackToc(PackFiles[0], AnyCompat, Toc)));
+			ASSERT_THAT(AreEqual(1, Toc.Entries.Num()));
+			const auto& FirstEntry = Toc.Entries.CreateConstIterator()->Value;
+
 			TArray<uint8> Bytes;
-			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToArray(Bytes, *File)));
-			ASSERT_THAT(IsTrue(Bytes.Num() > 64));
-			Bytes.Last() ^= 0xA5;
-			ASSERT_THAT(IsTrue(FFileHelper::SaveArrayToFile(Bytes, *File)));
+			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToArray(Bytes, *PackFiles[0])));
+			const uint64 TargetByte = FirstEntry.PayloadOffset + FirstEntry.PayloadSize / 2;
+			ASSERT_THAT(IsTrue(TargetByte < static_cast<uint64>(Bytes.Num())));
+			Bytes[static_cast<int32>(TargetByte)] ^= 0xA5;
+			ASSERT_THAT(IsTrue(FFileHelper::SaveArrayToFile(Bytes, *PackFiles[0])));
 		}
 
 		// Restart: must reject corrupt payload, fall back to compile, and repair cache
@@ -155,15 +161,17 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 		}
 	}
 
-	TEST_CASE("AngelscriptBind.ModuleCacheEdge.CorruptModuleIndexRecoversViaHeaderScan", "[Bindings][ModuleCache]")
+	TEST_CASE("AngelscriptBind.ModuleCacheEdge.SingleFilePackLayoutAndEmbeddedHostSnapshot", "[Bindings][ModuleCache]")
 	{
 		FEdgeCacheFixture Fx;
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("One.as"), TEXT(
 			"class UIdxOne : UObject { UFUNCTION() int Val() { return 11; } }\n"))));
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("Two.as"), TEXT(
 			"class UIdxTwo : UObject { UFUNCTION() int Val() { return 22; } }\n"))));
+		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("Three.as"), TEXT(
+			"class UIdxThree : UObject { UFUNCTION() int Val() { return 33; } }\n"))));
 
-		// Cold compile
+		// Cold compile all 3 modules into a single ModuleCache.aspack
 		{
 			FAngelscriptEngine Engine1;
 			Engine1.Start(Fx.MakeRequest());
@@ -171,25 +179,33 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 			Engine1.Stop();
 		}
 
-		// Corrupt ModuleIndex.bin while leaving .asmod files intact
-		TArray<FString> IndexFiles = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("ModuleIndex.bin"));
-		ASSERT_THAT(IsTrue(IndexFiles.Num() >= 1));
-		for (const FString& File : IndexFiles)
-		{
-			TArray<uint8> Garbage = {0xDE, 0xAD, 0xBE, 0xEF, 0x01};
-			ASSERT_THAT(IsTrue(FFileHelper::SaveArrayToFile(Garbage, *File)));
-		}
+		// Verify strictly 1 file (ModuleCache.aspack) exists under OverlayRoot (0 scattered .asmod or ModuleIndex.bin)
+		TArray<FString> AllFiles = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("*"));
+		ASSERT_THAT(AreEqual(1, AllFiles.Num()));
+		ASSERT_THAT(IsTrue(AllFiles[0].EndsWith(TEXT("ModuleCache.aspack"))));
 
-		// Restart: store must recover headers by scanning .asmod files and still hit 2/2 modules
+		// Verify TOC & embedded HostSnapshot are readable and Blake3-verified directly from the single pack file
+		UE::Angelscript::ModuleCache::FModulePackToc Toc;
+		UE::Angelscript::ModuleCache::FCompatFingerprint AnyCompat;
+		ASSERT_THAT(IsTrue(UE::Angelscript::ModuleCache::FModuleCacheStore::ReadPackToc(AllFiles[0], AnyCompat, Toc)));
+		ASSERT_THAT(AreEqual(3, Toc.Entries.Num()));
+		ASSERT_THAT(IsTrue(Toc.HostSnapshotSize > 0));
+
+		TArray<uint8> HostBytes;
+		ASSERT_THAT(IsTrue(UE::Angelscript::ModuleCache::FModuleCacheStore::ReadHostSnapshotFromPack(AllFiles[0], Toc, HostBytes)));
+		ASSERT_THAT(AreEqual(int32(Toc.HostSnapshotSize), HostBytes.Num()));
+
+		// Restart: single pack hits 3/3 modules with 0 compiles
 		{
 			FAngelscriptEngine Engine2;
 			Engine2.Start(Fx.MakeRequest());
 			ASSERT_THAT(IsTrue(Engine2.IsReady(), *Engine2.GetDiagnostic()));
 			const auto& Stats2 = Engine2.GetLastModuleCacheStats();
 			ASSERT_THAT(AreEqual(0, Stats2.CompiledModules));
-			ASSERT_THAT(AreEqual(2, Stats2.TotalHits()));
+			ASSERT_THAT(AreEqual(3, Stats2.TotalHits()));
 			ASSERT_THAT(AreEqual(11, Fx.CallIntMethod(Engine2, TEXT("UIdxOne"), TEXT("Val"))));
 			ASSERT_THAT(AreEqual(22, Fx.CallIntMethod(Engine2, TEXT("UIdxTwo"), TEXT("Val"))));
+			ASSERT_THAT(AreEqual(33, Fx.CallIntMethod(Engine2, TEXT("UIdxThree"), TEXT("Val"))));
 			Engine2.Stop();
 		}
 	}
@@ -210,10 +226,10 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 			Engine1.Stop();
 		}
 
-		// Corrupt the overlay .asmod payload
-		TArray<FString> OverlayMods = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("*.asmod"));
-		ASSERT_THAT(IsTrue(OverlayMods.Num() >= 1));
-		for (const FString& File : OverlayMods)
+		// Corrupt the overlay ModuleCache.aspack footer/payload
+		TArray<FString> OverlayPacks = Fx.FindFilesRecursive(Fx.OverlayRoot, TEXT("*.aspack"));
+		ASSERT_THAT(AreEqual(1, OverlayPacks.Num()));
+		for (const FString& File : OverlayPacks)
 		{
 			TArray<uint8> Bytes;
 			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToArray(Bytes, *File)));
@@ -222,11 +238,14 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 			ASSERT_THAT(IsTrue(FFileHelper::SaveArrayToFile(Bytes, *File)));
 		}
 
-		// Restart with read-only overlay + valid CookedBase: must still succeed and return 303
+		// Restart with read-only overlay + valid CookedBase: must hit CookedBase with 0 compiles and return 303
 		{
 			FAngelscriptEngine Engine2;
 			Engine2.Start(Fx.MakeRequest(/*bEnableCache=*/true, /*bAllowWrites=*/false));
 			ASSERT_THAT(IsTrue(Engine2.IsReady(), *Engine2.GetDiagnostic()));
+			const auto& Stats2 = Engine2.GetLastModuleCacheStats();
+			ASSERT_THAT(AreEqual(0, Stats2.CompiledModules));
+			ASSERT_THAT(AreEqual(1, Stats2.HitFromCookedBase));
 			ASSERT_THAT(AreEqual(303, Fx.CallIntMethod(Engine2, TEXT("UCookedFallback"), TEXT("Val"))));
 			Engine2.Stop();
 		}

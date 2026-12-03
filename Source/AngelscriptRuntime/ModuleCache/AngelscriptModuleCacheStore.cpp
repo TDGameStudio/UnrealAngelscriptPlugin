@@ -13,6 +13,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/ScopeLock.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -38,11 +39,24 @@ namespace UE::Angelscript::ModuleCache
 {
 	namespace ModuleCacheStore_Private
 	{
-		static constexpr uint8 ArtifactMagic[4] = { 'A', 'S', 'M', 'C' };
-		static constexpr uint8 IndexMagic[4] = { 'A', 'S', 'M', 'I' };
+		static constexpr uint8 PackMagic[4] = { 'A', 'S', 'P', 'K' };
+		static constexpr uint8 TocMagic[4] = { 'A', 'S', 'T', 'C' };
+		static constexpr uint8 FooterMagic[4] = { 'A', 'S', 'P', 'F' };
+		static constexpr uint32 CurrentPackVersion = 1;
+		static constexpr uint32 PackHeaderSize = 4 + 4 + 4 + 32; // 44 bytes
+		static constexpr uint32 PackFooterSize = 4 + 4 + 8 + 4 + 32; // 52 bytes
 		static constexpr int32 MaxHeaderArrayCount = 1 << 18;
+		static constexpr uint64 MinCompactDeadBytes = 1024 * 1024; // 1 MB floor before auto-compacting
 
-		void SerializeDigest(FArchive& Ar, AS_NAMESPACE_QUALIFIER asSFingerprintDigest& Digest)
+		static AS_NAMESPACE_QUALIFIER asSFingerprintDigest HashBlake3(TConstArrayView<uint8> Bytes)
+		{
+			const FBlake3Hash Hash = FBlake3::HashBuffer(Bytes.GetData(), static_cast<uint64>(Bytes.Num()));
+			AS_NAMESPACE_QUALIFIER asSFingerprintDigest Digest;
+			AS_NAMESPACE_QUALIFIER asSFingerprintDigest::TryCreate(TConstArrayView<uint8>(Hash.GetBytes(), 32), Digest);
+			return Digest;
+		}
+
+		static void SerializeDigest(FArchive& Ar, AS_NAMESPACE_QUALIFIER asSFingerprintDigest& Digest)
 		{
 			if (Ar.IsSaving())
 			{
@@ -57,7 +71,7 @@ namespace UE::Angelscript::ModuleCache
 			}
 		}
 
-		void SerializeStableKey(FArchive& Ar, AS_NAMESPACE_QUALIFIER asSStableKey& Key)
+		static void SerializeStableKey(FArchive& Ar, AS_NAMESPACE_QUALIFIER asSStableKey& Key)
 		{
 			if (Ar.IsSaving())
 			{
@@ -72,19 +86,29 @@ namespace UE::Angelscript::ModuleCache
 			}
 		}
 
-		void SerializeHeaderFields(FArchive& Ar, FModuleCacheHeader& H)
+		static void SerializeHeaderFields(FArchive& Ar, FModuleCacheHeader& H)
 		{
 			Ar << H.FormatVersion;
 			uint8 Comp = static_cast<uint8>(H.Compression);
 			Ar << Comp;
-			if (Ar.IsLoading()) H.Compression = static_cast<ECompressionKind>(Comp);
+			if (Ar.IsLoading())
+			{
+				H.Compression = static_cast<ECompressionKind>(Comp);
+			}
 			SerializeDigest(Ar, H.Compat.Digest);
 			Ar << H.ModuleName;
 
 			int32 SrcCount = H.SourceFileHashes.Num();
 			Ar << SrcCount;
-			if (SrcCount < 0 || SrcCount > MaxHeaderArrayCount) { Ar.SetError(); return; }
-			if (Ar.IsLoading()) H.SourceFileHashes.SetNum(SrcCount);
+			if (SrcCount < 0 || SrcCount > MaxHeaderArrayCount)
+			{
+				Ar.SetError();
+				return;
+			}
+			if (Ar.IsLoading())
+			{
+				H.SourceFileHashes.SetNum(SrcCount);
+			}
 			for (int32 i = 0; i < SrcCount; ++i)
 			{
 				Ar << H.SourceFileHashes[i].RelativePath;
@@ -111,7 +135,11 @@ namespace UE::Angelscript::ModuleCache
 			{
 				int32 ContractCount = 0;
 				Ar << ContractCount;
-				if (ContractCount < 0 || ContractCount > MaxHeaderArrayCount) { Ar.SetError(); return; }
+				if (ContractCount < 0 || ContractCount > MaxHeaderArrayCount)
+				{
+					Ar.SetError();
+					return;
+				}
 				H.ExportedSymbolContracts.Empty(ContractCount);
 				for (int32 i = 0; i < ContractCount; ++i)
 				{
@@ -127,19 +155,33 @@ namespace UE::Angelscript::ModuleCache
 
 			int32 DepCount = H.ResolvedDependencies.Num();
 			Ar << DepCount;
-			if (DepCount < 0 || DepCount > MaxHeaderArrayCount) { Ar.SetError(); return; }
-			if (Ar.IsLoading()) H.ResolvedDependencies.SetNum(DepCount);
+			if (DepCount < 0 || DepCount > MaxHeaderArrayCount)
+			{
+				Ar.SetError();
+				return;
+			}
+			if (Ar.IsLoading())
+			{
+				H.ResolvedDependencies.SetNum(DepCount);
+			}
 			for (int32 i = 0; i < DepCount; ++i)
 			{
 				Ar << H.ResolvedDependencies[i].ModuleName;
 				SerializeDigest(Ar, H.ResolvedDependencies[i].ExportedInterfaceHash);
 			}
 
-			int32 ReqCount = H.SymbolRequirements.Num();
-			Ar << ReqCount;
-			if (ReqCount < 0 || ReqCount > MaxHeaderArrayCount) { Ar.SetError(); return; }
-			if (Ar.IsLoading()) H.SymbolRequirements.SetNum(ReqCount);
-			for (int32 i = 0; i < ReqCount; ++i)
+			int32 SymReqCount = H.SymbolRequirements.Num();
+			Ar << SymReqCount;
+			if (SymReqCount < 0 || SymReqCount > MaxHeaderArrayCount)
+			{
+				Ar.SetError();
+				return;
+			}
+			if (Ar.IsLoading())
+			{
+				H.SymbolRequirements.SetNum(SymReqCount);
+			}
+			for (int32 i = 0; i < SymReqCount; ++i)
 			{
 				Ar << H.SymbolRequirements[i].ProviderModuleName;
 				SerializeStableKey(Ar, H.SymbolRequirements[i].SymbolKey);
@@ -163,31 +205,39 @@ namespace UE::Angelscript::ModuleCache
 	FCompatFingerprint FModuleCacheStore::ComputeCompatFingerprint(const FCompatFingerprintInput& Input)
 	{
 		FBlake3 Hasher;
-		const char Tag[] = "AS_MODULE_CACHE_COMPAT_V1";
-		Hasher.Update(Tag, sizeof(Tag));
+		const char DomainTag[] = "UE-Angelscript-ModuleCache-Compat-v2-ASPK";
+		Hasher.Update(DomainTag, sizeof(DomainTag) - 1);
 
+		const uint32 PackVer = ModuleCacheStore_Private::CurrentPackVersion;
 		const uint32 FormatVer = CurrentFormatVersion;
-		const uint16 DefsCodecVer = AS_NAMESPACE_QUALIFIER asCDefinitionsCodec::CurrentVersion;
-		const uint16 BcCodecVer = AS_NAMESPACE_QUALIFIER asCByteCodeImageCodec::CurrentVersion;
-		const uint16 DescCodecVer = FModuleDescCodec::CurrentVersion;
-		const uint32 PtrSize = sizeof(void*);
-		const uint32 OpcodeAbi = static_cast<uint32>(AS_NAMESPACE_QUALIFIER asBC_MAXBYTECODE);
-
+		const uint32 IndexVer = CurrentIndexVersion;
+		const uint32 PtrBytes = sizeof(void*);
+		Hasher.Update(&PackVer, sizeof(PackVer));
 		Hasher.Update(&FormatVer, sizeof(FormatVer));
-		Hasher.Update(&DefsCodecVer, sizeof(DefsCodecVer));
-		Hasher.Update(&BcCodecVer, sizeof(BcCodecVer));
-		Hasher.Update(&DescCodecVer, sizeof(DescCodecVer));
-		Hasher.Update(&PtrSize, sizeof(PtrSize));
-		Hasher.Update(&OpcodeAbi, sizeof(OpcodeAbi));
+		Hasher.Update(&IndexVer, sizeof(IndexVer));
+		Hasher.Update(&PtrBytes, sizeof(PtrBytes));
 
-		const uint8 BuildFlags =
-			(WITH_EDITOR ? (1u << 0) : 0u)
-			| (UE_BUILD_SHIPPING ? (1u << 1) : 0u)
-			| (Input.bAutomaticImports ? (1u << 2) : 0u)
-			| (Input.bOptimizeByteCode ? (1u << 3) : 0u)
-			| (Input.bFloatIsFloat64 ? (1u << 4) : 0u)
-			| (Input.bExpandDefaultArrayToTemplate ? (1u << 5) : 0u);
-		Hasher.Update(&BuildFlags, 1);
+		uint8 Flags = 0;
+#if WITH_EDITOR
+		Flags |= 1 << 0;
+#endif
+		if (Input.bAutomaticImports)
+		{
+			Flags |= 1 << 1;
+		}
+		if (Input.bOptimizeByteCode)
+		{
+			Flags |= 1 << 2;
+		}
+		if (Input.bFloatIsFloat64)
+		{
+			Flags |= 1 << 3;
+		}
+		if (Input.bExpandDefaultArrayToTemplate)
+		{
+			Flags |= 1 << 4;
+		}
+		Hasher.Update(&Flags, sizeof(Flags));
 
 		TArray<FString> SortedDefines = Input.ActivePreprocessorDefines;
 		SortedDefines.Sort();
@@ -198,14 +248,16 @@ namespace UE::Angelscript::ModuleCache
 			FTCHARToUTF8 Utf8(*Def);
 			const uint32 Len = static_cast<uint32>(Utf8.Length());
 			Hasher.Update(&Len, sizeof(Len));
-			if (Len > 0) Hasher.Update(Utf8.Get(), Len);
+			if (Len > 0)
+			{
+				Hasher.Update(Utf8.Get(), Len);
+			}
 		}
 
 		if (Input.HostDefinitions)
 		{
 			AS_NAMESPACE_QUALIFIER asSFingerprintDigest HostDigest;
-			if (AS_NAMESPACE_QUALIFIER asCDefinitionsCodec::ComputeHostDefinitionsDigest(*Input.HostDefinitions, HostDigest)
-				== AS_NAMESPACE_QUALIFIER asEDefinitionsCodecStatus::Succeeded)
+			if (asCDefinitionsCodec::ComputeHostDefinitionsDigest(*Input.HostDefinitions, HostDigest) == asEDefinitionsCodecStatus::Succeeded)
 			{
 				Hasher.Update(HostDigest.GetBytes().GetData(), 32);
 			}
@@ -225,14 +277,6 @@ namespace UE::Angelscript::ModuleCache
 	FString FModuleCacheStore::GetDefaultCookedBaseRoot()
 	{
 		return FPaths::Combine(FPaths::ProjectContentDir(), TEXT("ScriptCache"));
-	}
-
-	FString FModuleCacheStore::MakeModuleFilename(const FString& ModuleName)
-	{
-		FTCHARToUTF8 Utf8(*ModuleName);
-		const FBlake3Hash Hash = FBlake3::HashBuffer(Utf8.Get(), Utf8.Length());
-		const FString Hex = BytesToHex(Hash.GetBytes(), 16).ToLower();
-		return Hex + TEXT(".asmod");
 	}
 
 	FModuleCacheStore::FModuleCacheStore(const FModuleCacheStoreConfig& InConfig)
@@ -258,135 +302,434 @@ namespace UE::Angelscript::ModuleCache
 		return FPaths::Combine(Config.ReadOnlyCookedBaseRoot, Config.Compat.ToShortDirName());
 	}
 
-	bool FModuleCacheStore::EncodeArtifactBytes(const FModuleCacheArtifact& Artifact, TArray<uint8>& OutBytes)
+	FString FModuleCacheStore::GetOverlayPackPath() const
 	{
-		OutBytes.Reset();
-		if (Artifact.Header.Compression != ECompressionKind::None)
+		const FString Dir = GetOverlayCompatDir();
+		return Dir.IsEmpty() ? FString() : FPaths::Combine(Dir, PackFilename);
+	}
+
+	FString FModuleCacheStore::GetCookedBasePackPath() const
+	{
+		const FString Dir = GetCookedBaseCompatDir();
+		return Dir.IsEmpty() ? FString() : FPaths::Combine(Dir, PackFilename);
+	}
+
+	void FModuleCacheStore::InvalidateCachedTocs() const
+	{
+		FScopeLock Lock(&TocCacheMutex);
+		bOverlayTocLoaded = false;
+		bOverlayTocValid = false;
+		CachedOverlayToc = FModulePackToc{};
+		bCookedTocLoaded = false;
+		bCookedTocValid = false;
+		CachedCookedToc = FModulePackToc{};
+	}
+
+	bool FModuleCacheStore::EnsureOverlayTocLocked() const
+	{
+		if (!bOverlayTocLoaded)
+		{
+			bOverlayTocLoaded = true;
+			const FString Path = GetOverlayPackPath();
+			bOverlayTocValid = !Path.IsEmpty() && ReadPackToc(Path, Config.Compat, CachedOverlayToc);
+		}
+		return bOverlayTocValid;
+	}
+
+	bool FModuleCacheStore::EnsureCookedTocLocked() const
+	{
+		if (!bCookedTocLoaded)
+		{
+			bCookedTocLoaded = true;
+			const FString Path = GetCookedBasePackPath();
+			bCookedTocValid = !Path.IsEmpty() && ReadPackToc(Path, Config.Compat, CachedCookedToc);
+		}
+		return bCookedTocValid;
+	}
+
+	bool FModuleCacheStore::EncodePayloadBytes(
+		const FModuleCacheArtifact& Artifact,
+		TArray<uint8>& OutPayload,
+		AS_NAMESPACE_QUALIFIER asSFingerprintDigest& OutBlake3)
+	{
+		OutPayload.Reset();
+		FMemoryWriter PayloadWriter(OutPayload, true);
+		int32 DescLen = Artifact.ModuleDescBytes.Num();
+		int32 DefsLen = Artifact.DefinitionsBytes.Num();
+		int32 BcLen = Artifact.ByteCodeImageBytes.Num();
+		PayloadWriter << DescLen;
+		if (DescLen > 0)
+		{
+			PayloadWriter.Serialize(const_cast<uint8*>(Artifact.ModuleDescBytes.GetData()), DescLen);
+		}
+		PayloadWriter << DefsLen;
+		if (DefsLen > 0)
+		{
+			PayloadWriter.Serialize(const_cast<uint8*>(Artifact.DefinitionsBytes.GetData()), DefsLen);
+		}
+		PayloadWriter << BcLen;
+		if (BcLen > 0)
+		{
+			PayloadWriter.Serialize(const_cast<uint8*>(Artifact.ByteCodeImageBytes.GetData()), BcLen);
+		}
+		if (PayloadWriter.IsError())
 		{
 			return false;
 		}
-
-		// Build Payload: [ModuleDescLen + Bytes] [DefsLen + Bytes] [ByteCodeLen + Bytes]
-		TArray<uint8> Payload;
-		Payload.Reserve(12 + Artifact.ModuleDescBytes.Num() + Artifact.DefinitionsBytes.Num() + Artifact.ByteCodeImageBytes.Num());
-		auto AppendChunk = [&Payload](TConstArrayView<uint8> Chunk)
-		{
-			const uint32 Len = static_cast<uint32>(Chunk.Num());
-			Payload.Append(reinterpret_cast<const uint8*>(&Len), sizeof(Len));
-			if (Len > 0) Payload.Append(Chunk.GetData(), Len);
-		};
-		AppendChunk(Artifact.ModuleDescBytes);
-		AppendChunk(Artifact.DefinitionsBytes);
-		AppendChunk(Artifact.ByteCodeImageBytes);
-
-		FModuleCacheHeader HeaderCopy = Artifact.Header;
-		HeaderCopy.FormatVersion = CurrentFormatVersion;
-		HeaderCopy.PayloadSize = static_cast<uint32>(Payload.Num());
-		const FBlake3Hash PayloadHash = FBlake3::HashBuffer(Payload.GetData(), Payload.Num());
-		AS_NAMESPACE_QUALIFIER asSFingerprintDigest::TryCreate(TConstArrayView<uint8>(PayloadHash.GetBytes(), 32), HeaderCopy.PayloadBlake3);
-
-		TArray<uint8> HeaderBytes;
-		FMemoryWriter HeaderWriter(HeaderBytes, true);
-		ModuleCacheStore_Private::SerializeHeaderFields(HeaderWriter, HeaderCopy);
-		if (HeaderWriter.IsError())
-		{
-			return false;
-		}
-
-		const FBlake3Hash HeaderHash = FBlake3::HashBuffer(HeaderBytes.GetData(), HeaderBytes.Num());
-		const uint32 HeaderSize = static_cast<uint32>(HeaderBytes.Num());
-
-		// Framing: Magic(4) + HeaderSize(4) + HeaderBlake3(32) + HeaderBytes + Payload
-		OutBytes.Reserve(40 + HeaderBytes.Num() + Payload.Num());
-		OutBytes.Append(ModuleCacheStore_Private::ArtifactMagic, 4);
-		OutBytes.Append(reinterpret_cast<const uint8*>(&HeaderSize), 4);
-		OutBytes.Append(HeaderHash.GetBytes(), 32);
-		OutBytes.Append(HeaderBytes);
-		OutBytes.Append(Payload);
+		OutBlake3 = ModuleCacheStore_Private::HashBlake3(OutPayload);
 		return true;
 	}
 
-	bool FModuleCacheStore::DecodeHeaderOnly(TConstArrayView<uint8> Bytes, FModuleCacheHeader& OutHeader)
+	bool FModuleCacheStore::DecodePayloadBytes(
+		TConstArrayView<uint8> Payload,
+		const FModuleCacheHeader& Header,
+		FModuleCacheArtifact& OutArtifact)
 	{
-		OutHeader = FModuleCacheHeader{};
-		if (Bytes.Num() < 40 || FMemory::Memcmp(Bytes.GetData(), ModuleCacheStore_Private::ArtifactMagic, 4) != 0)
+		if (static_cast<uint32>(Payload.Num()) != Header.PayloadSize)
 		{
 			return false;
 		}
-		uint32 HeaderSize = 0;
-		FMemory::Memcpy(&HeaderSize, Bytes.GetData() + 4, 4);
-		if (HeaderSize == 0 || static_cast<int64>(40) + static_cast<int64>(HeaderSize) > Bytes.Num())
-		{
-			return false;
-		}
-
-		const TConstArrayView<uint8> HeaderView(Bytes.GetData() + 40, static_cast<int32>(HeaderSize));
-		const FBlake3Hash ActualHeaderHash = FBlake3::HashBuffer(HeaderView.GetData(), HeaderView.Num());
-		if (FMemory::Memcmp(Bytes.GetData() + 8, ActualHeaderHash.GetBytes(), 32) != 0)
+		if (ModuleCacheStore_Private::HashBlake3(Payload) != Header.PayloadBlake3)
 		{
 			return false;
 		}
 
-		FMemoryReaderView Reader(HeaderView, true);
-		ModuleCacheStore_Private::SerializeHeaderFields(Reader, OutHeader);
-		if (Reader.IsError() || Reader.Tell() != HeaderView.Num())
+		FMemoryReaderView Reader(Payload, true);
+		int32 DescLen = 0;
+		Reader << DescLen;
+		if (Reader.IsError() || DescLen < 0 || Reader.Tell() + DescLen > Payload.Num())
 		{
 			return false;
 		}
-		if (OutHeader.FormatVersion != CurrentFormatVersion || OutHeader.Compression != ECompressionKind::None)
+		OutArtifact.ModuleDescBytes.SetNumUninitialized(DescLen);
+		if (DescLen > 0)
+		{
+			Reader.Serialize(OutArtifact.ModuleDescBytes.GetData(), DescLen);
+		}
+
+		int32 DefsLen = 0;
+		Reader << DefsLen;
+		if (Reader.IsError() || DefsLen < 0 || Reader.Tell() + DefsLen > Payload.Num())
 		{
 			return false;
 		}
+		OutArtifact.DefinitionsBytes.SetNumUninitialized(DefsLen);
+		if (DefsLen > 0)
+		{
+			Reader.Serialize(OutArtifact.DefinitionsBytes.GetData(), DefsLen);
+		}
+
+		int32 BcLen = 0;
+		Reader << BcLen;
+		if (Reader.IsError() || BcLen < 0 || Reader.Tell() + BcLen > Payload.Num())
+		{
+			return false;
+		}
+		OutArtifact.ByteCodeImageBytes.SetNumUninitialized(BcLen);
+		if (BcLen > 0)
+		{
+			Reader.Serialize(OutArtifact.ByteCodeImageBytes.GetData(), BcLen);
+		}
+
+		if (Reader.IsError() || Reader.Tell() != Payload.Num())
+		{
+			return false;
+		}
+
+		OutArtifact.Header = Header;
 		return true;
 	}
 
-	bool FModuleCacheStore::DecodeArtifactBytes(TConstArrayView<uint8> Bytes, FModuleCacheArtifact& OutArtifact)
+	void FModuleCacheStore::BuildPackHeaderBytes(const FCompatFingerprint& Compat, TArray<uint8>& OutBytes)
 	{
-		OutArtifact = FModuleCacheArtifact{};
-		if (!DecodeHeaderOnly(Bytes, OutArtifact.Header))
-		{
-			return false;
-		}
+		FMemoryWriter Writer(OutBytes, true);
+		uint8 Magic[4];
+		FMemory::Memcpy(Magic, ModuleCacheStore_Private::PackMagic, 4);
+		Writer.Serialize(Magic, 4);
+		uint32 Version = ModuleCacheStore_Private::CurrentPackVersion;
+		uint32 Reserved = 0;
+		Writer << Version;
+		Writer << Reserved;
+		AS_NAMESPACE_QUALIFIER asSFingerprintDigest Digest = Compat.Digest;
+		ModuleCacheStore_Private::SerializeDigest(Writer, Digest);
+	}
 
-		uint32 HeaderSize = 0;
-		FMemory::Memcpy(&HeaderSize, Bytes.GetData() + 4, 4);
-		const int64 PayloadOffset = static_cast<int64>(40) + static_cast<int64>(HeaderSize);
-		if (PayloadOffset + static_cast<int64>(OutArtifact.Header.PayloadSize) != Bytes.Num())
+	void FModuleCacheStore::BuildTocAndFooterBytes(const FModulePackToc& Toc, uint64 TocOffset, TArray<uint8>& OutBytes)
+	{
+		TArray<uint8> TocBytes;
 		{
-			return false;
-		}
+			FMemoryWriter Writer(TocBytes, true);
+			uint8 Magic[4];
+			FMemory::Memcpy(Magic, ModuleCacheStore_Private::TocMagic, 4);
+			Writer.Serialize(Magic, 4);
 
-		const TConstArrayView<uint8> PayloadView(Bytes.GetData() + PayloadOffset, static_cast<int32>(OutArtifact.Header.PayloadSize));
-		const FBlake3Hash ActualPayloadHash = FBlake3::HashBuffer(PayloadView.GetData(), PayloadView.Num());
-		AS_NAMESPACE_QUALIFIER asSFingerprintDigest ActualDigest;
-		AS_NAMESPACE_QUALIFIER asSFingerprintDigest::TryCreate(TConstArrayView<uint8>(ActualPayloadHash.GetBytes(), 32), ActualDigest);
-		if (ActualDigest != OutArtifact.Header.PayloadBlake3)
-		{
-			return false;
-		}
+			uint64 HostOffset = Toc.HostSnapshotOffset;
+			uint32 HostSize = Toc.HostSnapshotSize;
+			AS_NAMESPACE_QUALIFIER asSFingerprintDigest HostHash = Toc.HostSnapshotBlake3;
+			Writer << HostOffset;
+			Writer << HostSize;
+			ModuleCacheStore_Private::SerializeDigest(Writer, HostHash);
 
-		int32 Cursor = 0;
-		auto ReadChunk = [&](TArray<uint8>& Dest) -> bool
-		{
-			if (Cursor + 4 > PayloadView.Num()) return false;
-			uint32 Len = 0;
-			FMemory::Memcpy(&Len, PayloadView.GetData() + Cursor, 4);
-			Cursor += 4;
-			if (static_cast<int64>(Cursor) + static_cast<int64>(Len) > PayloadView.Num()) return false;
-			Dest.SetNumUninitialized(static_cast<int32>(Len));
-			if (Len > 0)
+			TArray<FString> SortedNames;
+			Toc.Entries.GetKeys(SortedNames);
+			SortedNames.Sort();
+			uint32 Count = static_cast<uint32>(SortedNames.Num());
+			Writer << Count;
+			for (const FString& Name : SortedNames)
 			{
-				FMemory::Memcpy(Dest.GetData(), PayloadView.GetData() + Cursor, Len);
-				Cursor += static_cast<int32>(Len);
+				const FModulePackTocEntry& Entry = Toc.Entries.FindChecked(Name);
+				FModuleCacheHeader HeaderCopy = Entry.Header;
+				uint64 PayloadOffset = Entry.PayloadOffset;
+				uint32 PayloadSize = Entry.PayloadSize;
+				ModuleCacheStore_Private::SerializeHeaderFields(Writer, HeaderCopy);
+				Writer << PayloadOffset;
+				Writer << PayloadSize;
 			}
-			return true;
-		};
+		}
 
-		if (!ReadChunk(OutArtifact.ModuleDescBytes)
-			|| !ReadChunk(OutArtifact.DefinitionsBytes)
-			|| !ReadChunk(OutArtifact.ByteCodeImageBytes)
-			|| Cursor != PayloadView.Num())
+		const uint32 TocSize = static_cast<uint32>(TocBytes.Num());
+		AS_NAMESPACE_QUALIFIER asSFingerprintDigest TocBlake3 = ModuleCacheStore_Private::HashBlake3(TocBytes);
+
+		OutBytes.Append(TocBytes);
+
+		TArray<uint8> FooterBytes;
+		FooterBytes.Reserve(ModuleCacheStore_Private::PackFooterSize);
 		{
+			FMemoryWriter FooterWriter(FooterBytes, true);
+			uint8 FMagic[4];
+			FMemory::Memcpy(FMagic, ModuleCacheStore_Private::FooterMagic, 4);
+			FooterWriter.Serialize(FMagic, 4);
+			uint32 Version = ModuleCacheStore_Private::CurrentPackVersion;
+			uint64 OffsetCopy = TocOffset;
+			uint32 SizeCopy = TocSize;
+			FooterWriter << Version;
+			FooterWriter << OffsetCopy;
+			FooterWriter << SizeCopy;
+			ModuleCacheStore_Private::SerializeDigest(FooterWriter, TocBlake3);
+		}
+		OutBytes.Append(FooterBytes);
+	}
+
+	bool FModuleCacheStore::ReadRangeFromFile(const FString& FilePath, uint64 Offset, uint32 Size, TArray<uint8>& OutBytes)
+	{
+		if (Size == 0)
+		{
+			OutBytes.Reset();
+			return true;
+		}
+		TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*FilePath, FILEREAD_Silent));
+		if (!Reader)
+		{
+			return false;
+		}
+		const int64 TotalSize = Reader->TotalSize();
+		if (TotalSize < 0 || Offset > static_cast<uint64>(TotalSize) || static_cast<uint64>(Size) > static_cast<uint64>(TotalSize) - Offset)
+		{
+			return false;
+		}
+		Reader->Seek(static_cast<int64>(Offset));
+		OutBytes.SetNumUninitialized(static_cast<int32>(Size));
+		Reader->Serialize(OutBytes.GetData(), static_cast<int64>(Size));
+		return !Reader->IsError();
+	}
+
+	bool FModuleCacheStore::ReadPackToc(
+		const FString& PackFilePath,
+		const FCompatFingerprint& ExpectedCompat,
+		FModulePackToc& OutToc)
+	{
+		OutToc = FModulePackToc{};
+		if (PackFilePath.IsEmpty() || !IFileManager::Get().FileExists(*PackFilePath))
+		{
+			return false;
+		}
+
+		TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*PackFilePath, FILEREAD_Silent));
+		if (!Reader)
+		{
+			return false;
+		}
+
+		const int64 TotalSizeSigned = Reader->TotalSize();
+		const uint64 MinPackSize = static_cast<uint64>(ModuleCacheStore_Private::PackHeaderSize) + ModuleCacheStore_Private::PackFooterSize;
+		if (TotalSizeSigned < static_cast<int64>(MinPackSize))
+		{
+			return false;
+		}
+		const uint64 TotalSize = static_cast<uint64>(TotalSizeSigned);
+
+		// 1. Validate fixed 44-byte file header
+		uint8 HeaderBuf[ModuleCacheStore_Private::PackHeaderSize];
+		Reader->Seek(0);
+		Reader->Serialize(HeaderBuf, sizeof(HeaderBuf));
+		if (Reader->IsError())
+		{
+			return false;
+		}
+		{
+			FMemoryReaderView HReader(TConstArrayView<uint8>(HeaderBuf, sizeof(HeaderBuf)), true);
+			uint8 Magic[4] = {};
+			HReader.Serialize(Magic, 4);
+			if (FMemory::Memcmp(Magic, ModuleCacheStore_Private::PackMagic, 4) != 0)
+			{
+				return false;
+			}
+			uint32 Version = 0;
+			uint32 Reserved = 0;
+			HReader << Version;
+			HReader << Reserved;
+			if (Version != ModuleCacheStore_Private::CurrentPackVersion)
+			{
+				return false;
+			}
+			FCompatFingerprint FileCompat;
+			ModuleCacheStore_Private::SerializeDigest(HReader, FileCompat.Digest);
+			if (HReader.IsError() || (ExpectedCompat.IsValid() && FileCompat != ExpectedCompat))
+			{
+				return false;
+			}
+			OutToc.Compat = FileCompat;
+		}
+
+		// 2. Validate fixed 52-byte tail footer
+		uint8 FooterBuf[ModuleCacheStore_Private::PackFooterSize];
+		Reader->Seek(static_cast<int64>(TotalSize - ModuleCacheStore_Private::PackFooterSize));
+		Reader->Serialize(FooterBuf, sizeof(FooterBuf));
+		if (Reader->IsError())
+		{
+			return false;
+		}
+
+		uint64 TocOffset = 0;
+		uint32 TocSize = 0;
+		AS_NAMESPACE_QUALIFIER asSFingerprintDigest ExpectedTocBlake3;
+		{
+			FMemoryReaderView FReader(TConstArrayView<uint8>(FooterBuf, sizeof(FooterBuf)), true);
+			uint8 FMagic[4] = {};
+			FReader.Serialize(FMagic, 4);
+			if (FMemory::Memcmp(FMagic, ModuleCacheStore_Private::FooterMagic, 4) != 0)
+			{
+				return false;
+			}
+			uint32 FooterVersion = 0;
+			FReader << FooterVersion;
+			if (FooterVersion != ModuleCacheStore_Private::CurrentPackVersion)
+			{
+				return false;
+			}
+			FReader << TocOffset;
+			FReader << TocSize;
+			ModuleCacheStore_Private::SerializeDigest(FReader, ExpectedTocBlake3);
+			if (FReader.IsError())
+			{
+				return false;
+			}
+		}
+
+		if (TocOffset < ModuleCacheStore_Private::PackHeaderSize
+			|| TocSize == 0
+			|| TocOffset + TocSize > TotalSize - ModuleCacheStore_Private::PackFooterSize)
+		{
+			return false;
+		}
+
+		// 3. Read and Blake3-verify TOC
+		TArray<uint8> TocBytes;
+		TocBytes.SetNumUninitialized(static_cast<int32>(TocSize));
+		Reader->Seek(static_cast<int64>(TocOffset));
+		Reader->Serialize(TocBytes.GetData(), static_cast<int64>(TocSize));
+		if (Reader->IsError() || ModuleCacheStore_Private::HashBlake3(TocBytes) != ExpectedTocBlake3)
+		{
+			return false;
+		}
+
+		FMemoryReaderView TReader(TocBytes, true);
+		uint8 TMagic[4] = {};
+		TReader.Serialize(TMagic, 4);
+		if (FMemory::Memcmp(TMagic, ModuleCacheStore_Private::TocMagic, 4) != 0)
+		{
+			return false;
+		}
+
+		TReader << OutToc.HostSnapshotOffset;
+		TReader << OutToc.HostSnapshotSize;
+		ModuleCacheStore_Private::SerializeDigest(TReader, OutToc.HostSnapshotBlake3);
+		if (OutToc.HostSnapshotSize > 0
+			&& (OutToc.HostSnapshotOffset < ModuleCacheStore_Private::PackHeaderSize
+				|| OutToc.HostSnapshotOffset + OutToc.HostSnapshotSize > TocOffset))
+		{
+			return false;
+		}
+
+		uint32 Count = 0;
+		TReader << Count;
+		if (TReader.IsError() || Count > static_cast<uint32>(ModuleCacheStore_Private::MaxHeaderArrayCount))
+		{
+			return false;
+		}
+
+		OutToc.FileSize = TotalSize;
+		OutToc.LivePayloadBytes = OutToc.HostSnapshotSize;
+		OutToc.Entries.Reserve(static_cast<int32>(Count));
+		for (uint32 i = 0; i < Count; ++i)
+		{
+			FModulePackTocEntry Entry;
+			ModuleCacheStore_Private::SerializeHeaderFields(TReader, Entry.Header);
+			TReader << Entry.PayloadOffset;
+			TReader << Entry.PayloadSize;
+			if (TReader.IsError()
+				|| Entry.Header.FormatVersion != CurrentFormatVersion
+				|| Entry.Header.Compat != OutToc.Compat
+				|| Entry.PayloadSize != Entry.Header.PayloadSize
+				|| Entry.PayloadOffset < ModuleCacheStore_Private::PackHeaderSize
+				|| Entry.PayloadOffset + Entry.PayloadSize > TocOffset)
+			{
+				return false;
+			}
+			OutToc.LivePayloadBytes += Entry.PayloadSize;
+			OutToc.Entries.Add(Entry.Header.ModuleName, MoveTemp(Entry));
+		}
+
+		return !TReader.IsError() && TReader.Tell() == TocBytes.Num();
+	}
+
+	bool FModuleCacheStore::ReadArtifactFromPack(
+		const FString& PackFilePath,
+		const FModulePackToc& Toc,
+		const FString& ModuleName,
+		FModuleCacheArtifact& OutArtifact)
+	{
+		const FModulePackTocEntry* Entry = Toc.Entries.Find(ModuleName);
+		if (!Entry)
+		{
+			return false;
+		}
+		TArray<uint8> Payload;
+		if (!ReadRangeFromFile(PackFilePath, Entry->PayloadOffset, Entry->PayloadSize, Payload))
+		{
+			return false;
+		}
+		return DecodePayloadBytes(Payload, Entry->Header, OutArtifact);
+	}
+
+	bool FModuleCacheStore::ReadHostSnapshotFromPack(
+		const FString& PackFilePath,
+		const FModulePackToc& Toc,
+		TArray<uint8>& OutHostSnapshotBytes)
+	{
+		OutHostSnapshotBytes.Reset();
+		if (Toc.HostSnapshotSize == 0)
+		{
+			return false;
+		}
+		if (!ReadRangeFromFile(PackFilePath, Toc.HostSnapshotOffset, Toc.HostSnapshotSize, OutHostSnapshotBytes))
+		{
+			OutHostSnapshotBytes.Reset();
+			return false;
+		}
+		if (ModuleCacheStore_Private::HashBlake3(OutHostSnapshotBytes) != Toc.HostSnapshotBlake3)
+		{
+			OutHostSnapshotBytes.Reset();
 			return false;
 		}
 		return true;
@@ -395,8 +738,7 @@ namespace UE::Angelscript::ModuleCache
 	bool FModuleCacheStore::AtomicWriteFile(const FString& TargetPath, TConstArrayView<uint8> Bytes)
 	{
 		const FString Dir = FPaths::GetPath(TargetPath);
-		IFileManager& FM = IFileManager::Get();
-		if (!FM.DirectoryExists(*Dir) && !FM.MakeDirectory(*Dir, true))
+		if (!IFileManager::Get().MakeDirectory(*Dir, true))
 		{
 			return false;
 		}
@@ -409,238 +751,380 @@ namespace UE::Angelscript::ModuleCache
 
 		if (!FFileHelper::SaveArrayToFile(Bytes, *TempPath))
 		{
-			FM.Delete(*TempPath, false, true, true);
+			IFileManager::Get().Delete(*TempPath, false, true, true);
 			return false;
 		}
 
-		if (!FM.Move(*TargetPath, *TempPath, true, true, false, true))
+		if (!IFileManager::Get().Move(*TargetPath, *TempPath, true, true, false, true))
 		{
-			// Graceful Windows sharing-violation fallback: delete temp and never fail caller.
-			FM.Delete(*TempPath, false, true, true);
-			UE_LOG(LogAngelscriptModuleCache, Verbose, TEXT("Skipped atomic cache rename to '%s' due to concurrent access."), *TargetPath);
+			IFileManager::Get().Delete(*TempPath, false, true, true);
 			return false;
 		}
 		return true;
 	}
 
-	bool FModuleCacheStore::WriteArtifactToDirectory(const FString& TargetDir, const FModuleCacheArtifact& Artifact)
+	bool FModuleCacheStore::WriteCompactPackFile(
+		const FString& PackFilePath,
+		const FCompatFingerprint& Compat,
+		TConstArrayView<FModuleCacheArtifact> Artifacts,
+		TConstArrayView<uint8> OptionalHostSnapshot)
 	{
-		if (TargetDir.IsEmpty() || Artifact.Header.ModuleName.IsEmpty())
+		if (PackFilePath.IsEmpty() || !Compat.IsValid())
 		{
 			return false;
 		}
-		TArray<uint8> Bytes;
-		if (!EncodeArtifactBytes(Artifact, Bytes))
+
+		TArray<uint8> PackBytes;
+		BuildPackHeaderBytes(Compat, PackBytes);
+
+		FModulePackToc Toc;
+		Toc.Compat = Compat;
+
+		if (OptionalHostSnapshot.Num() > 0)
 		{
-			return false;
+			Toc.HostSnapshotOffset = static_cast<uint64>(PackBytes.Num());
+			Toc.HostSnapshotSize = static_cast<uint32>(OptionalHostSnapshot.Num());
+			Toc.HostSnapshotBlake3 = ModuleCacheStore_Private::HashBlake3(OptionalHostSnapshot);
+			PackBytes.Append(OptionalHostSnapshot.GetData(), OptionalHostSnapshot.Num());
 		}
-		const FString FilePath = FPaths::Combine(TargetDir, MakeModuleFilename(Artifact.Header.ModuleName));
-		return AtomicWriteFile(FilePath, Bytes);
+
+		for (const FModuleCacheArtifact& Art : Artifacts)
+		{
+			TArray<uint8> Payload;
+			AS_NAMESPACE_QUALIFIER asSFingerprintDigest PayloadHash;
+			if (!EncodePayloadBytes(Art, Payload, PayloadHash))
+			{
+				return false;
+			}
+
+			FModulePackTocEntry Entry;
+			Entry.Header = Art.Header;
+			Entry.Header.FormatVersion = CurrentFormatVersion;
+			Entry.Header.Compat = Compat;
+			Entry.Header.PayloadSize = static_cast<uint32>(Payload.Num());
+			Entry.Header.PayloadBlake3 = PayloadHash;
+			Entry.PayloadOffset = static_cast<uint64>(PackBytes.Num());
+			Entry.PayloadSize = static_cast<uint32>(Payload.Num());
+
+			PackBytes.Append(Payload);
+			Toc.Entries.Add(Entry.Header.ModuleName, MoveTemp(Entry));
+		}
+
+		const uint64 TocOffset = static_cast<uint64>(PackBytes.Num());
+		BuildTocAndFooterBytes(Toc, TocOffset, PackBytes);
+		return AtomicWriteFile(PackFilePath, PackBytes);
 	}
 
-	bool FModuleCacheStore::WriteArtifact(const FModuleCacheArtifact& Artifact) const
+	FModuleCacheIndex FModuleCacheStore::LoadMergedIndex() const
 	{
-		if (!Config.bAllowWrites)
-		{
-			return false;
-		}
-		const FString Dir = GetOverlayCompatDir();
-		return WriteArtifactToDirectory(Dir, Artifact);
-	}
+		FModuleCacheIndex Merged;
+		Merged.IndexVersion = CurrentIndexVersion;
+		Merged.Compat = Config.Compat;
 
-	void FModuleCacheStore::DeleteOverlayModule(const FString& ModuleName) const
-	{
-		if (!Config.bAllowWrites || ModuleName.IsEmpty())
+		FScopeLock Lock(&TocCacheMutex);
+		if (EnsureCookedTocLocked())
 		{
-			return;
+			for (const TPair<FString, FModulePackTocEntry>& Pair : CachedCookedToc.Entries)
+			{
+				Merged.Modules.Add(Pair.Key, Pair.Value.Header);
+			}
 		}
-		const FString Dir = GetOverlayCompatDir();
-		if (Dir.IsEmpty()) return;
-		const FString FilePath = FPaths::Combine(Dir, MakeModuleFilename(ModuleName));
-		IFileManager::Get().Delete(*FilePath, false, true, true);
+		if (EnsureOverlayTocLocked())
+		{
+			for (const TPair<FString, FModulePackTocEntry>& Pair : CachedOverlayToc.Entries)
+			{
+				Merged.Modules.Add(Pair.Key, Pair.Value.Header);
+			}
+		}
+		return Merged;
 	}
 
 	bool FModuleCacheStore::ReadHeader(const FString& ModuleName, FModuleCacheHeader& OutHeader, bool* OutFromOverlay) const
 	{
-		const FString Filename = MakeModuleFilename(ModuleName);
-		auto TryReadDir = [&](const FString& Dir) -> bool
+		FScopeLock Lock(&TocCacheMutex);
+		if (EnsureOverlayTocLocked())
 		{
-			if (Dir.IsEmpty()) return false;
-			const FString FullPath = FPaths::Combine(Dir, Filename);
-			if (!IFileManager::Get().FileExists(*FullPath)) return false;
-			TArray<uint8> Bytes;
-			if (!FFileHelper::LoadFileToArray(Bytes, *FullPath)) return false;
-			if (!DecodeHeaderOnly(Bytes, OutHeader)) return false;
-			return OutHeader.Compat == Config.Compat && OutHeader.ModuleName == ModuleName;
-		};
-
-		if (TryReadDir(GetOverlayCompatDir()))
-		{
-			if (OutFromOverlay) *OutFromOverlay = true;
-			return true;
+			if (const FModulePackTocEntry* Entry = CachedOverlayToc.Entries.Find(ModuleName))
+			{
+				OutHeader = Entry->Header;
+				if (OutFromOverlay)
+				{
+					*OutFromOverlay = true;
+				}
+				return true;
+			}
 		}
-		if (TryReadDir(GetCookedBaseCompatDir()))
+		if (EnsureCookedTocLocked())
 		{
-			if (OutFromOverlay) *OutFromOverlay = false;
-			return true;
+			if (const FModulePackTocEntry* Entry = CachedCookedToc.Entries.Find(ModuleName))
+			{
+				OutHeader = Entry->Header;
+				if (OutFromOverlay)
+				{
+					*OutFromOverlay = false;
+				}
+				return true;
+			}
 		}
 		return false;
 	}
 
 	bool FModuleCacheStore::ReadArtifact(const FString& ModuleName, FModuleCacheArtifact& OutArtifact, bool* OutFromOverlay) const
 	{
-		const FString Filename = MakeModuleFilename(ModuleName);
-		auto TryReadDir = [&](const FString& Dir) -> bool
+		FModulePackTocEntry OverlayEntry;
+		bool bHasOverlay = false;
+		FModulePackTocEntry CookedEntry;
+		bool bHasCooked = false;
 		{
-			if (Dir.IsEmpty()) return false;
-			const FString FullPath = FPaths::Combine(Dir, Filename);
-			if (!IFileManager::Get().FileExists(*FullPath)) return false;
-			TArray<uint8> Bytes;
-			if (!FFileHelper::LoadFileToArray(Bytes, *FullPath)) return false;
-			if (!DecodeArtifactBytes(Bytes, OutArtifact)) return false;
-			return OutArtifact.Header.Compat == Config.Compat && OutArtifact.Header.ModuleName == ModuleName;
-		};
+			FScopeLock Lock(&TocCacheMutex);
+			if (EnsureOverlayTocLocked())
+			{
+				if (const FModulePackTocEntry* Found = CachedOverlayToc.Entries.Find(ModuleName))
+				{
+					OverlayEntry = *Found;
+					bHasOverlay = true;
+				}
+			}
+			if (EnsureCookedTocLocked())
+			{
+				if (const FModulePackTocEntry* Found = CachedCookedToc.Entries.Find(ModuleName))
+				{
+					CookedEntry = *Found;
+					bHasCooked = true;
+				}
+			}
+		}
 
-		if (TryReadDir(GetOverlayCompatDir()))
+		// Try overlay first (lock-free file read outside TocCacheMutex so ParallelFor scales cleanly)
+		if (bHasOverlay)
 		{
-			if (OutFromOverlay) *OutFromOverlay = true;
-			return true;
+			TArray<uint8> Payload;
+			if (ReadRangeFromFile(GetOverlayPackPath(), OverlayEntry.PayloadOffset, OverlayEntry.PayloadSize, Payload)
+				&& DecodePayloadBytes(Payload, OverlayEntry.Header, OutArtifact))
+			{
+				if (OutFromOverlay)
+				{
+					*OutFromOverlay = true;
+				}
+				return true;
+			}
 		}
-		if (TryReadDir(GetCookedBaseCompatDir()))
+
+		// Fall back to read-only cooked base
+		if (bHasCooked)
 		{
-			if (OutFromOverlay) *OutFromOverlay = false;
-			return true;
+			TArray<uint8> Payload;
+			if (ReadRangeFromFile(GetCookedBasePackPath(), CookedEntry.PayloadOffset, CookedEntry.PayloadSize, Payload)
+				&& DecodePayloadBytes(Payload, CookedEntry.Header, OutArtifact))
+			{
+				if (OutFromOverlay)
+				{
+					*OutFromOverlay = false;
+				}
+				return true;
+			}
 		}
+
 		return false;
 	}
 
-	bool FModuleCacheStore::SaveIndex(const FModuleCacheIndex& Index, const FString& ExplicitDir) const
+	bool FModuleCacheStore::ReadHostSnapshot(TArray<uint8>& OutHostSnapshotBytes, bool* OutFromOverlay) const
 	{
-		const FString TargetDir = ExplicitDir.IsEmpty() ? GetOverlayCompatDir() : ExplicitDir;
-		if (TargetDir.IsEmpty() || (ExplicitDir.IsEmpty() && !Config.bAllowWrites))
+		FModulePackToc OverlayTocCopy;
+		bool bHasOverlay = false;
+		FModulePackToc CookedTocCopy;
+		bool bHasCooked = false;
+		{
+			FScopeLock Lock(&TocCacheMutex);
+			if (EnsureOverlayTocLocked() && CachedOverlayToc.HostSnapshotSize > 0)
+			{
+				OverlayTocCopy = CachedOverlayToc;
+				bHasOverlay = true;
+			}
+			if (EnsureCookedTocLocked() && CachedCookedToc.HostSnapshotSize > 0)
+			{
+				CookedTocCopy = CachedCookedToc;
+				bHasCooked = true;
+			}
+		}
+
+		if (bHasOverlay && ReadHostSnapshotFromPack(GetOverlayPackPath(), OverlayTocCopy, OutHostSnapshotBytes))
+		{
+			if (OutFromOverlay)
+			{
+				*OutFromOverlay = true;
+			}
+			return true;
+		}
+
+		if (bHasCooked && ReadHostSnapshotFromPack(GetCookedBasePackPath(), CookedTocCopy, OutHostSnapshotBytes))
+		{
+			if (OutFromOverlay)
+			{
+				*OutFromOverlay = false;
+			}
+			return true;
+		}
+
+		return false;
+	}
+
+	bool FModuleCacheStore::CommitOverlayBatch(
+		TConstArrayView<FModuleCacheArtifact> UpdatedArtifacts,
+		TConstArrayView<FString> DeletedModules,
+		TConstArrayView<uint8> OptionalHostSnapshot) const
+	{
+		if (!Config.bAllowWrites)
 		{
 			return false;
 		}
-
-		TArray<uint8> Payload;
-		FMemoryWriter Writer(Payload, true);
-		uint32 Ver = CurrentIndexVersion;
-		Writer << Ver;
-		FCompatFingerprint CompatCopy = Index.Compat;
-		ModuleCacheStore_Private::SerializeDigest(Writer, CompatCopy.Digest);
-		int32 Count = Index.Modules.Num();
-		Writer << Count;
-		for (const TPair<FString, FModuleCacheHeader>& Pair : Index.Modules)
-		{
-			FModuleCacheHeader HeaderCopy = Pair.Value;
-			ModuleCacheStore_Private::SerializeHeaderFields(Writer, HeaderCopy);
-		}
-		if (Writer.IsError())
+		const FString PackPath = GetOverlayPackPath();
+		if (PackPath.IsEmpty())
 		{
 			return false;
 		}
-
-		const FBlake3Hash Hash = FBlake3::HashBuffer(Payload.GetData(), Payload.Num());
-		TArray<uint8> FinalBytes;
-		FinalBytes.Reserve(36 + Payload.Num());
-		FinalBytes.Append(ModuleCacheStore_Private::IndexMagic, 4);
-		FinalBytes.Append(Hash.GetBytes(), 32);
-		FinalBytes.Append(Payload);
-
-		return AtomicWriteFile(FPaths::Combine(TargetDir, TEXT("ModuleIndex.bin")), FinalBytes);
-	}
-
-	bool FModuleCacheStore::LoadIndexFromDir(const FString& Dir, const FCompatFingerprint& ExpectedCompat, FModuleCacheIndex& OutIndex)
-	{
-		OutIndex = FModuleCacheIndex{};
-		if (Dir.IsEmpty()) return false;
-		const FString IndexPath = FPaths::Combine(Dir, TEXT("ModuleIndex.bin"));
-		if (!IFileManager::Get().FileExists(*IndexPath)) return false;
-		TArray<uint8> Bytes;
-		if (!FFileHelper::LoadFileToArray(Bytes, *IndexPath)) return false;
-		if (Bytes.Num() < 36 || FMemory::Memcmp(Bytes.GetData(), ModuleCacheStore_Private::IndexMagic, 4) != 0) return false;
-
-		const TConstArrayView<uint8> Payload(Bytes.GetData() + 36, Bytes.Num() - 36);
-		const FBlake3Hash ActualHash = FBlake3::HashBuffer(Payload.GetData(), Payload.Num());
-		if (FMemory::Memcmp(Bytes.GetData() + 4, ActualHash.GetBytes(), 32) != 0) return false;
-
-		FMemoryReaderView Reader(Payload, true);
-		Reader << OutIndex.IndexVersion;
-		if (OutIndex.IndexVersion != CurrentIndexVersion) return false;
-		ModuleCacheStore_Private::SerializeDigest(Reader, OutIndex.Compat.Digest);
-		if (OutIndex.Compat != ExpectedCompat) return false;
-
-		int32 Count = 0;
-		Reader << Count;
-		if (Count < 0 || Count > ModuleCacheStore_Private::MaxHeaderArrayCount) return false;
-		OutIndex.Modules.Empty(Count);
-		for (int32 i = 0; i < Count; ++i)
+		if (UpdatedArtifacts.IsEmpty() && DeletedModules.IsEmpty() && OptionalHostSnapshot.IsEmpty())
 		{
-			FModuleCacheHeader H;
-			ModuleCacheStore_Private::SerializeHeaderFields(Reader, H);
-			if (Reader.IsError() || H.Compat != ExpectedCompat || H.ModuleName.IsEmpty()) return false;
-			OutIndex.Modules.Add(H.ModuleName, MoveTemp(H));
+			return true;
 		}
-		return !Reader.IsError() && Reader.Tell() == Payload.Num();
-	}
 
-	void FModuleCacheStore::ScanHeadersInDir(const FString& Dir, const FCompatFingerprint& ExpectedCompat, TMap<FString, FModuleCacheHeader>& OutModules)
-	{
-		if (Dir.IsEmpty() || !IFileManager::Get().DirectoryExists(*Dir)) return;
-		TArray<FString> FoundFiles;
-		IFileManager::Get().FindFiles(FoundFiles, *FPaths::Combine(Dir, TEXT("*.asmod")), true, false);
-		for (const FString& Filename : FoundFiles)
+		// Read current overlay TOC (if an existing valid pack exists)
+		FModulePackToc ExistingToc;
+		const bool bHasExistingPack = ReadPackToc(PackPath, Config.Compat, ExistingToc);
+
+		// Decide between O(1) append vs full atomic compaction
+		uint64 ProjectedNewBytes = OptionalHostSnapshot.Num();
+		for (const FModuleCacheArtifact& Art : UpdatedArtifacts)
 		{
-			TArray<uint8> Bytes;
-			if (!FFileHelper::LoadFileToArray(Bytes, *FPaths::Combine(Dir, Filename))) continue;
-			FModuleCacheHeader H;
-			if (DecodeHeaderOnly(Bytes, H) && H.Compat == ExpectedCompat && !H.ModuleName.IsEmpty())
-			{
-				OutModules.Add(H.ModuleName, MoveTemp(H));
-			}
+			ProjectedNewBytes += static_cast<uint64>(Art.ModuleDescBytes.Num() + Art.DefinitionsBytes.Num() + Art.ByteCodeImageBytes.Num() + 16);
 		}
-	}
 
-	FModuleCacheIndex FModuleCacheStore::LoadMergedIndex() const
-	{
-		FModuleCacheIndex Result;
-		Result.IndexVersion = CurrentIndexVersion;
-		Result.Compat = Config.Compat;
-
-		// 1. Load ReadOnly Cooked Base first
-		const FString CookedDir = GetCookedBaseCompatDir();
-		if (!CookedDir.IsEmpty())
+		bool bShouldCompact = !bHasExistingPack;
+		if (bHasExistingPack)
 		{
-			FModuleCacheIndex BaseIdx;
-			if (LoadIndexFromDir(CookedDir, Config.Compat, BaseIdx))
+			const uint64 DeadBytes = ExistingToc.FileSize > ExistingToc.LivePayloadBytes
+				? (ExistingToc.FileSize - ExistingToc.LivePayloadBytes)
+				: 0;
+			if (DeadBytes >= ModuleCacheStore_Private::MinCompactDeadBytes && DeadBytes >= ExistingToc.LivePayloadBytes)
 			{
-				Result.Modules = MoveTemp(BaseIdx.Modules);
-			}
-			else
-			{
-				ScanHeadersInDir(CookedDir, Config.Compat, Result.Modules);
+				bShouldCompact = true;
 			}
 		}
 
-		// 2. Merge Writable Overlay on top (overlay takes precedence over cooked base)
-		const FString OverlayDir = GetOverlayCompatDir();
-		if (!OverlayDir.IsEmpty())
+		if (!bShouldCompact)
 		{
-			FModuleCacheIndex OverlayIdx;
-			if (LoadIndexFromDir(OverlayDir, Config.Compat, OverlayIdx))
+			// Fast O(1) append path: append new blobs + updated TOC + 52-byte Footer to the end of existing pack
+			TUniquePtr<FArchive> Writer(IFileManager::Get().CreateFileWriter(*PackPath, FILEWRITE_Append | FILEWRITE_Silent));
+			if (Writer)
 			{
-				for (TPair<FString, FModuleCacheHeader>& Pair : OverlayIdx.Modules)
+				FModulePackToc NextToc = ExistingToc;
+				uint64 WriteOffset = ExistingToc.FileSize;
+				TArray<uint8> AppendBuffer;
+
+				if (OptionalHostSnapshot.Num() > 0 && ExistingToc.HostSnapshotSize == 0)
 				{
-					Result.Modules.Add(Pair.Key, MoveTemp(Pair.Value));
+					NextToc.HostSnapshotOffset = WriteOffset;
+					NextToc.HostSnapshotSize = static_cast<uint32>(OptionalHostSnapshot.Num());
+					NextToc.HostSnapshotBlake3 = ModuleCacheStore_Private::HashBlake3(OptionalHostSnapshot);
+					AppendBuffer.Append(OptionalHostSnapshot.GetData(), OptionalHostSnapshot.Num());
+					WriteOffset += OptionalHostSnapshot.Num();
+				}
+
+				for (const FString& DelMod : DeletedModules)
+				{
+					NextToc.Entries.Remove(DelMod);
+				}
+
+				bool bEncodeOk = true;
+				for (const FModuleCacheArtifact& Art : UpdatedArtifacts)
+				{
+					TArray<uint8> Payload;
+					AS_NAMESPACE_QUALIFIER asSFingerprintDigest PayloadHash;
+					if (!EncodePayloadBytes(Art, Payload, PayloadHash))
+					{
+						bEncodeOk = false;
+						break;
+					}
+					FModulePackTocEntry Entry;
+					Entry.Header = Art.Header;
+					Entry.Header.FormatVersion = CurrentFormatVersion;
+					Entry.Header.Compat = Config.Compat;
+					Entry.Header.PayloadSize = static_cast<uint32>(Payload.Num());
+					Entry.Header.PayloadBlake3 = PayloadHash;
+					Entry.PayloadOffset = WriteOffset;
+					Entry.PayloadSize = static_cast<uint32>(Payload.Num());
+					AppendBuffer.Append(Payload);
+					WriteOffset += Payload.Num();
+					NextToc.Entries.Add(Entry.Header.ModuleName, MoveTemp(Entry));
+				}
+
+				if (bEncodeOk)
+				{
+					BuildTocAndFooterBytes(NextToc, WriteOffset, AppendBuffer);
+					Writer->Serialize(AppendBuffer.GetData(), AppendBuffer.Num());
+					const bool bWroteOk = !Writer->IsError();
+					Writer->Close();
+					if (bWroteOk)
+					{
+						InvalidateCachedTocs();
+						return true;
+					}
 				}
 			}
-			else
+			// If append failed (e.g., locked or I/O error), fall through to atomic compaction
+		}
+
+		// Compact path: assemble all surviving live blobs + updated artifacts into a clean single file and atomically rename
+		TMap<FString, FModuleCacheArtifact> LiveArtifacts;
+		TArray<uint8> HostBytes;
+		if (OptionalHostSnapshot.Num() > 0)
+		{
+			HostBytes.Append(OptionalHostSnapshot.GetData(), OptionalHostSnapshot.Num());
+		}
+
+		if (bHasExistingPack)
+		{
+			if (HostBytes.IsEmpty() && ExistingToc.HostSnapshotSize > 0)
 			{
-				ScanHeadersInDir(OverlayDir, Config.Compat, Result.Modules);
+				ReadHostSnapshotFromPack(PackPath, ExistingToc, HostBytes);
+			}
+
+			TSet<FString> DeletedSet(DeletedModules);
+			TSet<FString> UpdatedSet;
+			for (const FModuleCacheArtifact& Art : UpdatedArtifacts)
+			{
+				UpdatedSet.Add(Art.Header.ModuleName);
+			}
+
+			for (const TPair<FString, FModulePackTocEntry>& Pair : ExistingToc.Entries)
+			{
+				if (DeletedSet.Contains(Pair.Key) || UpdatedSet.Contains(Pair.Key))
+				{
+					continue;
+				}
+				FModuleCacheArtifact Kept;
+				if (ReadArtifactFromPack(PackPath, ExistingToc, Pair.Key, Kept))
+				{
+					LiveArtifacts.Add(Pair.Key, MoveTemp(Kept));
+				}
 			}
 		}
 
-		return Result;
+		for (const FModuleCacheArtifact& Art : UpdatedArtifacts)
+		{
+			LiveArtifacts.Add(Art.Header.ModuleName, Art);
+		}
+
+		TArray<FModuleCacheArtifact> AllLive;
+		AllLive.Reserve(LiveArtifacts.Num());
+		for (TPair<FString, FModuleCacheArtifact>& Pair : LiveArtifacts)
+		{
+			AllLive.Add(MoveTemp(Pair.Value));
+		}
+
+		const bool bOk = WriteCompactPackFile(PackPath, Config.Compat, AllLive, HostBytes);
+		InvalidateCachedTocs();
+		return bOk;
 	}
 
 	void FModuleCacheStore::PruneStaleCompatDirsAsync(const FString& OverlayRoot, const FString& KeepDirName, int32 MaxAgeDays)
@@ -649,39 +1133,38 @@ namespace UE::Angelscript::ModuleCache
 		{
 			return;
 		}
-#if WITH_LOW_LEVEL_TESTS
-		return;
-#else
-		Async(EAsyncExecution::ThreadPool, [OverlayRoot, KeepDirName, MaxAgeDays]()
+		AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask, [OverlayRoot, KeepDirName, MaxAgeDays]()
 		{
-			if (IsEngineExitRequested()) return;
-			IFileManager& FM = IFileManager::Get();
-			if (!FM.DirectoryExists(*OverlayRoot)) return;
+			if (IsEngineExitRequested() || !IFileManager::Get().DirectoryExists(*OverlayRoot))
+			{
+				return;
+			}
 			TArray<FString> SubDirs;
-			FM.FindFiles(SubDirs, *FPaths::Combine(OverlayRoot, TEXT("*")), false, true);
+			IFileManager::Get().FindFiles(SubDirs, *(OverlayRoot / TEXT("*")), false, true);
 			const FDateTime Cutoff = FDateTime::UtcNow() - FTimespan::FromDays(MaxAgeDays);
 			for (const FString& SubDir : SubDirs)
 			{
-				if (IsEngineExitRequested()) return;
-				if (SubDir.Equals(KeepDirName, ESearchCase::IgnoreCase)) continue;
-				const FString FullDir = FPaths::Combine(OverlayRoot, SubDir);
-				const FDateTime ModTime = FM.GetTimeStamp(*FullDir);
-				if (ModTime != FDateTime::MinValue() && ModTime < Cutoff)
+				if (SubDir == KeepDirName)
 				{
-					FM.DeleteDirectory(*FullDir, false, true);
+					continue;
+				}
+				const FString FullPath = FPaths::Combine(OverlayRoot, SubDir);
+				const FString PackPath = FPaths::Combine(FullPath, PackFilename);
+				const FDateTime Stamp = IFileManager::Get().GetTimeStamp(
+					IFileManager::Get().FileExists(*PackPath) ? *PackPath : *FullPath);
+				if (Stamp != FDateTime::MinValue() && Stamp < Cutoff)
+				{
+					IFileManager::Get().DeleteDirectory(*FullPath, false, true);
 				}
 			}
 		});
-#endif
 	}
 
 	void FModuleCacheStore::ClearOverlayRoot(const FString& OverlayRoot)
 	{
-		if (OverlayRoot.IsEmpty()) return;
-		IFileManager& FM = IFileManager::Get();
-		if (FM.DirectoryExists(*OverlayRoot))
+		if (!OverlayRoot.IsEmpty() && IFileManager::Get().DirectoryExists(*OverlayRoot))
 		{
-			FM.DeleteDirectory(*OverlayRoot, false, true);
+			IFileManager::Get().DeleteDirectory(*OverlayRoot, false, true);
 		}
 	}
 }
