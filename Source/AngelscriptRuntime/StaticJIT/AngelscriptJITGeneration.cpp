@@ -560,13 +560,22 @@ namespace AngelscriptJITGeneration_Private
 		return Json;
 	}
 
-	static FString BuildProviderHeader()
+	static FString BuildProviderHeader(const FString& CppNamespace)
 	{
-		return FString(OwnershipPrefix)
+		FString Header = FString(OwnershipPrefix)
 			+ TEXT("provider-header\n")
 			+ TEXT("#pragma once\n\n")
-			+ TEXT("#include \"StaticJIT/AngelscriptJITProvider.h\"\n\n")
-			+ TEXT("FAngelscriptJITProviderView GetGeneratedAngelscriptJITProviderView();\n");
+			+ TEXT("#include \"StaticJIT/AngelscriptJITProvider.h\"\n\n");
+		if (!CppNamespace.IsEmpty())
+		{
+			Header += FString::Printf(TEXT("namespace %s\n{\n"), *CppNamespace);
+		}
+		Header += TEXT("FAngelscriptJITProviderView GetGeneratedAngelscriptJITProviderView();\n");
+		if (!CppNamespace.IsEmpty())
+		{
+			Header += FString::Printf(TEXT("} // namespace %s\n"), *CppNamespace);
+		}
+		return Header;
 	}
 
 	struct FProviderDiagnosticFlatView
@@ -1274,6 +1283,10 @@ namespace AngelscriptJITGeneration_Private
 		{
 			Source += TEXT("\n");
 		}
+		if (!Request.CppNamespace.IsEmpty())
+		{
+			Source += FString::Printf(TEXT("namespace %s\n{\n"), *Request.CppNamespace);
+		}
 		for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
 		{
 			if (Function.bHasVMEntry)
@@ -1507,6 +1520,10 @@ namespace AngelscriptJITGeneration_Private
 		Source += FString::Printf(TEXT("\t\t%u\n"),
 			static_cast<uint32>(SemanticDependencyCount));
 		Source += TEXT("\t};\n}\n");
+		if (!Request.CppNamespace.IsEmpty())
+		{
+			Source += FString::Printf(TEXT("} // namespace %s\n"), *Request.CppNamespace);
+		}
 		return Source;
 	}
 
@@ -2103,13 +2120,35 @@ bool FAngelscriptJITGeneration::Generate(
 		ModuleSource.RelativePath = GeneratedModule.SourceRelativePath;
 		ModuleSource.Kind = EAngelscriptJITGeneratedFileKind::ModuleSource;
 		const TCHAR* const Guard = ProfileGuard(Request.TargetProfile);
+		FString PreambleWithNamespace = Request.ModuleSourcePreamble;
+		if (!Request.CppNamespace.IsEmpty())
+		{
+			const FString OpenNs = FString::Printf(TEXT("\nnamespace %s\n{\n"), *Request.CppNamespace);
+			const int32 LastIncludeIdx = PreambleWithNamespace.Find(TEXT("#include"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+			if (LastIncludeIdx != INDEX_NONE)
+			{
+				const int32 LineEndIdx = PreambleWithNamespace.Find(TEXT("\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, LastIncludeIdx);
+				if (LineEndIdx != INDEX_NONE)
+				{
+					PreambleWithNamespace.InsertAt(LineEndIdx + 1, OpenNs);
+				}
+				else
+				{
+					PreambleWithNamespace += OpenNs;
+				}
+			}
+			else
+			{
+				PreambleWithNamespace += OpenNs;
+			}
+		}
 		ModuleSource.Content = FString(OwnershipPrefix)
 			+ TEXT("module-source\n")
 			+ BuildModuleMetadataBlock(Request, GeneratedModule)
 			+ FString::Printf(TEXT("#if %s\n"), Guard)
-			+ Request.ModuleSourcePreamble;
-		if (!Request.ModuleSourcePreamble.IsEmpty()
-			&& !Request.ModuleSourcePreamble.EndsWith(TEXT("\n")))
+			+ PreambleWithNamespace;
+		if (!PreambleWithNamespace.IsEmpty()
+			&& !PreambleWithNamespace.EndsWith(TEXT("\n")))
 		{
 			ModuleSource.Content += TEXT("\n");
 		}
@@ -2122,6 +2161,11 @@ bool FAngelscriptJITGeneration::Generate(
 			{
 				ModuleSource.Content += Implementations[FunctionIndex];
 			}
+		}
+		if (!Request.CppNamespace.IsEmpty())
+		{
+			ModuleSource.Content += TEXT("\n#ifdef SCRIPT_DEBUG_FILENAME\n#undef SCRIPT_DEBUG_FILENAME\n#endif\n");
+			ModuleSource.Content += FString::Printf(TEXT("} // namespace %s\n"), *Request.CppNamespace);
 		}
 		ModuleSource.Content += Request.ModuleSourceFooter;
 		if (!Request.ModuleSourceFooter.IsEmpty()
@@ -2198,7 +2242,7 @@ bool FAngelscriptJITGeneration::Generate(
 	}
 
 	OutOutput.Files.Add({TEXT("Provider.generated.h"),
-		BuildProviderHeader(),
+		BuildProviderHeader(Request.CppNamespace),
 		EAngelscriptJITGeneratedFileKind::ProviderHeader});
 	OutOutput.Files.Add({TEXT("Provider.generated.cpp"),
 		BuildProviderSource(Request, OutOutput),

@@ -109,6 +109,24 @@ namespace
 		const void* String = nullptr;
 	};
 
+	class FOwnedFStringReferenceLifetime final
+		: public FAngelscriptJITReferenceLifetime
+	{
+	public:
+		explicit FOwnedFStringReferenceLifetime(FString InValue)
+			: Value(MoveTemp(InValue))
+		{
+		}
+
+		const FString* GetPointer() const
+		{
+			return &Value;
+		}
+
+	private:
+		FString Value;
+	};
+
 	struct FLiveTypeReference
 	{
 		FAngelscriptStableTypeKey Key;
@@ -119,6 +137,7 @@ namespace
 	{
 		FAngelscriptStableGlobalKey Key;
 		asCGlobalProperty* Property = nullptr;
+		void* Storage = nullptr;
 	};
 
 	struct FLivePropertyReference
@@ -419,8 +438,17 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			{
 				return Function.bHasVerifiedArtifactReferences;
 			});
+	const bool bOnlyEnvironmentOrGlobalOrString =
+		!RequiredReferences.IsEmpty()
+		&& !RequiredReferences.ContainsByPredicate(
+			[](const FAngelscriptArtifactReference& Ref)
+			{
+				return Ref.Kind != EAngelscriptArtifactReferenceKind::EnvironmentSymbol
+					&& Ref.Kind != EAngelscriptArtifactReferenceKind::StringLiteral
+					&& Ref.Kind != EAngelscriptArtifactReferenceKind::ScriptGlobal;
+			});
 	if (!Publications.Current.IsValid() && !bHasTransientReferenceAuthority
-		&& !bHasGenerationReferenceAuthority)
+		&& !bHasGenerationReferenceAuthority && !bOnlyEnvironmentOrGlobalOrString)
 	{
 		Result.Code =
 			EAngelscriptJITCurrentEngineReferenceBuildCode::
@@ -506,6 +534,13 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			}
 		}
 	}
+	if (CurrentReferences.IsEmpty() && bOnlyEnvironmentOrGlobalOrString)
+	{
+		for (const FAngelscriptArtifactReference& Reference : Requested)
+		{
+			CurrentReferences.AddUnique(Reference);
+		}
+	}
 	CurrentReferences.Sort();
 
 	TMap<asIScriptModule*, FAngelscriptStableModuleKey> ModuleKeys;
@@ -554,12 +589,25 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 	}
 
 	TArray<FLiveGlobalReference> LiveGlobals;
-	const auto AddLiveGlobal = [&](asCGlobalProperty* const Property)
+	const auto AddLiveGlobal = [&](asCGlobalProperty* const Property,
+								   void* const ExplicitStorage = nullptr)
 	{
-		const FAngelscriptStableModuleKey* const ModuleKey = Property != nullptr
-			? ModuleKeys.Find(Property->module) : nullptr;
-		if (Property == nullptr || ModuleKey == nullptr
-			|| LiveGlobals.ContainsByPredicate(
+		if (Property == nullptr)
+		{
+			return;
+		}
+		FAngelscriptStableModuleKey ResolvedModuleKey;
+		if (Property->module != nullptr)
+		{
+			const FAngelscriptStableModuleKey* const ModuleKey =
+				ModuleKeys.Find(Property->module);
+			if (ModuleKey == nullptr)
+			{
+				return;
+			}
+			ResolvedModuleKey = *ModuleKey;
+		}
+		if (LiveGlobals.ContainsByPredicate(
 				[Property](const FLiveGlobalReference& Candidate)
 				{
 					return Candidate.Property == Property;
@@ -574,7 +622,7 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			return;
 		}
 		FAngelscriptGlobalIdentityDescriptor Identity;
-		Identity.ModuleKey = *ModuleKey;
+		Identity.ModuleKey = ResolvedModuleKey;
 		Identity.Namespace = Property->nameSpace != nullptr
 			? UTF8_TO_TCHAR(Property->nameSpace->name.AddressOf()) : FString();
 		Identity.Kind = EAngelscriptArtifactEntityKind::GlobalVariable;
@@ -582,7 +630,9 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 		Identity.CanonicalType = UTF8_TO_TCHAR(CanonicalType);
 		LiveGlobals.Add({
 			FAngelscriptArtifactIdentityBuilder::BuildGlobalKey(Identity),
-			Property});
+			Property,
+			ExplicitStorage != nullptr ? ExplicitStorage
+				: Property->GetAddressOfValue()});
 	};
 	for (asUINT Index = 0;
 		Index < ScriptEngine->globalProperties.GetLength(); ++Index)
@@ -607,6 +657,13 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			++GlobalIndex)
 		{
 			AddLiveGlobal(ScriptModule->scriptGlobalsList[GlobalIndex]);
+		}
+	}
+	for (const TPair<void*, asCGlobalProperty*>& VarPair : ScriptEngine->varAddressMap)
+	{
+		if (VarPair.Value != nullptr && VarPair.Value->module == nullptr)
+		{
+			AddLiveGlobal(VarPair.Value, VarPair.Key);
 		}
 	}
 
@@ -774,6 +831,95 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 						ESPMode::ThreadSafe>(Function));
 			}
 		}
+
+		// Also index live template-instantiated / HostProcess types and functions
+		// referenced directly by currently loaded script module bytecode.
+		TSet<const void*> SeenBytecodeTargets;
+		auto TryIndexTypeFromBytecode = [&](asCTypeInfo* Type)
+		{
+			if (Type == nullptr || Type->module != nullptr || SeenBytecodeTargets.Contains(Type))
+			{
+				return;
+			}
+			SeenBytecodeTargets.Add(Type);
+			FAngelscriptArtifactReference TypeRef;
+			if (FAngelscriptCacheEnvironmentIdentity::TryBuildTypeReference(*Type, TypeRef)
+				&& RequestedEnvironmentKeys.Contains(TypeRef.StableKey))
+			{
+				Index.Add(TypeRef, Type,
+					MakeShared<FTypeInfoReferenceLifetime, ESPMode::ThreadSafe>(Type));
+			}
+		};
+		auto TryIndexFuncFromBytecode = [&](asCScriptFunction* Func)
+		{
+			if (Func == nullptr || Func->module != nullptr || SeenBytecodeTargets.Contains(Func))
+			{
+				return;
+			}
+			SeenBytecodeTargets.Add(Func);
+			if (Func->objectType != nullptr)
+			{
+				TryIndexTypeFromBytecode(Func->objectType);
+			}
+			FAngelscriptArtifactReference FuncRef;
+			if (FAngelscriptCacheEnvironmentIdentity::TryBuildFunctionReference(*Func, FuncRef)
+				&& RequestedEnvironmentKeys.Contains(FuncRef.StableKey))
+			{
+				Index.Add(FuncRef, Func,
+					MakeShared<FScriptFunctionReferenceLifetime, ESPMode::ThreadSafe>(Func));
+			}
+		};
+		const asUINT ModCount = ScriptEngine->GetModuleCount();
+		for (asUINT ModIdx = 0; ModIdx < ModCount; ++ModIdx)
+		{
+			asIScriptModule* Mod = ScriptEngine->GetModuleByIndex(ModIdx);
+			if (Mod == nullptr)
+			{
+				continue;
+			}
+			const asUINT FnCount = Mod->GetFunctionCount();
+			for (asUINT FnIdx = 0; FnIdx < FnCount; ++FnIdx)
+			{
+				asCScriptFunction* Fn = static_cast<asCScriptFunction*>(Mod->GetFunctionByIndex(FnIdx));
+				if (Fn == nullptr || Fn->scriptData == nullptr)
+				{
+					continue;
+				}
+				for (asUINT ObjIdx = 0; ObjIdx < Fn->scriptData->objVariableTypes.GetLength(); ++ObjIdx)
+				{
+					TryIndexTypeFromBytecode(Fn->scriptData->objVariableTypes[ObjIdx]);
+				}
+				const asDWORD* BC = Fn->scriptData->byteCode.AddressOf();
+				const asDWORD* BCEnd = BC + Fn->scriptData->byteCode.GetLength();
+				while (BC < BCEnd)
+				{
+					const asEBCInstr Op = static_cast<asEBCInstr>(*reinterpret_cast<const asBYTE*>(BC));
+					switch (Op)
+					{
+					case asBC_ALLOC:
+						TryIndexTypeFromBytecode(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(BC)));
+						break;
+					case asBC_FREE:
+					case asBC_OBJTYPE:
+					case asBC_CopyScript:
+					case asBC_FinConstruct:
+					case asBC_REFCPY:
+					case asBC_RefCpyV:
+					case asBC_DestructScript:
+						TryIndexTypeFromBytecode(reinterpret_cast<asCTypeInfo*>(asBC_PTRARG(BC)));
+						break;
+					case asBC_CALLSYS:
+					case asBC_Thiscall1:
+					case asBC_FuncPtr:
+						TryIndexFuncFromBytecode(reinterpret_cast<asCScriptFunction*>(asBC_PTRARG(BC)));
+						break;
+					default:
+						break;
+					}
+					BC += asBCTypeSize[asBCInfo[Op].type];
+				}
+			}
+		}
 	}
 
 	for (const FAngelscriptArtifactReference& Reference : CurrentReferences)
@@ -812,7 +958,8 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 			{
 				if (Global.Key.Hash == Reference.StableKey)
 				{
-					Index.Add(Reference, Global.Property->GetAddressOfValue(),
+					Index.Add(Reference,
+						Global.Storage != nullptr ? Global.Storage : Global.Property->GetAddressOfValue(),
 						MakeShared<FGlobalPropertyReferenceLifetime,
 							ESPMode::ThreadSafe>(Global.Property));
 				}
@@ -853,12 +1000,52 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 	// semantic dependency set in some bytecode shapes. Recover its content from
 	// current bytecode, then acquire a separately owned current-Engine constant.
 	TArray<FAngelscriptArtifactReference> AddedStringReferences;
-	if (ScriptEngine->stringFactory != nullptr && Routes.IsValid())
 	{
-		for (const FAngelscriptFunctionRoute& Route : Routes->FunctionRoutes)
+		TArray<asCScriptFunction*> StringScanFunctions;
+		if (Routes.IsValid())
 		{
-			asCScriptFunction* const Function =
-				static_cast<asCScriptFunction*>(Route.Function);
+			for (const FAngelscriptFunctionRoute& Route : Routes->FunctionRoutes)
+			{
+				if (Route.Function != nullptr)
+				{
+					StringScanFunctions.AddUnique(static_cast<asCScriptFunction*>(Route.Function));
+				}
+			}
+		}
+		if (StringScanFunctions.IsEmpty())
+		{
+			const asUINT ModCount = ScriptEngine->GetModuleCount();
+			for (asUINT ModIdx = 0; ModIdx < ModCount; ++ModIdx)
+			{
+				if (asIScriptModule* Mod = ScriptEngine->GetModuleByIndex(ModIdx))
+				{
+					const asUINT FnCount = Mod->GetFunctionCount();
+					for (asUINT FnIdx = 0; FnIdx < FnCount; ++FnIdx)
+					{
+						if (asIScriptFunction* Fn = Mod->GetFunctionByIndex(FnIdx))
+						{
+							StringScanFunctions.AddUnique(static_cast<asCScriptFunction*>(Fn));
+						}
+					}
+				}
+			}
+			for (const TSharedRef<FAngelscriptModuleDesc>& Module : Engine.GetActiveModules())
+			{
+				if (Module->ScriptModule != nullptr)
+				{
+					const asUINT FnCount = Module->ScriptModule->GetFunctionCount();
+					for (asUINT FnIdx = 0; FnIdx < FnCount; ++FnIdx)
+					{
+						if (asIScriptFunction* Fn = Module->ScriptModule->GetFunctionByIndex(FnIdx))
+						{
+							StringScanFunctions.AddUnique(static_cast<asCScriptFunction*>(Fn));
+						}
+					}
+				}
+			}
+		}
+		for (asCScriptFunction* const Function : StringScanFunctions)
+		{
 			asUINT BytecodeLength = 0;
 			const asDWORD* const Bytecode = Function != nullptr
 				? Function->GetByteCode(&BytecodeLength) : nullptr;
@@ -885,38 +1072,58 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 					if (Storage != nullptr
 						&& !ScriptEngine->varAddressMap.Contains(Storage))
 					{
-						asUINT Utf8Length = 0;
-						if (ScriptEngine->stringFactory->GetRawStringData(
-								Storage, nullptr, &Utf8Length) >= 0)
+						if (ScriptEngine->stringFactory != nullptr)
 						{
-							TArray<char> Utf8;
-							Utf8.SetNumUninitialized(Utf8Length + 1);
+							asUINT Utf8Length = 0;
 							if (ScriptEngine->stringFactory->GetRawStringData(
-									Storage, Utf8.GetData(), &Utf8Length) >= 0)
+									Storage, nullptr, &Utf8Length) >= 0)
 							{
-								Utf8[Utf8Length] = '\0';
-								const FUTF8ToTCHAR Converted(
-									Utf8.GetData(), Utf8Length);
-								const FString Literal(
-									Converted.Length(), Converted.Get());
-								const FAngelscriptArtifactReference Reference =
-									FAngelscriptJITReferenceDescriptorBuilder::
-										ForStringLiteral(Literal);
-								if (!AddedStringReferences.Contains(Reference))
+								TArray<char> Utf8;
+								Utf8.SetNumUninitialized(Utf8Length + 1);
+								if (ScriptEngine->stringFactory->GetRawStringData(
+										Storage, Utf8.GetData(), &Utf8Length) >= 0)
 								{
-									const void* const Retained =
-										ScriptEngine->stringFactory->GetStringConstant(
-											Utf8.GetData(), Utf8Length);
-									if (Retained != nullptr)
+									Utf8[Utf8Length] = '\0';
+									const FUTF8ToTCHAR Converted(
+										Utf8.GetData(), Utf8Length);
+									const FString Literal(
+										Converted.Length(), Converted.Get());
+									const FAngelscriptArtifactReference Reference =
+										FAngelscriptJITReferenceDescriptorBuilder::
+											ForStringLiteral(Literal);
+									if (!AddedStringReferences.Contains(Reference))
 									{
-										Index.Add(Reference, Retained,
-											MakeShared<
-												FStringLiteralReferenceLifetime,
-												ESPMode::ThreadSafe>(
-													ScriptEngine, Retained));
-										AddedStringReferences.Add(Reference);
+										const void* const Retained =
+											ScriptEngine->stringFactory->GetStringConstant(
+												Utf8.GetData(), Utf8Length);
+										if (Retained != nullptr)
+										{
+											Index.Add(Reference, Retained,
+												MakeShared<
+													FStringLiteralReferenceLifetime,
+													ESPMode::ThreadSafe>(
+														ScriptEngine, Retained));
+											AddedStringReferences.Add(Reference);
+										}
 									}
 								}
+							}
+						}
+						else
+						{
+							const FString& Literal = *static_cast<const FString*>(Storage);
+							const FAngelscriptArtifactReference Reference =
+								FAngelscriptJITReferenceDescriptorBuilder::
+									ForStringLiteral(Literal);
+							if (!AddedStringReferences.Contains(Reference))
+							{
+								TSharedRef<FOwnedFStringReferenceLifetime, ESPMode::ThreadSafe>
+									OwnedLifetime = MakeShared<
+										FOwnedFStringReferenceLifetime,
+										ESPMode::ThreadSafe>(Literal);
+								Index.Add(Reference, OwnedLifetime->GetPointer(),
+									OwnedLifetime);
+								AddedStringReferences.Add(Reference);
 							}
 						}
 					}

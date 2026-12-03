@@ -173,6 +173,11 @@ FScriptFunctionNativeForm* FScriptFunctionNativeForm::GetNativeForm(class asIScr
 			return GetNativeForm(ObjectType->engine->scriptFunctions[ObjectType->templateBaseType->methods[MethodIndex]]);
 	}
 
+	if (ScriptFunction == nullptr || ScriptFunction->engine == nullptr)
+	{
+		return nullptr;
+	}
+
 	FAngelscriptNativeFormState* State = static_cast<FAngelscriptNativeFormState*>(ScriptFunction->engine->GetUserData(GetNativeFormUserDataType()));
 	if (State == nullptr)
 	{

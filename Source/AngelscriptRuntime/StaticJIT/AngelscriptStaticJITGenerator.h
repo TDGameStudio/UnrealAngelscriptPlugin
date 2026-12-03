@@ -380,6 +380,7 @@ public:
 		PackageRequest.TargetProfile = Settings.TargetProfile;
 		PackageRequest.ProviderId = Settings.ProviderId;
 		PackageRequest.ProviderName = Settings.ProviderName;
+		PackageRequest.CppNamespace = Settings.CppNamespace;
 		PackageRequest.OwnerModuleName = Settings.OwnerModuleName;
 		PackageRequest.ArtifactProfile = Settings.ArtifactProfile;
 		PackageRequest.NativeEnvironmentFingerprint =

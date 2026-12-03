@@ -2217,11 +2217,29 @@ FAngelscriptPrecompiledReference FAngelscriptPrecompiledData::ReferenceGlobalVar
 	{
 		FAngelscriptGlobalReference Ref;
 
+		asCGlobalProperty* Property = nullptr;
 		if (asCGlobalProperty** PropertyPtr = Engine->varAddressMap.Find(GlobalPtr))
 		{
-			// This is a global variable managed by the engine
-			asCGlobalProperty* Property = *PropertyPtr;
+			Property = *PropertyPtr;
+		}
+		else
+		{
+			const asUINT PropCount = Engine->GetGlobalPropertyCount();
+			for (asUINT PropIdx = 0; PropIdx < PropCount; ++PropIdx)
+			{
+				void* PropPtr = nullptr;
+				if (Engine->GetGlobalPropertyByIndex(PropIdx, nullptr, nullptr, nullptr, nullptr, nullptr, &PropPtr) >= 0
+					&& PropPtr == GlobalPtr)
+				{
+					Property = Engine->registeredGlobalProps[PropIdx];
+					break;
+				}
+			}
+		}
 
+		if (Property != nullptr)
+		{
+			// This is a global variable managed by the engine
 			Ref.Name = Property->name.AddressOf();
 			Ref.Namespace = Property->nameSpace->GetName();
 

@@ -273,6 +273,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITGenerationRequest
 	FString ModuleSourcePreamble;
 	FString ModuleSourceFooter;
 	FString ProviderSourcePreamble;
+	/** Optional C++ namespace isolating generated Provider and module symbols (empty = global scope). */
+	FString CppNamespace;
 	TOptional<FAngelscriptJITGenerationDiagnostics> Diagnostics;
 };
 
@@ -395,6 +397,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderGenerationSettings
 	/** Exact public dependencies that make cross-module direct calls legal. */
 	TSet<FName> PublicNativeCallDependencyModules;
 	bool bEmitDebugMetadata = true;
+	/** Optional C++ namespace isolating generated Provider and module symbols (empty = global scope). */
+	FString CppNamespace;
 };
 
 /** Emit current compiled bytecode through the deterministic Provider layout. */

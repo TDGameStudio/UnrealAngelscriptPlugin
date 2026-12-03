@@ -473,13 +473,21 @@ FAngelscriptJITGeneratedReferenceAccess::GetSystemFunctionPointer(
 	{
 		return {};
 	}
-	const asCScriptFunction* const Function =
-		static_cast<const asCScriptFunction*>(Slot->Value);
-	if (Function == nullptr || Function->sysFuncIntf == nullptr)
+	asCScriptFunction* const Function =
+		static_cast<asCScriptFunction*>(const_cast<void*>(Slot->Value));
+	std::shared_ptr<asSSystemFunctionInterface> AcquiredSysFunc;
+	asSSystemFunctionInterface* SysFunc =
+		Function != nullptr ? Function->sysFuncIntf : nullptr;
+	if (SysFunc == nullptr && Function != nullptr && SCRIPT_ENGINE != nullptr)
+	{
+		AcquiredSysFunc = SCRIPT_ENGINE->AcquireSystemInterface(Function);
+		SysFunc = AcquiredSysFunc.get();
+	}
+	if (SysFunc == nullptr)
 	{
 		return {};
 	}
-	return {Function->sysFuncIntf->func, Function->sysFuncIntf->method};
+	return {SysFunc->func, SysFunc->method};
 }
 
 asCTypeInfo* FAngelscriptJITGeneratedReferenceAccess::GetTypeInfo(
@@ -680,7 +688,24 @@ void FStaticJITFunction::ScriptFinishConstruct(FScriptExecution& Execution, asIS
 void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScriptFunction* Function, asBYTE* l_sp, asQWORD* valueRegister, void** objectRegister)
 {
 	asCScriptFunction* descr = Function;
-	asSSystemFunctionInterface *sysFunc = descr->sysFuncIntf;
+	std::shared_ptr<asSSystemFunctionInterface> AcquiredSysFunc;
+	asSSystemFunctionInterface *sysFunc = descr != nullptr ? descr->sysFuncIntf : nullptr;
+	if (sysFunc == nullptr && descr != nullptr && SCRIPT_ENGINE != nullptr)
+	{
+		AcquiredSysFunc = SCRIPT_ENGINE->AcquireSystemInterface(descr);
+		sysFunc = AcquiredSysFunc.get();
+	}
+	if (sysFunc == nullptr)
+	{
+		FStaticJITFunction::SetExternalException(
+			Execution,
+			"Missing system function interface in StaticJIT native call.");
+		return;
+	}
+	if (descr->parameterOffsets.GetLength() != descr->parameterTypes.GetLength())
+	{
+		descr->CalculateParameterOffsets();
+	}
 
 	int callConv = sysFunc->callConv;
 	if (callConv == ICC_GENERIC_FUNC || callConv == ICC_GENERIC_METHOD)
@@ -705,7 +730,8 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 			check( sysFunc->baseOffset == 0 );
 		}
 
-		asCGeneric gen(SCRIPT_ENGINE, descr, currentObject, args);
+		asCGeneric gen(SCRIPT_ENGINE, descr, currentObject, args, &sysFunc->CallFrame, sysFunc->auxiliary);
+		TGuardValue<void*> ThreadNativeAuxiliaryScope(Execution.tld->activeNativeCallAuxiliary, sysFunc->auxiliary);
 
 		auto* tld = Execution.tld;
 		auto* prevActiveFunction = tld->activeFunction;
@@ -812,6 +838,7 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 			ArgIndex++;
 		}
 
+		TGuardValue<void*> ThreadNativeAuxiliaryScope(Execution.tld->activeNativeCallAuxiliary, sysFunc->auxiliary);
 		auto* tld = Execution.tld;
 		auto* prevActiveFunction = tld->activeFunction;
 		tld->activeFunction = descr;

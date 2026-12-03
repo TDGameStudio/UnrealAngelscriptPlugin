@@ -1,0 +1,150 @@
+﻿[CmdletBinding()]
+param(
+	[ValidateSet("All", "Gen", "Run")]
+	[string]$Stage = "All",
+	[string]$Filter = "",
+	[switch]$Build,
+	[string]$Configuration = "Development",
+	[string]$EngineRoot = "",
+	[string]$ProjectFile = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$PluginRoot = Resolve-Path (Join-Path $ScriptDir "..\..")
+$ProjectDir = Resolve-Path (Join-Path $PluginRoot "..\..")
+$WorkspaceRoot = Resolve-Path (Join-Path $ProjectDir "..")
+
+if ([string]::IsNullOrWhiteSpace($EngineRoot))
+{
+	$EngineRoot = Join-Path $WorkspaceRoot "Engine"
+}
+if ([string]::IsNullOrWhiteSpace($ProjectFile))
+{
+	$ProjectFile = Join-Path $ProjectDir "AngelscriptProject.uproject"
+}
+
+$Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configuration" }
+$GenExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITGenTests\AngelscriptJITGenTests$Suffix.exe"
+$RunExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITRunTests\AngelscriptJITRunTests$Suffix.exe"
+$ManifestPath = Join-Path $PluginRoot "Tests\AngelscriptJITRunTests\Generated\JITGenManifest.json"
+
+function Invoke-UbtBuild([string]$TargetName)
+{
+	$Dotnet = Get-ChildItem (Join-Path $EngineRoot "Engine\Binaries\ThirdParty\DotNet") -Recurse -Filter "dotnet.exe" |
+		Where-Object { $_.FullName -like "*win-x64*" } |
+		Select-Object -First 1 -ExpandProperty FullName
+	if (-not $Dotnet)
+	{
+		throw "Could not find win-x64 dotnet.exe under $EngineRoot"
+	}
+	$Ubt = Join-Path $EngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
+	Write-Host "[RunJITTests] Building $TargetName ($Configuration)..."
+	& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -Progress
+	if ($LASTEXITCODE -ne 0)
+	{
+		throw "UBT build failed for $TargetName (exit $LASTEXITCODE)"
+	}
+}
+
+$RunId = [Guid]::NewGuid().ToString("N").Substring(0, 12)
+$SummaryDir = Join-Path $WorkspaceRoot "Saved\AgentTemp\jit-tests\run-$RunId"
+New-Item -ItemType Directory -Force -Path $SummaryDir | Out-Null
+
+$Summary = [ordered]@{
+	runId = $RunId
+	stage = $Stage
+	configuration = $Configuration
+	genPassed = $null
+	genElapsedMs = 0
+	runBuildSkipped = $false
+	runBuildElapsedMs = 0
+	runPassed = $null
+	runElapsedMs = 0
+	manifest = $null
+}
+
+# ── Stage 1: AngelscriptJITGenTests ──
+if ($Stage -eq "All" -or $Stage -eq "Gen")
+{
+	if ($Build -or -not (Test-Path $GenExe))
+	{
+		Invoke-UbtBuild "AngelscriptJITGenTests"
+	}
+	Write-Host "[RunJITTests] Running AngelscriptJITGenTests..."
+	$SwGen = [System.Diagnostics.Stopwatch]::StartNew()
+	$GenArgs = @("--reporter", "console")
+	if ($Stage -eq "Gen" -and -not [string]::IsNullOrWhiteSpace($Filter))
+	{
+		$GenArgs = @($Filter) + $GenArgs
+	}
+	& $GenExe @GenArgs
+	$GenExit = $LASTEXITCODE
+	$SwGen.Stop()
+	$Summary.genElapsedMs = [int]$SwGen.ElapsedMilliseconds
+	$Summary.genPassed = ($GenExit -eq 0)
+	if ($GenExit -ne 0)
+	{
+		$Summary | ConvertTo-Json -Depth 6 | Set-Content -Path (Join-Path $SummaryDir "summary.json") -Encoding UTF8
+		Write-Error "[RunJITTests] AngelscriptJITGenTests FAILED (exit $GenExit). Aborting before Run stage."
+		exit $GenExit
+	}
+}
+
+# ── Stage 2: Handoff Manifest Check + Conditional Incremental Build + AngelscriptJITRunTests ──
+if ($Stage -eq "All" -or $Stage -eq "Run")
+{
+	if (-not (Test-Path $ManifestPath))
+	{
+		throw "[RunJITTests] Missing handoff manifest: $ManifestPath (run -Stage Gen first)"
+	}
+	$Manifest = Get-Content -Raw -Path $ManifestPath | ConvertFrom-Json
+	$Summary.manifest = $Manifest
+
+	$NeedsRunBuild = $Build -or (-not (Test-Path $RunExe)) -or ($Manifest.bAnyFileChanged -eq $true)
+	if ($NeedsRunBuild)
+	{
+		$SwBuild = [System.Diagnostics.Stopwatch]::StartNew()
+		Invoke-UbtBuild "AngelscriptJITRunTests"
+		$SwBuild.Stop()
+		$Summary.runBuildElapsedMs = [int]$SwBuild.ElapsedMilliseconds
+		$Summary.runBuildSkipped = $false
+	}
+	else
+	{
+		Write-Host "[RunJITTests] Zero generated file changes detected (bAnyFileChanged=false) -> Skipping AngelscriptJITRunTests rebuild (0 ms)!"
+		$Summary.runBuildSkipped = $true
+	}
+
+	Write-Host "[RunJITTests] Running AngelscriptJITRunTests..."
+	$SwRun = [System.Diagnostics.Stopwatch]::StartNew()
+	$RunArgs = @("--reporter", "console")
+	if (-not [string]::IsNullOrWhiteSpace($Filter))
+	{
+		$RunArgs = @($Filter) + $RunArgs
+	}
+	& $RunExe @RunArgs
+	$RunExit = $LASTEXITCODE
+	$SwRun.Stop()
+	$Summary.runElapsedMs = [int]$SwRun.ElapsedMilliseconds
+	$Summary.runPassed = ($RunExit -eq 0)
+
+	$SummaryPath = Join-Path $SummaryDir "summary.json"
+	$Summary | ConvertTo-Json -Depth 6 | Set-Content -Path $SummaryPath -Encoding UTF8
+	Write-Host "[RunJITTests] Summary written to: $SummaryPath"
+	if ($RunExit -ne 0)
+	{
+		Write-Error "[RunJITTests] AngelscriptJITRunTests FAILED (exit $RunExit)."
+		exit $RunExit
+	}
+}
+else
+{
+	$SummaryPath = Join-Path $SummaryDir "summary.json"
+	$Summary | ConvertTo-Json -Depth 6 | Set-Content -Path $SummaryPath -Encoding UTF8
+	Write-Host "[RunJITTests] Summary written to: $SummaryPath"
+}
+
+Write-Host "[RunJITTests] ALL PASSED."
+exit 0

@@ -305,8 +305,9 @@ bool BuildAngelscriptStaticJITEntryPlan(
 		return Fail(TEXT("Anonymous-function invocation artifacts are not supported."));
 	if (ScriptFunction.parameterOffsets.GetLength()
 			!= ScriptFunction.parameterTypes.GetLength()
-		|| ScriptFunction.parameterNames.GetLength()
-			!= ScriptFunction.parameterTypes.GetLength())
+		|| (ScriptFunction.parameterNames.GetLength() != 0
+			&& ScriptFunction.parameterNames.GetLength()
+				!= ScriptFunction.parameterTypes.GetLength()))
 	{
 		return Fail(TEXT(
 			"StaticJITEntryPlanParameterLayoutMalformed: parameter metadata arrays disagree."));

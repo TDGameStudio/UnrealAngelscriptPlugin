@@ -1,0 +1,85 @@
+#include "TestHarness.h"
+#include "TestCommon/Initialization.h"
+
+#include "Core/AngelscriptBinds.h"
+#include "Core/AngelscriptSettings.h"
+#include "Core/AngelscriptRuntimeBindRegistration.h"
+#include "Framework/Catalog/AngelscriptTestCode.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/PlatformProcess.h"
+#include "Internationalization/Internationalization.h"
+#include "Misc/Paths.h"
+
+extern CORE_API const TCHAR* GForeignEngineDir;
+extern ENGINE_API void InitializeRenderingCVarsCaching();
+
+namespace JITGenTestBootstrapPrivate
+{
+	static void ConfigureProjectFilePathIfNeeded()
+	{
+		if (FPaths::IsProjectFilePathSet())
+		{
+			return;
+		}
+		const TCHAR* BaseDir = FPlatformProcess::BaseDir();
+		const FString ProjectDir = FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../"));
+		TArray<FString> ProjectFiles;
+		IFileManager::Get().FindFiles(ProjectFiles, *(ProjectDir / TEXT("*.uproject")), true, false);
+		if (!ProjectFiles.IsEmpty())
+		{
+			FPaths::SetProjectFilePath(ProjectDir / ProjectFiles[0]);
+		}
+	}
+
+	static void ConfigureForeignEngineDirIfNeeded()
+	{
+		if (GForeignEngineDir != nullptr)
+		{
+			return;
+		}
+		static FString ResolvedEngineDir;
+		const TCHAR* BaseDir = FPlatformProcess::BaseDir();
+		TArray<FString> Candidates;
+		Candidates.Add(FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../../Engine/Engine/")));
+		Candidates.Add(FPaths::ConvertRelativePathToFull(BaseDir, TEXT("../../../Engine/")));
+		const FString EnvEngineRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("UE_ENGINE_ROOT"));
+		if (!EnvEngineRoot.IsEmpty())
+		{
+			Candidates.Add(EnvEngineRoot / TEXT("Engine/"));
+		}
+		for (FString& Candidate : Candidates)
+		{
+			FPaths::NormalizeDirectoryName(Candidate);
+			if (!Candidate.EndsWith(TEXT("/")))
+			{
+				Candidate += TEXT("/");
+			}
+			if (IFileManager::Get().DirectoryExists(*(Candidate / TEXT("Binaries")))
+				&& IFileManager::Get().DirectoryExists(*(Candidate / TEXT("Content/Internationalization"))))
+			{
+				ResolvedEngineDir = MoveTemp(Candidate);
+				GForeignEngineDir = *ResolvedEngineDir;
+				return;
+			}
+		}
+	}
+}
+
+GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
+{
+	JITGenTestBootstrapPrivate::ConfigureProjectFilePathIfNeeded();
+	JITGenTestBootstrapPrivate::ConfigureForeignEngineDirIfNeeded();
+	FInternationalization::Get();
+	InitAll(true, false);
+	UseDefaultPlatformFile();
+	InitializeRenderingCVarsCaching();
+	RegisterAngelscriptRuntimeBinds();
+	AngelscriptTest::FAngelscriptTestCode::GetInstance().ActivateRegistrations();
+	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
+}
+
+GROUP_AFTER_GLOBAL(Catch::DefaultGroup)
+{
+	CleanupAll();
+}

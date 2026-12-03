@@ -1262,6 +1262,18 @@ void FStaticJITContext::GenerateNewFunction(
 
 		int32 Offset = Var->stackOffset;
 		auto DataType = Var->type;
+		const int ObjIdx = ScriptFunction->scriptData->objVariablePos.IndexOf(Offset);
+		if (ObjIdx >= 0 && static_cast<asUINT>(ObjIdx) < ScriptFunction->scriptData->objVariablesOnHeap)
+		{
+			if (DataType.GetTypeInfo() != nullptr && (DataType.GetTypeInfo()->GetFlags() & asOBJ_VALUE))
+			{
+				DataType.MakeReference(true);
+			}
+			else
+			{
+				DataType.MakeHandle(true);
+			}
+		}
 
 		RepresentStackVariable(Offset, DataType, Var->name);
 	}
@@ -1314,6 +1326,183 @@ void FStaticJITContext::GenerateNewFunction(
 		asCDataType DataType = asCDataType::CreatePrimitive(ScriptFunction->scriptData->temporaryVariables[i].Token, false);
 
 		RepresentStackVariable(Offset, DataType, asCString());
+	}
+
+	// Canonical bytecode images do not emit legacy temporaryVariables metadata;
+	// synthesize missing scalar/pointer temporary slots referenced by bytecode instructions.
+	if (ScriptFunction->scriptData->temporaryVariables.GetLength() == 0)
+	{
+		TMap<int32, asCDataType> SynthesizedTemporaries;
+		auto TypePriority = [](const asCDataType& T) -> int32
+		{
+			if (T.GetTokenType() == ttFloat64 || T.GetTokenType() == ttFloat32)
+			{
+				return 3;
+			}
+			if (T.IsObjectHandle())
+			{
+				return 2;
+			}
+			return 1;
+		};
+		auto RecordTemp = [&](int32 Offset, const asCDataType& Type)
+		{
+			if (Offset <= 0 || LocalVariables.Contains(Offset))
+			{
+				return;
+			}
+			if (asCDataType* Existing = SynthesizedTemporaries.Find(Offset))
+			{
+				const int32 NewPrio = TypePriority(Type);
+				const int32 OldPrio = TypePriority(*Existing);
+				if (NewPrio > OldPrio
+					|| (NewPrio == OldPrio && Type.GetSizeInMemoryDWords() > Existing->GetSizeInMemoryDWords()))
+				{
+					*Existing = Type;
+				}
+			}
+			else
+			{
+				SynthesizedTemporaries.Add(Offset, Type);
+			}
+		};
+
+		for (const FInstruction& Inst : Instructions)
+		{
+			const asDWORD* InstBC = Inst.BC;
+			if (InstBC == nullptr)
+			{
+				continue;
+			}
+			const asEBCInstr Op = static_cast<asEBCInstr>(*reinterpret_cast<const asBYTE*>(InstBC));
+			switch (Op)
+			{
+			case asBC_SetV1:
+			case asBC_LoadThisR:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt8, false));
+				break;
+			case asBC_SetV2:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt16, false));
+				break;
+			case asBC_SetV4:
+			case asBC_PshV4:
+			case asBC_CpyRtoV4:
+			case asBC_CpyVtoR4:
+			case asBC_CpyVtoG4:
+			case asBC_CpyGtoV4:
+			case asBC_IncVi:
+			case asBC_DecVi:
+			case asBC_CMPIi:
+			case asBC_CMPIu:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				break;
+			case asBC_CMPIf:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				break;
+			case asBC_fTOd:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat64, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				break;
+			case asBC_dTOf:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttFloat64, false));
+				break;
+			case asBC_iTOd:
+			case asBC_uTOd:
+			case asBC_i64TOd:
+			case asBC_u64TOd:
+			case asBC_NEGd:
+			case asBC_INCd:
+			case asBC_DECd:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat64, false));
+				break;
+			case asBC_iTOf:
+			case asBC_uTOf:
+			case asBC_i64TOf:
+			case asBC_u64TOf:
+			case asBC_NEGf:
+			case asBC_INCf:
+			case asBC_DECf:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				break;
+			case asBC_CMPd:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat64, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttFloat64, false));
+				break;
+			case asBC_CMPf:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttFloat32, false));
+				break;
+			case asBC_SetV8:
+			case asBC_PshV8:
+			case asBC_CpyRtoV8:
+			case asBC_CpyVtoR8:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt64, false));
+				break;
+			case asBC_CpyVtoV4:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				break;
+			case asBC_CpyVtoV8:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt64, false));
+				RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttInt64, false));
+				break;
+			case asBC_PshVPtr:
+			case asBC_ClrVPtr:
+			case asBC_RefCpyV:
+			case asBC_FREE:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreateNullHandle());
+				break;
+			case asBC_RDR1:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt8, false));
+				break;
+			case asBC_RDR2:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt16, false));
+				break;
+			case asBC_RDR4:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				break;
+			case asBC_RDR8:
+				RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt64, false));
+				break;
+			default:
+			{
+				const asEBCType BcType = asBCInfo[Op].type;
+				if (BcType == asBCTYPE_wW_ARG || BcType == asBCTYPE_rW_ARG
+					|| BcType == asBCTYPE_wW_DW_ARG || BcType == asBCTYPE_rW_DW_ARG
+					|| BcType == asBCTYPE_wW_W_ARG
+					|| BcType == asBCTYPE_rW_PTR_ARG || BcType == asBCTYPE_wW_PTR_ARG)
+				{
+					RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				}
+				else if (BcType == asBCTYPE_wW_QW_ARG || BcType == asBCTYPE_rW_QW_ARG)
+				{
+					RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt64, false));
+				}
+				else if (BcType == asBCTYPE_wW_rW_ARG || BcType == asBCTYPE_rW_rW_ARG
+					|| BcType == asBCTYPE_wW_rW_DW_ARG)
+				{
+					RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+					RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				}
+				else if (BcType == asBCTYPE_wW_rW_rW_ARG)
+				{
+					RecordTemp(asBC_SWORDARG0(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+					RecordTemp(asBC_SWORDARG1(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+					RecordTemp(asBC_SWORDARG2(InstBC), asCDataType::CreatePrimitive(ttInt, false));
+				}
+				break;
+			}
+			}
+		}
+
+		TArray<int32> SortedOffsets;
+		SynthesizedTemporaries.GetKeys(SortedOffsets);
+		SortedOffsets.Sort();
+		for (int32 Offset : SortedOffsets)
+		{
+			RepresentStackVariable(Offset, SynthesizedTemporaries[Offset], asCString());
+		}
 	}
 
 	const TCHAR* RawEntryComment = JIT->bEmitProviderEntryLinkage
@@ -1784,11 +1973,20 @@ namespace
 		}
 
 		const asCGlobalProperty* const Property = *PropertyPtr;
-		const FAngelscriptStableModuleKey* const ModuleKey = Property != nullptr
-			? JIT.StableProviderModuleKeys.Find(Property->module) : nullptr;
-		if (Property == nullptr || ModuleKey == nullptr)
+		if (Property == nullptr)
 		{
 			return false;
+		}
+		FAngelscriptStableModuleKey ResolvedModuleKey;
+		if (Property->module != nullptr)
+		{
+			const FAngelscriptStableModuleKey* const ModuleKey =
+				JIT.StableProviderModuleKeys.Find(Property->module);
+			if (ModuleKey == nullptr)
+			{
+				return false;
+			}
+			ResolvedModuleKey = *ModuleKey;
 		}
 		const char* const CanonicalType = JIT.Engine->GetTypeDeclaration(
 			JIT.Engine->GetTypeIdFromDataType(Property->type), true);
@@ -1797,7 +1995,7 @@ namespace
 			return false;
 		}
 		FAngelscriptGlobalIdentityDescriptor Identity;
-		Identity.ModuleKey = *ModuleKey;
+		Identity.ModuleKey = ResolvedModuleKey;
 		Identity.Namespace = Property->nameSpace != nullptr
 			? UTF8_TO_TCHAR(Property->nameSpace->name.AddressOf()) : FString();
 		Identity.Kind = EAngelscriptArtifactEntityKind::GlobalVariable;
@@ -3501,6 +3699,11 @@ void FAngelscriptBytecodeJIT::GenerateCppCode(asIScriptFunction* ScriptFunction,
 				check(StackOffset >= 0);
 				check(StackOffset <= Context.LocalStackSize);
 
+				if (Context.GetInstr() == asBC_RET)
+				{
+					break;
+				}
+
 				if (Instr.JumpTargets.Num() != 0)
 				{
 					for (int32 JumpIndex : Instr.JumpTargets)
@@ -3536,6 +3739,10 @@ void FAngelscriptBytecodeJIT::GenerateCppCode(asIScriptFunction* ScriptFunction,
 
 	for (int32 i = 0, Count = Context.Instructions.Num(); i < Count; ++i)
 	{
+		if (!Context.Instructions[i].bMarked)
+		{
+			continue;
+		}
 		Context.CurrentInstructionIndex = i;
 		Context.BC = Context.Instructions[i].BC;
 
@@ -3952,6 +4159,19 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		}
 		Generate->bSuppressParmsEntry = true;
 	}
+	for (asUINT FnIdx = 0; FnIdx < ScriptEngine->scriptFunctions.GetLength(); ++FnIdx)
+	{
+		if (asCScriptFunction* Fn = ScriptEngine->scriptFunctions[FnIdx])
+		{
+			if (Fn->parameterOffsets.GetLength() != Fn->parameterTypes.GetLength()
+				|| (Fn->totalSpaceBeforeFunction == 0
+					&& (Fn->objectType != nullptr || Fn->parameterTypes.GetLength() > 0 || Fn->DoesReturnOnStack())))
+			{
+				Fn->CalculateParameterOffsets();
+			}
+		}
+	}
+
 	PrecompiledData.InitFromActiveScript();
 
 	struct FFunctionAndRoute
@@ -4149,6 +4369,7 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	Request.TargetProfile = Settings.TargetProfile;
 	Request.ProviderId = Settings.ProviderId;
 	Request.ProviderName = Settings.ProviderName;
+	Request.CppNamespace = Settings.CppNamespace;
 	Request.OwnerModuleName = Settings.OwnerModuleName;
 	Request.ArtifactProfile = Settings.ArtifactProfile;
 	Request.NativeEnvironmentFingerprint =
@@ -4297,7 +4518,7 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 				*Function.FunctionKey.Hash.ToHexString()));
 		}
 		const FString ScriptSection = ANSI_TO_TCHAR(ScriptSectionAnsi);
-		const FAngelscriptModuleDesc::FCodeSection* const CodeSection =
+		const FAngelscriptModuleDesc::FCodeSection* CodeSection =
 			(*ModuleDescPtr)->Code.FindByPredicate(
 				[&ScriptSection](
 					const FAngelscriptModuleDesc::FCodeSection& Candidate)
@@ -4312,6 +4533,12 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 							&& ScriptSection.Equals(Candidate.AbsoluteFilename,
 								ESearchCase::IgnoreCase));
 				});
+		if (CodeSection == nullptr
+			&& (*ModuleDescPtr)->Code.Num() == 1
+			&& ScriptSection.Equals((*ModuleDescPtr)->ModuleName, ESearchCase::CaseSensitive))
+		{
+			CodeSection = &(*ModuleDescPtr)->Code[0];
+		}
 		if (CodeSection == nullptr || CodeSection->VirtualPath.IsEmpty())
 		{
 			return Fail(FString::Printf(

@@ -1156,10 +1156,12 @@ asEByteCodeLinkStatus asCScriptEngine::BindGlobalStorage(const asSStableKey& Dec
 	if (DeclarationKey.IsZero() || !Storage) return asEByteCodeLinkStatus::InvalidArgument;
 	std::lock_guard<std::mutex> Lock(registrationMutex);
 	if (shuttingDown || vmRetirementRequested || registrationRetired) return asEByteCodeLinkStatus::Retired;
-	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
+	asCGlobalProperty* const Prop = globalsByKey.FindRef(DeclarationKey);
+	if (!Prop) return asEByteCodeLinkStatus::MissingDeclaration;
 	if (scriptGlobalValues.Contains(DeclarationKey) && globalBindings.FindRef(DeclarationKey) != Storage)
 		return asEByteCodeLinkStatus::InvalidArgument;
 	globalBindings.Add(DeclarationKey, Storage);
+	varAddressMap.Add(Storage, Prop);
 	return asEByteCodeLinkStatus::Succeeded;
 }
 
@@ -1168,9 +1170,11 @@ asEByteCodeLinkStatus asCScriptEngine::BindOwnedGlobalStorage(const asSStableKey
 	if (DeclarationKey.IsZero() || !Storage) return asEByteCodeLinkStatus::InvalidArgument;
 	std::lock_guard<std::mutex> Lock(registrationMutex);
 	if (shuttingDown || vmRetirementRequested || registrationRetired) return asEByteCodeLinkStatus::Retired;
-	if (!globalsByKey.Contains(DeclarationKey)) return asEByteCodeLinkStatus::MissingDeclaration;
+	asCGlobalProperty* const Prop = globalsByKey.FindRef(DeclarationKey);
+	if (!Prop) return asEByteCodeLinkStatus::MissingDeclaration;
 	if (scriptGlobalValues.Contains(DeclarationKey)) return asEByteCodeLinkStatus::InvalidArgument;
 	globalBindings.Add(DeclarationKey, Storage.get());
+	varAddressMap.Add(Storage.get(), Prop);
 	scriptGlobalStorage.Add(DeclarationKey, MoveTemp(Storage));
 	return asEByteCodeLinkStatus::Succeeded;
 }

@@ -74,21 +74,21 @@ struct FAngelscriptStaticJITGenerationProfile
 				AvailableCapabilities |=
 					EAngelscriptTypedASTJITDirectCapability::FramePosition;
 			}
-		}
-		FString CapabilityError;
-		if (!BuildAngelscriptTypedASTJITGenerationCapabilityProfile(
-			AvailableCapabilities,
-			OutProfile.TypedASTJITCapabilityProfile, &CapabilityError)
-			|| !BuildAngelscriptTypedASTJITExecutionRequirementsSnapshot(
-				EAngelscriptTypedASTJITDirectCapability::None,
-				OutProfile.TypedASTJITExecutionRequirements,
-				&CapabilityError))
-		{
-			if (OutError != nullptr)
+			FString CapabilityError;
+			if (!BuildAngelscriptTypedASTJITGenerationCapabilityProfile(
+				AvailableCapabilities,
+				OutProfile.TypedASTJITCapabilityProfile, &CapabilityError)
+				|| !BuildAngelscriptTypedASTJITExecutionRequirementsSnapshot(
+					EAngelscriptTypedASTJITDirectCapability::None,
+					OutProfile.TypedASTJITExecutionRequirements,
+					&CapabilityError))
 			{
-				*OutError = CapabilityError;
+				if (OutError != nullptr)
+				{
+					*OutError = CapabilityError;
+				}
+				return false;
 			}
-			return false;
 		}
 		if (OutError != nullptr)
 		{

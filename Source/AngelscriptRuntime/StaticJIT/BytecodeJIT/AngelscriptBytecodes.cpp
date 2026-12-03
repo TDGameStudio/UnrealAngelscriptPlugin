@@ -80,6 +80,7 @@ struct FScriptSystemCall
 {
 	asCScriptFunction* ScriptFunction;
 	asSSystemFunctionInterface* SysFunc;
+	std::shared_ptr<asSSystemFunctionInterface> OwnedSysFunc;
 
 	bool bHaveNativeFunction = false;
 	bool bUsingTemplateObjectForm = false;
@@ -106,6 +107,11 @@ struct FScriptSystemCall
 		, Type(InType)
 	{
 		SysFunc = ScriptFunction->sysFuncIntf;
+		if (SysFunc == nullptr && ScriptFunction->engine != nullptr)
+		{
+			OwnedSysFunc = ScriptFunction->engine->AcquireSystemInterface(ScriptFunction);
+			SysFunc = OwnedSysFunc.get();
+		}
 	}
 
 	int32 GetUsageFlags()
@@ -113,8 +119,22 @@ struct FScriptSystemCall
 		return BU_l_objectRegister | BU_l_objectRegister;
 	}
 
+	void EnsureSysFunc(asCScriptEngine* Engine)
+	{
+		if (SysFunc == nullptr && ScriptFunction != nullptr)
+		{
+			asCScriptEngine* TargetEngine = Engine != nullptr ? Engine : ScriptFunction->engine;
+			if (TargetEngine != nullptr)
+			{
+				OwnedSysFunc = TargetEngine->AcquireSystemInterface(ScriptFunction);
+				SysFunc = OwnedSysFunc.get();
+			}
+		}
+	}
+
 	void MakeCall(FStaticJITContext& Context)
 	{
+		EnsureSysFunc(Context.JIT != nullptr ? Context.JIT->Engine : nullptr);
 		FNativeFunctionContext NativeContext;
 		NativeContext.LastPushedTypeInfo = Context.LastPushedTypeInfo;
 		NativeContext.LastPushedTypeId = Context.LastPushedTypeId;
@@ -197,6 +217,10 @@ struct FScriptSystemCall
 
 	bool HasObjectPointer()
 	{
+		if (SysFunc == nullptr)
+		{
+			return ScriptFunction != nullptr && ScriptFunction->GetObjectType() != nullptr;
+		}
 		switch (SysFunc->callConv)
 		{
 		case ICC_CDECL_OBJFIRST:
@@ -2801,19 +2825,38 @@ IMPL_BYTECODE_BEGIN(asBC_RET)
 					switch (Context.ReturnSizeBytes)
 					{
 					case 1:
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ByteRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
-						Context.Line("  return ({0})l_byteRegister;", Context.LiteralReturnType);
+						if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DWordRegister)
+						{
+							Context.Line("  return ({0})(asBYTE)l_dwordRegister;", Context.LiteralReturnType);
+						}
+						else if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ValueRegister)
+						{
+							Context.Line("  return ({0})(asBYTE)l_valueRegister;", Context.LiteralReturnType);
+						}
+						else
+						{
+							check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ByteRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
+							Context.Line("  return ({0})l_byteRegister;", Context.LiteralReturnType);
+						}
 					break;
 					case 2:
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DWordRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
-						Context.Line("  return ({0})l_dwordRegister;", Context.LiteralReturnType);
-					break;
 					case 4:
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DWordRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
-						Context.Line("  return ({0})l_dwordRegister;", Context.LiteralReturnType);
+						if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ValueRegister)
+						{
+							Context.Line("  return ({0})(asDWORD)l_valueRegister;", Context.LiteralReturnType);
+						}
+						else if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ByteRegister)
+						{
+							Context.Line("  return ({0})(asDWORD)l_byteRegister;", Context.LiteralReturnType);
+						}
+						else
+						{
+							check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DWordRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
+							Context.Line("  return ({0})l_dwordRegister;", Context.LiteralReturnType);
+						}
 					break;
 					case 8:
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ValueRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
+						Context.MaterializeValueRegister(true);
 						Context.Line("  return ({0})l_valueRegister;", Context.LiteralReturnType);
 					break;
 					default:
@@ -3851,6 +3894,12 @@ IMPL_BYTECODE_BEGIN(asBC_CALLSYS)
 	virtual int32 GetStackSizeChange(FStaticJITContext& Context) const
 	{
 		auto* ScriptFunction = (asCScriptFunction*)asBC_PTRARG(Context.BC);
+		if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+			|| (ScriptFunction->totalSpaceBeforeFunction == 0
+				&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+		{
+			ScriptFunction->CalculateParameterOffsets();
+		}
 		return -ScriptFunction->totalSpaceBeforeFunction;
 	};
 };
@@ -3878,6 +3927,12 @@ IMPL_BYTECODE_BEGIN(asBC_Thiscall1)
 	virtual int32 GetStackSizeChange(FStaticJITContext& Context) const
 	{
 		auto* ScriptFunction = (asCScriptFunction*)asBC_PTRARG(Context.BC);
+		if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+			|| (ScriptFunction->totalSpaceBeforeFunction == 0
+				&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+		{
+			ScriptFunction->CalculateParameterOffsets();
+		}
 		return -ScriptFunction->totalSpaceBeforeFunction;
 	};
 };
@@ -4736,13 +4791,13 @@ void ByteCode_CpyRToV(FStaticJITContext& Context)
 	break;
 	case FStaticJITContext::EVariableType::QWord:
 	{
-		Context.MaterializeValueRegister();
+		Context.MaterializeValueRegister(true);
 		Context.Line("{0} = l_valueRegister;", Context.VArg_Var(0));
 	}
 	break;
 	case FStaticJITContext::EVariableType::Pointer:
 	{
-		Context.MaterializeValueRegister();
+		Context.MaterializeValueRegister(true);
 		Context.Line("{0} = ({1})l_valueRegister;", Context.VArg_Var(0), Context.VArg_LiteralTypename(0));
 	}
 	break;

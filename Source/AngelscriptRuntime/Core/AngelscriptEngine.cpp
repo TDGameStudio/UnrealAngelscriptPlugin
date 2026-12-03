@@ -2950,7 +2950,61 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	// Reuse the existing ClassGen handoff on the already compiled module shells.
 	// The Builder join skips these shells; no legacy Engine initialization runs.
 	const auto BuilderDiagnostics = Diagnostics;
-	const ECompileResult Result = CompileModules(ECompileType::Initial, Modules, Published);
+	TOptional<FAngelscriptCacheCompileCaptureContext> CacheCaptureContext;
+	const bool bStaticJITGeneration =
+		GetPurpose() == EAngelscriptEnginePurpose::StaticJITGeneration;
+	const bool bNeedsProviderIdentityCapture =
+		!bStaticJITGeneration
+		&& AngelscriptEngineStaticJITIdentity_Private::HasInstalledProviderEntries();
+	if ((bStaticJITGeneration || bNeedsProviderIdentityCapture) && !Modules.IsEmpty())
+	{
+		const FAngelscriptPreprocessorContext PreprocessorContext =
+			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+		const bool bSkipDevelopmentScripts = !ShouldUseEditorScripts();
+		IAngelscriptSourceProvider* ActiveSourceProvider =
+			StartupRequest.SourceProvider.IsValid()
+				? StartupRequest.SourceProvider.Get()
+				: Dependencies.SourceProvider.Get();
+		TArray<FAngelscriptSourceRoot> CaptureRoots = GetEffectiveScriptRootDescriptors();
+		if (CaptureRoots.IsEmpty() && !StartupRequest.SourceRoots.IsEmpty())
+		{
+			CaptureRoots.Reserve(StartupRequest.SourceRoots.Num());
+			for (const FString& RootPath : StartupRequest.SourceRoots)
+			{
+				CaptureRoots.Add(FAngelscriptSourceRoot::FromGameRoot(RootPath));
+			}
+		}
+		if (ActiveSourceProvider != nullptr && !CaptureRoots.IsEmpty())
+		{
+			FAngelscriptCacheCompileCaptureContext PreparedContext;
+			const FAngelscriptCacheCompileCapturePreparationResult Preparation =
+				PrepareAngelscriptCacheCompileCaptureContext(
+					*this,
+					PreprocessorContext,
+					*ActiveSourceProvider,
+					CaptureRoots,
+					bSkipDevelopmentScripts,
+					bSkipDevelopmentScripts,
+					PreparedContext);
+			if (Preparation.IsSuccess())
+			{
+				CacheCaptureContext.Emplace(MoveTemp(PreparedContext));
+			}
+			else
+			{
+				UE_LOG(Angelscript, Warning,
+					TEXT("[StaticJIT] Runtime compile fact preparation failed: Error=%u Detail=%s"),
+					static_cast<uint32>(Preparation.Error),
+					*Preparation.Detail);
+			}
+		}
+	}
+	const ECompileResult Result = CompileModules(
+		ECompileType::Initial,
+		Modules,
+		Published,
+		{},
+		CacheCaptureContext.IsSet() ? &CacheCaptureContext.GetValue() : nullptr);
 	// ClassGen's compile entry resets diagnostics; retain successful Builder warnings.
 	for (const auto& File : BuilderDiagnostics)
 	{

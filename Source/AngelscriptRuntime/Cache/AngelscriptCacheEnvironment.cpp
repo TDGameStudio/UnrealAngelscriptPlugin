@@ -50,7 +50,7 @@ namespace AngelscriptCacheEnvironment_Private
 		FString& OutCanonicalType)
 	{
 		OutCanonicalType.Reset();
-		if (Type.module != nullptr || Type.engine == nullptr
+		if (Type.module != nullptr
 			|| Type.GetName() == nullptr || Type.GetName()[0] == '\0')
 		{
 			return false;
@@ -114,7 +114,7 @@ namespace AngelscriptCacheEnvironment_Private
 		FAngelscriptHash256& OutAbi)
 	{
 		OutAbi = {};
-		if (Type.engine == nullptr || StableKey.IsZero()
+		if (StableKey.IsZero()
 			|| CanonicalType.IsEmpty())
 		{
 			return false;
@@ -139,41 +139,30 @@ namespace AngelscriptCacheEnvironment_Private
 			Writer.WriteUInt32(ObjectType->GetSubTypeCount());
 			for (asUINT Index = 0; Index < ObjectType->GetSubTypeCount(); ++Index)
 			{
-				Writer.WriteString(FormatTypeId(
-					*Type.engine, ObjectType->GetSubTypeId(Index)));
+				const FString SubTypeStr = (Type.engine != nullptr)
+					? FormatTypeId(*Type.engine, ObjectType->GetSubTypeId(Index))
+					: FString(UTF8_TO_TCHAR(ObjectType->templateSubTypes[Index].Format(nullptr, true, false).AddressOf()));
+				Writer.WriteString(SubTypeStr);
 			}
 
 			Writer.WriteUInt32(ObjectType->GetPropertyCount());
 			for (asUINT Index = 0; Index < ObjectType->GetPropertyCount(); ++Index)
 			{
-				const char* Name = nullptr;
-				int PropertyTypeId = 0;
-				bool bPrivate = false;
-				bool bProtected = false;
-				int Offset = 0;
-				bool bReference = false;
-				asDWORD AccessMask = 0;
-				int CompositeOffset = 0;
-				bool bCompositeIndirect = false;
-				bool bConst = false;
-				if (ObjectType->GetProperty(Index, &Name, &PropertyTypeId,
-					&bPrivate, &bProtected, &Offset, &bReference,
-					&AccessMask, &CompositeOffset, &bCompositeIndirect,
-					&bConst) < 0)
+				const asCObjectProperty* Prop = ObjectType->properties[Index];
+				if (Prop == nullptr)
 				{
 					return false;
 				}
-				Writer.WriteString(Name != nullptr
-					? UTF8_TO_TCHAR(Name) : FString());
-				Writer.WriteString(FormatTypeId(*Type.engine, PropertyTypeId));
-				Writer.WriteUInt32(static_cast<uint32>(Offset));
-				Writer.WriteUInt32(static_cast<uint32>(CompositeOffset));
-				Writer.WriteBool(bPrivate);
-				Writer.WriteBool(bProtected);
-				Writer.WriteBool(bReference);
-				Writer.WriteBool(bCompositeIndirect);
-				Writer.WriteBool(bConst);
-				Writer.WriteUInt32(AccessMask);
+				Writer.WriteString(UTF8_TO_TCHAR(Prop->name.AddressOf()));
+				Writer.WriteString(UTF8_TO_TCHAR(Prop->type.Format(nullptr, true, false).AddressOf()));
+				Writer.WriteUInt32(static_cast<uint32>(Prop->byteOffset));
+				Writer.WriteUInt32(static_cast<uint32>(Prop->compositeOffset));
+				Writer.WriteBool(Prop->isPrivate);
+				Writer.WriteBool(Prop->isProtected);
+				Writer.WriteBool(Prop->type.IsReference());
+				Writer.WriteBool(Prop->isCompositeIndirect);
+				Writer.WriteBool(Prop->type.IsReadOnly());
+				Writer.WriteUInt32(Prop->accessMask);
 			}
 
 			TArray<FString> Behaviours;
@@ -218,8 +207,10 @@ namespace AngelscriptCacheEnvironment_Private
 		else if (const asCTypedefType* TypedefType = CastToTypedefType(
 			const_cast<asCTypeInfo*>(&Type)))
 		{
-			Writer.WriteString(FormatTypeId(
-				*Type.engine, TypedefType->GetTypedefTypeId()));
+			const FString AliasStr = (Type.engine != nullptr)
+				? FormatTypeId(*Type.engine, TypedefType->GetTypedefTypeId())
+				: FString(UTF8_TO_TCHAR(TypedefType->aliasForType.Format(nullptr, true, false).AddressOf()));
+			Writer.WriteString(AliasStr);
 		}
 		else if (const asCCallableType* CallableType = CastToCallableType(
 			const_cast<asCTypeInfo*>(&Type)))
@@ -257,7 +248,7 @@ namespace AngelscriptCacheEnvironment_Private
 		{
 			OutOwner->Reset();
 		}
-		if (Function.module != nullptr || Function.engine == nullptr
+		if (Function.module != nullptr
 			|| Function.GetFuncType() != asFUNC_SYSTEM
 			|| Function.GetName() == nullptr || Function.GetName()[0] == '\0')
 		{
@@ -314,8 +305,12 @@ namespace AngelscriptCacheEnvironment_Private
 		FAngelscriptHash256& OutAbi)
 	{
 		OutAbi = {};
+		const std::shared_ptr<asSSystemFunctionInterface> ProcessIntf =
+			(Function.sysFuncIntf == nullptr) ? Function.GetProcessInterface() : nullptr;
+		const asSSystemFunctionInterface* SysIntf =
+			Function.sysFuncIntf != nullptr ? Function.sysFuncIntf : ProcessIntf.get();
 		if (StableKey.IsZero() || CanonicalDeclaration.IsEmpty()
-			|| Function.sysFuncIntf == nullptr)
+			|| SysIntf == nullptr)
 		{
 			return false;
 		}
@@ -348,7 +343,7 @@ namespace AngelscriptCacheEnvironment_Private
 				? static_cast<uint32>(Function.inOutFlags[Index]) : 0u);
 		}
 
-		const asSSystemFunctionInterface& Interface = *Function.sysFuncIntf;
+		const asSSystemFunctionInterface& Interface = *SysIntf;
 		Writer.WriteUInt32(static_cast<uint32>(Interface.callConv));
 		Writer.WriteUInt32(static_cast<uint32>(Interface.baseOffset));
 		Writer.WriteUInt32(static_cast<uint32>(Interface.scriptReturnSize));
@@ -403,7 +398,7 @@ namespace AngelscriptCacheEnvironment_Private
 		const asCObjectType* ObjectType = CastToObjectType(
 			const_cast<asCTypeInfo*>(&OwnerType));
 		if (ObjectType == nullptr || OwnerType.module != nullptr
-			|| OwnerType.engine == nullptr || Property.name.GetLength() == 0)
+			|| Property.name.GetLength() == 0)
 		{
 			return false;
 		}
