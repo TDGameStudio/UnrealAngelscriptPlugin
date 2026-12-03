@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
@@ -136,5 +137,62 @@ TEST_CASE("AngelscriptBind.Game.ModuleCache.CookedBaseActorHitAndRuntimeReload",
 		ASSERT_THAT(AreEqual(500, ReadActorIntProp(Actor, TEXT("Score"))));
 		Runtime2.Stop();
 	}
+}
+
+TEST_CASE("AngelscriptBind.Game.ModuleCache.ExportToolFixturePack", "[Game][ModuleCache][AngelscriptTool]")
+{
+	using namespace AngelscriptBindTests;
+
+	const FString EnvOutDir = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_TOOL_EXPORT_FIXTURE_ROOT"));
+	const bool bKeepOutput = !EnvOutDir.IsEmpty();
+	const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	const FString BaseDir = bKeepOutput
+		? FPaths::ConvertRelativePathToFull(EnvOutDir)
+		: FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/tool-fixture-export") / Id);
+	const FString SourceRoot = BaseDir / TEXT("Script");
+	const FString CacheRoot = BaseDir / TEXT("Saved/AngelscriptCache");
+
+	IFileManager::Get().MakeDirectory(*SourceRoot, true);
+	IFileManager::Get().MakeDirectory(*CacheRoot, true);
+
+	ON_SCOPE_EXIT
+	{
+		if (!bKeepOutput)
+		{
+			IFileManager::Get().DeleteDirectory(*BaseDir, false, true);
+		}
+	};
+
+	const FString SharedLibCode = TEXT(
+		"namespace SharedLib {\n"
+		"    int AddNumbers(int A, int B) { return A + B; }\n"
+		"}\n"
+		"class ASharedBaseActor : AActor {\n"
+		"    UPROPERTY() int BaseScore = 42;\n"
+		"    UFUNCTION() int GetBaseScore() const { return BaseScore; }\n"
+		"}\n"
+	);
+	ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(SharedLibCode, *(SourceRoot / TEXT("SharedLib.as")))));
+
+	FAngelscriptEngineStartupRequest Req;
+	Req.bHostModulesReady = true;
+	Req.bEngineInitialized = true;
+	Req.SourceRoots.Add(SourceRoot);
+	Req.ScriptPackageName = FString::Printf(TEXT("/Script/ASToolFixture_%s"), *Id);
+	Req.bEnableModuleCache = true;
+	Req.CacheOverlayRootOverride = CacheRoot;
+	Req.bAllowCacheWrites = true;
+	Req.bSynchronousCacheWrite = true;
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Req);
+	ASSERT_THAT(IsTrue(Engine.IsReady(), *Engine.GetDiagnostic()));
+	ASSERT_THAT(AreEqual(1, Engine.GetLastModuleCacheStats().CompiledModules));
+	Engine.Stop();
+
+	TArray<FString> FoundPacks;
+	IFileManager::Get().FindFilesRecursive(FoundPacks, *CacheRoot, TEXT("ModuleCache.aspack"), true, false);
+	ASSERT_THAT(IsTrue(FoundPacks.Num() >= 1));
+	ASSERT_THAT(IsTrue(IFileManager::Get().FileSize(*FoundPacks[0]) > 4096));
 }
 #endif

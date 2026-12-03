@@ -1923,7 +1923,7 @@ asEDefinitionResult asCDefinitions::Freeze()
 	if (!bLayoutsFinalized || !DeferredNativeTemplates.IsEmpty()) return asEDefinitionResult::IncompleteDefinition;
 	for (asCScriptFunction* Function : Functions)
 		if (!Function->metadataSignatureDefined) return asEDefinitionResult::IncompleteDefinition;
-	if (Options.Kind == asETypeInfoKind::HostProcess)
+	if (Options.Kind == asETypeInfoKind::HostProcess && !bRestoredFromVerifiedCodec)
 	{
 		for (asCScriptFunction* Function : Functions)
 		{

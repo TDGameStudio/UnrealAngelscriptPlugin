@@ -50,6 +50,7 @@
 #include "as_objecttype.h"
 
 #include "as_unreal_runtime_hooks.h"
+#include "Misc/ScopeExit.h"
 #include <math.h> // fmodf() pow()
 #include <mutex>
 
@@ -755,7 +756,7 @@ int asCContext::Prepare(asIScriptFunction *func)
 	m_originalStackIndex     = m_stackIndex;
 	m_regs.stackPointer      = m_regs.stackFramePointer;
 
-#if DO_BLUEPRINT_GUARD
+#if defined(DO_BLUEPRINT_GUARD) && DO_BLUEPRINT_GUARD
 	if (const auto GetBPFrameFn = asGetUnrealRuntimeHooks().GetBlueprintStackFrameIndex)
 		m_blueprintStackFrameIndex = GetBPFrameFn();
 	else

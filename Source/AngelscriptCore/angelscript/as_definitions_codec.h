@@ -38,7 +38,7 @@ class asCStableIdentityRegistry;
 class ANGELSCRIPTCORE_API asCDefinitionsCodec
 {
 public:
-	static constexpr uint16 CurrentVersion = 1;
+	static constexpr uint16 CurrentVersion = 2;
 
 	/** Populate a compilation session's identity registry from a verified decoded asCDefinitions. */
 	static void HydrateVerifiedIdentityRegistry(
@@ -55,7 +55,8 @@ public:
 	static asEDefinitionsCodecStatus Decode(
 		TConstArrayView<uint8> Bytes,
 		TConstArrayView<asCDefinitions*> Dependencies,
-		TUniquePtr<asCDefinitions>& OutDefinitions);
+		TUniquePtr<asCDefinitions>& OutDefinitions,
+		FString* OutErrorDetail = nullptr);
 
 	/** Compute canonical ExportedInterfaceHash, TopLevelSymbolNames, and per-symbol contract digests. */
 	static asEDefinitionsCodecStatus ComputeExportSummary(

@@ -37,6 +37,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "HAL/Platform.h"
+#include "Misc/Crc.h"
 
 //[UE++]: Rename export macro to match the runtime module rename.
 class ANGELSCRIPTCORE_API asCString

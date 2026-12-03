@@ -16,7 +16,7 @@ BEGIN_AS_NAMESPACE
 namespace
 {
 	static constexpr uint8 MagicBytes[4] = { 'A', 'S', 'D', 'F' };
-	static constexpr uint32 InvalidIndex = 0xFFFFFFFFu;
+	static constexpr uint32 CodecInvalidIndex = 0xFFFFFFFFu;
 	static constexpr uint32 MaxStringTableCount = 1u << 20;
 	static constexpr uint32 MaxKeyTableCount = 1u << 20;
 	static constexpr uint32 MaxEntityCount = 1u << 18;
@@ -140,7 +140,7 @@ namespace
 		{
 			if (Key.IsZero())
 			{
-				return InvalidIndex;
+				return CodecInvalidIndex;
 			}
 			if (const uint32* Found = KeyToIndex.Find(Key))
 			{
@@ -158,13 +158,13 @@ namespace
 		uint8 TokenType = 0;
 		uint8 Flags = 0;
 		uint8 ExtraFlags = 0;
-		uint32 TypeInfoKeyIdx = InvalidIndex;
+		uint32 TypeInfoKeyIdx = CodecInvalidIndex;
 	};
 
 	struct FEncodedTemplateSpec
 	{
-		uint32 TypeUseKeyIdx = InvalidIndex;
-		uint32 TemplateDefKeyIdx = InvalidIndex;
+		uint32 TypeUseKeyIdx = CodecInvalidIndex;
+		uint32 TemplateDefKeyIdx = CodecInvalidIndex;
 		TArray<FEncodedDataType> Args;
 	};
 
@@ -272,7 +272,7 @@ namespace
 		const TArray<asSStableKey>& KeyTable,
 		asCDataType& Out)
 	{
-		if (Enc.TypeInfoKeyIdx == InvalidIndex)
+		if (Enc.TypeInfoKeyIdx == CodecInvalidIndex)
 		{
 			const eTokenType Token = static_cast<eTokenType>(Enc.TokenType);
 			if (Enc.Flags & (1u << 4))
@@ -576,7 +576,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU32(Body, Tables.InternString(Enum->name));
 		WriteU32(Body, Tables.InternString(Enum->nameSpace ? Enum->nameSpace->name : asCString()));
 		WriteU8(Body, static_cast<uint8>(Enum->GetDeclarationKind()));
-		WriteU32(Body, Enum->GetDeclarationOwner() ? Tables.InternKey(Enum->GetDeclarationOwner()->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Enum->GetDeclarationOwner() ? Tables.InternKey(Enum->GetDeclarationOwner()->GetStableKey()) : CodecInvalidIndex);
 		WriteU32(Body, Enum->enumValues.GetLength());
 		for (asUINT i = 0; i < Enum->enumValues.GetLength(); ++i)
 		{
@@ -593,7 +593,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU32(Body, Tables.InternString(Td->name));
 		WriteU32(Body, Tables.InternString(Td->nameSpace ? Td->nameSpace->name : asCString()));
 		WriteU8(Body, static_cast<uint8>(Td->GetDeclarationKind()));
-		WriteU32(Body, Td->GetDeclarationOwner() ? Tables.InternKey(Td->GetDeclarationOwner()->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Td->GetDeclarationOwner() ? Tables.InternKey(Td->GetDeclarationOwner()->GetStableKey()) : CodecInvalidIndex);
 		WriteDataType(Body, EncodeDataType(Td->aliasForType, Tables, Definitions, HostTemplates, RecordedHostTemplates));
 	}
 
@@ -605,8 +605,8 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU32(Body, Tables.InternString(Cb->name));
 		WriteU32(Body, Tables.InternString(Cb->nameSpace ? Cb->nameSpace->name : asCString()));
 		WriteU8(Body, static_cast<uint8>(Cb->GetDeclarationKind()));
-		WriteU32(Body, Cb->GetDeclarationOwner() ? Tables.InternKey(Cb->GetDeclarationOwner()->GetStableKey()) : InvalidIndex);
-		WriteU32(Body, Cb->callableSignature ? Tables.InternKey(Cb->callableSignature->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Cb->GetDeclarationOwner() ? Tables.InternKey(Cb->GetDeclarationOwner()->GetStableKey()) : CodecInvalidIndex);
+		WriteU32(Body, Cb->callableSignature ? Tables.InternKey(Cb->callableSignature->GetStableKey()) : CodecInvalidIndex);
 		WriteU32(Body, Cb->sourceValueParameterBorrows.GetLength());
 		for (asUINT i = 0; i < Cb->sourceValueParameterBorrows.GetLength(); ++i)
 		{
@@ -627,23 +627,25 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU64(Body, Obj->flags);
 		WriteU8(Body, static_cast<uint8>(Obj->GetDeclarationKind()));
 		WriteU32(Body, Obj->GetGenericArity());
-		WriteU32(Body, Obj->GetDeclarationOwner() ? Tables.InternKey(Obj->GetDeclarationOwner()->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Obj->GetDeclarationOwner() ? Tables.InternKey(Obj->GetDeclarationOwner()->GetStableKey()) : CodecInvalidIndex);
 		WriteU8(Body, Definitions.HasValueTypeTag(*Obj) ? 1 : 0);
 		WriteU8(Body, Obj->isInterfaceDeclaration ? 1 : 0);
-		WriteU32(Body, Obj->derivedFrom ? Tables.InternKey(Obj->derivedFrom->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Obj->derivedFrom ? Tables.InternKey(Obj->derivedFrom->GetStableKey()) : CodecInvalidIndex);
 		WriteI32(Body, Obj->size);
+		WriteU32(Body, static_cast<uint32>(Obj->alignment));
+		WriteU8(Body, Obj->HasFixedTemplateLayout() ? 1 : 0);
 		WriteI32(Body, Obj->basePropertyOffset);
 
 		WriteU32(Body, Obj->interfaces.GetLength());
 		for (asUINT i = 0; i < Obj->interfaces.GetLength(); ++i)
 		{
-			WriteU32(Body, Obj->interfaces[i] ? Tables.InternKey(Obj->interfaces[i]->GetStableKey()) : InvalidIndex);
+			WriteU32(Body, Obj->interfaces[i] ? Tables.InternKey(Obj->interfaces[i]->GetStableKey()) : CodecInvalidIndex);
 		}
 
 		WriteU32(Body, Obj->childCallableTypes.GetLength());
 		for (asUINT i = 0; i < Obj->childCallableTypes.GetLength(); ++i)
 		{
-			WriteU32(Body, Obj->childCallableTypes[i] ? Tables.InternKey(Obj->childCallableTypes[i]->GetStableKey()) : InvalidIndex);
+			WriteU32(Body, Obj->childCallableTypes[i] ? Tables.InternKey(Obj->childCallableTypes[i]->GetStableKey()) : CodecInvalidIndex);
 		}
 
 		WriteU32(Body, Obj->accessSpecifiers.GetLength());
@@ -674,10 +676,16 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 			const asCObjectProperty* Prop = Obj->localProperties[i];
 			WriteU32(Body, Tables.InternString(Prop->name));
 			WriteDataType(Body, EncodeDataType(Prop->type, Tables, Definitions, HostTemplates, RecordedHostTemplates));
-			const uint8 PropFlags = (Prop->isPrivate ? 1u : 0u) | (Prop->isProtected ? 2u : 0u);
+			const uint8 PropFlags = (Prop->isPrivate ? 1u : 0u)
+				| (Prop->isProtected ? 2u : 0u)
+				| (Prop->isNativeAddress ? 4u : 0u)
+				| (Prop->isCompositeIndirect ? 8u : 0u);
 			WriteU8(Body, PropFlags);
-			WriteU32(Body, Prop->accessSpecifier ? Tables.InternString(Prop->accessSpecifier->name) : InvalidIndex);
+			WriteU32(Body, Prop->accessSpecifier ? Tables.InternString(Prop->accessSpecifier->name) : CodecInvalidIndex);
 			WriteI32(Body, Prop->byteOffset);
+			WriteU8(Body, static_cast<uint8>(Prop->nativeAddressMode));
+			WriteU8(Body, Prop->nativeStorageByteSize);
+			WriteI32(Body, Prop->compositeOffset);
 		}
 
 		WriteU32(Body, Obj->metadataBehaviours.GetLength());
@@ -686,7 +694,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 			WriteU32(Body, static_cast<uint32>(Obj->metadataBehaviours[i].kind));
 			WriteU32(Body, Obj->metadataBehaviours[i].function
 				? Tables.InternKey(Obj->metadataBehaviours[i].function->GetStableKey())
-				: InvalidIndex);
+				: CodecInvalidIndex);
 		}
 	}
 
@@ -714,16 +722,16 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU32(Body, Tables.InternString(Fn->nameSpace ? Fn->nameSpace->name : asCString()));
 		WriteU8(Body, static_cast<uint8>(Fn->funcType));
 		WriteU8(Body, Fn->IsMetadataCallableSignature() ? 1 : 0);
-		WriteU32(Body, Fn->objectType ? Tables.InternKey(Fn->objectType->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Fn->objectType ? Tables.InternKey(Fn->objectType->GetStableKey()) : CodecInvalidIndex);
 		WriteU8(Body, static_cast<uint8>(Fn->GetDeclarationKind()));
 		WriteU32(Body, Fn->genericArity);
-		WriteU32(Body, Fn->declarationOwner ? Tables.InternKey(Fn->declarationOwner->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, Fn->declarationOwner ? Tables.InternKey(Fn->declarationOwner->GetStableKey()) : CodecInvalidIndex);
 		WriteU8(Body, Fn->IsMetadataStatic() ? 1 : 0);
 		WriteU8(Body, Fn->IsMetadataLocal() ? 1 : 0);
 		WriteU32(Body, Fn->traits.traits);
 		WriteU32(Body, (Fn->objectType && Fn->accessSpecifier)
 			? Tables.InternString(Fn->accessSpecifier->name)
-			: InvalidIndex);
+			: CodecInvalidIndex);
 
 		WriteDataType(Body, EncodeDataType(Fn->returnType, Tables, Definitions, HostTemplates, RecordedHostTemplates));
 		const asUINT ParamCount = Fn->parameterTypes.GetLength();
@@ -735,7 +743,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 			WriteDataType(Body, EncodeDataType(Fn->parameterTypes[i], Tables, Definitions, HostTemplates, RecordedHostTemplates));
 			WriteU32(Body, i < Fn->inOutFlags.GetLength() ? static_cast<uint32>(Fn->inOutFlags[i]) : static_cast<uint32>(asTM_NONE));
 			const asCString* DefArg = i < Fn->defaultArgs.GetLength() ? Fn->defaultArgs[i] : nullptr;
-			WriteU32(Body, DefArg ? Tables.InternString(*DefArg) : InvalidIndex);
+			WriteU32(Body, DefArg ? Tables.InternString(*DefArg) : CodecInvalidIndex);
 		}
 
 		WriteU32(Body, Fn->sourceValueParameterBorrows.GetLength());
@@ -760,7 +768,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 		WriteU8(Body, G->isPureConstant ? 1 : 0);
 		WriteU64(Body, G->isPureConstant ? G->storage : 0);
 		const asCScriptFunction* InitFn = Definitions.GetGlobalInitializer(*G);
-		WriteU32(Body, InitFn ? Tables.InternKey(InitFn->GetStableKey()) : InvalidIndex);
+		WriteU32(Body, InitFn ? Tables.InternKey(InitFn->GetStableKey()) : CodecInvalidIndex);
 	}
 
 	// Assemble Payload = STRTAB + KEYTAB + HostTemplates + Body
@@ -924,8 +932,17 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Encode(
 asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 	TConstArrayView<uint8> Bytes,
 	TConstArrayView<asCDefinitions*> Dependencies,
-	TUniquePtr<asCDefinitions>& OutDefinitions)
+	TUniquePtr<asCDefinitions>& OutDefinitions,
+	FString* OutErrorDetail)
 {
+	auto FailBuildAt = [&](int32 Line) -> asEDefinitionsCodecStatus
+	{
+		if (OutErrorDetail)
+		{
+			*OutErrorDetail = FString::Printf(TEXT("as_definitions_codec.cpp:%d"), Line);
+		}
+		return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+	};
 	OutDefinitions.Reset();
 
 	if (Bytes.Num() < 40)
@@ -1055,7 +1072,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 	Opts.Kind = static_cast<asETypeInfoKind>(KindByte);
 
 	TUniquePtr<asCDefinitions> Set = asCDefinitions::Create(Opts);
-	if (!Set) return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+	if (!Set) return FailBuildAt(__LINE__);
 	Set->bRestoredFromVerifiedCodec = true;
 
 	TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> ParentContext;
@@ -1069,7 +1086,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			}
 			if (Set->AddDependency(Dep) != asEDefinitionResult::Succeeded)
 			{
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 			}
 		}
 	}
@@ -1101,14 +1118,15 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 	struct FCallableRec { uint32 KeyIdx, NameIdx, NsIdx, DeclOwnerIdx, SigKeyIdx, NativeSize, NativeAlign; uint8 DeclKind, StorageKind; TArray<uint8> Borrows; };
 	struct FAccessPermRec { uint32 NameIdx; uint8 Flags; };
 	struct FAccessSpecRec { uint32 NameIdx; uint8 Flags; TArray<FAccessPermRec> Perms; };
-	struct FPropRec { uint32 NameIdx, AccessNameIdx; uint8 Flags; int32 ByteOffset = 0; FEncodedDataType Type; };
+	struct FPropRec { uint32 NameIdx, AccessNameIdx; uint8 Flags, NativeAddressMode = 0, NativeStorageByteSize = 0; int32 ByteOffset = 0, CompositeOffset = 0; FEncodedDataType Type; };
 	struct FBehavRec { uint32 Kind, FnKeyIdx; };
 	struct FObjectRec
 	{
 		uint32 KeyIdx, NameIdx, NsIdx, GenericArity, DeclOwnerIdx, BaseKeyIdx;
 		uint64 Flags;
-		uint8 DeclKind, HasValueTag, IsInterface;
+		uint8 DeclKind, HasValueTag, IsInterface, HasFixedTemplateLayout = 0;
 		int32 FinalSize = -1;
+		uint32 Alignment = 0;
 		int32 BasePropertyOffset = 0;
 		TArray<uint32> InterfaceKeys;
 		TArray<uint32> ChildCallableKeys;
@@ -1204,7 +1222,8 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		if (!Reader.ReadU32(R.KeyIdx) || !Reader.ReadU32(R.NameIdx) || !Reader.ReadU32(R.NsIdx)
 			|| !Reader.ReadU64(R.Flags) || !Reader.ReadU8(R.DeclKind) || !Reader.ReadU32(R.GenericArity)
 			|| !Reader.ReadU32(R.DeclOwnerIdx) || !Reader.ReadU8(R.HasValueTag) || !Reader.ReadU8(R.IsInterface)
-			|| !Reader.ReadU32(R.BaseKeyIdx) || !Reader.ReadI32(R.FinalSize) || !Reader.ReadI32(R.BasePropertyOffset))
+			|| !Reader.ReadU32(R.BaseKeyIdx) || !Reader.ReadI32(R.FinalSize) || !Reader.ReadU32(R.Alignment)
+			|| !Reader.ReadU8(R.HasFixedTemplateLayout) || !Reader.ReadI32(R.BasePropertyOffset))
 			return asEDefinitionsCodecStatus::Truncated;
 
 		uint32 SubCount = 0;
@@ -1242,7 +1261,8 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			FPropRec P;
 			if (!Reader.ReadU32(P.NameIdx) || !ReadDataType(Reader, P.Type)
 				|| !Reader.ReadU8(P.Flags) || !Reader.ReadU32(P.AccessNameIdx)
-				|| !Reader.ReadI32(P.ByteOffset))
+				|| !Reader.ReadI32(P.ByteOffset) || !Reader.ReadU8(P.NativeAddressMode)
+				|| !Reader.ReadU8(P.NativeStorageByteSize) || !Reader.ReadI32(P.CompositeOffset))
 				return asEDefinitionsCodecStatus::Truncated;
 			R.Props.Add(MoveTemp(P));
 		}
@@ -1341,13 +1361,13 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			return asEDefinitionsCodecStatus::Overflow;
 		asCEnumType* Enum = nullptr;
 		if (Set->CreateEnumType(Key, Name, Ns, Enum) != asEDefinitionResult::Succeeded || !Enum)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		for (const TPair<uint32, int32>& V : R.Values)
 		{
 			const char* VName = nullptr;
 			if (!GetStr(V.Key, VName)) return asEDefinitionsCodecStatus::Overflow;
 			if (Set->AddEnumValue(*Enum, VName, V.Value) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 		CreatedEnums.Add(Enum);
 	}
@@ -1361,7 +1381,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			return asEDefinitionsCodecStatus::Overflow;
 		asCTypedefType* Td = nullptr;
 		if (Set->CreateTypedefType(Key, Name, Ns, Td) != asEDefinitionResult::Succeeded || !Td)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		CreatedTypedefs.Add(Td);
 	}
 
@@ -1374,11 +1394,11 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			return asEDefinitionsCodecStatus::Overflow;
 		asCObjectType* Obj = nullptr;
 		if (Set->CreateObjectType(Key, Name, Ns, R.Flags, Obj) != asEDefinitionResult::Succeeded || !Obj)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		if (R.HasValueTag && Set->EnableValueTypeTag(*Obj) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		if (R.IsInterface && Set->SetInterfaceDeclaration(*Obj) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		CreatedObjects.Add(Obj);
 	}
 
@@ -1394,12 +1414,12 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		if (R.IsCallableSig)
 		{
 			if (Set->CreateCallableSignature(Key, Fn) != asEDefinitionResult::Succeeded || !Fn)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 		else
 		{
 			if (Set->CreateFunction(Key, Name, Ns, static_cast<asEFuncType>(R.FuncType), Fn) != asEDefinitionResult::Succeeded || !Fn)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 		CreatedFuncs.Add(Fn);
 	}
@@ -1413,10 +1433,10 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		if (!GetKey(R.KeyIdx, Key) || !GetKey(R.SigKeyIdx, SigKey) || !GetStr(R.NameIdx, Name) || !GetStr(R.NsIdx, Ns))
 			return asEDefinitionsCodecStatus::Overflow;
 		asCScriptFunction* Sig = Set->FindFunction(SigKey);
-		if (!Sig) return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+		if (!Sig) return FailBuildAt(__LINE__);
 		asCCallableType* Cb = nullptr;
 		if (Set->CreateCallableType(Key, Name, Ns, *Sig, Cb) != asEDefinitionResult::Succeeded || !Cb)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		if (!R.Borrows.IsEmpty())
 		{
 			Cb->sourceValueParameterBorrows.SetLength(R.Borrows.Num());
@@ -1426,7 +1446,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		{
 			if (Set->SetCallableStorageLayout(*Cb, static_cast<asECallableStorage>(R.StorageKind), R.NativeSize, R.NativeAlign)
 				!= asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 		CreatedCallables.Add(Cb);
 	}
@@ -1440,6 +1460,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		{
 			if (!Type || Type->GetStableKey().IsZero()) return;
 			asSNominalTypeDescriptor Desc;
+			Desc.StableScope = TEXT("codec-verified");
 			Desc.Kind = DeclKind;
 			Desc.Name = UTF8_TO_TCHAR(Type->name.AddressOf());
 			Desc.GenericArity = GenericArity;
@@ -1447,7 +1468,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			{
 				FString(UTF8_TO_TCHAR(Type->nameSpace->name.AddressOf())).ParseIntoArray(Desc.NamespacePath, TEXT("::"), true);
 			}
-			if (OwnerKeyIdx != InvalidIndex && OwnerKeyIdx < static_cast<uint32>(KeyTable.Num()))
+			if (OwnerKeyIdx != CodecInvalidIndex && OwnerKeyIdx < static_cast<uint32>(KeyTable.Num()))
 			{
 				Desc.Owner = KeyTable[OwnerKeyIdx];
 			}
@@ -1463,7 +1484,33 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			RegisterNominal(CreatedCallables[i], static_cast<asETypeDeclKind>(CallableRecs[i].DeclKind), 0, CallableRecs[i].DeclOwnerIdx);
 	}
 
-	// Materialize HostProcess native template specializations & Script template instances
+	// Set Object declaration facts and native/fixed-template layouts before instantiating template specializations
+	auto ResolveOwnerTypeEarly = [&](uint32 OwnerKeyIdx) -> asCTypeInfo*
+	{
+		if (OwnerKeyIdx == CodecInvalidIndex) return nullptr;
+		asSStableKey Key;
+		return GetKey(OwnerKeyIdx, Key) ? FindTypeInSetOrDeps(*Set, Dependencies, Key) : nullptr;
+	};
+	for (int32 i = 0; i < ObjectRecs.Num(); ++i)
+	{
+		const FObjectRec& R = ObjectRecs[i];
+		asCObjectType* Obj = CreatedObjects[i];
+		if (Set->SetTypeDeclarationFacts(*Obj, static_cast<asETypeDeclKind>(R.DeclKind), R.GenericArity,
+			ResolveOwnerTypeEarly(R.DeclOwnerIdx)) != asEDefinitionResult::Succeeded)
+			return FailBuildAt(__LINE__);
+		if (R.HasFixedTemplateLayout && R.FinalSize >= 0 && R.Alignment > 0)
+		{
+			if (Set->SetFixedTemplateLayout(*Obj, static_cast<asUINT>(R.FinalSize), R.Alignment) != asEDefinitionResult::Succeeded)
+				return FailBuildAt(__LINE__);
+		}
+		else if (!(R.Flags & asOBJ_SCRIPT_OBJECT) && !R.IsInterface && R.FinalSize >= 0 && R.Alignment > 0)
+		{
+			if (Set->SetNativeLayout(*Obj, static_cast<asUINT>(R.FinalSize), R.Alignment) != asEDefinitionResult::Succeeded)
+				return FailBuildAt(__LINE__);
+		}
+	}
+
+	// Materialize HostProcess native template specializations & Script/Host template instances
 	TArray<asCDefinitionGraphLease> RetainedLeases;
 	for (const FEncodedTemplateSpec& Spec : HostTemplates)
 	{
@@ -1485,37 +1532,63 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		asCDefinitionGraphLease Lease;
 		if (TemplateDef->GetDefinitions()->MaterializeNativeTemplate(*TemplateDef, TypeUseKey, Args, Lease)
 			!= asEDefinitionResult::Succeeded || !Lease)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		if (Set->AddDependency(Lease.Get()) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		RetainedLeases.Add(MoveTemp(Lease));
 	}
 
-	for (const FEncodedTemplateSpec& Spec : ScriptTemplateRecs)
+	// Materialize owned template instances (fixed-point loop to support nested templates like TArray<TSubclassOf<AActor>>)
+	TArray<bool> TemplateDone;
+	TemplateDone.Init(false, ScriptTemplateRecs.Num());
+	int32 RemainingTemplates = ScriptTemplateRecs.Num();
+	while (RemainingTemplates > 0)
 	{
-		asSStableKey TypeUseKey, TemplateDefKey;
-		if (!GetKey(Spec.TypeUseKeyIdx, TypeUseKey) || !GetKey(Spec.TemplateDefKeyIdx, TemplateDefKey))
-			return asEDefinitionsCodecStatus::Overflow;
-		asCObjectType* TemplateDef = CastToObjectType(FindTypeInSetOrDeps(*Set, Dependencies, TemplateDefKey));
-		if (!TemplateDef) return asEDefinitionsCodecStatus::MissingDependencyType;
-		TArray<asCDataType> Args;
-		Args.Reserve(Spec.Args.Num());
-		for (const FEncodedDataType& ArgEnc : Spec.Args)
+		int32 Progress = 0;
+		for (int32 SpecIdx = 0; SpecIdx < ScriptTemplateRecs.Num(); ++SpecIdx)
 		{
-			asCDataType Arg;
-			if (!MaterializeDataType(ArgEnc, *Set, Dependencies, KeyTable, Arg))
-				return asEDefinitionsCodecStatus::MissingDependencyType;
-			Args.Add(MoveTemp(Arg));
+			if (TemplateDone[SpecIdx]) continue;
+			const FEncodedTemplateSpec& Spec = ScriptTemplateRecs[SpecIdx];
+			asSStableKey TypeUseKey, TemplateDefKey;
+			if (!GetKey(Spec.TypeUseKeyIdx, TypeUseKey) || !GetKey(Spec.TemplateDefKeyIdx, TemplateDefKey))
+				return asEDefinitionsCodecStatus::Overflow;
+			asCObjectType* TemplateDef = CastToObjectType(FindTypeInSetOrDeps(*Set, Dependencies, TemplateDefKey));
+			if (!TemplateDef) return asEDefinitionsCodecStatus::MissingDependencyType;
+			TArray<asCDataType> Args;
+			Args.Reserve(Spec.Args.Num());
+			bool bAllArgsReady = true;
+			for (const FEncodedDataType& ArgEnc : Spec.Args)
+			{
+				asCDataType Arg;
+				if (!MaterializeDataType(ArgEnc, *Set, Dependencies, KeyTable, Arg))
+				{
+					bAllArgsReady = false;
+					break;
+				}
+				Args.Add(MoveTemp(Arg));
+			}
+			if (!bAllArgsReady) continue;
+
+			asCObjectType* Instance = nullptr;
+			const asEDefinitionResult TplRes = Set->Owns(TemplateDef)
+				? Set->CreateHostTemplateInstance(*TemplateDef, TypeUseKey, Args, Instance)
+				: Set->CreateTemplateInstance(*TemplateDef, TypeUseKey, Args, Instance);
+			if (TplRes != asEDefinitionResult::Succeeded || !Instance)
+				return FailBuildAt(__LINE__);
+			TemplateDone[SpecIdx] = true;
+			++Progress;
+			--RemainingTemplates;
 		}
-		asCObjectType* Instance = nullptr;
-		if (Set->CreateTemplateInstance(*TemplateDef, TypeUseKey, Args, Instance) != asEDefinitionResult::Succeeded || !Instance)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+		if (Progress == 0)
+		{
+			return asEDefinitionsCodecStatus::MissingDependencyType;
+		}
 	}
 
 	// === Pass 2: Relationships, declaration facts, access specifiers, properties, functions, globals ===
 	auto ResolveOwnerType = [&](uint32 OwnerKeyIdx) -> asCTypeInfo*
 	{
-		if (OwnerKeyIdx == InvalidIndex) return nullptr;
+		if (OwnerKeyIdx == CodecInvalidIndex) return nullptr;
 		asSStableKey Key;
 		return GetKey(OwnerKeyIdx, Key) ? FindTypeInSetOrDeps(*Set, Dependencies, Key) : nullptr;
 	};
@@ -1524,7 +1597,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 	{
 		if (Set->SetTypeDeclarationFacts(*CreatedEnums[i], static_cast<asETypeDeclKind>(EnumRecs[i].DeclKind), 0,
 			ResolveOwnerType(EnumRecs[i].DeclOwnerIdx)) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 	}
 
 	for (int32 i = 0; i < TypedefRecs.Num(); ++i)
@@ -1535,14 +1608,14 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		if (Set->SetAlias(*CreatedTypedefs[i], Alias) != asEDefinitionResult::Succeeded
 			|| Set->SetTypeDeclarationFacts(*CreatedTypedefs[i], static_cast<asETypeDeclKind>(TypedefRecs[i].DeclKind), 0,
 				ResolveOwnerType(TypedefRecs[i].DeclOwnerIdx)) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 	}
 
 	for (int32 i = 0; i < CallableRecs.Num(); ++i)
 	{
 		if (Set->SetTypeDeclarationFacts(*CreatedCallables[i], static_cast<asETypeDeclKind>(CallableRecs[i].DeclKind), 0,
 			ResolveOwnerType(CallableRecs[i].DeclOwnerIdx)) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 	}
 
 	// Object access specifiers, base/interfaces, child callables, properties
@@ -1552,18 +1625,14 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		const FObjectRec& R = ObjectRecs[i];
 		asCObjectType* Obj = CreatedObjects[i];
 
-		if (Set->SetTypeDeclarationFacts(*Obj, static_cast<asETypeDeclKind>(R.DeclKind), R.GenericArity,
-			ResolveOwnerType(R.DeclOwnerIdx)) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
-
-		if (R.BaseKeyIdx != InvalidIndex)
+		if (R.BaseKeyIdx != CodecInvalidIndex)
 		{
 			asSStableKey BaseKey;
 			if (!GetKey(R.BaseKeyIdx, BaseKey)) return asEDefinitionsCodecStatus::Overflow;
 			asCObjectType* Base = CastToObjectType(FindTypeInSetOrDeps(*Set, Dependencies, BaseKey));
 			if (!Base) return asEDefinitionsCodecStatus::MissingDependencyType;
 			if (Set->SetBaseType(*Obj, *Base) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 
 		for (uint32 IfaceKeyIdx : R.InterfaceKeys)
@@ -1573,7 +1642,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			asCObjectType* Iface = CastToObjectType(FindTypeInSetOrDeps(*Set, Dependencies, IfaceKey));
 			if (!Iface) return asEDefinitionsCodecStatus::MissingDependencyType;
 			if (Set->AddInterface(*Obj, *Iface) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 
 		for (uint32 ChildCbIdx : R.ChildCallableKeys)
@@ -1582,7 +1651,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			if (!GetKey(ChildCbIdx, CbKey)) return asEDefinitionsCodecStatus::Overflow;
 			asCCallableType* Cb = CastToCallableType(Set->FindType(CbKey));
 			if (!Cb || Set->AddChildCallableType(*Obj, *Cb) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 
 		for (const FAccessSpecRec& AR : R.AccessSpecs)
@@ -1608,7 +1677,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			}
 			asSAccessSpecifier* Actual = nullptr;
 			if (Set->DefineAccessSpecifier(*Obj, Spec, Actual) != asEDefinitionResult::Succeeded || !Actual)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 			AccessMap.Add({ Obj, FString(UTF8_TO_TCHAR(AName)) }, Actual);
 		}
 
@@ -1622,14 +1691,23 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			asCObjectProperty* Prop = nullptr;
 			if (Set->AddProperty(*Obj, PName, PropType, Prop, (PR.Flags & 1u) != 0, (PR.Flags & 2u) != 0)
 				!= asEDefinitionResult::Succeeded || !Prop)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
-			if (PR.AccessNameIdx != InvalidIndex)
+				return FailBuildAt(__LINE__);
+			if ((PR.Flags & 4u) != 0)
+			{
+				Prop->byteOffset = PR.ByteOffset;
+				Prop->compositeOffset = PR.CompositeOffset;
+				Prop->isCompositeIndirect = (PR.Flags & 8u) != 0;
+				Prop->isNativeAddress = true;
+				Prop->nativeAddressMode = static_cast<asENativeAddressMode>(PR.NativeAddressMode);
+				Prop->nativeStorageByteSize = PR.NativeStorageByteSize;
+			}
+			if (PR.AccessNameIdx != CodecInvalidIndex)
 			{
 				const char* AName = nullptr;
 				if (!GetStr(PR.AccessNameIdx, AName)) return asEDefinitionsCodecStatus::Overflow;
 				asSAccessSpecifier* Policy = AccessMap.FindRef({ Obj, FString(UTF8_TO_TCHAR(AName)) });
 				if (!Policy || Set->SetPropertyAccess(*Obj, *Prop, *Policy) != asEDefinitionResult::Succeeded)
-					return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+					return FailBuildAt(__LINE__);
 			}
 		}
 	}
@@ -1641,12 +1719,12 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		asCScriptFunction* Fn = CreatedFuncs[i];
 
 		asCObjectType* OwnerObj = nullptr;
-		if (R.OwnerTypeIdx != InvalidIndex)
+		if (R.OwnerTypeIdx != CodecInvalidIndex)
 		{
 			asSStableKey OwnerKey;
 			if (!GetKey(R.OwnerTypeIdx, OwnerKey)) return asEDefinitionsCodecStatus::Overflow;
 			OwnerObj = CastToObjectType(Set->FindType(OwnerKey));
-			if (!OwnerObj) return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			if (!OwnerObj) return FailBuildAt(__LINE__);
 		}
 
 		asCDataType RetType;
@@ -1664,7 +1742,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			if (!MaterializeDataType(PR.Type, *Set, Dependencies, KeyTable, P.Type))
 				return asEDefinitionsCodecStatus::MissingDependencyType;
 			P.Flags = PR.Flags;
-			if (PR.DefArgIdx != InvalidIndex)
+			if (PR.DefArgIdx != CodecInvalidIndex)
 			{
 				const char* DefStr = nullptr;
 				if (!GetStr(PR.DefArgIdx, DefStr)) return asEDefinitionsCodecStatus::Overflow;
@@ -1674,13 +1752,13 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		}
 
 		if (Set->DefineFunction(*Fn, RetType, Params, OwnerObj) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 
 		if (!R.IsCallableSig)
 		{
 			Fn->traits.traits = R.Traits;
 			if (Set->SetFunctionLocal(*Fn, R.IsLocal != 0) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 			if (!R.Borrows.IsEmpty())
 			{
 				Fn->sourceValueParameterBorrows.SetLength(R.Borrows.Num());
@@ -1688,20 +1766,20 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			}
 			if (Set->SetFunctionDeclarationFacts(*Fn, static_cast<asEFunctionIdentityKind>(R.DeclKind),
 				ResolveOwnerType(R.DeclOwnerIdx), R.GenericArity, R.IsStatic != 0) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 			if (Fn->funcType == asFUNC_SYSTEM && OwnerObj
 				&& (OwnerObj->flags & asOBJ_SCRIPT_OBJECT) && (OwnerObj->flags & asOBJ_VALUE))
 			{
 				if (asBindImplicitValueOperationForCodec(*Set, *OwnerObj, *Fn) != asEDefinitionResult::Succeeded)
-					return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+					return FailBuildAt(__LINE__);
 			}
-			if (OwnerObj && R.AccessNameIdx != InvalidIndex)
+			if (OwnerObj && R.AccessNameIdx != CodecInvalidIndex)
 			{
 				const char* AName = nullptr;
 				if (!GetStr(R.AccessNameIdx, AName)) return asEDefinitionsCodecStatus::Overflow;
 				asSAccessSpecifier* Policy = AccessMap.FindRef({ OwnerObj, FString(UTF8_TO_TCHAR(AName)) });
 				if (!Policy || Set->SetFunctionAccess(*Fn, *Policy) != asEDefinitionResult::Succeeded)
-					return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+					return FailBuildAt(__LINE__);
 			}
 		}
 	}
@@ -1716,7 +1794,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 			if (!GetKey(B.FnKeyIdx, FnKey)) return asEDefinitionsCodecStatus::Overflow;
 			asCScriptFunction* Fn = Set->FindFunction(FnKey);
 			if (!Fn || Set->AddBehaviour(*Obj, static_cast<asEBehaviours>(B.Kind), *Fn) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 	}
 
@@ -1735,18 +1813,20 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 		asCGlobalProperty* Global = nullptr;
 		const asEDefinitionResult CreateRes = R.HasScriptStorage
 			? Set->CreateScriptGlobalProperty(Key, TypeUseKey, Name, Ns, GlobalType, Global)
-			: Set->CreateGlobalProperty(Key, TypeUseKey, Name, Ns, GlobalType, Global);
+			: (Opts.Kind == asETypeInfoKind::HostProcess
+				? Set->CreateNativeGlobalProperty(Key, TypeUseKey, Name, Ns, GlobalType, Global)
+				: Set->CreateGlobalProperty(Key, TypeUseKey, Name, Ns, GlobalType, Global));
 		if (CreateRes != asEDefinitionResult::Succeeded || !Global)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+			return FailBuildAt(__LINE__);
 		if (R.IsPureConstant && Set->SetScriptGlobalConstant(*Global, R.ConstantValue) != asEDefinitionResult::Succeeded)
-			return asEDefinitionsCodecStatus::DefinitionBuildFailed;
-		if (R.InitFnKeyIdx != InvalidIndex)
+			return FailBuildAt(__LINE__);
+		if (R.InitFnKeyIdx != CodecInvalidIndex)
 		{
 			asSStableKey InitKey;
 			if (!GetKey(R.InitFnKeyIdx, InitKey)) return asEDefinitionsCodecStatus::Overflow;
 			asCScriptFunction* InitFn = Set->FindFunction(InitKey);
 			if (!InitFn || Set->SetGlobalInitializer(*Global, *InitFn) != asEDefinitionResult::Succeeded)
-				return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+				return FailBuildAt(__LINE__);
 		}
 	}
 
@@ -1758,11 +1838,11 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 
 	if (Set->FinalizeNativeTemplateInstances() != asEDefinitionResult::Succeeded)
 	{
-		return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+		return FailBuildAt(__LINE__);
 	}
 	if (Set->FinalizeLayouts() != asEDefinitionResult::Succeeded)
 	{
-		return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+		return FailBuildAt(__LINE__);
 	}
 
 	// Re-apply UE UObject-subclass native prefix rebasing (performed between FinalizeLayouts and Freeze in AngelscriptEngine).
@@ -1786,7 +1866,7 @@ asEDefinitionsCodecStatus asCDefinitionsCodec::Decode(
 
 	if (Set->Freeze() != asEDefinitionResult::Succeeded)
 	{
-		return asEDefinitionsCodecStatus::DefinitionBuildFailed;
+		return FailBuildAt(__LINE__);
 	}
 
 	OutDefinitions = MoveTemp(Set);
@@ -1806,6 +1886,7 @@ void asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(
 		if (!Type || Type->GetStableKey().IsZero()) continue;
 		if (const asCObjectType* Obj = CastToObjectType(const_cast<asCTypeInfo*>(Type)); Obj && Obj->GetTemplateDefinition()) continue;
 		asSNominalTypeDescriptor Desc;
+		Desc.StableScope = TEXT("codec-verified");
 		Desc.Kind = Type->GetDeclarationKind();
 		Desc.Name = UTF8_TO_TCHAR(Type->name.AddressOf());
 		Desc.GenericArity = Type->GetGenericArity();
@@ -1823,6 +1904,7 @@ void asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(
 	{
 		if (!Fn || Fn->IsMetadataCallableSignature() || Fn->GetStableKey().IsZero() || Fn->name.GetLength() == 0) continue;
 		asSFunctionIdentityDescriptor FnDesc;
+		FnDesc.StableScope = TEXT("codec-verified");
 		FnDesc.Kind = Fn->GetDeclarationKind();
 		FnDesc.Name = UTF8_TO_TCHAR(Fn->name.AddressOf());
 		FnDesc.GenericArity = Fn->genericArity;
@@ -1848,6 +1930,7 @@ void asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(
 	{
 		if (!Global || Global->GetStableKey().IsZero()) continue;
 		asSDeclarationIdentityDescriptor GDesc;
+		GDesc.StableScope = TEXT("codec-verified");
 		GDesc.Kind = asEDeclarationIdentityKind::GlobalVariable;
 		GDesc.Name = UTF8_TO_TCHAR(Global->name.AddressOf());
 		Registry.RegisterVerifiedDeclarationKey(Global->GetStableKey(), GDesc);
