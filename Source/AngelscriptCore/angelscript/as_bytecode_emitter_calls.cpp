@@ -830,7 +830,7 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCExpr* Expression, int32& OutLoca
 	}
 	if (bReturnOnStack && !EmitLocal(Frame, asBC_PshVPtr, ReturnLocal)) return false;
 	if (ThisLocal != MAX_int32 && !EmitLocal(Frame, bThisPointerValue ? asBC_PshVPtr : asBC_PSF, ThisLocal)) return false;
-	if (ThisLocal != MAX_int32 && bThisPointerValue && Target->objectType && Target->funcType == asFUNC_SCRIPT
+	if (ThisLocal != MAX_int32 && bThisPointerValue && Target->objectType && (Target->funcType == asFUNC_SCRIPT || Target->funcType == asFUNC_INTERFACE)
 		&& (!asEmitNoteSource(Frame, Expression) || !EmitLocal(Frame, asBC_ChkNullV, ThisLocal))) return false;
 	for (int32 Local : OwnedArguments)
 	{
@@ -851,7 +851,11 @@ bool asEmitCall(asSByteCodeEmitFrame& Frame, asCExpr* Expression, int32& OutLoca
 		asSByteCodeOperand CallOp;
 		CallOp.Kind = asEByteCodeOperandKind::FunctionSlot;
 		CallOp.Slot = Slot;
-		const asEBCInstr CallOpcode = Target->funcType == asFUNC_SYSTEM ? asBC_CALLSYS : asBC_CALL;
+		const bool bIsInterfaceCall = Target->funcType == asFUNC_INTERFACE
+			|| (Target->objectType != nullptr && Target->objectType->IsInterface());
+		const asEBCInstr CallOpcode = Target->funcType == asFUNC_SYSTEM
+			? asBC_CALLSYS
+			: (bIsInterfaceCall ? asBC_CALLINTF : asBC_CALL);
 		if (Frame.Builder->Emit(CallOpcode, MakeArrayView(&CallOp, 1)) != asEByteCodeImageStatus::Succeeded) { Frame.FailureDetail = TEXT("call-instruction:") + FString(UTF8_TO_TCHAR(Target->GetName())); return false; }
 	}
 	if (bReturnOnStack)

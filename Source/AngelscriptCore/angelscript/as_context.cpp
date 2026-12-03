@@ -1315,7 +1315,16 @@ int asCContext::Execute()
 			}
 			else
 			{
-				asCObjectType *objType = (asCObjectType*)obj->GetObjectType();
+				asCObjectType *objType = asVmTypeFromPayload(obj);
+				if( !objType )
+				{
+					objType = (asCObjectType*)obj->GetObjectType();
+				}
+				if( !objType )
+				{
+					SetInternalException(TXT_NULL_POINTER_ACCESS);
+					return asEXECUTION_EXCEPTION;
+				}
 				asCScriptFunction *realFunc = 0;
 
 				if( objType->virtualFunctionTable.GetLength() > (asUINT)m_currentFunction->vfTableIdx )
@@ -2028,27 +2037,44 @@ bool asCContext::CallInterfaceMethod(asCScriptFunction *func)
 		return false;
 	}
 
-	asCObjectType *objType = (asCObjectType*)obj->GetObjectType();
+	asCObjectType *objType = asVmTypeFromPayload(obj);
+	if( !objType )
+	{
+		objType = (asCObjectType*)obj->GetObjectType();
+	}
+	if( !objType )
+	{
+		m_needToCleanupArgs = true;
+		SetInternalException(TXT_NULL_POINTER_ACCESS);
+		return false;
+	}
 
 	// Search the object type for a function that matches the interface function
 	asCScriptFunction *realFunc = 0;
-	if( func->funcType == asFUNC_INTERFACE )
+	if( func->funcType == asFUNC_INTERFACE || (func->objectType && func->objectType->IsInterface()) )
 	{
 		// Find the offset for the interface's virtual function table chunk
 		asUINT offset = 0;
 		bool found = false;
+		bool bHasVFTOffset = false;
 		asCObjectType *findInterface = func->objectType;
 
-		// TODO: runtime optimize: The list of interfaces should be ordered by the address
-		//                         Then a binary search pattern can be used.
-		asUINT intfCount = asUINT(objType->interfaces.GetLength());
-		for( asUINT n = 0; n < intfCount; n++ )
+		// Walk the class and its base chain to check interface implementation
+		for( asCObjectType *curType = objType; curType != 0 && !found; curType = curType->derivedFrom )
 		{
-			if( objType->interfaces[n] == findInterface )
+			asUINT intfCount = asUINT(curType->interfaces.GetLength());
+			for( asUINT n = 0; n < intfCount; n++ )
 			{
-				offset = objType->interfaceVFTOffsets[n];
-				found = true;
-				break;
+				if( curType->interfaces[n] == findInterface )
+				{
+					found = true;
+					if( curType == objType && n < objType->interfaceVFTOffsets.GetLength() )
+					{
+						offset = objType->interfaceVFTOffsets[n];
+						bHasVFTOffset = true;
+					}
+					break;
+				}
 			}
 		}
 
@@ -2060,12 +2086,54 @@ bool asCContext::CallInterfaceMethod(asCScriptFunction *func)
 			return false;
 		}
 
-		// Find the real function in the virtual table chunk with the found offset
-		realFunc = objType->virtualFunctionTable[func->vfTableIdx + offset];
+		// Fast path: use precomputed virtual function table chunk when populated
+		if( bHasVFTOffset && func->vfTableIdx >= 0
+			&& asUINT(func->vfTableIdx) + offset < objType->virtualFunctionTable.GetLength() )
+		{
+			realFunc = objType->virtualFunctionTable[func->vfTableIdx + offset];
+		}
 
-		// Since the interface was implemented by the class, it shouldn't
-		// be possible that the real function isn't found
-		asASSERT( realFunc );
+		// Fallback path: resolve implementing method from the concrete type's method list
+		if( realFunc == 0 )
+		{
+			auto MatchesInterfaceMethod = [func](asCScriptFunction* cand) -> bool
+			{
+				if( !cand || cand->funcType == asFUNC_INTERFACE )
+					return false;
+				if( cand->name != func->name || cand->IsReadOnly() != func->IsReadOnly() )
+					return false;
+				if( cand->parameterTypes.GetLength() != func->parameterTypes.GetLength() )
+					return false;
+				for( asUINT p = 0; p < func->parameterTypes.GetLength(); ++p )
+				{
+					if( cand->parameterTypes[p] != func->parameterTypes[p] )
+						return false;
+				}
+				return true;
+			};
+
+			for( asCObjectType *curType = objType; curType != 0 && realFunc == 0; curType = curType->derivedFrom )
+			{
+				for( asUINT m = 0; m < curType->metadataMethods.GetLength(); ++m )
+				{
+					asCScriptFunction *cand = curType->metadataMethods[m];
+					if( MatchesInterfaceMethod(cand) )
+					{
+						realFunc = cand;
+						break;
+					}
+				}
+				for( asUINT m = 0; m < curType->methods.GetLength() && realFunc == 0; ++m )
+				{
+					asCScriptFunction *cand = m_engine->GetScriptFunction(curType->methods[m]);
+					if( MatchesInterfaceMethod(cand) )
+					{
+						realFunc = cand;
+						break;
+					}
+				}
+			}
+		}
 	}
 	else if( func->vfTableIdx != -1 )
 	{
@@ -3983,7 +4051,16 @@ void asCContext::ExecuteNext()
 				asDWORD typeId = asBC_DWORDARG(l_bc);
 
 				asCScriptObject *obj = (asCScriptObject *)* a;
-				asCObjectType *objType = (asCObjectType*)obj->GetObjectType();
+				asCObjectType *objType = asVmTypeFromPayload(obj);
+				if( !objType )
+				{
+					objType = (asCObjectType*)obj->GetObjectType();
+				}
+				if( !objType )
+				{
+					SetInternalException(TXT_NULL_POINTER_ACCESS);
+					return;
+				}
 				asCObjectType *to = m_engine->GetObjectTypeFromTypeId(typeId);
 
 				// This instruction can only be used with script classes and interfaces
