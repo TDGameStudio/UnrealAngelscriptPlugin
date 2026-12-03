@@ -77,9 +77,18 @@ class AToolValidActor : ASharedBaseActor
 	TArray<int> Scores;
 
 	UFUNCTION()
-	int ComputeTotal() const
+	int ComputeTotal()
 	{
-		return SharedLib::AddNumbers(GetBaseScore(), Scores.Num());
+		int Total = SharedLib::AddNumbers(GetBaseScore(), Scores.Num());
+		for (auto Val : Scores)
+		{
+			Total += Val;
+		}
+		for (int Val2 : Scores)
+		{
+			Total += Val2;
+		}
+		return Total;
 	}
 }
 "@ | Set-Content -Path $ValidFile -Encoding UTF8

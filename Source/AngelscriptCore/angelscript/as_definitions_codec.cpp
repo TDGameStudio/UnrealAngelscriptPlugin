@@ -1900,6 +1900,66 @@ void asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(
 		}
 		Registry.RegisterVerifiedNominalKey(Type->GetStableKey(), Desc);
 	}
+	// Also intern TypeUse keys for template specializations (e.g. TArray<int>, TArrayIterator<int>,
+	// TSubclassOf<AActor>) so FrozenCallableSignature() can resolve methods returning/taking them.
+	TFunction<bool(const asCDataType&, asSStableKey&)> InternHostDataTypeUse;
+	InternHostDataTypeUse = [&](const asCDataType& Type, asSStableKey& OutKey) -> bool
+	{
+		asSStableTypeUseDescriptor Use;
+		if (Type.IsReadOnly() || Type.IsHandleToConst()) Use.Qualifiers = Use.Qualifiers | asETypeUseQualifiers::Const;
+		if (Type.IsReference()) Use.Qualifiers = Use.Qualifiers | asETypeUseQualifiers::Reference;
+		if (Type.IsObjectHandle()) Use.Qualifiers = Use.Qualifiers | asETypeUseQualifiers::Handle;
+		if (Type.IsMetadataNullable()) Use.Qualifiers = Use.Qualifiers | asETypeUseQualifiers::Nullable;
+		if (asCTypeInfo* Info = Type.GetTypeInfo())
+		{
+			Use.Kind = asETypeUseKind::Nominal;
+			if (asCObjectType* Obj = CastToObjectType(Info); Obj && Obj->GetTemplateDefinition())
+			{
+				Use.Declaration = Obj->GetTemplateDefinition()->GetStableKey();
+				for (asUINT Idx = 0; Idx < Obj->templateSubTypes.GetLength(); ++Idx)
+				{
+					asSStableKey ArgKey;
+					if (!InternHostDataTypeUse(Obj->templateSubTypes[Idx], ArgKey)) return false;
+					Use.Arguments.Add(ArgKey);
+				}
+			}
+			else
+			{
+				Use.Declaration = Info->GetStableKey();
+			}
+		}
+		else
+		{
+			Use.Kind = asETypeUseKind::Primitive;
+			switch (Type.GetTokenType())
+			{
+			case ttVoid: Use.Primitive = asEPrimitiveType::Void; break;
+			case ttBool: Use.Primitive = asEPrimitiveType::Bool; break;
+			case ttInt8: Use.Primitive = asEPrimitiveType::Int8; break;
+			case ttInt16: Use.Primitive = asEPrimitiveType::Int16; break;
+			case ttInt: Use.Primitive = asEPrimitiveType::Int32; break;
+			case ttInt64: Use.Primitive = asEPrimitiveType::Int64; break;
+			case ttUInt8: Use.Primitive = asEPrimitiveType::UInt8; break;
+			case ttUInt16: Use.Primitive = asEPrimitiveType::UInt16; break;
+			case ttUInt: Use.Primitive = asEPrimitiveType::UInt32; break;
+			case ttUInt64: Use.Primitive = asEPrimitiveType::UInt64; break;
+			case ttFloat32: Use.Primitive = asEPrimitiveType::Float32; break;
+			case ttFloat64: Use.Primitive = asEPrimitiveType::Float64; break;
+			case ttDouble: Use.Primitive = asEPrimitiveType::Float64; break;
+			case ttFloat: Use.Primitive = Definitions.GetOptions().FloatIsFloat64 ? asEPrimitiveType::Float64 : asEPrimitiveType::Float32; break;
+			default: return false;
+			}
+		}
+		return Registry.InternTypeUse(Use, OutKey) == asETypeIdentityStatus::Succeeded;
+	};
+	for (const asCTypeInfo* Type : Definitions.GetTypes())
+	{
+		if (const asCObjectType* Obj = CastToObjectType(const_cast<asCTypeInfo*>(Type)); Obj && Obj->GetTemplateDefinition())
+		{
+			asSStableKey UnusedKey;
+			InternHostDataTypeUse(asCDataType::CreateType(const_cast<asCObjectType*>(Obj), false), UnusedKey);
+		}
+	}
 	for (const asCScriptFunction* Fn : Definitions.GetFunctions())
 	{
 		if (!Fn || Fn->IsMetadataCallableSignature() || Fn->GetStableKey().IsZero() || Fn->name.GetLength() == 0) continue;

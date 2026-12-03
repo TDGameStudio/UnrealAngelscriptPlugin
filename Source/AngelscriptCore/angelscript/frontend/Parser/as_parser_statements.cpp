@@ -91,6 +91,47 @@ bool asCParser::ParseBody(const asSDirectiveProcessResult& Input, asCBodyFragmen
 
 	asCStmt* asCParser::ParseForStatement()
 	{
+		// Support range-based `for (decl : range)` natively by delegating to ParseForeachStatement()
+		// whenever the parenthesized header contains a top-level `:` and no top-level `;`.
+		if (Tokens.IsValidIndex(Cursor + 1) && Tokens[Cursor + 1].Kind == asETokenKind::LeftParen)
+		{
+			int32 ParenDepth = 0;
+			int32 BracketDepth = 0;
+			int32 BraceDepth = 0;
+			bool bHasTopLevelColon = false;
+			bool bHasTopLevelSemicolon = false;
+			for (int32 Lookahead = Cursor + 1; Lookahead < Tokens.Num(); ++Lookahead)
+			{
+				const asETokenKind Kind = Tokens[Lookahead].Kind;
+				if (Kind == asETokenKind::LeftParen) ++ParenDepth;
+				else if (Kind == asETokenKind::RightParen)
+				{
+					--ParenDepth;
+					if (ParenDepth == 0) break;
+				}
+				else if (Kind == asETokenKind::LeftBracket) ++BracketDepth;
+				else if (Kind == asETokenKind::RightBracket && BracketDepth > 0) --BracketDepth;
+				else if (Kind == asETokenKind::LeftBrace) ++BraceDepth;
+				else if (Kind == asETokenKind::RightBrace && BraceDepth > 0) --BraceDepth;
+				else if (ParenDepth == 1 && BracketDepth == 0 && BraceDepth == 0)
+				{
+					if (Kind == asETokenKind::Semicolon)
+					{
+						bHasTopLevelSemicolon = true;
+						break;
+					}
+					if (Kind == asETokenKind::Colon)
+					{
+						bHasTopLevelColon = true;
+					}
+				}
+			}
+			if (bHasTopLevelColon && !bHasTopLevelSemicolon)
+			{
+				return ParseForeachStatement();
+			}
+		}
+
 		const int32 Begin = Cursor++;
 		if (!Tokens.IsValidIndex(Cursor) || Tokens[Cursor].Kind != asETokenKind::LeftParen)
 			return RecoverBody(Begin, TEXT("for-missing-opening-parenthesis"));
