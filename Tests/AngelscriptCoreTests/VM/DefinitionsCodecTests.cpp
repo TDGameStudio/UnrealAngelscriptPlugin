@@ -374,4 +374,57 @@ namespace AngelscriptCoreTests_VM_DefinitionsCodecTests
 		CHECK(asCDefinitionsCodec::Decode(Trailing, {}, Out) != asEDefinitionsCodecStatus::Succeeded);
 		CHECK(!Out.IsValid());
 	}
+
+	TEST_CASE("AngelscriptCore.VM.DefinitionsCodec.RoundTripTypedefAccessAndMixin", "[VM][DefinitionsCodec]")
+	{
+		const FString Source = TEXT(
+			"typedef int MyInt;\n"
+			"class FAccessBox {\n"
+			"    access Internal = private, RunCodecExtended;\n"
+			"    access:Internal\n"
+			"    MyInt Secret = 15;\n"
+			"    MyInt Compute(MyInt Scale) const {\n"
+			"        return Secret * Scale + 3;\n"
+			"    }\n"
+			"}\n"
+			"mixin MyInt AddTen(const FAccessBox& Box) {\n"
+			"    return Box.Compute(2) + 10;\n"
+			"}\n"
+			"int RunCodecExtended() {\n"
+			"    FAccessBox Box;\n"
+			"    Box.Secret = 15;\n"
+			"    return Box.AddTen();\n"
+			"}\n");
+
+		FSourceExecutionInput Input(Source);
+		asCBuilder Builder(Input.Sources, Input.Options);
+		{
+			INFO(TCHAR_TO_UTF8(*DescribeBuilderFailure(Builder)));
+			REQUIRE(Builder.RunThrough());
+		}
+
+		TArray<uint8> DefsBytes;
+		TArray<uint8> ByteCodeBytes;
+		asSDefinitionsExportSummary Summary;
+		REQUIRE(EncodeModuleArtifact(Builder, DefsBytes, ByteCodeBytes, &Summary));
+		CHECK(!Summary.TopLevelSymbolNames.IsEmpty());
+
+		TUniquePtr<asCDefinitions> DecodedDefs = DecodeModuleArtifact(DefsBytes, ByteCodeBytes, {});
+		REQUIRE(DecodedDefs != nullptr);
+		asCScriptFunction* RunFn = FindFunctionByName(*DecodedDefs, "RunCodecExtended");
+		REQUIRE(RunFn != nullptr);
+
+		FNativeEngineOwner Engine;
+		FCaptureMessages Messages;
+		Engine.Ptr->SetMessageCallback(asFUNCTION(FCaptureMessages::Callback), &Messages, asCALL_CDECL);
+		asCEngineCompileRegistration Registration(*Engine.Ptr);
+		TArray<TUniquePtr<asCDefinitions>> Units;
+		Units.Add(MoveTemp(DecodedDefs));
+		const asERegistrationResult RegResult = Registration.Register(MoveTemp(Units));
+		INFO(TCHAR_TO_UTF8(*Messages.Text));
+		REQUIRE(RegResult == asERegistrationResult::Succeeded);
+
+		// 15 * 2 + 3 + 10 = 43
+		CHECK(ExecuteIntFunction(*Engine.Ptr, RunFn) == 43);
+	}
 }
