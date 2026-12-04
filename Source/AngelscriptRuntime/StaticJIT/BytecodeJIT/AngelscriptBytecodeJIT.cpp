@@ -70,6 +70,17 @@ namespace
 				}
 			}
 		}
+		for (asUINT Idx = 0; Idx < Engine.registeredGlobalProps.GetLength(); ++Idx)
+		{
+			asCGlobalProperty* Candidate = Engine.registeredGlobalProps[Idx];
+			if (Candidate != nullptr
+				&& (Candidate->GetAddressOfValue() == Storage
+					|| &Candidate->storage == Storage
+					|| Engine.FindBoundGlobalStorage(Candidate->GetStableKey()) == Storage))
+			{
+				return Candidate;
+			}
+		}
 		for (asUINT Idx = 0; Idx < Engine.globalProperties.GetLength(); ++Idx)
 		{
 			asCGlobalProperty* Candidate = Engine.globalProperties[Idx];
@@ -1941,7 +1952,7 @@ void FStaticJITContext::ExceptionCleanupAndReturn(bool bAfterCurrentOp, bool bSe
 			if( liveObjects[n] > 0 )
 			{
 				auto* objType = (asCObjectType*)ScriptFunction->scriptData->objVariableTypes[n];
-				if (objType->beh.destruct == 0)
+				if (objType == nullptr || objType->beh.destruct == 0)
 					continue;
 
 				Cleanup.Positions.Add(pos);
@@ -2302,6 +2313,45 @@ FString FStaticJITContext::ReferenceFunction(asCScriptFunction* Function)
 					return FString::Printf(
 						TEXT("SCRIPT_ENGINE->GetScriptFunction(((asCObjectType*)%s)->beh.constructors[%u])"),
 						*TypeExpr, CtorIdx);
+				}
+			}
+			if (FuncId == Function->objectType->beh.factory)
+			{
+				return FString::Printf(
+					TEXT("SCRIPT_ENGINE->GetScriptFunction(((asCObjectType*)%s)->beh.factory)"),
+					*TypeExpr);
+			}
+			if (FuncId == Function->objectType->beh.copyfactory)
+			{
+				return FString::Printf(
+					TEXT("SCRIPT_ENGINE->GetScriptFunction(((asCObjectType*)%s)->beh.copyfactory)"),
+					*TypeExpr);
+			}
+			for (asUINT FactIdx = 0; FactIdx < Function->objectType->beh.factories.GetLength(); ++FactIdx)
+			{
+				if (FuncId == Function->objectType->beh.factories[FactIdx])
+				{
+					return FString::Printf(
+						TEXT("SCRIPT_ENGINE->GetScriptFunction(((asCObjectType*)%s)->beh.factories[%u])"),
+						*TypeExpr, FactIdx);
+				}
+			}
+			for (asUINT MethIdx = 0; MethIdx < Function->objectType->methods.GetLength(); ++MethIdx)
+			{
+				if (FuncId == Function->objectType->methods[MethIdx])
+				{
+					return FString::Printf(
+						TEXT("SCRIPT_ENGINE->GetScriptFunction(((asCObjectType*)%s)->methods[%u])"),
+						*TypeExpr, MethIdx);
+				}
+			}
+			for (asUINT MetaIdx = 0; MetaIdx < Function->objectType->metadataBehaviours.GetLength(); ++MetaIdx)
+			{
+				if (Function->objectType->metadataBehaviours[MetaIdx].function == Function)
+				{
+					return FString::Printf(
+						TEXT("(((asCObjectType*)%s)->metadataBehaviours[%u].function)"),
+						*TypeExpr, MetaIdx);
 				}
 			}
 		}
@@ -4090,6 +4140,10 @@ void FAngelscriptBytecodeJIT::DetectScriptType(asCObjectType* ObjectType)
 
 asCScriptFunction* FAngelscriptBytecodeJIT::DevirtualizeFunction(asCScriptFunction* VirtualFunction)
 {
+	if (VirtualFunction == nullptr || VirtualFunction->funcType == asFUNC_INTERFACE)
+	{
+		return nullptr;
+	}
 	if (VirtualFunction->vfTableIdx != -1)
 	{
 		if (bAllowDevirtualize && !FunctionsWithVirtualOverrides.Contains(VirtualFunction))
@@ -4791,13 +4845,15 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		const char* const ScriptSectionAnsi =
 			FunctionAndRoute.Function->GetScriptSectionName();
 		if (ModuleDescPtr == nullptr || !ModuleDescPtr->IsValid()
-			|| ScriptSectionAnsi == nullptr)
+			|| (ScriptSectionAnsi == nullptr && (*ModuleDescPtr)->Code.IsEmpty()))
 		{
 			return Fail(FString::Printf(
 				TEXT("StaticJIT Provider generation cannot resolve source metadata for function %s."),
 				*Function.FunctionKey.Hash.ToHexString()));
 		}
-		const FString ScriptSection = ANSI_TO_TCHAR(ScriptSectionAnsi);
+		const FString ScriptSection = ScriptSectionAnsi != nullptr
+			? ANSI_TO_TCHAR(ScriptSectionAnsi)
+			: (*ModuleDescPtr)->Code[0].VirtualPath;
 		const FAngelscriptModuleDesc::FCodeSection* CodeSection =
 			(*ModuleDescPtr)->Code.FindByPredicate(
 				[&ScriptSection](
@@ -4872,9 +4928,9 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 				FunctionAndRoute.Function->GetLineNumber(0, nullptr);
 		}
 		Function.SourceLine = static_cast<uint32>(
-			FMath::Max(0, PackedSourceLocation & 0xFFFFF));
+			FMath::Max(1, PackedSourceLocation & 0xFFFFF));
 		Function.SourceColumn = static_cast<uint32>(
-			FMath::Max(0, PackedSourceLocation >> 20));
+			FMath::Max(1, PackedSourceLocation >> 20));
 		Function.bHasVMEntry = true;
 		Function.bHasRawEntry = true;
 		Function.bHasParmsEntry = GeneratedCode.bHasParmsEntry;

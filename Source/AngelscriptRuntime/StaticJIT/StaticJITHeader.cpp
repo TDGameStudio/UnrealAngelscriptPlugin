@@ -741,6 +741,16 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 
 		tld->activeFunction = prevActiveFunction;
 
+		if (!Execution.bExceptionThrown)
+		{
+			if (asCContext* ActiveCtx = static_cast<asCContext*>(asGetActiveContext());
+				ActiveCtx != nullptr && ActiveCtx->m_status == asEXECUTION_EXCEPTION)
+			{
+				FStaticJITFunction::AdoptContextException(Execution, *ActiveCtx);
+				Execution.bExceptionThrown = true;
+			}
+		}
+
 		*valueRegister = gen.returnVal;
 		*objectRegister = (void*)gen.objectRegister;
 
@@ -853,6 +863,16 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 			sysFunc->caller.MethodCaller(sysFunc->method, &FunctionArgs[0], ReturnAddress);
 
 		tld->activeFunction = prevActiveFunction;
+
+		if (!Execution.bExceptionThrown)
+		{
+			if (asCContext* ActiveCtx = static_cast<asCContext*>(asGetActiveContext());
+				ActiveCtx != nullptr && ActiveCtx->m_status == asEXECUTION_EXCEPTION)
+			{
+				FStaticJITFunction::AdoptContextException(Execution, *ActiveCtx);
+				Execution.bExceptionThrown = true;
+			}
+		}
 
 		return;
 	}

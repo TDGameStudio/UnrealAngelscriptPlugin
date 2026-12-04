@@ -4,6 +4,8 @@ param(
 	[string]$Stage = "All",
 	[string]$Filter = "",
 	[switch]$Build,
+	[ValidateSet("Default", "Full")]
+	[string]$CorpusProfile = "Default",
 	[string]$Configuration = "Development",
 	[string]$EngineRoot = "",
 	[string]$ProjectFile = ""
@@ -28,8 +30,9 @@ if ([string]::IsNullOrWhiteSpace($ProjectFile))
 $Suffix = if ($Configuration -eq "Development") { "" } else { "-Win64-$Configuration" }
 $GenExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITGenTests\AngelscriptJITGenTests$Suffix.exe"
 $RunExe = Join-Path $ProjectDir "Binaries\Win64\AngelscriptJITRunTests\AngelscriptJITRunTests$Suffix.exe"
-$ManifestPath = Join-Path $PluginRoot "Tests\AngelscriptJITRunTests\Generated\JITGenManifest.json"
+$ManifestPath = Join-Path $PluginRoot "Tests\AngelscriptJITRunTests\Generated\JITTestHandoffManifest.json"
 $GeneratedDir = Split-Path -Parent $ManifestPath
+$env:ANGELSCRIPT_JIT_CORPUS_PROFILE = $CorpusProfile
 
 function Invoke-UbtBuild([string]$TargetName)
 {
@@ -136,14 +139,37 @@ if ($Stage -eq "All" -or $Stage -eq "Run")
 	{
 		$Cov = Get-Content $CoveragePath -Raw | ConvertFrom-Json
 		$Summary["coverage"] = [ordered]@{
-			moduleCount               = $Cov.moduleCount
-			totalFunctions            = $Cov.totalFunctions
-			typedASTHitFunctions      = $Cov.typedASTHitFunctions
-			typedASTHitPercent        = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
-			coveredOpcodeCount        = $Cov.coveredOpcodeCount
-			totalOpcodeCount          = $Cov.totalOpcodeCount
-			opcodeCoveragePercent     = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
-			totalBytecodeInstructions = $Cov.totalBytecodeInstructions
+			moduleCount                 = $Cov.moduleCount
+			totalFunctions              = $Cov.totalFunctions
+			autoDiffFunctionCount       = $Cov.autoDiffFunctionCount
+			typedASTHitFunctions        = $Cov.typedASTHitFunctions
+			typedASTHitPercent          = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
+			nativeDirectCallCount       = $Cov.nativeDirectCallCount
+			scriptCallNativeBridgeCount = $Cov.scriptCallNativeBridgeCount
+			nativeDirectPercent         = [Math]::Round([double]$Cov.nativeDirectPercent, 1)
+			coveredOpcodeCount          = $Cov.coveredOpcodeCount
+			totalOpcodeCount            = $Cov.totalOpcodeCount
+			opcodeCoveragePercent       = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
+			totalBytecodeInstructions   = $Cov.totalBytecodeInstructions
+		}
+		Write-Host ("[RunJITTests] Coverage: {0} modules, {1} functions, {2}/{3} opcodes ({4}%), TypedAST {5}/{6} ({7}%), NativeDirect {8}/{9} ({10}%)" -f `
+			$Cov.moduleCount, $Cov.totalFunctions, $Cov.coveredOpcodeCount, $Cov.totalOpcodeCount, [Math]::Round([double]$Cov.opcodeCoveragePercent, 1), `
+			$Cov.typedASTHitFunctions, $Cov.totalFunctions, [Math]::Round([double]$Cov.typedASTHitPercent, 1), `
+			$Cov.nativeDirectCallCount, ($Cov.nativeDirectCallCount + $Cov.scriptCallNativeBridgeCount), [Math]::Round([double]$Cov.nativeDirectPercent, 1))
+	}
+
+	$PerfPath = Join-Path $GeneratedDir "JITPerfReport.json"
+	if (Test-Path $PerfPath)
+	{
+		$Perf = Get-Content $PerfPath -Raw | ConvertFrom-Json
+		$Summary["performance"] = $Perf
+		Write-Host "[RunJITTests] Performance (median ms):"
+		Write-Host ("  {0,-16} {1,10} {2,12} {3,12} {4,10} {5,10}" -f "Benchmark", "VM (ms)", "BC-JIT (ms)", "AST-JIT (ms)", "BC/VM", "AST/VM")
+		foreach ($B in $Perf.benchmarks)
+		{
+			Write-Host ("  {0,-16} {1,10:F3} {2,12:F3} {3,12:F3} {4,9:F2}x {5,9:F2}x" -f `
+				$B.name, [double]$B.vmMedianMs, [double]$B.bytecodeJitMedianMs, [double]$B.typedAstJitMedianMs, `
+				[double]$B.bytecodeSpeedupVsVM, [double]$B.typedAstSpeedupVsVM)
 		}
 	}
 
@@ -163,14 +189,37 @@ else
 	{
 		$Cov = Get-Content $CoveragePath -Raw | ConvertFrom-Json
 		$Summary["coverage"] = [ordered]@{
-			moduleCount               = $Cov.moduleCount
-			totalFunctions            = $Cov.totalFunctions
-			typedASTHitFunctions      = $Cov.typedASTHitFunctions
-			typedASTHitPercent        = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
-			coveredOpcodeCount        = $Cov.coveredOpcodeCount
-			totalOpcodeCount          = $Cov.totalOpcodeCount
-			opcodeCoveragePercent     = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
-			totalBytecodeInstructions = $Cov.totalBytecodeInstructions
+			moduleCount                 = $Cov.moduleCount
+			totalFunctions              = $Cov.totalFunctions
+			autoDiffFunctionCount       = $Cov.autoDiffFunctionCount
+			typedASTHitFunctions        = $Cov.typedASTHitFunctions
+			typedASTHitPercent          = [Math]::Round([double]$Cov.typedASTHitPercent, 1)
+			nativeDirectCallCount       = $Cov.nativeDirectCallCount
+			scriptCallNativeBridgeCount = $Cov.scriptCallNativeBridgeCount
+			nativeDirectPercent         = [Math]::Round([double]$Cov.nativeDirectPercent, 1)
+			coveredOpcodeCount          = $Cov.coveredOpcodeCount
+			totalOpcodeCount            = $Cov.totalOpcodeCount
+			opcodeCoveragePercent       = [Math]::Round([double]$Cov.opcodeCoveragePercent, 1)
+			totalBytecodeInstructions   = $Cov.totalBytecodeInstructions
+		}
+		Write-Host ("[RunJITTests] Coverage: {0} modules, {1} functions, {2}/{3} opcodes ({4}%), TypedAST {5}/{6} ({7}%), NativeDirect {8}/{9} ({10}%)" -f `
+			$Cov.moduleCount, $Cov.totalFunctions, $Cov.coveredOpcodeCount, $Cov.totalOpcodeCount, [Math]::Round([double]$Cov.opcodeCoveragePercent, 1), `
+			$Cov.typedASTHitFunctions, $Cov.totalFunctions, [Math]::Round([double]$Cov.typedASTHitPercent, 1), `
+			$Cov.nativeDirectCallCount, ($Cov.nativeDirectCallCount + $Cov.scriptCallNativeBridgeCount), [Math]::Round([double]$Cov.nativeDirectPercent, 1))
+	}
+
+	$PerfPath = Join-Path $GeneratedDir "JITPerfReport.json"
+	if (Test-Path $PerfPath)
+	{
+		$Perf = Get-Content $PerfPath -Raw | ConvertFrom-Json
+		$Summary["performance"] = $Perf
+		Write-Host "[RunJITTests] Performance (median ms):"
+		Write-Host ("  {0,-16} {1,10} {2,12} {3,12} {4,10} {5,10}" -f "Benchmark", "VM (ms)", "BC-JIT (ms)", "AST-JIT (ms)", "BC/VM", "AST/VM")
+		foreach ($B in $Perf.benchmarks)
+		{
+			Write-Host ("  {0,-16} {1,10:F3} {2,12:F3} {3,12:F3} {4,9:F2}x {5,9:F2}x" -f `
+				$B.name, [double]$B.vmMedianMs, [double]$B.bytecodeJitMedianMs, [double]$B.typedAstJitMedianMs, `
+				[double]$B.bytecodeSpeedupVsVM, [double]$B.typedAstSpeedupVsVM)
 		}
 	}
 

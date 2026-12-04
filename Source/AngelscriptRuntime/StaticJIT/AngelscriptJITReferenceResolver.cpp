@@ -899,6 +899,25 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 					MakeShared<FScriptFunctionReferenceLifetime, ESPMode::ThreadSafe>(Func));
 			}
 		};
+		for (asUINT EnumIdx = 0; EnumIdx < ScriptEngine->GetEnumCount(); ++EnumIdx)
+		{
+			TryIndexTypeFromBytecode(static_cast<asCTypeInfo*>(ScriptEngine->GetEnumByIndex(EnumIdx)));
+		}
+		for (const asCDefinitions* Set : ScriptEngine->GetRegisteredDefinitions())
+		{
+			if (Set == nullptr)
+			{
+				continue;
+			}
+			for (asCTypeInfo* DefType : Set->GetTypes())
+			{
+				TryIndexTypeFromBytecode(DefType);
+			}
+			for (asCScriptFunction* DefFn : Set->GetFunctions())
+			{
+				TryIndexFuncFromBytecode(DefFn);
+			}
+		}
 		const asUINT ModCount = ScriptEngine->GetModuleCount();
 		for (asUINT ModIdx = 0; ModIdx < ModCount; ++ModIdx)
 		{
@@ -1053,6 +1072,18 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 										}
 									}
 								}
+								else if (Op == asBC_CALLSYS)
+								{
+									if (asCScriptFunction* Callee = reinterpret_cast<asCScriptFunction*>(asBC_PTRARG(BC)))
+									{
+										if (TryMatchLiveFn(Callee, ModName)
+											|| (Callee->module == nullptr && TryMatchLiveFn(Callee, FString())))
+										{
+											bMatchedRoute = true;
+											break;
+										}
+									}
+								}
 								BC += asBCTypeSize[asBCInfo[Op].type];
 							}
 						}
@@ -1069,6 +1100,19 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 								{
 									bMatchedRoute = true;
 									break;
+								}
+							}
+							if (!bMatchedRoute)
+							{
+								asCObjectType* ObjType = static_cast<asCObjectType*>(TI);
+								for (asUINT b = 0; b < ObjType->metadataBehaviours.GetLength() && !bMatchedRoute; ++b)
+								{
+									asCScriptFunction* BehFn = ObjType->metadataBehaviours[b].function;
+									if (BehFn != nullptr && (TryMatchLiveFn(BehFn, ModName) || TryMatchLiveFn(BehFn, FString())))
+									{
+										bMatchedRoute = true;
+										break;
+									}
 								}
 							}
 						}

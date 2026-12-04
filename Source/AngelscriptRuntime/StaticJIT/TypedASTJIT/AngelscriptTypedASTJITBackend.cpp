@@ -776,6 +776,11 @@ namespace AngelscriptTypedASTJIT_Private
 			return EmitStmt(BodyStmt, 1, OutCpp, OutReason);
 		}
 
+		const TSet<const asCFunctionDecl*>& GetDirectCallees() const
+		{
+			return DirectCallees;
+		}
+
 	private:
 		const asCScriptEngine* Engine = nullptr;
 		const asIScriptModule* ScriptModule = nullptr;
@@ -785,6 +790,7 @@ namespace AngelscriptTypedASTJIT_Private
 		const TMap<const asCVarDecl*, FString>& ParamNames;
 		const TMap<const asCFunctionDecl*, FDirectCallSignatureInfo>& DirectCallSymbols;
 		TArray<FAngelscriptJITGenerationReference>& OutReferences;
+		TSet<const asCFunctionDecl*> DirectCallees;
 		TMap<const asCVarDecl*, FString> LocalNames;
 		TSet<const asCVarDecl*> MapIterVars;
 		TMap<const asCGlobalProperty*, uint32> GlobalSlotByProp;
@@ -853,11 +859,6 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				return false;
 			}
-			FString ContainerCpp, Kind, ElemCpp;
-			if (!TrySpellGenericContainerTypeInfoCpp(ExtFn->objectType, ContainerCpp, &Kind, &ElemCpp) || Kind != TEXT("TArray"))
-			{
-				return false;
-			}
 			const FString MethodName = UTF8_TO_TCHAR(ExtFn->name.AddressOf());
 			auto EmitBaseAndArgs = [&](TArray<FString>& OutArgs, FString& OutBase) -> bool
 			{
@@ -871,6 +872,119 @@ namespace AngelscriptTypedASTJIT_Private
 				}
 				return true;
 			};
+
+			// High-frequency UE value types (FVector / FString) direct C++ fast paths
+			const FString OwnerTypeName = UTF8_TO_TCHAR(ExtFn->objectType->name.AddressOf());
+			if (OwnerTypeName == TEXT("FVector"))
+			{
+				if (Args.Num() == 0)
+				{
+					if (MethodName == TEXT("Size") || MethodName == TEXT("SizeSquared")
+						|| MethodName == TEXT("Size2D") || MethodName == TEXT("SizeSquared2D")
+						|| MethodName == TEXT("IsZero") || MethodName == TEXT("GetAbs"))
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+						return true;
+					}
+				}
+				else if (Args.Num() == 1)
+				{
+					FString ArgCppType;
+					const bool bArgIsVector = TrySpellQualTypeCpp(Engine, Args[0]->GetExpressionQualType(), ArgCppType, false, true, true)
+						&& ArgCppType == TEXT("FVector");
+					if (bArgIsVector)
+					{
+						if (MethodName == TEXT("DotProduct") || MethodName == TEXT("CrossProduct")
+							|| MethodName == TEXT("Distance") || MethodName == TEXT("DistSquared"))
+						{
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("FVector::%s(%s, %s)"), *MethodName, *BaseCpp, *EmittedArgs[0]);
+							return true;
+						}
+						if (MethodName == TEXT("opAdd") || MethodName == TEXT("opSub") || MethodName == TEXT("opEquals"))
+						{
+							const TCHAR* Op = MethodName == TEXT("opAdd") ? TEXT("+") : (MethodName == TEXT("opSub") ? TEXT("-") : TEXT("=="));
+							FString BaseCpp; TArray<FString> EmittedArgs;
+							if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+							Out = FString::Printf(TEXT("((%s) %s (%s))"), *BaseCpp, Op, *EmittedArgs[0]);
+							return true;
+						}
+					}
+				}
+			}
+			else if (OwnerTypeName == TEXT("FString"))
+			{
+				if (Args.Num() == 0)
+				{
+					if (MethodName == TEXT("Len"))
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("static_cast<int32>((%s).Len())"), *BaseCpp);
+						return true;
+					}
+					if (MethodName == TEXT("IsEmpty") || MethodName == TEXT("Empty")
+						|| MethodName == TEXT("ToUpper") || MethodName == TEXT("ToLower"))
+					{
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+						return true;
+					}
+				}
+				else if (Args.Num() == 1)
+				{
+					FString ArgCppType;
+					const bool bArgIsString = TrySpellQualTypeCpp(Engine, Args[0]->GetExpressionQualType(), ArgCppType, false, true, true)
+						&& ArgCppType == TEXT("FString");
+					if (bArgIsString && (MethodName == TEXT("opAdd") || MethodName == TEXT("opEquals")))
+					{
+						const TCHAR* Op = MethodName == TEXT("opAdd") ? TEXT("+") : TEXT("==");
+						FString BaseCpp; TArray<FString> EmittedArgs;
+						if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+						Out = FString::Printf(TEXT("((%s) %s (%s))"), *BaseCpp, Op, *EmittedArgs[0]);
+						return true;
+					}
+				}
+			}
+
+			FString ContainerCpp, Kind, ElemCpp;
+			if (!TrySpellGenericContainerTypeInfoCpp(ExtFn->objectType, ContainerCpp, &Kind, &ElemCpp))
+			{
+				return false;
+			}
+			if (Kind == TEXT("TMap") || Kind == TEXT("TSet"))
+			{
+				if (MethodName == TEXT("Num") && Args.Num() == 0)
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("static_cast<int32>((%s).Num())"), *BaseCpp);
+					return true;
+				}
+				if ((MethodName == TEXT("IsEmpty") || MethodName == TEXT("Empty") || MethodName == TEXT("Reset")) && Args.Num() == 0)
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("((%s).%s())"), *BaseCpp, *MethodName);
+					return true;
+				}
+				if (MethodName == TEXT("Contains") && Args.Num() == 1)
+				{
+					FString BaseCpp; TArray<FString> EmittedArgs;
+					if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+					Out = FString::Printf(TEXT("((%s).Contains(%s))"), *BaseCpp, *EmittedArgs[0]);
+					return true;
+				}
+				return false;
+			}
+			if (Kind != TEXT("TArray"))
+			{
+				return false;
+			}
 
 			if (MethodName == TEXT("Num") && Args.Num() == 0)
 			{
@@ -891,8 +1005,8 @@ namespace AngelscriptTypedASTJIT_Private
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
 				Out = Args.Num() == 0
-					? FString::Printf(TEXT("((%s).Empty())"), *BaseCpp)
-					: FString::Printf(TEXT("((%s).Empty(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+					? FString::Printf(TEXT("asjit_array_empty(%s)"), *BaseCpp)
+					: FString::Printf(TEXT("asjit_array_empty(%s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("Reset") && (Args.Num() == 0 || Args.Num() == 1))
@@ -900,29 +1014,29 @@ namespace AngelscriptTypedASTJIT_Private
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
 				Out = Args.Num() == 0
-					? FString::Printf(TEXT("((%s).Reset())"), *BaseCpp)
-					: FString::Printf(TEXT("((%s).Reset(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+					? FString::Printf(TEXT("asjit_array_reset(%s)"), *BaseCpp)
+					: FString::Printf(TEXT("asjit_array_reset(%s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("Reserve") && Args.Num() == 1)
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(TEXT("((%s).Reserve(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+				Out = FString::Printf(TEXT("asjit_array_reserve(%s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("Add") && Args.Num() == 1)
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(TEXT("static_cast<int32>((%s).Add(%s))"), *BaseCpp, *EmittedArgs[0]);
+				Out = FString::Printf(TEXT("asjit_array_add(Execution, %s, %s)"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("AddUnique") && Args.Num() == 1)
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(TEXT("static_cast<int32>((%s).AddUnique(%s))"), *BaseCpp, *EmittedArgs[0]);
+				Out = FString::Printf(TEXT("asjit_array_add_unique(Execution, %s, %s)"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("Contains") && Args.Num() == 1)
@@ -943,27 +1057,21 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(
-					TEXT("([&](auto&& _arr, int32 _idx) -> void { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); return; } _arr.RemoveAt(_idx); }(%s, static_cast<int32>(%s)))"),
-					*BaseCpp, *EmittedArgs[0]);
+				Out = FString::Printf(TEXT("asjit_array_remove_at(Execution, %s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			if (MethodName == TEXT("Insert") && Args.Num() == 2)
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(
-					TEXT("([&](auto&& _arr, const %s& _val, int32 _idx) -> void { if (UNLIKELY(_idx < 0 || _idx > _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); return; } _arr.Insert(_val, _idx); }(%s, %s, static_cast<int32>(%s)))"),
-					*ElemCpp, *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
+				Out = FString::Printf(TEXT("asjit_array_insert(Execution, %s, %s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
 				return true;
 			}
 			if (MethodName == TEXT("opIndex") && Args.Num() == 1)
 			{
 				FString BaseCpp; TArray<FString> EmittedArgs;
 				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
-				Out = FString::Printf(
-					TEXT("([&](auto&& _arr, int32 _idx) -> %s& { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); static thread_local %s _oobDummy{}; return _oobDummy; } return _arr[_idx]; }(%s, static_cast<int32>(%s)))"),
-					*ElemCpp, *ElemCpp, *BaseCpp, *EmittedArgs[0]);
+				Out = FString::Printf(TEXT("asjit_array_at(Execution, %s, static_cast<int32>(%s))"), *BaseCpp, *EmittedArgs[0]);
 				return true;
 			}
 			return false;
@@ -1302,7 +1410,13 @@ namespace AngelscriptTypedASTJIT_Private
 				OutSlot = *Existing;
 				return true;
 			}
-			const asCString CanonicalType = Prop->type.Format(Prop->nameSpace, true);
+			const char* const CanonicalType = Engine != nullptr
+				? Engine->GetTypeDeclaration(Engine->GetTypeIdFromDataType(Prop->type), true)
+				: nullptr;
+			if (CanonicalType == nullptr)
+			{
+				return false;
+			}
 			FAngelscriptGlobalIdentityDescriptor Identity;
 			if (Prop->module != nullptr)
 			{
@@ -1317,7 +1431,7 @@ namespace AngelscriptTypedASTJIT_Private
 				? UTF8_TO_TCHAR(Prop->nameSpace->name.AddressOf()) : FString();
 			Identity.Kind = EAngelscriptArtifactEntityKind::GlobalVariable;
 			Identity.Name = UTF8_TO_TCHAR(Prop->name.AddressOf());
-			Identity.CanonicalType = UTF8_TO_TCHAR(CanonicalType.AddressOf());
+			Identity.CanonicalType = UTF8_TO_TCHAR(CanonicalType);
 
 			FAngelscriptArtifactReference Ref;
 			Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptGlobal;
@@ -1710,6 +1824,34 @@ namespace AngelscriptTypedASTJIT_Private
 				{
 					return false;
 				}
+				bool bHasCaseClause = false;
+				for (const asCSwitchClause* Clause : SwitchStmt->GetClauses())
+				{
+					if (dyn_cast<asCCaseStmt>(Clause) != nullptr)
+					{
+						bHasCaseClause = true;
+						break;
+					}
+				}
+				if (!bHasCaseClause)
+				{
+					// Avoid MSVC C4065 (switch with default but no case labels) while preserving break semantics
+					Out += Ind + TEXT("do\n");
+					Out += Ind + TEXT("{\n");
+					Out += Ind + TEXT("\t(void)(") + SelectorCpp + TEXT(");\n");
+					for (const asCSwitchClause* Clause : SwitchStmt->GetClauses())
+					{
+						for (const asCStmt* ClauseStmt : Clause->GetStatements())
+						{
+							if (!EmitStmt(ClauseStmt, Depth + 1, Out, OutReason))
+							{
+								return false;
+							}
+						}
+					}
+					Out += Ind + TEXT("} while (false);\n");
+					return true;
+				}
 				Out += Ind + TEXT("switch (") + SelectorCpp + TEXT(")\n");
 				Out += Ind + TEXT("{\n");
 				for (const asCSwitchClause* Clause : SwitchStmt->GetClauses())
@@ -1938,8 +2080,8 @@ namespace AngelscriptTypedASTJIT_Private
 							if (IsUObjectRefTypeInfo(BaseObjType, HandleCpp))
 							{
 								Out = FString::Printf(
-									TEXT("([&](%s _base) -> %s& { if (UNLIKELY(_base == nullptr)) { FStaticJITFunction::SetNullPointerException(Execution); static thread_local %s _nullDummy{}; return _nullDummy; } return *reinterpret_cast<%s*>(reinterpret_cast<uint8*>(_base) + %d); }(%s))"),
-									*HandleCpp, *PropCppType, *PropCppType, *PropCppType, MatchedProp->byteOffset, *BaseCpp);
+									TEXT("asjit_checked_field<%s>(Execution, %s, %d)"),
+									*PropCppType, *BaseCpp, MatchedProp->byteOffset);
 								return true;
 							}
 						}
@@ -2171,6 +2313,16 @@ namespace AngelscriptTypedASTJIT_Private
 				if (!EmitExpr(Bin->GetLeft(), Lhs, OutReason)) return false;
 				if (!EmitExpr(Bin->GetRight(), Rhs, OutReason)) return false;
 
+				if (Bin->GetOperator() == asEBinaryOperator::Divide)
+				{
+					FString DivType;
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), DivType)
+						&& (DivType == TEXT("float") || DivType == TEXT("double")))
+					{
+						Out = FString::Printf(TEXT("asjit_fdiv<%s>(Execution, %s, %s)"), *DivType, *Lhs, *Rhs);
+						return true;
+					}
+				}
 				const TCHAR* OpStr = nullptr;
 				switch (Bin->GetOperator())
 				{
@@ -2428,8 +2580,8 @@ namespace AngelscriptTypedASTJIT_Private
 				if (!EmitExpr(Sub->GetBase(), BaseCpp, OutReason)) return false;
 				if (!EmitExpr(SubArgs[0], IdxCpp, OutReason)) return false;
 				Out = FString::Printf(
-					TEXT("([&](auto&& _arr, int32 _idx) -> %s& { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); static thread_local %s _oobDummy{}; return _oobDummy; } return _arr[_idx]; }(%s, static_cast<int32>(%s)))"),
-					*ElemCpp, *ElemCpp, *BaseCpp, *IdxCpp);
+					TEXT("asjit_array_at(Execution, %s, static_cast<int32>(%s))"),
+					*BaseCpp, *IdxCpp);
 				return true;
 			}
 
@@ -2505,6 +2657,7 @@ namespace AngelscriptTypedASTJIT_Private
 					OutReason = TEXT("Call target is not an eligible direct TypedASTJIT function.");
 					return false;
 				}
+				DirectCallees.Add(CalleeDecl);
 				const TConstArrayView<asCExpr*> CallArgs = Call->GetArguments();
 				if (CallArgs.Num() != DirectSig->ParamIsRef.Num())
 				{
@@ -2758,8 +2911,20 @@ bool FAngelscriptTypedASTJIT::Generate(
 	}
 
 	// Emit each function
-	for (const FResolvedFunctionEntry& Entry : Resolved)
+	TArray<TSet<const asCFunctionDecl*>> DirectCalleesPerFn;
+	DirectCalleesPerFn.SetNum(Resolved.Num());
+	TMap<const asCFunctionDecl*, int32> ResolvedIndexByDecl;
+	for (int32 i = 0; i < Resolved.Num(); ++i)
 	{
+		if (Resolved[i].Decl != nullptr)
+		{
+			ResolvedIndexByDecl.Add(Resolved[i].Decl, i);
+		}
+	}
+
+	for (int32 EntryIdx = 0; EntryIdx < Resolved.Num(); ++EntryIdx)
+	{
+		const FResolvedFunctionEntry& Entry = Resolved[EntryIdx];
 		const FAngelscriptStaticJITCompiledFunctionView& FnView = *Entry.View;
 		FAngelscriptStaticJITFunctionResult& FnResult = OutOutput.Functions.Emplace_GetRef();
 		FnResult.FunctionKey = FnView.FunctionKey;
@@ -2833,6 +2998,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 				RejectFn(EmitReason);
 				continue;
 			}
+			DirectCalleesPerFn[EntryIdx] = Emitter.GetDirectCallees();
 		}
 
 		// Canonicalize reference slots to match AngelscriptJITGeneration's ReferenceLess sort order
@@ -2900,9 +3066,31 @@ bool FAngelscriptTypedASTJIT::Generate(
 				Impl += FString::Printf(TEXT("%s %s(%s);\n"), *Peer.ReturnCppType, *Peer.SymbolBase, *PeerParams);
 			}
 		}
+		const bool bEmitDebugCallstackFrame = !EmittedReferences.IsEmpty();
+		if (bEmitDebugCallstackFrame)
+		{
+			const FString DebugModName = (ScriptFn != nullptr && ScriptFn->module != nullptr)
+				? FString(UTF8_TO_TCHAR(ScriptFn->module->GetName()))
+				: FString();
+			const FString DebugSym = TEXT("MODULENAME_") + Entry.SymbolBase;
+			Impl += FString::Printf(
+				TEXT("#if AS_JIT_DEBUG_CALLSTACKS\n")
+				TEXT("#undef SCRIPT_DEBUG_FILENAME\n")
+				TEXT("static const char* %s = \"%s\";\n")
+				TEXT("#define SCRIPT_DEBUG_FILENAME %s\n")
+				TEXT("#endif\n"),
+				*DebugSym,
+				*DebugModName.Replace(TEXT("\\"), TEXT("\\\\")).Replace(TEXT("\""), TEXT("\\\"")),
+				*DebugSym);
+		}
 		Impl += TEXT("{RAW_ENTRY_COMMENT}\n");
 		Impl += FString::Printf(TEXT("%s {RAW_SYMBOL}(%s)\n{\n"), *Entry.ReturnCppType, *RawParams);
 		Impl += TEXT("\t(void)Execution;\n");
+		if (bEmitDebugCallstackFrame)
+		{
+			const FString EscapedDecl = FString(FnView.CanonicalDeclaration).Replace(TEXT("\\"), TEXT("\\\\")).Replace(TEXT("\""), TEXT("\\\""));
+			Impl += FString::Printf(TEXT("\tSCRIPT_DEBUG_CALLSTACK_FRAME(\"%s\", 1);\n"), *EscapedDecl);
+		}
 		Impl += BodyCpp;
 		if (Entry.ReturnCppType != TEXT("void"))
 		{
@@ -3004,6 +3192,48 @@ bool FAngelscriptTypedASTJIT::Generate(
 
 		FnResult.Disposition = EAngelscriptStaticJITFunctionDisposition::Emitted;
 		FnResult.EmittedFunction = MoveTemp(GenFn);
+	}
+
+	// Fixed-point validation: a direct C++ call to a *different* same-module function
+	// shares the caller's FScriptExecution reference table, so the callee must be
+	// emitted and must not depend on its own reference slots.
+	bool bDemotedAny = true;
+	while (bDemotedAny)
+	{
+		bDemotedAny = false;
+		for (int32 i = 0; i < OutOutput.Functions.Num(); ++i)
+		{
+			FAngelscriptStaticJITFunctionResult& FnResult = OutOutput.Functions[i];
+			if (FnResult.Disposition != EAngelscriptStaticJITFunctionDisposition::Emitted)
+			{
+				continue;
+			}
+			const asCFunctionDecl* SelfDecl = Resolved[i].Decl;
+			for (const asCFunctionDecl* CalleeDecl : DirectCalleesPerFn[i])
+			{
+				if (CalleeDecl == nullptr || CalleeDecl == SelfDecl)
+				{
+					continue;
+				}
+				const int32* CalleeIdxPtr = ResolvedIndexByDecl.Find(CalleeDecl);
+				const bool bCalleeUnsafe = (CalleeIdxPtr == nullptr)
+					|| (OutOutput.Functions[*CalleeIdxPtr].Disposition != EAngelscriptStaticJITFunctionDisposition::Emitted)
+					|| (OutOutput.Functions[*CalleeIdxPtr].EmittedFunction.IsSet()
+						&& !OutOutput.Functions[*CalleeIdxPtr].EmittedFunction->References.IsEmpty());
+				if (bCalleeUnsafe)
+				{
+					FnResult.Disposition = EAngelscriptStaticJITFunctionDisposition::Unsupported;
+					FnResult.EmittedFunction.Reset();
+					FnResult.Detail = TEXT("Direct callee requires its own reference table or was not emitted by TypedASTJIT.");
+					FAngelscriptStaticJITTypedFunctionDiagnostic Diag;
+					Diag.FallbackReason = EAngelscriptTypedASTJITFallbackReason::UnsupportedExpression;
+					Diag.Detail = FnResult.Detail;
+					FnResult.TypedDiagnostic = MoveTemp(Diag);
+					bDemotedAny = true;
+					break;
+				}
+			}
+		}
 	}
 
 	OutOutput.Disposition = EAngelscriptStaticJITTaskDisposition::Succeeded;

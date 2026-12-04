@@ -155,7 +155,7 @@ struct FScriptSystemCall
 		NativeContext.ObjectType = ObjectType;
 
 		// Check if we satisfy all condition to make a fully native function call
-		bool bCanMakeNativeCall = bHaveNativeFunction && bAllTypesHaveNatives && NativeForm->CanCallNative(NativeContext);
+		bool bCanMakeNativeCall = bHaveNativeFunction && NativeForm != nullptr && bAllTypesHaveNatives && NativeForm->CanCallNative(NativeContext);
 		bool bCanMakeCustomCall = NativeForm != nullptr && NativeForm->CanCallCustom(NativeContext);
 		if (FCStringAnsi::Strcmp(ScriptFunction->GetName(), "opCast") == 0)
 		{
@@ -185,7 +185,7 @@ struct FScriptSystemCall
 		}
 		else if (bAllTypesHaveGenerics && SupportsCallingConventionForGeneric())
 		{
-			bIsTrivialFunction = bHaveNativeFunction && NativeForm->IsTrivialFunction(EScriptFunctionCallMethod::PointerCall);
+			bIsTrivialFunction = bHaveNativeFunction && NativeForm != nullptr && NativeForm->IsTrivialFunction(EScriptFunctionCallMethod::PointerCall);
 			MakePointerCall(Context);
 		}
 		else
@@ -197,6 +197,14 @@ struct FScriptSystemCall
 
 	bool SupportsCallingConventionForGeneric()
 	{
+		if (SysFunc == nullptr)
+		{
+			return false;
+		}
+		if (ScriptFunction != nullptr && ScriptFunction->DoesReturnOnStack() && SysFunc->caller.IsBound())
+		{
+			return false;
+		}
 		switch (SysFunc->callConv)
 		{
 		case ICC_CDECL:
@@ -1195,6 +1203,16 @@ struct FCallScriptFunction
 
 	void MakeCall(FStaticJITContext& Context)
 	{
+		if (ScriptFunction == nullptr)
+		{
+			return;
+		}
+		if (ScriptFunction->parameterOffsets.GetLength() != ScriptFunction->parameterTypes.GetLength()
+			|| (ScriptFunction->totalSpaceBeforeFunction == 0
+				&& (ScriptFunction->objectType != nullptr || ScriptFunction->parameterTypes.GetLength() > 0 || ScriptFunction->DoesReturnOnStack())))
+		{
+			ScriptFunction->CalculateParameterOffsets();
+		}
 		Context.Line("// {0}", ScriptFunction->GetDeclaration(true, true, true, false));
 		Context.DebugLineNumber();
 		Context.Line("{");
@@ -2864,13 +2882,29 @@ IMPL_BYTECODE_BEGIN(asBC_RET)
 				{
 					if (Context.ReturnSizeBytes == 4)
 					{
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::FloatRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
-						Context.Line("  return l_floatRegister;");
+						if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DWordRegister)
+						{
+							Context.Line("  return value_as<float>(l_dwordRegister);");
+						}
+						else if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ValueRegister)
+						{
+							Context.Line("  return value_as<float>((asDWORD)l_valueRegister);");
+						}
+						else
+						{
+							Context.Line("  return l_floatRegister;");
+						}
 					}
 					else if (Context.ReturnSizeBytes == 8)
 					{
-						check(Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::DoubleRegister || Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::Indeterminate);
-						Context.Line("  return l_doubleRegister;");
+						if (Context.ValueRegisterState == FStaticJITContext::EValueRegisterState::ValueRegister)
+						{
+							Context.Line("  return value_as<double>(l_valueRegister);");
+						}
+						else
+						{
+							Context.Line("  return l_doubleRegister;");
+						}
 					}
 					else
 					{
@@ -3586,10 +3620,20 @@ IMPL_BYTECODE_BEGIN(asBC_COPY)
 
 		Context.PopMultiple(4);
 
-		int32 TypeId = asBC_DWORDARG(Context.BC);
-		auto* TypeInfo = Context.GetEngine()->GetTypeInfoById(TypeId);
-
-		Context.Line("  FMemory::Memcpy(d, s, {0});", Context.ReferenceTypeSize(TypeInfo));
+		const uint32 CopyBytes = static_cast<uint32>(asBC_WORDARG0(Context.BC));
+		if (CopyBytes > 0)
+		{
+			Context.Line("  FMemory::Memcpy(d, s, {0}u);", CopyBytes);
+		}
+		else
+		{
+			int32 TypeId = asBC_DWORDARG(Context.BC);
+			auto* TypeInfo = Context.GetEngine()->GetTypeInfoById(TypeId);
+			if (TypeInfo != nullptr)
+			{
+				Context.Line("  FMemory::Memcpy(d, s, {0});", Context.ReferenceTypeSize(TypeInfo));
+			}
+		}
 
 		Context.PushPtr("d");
 		Context.Line("}");
@@ -5028,8 +5072,6 @@ IMPL_BYTECODE_BEGIN(asBC_WRTV1)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Byte);
-
 		// Value register could be pointing to a variable, so we need to materialize any variables we've pushed
 		Context.MaterializeAllPushedVariables();
 
@@ -5049,8 +5091,6 @@ IMPL_BYTECODE_BEGIN(asBC_WRTV2)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Word);
-
 		// Value register could be pointing to a variable, so we need to materialize any variables we've pushed
 		Context.MaterializeAllPushedVariables();
 
@@ -5115,8 +5155,6 @@ IMPL_BYTECODE_BEGIN(asBC_RDR1)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Byte);
-
 		Context.MaterializeValueRegister();
 		Context.Line("{0} = value_read<asBYTE>((void*)l_valueRegister);", Context.VArg_Var(0));
 		return true;
@@ -5264,11 +5302,9 @@ IMPL_BYTECODE_BEGIN(asBC_CmpPtr)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
-		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Pointer);
-
 		// NB: Optimized this to return 0 or 1, no need to ever return the -1
-		Context.Line("l_byteRegister = ((void*){0} == (void*){1}) ? 0 : 1;",
+		// Accept both Pointer and QWord/Unknown 8-byte slots cleanly.
+		Context.Line("l_byteRegister = ((void*)({0}) == (void*)({1})) ? 0 : 1;",
 			Context.VArg_Var(0), Context.VArg_Var(1));
 		Context.ValueRegisterState = FStaticJITContext::EValueRegisterState::ByteRegister;
 		return true;
@@ -5285,10 +5321,8 @@ IMPL_BYTECODE_BEGIN(asBC_CmpPtrNull)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
-
 		// NB: Optimized this to return 0 or 1, no need to ever return the -1
-		Context.Line("l_byteRegister = ({0} == nullptr) ? 0 : 1;", Context.VArg_Var(0));
+		Context.Line("l_byteRegister = ((void*)({0}) == nullptr) ? 0 : 1;", Context.VArg_Var(0));
 		Context.ValueRegisterState = FStaticJITContext::EValueRegisterState::ByteRegister;
 		return true;
 	}
@@ -5675,11 +5709,16 @@ IMPL_BYTECODE_BEGIN(asBC_DIVf)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// NB: We don't implement division by 0 errors here, no need for it
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Float);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Float);
 		check(Context.VArg_Type(2) == FStaticJITContext::EVariableType::Float);
 
+		Context.Line("if ({0} == 0.0f) [[unlikely]]", Context.VArg_Var(2));
+		Context.Line("{");
+		Context.DebugLineNumber();
+		Context.Line("SCRIPT_DIV0_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("}");
 		Context.Line("{0} = {1} / {2};", Context.VArg_Var(0), Context.VArg_Var(1), Context.VArg_Var(2));
 		return true;
 	}
@@ -5690,11 +5729,16 @@ IMPL_BYTECODE_BEGIN(asBC_MODf)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// NB: We don't implement division by 0 errors here, no need for it
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Float);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Float);
 		check(Context.VArg_Type(2) == FStaticJITContext::EVariableType::Float);
 
+		Context.Line("if ({0} == 0.0f) [[unlikely]]", Context.VArg_Var(2));
+		Context.Line("{");
+		Context.DebugLineNumber();
+		Context.Line("SCRIPT_DIV0_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("}");
 		Context.Line("{0} = std::fmodf({1}, {2});", Context.VArg_Var(0), Context.VArg_Var(1), Context.VArg_Var(2));
 		return true;
 	}
@@ -5747,11 +5791,16 @@ IMPL_BYTECODE_BEGIN(asBC_DIVd)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// NB: We don't implement division by 0 errors here, no need for it
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Double);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Double);
 		check(Context.VArg_Type(2) == FStaticJITContext::EVariableType::Double);
 
+		Context.Line("if ({0} == 0.0) [[unlikely]]", Context.VArg_Var(2));
+		Context.Line("{");
+		Context.DebugLineNumber();
+		Context.Line("SCRIPT_DIV0_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("}");
 		Context.Line("{0} = {1} / {2};", Context.VArg_Var(0), Context.VArg_Var(1), Context.VArg_Var(2));
 		return true;
 	}
@@ -5762,11 +5811,16 @@ IMPL_BYTECODE_BEGIN(asBC_MODd)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// NB: We don't implement division by 0 errors here, no need for it
 		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Double);
 		check(Context.VArg_Type(1) == FStaticJITContext::EVariableType::Double);
 		check(Context.VArg_Type(2) == FStaticJITContext::EVariableType::Double);
 
+		Context.Line("if ({0} == 0.0) [[unlikely]]", Context.VArg_Var(2));
+		Context.Line("{");
+		Context.DebugLineNumber();
+		Context.Line("SCRIPT_DIV0_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("}");
 		Context.Line("{0} = std::fmod({1}, {2});", Context.VArg_Var(0), Context.VArg_Var(1), Context.VArg_Var(2));
 		return true;
 	}
@@ -6681,11 +6735,9 @@ IMPL_BYTECODE_BEGIN(asBC_LoadRObjR)
 
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
-
 		if (!Context.VArg_ContainsNonNullPtr(0))
 		{
-			Context.Line("if ({0} == nullptr) [[unlikely]]", Context.VArg_Var(0));
+			Context.Line("if ((void*)({0}) == nullptr) [[unlikely]]", Context.VArg_Var(0));
 			Context.Line("{");
 			Context.DebugLineNumber();
 			Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/true);
@@ -6738,7 +6790,6 @@ IMPL_BYTECODE_BEGIN(asBC_RefCpyV)
 		const bool bRawScriptReference =
 			Context.JIT->IsRawScriptReference(objType);
 
-		check(Context.VArg_Type(0) == FStaticJITContext::EVariableType::Pointer);
 		Context.Line("{");
 		Context.Line("  asPWORD* d = (asPWORD*){0};", Context.VArg_Address(0));
 		Context.Line("  asPWORD s = (asPWORD){0};", Context.StackValue_At(0, 2));
@@ -6913,9 +6964,19 @@ IMPL_BYTECODE_BEGIN(asBC_POWi)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// Wtf? Why do we even let you Pow() integers?
-		check(false);
-		return false;
+		Context.Line("{");
+		Context.Line("  bool _powOverflow = false;");
+		Context.Line("  const int32 _powRes = asjit_pow_signed<int32, uint32>({0}, {1}, _powOverflow);",
+			Context.VArg_SignedVar(1), Context.VArg_SignedVar(2));
+		Context.Line("  if (UNLIKELY(_powOverflow))");
+		Context.Line("  {");
+		Context.DebugLineNumber();
+		Context.Line("    SCRIPT_POWER_OVERFLOW_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("  }");
+		Context.Line("  {0} = static_cast<asDWORD>(_powRes);", Context.VArg_Var(0));
+		Context.Line("}");
+		return true;
 	}
 };
 IMPL_BYTECODE_END(asBC_POWi)
@@ -6924,9 +6985,19 @@ IMPL_BYTECODE_BEGIN(asBC_POWu)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// Wtf? Why do we even let you Pow() integers?
-		check(false);
-		return false;
+		Context.Line("{");
+		Context.Line("  bool _powOverflow = false;");
+		Context.Line("  const uint32 _powRes = asjit_pow_unsigned<uint32>(static_cast<uint32>({0}), static_cast<uint32>({1}), _powOverflow);",
+			Context.VArg_Var(1), Context.VArg_Var(2));
+		Context.Line("  if (UNLIKELY(_powOverflow))");
+		Context.Line("  {");
+		Context.DebugLineNumber();
+		Context.Line("    SCRIPT_POWER_OVERFLOW_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("  }");
+		Context.Line("  {0} = static_cast<asDWORD>(_powRes);", Context.VArg_Var(0));
+		Context.Line("}");
+		return true;
 	}
 };
 IMPL_BYTECODE_END(asBC_POWu)
@@ -6995,9 +7066,19 @@ IMPL_BYTECODE_BEGIN(asBC_POWi64)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// Don't allow integer Pow()
-		check(false);
-		return false;
+		Context.Line("{");
+		Context.Line("  bool _powOverflow = false;");
+		Context.Line("  const int64 _powRes = asjit_pow_signed<int64, uint64>(static_cast<int64>({0}), static_cast<int64>({1}), _powOverflow);",
+			Context.VArg_Var(1), Context.VArg_Var(2));
+		Context.Line("  if (UNLIKELY(_powOverflow))");
+		Context.Line("  {");
+		Context.DebugLineNumber();
+		Context.Line("    SCRIPT_POWER_OVERFLOW_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("  }");
+		Context.Line("  {0} = static_cast<asQWORD>(_powRes);", Context.VArg_Var(0));
+		Context.Line("}");
+		return true;
 	}
 };
 IMPL_BYTECODE_END(asBC_POWi64)
@@ -7006,9 +7087,19 @@ IMPL_BYTECODE_BEGIN(asBC_POWu64)
 {
 	bool Implement(FStaticJITContext& Context) const override
 	{
-		// Don't allow integer Pow()
-		check(false);
-		return false;
+		Context.Line("{");
+		Context.Line("  bool _powOverflow = false;");
+		Context.Line("  const uint64 _powRes = asjit_pow_unsigned<uint64>(static_cast<uint64>({0}), static_cast<uint64>({1}), _powOverflow);",
+			Context.VArg_Var(1), Context.VArg_Var(2));
+		Context.Line("  if (UNLIKELY(_powOverflow))");
+		Context.Line("  {");
+		Context.DebugLineNumber();
+		Context.Line("    SCRIPT_POWER_OVERFLOW_EXCEPTION();");
+		Context.ExceptionCleanupAndReturn(/*bAfterCurrentOp=*/false, /*bSetNullptrException=*/false);
+		Context.Line("  }");
+		Context.Line("  {0} = static_cast<asQWORD>(_powRes);", Context.VArg_Var(0));
+		Context.Line("}");
+		return true;
 	}
 };
 IMPL_BYTECODE_END(asBC_POWu64)

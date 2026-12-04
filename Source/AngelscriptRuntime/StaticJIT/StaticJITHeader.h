@@ -1,5 +1,10 @@
 #pragma once
 
+#if defined(_MSC_VER)
+// StaticJIT generated code may contain intentional division-by-zero test scripts (guarded at runtime)
+#pragma warning(disable: 4723)
+#endif
+
 #include "Artifacts/AngelscriptArtifactIdentity.h"
 #include "CoreMinimal.h"
 
@@ -546,3 +551,228 @@ struct TAsOpaqueNativeValue
 		}
 	}
 };
+
+template<typename OutT, typename InT>
+FORCEINLINE OutT value_as_safe(const InT& Value)
+{
+	OutT Result{};
+	const SIZE_T CopyBytes = sizeof(OutT) < sizeof(InT) ? sizeof(OutT) : sizeof(InT);
+	FMemory::Memcpy(&Result, &Value, CopyBytes);
+	return Result;
+}
+
+template<typename FloatT>
+FORCEINLINE FloatT asjit_fdiv(FScriptExecution& Execution, FloatT Num, FloatT Den)
+{
+	if (UNLIKELY(Den == static_cast<FloatT>(0)))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::Div0);
+		return static_cast<FloatT>(0);
+	}
+	volatile FloatT VDen = Den;
+	return Num / VDen;
+}
+
+template<typename T>
+FORCEINLINE T asjit_pow_unsigned(T Base, T Exp, bool& bOutOverflow)
+{
+	bOutOverflow = false;
+	if (Exp == 0)
+	{
+		return static_cast<T>(1);
+	}
+	if (Base == 0)
+	{
+		return static_cast<T>(0);
+	}
+	if (Base == 1)
+	{
+		return static_cast<T>(1);
+	}
+	T Result = 1;
+	T CurBase = Base;
+	T CurExp = Exp;
+	while (CurExp > 0)
+	{
+		if ((CurExp & 1) != 0)
+		{
+			if (CurBase > (TNumericLimits<T>::Max() / Result))
+			{
+				bOutOverflow = true;
+				return 0;
+			}
+			Result *= CurBase;
+		}
+		CurExp >>= 1;
+		if (CurExp > 0)
+		{
+			if (CurBase > (TNumericLimits<T>::Max() / CurBase))
+			{
+				bOutOverflow = true;
+				return 0;
+			}
+			CurBase *= CurBase;
+		}
+	}
+	return Result;
+}
+
+template<typename T, typename UT>
+FORCEINLINE T asjit_pow_signed(T Base, T Exp, bool& bOutOverflow)
+{
+	bOutOverflow = false;
+	if (Exp == 0)
+	{
+		return static_cast<T>(1);
+	}
+	if (Exp < 0)
+	{
+		if (Base == 0)
+		{
+			bOutOverflow = true;
+			return 0;
+		}
+		if (Base == 1)
+		{
+			return 1;
+		}
+		if (Base == -1)
+		{
+			return ((Exp & 1) != 0) ? static_cast<T>(-1) : static_cast<T>(1);
+		}
+		return 0;
+	}
+	const bool bNegResult = (Base < 0) && ((Exp & 1) != 0);
+	const UT AbsBase = Base < 0 ? static_cast<UT>(0) - static_cast<UT>(Base) : static_cast<UT>(Base);
+	const UT Mag = asjit_pow_unsigned<UT>(AbsBase, static_cast<UT>(Exp), bOutOverflow);
+	if (bOutOverflow)
+	{
+		return 0;
+	}
+	const UT MaxSigned = static_cast<UT>(TNumericLimits<T>::Max());
+	if (!bNegResult)
+	{
+		if (Mag > MaxSigned)
+		{
+			bOutOverflow = true;
+			return 0;
+		}
+		return static_cast<T>(Mag);
+	}
+	const UT MinAbs = MaxSigned + static_cast<UT>(1);
+	if (Mag > MinAbs)
+	{
+		bOutOverflow = true;
+		return 0;
+	}
+	return static_cast<T>(static_cast<UT>(0) - Mag);
+}
+
+template<typename ElemT>
+FORCEINLINE bool asjit_array_aliases_storage(const TArray<ElemT>& Arr, const ElemT& Val)
+{
+	const UPTRINT Begin = reinterpret_cast<UPTRINT>(Arr.GetData());
+	const UPTRINT Addr = reinterpret_cast<UPTRINT>(&Val);
+	return Begin != 0 && Addr >= Begin && Addr < Begin + static_cast<SIZE_T>(Arr.Num()) * sizeof(ElemT);
+}
+
+template<typename ElemT>
+FORCEINLINE ElemT& asjit_array_at(FScriptExecution& Execution, TArray<ElemT>& Arr, int32 Idx)
+{
+	if (UNLIKELY(Idx < 0 || Idx >= Arr.Num()))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		static thread_local ElemT OobDummy{};
+		return OobDummy;
+	}
+	return Arr[Idx];
+}
+
+template<typename ElemT>
+FORCEINLINE const ElemT& asjit_array_at(FScriptExecution& Execution, const TArray<ElemT>& Arr, int32 Idx)
+{
+	if (UNLIKELY(Idx < 0 || Idx >= Arr.Num()))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		static thread_local ElemT OobDummy{};
+		return OobDummy;
+	}
+	return Arr[Idx];
+}
+
+template<typename ElemT>
+FORCEINLINE int32 asjit_array_add(FScriptExecution& Execution, TArray<ElemT>& Arr, const ElemT& Val)
+{
+	if (UNLIKELY(asjit_array_aliases_storage(Arr, Val)))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		return 0;
+	}
+	return static_cast<int32>(Arr.Add(Val));
+}
+
+template<typename ElemT>
+FORCEINLINE int32 asjit_array_add_unique(FScriptExecution& Execution, TArray<ElemT>& Arr, const ElemT& Val)
+{
+	if (UNLIKELY(asjit_array_aliases_storage(Arr, Val)))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		return 0;
+	}
+	return static_cast<int32>(Arr.AddUnique(Val));
+}
+
+template<typename ElemT>
+FORCEINLINE void asjit_array_insert(FScriptExecution& Execution, TArray<ElemT>& Arr, const ElemT& Val, int32 Idx)
+{
+	if (UNLIKELY(Idx < 0 || Idx > Arr.Num() || asjit_array_aliases_storage(Arr, Val)))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		return;
+	}
+	Arr.Insert(Val, Idx);
+}
+
+template<typename ElemT>
+FORCEINLINE void asjit_array_remove_at(FScriptExecution& Execution, TArray<ElemT>& Arr, int32 Idx)
+{
+	if (UNLIKELY(Idx < 0 || Idx >= Arr.Num()))
+	{
+		FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds);
+		return;
+	}
+	Arr.RemoveAt(Idx);
+}
+
+template<typename ElemT>
+FORCEINLINE void asjit_array_reserve(TArray<ElemT>& Arr, int32 Requested)
+{
+	if (Requested > Arr.Max())
+	{
+		Arr.Reserve(Requested);
+	}
+}
+
+template<typename ElemT>
+FORCEINLINE void asjit_array_empty(TArray<ElemT>& Arr, int32 Slack = 0)
+{
+	Arr.Empty(Slack > 0 ? Slack : 0);
+}
+
+template<typename ElemT>
+FORCEINLINE void asjit_array_reset(TArray<ElemT>& Arr, int32 NewSize = 0)
+{
+	Arr.Reset(NewSize > 0 ? NewSize : 0);
+}
+
+template<typename FieldT, typename ObjPtrT>
+FORCEINLINE FieldT& asjit_checked_field(FScriptExecution& Execution, ObjPtrT ObjPtr, int32 ByteOffset)
+{
+	if (UNLIKELY(ObjPtr == nullptr))
+	{
+		FStaticJITFunction::SetNullPointerException(Execution);
+		static thread_local FieldT NullDummy{};
+		return NullDummy;
+	}
+	return *reinterpret_cast<FieldT*>(reinterpret_cast<uint8*>(ObjPtr) + ByteOffset);
+}

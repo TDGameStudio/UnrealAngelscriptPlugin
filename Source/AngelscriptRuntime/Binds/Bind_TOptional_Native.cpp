@@ -5,6 +5,7 @@
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
+#include "as_thread.h"
 #include "as_vm_object.h"
 #include "frontend/AST/as_ast_cast.h"
 #include "frontend/AST/as_type_context.h"
@@ -15,11 +16,17 @@ namespace NativeOptionalBinding
 {
     bool Failed(asCScriptEngine& Engine)
     {
+        if(auto* Tld=asCThreadManager::GetLocalData();Tld&&Tld->activeExecution&&Tld->activeExecution->jitEngine==&Engine&&Tld->activeExecution->bExceptionThrown)return true;
         const asIScriptContext* Context=asGetActiveContext();
         return Context&&Context->GetEngine()==&Engine&&Context->GetState()==asEXECUTION_EXCEPTION;
     }
     bool Fail(asCScriptEngine& Engine,const char* Message)
     {
+        if(auto* Tld=asCThreadManager::GetLocalData();Tld&&Tld->activeExecution&&Tld->activeExecution->jitEngine==&Engine)
+        {
+            FAngelscriptEngine::Throw(Message);
+            return false;
+        }
         if(asIScriptContext* Context=asGetActiveContext();Context&&Context->GetEngine()==&Engine)Context->SetException(Message);
         return false;
     }
