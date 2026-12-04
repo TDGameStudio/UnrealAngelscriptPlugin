@@ -1,50 +1,67 @@
-# AngelScript UE 5.8 Testing Guide (4-Tier Architecture + Offline Tool E2E)
+# AngelScript UE 5.8 Testing Guide (4-Tier LLT/Editor + JIT + Perf + Offline Tool + TestCode)
 
-This guide is the quick reference for the active **4-tier test architecture** and **offline toolchain E2E suite** in `Project/Plugins/Angelscript`: how to run tests, where to place new tests, and how `Source/AngelscriptTest/` is organized.
+This guide is the authoritative quick reference for the active test architecture in `Project/Plugins/Angelscript`: how to run every test suite, where to place new tests, how `Tests/TestCode/` and `Source/AngelscriptTest/` are organized, and key authoring conventions.
 
 > [!NOTE]
-> The legacy `WITH_ANGELSCRIPT_UNITTESTS` gate, `Shared/AngelscriptTestMacros.h` (`ASTEST_CREATE_ENGINE()`, etc.), and `Legacy/` corpus are dormant. Always use the replacement `WITH_ANGELSCRIPT_TESTS` test suite.
+> The legacy `WITH_ANGELSCRIPT_UNITTESTS` gate, `Shared/AngelscriptTestMacros.h` (`ASTEST_CREATE_ENGINE()`, etc.), `FAngelscriptRuntime` wrapper, Literal Assets (`asset <Name> of <Class>`), and `Legacy/` corpus are retired/dormant. Always use `WITH_ANGELSCRIPT_TESTS` and `FAngelscriptEngine` / `UAngelscriptSubsystem`.
 
 ---
 
 ## 1. Architecture Overview
 
-| Tier | Location | Runner / Framework | Current Tests | Typical Wall Time | Scope |
-| --- | --- | --- | ---: | ---: | --- |
-| **Core** | `Tests/AngelscriptCoreTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 1,724 | ~6 s | Pure language stack (Lexer / Preprocessor / Parser / AST / Sema / Diagnostics / Compile / Bytecode / VM), zero UE object dependency |
-| **Bind** | `Tests/AngelscriptBindTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 1,140 | ~17 s | CoreUObject + `AngelscriptRuntime` bindings (containers, delegates, UStructs, reflection, host capture, `ModuleCache`, worldless runtime) |
-| **Game** | `Tests/AngelscriptGameTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 471 | ~13 s | Headless `UGameEngine` / `UWorld` / Actor / Component / Collision / Chaos / Network / `ModuleCache` gameplay scenarios |
-| **Editor** | `Source/AngelscriptTest/` | `UnrealEditor-Cmd` (CQTest + UE Automation) | ~1,281 | ~287 s | `UnrealEd` / `AngelscriptEditor` scenarios (hot reload, PIE, Blueprint/CDO reinstancing, ContentBrowser, SourceNavigation, Widget/UMG, performance benchmarks) |
-| **Tool E2E** | `Tools/AngelscriptTool/Tests/` | PowerShell + `AngelscriptCLI.exe` / `AngelscriptTool.dll` | 29 | ~13 s | Standalone offline toolchain (`check` / `inspect` / `symbols`, Python `ctypes` DLL, Node.js wrapper, real UE `ModuleCache.aspack`) |
+| Suite / Tier | Location | Runner / Framework | Verified Baseline | Scope |
+| --- | --- | --- | ---: | --- |
+| **Core** | `Tests/AngelscriptCoreTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 1,612 cases (1,610,492 assertions) | Pure language stack (Lexer / Preprocessor / Parser / AST / Sema / Diagnostics / Compile / Bytecode / VM), Authored/Language compile gate & GeneratedCore matrix, zero UE object dependency |
+| **Bind** | `Tests/AngelscriptBindTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 1,127 cases (112,765 assertions) | CoreUObject + `AngelscriptRuntime` bindings (containers, delegates, UStructs, reflection, host capture, `ModuleCache` v2, worldless runtime) |
+| **Game** | `Tests/AngelscriptGameTests/` | Standalone `.exe` (Catch2 LLT, 16 shards) | 471 cases (7,886 assertions) | Headless `UGameEngine` / `UWorld` / Actor / Component / Collision / Chaos / Network / `ModuleCache` gameplay scenarios |
+| **Editor** | `Source/AngelscriptTest/` | `UnrealEditor-Cmd` (CQTest + UE Automation) | ~1,280 cases | `UnrealEd` / `AngelscriptEditor` scenarios (hot reload, PIE, Blueprint/CDO reinstancing, SourceNavigation, Widget/UMG, startup/compile perf benchmarks) |
+| **StaticJIT** | `Tests/AngelscriptJITGenTests/` + `Tests/AngelscriptJITRunTests/` | Two-stage Catch2 LLT (`RunJITTests.ps1`) | Gen 7 + Run 6 (12,695 assertions) | `BytecodeJIT` + `TypedASTJIT` AOT generation (`StaticJITTestCase.json`, 1,427 modules) & 3-way VM/BytecodeJIT/TypedASTJIT parity |
+| **RuntimeJIT** | `Tests/AngelscriptRuntimeJITTests/` + `AngelscriptMIRJIT` / `AngelscriptLLVMJIT` | Standalone Catch2 LLT (`RunRuntimeJITTests.ps1`) | Core 7 + MIR 6 + LLVM 6 | RuntimeJIT core contract, ExecutionEpoch drain, MIR & LLVM backends (incl. 520-module AutoCorpus + ReturnOnStack/GC) |
+| **Perf** | `Tests/AngelscriptPerfTests/` | Standalone Catch2 LLT (`RunPerfTests.ps1`) | 57 cases (409 assertions) | VM vs MIR vs LLVM runtime execution benchmarks (0-mismatch parity + speedup report) |
+| **Tool E2E** | `Tools/AngelscriptTool/Tests/` | PowerShell + `AngelscriptCLI.exe` / `AngelscriptTool.dll` | 29 checks | Standalone offline toolchain (`check` / `inspect` / `symbols`, Python `ctypes` DLL, Node.js wrapper, real UE `ModuleCache.aspack` v2) |
+| **TestCodeGen** | `Tests/Tools/TestCodeGen/` | Python `unittest` + `codegen.py` / `generate_all.py` | 144 Python tests | Dual-track test corpus (`Authored/` 3,703 `.as` + 75 Python generators → `Generated/` 133 `.as`) hygiene, tag-tree & C++ projection sync |
 
-- **3-Tier Fast LLT Subtotal**: **3,335 / 3,335 PASS** (~36 s, default fast regression gate).
+- **3-Tier Fast LLT Subtotal (Core + Bind + Game)**: **3,210 / 3,210 PASS** (default fast regression gate).
 
 ---
 
 ## 2. Common Commands
 
-All runner scripts live under `Project/Plugins/Angelscript/Tests/Tools/` (offline tool E2E under `Tools/AngelscriptTool/Tests/`):
+All core runner scripts live under `Project/Plugins/Angelscript/Tests/Tools/` (offline tool E2E under `Tools/AngelscriptTool/Tests/`):
 
 ```powershell
-# 1) Full 4-tier build + run
+# 1) Full 4-tier build + run (Core + Bind + Game + Editor)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunAllTests.ps1 -Tiers Core,Bind,Game,Editor -Build
 
-# 2) Fast 3-tier LLT only (Core + Bind + Game, ~36s, skips Editor)
-pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunAllTests.ps1 -Tiers Core,Bind,Game -Build
+# 2) Fast 3-tier LLT only (Core + Bind + Game, default -Jobs 16)
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunAllTests.ps1 -Tiers Core,Bind,Game -Build -Jobs 16
 
-# 3) Single LLT tier
+# 3) Single LLT tier (supports -Build, -Jobs, -Filter, -Configuration)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunCoreTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunBindTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunGameTests.ps1 -Build
 
-# 4) Filtered Editor tests (use '+' to combine filters)
+# 4) Filtered Editor tests (use '+' to combine filters; supports -Build, -Configuration, -EngineRoot)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunEditorTests.ps1 -Build -Filter "HotReload+BlueprintEventCurrentContracts"
 
-# 5) Offline AngelscriptTool E2E (CLI + Python ctypes DLL + Node.js)
+# 5) StaticJIT two-stage Gen + Run (supports -Stage All|Gen|Run, -CorpusProfile Default|Full, -Build)
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunJITTests.ps1 -Build
+
+# 6) RuntimeJIT & Perf benchmarks (supports -Build, -Filter, -Configuration)
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunRuntimeJITTests.ps1 -Build
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Build
+
+# 7) Offline AngelscriptTool E2E (CLI + Python ctypes DLL + Node.js)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tools\AngelscriptTool\Tests\RunAngelscriptToolTests.ps1
+
+# 8) TestCode corpus regeneration, projection sync, and Python unit tests
+python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\generate_all.py --sync
+python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\codegen.py check
+python -m unittest discover -s Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\tests
 ```
 
-- **Reports**: Structured summaries are written to `Saved/AgentTemp/all-tests/run-<id>/summary.json` and `Saved/AgentTemp/editor-tests/run-<id>/report/index.json`.
+- **Reports**: Structured JSON summaries are written under `Saved/AgentTemp/all-tests/run-<id>/summary.json`, `Saved/AgentTemp/editor-tests/run-<id>/report/index.json`, and `Saved/AgentTemp/jit-tests/`.
+- **Source Engine vs Installed Engine**: `RunEditorTests.ps1` auto-resolves the local `Engine/` source tree first and falls back to the `.uproject` engine association or explicit `-EngineRoot`.
 
 ---
 
@@ -52,15 +69,34 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tools\
 
 Always place tests in the **fastest tier** that covers the required dependencies:
 
-1. **Pure language/compiler/VM** → `Tests/AngelscriptCoreTests/` (~6 s).
-2. **`FAngelscriptEngine` / UE reflection / bindings / containers / delegates / `ModuleCache` without `UWorld`** → `Tests/AngelscriptBindTests/` (~17 s).
-3. **`UWorld` / `AActor` / components / physics / networking without `UnrealEd`** → `Tests/AngelscriptGameTests/` (~13 s).
-4. **Editor-only (`UnrealEd`, PIE, Blueprint compilation/reinstancing, DirectoryWatcher hot reload, ContentBrowser, SourceNavigation, UMG Editor)** → `Source/AngelscriptTest/Bindings/<Domain>/`.
-5. **Standalone offline CLI / C ABI DLL / Python & Node.js wrappers** → `Tools/AngelscriptTool/Tests/RunAngelscriptToolTests.ps1`.
+1. **Pure language / compiler / Sema / bytecode / VM** → `Tests/AngelscriptCoreTests/` (or add `.as` corpus to `Tests/TestCode/Authored/Language/` or a procedural generator under `Tests/Tools/TestCodeGen/generators/`).
+2. **`FAngelscriptEngine` / UE reflection / bindings / containers / delegates / `ModuleCache` without `UWorld`** → `Tests/AngelscriptBindTests/`.
+3. **`UWorld` / `AActor` / components / physics / networking without `UnrealEd`** → `Tests/AngelscriptGameTests/`.
+4. **Editor-only (`UnrealEd`, PIE, Blueprint compilation/reinstancing, DirectoryWatcher hot reload, SourceNavigation, UMG Editor)** → `Source/AngelscriptTest/Bindings/<Domain>/`.
+5. **StaticJIT / RuntimeJIT / Performance** → `Tests/AngelscriptJITGenTests/` + `AngelscriptJITRunTests/`, `Tests/AngelscriptRuntimeJITTests/` (or backend plugin test targets), or `Tests/AngelscriptPerfTests/`.
+6. **Standalone offline CLI / C ABI DLL / Python & Node.js wrappers** → `Tools/AngelscriptTool/Tests/RunAngelscriptToolTests.ps1`.
 
 ---
 
-## 4. `Source/AngelscriptTest/` Directory Map
+## 4. Directory Map
+
+### 4.1 `Tests/TestCode/` & `Tests/Tools/TestCodeGen/`
+
+```text
+Tests/
+├── TestCode/
+│   ├── Authored/                     # Hand-authored .as corpus (3,703 .as, 10,482 @begin cases, 532 @parent edges)
+│   └── Generated/                    # Machine-generated .as corpus (133 .as from 75 Python generators)
+└── Tools/
+    ├── RunAllTests.ps1 / Run*Tests.ps1
+    └── TestCodeGen/
+        ├── generate_all.py           # Runs all 75 generators + optional --sync to Source/AngelscriptTestCode/
+        ├── codegen.py                # Projects Tests/TestCode/ -> Source/AngelscriptTestCode/ (generate | check)
+        ├── generators/               # 75 theme generators (core_legacy + G1-G8 matrices)
+        └── tests/                    # 144 Python unit & hygiene tests
+```
+
+### 4.2 `Source/AngelscriptTest/` (Editor Automation)
 
 ```text
 Source/AngelscriptTest/
@@ -68,26 +104,28 @@ Source/AngelscriptTest/
 ├── Core/                             # Module entry header (AngelscriptTestModule.h)
 ├── Baseline/                         # Isolation baseline probe
 ├── Framework/                        # Shared compilation fixtures & UHT test types
-├── FrameworkTests/                   # Test framework self-tests & language generator corpus (Generate/ + Gold/)
+├── FrameworkTests/                   # Test framework self-tests
 ├── NativeEngine/                     # Editor-level classgen reload tests & shared *TestSupport.h
-├── Performance/                      # Startup & compile performance benchmarks
+├── Performance/                      # Startup & compile performance benchmarks (PerformanceTestUtils)
 └── Bindings/                         # Editor automation tests grouped by domain
     ├── Support/                      # Shared test utils & UHT test types headers
     ├── Fixtures/                     # Shared test asset/script fixtures
-    ├── Editor/                       # Editor integration, SourceNavigation, ContentBrowser, Widget/UMG
+    ├── Editor/                       # Editor integration, SourceNavigation, Widget/UMG
     ├── HotReload/                    # Disk hot reload, PIE reload, structural/soft reload
     ├── Blueprint/                    # BlueprintEvent, BlueprintCallable, Blueprint reinstancing & CDO
     ├── ActorAndWorld/                # Actor, DefaultComponent/OverrideComponent, World, Network, SaveGame
     ├── UClass/                       # UClass/UStruct/UEnum/UInterface/UFunction/UProperty reflection
-    ├── Preprocessor/                 # UE macros, conditional directives, literal assets
+    ├── Preprocessor/                 # UE macros, conditional directives, Fail-Closed retired syntax contracts
     ├── Types/                        # Containers, delegates, primitives/strings, FunctionLibraries
     └── Runtime/                      # UAngelscriptSubsystem / FAngelscriptEngine startup, lifecycle, GC/memory, diagnostics
 ```
 
 ---
 
-## 5. Conventions
+## 5. Multithreading, Performance & Authoring Conventions
 
-- Never introduce `NewVersion` paths or test identities; `NativeEngine` tests use `Angelscript.UnitTest.NativeEngine.<Layer>.<Class>.<Method>`.
-- In Editor CQTests running under `FAngelscriptEngine` (`bRuntimeContext == true`), assert structured compiler warnings/errors via `Engine.Diagnostics` / `Summary.Diagnostics` rather than `AddExpectedError` on `UE_LOG`.
-- Behavior fixes require failing proof before the fix and passing proof afterward, followed by verification across affected tiers and the 3-tier LLT suite.
+- **Threading switches**: Pass `-AngelscriptSingleThreaded` on the command line or toggle `as.Threading.Enabled` (plus per-stage `as.Threading.*` CVars) to reproduce deterministic single-threaded compilation/linking/reload behavior.
+- **Performance benchmarks**: Use `PerformanceTestUtils` in `Source/AngelscriptTest/Performance/` for startup/compile timing and `Tests/AngelscriptPerfTests/` (`RunPerfTests.ps1`) for VM vs RuntimeJIT execution benchmarks.
+- **Naming**: Never introduce `NewVersion` paths or test identities; `NativeEngine` tests use `Angelscript.UnitTest.NativeEngine.<Layer>.<Class>.<Method>`.
+- **Diagnostics in Editor CQTests**: When running under `FAngelscriptEngine` (`bRuntimeContext == true`), assert structured diagnostics via `Engine.Diagnostics` / `Summary.Diagnostics` rather than `AddExpectedError` on `UE_LOG`.
+- **Proof discipline**: Behavior fixes require failing proof before the fix and passing proof afterward, followed by verification across affected tiers and `codegen.py check` when touching `Tests/TestCode/`.
