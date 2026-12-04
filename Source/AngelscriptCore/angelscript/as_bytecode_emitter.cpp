@@ -309,6 +309,14 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 			FailEmission(Result, Session, asEByteCodeEmissionStatus::ResourceLimit, Current, CurrentBody, TEXT("begin-function"));
 			return Result;
 		}
+		if (Options.bIncludeJITInstructions)
+		{
+			if (ImageBuilder.Emit(asBC_JitEntry, {}) != asEByteCodeImageStatus::Succeeded)
+			{
+				FailEmission(Result, Session, asEByteCodeEmissionStatus::InvalidInput, Current, CurrentBody, TEXT("jit-entry"));
+				return Result;
+			}
+		}
 		asSByteCodeEmitFrame Frame;
 		Frame.Builder = &ImageBuilder;
 		Frame.Session = Session;
@@ -486,10 +494,12 @@ asSByteCodeEmissionResult asCByteCodeEmitter::Emit(
 asSByteCodeEmissionResult asCByteCodeEmitter::Emit(asCBuilder& Builder)
 {
 	TUniquePtr<asCByteCodeImage> Image;
+	asSByteCodeEmissionOptions EmissionOptions;
+	EmissionOptions.bIncludeJITInstructions = Builder.ShouldIncludeJITInstructions();
 	asSByteCodeEmissionResult Result = asEmitByteCodeImage(
 		Builder.GetCompilationSession(),
 		Builder.GetCompilationSession() ? Builder.GetCompilationSession()->GetFrozenDefinitions() : nullptr,
-		asSByteCodeEmissionOptions(),
+		EmissionOptions,
 		Image);
 	if (Result.EmissionStatus != asEByteCodeEmissionStatus::Succeeded) return Result;
 	asCDefinitions* Set = Builder.GetDefinitions();
@@ -532,7 +542,9 @@ asSByteCodeEmissionResult asCByteCodeEmitter::Emit(asCBuilder& Builder)
 asSByteCodeEmissionResult asCByteCodeEmitter::Emit(asCBuilder& Builder, asCScriptFunction& Function)
 {
 	(void)Function;
-	return Emit(Builder.GetCompilationSession(), Builder.GetDefinitions(), asSByteCodeEmissionOptions());
+	asSByteCodeEmissionOptions EmissionOptions;
+	EmissionOptions.bIncludeJITInstructions = Builder.ShouldIncludeJITInstructions();
+	return Emit(Builder.GetCompilationSession(), Builder.GetDefinitions(), EmissionOptions);
 }
 
 END_AS_NAMESPACE

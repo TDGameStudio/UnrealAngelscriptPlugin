@@ -439,6 +439,15 @@ asCScriptFunction::~asCScriptFunction()
 	if (definitions)
 	{
 		DestroyInternal();
+		if (SJITBindingNode* remaining = currentJITBindingNode.exchange(nullptr, std::memory_order_acq_rel))
+		{
+			delete remaining;
+		}
+		for (asUINT n = 0; n < retiredJITBindingNodes.GetLength(); ++n)
+		{
+			delete retiredJITBindingNodes[n];
+		}
+		retiredJITBindingNodes.SetLength(0);
 		return;
 	}
 	// Remove the script function from the engine's scriptFunctions array here
@@ -462,6 +471,15 @@ asCScriptFunction::~asCScriptFunction()
 	}
 
 	DestroyInternal();
+	if (SJITBindingNode* remaining = currentJITBindingNode.exchange(nullptr, std::memory_order_acq_rel))
+	{
+		delete remaining;
+	}
+	for (asUINT n = 0; n < retiredJITBindingNodes.GetLength(); ++n)
+	{
+		delete retiredJITBindingNodes[n];
+	}
+	retiredJITBindingNodes.SetLength(0);
 
 	// Finally set the engine pointer to 0 because it must not be accessed again
 	engine = 0;
@@ -492,6 +510,8 @@ void asCScriptFunction::DestroyInternal()
 	if (definitions)
 	{
 		if (!definitions->IsDestroying()) return;
+		asSJITFunctionBinding emptyBinding;
+		SetJITBinding(emptyBinding);
 		for (asUINT i = 0; i < defaultArgs.GetLength(); ++i)
 			if (defaultArgs[i]) asDELETE(defaultArgs[i], asCString);
 		defaultArgs.SetLength(0);
@@ -1899,9 +1919,7 @@ void asCScriptFunction::JITCompile()
 // interface
 int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 {
-	asSJITFunctionBinding previousBinding;
-	asIJITCompiler *previousOwner = 0;
-	bool releasePreviousImmediately = false;
+	asCArray<SJITBindingNode*> immediateReleases;
 	bool publishNewAfterImmediateRelease = false;
 	bool invalidNewOwner = false;
 	const bool hasNewBinding =
@@ -1911,7 +1929,9 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 		binding.UserData != 0;
 	{
 		std::lock_guard<std::mutex> guard(jitBindingMutex);
-		previousBinding = jitBinding;
+		SJITBindingNode *previousNode = currentJITBindingNode.load(std::memory_order_relaxed);
+		const asSJITFunctionBinding previousBinding =
+			previousNode ? previousNode->Binding : asSJITFunctionBinding();
 		const bool isSameBinding =
 			previousBinding.VMEntry == binding.VMEntry &&
 			previousBinding.RawEntry == binding.RawEntry &&
@@ -1920,33 +1940,27 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 		if( isSameBinding )
 			return asSUCCESS;
 
-		const bool hadPreviousBinding =
-			previousBinding.VMEntry != 0 ||
-			previousBinding.RawEntry != 0 ||
-			previousBinding.ParmsEntry != 0 ||
-			previousBinding.UserData != 0;
-		previousOwner = jitBindingOwner;
-
 		// Make the complete retired Binding unavailable before invoking user code.
 		// Active readers keep the previous generation alive until they exit.
-		jitBinding = asSJITFunctionBinding();
-		jitBindingOwner = 0;
-		if( hadPreviousBinding && previousOwner != 0 )
+		currentJITBindingNode.store(nullptr, std::memory_order_seq_cst);
+		bool releasedPreviousImmediately = false;
+		if( previousNode != nullptr )
 		{
-			if( activeJITBindingReaders != 0 )
+			retiredJITBindingNodes.PushLast(previousNode);
+			hasRetiredJITBindings.store(true, std::memory_order_seq_cst);
+			if( activeJITBindingReaders.load(std::memory_order_seq_cst) == 0 )
 			{
-				SRetiredJITBinding retired;
-				retired.Binding = previousBinding;
-				retired.Owner = previousOwner;
-				retiredJITBindings.PushLast(retired);
+				for( asUINT n = 0; n < retiredJITBindingNodes.GetLength(); ++n )
+					immediateReleases.PushLast(retiredJITBindingNodes[n]);
+				retiredJITBindingNodes.SetLength(0);
+				hasRetiredJITBindings.store(false, std::memory_order_relaxed);
+				releasedPreviousImmediately = true;
 			}
-			else
-				releasePreviousImmediately = true;
 		}
 
 		if( hasNewBinding )
 		{
-			if( releasePreviousImmediately )
+			if( releasedPreviousImmediately )
 			{
 				// Preserve the maintained lifecycle's re-entrant contract:
 				// the release callback observes an empty current Binding, and
@@ -1959,14 +1973,24 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 			}
 			else
 			{
-				jitBinding = binding;
-				jitBindingOwner = engine->GetJITCompiler();
+				SJITBindingNode *newNode = new SJITBindingNode();
+				newNode->Binding = binding;
+				newNode->Owner = engine->GetJITCompiler();
+				currentJITBindingNode.store(newNode, std::memory_order_release);
 			}
 		}
 	}
 
-	if( releasePreviousImmediately )
-		previousOwner->ReleaseFunctionBinding(this, previousBinding);
+	for( asUINT n = 0; n < immediateReleases.GetLength(); ++n )
+	{
+		SJITBindingNode *node = immediateReleases[n];
+		if( node != nullptr )
+		{
+			if( node->Owner != nullptr )
+				node->Owner->ReleaseFunctionBinding(this, node->Binding);
+			delete node;
+		}
+	}
 	if( publishNewAfterImmediateRelease )
 	{
 		std::lock_guard<std::mutex> guard(jitBindingMutex);
@@ -1974,8 +1998,10 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 			invalidNewOwner = true;
 		else
 		{
-			jitBinding = binding;
-			jitBindingOwner = engine->GetJITCompiler();
+			SJITBindingNode *newNode = new SJITBindingNode();
+			newNode->Binding = binding;
+			newNode->Owner = engine->GetJITCompiler();
+			currentJITBindingNode.store(newNode, std::memory_order_release);
 		}
 	}
 	return invalidNewOwner ? asERROR : asSUCCESS;
@@ -1985,37 +2011,50 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 asSJITFunctionBinding asCScriptFunction::GetJITBinding() const
 {
 	std::lock_guard<std::mutex> guard(jitBindingMutex);
-	return jitBinding;
+	const SJITBindingNode *node = currentJITBindingNode.load(std::memory_order_relaxed);
+	return node ? node->Binding : asSJITFunctionBinding();
 }
 
 asSJITFunctionBinding asCScriptFunction::AcquireJITBindingForExecution() const
 {
-	std::lock_guard<std::mutex> guard(jitBindingMutex);
-	++activeJITBindingReaders;
-	return jitBinding;
+	activeJITBindingReaders.fetch_add(1, std::memory_order_seq_cst);
+	const SJITBindingNode *node = currentJITBindingNode.load(std::memory_order_seq_cst);
+	return node ? node->Binding : asSJITFunctionBinding();
 }
 
-void asCScriptFunction::ReleaseJITBindingAfterExecution() const
+void asCScriptFunction::DrainRetiredJITBindings() const
 {
-	asCArray<SRetiredJITBinding> releases;
+	asCArray<SJITBindingNode*> releases;
 	{
 		std::lock_guard<std::mutex> guard(jitBindingMutex);
-		asASSERT(activeJITBindingReaders != 0);
-		if( activeJITBindingReaders == 0 )
-			return;
-		--activeJITBindingReaders;
-		if( activeJITBindingReaders == 0 )
+		if( activeJITBindingReaders.load(std::memory_order_seq_cst) == 0 )
 		{
-			for( asUINT n = 0; n < retiredJITBindings.GetLength(); ++n )
-				releases.PushLast(retiredJITBindings[n]);
-			retiredJITBindings.SetLength(0);
+			for( asUINT n = 0; n < retiredJITBindingNodes.GetLength(); ++n )
+				releases.PushLast(retiredJITBindingNodes[n]);
+			retiredJITBindingNodes.SetLength(0);
+			hasRetiredJITBindings.store(false, std::memory_order_relaxed);
 		}
 	}
 	for( asUINT n = 0; n < releases.GetLength(); ++n )
 	{
-		if( releases[n].Owner != 0 )
-			releases[n].Owner->ReleaseFunctionBinding(
-				const_cast<asCScriptFunction*>(this), releases[n].Binding);
+		SJITBindingNode *node = releases[n];
+		if( node != nullptr )
+		{
+			if( node->Owner != nullptr )
+				node->Owner->ReleaseFunctionBinding(
+					const_cast<asCScriptFunction*>(this), node->Binding);
+			delete node;
+		}
+	}
+}
+
+void asCScriptFunction::ReleaseJITBindingAfterExecution() const
+{
+	const asUINT prev = activeJITBindingReaders.fetch_sub(1, std::memory_order_seq_cst);
+	asASSERT(prev != 0);
+	if( prev == 1 && hasRetiredJITBindings.load(std::memory_order_seq_cst) )
+	{
+		DrainRetiredJITBindings();
 	}
 }
 

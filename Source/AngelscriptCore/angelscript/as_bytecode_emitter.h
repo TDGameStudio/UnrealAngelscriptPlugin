@@ -22,6 +22,7 @@ struct asSByteCodeEmissionOptions
 	asUINT MaxStrings = 4096;
 	asUINT MaxFunctions = 4096;
 	bool bFloatIsFloat64 = true;
+	bool bIncludeJITInstructions = false;
 };
 
 class ANGELSCRIPTCORE_API asCByteCodeEmitter

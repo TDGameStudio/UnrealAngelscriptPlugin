@@ -1451,17 +1451,37 @@ int asCScriptEngine::SetJITCompiler(asIJITCompiler *compiler)
 	if( jitCompiler == compiler )
 		return asSUCCESS;
 
+	TArray<asCScriptFunction*> registeredFunctions;
+	{
+		TSet<asCScriptFunction*> seen;
+		for( asUINT n = 0; n < scriptFunctions.GetLength(); n++ )
+		{
+			if( scriptFunctions[n] && !seen.Contains(scriptFunctions[n]) )
+			{
+				seen.Add(scriptFunctions[n]);
+				registeredFunctions.Add(scriptFunctions[n]);
+			}
+		}
+		std::lock_guard<std::mutex> MetadataLock(registrationMutex);
+		for( const TPair<int, asCScriptFunction*>& Pair : functionsById )
+		{
+			if( Pair.Value && !seen.Contains(Pair.Value) )
+			{
+				seen.Add(Pair.Value);
+				registeredFunctions.Add(Pair.Value);
+			}
+		}
+	}
+
 	asSJITFunctionBinding emptyBinding;
-	for( asUINT n = 0; n < scriptFunctions.GetLength(); n++ )
-		if( scriptFunctions[n] )
-			scriptFunctions[n]->SetJITBinding(emptyBinding);
+	for( asCScriptFunction* Function : registeredFunctions )
+		Function->SetJITBinding(emptyBinding);
 
 	jitCompiler = compiler;
 	if( jitCompiler )
 	{
-		for( asUINT n = 0; n < scriptFunctions.GetLength(); n++ )
-			if( scriptFunctions[n] )
-				scriptFunctions[n]->JITCompile();
+		for( asCScriptFunction* Function : registeredFunctions )
+			Function->JITCompile();
 	}
 
 	return asSUCCESS;

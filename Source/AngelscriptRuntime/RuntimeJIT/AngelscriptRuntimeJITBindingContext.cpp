@@ -63,8 +63,11 @@ void FAngelscriptRuntimeJITBindingContext::InvokeRuntimeEntry(
 	asDWORD* FramePointer,
 	asQWORD* OutValue)
 {
+	// Execution lease on asCScriptFunction keeps this context alive for the
+	// full duration of the call; avoid any global mutex/set lookup on hot path.
 	const FAngelscriptRuntimeJITBindingContext* const Context =
-		FromBindingUserData(Execution.jitBindingUserData);
+		static_cast<const FAngelscriptRuntimeJITBindingContext*>(
+			Execution.jitBindingUserData);
 	if (Context == nullptr || !Context->IsValid()
 		|| Context->Published.VMEntry == nullptr)
 	{

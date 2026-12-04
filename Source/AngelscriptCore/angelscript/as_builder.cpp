@@ -588,6 +588,11 @@ bool asCBuilder::ShouldOptimizeByteCode() const
 	return frontendState && frontendState->Options.bOptimizeByteCode;
 }
 
+bool asCBuilder::ShouldIncludeJITInstructions() const
+{
+	return frontendState && frontendState->Options.bIncludeJITInstructions;
+}
+
 TConstArrayView<asSDirectiveProcessResult> asCBuilder::GetPreprocessedSources() const
 {
 	return frontendState ? MakeArrayView(frontendState->Preprocessed) : TConstArrayView<asSDirectiveProcessResult>{};

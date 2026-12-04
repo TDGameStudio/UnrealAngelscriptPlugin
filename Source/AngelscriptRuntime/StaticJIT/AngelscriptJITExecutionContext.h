@@ -35,6 +35,7 @@ public:
 private:
 	asCScriptFunction* Function = nullptr;
 	asSJITFunctionBinding Binding;
+	bool bAcquiredLease = false;
 };
 
 class ANGELSCRIPTRUNTIME_API FAngelscriptJITExecutionScope final

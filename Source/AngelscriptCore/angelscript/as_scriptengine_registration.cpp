@@ -1230,6 +1230,20 @@ void asCScriptEngine::RetireDefinitionSets(TConstArrayView<asCDefinitions*> Sets
 			definitionSets.RemoveAt(Index);
 		}
 	}
+	asSJITFunctionBinding EmptyBinding;
+	for (const asCDefinitionGraphLease& Released : ReleasedSets)
+	{
+		if (const asCDefinitions* Item = Released.Get())
+		{
+			for (asCScriptFunction* Function : Item->GetFunctions())
+			{
+				if (Function)
+				{
+					Function->SetJITBinding(EmptyBinding);
+				}
+			}
+		}
+	}
 	ReleasedSets.Empty();
 }
 
@@ -1326,6 +1340,23 @@ void asCScriptEngine::RetireExternalDefinitions()
 		registrationRetired = true;
 		ReleasedSets = MoveTemp(definitionSets);
 		ReleasedHosts = MoveTemp(admittedHostGraphs);
+	}
+	// Clear JIT bindings on every detached definition-owned function outside
+	// lock domains so providers/coordinators release CodeLeases even if an
+	// external lease keeps the definition graph alive past Engine retirement.
+	asSJITFunctionBinding EmptyBinding;
+	for (const asCDefinitionGraphLease& Released : ReleasedSets)
+	{
+		if (const asCDefinitions* Item = Released.Get())
+		{
+			for (asCScriptFunction* Function : Item->GetFunctions())
+			{
+				if (Function)
+				{
+					Function->SetJITBinding(EmptyBinding);
+				}
+			}
+		}
 	}
 	// Final image destruction can execute container destructors. Release outside
 	// both lock domains, after all Engine pointers and visible bindings are gone.

@@ -1357,75 +1357,76 @@ int asCContext::Execute()
 		BindExecutableFor(m_currentFunction);
 		if( m_currentFunction->funcType == asFUNC_SCRIPT )
 		{
-			// Try to call the JIT function directly
-			const asSJITFunctionBinding jitBinding =
-				m_currentFunction->AcquireJITBindingForExecution();
-			auto* jitFunction = jitBinding.VMEntry;
-			const asSUnrealRuntimeHooks& RuntimeHooks = asGetUnrealRuntimeHooks();
-			if (jitFunction != nullptr
-				&& RuntimeHooks.AllowsJITBindingExecution
-				&& RuntimeHooks.InvokeJITVM
-				&& RuntimeHooks.AllowsJITBindingExecution(
-					m_engine, jitBinding))
+			// Fast acquire-load avoids any atomic RMW on pure-VM calls.
+			if (m_currentFunction->HasJITBinding())
 			{
-				struct FReleaseJITBinding
+				// Try to call the JIT function directly
+				const asSJITFunctionBinding jitBinding =
+					m_currentFunction->AcquireJITBindingForExecution();
+				auto* jitFunction = jitBinding.VMEntry;
+				const asSUnrealRuntimeHooks& RuntimeHooks = asGetUnrealRuntimeHooks();
+				if (jitFunction != nullptr
+					&& RuntimeHooks.AllowsJITBindingExecution
+					&& RuntimeHooks.InvokeJITVM
+					&& RuntimeHooks.AllowsJITBindingExecution(
+						m_engine, jitBinding))
 				{
-					asCScriptFunction* Function;
-					~FReleaseJITBinding()
+					struct FReleaseJITBinding
 					{
-						Function->ReleaseJITBindingAfterExecution();
-					}
-				} ReleaseJITBinding{m_currentFunction};
-				FScriptExecution Execution(this);
-				Execution.jitEngine = m_engine;
-				Execution.jitFunction = m_currentFunction;
-				Execution.jitBinding = &jitBinding;
-				Execution.jitBindingUserData = jitBinding.UserData;
+						asCScriptFunction* Function;
+						~FReleaseJITBinding()
+						{
+							Function->ReleaseJITBindingAfterExecution();
+						}
+					} ReleaseJITBinding{m_currentFunction};
+					FScriptExecution Execution(this);
+					Execution.jitEngine = m_engine;
+					Execution.jitFunction = m_currentFunction;
+					Execution.jitBinding = &jitBinding;
+					Execution.jitBindingUserData = jitBinding.UserData;
 
-				asQWORD outValue = 0;
-				RuntimeHooks.InvokeJITVM(
-					Execution,
-					m_engine,
-					m_currentFunction,
-					jitBinding,
-					m_regs.stackFramePointer,
-					&outValue);
+					asQWORD outValue = 0;
+					RuntimeHooks.InvokeJITVM(
+						Execution,
+						m_engine,
+						m_currentFunction,
+						jitBinding,
+						m_regs.stackFramePointer,
+						&outValue);
 
-				if (!Execution.bExceptionThrown)
-				{
-					m_status = asEXECUTION_FINISHED;
-
-					// Copy returned value into the correct register for the return type
-					if (!m_currentFunction->DoesReturnOnStack())
+					if (!Execution.bExceptionThrown)
 					{
-						if (m_currentFunction->returnType.IsObject() && !m_currentFunction->returnType.IsReference())
-							m_regs.objectRegister = (void*)outValue;
-						else
-							m_regs.valueRegister = outValue;
-					}
+						m_status = asEXECUTION_FINISHED;
 
-					return m_status;
+						// Copy returned value into the correct register for the return type
+						if (!m_currentFunction->DoesReturnOnStack())
+						{
+							if (m_currentFunction->returnType.IsObject() && !m_currentFunction->returnType.IsReference())
+								m_regs.objectRegister = (void*)outValue;
+							else
+								m_regs.valueRegister = outValue;
+						}
+
+						return m_status;
+					}
+					else
+					{
+						if (!Execution.PublishException(*this))
+							m_status = asEXECUTION_EXCEPTION;
+						return m_status;
+					}
 				}
-				else
-				{
-					if (!Execution.PublishException(*this))
-						m_status = asEXECUTION_EXCEPTION;
-					return m_status;
-				}
-			}
-			else
-			{
 				m_currentFunction->ReleaseJITBindingAfterExecution();
-				if (!ActiveScriptData())
-				{
-					SetInternalException(TXT_UNBOUND_FUNCTION);
-					return asEXECUTION_EXCEPTION;
-				}
-				m_regs.programPointer = ActiveScriptData()->byteCode.AddressOf();
-
-				// Set up the internal registers for executing the script function
-				PrepareScriptFunction();
 			}
+			if (!ActiveScriptData())
+			{
+				SetInternalException(TXT_UNBOUND_FUNCTION);
+				return asEXECUTION_EXCEPTION;
+			}
+			m_regs.programPointer = ActiveScriptData()->byteCode.AddressOf();
+
+			// Set up the internal registers for executing the script function
+			PrepareScriptFunction();
 		}
 		else if( m_currentFunction->funcType == asFUNC_SYSTEM )
 		{
@@ -1878,64 +1879,62 @@ bool asCContext::ReserveStackSpace(asUINT size)
 void asCContext::CallScriptFunction(asCScriptFunction *func, bool bAllowJIT)
 {
 	if (!func) { SetInternalException("Missing script execution binding"); return; }
-	// Try to call the JIT function directly
-	const asSJITFunctionBinding jitBinding = bAllowJIT
-		? func->AcquireJITBindingForExecution()
-		: asSJITFunctionBinding();
-	auto* jitFunction = jitBinding.VMEntry;
-	const asSUnrealRuntimeHooks& RuntimeHooks = asGetUnrealRuntimeHooks();
-	if (bAllowJIT && jitFunction != nullptr
-		&& RuntimeHooks.AllowsJITBindingExecution
-		&& RuntimeHooks.InvokeJITVM
-		&& RuntimeHooks.AllowsJITBindingExecution(
-			m_engine, jitBinding))
+	// Try to call the JIT function directly (skip atomic RMW when pure VM).
+	if (bAllowJIT && func->HasJITBinding())
 	{
-		struct FReleaseJITBinding
+		const asSJITFunctionBinding jitBinding = func->AcquireJITBindingForExecution();
+		auto* jitFunction = jitBinding.VMEntry;
+		const asSUnrealRuntimeHooks& RuntimeHooks = asGetUnrealRuntimeHooks();
+		if (jitFunction != nullptr
+			&& RuntimeHooks.AllowsJITBindingExecution
+			&& RuntimeHooks.InvokeJITVM
+			&& RuntimeHooks.AllowsJITBindingExecution(
+				m_engine, jitBinding))
 		{
-			asCScriptFunction* Function;
-			~FReleaseJITBinding()
+			struct FReleaseJITBinding
 			{
-				Function->ReleaseJITBindingAfterExecution();
-			}
-		} ReleaseJITBinding{func};
-		FScriptExecution Execution(this);
-		Execution.jitEngine = m_engine;
-		Execution.jitFunction = func;
-		Execution.jitBinding = &jitBinding;
-		Execution.jitBindingUserData = jitBinding.UserData;
+				asCScriptFunction* Function;
+				~FReleaseJITBinding()
+				{
+					Function->ReleaseJITBindingAfterExecution();
+				}
+			} ReleaseJITBinding{func};
+			FScriptExecution Execution(this);
+			Execution.jitEngine = m_engine;
+			Execution.jitFunction = func;
+			Execution.jitBinding = &jitBinding;
+			Execution.jitBindingUserData = jitBinding.UserData;
 
-		asQWORD outValue = 0;
-		RuntimeHooks.InvokeJITVM(
-			Execution,
-			m_engine,
-			func,
-			jitBinding,
-			m_regs.stackPointer,
-			&outValue);
+			asQWORD outValue = 0;
+			RuntimeHooks.InvokeJITVM(
+				Execution,
+				m_engine,
+				func,
+				jitBinding,
+				m_regs.stackPointer,
+				&outValue);
 
-		if (!Execution.bExceptionThrown)
-		{
-			// Copy returned value into the correct register for the return type
-			if (!func->DoesReturnOnStack())
+			if (!Execution.bExceptionThrown)
 			{
-				if (func->returnType.IsObject() && !func->returnType.IsReference())
-					m_regs.objectRegister = (void*)outValue;
-				else
-					m_regs.valueRegister = outValue;
-			}
+				// Copy returned value into the correct register for the return type
+				if (!func->DoesReturnOnStack())
+				{
+					if (func->returnType.IsObject() && !func->returnType.IsReference())
+						m_regs.objectRegister = (void*)outValue;
+					else
+						m_regs.valueRegister = outValue;
+				}
 
-			m_regs.stackPointer += asVMTotalArgumentDwords(func);
-			return;
+				m_regs.stackPointer += asVMTotalArgumentDwords(func);
+				return;
+			}
+			else
+			{
+				if (!Execution.PublishException(*this))
+					m_status = asEXECUTION_EXCEPTION;
+				return;
+			}
 		}
-		else
-		{
-			if (!Execution.PublishException(*this))
-				m_status = asEXECUTION_EXCEPTION;
-			return;
-		}
-	}
-	if (bAllowJIT)
-	{
 		func->ReleaseJITBindingAfterExecution();
 	}
 

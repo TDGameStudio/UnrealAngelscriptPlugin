@@ -15,6 +15,7 @@ namespace UE::Angelscript::ModuleCache
 		bool bOptimizeByteCode = false;
 		bool bFloatIsFloat64 = true;
 		bool bExpandDefaultArrayToTemplate = true;
+		bool bIncludeJITInstructions = false;
 		TArray<FString> ActivePreprocessorDefines;
 	};
 

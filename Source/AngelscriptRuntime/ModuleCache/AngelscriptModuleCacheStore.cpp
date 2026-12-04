@@ -237,6 +237,10 @@ namespace UE::Angelscript::ModuleCache
 		{
 			Flags |= 1 << 4;
 		}
+		if (Input.bIncludeJITInstructions)
+		{
+			Flags |= 1 << 5;
+		}
 		Hasher.Update(&Flags, sizeof(Flags));
 
 		TArray<FString> SortedDefines = Input.ActivePreprocessorDefines;

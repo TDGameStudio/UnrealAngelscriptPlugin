@@ -50,6 +50,7 @@
 #include "Containers/Array.h"
 #include "Containers/ArrayView.h"
 
+#include <atomic>
 #include <mutex>
 #include <memory>
 #include "frontend/Basic/as_stable_key.h"
@@ -382,6 +383,10 @@ public:
 	virtual asSJITFunctionBinding GetJITBinding() const;
 	// Internal execution lease. Retired bindings are released only after the
 	// last active reader exits, so UserData and provider code stay reachable.
+	bool HasJITBinding() const
+	{
+		return currentJITBindingNode.load(std::memory_order_acquire) != nullptr;
+	}
 	asSJITFunctionBinding AcquireJITBindingForExecution() const;
 	void ReleaseJITBindingAfterExecution() const;
 
@@ -449,16 +454,17 @@ public:
 	// lifecycle methods. Keeping it private prevents entry generations from
 	// being mutated independently by Runtime consumers.
 private:
-	asSJITFunctionBinding           jitBinding;
-	asIJITCompiler                 *jitBindingOwner = 0;
-	struct SRetiredJITBinding
+	struct SJITBindingNode
 	{
 		asSJITFunctionBinding Binding;
-		asIJITCompiler *Owner = 0;
+		asIJITCompiler *Owner = nullptr;
 	};
-	mutable std::mutex              jitBindingMutex;
-	mutable asUINT                  activeJITBindingReaders = 0;
-	mutable asCArray<SRetiredJITBinding> retiredJITBindings;
+	mutable std::atomic<SJITBindingNode*> currentJITBindingNode{ nullptr };
+	mutable std::atomic<asUINT>           activeJITBindingReaders{ 0 };
+	mutable std::atomic<bool>             hasRetiredJITBindings{ false };
+	mutable std::mutex                    jitBindingMutex;
+	mutable asCArray<SJITBindingNode*>    retiredJITBindingNodes;
+	void DrainRetiredJITBindings() const;
 public:
 
 	// Used by asFUNC_SCRIPT

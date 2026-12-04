@@ -181,6 +181,7 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			Function->scriptData->objVariableTypes = Executable->scriptData->objVariableTypes;
 			Function->scriptData->objVariableInfo = Executable->scriptData->objVariableInfo;
 			Function->scriptData->objVariablesOnHeap = Executable->scriptData->objVariablesOnHeap;
+			Function->JITCompile();
 		}
 	}
 	return asERegistrationResult::Succeeded;

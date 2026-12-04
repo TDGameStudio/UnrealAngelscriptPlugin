@@ -583,6 +583,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>& TypeContext,
 		const TConstArrayView<asCDefinitions*> AttachedScriptSets,
 		const int32 InnerWorkerCount,
+		const bool bIncludeJITInstructions,
 		FBuiltModuleCandidate& OutCandidate)
 	{
 		OutCandidate = FBuiltModuleCandidate();
@@ -619,6 +620,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		Options.Diagnostics.bWarningsAsErrors = DiagSettings.bTreatAngelscriptWarningsAsErrors;
 		Options.Diagnostics.ErrorReportLimit = FMath::Max(0, DiagSettings.DiagnosticErrorReportLimit);
 		Options.bOptimizeByteCode = DiagSettings.bOptimizeByteCode;
+		Options.bIncludeJITInstructions = bIncludeJITInstructions;
 		Options.TagSourceValueStorage = true;
 		Options.ReadOnlyValueParameters = true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
@@ -1333,6 +1335,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		TArray<asCDefinitions*> AttachedScriptSets;
 		AttachedScriptSets.Append(InitialAttachedScriptSets.GetData(), InitialAttachedScriptSets.Num());
 
+		const bool bIncludeJITInstructions =
+			ScriptEngine.GetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS) != 0;
 		for (const TArray<int32>& Wave : Waves)
 		{
 			TArray<FBuiltModuleCandidate> Candidates;
@@ -1350,6 +1354,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 						TypeContext,
 						PriorWaveSets,
 						/*InnerWorkerCount=*/ 1,
+						bIncludeJITInstructions,
 						Candidates[Slot]);
 				}, EParallelForFlags::Unbalanced);
 			}
@@ -1365,6 +1370,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 						TypeContext,
 						AttachedScriptSets,
 						InnerWorkers,
+						bIncludeJITInstructions,
 						Candidates[Slot]);
 				}
 			}
@@ -3162,6 +3168,7 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 	CompatInput.bOptimizeByteCode = bOptimizeByteCode;
 	CompatInput.bFloatIsFloat64 = HostGraph->GetOptions().FloatIsFloat64;
 	CompatInput.bExpandDefaultArrayToTemplate = HostGraph->GetOptions().ExpandDefaultArrayToTemplate;
+	CompatInput.bIncludeJITInstructions = Engine->GetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS) != 0;
 	if (Settings)
 	{
 		CompatInput.ActivePreprocessorDefines = Settings->PreprocessorFlags;

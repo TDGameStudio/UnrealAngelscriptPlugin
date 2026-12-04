@@ -47,6 +47,7 @@ public:
 	const asCCompileOutput* GetCompileOutput() const;
 	TUniquePtr<asCCompileOutput> TakeCompileOutput();
 	bool ShouldOptimizeByteCode() const;
+	bool ShouldIncludeJITInstructions() const;
 #if WITH_ANGELSCRIPT_TESTS
 	static void DebugResetDeclarationsResolvedEntries();
 	static int32 DebugGetDeclarationsResolvedEntries();

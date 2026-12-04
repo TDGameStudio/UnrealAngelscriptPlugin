@@ -9,7 +9,11 @@ FAngelscriptJITBindingExecutionLease::FAngelscriptJITBindingExecutionLease(
 	if (Function != nullptr)
 	{
 		Function->AddRef();
-		Binding = Function->AcquireJITBindingForExecution();
+		if (Function->HasJITBinding())
+		{
+			Binding = Function->AcquireJITBindingForExecution();
+			bAcquiredLease = true;
+		}
 	}
 }
 
@@ -17,7 +21,10 @@ FAngelscriptJITBindingExecutionLease::~FAngelscriptJITBindingExecutionLease()
 {
 	if (Function != nullptr)
 	{
-		Function->ReleaseJITBindingAfterExecution();
+		if (bAcquiredLease)
+		{
+			Function->ReleaseJITBindingAfterExecution();
+		}
 		Function->Release();
 	}
 }
