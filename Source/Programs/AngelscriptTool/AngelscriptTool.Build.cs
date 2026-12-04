@@ -15,7 +15,6 @@ public class AngelscriptTool : ModuleRules
 			"Json",
 			"Projects",
 			"AngelscriptCore",
-			"AngelscriptToolCore",
 		});
 	}
 }

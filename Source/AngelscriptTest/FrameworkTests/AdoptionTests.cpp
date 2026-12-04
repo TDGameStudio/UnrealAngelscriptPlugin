@@ -1,9 +1,7 @@
 #include "CQTest.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 
-#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS && PLATFORM_WINDOWS
-
-#include "Windows/WindowsHWrapper.h"
+#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
 
 namespace
 {
@@ -13,18 +11,6 @@ bool AdoptionBytesEqual(TConstArrayView<uint8> Actual, const ANSICHAR* Expected)
 	return Actual.Num() == ExpectedLength
 		&& (Actual.IsEmpty()
 			|| FMemory::Memcmp(Actual.GetData(), Expected, ExpectedLength) == 0);
-}
-
-using FGetObservedCenter = const void* (*)();
-
-FGetObservedCenter GetJitCenterProbe()
-{
-	const HMODULE JitModule = GetModuleHandleW(L"UnrealEditor-AngelscriptTestJIT.dll");
-	return JitModule != nullptr
-		? reinterpret_cast<FGetObservedCenter>(GetProcAddress(
-			JitModule,
-			"GetAngelscriptTestCodeCenterObservedByJIT"))
-		: nullptr;
 }
 }
 
@@ -41,15 +27,9 @@ public:
 		ASSERT_THAT(IsTrue(Code.Get(TEXT("Language/Syntax/StructFields"), TEXT("fields-two")).IsSuccess()));
 		ASSERT_THAT(IsTrue(Code.Get(TEXT("Fixture/Secondary"), TEXT("root")).IsSuccess()));
 		ASSERT_THAT(IsFalse(Code.Get(TEXT("Language/Counter"), TEXT("root")).IsSuccess()));
-
-		const FGetObservedCenter Probe = GetJitCenterProbe();
-		ASSERT_THAT(IsNotNull(Probe));
-		if (Probe != nullptr)
-		{
-			ASSERT_THAT(AreEqual(
-				static_cast<const void*>(&Code),
-				Probe()));
-		}
+		ASSERT_THAT(AreEqual(
+			static_cast<const void*>(&Code),
+			static_cast<const void*>(&AngelscriptTest::FAngelscriptTestCode::GetInstance())));
 	}
 
 	TEST_METHOD(VersionReads)

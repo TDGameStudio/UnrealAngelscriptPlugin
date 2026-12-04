@@ -73,9 +73,17 @@ const AngelscriptTest::FAngelscriptTestError* FindError(
 
 FString ConformancePath(const TCHAR* FileName)
 {
+	const FString FromSourceFile = FPaths::ConvertRelativePathToFull(FPaths::Combine(
+		FPaths::GetPath(FString(ANSI_TO_TCHAR(__FILE__))),
+		TEXT("../../Tools/TestCodeGen/tests/fixtures/conformance"),
+		FileName));
+	if (FPaths::FileExists(FromSourceFile))
+	{
+		return FromSourceFile;
+	}
 	const FString FromBaseThreeUp = FPaths::ConvertRelativePathToFull(FPaths::Combine(
 		FPlatformProcess::BaseDir(),
-		TEXT("../../../AngelscriptTestCode/CodeGenTool/tests/fixtures/conformance"),
+		TEXT("../../../Plugins/Angelscript/Tests/Tools/TestCodeGen/tests/fixtures/conformance"),
 		FileName));
 	if (FPaths::FileExists(FromBaseThreeUp))
 	{
@@ -83,7 +91,7 @@ FString ConformancePath(const TCHAR* FileName)
 	}
 	const FString FromBaseTwoUp = FPaths::ConvertRelativePathToFull(FPaths::Combine(
 		FPlatformProcess::BaseDir(),
-		TEXT("../../AngelscriptTestCode/CodeGenTool/tests/fixtures/conformance"),
+		TEXT("../../Plugins/Angelscript/Tests/Tools/TestCodeGen/tests/fixtures/conformance"),
 		FileName));
 	if (FPaths::FileExists(FromBaseTwoUp))
 	{
@@ -91,7 +99,7 @@ FString ConformancePath(const TCHAR* FileName)
 	}
 	return FPaths::ConvertRelativePathToFull(
 		FPaths::ProjectDir()
-		/ TEXT("AngelscriptTestCode/CodeGenTool/tests/fixtures/conformance")
+		/ TEXT("Plugins/Angelscript/Tests/Tools/TestCodeGen/tests/fixtures/conformance")
 		/ FileName);
 }
 

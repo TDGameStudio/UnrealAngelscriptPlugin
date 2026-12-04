@@ -32,7 +32,7 @@ public class AngelscriptGameTests : TestModuleRules
 			"Projects",
 			"AngelscriptCore",
 			"AngelscriptRuntime",
-			"AngelscriptTestCore",
+			"AngelscriptTestCode",
 		});
 	}
 }

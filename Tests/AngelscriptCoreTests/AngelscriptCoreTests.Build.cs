@@ -24,7 +24,7 @@ public class AngelscriptCoreTests : TestModuleRules
 			"Core",
 			"Json",
 			"AngelscriptCore",
-			"AngelscriptTestCore",
+			"AngelscriptTestCode",
 		});
 	}
 }

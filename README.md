@@ -34,7 +34,6 @@ GameplayTags and GAS integrations live in separate optional plugins, `Angelscrip
 | [AngelscriptRuntime](Source/AngelscriptRuntime/) | Runtime ownership, Unreal bindings and the language stack; retained integration services |
 | [AngelscriptEditor](Source/AngelscriptEditor/) | Editor integration and retained tooling |
 | [AngelscriptTest](Source/AngelscriptTest/) | Replacement Automation tests and an isolated legacy corpus |
-| [AngelscriptTestJIT](Source/AngelscriptTestJIT/) | Editor-only retained StaticJIT test provider and probes |
 | [AngelscriptUHTTool](Source/AngelscriptUHTTool/) | Unreal Header Tool integration |
 | [AngelscriptLSP](AngelscriptLSP/README.md) | Retained standalone compiler and offline-contract notes; reconstruction does not guarantee this build |
 

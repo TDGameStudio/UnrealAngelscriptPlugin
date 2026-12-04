@@ -482,10 +482,10 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 #if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
 	using namespace StaticJITRunTestsPrivate;
 
-	FString ScriptRoot;
+	TArray<FAngelscriptInMemorySource> SuiteSources;
 	TArray<FString> CaseIds;
 	FString StageError;
-	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, StageError));
+	REQUIRE(AngelscriptJITTestCatalog::BuildCuratedInMemorySources(SuiteSources, CaseIds, StageError));
 
 	FAngelscriptEngineConfig EngineConfig;
 	EngineConfig.Purpose = EAngelscriptEnginePurpose::Runtime;
@@ -493,7 +493,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 	ON_SCOPE_EXIT { Engine->Shutdown(); };
 
 	FAngelscriptEngineStartupRequest StartupReq{ true, true };
-	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.InMemorySources = MoveTemp(SuiteSources);
 	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunSuite");
 	Engine->Start(StartupReq);
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
@@ -503,7 +503,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
 
 	const TArray<FDiffCallCase> Calls = {
-		// CoreCurated (from AngelscriptTestCore)
+		// CoreCurated (from AngelscriptTestCode)
 		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfBasic", EJITArgKind::Int32, { FJITArg::Bool(true) }, false, true },
 		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfBasic", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, true },
 		{ "CoreCurated", "JITSuite_ControlFlow_If", "IfComparison", EJITArgKind::Int32, { FJITArg::I32(-3) }, false, true },
@@ -716,10 +716,10 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 #if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
 	using namespace StaticJITRunTestsPrivate;
 
-	FString ScriptRoot;
+	TArray<FAngelscriptInMemorySource> SuiteSources;
 	TArray<FString> CaseIds;
 	FString StageError;
-	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, StageError));
+	REQUIRE(AngelscriptJITTestCatalog::BuildCuratedInMemorySources(SuiteSources, CaseIds, StageError));
 
 	FAngelscriptEngineConfig EngineConfig;
 	EngineConfig.Purpose = EAngelscriptEnginePurpose::Runtime;
@@ -727,7 +727,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 	ON_SCOPE_EXIT { Engine->Shutdown(); };
 
 	FAngelscriptEngineStartupRequest StartupReq{ true, true };
-	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.InMemorySources = MoveTemp(SuiteSources);
 	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunSuiteGC");
 	Engine->Start(StartupReq);
 	REQUIRE(Engine->IsReady());
@@ -971,15 +971,16 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun]
 	REQUIRE(AutoFns != nullptr);
 	REQUIRE(!AutoFns->IsEmpty());
 
-	FString ScriptRoot;
+	TArray<FAngelscriptInMemorySource> SuiteSources;
 	TArray<FString> CaseIds;
 	FString PrepError;
-	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, PrepError));
+	REQUIRE(AngelscriptJITTestCatalog::BuildSuiteInMemorySourcesFromManifest(
+		AngelscriptJITTestCatalog::ResolveManifestPath(), SuiteSources, CaseIds, PrepError));
 
 	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(FAngelscriptEngineConfig{}, FAngelscriptEngineDependencies{});
 	ON_SCOPE_EXIT { Engine->Shutdown(); };
 	FAngelscriptEngineStartupRequest StartupReq{ true, true };
-	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.InMemorySources = MoveTemp(SuiteSources);
 	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunCorpus");
 	Engine->Start(StartupReq);
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
@@ -1150,15 +1151,15 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 #if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
 	using namespace StaticJITRunTestsPrivate;
 
-	FString ScriptRoot;
+	TArray<FAngelscriptInMemorySource> SuiteSources;
 	TArray<FString> CaseIds;
 	FString PrepError;
-	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, PrepError));
+	REQUIRE(AngelscriptJITTestCatalog::BuildCuratedInMemorySources(SuiteSources, CaseIds, PrepError));
 
 	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(FAngelscriptEngineConfig{}, FAngelscriptEngineDependencies{});
 	ON_SCOPE_EXIT { Engine->Shutdown(); };
 	FAngelscriptEngineStartupRequest StartupReq{ true, true };
-	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.InMemorySources = MoveTemp(SuiteSources);
 	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunPerf");
 	Engine->Start(StartupReq);
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));

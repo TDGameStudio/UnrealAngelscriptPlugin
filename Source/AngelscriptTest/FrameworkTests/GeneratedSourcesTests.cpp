@@ -156,7 +156,7 @@ public:
 	{
 		FString GeneratedPath = FPaths::ConvertRelativePathToFull(
 			FPaths::ProjectDir()
-			/ TEXT("Plugins/Angelscript/Source/AngelscriptTestCore/TestCode/Generated/Language/Syntax/StructFields.generated.cpp"));
+			/ TEXT("Plugins/Angelscript/Source/AngelscriptTestCode/TestCode/Generated/Language/Syntax/StructFields.generated.cpp"));
 		FString Text;
 		ASSERT_THAT(IsTrue(FFileHelper::LoadFileToString(Text, *GeneratedPath)));
 		ASSERT_THAT(IsTrue(Text.Contains(TEXT("format=v2"))));

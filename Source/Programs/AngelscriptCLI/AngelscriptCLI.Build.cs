@@ -1,3 +1,4 @@
+using System.IO;
 using UnrealBuildTool;
 
 public class AngelscriptCLI : ModuleRules
@@ -8,6 +9,7 @@ public class AngelscriptCLI : ModuleRules
 		bAllowUETypesInNamespaces = true;
 
 		PublicIncludePathModuleNames.Add("Launch");
+		PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "AngelscriptTool")));
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
@@ -15,7 +17,6 @@ public class AngelscriptCLI : ModuleRules
 			"Json",
 			"Projects",
 			"AngelscriptCore",
-			"AngelscriptToolCore",
 		});
 	}
 }

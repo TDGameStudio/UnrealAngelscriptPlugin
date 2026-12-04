@@ -18,8 +18,6 @@ namespace UnrealBuildTool.Rules
 			PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Bindings", "Support"));
 			PrivateIncludePaths.Add(ModuleDirectory);
 			PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Bindings", "Support"));
-			PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(
-				ModuleDirectory, "..", "AngelscriptRuntime", "Private", "Bytecode")));
 
 			PublicDependencyModuleNames.AddRange(new string[]
 			{
@@ -28,7 +26,7 @@ namespace UnrealBuildTool.Rules
 				"Engine",
 				"AngelscriptCore",
 				"AngelscriptRuntime",
-				"AngelscriptTestCore",
+				"AngelscriptTestCode",
 			});
 
 			if (bCompileLegacyTests)
@@ -45,8 +43,6 @@ namespace UnrealBuildTool.Rules
 				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Preprocessor"));
 				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Generator"));
 				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Shared"));
-				PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(
-					ModuleDirectory, "..", "AngelscriptTestJIT")));
 
 				PublicDependencyModuleNames.AddRange(new string[]
 				{
@@ -77,7 +73,6 @@ namespace UnrealBuildTool.Rules
 						"Sockets",
 						"UnrealEd",
 						"AngelscriptEditor",
-						"AngelscriptTestJIT",
 					});
 				}
 			}

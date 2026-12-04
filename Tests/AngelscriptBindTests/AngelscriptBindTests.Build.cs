@@ -30,7 +30,7 @@ public class AngelscriptBindTests : TestModuleRules
 			"Projects",
 			"AngelscriptCore",
 			"AngelscriptRuntime",
-			"AngelscriptTestCore",
+			"AngelscriptTestCode",
 		});
 	}
 }

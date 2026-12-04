@@ -32,12 +32,7 @@
 			"LoadingPhase": "PostDefault"
 		},
 		{
-			"Name": "AngelscriptTestJIT",
-			"Type": "Editor",
-			"LoadingPhase": "PostDefault"
-		},
-		{
-			"Name": "AngelscriptTestCore",
+			"Name": "AngelscriptTestCode",
 			"Type": "Editor",
 			"LoadingPhase": "PreDefault"
 		},
