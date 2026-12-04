@@ -12,6 +12,7 @@
 #include "as_scriptfunction.h"
 #include "as_scriptobject.h"
 #include "as_unreal_runtime_hooks.h"
+#include "as_vm_object.h"
 #include "EndAngelscriptHeaders.h"
 
 #include <cmath>
@@ -264,8 +265,12 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			RecordHelperException(Execution, "Null object or invalid vftable index in virtual call");
 			return false;
 		}
-		asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
-		asCObjectType* const ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+		asCObjectType* ObjType = asVmTypeFromPayload(ObjectPtr);
+		if (ObjType == nullptr)
+		{
+			asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
+			ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+		}
 		if (ObjType == nullptr
 			|| VfTableIndex >= static_cast<int32>(ObjType->virtualFunctionTable.GetLength()))
 		{
@@ -288,8 +293,12 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			RecordHelperException(Execution, "Null object or interface function in interface call");
 			return false;
 		}
-		asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
-		asCObjectType* const ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+		asCObjectType* ObjType = asVmTypeFromPayload(ObjectPtr);
+		if (ObjType == nullptr)
+		{
+			asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
+			ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+		}
 		if (ObjType == nullptr)
 		{
 			RecordHelperException(Execution, "Missing object type in interface call");
@@ -336,11 +345,7 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		{
 			return;
 		}
-		if (ObjectType->beh.destruct != 0)
-		{
-			Engine->CallObjectMethod(Ptr, ObjectType->beh.destruct);
-		}
-		Engine->CallFree(Ptr);
+		Engine->ReleaseScriptObject(Ptr, ObjectType);
 	}
 
 	static void Helper_CopyObject(

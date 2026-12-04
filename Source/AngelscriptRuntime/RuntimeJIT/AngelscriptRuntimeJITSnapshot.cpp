@@ -181,8 +181,14 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 
 	static uint32 ValueAlignment(const asCDataType& Type)
 	{
-		const int32 Alignment = Type.GetAlignment();
-		return static_cast<uint32>(FMath::Max(Alignment, 1));
+		// AngelScript VM stack frames are aligned to asDWORD (4 bytes), so
+		// 8-byte values (double/int64/pointers) can validly sit at odd DWORD
+		// offsets within the frame layout.
+		const int32 Alignment = FMath::Clamp(
+			Type.GetAlignment(),
+			1,
+			static_cast<int32>(sizeof(asDWORD)));
+		return static_cast<uint32>(Alignment);
 	}
 
 	static void AddFrameValue(
@@ -925,9 +931,20 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 			Sym.SlotIndex = Token.SlotIndex;
 			Sym.InstructionWordOffset = InstructionOffset;
 			Sym.RuntimeAddress = Target;
-			Sym.AuxInt32 = Target->GetSpaceNeededForArguments()
+			int32 CallPopDwords = Target->GetSpaceNeededForArguments()
 				+ (Target->objectType != nullptr ? AS_PTR_SIZE : 0)
 				+ (Target->DoesReturnOnStack() ? AS_PTR_SIZE : 0);
+			if (Target->funcType == asFUNC_SYSTEM && Function->engine != nullptr)
+			{
+				if (auto SysBinding = Function->engine->AcquireSystemInterface(Target))
+				{
+					if (SysBinding->CallFrame.TotalDwords > 0)
+					{
+						CallPopDwords = SysBinding->CallFrame.TotalDwords;
+					}
+				}
+			}
+			Sym.AuxInt32 = CallPopDwords;
 			Sym.AuxUInt32 = static_cast<uint32>(Target->GetSpaceNeededForReturnValue());
 			Sym.StableKey = Token.StableKey;
 			Symbols.Add(Sym);
