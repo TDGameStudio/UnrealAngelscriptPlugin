@@ -62,7 +62,7 @@ namespace AngelscriptPreprocessorGeneratedSourceProvenanceTests
 
 struct FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
-	void LiteralAssetAndSubsystemGeneratedRangesRetainHonestAnchors()
+	void SubsystemGeneratedRangesRetainHonestAnchors()
 	{
 		using namespace AngelscriptPreprocessorGeneratedSourceProvenanceTests;
 		using namespace PreprocessorTestHelpers;
@@ -81,10 +81,6 @@ UCLASS()
 class USourceProvenanceSubsystem : UEngineSubsystem
 {
 }
-
-asset SourceProvenanceAsset of UObject
-{
-			}
 			)AS"));
 			FString AuthoredSource;
 			ASSERT_THAT(IsTrue(FFileHelper::LoadFileToString(
@@ -111,38 +107,24 @@ asset SourceProvenanceAsset of UObject
 			}
 
 			const FAngelscriptModuleDesc::FCodeSection& Section = Module->Code[0];
-			const FAngelscriptProcessedSourceProvenanceRange* const Literal =
-				FindGeneratedRange(Section,
-					EAngelscriptGeneratedSourceKind::LiteralAsset);
 			const FAngelscriptProcessedSourceProvenanceRange* const Subsystem =
 				FindGeneratedRange(Section,
 					EAngelscriptGeneratedSourceKind::SubsystemAccessor);
-			ASSERT_THAT(IsNotNull(Literal));
 			ASSERT_THAT(IsNotNull(Subsystem));
-			if (Literal == nullptr || Subsystem == nullptr)
+			if (Subsystem == nullptr)
 			{
 				return;
 			}
 
-			ASSERT_THAT(IsTrue(Literal->ProcessedCodeUnitLength > 0));
 			ASSERT_THAT(IsTrue(Subsystem->ProcessedCodeUnitLength > 0));
-			ASSERT_THAT(IsTrue(Section.Code.Mid(
-				Literal->ProcessedCodeUnitOffset,
-				Literal->ProcessedCodeUnitLength).Contains(
-					TEXT("GetSourceProvenanceAsset"))));
 			ASSERT_THAT(IsTrue(Section.Code.Mid(
 				Subsystem->ProcessedCodeUnitOffset,
 				Subsystem->ProcessedCodeUnitLength).Contains(TEXT("Get()"))));
 
 			ASSERT_THAT(AreEqual(
-				FString(TEXT("LiteralAsset:SourceProvenanceAsset")),
-				Literal->GeneratorName));
-			ASSERT_THAT(AreEqual(
 				FString(TEXT("SubsystemAccessor:USourceProvenanceSubsystem")),
 				Subsystem->GeneratorName));
-			ASSERT_THAT(IsTrue(Literal->bHasGeneratedAuthoredAnchor));
 			ASSERT_THAT(IsTrue(Subsystem->bHasGeneratedAuthoredAnchor));
-			ASSERT_THAT(AreEqual(7u, Literal->GeneratedAuthoredAnchor.Row));
 			ASSERT_THAT(AreEqual(3u, Subsystem->GeneratedAuthoredAnchor.Row));
 
 			// Authored anchors are already UTF-8 byte offsets; the Chinese comment
@@ -158,7 +140,7 @@ asset SourceProvenanceAsset of UObject
 			ASSERT_THAT(IsTrue(
 				Subsystem->GeneratedAuthoredAnchor.SourceOffset
 					> static_cast<uint32>(AuthoredClassOffset)));
-			TestRunner->AddInfo(TEXT("GeneratedProvenanceAnchors LiteralRow7=1 SubsystemRow3=1 Utf8BytesDistinctFromTChar=1"));
+			TestRunner->AddInfo(TEXT("GeneratedProvenanceAnchors SubsystemRow3=1 Utf8BytesDistinctFromTChar=1"));
 		}
 	}
 
@@ -295,10 +277,10 @@ int GetCacheAnswer()
 
 };
 
-TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.LiteralAssetAndSubsystemGeneratedRangesRetainHonestAnchors", "[Bindings][GeneratedSourceProvenance]")
+TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.SubsystemGeneratedRangesRetainHonestAnchors", "[Bindings][GeneratedSourceProvenance]")
 {
 	FBindFixture_RuntimeGeneratedSourceProvenanceTests_GeneratedSourceProvenance_0 FixtureInstance;
-	FixtureInstance.LiteralAssetAndSubsystemGeneratedRangesRetainHonestAnchors();
+	FixtureInstance.SubsystemGeneratedRangesRetainHonestAnchors();
 }
 TEST_CASE("AngelscriptBind.Bindings.GeneratedSourceProvenance.PostProcessCodeReplacementKeepsTrailingGeneratedRangesInBounds", "[Bindings][GeneratedSourceProvenance]")
 {

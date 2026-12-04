@@ -39,7 +39,6 @@ struct FAngelscriptReloadObjectState::FImpl
         FName Name;
     };
     TStrongObjectPtr<UPackage> Package;
-	TStrongObjectPtr<UPackage> AssetsPackage;
 	struct FRedirectorState
 	{
 		TStrongObjectPtr<UObjectRedirector> Object;
@@ -50,7 +49,6 @@ struct FAngelscriptReloadObjectState::FImpl
     TArray<TUniquePtr<FIdentity>> Identities;
 #if WITH_METADATA
     FMetaData Metadata;
-	FMetaData AssetsMetadata;
 #endif
 
     struct FCell
@@ -205,11 +203,8 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
     {
         UPackage* Package = Context->GetPackageInstance();
         State->Impl->Package.Reset(Package);
-		UPackage* AssetsPackage = Context->AssetsPackage;
-		State->Impl->AssetsPackage.Reset(AssetsPackage);
 #if WITH_METADATA
 		if (Package) State->Impl->Metadata = Package->GetMetaData();
-		if (AssetsPackage) State->Impl->AssetsMetadata = AssetsPackage->GetMetaData();
 #endif
 		auto CapturePackage = [&](UPackage* SourcePackage)
 		{
@@ -244,7 +239,6 @@ TUniquePtr<FAngelscriptReloadObjectState> FAngelscriptReloadObjectState::Capture
             }, EGetObjectsFlags::IncludeNestedObjects);
 		};
 		CapturePackage(Package);
-		if (AssetsPackage != Package) CapturePackage(AssetsPackage);
     }
     for (TObjectIterator<UClass> It; It; ++It)
     {
@@ -371,8 +365,7 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
 {
     check(IsInGameThread());
     UPackage* Package = Impl->Package.Get();
-	UPackage* AssetsPackage = Impl->AssetsPackage.Get();
-    if (!Package && !AssetsPackage) return true;
+    if (!Package) return true;
     TSet<UObject*> Original;
     for (const auto& Identity : Impl->Identities) Original.Add(Identity->Object.Get());
     TArray<UObject*> Rejected;
@@ -386,7 +379,6 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
 		}, EGetObjectsFlags::IncludeNestedObjects);
 	};
 	CollectRejected(Package);
-	if (AssetsPackage != Package) CollectRejected(AssetsPackage);
 
     // Release constructed candidate values while their SDK definitions are live.
     // Rejected class routes are cleared before a later UE GC can revisit them.
@@ -416,7 +408,7 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
     // name. Nested properties/functions remain owned by their retired class.
     for (UObject* Object : Rejected)
     {
-        if (Object->GetOuter() == Package || Object->GetOuter() == AssetsPackage)
+        if (Object->GetOuter() == Package)
         {
             const FName Name = MakeUniqueObjectName(GetTransientPackage(), Object->GetClass(),
                 FName(*(Object->GetName() + TEXT("_Rejected"))));
@@ -448,7 +440,6 @@ bool FAngelscriptReloadObjectState::RestorePublicationState(FString& OutDiagnost
 	for (const auto& Saved : Impl->Redirectors) Saved->Object->DestinationObject = Saved->Destination.Get();
 #if WITH_METADATA
     if (Package) Package->GetMetaData() = Impl->Metadata;
-	if (AssetsPackage) AssetsPackage->GetMetaData() = Impl->AssetsMetadata;
 #endif
     return true;
 }

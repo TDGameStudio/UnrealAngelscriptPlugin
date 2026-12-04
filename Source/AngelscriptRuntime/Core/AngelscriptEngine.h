@@ -114,11 +114,9 @@ DECLARE_DELEGATE_ThreeParams(FAngelscriptClassAnalyzeDelegate, FString&, TShared
 DECLARE_MULTICAST_DELEGATE_OneParam(FAngelscriptPostCompileClassCollection, const TArray<TSharedRef<struct FAngelscriptModuleDesc>>&);
 DECLARE_MULTICAST_DELEGATE_OneParam(FAngelscriptPreGenerateClasses, const TArray<TSharedRef<struct FAngelscriptModuleDesc>>&);
 DECLARE_MULTICAST_DELEGATE(FAngelscriptCompilationDelegate);
-DECLARE_MULTICAST_DELEGATE_TwoParams(FAngelscriptLiteralAssetCreated, UObject*, const FString&);
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnAngelscriptPostReload, bool);
 DECLARE_MULTICAST_DELEGATE(FOnAngelscriptFullReload);
-DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAngelscriptLiteralAssetReload, UObject*, UObject*);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAngelscriptClassReload, UClass*, UClass*);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnAngelscriptEnumCreated, UEnum*);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAngelscriptEnumChanged, UEnum*, EnumNameList);
@@ -382,7 +380,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPluginScriptRoot
 struct ANGELSCRIPTRUNTIME_API FAngelscriptProcessPackageReferenceCounts
 {
 	int32 AngelscriptPackage = 0;
-	int32 AngelscriptAssetsPackage = 0;
 };
 #endif
 
@@ -634,17 +631,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	FAngelscriptPostCompileClassCollection& GetPostCompileClassCollection() { return PostCompileClassCollection; }
 	const FAngelscriptPostCompileClassCollection& GetPostCompileClassCollection() const { return PostCompileClassCollection; }
 
-	FAngelscriptLiteralAssetCreated& GetOnLiteralAssetCreated() { return OnLiteralAssetCreated; }
-	const FAngelscriptLiteralAssetCreated& GetOnLiteralAssetCreated() const { return OnLiteralAssetCreated; }
-
-	FAngelscriptLiteralAssetCreated& GetPostLiteralAssetSetup() { return PostLiteralAssetSetup; }
-	const FAngelscriptLiteralAssetCreated& GetPostLiteralAssetSetup() const { return PostLiteralAssetSetup; }
-	/** Track rooted literal objects, including replaced objects moved out of the assets package. */
-	void TrackRuntimeLiteralAsset(UObject* Asset);
-	/** Internal candidate-publication sink; a null sink dispatches immediately. */
-	TArray<TFunction<void()>>* SetLiteralAssetNotificationSink(TArray<TFunction<void()>>* Sink);
-	void DispatchLiteralAssetNotification(TFunction<void()> Notification);
-
 	FOnAngelscriptClassReload& GetOnClassReload() { return OnClassReload; }
 	const FOnAngelscriptClassReload& GetOnClassReload() const { return OnClassReload; }
 
@@ -665,9 +651,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 
 	FOnAngelscriptPostReload& GetOnPostReload() { return OnPostReload; }
 	const FOnAngelscriptPostReload& GetOnPostReload() const { return OnPostReload; }
-
-	FOnAngelscriptLiteralAssetReload& GetOnLiteralAssetReload() { return OnLiteralAssetReload; }
-	const FOnAngelscriptLiteralAssetReload& GetOnLiteralAssetReload() const { return OnLiteralAssetReload; }
 
 	bool bSimulateCooked = false;
 	bool bTestErrors = false;
@@ -851,9 +834,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	/* The root angelscript UPackage everything should belong to. */
 	UPROPERTY()
 	UPackage* AngelscriptPackage = nullptr;
-	/* The package that all literal assets are put into. */
-	UPROPERTY()
-	UPackage* AssetsPackage = nullptr;
 
 	/* Root paths where all scripts are loaded from. */
 	TArray<FString> AllRootPaths;
@@ -1161,10 +1141,6 @@ private:
 	bool bRuntimeContext = false;
 	bool bRuntimePackageRooted = false;
 	bool bRuntimePackagePublished = false;
-	bool bRuntimeAssetsPackageRooted = false;
-	bool bRuntimeAssetsPackagePublished = false;
-	TArray<TWeakObjectPtr<UObject>> RuntimeLiteralAssets;
-	TArray<TFunction<void()>>* LiteralAssetNotificationSink = nullptr;
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 	FString RuntimePublicationFailureForTesting;
 #endif
@@ -1461,8 +1437,6 @@ private:
 	FAngelscriptClassAnalyzeDelegate ClassAnalyze;
 	FAngelscriptPreGenerateClasses PreGenerateClasses;
 	FAngelscriptPostCompileClassCollection PostCompileClassCollection;
-	FAngelscriptLiteralAssetCreated OnLiteralAssetCreated;
-	FAngelscriptLiteralAssetCreated PostLiteralAssetSetup;
 
 	FOnAngelscriptClassReload OnClassReload;
 	FOnAngelscriptEnumCreated OnEnumCreated;
@@ -1471,7 +1445,6 @@ private:
 	FOnAngelscriptDelegateReload OnDelegateReload;
 	FOnAngelscriptFullReload OnFullReload;
 	FOnAngelscriptPostReload OnPostReload;
-	FOnAngelscriptLiteralAssetReload OnLiteralAssetReload;
 };
 
 template<>

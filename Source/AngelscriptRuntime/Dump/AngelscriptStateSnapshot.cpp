@@ -407,7 +407,6 @@ FAngelscriptStateSnapshot FAngelscriptStateSnapshotBuilder::Capture(FAngelscript
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Diagnostics"), TEXT("bDiagnosticsDirty"), Engine.bDiagnosticsDirty, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Diagnostics"), TEXT("bIgnoreCompileErrorDiagnostics"), Engine.bIgnoreCompileErrorDiagnostics, EngineSource);
 	AddPointerRow(Snapshot, TEXT("EngineMember"), TEXT("Packages"), TEXT("AngelscriptPackage"), Engine.AngelscriptPackage, EngineSource);
-	AddPointerRow(Snapshot, TEXT("EngineMember"), TEXT("Packages"), TEXT("AssetsPackage"), Engine.AssetsPackage, EngineSource);
 	AddPointerRow(Snapshot, TEXT("EngineMember"), TEXT("World"), TEXT("WorldContextObject"), Engine.GetCurrentWorldContextObject(), EngineSource);
 	AddPointerRow(Snapshot, TEXT("EngineMember"), TEXT("Core"), TEXT("ScriptEngine"), Engine.GetScriptEngine(), EngineSource);
 	AddPointerRow(Snapshot, TEXT("EngineMember"), TEXT("Services"), TEXT("TypeDatabase"), Engine.GetTypeDatabase(), EngineSource);

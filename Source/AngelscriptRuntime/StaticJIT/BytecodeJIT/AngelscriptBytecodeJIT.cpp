@@ -5541,7 +5541,6 @@ bool GenerateStaticJITProviderArtifacts(
 				Function.bHasVMEntry,
 				Function.bHasRawEntry,
 				Function.bHasParmsEntry,
-				Function.LiteralAssetRole,
 				&Function.EntryPlan});
 		}
 		for (const FAngelscriptStaticJITGenerationType& Type

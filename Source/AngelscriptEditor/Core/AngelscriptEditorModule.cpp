@@ -40,10 +40,6 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopedSlowTask.h"
 
-#include "ContentBrowser/AngelscriptContentBrowserDataSource.h"
-#include "IContentBrowserDataModule.h"
-#include "ContentBrowserDataSubsystem.h"
-
 #include "Editor.h"
 #include "SourceCodeNavigation.h"
 #include "AngelscriptBindDatabase.h"
@@ -62,13 +58,10 @@ namespace AngelscriptEditor::Private
 
 extern void RegisterAngelscriptSourceNavigation();
 
-static FDelegateHandle GLiteralAssetPreSaveHandle;
-
 //WILL-EDIT
 void FunctionTests();
 void ForceEditorWindowToFront();
 void OnEngineInitDone();
-void OnLiteralAssetSaved(UObject* Object);
 
 namespace
 {
@@ -76,7 +69,6 @@ namespace
 	TFunction<IDirectoryWatcher*()> GDirectoryWatcherResolverForTesting;
 	FAngelscriptEditorModuleAssetListPopupTestHooks GAssetListPopupTestHooks;
 	FAngelscriptEditorModuleCreateBlueprintPopupTestHooks GCreateBlueprintPopupTestHooks;
-	FAngelscriptEditorModuleLiteralAssetSaveTestHooks GLiteralAssetSaveTestHooks;
 	TFunction<bool(const TCHAR*, const TCHAR*, const TCHAR*)> GPlatformExecuteOverrideForTesting;
 	TFunction<void()> GSnippetRunnerOpenOverrideForTesting;
 	TFunction<void()> GStaticJITRefreshOverrideForTesting;
@@ -248,44 +240,6 @@ namespace
 #endif
 
 		GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->OpenEditorForAsset(AssetObject);
-	}
-
-	bool HasAnyDebugServerClientsForLiteralAssetSave()
-	{
-#if WITH_DEV_AUTOMATION_TESTS
-		if (GLiteralAssetSaveTestHooks.HasAnyDebugServerClients)
-		{
-			return GLiteralAssetSaveTestHooks.HasAnyDebugServerClients();
-		}
-#endif
-
-		return FAngelscriptEngine::Get().HasAnyDebugServerClients();
-	}
-
-	void OpenMessageDialogForLiteralAssetSave(const FText& Message)
-	{
-#if WITH_DEV_AUTOMATION_TESTS
-		if (GLiteralAssetSaveTestHooks.OpenMessageDialog)
-		{
-			GLiteralAssetSaveTestHooks.OpenMessageDialog(Message);
-			return;
-		}
-#endif
-
-		FMessageDialog::Open(EAppMsgType::Ok, Message);
-	}
-
-	void ReplaceScriptAssetContentForLiteralAssetSave(const FString& AssetName, const TArray<FString>& NewContent)
-	{
-#if WITH_DEV_AUTOMATION_TESTS
-		if (GLiteralAssetSaveTestHooks.ReplaceScriptAssetContent)
-		{
-			GLiteralAssetSaveTestHooks.ReplaceScriptAssetContent(AssetName, NewContent);
-			return;
-		}
-#endif
-
-		FAngelscriptEngine::Get().ReplaceScriptAssetContent(AssetName, NewContent);
 	}
 
 	void ShowAssetPickerMenuForAssetListPopup(const FAssetPickerConfig& AssetPickerConfig, UASClass* BaseClass)
@@ -525,16 +479,6 @@ void FAngelscriptEditorModuleTestAccess::ResetCreateBlueprintPopupTestHooks()
 	GCreateBlueprintPopupTestHooks = FAngelscriptEditorModuleCreateBlueprintPopupTestHooks();
 }
 
-void FAngelscriptEditorModuleTestAccess::SetLiteralAssetSaveTestHooks(FAngelscriptEditorModuleLiteralAssetSaveTestHooks InHooks)
-{
-	GLiteralAssetSaveTestHooks = MoveTemp(InHooks);
-}
-
-void FAngelscriptEditorModuleTestAccess::ResetLiteralAssetSaveTestHooks()
-{
-	GLiteralAssetSaveTestHooks = FAngelscriptEditorModuleLiteralAssetSaveTestHooks();
-}
-
 void FAngelscriptEditorModuleTestAccess::SetPlatformExecuteOverride(TFunction<bool(const TCHAR*, const TCHAR*, const TCHAR*)> InOverride)
 {
 	GPlatformExecuteOverrideForTesting = MoveTemp(InOverride);
@@ -584,16 +528,6 @@ void FAngelscriptEditorModuleTestAccess::SetOnEngineInitDoneOverride(TFunction<v
 void FAngelscriptEditorModuleTestAccess::ResetOnEngineInitDoneOverride()
 {
 	GOnEngineInitDoneOverrideForTesting = nullptr;
-}
-
-void FAngelscriptEditorModuleTestAccess::InvokeOnLiteralAssetSaved(UObject* Object)
-{
-	OnLiteralAssetSaved(Object);
-}
-
-bool FAngelscriptEditorModuleTestAccess::IsLiteralAssetPreSaveRegistered()
-{
-	return GLiteralAssetPreSaveHandle.IsValid();
 }
 
 bool FAngelscriptEditorModuleTestAccess::HasStateDumpExtensionHandle(const FAngelscriptEditorModule& Module)
@@ -683,248 +617,6 @@ void OnEngineInitDone()
 		GOnEngineInitDoneOverrideForTesting();
 	}
 #endif
-
-	// Register the content browser data source
-	auto* DataSource = NewObject<UAngelscriptContentBrowserDataSource>(GetTransientPackage(), "AngelscriptData", RF_MarkAsRootSet | RF_Transient);
-	DataSource->Initialize();
-
-	UContentBrowserDataSubsystem* ContentBrowserData = IContentBrowserDataModule::Get().GetSubsystem();
-	ContentBrowserData->ActivateDataSource("AngelscriptData");
-}
-
-void OnLiteralAssetSaved(UObject* Object)
-{
-	if (UCurveFloat* Curve = Cast<UCurveFloat>(Object))
-	{
-		if (!HasAnyDebugServerClientsForLiteralAssetSave())
-		{
-			OpenMessageDialogForLiteralAssetSave(FText::FromString(TEXT("Visual Studio Code extension must be running to save a script literal curve")));
-			return;
-		}
-
-		TArray<FString> NewContent;
-
-		int GraphWidth = 64;
-		int GraphHeight = 16;
-		
-		float MinTime;
-		float MaxTime;
-		Curve->FloatCurve.GetTimeRange(MinTime, MaxTime);
-
-		float MinValue;
-		float MaxValue;
-		Curve->FloatCurve.GetValueRange(MinValue, MaxValue);
-
-		if (MaxTime > MinTime && MaxValue > MinValue)
-		{
-			FString EmptyLine;
-			EmptyLine.Reserve(GraphWidth);
-			for (int Char = 0; Char < GraphWidth; ++Char)
-				EmptyLine.AppendChar(' ');
-			for (int Line = 0; Line < GraphHeight; ++Line)
-				NewContent.Add(EmptyLine);
-
-			float ColInterval = (MaxTime - MinTime) / (float)(GraphWidth - 1);
-			float RowInterval = (MaxValue - MinValue) / (float)(GraphHeight);
-			for (int Column = 0; Column < GraphWidth; ++Column)
-			{
-				float Time = MinTime + (Column * ColInterval);
-				float Value = Curve->FloatCurve.Eval(Time);
-
-				int TargetRow = FMath::Clamp(FMath::FloorToInt32((Value - MinValue) / RowInterval), 0, GraphHeight-1);
-				float RowBase = TargetRow * RowInterval;
-				float PctInRow = FMath::Clamp((Value - RowBase) / RowInterval, 0.f, 1.f);
-
-				TCHAR CharType = L'·';
-				if (PctInRow < 0.33f)
-					CharType = '.';
-				else if (PctInRow > 0.66f)
-					CharType = '\'';
-
-				NewContent[GraphHeight - TargetRow - 1][Column] = CharType;
-			}
-
-			for (int Line = 0; Line < GraphHeight; ++Line)
-			{
-				if (Line == 0)
-				{
-					FString Value = FString::SanitizeFloat(MaxValue);
-					if (Value.Len() >= 4)
-						NewContent[Line] = Value.Mid(0, 4) + TEXT("|") + NewContent[Line] + TEXT("|");
-					else
-						NewContent[Line] = Value.RightPad(4) + TEXT("|") + NewContent[Line] + TEXT("|");
-				}
-				else if (Line == GraphHeight - 1)
-				{
-					FString Value = FString::SanitizeFloat(MinValue);
-					if (Value.Len() >= 4)
-						NewContent[Line] = Value.Mid(0, 4) + TEXT("|") + NewContent[Line] + TEXT("|");
-					else
-						NewContent[Line] = Value.RightPad(4) + TEXT("|") + NewContent[Line] + TEXT("|");
-				}
-				else
-				{
-					NewContent[Line] = TEXT("    |") + NewContent[Line] + TEXT("|");
-				}
-			}
-
-			FString RuleLine = TEXT("    -");
-			for (int Char = 0; Char < GraphWidth; ++Char)
-				RuleLine.AppendChar('-');
-			RuleLine += TEXT("-");
-
-			NewContent.Insert(TEXT("/*"), 0);
-			NewContent.Insert(RuleLine, 1);
-
-			FString BottomLegend = TEXT("    ");
-
-			FString MinTimeStr = FString::SanitizeFloat(MinTime);
-			if (MinTimeStr.Len() >= 4)
-				BottomLegend += MinTimeStr.Mid(0, 4);
-			else
-				BottomLegend += MinTimeStr.RightPad(4);
-
-			for (int Char = 0; Char < GraphWidth - 6; ++Char)
-				BottomLegend.AppendChar(' ');
-
-			FString MaxTimeStr = FString::SanitizeFloat(MaxTime);
-			if (MaxTimeStr.Len() >= 4)
-				BottomLegend += MaxTimeStr.Mid(0, 4);
-			else
-				BottomLegend += MaxTimeStr.LeftPad(4);
-
-			NewContent.Add(RuleLine);
-			NewContent.Add(BottomLegend);
-			NewContent.Add(TEXT("*/"));
-		}
-
-		for (const FRichCurveKey& Key : Curve->FloatCurve.Keys)
-		{
-			if (Key.InterpMode == ERichCurveInterpMode::RCIM_Constant)
-			{
-				NewContent.Add(FString::Format(TEXT("AddConstantCurveKey({0}, {1});"), {
-					FString::SanitizeFloat(Key.Time),
-					FString::SanitizeFloat(Key.Value),
-				}));
-			}
-			else if (Key.InterpMode == ERichCurveInterpMode::RCIM_Linear)
-			{
-				NewContent.Add(FString::Format(TEXT("AddLinearCurveKey({0}, {1});"), {
-					FString::SanitizeFloat(Key.Time),
-					FString::SanitizeFloat(Key.Value),
-				}));
-			}
-			else if (Key.InterpMode == ERichCurveInterpMode::RCIM_Cubic)
-			{
-				if (Key.TangentMode == ERichCurveTangentMode::RCTM_Auto)
-				{
-					NewContent.Add(FString::Format(TEXT("AddAutoCurveKey({0}, {1});"), {
-						FString::SanitizeFloat(Key.Time),
-						FString::SanitizeFloat(Key.Value),
-					}));
-				}
-				//else if (Key.TangentMode == ERichCurveTangentMode::RCTM_SmartAuto)				
-				//{
-				//	NewContent.Add(FString::Format(TEXT("AddSmartAutoCurveKey({0}, {1});"), {
-				//		FString::SanitizeFloat(Key.Time),
-				//		FString::SanitizeFloat(Key.Value),
-				//	}));
-				//}
-				else if (Key.TangentMode == ERichCurveTangentMode::RCTM_Break || Key.TangentMode == ERichCurveTangentMode::RCTM_User)
-				{
-					if (Key.TangentWeightMode == ERichCurveTangentWeightMode::RCTWM_WeightedNone)
-					{
-						if (Key.TangentMode == ERichCurveTangentMode::RCTM_Break)
-						{
-							NewContent.Add(FString::Format(TEXT("AddCurveKeyBrokenTangent({0}, {1}, {2}, {3});"), {
-								FString::SanitizeFloat(Key.Time),
-								FString::SanitizeFloat(Key.Value),
-								FString::SanitizeFloat(Key.ArriveTangent),
-								FString::SanitizeFloat(Key.LeaveTangent),
-							}));
-						}
-						else
-						{
-							NewContent.Add(FString::Format(TEXT("AddCurveKeyTangent({0}, {1}, {2});"), {
-								FString::SanitizeFloat(Key.Time),
-								FString::SanitizeFloat(Key.Value),
-								FString::SanitizeFloat(Key.ArriveTangent),
-							}));
-						}
-					}
-					else
-					{
-						FString FunctionName;
-						if (Key.TangentWeightMode == ERichCurveTangentWeightMode::RCTWM_WeightedArrive)
-							FunctionName = TEXT("AddCurveKeyWeightedArriveTangent");
-						else if (Key.TangentWeightMode == ERichCurveTangentWeightMode::RCTWM_WeightedLeave)
-							FunctionName = TEXT("AddCurveKeyWeightedLeaveTangent");
-						else if (Key.TangentWeightMode == ERichCurveTangentWeightMode::RCTWM_WeightedBoth)
-							FunctionName = TEXT("AddCurveKeyWeightedBothTangent");
-
-						FString BrokenBool = TEXT("false");
-						if (Key.TangentMode == ERichCurveTangentMode::RCTM_Break)
-							BrokenBool = TEXT("true");
-
-						NewContent.Add(FString::Format(TEXT("{0}({1}, {2}, {3}, {4}, {5}, {6}, {7});"), {
-							FunctionName,
-							FString::SanitizeFloat(Key.Time),
-							FString::SanitizeFloat(Key.Value),
-							BrokenBool,
-							FString::SanitizeFloat(Key.ArriveTangent),
-							FString::SanitizeFloat(Key.LeaveTangent),
-							FString::SanitizeFloat(Key.ArriveTangentWeight),
-							FString::SanitizeFloat(Key.LeaveTangentWeight),
-						}));
-					}
-				}
-			}
-		}
-
-		if (Curve->FloatCurve.DefaultValue != MAX_flt)
-			NewContent.Add(FString::Format(TEXT("DefaultValue = {0};"), {FString::SanitizeFloat(Curve->FloatCurve.DefaultValue)}));
-
-		switch (Curve->FloatCurve.PreInfinityExtrap.GetValue())
-		{
-		case ERichCurveExtrapolation::RCCE_Cycle: NewContent.Add(TEXT("PreInfinityExtrap = ERichCurveExtrapolation::RCCE_Cycle;")); break;
-		case ERichCurveExtrapolation::RCCE_CycleWithOffset: NewContent.Add(TEXT("PreInfinityExtrap = ERichCurveExtrapolation::RCCE_CycleWithOffset;")); break;
-		case ERichCurveExtrapolation::RCCE_Oscillate: NewContent.Add(TEXT("PreInfinityExtrap = ERichCurveExtrapolation::RCCE_Oscillate;")); break;
-		case ERichCurveExtrapolation::RCCE_Linear: NewContent.Add(TEXT("PreInfinityExtrap = ERichCurveExtrapolation::RCCE_Linear;")); break;
-		case ERichCurveExtrapolation::RCCE_None: NewContent.Add(TEXT("PreInfinityExtrap = ERichCurveExtrapolation::RCCE_None;")); break;
-		}
-
-		switch (Curve->FloatCurve.PostInfinityExtrap.GetValue())
-		{
-		case ERichCurveExtrapolation::RCCE_Cycle: NewContent.Add(TEXT("PostInfinityExtrap = ERichCurveExtrapolation::RCCE_Cycle;")); break;
-		case ERichCurveExtrapolation::RCCE_CycleWithOffset: NewContent.Add(TEXT("PostInfinityExtrap = ERichCurveExtrapolation::RCCE_CycleWithOffset;")); break;
-		case ERichCurveExtrapolation::RCCE_Oscillate: NewContent.Add(TEXT("PostInfinityExtrap = ERichCurveExtrapolation::RCCE_Oscillate;")); break;
-		case ERichCurveExtrapolation::RCCE_Linear: NewContent.Add(TEXT("PostInfinityExtrap = ERichCurveExtrapolation::RCCE_Linear;")); break;
-		case ERichCurveExtrapolation::RCCE_None: NewContent.Add(TEXT("PostInfinityExtrap = ERichCurveExtrapolation::RCCE_None;")); break;
-		}
-
-		ReplaceScriptAssetContentForLiteralAssetSave(Curve->GetName(), NewContent);
-	}
-	else
-	{
-		OpenMessageDialogForLiteralAssetSave(FText::FromString(TEXT("Cannot save asset declared as an angelscript asset literal")));
-	}
-}
-
-void OnLiteralAssetPreSave(UObject* Object, FObjectPreSaveContext SaveContext)
-{
-	if (!GIsEditor || Object == nullptr)
-		return;
-	UPackage* AssetsPackage = nullptr;
-	if (const FAngelscriptEngine* RuntimeEngine = UAngelscriptSubsystem::GetPrimaryEngine())
-	{
-		AssetsPackage = RuntimeEngine->AssetsPackage;
-	}
-	if (AssetsPackage == nullptr && FAngelscriptEngine::IsInitialized())
-	{
-		AssetsPackage = FAngelscriptEngine::Get().AssetsPackage;
-	}
-	if (AssetsPackage != nullptr && Object->GetOutermost() == AssetsPackage)
-		OnLiteralAssetSaved(Object);
 }
 
 FAngelscriptEditorModule::FAngelscriptEditorModule() = default;

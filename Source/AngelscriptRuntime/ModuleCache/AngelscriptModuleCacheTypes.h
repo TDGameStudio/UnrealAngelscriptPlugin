@@ -7,7 +7,7 @@
 
 namespace UE::Angelscript::ModuleCache
 {
-	static constexpr uint32 CurrentFormatVersion = 1;
+	static constexpr uint32 CurrentFormatVersion = 2;
 	static constexpr uint32 CurrentIndexVersion = 1;
 
 	enum class ECompressionKind : uint8

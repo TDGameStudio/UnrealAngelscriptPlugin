@@ -1422,7 +1422,6 @@ static thread_local int32 GAngelscriptEngineResolutionSuppressionDepthForTesting
 static TArray<FName> GLegacyStaticNames;
 static TMap<FName, int32> GLegacyStaticNamesByIndex;
 static int32 GAngelscriptPackageRefCount = 0;
-static int32 GAngelscriptAssetsPackageRefCount = 0;
 FAngelscriptEngine::FAngelscriptDebugStack* GAngelscriptStack = nullptr;
 // GAngelscriptEngine removed — engine resolution now uses FAngelscriptEngineContextStack
 static bool GAngelscriptLineReentry = false;
@@ -1469,7 +1468,6 @@ static FAutoConsoleVariableRef CVar_AngelscriptRecompileAvoidance(TEXT("angelscr
 namespace AngelscriptEnginePackages_Private
 {
 	static constexpr const TCHAR* ScriptPackageName = TEXT("/Script/Angelscript");
-	static constexpr const TCHAR* AssetsPackageName = TEXT("/Script/AngelscriptAssets");
 }
 
 namespace AngelscriptEngineCompilationEvents_Private
@@ -2905,12 +2903,6 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		OutDiagnostic = TEXT("Runtime script package already exists: ") + PackageName;
 		return false;
 	}
-	const FString AssetsPackageName = PackageName + TEXT("Assets");
-	if (FindPackage(nullptr, *AssetsPackageName))
-	{
-		OutDiagnostic = TEXT("Runtime assets package already exists: ") + AssetsPackageName;
-		return false;
-	}
 	FAngelscriptEngineScope Scope(*this);
 	FMemMark MemoryMark(FMemStack::Get());
 	// Compile the complete SDK candidate before creating any reflected UObject.
@@ -2938,15 +2930,6 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 
-	// ClassGen acceptance alone cannot publish initial asset notifications:
-	// package publication can still fail after all initializers succeeded.
-	TArray<TFunction<void()>> InitialLiteralNotifications;
-	auto* PreviousLiteralSink = SetLiteralAssetNotificationSink(&InitialLiteralNotifications);
-	bool bLiteralSinkRestored = false;
-	ON_SCOPE_EXIT
-	{
-		if (!bLiteralSinkRestored) SetLiteralAssetNotificationSink(PreviousLiteralSink);
-	};
 	OnPublishing();
 	const FString CandidatePackageName = PackageName + TEXT("_Candidate_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	AngelscriptPackage = CreatePackage(*CandidatePackageName);
@@ -2958,15 +2941,6 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bRuntimePackageRooted = !AngelscriptPackage->IsRooted();
 	if (bRuntimePackageRooted) AngelscriptPackage->AddToRoot();
 	AngelscriptPackage->SetFlags(RF_Transient);
-	AssetsPackage = CreatePackage(*(AssetsPackageName + TEXT("_Candidate_") + FGuid::NewGuid().ToString(EGuidFormats::Digits)));
-	if (!AssetsPackage)
-	{
-		OutDiagnostic = TEXT("Could not create the Runtime assets package: ") + AssetsPackageName;
-		return false;
-	}
-	bRuntimeAssetsPackageRooted = !AssetsPackage->IsRooted();
-	if (bRuntimeAssetsPackageRooted) AssetsPackage->AddToRoot();
-	AssetsPackage->SetFlags(RF_Transient);
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Published;
 	// Reuse the existing ClassGen handoff on the already compiled module shells.
 	// The Builder join skips these shells; no legacy Engine initialization runs.
@@ -3066,17 +3040,6 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 		return false;
 	}
 #endif
-	if (!AssetsPackage->Rename(*AssetsPackageName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional))
-	{
-		OutDiagnostic = TEXT("Could not publish the Runtime assets package: ") + AssetsPackageName;
-		return false;
-	}
-#if WITH_METADATA
-	AngelscriptEngineRuntimeHelpers_Private::RehashRuntimePackageMetadata(*AssetsPackage);
-#endif
-	AssetsPackage->ClearFlags(RF_Transient);
-	AssetsPackage->SetPackageFlags(PKG_CompiledIn);
-	bRuntimeAssetsPackagePublished = true;
 	if (!AngelscriptPackage->Rename(*PackageName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional))
 	{
 		OutDiagnostic = TEXT("Could not publish the Runtime package: ") + PackageName;
@@ -3090,10 +3053,6 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bRuntimePackagePublished = true;
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
-	SetLiteralAssetNotificationSink(PreviousLiteralSink);
-	bLiteralSinkRestored = true;
-	if (PreviousLiteralSink) PreviousLiteralSink->Append(MoveTemp(InitialLiteralNotifications));
-	else for (auto& Notify : InitialLiteralNotifications) Notify();
 	return true;
 }
 
@@ -3723,24 +3682,6 @@ void FAngelscriptEngine::CollectRuntimeGlobalReferences(FReferenceCollector& Col
 		RuntimeGlobalReferences->Collect(*static_cast<asCScriptEngine*>(Engine), *TypeDatabase, Collector);
 }
 
-void FAngelscriptEngine::TrackRuntimeLiteralAsset(UObject* Asset)
-{
-	if (bRuntimeContext && Asset) RuntimeLiteralAssets.AddUnique(Asset);
-}
-
-TArray<TFunction<void()>>* FAngelscriptEngine::SetLiteralAssetNotificationSink(TArray<TFunction<void()>>* Sink)
-{
-	auto* Previous = LiteralAssetNotificationSink;
-	LiteralAssetNotificationSink = Sink;
-	return Previous;
-}
-
-void FAngelscriptEngine::DispatchLiteralAssetNotification(TFunction<void()> Notification)
-{
-	if (LiteralAssetNotificationSink) LiteralAssetNotificationSink->Add(MoveTemp(Notification));
-	else Notification();
-}
-
 void FAngelscriptEngine::RetireRuntimeContext()
 {
 	if (!Engine) return;
@@ -3783,15 +3724,6 @@ void FAngelscriptEngine::RetireRuntimeContext()
 		if (Class->IsRooted()) Class->RemoveFromRoot();
 		Class->ClearFlags(RF_Standalone);
 	}
-	for (const auto& WeakAsset : RuntimeLiteralAssets)
-	{
-		if (UObject* Asset = WeakAsset.Get())
-		{
-			if (Asset->IsRooted()) Asset->RemoveFromRoot();
-			Asset->ClearFlags(RF_Standalone);
-		}
-	}
-	RuntimeLiteralAssets.Reset();
 	auto RetirePackage = [&](UPackage* Package, bool bPublished, bool bRooted)
 	{
 		if (!Package) return;
@@ -3829,10 +3761,7 @@ void FAngelscriptEngine::RetireRuntimeContext()
 		}
 		if (bRooted) Package->RemoveFromRoot();
 	};
-	RetirePackage(AssetsPackage, bRuntimeAssetsPackagePublished, bRuntimeAssetsPackageRooted);
 	RetirePackage(AngelscriptPackage, bRuntimePackagePublished, bRuntimePackageRooted);
-	bRuntimeAssetsPackagePublished = false;
-	bRuntimeAssetsPackageRooted = false;
 	bRuntimePackagePublished = false;
 	bRuntimePackageRooted = false;
 	FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);
@@ -3842,7 +3771,6 @@ void FAngelscriptEngine::RetireRuntimeContext()
 	ActiveModules.Reset();
 	ModulesByScriptModule.Reset();
 	RuntimeGlobalReferences.Reset();
-	AssetsPackage = nullptr;
 	AngelscriptPackage = nullptr;
 	Engine->SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
 }
@@ -4090,15 +4018,6 @@ void FAngelscriptEngine::AcquireProcessPackages()
 		AngelscriptPackage->AddToRoot();
 	}
 
-	AssetsPackage = CreatePackage(AssetsPackageName);
-	check(AssetsPackage != nullptr);
-	AssetsPackage->SetFlags(RF_Public | RF_Standalone);
-	AssetsPackage->SetPackageFlags(PKG_CompiledIn);
-	if (GAngelscriptAssetsPackageRefCount++ == 0 && !AssetsPackage->IsRooted())
-	{
-		AssetsPackage->AddToRoot();
-	}
-
 	bHoldsProcessPackageReference = true;
 }
 
@@ -4107,7 +4026,6 @@ void FAngelscriptEngine::ReleaseProcessPackages()
 	if (!bHoldsProcessPackageReference)
 	{
 		AngelscriptPackage = nullptr;
-		AssetsPackage = nullptr;
 		return;
 	}
 
@@ -4123,21 +4041,8 @@ void FAngelscriptEngine::ReleaseProcessPackages()
 		}
 	}
 
-	if (AssetsPackage != nullptr && GAngelscriptAssetsPackageRefCount > 0 && --GAngelscriptAssetsPackageRefCount == 0)
-	{
-		if (AssetsPackage->IsValidLowLevelFast() && AssetsPackage->IsRooted())
-		{
-			AssetsPackage->RemoveFromRoot();
-		}
-		if (AssetsPackage->IsValidLowLevelFast())
-		{
-			AssetsPackage->ClearFlags(RF_Standalone);
-		}
-	}
-
 	bHoldsProcessPackageReference = false;
 	AngelscriptPackage = nullptr;
-	AssetsPackage = nullptr;
 }
 
 FAngelscriptTypeDatabase* FAngelscriptEngine::GetTypeDatabase() const
@@ -4208,7 +4113,6 @@ FAngelscriptEngine::GetProcessPackageReferenceCountsForTesting()
 {
 	FAngelscriptProcessPackageReferenceCounts Counts;
 	Counts.AngelscriptPackage = GAngelscriptPackageRefCount;
-	Counts.AngelscriptAssetsPackage = GAngelscriptAssetsPackageRefCount;
 	return Counts;
 }
 
@@ -4881,7 +4785,6 @@ void FAngelscriptEngine::Shutdown()
 		ReleaseProcessPackages();
 	}
 	AngelscriptPackage = nullptr;
-	AssetsPackage = nullptr;
 	LifetimeToken.Reset();
 	WorldContextObject = nullptr;
 	CacheService.Reset();
@@ -4976,7 +4879,6 @@ void FAngelscriptEngine::PreInitialize_GameThread()
 		// release on teardown.
 		using namespace AngelscriptEnginePackages_Private;
 		AngelscriptPackage = FindPackage(nullptr, ScriptPackageName);
-		AssetsPackage = FindPackage(nullptr, AssetsPackageName);
 	}
 	else
 	{

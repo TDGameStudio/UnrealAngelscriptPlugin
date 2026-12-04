@@ -188,12 +188,6 @@ struct FClassReloadHelper
 				ReloadState().NewDelegates.Add(NewDelegate);
 			}));
 
-			AttachedHandles.Add(Engine.GetOnLiteralAssetReload().AddLambda(
-			[](UObject* OldObject, UObject* NewObject)
-			{
-				ReloadState().ReloadAssets.Add(OldObject, NewObject);
-			}));
-
 			AttachedHandles.Add(Engine.GetOnEnumChanged().AddLambda(
 			[](UEnum* Enum, const TArray<TPair<FName, int64>>& OldNames)
 			{
@@ -289,7 +283,6 @@ struct FClassReloadHelper
 					Engine.GetOnStructReload().Remove(Handle);
 					Engine.GetOnClassReload().Remove(Handle);
 					Engine.GetOnDelegateReload().Remove(Handle);
-					Engine.GetOnLiteralAssetReload().Remove(Handle);
 					Engine.GetOnEnumChanged().Remove(Handle);
 					Engine.GetOnEnumCreated().Remove(Handle);
 					Engine.GetOnFullReload().Remove(Handle);

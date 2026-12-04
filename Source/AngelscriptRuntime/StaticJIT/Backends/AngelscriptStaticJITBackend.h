@@ -4,7 +4,6 @@
 
 #include "StaticJIT/AngelscriptStaticJITCaptureProfile.h"
 #include "StaticJIT/AngelscriptStaticJITEntryPlan.h"
-#include "StaticJIT/AngelscriptStaticJITFunctionMetadata.h"
 #include "StaticJIT/AngelscriptStaticJITRuntimeTypeBinding.h"
 #include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallTarget.h"
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITExecutionProfile.h"
@@ -117,8 +116,6 @@ struct FAngelscriptStaticJITCompiledFunctionView
 	bool bHasVMEntry = false;
 	bool bHasRawEntry = false;
 	bool bHasParmsEntry = false;
-	EAngelscriptStaticJITLiteralAssetFunctionRole LiteralAssetRole =
-		EAngelscriptStaticJITLiteralAssetFunctionRole::None;
 	/** Exact pointer-free plan owned by the synchronous generation snapshot. */
 	const FStaticJITEntryPlan* EntryPlan = nullptr;
 };

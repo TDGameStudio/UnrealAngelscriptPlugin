@@ -40,7 +40,7 @@ namespace asAccessSema
 		return Function->GetFunctionKind() == asEFunctionKind::ClassDefault
 			|| asAccessSema::HasModifier(*Function, asEFunctionModifiers::Defaults)
 			|| Name == TEXT("__InitDefaults") || Name == TEXT("ConstructionScript_Implementation")
-			|| Name.StartsWith(TEXT("__Init_")) || Name == TEXT("OnActorModifiedInEditor_Implementation")
+			|| Name == TEXT("OnActorModifiedInEditor_Implementation")
 			|| Name == TEXT("OnComponentModifiedInEditor_Implementation")
 			|| (Context.GetTypeContext()->GetOptions().AllowEditorOnlyAccess && Name.StartsWith(TEXT("Editor_")));
 	}

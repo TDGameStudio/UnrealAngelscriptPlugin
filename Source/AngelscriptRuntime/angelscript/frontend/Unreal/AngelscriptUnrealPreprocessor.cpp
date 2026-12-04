@@ -99,101 +99,6 @@ namespace AngelscriptPreprocessor_Private
 		return Anchor;
 	}
 
-	bool IsCodePosition(const FString& Source, const int32 TargetPosition)
-	{
-		bool bInString = false;
-		bool bInLineComment = false;
-		bool bInBlockComment = false;
-		for (int32 Position = 0;
-			Position < TargetPosition && Position < Source.Len();
-			++Position)
-		{
-			const TCHAR Character = Source[Position];
-			const TCHAR Next = Position + 1 < Source.Len()
-				? Source[Position + 1] : 0;
-			if (bInLineComment)
-			{
-				if (Character == TEXT('\n'))
-				{
-					bInLineComment = false;
-				}
-				continue;
-			}
-			if (bInBlockComment)
-			{
-				if (Character == TEXT('*') && Next == TEXT('/'))
-				{
-					bInBlockComment = false;
-					++Position;
-				}
-				continue;
-			}
-			if (bInString)
-			{
-				if (Character == TEXT('"'))
-				{
-					int32 EscapeCount = 0;
-					for (int32 Check = Position - 1;
-						Check >= 0 && Source[Check] == TEXT('\\');
-						--Check)
-					{
-						++EscapeCount;
-					}
-					if ((EscapeCount & 1) == 0)
-					{
-						bInString = false;
-					}
-				}
-				continue;
-			}
-			if (Character == TEXT('/') && Next == TEXT('/'))
-			{
-				bInLineComment = true;
-				++Position;
-				continue;
-			}
-			if (Character == TEXT('/') && Next == TEXT('*'))
-			{
-				bInBlockComment = true;
-				++Position;
-				continue;
-			}
-			if (Character == TEXT('"'))
-			{
-				bInString = true;
-			}
-		}
-		return !bInString && !bInLineComment && !bInBlockComment;
-	}
-
-	bool TryFindLiteralAssetAuthoredAnchor(
-		const FAngelscriptPreprocessor::FFile& File,
-		const FString& AssetName,
-		const FString& TypeName,
-		int32& InOutSearchOffset,
-		FAngelscriptSourceProvenanceAnchor& OutAnchor)
-	{
-		static const FRegexPattern Pattern(
-			TEXT("asset\\s+([A-Za-z0-9_]+)\\s+of\\s+([A-Za-z0-9]+)\\s*($|\\r|\\n)"));
-		FRegexMatcher Matcher(Pattern, File.RawCode);
-		Matcher.SetLimits(InOutSearchOffset, File.RawCode.Len());
-		while (Matcher.FindNext())
-		{
-			const int32 Start = Matcher.GetMatchBeginning();
-			const int32 End = Matcher.GetMatchEnding();
-			if (Matcher.GetCaptureGroup(1) != AssetName
-				|| Matcher.GetCaptureGroup(2) != TypeName
-				|| !IsCodePosition(File.RawCode, Start))
-			{
-				continue;
-			}
-			InOutSearchOffset = End;
-			OutAnchor = MakeAuthoredAnchor(File, Start, End - Start);
-			return !OutAnchor.Section.IsEmpty();
-		}
-		return false;
-	}
-
 	void AddGeneratedRange(
 		TArray<FAngelscriptProcessedSourceProvenanceRange>& Ranges,
 		const int32 Start,
@@ -893,8 +798,11 @@ bool FAngelscriptPreprocessor::Preprocess()
 	for (FFile& File : Files)
 	{
 		PostProcessRangeBasedFor(File);
-		PostProcessLiteralAssets(File);
+		RejectRetiredLiteralAssets(File);
 	}
+
+	if (bHasError)
+		return false;
 
 	CurrentSummaryStage = EAngelscriptPreprocessorSummaryStage::PostProcessCode;
 	AngelscriptPreprocessor_Private::BroadcastPreprocessorCompilationEvent(
@@ -1859,15 +1767,18 @@ void FAngelscriptPreprocessor::PostProcessRangeBasedFor(FFile& File)
 		File.ProcessedSourceProvenance);
 }
 
-void FAngelscriptPreprocessor::PostProcessLiteralAssets(FFile& File)
+void FAngelscriptPreprocessor::RejectRetiredLiteralAssets(FFile& File)
 {
-	UE::Angelscript::Frontend::LowerLiteralAssetTokens(
-		File.ProcessedCode,
-		File.RawCode,
-		AngelscriptPreprocessor_Private::SourceSectionName(File),
-		File.ProcessedSourceProvenance,
-		PreprocessingClasses,
-		*File.Module);
+	const TArray<int32> RetiredLines =
+		UE::Angelscript::Frontend::FindRetiredLiteralAssetLines(File.ProcessedCode);
+	for (const int32 Line : RetiredLines)
+	{
+		LineError(
+			File,
+			Line,
+			TEXT("Literal asset syntax ('asset <Name> of <Class>') has been retired; use UDataAsset assets instead."));
+		bHasError = true;
+	}
 }
 
 int32 FAngelscriptPreprocessor::FindScopeCloseBracket(const FString& InString, int32 OpenBracketPos)

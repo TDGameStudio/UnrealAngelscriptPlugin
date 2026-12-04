@@ -316,7 +316,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	void CondenseFromChunks(FFile& File);
 
 	void PostProcessRangeBasedFor(FFile& file);
-	void PostProcessLiteralAssets(FFile& file);
+	void RejectRetiredLiteralAssets(FFile& file);
 
 	void DetectClasses(FFile& File);
 	void DetectClasses(FFile& File, FChunk& Chunk);

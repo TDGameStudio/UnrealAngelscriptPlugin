@@ -11,8 +11,6 @@
  * copy-script-properties-from
  * canonical-null-equals-nullptr
  * new-object
- * create-literal-asset
- * post-literal-asset-setup
  * assignment
  * add-assign
  * to-string
@@ -234,53 +232,6 @@ bool ObserveNewObjectNominal()
 	UObject NonTransient = NewObject(Transient, UTSObjectBehaviorCarrier::StaticClass(), n"TSObjectNewCarrier", false);
 	UObject NullOuter = NewObject(nullptr, UTexture2D::StaticClass(), n"TSObjectNewNullOuter", true);
 	return Named != nullptr && Named.GetName() == n"TSObjectNew" && Named.GetClass() == UTexture2D::StaticClass() && DefaultName != nullptr && NonTransient != nullptr && NullOuter != nullptr;
-}
-/** @end */
-/**
- * @begin create-literal-asset
- * @summary __CreateLiteralAsset returns a live asset.
- * @topic Unreal
- */
-/**
- * @function ObserveCreateLiteralAssetNominal
- * @summary __CreateLiteralAsset returns a live asset.
- * @covers UObject.create-literal-asset
- * @inputs UObject values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObserveCreateLiteralAssetNominal()
-{
-	UObject Asset = __CreateLiteralAsset(UTexture2D::StaticClass(), "TSObjectLiteralAsset");
-	UObject Repeat = __CreateLiteralAsset(UTexture2D::StaticClass(), "TSObjectLiteralAsset");
-	return Asset != nullptr && Repeat == Asset && Asset.GetClass() == UTexture2D::StaticClass();
-}
-/** @end */
-/**
- * @begin post-literal-asset-setup
- * @summary __PostLiteralAssetSetup returns after setup on a live literal asset.
- * @topic Unreal
- */
-/**
- * @function ObservePostLiteralAssetSetupNominal
- * @summary __PostLiteralAssetSetup returns after setup on a live literal asset.
- * @covers UObject.post-literal-asset-setup
- * @inputs UObject values exercised by this observe
- * @return true when the observe comparison holds
- */
-//
-
-bool ObservePostLiteralAssetSetupNominal()
-{
-	UObject Asset = __CreateLiteralAsset(UTexture2D::StaticClass(), "TSObjectLiteralAssetSetup");
-	if (Asset is null)
-	{
-		throw("TS_UObject_Behavior_01 setup: required literal Asset is null");
-	}
-	__PostLiteralAssetSetup(Asset, "TSObjectLiteralAssetSetup");
-	__PostLiteralAssetSetup(Asset, "TSObjectLiteralAssetSetup");
-	return Asset.GetClass() == UTexture2D::StaticClass() && IsValid(Asset);
 }
 /** @end */
 /**

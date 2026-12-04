@@ -7,7 +7,6 @@
 #include "Core/AngelscriptBinds.h"
 #include "StaticJIT/AngelscriptStaticJITCaptureProfile.h"
 #include "StaticJIT/AngelscriptStaticJITEntryPlan.h"
-#include "StaticJIT/AngelscriptStaticJITFunctionMetadata.h"
 #include "StaticJIT/AngelscriptStaticJITRuntimeTypeBinding.h"
 #include "StaticJIT/NativeCalls/AngelscriptStaticJITNativeCallTarget.h"
 #include "StaticJIT/StaticJITConfig.h"
@@ -96,8 +95,6 @@ struct FAngelscriptStaticJITGenerationFunction
 	bool bHasRawEntry = false;
 	bool bHasParmsEntry = false;
 	FStaticJITEntryPlan EntryPlan;
-	EAngelscriptStaticJITLiteralAssetFunctionRole LiteralAssetRole =
-		EAngelscriptStaticJITLiteralAssetFunctionRole::None;
 };
 
 struct FAngelscriptStaticJITGenerationType

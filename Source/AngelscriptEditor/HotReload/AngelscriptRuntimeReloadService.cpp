@@ -41,11 +41,6 @@ namespace
                 Retain(Old); Retain(New);
                 State.bRefreshAllActions = true;
             });
-            AssetHandle = Context.GetOnLiteralAssetReload().AddLambda([this](UObject* Old, UObject* New)
-            {
-                State.ReloadAssets.Add(Old, New);
-                Retain(Old); Retain(New);
-            });
             EnumChangedHandle = Context.GetOnEnumChanged().AddLambda([this](UEnum* Enum, const TArray<TPair<FName, int64>>&)
             {
                 State.ReloadEnums.Add(Enum); Retain(Enum);
@@ -90,7 +85,6 @@ namespace
             Context.GetOnStructReload().Remove(StructHandle);
             Context.GetOnClassReload().Remove(ClassHandle);
             Context.GetOnDelegateReload().Remove(DelegateHandle);
-            Context.GetOnLiteralAssetReload().Remove(AssetHandle);
             Context.GetOnEnumChanged().Remove(EnumChangedHandle);
             Context.GetOnEnumCreated().Remove(EnumCreatedHandle);
             Context.GetOnFullReload().Remove(FullHandle);
@@ -103,7 +97,7 @@ namespace
         FAngelscriptEngine& Context;
         FClassReloadHelper::FReloadState State;
         TArray<TObjectPtr<UObject>> Objects;
-        FDelegateHandle StructHandle, ClassHandle, DelegateHandle, AssetHandle;
+        FDelegateHandle StructHandle, ClassHandle, DelegateHandle;
         FDelegateHandle EnumChangedHandle, EnumCreatedHandle, FullHandle, PostHandle;
     };
 }

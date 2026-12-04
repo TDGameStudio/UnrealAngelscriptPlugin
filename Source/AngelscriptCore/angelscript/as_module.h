@@ -72,7 +72,6 @@ struct asSSourceAnchor
 enum class asEGeneratedSourceKind : asBYTE
 {
 	None,
-	LiteralAsset,
 	SubsystemAccessor,
 	ClassHelper,
 	StaticClassHelper,

@@ -40,13 +40,6 @@ struct FAngelscriptEditorModuleCreateBlueprintPopupTestHooks
 	TFunction<void(const TArray<UPackage*>&)> PromptForCheckoutAndSave;
 	TFunction<void(UObject*)> OpenEditorForAsset;
 };
-
-struct FAngelscriptEditorModuleLiteralAssetSaveTestHooks
-{
-	TFunction<bool()> HasAnyDebugServerClients;
-	TFunction<void(const FText&)> OpenMessageDialog;
-	TFunction<void(const FString&, const TArray<FString>&)> ReplaceScriptAssetContent;
-};
 #endif
 
 class ANGELSCRIPTEDITOR_API FAngelscriptEditorModule : public FDefaultModuleImpl
@@ -127,8 +120,6 @@ struct FAngelscriptEditorModuleTestAccess
 	static void ResetAssetListPopupTestHooks();
 	static void SetCreateBlueprintPopupTestHooks(FAngelscriptEditorModuleCreateBlueprintPopupTestHooks InHooks);
 	static void ResetCreateBlueprintPopupTestHooks();
-	static void SetLiteralAssetSaveTestHooks(FAngelscriptEditorModuleLiteralAssetSaveTestHooks InHooks);
-	static void ResetLiteralAssetSaveTestHooks();
 	static void SetPlatformExecuteOverride(TFunction<bool(const TCHAR*, const TCHAR*, const TCHAR*)> InOverride);
 	static void ResetPlatformExecuteOverride();
 	static void SetSnippetRunnerOpenOverride(TFunction<void()> InOverride);
@@ -139,8 +130,6 @@ struct FAngelscriptEditorModuleTestAccess
 	static void ResetClassViewerRefreshOverride();
 	static void SetOnEngineInitDoneOverride(TFunction<void()> InOverride);
 	static void ResetOnEngineInitDoneOverride();
-	static void InvokeOnLiteralAssetSaved(UObject* Object);
-	static bool IsLiteralAssetPreSaveRegistered();
 	static bool HasStateDumpExtensionHandle(const FAngelscriptEditorModule& Module);
 	static bool ShouldShowAssetListPopupCreateButton(UASClass* BaseClass);
 	static void RegisterToolsMenuEntries(FAngelscriptEditorModule& Module);

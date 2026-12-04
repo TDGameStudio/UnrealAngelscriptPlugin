@@ -39,6 +39,4 @@ struct FAngelscriptUObjectBinds
 	static UObject* LoadObjectByName(UObject* Outer, const FString& Name);
 	static UObject* FindObjectByName(const FString& Name);
 	static UObject* FindObjectWithinOuter(UObject* Outer, const FString& Name);
-	static UObject* CreateLiteralAsset(UClass* AssetClass, const FString& AssetName);
-	static void PostLiteralAssetSetup(UObject* Asset, const FString& Name);
 };

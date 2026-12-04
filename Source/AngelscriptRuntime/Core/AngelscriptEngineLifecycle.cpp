@@ -247,9 +247,6 @@ void FAngelscriptEngine::ReleaseManagedEngineResources()
 	ClassAnalyze.Unbind();
 	PreGenerateClasses.Clear();
 	PostCompileClassCollection.Clear();
-	OnLiteralAssetCreated.Clear();
-	PostLiteralAssetSetup.Clear();
-	OnLiteralAssetReload.Clear();
 	OnClassReload.Clear();
 	OnStructReload.Clear();
 	OnDelegateReload.Clear();

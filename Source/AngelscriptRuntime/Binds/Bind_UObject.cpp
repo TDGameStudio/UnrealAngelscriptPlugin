@@ -168,10 +168,6 @@
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  * | UObject FindObject(UObject Outer, const FString& Name);                                    | Finds a loaded object with the requested name inside Outer.                                                          |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | UObject __CreateLiteralAsset(UClass AssetClass, const FString& Name);                      | Creates or resolves the internal asset object used by an asset literal.                                              |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | void __PostLiteralAssetSetup(UObject Asset, const FString& Name);                          | Completes internal asset-literal setup after object creation.                                                        |
- * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  */
 
 /*
@@ -472,12 +468,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 			Binds.BindGlobalFunctionForTarget("UObject FindObject(const FString& Name)", &FAngelscriptUObjectBinds::FindObjectByName);
 			Binds.BindGlobalFunctionForTarget("UObject FindObject(UObject Outer, const FString& Name)", &FAngelscriptUObjectBinds::FindObjectWithinOuter);
 			Binds.BindGlobalFunctionForTarget("UObject LoadObject(UObject Outer, const FString& Name)", &FAngelscriptUObjectBinds::LoadObjectByName);
-			Binds.BindGlobalFunctionForTarget(
-				"UObject __CreateLiteralAsset(UClass AssetClass, const FString& Name)",
-				&FAngelscriptUObjectBinds::CreateLiteralAsset);
-			Binds.BindGlobalFunctionForTarget(
-				"void __PostLiteralAssetSetup(UObject Asset, const FString& Name)",
-				&FAngelscriptUObjectBinds::PostLiteralAssetSetup);
 			return;
 		}
 		Binds.BindGlobalVariableForTarget("const UObject null", &GAngelscriptNullObject);
@@ -503,15 +493,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 		Binds.BindGlobalFunctionForTarget(
 			"UObject FindObject(UObject Outer, const FString& Name)",
 			&FAngelscriptUObjectBinds::FindObjectWithinOuter);
-
-		// Used by asset literal blocks to create their asset objects
-		Binds.BindGlobalFunctionForTarget(
-			"UObject __CreateLiteralAsset(UClass AssetClass, const FString& Name)",
-			&FAngelscriptUObjectBinds::CreateLiteralAsset);
-
-		Binds.BindGlobalFunctionForTarget(
-			"void __PostLiteralAssetSetup(UObject Asset, const FString& Name)",
-			&FAngelscriptUObjectBinds::PostLiteralAssetSetup);
 	});
 
 IAssetRegistry* GetBindAssetRegistry()

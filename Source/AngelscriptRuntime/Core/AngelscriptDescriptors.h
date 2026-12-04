@@ -293,19 +293,9 @@ struct FAngelscriptDelegateDesc
 	int32 LineNumber = 1;
 };
 
-struct FAngelscriptLiteralAssetFunctionDesc
-{
-	FString AssetName;
-	FString DeclaredTypeName;
-	FString GetterFunctionName;
-	FString InitializerFunctionName;
-	int32 PostInitFunctionIndex = INDEX_NONE;
-};
-
 enum class EAngelscriptGeneratedSourceKind : uint8
 {
 	None = 0,
-	LiteralAsset,
 	SubsystemAccessor,
 	ClassHelper,
 	StaticClassHelper,
@@ -359,7 +349,6 @@ struct FAngelscriptModuleDesc
 	TArray<TSharedRef<FAngelscriptDelegateDesc>> Delegates;
 	TArray<FString> ImportedModules;
 	TArray<FString> PostInitFunctions;
-	TArray<FAngelscriptLiteralAssetFunctionDesc> LiteralAssetFunctions;
 #if WITH_EDITOR
 	struct FUsageRestriction
 	{

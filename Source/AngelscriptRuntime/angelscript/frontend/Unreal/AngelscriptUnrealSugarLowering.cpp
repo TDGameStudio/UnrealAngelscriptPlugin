@@ -118,79 +118,6 @@ namespace UE::Angelscript::Frontend
 		{
 			return FStringView(*Code + Tok.Start, FMath::Max(0, Tok.End - Tok.Start));
 		}
-
-		FAngelscriptSourceProvenanceAnchor MakeAuthoredAnchor(
-			const FString& RawCode,
-			const FString& SectionName,
-			int32 SourceOffset,
-			int32 SourceLength)
-		{
-			FAngelscriptSourceProvenanceAnchor Anchor;
-			if (SourceOffset < 0 || SourceLength <= 0
-				|| SourceOffset > RawCode.Len()
-				|| SourceLength > RawCode.Len() - SourceOffset)
-			{
-				return Anchor;
-			}
-
-			Anchor.Section = SectionName;
-			const FString Prefix = RawCode.Left(SourceOffset);
-			const FString SourceSlice = RawCode.Mid(SourceOffset, SourceLength);
-			const FTCHARToUTF8 PrefixUtf8(*Prefix);
-			const FTCHARToUTF8 SliceUtf8(*SourceSlice);
-			Anchor.SourceOffset = static_cast<uint32>(PrefixUtf8.Length());
-			Anchor.SourceLength = static_cast<uint32>(SliceUtf8.Length());
-
-			Anchor.Row = 1;
-			Anchor.Column = 1;
-			for (int32 Index = 0; Index < SourceOffset; ++Index)
-			{
-				if (RawCode[Index] == TEXT('\n'))
-				{
-					++Anchor.Row;
-					Anchor.Column = 1;
-				}
-				else
-				{
-					++Anchor.Column;
-				}
-			}
-			return Anchor;
-		}
-
-		bool TryFindLiteralAssetAuthoredAnchor(
-			const FString& RawCode,
-			const FString& SectionName,
-			const FString& AssetName,
-			const FString& SettingsType,
-			int32& InOutSearchOffset,
-			FAngelscriptSourceProvenanceAnchor& OutAnchor)
-		{
-			const TArray<FTCharToken> RawTokens = TokenizeActiveCode(RawCode);
-			for (int32 i = 0; i + 3 < RawTokens.Num(); ++i)
-			{
-				if (RawTokens[i].Start < InOutSearchOffset)
-				{
-					continue;
-				}
-				if (RawTokens[i].Kind == asETokenKind::Identifier
-					&& TokenSlice(RawCode, RawTokens[i]).Equals(TEXT("asset"), ESearchCase::CaseSensitive)
-					&& RawTokens[i + 1].Kind == asETokenKind::Identifier
-					&& TokenSlice(RawCode, RawTokens[i + 1]).Equals(AssetName, ESearchCase::CaseSensitive)
-					&& RawTokens[i + 2].Kind == asETokenKind::Identifier
-					&& TokenSlice(RawCode, RawTokens[i + 2]).Equals(TEXT("of"), ESearchCase::CaseSensitive)
-					&& RawTokens[i + 3].Kind == asETokenKind::Identifier
-					&& TokenSlice(RawCode, RawTokens[i + 3]).Equals(SettingsType, ESearchCase::CaseSensitive))
-				{
-					const int32 StartPos = RawTokens[i].Start;
-					const int32 EndPos = RawTokens[i + 3].End;
-					OutAnchor = MakeAuthoredAnchor(RawCode, SectionName, StartPos, EndPos - StartPos);
-					InOutSearchOffset = EndPos;
-					return OutAnchor.SourceLength > 0 && !OutAnchor.Section.IsEmpty();
-				}
-			}
-			return false;
-		}
 	}
 
 	void AddGeneratedProvenanceRange(
@@ -526,25 +453,14 @@ namespace UE::Angelscript::Frontend
 		ProcessedCode = MoveTemp(NewCode);
 	}
 
-	void LowerLiteralAssetTokens(
-		FString& ProcessedCode,
-		const FString& RawCode,
-		const FString& SourceSectionName,
-		TArray<FAngelscriptProcessedSourceProvenanceRange>& ProcessedSourceProvenance,
-		const TMap<FString, TSharedPtr<FAngelscriptClassDesc>>& KnownClasses,
-		FAngelscriptModuleDesc& OutModule)
+	TArray<int32> FindRetiredLiteralAssetLines(const FString& ProcessedCode)
 	{
+		TArray<int32> Lines;
 		const TArray<FTCharToken> Tokens = TokenizeActiveCode(ProcessedCode);
 		if (Tokens.Num() < 4)
 		{
-			return;
+			return Lines;
 		}
-
-		FString NewCode;
-		int32 PrevPosition = 0;
-		int32 AuthoredAnchorSearchOffset = 0;
-		TArray<FProcessedSourceEdit> ProvenanceEdits;
-		TArray<FAngelscriptProcessedSourceProvenanceRange> NewGeneratedRanges;
 
 		TArray<bool> ScopeIsNamespace;
 		int32 NonNamespaceScopeDepth = 0;
@@ -602,116 +518,38 @@ namespace UE::Angelscript::Frontend
 				continue;
 			}
 
-			// Verify end-of-line after `<Type>` (only horizontal whitespace until \r / \n / EOF), matching legacy contract.
-			int32 MatchEnd = Tokens[i + 3].End;
-			while (MatchEnd < ProcessedCode.Len()
-				&& (ProcessedCode[MatchEnd] == TEXT(' ') || ProcessedCode[MatchEnd] == TEXT('\t')))
+			// Accept either an opening brace directly after `<Class>` (e.g. `asset Foo of UObject {}`)
+			// or end-of-line/EOF after `<Class>` (e.g. `asset Foo of UObject\n{`).
+			bool bValidFollower = (i + 4 < Tokens.Num() && Tokens[i + 4].Kind == asETokenKind::LeftBrace);
+			if (!bValidFollower)
 			{
-				++MatchEnd;
+				int32 Pos = Tokens[i + 3].End;
+				while (Pos < ProcessedCode.Len()
+					&& (ProcessedCode[Pos] == TEXT(' ') || ProcessedCode[Pos] == TEXT('\t')))
+				{
+					++Pos;
+				}
+				bValidFollower = (Pos >= ProcessedCode.Len()
+					|| ProcessedCode[Pos] == TEXT('\n')
+					|| ProcessedCode[Pos] == TEXT('\r'));
 			}
-			if (MatchEnd < ProcessedCode.Len()
-				&& ProcessedCode[MatchEnd] != TEXT('\n')
-				&& ProcessedCode[MatchEnd] != TEXT('\r'))
+			if (!bValidFollower)
 			{
 				continue;
 			}
-			if (MatchEnd < ProcessedCode.Len() && ProcessedCode[MatchEnd] == TEXT('\r'))
+
+			int32 LineNumber = 1;
+			for (int32 Pos = 0; Pos < Tokens[i].Start && Pos < ProcessedCode.Len(); ++Pos)
 			{
-				++MatchEnd;
+				if (ProcessedCode[Pos] == TEXT('\n'))
+				{
+					++LineNumber;
+				}
 			}
-			if (MatchEnd < ProcessedCode.Len() && ProcessedCode[MatchEnd] == TEXT('\n'))
-			{
-				++MatchEnd;
-			}
-
-			const int32 MatchStart = Tokens[i].Start;
-			const FString AssetName(TokenSlice(ProcessedCode, Tokens[i + 1]));
-			const FString SettingsType(TokenSlice(ProcessedCode, Tokens[i + 3]));
-
-			FString AssetClass = SettingsType;
-			if (const auto* ScriptClass = KnownClasses.Find(SettingsType);
-				ScriptClass && ScriptClass->IsValid() && !(*ScriptClass)->StaticClassGlobalVariableName.IsEmpty())
-			{
-				AssetClass = (*ScriptClass)->StaticClassGlobalVariableName + TEXT(".Get()");
-			}
-
-			if (MatchStart > PrevPosition)
-			{
-				NewCode.Reserve(ProcessedCode.Len() + 500);
-				NewCode += ProcessedCode.Mid(PrevPosition, MatchStart - PrevPosition);
-			}
-
-			const TCHAR* FormatStr =
-				TEXT("{Type} __Asset_{Name};")
-				TEXT("{Type} Get{Name}()")
-				TEXT("{")
-				TEXT("	if (__Asset_{Name} != nullptr)")
-				TEXT("		return __Asset_{Name};")
-				TEXT("")
-				TEXT("	__Asset_{Name} = Cast<{Type}>(__CreateLiteralAsset({Class}, \"{Name}\"));")
-				TEXT("	if (__Asset_{Name} == nullptr) return nullptr;")
-				TEXT("	__Init_{Name}(__Asset_{Name});")
-				TEXT("	__PostLiteralAssetSetup(__Asset_{Name}, \"{Name}\");")
-				TEXT("	return __Asset_{Name};")
-				TEXT("} ")
-				TEXT("void __Init_{Name}({Type} {Name}) external_implicit_this\n");
-
-			TMap<FString, FStringFormatArg> Args;
-			Args.Add(TEXT("Name"), AssetName);
-			Args.Add(TEXT("Type"), SettingsType);
-			Args.Add(TEXT("Class"), AssetClass);
-
-			const int32 GeneratedStart = NewCode.Len();
-			NewCode += FString::Format(FormatStr, Args);
-			const int32 GeneratedEnd = NewCode.Len();
-			ProvenanceEdits.Add({ MatchStart, MatchEnd, GeneratedStart, GeneratedEnd });
-
-			FAngelscriptSourceProvenanceAnchor AuthoredAnchor;
-			const bool bHasAuthoredAnchor = TryFindLiteralAssetAuthoredAnchor(
-				RawCode,
-				SourceSectionName,
-				AssetName,
-				SettingsType,
-				AuthoredAnchorSearchOffset,
-				AuthoredAnchor);
-			AddGeneratedProvenanceRange(
-				NewGeneratedRanges,
-				GeneratedStart,
-				GeneratedEnd - GeneratedStart,
-				EAngelscriptGeneratedSourceKind::LiteralAsset,
-				TEXT("LiteralAsset:") + AssetName,
-				bHasAuthoredAnchor ? &AuthoredAnchor : nullptr);
-
-			const FString GetterFunctionName = TEXT("Get") + AssetName;
-			const FString InitializerFunctionName = TEXT("__Init_") + AssetName;
-			FAngelscriptLiteralAssetFunctionDesc& LiteralAsset = OutModule.LiteralAssetFunctions.Emplace_GetRef();
-			LiteralAsset.AssetName = AssetName;
-			LiteralAsset.DeclaredTypeName = SettingsType;
-			LiteralAsset.GetterFunctionName = GetterFunctionName;
-			LiteralAsset.InitializerFunctionName = InitializerFunctionName;
-			LiteralAsset.PostInitFunctionIndex = OutModule.PostInitFunctions.Add(GetterFunctionName);
-
-			PrevPosition = MatchEnd;
+			Lines.Add(LineNumber);
 			i += 3;
 		}
 
-		if (PrevPosition == 0)
-		{
-			return;
-		}
-
-		if (PrevPosition < ProcessedCode.Len())
-		{
-			NewCode += ProcessedCode.Mid(PrevPosition);
-		}
-		RemapProvenanceRanges(ProcessedSourceProvenance, ProvenanceEdits);
-		ProcessedSourceProvenance.Append(MoveTemp(NewGeneratedRanges));
-		ProcessedSourceProvenance.Sort([](
-			const FAngelscriptProcessedSourceProvenanceRange& Left,
-			const FAngelscriptProcessedSourceProvenanceRange& Right)
-		{
-			return Left.ProcessedCodeUnitOffset < Right.ProcessedCodeUnitOffset;
-		});
-		ProcessedCode = MoveTemp(NewCode);
+		return Lines;
 	}
 }

@@ -111,7 +111,6 @@ namespace UnrealBuildTool.Rules
 				PrivateDependencyModuleNames.Add("Kismet");
 				// PIE source-reload tests observe actual file notifications independently.
 				PrivateDependencyModuleNames.Add("DirectoryWatcher");
-				PrivateDependencyModuleNames.Add("ContentBrowserData");
 				PrivateDependencyModuleNames.Add("UMGEditor");
 				PrivateDependencyModuleNames.Add("MovieScene");
 				PrivateDependencyModuleNames.Add("MovieSceneTracks");

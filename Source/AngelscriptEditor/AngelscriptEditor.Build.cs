@@ -39,7 +39,6 @@ namespace UnrealBuildTool.Rules
 				"PlacementMode",
 				"PropertyEditor",
 				"ContentBrowser",
-				"ContentBrowserData",
 				"ToolMenus",
 				"ToolWidgets",
 				"Json",

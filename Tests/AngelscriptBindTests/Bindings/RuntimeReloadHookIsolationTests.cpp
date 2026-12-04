@@ -76,7 +76,6 @@ int32 StructReload = 0;
 int32 EnumCreated = 0;
 int32 EnumChanged = 0;
 int32 DelegateReload = 0;
-int32 LiteralAssetReload = 0;
 };
 
 // Subscribes a counter to every hook on a single engine. RAII unsubscribes on
@@ -102,8 +101,6 @@ FScopedAllHookSubscriptions(FAngelscriptEngine& InEngine, FHookCounters& InCount
 		[Counters](UEnum*, EnumNameList) { ++Counters->EnumChanged; });
 	DelegateReloadHandle = InEngine.GetOnDelegateReload().AddLambda(
 		[Counters](UDelegateFunction*, UDelegateFunction*) { ++Counters->DelegateReload; });
-	LiteralAssetReloadHandle = InEngine.GetOnLiteralAssetReload().AddLambda(
-		[Counters](UObject*, UObject*) { ++Counters->LiteralAssetReload; });
 }
 
 ~FScopedAllHookSubscriptions()
@@ -119,7 +116,6 @@ FScopedAllHookSubscriptions(FAngelscriptEngine& InEngine, FHookCounters& InCount
 	Engine->GetOnEnumCreated().Remove(EnumCreatedHandle);
 	Engine->GetOnEnumChanged().Remove(EnumChangedHandle);
 	Engine->GetOnDelegateReload().Remove(DelegateReloadHandle);
-	Engine->GetOnLiteralAssetReload().Remove(LiteralAssetReloadHandle);
 }
 
 FAngelscriptEngine* Engine = nullptr;
@@ -130,7 +126,6 @@ FDelegateHandle StructReloadHandle;
 FDelegateHandle EnumCreatedHandle;
 FDelegateHandle EnumChangedHandle;
 FDelegateHandle DelegateReloadHandle;
-FDelegateHandle LiteralAssetReloadHandle;
 };
 
 public:
@@ -163,7 +158,6 @@ public:
 			EngineA->GetOnEnumChanged().Broadcast(nullptr, Names);
 		}
 		EngineA->GetOnDelegateReload().Broadcast(nullptr, nullptr);
-		EngineA->GetOnLiteralAssetReload().Broadcast(nullptr, nullptr);
 
 		// Engine A's counters should each be 1.
 		ASSERT_THAT(AreEqual(1, CountersA.PostReload, TEXT("MultiEngineHooks: A.PostReload")));
@@ -173,7 +167,6 @@ public:
 		ASSERT_THAT(AreEqual(1, CountersA.EnumCreated, TEXT("MultiEngineHooks: A.EnumCreated")));
 		ASSERT_THAT(AreEqual(1, CountersA.EnumChanged, TEXT("MultiEngineHooks: A.EnumChanged")));
 		ASSERT_THAT(AreEqual(1, CountersA.DelegateReload, TEXT("MultiEngineHooks: A.DelegateReload")));
-		ASSERT_THAT(AreEqual(1, CountersA.LiteralAssetReload, TEXT("MultiEngineHooks: A.LiteralAssetReload")));
 
 		// Engine B's counters must NOT have advanced.
 		ASSERT_THAT(AreEqual(0, CountersB.PostReload, TEXT("MultiEngineHooks: B.PostReload (no leak)")));
@@ -183,7 +176,6 @@ public:
 		ASSERT_THAT(AreEqual(0, CountersB.EnumCreated, TEXT("MultiEngineHooks: B.EnumCreated (no leak)")));
 		ASSERT_THAT(AreEqual(0, CountersB.EnumChanged, TEXT("MultiEngineHooks: B.EnumChanged (no leak)")));
 		ASSERT_THAT(AreEqual(0, CountersB.DelegateReload, TEXT("MultiEngineHooks: B.DelegateReload (no leak)")));
-		ASSERT_THAT(AreEqual(0, CountersB.LiteralAssetReload, TEXT("MultiEngineHooks: B.LiteralAssetReload (no leak)")));
 
 		// Reverse direction: broadcast on Engine B, only Engine B counters
 		// should advance (pre-existing 1s on A stay at 1).

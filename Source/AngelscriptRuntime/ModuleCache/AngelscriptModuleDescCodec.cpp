@@ -404,19 +404,6 @@ namespace UE::Angelscript::ModuleCache
 			Ar << M.ImportedModules;
 			Ar << M.PostInitFunctions;
 
-			int32 LitCount = M.LiteralAssetFunctions.Num();
-			Ar << LitCount;
-			if (LitCount < 0 || LitCount > MaxDescArrayCount) { Ar.SetError(); return; }
-			if (Ar.IsLoading()) M.LiteralAssetFunctions.SetNum(LitCount);
-			for (int32 i = 0; i < LitCount; ++i)
-			{
-				Ar << M.LiteralAssetFunctions[i].AssetName;
-				Ar << M.LiteralAssetFunctions[i].DeclaredTypeName;
-				Ar << M.LiteralAssetFunctions[i].GetterFunctionName;
-				Ar << M.LiteralAssetFunctions[i].InitializerFunctionName;
-				Ar << M.LiteralAssetFunctions[i].PostInitFunctionIndex;
-			}
-
 #if WITH_EDITOR
 			int32 RestrictCount = M.UsageRestrictions.Num();
 			Ar << RestrictCount;

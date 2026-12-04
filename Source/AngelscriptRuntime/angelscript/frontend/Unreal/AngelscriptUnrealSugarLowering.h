@@ -39,15 +39,8 @@ namespace UE::Angelscript::Frontend
 		TArray<FAngelscriptProcessedSourceProvenanceRange>& ProcessedSourceProvenance);
 
 	/**
-	 * Token-driven literal asset (`asset <Name> of <Type>`) lowering using AngelscriptCore's asCTokenizer.
-	 * Operates strictly at file/namespace scope, populates LiteralAssetFunctions & PostInitFunctions,
-	 * and records authored provenance anchors.
+	 * Scans active code at file/namespace scope for retired literal asset syntax
+	 * (`asset <Name> of <Class>`) and returns the 1-based line numbers of each occurrence.
 	 */
-	ANGELSCRIPTRUNTIME_API void LowerLiteralAssetTokens(
-		FString& ProcessedCode,
-		const FString& RawCode,
-		const FString& SourceSectionName,
-		TArray<FAngelscriptProcessedSourceProvenanceRange>& ProcessedSourceProvenance,
-		const TMap<FString, TSharedPtr<FAngelscriptClassDesc>>& KnownClasses,
-		FAngelscriptModuleDesc& OutModule);
+	ANGELSCRIPTRUNTIME_API TArray<int32> FindRetiredLiteralAssetLines(const FString& ProcessedCode);
 }

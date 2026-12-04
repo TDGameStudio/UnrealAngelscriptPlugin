@@ -1,6 +1,5 @@
 #include "BindTestHarness.h"
 #include "Core/AngelscriptEngine.h"
-#include "Curves/CurveFloat.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -66,6 +65,9 @@ struct FNativeLiteralFixture
 
 namespace PreprocessorTestHelpers
 {
+    static constexpr const TCHAR* RetiredLiteralAssetDiagnostic =
+        TEXT("Literal asset syntax ('asset <Name> of <Class>') has been retired; use UDataAsset assets instead.");
+
     struct FFixtureFile
     {
         FString RelativePath, AbsolutePath;
@@ -100,7 +102,6 @@ namespace PreprocessorTestHelpers
     }
     bool AssertPreprocessSucceeded(FAutomationTestBase& Test, const FResult& R) { return Test.TestTrue(TEXT("Preprocessing should succeed"), R.bSuccess); }
     bool AssertNoDiagnostics(FAutomationTestBase& Test, const FResult& R) { return Test.TestEqual(TEXT("Should emit no diagnostics"), R.AllDiagnostics.Num(), 0); }
-    bool AssertModuleCount(FAutomationTestBase& Test, const FResult& R, int32 Count) { return Test.TestEqual(TEXT("Module count should match expected"), R.Modules.Num(), Count); }
     FAngelscriptModuleDesc* AssertModuleExists(FAutomationTestBase& Test, const FResult& R, const FString& Name)
     { auto* M = R.FindModule(Name); Test.TestNotNull(*FString::Printf(TEXT("Module '%s' should exist"), *Name), M); return M; }
 
@@ -117,117 +118,73 @@ namespace PreprocessorTestHelpers
         const auto& Module = Session.Result.Modules[0].Get();
         Good &= Test.TestTrue(TEXT("Unsupported asset declaration remains authored text"), Session.Result.JoinedCode(Module).Contains(TEXT("asset ") + AssetName + TEXT(" of")));
         Good &= Test.TestEqual(TEXT("Unsupported asset creates no post-init registration"), Module.PostInitFunctions.Num(), 0);
-        Good &= Test.TestEqual(TEXT("Unsupported asset creates no literal metadata"), Module.LiteralAssetFunctions.Num(), 0);
-        int32 GeneratedLiteralRanges = 0;
-        for (const auto& Section : Module.Code)
-            for (const auto& Range : Section.SourceProvenance)
-                if (Range.GeneratedKind == EAngelscriptGeneratedSourceKind::LiteralAsset) ++GeneratedLiteralRanges;
-        Good &= Test.TestEqual(TEXT("Unsupported asset creates no generated literal provenance"), GeneratedLiteralRanges, 0);
         return Good;
     }
 }
 
 struct FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
-	void LiteralAsset_GenerateGetterAndPostInitRegistration()
-	{
-		using namespace PreprocessorTestHelpers;
-
-		FNativeLiteralFixture Fixture(*TestRunner);
-        if (!TestRunner->TestTrue(TEXT("Preprocessor fixture starts a real Runtime"), Fixture.Bootstrap())) return;
-        FAngelscriptEngine& Engine = *Fixture.Context();
-		{ FAngelscriptEngineScope _AutoEngineScope(Engine);
-
-		FFixtureFile File(TEXT("Tests/Preprocessor/LiteralAssets/GenerateGetterAndPostInitRegistration.as"), TEXT(R"(
-asset PreviewAsset of UObject
-{
-}
-
-int Entry()
-{
-    return 7;
-}
-)"));
-
-		auto Session = RunPreprocessSession(Engine, File);
-
-		AssertPreprocessSucceeded(*TestRunner, Session.Result);
-		AssertModuleCount(*TestRunner, Session.Result, 1);
-		AssertNoDiagnostics(*TestRunner, Session.Result);
-
-		const FAngelscriptModuleDesc* Module = AssertModuleExists(
-			*TestRunner, Session.Result,
-			TEXT("Tests.Preprocessor.LiteralAssets.GenerateGetterAndPostInitRegistration"));
-		if (Module != nullptr)
-		{
-			const FString Code = Session.Result.JoinedCode(*Module);
-
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("asset PreviewAsset of UObject")), TEXT("Should strip original asset declaration")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("int Entry()")), TEXT("Should keep Entry function")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("UObject __Asset_PreviewAsset;")), TEXT("Should generate backing field")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("UObject GetPreviewAsset()")), TEXT("Should generate explicit asset getter")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("__CreateLiteralAsset(UObject, \"PreviewAsset\")")), TEXT("Should generate __CreateLiteralAsset call")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("__PostLiteralAssetSetup(__Asset_PreviewAsset, \"PreviewAsset\");")), TEXT("Should generate __PostLiteralAssetSetup call")));
-			ASSERT_THAT(AreEqual(1, Module->PostInitFunctions.Num(), TEXT("Should register one PostInitFunction")));
-			if (Module->PostInitFunctions.Num() == 1)
-			{
-				ASSERT_THAT(AreEqual(FString(TEXT("GetPreviewAsset")), Module->PostInitFunctions[0], TEXT("PostInitFunction should be GetPreviewAsset")));
-			}
-
-			ASSERT_THAT(AreEqual(1, Module->LiteralAssetFunctions.Num(), TEXT("Should retain one authoritative literal-asset function pair")));
-			if (Module->LiteralAssetFunctions.Num() == 1)
-			{
-				const FAngelscriptLiteralAssetFunctionDesc& LiteralAsset = Module->LiteralAssetFunctions[0];
-				ASSERT_THAT(AreEqual(FString(TEXT("PreviewAsset")), LiteralAsset.AssetName, TEXT("Should retain the literal-asset source name")));
-				ASSERT_THAT(AreEqual(FString(TEXT("UObject")), LiteralAsset.DeclaredTypeName, TEXT("Should retain the declared literal-asset type")));
-				ASSERT_THAT(AreEqual(FString(TEXT("GetPreviewAsset")), LiteralAsset.GetterFunctionName, TEXT("Should retain the exact generated getter")));
-				ASSERT_THAT(AreEqual(FString(TEXT("__Init_PreviewAsset")), LiteralAsset.InitializerFunctionName, TEXT("Should retain the exact generated initializer")));
-				ASSERT_THAT(AreEqual(0, LiteralAsset.PostInitFunctionIndex, TEXT("Should retain the exact PostInitFunctions index")));
-			}
-		}
-
-		}
-	}
-
-
-    void NativeCurveAssetLoadsAndGetterReturnsCanonicalObject()
+    void LiteralAsset_TopLevelDeclarationRejectedWithRetiredDiagnostic()
     {
-        FNativeLiteralFixture Fixture(*TestRunner);
-        TestRunner->TestFalse(TEXT("Native curve fixture class is concrete"), UCurveFloat::StaticClass()->HasAnyClassFlags(CLASS_Abstract));
-        if (!TestRunner->TestTrue(TEXT("Native curve asset disk Runtime is ready"), Fixture.Load(TEXT("asset PreviewAsset of UCurveFloat\n{}\nint Entry() { return 7; }")))) return;
-        auto* Owner = Fixture.Context(); if (!TestRunner->TestNotNull(TEXT("Explicit native literal owner"), Owner)) return;
-        TStrongObjectPtr<UObject> Asset(FindObject<UObject>(Owner->AssetsPackage, TEXT("PreviewAsset")));
-        if (!TestRunner->TestNotNull(TEXT("Native literal is materialized"), Asset.Get())) return;
-        TestRunner->TestEqual(TEXT("Native asset exact class"), Asset->GetClass(), UCurveFloat::StaticClass());
-        TestRunner->TestEqual(TEXT("Native asset canonical outer"), Asset->GetOuter(), static_cast<UObject*>(Owner->AssetsPackage));
-        int32 Value = 0; TestRunner->TestTrue(TEXT("Native literal module Entry executes"), Fixture.Execute("Entry", &Value, nullptr));
-        TestRunner->TestEqual(TEXT("Native literal module return"), Value, 7);
-        UObject* First = nullptr; UObject* Second = nullptr;
-        TestRunner->TestTrue(TEXT("First native asset getter call"), Fixture.Execute("GetPreviewAsset", nullptr, &First));
-        TestRunner->TestTrue(TEXT("Second native asset getter call"), Fixture.Execute("GetPreviewAsset", nullptr, &Second));
-        TestRunner->TestEqual(TEXT("First getter canonical object"), First, Asset.Get());
-        TestRunner->TestEqual(TEXT("Repeated getter reuses object"), Second, Asset.Get());
-        TestRunner->TestFalse(TEXT("Native literals do not start legacy Runtime"), FAngelscriptEngine::IsInitialized());
-        Fixture.Stop(); TestRunner->TestFalse(TEXT("Stopped native asset loses root"), Asset->IsRooted());
-        TestRunner->AddInfo(TEXT("NativeLiteralRuntime Class=UCurveFloat Entry=7 SameCanonicalGetter=1 RootReleased=1"));
+        using namespace PreprocessorTestHelpers;
+
+        // 1. Single-line `asset MyAsset of UObject {}`
+        {
+            FNativeLiteralFixture Fixture(*TestRunner);
+            const bool bCompiled = Fixture.Load(TEXT("asset MyAsset of UObject {}\n"), TEXT("ASRetiredSingleLine.as"));
+            ASSERT_THAT(IsFalse(bCompiled, TEXT("Single-line retired literal asset declaration must fail compilation")));
+            ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+                TEXT("Diagnostic must report literal asset retirement")));
+            ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
+        }
+
+        // 2. Multi-line `asset PreviewAsset of UObject\n{\n}`
+        {
+            FNativeLiteralFixture Fixture(*TestRunner);
+            const bool bCompiled = Fixture.Load(TEXT("asset PreviewAsset of UObject\n{\n}\n"), TEXT("ASRetiredMultiLine.as"));
+            ASSERT_THAT(IsFalse(bCompiled, TEXT("Multi-line retired literal asset declaration must fail compilation")));
+            ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+                TEXT("Diagnostic must report literal asset retirement")));
+            ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
+        }
+
+        // 3. Namespace-scoped `namespace Foo { asset NsAsset of UObject {} }`
+        {
+            FNativeLiteralFixture Fixture(*TestRunner);
+            const bool bCompiled = Fixture.Load(TEXT("namespace Foo\n{\n\tasset NsAsset of UObject {}\n}\n"), TEXT("ASRetiredNamespace.as"));
+            ASSERT_THAT(IsFalse(bCompiled, TEXT("Namespace-scoped retired literal asset declaration must fail compilation")));
+            ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
+            ASSERT_THAT(IsTrue(Fixture.Runtime.GetDiagnostic().Contains(RetiredLiteralAssetDiagnostic),
+                TEXT("Diagnostic must report literal asset retirement")));
+            ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
+        }
     }
-    void AbstractNativeClassRejectsAssetBeforeAllocation()
+
+    void LiteralAsset_RetiredHelpersAreUnresolved()
     {
-        FNativeLiteralFixture Fixture(*TestRunner);
-        TestRunner->TestTrue(TEXT("UObject native fixture is abstract"), UObject::StaticClass()->HasAnyClassFlags(CLASS_Abstract));
-        TestRunner->AddExpectedError(TEXT("Angelscript: Literal asset PreviewAsset cannot instantiate abstract class UObject."), EAutomationExpectedErrorFlags::Exact, 1);
-        TestRunner->AddExpectedError(TEXT("^Angelscript: (?:.*NativeLiteral.*|\\s+.*GetPreviewAsset\\(.*|\\s*)$"), EAutomationExpectedErrorFlags::Contains, 0);
-        const bool Ready = Fixture.Load(TEXT("asset PreviewAsset of UObject\n{}\n"));
-        bool Good = TestRunner->TestFalse(TEXT("Abstract native asset is rejected"), Ready);
-        Good &= TestRunner->TestEqual(TEXT("Abstract asset startup failure state"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
-        Good &= TestRunner->TestTrue(TEXT("Abstract rejection explains class restriction"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("abstract class UObject")));
-        Good &= TestRunner->TestTrue(TEXT("Abstract rejection identifies literal"), Fixture.Runtime.GetDiagnostic().Contains(TEXT("PreviewAsset")));
-        Good &= TestRunner->TestNull(TEXT("Abstract rejected SDK released"), Fixture.Runtime.GetScriptEngine());
-        Good &= TestRunner->TestEqual(TEXT("Abstract rejected owner releases one SDK"), Fixture.Runtime.GetNativeEngineReleaseCount(), uint32(1));
-        const FString Package = TEXT("/Script/ASNativeLiteral_") + Fixture.Id;
-        Good &= TestRunner->TestNull(TEXT("Abstract literal publishes no asset package"), FindPackage(nullptr, *(Package + TEXT("Assets"))));
-        if (Good) TestRunner->AddInfo(TEXT("NativeLiteralAbstract Rejected=1 Reason=UObject Asset=PreviewAsset SDKReleased=1 PackagePublished=0"));
+        {
+            FNativeLiteralFixture Fixture(*TestRunner);
+            const bool bCompiled = Fixture.Load(
+                TEXT("UObject TryCreate() { return __CreateLiteralAsset(UObject::StaticClass(), \"Test\"); }\n"),
+                TEXT("ASRetiredHelperCreate.as"));
+            ASSERT_THAT(IsFalse(bCompiled, TEXT("__CreateLiteralAsset must be unresolved after retirement")));
+            ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
+            ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
+        }
+
+        {
+            FNativeLiteralFixture Fixture(*TestRunner);
+            const bool bCompiled = Fixture.Load(
+                TEXT("void TryPostSetup(UObject Obj) { __PostLiteralAssetSetup(Obj, \"Test\"); }\n"),
+                TEXT("ASRetiredHelperPostSetup.as"));
+            ASSERT_THAT(IsFalse(bCompiled, TEXT("__PostLiteralAssetSetup must be unresolved after retirement")));
+            ASSERT_THAT(AreEqual(EAngelscriptEngineState::Failed, Fixture.Runtime.GetState()));
+            ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
+        }
     }
+
     void ScriptClassNameValueUsesItsOwningRuntimeClass()
     {
         FNativeLiteralFixture Fixture(*TestRunner);
@@ -245,6 +202,7 @@ int Entry()
         TestRunner->TestEqual(TEXT("Product native reflected default"), Value->GetPropertyValue_InContainer(Product.Get()), 37);
         TestRunner->AddInfo(TEXT("ScriptClassNameValue OwnerClass=1 ProductValue=37"));
     }
+
     void IdenticalTypeNameValuesStayWithTheirRuntimeOwner()
     {
         const FString Source = TEXT("class UTypeOwnerProduct { UPROPERTY() int Value = 37; } "
@@ -270,6 +228,7 @@ int Entry()
         TestRunner->TestEqual(TEXT("Surviving class-name value remains isolated"), SurvivingProduct->GetClass(), ClassB);
         TestRunner->AddInfo(TEXT("TypeNameOwners DistinctClasses=1 CorrectProducts=1 SurvivingOwnerCreate=1"));
     }
+
     void QualifiedTypeNameValueUsesTheDeclaredNamespace()
     {
         FNativeLiteralFixture Fixture(*TestRunner);
@@ -286,6 +245,7 @@ int Entry()
         TestRunner->TestEqual(TEXT("Qualified product class belongs to current Runtime package"), Product->GetClass()->GetOutermost(), Fixture.Context()->GetPackageInstance());
         TestRunner->AddInfo(TEXT("QualifiedTypeName Namespace=NativeLiteralTypes ProductValue=73 OwnerPackage=1"));
     }
+
     void LocalValueNameKeepsPriorityOverNativeClassName()
     {
         FNativeLiteralFixture Fixture(*TestRunner);
@@ -294,159 +254,50 @@ int Entry()
         TestRunner->TestEqual(TEXT("Local UObject name stays integer"), Value, 9);
         TestRunner->AddInfo(TEXT("NativeClassNameShadow LocalValue=9"));
     }
-    void OnlyDeclarationScopesCreateLiteralMetadata()
+
+    void LiteralAsset_SkipStringAndCommentDecoys()
     {
         using namespace PreprocessorTestHelpers;
+
         FNativeLiteralFixture Fixture(*TestRunner);
-        if (!TestRunner->TestTrue(TEXT("Literal scope owner starts"), Fixture.Bootstrap())) return;
-        FAngelscriptEngineScope Scope(*Fixture.Context());
-        FFixtureFile File(TEXT("Tests/Preprocessor/LiteralAssets/DeclarationScopes.as"), TEXT(R"(
-void Before()
-{
-    FString Braces = "} { namespace Fake {";
-    /* } asset CommentAsset of UObject
-       { */
-    asset FunctionAsset of UObject
-}
-class UScopeOwner : UObject
-{
-    asset MemberAsset of UObject
-    void Method()
-    {
-        asset MethodAsset of UObject
-    }
-}
-asset GlobalAsset of UCurveFloat
-{}
-namespace LiteralScope
-{
-    void NestedBefore() { FString Braces = "}"; }
-    namespace Nested
-    {
-        asset NamespaceAsset of UCurveFloat
-        {}
-    }
-}
-asset AfterNamespaceAsset of UCurveFloat
-{}
-)"));
-        const auto Session = RunPreprocessSession(*Fixture.Context(), File);
-        if (!TestRunner->TestTrue(TEXT("Scope boundary preprocessing succeeds"), Session.Result.bSuccess)
-            || !TestRunner->TestEqual(TEXT("Scope boundary module count"), Session.Result.Modules.Num(), 1)) return;
-        const auto& Module = Session.Result.Modules[0].Get();
-        const FString Code = Session.Result.JoinedCode(Module);
-        bool Good = TestRunner->TestEqual(TEXT("Only declaration scope assets register"), Module.LiteralAssetFunctions.Num(), 3);
-        Good &= TestRunner->TestEqual(TEXT("Only declaration scope getters run post-init"), Module.PostInitFunctions.Num(), 3);
-        for (const FString Name : {TEXT("FunctionAsset"), TEXT("MemberAsset"), TEXT("MethodAsset")})
-        {
-            Good &= TestRunner->TestTrue(TEXT("Local asset text remains for rejection"), Code.Contains(TEXT("asset ") + Name + TEXT(" of UObject")));
-            Good &= TestRunner->TestFalse(TEXT("Local asset creates no backing global"), Code.Contains(TEXT("__Asset_") + Name));
-        }
-        Good &= TestRunner->TestFalse(TEXT("Comment asset creates no backing global"), Code.Contains(TEXT("__Asset_CommentAsset")));
-        const TArray<FString> Names = {TEXT("GlobalAsset"), TEXT("NamespaceAsset"), TEXT("AfterNamespaceAsset")};
-        if (Module.LiteralAssetFunctions.Num() == Names.Num() && Module.PostInitFunctions.Num() == Names.Num())
-            for (int32 Index = 0; Index < Names.Num(); ++Index)
-            {
-                Good &= TestRunner->TestEqual(TEXT("Exact declaration scope literal identity"), Module.LiteralAssetFunctions[Index].AssetName, Names[Index]);
-                Good &= TestRunner->TestEqual(TEXT("Exact declaration scope getter identity"), Module.PostInitFunctions[Index], TEXT("Get") + Names[Index]);
-            }
-        int32 LiteralRanges = 0;
-        for (const auto& Section : Module.Code)
-            for (const auto& Range : Section.SourceProvenance)
-                if (Range.GeneratedKind == EAngelscriptGeneratedSourceKind::LiteralAsset)
-                {
-                    ++LiteralRanges;
-                    Good &= TestRunner->TestTrue(TEXT("Declaration scope literal retains authored anchor"), Range.bHasGeneratedAuthoredAnchor);
-                }
-        Good &= TestRunner->TestEqual(TEXT("Only declaration scope literals have generated provenance"), LiteralRanges, 3);
-        if (Good) TestRunner->AddInfo(TEXT("LiteralScopes Global=2 NestedNamespace=1 Function=0 Member=0 Method=0 GeneratedOrigins=3"));
-    }
-
-    void TopLevelAssetAfterFunctionKeepsRuntimeCreation()
-    {
-        FNativeLiteralFixture Fixture(*TestRunner);
-        if (!TestRunner->TestTrue(TEXT("Top-level asset after a function reaches Ready"), Fixture.Load(TEXT(
-            "FString Braces() { return \"}{\"; }\n"
-            "/* { asset CommentAsset of UObject\n } */\n"
-            "asset AfterFunction of UCurveFloat\n{}\n"
-            "int Entry() { return Braces().Len(); }\n")))) return;
-        int32 Value = 0;
-        bool Good = TestRunner->TestTrue(TEXT("Function before literal remains executable"), Fixture.Execute("Entry", &Value, nullptr));
-        Good &= TestRunner->TestEqual(TEXT("Quoted braces are ordinary text"), Value, 2);
-        UObject* Returned = nullptr;
-        Good &= TestRunner->TestTrue(TEXT("Asset getter after function executes"), Fixture.Execute("GetAfterFunction", nullptr, &Returned));
-        TStrongObjectPtr<UObject> Asset(Returned);
-        if (!TestRunner->TestNotNull(TEXT("Asset after function is materialized"), Asset.Get())) return;
-        Good &= TestRunner->TestEqual(TEXT("After-function asset has concrete native class"), Asset->GetClass(), UCurveFloat::StaticClass());
-        Good &= TestRunner->TestEqual(TEXT("After-function asset has canonical owner"), Asset->GetOuter(), static_cast<UObject*>(Fixture.Context()->AssetsPackage));
-        Fixture.Stop();
-        Good &= TestRunner->TestFalse(TEXT("After-function asset root released on Stop"), Asset->IsRooted());
-        if (Good) TestRunner->AddInfo(TEXT("LiteralScopeRuntime AfterFunction=1 Entry=2 CanonicalAsset=1 RootReleased=1"));
-    }
-
-	void LiteralAsset_SkipStringAndCommentDecoys()
-	{
-		using namespace PreprocessorTestHelpers;
-
-		FNativeLiteralFixture Fixture(*TestRunner);
         if (!TestRunner->TestTrue(TEXT("Decoy preprocessing owner starts"), Fixture.Bootstrap())) return;
         FAngelscriptEngine& Engine = *Fixture.Context();
-		{ FAngelscriptEngineScope _AutoEngineScope(Engine);
+        { FAngelscriptEngineScope _AutoEngineScope(Engine);
 
-		FFixtureFile File(TEXT("Tests/Preprocessor/LiteralAssets/SkipStringAndCommentDecoys.as"), TEXT(R"(
-asset RealAsset of UObject
-
+        FFixtureFile File(TEXT("Tests/Preprocessor/LiteralAssets/SkipStringAndCommentDecoys.as"), TEXT(R"(
 FString BuildAssetText()
 {
     return "asset FakeAsset of UObject";
 }
 
 // asset CommentAsset of UObject
+/* asset BlockCommentAsset of UObject {} */
 int Entry()
 {
     return BuildAssetText().Len();
 }
 )"));
 
-		auto Session = RunPreprocessSession(Engine, File);
+        auto Session = RunPreprocessSession(Engine, File);
 
-		AssertPreprocessSucceeded(*TestRunner, Session.Result);
-		AssertNoDiagnostics(*TestRunner, Session.Result);
+        AssertPreprocessSucceeded(*TestRunner, Session.Result);
+        AssertNoDiagnostics(*TestRunner, Session.Result);
 
-		const FAngelscriptModuleDesc* Module = AssertModuleExists(
-			*TestRunner, Session.Result,
-			TEXT("Tests.Preprocessor.LiteralAssets.SkipStringAndCommentDecoys"));
-		if (Module != nullptr)
-		{
-			const FString Code = Session.Result.JoinedCode(*Module);
+        const FAngelscriptModuleDesc* Module = AssertModuleExists(
+            *TestRunner, Session.Result,
+            TEXT("Tests.Preprocessor.LiteralAssets.SkipStringAndCommentDecoys"));
+        if (Module != nullptr)
+        {
+            const FString Code = Session.Result.JoinedCode(*Module);
+            ASSERT_THAT(IsTrue(Code.Contains(TEXT("\"asset FakeAsset of UObject\"")), TEXT("Should preserve string literal text")));
+            ASSERT_THAT(AreEqual(0, Module->PostInitFunctions.Num(), TEXT("Should register zero PostInitFunctions")));
+        }
 
-			// Real asset should expand
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("UObject __Asset_RealAsset;")), TEXT("Should generate real asset field")));
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("UObject GetRealAsset()")), TEXT("Should generate real asset getter")));
+        }
+    }
 
-			// Fake/comment assets should NOT expand
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Asset_FakeAsset")), TEXT("Should not generate fake asset field")));
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("GetFakeAsset()")), TEXT("Should not generate fake asset getter")));
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("__Asset_CommentAsset")), TEXT("Should not generate comment asset field")));
-			ASSERT_THAT(IsFalse(Code.Contains(TEXT("GetCommentAsset()")), TEXT("Should not generate comment asset getter")));
-
-			// String literal should be preserved
-			ASSERT_THAT(IsTrue(Code.Contains(TEXT("\"asset FakeAsset of UObject\"")), TEXT("Should preserve string literal text")));
-
-			// Only one PostInitFunction
-			ASSERT_THAT(AreEqual(1, Module->PostInitFunctions.Num(), TEXT("Should register one PostInitFunction")));
-			if (Module->PostInitFunctions.Num() == 1)
-			{
-				ASSERT_THAT(AreEqual(FString(TEXT("GetRealAsset")), Module->PostInitFunctions[0], TEXT("PostInitFunction should be GetRealAsset")));
-			}
-		}
-
-		}
-	}
-
-	void LiteralAsset_MissingTypeFails()
-	{
-
+    void LiteralAsset_MissingTypeFails()
+    {
         using namespace PreprocessorTestHelpers;
         const FString Source = TEXT("UCLASS()\nclass UMissingTypeAssetOwner : UObject\n{\n\tasset BrokenAsset of\n}\n");
 
@@ -454,7 +305,7 @@ int Entry()
 
         FNativeLiteralFixture Fixture(*TestRunner);
         const bool bCompiled = Fixture.Load(Source, TEXT("ASLiteralAssetMissingType.as"));
-		ASSERT_THAT(IsFalse(bCompiled, TEXT("asset with missing type should fail")));
+        ASSERT_THAT(IsFalse(bCompiled, TEXT("asset with missing type should fail")));
 
         bool Good = TestRunner->TestFalse(TEXT("Malformed literal is not published"), bCompiled);
         Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
@@ -467,11 +318,10 @@ int Entry()
         Good &= TestRunner->TestNull(TEXT("Failed literal has no published package"), FindPackage(nullptr, *(TEXT("/Script/ASNativeLiteral_") + Fixture.Id)));
         TestRunner->AddInfo(TEXT("LiteralBoundaryDiagnostic ASLiteralAssetMissingType: ") + Fixture.Runtime.GetDiagnostic());
         if (Good && NoExpansion) TestRunner->AddInfo(TEXT("LiteralBoundary BrokenAsset CompileRejected=1 NoExpansion=1 NoPublication=1"));
-	}
+    }
 
-	void LiteralAsset_InsideFunctionBodyIgnored()
-	{
-
+    void LiteralAsset_InsideFunctionBodyIgnored()
+    {
         using namespace PreprocessorTestHelpers;
         const FString Source = TEXT("UCLASS()\nclass UFunctionBodyAssetOwner : UObject\n{\n\tUFUNCTION()\n\tvoid TryDeclareAsset()\n\t{\n\t\tasset LocalAsset of UObject\n\t}\n}\n");
 
@@ -479,7 +329,7 @@ int Entry()
 
         FNativeLiteralFixture Fixture(*TestRunner);
         const bool bCompiled = Fixture.Load(Source, TEXT("ASLiteralAssetInsideFunction.as"));
-		ASSERT_THAT(IsFalse(bCompiled, TEXT("asset inside function body should fail")));
+        ASSERT_THAT(IsFalse(bCompiled, TEXT("asset inside function body should fail")));
 
         bool Good = TestRunner->TestFalse(TEXT("Malformed literal is not published"), bCompiled);
         Good &= TestRunner->TestEqual(TEXT("Malformed literal runtime fails"), Fixture.Runtime.GetState(), EAngelscriptEngineState::Failed);
@@ -493,24 +343,18 @@ int Entry()
         Good &= TestRunner->TestNull(TEXT("Failed literal has no published package"), FindPackage(nullptr, *(TEXT("/Script/ASNativeLiteral_") + Fixture.Id)));
         TestRunner->AddInfo(TEXT("LiteralBoundaryDiagnostic ASLiteralAssetInsideFunction: ") + Fixture.Runtime.GetDiagnostic());
         if (Good && NoExpansion) TestRunner->AddInfo(TEXT("LiteralBoundary LocalAsset CompileRejected=1 NoExpansion=1 NoPublication=1"));
-	}
-
+    }
 };
 
-TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.LiteralAsset_GenerateGetterAndPostInitRegistration", "[Bindings][NativeLiterals]")
+TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.LiteralAsset_TopLevelDeclarationRejectedWithRetiredDiagnostic", "[Bindings][NativeLiterals]")
 {
 	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
-	FixtureInstance.LiteralAsset_GenerateGetterAndPostInitRegistration();
+	FixtureInstance.LiteralAsset_TopLevelDeclarationRejectedWithRetiredDiagnostic();
 }
-TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.NativeCurveAssetLoadsAndGetterReturnsCanonicalObject", "[Bindings][NativeLiterals]")
+TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.LiteralAsset_RetiredHelpersAreUnresolved", "[Bindings][NativeLiterals]")
 {
 	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
-	FixtureInstance.NativeCurveAssetLoadsAndGetterReturnsCanonicalObject();
-}
-TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.AbstractNativeClassRejectsAssetBeforeAllocation", "[Bindings][NativeLiterals]")
-{
-	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
-	FixtureInstance.AbstractNativeClassRejectsAssetBeforeAllocation();
+	FixtureInstance.LiteralAsset_RetiredHelpersAreUnresolved();
 }
 TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.ScriptClassNameValueUsesItsOwningRuntimeClass", "[Bindings][NativeLiterals]")
 {
@@ -531,16 +375,6 @@ TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.LocalValueNameKeepsPriorityOv
 {
 	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
 	FixtureInstance.LocalValueNameKeepsPriorityOverNativeClassName();
-}
-TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.OnlyDeclarationScopesCreateLiteralMetadata", "[Bindings][NativeLiterals]")
-{
-	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
-	FixtureInstance.OnlyDeclarationScopesCreateLiteralMetadata();
-}
-TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.TopLevelAssetAfterFunctionKeepsRuntimeCreation", "[Bindings][NativeLiterals]")
-{
-	FBindFixture_RuntimeNativeLiteralTests_NativeLiterals_0 FixtureInstance;
-	FixtureInstance.TopLevelAssetAfterFunctionKeepsRuntimeCreation();
 }
 TEST_CASE("AngelscriptBind.Bindings.NativeLiterals.LiteralAsset_SkipStringAndCommentDecoys", "[Bindings][NativeLiterals]")
 {
