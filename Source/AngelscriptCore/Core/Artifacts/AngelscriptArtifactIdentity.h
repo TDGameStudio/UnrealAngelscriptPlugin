@@ -73,6 +73,11 @@ struct ANGELSCRIPTCORE_API FAngelscriptStableFunctionKey
 	{
 		return !(A == B);
 	}
+
+	friend uint32 GetTypeHash(const FAngelscriptStableFunctionKey& InKey)
+	{
+		return GetTypeHash(InKey.Hash);
+	}
 };
 
 struct ANGELSCRIPTCORE_API FAngelscriptStableGlobalKey

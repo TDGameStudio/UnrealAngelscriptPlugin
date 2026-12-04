@@ -3,8 +3,8 @@
 #include "CoreMinimal.h"
 
 #include "StaticJIT/AngelscriptJITProjectGeneration.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
-#include "StaticJIT/AngelscriptJITProviderRouter.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRouter.h"
 #include "StaticJIT/AngelscriptJITSourceAuthority.h"
 #include "StaticJIT/StaticJITDiagnostics.h"
 
@@ -83,9 +83,9 @@ namespace AngelscriptEditor::StaticJIT
 	struct FAngelscriptJITObservedProvider
 	{
 		bool bFound = false;
-		FAngelscriptJITProviderValidationResult Validation;
-		FAngelscriptJITProviderId ProviderId;
-		FAngelscriptJITProviderGeneration ProviderGeneration;
+		FAngelscriptJITLibraryValidationResult Validation;
+		FAngelscriptJITLibraryId ProviderId;
+		FAngelscriptJITLibraryGeneration ProviderGeneration;
 		FAngelscriptHash256 ArtifactSetDigest;
 		FAngelscriptArtifactProfileKey ArtifactProfile;
 		FAngelscriptHash256 NativeEnvironmentFingerprint;
@@ -97,14 +97,14 @@ namespace AngelscriptEditor::StaticJIT
 		FString Detail;
 		TOptional<FStaticJITDiagnostics::FPrePublicationFailureRecord>
 			PrePublicationFailure;
-		FAngelscriptJITProviderId ProviderId;
-		FAngelscriptJITProviderGeneration PreviousGeneration;
-		FAngelscriptJITProviderGeneration ExpectedGeneration;
+		FAngelscriptJITLibraryId ProviderId;
+		FAngelscriptJITLibraryGeneration PreviousGeneration;
+		FAngelscriptJITLibraryGeneration ExpectedGeneration;
 		FAngelscriptHash256 ExpectedArtifactSetDigest;
 		TArray<FString> AddedModuleSources;
 		TArray<FString> RemovedModuleSources;
-		FAngelscriptJITProviderRegistrationResult ProviderRegistration;
-		FAngelscriptJITProviderRouteRefreshResult RouteRefresh;
+		FAngelscriptJITLibraryRegistrationResult ProviderRegistration;
+		FAngelscriptJITLibraryRouteRefreshResult RouteRefresh;
 
 		bool IsSuccess() const
 		{
@@ -125,16 +125,16 @@ namespace AngelscriptEditor::StaticJIT
 			FStringView,
 			const FAngelscriptJITSourceAuthoritySnapshot&)>;
 	using FAngelscriptJITRefreshProviderSnapshot = TFunction<
-		TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+		TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 			ESPMode::ThreadSafe>()>;
 	using FAngelscriptJITRefreshProviderObservation = TFunction<
 		FAngelscriptJITObservedProvider(
-			const FAngelscriptJITProviderId&)>;
+			const FAngelscriptJITLibraryId&)>;
 	using FAngelscriptJITRefreshProviderRegistration = TFunction<
-		FAngelscriptJITProviderRegistrationResult(
-			const FAngelscriptJITProviderId&)>;
+		FAngelscriptJITLibraryRegistrationResult(
+			const FAngelscriptJITLibraryId&)>;
 	using FAngelscriptJITRefreshRoutePublication = TFunction<
-		FAngelscriptJITProviderRouteRefreshResult()>;
+		FAngelscriptJITLibraryRouteRefreshResult()>;
 
 	struct FAngelscriptJITRefreshDependencies
 	{

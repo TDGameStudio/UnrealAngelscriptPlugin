@@ -4,12 +4,12 @@
 
 #include "Artifacts/AngelscriptFunctionRoute.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 struct FAngelscriptEngine;
 struct FAngelscriptEngineConfig;
 
-enum class EAngelscriptJITProviderRouteRefreshCode : uint8
+enum class EAngelscriptJITLibraryRouteRefreshCode : uint8
 {
 	Applied = 0,
 	NoRoutes,
@@ -21,21 +21,21 @@ enum class EAngelscriptJITProviderRouteRefreshCode : uint8
 	RoutePublicationFailed,
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRouteRecord
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRouteRecord
 {
 	FAngelscriptStableModuleKey ModuleKey;
 	FAngelscriptStableFunctionKey FunctionKey;
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	EAngelscriptArtifactMatchResult MatchResult =
 		EAngelscriptArtifactMatchResult::MissingProviderEntry;
 	bool bBindingPublished = false;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRouteRefreshResult
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRouteRefreshResult
 {
-	EAngelscriptJITProviderRouteRefreshCode Code =
-		EAngelscriptJITProviderRouteRefreshCode::InvalidEngine;
+	EAngelscriptJITLibraryRouteRefreshCode Code =
+		EAngelscriptJITLibraryRouteRefreshCode::InvalidEngine;
 	EAngelscriptJITTargetProfile TargetProfile =
 		EAngelscriptJITTargetProfile::Invalid;
 	uint64 ProviderPublicationOrdinal = 0;
@@ -52,13 +52,13 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRouteRefreshResult
 	double StableReferenceResolutionMs = 0.0;
 	double RouteMatchAndPublicationMs = 0.0;
 	double TotalDurationMs = 0.0;
-	TArray<FAngelscriptJITProviderRouteRecord> Routes;
+	TArray<FAngelscriptJITLibraryRouteRecord> Routes;
 	FString Detail;
 
 	bool IsApplied() const
 	{
-		return Code == EAngelscriptJITProviderRouteRefreshCode::Applied
-			|| Code == EAngelscriptJITProviderRouteRefreshCode::NoRoutes;
+		return Code == EAngelscriptJITLibraryRouteRefreshCode::Applied
+			|| Code == EAngelscriptJITLibraryRouteRefreshCode::NoRoutes;
 	}
 };
 
@@ -68,16 +68,16 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRouteRefreshResult
  * The caller must invoke this only after a successful compile/restore safe
  * point; no generated pointer or numeric FunctionId is accepted as identity.
  */
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRouter
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRouter
 {
 public:
 	static EAngelscriptJITTargetProfile ResolveTargetProfile(
 		const FAngelscriptEngineConfig& Config);
 
-	static FAngelscriptJITProviderRouteRefreshResult Refresh(
+	static FAngelscriptJITLibraryRouteRefreshResult Refresh(
 		FAngelscriptEngine& Engine);
 
-	static FAngelscriptJITProviderRouteRefreshResult Refresh(
+	static FAngelscriptJITLibraryRouteRefreshResult Refresh(
 		FAngelscriptEngine& Engine,
 		EAngelscriptJITTargetProfile TargetProfile);
 

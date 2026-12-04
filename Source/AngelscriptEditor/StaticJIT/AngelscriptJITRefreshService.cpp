@@ -17,47 +17,47 @@ namespace AngelscriptEditor::StaticJIT
 	namespace
 	{
 		const TCHAR* ProviderRegistrationCodeName(
-			const EAngelscriptJITProviderRegistrationCode Code)
+			const EAngelscriptJITLibraryRegistrationCode Code)
 		{
 			switch (Code)
 			{
-			case EAngelscriptJITProviderRegistrationCode::Registered:
+			case EAngelscriptJITLibraryRegistrationCode::Registered:
 				return TEXT("Registered");
-			case EAngelscriptJITProviderRegistrationCode::Replaced:
+			case EAngelscriptJITLibraryRegistrationCode::Replaced:
 				return TEXT("Replaced");
-			case EAngelscriptJITProviderRegistrationCode::Unchanged:
+			case EAngelscriptJITLibraryRegistrationCode::Unchanged:
 				return TEXT("Unchanged");
-			case EAngelscriptJITProviderRegistrationCode::InvalidOwner:
+			case EAngelscriptJITLibraryRegistrationCode::InvalidOwner:
 				return TEXT("InvalidOwner");
-			case EAngelscriptJITProviderRegistrationCode::InvalidProvider:
+			case EAngelscriptJITLibraryRegistrationCode::InvalidProvider:
 				return TEXT("InvalidProvider");
-			case EAngelscriptJITProviderRegistrationCode::OwnerProviderIdChanged:
+			case EAngelscriptJITLibraryRegistrationCode::OwnerProviderIdChanged:
 				return TEXT("OwnerProviderIdChanged");
-			case EAngelscriptJITProviderRegistrationCode::ProviderIdConflict:
+			case EAngelscriptJITLibraryRegistrationCode::ProviderIdConflict:
 				return TEXT("ProviderIdConflict");
-			case EAngelscriptJITProviderRegistrationCode::AmbiguousGeneration:
+			case EAngelscriptJITLibraryRegistrationCode::AmbiguousGeneration:
 				return TEXT("AmbiguousGeneration");
-			case EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable:
+			case EAngelscriptJITLibraryRegistrationCode::CodeLifetimeUnavailable:
 				return TEXT("CodeLifetimeUnavailable");
 			default:
 				return TEXT("Unknown");
 			}
 		}
 
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> FindProvider(
-			const TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+			const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 				ESPMode::ThreadSafe>& Snapshot,
-			const FAngelscriptJITProviderId& ProviderId)
+			const FAngelscriptJITLibraryId& ProviderId)
 		{
 			if (!Snapshot.IsValid())
 			{
 				return {};
 			}
-			const TSharedPtr<const FAngelscriptJITProviderCatalog,
+			const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 				ESPMode::ThreadSafe>* Found = Snapshot->Providers.FindByPredicate(
 				[ProviderId](
-					const TSharedPtr<const FAngelscriptJITProviderCatalog,
+					const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 						ESPMode::ThreadSafe>& Candidate)
 				{
 					return Candidate.IsValid()
@@ -273,34 +273,34 @@ namespace AngelscriptEditor::StaticJIT
 			return Result;
 		}
 
-		FAngelscriptJITProviderRegistrationResult RefreshProjectProvider(
-			const FAngelscriptJITProviderId& ProviderId)
+		FAngelscriptJITLibraryRegistrationResult RefreshProjectProvider(
+			const FAngelscriptJITLibraryId& ProviderId)
 		{
-			FAngelscriptJITProviderRegistrationResult Result;
+			FAngelscriptJITLibraryRegistrationResult Result;
 			Result.Code =
-				EAngelscriptJITProviderRegistrationCode::InvalidProvider;
+				EAngelscriptJITLibraryRegistrationCode::InvalidProvider;
 			const TArray<IAngelscriptJITArtifactProvider*> Providers =
 				IModularFeatures::Get().GetModularFeatureImplementations<
 					IAngelscriptJITArtifactProvider>(
 						IAngelscriptJITArtifactProvider::FeatureName());
 			for (IAngelscriptJITArtifactProvider* Provider : Providers)
 			{
-				const FAngelscriptJITProviderView* View = Provider != nullptr
-					? Provider->GetAngelscriptJITProviderView()
+				const FAngelscriptJITLibraryView* View = Provider != nullptr
+					? Provider->GetAngelscriptJITLibraryView()
 					: nullptr;
 				if (View != nullptr && View->ProviderId == ProviderId)
 				{
-					return FAngelscriptJITProviderRegistry::Get().RegisterProvider(
+					return FAngelscriptJITLibraryRegistry::Get().RegisterProvider(
 						Provider, *Provider);
 				}
 			}
 			Result.Validation.Code =
-				EAngelscriptJITProviderValidationCode::MissingProviderView;
+				EAngelscriptJITLibraryValidationCode::MissingProviderView;
 			return Result;
 		}
 
 		FAngelscriptJITObservedProvider ObserveProjectProvider(
-			const FAngelscriptJITProviderId& ProviderId)
+			const FAngelscriptJITLibraryId& ProviderId)
 		{
 			FAngelscriptJITObservedProvider Result;
 			const TArray<IAngelscriptJITArtifactProvider*> Providers =
@@ -309,8 +309,8 @@ namespace AngelscriptEditor::StaticJIT
 						IAngelscriptJITArtifactProvider::FeatureName());
 			for (IAngelscriptJITArtifactProvider* Provider : Providers)
 			{
-				const FAngelscriptJITProviderView* View = Provider != nullptr
-					? Provider->GetAngelscriptJITProviderView()
+				const FAngelscriptJITLibraryView* View = Provider != nullptr
+					? Provider->GetAngelscriptJITLibraryView()
 					: nullptr;
 				if (View == nullptr || View->ProviderId != ProviderId)
 				{
@@ -318,7 +318,7 @@ namespace AngelscriptEditor::StaticJIT
 				}
 				Result.bFound = true;
 				Result.Validation =
-					FAngelscriptJITProviderManifest::Validate(*View);
+					FAngelscriptJITLibraryManifest::Validate(*View);
 				if (Result.Validation.IsValid())
 				{
 					Result.ProviderId = View->ProviderId;
@@ -331,7 +331,7 @@ namespace AngelscriptEditor::StaticJIT
 				return Result;
 			}
 			Result.Validation.Code =
-				EAngelscriptJITProviderValidationCode::MissingProviderView;
+				EAngelscriptJITLibraryValidationCode::MissingProviderView;
 			return Result;
 		}
 
@@ -342,14 +342,14 @@ namespace AngelscriptEditor::StaticJIT
 			Result.Prepare = &PrepareProject;
 			Result.GetProviderSnapshot = []()
 			{
-				return FAngelscriptJITProviderRegistry::Get().GetSnapshot();
+				return FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
 			};
 			Result.ObserveProvider = &ObserveProjectProvider;
 			Result.RefreshProvider = &RefreshProjectProvider;
 			Result.RefreshRoutes = []()
 			{
-				FAngelscriptJITProviderRouteRefreshResult Failed;
-				Failed.Code = EAngelscriptJITProviderRouteRefreshCode::InvalidEngine;
+				FAngelscriptJITLibraryRouteRefreshResult Failed;
+				Failed.Code = EAngelscriptJITLibraryRouteRefreshCode::InvalidEngine;
 				Failed.Detail = TEXT("JIT routes are not attached to the new Runtime yet.");
 				return Failed;
 			};
@@ -452,7 +452,7 @@ namespace AngelscriptEditor::StaticJIT
 			return false;
 		}
 
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> Previous = FindProvider(
 				Dependencies.GetProviderSnapshot(), ExpectedOutput.ProviderId);
 		if (!Previous.IsValid())
@@ -593,7 +593,7 @@ namespace AngelscriptEditor::StaticJIT
 						LastResult.ProviderRegistration.Validation.Code)));
 			return;
 		}
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> Current = FindProvider(
 				Dependencies.GetProviderSnapshot(), ExpectedOutput.ProviderId);
 		if (!Current.IsValid()

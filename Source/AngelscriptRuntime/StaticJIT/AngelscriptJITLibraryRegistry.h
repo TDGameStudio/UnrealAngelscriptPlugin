@@ -2,13 +2,13 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProviderDiagnostics.h"
-#include "StaticJIT/AngelscriptJITProviderLifetime.h"
+#include "StaticJIT/AngelscriptJITLibraryDiagnostics.h"
+#include "StaticJIT/AngelscriptJITLibraryLifetime.h"
 
 #include "HAL/CriticalSection.h"
 #include "Templates/SharedPointer.h"
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogNativeCallSite
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalogNativeCallSite
 {
 	uint32 CallSiteIndex = 0;
 	EAngelscriptJITNativeCallSiteRoute Route =
@@ -23,7 +23,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogNativeCallSite
 	int32 ReferenceSlotIndex = INDEX_NONE;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogEntry
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalogEntry
 {
 	EAngelscriptJITArtifactEntryFlags Flags =
 		EAngelscriptJITArtifactEntryFlags::None;
@@ -41,11 +41,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogEntry
 	EAngelscriptJITExecutionCapability RuntimeExecutionRequirementTriggers =
 		EAngelscriptJITExecutionCapability::None;
 	TArray<FAngelscriptJITReferenceSlot> ReferenceSlots;
-	TArray<FAngelscriptJITProviderCatalogNativeCallSite> NativeCallSites;
+	TArray<FAngelscriptJITLibraryCatalogNativeCallSite> NativeCallSites;
 	TArray<FAngelscriptJITSemanticDependencyRow> SemanticDependencies;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogDiagnosticSource
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalogDiagnosticSource
 {
 	FString Section;
 	uint32 Row = 0;
@@ -53,7 +53,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogDiagnosticSource
 };
 
 struct ANGELSCRIPTRUNTIME_API
-FAngelscriptJITProviderCatalogCanonicalFunctionDiagnostic
+FAngelscriptJITLibraryCatalogCanonicalFunctionDiagnostic
 {
 	FAngelscriptStableFunctionKey FunctionKey;
 	FString Role;
@@ -80,24 +80,24 @@ FAngelscriptJITProviderCatalogCanonicalFunctionDiagnostic
 	bool bRecursiveComponent = false;
 	FString EligibilityReason;
 	FString EligibilityDetail;
-	FAngelscriptJITProviderCatalogDiagnosticSource EligibilitySource;
+	FAngelscriptJITLibraryCatalogDiagnosticSource EligibilitySource;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogTypedCallDiagnostic
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalogTypedCallDiagnostic
 {
 	FAngelscriptStableFunctionKey CallerFunctionKey;
 	FAngelscriptStableFunctionKey CalleeFunctionKey;
 	uint32 ExpressionIndex = MAX_uint32;
-	EAngelscriptJITProviderDiagnosticSourceFlags SourceFlags =
-		EAngelscriptJITProviderDiagnosticSourceFlags::None;
-	FAngelscriptJITProviderCatalogDiagnosticSource ProcessedSource;
-	FAngelscriptJITProviderCatalogDiagnosticSource AuthoredSource;
-	FAngelscriptJITProviderCatalogDiagnosticSource GeneratedSource;
+	EAngelscriptJITLibraryDiagnosticSourceFlags SourceFlags =
+		EAngelscriptJITLibraryDiagnosticSourceFlags::None;
+	FAngelscriptJITLibraryCatalogDiagnosticSource ProcessedSource;
+	FAngelscriptJITLibraryCatalogDiagnosticSource AuthoredSource;
+	FAngelscriptJITLibraryCatalogDiagnosticSource GeneratedSource;
 	FString TargetKind;
 	FString Disposition;
 	FString CalleeEligibilityReason;
 	FString CalleeEligibilityDetail;
-	FAngelscriptJITProviderCatalogDiagnosticSource CalleeEligibilitySource;
+	FAngelscriptJITLibraryCatalogDiagnosticSource CalleeEligibilitySource;
 	bool bHasNativeLinkageValidation = false;
 	FString NativeLinkageValidation;
 	FString NativeLinkageValidationDetail;
@@ -115,16 +115,16 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogTypedCallDiagnostic
 };
 
 struct ANGELSCRIPTRUNTIME_API
-FAngelscriptJITProviderCatalogBackendAttemptDiagnostic
+FAngelscriptJITLibraryCatalogBackendAttemptDiagnostic
 {
 	FString BackendId;
 	FString Disposition;
 	FString Detail;
-	EAngelscriptJITProviderDiagnosticAttemptFlags Flags =
-		EAngelscriptJITProviderDiagnosticAttemptFlags::None;
+	EAngelscriptJITLibraryDiagnosticAttemptFlags Flags =
+		EAngelscriptJITLibraryDiagnosticAttemptFlags::None;
 	FString FallbackReason;
 	FString TypedDetail;
-	FAngelscriptJITProviderCatalogDiagnosticSource ProcessedSource;
+	FAngelscriptJITLibraryCatalogDiagnosticSource ProcessedSource;
 	int32 PrimarySemanticFunctionIndex = INDEX_NONE;
 	uint32 SemanticFunctionStart = 0;
 	uint32 SemanticFunctionCount = 0;
@@ -143,7 +143,7 @@ FAngelscriptJITProviderCatalogBackendAttemptDiagnostic
 };
 
 struct ANGELSCRIPTRUNTIME_API
-FAngelscriptJITProviderCatalogFunctionDiagnostic
+FAngelscriptJITLibraryCatalogFunctionDiagnostic
 {
 	FAngelscriptStableFunctionKey FunctionKey;
 	FString ActualBackendId;
@@ -153,7 +153,7 @@ FAngelscriptJITProviderCatalogFunctionDiagnostic
 	uint32 BackendAttemptCount = 0;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogDiagnostics
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalogDiagnostics
 {
 	uint32 SchemaRevision = 0;
 	FAngelscriptHash256 DiagnosticDigest;
@@ -172,37 +172,37 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalogDiagnostics
 	uint32 EmitModuleCount = 0;
 	bool bHasVerifiedCanonicalAST = false;
 	FString TaskError;
-	TArray<FAngelscriptJITProviderCatalogFunctionDiagnostic> Functions;
-	TArray<FAngelscriptJITProviderCatalogBackendAttemptDiagnostic>
+	TArray<FAngelscriptJITLibraryCatalogFunctionDiagnostic> Functions;
+	TArray<FAngelscriptJITLibraryCatalogBackendAttemptDiagnostic>
 		BackendAttempts;
-	TArray<FAngelscriptJITProviderCatalogCanonicalFunctionDiagnostic>
+	TArray<FAngelscriptJITLibraryCatalogCanonicalFunctionDiagnostic>
 		SemanticFunctions;
-	TArray<FAngelscriptJITProviderCatalogTypedCallDiagnostic> Calls;
+	TArray<FAngelscriptJITLibraryCatalogTypedCallDiagnostic> Calls;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderCatalog
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryCatalog
 {
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	FAngelscriptHash256 ArtifactSetDigest;
 	FAngelscriptArtifactProfileKey ArtifactProfile;
 	FAngelscriptHash256 NativeEnvironmentFingerprint;
 	FString ProviderName;
 	FString OwnerModuleName;
-	TSharedPtr<const FAngelscriptJITProviderLifetime,
+	TSharedPtr<const FAngelscriptJITLibraryLifetime,
 		ESPMode::ThreadSafe> Lifetime;
-	TArray<FAngelscriptJITProviderCatalogEntry> Entries;
-	TOptional<FAngelscriptJITProviderCatalogDiagnostics> Diagnostics;
+	TArray<FAngelscriptJITLibraryCatalogEntry> Entries;
+	TOptional<FAngelscriptJITLibraryCatalogDiagnostics> Diagnostics;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRegistrySnapshot
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRegistrySnapshot
 {
 	uint64 PublicationOrdinal = 0;
-	TArray<TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TArray<TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe>> Providers;
 };
 
-enum class EAngelscriptJITProviderRegistrationCode : uint8
+enum class EAngelscriptJITLibraryRegistrationCode : uint8
 {
 	Registered = 0,
 	Replaced,
@@ -215,50 +215,50 @@ enum class EAngelscriptJITProviderRegistrationCode : uint8
 	CodeLifetimeUnavailable,
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRegistrationResult
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRegistrationResult
 {
-	EAngelscriptJITProviderRegistrationCode Code =
-		EAngelscriptJITProviderRegistrationCode::InvalidProvider;
-	FAngelscriptJITProviderValidationResult Validation;
+	EAngelscriptJITLibraryRegistrationCode Code =
+		EAngelscriptJITLibraryRegistrationCode::InvalidProvider;
+	FAngelscriptJITLibraryValidationResult Validation;
 
 	bool IsAccepted() const
 	{
-		return Code == EAngelscriptJITProviderRegistrationCode::Registered
-			|| Code == EAngelscriptJITProviderRegistrationCode::Replaced
-			|| Code == EAngelscriptJITProviderRegistrationCode::Unchanged;
+		return Code == EAngelscriptJITLibraryRegistrationCode::Registered
+			|| Code == EAngelscriptJITLibraryRegistrationCode::Replaced
+			|| Code == EAngelscriptJITLibraryRegistrationCode::Unchanged;
 	}
 };
 
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderRegistry
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryRegistry
 {
 public:
-	FAngelscriptJITProviderRegistry();
-	~FAngelscriptJITProviderRegistry();
+	FAngelscriptJITLibraryRegistry();
+	~FAngelscriptJITLibraryRegistry();
 
-	FAngelscriptJITProviderRegistrationResult RegisterProvider(
+	FAngelscriptJITLibraryRegistrationResult RegisterProvider(
 		const void* Owner,
 		const IAngelscriptJITArtifactProvider& Provider);
 
 	bool UnregisterOwner(const void* Owner);
 
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> GetSnapshot() const;
 
 	void StartModularFeatureDiscovery();
 	void StopModularFeatureDiscovery();
 
-	static FAngelscriptJITProviderRegistry& Get();
+	static FAngelscriptJITLibraryRegistry& Get();
 
 private:
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> PublishSnapshotLocked();
 	void OnModularFeatureRegistered(const FName& Type, IModularFeature* Feature);
 	void OnModularFeatureUnregistered(const FName& Type, IModularFeature* Feature);
 
 	mutable FCriticalSection Mutex;
-	TMap<const void*, TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TMap<const void*, TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe>> CatalogsByOwner;
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> Snapshot;
 	uint64 NextPublicationOrdinal = 1;
 	FDelegateHandle RegisteredHandle;

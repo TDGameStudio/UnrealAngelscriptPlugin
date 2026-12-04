@@ -280,7 +280,7 @@ FAngelscriptJITReferenceDescriptorBuilder::ForRuntimeHelper(
 		Writer.FinalizeHash(), ExpectedAbi);
 }
 
-FAngelscriptJITReferenceResolver::FAngelscriptJITReferenceResolver(
+FAngelscriptJITSymbolMap::FAngelscriptJITSymbolMap(
 	const void* InEngineIdentity,
 	TArray<FAngelscriptJITReferenceBinding>&& InBindings)
 	: EngineIdentity(InEngineIdentity)
@@ -304,7 +304,7 @@ FAngelscriptJITReferenceResolver::FAngelscriptJITReferenceResolver(
 	});
 }
 
-FAngelscriptJITReferenceResolution FAngelscriptJITReferenceResolver::Resolve(
+FAngelscriptJITReferenceResolution FAngelscriptJITSymbolMap::Resolve(
 	const FAngelscriptArtifactReference& Reference) const
 {
 	if (!Reference.IsValid() || Reference.ExpectedAbi.IsZero())
@@ -398,16 +398,16 @@ bool FAngelscriptJITReferenceIndexBuilder::AddScriptFunction(
 	return true;
 }
 
-TSharedRef<const FAngelscriptJITReferenceResolver,
+TSharedRef<const FAngelscriptJITSymbolMap,
 	ESPMode::ThreadSafe> FAngelscriptJITReferenceIndexBuilder::Build() const
 {
 	TArray<FAngelscriptJITReferenceBinding> CopiedBindings = Bindings;
-	return MakeShared<FAngelscriptJITReferenceResolver,
+	return MakeShared<FAngelscriptJITSymbolMap,
 		ESPMode::ThreadSafe>(EngineIdentity, MoveTemp(CopiedBindings));
 }
 
 FAngelscriptJITCurrentEngineReferenceBuildResult
-FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
+FAngelscriptJITSymbolBinder::Build(
 	FAngelscriptEngine& Engine,
 	const TConstArrayView<FAngelscriptArtifactReference> RequiredReferences)
 {
@@ -1345,7 +1345,7 @@ FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
 }
 
 FAngelscriptJITReferenceTableBuildResult
-FAngelscriptJITResolvedReferenceTableBuilder::Build(
+FAngelscriptJITReferenceTableBuilder::Build(
 	const TConstArrayView<FAngelscriptJITReferenceSlot> Slots,
 	const IAngelscriptJITReferenceResolver& Resolver)
 {

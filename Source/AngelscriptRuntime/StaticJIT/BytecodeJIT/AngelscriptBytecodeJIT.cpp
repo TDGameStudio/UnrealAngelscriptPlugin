@@ -16,7 +16,7 @@
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
 #include "StaticJIT/AngelscriptJITImmutableArtifactSet.h"
-#include "StaticJIT/AngelscriptJITProviderRouter.h"
+#include "StaticJIT/AngelscriptJITLibraryRouter.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "StaticJIT/AngelscriptStaticJITGenerator.h"
 #include "StaticJIT/AngelscriptStaticJITGenerationProfile.h"
@@ -4244,7 +4244,7 @@ namespace
 
 static bool GenerateStaticJITProviderBackendOutputImpl(
 	TConstArrayView<asIScriptModule*> Modules,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptStaticJITBackendOutput& OutOutput,
 	FString* OutError,
 	const FAngelscriptFunctionRouteSnapshot* OverrideRouteSnapshot,
@@ -4256,7 +4256,7 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 
 bool FAngelscriptBytecodeJIT::GenerateProviderArtifacts(
 	asIScriptModule* Module,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError)
 {
@@ -4267,7 +4267,7 @@ bool FAngelscriptBytecodeJIT::GenerateProviderArtifacts(
 
 bool FAngelscriptBytecodeJIT::GenerateProviderArtifacts(
 	const TConstArrayView<asIScriptModule*> Modules,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError)
 {
@@ -4296,7 +4296,7 @@ bool FAngelscriptBytecodeJIT::GenerateProviderArtifacts(
 
 bool GenerateStaticJITProviderArtifacts(
 	asIScriptModule* Module,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError)
 {
@@ -4306,7 +4306,7 @@ bool GenerateStaticJITProviderArtifacts(
 
 bool GenerateStaticJITProviderArtifacts(
 	const TConstArrayView<asIScriptModule*> Modules,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError)
 {
@@ -4316,7 +4316,7 @@ bool GenerateStaticJITProviderArtifacts(
 
 static bool GenerateStaticJITProviderBackendOutputImpl(
 	const TConstArrayView<asIScriptModule*> Modules,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptStaticJITBackendOutput& OutOutput,
 	FString* OutError,
 	const FAngelscriptFunctionRouteSnapshot* OverrideRouteSnapshot,
@@ -5776,9 +5776,9 @@ bool GenerateStaticJITSourceTextForDiagnostics(
 	DiagnosticPublication.Profile = CaptureOptions.Profile;
 	DiagnosticPublication.Modules.Add(MoveTemp(DiagnosticArtifacts));
 
-	FAngelscriptJITProviderGenerationSettings Settings;
+	FAngelscriptJITLibraryGenerationSettings Settings;
 	Settings.TargetProfile =
-		FAngelscriptJITProviderRouter::ResolveTargetProfile(
+		FAngelscriptJITLibraryRouter::ResolveTargetProfile(
 			RuntimeEngine->GetRuntimeConfig());
 	Settings.ProviderId.Hash = IdentityRoute->ModuleKey.Hash;
 	Settings.ProviderName = TEXT("StaticJIT Diagnostics");

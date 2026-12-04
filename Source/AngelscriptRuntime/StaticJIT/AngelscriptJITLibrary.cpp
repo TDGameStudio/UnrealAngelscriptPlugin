@@ -1,10 +1,10 @@
-#include "StaticJIT/AngelscriptJITProvider.h"
-#include "StaticJIT/AngelscriptJITProviderDiagnostics.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
+#include "StaticJIT/AngelscriptJITLibraryDiagnostics.h"
 
 namespace
 {
-	static FAngelscriptJITProviderValidationResult Failure(
-		const EAngelscriptJITProviderValidationCode Code,
+	static FAngelscriptJITLibraryValidationResult Failure(
+		const EAngelscriptJITLibraryValidationCode Code,
 		const int32 EntryIndex = INDEX_NONE,
 		const int32 ReferenceIndex = INDEX_NONE,
 		const int32 NativeCallSiteIndex = INDEX_NONE)
@@ -50,14 +50,14 @@ namespace
 		return Start <= Total && Count <= Total - Start;
 	}
 
-	static FAngelscriptJITProviderValidationResult DiagnosticFailure(
-		const EAngelscriptJITProviderValidationCode Code,
+	static FAngelscriptJITLibraryValidationResult DiagnosticFailure(
+		const EAngelscriptJITLibraryValidationCode Code,
 		const int32 FunctionIndex = INDEX_NONE,
 		const int32 AttemptIndex = INDEX_NONE,
 		const int32 SemanticIndex = INDEX_NONE,
 		const int32 CallIndex = INDEX_NONE)
 	{
-		FAngelscriptJITProviderValidationResult Result;
+		FAngelscriptJITLibraryValidationResult Result;
 		Result.Code = Code;
 		Result.DiagnosticFunctionIndex = FunctionIndex;
 		Result.DiagnosticAttemptIndex = AttemptIndex;
@@ -68,7 +68,7 @@ namespace
 
 	static void WriteDiagnosticSource(
 		FAngelscriptArtifactCanonicalWriter& Writer,
-		const FAngelscriptJITProviderDiagnosticSource& Source)
+		const FAngelscriptJITLibraryDiagnosticSource& Source)
 	{
 		Writer.WriteString(Source.Section != nullptr ? Source.Section : TEXT(""));
 		Writer.WriteUInt32(Source.Row);
@@ -82,14 +82,14 @@ FName IAngelscriptJITArtifactProvider::FeatureName()
 	return Name;
 }
 
-bool FAngelscriptJITProviderManifest::SemanticDependencyRequiresExpectedContent(
+bool FAngelscriptJITLibraryManifest::SemanticDependencyRequiresExpectedContent(
 	const EAngelscriptArtifactSemanticDependencyKind Kind)
 {
 	return Kind == EAngelscriptArtifactSemanticDependencyKind::FunctionContent
 		|| Kind == EAngelscriptArtifactSemanticDependencyKind::HardValue;
 }
 
-void FAngelscriptJITProviderManifest::FillSemanticDependencyRow(
+void FAngelscriptJITLibraryManifest::FillSemanticDependencyRow(
 	const FAngelscriptArtifactSemanticDependency& Dependency,
 	const uint32 RowIndex,
 	FAngelscriptJITSemanticDependencyRow& OutRow)
@@ -110,7 +110,7 @@ void FAngelscriptJITProviderManifest::FillSemanticDependencyRow(
 }
 
 FAngelscriptJITSemanticDependencyCanonicalResult
-FAngelscriptJITProviderManifest::CanonicalizeSemanticDependencies(
+FAngelscriptJITLibraryManifest::CanonicalizeSemanticDependencies(
 	const TConstArrayView<FAngelscriptArtifactSemanticDependency> Rows)
 {
 	FAngelscriptJITSemanticDependencyCanonicalResult Result;
@@ -177,13 +177,13 @@ FAngelscriptJITProviderManifest::CanonicalizeSemanticDependencies(
 	return Result;
 }
 
-FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildArtifactSetDigest(
+FAngelscriptHash256 FAngelscriptJITLibraryManifest::BuildArtifactSetDigest(
 	const TConstArrayView<FAngelscriptJITArtifactEntry> Entries,
 	const TConstArrayView<FAngelscriptJITSemanticDependencyRow>
 		SemanticDependencies)
 {
 	FAngelscriptArtifactCanonicalWriter Writer(TEXT("jit-provider-artifact-set-v2"));
-	Writer.WriteUInt32(FAngelscriptJITProviderAbi::Revision);
+	Writer.WriteUInt32(FAngelscriptJITLibraryAbi::Revision);
 	Writer.WriteUInt32(static_cast<uint32>(Entries.Num()));
 	for (const FAngelscriptJITArtifactEntry& Entry : Entries)
 	{
@@ -262,8 +262,8 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildArtifactSetDigest(
 	return Writer.FinalizeHash();
 }
 
-FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
-	const FAngelscriptJITProviderDiagnostics& Diagnostics)
+FAngelscriptHash256 FAngelscriptJITLibraryManifest::BuildDiagnosticsDigest(
+	const FAngelscriptJITLibraryDiagnostics& Diagnostics)
 {
 	FAngelscriptArtifactCanonicalWriter Writer(
 		TEXT("jit-provider-diagnostics-v3"));
@@ -301,7 +301,7 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
 		Diagnostics.Functions != nullptr && Index < Diagnostics.FunctionCount;
 		++Index)
 	{
-		const FAngelscriptJITProviderFunctionDiagnostic& Function =
+		const FAngelscriptJITLibraryFunctionDiagnostic& Function =
 			Diagnostics.Functions[Index];
 		Writer.WriteHash(Function.FunctionKey.Hash);
 		Writer.WriteString(Function.ActualBackendId != nullptr
@@ -320,7 +320,7 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
 			&& Index < Diagnostics.BackendAttemptCount;
 		++Index)
 	{
-		const FAngelscriptJITProviderBackendAttemptDiagnostic& Attempt =
+		const FAngelscriptJITLibraryBackendAttemptDiagnostic& Attempt =
 			Diagnostics.BackendAttempts[Index];
 		Writer.WriteString(Attempt.BackendId != nullptr
 			? Attempt.BackendId : TEXT(""));
@@ -359,7 +359,7 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
 			&& Index < Diagnostics.SemanticFunctionCount;
 		++Index)
 	{
-		const FAngelscriptJITProviderCanonicalFunctionDiagnostic& Function =
+		const FAngelscriptJITLibraryCanonicalFunctionDiagnostic& Function =
 			Diagnostics.SemanticFunctions[Index];
 		Writer.WriteHash(Function.FunctionKey.Hash);
 		Writer.WriteString(Function.Role != nullptr ? Function.Role : TEXT(""));
@@ -400,7 +400,7 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
 		Diagnostics.Calls != nullptr && Index < Diagnostics.CallCount;
 		++Index)
 	{
-		const FAngelscriptJITProviderTypedCallDiagnostic& Call =
+		const FAngelscriptJITLibraryTypedCallDiagnostic& Call =
 			Diagnostics.Calls[Index];
 		Writer.WriteHash(Call.CallerFunctionKey.Hash);
 		Writer.WriteHash(Call.CalleeFunctionKey.Hash);
@@ -446,17 +446,17 @@ FAngelscriptHash256 FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(
 namespace
 {
 	static bool IsValidDiagnosticSource(
-		const FAngelscriptJITProviderDiagnosticSource& Source)
+		const FAngelscriptJITLibraryDiagnosticSource& Source)
 	{
 		return Source.StructSize
-				== sizeof(FAngelscriptJITProviderDiagnosticSource)
+				== sizeof(FAngelscriptJITLibraryDiagnosticSource)
 			&& IsPresent(Source.Section);
 	}
 
-	static FAngelscriptJITProviderValidationResult ValidateDiagnostics(
-		const FAngelscriptJITProviderView& View)
+	static FAngelscriptJITLibraryValidationResult ValidateDiagnostics(
+		const FAngelscriptJITLibraryView& View)
 	{
-		const FAngelscriptJITProviderDiagnostics* const Diagnostics =
+		const FAngelscriptJITLibraryDiagnostics* const Diagnostics =
 			View.Diagnostics;
 		if (Diagnostics == nullptr)
 		{
@@ -465,19 +465,19 @@ namespace
 		if (Diagnostics->StructSize != sizeof(*Diagnostics))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticSize);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticSize);
 		}
 		if (Diagnostics->SchemaRevision
-			!= FAngelscriptJITProviderDiagnosticsAbi::SchemaRevision)
+			!= FAngelscriptJITLibraryDiagnosticsAbi::SchemaRevision)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					UnsupportedDiagnosticSchema);
 		}
 		if (Diagnostics->DiagnosticDigest.IsZero())
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticDigest);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticDigest);
 		}
 		if (!IsNonEmpty(Diagnostics->RequestKind)
 			|| !IsNonEmpty(Diagnostics->RequestedBackendId)
@@ -486,16 +486,16 @@ namespace
 			|| !IsBoolean(Diagnostics->bHasVerifiedCanonicalAST))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticString);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticString);
 		}
 		if (Diagnostics->FallbackChainCount
-				> FAngelscriptJITProviderDiagnosticsAbi::
+				> FAngelscriptJITLibraryDiagnosticsAbi::
 					MaximumFallbackChainCount
 			|| ((Diagnostics->FallbackChainCount == 0)
 				!= (Diagnostics->FallbackChain == nullptr)))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidDiagnosticFallbackChain);
 		}
 		for (uint32 Index = 0;
@@ -504,7 +504,7 @@ namespace
 			if (!IsNonEmpty(Diagnostics->FallbackChain[Index]))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticFallbackChain);
 			}
 		}
@@ -512,76 +512,76 @@ namespace
 		if (Diagnostics->FunctionCount != View.EntryCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidDiagnosticFunctionCount);
 		}
 		if ((Diagnostics->FunctionCount == 0)
 			!= (Diagnostics->Functions == nullptr))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					MissingDiagnosticFunctionTable);
 		}
 		if (Diagnostics->BackendAttemptCount
-			> FAngelscriptJITProviderDiagnosticsAbi::
+			> FAngelscriptJITLibraryDiagnosticsAbi::
 				MaximumBackendAttemptCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidDiagnosticAttemptCount);
 		}
 		if ((Diagnostics->BackendAttemptCount == 0)
 			!= (Diagnostics->BackendAttempts == nullptr))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					MissingDiagnosticAttemptTable);
 		}
 		if (Diagnostics->SemanticFunctionCount
-			> FAngelscriptJITProviderDiagnosticsAbi::
+			> FAngelscriptJITLibraryDiagnosticsAbi::
 				MaximumSemanticFunctionCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidDiagnosticSemanticCount);
 		}
 		if ((Diagnostics->SemanticFunctionCount == 0)
 			!= (Diagnostics->SemanticFunctions == nullptr))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					MissingDiagnosticSemanticTable);
 		}
 		if (Diagnostics->CallCount
-			> FAngelscriptJITProviderDiagnosticsAbi::MaximumCallCount)
+			> FAngelscriptJITLibraryDiagnosticsAbi::MaximumCallCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticCallCount);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticCallCount);
 		}
 		if ((Diagnostics->CallCount == 0) != (Diagnostics->Calls == nullptr))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::MissingDiagnosticCallTable);
+				EAngelscriptJITLibraryValidationCode::MissingDiagnosticCallTable);
 		}
 
 		uint32 NextAttempt = 0;
 		for (uint32 FunctionIndex = 0;
 			FunctionIndex < Diagnostics->FunctionCount; ++FunctionIndex)
 		{
-			const FAngelscriptJITProviderFunctionDiagnostic& Function =
+			const FAngelscriptJITLibraryFunctionDiagnostic& Function =
 				Diagnostics->Functions[FunctionIndex];
 			const int32 SignedFunctionIndex = static_cast<int32>(FunctionIndex);
 			if (Function.StructSize != sizeof(Function))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticFunctionSize,
 					SignedFunctionIndex);
 			}
 			if (Function.FunctionKey.Hash.IsZero())
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticFunctionKey,
 					SignedFunctionIndex);
 			}
@@ -592,7 +592,7 @@ namespace
 					Diagnostics->BackendAttemptCount))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticFunctionOrder,
 					SignedFunctionIndex);
 			}
@@ -601,7 +601,7 @@ namespace
 				|| !IsPresent(Function.Detail))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDiagnosticString,
+					EAngelscriptJITLibraryValidationCode::InvalidDiagnosticString,
 					SignedFunctionIndex);
 			}
 			NextAttempt += Function.BackendAttemptCount;
@@ -609,38 +609,38 @@ namespace
 		if (NextAttempt != Diagnostics->BackendAttemptCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticAttemptRange);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticAttemptRange);
 		}
 
 		static constexpr uint32 ValidAttemptFlags =
 			static_cast<uint32>(
-				EAngelscriptJITProviderDiagnosticAttemptFlags::HasTypedDiagnostic)
+				EAngelscriptJITLibraryDiagnosticAttemptFlags::HasTypedDiagnostic)
 			| static_cast<uint32>(
-				EAngelscriptJITProviderDiagnosticAttemptFlags::HasSemanticFunction)
+				EAngelscriptJITLibraryDiagnosticAttemptFlags::HasSemanticFunction)
 			| static_cast<uint32>(
-				EAngelscriptJITProviderDiagnosticAttemptFlags::HasCallClosure);
+				EAngelscriptJITLibraryDiagnosticAttemptFlags::HasCallClosure);
 		uint32 NextSemantic = 0;
 		uint32 NextCall = 0;
 		for (uint32 AttemptIndex = 0;
 			AttemptIndex < Diagnostics->BackendAttemptCount; ++AttemptIndex)
 		{
-			const FAngelscriptJITProviderBackendAttemptDiagnostic& Attempt =
+			const FAngelscriptJITLibraryBackendAttemptDiagnostic& Attempt =
 				Diagnostics->BackendAttempts[AttemptIndex];
 			const int32 SignedAttemptIndex = static_cast<int32>(AttemptIndex);
 			if (Attempt.StructSize != sizeof(Attempt))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticAttemptSize,
 					INDEX_NONE, SignedAttemptIndex);
 			}
 			const uint32 Flags = static_cast<uint32>(Attempt.Flags);
 			const bool bHasSemantic = EnumHasAnyFlags(
 				Attempt.Flags,
-				EAngelscriptJITProviderDiagnosticAttemptFlags::HasSemanticFunction);
+				EAngelscriptJITLibraryDiagnosticAttemptFlags::HasSemanticFunction);
 			const bool bHasCalls = EnumHasAnyFlags(
 				Attempt.Flags,
-				EAngelscriptJITProviderDiagnosticAttemptFlags::HasCallClosure);
+				EAngelscriptJITLibraryDiagnosticAttemptFlags::HasCallClosure);
 			if ((Flags & ~ValidAttemptFlags) != 0
 				|| bHasSemantic != (Attempt.SemanticFunctionCount > 0)
 				|| bHasCalls != (Attempt.CallCount > 0)
@@ -659,7 +659,7 @@ namespace
 								+ Attempt.SemanticFunctionCount))))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticAttemptRange,
 					INDEX_NONE, SignedAttemptIndex);
 			}
@@ -679,7 +679,7 @@ namespace
 					& ~FAngelscriptJITExecutionCapabilityMask::All) != 0)
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDiagnosticString,
+					EAngelscriptJITLibraryValidationCode::InvalidDiagnosticString,
 					INDEX_NONE, SignedAttemptIndex);
 			}
 			NextSemantic += Attempt.SemanticFunctionCount;
@@ -688,24 +688,24 @@ namespace
 		if (NextSemantic != Diagnostics->SemanticFunctionCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticSemanticRange);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticSemanticRange);
 		}
 		if (NextCall != Diagnostics->CallCount)
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::InvalidDiagnosticCallRange);
+				EAngelscriptJITLibraryValidationCode::InvalidDiagnosticCallRange);
 		}
 
 		for (uint32 SemanticIndex = 0;
 			SemanticIndex < Diagnostics->SemanticFunctionCount; ++SemanticIndex)
 		{
-			const FAngelscriptJITProviderCanonicalFunctionDiagnostic& Function =
+			const FAngelscriptJITLibraryCanonicalFunctionDiagnostic& Function =
 				Diagnostics->SemanticFunctions[SemanticIndex];
 			const int32 SignedSemanticIndex = static_cast<int32>(SemanticIndex);
 			if (Function.StructSize != sizeof(Function))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::
+					EAngelscriptJITLibraryValidationCode::
 						InvalidDiagnosticSemanticSize,
 					INDEX_NONE, INDEX_NONE, SignedSemanticIndex);
 			}
@@ -807,19 +807,19 @@ namespace
 				|| !IsValidDiagnosticSource(Function.EligibilitySource))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDiagnosticString,
+					EAngelscriptJITLibraryValidationCode::InvalidDiagnosticString,
 					INDEX_NONE, INDEX_NONE, SignedSemanticIndex);
 			}
 		}
 
 		static constexpr uint32 ValidSourceFlags =
 			static_cast<uint32>(
-				EAngelscriptJITProviderDiagnosticSourceFlags::HasAuthoredSource)
+				EAngelscriptJITLibraryDiagnosticSourceFlags::HasAuthoredSource)
 			| static_cast<uint32>(
-				EAngelscriptJITProviderDiagnosticSourceFlags::HasGeneratedSource);
+				EAngelscriptJITLibraryDiagnosticSourceFlags::HasGeneratedSource);
 		for (uint32 CallIndex = 0; CallIndex < Diagnostics->CallCount; ++CallIndex)
 		{
-			const FAngelscriptJITProviderTypedCallDiagnostic& Call =
+			const FAngelscriptJITLibraryTypedCallDiagnostic& Call =
 				Diagnostics->Calls[CallIndex];
 			const int32 SignedCallIndex = static_cast<int32>(CallIndex);
 			const bool bScriptFunctionTarget = Call.TargetKind != nullptr
@@ -827,7 +827,7 @@ namespace
 			if (Call.StructSize != sizeof(Call))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDiagnosticCallSize,
+					EAngelscriptJITLibraryValidationCode::InvalidDiagnosticCallSize,
 					INDEX_NONE, INDEX_NONE, INDEX_NONE, SignedCallIndex);
 			}
 			if (Call.CallerFunctionKey.Hash.IsZero()
@@ -854,24 +854,24 @@ namespace
 				|| !IsPresent(Call.DirectCppSymbol))
 			{
 				return DiagnosticFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDiagnosticString,
+					EAngelscriptJITLibraryValidationCode::InvalidDiagnosticString,
 					INDEX_NONE, INDEX_NONE, INDEX_NONE, SignedCallIndex);
 			}
 		}
 
-		if (!(FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(*Diagnostics)
+		if (!(FAngelscriptJITLibraryManifest::BuildDiagnosticsDigest(*Diagnostics)
 			== Diagnostics->DiagnosticDigest))
 		{
 			return DiagnosticFailure(
-				EAngelscriptJITProviderValidationCode::DiagnosticDigestMismatch);
+				EAngelscriptJITLibraryValidationCode::DiagnosticDigestMismatch);
 		}
 		return {};
 	}
 }
 
-FAngelscriptJITProviderGeneration
-FAngelscriptJITProviderManifest::BuildProviderGeneration(
-	const FAngelscriptJITProviderView& View)
+FAngelscriptJITLibraryGeneration
+FAngelscriptJITLibraryManifest::BuildProviderGeneration(
+	const FAngelscriptJITLibraryView& View)
 {
 	FAngelscriptArtifactCanonicalWriter Writer(
 		TEXT("jit-provider-generation-v1"));
@@ -881,64 +881,64 @@ FAngelscriptJITProviderManifest::BuildProviderGeneration(
 	Writer.WriteHash(View.ArtifactProfile.Hash);
 	Writer.WriteHash(View.NativeEnvironmentFingerprint);
 	Writer.WriteUInt32(View.EntryCount);
-	return FAngelscriptJITProviderGeneration{Writer.FinalizeHash()};
+	return FAngelscriptJITLibraryGeneration{Writer.FinalizeHash()};
 }
 
-FAngelscriptJITProviderValidationResult
-FAngelscriptJITProviderManifest::Validate(
-	const FAngelscriptJITProviderView& View)
+FAngelscriptJITLibraryValidationResult
+FAngelscriptJITLibraryManifest::Validate(
+	const FAngelscriptJITLibraryView& View)
 {
-	if (View.StructSize != sizeof(FAngelscriptJITProviderView))
+	if (View.StructSize != sizeof(FAngelscriptJITLibraryView))
 	{
-		return Failure(EAngelscriptJITProviderValidationCode::InvalidViewSize);
+		return Failure(EAngelscriptJITLibraryValidationCode::InvalidViewSize);
 	}
-	if (View.AbiRevision != FAngelscriptJITProviderAbi::Revision)
+	if (View.AbiRevision != FAngelscriptJITLibraryAbi::Revision)
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::UnsupportedAbiRevision);
+			EAngelscriptJITLibraryValidationCode::UnsupportedAbiRevision);
 	}
 	if (!View.ProviderId.IsValid())
 	{
-		return Failure(EAngelscriptJITProviderValidationCode::InvalidProviderId);
+		return Failure(EAngelscriptJITLibraryValidationCode::InvalidProviderId);
 	}
 	if (!View.ProviderGeneration.IsValid())
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::InvalidProviderGeneration);
+			EAngelscriptJITLibraryValidationCode::InvalidProviderGeneration);
 	}
 	if (View.ProviderName == nullptr || View.ProviderName[0] == TEXT('\0'))
 	{
-		return Failure(EAngelscriptJITProviderValidationCode::MissingProviderName);
+		return Failure(EAngelscriptJITLibraryValidationCode::MissingProviderName);
 	}
 	if (View.OwnerModuleName == nullptr
 		|| View.OwnerModuleName[0] == TEXT('\0'))
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::MissingOwnerModuleName);
+			EAngelscriptJITLibraryValidationCode::MissingOwnerModuleName);
 	}
 	if (View.ArtifactSetDigest.IsZero())
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::InvalidArtifactSetDigest);
+			EAngelscriptJITLibraryValidationCode::InvalidArtifactSetDigest);
 	}
 	if (View.ArtifactProfile.Hash.IsZero())
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::InvalidArtifactProfile);
+			EAngelscriptJITLibraryValidationCode::InvalidArtifactProfile);
 	}
 	if (View.NativeEnvironmentFingerprint.IsZero())
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::InvalidEnvironmentFingerprint);
+			EAngelscriptJITLibraryValidationCode::InvalidEnvironmentFingerprint);
 	}
 	if (View.EntryCount == 0
-		|| View.EntryCount > FAngelscriptJITProviderAbi::MaximumEntryCount)
+		|| View.EntryCount > FAngelscriptJITLibraryAbi::MaximumEntryCount)
 	{
-		return Failure(EAngelscriptJITProviderValidationCode::InvalidEntryCount);
+		return Failure(EAngelscriptJITLibraryValidationCode::InvalidEntryCount);
 	}
 	if (View.Entries == nullptr)
 	{
-		return Failure(EAngelscriptJITProviderValidationCode::MissingEntryTable);
+		return Failure(EAngelscriptJITLibraryValidationCode::MissingEntryTable);
 	}
 	static constexpr uint32 ValidEntryFlags =
 		static_cast<uint32>(
@@ -956,54 +956,54 @@ FAngelscriptJITProviderManifest::Validate(
 		const int32 SignedEntryIndex = static_cast<int32>(EntryIndex);
 		if (Entry.StructSize != sizeof(FAngelscriptJITArtifactEntry))
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidEntrySize,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidEntrySize,
 				SignedEntryIndex);
 		}
 		if ((static_cast<uint32>(Entry.Flags) & ~ValidEntryFlags) != 0)
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidEntryFlags,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidEntryFlags,
 				SignedEntryIndex);
 		}
 		if (Entry.ModuleKey.Hash.IsZero())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidModuleKey,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidModuleKey,
 				SignedEntryIndex);
 		}
 		if (Entry.FunctionKey.Hash.IsZero())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidFunctionKey,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidFunctionKey,
 				SignedEntryIndex);
 		}
 		if (Entry.ExecutionHash.IsZero())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidExecutionHash,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidExecutionHash,
 				SignedEntryIndex);
 		}
 		if (Entry.DebugHash.IsZero())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidDebugHash,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidDebugHash,
 				SignedEntryIndex);
 		}
 		if (!(Entry.ArtifactProfile.Hash == View.ArtifactProfile.Hash))
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidEntryProfile,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidEntryProfile,
 				SignedEntryIndex);
 		}
 		if (!(Entry.NativeEnvironmentFingerprint
 			== View.NativeEnvironmentFingerprint))
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::InvalidEntryEnvironment,
+				EAngelscriptJITLibraryValidationCode::InvalidEntryEnvironment,
 				SignedEntryIndex);
 		}
 		if (Entry.EntryAbiHash.IsZero())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidEntryAbi,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidEntryAbi,
 				SignedEntryIndex);
 		}
 		if (!Entry.EntryPoints.HasAny())
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::MissingEntryPoints,
+			return Failure(EAngelscriptJITLibraryValidationCode::MissingEntryPoints,
 				SignedEntryIndex);
 		}
 		const bool bHasExecutionCapabilityProfile = EnumHasAnyFlags(
@@ -1017,14 +1017,14 @@ FAngelscriptJITProviderManifest::Validate(
 				&& AvailableExecutionCapabilities != 0))
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::InvalidExecutionCapabilities,
+				EAngelscriptJITLibraryValidationCode::InvalidExecutionCapabilities,
 				SignedEntryIndex);
 		}
 		if (bHasExecutionCapabilityProfile
 				== Entry.ExecutionCapabilityProfileHash.IsZero())
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::InvalidExecutionCapabilityProfile,
+				EAngelscriptJITLibraryValidationCode::InvalidExecutionCapabilityProfile,
 				SignedEntryIndex);
 		}
 		const uint32 RuntimeExecutionRequirementTriggers =
@@ -1036,19 +1036,19 @@ FAngelscriptJITProviderManifest::Validate(
 				&& RuntimeExecutionRequirementTriggers != 0))
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidExecutionRequirementTriggers,
 				SignedEntryIndex);
 		}
 		if (Entry.ReferenceSlotCount
-			> FAngelscriptJITProviderAbi::MaximumReferenceSlotCount)
+			> FAngelscriptJITLibraryAbi::MaximumReferenceSlotCount)
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::InvalidReferenceCount,
+			return Failure(EAngelscriptJITLibraryValidationCode::InvalidReferenceCount,
 				SignedEntryIndex);
 		}
 		if ((Entry.ReferenceSlotCount == 0) != (Entry.ReferenceSlots == nullptr))
 		{
-			return Failure(EAngelscriptJITProviderValidationCode::MissingReferenceTable,
+			return Failure(EAngelscriptJITLibraryValidationCode::MissingReferenceTable,
 				SignedEntryIndex);
 		}
 		for (uint32 ReferenceIndex = 0;
@@ -1062,44 +1062,44 @@ FAngelscriptJITProviderManifest::Validate(
 			if (Slot.StructSize != sizeof(FAngelscriptJITReferenceSlot))
 			{
 				return Failure(
-					EAngelscriptJITProviderValidationCode::InvalidReferenceSize,
+					EAngelscriptJITLibraryValidationCode::InvalidReferenceSize,
 					SignedEntryIndex, SignedReferenceIndex);
 			}
 			if ((static_cast<uint32>(Slot.Flags) & ~ValidReferenceFlags) != 0)
 			{
 				return Failure(
-					EAngelscriptJITProviderValidationCode::InvalidReferenceFlags,
+					EAngelscriptJITLibraryValidationCode::InvalidReferenceFlags,
 					SignedEntryIndex, SignedReferenceIndex);
 			}
 			if (!Slot.Reference.IsValid())
 			{
-				return Failure(EAngelscriptJITProviderValidationCode::InvalidReference,
+				return Failure(EAngelscriptJITLibraryValidationCode::InvalidReference,
 					SignedEntryIndex, SignedReferenceIndex);
 			}
 			if (Slot.Reference.ExpectedAbi.IsZero())
 			{
-				return Failure(EAngelscriptJITProviderValidationCode::InvalidReferenceAbi,
+				return Failure(EAngelscriptJITLibraryValidationCode::InvalidReferenceAbi,
 					SignedEntryIndex, SignedReferenceIndex);
 			}
 			if (Slot.SlotIndex != ReferenceIndex)
 			{
-				return Failure(EAngelscriptJITProviderValidationCode::InvalidReferenceOrder,
+				return Failure(EAngelscriptJITLibraryValidationCode::InvalidReferenceOrder,
 					SignedEntryIndex, SignedReferenceIndex);
 			}
 		}
 
 		if (Entry.NativeCallSiteCount
-			> FAngelscriptJITProviderAbi::MaximumNativeCallSiteCount)
+			> FAngelscriptJITLibraryAbi::MaximumNativeCallSiteCount)
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::InvalidNativeCallSiteCount,
+				EAngelscriptJITLibraryValidationCode::InvalidNativeCallSiteCount,
 				SignedEntryIndex);
 		}
 		if ((Entry.NativeCallSiteCount == 0)
 			!= (Entry.NativeCallSites == nullptr))
 		{
 			return Failure(
-				EAngelscriptJITProviderValidationCode::MissingNativeCallSiteTable,
+				EAngelscriptJITLibraryValidationCode::MissingNativeCallSiteTable,
 				SignedEntryIndex);
 		}
 		for (uint32 CallSiteIndex = 0;
@@ -1111,7 +1111,7 @@ FAngelscriptJITProviderManifest::Validate(
 			const int32 SignedCallSiteIndex =
 				static_cast<int32>(CallSiteIndex);
 			auto CallSiteFailure = [SignedEntryIndex, SignedCallSiteIndex](
-				const EAngelscriptJITProviderValidationCode Code)
+				const EAngelscriptJITLibraryValidationCode Code)
 			{
 				return Failure(Code, SignedEntryIndex, INDEX_NONE,
 					SignedCallSiteIndex);
@@ -1119,12 +1119,12 @@ FAngelscriptJITProviderManifest::Validate(
 			if (CallSite.StructSize != sizeof(FAngelscriptJITNativeCallSite))
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::InvalidNativeCallSiteSize);
+					EAngelscriptJITLibraryValidationCode::InvalidNativeCallSiteSize);
 			}
 			if (CallSite.CallSiteIndex != CallSiteIndex)
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::InvalidNativeCallSiteOrder);
+					EAngelscriptJITLibraryValidationCode::InvalidNativeCallSiteOrder);
 			}
 			if (CallSite.Route
 					< EAngelscriptJITNativeCallSiteRoute::DirectExported
@@ -1132,22 +1132,22 @@ FAngelscriptJITProviderManifest::Validate(
 					> EAngelscriptJITNativeCallSiteRoute::CurrentNativeBinding)
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::InvalidNativeCallSiteRoute);
+					EAngelscriptJITLibraryValidationCode::InvalidNativeCallSiteRoute);
 			}
 			if (!IsNonEmpty(CallSite.CanonicalDeclaration))
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::MissingNativeCallSiteDeclaration);
+					EAngelscriptJITLibraryValidationCode::MissingNativeCallSiteDeclaration);
 			}
 			if (!IsNonEmpty(CallSite.EmittedCppCallee))
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::MissingNativeCallSiteCallee);
+					EAngelscriptJITLibraryValidationCode::MissingNativeCallSiteCallee);
 			}
 			if (!IsNonEmpty(CallSite.RegisteredTarget))
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::MissingNativeCallSiteTarget);
+					EAngelscriptJITLibraryValidationCode::MissingNativeCallSiteTarget);
 			}
 
 			const bool bBoundCallSite =
@@ -1181,8 +1181,8 @@ FAngelscriptJITProviderManifest::Validate(
 				{
 					return CallSiteFailure(CallSite.Route
 						== EAngelscriptJITNativeCallSiteRoute::Bridge
-							? EAngelscriptJITProviderValidationCode::InvalidBridgeNativeCallSite
-							: EAngelscriptJITProviderValidationCode::InvalidCurrentNativeBindingCallSite);
+							? EAngelscriptJITLibraryValidationCode::InvalidBridgeNativeCallSite
+							: EAngelscriptJITLibraryValidationCode::InvalidCurrentNativeBindingCallSite);
 				}
 			}
 			else if (IsNonEmpty(CallSite.RuntimeDllCore)
@@ -1192,7 +1192,7 @@ FAngelscriptJITProviderManifest::Validate(
 				|| CallSite.ReferenceSlotIndex != INDEX_NONE)
 			{
 				return CallSiteFailure(
-					EAngelscriptJITProviderValidationCode::InvalidDirectNativeCallSite);
+					EAngelscriptJITLibraryValidationCode::InvalidDirectNativeCallSite);
 			}
 		}
 
@@ -1202,36 +1202,36 @@ FAngelscriptJITProviderManifest::Validate(
 				CompareEntryIdentity(View.Entries[EntryIndex - 1], Entry);
 			if (Comparison == 0)
 			{
-				return Failure(EAngelscriptJITProviderValidationCode::DuplicateEntry,
+				return Failure(EAngelscriptJITLibraryValidationCode::DuplicateEntry,
 					SignedEntryIndex);
 			}
 			if (Comparison > 0)
 			{
-				return Failure(EAngelscriptJITProviderValidationCode::UnsortedEntries,
+				return Failure(EAngelscriptJITLibraryValidationCode::UnsortedEntries,
 					SignedEntryIndex);
 			}
 		}
 	}
 
 	if (View.SemanticDependencyCount
-		> FAngelscriptJITProviderAbi::MaximumSemanticDependencyCount)
+		> FAngelscriptJITLibraryAbi::MaximumSemanticDependencyCount)
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::InvalidSemanticDependencyCount);
+			EAngelscriptJITLibraryValidationCode::InvalidSemanticDependencyCount);
 	}
 	if ((View.SemanticDependencyCount == 0)
 		!= (View.SemanticDependencies == nullptr))
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::MissingSemanticDependencyTable);
+			EAngelscriptJITLibraryValidationCode::MissingSemanticDependencyTable);
 	}
 
 	auto SemanticFailure = [](
-		const EAngelscriptJITProviderValidationCode Code,
+		const EAngelscriptJITLibraryValidationCode Code,
 		const int32 EntryIndex = INDEX_NONE,
 		const int32 DependencyIndex = INDEX_NONE)
 	{
-		FAngelscriptJITProviderValidationResult Result;
+		FAngelscriptJITLibraryValidationResult Result;
 		Result.Code = Code;
 		Result.EntryIndex = EntryIndex;
 		Result.SemanticDependencyIndex = DependencyIndex;
@@ -1249,7 +1249,7 @@ FAngelscriptJITProviderManifest::Validate(
 		if (Row.StructSize != sizeof(FAngelscriptJITSemanticDependencyRow))
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencySize,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1257,7 +1257,7 @@ FAngelscriptJITProviderManifest::Validate(
 		if (Row.RowIndex != DependencyIndex)
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyOrder,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1268,7 +1268,7 @@ FAngelscriptJITProviderManifest::Validate(
 					EAngelscriptArtifactSemanticDependencyKind::FunctionContent))
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyKind,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1279,7 +1279,7 @@ FAngelscriptJITProviderManifest::Validate(
 					EAngelscriptArtifactReferenceKind::RuntimeHelper))
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyReference,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1287,7 +1287,7 @@ FAngelscriptJITProviderManifest::Validate(
 		if (Row.TargetStableKey.IsZero())
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyKey,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1295,7 +1295,7 @@ FAngelscriptJITProviderManifest::Validate(
 		if (Row.ExpectedAbi.IsZero())
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyAbi,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1307,7 +1307,7 @@ FAngelscriptJITProviderManifest::Validate(
 			&& (!bHasExpectedContent || Row.ExpectedContentOrValue.IsZero()))
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					MissingSemanticDependencyExpectedContent,
 				INDEX_NONE,
 				SignedDependencyIndex);
@@ -1324,7 +1324,7 @@ FAngelscriptJITProviderManifest::Validate(
 				View.SemanticDependencyCount))
 		{
 			return SemanticFailure(
-				EAngelscriptJITProviderValidationCode::
+				EAngelscriptJITLibraryValidationCode::
 					InvalidSemanticDependencyRange,
 				SignedEntryIndex);
 		}
@@ -1347,7 +1347,7 @@ FAngelscriptJITProviderManifest::Validate(
 				if (bSameIdentity)
 				{
 					return SemanticFailure(
-						EAngelscriptJITProviderValidationCode::
+						EAngelscriptJITLibraryValidationCode::
 							DuplicateSemanticDependency,
 						SignedEntryIndex,
 						static_cast<int32>(TableIndex));
@@ -1367,7 +1367,7 @@ FAngelscriptJITProviderManifest::Validate(
 				if (!bOrdered)
 				{
 					return SemanticFailure(
-						EAngelscriptJITProviderValidationCode::
+						EAngelscriptJITLibraryValidationCode::
 							InvalidSemanticDependencyOrder,
 						SignedEntryIndex,
 						static_cast<int32>(TableIndex));
@@ -1376,7 +1376,7 @@ FAngelscriptJITProviderManifest::Validate(
 		}
 	}
 
-	const FAngelscriptJITProviderValidationResult DiagnosticValidation =
+	const FAngelscriptJITLibraryValidationResult DiagnosticValidation =
 		ValidateDiagnostics(View);
 	if (!DiagnosticValidation.IsValid())
 	{
@@ -1392,12 +1392,12 @@ FAngelscriptJITProviderManifest::Validate(
 		== View.ArtifactSetDigest))
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::ArtifactSetDigestMismatch);
+			EAngelscriptJITLibraryValidationCode::ArtifactSetDigestMismatch);
 	}
 	if (BuildProviderGeneration(View) != View.ProviderGeneration)
 	{
 		return Failure(
-			EAngelscriptJITProviderValidationCode::ProviderGenerationDigestMismatch);
+			EAngelscriptJITLibraryValidationCode::ProviderGenerationDigestMismatch);
 	}
 
 	return {};

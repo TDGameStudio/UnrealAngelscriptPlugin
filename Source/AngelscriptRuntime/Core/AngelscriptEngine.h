@@ -69,7 +69,7 @@ struct FAngelscriptEngineScope;
 struct FAngelscriptFunctionRouteState;
 class FAngelscriptCacheService;
 class FAngelscriptJITCoordinator;
-class FAngelscriptJITProviderRouter;
+class FAngelscriptJITLibraryRouter;
 class IAngelscriptCacheRestoreFaultInjector;
 struct FAngelscriptCacheCompileCaptureContext;
 class FAngelscriptCacheCompileReuseContext;
@@ -1205,7 +1205,7 @@ private:
 	friend struct FAngelscriptEngineScope;
 	friend struct FAngelscriptGameThreadScopeWorldContext;
 	friend class FAngelscriptCacheModuleRestorer;
-	friend class FAngelscriptJITProviderRouter;
+	friend class FAngelscriptJITLibraryRouter;
 	friend struct FAngelscriptTestEngineScopeAccess;
 	friend struct FStaticJITDiagnostics;
 	friend struct FAngelscriptStateSnapshotBuilder;

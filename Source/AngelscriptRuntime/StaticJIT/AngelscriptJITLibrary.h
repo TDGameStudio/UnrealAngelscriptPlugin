@@ -8,7 +8,7 @@
 
 #include "AngelscriptInclude.h"
 
-namespace FAngelscriptJITProviderAbi
+namespace FAngelscriptJITLibraryAbi
 {
 	inline constexpr uint32 Revision = 8;
 	static constexpr uint32 MaximumEntryCount = 1u << 20;
@@ -17,7 +17,7 @@ namespace FAngelscriptJITProviderAbi
 	static constexpr uint32 MaximumSemanticDependencyCount = 1u << 20;
 }
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderId
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryId
 {
 	FAngelscriptHash256 Hash;
 
@@ -27,28 +27,28 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderId
 	}
 
 	friend bool operator==(
-		const FAngelscriptJITProviderId& Left,
-		const FAngelscriptJITProviderId& Right)
+		const FAngelscriptJITLibraryId& Left,
+		const FAngelscriptJITLibraryId& Right)
 	{
 		return Left.Hash == Right.Hash;
 	}
 
 	friend bool operator!=(
-		const FAngelscriptJITProviderId& Left,
-		const FAngelscriptJITProviderId& Right)
+		const FAngelscriptJITLibraryId& Left,
+		const FAngelscriptJITLibraryId& Right)
 	{
 		return !(Left == Right);
 	}
 
 	friend bool operator<(
-		const FAngelscriptJITProviderId& Left,
-		const FAngelscriptJITProviderId& Right)
+		const FAngelscriptJITLibraryId& Left,
+		const FAngelscriptJITLibraryId& Right)
 	{
 		return Left.Hash < Right.Hash;
 	}
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderGeneration
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryGeneration
 {
 	FAngelscriptHash256 Hash;
 
@@ -58,15 +58,15 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderGeneration
 	}
 
 	friend bool operator==(
-		const FAngelscriptJITProviderGeneration& Left,
-		const FAngelscriptJITProviderGeneration& Right)
+		const FAngelscriptJITLibraryGeneration& Left,
+		const FAngelscriptJITLibraryGeneration& Right)
 	{
 		return Left.Hash == Right.Hash;
 	}
 
 	friend bool operator!=(
-		const FAngelscriptJITProviderGeneration& Left,
-		const FAngelscriptJITProviderGeneration& Right)
+		const FAngelscriptJITLibraryGeneration& Left,
+		const FAngelscriptJITLibraryGeneration& Right)
 	{
 		return !(Left == Right);
 	}
@@ -128,7 +128,7 @@ namespace FAngelscriptJITExecutionCapabilityMask
 		| static_cast<uint32>(EAngelscriptJITExecutionCapability::RecursionBudget);
 }
 
-struct FAngelscriptJITProviderDiagnostics;
+struct FAngelscriptJITLibraryDiagnostics;
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptJITReferenceSlot
 {
@@ -234,12 +234,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITArtifactEntry
 	uint32 SemanticDependencyCount = 0;
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderView
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryView
 {
-	uint32 StructSize = sizeof(FAngelscriptJITProviderView);
-	uint32 AbiRevision = FAngelscriptJITProviderAbi::Revision;
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	uint32 StructSize = sizeof(FAngelscriptJITLibraryView);
+	uint32 AbiRevision = FAngelscriptJITLibraryAbi::Revision;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	FAngelscriptHash256 ArtifactSetDigest;
 	FAngelscriptArtifactProfileKey ArtifactProfile;
 	FAngelscriptHash256 NativeEnvironmentFingerprint;
@@ -248,12 +248,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderView
 	const FAngelscriptJITArtifactEntry* Entries = nullptr;
 	uint32 EntryCount = 0;
 	/** Optional non-Shipping metadata; excluded from execution identity. */
-	const FAngelscriptJITProviderDiagnostics* Diagnostics = nullptr;
+	const FAngelscriptJITLibraryDiagnostics* Diagnostics = nullptr;
 	const FAngelscriptJITSemanticDependencyRow* SemanticDependencies = nullptr;
 	uint32 SemanticDependencyCount = 0;
 };
 
-enum class EAngelscriptJITProviderValidationCode : uint8
+enum class EAngelscriptJITLibraryValidationCode : uint8
 {
 	Valid = 0,
 	MissingProviderView,
@@ -339,10 +339,10 @@ enum class EAngelscriptJITProviderValidationCode : uint8
 	DuplicateSemanticDependency,
 };
 
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderValidationResult
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryValidationResult
 {
-	EAngelscriptJITProviderValidationCode Code =
-		EAngelscriptJITProviderValidationCode::Valid;
+	EAngelscriptJITLibraryValidationCode Code =
+		EAngelscriptJITLibraryValidationCode::Valid;
 	int32 EntryIndex = INDEX_NONE;
 	int32 ReferenceIndex = INDEX_NONE;
 	int32 NativeCallSiteIndex = INDEX_NONE;
@@ -354,7 +354,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderValidationResult
 
 	bool IsValid() const
 	{
-		return Code == EAngelscriptJITProviderValidationCode::Valid;
+		return Code == EAngelscriptJITLibraryValidationCode::Valid;
 	}
 };
 
@@ -380,7 +380,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITSemanticDependencyCanonicalResult
 	}
 };
 
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderManifest
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryManifest
 {
 public:
 	static FAngelscriptHash256 BuildArtifactSetDigest(
@@ -390,7 +390,7 @@ public:
 
 	/** Build identity for metadata only; excluded from Provider generation. */
 	static FAngelscriptHash256 BuildDiagnosticsDigest(
-		const FAngelscriptJITProviderDiagnostics& Diagnostics);
+		const FAngelscriptJITLibraryDiagnostics& Diagnostics);
 
 	/**
 	 * Build the content identity for one complete provider publication.
@@ -398,11 +398,11 @@ public:
 	 * excluded; their semantic entry-point availability is already part of the
 	 * artifact-set digest.
 	 */
-	static FAngelscriptJITProviderGeneration BuildProviderGeneration(
-		const FAngelscriptJITProviderView& View);
+	static FAngelscriptJITLibraryGeneration BuildProviderGeneration(
+		const FAngelscriptJITLibraryView& View);
 
-	static FAngelscriptJITProviderValidationResult Validate(
-		const FAngelscriptJITProviderView& View);
+	static FAngelscriptJITLibraryValidationResult Validate(
+		const FAngelscriptJITLibraryView& View);
 
 	static bool SemanticDependencyRequiresExpectedContent(
 		EAngelscriptArtifactSemanticDependencyKind Kind);
@@ -423,15 +423,15 @@ class ANGELSCRIPTRUNTIME_API IAngelscriptJITArtifactProvider
 public:
 	virtual ~IAngelscriptJITArtifactProvider() = default;
 
-	virtual const FAngelscriptJITProviderView* GetAngelscriptJITProviderView()
+	virtual const FAngelscriptJITLibraryView* GetAngelscriptJITLibraryView()
 		const = 0;
 
 	static FName FeatureName();
 };
 
-static_assert(sizeof(FAngelscriptJITProviderId) == 32,
+static_assert(sizeof(FAngelscriptJITLibraryId) == 32,
 	"ProviderId must retain the full 256-bit stable identity.");
-static_assert(sizeof(FAngelscriptJITProviderGeneration) == 32,
+static_assert(sizeof(FAngelscriptJITLibraryGeneration) == 32,
 	"ProviderGeneration must retain the full 256-bit content identity.");
 static_assert(sizeof(FAngelscriptJITEntryPoints) == sizeof(void*) * 3,
-	"JIT entry-point ABI changed; bump FAngelscriptJITProviderAbi::Revision.");
+	"JIT entry-point ABI changed; bump FAngelscriptJITLibraryAbi::Revision.");

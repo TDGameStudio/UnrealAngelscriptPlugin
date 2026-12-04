@@ -1,5 +1,5 @@
 #include "StaticJIT/AngelscriptJITGeneration.h"
-#include "StaticJIT/AngelscriptJITProviderDiagnostics.h"
+#include "StaticJIT/AngelscriptJITLibraryDiagnostics.h"
 
 #include "Async/ParallelFor.h"
 #include "Core/AngelscriptThreadingPolicy.h"
@@ -152,13 +152,6 @@ namespace AngelscriptJITGeneration_Private
 		default:
 			return TEXT("Invalid");
 		}
-	}
-
-	static FString HashExpression(const FAngelscriptHash256& Hash)
-	{
-		return FString::Printf(
-			TEXT("FAngelscriptHash256{FBlake3Hash(FWideStringView(TEXT(\"%s\")))}"),
-			*Hash.ToHexString());
 	}
 
 	static FAngelscriptHash256 HashUtf8Content(const FString& Content)
@@ -418,7 +411,7 @@ namespace AngelscriptJITGeneration_Private
 		Json += FString::Printf(TEXT("  \"schemaRevision\": %u,\n"),
 			FAngelscriptJITGeneration::SchemaRevision);
 		Json += FString::Printf(TEXT("  \"providerAbiRevision\": %u,\n"),
-			FAngelscriptJITProviderAbi::Revision);
+			FAngelscriptJITLibraryAbi::Revision);
 		Json += FString::Printf(TEXT("  \"targetProfile\": \"%s\",\n"),
 			FAngelscriptJITTargetProfiles::ToString(Output.TargetProfile));
 		Json += FString::Printf(TEXT("  \"providerId\": \"%s\",\n"),
@@ -571,12 +564,12 @@ namespace AngelscriptJITGeneration_Private
 		FString Header = FString(OwnershipPrefix)
 			+ TEXT("provider-header\n")
 			+ TEXT("#pragma once\n\n")
-			+ TEXT("#include \"StaticJIT/AngelscriptJITProvider.h\"\n\n");
+			+ TEXT("#include \"StaticJIT/AngelscriptJITLibrary.h\"\n\n");
 		if (!CppNamespace.IsEmpty())
 		{
 			Header += FString::Printf(TEXT("namespace %s\n{\n"), *CppNamespace);
 		}
-		Header += TEXT("FAngelscriptJITProviderView GetGeneratedAngelscriptJITProviderView();\n");
+		Header += TEXT("FAngelscriptJITLibraryView GetGeneratedAngelscriptJITLibraryView();\n");
 		if (!CppNamespace.IsEmpty())
 		{
 			Header += FString::Printf(TEXT("} // namespace %s\n"), *CppNamespace);
@@ -587,18 +580,18 @@ namespace AngelscriptJITGeneration_Private
 	struct FProviderDiagnosticFlatView
 	{
 		TArray<const TCHAR*> FallbackChain;
-		TArray<FAngelscriptJITProviderFunctionDiagnostic> Functions;
-		TArray<FAngelscriptJITProviderBackendAttemptDiagnostic> BackendAttempts;
-		TArray<FAngelscriptJITProviderCanonicalFunctionDiagnostic>
+		TArray<FAngelscriptJITLibraryFunctionDiagnostic> Functions;
+		TArray<FAngelscriptJITLibraryBackendAttemptDiagnostic> BackendAttempts;
+		TArray<FAngelscriptJITLibraryCanonicalFunctionDiagnostic>
 			SemanticFunctions;
-		TArray<FAngelscriptJITProviderTypedCallDiagnostic> Calls;
-		FAngelscriptJITProviderDiagnostics View;
+		TArray<FAngelscriptJITLibraryTypedCallDiagnostic> Calls;
+		FAngelscriptJITLibraryDiagnostics View;
 	};
 
-	static FAngelscriptJITProviderDiagnosticSource MakeDiagnosticSource(
+	static FAngelscriptJITLibraryDiagnosticSource MakeDiagnosticSource(
 		const FAngelscriptJITGenerationDiagnosticSource& Source)
 	{
-		FAngelscriptJITProviderDiagnosticSource Result;
+		FAngelscriptJITLibraryDiagnosticSource Result;
 		Result.Section = *Source.Section;
 		Result.Row = Source.Row;
 		Result.Column = Source.Column;
@@ -682,7 +675,7 @@ namespace AngelscriptJITGeneration_Private
 		for (const FAngelscriptJITGenerationFunctionDiagnostic& Function
 			: Diagnostics.Functions)
 		{
-			FAngelscriptJITProviderFunctionDiagnostic& FlatFunction =
+			FAngelscriptJITLibraryFunctionDiagnostic& FlatFunction =
 				OutFlat.Functions.AddDefaulted_GetRef();
 			FlatFunction.FunctionKey = Function.FunctionKey;
 			FlatFunction.ActualBackendId = *Function.ActualBackendId;
@@ -696,7 +689,7 @@ namespace AngelscriptJITGeneration_Private
 			for (const FAngelscriptJITGenerationBackendAttemptDiagnostic& Attempt
 				: Function.BackendAttempts)
 			{
-				FAngelscriptJITProviderBackendAttemptDiagnostic& FlatAttempt =
+				FAngelscriptJITLibraryBackendAttemptDiagnostic& FlatAttempt =
 					OutFlat.BackendAttempts.AddDefaulted_GetRef();
 				FlatAttempt.BackendId = *Attempt.BackendId;
 				FlatAttempt.Disposition = *Attempt.Disposition;
@@ -704,19 +697,19 @@ namespace AngelscriptJITGeneration_Private
 				if (Attempt.bHasTypedDiagnostic)
 				{
 					FlatAttempt.Flags |=
-						EAngelscriptJITProviderDiagnosticAttemptFlags::
+						EAngelscriptJITLibraryDiagnosticAttemptFlags::
 							HasTypedDiagnostic;
 				}
 				if (!Attempt.SemanticFunctions.IsEmpty())
 				{
 					FlatAttempt.Flags |=
-						EAngelscriptJITProviderDiagnosticAttemptFlags::
+						EAngelscriptJITLibraryDiagnosticAttemptFlags::
 							HasSemanticFunction;
 				}
 				if (!Attempt.Calls.IsEmpty())
 				{
 					FlatAttempt.Flags |=
-						EAngelscriptJITProviderDiagnosticAttemptFlags::
+						EAngelscriptJITLibraryDiagnosticAttemptFlags::
 							HasCallClosure;
 				}
 				FlatAttempt.FallbackReason = *Attempt.FallbackReason;
@@ -764,7 +757,7 @@ namespace AngelscriptJITGeneration_Private
 
 				for (const auto& Semantic : Attempt.SemanticFunctions)
 				{
-					FAngelscriptJITProviderCanonicalFunctionDiagnostic&
+					FAngelscriptJITLibraryCanonicalFunctionDiagnostic&
 						FlatSemantic =
 							OutFlat.SemanticFunctions.AddDefaulted_GetRef();
 					FlatSemantic.FunctionKey = Semantic.FunctionKey;
@@ -814,7 +807,7 @@ namespace AngelscriptJITGeneration_Private
 
 				for (const auto& Call : Attempt.Calls)
 				{
-					FAngelscriptJITProviderTypedCallDiagnostic& FlatCall =
+					FAngelscriptJITLibraryTypedCallDiagnostic& FlatCall =
 						OutFlat.Calls.AddDefaulted_GetRef();
 					FlatCall.CallerFunctionKey = Call.CallerFunctionKey;
 					FlatCall.CalleeFunctionKey = Call.CalleeFunctionKey;
@@ -824,7 +817,7 @@ namespace AngelscriptJITGeneration_Private
 					if (Call.AuthoredSource.IsSet())
 					{
 						FlatCall.SourceFlags |=
-							EAngelscriptJITProviderDiagnosticSourceFlags::
+							EAngelscriptJITLibraryDiagnosticSourceFlags::
 								HasAuthoredSource;
 						FlatCall.AuthoredSource = MakeDiagnosticSource(
 							Call.AuthoredSource.GetValue());
@@ -832,7 +825,7 @@ namespace AngelscriptJITGeneration_Private
 					if (Call.GeneratedSource.IsSet())
 					{
 						FlatCall.SourceFlags |=
-							EAngelscriptJITProviderDiagnosticSourceFlags::
+							EAngelscriptJITLibraryDiagnosticSourceFlags::
 								HasGeneratedSource;
 						FlatCall.GeneratedSource = MakeDiagnosticSource(
 							Call.GeneratedSource.GetValue());
@@ -900,26 +893,76 @@ namespace AngelscriptJITGeneration_Private
 		OutFlat.View.Calls = OutFlat.Calls.GetData();
 		OutFlat.View.CallCount = static_cast<uint32>(OutFlat.Calls.Num());
 		OutFlat.View.DiagnosticDigest =
-			FAngelscriptJITProviderManifest::BuildDiagnosticsDigest(OutFlat.View);
+			FAngelscriptJITLibraryManifest::BuildDiagnosticsDigest(OutFlat.View);
 		return true;
 	}
 
-	static void AppendDiagnosticSourceAssignment(
-		FString& Source,
-		const FString& Target,
-		const FAngelscriptJITProviderDiagnosticSource& Value)
+	struct FProviderHashPool
 	{
-		Source += FString::Printf(TEXT(
-			"\t%s = {sizeof(FAngelscriptJITProviderDiagnosticSource), TEXT(\"%s\"), %u, %u};\n"),
-			*Target,
+		TArray<FAngelscriptHash256> Hashes;
+		TMap<FAngelscriptHash256, uint32> IndexByHash;
+
+		FProviderHashPool()
+		{
+			FAngelscriptHash256 Zero;
+			Hashes.Add(Zero);
+			IndexByHash.Add(Zero, 0u);
+		}
+
+		uint32 Intern(const FAngelscriptHash256& Hash)
+		{
+			if (Hash.IsZero())
+			{
+				return 0u;
+			}
+			if (const uint32* Found = IndexByHash.Find(Hash))
+			{
+				return *Found;
+			}
+			const uint32 NewIndex = static_cast<uint32>(Hashes.Num());
+			Hashes.Add(Hash);
+			IndexByHash.Add(Hash, NewIndex);
+			return NewIndex;
+		}
+
+		void AppendPoolDefinition(FString& Out) const
+		{
+			Out += FString::Printf(TEXT("static constexpr uint8 GHashPool[%d][32] = {\n"), Hashes.Num());
+			for (int32 i = 0; i < Hashes.Num(); ++i)
+			{
+				if (i == 0)
+				{
+					Out += TEXT("\t{0},\n");
+					continue;
+				}
+				const uint8* const B = Hashes[i].Value.GetBytes();
+				Out += TEXT("\t{");
+				for (int32 j = 0; j < 32; ++j)
+				{
+					if (j > 0) Out += TEXT(",");
+					Out += FString::Printf(TEXT("0x%02x"), B[j]);
+				}
+				Out += TEXT("},\n");
+			}
+			Out += TEXT("};\n\n");
+		}
+	};
+
+	static FString DiagnosticSourceExpression(
+		const FAngelscriptJITLibraryDiagnosticSource& Value)
+	{
+		return FString::Printf(
+			TEXT("{sizeof(FAngelscriptJITLibraryDiagnosticSource), TEXT(\"%s\"), %u, %u}"),
 			*EscapeJson(Value.Section != nullptr ? Value.Section : TEXT("")),
 			Value.Row,
 			Value.Column);
 	}
 
-	static void AppendProviderDiagnosticsSource(
-		FString& Source,
-		const FAngelscriptJITGenerationOutput& Output)
+	static void AppendProviderDiagnosticsTables(
+		FString& TablesOut,
+		FString& UnpackOut,
+		const FAngelscriptJITGenerationOutput& Output,
+		FProviderHashPool& HashPool)
 	{
 		if (!Output.Diagnostics.IsSet())
 		{
@@ -936,339 +979,243 @@ namespace AngelscriptJITGeneration_Private
 
 		if (!Flat.FallbackChain.IsEmpty())
 		{
-			Source += FString::Printf(TEXT(
-				"\tstatic thread_local const TCHAR* GDiagnosticFallbackChain[%d];\n"),
+			TablesOut += FString::Printf(TEXT(
+				"static constexpr const TCHAR* GDiagnosticFallbackChain[%d] = {\n"),
 				Flat.FallbackChain.Num());
 			for (int32 Index = 0; Index < Flat.FallbackChain.Num(); ++Index)
 			{
-				Source += FString::Printf(TEXT(
-					"\tGDiagnosticFallbackChain[%d] = TEXT(\"%s\");\n"),
-					Index,
+				TablesOut += FString::Printf(TEXT("\tTEXT(\"%s\"),\n"),
 					*EscapeJson(Flat.FallbackChain[Index]));
 			}
+			TablesOut += TEXT("};\n");
 		}
 
 		if (!Flat.SemanticFunctions.IsEmpty())
 		{
-			Source += FString::Printf(TEXT(
-				"\tstatic thread_local FAngelscriptJITProviderCanonicalFunctionDiagnostic GDiagnosticSemanticFunctions[%d];\n"),
+			TablesOut += TEXT(
+				"struct FRawDiagSemFn {\n"
+				"\tuint32 FnKeyIdx; const TCHAR* Role; uint32 RawTraitBits; uint32 UnknownTraitBits;\n"
+				"\tconst TCHAR* InvKind; const TCHAR* RecvKind; int32 RecvParamIdx;\n"
+				"\tconst TCHAR* AstState; const TCHAR* CleanupState; uint32 LtProtoRev;\n"
+				"\tuint32 LtStableIdx; uint32 LtAbiIdx; uint32 LtActFlags; uint32 LtExitFlags;\n"
+				"\tuint32 LtExitMask; uint32 LtRecCount; uint32 LtExitCount;\n"
+				"\tuint32 bNativeFrame; uint32 bSuspend; uint32 bExCleanup; uint32 bCoversAll;\n"
+				"\tint32 CompIdx; uint32 bRecComp; const TCHAR* EligReason; const TCHAR* EligDetail;\n"
+				"\tFAngelscriptJITLibraryDiagnosticSource EligSrc;\n"
+				"};\n");
+			TablesOut += FString::Printf(TEXT(
+				"static constexpr FRawDiagSemFn GRawDiagSemFns[%d] = {\n"),
 				Flat.SemanticFunctions.Num());
 			for (int32 Index = 0; Index < Flat.SemanticFunctions.Num(); ++Index)
 			{
-				const auto& Semantic = Flat.SemanticFunctions[Index];
-				const FString Prefix = FString::Printf(
-					TEXT("GDiagnosticSemanticFunctions[%d]"), Index);
-				Source += FString::Printf(TEXT("\t%s = {};\n"), *Prefix);
-				Source += FString::Printf(TEXT("\t%s.FunctionKey = {%s};\n"),
-					*Prefix, *HashExpression(Semantic.FunctionKey.Hash));
-				Source += FString::Printf(TEXT("\t%s.Role = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.Role));
-				Source += FString::Printf(TEXT("\t%s.RawTraitBits = %u;\n"),
-					*Prefix, Semantic.RawTraitBits);
-				Source += FString::Printf(TEXT("\t%s.UnknownTraitBits = %u;\n"),
-					*Prefix, Semantic.UnknownTraitBits);
-				Source += FString::Printf(TEXT("\t%s.InvocationKind = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.InvocationKind));
-				Source += FString::Printf(TEXT("\t%s.ReceiverKind = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.ReceiverKind));
-				Source += FString::Printf(TEXT("\t%s.ReceiverParameterIndex = %d;\n"),
-					*Prefix, Semantic.ReceiverParameterIndex);
-				Source += FString::Printf(TEXT(
-					"\t%s.CanonicalASTState = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.CanonicalASTState));
-				Source += FString::Printf(TEXT("\t%s.CleanupPlanState = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.CleanupPlanState));
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeProtocolRevision = %u;\n"),
-					*Prefix, Semantic.LifetimeProtocolRevision);
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeStableKey = %s;\n"),
-					*Prefix, *HashExpression(Semantic.LifetimeStableKey));
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeABIKey = %s;\n"),
-					*Prefix, *HashExpression(Semantic.LifetimeABIKey));
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeActionFlags = %u;\n"),
-					*Prefix, Semantic.LifetimeActionFlags);
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeExitPlanFlags = %u;\n"),
-					*Prefix, Semantic.LifetimeExitPlanFlags);
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeSupportedExitMask = %u;\n"),
-					*Prefix, Semantic.LifetimeSupportedExitMask);
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeRecordCount = %u;\n"),
-					*Prefix, Semantic.LifetimeRecordCount);
-				Source += FString::Printf(TEXT(
-					"\t%s.LifetimeExitPlanCount = %u;\n"),
-					*Prefix, Semantic.LifetimeExitPlanCount);
-				Source += FString::Printf(TEXT(
-					"\t%s.bNativeObjectFrameABIAvailable = %u;\n"),
-					*Prefix, Semantic.bNativeObjectFrameABIAvailable);
-				Source += FString::Printf(TEXT("\t%s.bHasSuspendState = %u;\n"),
-					*Prefix, Semantic.bHasSuspendState);
-				Source += FString::Printf(TEXT("\t%s.bHasExceptionCleanup = %u;\n"),
-					*Prefix, Semantic.bHasExceptionCleanup);
-				Source += FString::Printf(TEXT(
-					"\t%s.bCleanupPlanCoversAllTransfers = %u;\n"),
-					*Prefix, Semantic.bCleanupPlanCoversAllTransfers);
-				Source += FString::Printf(TEXT("\t%s.ComponentIndex = %d;\n"),
-					*Prefix, Semantic.ComponentIndex);
-				Source += FString::Printf(TEXT("\t%s.bRecursiveComponent = %u;\n"),
-					*Prefix, Semantic.bRecursiveComponent);
-				Source += FString::Printf(TEXT(
-					"\t%s.EligibilityReason = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.EligibilityReason));
-				Source += FString::Printf(TEXT(
-					"\t%s.EligibilityDetail = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Semantic.EligibilityDetail));
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".EligibilitySource"),
-					Semantic.EligibilitySource);
+				const auto& S = Flat.SemanticFunctions[Index];
+				TablesOut += FString::Printf(TEXT(
+					"\t{%u, TEXT(\"%s\"), %u, %u, TEXT(\"%s\"), TEXT(\"%s\"), %d, TEXT(\"%s\"), TEXT(\"%s\"), %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %d, %u, TEXT(\"%s\"), TEXT(\"%s\"), %s},\n"),
+					HashPool.Intern(S.FunctionKey.Hash),
+					*EscapeJson(S.Role),
+					S.RawTraitBits,
+					S.UnknownTraitBits,
+					*EscapeJson(S.InvocationKind),
+					*EscapeJson(S.ReceiverKind),
+					S.ReceiverParameterIndex,
+					*EscapeJson(S.CanonicalASTState),
+					*EscapeJson(S.CleanupPlanState),
+					S.LifetimeProtocolRevision,
+					HashPool.Intern(S.LifetimeStableKey),
+					HashPool.Intern(S.LifetimeABIKey),
+					S.LifetimeActionFlags,
+					S.LifetimeExitPlanFlags,
+					S.LifetimeSupportedExitMask,
+					S.LifetimeRecordCount,
+					S.LifetimeExitPlanCount,
+					S.bNativeObjectFrameABIAvailable,
+					S.bHasSuspendState,
+					S.bHasExceptionCleanup,
+					S.bCleanupPlanCoversAllTransfers,
+					S.ComponentIndex,
+					S.bRecursiveComponent,
+					*EscapeJson(S.EligibilityReason),
+					*EscapeJson(S.EligibilityDetail),
+					*DiagnosticSourceExpression(S.EligibilitySource));
 			}
+			TablesOut += TEXT("};\n");
+			UnpackOut += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITLibraryCanonicalFunctionDiagnostic GDiagnosticSemanticFunctions[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawDiagSemFn& R = GRawDiagSemFns[i];\n"
+				"\t\tGDiagnosticSemanticFunctions[i] = {sizeof(FAngelscriptJITLibraryCanonicalFunctionDiagnostic), {ASJIT_H(R.FnKeyIdx)}, R.Role, R.RawTraitBits, R.UnknownTraitBits, R.InvKind, R.RecvKind, R.RecvParamIdx, R.AstState, R.CleanupState, R.LtProtoRev, ASJIT_H(R.LtStableIdx), ASJIT_H(R.LtAbiIdx), R.LtActFlags, R.LtExitFlags, R.LtExitMask, R.LtRecCount, R.LtExitCount, R.bNativeFrame, R.bSuspend, R.bExCleanup, R.bCoversAll, R.CompIdx, R.bRecComp, R.EligReason, R.EligDetail, R.EligSrc};\n"
+				"\t}\n"),
+				Flat.SemanticFunctions.Num(),
+				static_cast<uint32>(Flat.SemanticFunctions.Num()));
 		}
 
 		if (!Flat.Calls.IsEmpty())
 		{
-			Source += FString::Printf(TEXT(
-				"\tstatic thread_local FAngelscriptJITProviderTypedCallDiagnostic GDiagnosticCalls[%d];\n"),
+			TablesOut += TEXT(
+				"struct FRawDiagCall {\n"
+				"\tuint32 CallerIdx; uint32 CalleeIdx; uint32 ExprIdx; uint32 SrcFlags;\n"
+				"\tFAngelscriptJITLibraryDiagnosticSource ProcSrc; FAngelscriptJITLibraryDiagnosticSource AuthSrc; FAngelscriptJITLibraryDiagnosticSource GenSrc;\n"
+				"\tconst TCHAR* TargetKind; const TCHAR* Disposition; const TCHAR* CalleeReason; const TCHAR* CalleeDetail;\n"
+				"\tFAngelscriptJITLibraryDiagnosticSource CalleeSrc; uint32 bLinkVal; const TCHAR* LinkVal; const TCHAR* LinkValDetail;\n"
+				"\tconst TCHAR* CanonDecl; uint32 EmittedRoute; const TCHAR* EmittedCallee; const TCHAR* DllCore;\n"
+				"\tconst TCHAR* MetaSym; const TCHAR* RegTarget; const TCHAR* DirectSym; uint32 TargetKeyIdx; uint32 AbiIdx; int32 RefSlotIdx;\n"
+				"};\n");
+			TablesOut += FString::Printf(TEXT(
+				"static constexpr FRawDiagCall GRawDiagCalls[%d] = {\n"),
 				Flat.Calls.Num());
 			for (int32 Index = 0; Index < Flat.Calls.Num(); ++Index)
 			{
-				const auto& Call = Flat.Calls[Index];
-				const FString Prefix = FString::Printf(
-					TEXT("GDiagnosticCalls[%d]"), Index);
-				Source += FString::Printf(TEXT("\t%s = {};\n"), *Prefix);
-				Source += FString::Printf(TEXT("\t%s.CallerFunctionKey = {%s};\n"),
-					*Prefix, *HashExpression(Call.CallerFunctionKey.Hash));
-				Source += FString::Printf(TEXT("\t%s.CalleeFunctionKey = {%s};\n"),
-					*Prefix, *HashExpression(Call.CalleeFunctionKey.Hash));
-				Source += FString::Printf(TEXT("\t%s.ExpressionIndex = %u;\n"),
-					*Prefix, Call.ExpressionIndex);
-				Source += FString::Printf(TEXT(
-					"\t%s.SourceFlags = static_cast<EAngelscriptJITProviderDiagnosticSourceFlags>(%u);\n"),
-					*Prefix, static_cast<uint32>(Call.SourceFlags));
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".ProcessedSource"), Call.ProcessedSource);
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".AuthoredSource"), Call.AuthoredSource);
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".GeneratedSource"), Call.GeneratedSource);
-				Source += FString::Printf(TEXT("\t%s.TargetKind = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.TargetKind));
-				Source += FString::Printf(TEXT("\t%s.Disposition = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.Disposition));
-				Source += FString::Printf(TEXT(
-					"\t%s.CalleeEligibilityReason = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.CalleeEligibilityReason));
-				Source += FString::Printf(TEXT(
-					"\t%s.CalleeEligibilityDetail = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.CalleeEligibilityDetail));
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".CalleeEligibilitySource"),
-					Call.CalleeEligibilitySource);
-				Source += FString::Printf(TEXT(
-					"\t%s.bHasNativeLinkageValidation = %u;\n"),
-					*Prefix, Call.bHasNativeLinkageValidation);
-				Source += FString::Printf(TEXT(
-					"\t%s.NativeLinkageValidation = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.NativeLinkageValidation));
-				Source += FString::Printf(TEXT(
-					"\t%s.NativeLinkageValidationDetail = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.NativeLinkageValidationDetail));
-				Source += FString::Printf(TEXT(
-					"\t%s.CanonicalDeclaration = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.CanonicalDeclaration));
-				Source += FString::Printf(TEXT(
-					"\t%s.EmittedRoute = static_cast<EAngelscriptJITNativeCallSiteRoute>(%u);\n"),
-					*Prefix, static_cast<uint32>(Call.EmittedRoute));
-				Source += FString::Printf(TEXT(
-					"\t%s.EmittedCppCallee = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.EmittedCppCallee));
-				Source += FString::Printf(TEXT("\t%s.RuntimeDllCore = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.RuntimeDllCore));
-				Source += FString::Printf(TEXT(
-					"\t%s.MetadataRowSymbol = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.MetadataRowSymbol));
-				Source += FString::Printf(TEXT("\t%s.RegisteredTarget = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.RegisteredTarget));
-				Source += FString::Printf(TEXT("\t%s.DirectCppSymbol = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Call.DirectCppSymbol));
-				Source += FString::Printf(TEXT("\t%s.StableTargetKey = %s;\n"),
-					*Prefix, *HashExpression(Call.StableTargetKey));
-				Source += FString::Printf(TEXT("\t%s.ExpectedAbi = %s;\n"),
-					*Prefix, *HashExpression(Call.ExpectedAbi));
-				Source += FString::Printf(TEXT("\t%s.ReferenceSlotIndex = %d;\n"),
-					*Prefix, Call.ReferenceSlotIndex);
+				const auto& C = Flat.Calls[Index];
+				TablesOut += FString::Printf(TEXT(
+					"\t{%u, %u, %u, %u, %s, %s, %s, TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %s, %u, TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %u, TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %u, %u, %d},\n"),
+					HashPool.Intern(C.CallerFunctionKey.Hash),
+					HashPool.Intern(C.CalleeFunctionKey.Hash),
+					C.ExpressionIndex,
+					static_cast<uint32>(C.SourceFlags),
+					*DiagnosticSourceExpression(C.ProcessedSource),
+					*DiagnosticSourceExpression(C.AuthoredSource),
+					*DiagnosticSourceExpression(C.GeneratedSource),
+					*EscapeJson(C.TargetKind),
+					*EscapeJson(C.Disposition),
+					*EscapeJson(C.CalleeEligibilityReason),
+					*EscapeJson(C.CalleeEligibilityDetail),
+					*DiagnosticSourceExpression(C.CalleeEligibilitySource),
+					C.bHasNativeLinkageValidation,
+					*EscapeJson(C.NativeLinkageValidation),
+					*EscapeJson(C.NativeLinkageValidationDetail),
+					*EscapeJson(C.CanonicalDeclaration),
+					static_cast<uint32>(C.EmittedRoute),
+					*EscapeJson(C.EmittedCppCallee),
+					*EscapeJson(C.RuntimeDllCore),
+					*EscapeJson(C.MetadataRowSymbol),
+					*EscapeJson(C.RegisteredTarget),
+					*EscapeJson(C.DirectCppSymbol),
+					HashPool.Intern(C.StableTargetKey),
+					HashPool.Intern(C.ExpectedAbi),
+					C.ReferenceSlotIndex);
 			}
+			TablesOut += TEXT("};\n");
+			UnpackOut += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITLibraryTypedCallDiagnostic GDiagnosticCalls[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawDiagCall& R = GRawDiagCalls[i];\n"
+				"\t\tGDiagnosticCalls[i] = {sizeof(FAngelscriptJITLibraryTypedCallDiagnostic), {ASJIT_H(R.CallerIdx)}, {ASJIT_H(R.CalleeIdx)}, R.ExprIdx, static_cast<EAngelscriptJITLibraryDiagnosticSourceFlags>(R.SrcFlags), R.ProcSrc, R.AuthSrc, R.GenSrc, R.TargetKind, R.Disposition, R.CalleeReason, R.CalleeDetail, R.CalleeSrc, R.bLinkVal, R.LinkVal, R.LinkValDetail, R.CanonDecl, static_cast<EAngelscriptJITNativeCallSiteRoute>(R.EmittedRoute), R.EmittedCallee, R.DllCore, R.MetaSym, R.RegTarget, R.DirectSym, ASJIT_H(R.TargetKeyIdx), ASJIT_H(R.AbiIdx), R.RefSlotIdx};\n"
+				"\t}\n"),
+				Flat.Calls.Num(),
+				static_cast<uint32>(Flat.Calls.Num()));
 		}
 
 		if (!Flat.BackendAttempts.IsEmpty())
 		{
-			Source += FString::Printf(TEXT(
-				"\tstatic thread_local FAngelscriptJITProviderBackendAttemptDiagnostic GDiagnosticBackendAttempts[%d];\n"),
+			TablesOut += TEXT(
+				"struct FRawDiagAttempt {\n"
+				"\tconst TCHAR* BackendId; const TCHAR* Disposition; const TCHAR* Detail; uint32 Flags;\n"
+				"\tconst TCHAR* FallbackReason; const TCHAR* TypedDetail; FAngelscriptJITLibraryDiagnosticSource ProcSrc;\n"
+				"\tint32 PrimarySemIdx; uint32 SemStart; uint32 SemCount; uint32 CallStart; uint32 CallCount;\n"
+				"\tuint32 ReqCaps; uint32 AvailCaps; uint32 ReqIdIdx; uint32 AvailIdIdx;\n"
+				"\tconst TCHAR* ProfileKind; const TCHAR* ExCtrl; const TCHAR* ExPayload; uint32 bRecGuard;\n"
+				"};\n");
+			TablesOut += FString::Printf(TEXT(
+				"static constexpr FRawDiagAttempt GRawDiagAttempts[%d] = {\n"),
 				Flat.BackendAttempts.Num());
 			for (int32 Index = 0; Index < Flat.BackendAttempts.Num(); ++Index)
 			{
-				const auto& Attempt = Flat.BackendAttempts[Index];
-				const FString Prefix = FString::Printf(
-					TEXT("GDiagnosticBackendAttempts[%d]"), Index);
-				Source += FString::Printf(TEXT("\t%s = {};\n"), *Prefix);
-				Source += FString::Printf(TEXT("\t%s.BackendId = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.BackendId));
-				Source += FString::Printf(TEXT("\t%s.Disposition = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.Disposition));
-				Source += FString::Printf(TEXT("\t%s.Detail = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.Detail));
-				Source += FString::Printf(TEXT(
-					"\t%s.Flags = static_cast<EAngelscriptJITProviderDiagnosticAttemptFlags>(%u);\n"),
-					*Prefix, static_cast<uint32>(Attempt.Flags));
-				Source += FString::Printf(TEXT("\t%s.FallbackReason = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.FallbackReason));
-				Source += FString::Printf(TEXT("\t%s.TypedDetail = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.TypedDetail));
-				AppendDiagnosticSourceAssignment(Source,
-					Prefix + TEXT(".ProcessedSource"), Attempt.ProcessedSource);
-				Source += FString::Printf(TEXT(
-					"\t%s.PrimarySemanticFunctionIndex = %d;\n"),
-					*Prefix, Attempt.PrimarySemanticFunctionIndex);
-				Source += FString::Printf(TEXT("\t%s.SemanticFunctionStart = %u;\n"),
-					*Prefix, Attempt.SemanticFunctionStart);
-				Source += FString::Printf(TEXT("\t%s.SemanticFunctionCount = %u;\n"),
-					*Prefix, Attempt.SemanticFunctionCount);
-				Source += FString::Printf(TEXT("\t%s.CallStart = %u;\n"),
-					*Prefix, Attempt.CallStart);
-				Source += FString::Printf(TEXT("\t%s.CallCount = %u;\n"),
-					*Prefix, Attempt.CallCount);
-				Source += FString::Printf(TEXT(
-					"\t%s.RequiredCapabilities = static_cast<EAngelscriptJITExecutionCapability>(%u);\n"),
-					*Prefix, static_cast<uint32>(Attempt.RequiredCapabilities));
-				Source += FString::Printf(TEXT(
-					"\t%s.AvailableCapabilities = static_cast<EAngelscriptJITExecutionCapability>(%u);\n"),
-					*Prefix, static_cast<uint32>(Attempt.AvailableCapabilities));
-				Source += FString::Printf(TEXT(
-					"\t%s.ExecutionRequirementsIdentity = %s;\n"),
-					*Prefix, *HashExpression(Attempt.ExecutionRequirementsIdentity));
-				Source += FString::Printf(TEXT(
-					"\t%s.AvailableCapabilityProfileIdentity = %s;\n"),
-					*Prefix,
-					*HashExpression(Attempt.AvailableCapabilityProfileIdentity));
-				Source += FString::Printf(TEXT("\t%s.ProfileKind = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.ProfileKind));
-				Source += FString::Printf(TEXT(
-					"\t%s.ExceptionControlState = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.ExceptionControlState));
-				Source += FString::Printf(TEXT(
-					"\t%s.ExceptionPayloadState = TEXT(\"%s\");\n"),
-					*Prefix, *EscapeJson(Attempt.ExceptionPayloadState));
-				Source += FString::Printf(TEXT(
-					"\t%s.bRecursionGuardAvailable = %u;\n"),
-					*Prefix, Attempt.bRecursionGuardAvailable);
+				const auto& A = Flat.BackendAttempts[Index];
+				TablesOut += FString::Printf(TEXT(
+					"\t{TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %u, TEXT(\"%s\"), TEXT(\"%s\"), %s, %d, %u, %u, %u, %u, %u, %u, %u, %u, TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %u},\n"),
+					*EscapeJson(A.BackendId),
+					*EscapeJson(A.Disposition),
+					*EscapeJson(A.Detail),
+					static_cast<uint32>(A.Flags),
+					*EscapeJson(A.FallbackReason),
+					*EscapeJson(A.TypedDetail),
+					*DiagnosticSourceExpression(A.ProcessedSource),
+					A.PrimarySemanticFunctionIndex,
+					A.SemanticFunctionStart,
+					A.SemanticFunctionCount,
+					A.CallStart,
+					A.CallCount,
+					static_cast<uint32>(A.RequiredCapabilities),
+					static_cast<uint32>(A.AvailableCapabilities),
+					HashPool.Intern(A.ExecutionRequirementsIdentity),
+					HashPool.Intern(A.AvailableCapabilityProfileIdentity),
+					*EscapeJson(A.ProfileKind),
+					*EscapeJson(A.ExceptionControlState),
+					*EscapeJson(A.ExceptionPayloadState),
+					A.bRecursionGuardAvailable);
 			}
+			TablesOut += TEXT("};\n");
+			UnpackOut += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITLibraryBackendAttemptDiagnostic GDiagnosticBackendAttempts[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawDiagAttempt& R = GRawDiagAttempts[i];\n"
+				"\t\tGDiagnosticBackendAttempts[i] = {sizeof(FAngelscriptJITLibraryBackendAttemptDiagnostic), R.BackendId, R.Disposition, R.Detail, static_cast<EAngelscriptJITLibraryDiagnosticAttemptFlags>(R.Flags), R.FallbackReason, R.TypedDetail, R.ProcSrc, R.PrimarySemIdx, R.SemStart, R.SemCount, R.CallStart, R.CallCount, static_cast<EAngelscriptJITExecutionCapability>(R.ReqCaps), static_cast<EAngelscriptJITExecutionCapability>(R.AvailCaps), ASJIT_H(R.ReqIdIdx), ASJIT_H(R.AvailIdIdx), R.ProfileKind, R.ExCtrl, R.ExPayload, R.bRecGuard};\n"
+				"\t}\n"),
+				Flat.BackendAttempts.Num(),
+				static_cast<uint32>(Flat.BackendAttempts.Num()));
 		}
 
-		Source += FString::Printf(TEXT(
-			"\tstatic thread_local FAngelscriptJITProviderFunctionDiagnostic GDiagnosticFunctions[%d];\n"),
-			Flat.Functions.Num());
-		for (int32 Index = 0; Index < Flat.Functions.Num(); ++Index)
+		if (!Flat.Functions.IsEmpty())
 		{
-			const auto& Function = Flat.Functions[Index];
-			const FString Prefix = FString::Printf(
-				TEXT("GDiagnosticFunctions[%d]"), Index);
-			Source += FString::Printf(TEXT("\t%s = {};\n"), *Prefix);
-			Source += FString::Printf(TEXT("\t%s.FunctionKey = {%s};\n"),
-				*Prefix, *HashExpression(Function.FunctionKey.Hash));
-			Source += FString::Printf(TEXT("\t%s.ActualBackendId = TEXT(\"%s\");\n"),
-				*Prefix, *EscapeJson(Function.ActualBackendId));
-			Source += FString::Printf(TEXT("\t%s.Disposition = TEXT(\"%s\");\n"),
-				*Prefix, *EscapeJson(Function.Disposition));
-			Source += FString::Printf(TEXT("\t%s.Detail = TEXT(\"%s\");\n"),
-				*Prefix, *EscapeJson(Function.Detail));
-			Source += FString::Printf(TEXT("\t%s.BackendAttemptStart = %u;\n"),
-				*Prefix, Function.BackendAttemptStart);
-			Source += FString::Printf(TEXT("\t%s.BackendAttemptCount = %u;\n"),
-				*Prefix, Function.BackendAttemptCount);
+			TablesOut += TEXT(
+				"struct FRawDiagFn {\n"
+				"\tuint32 FnKeyIdx; const TCHAR* ActualBackendId; const TCHAR* Disposition; const TCHAR* Detail; uint32 AttemptStart; uint32 AttemptCount;\n"
+				"};\n");
+			TablesOut += FString::Printf(TEXT(
+				"static constexpr FRawDiagFn GRawDiagFns[%d] = {\n"),
+				Flat.Functions.Num());
+			for (int32 Index = 0; Index < Flat.Functions.Num(); ++Index)
+			{
+				const auto& F = Flat.Functions[Index];
+				TablesOut += FString::Printf(TEXT(
+					"\t{%u, TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %u, %u},\n"),
+					HashPool.Intern(F.FunctionKey.Hash),
+					*EscapeJson(F.ActualBackendId),
+					*EscapeJson(F.Disposition),
+					*EscapeJson(F.Detail),
+					F.BackendAttemptStart,
+					F.BackendAttemptCount);
+			}
+			TablesOut += TEXT("};\n");
+			UnpackOut += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITLibraryFunctionDiagnostic GDiagnosticFunctions[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawDiagFn& R = GRawDiagFns[i];\n"
+				"\t\tGDiagnosticFunctions[i] = {sizeof(FAngelscriptJITLibraryFunctionDiagnostic), {ASJIT_H(R.FnKeyIdx)}, R.ActualBackendId, R.Disposition, R.Detail, R.AttemptStart, R.AttemptCount};\n"
+				"\t}\n"),
+				Flat.Functions.Num(),
+				static_cast<uint32>(Flat.Functions.Num()));
 		}
 
-		const FAngelscriptJITProviderDiagnostics& Diagnostics = Flat.View;
-		Source += TEXT("\tstatic thread_local FAngelscriptJITProviderDiagnostics GProviderDiagnostics;\n");
-		Source += TEXT("\tGProviderDiagnostics = {};\n");
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.DiagnosticDigest = %s;\n"),
-			*HashExpression(Diagnostics.DiagnosticDigest));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.RequestKind = TEXT(\"%s\");\n"),
-			*EscapeJson(Diagnostics.RequestKind));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.RequestedBackendId = TEXT(\"%s\");\n"),
-			*EscapeJson(Diagnostics.RequestedBackendId));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CaptureState = TEXT(\"%s\");\n"),
-			*EscapeJson(Diagnostics.CaptureState));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.FallbackChain = %s;\n"),
-			Flat.FallbackChain.IsEmpty()
-				? TEXT("nullptr") : TEXT("GDiagnosticFallbackChain"));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.FallbackChainCount = %u;\n"),
-			Diagnostics.FallbackChainCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.SourceCompilePassCount = %u;\n"),
-			Diagnostics.SourceCompilePassCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledModuleCount = %u;\n"),
-			Diagnostics.CompiledModuleCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledFunctionCount = %u;\n"),
-			Diagnostics.CompiledFunctionCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledTypeCount = %u;\n"),
-			Diagnostics.CompiledTypeCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledGlobalCount = %u;\n"),
-			Diagnostics.CompiledGlobalCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledDescriptorCount = %u;\n"),
-			Diagnostics.CompiledDescriptorCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledDependencyCount = %u;\n"),
-			Diagnostics.CompiledDependencyCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CompiledExternalNativeCallCount = %u;\n"),
-			Diagnostics.CompiledExternalNativeCallCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.EmitModuleCount = %u;\n"),
-			Diagnostics.EmitModuleCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.bHasVerifiedCanonicalAST = %u;\n"),
-			Diagnostics.bHasVerifiedCanonicalAST);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.TaskError = TEXT(\"%s\");\n"),
-			*EscapeJson(Diagnostics.TaskError));
-		Source += TEXT("\tGProviderDiagnostics.Functions = GDiagnosticFunctions;\n");
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.FunctionCount = %u;\n"),
-			Diagnostics.FunctionCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.BackendAttempts = %s;\n"),
-			Flat.BackendAttempts.IsEmpty()
-				? TEXT("nullptr") : TEXT("GDiagnosticBackendAttempts"));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.BackendAttemptCount = %u;\n"),
-			Diagnostics.BackendAttemptCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.SemanticFunctions = %s;\n"),
-			Flat.SemanticFunctions.IsEmpty()
-				? TEXT("nullptr") : TEXT("GDiagnosticSemanticFunctions"));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.SemanticFunctionCount = %u;\n"),
-			Diagnostics.SemanticFunctionCount);
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.Calls = %s;\n"),
-			Flat.Calls.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticCalls"));
-		Source += FString::Printf(TEXT(
-			"\tGProviderDiagnostics.CallCount = %u;\n"),
-			Diagnostics.CallCount);
+		const FAngelscriptJITLibraryDiagnostics& D = Flat.View;
+		UnpackOut += FString::Printf(TEXT(
+			"\tstatic const FAngelscriptJITLibraryDiagnostics GProviderDiagnostics = {sizeof(FAngelscriptJITLibraryDiagnostics), %u, ASJIT_H(%u), TEXT(\"%s\"), TEXT(\"%s\"), TEXT(\"%s\"), %s, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, TEXT(\"%s\"), %s, %u, %s, %u, %s, %u, %s, %u};\n"),
+			D.SchemaRevision,
+			HashPool.Intern(D.DiagnosticDigest),
+			*EscapeJson(D.RequestKind),
+			*EscapeJson(D.RequestedBackendId),
+			*EscapeJson(D.CaptureState),
+			Flat.FallbackChain.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticFallbackChain"),
+			D.FallbackChainCount,
+			D.SourceCompilePassCount,
+			D.CompiledModuleCount,
+			D.CompiledFunctionCount,
+			D.CompiledTypeCount,
+			D.CompiledGlobalCount,
+			D.CompiledDescriptorCount,
+			D.CompiledDependencyCount,
+			D.CompiledExternalNativeCallCount,
+			D.EmitModuleCount,
+			D.bHasVerifiedCanonicalAST,
+			*EscapeJson(D.TaskError),
+			Flat.Functions.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticFunctions"),
+			D.FunctionCount,
+			Flat.BackendAttempts.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticBackendAttempts"),
+			D.BackendAttemptCount,
+			Flat.SemanticFunctions.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticSemanticFunctions"),
+			D.SemanticFunctionCount,
+			Flat.Calls.IsEmpty() ? TEXT("nullptr") : TEXT("GDiagnosticCalls"),
+			D.CallCount);
 	}
 
 	static FString BuildProviderSource(
@@ -1277,11 +1224,11 @@ namespace AngelscriptJITGeneration_Private
 	{
 		FString Source = FString(OwnershipPrefix)
 			+ TEXT("provider-source\n")
-			+ TEXT("#include \"Provider.generated.h\"\n\n");
+			+ TEXT("#include \"Library.generated.h\"\n\n");
 		if (Output.Diagnostics.IsSet())
 		{
 			Source += TEXT(
-				"#include \"StaticJIT/AngelscriptJITProviderDiagnostics.h\"\n\n");
+				"#include \"StaticJIT/AngelscriptJITLibraryDiagnostics.h\"\n\n");
 		}
 		Source += Request.ProviderSourcePreamble;
 		if (!Request.ProviderSourcePreamble.IsEmpty()
@@ -1325,87 +1272,99 @@ namespace AngelscriptJITGeneration_Private
 					*Function.ParmsEntrySymbol);
 			}
 		}
-		Source += TEXT("\n");
+		FProviderHashPool HashPool;
+		FString Tables;
+		FString Unpack;
 
-		Source += TEXT("FAngelscriptJITProviderView GetGeneratedAngelscriptJITProviderView()\n{\n");
-		for (int32 FunctionIndex = 0;
-			FunctionIndex < Output.Functions.Num();
-			++FunctionIndex)
+		// Flatten all ReferenceSlots into one static constexpr table
+		int32 TotalRefSlots = 0;
+		for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
 		{
-			const FAngelscriptJITGeneratedFunction& Function =
-				Output.Functions[FunctionIndex];
-			if (Function.ReferenceSlots.IsEmpty())
-			{
-				continue;
-			}
-			Source += FString::Printf(
-				TEXT("\tstatic thread_local FAngelscriptJITReferenceSlot GReferences_%d[%d];\n"),
-				FunctionIndex,
-				Function.ReferenceSlots.Num());
-			for (int32 ReferenceIndex = 0;
-				ReferenceIndex < Function.ReferenceSlots.Num();
-				++ReferenceIndex)
-			{
-				const FAngelscriptJITReferenceSlot& Slot =
-					Function.ReferenceSlots[ReferenceIndex];
-				Source += FString::Printf(
-					TEXT("\tGReferences_%d[%d] = {sizeof(FAngelscriptJITReferenceSlot), %u, static_cast<EAngelscriptJITReferenceSlotFlags>(%u), 0, {static_cast<EAngelscriptArtifactReferenceKind>(%u), %s, %s}};\n"),
-					FunctionIndex,
-					ReferenceIndex,
-					Slot.SlotIndex,
-					static_cast<uint32>(Slot.Flags),
-					static_cast<uint8>(Slot.Reference.Kind),
-					*HashExpression(Slot.Reference.StableKey),
-					*HashExpression(Slot.Reference.ExpectedAbi));
-			}
+			TotalRefSlots += Function.ReferenceSlots.Num();
 		}
-		for (int32 FunctionIndex = 0;
-			FunctionIndex < Output.Functions.Num();
-			++FunctionIndex)
+		if (TotalRefSlots > 0)
 		{
-			const FAngelscriptJITGeneratedFunction& Function =
-				Output.Functions[FunctionIndex];
-			if (Function.NativeCallSites.IsEmpty())
+			Tables += TEXT(
+				"struct FRawRefSlot { uint32 SlotIdx; uint32 Flags; uint8 Kind; uint32 KeyIdx; uint32 AbiIdx; };\n");
+			Tables += FString::Printf(
+				TEXT("static constexpr FRawRefSlot GRawRefSlots[%d] = {\n"), TotalRefSlots);
+			for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
 			{
-				continue;
+				for (const FAngelscriptJITReferenceSlot& Slot : Function.ReferenceSlots)
+				{
+					Tables += FString::Printf(
+						TEXT("\t{%u, %u, %u, %u, %u},\n"),
+						Slot.SlotIndex,
+						static_cast<uint32>(Slot.Flags),
+						static_cast<uint8>(Slot.Reference.Kind),
+						HashPool.Intern(Slot.Reference.StableKey),
+						HashPool.Intern(Slot.Reference.ExpectedAbi));
+				}
 			}
-			Source += FString::Printf(
-				TEXT("\tstatic thread_local FAngelscriptJITNativeCallSite GNativeCallSites_%d[%d];\n"),
-				FunctionIndex,
-				Function.NativeCallSites.Num());
-			for (int32 CallSiteIndex = 0;
-				CallSiteIndex < Function.NativeCallSites.Num();
-				++CallSiteIndex)
-			{
-				const FAngelscriptJITGenerationNativeCallSite& CallSite =
-					Function.NativeCallSites[CallSiteIndex];
-				const FString RuntimeCoreExpression =
-					CallSite.RuntimeDllCore.IsEmpty()
-						? TEXT("nullptr")
-						: FString::Printf(TEXT("TEXT(\"%s\")"),
-							*EscapeJson(CallSite.RuntimeDllCore));
-				const FString MetadataRowExpression =
-					CallSite.MetadataRowSymbol.IsEmpty()
-						? TEXT("nullptr")
-						: FString::Printf(TEXT("TEXT(\"%s\")"),
-							*EscapeJson(CallSite.MetadataRowSymbol));
-				Source += FString::Printf(TEXT(
-					"\tGNativeCallSites_%d[%d] = {sizeof(FAngelscriptJITNativeCallSite), %d, static_cast<EAngelscriptJITNativeCallSiteRoute>(%u), TEXT(\"%s\"), TEXT(\"%s\"), %s, %s, TEXT(\"%s\"), %s, %s, %d, 0};\n"),
-					FunctionIndex,
-					CallSiteIndex,
-					CallSiteIndex,
-					static_cast<uint32>(CallSite.Route),
-					*EscapeJson(CallSite.CanonicalDeclaration),
-					*EscapeJson(CallSite.EmittedCppCallee),
-					*RuntimeCoreExpression,
-					*MetadataRowExpression,
-					*EscapeJson(CallSite.RegisteredTarget),
-					*HashExpression(CallSite.StableTargetKey),
-					*HashExpression(CallSite.ExpectedAbi),
-					CallSite.ReferenceSlotIndex);
-			}
+			Tables += TEXT("};\n");
+			Unpack += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITReferenceSlot GRefSlots[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawRefSlot& R = GRawRefSlots[i];\n"
+				"\t\tGRefSlots[i] = {sizeof(FAngelscriptJITReferenceSlot), R.SlotIdx, static_cast<EAngelscriptJITReferenceSlotFlags>(R.Flags), 0, {static_cast<EAngelscriptArtifactReferenceKind>(R.Kind), ASJIT_H(R.KeyIdx), ASJIT_H(R.AbiIdx)}};\n"
+				"\t}\n"),
+				TotalRefSlots, static_cast<uint32>(TotalRefSlots));
 		}
-		AppendProviderDiagnosticsSource(Source, Output);
+
+		// Flatten all NativeCallSites into one static constexpr table
+		int32 TotalCallSites = 0;
+		for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
+		{
+			TotalCallSites += Function.NativeCallSites.Num();
+		}
+		if (TotalCallSites > 0)
+		{
+			Tables += TEXT(
+				"struct FRawCallSite {\n"
+				"\tint32 SiteIdx; uint32 Route; const TCHAR* CanonDecl; const TCHAR* Callee; const TCHAR* DllCore;\n"
+				"\tconst TCHAR* MetaSym; const TCHAR* RegTarget; uint32 KeyIdx; uint32 AbiIdx; int32 RefSlotIdx;\n"
+				"};\n");
+			Tables += FString::Printf(
+				TEXT("static constexpr FRawCallSite GRawCallSites[%d] = {\n"), TotalCallSites);
+			for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
+			{
+				for (int32 CallSiteIndex = 0; CallSiteIndex < Function.NativeCallSites.Num(); ++CallSiteIndex)
+				{
+					const FAngelscriptJITGenerationNativeCallSite& CallSite = Function.NativeCallSites[CallSiteIndex];
+					const FString RuntimeCoreExpression =
+						CallSite.RuntimeDllCore.IsEmpty()
+							? TEXT("nullptr")
+							: FString::Printf(TEXT("TEXT(\"%s\")"), *EscapeJson(CallSite.RuntimeDllCore));
+					const FString MetadataRowExpression =
+						CallSite.MetadataRowSymbol.IsEmpty()
+							? TEXT("nullptr")
+							: FString::Printf(TEXT("TEXT(\"%s\")"), *EscapeJson(CallSite.MetadataRowSymbol));
+					Tables += FString::Printf(TEXT(
+						"\t{%d, %u, TEXT(\"%s\"), TEXT(\"%s\"), %s, %s, TEXT(\"%s\"), %u, %u, %d},\n"),
+						CallSiteIndex,
+						static_cast<uint32>(CallSite.Route),
+						*EscapeJson(CallSite.CanonicalDeclaration),
+						*EscapeJson(CallSite.EmittedCppCallee),
+						*RuntimeCoreExpression,
+						*MetadataRowExpression,
+						*EscapeJson(CallSite.RegisteredTarget),
+						HashPool.Intern(CallSite.StableTargetKey),
+						HashPool.Intern(CallSite.ExpectedAbi),
+						CallSite.ReferenceSlotIndex);
+				}
+			}
+			Tables += TEXT("};\n");
+			Unpack += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITNativeCallSite GCallSites[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawCallSite& R = GRawCallSites[i];\n"
+				"\t\tGCallSites[i] = {sizeof(FAngelscriptJITNativeCallSite), R.SiteIdx, static_cast<EAngelscriptJITNativeCallSiteRoute>(R.Route), R.CanonDecl, R.Callee, R.DllCore, R.MetaSym, R.RegTarget, ASJIT_H(R.KeyIdx), ASJIT_H(R.AbiIdx), R.RefSlotIdx, 0};\n"
+				"\t}\n"),
+				TotalCallSites, static_cast<uint32>(TotalCallSites));
+		}
+
+		AppendProviderDiagnosticsTables(Tables, Unpack, Output, HashPool);
+
 		int32 SemanticDependencyCount = 0;
 		for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
 		{
@@ -1413,119 +1372,137 @@ namespace AngelscriptJITGeneration_Private
 		}
 		if (SemanticDependencyCount > 0)
 		{
-			Source += FString::Printf(
-				TEXT("\tstatic thread_local FAngelscriptJITSemanticDependencyRow GSemanticDependencies[%d];\n"),
-				SemanticDependencyCount);
+			Tables += TEXT(
+				"struct FRawSemDep { uint32 RowIdx; uint32 Kind; uint32 TargetKind; uint32 Flags; uint32 KeyIdx; uint32 AbiIdx; uint32 ContentIdx; };\n");
+			Tables += FString::Printf(
+				TEXT("static constexpr FRawSemDep GRawSemDeps[%d] = {\n"), SemanticDependencyCount);
 			int32 EmittedDependencyIndex = 0;
-			for (const FAngelscriptJITGeneratedFunction& Function
-				: Output.Functions)
+			for (const FAngelscriptJITGeneratedFunction& Function : Output.Functions)
 			{
-				for (const FAngelscriptArtifactSemanticDependency& Dependency
-					: Function.SemanticDependencies)
+				for (const FAngelscriptArtifactSemanticDependency& Dependency : Function.SemanticDependencies)
 				{
 					FAngelscriptJITSemanticDependencyRow Row;
-					FAngelscriptJITProviderManifest::FillSemanticDependencyRow(
+					FAngelscriptJITLibraryManifest::FillSemanticDependencyRow(
 						Dependency,
 						static_cast<uint32>(EmittedDependencyIndex),
 						Row);
-					Source += FString::Printf(
-						TEXT("\tGSemanticDependencies[%d] = {sizeof(FAngelscriptJITSemanticDependencyRow), %u, static_cast<EAngelscriptArtifactSemanticDependencyKind>(%u), static_cast<EAngelscriptArtifactReferenceKind>(%u), static_cast<EAngelscriptJITSemanticDependencyFlags>(%u), 0, %s, %s, %s};\n"),
-						EmittedDependencyIndex,
+					Tables += FString::Printf(
+						TEXT("\t{%u, %u, %u, %u, %u, %u, %u},\n"),
 						Row.RowIndex,
 						static_cast<uint32>(Row.Kind),
 						static_cast<uint32>(Row.TargetKind),
 						static_cast<uint32>(Row.Flags),
-						*HashExpression(Row.TargetStableKey),
-						*HashExpression(Row.ExpectedAbi),
-						*HashExpression(Row.ExpectedContentOrValue));
+						HashPool.Intern(Row.TargetStableKey),
+						HashPool.Intern(Row.ExpectedAbi),
+						HashPool.Intern(Row.ExpectedContentOrValue));
 					++EmittedDependencyIndex;
 				}
 			}
+			Tables += TEXT("};\n");
+			Unpack += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITSemanticDependencyRow GSemanticDependencies[%d];\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawSemDep& R = GRawSemDeps[i];\n"
+				"\t\tGSemanticDependencies[i] = {sizeof(FAngelscriptJITSemanticDependencyRow), R.RowIdx, static_cast<EAngelscriptArtifactSemanticDependencyKind>(R.Kind), static_cast<EAngelscriptArtifactReferenceKind>(R.TargetKind), static_cast<EAngelscriptJITSemanticDependencyFlags>(R.Flags), 0, ASJIT_H(R.KeyIdx), ASJIT_H(R.AbiIdx), ASJIT_H(R.ContentIdx)};\n"
+				"\t}\n"),
+				SemanticDependencyCount, static_cast<uint32>(SemanticDependencyCount));
 		}
-		Source += FString::Printf(
-			TEXT("\tstatic thread_local FAngelscriptJITArtifactEntry GEntries[%d];\n"),
-			Output.Functions.Num());
-		for (int32 FunctionIndex = 0;
-			FunctionIndex < Output.Functions.Num();
-			++FunctionIndex)
+
+		const uint32 ProfileHashIdx = HashPool.Intern(Output.ArtifactProfile.Hash);
+		const uint32 EnvHashIdx = HashPool.Intern(Output.NativeEnvironmentFingerprint);
+		const uint32 ProviderIdIdx = HashPool.Intern(Output.ProviderId.Hash);
+		const uint32 ProviderGenIdx = HashPool.Intern(Output.ProviderGeneration.Hash);
+		const uint32 ArtifactDigestIdx = HashPool.Intern(Output.ArtifactSetDigest);
+
+		if (!Output.Functions.IsEmpty())
 		{
-			const FAngelscriptJITGeneratedFunction& Function =
-				Output.Functions[FunctionIndex];
-			const FString VMExpression = Function.bHasVMEntry
-				? TEXT("&") + Function.VMEntrySymbol : TEXT("nullptr");
-			const FString RawExpression = Function.bHasRawEntry
-				? TEXT("(asJITFunction_Raw)(void*)&") + Function.RawEntrySymbol
-				: TEXT("nullptr");
-			const FString ParmsExpression = Function.bHasParmsEntry
-				? TEXT("&") + Function.ParmsEntrySymbol : TEXT("nullptr");
-			const FString ReferenceExpression = Function.ReferenceSlots.IsEmpty()
-				? TEXT("nullptr")
-				: FString::Printf(TEXT("GReferences_%d"), FunctionIndex);
-			const FString NativeCallSiteExpression =
-				Function.NativeCallSites.IsEmpty()
-					? TEXT("nullptr")
-					: FString::Printf(TEXT("GNativeCallSites_%d"), FunctionIndex);
-			Source += FString::Printf(
-				TEXT("\tGEntries[%d] = {sizeof(FAngelscriptJITArtifactEntry), static_cast<EAngelscriptJITArtifactEntryFlags>(%u), {%s}, {%s}, %s, %s, {%s}, %s, %s, {%s, %s, %s}, %s, %d, %s, %d, 0, static_cast<EAngelscriptJITExecutionCapability>(%u), %s, static_cast<EAngelscriptJITExecutionCapability>(%u), %u, %u};\n"),
-				FunctionIndex,
-				static_cast<uint32>(Function.Flags),
-				*HashExpression(Function.ModuleKey.Hash),
-				*HashExpression(Function.FunctionKey.Hash),
-				*HashExpression(Function.ExecutionHash),
-				*HashExpression(Function.DebugHash),
-				*HashExpression(Output.ArtifactProfile.Hash),
-				*HashExpression(Function.EntryAbiHash),
-				*HashExpression(Output.NativeEnvironmentFingerprint),
-				*VMExpression,
-				*RawExpression,
-				*ParmsExpression,
-				*ReferenceExpression,
-				Function.ReferenceSlots.Num(),
-				*NativeCallSiteExpression,
-				Function.NativeCallSites.Num(),
-				static_cast<uint32>(
-					Function.AvailableExecutionCapabilities),
-				*HashExpression(Function.ExecutionCapabilityProfileHash),
-				static_cast<uint32>(
-					Function.RuntimeExecutionRequirementTriggers),
-				Function.SemanticDependencyStartIndex,
-				Function.SemanticDependencyCount);
+			Tables += TEXT(
+				"struct FRawEntry {\n"
+				"\tuint32 Flags; uint32 ModIdx; uint32 FnIdx; uint32 ExecIdx; uint32 DebugIdx; uint32 EntryAbiIdx;\n"
+				"\tasJITFunction VM; asJITFunction_Raw Raw; asJITFunction_ParmsEntry Parms;\n"
+				"\tuint32 RefStart; uint32 RefCount; uint32 CallStart; uint32 CallCount;\n"
+				"\tuint32 AvailCaps; uint32 CapProfIdx; uint32 ReqTrig; uint32 SemStart; uint32 SemCount;\n"
+				"};\n");
+			Tables += FString::Printf(
+				TEXT("static const FRawEntry GRawEntries[%d] = {\n"), Output.Functions.Num());
+			uint32 RefCursor = 0;
+			uint32 CallCursor = 0;
+			for (int32 FunctionIndex = 0; FunctionIndex < Output.Functions.Num(); ++FunctionIndex)
+			{
+				const FAngelscriptJITGeneratedFunction& Function = Output.Functions[FunctionIndex];
+				const FString VMExpression = Function.bHasVMEntry
+					? TEXT("&") + Function.VMEntrySymbol : TEXT("nullptr");
+				const FString RawExpression = Function.bHasRawEntry
+					? TEXT("(asJITFunction_Raw)(void*)&") + Function.RawEntrySymbol : TEXT("nullptr");
+				const FString ParmsExpression = Function.bHasParmsEntry
+					? TEXT("&") + Function.ParmsEntrySymbol : TEXT("nullptr");
+				const uint32 RefCount = static_cast<uint32>(Function.ReferenceSlots.Num());
+				const uint32 CallCount = static_cast<uint32>(Function.NativeCallSites.Num());
+				Tables += FString::Printf(
+					TEXT("\t{%u, %u, %u, %u, %u, %u, %s, %s, %s, %u, %u, %u, %u, %u, %u, %u, %u, %u},\n"),
+					static_cast<uint32>(Function.Flags),
+					HashPool.Intern(Function.ModuleKey.Hash),
+					HashPool.Intern(Function.FunctionKey.Hash),
+					HashPool.Intern(Function.ExecutionHash),
+					HashPool.Intern(Function.DebugHash),
+					HashPool.Intern(Function.EntryAbiHash),
+					*VMExpression,
+					*RawExpression,
+					*ParmsExpression,
+					RefCursor,
+					RefCount,
+					CallCursor,
+					CallCount,
+					static_cast<uint32>(Function.AvailableExecutionCapabilities),
+					HashPool.Intern(Function.ExecutionCapabilityProfileHash),
+					static_cast<uint32>(Function.RuntimeExecutionRequirementTriggers),
+					Function.SemanticDependencyStartIndex,
+					Function.SemanticDependencyCount);
+				RefCursor += RefCount;
+				CallCursor += CallCount;
+			}
+			Tables += TEXT("};\n");
+			Unpack += FString::Printf(TEXT(
+				"\tstatic FAngelscriptJITArtifactEntry GEntries[%d];\n"
+				"\tconst FAngelscriptHash256 ProfileHash = ASJIT_H(%u);\n"
+				"\tconst FAngelscriptHash256 EnvHash = ASJIT_H(%u);\n"
+				"\tfor (uint32 i = 0; i < %u; ++i)\n\t{\n"
+				"\t\tconst FRawEntry& R = GRawEntries[i];\n"
+				"\t\tGEntries[i] = {sizeof(FAngelscriptJITArtifactEntry), static_cast<EAngelscriptJITArtifactEntryFlags>(R.Flags), {ASJIT_H(R.ModIdx)}, {ASJIT_H(R.FnIdx)}, ASJIT_H(R.ExecIdx), ASJIT_H(R.DebugIdx), {ProfileHash}, ASJIT_H(R.EntryAbiIdx), EnvHash, {R.VM, R.Raw, R.Parms}, %s, R.RefCount, %s, R.CallCount, 0, static_cast<EAngelscriptJITExecutionCapability>(R.AvailCaps), ASJIT_H(R.CapProfIdx), static_cast<EAngelscriptJITExecutionCapability>(R.ReqTrig), R.SemStart, R.SemCount};\n"
+				"\t}\n"),
+				Output.Functions.Num(),
+				ProfileHashIdx,
+				EnvHashIdx,
+				static_cast<uint32>(Output.Functions.Num()),
+				TotalRefSlots > 0 ? TEXT("R.RefCount > 0 ? &GRefSlots[R.RefStart] : nullptr") : TEXT("nullptr"),
+				TotalCallSites > 0 ? TEXT("R.CallCount > 0 ? &GCallSites[R.CallStart] : nullptr") : TEXT("nullptr"));
 		}
+
 		Source += TEXT("\n");
+		HashPool.AppendPoolDefinition(Source);
+		Source += TEXT("static inline FAngelscriptHash256 ASJIT_H(uint32 Idx)\n{\n\treturn Idx == 0 ? FAngelscriptHash256{} : FAngelscriptHash256{FBlake3Hash(GHashPool[Idx])};\n}\n\n");
+		Source += Tables;
+		Source += TEXT("\nstatic FAngelscriptJITLibraryView BuildGeneratedAngelscriptJITLibraryView()\n{\n");
+		Source += Unpack;
 		Source += TEXT("\treturn\n\t{\n");
-		Source += TEXT("\t\tsizeof(FAngelscriptJITProviderView),\n");
-		Source += FString::Printf(TEXT("\t\t%u,\n"),
-			FAngelscriptJITProviderAbi::Revision);
-		Source += FString::Printf(TEXT("\t\t{%s},\n"),
-			*HashExpression(Output.ProviderId.Hash));
-		Source += FString::Printf(TEXT("\t\t{%s},\n"),
-			*HashExpression(Output.ProviderGeneration.Hash));
-		Source += FString::Printf(TEXT("\t\t%s,\n"),
-			*HashExpression(Output.ArtifactSetDigest));
-		Source += FString::Printf(TEXT("\t\t{%s},\n"),
-			*HashExpression(Output.ArtifactProfile.Hash));
-		Source += FString::Printf(TEXT("\t\t%s,\n"),
-			*HashExpression(Output.NativeEnvironmentFingerprint));
-		Source += FString::Printf(TEXT("\t\tTEXT(\"%s\"),\n"),
-			*EscapeJson(Request.ProviderName));
-		Source += FString::Printf(TEXT("\t\tTEXT(\"%s\"),\n"),
-			*EscapeJson(Request.OwnerModuleName));
-		Source += TEXT("\t\tGEntries,\n");
+		Source += TEXT("\t\tsizeof(FAngelscriptJITLibraryView),\n");
+		Source += FString::Printf(TEXT("\t\t%u,\n"), FAngelscriptJITLibraryAbi::Revision);
+		Source += FString::Printf(TEXT("\t\t{ASJIT_H(%u)},\n"), ProviderIdIdx);
+		Source += FString::Printf(TEXT("\t\t{ASJIT_H(%u)},\n"), ProviderGenIdx);
+		Source += FString::Printf(TEXT("\t\tASJIT_H(%u),\n"), ArtifactDigestIdx);
+		Source += FString::Printf(TEXT("\t\t{ASJIT_H(%u)},\n"), ProfileHashIdx);
+		Source += FString::Printf(TEXT("\t\tASJIT_H(%u),\n"), EnvHashIdx);
+		Source += FString::Printf(TEXT("\t\tTEXT(\"%s\"),\n"), *EscapeJson(Request.ProviderName));
+		Source += FString::Printf(TEXT("\t\tTEXT(\"%s\"),\n"), *EscapeJson(Request.OwnerModuleName));
+		Source += Output.Functions.IsEmpty() ? TEXT("\t\tnullptr,\n") : TEXT("\t\tGEntries,\n");
 		Source += FString::Printf(TEXT("\t\t%u,\n"), Output.Functions.Num());
-		Source += Output.Diagnostics.IsSet()
-			? TEXT("\t\t&GProviderDiagnostics,\n")
-			: TEXT("\t\tnullptr,\n");
-		if (SemanticDependencyCount > 0)
-		{
-			Source += TEXT("\t\tGSemanticDependencies,\n");
-		}
-		else
-		{
-			Source += TEXT("\t\tnullptr,\n");
-		}
-		Source += FString::Printf(TEXT("\t\t%u\n"),
-			static_cast<uint32>(SemanticDependencyCount));
-		Source += TEXT("\t};\n}\n");
+		Source += Output.Diagnostics.IsSet() ? TEXT("\t\t&GProviderDiagnostics,\n") : TEXT("\t\tnullptr,\n");
+		Source += SemanticDependencyCount > 0 ? TEXT("\t\tGSemanticDependencies,\n") : TEXT("\t\tnullptr,\n");
+		Source += FString::Printf(TEXT("\t\t%u\n"), static_cast<uint32>(SemanticDependencyCount));
+		Source += TEXT("\t};\n}\n\n");
+		Source += TEXT("FAngelscriptJITLibraryView GetGeneratedAngelscriptJITLibraryView()\n{\n");
+		Source += TEXT("\tstatic const FAngelscriptJITLibraryView GView = BuildGeneratedAngelscriptJITLibraryView();\n");
+		Source += TEXT("\treturn GView;\n}\n");
 		if (!Request.CppNamespace.IsEmpty())
 		{
 			Source += FString::Printf(TEXT("} // namespace %s\n"), *Request.CppNamespace);
@@ -1657,7 +1634,7 @@ FAngelscriptJITTargetProfiles::BuildNativeEnvironmentFingerprint(
 	FAngelscriptArtifactCanonicalWriter Writer(
 		TEXT("jit-native-environment-v1"));
 	Writer.WriteUInt32(FAngelscriptJITGeneration::SchemaRevision);
-	Writer.WriteUInt32(FAngelscriptJITProviderAbi::Revision);
+	Writer.WriteUInt32(FAngelscriptJITLibraryAbi::Revision);
 	Writer.WriteString(ToString(Profile));
 	Writer.WriteBool(Traits->bEditor);
 	Writer.WriteBool(Traits->bEditorOnlyData);
@@ -1730,7 +1707,7 @@ FAngelscriptHash256 FAngelscriptJITGeneration::BuildEntryAbiHash(
 	const bool bHasParmsEntry)
 {
 	FAngelscriptArtifactCanonicalWriter Writer(TEXT("jit-entry-abi-v1"));
-	Writer.WriteUInt32(FAngelscriptJITProviderAbi::Revision);
+	Writer.WriteUInt32(FAngelscriptJITLibraryAbi::Revision);
 	Writer.WriteString(CanonicalDeclaration);
 	Writer.WriteBool(bHasVMEntry);
 	Writer.WriteBool(bHasRawEntry);
@@ -2041,7 +2018,7 @@ bool FAngelscriptJITGeneration::Generate(
 			DigestNativeCallSites[FunctionIndex].Num();
 
 		const FAngelscriptJITSemanticDependencyCanonicalResult Canonical =
-			FAngelscriptJITProviderManifest::CanonicalizeSemanticDependencies(
+			FAngelscriptJITLibraryManifest::CanonicalizeSemanticDependencies(
 				Function.SemanticDependencies);
 		if (!Canonical.IsValid())
 		{
@@ -2061,7 +2038,7 @@ bool FAngelscriptJITGeneration::Generate(
 		{
 			FAngelscriptJITSemanticDependencyRow& Row =
 				DigestSemanticDependencies.Emplace_GetRef();
-			FAngelscriptJITProviderManifest::FillSemanticDependencyRow(
+			FAngelscriptJITLibraryManifest::FillSemanticDependencyRow(
 				Canonical.Rows[DependencyIndex],
 				static_cast<uint32>(DigestSemanticDependencies.Num() - 1),
 				Row);
@@ -2213,10 +2190,10 @@ bool FAngelscriptJITGeneration::Generate(
 	}
 
 	OutOutput.ArtifactSetDigest =
-		FAngelscriptJITProviderManifest::BuildArtifactSetDigest(
+		FAngelscriptJITLibraryManifest::BuildArtifactSetDigest(
 			DigestEntries,
 			DigestSemanticDependencies);
-	FAngelscriptJITProviderView DigestView;
+	FAngelscriptJITLibraryView DigestView;
 	DigestView.ProviderId = Request.ProviderId;
 	DigestView.ArtifactSetDigest = OutOutput.ArtifactSetDigest;
 	DigestView.ArtifactProfile = Request.ArtifactProfile;
@@ -2231,7 +2208,7 @@ bool FAngelscriptJITGeneration::Generate(
 	DigestView.SemanticDependencyCount =
 		static_cast<uint32>(DigestSemanticDependencies.Num());
 	OutOutput.ProviderGeneration =
-		FAngelscriptJITProviderManifest::BuildProviderGeneration(DigestView);
+		FAngelscriptJITLibraryManifest::BuildProviderGeneration(DigestView);
 	DigestView.ProviderGeneration = OutOutput.ProviderGeneration;
 	FProviderDiagnosticFlatView DiagnosticFlatView;
 	if (Request.TargetProfile != EAngelscriptJITTargetProfile::GameShipping
@@ -2259,8 +2236,8 @@ bool FAngelscriptJITGeneration::Generate(
 			DiagnosticFlatView.View.DiagnosticDigest;
 		DigestView.Diagnostics = &DiagnosticFlatView.View;
 	}
-	const FAngelscriptJITProviderValidationResult DigestValidation =
-		FAngelscriptJITProviderManifest::Validate(DigestView);
+	const FAngelscriptJITLibraryValidationResult DigestValidation =
+		FAngelscriptJITLibraryManifest::Validate(DigestView);
 	if (!DigestValidation.IsValid())
 	{
 		return Fail(FString::Printf(TEXT(
@@ -2276,15 +2253,15 @@ bool FAngelscriptJITGeneration::Generate(
 	}
 
 	const FString ProviderCppFilename = Request.CppNamespace.IsEmpty()
-		? TEXT("Provider.generated.cpp")
-		: FString::Printf(TEXT("%s.Provider.generated.cpp"), *Request.CppNamespace);
-	OutOutput.Files.Add({TEXT("Provider.generated.h"),
+		? TEXT("Library.generated.cpp")
+		: FString::Printf(TEXT("%s.Library.generated.cpp"), *Request.CppNamespace);
+	OutOutput.Files.Add({TEXT("Library.generated.h"),
 		BuildProviderHeader(Request.CppNamespace),
 		EAngelscriptJITGeneratedFileKind::ProviderHeader});
 	OutOutput.Files.Add({ProviderCppFilename,
 		BuildProviderSource(Request, OutOutput),
 		EAngelscriptJITGeneratedFileKind::ProviderSource});
-	OutOutput.Files.Add({TEXT("ProviderManifest.generated.json"),
+	OutOutput.Files.Add({TEXT("LibraryManifest.generated.json"),
 		BuildManifestJson(Request, OutOutput),
 		EAngelscriptJITGeneratedFileKind::ProviderManifest});
 	OutOutput.Files.Add({TEXT("OwnedFiles.generated.json"), TEXT(""),

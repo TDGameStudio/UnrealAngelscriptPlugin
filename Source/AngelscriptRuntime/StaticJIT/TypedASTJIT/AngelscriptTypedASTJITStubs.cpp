@@ -6,7 +6,7 @@
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITEmitter.h"
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITExecutionProfile.h"
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITModel.h"
-#include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITProviderEmitter.h"
+#include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITLibraryEmitter.h"
 #include "StaticJIT/AngelscriptStaticJITGenerator.h"
 
 #if AS_CAN_GENERATE_JIT

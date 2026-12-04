@@ -6,7 +6,7 @@
 #include "Features/IModularFeatures.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 #ifndef WITH_ANGELSCRIPT_UNITTESTS
 #error WITH_ANGELSCRIPT_UNITTESTS must be defined by AngelscriptRuntime.Build.cs.

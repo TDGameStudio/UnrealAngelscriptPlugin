@@ -200,7 +200,7 @@ struct FAngelscriptStaticJITSemanticDependencyView
  */
 struct FAngelscriptStaticJITCompiledSourceGraph
 {
-	FAngelscriptJITProviderGenerationSettings Settings;
+	FAngelscriptJITLibraryGenerationSettings Settings;
 	/** Typed-only internal profile; not a ProviderId or Cache ArtifactProfile. */
 	FAngelscriptTypedASTJITGenerationCapabilityProfile
 		TypedASTJITCapabilityProfile;

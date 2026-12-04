@@ -2,11 +2,11 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 #include "Templates/SharedPointer.h"
 
-enum class EAngelscriptJITProviderCodeLifetime : uint8
+enum class EAngelscriptJITLibraryCodeLifetime : uint8
 {
 	LogicalOnly = 0,
 	PinnedDynamicModule,
@@ -23,27 +23,27 @@ enum class EAngelscriptJITProviderCodeLifetime : uint8
  * without unmapping entry points still reachable through retired Bindings. The
  * lease and its deleter live in AngelscriptRuntime, never in generated code.
  */
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderLifetime final
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryLifetime final
 {
 public:
-	static TSharedRef<const FAngelscriptJITProviderLifetime,
+	static TSharedRef<const FAngelscriptJITLibraryLifetime,
 		ESPMode::ThreadSafe> CreateLogical(
-		const FAngelscriptJITProviderId& ProviderId,
-		const FAngelscriptJITProviderGeneration& ProviderGeneration,
+		const FAngelscriptJITLibraryId& ProviderId,
+		const FAngelscriptJITLibraryGeneration& ProviderGeneration,
 		FStringView OwnerModuleName);
 
-	static TSharedRef<const FAngelscriptJITProviderLifetime,
+	static TSharedRef<const FAngelscriptJITLibraryLifetime,
 		ESPMode::ThreadSafe> AcquireForLoadedProvider(
-		const FAngelscriptJITProviderView& View);
+		const FAngelscriptJITLibraryView& View);
 
-	~FAngelscriptJITProviderLifetime();
+	~FAngelscriptJITLibraryLifetime();
 
-	const FAngelscriptJITProviderId& GetProviderId() const
+	const FAngelscriptJITLibraryId& GetProviderId() const
 	{
 		return ProviderId;
 	}
 
-	const FAngelscriptJITProviderGeneration& GetProviderGeneration() const
+	const FAngelscriptJITLibraryGeneration& GetProviderGeneration() const
 	{
 		return ProviderGeneration;
 	}
@@ -58,7 +58,7 @@ public:
 		return PinnedModuleFilenames;
 	}
 
-	EAngelscriptJITProviderCodeLifetime GetCodeLifetime() const
+	EAngelscriptJITLibraryCodeLifetime GetCodeLifetime() const
 	{
 		return CodeLifetime;
 	}
@@ -69,17 +69,17 @@ public:
 	}
 
 private:
-	FAngelscriptJITProviderLifetime(
-		const FAngelscriptJITProviderId& InProviderId,
-		const FAngelscriptJITProviderGeneration& InProviderGeneration,
+	FAngelscriptJITLibraryLifetime(
+		const FAngelscriptJITLibraryId& InProviderId,
+		const FAngelscriptJITLibraryGeneration& InProviderGeneration,
 		FStringView InOwnerModuleName);
 
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	FString OwnerModuleName;
 	TArray<FString> PinnedModuleFilenames;
-	EAngelscriptJITProviderCodeLifetime CodeLifetime =
-		EAngelscriptJITProviderCodeLifetime::LogicalOnly;
+	EAngelscriptJITLibraryCodeLifetime CodeLifetime =
+		EAngelscriptJITLibraryCodeLifetime::LogicalOnly;
 	TArray<void*> PinnedModuleHandles;
 	bool bKeepsCodeMapped = false;
 };

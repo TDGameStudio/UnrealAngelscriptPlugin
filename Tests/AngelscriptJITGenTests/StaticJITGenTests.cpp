@@ -437,12 +437,12 @@ namespace StaticJITGenTestsPrivate
 		}
 	};
 
-	static FAngelscriptJITProviderGenerationSettings MakeProviderSettings(
+	static FAngelscriptJITLibraryGenerationSettings MakeProviderSettings(
 		const TCHAR* ProviderName,
 		const TCHAR* CppNamespace,
 		const TCHAR* SeedTag)
 	{
-		FAngelscriptJITProviderGenerationSettings Settings;
+		FAngelscriptJITLibraryGenerationSettings Settings;
 		Settings.TargetProfile = EAngelscriptJITTargetProfile::GameDevelopment;
 		Settings.ProviderName = ProviderName;
 		Settings.OwnerModuleName = TEXT("AngelscriptJITRunTests");
@@ -470,7 +470,7 @@ namespace StaticJITGenTestsPrivate
 	static bool GenerateForBackend(
 		const FCompiledSuiteOwner& Suite,
 		const FAngelscriptStaticJITBackendId& BackendId,
-		const FAngelscriptJITProviderGenerationSettings& Settings,
+		const FAngelscriptJITLibraryGenerationSettings& Settings,
 		FAngelscriptStaticJITGeneratorOutput& OutOutput,
 		FString& OutError)
 	{
@@ -678,7 +678,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	REQUIRE(TotalScriptFunctions > 0);
 
 	// 1. Generate BytecodeJIT provider in namespace ASJIT_Bytecode
-	const FAngelscriptJITProviderGenerationSettings BcSettings =
+	const FAngelscriptJITLibraryGenerationSettings BcSettings =
 		StaticJITGenTestsPrivate::MakeProviderSettings(
 			AngelscriptJITTestCatalog::GetBytecodeProviderName(),
 			AngelscriptJITTestCatalog::GetBytecodeNamespace(),
@@ -724,7 +724,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 		INFO(TCHAR_TO_UTF8(*AstCompileError));
 		REQUIRE(bAstCompiled);
 
-		const FAngelscriptJITProviderGenerationSettings AstSettings =
+		const FAngelscriptJITLibraryGenerationSettings AstSettings =
 			StaticJITGenTestsPrivate::MakeProviderSettings(
 				AngelscriptJITTestCatalog::GetTypedASTProviderName(),
 				AngelscriptJITTestCatalog::GetTypedASTNamespace(),
@@ -760,7 +760,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 			{
 				bCheckedHeader = true;
 				CHECK(File.Content.Contains(OpenNs));
-				CHECK(File.Content.Contains(TEXT("GetGeneratedAngelscriptJITProviderView()")));
+				CHECK(File.Content.Contains(TEXT("GetGeneratedAngelscriptJITLibraryView()")));
 			}
 			else if (File.Kind == EAngelscriptJITGeneratedFileKind::ProviderSource)
 			{
@@ -1141,7 +1141,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.CompatibleWithOptimizedByteCodeImage", "[
 	INFO(TCHAR_TO_UTF8(*CompileError));
 	REQUIRE(bCompiled);
 
-	const FAngelscriptJITProviderGenerationSettings BcSettings =
+	const FAngelscriptJITLibraryGenerationSettings BcSettings =
 		StaticJITGenTestsPrivate::MakeProviderSettings(
 			TEXT("AngelscriptJITTests.OptimizedBytecode"),
 			TEXT("ASJIT_OptBytecode"),
@@ -1162,7 +1162,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.IncrementalSingleFileDirtyPublish", "[JIT
 	FString CompileError;
 	REQUIRE(Suite.CompileCuratedOnlySuite(TEXT("/Script/AngelscriptJITIncSuite"), CompileError));
 
-	const FAngelscriptJITProviderGenerationSettings BcSettings =
+	const FAngelscriptJITLibraryGenerationSettings BcSettings =
 		StaticJITGenTestsPrivate::MakeProviderSettings(
 			TEXT("AngelscriptJITTests.Incremental"),
 			TEXT("ASJIT_Incremental"),
@@ -1352,7 +1352,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.ParallelAndSingleThreadedByteIdentical", 
 	const int32 SavedThreading = ThreadingCVar->GetInt();
 	ON_SCOPE_EXIT { ThreadingCVar->Set(SavedThreading); };
 
-	const FAngelscriptJITProviderGenerationSettings Settings =
+	const FAngelscriptJITLibraryGenerationSettings Settings =
 		StaticJITGenTestsPrivate::MakeProviderSettings(
 			TEXT("AngelscriptJITParallelDeterminism"),
 			TEXT("ASJIT_Determinism"),

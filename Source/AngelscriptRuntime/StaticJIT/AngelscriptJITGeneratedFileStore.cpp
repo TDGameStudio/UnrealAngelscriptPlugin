@@ -818,7 +818,7 @@ FAngelscriptJITOwnedOutputInspection
 FAngelscriptJITGeneratedFileStore::InspectOwnedOutput(
 	const FStringView RootDirectory,
 	const EAngelscriptJITTargetProfile ExpectedProfile,
-	const FAngelscriptJITProviderId& ExpectedProviderId)
+	const FAngelscriptJITLibraryId& ExpectedProviderId)
 {
 	using namespace AngelscriptJITGeneratedFileStore_Private;
 	FAngelscriptJITOwnedOutputInspection Result;
@@ -905,7 +905,7 @@ FAngelscriptJITOwnedOutputRetirement
 FAngelscriptJITGeneratedFileStore::RetireOwnedOutput(
 	const FStringView RootDirectory,
 	const EAngelscriptJITTargetProfile ExpectedProfile,
-	const FAngelscriptJITProviderId& ExpectedProviderId)
+	const FAngelscriptJITLibraryId& ExpectedProviderId)
 {
 	using namespace AngelscriptJITGeneratedFileStore_Private;
 	FAngelscriptJITOwnedOutputRetirement Result;

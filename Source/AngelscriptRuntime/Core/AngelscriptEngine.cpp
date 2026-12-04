@@ -79,8 +79,8 @@
 #include "AngelscriptBindDatabase.h"
 #include "Binds/Helper_ToString.h"
 
-#include "StaticJIT/AngelscriptJITProviderRouter.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRouter.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptStaticJITGenerationSnapshot.h"
 #include "RuntimeJIT/AngelscriptJITCoordinator.h"
@@ -144,14 +144,14 @@ namespace AngelscriptEngineStaticJITIdentity_Private
 {
 	static bool HasInstalledProviderEntries()
 	{
-		const TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+		const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 			ESPMode::ThreadSafe> Providers =
-			FAngelscriptJITProviderRegistry::Get().GetSnapshot();
+			FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
 		if (!Providers.IsValid())
 		{
 			return false;
 		}
-		for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Provider : Providers->Providers)
 		{
 			if (Provider.IsValid() && !Provider->Entries.IsEmpty())
@@ -6378,8 +6378,8 @@ void FAngelscriptEngine::InitialCompile()
 
 	if (bSuccess && !bStaticJITGeneration)
 	{
-		const FAngelscriptJITProviderRouteRefreshResult StaticJITRouting =
-			FAngelscriptJITProviderRouter::Refresh(*this);
+		const FAngelscriptJITLibraryRouteRefreshResult StaticJITRouting =
+			FAngelscriptJITLibraryRouter::Refresh(*this);
 		if (!StaticJITRouting.IsApplied())
 		{
 			UE_LOG(Angelscript, Warning, TEXT("%s"),
@@ -7006,8 +7006,8 @@ bool FAngelscriptEngine::PerformHotReload(
 	// authoritative Engine state. Re-match copied Provider catalogs here before
 	// post-compile consumers observe the hot-reload result. A failed compile
 	// returns above and therefore cannot replace the last-good bindings.
-	const FAngelscriptJITProviderRouteRefreshResult StaticJITRouting =
-		FAngelscriptJITProviderRouter::Refresh(*this);
+	const FAngelscriptJITLibraryRouteRefreshResult StaticJITRouting =
+		FAngelscriptJITLibraryRouter::Refresh(*this);
 	if (!StaticJITRouting.IsApplied())
 	{
 		UE_LOG(Angelscript, Warning, TEXT("%s"), *StaticJITRouting.Detail);
@@ -9638,12 +9638,12 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			TArray<FAngelscriptHash256> ProviderBackedModuleKeys;
 			if (!bStaticJITGeneration)
 			{
-				const TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+				const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 					ESPMode::ThreadSafe> ProviderSnapshot =
-					FAngelscriptJITProviderRegistry::Get().GetSnapshot();
+					FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
 				if (ProviderSnapshot.IsValid())
 				{
-					for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+					for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 						ESPMode::ThreadSafe>& Provider
 						: ProviderSnapshot->Providers)
 					{
@@ -9651,7 +9651,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
 						{
 							continue;
 						}
-						for (const FAngelscriptJITProviderCatalogEntry& Entry
+						for (const FAngelscriptJITLibraryCatalogEntry& Entry
 							: Provider->Entries)
 						{
 							if (!Entry.ModuleKey.Hash.IsZero())

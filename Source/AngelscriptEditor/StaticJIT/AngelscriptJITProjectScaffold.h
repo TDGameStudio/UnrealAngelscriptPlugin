@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 namespace AngelscriptEditor::StaticJIT
 {
@@ -10,7 +10,7 @@ namespace AngelscriptEditor::StaticJIT
 	{
 		FString ProjectFile;
 		FString ModuleDirectory;
-		FAngelscriptJITProviderId ProviderId;
+		FAngelscriptJITLibraryId ProviderId;
 		bool bDescriptorCurrent = false;
 		bool bRuntimeDependencyCurrent = false;
 		bool bModuleSourceCurrent = false;
@@ -39,7 +39,7 @@ namespace AngelscriptEditor::StaticJIT
 		FString Error;
 		FString ProjectFile;
 		FString ModuleDirectory;
-		FAngelscriptJITProviderId ProviderId;
+		FAngelscriptJITLibraryId ProviderId;
 		TArray<FString> WrittenFiles;
 		TArray<FString> UnchangedFiles;
 		TArray<FString> RemovedFiles;
@@ -56,7 +56,7 @@ namespace AngelscriptEditor::StaticJIT
 		static constexpr uint32 ScaffoldRevision = 2;
 		static constexpr const TCHAR* ModuleName = TEXT("AngelscriptJIT");
 
-		static FAngelscriptJITProviderId BuildProviderId(
+		static FAngelscriptJITLibraryId BuildProviderId(
 			FStringView ProjectFile);
 
 		static FAngelscriptJITProjectScaffoldInspection Inspect(

@@ -239,7 +239,7 @@ namespace AngelscriptEditor::StaticJIT
 			// the required full build cannot silently retain its old null view.
 			const FString SelectorSource = FPaths::Combine(
 				FPaths::GetPath(Request.ProjectFile),
-				TEXT("Source/AngelscriptJIT/Generated/Provider.generated.cpp"));
+				TEXT("Source/AngelscriptJIT/Generated/Library.generated.cpp"));
 			if (!IFileManager::Get().FileExists(*SelectorSource))
 			{
 				Result.Error = TEXT("Generated Provider selector source is missing.");

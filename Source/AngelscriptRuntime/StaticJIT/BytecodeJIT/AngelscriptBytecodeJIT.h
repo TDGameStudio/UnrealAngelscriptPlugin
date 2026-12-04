@@ -372,12 +372,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBytecodeJIT
 
 	static bool GenerateProviderArtifacts(
 		class asIScriptModule* Module,
-		const struct FAngelscriptJITProviderGenerationSettings& Settings,
+		const struct FAngelscriptJITLibraryGenerationSettings& Settings,
 		struct FAngelscriptJITGenerationOutput& OutOutput,
 		FString* OutError = nullptr);
 	static bool GenerateProviderArtifacts(
 		TConstArrayView<class asIScriptModule*> Modules,
-		const struct FAngelscriptJITProviderGenerationSettings& Settings,
+		const struct FAngelscriptJITLibraryGenerationSettings& Settings,
 		struct FAngelscriptJITGenerationOutput& OutOutput,
 		FString* OutError = nullptr);
 
@@ -402,7 +402,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBytecodeJIT
 			&& ObjectType->GetUserData() == nullptr
 			&& !TargetMaterializedScriptTypes.Contains(ObjectType);
 	}
-	// Provider entry symbols must be visible from Provider.generated.cpp.
+	// Provider entry symbols must be visible from Library.generated.cpp.
 	bool bEmitProviderEntryLinkage = false;
 	// Provider slices resolve process-local dependencies through the current
 	// Binding's stable reference table instead of archive-local FJitRef objects.

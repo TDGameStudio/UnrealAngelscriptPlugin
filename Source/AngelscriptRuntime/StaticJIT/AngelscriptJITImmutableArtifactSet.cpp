@@ -14,7 +14,7 @@ namespace
 	}
 
 	static bool HasAllRequiredReferences(
-		const FAngelscriptJITProviderCatalogEntry& Entry,
+		const FAngelscriptJITLibraryCatalogEntry& Entry,
 		const FAngelscriptJITResolvedReferenceTable& Table)
 	{
 		if (Table.Slots.Num() != Entry.ReferenceSlots.Num())
@@ -75,7 +75,7 @@ FAngelscriptJITImmutableArtifactSetValidator::Validate(
 		return Reject(FValidationCode::ReloadableProfile);
 	}
 
-	const FAngelscriptJITProviderCatalog& Provider = *Input.Provider;
+	const FAngelscriptJITLibraryCatalog& Provider = *Input.Provider;
 	TSet<int32> DirectEntries;
 	for (int32 EntryIndex = 0;
 		EntryIndex < Provider.Entries.Num();
@@ -146,7 +146,7 @@ FAngelscriptJITImmutableArtifactSetValidator::Validate(
 			return Reject(FValidationCode::SelectionMismatch, EntryIndex);
 		}
 
-		const FAngelscriptJITProviderCatalogEntry& Entry =
+		const FAngelscriptJITLibraryCatalogEntry& Entry =
 			Provider.Entries[EntryIndex];
 		if (!HasCompleteEntryPoints(Entry.EntryPoints))
 		{

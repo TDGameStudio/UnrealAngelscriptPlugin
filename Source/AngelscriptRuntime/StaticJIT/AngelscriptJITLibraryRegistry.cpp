@@ -1,4 +1,4 @@
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 
 #include "Features/IModularFeatures.h"
 #include "HAL/PlatformProcess.h"
@@ -24,9 +24,9 @@ namespace
 #endif
 }
 
-FAngelscriptJITProviderLifetime::FAngelscriptJITProviderLifetime(
-	const FAngelscriptJITProviderId& InProviderId,
-	const FAngelscriptJITProviderGeneration& InProviderGeneration,
+FAngelscriptJITLibraryLifetime::FAngelscriptJITLibraryLifetime(
+	const FAngelscriptJITLibraryId& InProviderId,
+	const FAngelscriptJITLibraryGeneration& InProviderGeneration,
 	const FStringView InOwnerModuleName)
 	: ProviderId(InProviderId)
 	, ProviderGeneration(InProviderGeneration)
@@ -34,7 +34,7 @@ FAngelscriptJITProviderLifetime::FAngelscriptJITProviderLifetime(
 {
 }
 
-FAngelscriptJITProviderLifetime::~FAngelscriptJITProviderLifetime()
+FAngelscriptJITLibraryLifetime::~FAngelscriptJITLibraryLifetime()
 {
 	for (void* PinnedModuleHandle : PinnedModuleHandles)
 	{
@@ -46,22 +46,22 @@ FAngelscriptJITProviderLifetime::~FAngelscriptJITProviderLifetime()
 	PinnedModuleHandles.Reset();
 }
 
-TSharedRef<const FAngelscriptJITProviderLifetime, ESPMode::ThreadSafe>
-FAngelscriptJITProviderLifetime::CreateLogical(
-	const FAngelscriptJITProviderId& ProviderId,
-	const FAngelscriptJITProviderGeneration& ProviderGeneration,
+TSharedRef<const FAngelscriptJITLibraryLifetime, ESPMode::ThreadSafe>
+FAngelscriptJITLibraryLifetime::CreateLogical(
+	const FAngelscriptJITLibraryId& ProviderId,
+	const FAngelscriptJITLibraryGeneration& ProviderGeneration,
 	const FStringView OwnerModuleName)
 {
-	return MakeShareable(new FAngelscriptJITProviderLifetime(
+	return MakeShareable(new FAngelscriptJITLibraryLifetime(
 		ProviderId, ProviderGeneration, OwnerModuleName));
 }
 
-TSharedRef<const FAngelscriptJITProviderLifetime, ESPMode::ThreadSafe>
-FAngelscriptJITProviderLifetime::AcquireForLoadedProvider(
-	const FAngelscriptJITProviderView& View)
+TSharedRef<const FAngelscriptJITLibraryLifetime, ESPMode::ThreadSafe>
+FAngelscriptJITLibraryLifetime::AcquireForLoadedProvider(
+	const FAngelscriptJITLibraryView& View)
 {
-	TSharedRef<FAngelscriptJITProviderLifetime, ESPMode::ThreadSafe> Lifetime =
-		MakeShareable(new FAngelscriptJITProviderLifetime(
+	TSharedRef<FAngelscriptJITLibraryLifetime, ESPMode::ThreadSafe> Lifetime =
+		MakeShareable(new FAngelscriptJITLibraryLifetime(
 			View.ProviderId,
 			View.ProviderGeneration,
 			View.OwnerModuleName));
@@ -75,7 +75,7 @@ FAngelscriptJITProviderLifetime::AcquireForLoadedProvider(
 
 #if IS_MONOLITHIC
 	Lifetime->CodeLifetime =
-		EAngelscriptJITProviderCodeLifetime::ProcessLifetimeImage;
+		EAngelscriptJITLibraryCodeLifetime::ProcessLifetimeImage;
 	Lifetime->bKeepsCodeMapped = true;
 #else
 	TSet<UPTRINT> RetainedImageBases;
@@ -249,8 +249,8 @@ FAngelscriptJITProviderLifetime::AcquireForLoadedProvider(
 	{
 		Lifetime->bKeepsCodeMapped = true;
 		Lifetime->CodeLifetime = Lifetime->PinnedModuleHandles.IsEmpty()
-			? EAngelscriptJITProviderCodeLifetime::ProcessLifetimeImage
-			: EAngelscriptJITProviderCodeLifetime::PinnedDynamicModule;
+			? EAngelscriptJITLibraryCodeLifetime::ProcessLifetimeImage
+			: EAngelscriptJITLibraryCodeLifetime::PinnedDynamicModule;
 	}
 #endif
 
@@ -259,25 +259,25 @@ FAngelscriptJITProviderLifetime::AcquireForLoadedProvider(
 
 namespace
 {
-	static FAngelscriptJITProviderCatalogDiagnosticSource CopyDiagnosticSource(
-		const FAngelscriptJITProviderDiagnosticSource& Source)
+	static FAngelscriptJITLibraryCatalogDiagnosticSource CopyDiagnosticSource(
+		const FAngelscriptJITLibraryDiagnosticSource& Source)
 	{
-		FAngelscriptJITProviderCatalogDiagnosticSource Copy;
+		FAngelscriptJITLibraryCatalogDiagnosticSource Copy;
 		Copy.Section = Source.Section;
 		Copy.Row = Source.Row;
 		Copy.Column = Source.Column;
 		return Copy;
 	}
 
-	static TSharedPtr<const FAngelscriptJITProviderCatalog,
+	static TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> CopyCatalog(
-		const FAngelscriptJITProviderView& View,
-		const TSharedRef<const FAngelscriptJITProviderLifetime,
+		const FAngelscriptJITLibraryView& View,
+		const TSharedRef<const FAngelscriptJITLibraryLifetime,
 			ESPMode::ThreadSafe>& Lifetime)
 	{
-		TSharedRef<FAngelscriptJITProviderCatalog,
+		TSharedRef<FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> Catalog =
-			MakeShared<FAngelscriptJITProviderCatalog,
+			MakeShared<FAngelscriptJITLibraryCatalog,
 				ESPMode::ThreadSafe>();
 		Catalog->ProviderId = View.ProviderId;
 		Catalog->ProviderGeneration = View.ProviderGeneration;
@@ -292,7 +292,7 @@ namespace
 		for (uint32 EntryIndex = 0; EntryIndex < View.EntryCount; ++EntryIndex)
 		{
 			const FAngelscriptJITArtifactEntry& Source = View.Entries[EntryIndex];
-			FAngelscriptJITProviderCatalogEntry& Entry =
+			FAngelscriptJITLibraryCatalogEntry& Entry =
 				Catalog->Entries.AddDefaulted_GetRef();
 			Entry.Flags = Source.Flags;
 			Entry.ModuleKey = Source.ModuleKey;
@@ -335,7 +335,7 @@ namespace
 			{
 				const FAngelscriptJITNativeCallSite& SourceCallSite =
 					Source.NativeCallSites[CallSiteIndex];
-				FAngelscriptJITProviderCatalogNativeCallSite& CallSite =
+				FAngelscriptJITLibraryCatalogNativeCallSite& CallSite =
 					Entry.NativeCallSites.AddDefaulted_GetRef();
 				CallSite.CallSiteIndex = SourceCallSite.CallSiteIndex;
 				CallSite.Route = SourceCallSite.Route;
@@ -357,8 +357,8 @@ namespace
 
 		if (View.Diagnostics != nullptr)
 		{
-			const FAngelscriptJITProviderDiagnostics& Source = *View.Diagnostics;
-			FAngelscriptJITProviderCatalogDiagnostics& Diagnostics =
+			const FAngelscriptJITLibraryDiagnostics& Source = *View.Diagnostics;
+			FAngelscriptJITLibraryCatalogDiagnostics& Diagnostics =
 				Catalog->Diagnostics.Emplace();
 			Diagnostics.SchemaRevision = Source.SchemaRevision;
 			Diagnostics.DiagnosticDigest = Source.DiagnosticDigest;
@@ -387,9 +387,9 @@ namespace
 			Diagnostics.Functions.Reserve(Source.FunctionCount);
 			for (uint32 Index = 0; Index < Source.FunctionCount; ++Index)
 			{
-				const FAngelscriptJITProviderFunctionDiagnostic& SourceFunction =
+				const FAngelscriptJITLibraryFunctionDiagnostic& SourceFunction =
 					Source.Functions[Index];
-				FAngelscriptJITProviderCatalogFunctionDiagnostic& Function =
+				FAngelscriptJITLibraryCatalogFunctionDiagnostic& Function =
 					Diagnostics.Functions.AddDefaulted_GetRef();
 				Function.FunctionKey = SourceFunction.FunctionKey;
 				Function.ActualBackendId = SourceFunction.ActualBackendId;
@@ -404,9 +404,9 @@ namespace
 			Diagnostics.BackendAttempts.Reserve(Source.BackendAttemptCount);
 			for (uint32 Index = 0; Index < Source.BackendAttemptCount; ++Index)
 			{
-				const FAngelscriptJITProviderBackendAttemptDiagnostic& SourceAttempt =
+				const FAngelscriptJITLibraryBackendAttemptDiagnostic& SourceAttempt =
 					Source.BackendAttempts[Index];
-				FAngelscriptJITProviderCatalogBackendAttemptDiagnostic& Attempt =
+				FAngelscriptJITLibraryCatalogBackendAttemptDiagnostic& Attempt =
 					Diagnostics.BackendAttempts.AddDefaulted_GetRef();
 				Attempt.BackendId = SourceAttempt.BackendId;
 				Attempt.Disposition = SourceAttempt.Disposition;
@@ -442,9 +442,9 @@ namespace
 			Diagnostics.SemanticFunctions.Reserve(Source.SemanticFunctionCount);
 			for (uint32 Index = 0; Index < Source.SemanticFunctionCount; ++Index)
 			{
-				const FAngelscriptJITProviderCanonicalFunctionDiagnostic&
+				const FAngelscriptJITLibraryCanonicalFunctionDiagnostic&
 					SourceFunction = Source.SemanticFunctions[Index];
-				FAngelscriptJITProviderCatalogCanonicalFunctionDiagnostic&
+				FAngelscriptJITLibraryCatalogCanonicalFunctionDiagnostic&
 					Function = Diagnostics.SemanticFunctions.AddDefaulted_GetRef();
 				Function.FunctionKey = SourceFunction.FunctionKey;
 				Function.Role = SourceFunction.Role;
@@ -490,9 +490,9 @@ namespace
 			Diagnostics.Calls.Reserve(Source.CallCount);
 			for (uint32 Index = 0; Index < Source.CallCount; ++Index)
 			{
-				const FAngelscriptJITProviderTypedCallDiagnostic& SourceCall =
+				const FAngelscriptJITLibraryTypedCallDiagnostic& SourceCall =
 					Source.Calls[Index];
-				FAngelscriptJITProviderCatalogTypedCallDiagnostic& Call =
+				FAngelscriptJITLibraryCatalogTypedCallDiagnostic& Call =
 					Diagnostics.Calls.AddDefaulted_GetRef();
 				Call.CallerFunctionKey = SourceCall.CallerFunctionKey;
 				Call.CalleeFunctionKey = SourceCall.CalleeFunctionKey;
@@ -531,8 +531,8 @@ namespace
 	}
 
 	static bool DiagnosticCatalogsEquivalent(
-		const FAngelscriptJITProviderCatalog& Left,
-		const FAngelscriptJITProviderCatalog& Right)
+		const FAngelscriptJITLibraryCatalog& Left,
+		const FAngelscriptJITLibraryCatalog& Right)
 	{
 		if (Left.Diagnostics.IsSet() != Right.Diagnostics.IsSet())
 		{
@@ -544,8 +544,8 @@ namespace
 	}
 
 	static bool CatalogsEquivalent(
-		const FAngelscriptJITProviderCatalog& Left,
-		const FAngelscriptJITProviderCatalog& Right)
+		const FAngelscriptJITLibraryCatalog& Left,
+		const FAngelscriptJITLibraryCatalog& Right)
 	{
 		if (Left.ProviderId != Right.ProviderId
 			|| Left.ProviderGeneration != Right.ProviderGeneration
@@ -564,9 +564,9 @@ namespace
 			EntryIndex < Left.Entries.Num();
 			++EntryIndex)
 		{
-			const FAngelscriptJITProviderCatalogEntry& A =
+			const FAngelscriptJITLibraryCatalogEntry& A =
 				Left.Entries[EntryIndex];
-			const FAngelscriptJITProviderCatalogEntry& B =
+			const FAngelscriptJITLibraryCatalogEntry& B =
 				Right.Entries[EntryIndex];
 			if (A.Flags != B.Flags
 				|| A.ModuleKey != B.ModuleKey
@@ -610,9 +610,9 @@ namespace
 				CallSiteIndex < A.NativeCallSites.Num();
 				++CallSiteIndex)
 			{
-				const FAngelscriptJITProviderCatalogNativeCallSite& ACallSite =
+				const FAngelscriptJITLibraryCatalogNativeCallSite& ACallSite =
 					A.NativeCallSites[CallSiteIndex];
-				const FAngelscriptJITProviderCatalogNativeCallSite& BCallSite =
+				const FAngelscriptJITLibraryCatalogNativeCallSite& BCallSite =
 					B.NativeCallSites[CallSiteIndex];
 				if (ACallSite.CallSiteIndex != BCallSite.CallSiteIndex
 					|| ACallSite.Route != BCallSite.Route
@@ -639,16 +639,16 @@ namespace
 	}
 }
 
-FAngelscriptJITProviderRegistry::FAngelscriptJITProviderRegistry()
+FAngelscriptJITLibraryRegistry::FAngelscriptJITLibraryRegistry()
 {
-	TSharedRef<FAngelscriptJITProviderRegistrySnapshot,
+	TSharedRef<FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> Empty =
-		MakeShared<FAngelscriptJITProviderRegistrySnapshot,
+		MakeShared<FAngelscriptJITLibraryRegistrySnapshot,
 			ESPMode::ThreadSafe>();
 	Snapshot = Empty;
 }
 
-FAngelscriptJITProviderRegistry::~FAngelscriptJITProviderRegistry()
+FAngelscriptJITLibraryRegistry::~FAngelscriptJITLibraryRegistry()
 {
 	if (RegisteredHandle.IsValid() || UnregisteredHandle.IsValid())
 	{
@@ -656,68 +656,68 @@ FAngelscriptJITProviderRegistry::~FAngelscriptJITProviderRegistry()
 	}
 }
 
-FAngelscriptJITProviderRegistrationResult
-FAngelscriptJITProviderRegistry::RegisterProvider(
+FAngelscriptJITLibraryRegistrationResult
+FAngelscriptJITLibraryRegistry::RegisterProvider(
 	const void* Owner,
 	const IAngelscriptJITArtifactProvider& Provider)
 {
-	FAngelscriptJITProviderRegistrationResult Result;
+	FAngelscriptJITLibraryRegistrationResult Result;
 	if (Owner == nullptr)
 	{
-		Result.Code = EAngelscriptJITProviderRegistrationCode::InvalidOwner;
+		Result.Code = EAngelscriptJITLibraryRegistrationCode::InvalidOwner;
 		return Result;
 	}
 
-	const FAngelscriptJITProviderView* View =
-		Provider.GetAngelscriptJITProviderView();
+	const FAngelscriptJITLibraryView* View =
+		Provider.GetAngelscriptJITLibraryView();
 	if (View == nullptr)
 	{
-		Result.Code = EAngelscriptJITProviderRegistrationCode::InvalidProvider;
+		Result.Code = EAngelscriptJITLibraryRegistrationCode::InvalidProvider;
 		Result.Validation.Code =
-			EAngelscriptJITProviderValidationCode::MissingProviderView;
+			EAngelscriptJITLibraryValidationCode::MissingProviderView;
 		return Result;
 	}
 
-	Result.Validation = FAngelscriptJITProviderManifest::Validate(*View);
+	Result.Validation = FAngelscriptJITLibraryManifest::Validate(*View);
 	if (!Result.Validation.IsValid())
 	{
-		Result.Code = EAngelscriptJITProviderRegistrationCode::InvalidProvider;
+		Result.Code = EAngelscriptJITLibraryRegistrationCode::InvalidProvider;
 		return Result;
 	}
 
-	const TSharedRef<const FAngelscriptJITProviderLifetime,
+	const TSharedRef<const FAngelscriptJITLibraryLifetime,
 		ESPMode::ThreadSafe> Lifetime =
-		FAngelscriptJITProviderLifetime::AcquireForLoadedProvider(*View);
+		FAngelscriptJITLibraryLifetime::AcquireForLoadedProvider(*View);
 	if (!Lifetime->KeepsCodeMapped())
 	{
 		Result.Code =
-			EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable;
+			EAngelscriptJITLibraryRegistrationCode::CodeLifetimeUnavailable;
 		return Result;
 	}
 
-	const TSharedPtr<const FAngelscriptJITProviderCatalog,
+	const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> Candidate = CopyCatalog(*View, Lifetime);
-	TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> RetiredCatalog;
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> RetiredSnapshot;
 	{
 		FScopeLock Lock(&Mutex);
-		TSharedPtr<const FAngelscriptJITProviderCatalog,
+		TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>* ExistingForOwner = CatalogsByOwner.Find(Owner);
 		if (ExistingForOwner != nullptr
 			&& (*ExistingForOwner)->ProviderId != Candidate->ProviderId)
 		{
 			Result.Code =
-				EAngelscriptJITProviderRegistrationCode::OwnerProviderIdChanged;
+				EAngelscriptJITLibraryRegistrationCode::OwnerProviderIdChanged;
 			return Result;
 		}
 
 		const void* PreviousIdentityOwner = nullptr;
-		TSharedPtr<const FAngelscriptJITProviderCatalog,
+		TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> ExistingForIdentity;
 		for (const TPair<const void*,
-			TSharedPtr<const FAngelscriptJITProviderCatalog,
+			TSharedPtr<const FAngelscriptJITLibraryCatalog,
 				ESPMode::ThreadSafe>>& Pair : CatalogsByOwner)
 		{
 			if (Pair.Key != Owner
@@ -734,7 +734,7 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 					|| Pair.Value->OwnerModuleName != Candidate->OwnerModuleName)
 				{
 					Result.Code =
-						EAngelscriptJITProviderRegistrationCode::ProviderIdConflict;
+						EAngelscriptJITLibraryRegistrationCode::ProviderIdConflict;
 					return Result;
 				}
 				PreviousIdentityOwner = Pair.Key;
@@ -742,7 +742,7 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 			}
 		}
 
-		TSharedPtr<const FAngelscriptJITProviderCatalog,
+		TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe> ExistingCatalog = ExistingForOwner != nullptr
 			? *ExistingForOwner
 			: ExistingForIdentity;
@@ -756,7 +756,7 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 				if (!CatalogsEquivalent(*ExistingCatalog, *Candidate))
 				{
 					Result.Code =
-						EAngelscriptJITProviderRegistrationCode::AmbiguousGeneration;
+						EAngelscriptJITLibraryRegistrationCode::AmbiguousGeneration;
 					return Result;
 				}
 				if (DiagnosticCatalogsEquivalent(
@@ -769,7 +769,7 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 						ModularFeatureOwners.Remove(PreviousIdentityOwner);
 					}
 					Result.Code =
-						EAngelscriptJITProviderRegistrationCode::Unchanged;
+						EAngelscriptJITLibraryRegistrationCode::Unchanged;
 					return Result;
 				}
 
@@ -785,7 +785,7 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 					*ExistingForOwner = Candidate;
 				}
 				Result.Code =
-					EAngelscriptJITProviderRegistrationCode::Replaced;
+					EAngelscriptJITLibraryRegistrationCode::Replaced;
 				RetiredSnapshot = PublishSnapshotLocked();
 				return Result;
 			}
@@ -800,31 +800,31 @@ FAngelscriptJITProviderRegistry::RegisterProvider(
 			{
 				*ExistingForOwner = Candidate;
 			}
-			Result.Code = EAngelscriptJITProviderRegistrationCode::Replaced;
+			Result.Code = EAngelscriptJITLibraryRegistrationCode::Replaced;
 		}
 		else
 		{
 			CatalogsByOwner.Add(Owner, Candidate);
-			Result.Code = EAngelscriptJITProviderRegistrationCode::Registered;
+			Result.Code = EAngelscriptJITLibraryRegistrationCode::Registered;
 		}
 		RetiredSnapshot = PublishSnapshotLocked();
 	}
 	return Result;
 }
 
-bool FAngelscriptJITProviderRegistry::UnregisterOwner(const void* Owner)
+bool FAngelscriptJITLibraryRegistry::UnregisterOwner(const void* Owner)
 {
 	if (Owner == nullptr)
 	{
 		return false;
 	}
-	TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> RetiredCatalog;
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> RetiredSnapshot;
 	{
 		FScopeLock Lock(&Mutex);
-		TSharedPtr<const FAngelscriptJITProviderCatalog,
+		TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>* Existing = CatalogsByOwner.Find(Owner);
 		if (Existing == nullptr)
 		{
@@ -838,38 +838,38 @@ bool FAngelscriptJITProviderRegistry::UnregisterOwner(const void* Owner)
 	return true;
 }
 
-TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
-	ESPMode::ThreadSafe> FAngelscriptJITProviderRegistry::GetSnapshot() const
+TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
+	ESPMode::ThreadSafe> FAngelscriptJITLibraryRegistry::GetSnapshot() const
 {
 	FScopeLock Lock(&Mutex);
 	return Snapshot;
 }
 
-TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 	ESPMode::ThreadSafe>
-FAngelscriptJITProviderRegistry::PublishSnapshotLocked()
+FAngelscriptJITLibraryRegistry::PublishSnapshotLocked()
 {
-	TSharedRef<FAngelscriptJITProviderRegistrySnapshot,
+	TSharedRef<FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> Published =
-		MakeShared<FAngelscriptJITProviderRegistrySnapshot,
+		MakeShared<FAngelscriptJITLibraryRegistrySnapshot,
 			ESPMode::ThreadSafe>();
 	Published->PublicationOrdinal = NextPublicationOrdinal++;
 	CatalogsByOwner.GenerateValueArray(Published->Providers);
 	Published->Providers.Sort([](
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Left,
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Right)
 	{
 		return Left->ProviderId < Right->ProviderId;
 	});
-	TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> Previous = MoveTemp(Snapshot);
 	Snapshot = Published;
 	return Previous;
 }
 
-void FAngelscriptJITProviderRegistry::StartModularFeatureDiscovery()
+void FAngelscriptJITLibraryRegistry::StartModularFeatureDiscovery()
 {
 	{
 		FScopeLock Lock(&Mutex);
@@ -881,9 +881,9 @@ void FAngelscriptJITProviderRegistry::StartModularFeatureDiscovery()
 
 	IModularFeatures& Features = IModularFeatures::Get();
 	RegisteredHandle = Features.OnModularFeatureRegistered().AddRaw(
-		this, &FAngelscriptJITProviderRegistry::OnModularFeatureRegistered);
+		this, &FAngelscriptJITLibraryRegistry::OnModularFeatureRegistered);
 	UnregisteredHandle = Features.OnModularFeatureUnregistered().AddRaw(
-		this, &FAngelscriptJITProviderRegistry::OnModularFeatureUnregistered);
+		this, &FAngelscriptJITLibraryRegistry::OnModularFeatureUnregistered);
 	const TArray<IAngelscriptJITArtifactProvider*> Providers =
 		Features.GetModularFeatureImplementations<
 			IAngelscriptJITArtifactProvider>(
@@ -898,7 +898,7 @@ void FAngelscriptJITProviderRegistry::StartModularFeatureDiscovery()
 	}
 }
 
-void FAngelscriptJITProviderRegistry::StopModularFeatureDiscovery()
+void FAngelscriptJITLibraryRegistry::StopModularFeatureDiscovery()
 {
 	IModularFeatures& Features = IModularFeatures::Get();
 	if (RegisteredHandle.IsValid())
@@ -923,7 +923,7 @@ void FAngelscriptJITProviderRegistry::StopModularFeatureDiscovery()
 	}
 }
 
-void FAngelscriptJITProviderRegistry::OnModularFeatureRegistered(
+void FAngelscriptJITLibraryRegistry::OnModularFeatureRegistered(
 	const FName& Type,
 	IModularFeature* Feature)
 {
@@ -934,7 +934,7 @@ void FAngelscriptJITProviderRegistry::OnModularFeatureRegistered(
 	}
 	IAngelscriptJITArtifactProvider* Provider =
 		static_cast<IAngelscriptJITArtifactProvider*>(Feature);
-	const FAngelscriptJITProviderRegistrationResult Result =
+	const FAngelscriptJITLibraryRegistrationResult Result =
 		RegisterProvider(Feature, *Provider);
 	if (Result.IsAccepted())
 	{
@@ -943,7 +943,7 @@ void FAngelscriptJITProviderRegistry::OnModularFeatureRegistered(
 	}
 }
 
-void FAngelscriptJITProviderRegistry::OnModularFeatureUnregistered(
+void FAngelscriptJITLibraryRegistry::OnModularFeatureUnregistered(
 	const FName& Type,
 	IModularFeature* Feature)
 {
@@ -954,8 +954,8 @@ void FAngelscriptJITProviderRegistry::OnModularFeatureUnregistered(
 	}
 }
 
-FAngelscriptJITProviderRegistry& FAngelscriptJITProviderRegistry::Get()
+FAngelscriptJITLibraryRegistry& FAngelscriptJITLibraryRegistry::Get()
 {
-	static FAngelscriptJITProviderRegistry Registry;
+	static FAngelscriptJITLibraryRegistry Registry;
 	return Registry;
 }
