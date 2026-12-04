@@ -489,14 +489,46 @@ namespace AngelscriptRuntimeJITHelpers_Private
 
 	static int64 Helper_MathPowI64(const int64 Base, const int64 Exp)
 	{
-		bool bOverflow = false;
-		return static_cast<int64>(as_powi64(Base, Exp, bOverflow));
+		if (Exp < 0)
+		{
+			return 0;
+		}
+		int64 Result = 1;
+		int64 Factor = Base;
+		uint64 Power = static_cast<uint64>(Exp);
+		while (Power > 0)
+		{
+			if ((Power & 1ull) != 0)
+			{
+				Result *= Factor;
+			}
+			Power >>= 1;
+			if (Power > 0)
+			{
+				Factor *= Factor;
+			}
+		}
+		return Result;
 	}
 
 	static uint64 Helper_MathPowU64(const uint64 Base, const uint64 Exp)
 	{
-		bool bOverflow = false;
-		return static_cast<uint64>(as_powu64(Base, Exp, bOverflow));
+		uint64 Result = 1;
+		uint64 Factor = Base;
+		uint64 Power = Exp;
+		while (Power > 0)
+		{
+			if ((Power & 1ull) != 0)
+			{
+				Result *= Factor;
+			}
+			Power >>= 1;
+			if (Power > 0)
+			{
+				Factor *= Factor;
+			}
+		}
+		return Result;
 	}
 }
 

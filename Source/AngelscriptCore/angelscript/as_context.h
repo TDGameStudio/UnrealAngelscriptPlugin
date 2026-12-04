@@ -203,7 +203,7 @@ public:
 	friend class asCScriptEngine;
 	friend struct FScriptExecution;
 	friend int CallSystemFunction(int id, asCContext *context);
-	friend int CallSystemFunction(asCScriptFunction *function, asCContext *context);
+	friend ANGELSCRIPTCORE_API int CallSystemFunction(asCScriptFunction *function, asCContext *context);
 
 	void CallExceptionCallback();
 
