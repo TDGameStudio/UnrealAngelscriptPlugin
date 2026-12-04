@@ -145,7 +145,14 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		{
 			asCScriptEngine* OwnerEngine;
 			asCContext* Context;
-			~FContextGuard() { OwnerEngine->ReturnContext(Context); }
+			~FContextGuard()
+			{
+				if (Context != nullptr && Context->m_status == asEXECUTION_ACTIVE)
+				{
+					Context->m_status = asEXECUTION_FINISHED;
+				}
+				OwnerEngine->ReturnContext(Context);
+			}
 		} ContextGuard{Engine, Ctx};
 
 		if (Ctx->Prepare(Callee) < 0)
@@ -221,7 +228,14 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		{
 			asCScriptEngine* OwnerEngine;
 			asCContext* Context;
-			~FContextGuard() { OwnerEngine->ReturnContext(Context); }
+			~FContextGuard()
+			{
+				if (Context != nullptr && Context->m_status == asEXECUTION_ACTIVE)
+				{
+					Context->m_status = asEXECUTION_FINISHED;
+				}
+				OwnerEngine->ReturnContext(Context);
+			}
 		} ContextGuard{Engine, Ctx};
 
 		// Set up minimal stack registers so CallSystemFunction reads ArgFrame directly
