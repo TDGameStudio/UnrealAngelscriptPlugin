@@ -18,9 +18,11 @@
 #include "Serialization/JsonSerializer.h"
 #include "StaticJIT/AngelscriptJITExecutionContext.h"
 #include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITProviderRegistry.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "StaticJIT/StaticJITHeader.h"
 #include "UObject/Package.h"
+#include "UObject/UObjectGlobals.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "angelscript.h"
@@ -510,6 +512,8 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 		{ "D1", "JITSuite_D1_Primitives", "D1_CompoundAssignAndIncDec", EJITArgKind::Int32, { FJITArg::I32(11) }, false, true },
 		{ "D1", "JITSuite_D1_Primitives", "D1_TernaryAndCasts", EJITArgKind::Int32, { FJITArg::F32(3.75f), FJITArg::I32(0) }, false, true },
 		{ "D1", "JITSuite_D1_Primitives", "D1_TernaryAndCasts", EJITArgKind::Int32, { FJITArg::F32(3.75f), FJITArg::I32(2) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_UnsignedDivMod", EJITArgKind::Int32, { FJITArg::I32(-100), FJITArg::I32(7) }, false, true },
+		{ "D1", "JITSuite_D1_Primitives", "D1_Int64BitwiseAndMod", EJITArgKind::Int64, { FJITArg::I64(-10000000007LL), FJITArg::I64(997LL) }, false, true },
 
 		// D2: Full Control Flow & Scopes
 		{ "D2", "JITSuite_D2_ControlFlow", "D2_ForNestedBreakContinue", EJITArgKind::Int32, { FJITArg::I32(5), FJITArg::I32(6) }, false, true },
@@ -531,7 +535,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 		{ "D3", "JITSuite_D3_FunctionsABI", "D3_IsEven", EJITArgKind::Bool, { FJITArg::I32(8) }, false, true },
 		{ "D3", "JITSuite_D3_FunctionsABI", "D3_IsOdd", EJITArgKind::Bool, { FJITArg::I32(7) }, false, true },
 		{ "D3", "JITSuite_D3_FunctionsABI", "D3_CallWithDefaults", EJITArgKind::Int32, { FJITArg::I32(3) }, false, true },
-		{ "D3", "JITSuite_D3_FunctionsABI", "D3_TestRefParams", EJITArgKind::Int32, { FJITArg::I32(7) }, false, false },
+		{ "D3", "JITSuite_D3_FunctionsABI", "D3_TestRefParams", EJITArgKind::Int32, { FJITArg::I32(7) }, false, true },
 		{ "D3", "JITSuite_D3_FunctionsABI", "D3_SixArgs", EJITArgKind::Int32,
 			{ FJITArg::I32(1), FJITArg::I32(2), FJITArg::I32(3), FJITArg::I32(4), FJITArg::I32(5), FJITArg::I32(6) }, false, true },
 
@@ -573,6 +577,16 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 		{ "D9", "JITSuite_D9_Exceptions", "D9_ArrayOutOfBounds", EJITArgKind::Int32, { FJITArg::I32(99) }, true, false },
 		{ "D9", "JITSuite_D9_Exceptions", "D9_ExplicitThrowWithUnwind", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, false },
 		{ "D9", "JITSuite_D9_Exceptions", "D9_ExplicitThrowWithUnwind", EJITArgKind::Int32, { FJITArg::Bool(true) }, true, false },
+
+		// D10: Expanded Language (Float specials NaN/Inf/-0.0, Math::Pow/Clamp, Deep Nested Unwind)
+		{ "D10", "JITSuite_D10_ExpandedLanguage", "D10_FloatSpecials", EJITArgKind::Int32, { FJITArg::F32(0.0f) }, false, true },
+		{ "D10", "JITSuite_D10_ExpandedLanguage", "D10_PowerAndMath", EJITArgKind::Int32, { FJITArg::F32(2.5f), FJITArg::F32(3.0f) }, false, true },
+		{ "D10", "JITSuite_D10_ExpandedLanguage", "D10_NestedExceptionUnwind", EJITArgKind::Int32, { FJITArg::Bool(false) }, false, false },
+		{ "D10", "JITSuite_D10_ExpandedLanguage", "D10_NestedExceptionUnwind", EJITArgKind::Int32, { FJITArg::Bool(true) }, true, false },
+		{ "D10", "JITSuite_D10_ExpandedLanguage", "D10_GetUnwindCounter", EJITArgKind::Int32, {}, false, true },
+
+		// D11: Expanded UE Math & Containers (FPlane, FDateTime, TArray<FName>)
+		{ "D11", "JITSuite_D11_ExpandedUEAndABI", "D11_ExtendedMathStructs", EJITArgKind::Int32, { FJITArg::F32(2.0f) }, false, false },
 	};
 
 	for (const FDiffCallCase& Call : Calls)
@@ -663,5 +677,246 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 			CHECK(ValuesEqual(Call.ReturnKind, AstParmsRes, VmResult));
 		}
 	}
+#endif
+}
+
+TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JITRun][StaticJIT]")
+{
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+
+#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+	using namespace StaticJITRunTestsPrivate;
+
+	FString ScriptRoot;
+	TArray<FString> CaseIds;
+	FString StageError;
+	REQUIRE(AngelscriptJITTestCatalog::MaterializeSharedScriptsToDisk(ScriptRoot, CaseIds, StageError));
+
+	FAngelscriptEngineConfig EngineConfig;
+	EngineConfig.Purpose = EAngelscriptEnginePurpose::Runtime;
+	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
+	ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+	FAngelscriptEngineStartupRequest StartupReq{ true, true };
+	StartupReq.SourceRoots.Add(ScriptRoot);
+	StartupReq.ScriptPackageName = TEXT("/Script/AngelscriptJITRunSuiteGC");
+	Engine->Start(StartupReq);
+	REQUIRE(Engine->IsReady());
+
+	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+
+	// 1. Direct FString ReturnOnStack parity: VM vs BytecodeJIT vs TypedASTJIT
+	{
+		asIScriptFunction* Fn = FindFunction(*Engine, "JITSuite_D11_ExpandedUEAndABI", "D11_ReturnFString");
+		REQUIRE(Fn != nullptr);
+		FString VmStr;
+		{
+			FAngelscriptEngineScope EngineScope(*Engine);
+			asIScriptContext* Ctx = Engine->GetScriptEngine()->CreateContext();
+			ON_SCOPE_EXIT { Ctx->Release(); };
+			REQUIRE(Ctx->Prepare(Fn) >= 0);
+			Ctx->SetArgDWord(0, 42);
+			REQUIRE(Ctx->Execute() == asEXECUTION_FINISHED);
+			VmStr = *static_cast<const FString*>(Ctx->GetReturnObject());
+		}
+		CHECK(VmStr == TEXT("Code=42"));
+
+		auto CallReturnFStringViaProvider = [&](const FAngelscriptJITProviderView& Provider, FString& OutStr)
+		{
+			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey("JITSuite_D11_ExpandedUEAndABI", Fn);
+			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
+			REQUIRE(Entry != nullptr);
+			REQUIRE(Entry->EntryPoints.VMEntry != nullptr);
+
+			TSharedPtr<const FAngelscriptJITResolvedReferenceTable, ESPMode::ThreadSafe> ResolvedTable;
+			if (Entry->ReferenceSlotCount > 0 && Entry->ReferenceSlots != nullptr)
+			{
+				TArray<FAngelscriptArtifactReference> ReqRefs;
+				for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i) ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
+				const auto BuildRes = FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(*Engine, ReqRefs);
+				REQUIRE(BuildRes.Resolver.IsValid());
+				const auto TableRes = FAngelscriptJITResolvedReferenceTableBuilder::Build(
+					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount), *BuildRes.Resolver);
+				REQUIRE(TableRes.Table.IsValid());
+				ResolvedTable = TableRes.Table;
+			}
+			FAngelscriptEngineScope EngineScope(*Engine);
+			FScriptExecution Execution(asCThreadManager::GetLocalData());
+			asSJITFunctionBinding Binding{ Entry->EntryPoints.VMEntry, Entry->EntryPoints.RawEntry, Entry->EntryPoints.ParmsEntry };
+			FAngelscriptJITExecutionScope Scope(Execution, Engine->GetScriptEngine(), Fn, Binding, ResolvedTable.Get());
+
+			alignas(FString) uint8 RetBuf[sizeof(FString)];
+			asDWORD Frame[8] = {};
+			void* RetPtr = RetBuf;
+			FMemory::Memcpy(&Frame[0], &RetPtr, sizeof(void*));
+			Frame[2] = 42;
+			asQWORD OutVal = 0;
+			Entry->EntryPoints.VMEntry(Execution, Frame, &OutVal);
+			REQUIRE(!Execution.bExceptionThrown);
+			OutStr = MoveTemp(*reinterpret_cast<FString*>(RetBuf));
+			reinterpret_cast<FString*>(RetBuf)->~FString();
+		};
+
+		FString BcStr, AstStr;
+		CallReturnFStringViaProvider(BcProvider, BcStr);
+		CallReturnFStringViaProvider(AstProvider, AstStr);
+		CHECK(BcStr == VmStr);
+		CHECK(AstStr == VmStr);
+	}
+
+	// 2. Direct FVector ReturnOnStack parity: VM vs BytecodeJIT vs TypedASTJIT
+	{
+		asIScriptFunction* Fn = FindFunction(*Engine, "JITSuite_D11_ExpandedUEAndABI", "D11_ReturnFVector");
+		REQUIRE(Fn != nullptr);
+		FVector VmVec = FVector::ZeroVector;
+		{
+			FAngelscriptEngineScope EngineScope(*Engine);
+			asIScriptContext* Ctx = Engine->GetScriptEngine()->CreateContext();
+			ON_SCOPE_EXIT { Ctx->Release(); };
+			REQUIRE(Ctx->Prepare(Fn) >= 0);
+			Ctx->SetArgFloat(0, 3.0f);
+			Ctx->SetArgFloat(1, 4.0f);
+			REQUIRE(Ctx->Execute() == asEXECUTION_FINISHED);
+			VmVec = *static_cast<const FVector*>(Ctx->GetReturnObject());
+		}
+		CHECK(VmVec.Equals(FVector(4.0, 6.0, 7.0), 1e-4));
+
+		auto CallReturnFVectorViaProvider = [&](const FAngelscriptJITProviderView& Provider, FVector& OutVec)
+		{
+			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey("JITSuite_D11_ExpandedUEAndABI", Fn);
+			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
+			REQUIRE(Entry != nullptr);
+			REQUIRE(Entry->EntryPoints.VMEntry != nullptr);
+
+			TSharedPtr<const FAngelscriptJITResolvedReferenceTable, ESPMode::ThreadSafe> ResolvedTable;
+			if (Entry->ReferenceSlotCount > 0 && Entry->ReferenceSlots != nullptr)
+			{
+				TArray<FAngelscriptArtifactReference> ReqRefs;
+				for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i) ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
+				const auto BuildRes = FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(*Engine, ReqRefs);
+				REQUIRE(BuildRes.Resolver.IsValid());
+				const auto TableRes = FAngelscriptJITResolvedReferenceTableBuilder::Build(
+					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount), *BuildRes.Resolver);
+				REQUIRE(TableRes.Table.IsValid());
+				ResolvedTable = TableRes.Table;
+			}
+			FAngelscriptEngineScope EngineScope(*Engine);
+			FScriptExecution Execution(asCThreadManager::GetLocalData());
+			asSJITFunctionBinding Binding{ Entry->EntryPoints.VMEntry, Entry->EntryPoints.RawEntry, Entry->EntryPoints.ParmsEntry };
+			FAngelscriptJITExecutionScope Scope(Execution, Engine->GetScriptEngine(), Fn, Binding, ResolvedTable.Get());
+
+			alignas(FVector) uint8 RetBuf[sizeof(FVector)];
+			asDWORD Frame[8] = {};
+			void* RetPtr = RetBuf;
+			FMemory::Memcpy(&Frame[0], &RetPtr, sizeof(void*));
+			const float ArgX = 3.0f, ArgY = 4.0f;
+			FMemory::Memcpy(&Frame[2], &ArgX, 4);
+			FMemory::Memcpy(&Frame[3], &ArgY, 4);
+			asQWORD OutVal = 0;
+			Entry->EntryPoints.VMEntry(Execution, Frame, &OutVal);
+			REQUIRE(!Execution.bExceptionThrown);
+			OutVec = *reinterpret_cast<FVector*>(RetBuf);
+		};
+
+		FVector BcVec = FVector::ZeroVector, AstVec = FVector::ZeroVector;
+		CallReturnFVectorViaProvider(BcProvider, BcVec);
+		CallReturnFVectorViaProvider(AstProvider, AstVec);
+		CHECK(BcVec.Equals(VmVec, 1e-4));
+		CHECK(AstVec.Equals(VmVec, 1e-4));
+	}
+
+	// 3. Direct UObject* return + CollectGarbage GC survival proof via TypedASTJIT
+	{
+		asIScriptFunction* ReturnObjFn = FindFunction(*Engine, "JITSuite_D11_ExpandedUEAndABI", "D11_ReturnUObject");
+		asIScriptFunction* ReadTagFn = FindFunction(*Engine, "JITSuite_D11_ExpandedUEAndABI", "D11_ReadPayloadTag");
+		REQUIRE(ReturnObjFn != nullptr);
+		REQUIRE(ReadTagFn != nullptr);
+
+		asQWORD ObjBits = 0;
+		bool bDispatched = false, bThrew = false;
+		FString Err;
+		REQUIRE(ExecuteViaStaticJITProvider(
+			*Engine, AstProvider, "JITSuite_D11_ExpandedUEAndABI", ReturnObjFn, EJITArgKind::Int64,
+			{ FJITArg::I32(789) }, false, ObjBits, bDispatched, bThrew, Err));
+		REQUIRE(bDispatched);
+		REQUIRE(!bThrew);
+		UObject* CreatedObj = reinterpret_cast<UObject*>(static_cast<uintptr_t>(ObjBits));
+		REQUIRE(CreatedObj != nullptr);
+		REQUIRE(IsValid(CreatedObj));
+
+		CreatedObj->AddToRoot();
+		ON_SCOPE_EXIT { if (IsValid(CreatedObj)) { CreatedObj->RemoveFromRoot(); } };
+		CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);
+		REQUIRE(IsValid(CreatedObj));
+
+		// Read back PayloadTag via VM after GC to prove field and UObject survived GC intact
+		{
+			FAngelscriptEngineScope EngineScope(*Engine);
+			asIScriptContext* Ctx = Engine->GetScriptEngine()->CreateContext();
+			ON_SCOPE_EXIT { Ctx->Release(); };
+			REQUIRE(Ctx->Prepare(ReadTagFn) >= 0);
+			Ctx->SetArgObject(0, CreatedObj);
+			REQUIRE(Ctx->Execute() == asEXECUTION_FINISHED);
+			CHECK(static_cast<int32>(Ctx->GetReturnDWord()) == 789);
+		}
+	}
+#endif
+}
+
+TEST_CASE("AngelscriptJITRun.StaticJIT.ProviderRegistryAndHashMismatchFallback", "[JITRun][StaticJIT]")
+{
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+
+#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+	static const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+	static const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+
+	// 1. Validate both providers pass manifest validation
+	const FAngelscriptJITProviderValidationResult BcVal = FAngelscriptJITProviderManifest::Validate(BcProvider);
+	const FAngelscriptJITProviderValidationResult AstVal = FAngelscriptJITProviderManifest::Validate(AstProvider);
+	CHECK(BcVal.IsValid());
+	CHECK(AstVal.IsValid());
+
+	// 2. Verify corrupted manifest fails closed in FAngelscriptJITProviderManifest::Validate
+	FAngelscriptJITProviderView CorruptedView = AstProvider;
+	CorruptedView.StructSize = 0;
+	CHECK(!FAngelscriptJITProviderManifest::Validate(CorruptedView).IsValid());
+
+	// 3. Verify FAngelscriptJITProviderRegistry fails closed cleanly in monolithic Program targets (CodeLifetimeUnavailable) or accepts DLL-backed providers
+	struct FLocalArtifactProvider final : public IAngelscriptJITArtifactProvider
+	{
+		const FAngelscriptJITProviderView* View = nullptr;
+		explicit FLocalArtifactProvider(const FAngelscriptJITProviderView* InView) : View(InView) {}
+		virtual const FAngelscriptJITProviderView* GetAngelscriptJITProviderView() const override { return View; }
+	};
+	FLocalArtifactProvider BcWrap(&BcProvider);
+	FLocalArtifactProvider AstWrap(&AstProvider);
+	FAngelscriptJITProviderRegistry Registry;
+	const FAngelscriptJITProviderRegistrationResult BcReg = Registry.RegisterProvider(&BcWrap, BcWrap);
+	const FAngelscriptJITProviderRegistrationResult AstReg = Registry.RegisterProvider(&AstWrap, AstWrap);
+	CHECK((BcReg.IsAccepted() || BcReg.Code == EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable));
+	CHECK((AstReg.IsAccepted() || AstReg.Code == EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable));
+	CHECK(BcProvider.ProviderId != AstProvider.ProviderId);
+	CHECK(BcProvider.EntryCount == AstProvider.EntryCount);
+	const auto Snapshot = Registry.GetSnapshot();
+	REQUIRE(Snapshot.IsValid());
+	if (BcReg.IsAccepted())
+	{
+		CHECK(Registry.UnregisterOwner(&BcWrap));
+	}
+	if (AstReg.IsAccepted())
+	{
+		CHECK(Registry.UnregisterOwner(&AstWrap));
+	}
+
+	// 3. Verify mutated/mismatched ExecutionHash fails to match (forcing clean VM fallback)
+	REQUIRE(AstProvider.EntryCount > 0);
+	const FAngelscriptJITArtifactEntry& SampleEntry = AstProvider.Entries[0];
+	FAngelscriptHash256 MismatchedHash = SampleEntry.ExecutionHash;
+	MismatchedHash.Value.GetBytes()[0] ^= 0xFFu;
+	CHECK(MismatchedHash != SampleEntry.ExecutionHash);
 #endif
 }

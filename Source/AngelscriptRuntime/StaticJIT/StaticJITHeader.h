@@ -394,6 +394,15 @@ FORCEINLINE OutT value_as(InT InValue)
 	}
 }
 
+template<typename OutT, typename InT>
+FORCEINLINE OutT value_extend_safe(InT InValue)
+{
+	OutT OutValue = {};
+	static_assert(sizeof(InT) <= sizeof(OutT), "value_extend_safe requires sizeof(InT) <= sizeof(OutT)");
+	memcpy(&OutValue, &InValue, sizeof(InT));
+	return OutValue;
+}
+
 template<typename OutT>
 FORCEINLINE OutT value_read(void* InValue)
 {
@@ -508,3 +517,32 @@ ANGELSCRIPTRUNTIME_API void AngelscriptDestroyScriptObjectIsolated(
 	asIScriptEngine* Engine,
 	asITypeInfo* ObjectType,
 	void* Object);
+
+template<int32 SizeBytes>
+struct TAsOpaqueNativeValue
+{
+	alignas(16) uint8 Storage[SizeBytes];
+	asCObjectType* ObjectType = nullptr;
+	bool bConstructed = false;
+
+	TAsOpaqueNativeValue()
+	{
+		FMemory::Memzero(Storage, SizeBytes);
+	}
+
+	TAsOpaqueNativeValue(TAsOpaqueNativeValue&& Other) noexcept
+		: ObjectType(Other.ObjectType)
+		, bConstructed(Other.bConstructed)
+	{
+		FMemory::Memcpy(Storage, Other.Storage, SizeBytes);
+		Other.bConstructed = false;
+	}
+
+	~TAsOpaqueNativeValue()
+	{
+		if (bConstructed && ObjectType != nullptr && SCRIPT_ENGINE != nullptr)
+		{
+			asVmInvokeDestruct(Storage, ObjectType, SCRIPT_ENGINE);
+		}
+	}
+};

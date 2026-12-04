@@ -363,6 +363,16 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 		|| bRemovedStaleTypedAST;
 
 	const int32 TypedASTHits = bTypedASTAvailable ? StaticJITGenTestsPrivate::CountTypedASTHits(AstOutput) : 0;
+	if (bTypedASTAvailable)
+	{
+		// Final Wave 4 gate: >= 90% of functions in the expanded 11-dimension suite must hit TypedASTJIT natively.
+		const double HitPct = AstOutput.ProviderOutput.Functions.Num() > 0
+			? (100.0 * static_cast<double>(TypedASTHits) / static_cast<double>(AstOutput.ProviderOutput.Functions.Num()))
+			: 0.0;
+		INFO("TypedASTHits=" << TypedASTHits << "/" << AstOutput.ProviderOutput.Functions.Num() << " (" << HitPct << "%)");
+		CHECK(TypedASTHits >= 60);
+		CHECK(HitPct >= 90.0);
+	}
 	TSharedRef<FJsonObject> Manifest = MakeShared<FJsonObject>();
 	Manifest->SetBoolField(TEXT("bAnyFileChanged"), bAnyFileChanged);
 	Manifest->SetBoolField(TEXT("typedASTAvailable"), bTypedASTAvailable);

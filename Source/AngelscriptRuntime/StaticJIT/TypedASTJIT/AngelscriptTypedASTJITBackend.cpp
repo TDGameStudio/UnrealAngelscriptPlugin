@@ -4,12 +4,19 @@
 
 #include "Hash/Blake3.h"
 #include "AngelscriptDescriptors.h"
+#include "AngelscriptType.h"
+#include "Artifacts/AngelscriptArtifactIdentity.h"
+#include "Cache/AngelscriptCacheEnvironment.h"
+#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
 #include "StaticJIT/AngelscriptStaticJITGenerator.h"
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITExecutionProfile.h"
 #include "StaticJIT/TypedASTJIT/AngelscriptTypedASTJITModel.h"
 
 #include "StartAngelscriptHeaders.h"
+#include "as_definitions.h"
+#include "as_module.h"
 #include "as_objecttype.h"
+#include "as_property.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
 #include "frontend/AST/as_ast_cast.h"
@@ -106,56 +113,388 @@ namespace AngelscriptTypedASTJIT_Private
 		}
 	}
 
-	static bool TrySpellDataTypeCpp(const asCDataType& DataType, FString& OutCppType, FString& OutRawParamType, int32& OutStackDWords, bool bAllowVoid)
+	static FAngelscriptHash256 HashDomainUtf8Parts(const ANSICHAR* Domain, TConstArrayView<FString> Parts)
 	{
-		if (DataType.IsReference() || DataType.IsObjectHandle() || DataType.IsObject())
+		FBlake3 Hasher;
+		Hasher.Update(Domain, FCStringAnsi::Strlen(Domain) + 1);
+		for (const FString& Part : Parts)
+		{
+			FTCHARToUTF8 Utf8(*Part);
+			const uint32 Len = static_cast<uint32>(Utf8.Length());
+			Hasher.Update(&Len, sizeof(Len));
+			if (Len > 0)
+			{
+				Hasher.Update(Utf8.Get(), Len);
+			}
+		}
+		FAngelscriptHash256 Out;
+		Out.Value = Hasher.Finalize();
+		return Out;
+	}
+
+	static FString ToUnsignedIntegerCppType(const FString& SignedType)
+	{
+		if (SignedType == TEXT("int8")) return TEXT("uint8");
+		if (SignedType == TEXT("int16")) return TEXT("uint16");
+		if (SignedType == TEXT("int32")) return TEXT("uint32");
+		if (SignedType == TEXT("int64")) return TEXT("uint64");
+		return FString();
+	}
+
+	static bool IsSupportedStackNativeValueCppType(const FString& CppType)
+	{
+		static const TSet<FString> Allowed = {
+			TEXT("FVector"), TEXT("FVector2D"), TEXT("FVector4"),
+			TEXT("FVector3f"), TEXT("FVector2f"), TEXT("FVector4f"),
+			TEXT("FRotator"), TEXT("FRotator3f"),
+			TEXT("FQuat"), TEXT("FQuat4f"),
+			TEXT("FTransform"), TEXT("FTransform3f"),
+			TEXT("FBox"), TEXT("FBox2D"), TEXT("FPlane"), TEXT("FSphere"), TEXT("FMatrix"),
+			TEXT("FColor"), TEXT("FLinearColor"),
+			TEXT("FIntPoint"), TEXT("FIntVector"),
+			TEXT("FRandomStream"), TEXT("FGuid"), TEXT("FTimespan"), TEXT("FDateTime"),
+			TEXT("FString"), TEXT("FName"), TEXT("FText"),
+		};
+		return Allowed.Contains(CppType);
+	}
+
+	static bool IsSupportedStackContainerCppType(const FString& CppType)
+	{
+		return CppType.StartsWith(TEXT("TArray<"))
+			|| CppType.StartsWith(TEXT("TMap<"))
+			|| CppType.StartsWith(TEXT("TSet<"));
+	}
+
+	static bool IsOpaqueNativeValueCppType(const FString& CppType)
+	{
+		return CppType.StartsWith(TEXT("TAsOpaqueNativeValue<"));
+	}
+
+	static bool IsSupportedStackObjectCppType(const FString& CppType)
+	{
+		return IsSupportedStackNativeValueCppType(CppType)
+			|| IsSupportedStackContainerCppType(CppType)
+			|| IsOpaqueNativeValueCppType(CppType);
+	}
+
+	static bool IsSupportedContainerIteratorTemplateName(const FString& Name)
+	{
+		return Name == TEXT("TArrayIterator") || Name == TEXT("TArrayConstIterator")
+			|| Name == TEXT("TMapIterator") || Name == TEXT("TMapConstIterator")
+			|| Name == TEXT("TSetIterator") || Name == TEXT("TSetConstIterator")
+			|| Name == TEXT("TSubclassOf");
+	}
+
+	static bool TrySpellDataTypeCpp(
+		const asCDataType& DataType,
+		FString& OutCppType,
+		FString& OutRawParamType,
+		int32& OutStackDWords,
+		bool& bOutIsRef,
+		bool bAllowVoid,
+		bool bAllowRef = false,
+		bool bAllowNativeValue = false);
+
+	static bool TrySpellGenericContainerTypeInfoCpp(
+		const asCTypeInfo* TypeInfo,
+		FString& OutCppType,
+		FString* OutContainerKind = nullptr,
+		FString* OutElem0 = nullptr,
+		FString* OutElem1 = nullptr)
+	{
+		if (TypeInfo == nullptr
+			|| (TypeInfo->GetFlags() & asOBJ_TEMPLATE) == 0
+			|| (TypeInfo->GetFlags() & asOBJ_SCRIPT_OBJECT) != 0)
 		{
 			return false;
 		}
+		const asCObjectType* ObjType = CastToObjectType(const_cast<asCTypeInfo*>(TypeInfo));
+		if (ObjType == nullptr)
+		{
+			return false;
+		}
+		const FString Name = UTF8_TO_TCHAR(ObjType->name.AddressOf());
+		if (IsSupportedContainerIteratorTemplateName(Name) && ObjType->GetSize() > 0)
+		{
+			OutCppType = FString::Printf(TEXT("TAsOpaqueNativeValue<%d>"), ObjType->GetSize());
+			if (OutContainerKind) *OutContainerKind = Name;
+			return true;
+		}
+		if (Name == TEXT("TArray") || Name == TEXT("TSet"))
+		{
+			if (ObjType->templateSubTypes.GetLength() != 1)
+			{
+				return false;
+			}
+			FString ElemCpp, ElemRaw;
+			int32 ElemDWords = 0;
+			bool bElemRef = false;
+			if (!TrySpellDataTypeCpp(ObjType->templateSubTypes[0], ElemCpp, ElemRaw, ElemDWords, bElemRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true))
+			{
+				return false;
+			}
+			if (IsSupportedStackContainerCppType(ElemCpp))
+			{
+				return false;
+			}
+			OutCppType = FString::Printf(TEXT("%s<%s>"), *Name, *ElemCpp);
+			if (OutContainerKind) *OutContainerKind = Name;
+			if (OutElem0) *OutElem0 = ElemCpp;
+			return true;
+		}
+		if (Name == TEXT("TMap"))
+		{
+			if (ObjType->templateSubTypes.GetLength() != 2)
+			{
+				return false;
+			}
+			FString KeyCpp, KeyRaw, ValCpp, ValRaw;
+			int32 KeyDWords = 0, ValDWords = 0;
+			bool bKeyRef = false, bValRef = false;
+			if (!TrySpellDataTypeCpp(ObjType->templateSubTypes[0], KeyCpp, KeyRaw, KeyDWords, bKeyRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true)
+				|| !TrySpellDataTypeCpp(ObjType->templateSubTypes[1], ValCpp, ValRaw, ValDWords, bValRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true))
+			{
+				return false;
+			}
+			if (IsSupportedStackContainerCppType(KeyCpp) || IsSupportedStackContainerCppType(ValCpp))
+			{
+				return false;
+			}
+			OutCppType = FString::Printf(TEXT("TMap<%s, %s>"), *KeyCpp, *ValCpp);
+			if (OutContainerKind) *OutContainerKind = Name;
+			if (OutElem0) *OutElem0 = KeyCpp;
+			if (OutElem1) *OutElem1 = ValCpp;
+			return true;
+		}
+		return false;
+	}
+
+	static bool TrySpellNativeValueTypeInfoCpp(const asCTypeInfo* TypeInfo, FString& OutCppType)
+	{
+		if (TypeInfo == nullptr
+			|| (TypeInfo->GetFlags() & asOBJ_VALUE) == 0
+			|| (TypeInfo->GetFlags() & asOBJ_SCRIPT_OBJECT) != 0)
+		{
+			return false;
+		}
+		if (TypeInfo->GetSubTypeCount() != 0)
+		{
+			return TrySpellGenericContainerTypeInfoCpp(TypeInfo, OutCppType);
+		}
+		FAngelscriptTypeUsage Usage = FAngelscriptTypeUsage::FromTypeId(TypeInfo->GetTypeId());
+		if (Usage.IsValid())
+		{
+			FAngelscriptType::FCppForm CppForm;
+			if (Usage.GetCppForm(CppForm) && !CppForm.CppType.IsEmpty() && IsSupportedStackNativeValueCppType(CppForm.CppType))
+			{
+				OutCppType = CppForm.CppType;
+				return true;
+			}
+		}
+		const FString TypeName = UTF8_TO_TCHAR(TypeInfo->GetName());
+		if (IsSupportedStackNativeValueCppType(TypeName))
+		{
+			OutCppType = TypeName;
+			return true;
+		}
+		return false;
+	}
+
+	static bool IsUObjectHandleCppType(const FString& CppType)
+	{
+		return CppType == TEXT("UObject*") || CppType == TEXT("UClass*");
+	}
+
+	static bool IsUObjectRefTypeInfo(const asCTypeInfo* TypeInfo, FString& OutCppType)
+	{
+		if (TypeInfo == nullptr)
+		{
+			return false;
+		}
+		const asDWORD Flags = TypeInfo->GetFlags();
+		if ((Flags & asOBJ_REF) == 0 || (Flags & asOBJ_NOCOUNT) == 0)
+		{
+			return false;
+		}
+		const FString Name = UTF8_TO_TCHAR(TypeInfo->GetName());
+		if (Name == TEXT("UClass"))
+		{
+			OutCppType = TEXT("UClass*");
+			return true;
+		}
+		OutCppType = TEXT("UObject*");
+		return true;
+	}
+
+	static bool TrySpellDataTypeCpp(
+		const asCDataType& DataType,
+		FString& OutCppType,
+		FString& OutRawParamType,
+		int32& OutStackDWords,
+		bool& bOutIsRef,
+		bool bAllowVoid,
+		bool bAllowRef,
+		bool bAllowNativeValue)
+	{
+		bOutIsRef = false;
+		if (DataType.IsObjectHandle() || (DataType.IsObject() && DataType.GetTypeInfo() != nullptr && (DataType.GetTypeInfo()->GetFlags() & asOBJ_REF) != 0))
+		{
+			if (!bAllowNativeValue)
+			{
+				return false;
+			}
+			if (DataType.IsReference())
+			{
+				if (!bAllowRef)
+				{
+					return false;
+				}
+				bOutIsRef = true;
+			}
+			FString HandleCpp;
+			if (!IsUObjectRefTypeInfo(DataType.GetTypeInfo(), HandleCpp))
+			{
+				return false;
+			}
+			OutCppType = HandleCpp;
+			OutRawParamType = bOutIsRef ? (HandleCpp + TEXT("*")) : HandleCpp;
+			OutStackDWords = AS_PTR_SIZE;
+			return true;
+		}
+		if (DataType.IsObject())
+		{
+			if (!bAllowNativeValue)
+			{
+				return false;
+			}
+			if (DataType.IsReference())
+			{
+				if (!bAllowRef)
+				{
+					return false;
+				}
+				bOutIsRef = true;
+			}
+			FString NativeCpp;
+			if (!TrySpellNativeValueTypeInfoCpp(DataType.GetTypeInfo(), NativeCpp))
+			{
+				return false;
+			}
+			OutCppType = NativeCpp;
+			OutRawParamType = NativeCpp + TEXT("*");
+			OutStackDWords = AS_PTR_SIZE;
+			return true;
+		}
+		if (DataType.IsReference())
+		{
+			if (!bAllowRef)
+			{
+				return false;
+			}
+			bOutIsRef = true;
+		}
+		auto Finalize = [&](const TCHAR* Cpp, const TCHAR* Raw, int32 ValDWords) -> bool
+		{
+			OutCppType = Cpp;
+			OutRawParamType = bOutIsRef ? (FString(Cpp) + TEXT("*")) : FString(Raw);
+			OutStackDWords = bOutIsRef ? 2 : ValDWords;
+			return true;
+		};
 		if (DataType.IsEnumType())
 		{
 			const int32 Bytes = DataType.GetSizeInMemoryBytes();
-			if (Bytes == 1) { OutCppType = TEXT("uint8"); OutRawParamType = TEXT("asBYTE"); OutStackDWords = 1; return true; }
-			if (Bytes == 2) { OutCppType = TEXT("uint16"); OutRawParamType = TEXT("asWORD"); OutStackDWords = 1; return true; }
-			if (Bytes == 4) { OutCppType = TEXT("int32"); OutRawParamType = TEXT("asDWORD"); OutStackDWords = 1; return true; }
-			if (Bytes == 8) { OutCppType = TEXT("int64"); OutRawParamType = TEXT("asQWORD"); OutStackDWords = 2; return true; }
+			if (Bytes == 1) return Finalize(TEXT("uint8"), TEXT("asBYTE"), 1);
+			if (Bytes == 2) return Finalize(TEXT("uint16"), TEXT("asWORD"), 1);
+			if (Bytes == 4) return Finalize(TEXT("int32"), TEXT("asDWORD"), 1);
+			if (Bytes == 8) return Finalize(TEXT("int64"), TEXT("asQWORD"), 2);
 			return false;
 		}
 		switch (DataType.GetTokenType())
 		{
 		case ttVoid:
-			if (!bAllowVoid) return false;
+			if (!bAllowVoid || bOutIsRef) return false;
 			OutCppType = TEXT("void"); OutRawParamType = TEXT("void"); OutStackDWords = 0; return true;
 		case ttBool:
-			OutCppType = TEXT("bool"); OutRawParamType = TEXT("asBYTE"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("bool"), TEXT("asBYTE"), 1);
 		case ttInt8:
-			OutCppType = TEXT("int8"); OutRawParamType = TEXT("asBYTE"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("int8"), TEXT("asBYTE"), 1);
 		case ttInt16:
-			OutCppType = TEXT("int16"); OutRawParamType = TEXT("asWORD"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("int16"), TEXT("asWORD"), 1);
 		case ttInt:
-			OutCppType = TEXT("int32"); OutRawParamType = TEXT("asDWORD"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("int32"), TEXT("asDWORD"), 1);
 		case ttInt64:
-			OutCppType = TEXT("int64"); OutRawParamType = TEXT("asQWORD"); OutStackDWords = 2; return true;
+			return Finalize(TEXT("int64"), TEXT("asQWORD"), 2);
 		case ttUInt8:
-			OutCppType = TEXT("uint8"); OutRawParamType = TEXT("asBYTE"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("uint8"), TEXT("asBYTE"), 1);
 		case ttUInt16:
-			OutCppType = TEXT("uint16"); OutRawParamType = TEXT("asWORD"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("uint16"), TEXT("asWORD"), 1);
 		case ttUInt:
-			OutCppType = TEXT("uint32"); OutRawParamType = TEXT("asDWORD"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("uint32"), TEXT("asDWORD"), 1);
 		case ttUInt64:
-			OutCppType = TEXT("uint64"); OutRawParamType = TEXT("asQWORD"); OutStackDWords = 2; return true;
+			return Finalize(TEXT("uint64"), TEXT("asQWORD"), 2);
 		case ttFloat32:
-			OutCppType = TEXT("float"); OutRawParamType = TEXT("float"); OutStackDWords = 1; return true;
+			return Finalize(TEXT("float"), TEXT("float"), 1);
 		case ttFloat64:
-			OutCppType = TEXT("double"); OutRawParamType = TEXT("double"); OutStackDWords = 2; return true;
+			return Finalize(TEXT("double"), TEXT("double"), 2);
 		default:
 			return false;
 		}
 	}
 
-	static bool TrySpellQualTypeCpp(const asCQualType& QualType, FString& OutCppType, bool bAllowVoid = false)
+	static FString EscapeCppWideLiteral(const FString& In)
 	{
-		if (!QualType.IsValid() || QualType.IsHandle() || QualType.IsReference())
+		FString Out;
+		Out.Reserve(In.Len() + 8);
+		for (TCHAR Ch : In)
+		{
+			switch (Ch)
+			{
+			case TEXT('\\'): Out += TEXT("\\\\"); break;
+			case TEXT('\"'): Out += TEXT("\\\""); break;
+			case TEXT('\n'): Out += TEXT("\\n"); break;
+			case TEXT('\r'): Out += TEXT("\\r"); break;
+			case TEXT('\t'): Out += TEXT("\\t"); break;
+			default: Out.AppendChar(Ch); break;
+			}
+		}
+		return Out;
+	}
+
+	static const asCTypeInfo* ResolveNominalTypeInfo(const asCScriptEngine* Engine, const asIScriptModule* ScriptModule, const asCNominalType* Nominal, const asCCompilationSession* Session = nullptr)
+	{
+		if (Engine == nullptr || Nominal == nullptr)
+		{
+			return nullptr;
+		}
+		for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+		{
+			if (Set == nullptr) continue;
+			if (const asCTypeInfo* TypeInfo = Set->FindType(Nominal->GetDeclarationIdentity()))
+			{
+				return TypeInfo;
+			}
+		}
+		if (ScriptModule != nullptr && Session != nullptr)
+		{
+			if (const asCNamedDecl* Named = Session->FindNominalDeclaration(Nominal->GetDeclarationIdentity()))
+			{
+				const FTCHARToUTF8 NameUtf8(*Named->GetName());
+				if (asITypeInfo* Found = ScriptModule->GetTypeInfoByName(NameUtf8.Get()))
+				{
+					return static_cast<const asCTypeInfo*>(Found);
+				}
+			}
+		}
+		return nullptr;
+	}
+
+	static bool TrySpellQualTypeCpp(const asCScriptEngine* Engine, const asCQualType& QualType, FString& OutCppType, bool bAllowVoid = false, bool bAllowNativeValue = false, bool bAllowRef = false, const asIScriptModule* ScriptModule = nullptr, const asCCompilationSession* Session = nullptr)
+	{
+		if (!QualType.IsValid() || (QualType.IsReference() && !bAllowRef))
+		{
+			return false;
+		}
+		if (QualType.IsHandle() && !bAllowNativeValue)
 		{
 			return false;
 		}
@@ -166,6 +505,10 @@ namespace AngelscriptTypedASTJIT_Private
 		}
 		if (const asCBuiltinType* Builtin = dyn_cast<asCBuiltinType>(Type))
 		{
+			if (QualType.IsHandle())
+			{
+				return false;
+			}
 			int32 SizeBytes = 0;
 			bool bSigned = false;
 			bool bFloat = false;
@@ -174,6 +517,106 @@ namespace AngelscriptTypedASTJIT_Private
 				return false;
 			}
 			return TrySpellPrimitiveCppType(Builtin->GetPrimitive(), OutCppType, SizeBytes, bSigned, bFloat);
+		}
+		if (const asCNominalType* Nominal = dyn_cast<asCNominalType>(Type))
+		{
+			if (const asCTypeInfo* TypeInfo = ResolveNominalTypeInfo(Engine, ScriptModule, Nominal, Session))
+			{
+				if (!QualType.IsHandle() && (TypeInfo->GetFlags() & asOBJ_ENUM) != 0)
+				{
+					const int32 Bytes = TypeInfo->GetSize();
+					if (Bytes == 1) { OutCppType = TEXT("uint8"); return true; }
+					if (Bytes == 2) { OutCppType = TEXT("uint16"); return true; }
+					if (Bytes == 4) { OutCppType = TEXT("int32"); return true; }
+					if (Bytes == 8) { OutCppType = TEXT("int64"); return true; }
+				}
+				if (bAllowNativeValue && IsUObjectRefTypeInfo(TypeInfo, OutCppType))
+				{
+					return true;
+				}
+				if (!QualType.IsHandle() && bAllowNativeValue && TrySpellNativeValueTypeInfoCpp(TypeInfo, OutCppType))
+				{
+					return true;
+				}
+			}
+		}
+		if (bAllowNativeValue)
+		{
+			if (const asCGenericType* Generic = dyn_cast<asCGenericType>(Type))
+			{
+				if (const asCNominalType* TemplateNominal = dyn_cast<asCNominalType>(Generic->GetTemplateType()))
+				{
+					const asCTypeInfo* TemplateInfo = nullptr;
+					if (Engine != nullptr)
+					{
+						for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+						{
+							if (Set != nullptr)
+							{
+								TemplateInfo = Set->FindType(TemplateNominal->GetDeclarationIdentity());
+								if (TemplateInfo != nullptr) break;
+							}
+						}
+					}
+					if (TemplateInfo != nullptr)
+					{
+						const FString TemplateName = UTF8_TO_TCHAR(TemplateInfo->GetName());
+						const TConstArrayView<asCQualType> TypeArgs = Generic->GetArguments();
+						if (IsSupportedContainerIteratorTemplateName(TemplateName))
+						{
+							int32 IterSize = TemplateInfo->GetSize();
+							if (IterSize <= 0 && Engine != nullptr)
+							{
+								const asCTypeInfo* InstType = nullptr;
+								for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+								{
+									if (Set == nullptr) continue;
+									for (asCTypeInfo* Candidate : Set->GetTypes())
+									{
+										if (Candidate != nullptr && UTF8_TO_TCHAR(Candidate->GetName()) == TemplateName && Candidate->GetSize() > 0)
+										{
+											InstType = Candidate;
+											break;
+										}
+									}
+									if (InstType != nullptr) break;
+								}
+								if (InstType != nullptr)
+								{
+									IterSize = InstType->GetSize();
+								}
+							}
+							if (IterSize > 0)
+							{
+								OutCppType = FString::Printf(TEXT("TAsOpaqueNativeValue<%d>"), IterSize);
+								return true;
+							}
+						}
+						if ((TemplateName == TEXT("TArray") || TemplateName == TEXT("TSet")) && TypeArgs.Num() == 1)
+						{
+							FString ElemCpp;
+							if (TrySpellQualTypeCpp(Engine, TypeArgs[0], ElemCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true)
+								&& !IsSupportedStackContainerCppType(ElemCpp))
+							{
+								OutCppType = FString::Printf(TEXT("%s<%s>"), *TemplateName, *ElemCpp);
+								return true;
+							}
+						}
+						if (TemplateName == TEXT("TMap") && TypeArgs.Num() == 2)
+						{
+							FString KeyCpp, ValCpp;
+							if (TrySpellQualTypeCpp(Engine, TypeArgs[0], KeyCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true)
+								&& TrySpellQualTypeCpp(Engine, TypeArgs[1], ValCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true)
+								&& !IsSupportedStackContainerCppType(KeyCpp)
+								&& !IsSupportedStackContainerCppType(ValCpp))
+							{
+								OutCppType = FString::Printf(TEXT("TMap<%s, %s>"), *KeyCpp, *ValCpp);
+								return true;
+							}
+						}
+					}
+				}
+			}
 		}
 		return false;
 	}
@@ -282,16 +725,33 @@ namespace AngelscriptTypedASTJIT_Private
 		return MatchCount == 1 ? Match : nullptr;
 	}
 
+	struct FDirectCallSignatureInfo
+	{
+		FString SymbolBase;
+		TArray<bool> ParamIsRef;
+		TArray<FString> ParamCppTypes;
+	};
+
 	class FTypedASTCppEmitter
 	{
 	public:
 		FTypedASTCppEmitter(
+			const asCScriptEngine* InEngine,
+			const asIScriptModule* InScriptModule,
+			const asCCompilationSession* InSession,
+			const TMap<asIScriptModule*, FAngelscriptStableModuleKey>& InModuleKeyByScriptModule,
 			const FString& InReturnCppType,
 			const TMap<const asCVarDecl*, FString>& InParamNames,
-			const TMap<const asCFunctionDecl*, FString>& InDirectCallSymbols)
-			: ReturnCppType(InReturnCppType)
+			const TMap<const asCFunctionDecl*, FDirectCallSignatureInfo>& InDirectCallSymbols,
+			TArray<FAngelscriptJITGenerationReference>& InOutReferences)
+			: Engine(InEngine)
+			, ScriptModule(InScriptModule)
+			, Session(InSession)
+			, ModuleKeyByScriptModule(InModuleKeyByScriptModule)
+			, ReturnCppType(InReturnCppType)
 			, ParamNames(InParamNames)
 			, DirectCallSymbols(InDirectCallSymbols)
+			, OutReferences(InOutReferences)
 		{
 		}
 
@@ -317,10 +777,608 @@ namespace AngelscriptTypedASTJIT_Private
 		}
 
 	private:
+		const asCScriptEngine* Engine = nullptr;
+		const asIScriptModule* ScriptModule = nullptr;
+		const asCCompilationSession* Session = nullptr;
+		const TMap<asIScriptModule*, FAngelscriptStableModuleKey>& ModuleKeyByScriptModule;
 		FString ReturnCppType;
 		const TMap<const asCVarDecl*, FString>& ParamNames;
-		const TMap<const asCFunctionDecl*, FString>& DirectCallSymbols;
+		const TMap<const asCFunctionDecl*, FDirectCallSignatureInfo>& DirectCallSymbols;
+		TArray<FAngelscriptJITGenerationReference>& OutReferences;
 		TMap<const asCVarDecl*, FString> LocalNames;
+		TSet<const asCVarDecl*> MapIterVars;
+		TMap<const asCGlobalProperty*, uint32> GlobalSlotByProp;
+		TMap<const asCScriptFunction*, uint32> ExternalFuncSlotByFunc;
+		TMap<const asCTypeInfo*, uint32> TypeSlotByType;
+
+		bool TryGetOrAddTypeSlot(const asCTypeInfo* TypeInfo, uint32& OutSlot)
+		{
+			if (TypeInfo == nullptr)
+			{
+				return false;
+			}
+			if (const uint32* Existing = TypeSlotByType.Find(TypeInfo))
+			{
+				OutSlot = *Existing;
+				return true;
+			}
+			FAngelscriptArtifactReference Ref;
+			if (TypeInfo->module != nullptr)
+			{
+				const FAngelscriptStableModuleKey* FoundModKey = ModuleKeyByScriptModule.Find(TypeInfo->module);
+				if (FoundModKey == nullptr)
+				{
+					return false;
+				}
+				FAngelscriptStableTypeKey TypeKey;
+				if (!FAngelscriptCacheStableSymbolIdentity::TryBuildLocalTypeKey(*FoundModKey, *TypeInfo, TypeKey))
+				{
+					return false;
+				}
+				Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptType;
+				Ref.StableKey = TypeKey.Hash;
+				Ref.ExpectedAbi = HashDomainUtf8Parts(
+					"AS.StaticJIT.ScriptTypeAbi.v1", { UTF8_TO_TCHAR(TypeInfo->GetName()) });
+			}
+			else if (!FAngelscriptCacheEnvironmentIdentity::TryBuildTypeReference(*TypeInfo, Ref))
+			{
+				return false;
+			}
+
+			for (int32 i = 0; i < OutReferences.Num(); ++i)
+			{
+				if (OutReferences[i].Reference == Ref)
+				{
+					OutSlot = static_cast<uint32>(i);
+					TypeSlotByType.Add(TypeInfo, OutSlot);
+					return true;
+				}
+			}
+			OutSlot = static_cast<uint32>(OutReferences.Num());
+			FAngelscriptJITGenerationReference& GenRef = OutReferences.Emplace_GetRef();
+			GenRef.Flags = EAngelscriptJITReferenceSlotFlags::None;
+			GenRef.Reference = Ref;
+			TypeSlotByType.Add(TypeInfo, OutSlot);
+			return true;
+		}
+
+		bool TryEmitTier1TArrayMethodCall(
+			const asCScriptFunction* ExtFn,
+			const asCExpr* BaseExpr,
+			const TConstArrayView<asCExpr*> Args,
+			FString& Out,
+			FString& OutReason)
+		{
+			if (ExtFn == nullptr || ExtFn->objectType == nullptr || BaseExpr == nullptr)
+			{
+				return false;
+			}
+			FString ContainerCpp, Kind, ElemCpp;
+			if (!TrySpellGenericContainerTypeInfoCpp(ExtFn->objectType, ContainerCpp, &Kind, &ElemCpp) || Kind != TEXT("TArray"))
+			{
+				return false;
+			}
+			const FString MethodName = UTF8_TO_TCHAR(ExtFn->name.AddressOf());
+			auto EmitBaseAndArgs = [&](TArray<FString>& OutArgs, FString& OutBase) -> bool
+			{
+				if (!EmitExpr(BaseExpr, OutBase, OutReason)) return false;
+				OutArgs.Reserve(Args.Num());
+				for (const asCExpr* Arg : Args)
+				{
+					FString S;
+					if (!EmitExpr(Arg, S, OutReason)) return false;
+					OutArgs.Add(MoveTemp(S));
+				}
+				return true;
+			};
+
+			if (MethodName == TEXT("Num") && Args.Num() == 0)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("static_cast<int32>((%s).Num())"), *BaseCpp);
+				return true;
+			}
+			if (MethodName == TEXT("IsEmpty") && Args.Num() == 0)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("((%s).IsEmpty())"), *BaseCpp);
+				return true;
+			}
+			if (MethodName == TEXT("Empty") && (Args.Num() == 0 || Args.Num() == 1))
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = Args.Num() == 0
+					? FString::Printf(TEXT("((%s).Empty())"), *BaseCpp)
+					: FString::Printf(TEXT("((%s).Empty(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("Reset") && (Args.Num() == 0 || Args.Num() == 1))
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = Args.Num() == 0
+					? FString::Printf(TEXT("((%s).Reset())"), *BaseCpp)
+					: FString::Printf(TEXT("((%s).Reset(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("Reserve") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("((%s).Reserve(static_cast<int32>(%s)))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("Add") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("static_cast<int32>((%s).Add(%s))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("AddUnique") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("static_cast<int32>((%s).AddUnique(%s))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("Contains") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("((%s).Contains(%s))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("FindIndex") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(TEXT("static_cast<int32>((%s).Find(%s))"), *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("RemoveAt") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(
+					TEXT("([&](auto&& _arr, int32 _idx) -> void { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); return; } _arr.RemoveAt(_idx); }(%s, static_cast<int32>(%s)))"),
+					*BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			if (MethodName == TEXT("Insert") && Args.Num() == 2)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(
+					TEXT("([&](auto&& _arr, const %s& _val, int32 _idx) -> void { if (UNLIKELY(_idx < 0 || _idx > _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); return; } _arr.Insert(_val, _idx); }(%s, %s, static_cast<int32>(%s)))"),
+					*ElemCpp, *BaseCpp, *EmittedArgs[0], *EmittedArgs[1]);
+				return true;
+			}
+			if (MethodName == TEXT("opIndex") && Args.Num() == 1)
+			{
+				FString BaseCpp; TArray<FString> EmittedArgs;
+				if (!EmitBaseAndArgs(EmittedArgs, BaseCpp)) return false;
+				Out = FString::Printf(
+					TEXT("([&](auto&& _arr, int32 _idx) -> %s& { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); static thread_local %s _oobDummy{}; return _oobDummy; } return _arr[_idx]; }(%s, static_cast<int32>(%s)))"),
+					*ElemCpp, *ElemCpp, *BaseCpp, *EmittedArgs[0]);
+				return true;
+			}
+			return false;
+		}
+
+		bool TryGetOrAddExternalFunctionSlot(const asCScriptFunction* ExtFn, uint32& OutSlot)
+		{
+			if (ExtFn == nullptr)
+			{
+				return false;
+			}
+			if (const uint32* Existing = ExternalFuncSlotByFunc.Find(ExtFn))
+			{
+				OutSlot = *Existing;
+				return true;
+			}
+			FAngelscriptArtifactReference Ref;
+			if (!FAngelscriptCacheEnvironmentIdentity::TryBuildFunctionReference(*ExtFn, Ref))
+			{
+				return false;
+			}
+			for (int32 i = 0; i < OutReferences.Num(); ++i)
+			{
+				if (OutReferences[i].Reference == Ref)
+				{
+					OutSlot = static_cast<uint32>(i);
+					ExternalFuncSlotByFunc.Add(ExtFn, OutSlot);
+					return true;
+				}
+			}
+			OutSlot = static_cast<uint32>(OutReferences.Num());
+			FAngelscriptJITGenerationReference& GenRef = OutReferences.Emplace_GetRef();
+			GenRef.Flags = EAngelscriptJITReferenceSlotFlags::None;
+			GenRef.Reference = Ref;
+			ExternalFuncSlotByFunc.Add(ExtFn, OutSlot);
+			return true;
+		}
+
+		const asCTypeInfo* FindRegisteredTypeInfo(const asCQualType& QualType) const
+		{
+			if (Engine == nullptr || !QualType.IsValid())
+			{
+				return nullptr;
+			}
+			const asCNominalType* Nominal = dyn_cast<asCNominalType>(QualType.GetType());
+			if (Nominal == nullptr)
+			{
+				return nullptr;
+			}
+			for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+			{
+				if (Set == nullptr)
+				{
+					continue;
+				}
+				if (const asCTypeInfo* TypeInfo = Set->FindType(Nominal->GetDeclarationIdentity()))
+				{
+					return TypeInfo;
+				}
+			}
+			return nullptr;
+		}
+
+		bool EmitExternalNativeCall(
+			const asCScriptFunction* ExtFn,
+			const asCExpr* BaseExpr,
+			const TConstArrayView<asCExpr*> Args,
+			bool bIsConstructor,
+			const FString& CtorTargetCppType,
+			FString& Out,
+			FString& OutReason)
+		{
+			if (ExtFn == nullptr || ExtFn->funcType != asFUNC_SYSTEM)
+			{
+				OutReason = TEXT("External function is null or not a native system function.");
+				return false;
+			}
+			if (Args.Num() != static_cast<int32>(ExtFn->parameterTypes.GetLength()))
+			{
+				OutReason = FString::Printf(TEXT("External call '%s' arg count mismatch."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+				return false;
+			}
+			if (ExtFn->parameterOffsets.GetLength() != ExtFn->parameterTypes.GetLength())
+			{
+				const_cast<asCScriptFunction*>(ExtFn)->CalculateParameterOffsets();
+			}
+
+			asSSystemFunctionInterface* SysFunc = ExtFn->sysFuncIntf;
+			std::shared_ptr<asSSystemFunctionInterface> AcquiredSysFunc;
+			if (SysFunc == nullptr && Engine != nullptr)
+			{
+				AcquiredSysFunc = const_cast<asCScriptEngine*>(Engine)->AcquireSystemInterface(const_cast<asCScriptFunction*>(ExtFn));
+				SysFunc = AcquiredSysFunc.get();
+			}
+			if (SysFunc == nullptr)
+			{
+				OutReason = FString::Printf(TEXT("External call '%s' missing system function interface."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+				return false;
+			}
+
+			const bool bHasObject = bIsConstructor
+				|| SysFunc->callConv == ICC_GENERIC_METHOD
+				|| SysFunc->callConv >= ICC_THISCALL;
+			if (!bIsConstructor && bHasObject && BaseExpr == nullptr)
+			{
+				OutReason = FString::Printf(TEXT("External method '%s' missing base object expression."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+				return false;
+			}
+			const bool bReturnOnStack = !bIsConstructor && ExtFn->DoesReturnOnStack();
+
+			FString RetCppType;
+			FString RetRawType;
+			int32 RetDWords = 0;
+			bool bRetIsRef = false;
+			if (bIsConstructor)
+			{
+				RetCppType = CtorTargetCppType;
+			}
+			else if (!TrySpellDataTypeCpp(ExtFn->returnType, RetCppType, RetRawType, RetDWords, bRetIsRef, /*bAllowVoid=*/true, /*bAllowRef=*/true, /*bAllowNativeValue=*/true))
+			{
+				OutReason = FString::Printf(TEXT("Unsupported return type on external call '%s'."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+				return false;
+			}
+
+			// Validate and emit all argument expressions first.
+			FString BaseCpp;
+			if (!bIsConstructor && bHasObject)
+			{
+				if (!EmitExpr(BaseExpr, BaseCpp, OutReason))
+				{
+					return false;
+				}
+			}
+
+			TArray<FString> ArgCppList;
+			TArray<FString> ParamCppTypes;
+			ArgCppList.Reserve(Args.Num());
+			ParamCppTypes.Reserve(Args.Num());
+			int32 TotalStackDWords = 2;
+			if (bHasObject)
+			{
+				TotalStackDWords = FMath::Max(TotalStackDWords, AS_PTR_SIZE);
+			}
+			if (bReturnOnStack)
+			{
+				TotalStackDWords = FMath::Max(TotalStackDWords, (bHasObject ? AS_PTR_SIZE : 0) + AS_PTR_SIZE);
+			}
+
+			for (int32 i = 0; i < Args.Num(); ++i)
+			{
+				const asCDataType& PType = ExtFn->parameterTypes[i];
+				if (PType.GetTokenType() == ttQuestion)
+				{
+					OutReason = FString::Printf(TEXT("External call '%s' uses ttQuestion parameter (deferred to BytecodeJIT)."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+					return false;
+				}
+				FString ParamCpp, ParamRaw;
+				int32 ParamDWords = 0;
+				bool bParamRef = false;
+				if (!TrySpellDataTypeCpp(PType, ParamCpp, ParamRaw, ParamDWords, bParamRef, /*bAllowVoid=*/false, /*bAllowRef=*/true, /*bAllowNativeValue=*/true))
+				{
+					OutReason = FString::Printf(TEXT("Unsupported parameter %d type on external call '%s'."), i, UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+					return false;
+				}
+				FString ArgCpp;
+				if (!EmitExpr(Args[i], ArgCpp, OutReason))
+				{
+					return false;
+				}
+				ArgCppList.Add(MoveTemp(ArgCpp));
+				ParamCppTypes.Add(MoveTemp(ParamCpp));
+
+				const int32 POffset = static_cast<int32>(ExtFn->parameterOffsets[i]);
+				const int32 StackSlots = (PType.IsObject() || PType.IsReference()) ? AS_PTR_SIZE : PType.GetSizeOnStackDWords();
+				TotalStackDWords = FMath::Max(TotalStackDWords, POffset + StackSlots);
+			}
+
+			uint32 SlotIdx = 0;
+			if (!TryGetOrAddExternalFunctionSlot(ExtFn, SlotIdx))
+			{
+				OutReason = FString::Printf(TEXT("Failed to build environment function reference for '%s'."), UTF8_TO_TCHAR(ExtFn->name.AddressOf()));
+				return false;
+			}
+
+			FString LambdaRetSig = RetCppType;
+			if (bRetIsRef)
+			{
+				LambdaRetSig += TEXT("&");
+			}
+
+			const bool bOpaqueRet = (bIsConstructor || bReturnOnStack) && IsOpaqueNativeValueCppType(RetCppType);
+			uint32 OpaqueTypeSlot = UINT32_MAX;
+			if (bOpaqueRet)
+			{
+				const asCTypeInfo* RetTypeInfo = bIsConstructor ? ExtFn->objectType : ExtFn->returnType.GetTypeInfo();
+				if (RetTypeInfo != nullptr)
+				{
+					TryGetOrAddTypeSlot(RetTypeInfo, OpaqueTypeSlot);
+				}
+			}
+
+			const bool bPassSelfAsParam = !bIsConstructor && bHasObject;
+			FString Code = bPassSelfAsParam
+				? FString::Printf(TEXT("([&](auto&& _selfObj) -> %s { "), *LambdaRetSig)
+				: FString::Printf(TEXT("([&]() -> %s { "), *LambdaRetSig);
+			if (bOpaqueRet)
+			{
+				Code += FString::Printf(TEXT("%s _retVal; "), *RetCppType);
+			}
+			else if (bIsConstructor || bReturnOnStack)
+			{
+				Code += FString::Printf(TEXT("alignas(%s) uint8 _retBuf[sizeof(%s)]; "), *RetCppType, *RetCppType);
+			}
+			Code += FString::Printf(TEXT("asDWORD _stk[%d] = {}; "), TotalStackDWords);
+
+			const bool bSelfIsHandle = !bIsConstructor && bHasObject
+				&& ExtFn->objectType != nullptr
+				&& ((ExtFn->objectType->GetFlags() & asOBJ_REF) != 0);
+
+			if (bIsConstructor)
+			{
+				Code += bOpaqueRet
+					? TEXT("void* _selfPtr = _retVal.Storage; FMemory::Memcpy(&_stk[0], &_selfPtr, sizeof(void*)); ")
+					: TEXT("void* _selfPtr = _retBuf; FMemory::Memcpy(&_stk[0], &_selfPtr, sizeof(void*)); ");
+			}
+			else if (bHasObject)
+			{
+				if (bSelfIsHandle)
+				{
+					FString NullRet = (RetCppType == TEXT("void"))
+						? TEXT("return;")
+						: (bRetIsRef ? FString::Printf(TEXT("static thread_local %s _nullDummy{}; return _nullDummy;"), *RetCppType)
+							: (IsUObjectHandleCppType(RetCppType) ? TEXT("return nullptr;") : FString::Printf(TEXT("return %s{};"), *RetCppType)));
+					Code += FString::Printf(
+						TEXT("void* _selfPtr = static_cast<void*>(_selfObj); if (UNLIKELY(_selfPtr == nullptr)) { FStaticJITFunction::SetNullPointerException(Execution); %s } FMemory::Memcpy(&_stk[0], &_selfPtr, sizeof(void*)); "),
+						*NullRet);
+				}
+				else
+				{
+					Code += TEXT("void* _selfPtr = const_cast<void*>(static_cast<const void*>(&_selfObj)); FMemory::Memcpy(&_stk[0], &_selfPtr, sizeof(void*)); ");
+				}
+			}
+
+			if (bReturnOnStack)
+			{
+				const int32 RetPtrOffset = bHasObject ? AS_PTR_SIZE : 0;
+				Code += bOpaqueRet
+					? FString::Printf(TEXT("void* _retPtr = _retVal.Storage; FMemory::Memcpy(&_stk[%d], &_retPtr, sizeof(void*)); "), RetPtrOffset)
+					: FString::Printf(TEXT("void* _retPtr = _retBuf; FMemory::Memcpy(&_stk[%d], &_retPtr, sizeof(void*)); "), RetPtrOffset);
+			}
+
+			for (int32 i = 0; i < Args.Num(); ++i)
+			{
+				const asCDataType& PType = ExtFn->parameterTypes[i];
+				const int32 POffset = static_cast<int32>(ExtFn->parameterOffsets[i]);
+				if (!PType.IsReference() && IsUObjectHandleCppType(ParamCppTypes[i]))
+				{
+					Code += FString::Printf(
+						TEXT("void* _argPtr_%d = static_cast<void*>(static_cast<%s>(%s)); FMemory::Memcpy(&_stk[%d], &_argPtr_%d, sizeof(void*)); "),
+						i, *ParamCppTypes[i], *ArgCppList[i], POffset, i);
+				}
+				else if (PType.IsObject() || PType.IsReference())
+				{
+					Code += FString::Printf(
+						TEXT("auto&& _arg_%d = (%s); void* _argPtr_%d = const_cast<void*>(static_cast<const void*>(&_arg_%d)); FMemory::Memcpy(&_stk[%d], &_argPtr_%d, sizeof(void*)); "),
+						i, *ArgCppList[i], i, i, POffset, i);
+				}
+				else
+				{
+					Code += FString::Printf(
+						TEXT("const %s _arg_%d = static_cast<%s>(%s); FMemory::Memcpy(&_stk[%d], &_arg_%d, sizeof(_arg_%d)); "),
+						*ParamCppTypes[i], i, *ParamCppTypes[i], *ArgCppList[i], POffset, i, i);
+				}
+			}
+
+			Code += FString::Printf(
+				TEXT("asQWORD _valReg = 0; void* _objReg = nullptr; asCScriptFunction* _fn = FAngelscriptJITGeneratedReferenceAccess::GetScriptFunction(Execution, __ASJIT_REF_SLOT_%u__); FStaticJITFunction::ScriptCallNative(Execution, _fn, reinterpret_cast<asBYTE*>(_stk), &_valReg, &_objReg); "),
+				SlotIdx);
+
+			const FString LambdaClose = bPassSelfAsParam
+				? FString::Printf(TEXT(" }(%s))"), *BaseCpp)
+				: TEXT(" }())");
+
+			if (bOpaqueRet)
+			{
+				FString TypeExpr = (OpaqueTypeSlot != UINT32_MAX)
+					? FString::Printf(TEXT("static_cast<asCObjectType*>(FAngelscriptJITGeneratedReferenceAccess::GetTypeInfo(Execution, __ASJIT_REF_SLOT_%u__))"), OpaqueTypeSlot)
+					: TEXT("nullptr");
+				Code += FString::Printf(
+					TEXT("if (LIKELY(!Execution.bExceptionThrown)) { _retVal.bConstructed = true; _retVal.ObjectType = %s; } return _retVal;%s"),
+					*TypeExpr, *LambdaClose);
+			}
+			else if (bIsConstructor || bReturnOnStack)
+			{
+				Code += FString::Printf(
+					TEXT("if (UNLIKELY(Execution.bExceptionThrown)) { return %s{}; } %s _retVal = MoveTemp(*reinterpret_cast<%s*>(_retBuf)); reinterpret_cast<%s*>(_retBuf)->~%s(); return _retVal;%s"),
+					*RetCppType, *RetCppType, *RetCppType, *RetCppType, *RetCppType, *LambdaClose);
+			}
+			else if (RetCppType == TEXT("void"))
+			{
+				Code += LambdaClose;
+			}
+			else if (bRetIsRef)
+			{
+				Code += FString::Printf(
+					TEXT("if (UNLIKELY(Execution.bExceptionThrown || _valReg == 0)) { static thread_local %s _errDummy{}; return _errDummy; } return *reinterpret_cast<%s*>(static_cast<uintptr_t>(_valReg));%s"),
+					*RetCppType, *RetCppType, *LambdaClose);
+			}
+			else if (IsUObjectHandleCppType(RetCppType))
+			{
+				Code += FString::Printf(TEXT("return reinterpret_cast<%s>(_objReg);%s"), *RetCppType, *LambdaClose);
+			}
+			else if (RetCppType == TEXT("bool"))
+			{
+				Code += FString::Printf(TEXT("return (_valReg & 0xFFu) != 0;%s"), *LambdaClose);
+			}
+			else
+			{
+				Code += FString::Printf(
+					TEXT("%s _retVal{}; FMemory::Memcpy(&_retVal, &_valReg, sizeof(%s)); return _retVal;%s"),
+					*RetCppType, *RetCppType, *LambdaClose);
+			}
+
+			Out = MoveTemp(Code);
+			return true;
+		}
+
+		bool TryGetOrAddGlobalSlot(const asCGlobalProperty* Prop, uint32& OutSlot)
+		{
+			if (Prop == nullptr)
+			{
+				return false;
+			}
+			if (const uint32* Existing = GlobalSlotByProp.Find(Prop))
+			{
+				OutSlot = *Existing;
+				return true;
+			}
+			const asCString CanonicalType = Prop->type.Format(Prop->nameSpace, true);
+			FAngelscriptGlobalIdentityDescriptor Identity;
+			if (Prop->module != nullptr)
+			{
+				const FAngelscriptStableModuleKey* FoundModKey = ModuleKeyByScriptModule.Find(Prop->module);
+				if (FoundModKey == nullptr)
+				{
+					return false;
+				}
+				Identity.ModuleKey = *FoundModKey;
+			}
+			Identity.Namespace = Prop->nameSpace != nullptr
+				? UTF8_TO_TCHAR(Prop->nameSpace->name.AddressOf()) : FString();
+			Identity.Kind = EAngelscriptArtifactEntityKind::GlobalVariable;
+			Identity.Name = UTF8_TO_TCHAR(Prop->name.AddressOf());
+			Identity.CanonicalType = UTF8_TO_TCHAR(CanonicalType.AddressOf());
+
+			FAngelscriptArtifactReference Ref;
+			Ref.Kind = EAngelscriptArtifactReferenceKind::ScriptGlobal;
+			Ref.StableKey = FAngelscriptArtifactIdentityBuilder::BuildGlobalKey(Identity).Hash;
+			Ref.ExpectedAbi = HashDomainUtf8Parts(
+				"AS.StaticJIT.GlobalAbi.v1", { Identity.CanonicalType, Identity.Name });
+			if (Ref.StableKey.IsZero() || Ref.ExpectedAbi.IsZero())
+			{
+				return false;
+			}
+
+			for (int32 i = 0; i < OutReferences.Num(); ++i)
+			{
+				if (OutReferences[i].Reference == Ref)
+				{
+					OutSlot = static_cast<uint32>(i);
+					GlobalSlotByProp.Add(Prop, OutSlot);
+					return true;
+				}
+			}
+
+			OutSlot = static_cast<uint32>(OutReferences.Num());
+			FAngelscriptJITGenerationReference& GenRef = OutReferences.Emplace_GetRef();
+			GenRef.Flags = EAngelscriptJITReferenceSlotFlags::None;
+			GenRef.Reference = Ref;
+			GlobalSlotByProp.Add(Prop, OutSlot);
+			return true;
+		}
+
+		const asCGlobalProperty* FindGlobalPropertyForVar(const asCVarDecl* VarDecl) const
+		{
+			if (Engine == nullptr || VarDecl == nullptr)
+			{
+				return nullptr;
+			}
+			const FTCHARToUTF8 TargetNameUtf8(*VarDecl->GetName());
+			const asCGlobalProperty* FallbackMatch = nullptr;
+			for (const asCDefinitions* Set : Engine->GetRegisteredDefinitions())
+			{
+				if (Set == nullptr)
+				{
+					continue;
+				}
+				for (const asCGlobalProperty* Prop : Set->GetGlobals())
+				{
+					if (Prop == nullptr || Prop->name != TargetNameUtf8.Get())
+					{
+						continue;
+					}
+					if (ScriptModule != nullptr && Prop->module == ScriptModule)
+					{
+						return Prop;
+					}
+					if (FallbackMatch == nullptr)
+					{
+						FallbackMatch = Prop;
+					}
+				}
+			}
+			return FallbackMatch;
+		}
 
 		FString ResolveVarName(const asCVarDecl* VarDecl)
 		{
@@ -343,6 +1401,10 @@ namespace AngelscriptTypedASTJIT_Private
 			if (ReturnCppType == TEXT("void"))
 			{
 				return Ind + TEXT("if (UNLIKELY(Execution.bExceptionThrown)) { return; }\n");
+			}
+			if (IsUObjectHandleCppType(ReturnCppType))
+			{
+				return Ind + TEXT("if (UNLIKELY(Execution.bExceptionThrown)) { return nullptr; }\n");
 			}
 			return Ind + TEXT("if (UNLIKELY(Execution.bExceptionThrown)) { return ") + ReturnCppType + TEXT("{}; }\n");
 		}
@@ -385,11 +1447,15 @@ namespace AngelscriptTypedASTJIT_Private
 					return false;
 				}
 				FString VarCppType;
-				if (!TrySpellQualTypeCpp(Var->GetResolvedQualType(), VarCppType))
+				const bool bVarIsRef = Var->GetResolvedQualType().IsReference();
+				if (!TrySpellQualTypeCpp(Engine, Var->GetResolvedQualType(), VarCppType, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true, /*bAllowRef=*/true, ScriptModule, Session))
 				{
 					OutReason = FString::Printf(TEXT("Unsupported local variable type for '%s'."), *Var->GetName());
 					return false;
 				}
+				const bool bIsStackContainer = IsSupportedStackContainerCppType(VarCppType);
+				const bool bIsHandle = IsUObjectHandleCppType(VarCppType);
+				const bool bIsNativeValue = IsSupportedStackObjectCppType(VarCppType);
 				const FString VarName = ResolveVarName(Var);
 				const asCExpr* Init = DeclStmt->GetInitializer();
 				if (Init != nullptr)
@@ -399,7 +1465,48 @@ namespace AngelscriptTypedASTJIT_Private
 					{
 						return false;
 					}
-					Out += FString::Printf(TEXT("%s%s %s = (%s)(%s);\n"), *Ind, *VarCppType, *VarName, *VarCppType, *InitCpp);
+					if (bVarIsRef)
+					{
+						Out += FString::Printf(TEXT("%s%s& %s = (%s);\n"), *Ind, *VarCppType, *VarName, *InitCpp);
+					}
+					else if (bIsNativeValue || bIsHandle)
+					{
+						Out += FString::Printf(TEXT("%s%s %s = (%s);\n"), *Ind, *VarCppType, *VarName, *InitCpp);
+					}
+					else
+					{
+						Out += FString::Printf(TEXT("%s%s %s = (%s)(%s);\n"), *Ind, *VarCppType, *VarName, *VarCppType, *InitCpp);
+					}
+					Out += MakeExceptionReturn(Depth);
+				}
+				else if (bIsHandle)
+				{
+					Out += FString::Printf(TEXT("%s%s %s = nullptr;\n"), *Ind, *VarCppType, *VarName);
+				}
+				else if (bIsStackContainer)
+				{
+					Out += FString::Printf(TEXT("%s%s %s;\n"), *Ind, *VarCppType, *VarName);
+				}
+				else if (bIsNativeValue)
+				{
+					const asCTypeInfo* TypeInfo = FindRegisteredTypeInfo(Var->GetResolvedQualType());
+					const asCObjectType* ObjType = TypeInfo != nullptr ? CastToObjectType(const_cast<asCTypeInfo*>(TypeInfo)) : nullptr;
+					const asCScriptFunction* DefaultCtor = (ObjType != nullptr && ObjType->beh.construct != 0 && Engine != nullptr)
+						? Engine->GetScriptFunction(ObjType->beh.construct)
+						: nullptr;
+					FString DefaultInitCpp;
+					if (DefaultCtor != nullptr
+						&& DefaultCtor->funcType == asFUNC_SYSTEM
+						&& DefaultCtor->parameterTypes.GetLength() == 0
+						&& EmitExternalNativeCall(DefaultCtor, nullptr, {}, /*bIsConstructor=*/true, VarCppType, DefaultInitCpp, OutReason))
+					{
+						Out += FString::Printf(TEXT("%s%s %s = (%s);\n"), *Ind, *VarCppType, *VarName, *DefaultInitCpp);
+						Out += MakeExceptionReturn(Depth);
+					}
+					else
+					{
+						Out += FString::Printf(TEXT("%s%s %s = {};\n"), *Ind, *VarCppType, *VarName);
+					}
 				}
 				else
 				{
@@ -530,6 +1637,71 @@ namespace AngelscriptTypedASTJIT_Private
 				return true;
 			}
 
+			case asEStmtKind::Foreach:
+			{
+				const asCForeachStmt* ForeachStmt = static_cast<const asCForeachStmt*>(Stmt);
+				if (ForeachStmt->GetKeyStatement() != nullptr || ForeachStmt->GetValueStatement() == nullptr)
+				{
+					OutReason = TEXT("Unsupported Foreach key/value form in TypedASTJIT.");
+					return false;
+				}
+				const asCVarDecl* ValVar = ForeachStmt->GetValueStatement()->GetDeclaration();
+				if (ValVar == nullptr)
+				{
+					OutReason = TEXT("Foreach missing value VarDecl.");
+					return false;
+				}
+				FString RangeTypeCpp;
+				if (!TrySpellQualTypeCpp(Engine, ForeachStmt->GetRangeExpression()->GetExpressionQualType(), RangeTypeCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true, /*bAllowRef=*/true)
+					|| !IsSupportedStackContainerCppType(RangeTypeCpp))
+				{
+					OutReason = TEXT("Unsupported Foreach range container type in TypedASTJIT.");
+					return false;
+				}
+				FString RangeCpp;
+				if (!EmitExpr(ForeachStmt->GetRangeExpression(), RangeCpp, OutReason))
+				{
+					return false;
+				}
+				const FString ValName = ResolveVarName(ValVar);
+				const FString InnerInd = MakeIndent(Depth + 1);
+				if (RangeTypeCpp.StartsWith(TEXT("TMap<")))
+				{
+					MapIterVars.Add(ValVar);
+					Out += FString::Printf(TEXT("%sfor (auto& %s : (%s))\n%s{\n"), *Ind, *ValName, *RangeCpp, *Ind);
+					if (!EmitStmt(ForeachStmt->GetBody(), Depth + 1, Out, OutReason))
+					{
+						return false;
+					}
+					Out += MakeExceptionReturn(Depth + 1);
+					Out += Ind + TEXT("}\n");
+					return true;
+				}
+				FString ValCppType;
+				const bool bValRef = ValVar->GetResolvedQualType().IsReference();
+				if (bValRef)
+				{
+					Out += FString::Printf(TEXT("%sfor (auto& %s : (%s))\n%s{\n"), *Ind, *ValName, *RangeCpp, *Ind);
+				}
+				else
+				{
+					if (!TrySpellQualTypeCpp(Engine, ValVar->GetResolvedQualType(), ValCppType, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true))
+					{
+						OutReason = TEXT("Unsupported Foreach element variable type in TypedASTJIT.");
+						return false;
+					}
+					Out += FString::Printf(TEXT("%sfor (const auto& _fe_%s : (%s))\n%s{\n%s%s %s = _fe_%s;\n"),
+						*Ind, *ValName, *RangeCpp, *Ind, *InnerInd, *ValCppType, *ValName, *ValName);
+				}
+				if (!EmitStmt(ForeachStmt->GetBody(), Depth + 1, Out, OutReason))
+				{
+					return false;
+				}
+				Out += MakeExceptionReturn(Depth + 1);
+				Out += Ind + TEXT("}\n");
+				return true;
+			}
+
 			case asEStmtKind::Switch:
 			{
 				const asCSwitchStmt* SwitchStmt = static_cast<const asCSwitchStmt*>(Stmt);
@@ -625,6 +1797,7 @@ namespace AngelscriptTypedASTJIT_Private
 						return false;
 					}
 					Out += Ind + ExprCpp + TEXT(";\n");
+					Out += MakeExceptionReturn(Depth);
 					return true;
 				}
 				OutReason = FString::Printf(TEXT("Unsupported AST statement kind %u."), static_cast<uint32>(Stmt->GetKind()));
@@ -646,7 +1819,7 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				const asCIntegerLiteral* Lit = static_cast<const asCIntegerLiteral*>(Expr);
 				FString TypeCpp;
-				if (TrySpellQualTypeCpp(Expr->GetExpressionQualType(), TypeCpp))
+				if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TypeCpp))
 				{
 					if (TypeCpp.StartsWith(TEXT("uint")))
 					{
@@ -675,7 +1848,7 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				const asCFloatingLiteral* Lit = static_cast<const asCFloatingLiteral*>(Expr);
 				FString TypeCpp;
-				const bool bIsFloat32 = TrySpellQualTypeCpp(Expr->GetExpressionQualType(), TypeCpp) && TypeCpp == TEXT("float");
+				const bool bIsFloat32 = TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TypeCpp) && TypeCpp == TEXT("float");
 				if (bIsFloat32)
 				{
 					Out = FString::Printf(TEXT("static_cast<float>(%.17g)"), Lit->GetValue());
@@ -690,6 +1863,91 @@ namespace AngelscriptTypedASTJIT_Private
 			case asEStmtKind::NullPtrLiteral:
 				Out = TEXT("nullptr");
 				return true;
+
+			case asEStmtKind::StringLiteral:
+			{
+				const asCStringLiteral* Lit = static_cast<const asCStringLiteral*>(Expr);
+				const FString Escaped = EscapeCppWideLiteral(Lit->GetValue());
+				FString StrTypeCpp;
+				if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), StrTypeCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true))
+				{
+					if (StrTypeCpp == TEXT("FName"))
+					{
+						Out = FString::Printf(TEXT("FName(TEXT(\"%s\"))"), *Escaped);
+						return true;
+					}
+					if (StrTypeCpp == TEXT("FText"))
+					{
+						Out = FString::Printf(TEXT("FText::FromString(FString(TEXT(\"%s\")))"), *Escaped);
+						return true;
+					}
+				}
+				Out = FString::Printf(TEXT("FString(TEXT(\"%s\"))"), *Escaped);
+				return true;
+			}
+
+			case asEStmtKind::MemberExpr:
+			{
+				const asCMemberExpr* Member = static_cast<const asCMemberExpr*>(Expr);
+				if (const asCObjectProperty* ExtProp = Member->GetExternalProperty())
+				{
+					FString PropCppType, PropRawType;
+					int32 PropDWords = 0;
+					bool bPropRef = false;
+					if (!TrySpellDataTypeCpp(ExtProp->type, PropCppType, PropRawType, PropDWords, bPropRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true))
+					{
+						OutReason = FString::Printf(TEXT("Unsupported external property type for '%s'."), *Member->GetExternalName());
+						return false;
+					}
+					FString BaseCpp;
+					if (!EmitExpr(Member->GetBase(), BaseCpp, OutReason))
+					{
+						return false;
+					}
+					Out = FString::Printf(
+						TEXT("([&](auto&& _base) -> %s& { return *reinterpret_cast<%s*>(reinterpret_cast<uint8*>(const_cast<void*>(static_cast<const void*>(&_base))) + %d); }(%s))"),
+						*PropCppType, *PropCppType, ExtProp->byteOffset, *BaseCpp);
+					return true;
+				}
+				if (const asCVarDecl* FieldDecl = dyn_cast<asCVarDecl>(Member->GetMember()))
+				{
+					const asCNominalType* BaseNominal = dyn_cast<asCNominalType>(Member->GetBase()->GetExpressionQualType().GetType());
+					const asCTypeInfo* BaseTypeInfo = ResolveNominalTypeInfo(Engine, ScriptModule, BaseNominal, Session);
+					const asCObjectType* BaseObjType = BaseTypeInfo != nullptr ? CastToObjectType(const_cast<asCTypeInfo*>(BaseTypeInfo)) : nullptr;
+					if (BaseObjType != nullptr)
+					{
+						const FTCHARToUTF8 FieldNameUtf8(*FieldDecl->GetName());
+						const asCObjectProperty* MatchedProp = nullptr;
+						for (asUINT pi = 0; pi < BaseObjType->properties.GetLength(); ++pi)
+						{
+							if (BaseObjType->properties[pi] != nullptr && BaseObjType->properties[pi]->name == FieldNameUtf8.Get())
+							{
+								MatchedProp = BaseObjType->properties[pi];
+								break;
+							}
+						}
+						FString PropCppType, PropRawType;
+						int32 PropDWords = 0;
+						bool bPropRef = false;
+						if (MatchedProp != nullptr
+							&& TrySpellDataTypeCpp(MatchedProp->type, PropCppType, PropRawType, PropDWords, bPropRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true))
+						{
+							FString BaseCpp;
+							if (!EmitExpr(Member->GetBase(), BaseCpp, OutReason)) return false;
+							FString HandleCpp;
+							if (IsUObjectRefTypeInfo(BaseObjType, HandleCpp))
+							{
+								Out = FString::Printf(
+									TEXT("([&](%s _base) -> %s& { if (UNLIKELY(_base == nullptr)) { FStaticJITFunction::SetNullPointerException(Execution); static thread_local %s _nullDummy{}; return _nullDummy; } return *reinterpret_cast<%s*>(reinterpret_cast<uint8*>(_base) + %d); }(%s))"),
+									*HandleCpp, *PropCppType, *PropCppType, *PropCppType, MatchedProp->byteOffset, *BaseCpp);
+								return true;
+							}
+						}
+					}
+				}
+				OutReason = TEXT("Unsupported MemberExpr in TypedASTJIT.");
+				return false;
+			}
 
 			case asEStmtKind::ParenExpr:
 			{
@@ -708,7 +1966,7 @@ namespace AngelscriptTypedASTJIT_Private
 				if (Cast->GetConversionKind() == asEImplicitConversionKind::Numeric)
 				{
 					FString TargetType;
-					if (TrySpellQualTypeCpp(Expr->GetExpressionQualType(), TargetType))
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TargetType))
 					{
 						Out = FString::Printf(TEXT("static_cast<%s>(%s)"), *TargetType, *Sub);
 						return true;
@@ -722,15 +1980,67 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				const asCExplicitCastExpr* Cast = static_cast<const asCExplicitCastExpr*>(Expr);
 				FString TargetType;
-				if (!TrySpellQualTypeCpp(Expr->GetExpressionQualType(), TargetType))
+				if (!TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TargetType, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true, /*bAllowRef=*/false, ScriptModule, Session))
 				{
 					OutReason = TEXT("Unsupported explicit cast target type.");
 					return false;
 				}
 				FString Sub;
 				if (!EmitExpr(Cast->GetOperand(), Sub, OutReason)) return false;
+				if (IsUObjectHandleCppType(TargetType))
+				{
+					const asCNominalType* TargetNominal = dyn_cast<asCNominalType>(Expr->GetExpressionQualType().GetType());
+					const asCTypeInfo* TargetTypeInfo = ResolveNominalTypeInfo(Engine, ScriptModule, TargetNominal, Session);
+					uint32 TypeSlot = 0;
+					if (TargetTypeInfo != nullptr && TryGetOrAddTypeSlot(TargetTypeInfo, TypeSlot))
+					{
+						Out = FString::Printf(
+							TEXT("([&](UObject* _src) -> %s { if (_src == nullptr) { return nullptr; } asCTypeInfo* _ti = FAngelscriptJITGeneratedReferenceAccess::GetTypeInfo(Execution, __ASJIT_REF_SLOT_%u__); UClass* _cls = _ti != nullptr ? static_cast<UClass*>(_ti->GetUserData()) : nullptr; return (_cls != nullptr && _src->IsA(_cls)) ? static_cast<%s>(_src) : nullptr; }(static_cast<UObject*>(%s)))"),
+							*TargetType, TypeSlot, *TargetType, *Sub);
+						return true;
+					}
+					OutReason = TEXT("Failed to resolve UObject Cast<T> target type slot.");
+					return false;
+				}
 				Out = FString::Printf(TEXT("static_cast<%s>(%s)"), *TargetType, *Sub);
 				return true;
+			}
+
+			case asEStmtKind::ConstructExpr:
+			{
+				const asCConstructExpr* Ctor = static_cast<const asCConstructExpr*>(Expr);
+				FString TargetType;
+				if (!TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TargetType, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true))
+				{
+					OutReason = TEXT("Unsupported ConstructExpr target type in TypedASTJIT.");
+					return false;
+				}
+				const TConstArrayView<asCExpr*> Args = Ctor->GetArguments();
+				if (const asCScriptFunction* ExtCtor = Ctor->GetExternalConstructor())
+				{
+					return EmitExternalNativeCall(ExtCtor, nullptr, Args, /*bIsConstructor=*/true, TargetType, Out, OutReason);
+				}
+				if (Args.Num() == 0)
+				{
+					Out = TargetType + TEXT("{}");
+					return true;
+				}
+				if (Args.Num() == 1)
+				{
+					FString ArgStr;
+					if (!EmitExpr(Args[0], ArgStr, OutReason)) return false;
+					if (IsSupportedStackNativeValueCppType(TargetType))
+					{
+						Out = FString::Printf(TEXT("%s(%s)"), *TargetType, *ArgStr);
+					}
+					else
+					{
+						Out = FString::Printf(TEXT("static_cast<%s>(%s)"), *TargetType, *ArgStr);
+					}
+					return true;
+				}
+				OutReason = TEXT("Unsupported multi-argument ConstructExpr in TypedASTJIT.");
+				return false;
 			}
 
 			case asEStmtKind::DeclRefExpr:
@@ -738,18 +2048,96 @@ namespace AngelscriptTypedASTJIT_Private
 				const asCDeclRefExpr* Ref = static_cast<const asCDeclRefExpr*>(Expr);
 				if (const asCVarDecl* VarDecl = dyn_cast<asCVarDecl>(Ref->GetDecl()))
 				{
-					if (!ParamNames.Contains(VarDecl) && !LocalNames.Contains(VarDecl))
+					if (ParamNames.Contains(VarDecl) || LocalNames.Contains(VarDecl))
 					{
-						OutReason = FString::Printf(TEXT("Global/non-local variable '%s' not yet supported in TypedASTJIT."), *VarDecl->GetName());
-						return false;
+						Out = ResolveVarName(VarDecl);
+						return true;
 					}
-					Out = ResolveVarName(VarDecl);
-					return true;
+					const asCGlobalProperty* GlobalProp = FindGlobalPropertyForVar(VarDecl);
+					FString GlobalCppType, GlobalRawType;
+					int32 GlobalDWords = 0;
+					bool bGlobalRef = false;
+					if (GlobalProp != nullptr
+						&& TrySpellDataTypeCpp(GlobalProp->type, GlobalCppType, GlobalRawType, GlobalDWords, bGlobalRef, /*bAllowVoid=*/false, /*bAllowRef=*/false))
+					{
+						if (GlobalProp->isPureConstant)
+						{
+							const void* Addr = const_cast<asCGlobalProperty*>(GlobalProp)->GetAddressOfValue();
+							if (Addr == nullptr)
+							{
+								Addr = &GlobalProp->storage;
+							}
+							if (GlobalCppType == TEXT("bool"))
+							{
+								Out = (*static_cast<const uint8*>(Addr) != 0) ? TEXT("true") : TEXT("false");
+								return true;
+							}
+							if (GlobalCppType == TEXT("int8")) { Out = FString::Printf(TEXT("static_cast<int8>(%d)"), static_cast<int32>(*static_cast<const int8*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("int16")) { Out = FString::Printf(TEXT("static_cast<int16>(%d)"), static_cast<int32>(*static_cast<const int16*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("int32")) { Out = FString::Printf(TEXT("static_cast<int32>(%lldLL)"), static_cast<int64>(*static_cast<const int32*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("int64")) { Out = FString::Printf(TEXT("static_cast<int64>(%lldLL)"), static_cast<long long>(*static_cast<const int64*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("uint8")) { Out = FString::Printf(TEXT("static_cast<uint8>(%uU)"), static_cast<uint32>(*static_cast<const uint8*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("uint16")) { Out = FString::Printf(TEXT("static_cast<uint16>(%uU)"), static_cast<uint32>(*static_cast<const uint16*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("uint32")) { Out = FString::Printf(TEXT("static_cast<uint32>(%uU)"), *static_cast<const uint32*>(Addr)); return true; }
+							if (GlobalCppType == TEXT("uint64")) { Out = FString::Printf(TEXT("static_cast<uint64>(%lluULL)"), static_cast<unsigned long long>(*static_cast<const uint64*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("float")) { Out = FString::Printf(TEXT("static_cast<float>(%.9gf)"), *static_cast<const float*>(Addr)); return true; }
+							if (GlobalCppType == TEXT("double")) { Out = FString::Printf(TEXT("static_cast<double>(%.17g)"), *static_cast<const double*>(Addr)); return true; }
+						}
+						uint32 SlotIdx = 0;
+						if (TryGetOrAddGlobalSlot(GlobalProp, SlotIdx))
+						{
+							Out = FString::Printf(
+								TEXT("(*reinterpret_cast<%s*>(FAngelscriptJITGeneratedReferenceAccess::GetGlobalStorage(Execution, __ASJIT_REF_SLOT_%u__)))"),
+								*GlobalCppType, SlotIdx);
+							return true;
+						}
+					}
+					OutReason = FString::Printf(TEXT("Global/non-local variable '%s' not yet supported in TypedASTJIT."), *VarDecl->GetName());
+					return false;
 				}
 				if (const asCEnumConstantDecl* EnumConst = dyn_cast<asCEnumConstantDecl>(Ref->GetDecl()))
 				{
 					Out = FString::Printf(TEXT("static_cast<int32>(%lldLL)"), EnumConst->GetValue());
 					return true;
+				}
+				if (const asCGlobalProperty* ExtGlobal = Ref->GetExternalGlobal())
+				{
+					FString GlobalCppType, GlobalRawType;
+					int32 GlobalDWords = 0;
+					bool bGlobalRef = false;
+					if (TrySpellDataTypeCpp(ExtGlobal->type, GlobalCppType, GlobalRawType, GlobalDWords, bGlobalRef, /*bAllowVoid=*/false, /*bAllowRef=*/false, /*bAllowNativeValue=*/true))
+					{
+						if (ExtGlobal->isPureConstant && !IsSupportedStackNativeValueCppType(GlobalCppType))
+						{
+							const void* Addr = const_cast<asCGlobalProperty*>(ExtGlobal)->GetAddressOfValue();
+							if (Addr == nullptr)
+							{
+								Addr = &ExtGlobal->storage;
+							}
+							if (GlobalCppType == TEXT("bool")) { Out = (*static_cast<const uint8*>(Addr) != 0) ? TEXT("true") : TEXT("false"); return true; }
+							if (GlobalCppType == TEXT("int32")) { Out = FString::Printf(TEXT("static_cast<int32>(%lldLL)"), static_cast<int64>(*static_cast<const int32*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("int64")) { Out = FString::Printf(TEXT("static_cast<int64>(%lldLL)"), static_cast<long long>(*static_cast<const int64*>(Addr))); return true; }
+							if (GlobalCppType == TEXT("uint32")) { Out = FString::Printf(TEXT("static_cast<uint32>(%uU)"), *static_cast<const uint32*>(Addr)); return true; }
+							if (GlobalCppType == TEXT("float")) { Out = FString::Printf(TEXT("static_cast<float>(%.9gf)"), *static_cast<const float*>(Addr)); return true; }
+							if (GlobalCppType == TEXT("double")) { Out = FString::Printf(TEXT("static_cast<double>(%.17g)"), *static_cast<const double*>(Addr)); return true; }
+						}
+						uint32 SlotIdx = 0;
+						if (TryGetOrAddGlobalSlot(ExtGlobal, SlotIdx))
+						{
+							Out = FString::Printf(
+								TEXT("(*reinterpret_cast<%s*>(FAngelscriptJITGeneratedReferenceAccess::GetGlobalStorage(Execution, __ASJIT_REF_SLOT_%u__)))"),
+								*GlobalCppType, SlotIdx);
+							return true;
+						}
+					}
+				}
+				if (const asCEnumType* ExtEnum = Ref->GetExternalEnum())
+				{
+					if (Ref->GetExternalEnumIndex() < ExtEnum->enumValues.GetLength())
+					{
+						Out = FString::Printf(TEXT("static_cast<int32>(%lldLL)"), static_cast<int64>(ExtEnum->enumValues[Ref->GetExternalEnumIndex()]->value));
+						return true;
+					}
 				}
 				OutReason = TEXT("Unsupported DeclRefExpr target in TypedASTJIT.");
 				return false;
@@ -825,16 +2213,57 @@ namespace AngelscriptTypedASTJIT_Private
 					return false;
 				}
 
+				// AngelScript `>>` (ShiftRight) is logical (unsigned) right shift; `>>>` (ShiftRightArithmetic) is arithmetic (signed) right shift.
+				if (Bin->GetOperator() == asEBinaryOperator::ShiftRight)
+				{
+					FString ResType;
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), ResType))
+					{
+						const FString UnsignedType = ToUnsignedIntegerCppType(ResType);
+						if (!UnsignedType.IsEmpty())
+						{
+							Out = FString::Printf(TEXT("static_cast<%s>(static_cast<%s>(%s) >> (%s))"), *ResType, *UnsignedType, *Lhs, *Rhs);
+							return true;
+						}
+					}
+				}
+				if (Bin->GetOperator() == asEBinaryOperator::ShiftRightAssign)
+				{
+					FString ResType;
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), ResType))
+					{
+						const FString UnsignedType = ToUnsignedIntegerCppType(ResType);
+						if (!UnsignedType.IsEmpty())
+						{
+							Out = FString::Printf(TEXT("((%s) = static_cast<%s>(static_cast<%s>(%s) >> (%s)))"), *Lhs, *ResType, *UnsignedType, *Lhs, *Rhs);
+							return true;
+						}
+					}
+				}
+
 				// Guard integer division/modulo by zero so TypedASTJIT matches VM exception semantics.
 				if (Bin->GetOperator() == asEBinaryOperator::Divide || Bin->GetOperator() == asEBinaryOperator::Modulo)
 				{
 					FString ResType;
-					if (TrySpellQualTypeCpp(Expr->GetExpressionQualType(), ResType)
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), ResType)
 						&& ResType != TEXT("float") && ResType != TEXT("double"))
 					{
 						Out = FString::Printf(
 							TEXT("([&]() -> %s { const %s _l = (%s)(%s); const %s _r = (%s)(%s); if (_r == 0) { FStaticJITFunction::SetDivByZeroException(Execution); return %s{}; } return static_cast<%s>(_l %s _r); }())"),
 							*ResType, *ResType, *ResType, *Lhs, *ResType, *ResType, *Rhs, *ResType, *ResType, OpStr);
+						return true;
+					}
+				}
+				if (Bin->GetOperator() == asEBinaryOperator::DivideAssign || Bin->GetOperator() == asEBinaryOperator::ModuloAssign)
+				{
+					FString ResType;
+					if (TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), ResType)
+						&& ResType != TEXT("float") && ResType != TEXT("double"))
+					{
+						const TCHAR* RawOp = (Bin->GetOperator() == asEBinaryOperator::DivideAssign) ? TEXT("/") : TEXT("%");
+						Out = FString::Printf(
+							TEXT("([&]() -> %s& { const %s _r = (%s)(%s); if (_r == 0) { FStaticJITFunction::SetDivByZeroException(Execution); return (%s); } (%s) = static_cast<%s>((%s) %s _r); return (%s); }())"),
+							*ResType, *ResType, *ResType, *Rhs, *Lhs, *Lhs, *ResType, *Lhs, RawOp, *Lhs);
 						return true;
 					}
 				}
@@ -857,7 +2286,7 @@ namespace AngelscriptTypedASTJIT_Private
 			case asEStmtKind::ValueInitExpr:
 			{
 				FString TypeCpp;
-				if (!TrySpellQualTypeCpp(Expr->GetExpressionQualType(), TypeCpp))
+				if (!TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), TypeCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true))
 				{
 					OutReason = TEXT("Unsupported ValueInitExpr type.");
 					return false;
@@ -873,29 +2302,279 @@ namespace AngelscriptTypedASTJIT_Private
 				{
 					return EmitExpr(DefArg->GetParameter()->GetInitializer(), Out, OutReason);
 				}
+				if (const asCScriptFunction* NativeFn = DefArg->GetNativeFunction())
+				{
+					const int32 Idx = DefArg->GetNativeParameterIndex();
+					if (Idx >= 0 && Idx < static_cast<int32>(NativeFn->defaultArgs.GetLength())
+						&& NativeFn->defaultArgs[Idx] != nullptr
+						&& Idx < static_cast<int32>(NativeFn->parameterTypes.GetLength()))
+					{
+						FString RawDefault = UTF8_TO_TCHAR(NativeFn->defaultArgs[Idx]->AddressOf());
+						RawDefault.TrimStartAndEndInline();
+						const asCDataType& PType = NativeFn->parameterTypes[Idx];
+						FString ParamCpp, ParamRaw;
+						int32 ParamDWords = 0;
+						bool bParamRef = false;
+						if (TrySpellDataTypeCpp(PType, ParamCpp, ParamRaw, ParamDWords, bParamRef, /*bAllowVoid=*/false, /*bAllowRef=*/true, /*bAllowNativeValue=*/true))
+						{
+							if (RawDefault == TEXT("true") || RawDefault == TEXT("false"))
+							{
+								Out = RawDefault;
+								return true;
+							}
+							if (RawDefault == TEXT("nullptr") || RawDefault == TEXT("null"))
+							{
+								Out = TEXT("nullptr");
+								return true;
+							}
+							if (RawDefault == TEXT("NAME_None") && ParamCpp == TEXT("FName"))
+							{
+								Out = TEXT("FName(NAME_None)");
+								return true;
+							}
+							if (RawDefault.Len() >= 2 && RawDefault.StartsWith(TEXT("\"")) && RawDefault.EndsWith(TEXT("\"")))
+							{
+								const FString Inner = RawDefault.Mid(1, RawDefault.Len() - 2);
+								if (ParamCpp == TEXT("FString"))
+								{
+									Out = FString::Printf(TEXT("FString(TEXT(\"%s\"))"), *Inner);
+									return true;
+								}
+								if (ParamCpp == TEXT("FName"))
+								{
+									Out = FString::Printf(TEXT("FName(TEXT(\"%s\"))"), *Inner);
+									return true;
+								}
+								if (ParamCpp == TEXT("FText"))
+								{
+									Out = FString::Printf(TEXT("FText::FromString(FString(TEXT(\"%s\")))"), *Inner);
+									return true;
+								}
+							}
+							if (PType.IsEnumType())
+							{
+								if (const asCEnumType* EnumType = CastToEnumType(PType.GetTypeInfo()))
+								{
+									FString ValName = RawDefault;
+									int32 ColonIdx = INDEX_NONE;
+									if (ValName.FindLastChar(TEXT(':'), ColonIdx))
+									{
+										ValName = ValName.Mid(ColonIdx + 1);
+									}
+									const FTCHARToUTF8 ValNameUtf8(*ValName);
+									for (asUINT e = 0; e < EnumType->enumValues.GetLength(); ++e)
+									{
+										if (EnumType->enumValues[e]->name == ValNameUtf8.Get())
+										{
+											Out = FString::Printf(TEXT("static_cast<%s>(%lldLL)"), *ParamCpp, static_cast<int64>(EnumType->enumValues[e]->value));
+											return true;
+										}
+									}
+								}
+							}
+							if (RawDefault == TEXT("KINDA_SMALL_NUMBER") || RawDefault == TEXT("UE_KINDA_SMALL_NUMBER")
+								|| RawDefault == TEXT("SMALL_NUMBER") || RawDefault == TEXT("UE_SMALL_NUMBER")
+								|| RawDefault == TEXT("BIG_NUMBER") || RawDefault == TEXT("UE_BIG_NUMBER")
+								|| RawDefault == TEXT("PI") || RawDefault == TEXT("UE_PI"))
+							{
+								Out = FString::Printf(TEXT("static_cast<%s>(%s)"), *ParamCpp, *RawDefault);
+								return true;
+							}
+							// Simple numeric literal default argument (e.g. 0, -1, 0.0001f, 1.e-4)
+							bool bNumeric = !RawDefault.IsEmpty();
+							for (TCHAR C : RawDefault)
+							{
+								if (!(FChar::IsDigit(C) || C == TEXT('-') || C == TEXT('+') || C == TEXT('.') || C == TEXT('e') || C == TEXT('E') || C == TEXT('f') || C == TEXT('F') || C == TEXT('u') || C == TEXT('U') || C == TEXT('x') || C == TEXT('X')))
+								{
+									bNumeric = false;
+									break;
+								}
+							}
+							if (bNumeric && !IsSupportedStackNativeValueCppType(ParamCpp))
+							{
+								Out = FString::Printf(TEXT("static_cast<%s>(%s)"), *ParamCpp, *RawDefault);
+								return true;
+							}
+						}
+					}
+				}
 				OutReason = TEXT("Unsupported DefaultArgumentExpr in TypedASTJIT.");
 				return false;
+			}
+
+			case asEStmtKind::ArraySubscriptExpr:
+			{
+				const asCArraySubscriptExpr* Sub = static_cast<const asCArraySubscriptExpr*>(Expr);
+				const TConstArrayView<asCExpr*> SubArgs = Sub->GetArguments();
+				if (SubArgs.Num() != 1)
+				{
+					OutReason = TEXT("Unsupported multi-arg ArraySubscriptExpr in TypedASTJIT.");
+					return false;
+				}
+				FString BaseTypeCpp;
+				if (!TrySpellQualTypeCpp(Engine, Sub->GetBase()->GetExpressionQualType(), BaseTypeCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true, /*bAllowRef=*/true)
+					|| !BaseTypeCpp.StartsWith(TEXT("TArray<")))
+				{
+					OutReason = TEXT("Unsupported ArraySubscriptExpr base type in TypedASTJIT.");
+					return false;
+				}
+				FString ElemCpp;
+				if (!TrySpellQualTypeCpp(Engine, Expr->GetExpressionQualType(), ElemCpp, /*bAllowVoid=*/false, /*bAllowNativeValue=*/true, /*bAllowRef=*/true))
+				{
+					OutReason = TEXT("Unsupported ArraySubscriptExpr element type in TypedASTJIT.");
+					return false;
+				}
+				FString BaseCpp, IdxCpp;
+				if (!EmitExpr(Sub->GetBase(), BaseCpp, OutReason)) return false;
+				if (!EmitExpr(SubArgs[0], IdxCpp, OutReason)) return false;
+				Out = FString::Printf(
+					TEXT("([&](auto&& _arr, int32 _idx) -> %s& { if (UNLIKELY(_idx < 0 || _idx >= _arr.Num())) { FStaticJITFunction::SetException(Execution, EJITException::OutOfBounds); static thread_local %s _oobDummy{}; return _oobDummy; } return _arr[_idx]; }(%s, static_cast<int32>(%s)))"),
+					*ElemCpp, *ElemCpp, *BaseCpp, *IdxCpp);
+				return true;
 			}
 
 			case asEStmtKind::CallExpr:
 			{
 				const asCCallExpr* Call = static_cast<const asCCallExpr*>(Expr);
 				const asCDeclRefExpr* CalleeRef = dyn_cast<asCDeclRefExpr>(Call->GetCallee());
+				if (CalleeRef != nullptr && CalleeRef->GetExternalFunction() != nullptr)
+				{
+					return EmitExternalNativeCall(CalleeRef->GetExternalFunction(), nullptr, Call->GetArguments(), /*bIsConstructor=*/false, FString(), Out, OutReason);
+				}
+				if (const asCMemberExpr* MemberCallee = dyn_cast<asCMemberExpr>(Call->GetCallee()))
+				{
+					if (const asCDeclRefExpr* BaseRef = dyn_cast<asCDeclRefExpr>(MemberCallee->GetBase()))
+					{
+						if (const asCVarDecl* BaseVar = dyn_cast<asCVarDecl>(BaseRef->GetDecl()))
+						{
+							if (MapIterVars.Contains(BaseVar))
+							{
+								const FString MethodName = MemberCallee->GetExternalName();
+								const FString IterVarName = ResolveVarName(BaseVar);
+								if (MethodName == TEXT("GetKey") && Call->GetArguments().Num() == 0)
+								{
+									Out = FString::Printf(TEXT("(%s.Key)"), *IterVarName);
+									return true;
+								}
+								if (MethodName == TEXT("GetValue") && Call->GetArguments().Num() == 0)
+								{
+									Out = FString::Printf(TEXT("(%s.Value)"), *IterVarName);
+									return true;
+								}
+								if (MethodName == TEXT("SetValue") && Call->GetArguments().Num() == 1)
+								{
+									FString ValCpp;
+									if (!EmitExpr(Call->GetArguments()[0], ValCpp, OutReason)) return false;
+									Out = FString::Printf(TEXT("(%s.Value = (%s))"), *IterVarName, *ValCpp);
+									return true;
+								}
+							}
+						}
+					}
+					if (MemberCallee->GetExternalFunction() != nullptr)
+					{
+						if (TryEmitTier1TArrayMethodCall(MemberCallee->GetExternalFunction(), MemberCallee->GetBase(), Call->GetArguments(), Out, OutReason))
+						{
+							return true;
+						}
+						return EmitExternalNativeCall(MemberCallee->GetExternalFunction(), MemberCallee->GetBase(), Call->GetArguments(), /*bIsConstructor=*/false, FString(), Out, OutReason);
+					}
+				}
 				const asCFunctionDecl* CalleeDecl = CalleeRef != nullptr ? dyn_cast<asCFunctionDecl>(CalleeRef->GetDecl()) : nullptr;
-				const FString* DirectSym = CalleeDecl != nullptr ? DirectCallSymbols.Find(CalleeDecl) : nullptr;
-				if (DirectSym == nullptr)
+				if (CalleeDecl != nullptr && CalleeDecl->GetName() == TEXT("StaticClass") && Call->GetArguments().IsEmpty())
+				{
+					const asCDeclContext* ParentCtx = CalleeDecl->GetDeclContext();
+					const asCNamedDecl* OwnerNamed = ParentCtx != nullptr ? dyn_cast<asCNamedDecl>(ParentCtx->GetOwnerDecl()) : nullptr;
+					if (OwnerNamed != nullptr && ScriptModule != nullptr)
+					{
+						const FTCHARToUTF8 OwnerNameUtf8(*OwnerNamed->GetName());
+						const asCTypeInfo* FoundType = static_cast<const asCTypeInfo*>(ScriptModule->GetTypeInfoByName(OwnerNameUtf8.Get()));
+						uint32 TypeSlot = 0;
+						if (FoundType != nullptr && TryGetOrAddTypeSlot(FoundType, TypeSlot))
+						{
+							Out = FString::Printf(
+								TEXT("([&]() -> UClass* { asCTypeInfo* _ti = FAngelscriptJITGeneratedReferenceAccess::GetTypeInfo(Execution, __ASJIT_REF_SLOT_%u__); return _ti != nullptr ? static_cast<UClass*>(_ti->GetUserData()) : nullptr; }())"),
+								TypeSlot);
+							return true;
+						}
+					}
+				}
+				const FDirectCallSignatureInfo* DirectSig = CalleeDecl != nullptr ? DirectCallSymbols.Find(CalleeDecl) : nullptr;
+				if (DirectSig == nullptr)
 				{
 					OutReason = TEXT("Call target is not an eligible direct TypedASTJIT function.");
 					return false;
 				}
-				FString ArgsCpp = TEXT("Execution");
-				for (const asCExpr* Arg : Call->GetArguments())
+				const TConstArrayView<asCExpr*> CallArgs = Call->GetArguments();
+				if (CallArgs.Num() != DirectSig->ParamIsRef.Num())
+				{
+					OutReason = TEXT("Call argument count mismatch in TypedASTJIT.");
+					return false;
+				}
+				bool bNeedsTempLambda = false;
+				TArray<FString> EmittedArgs;
+				EmittedArgs.Reserve(CallArgs.Num());
+				TArray<bool> ArgIsLValue;
+				ArgIsLValue.Reserve(CallArgs.Num());
+				for (int32 i = 0; i < CallArgs.Num(); ++i)
 				{
 					FString ArgStr;
-					if (!EmitExpr(Arg, ArgStr, OutReason)) return false;
-					ArgsCpp += TEXT(", ") + ArgStr;
+					if (!EmitExpr(CallArgs[i], ArgStr, OutReason)) return false;
+					EmittedArgs.Add(MoveTemp(ArgStr));
+					const asCExpr* Stripped = CallArgs[i];
+					while (const asCParenExpr* P = dyn_cast<asCParenExpr>(Stripped))
+					{
+						Stripped = P->GetSubExpr();
+					}
+					const bool bLVal = dyn_cast<asCDeclRefExpr>(Stripped) != nullptr;
+					ArgIsLValue.Add(bLVal);
+					if (DirectSig->ParamIsRef[i] && !bLVal)
+					{
+						bNeedsTempLambda = true;
+					}
 				}
-				Out = FString::Printf(TEXT("%s(%s)"), **DirectSym, *ArgsCpp);
+				if (!bNeedsTempLambda)
+				{
+					FString ArgsCpp = TEXT("Execution");
+					for (int32 i = 0; i < EmittedArgs.Num(); ++i)
+					{
+						if (DirectSig->ParamIsRef[i])
+						{
+							ArgsCpp += FString::Printf(TEXT(", &(%s)"), *EmittedArgs[i]);
+						}
+						else
+						{
+							ArgsCpp += TEXT(", ") + EmittedArgs[i];
+						}
+					}
+					Out = FString::Printf(TEXT("%s(%s)"), *DirectSig->SymbolBase, *ArgsCpp);
+					return true;
+				}
+				// Materialize rvalue arguments for const&in scalar reference parameters.
+				FString Lambda = TEXT("([&]() { ");
+				FString ArgsCpp = TEXT("Execution");
+				for (int32 i = 0; i < EmittedArgs.Num(); ++i)
+				{
+					if (DirectSig->ParamIsRef[i])
+					{
+						if (ArgIsLValue[i])
+						{
+							ArgsCpp += FString::Printf(TEXT(", &(%s)"), *EmittedArgs[i]);
+						}
+						else
+						{
+							Lambda += FString::Printf(TEXT("%s _reftmp_%d = (%s)(%s); "),
+								*DirectSig->ParamCppTypes[i], i, *DirectSig->ParamCppTypes[i], *EmittedArgs[i]);
+							ArgsCpp += FString::Printf(TEXT(", &_reftmp_%d"), i);
+						}
+					}
+					else
+					{
+						ArgsCpp += TEXT(", ") + EmittedArgs[i];
+					}
+				}
+				Lambda += FString::Printf(TEXT("return %s(%s); }())"), *DirectSig->SymbolBase, *ArgsCpp);
+				Out = MoveTemp(Lambda);
 				return true;
 			}
 
@@ -973,16 +2652,18 @@ bool FAngelscriptTypedASTJIT::Generate(
 	}
 
 	// Pre-index eligible direct call symbols within this generation batch
-	TMap<const asCFunctionDecl*, FString> DirectCallSymbols;
+	TMap<const asCFunctionDecl*, AngelscriptTypedASTJIT_Private::FDirectCallSignatureInfo> DirectCallSymbols;
 	struct FResolvedFunctionEntry
 	{
 		const FAngelscriptStaticJITCompiledFunctionView* View = nullptr;
 		const asCFunctionDecl* Decl = nullptr;
+		const asCTypeInfo* StaticClassTargetType = nullptr;
 		FString ReturnCppType;
 		FString ReturnRawType;
 		TArray<FString> ParamCppTypes;
 		TArray<FString> ParamRawTypes;
 		TArray<int32> ParamDWords;
+		TArray<bool> ParamIsRef;
 		FString SymbolBase;
 		FString RejectionReason;
 	};
@@ -1001,6 +2682,29 @@ bool FAngelscriptTypedASTJIT::Generate(
 			Entry.RejectionReason = TEXT("Missing verified CompilationSession AST for function.");
 			continue;
 		}
+		// Synthetic UObject::StaticClass() wrapper generated by Unreal Angelscript for script UObject classes.
+		if (ScriptFn->name == "StaticClass"
+			&& ScriptFn->parameterTypes.GetLength() == 0
+			&& ScriptFn->module != nullptr
+			&& ScriptFn->returnType.GetTypeInfo() != nullptr
+			&& ScriptFn->returnType.GetTypeInfo()->name == "UClass")
+		{
+			const asCTypeInfo* TargetType = ScriptFn->objectType;
+			if (TargetType == nullptr && ScriptFn->nameSpace != nullptr)
+			{
+				TargetType = static_cast<const asCTypeInfo*>(ScriptFn->module->GetTypeInfoByName(ScriptFn->nameSpace->name.AddressOf()));
+			}
+			if (TargetType != nullptr && ModuleKeyByScriptModule.Contains(TargetType->module))
+			{
+				Entry.StaticClassTargetType = TargetType;
+				Entry.ReturnCppType = TEXT("UClass*");
+				Entry.ReturnRawType = TEXT("UClass*");
+				Entry.SymbolBase = FString::Printf(TEXT("ASJIT_%s_%s"),
+					*FnView.FunctionKey.Hash.ToHexString(),
+					*FnView.ExecutionHash.ToHexString());
+				continue;
+			}
+		}
 		Entry.Decl = AngelscriptTypedASTJIT_Private::FindMatchingFunctionDecl(*Session, *ScriptFn);
 		if (Entry.Decl == nullptr)
 		{
@@ -1009,10 +2713,14 @@ bool FAngelscriptTypedASTJIT::Generate(
 		}
 
 		int32 RetDWords = 0;
+		bool bRetIsRef = false;
+		const bool bAllowTopLevelHandleReturn = !ScriptFn->DoesReturnOnStack()
+			&& ScriptFn->returnType.GetTypeInfo() != nullptr
+			&& (ScriptFn->returnType.GetTypeInfo()->GetFlags() & asOBJ_REF) != 0;
 		if (!AngelscriptTypedASTJIT_Private::TrySpellDataTypeCpp(
-			ScriptFn->returnType, Entry.ReturnCppType, Entry.ReturnRawType, RetDWords, /*bAllowVoid=*/true))
+			ScriptFn->returnType, Entry.ReturnCppType, Entry.ReturnRawType, RetDWords, bRetIsRef, /*bAllowVoid=*/true, /*bAllowRef=*/false, bAllowTopLevelHandleReturn))
 		{
-			Entry.RejectionReason = TEXT("Return type is not a supported scalar/enum/void type in TypedASTJIT.");
+			Entry.RejectionReason = TEXT("Return type is not a supported scalar/enum/handle/void type in TypedASTJIT.");
 			continue;
 		}
 
@@ -1021,8 +2729,9 @@ bool FAngelscriptTypedASTJIT::Generate(
 		{
 			FString ParamCpp, ParamRaw;
 			int32 ParamDW = 0;
+			bool bParamIsRef = false;
 			if (!AngelscriptTypedASTJIT_Private::TrySpellDataTypeCpp(
-				ScriptFn->parameterTypes[PIdx], ParamCpp, ParamRaw, ParamDW, /*bAllowVoid=*/false))
+				ScriptFn->parameterTypes[PIdx], ParamCpp, ParamRaw, ParamDW, bParamIsRef, /*bAllowVoid=*/false, /*bAllowRef=*/true))
 			{
 				Entry.RejectionReason = FString::Printf(TEXT("Parameter %u is not a supported scalar/enum type in TypedASTJIT."), PIdx);
 				bParamsOk = false;
@@ -1031,6 +2740,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 			Entry.ParamCppTypes.Add(ParamCpp);
 			Entry.ParamRawTypes.Add(ParamRaw);
 			Entry.ParamDWords.Add(ParamDW);
+			Entry.ParamIsRef.Add(bParamIsRef);
 		}
 		if (!bParamsOk)
 		{
@@ -1040,7 +2750,11 @@ bool FAngelscriptTypedASTJIT::Generate(
 		Entry.SymbolBase = FString::Printf(TEXT("ASJIT_%s_%s"),
 			*FnView.FunctionKey.Hash.ToHexString(),
 			*FnView.ExecutionHash.ToHexString());
-		DirectCallSymbols.Add(Entry.Decl, Entry.SymbolBase);
+		AngelscriptTypedASTJIT_Private::FDirectCallSignatureInfo SigInfo;
+		SigInfo.SymbolBase = Entry.SymbolBase;
+		SigInfo.ParamIsRef = Entry.ParamIsRef;
+		SigInfo.ParamCppTypes = Entry.ParamCppTypes;
+		DirectCallSymbols.Add(Entry.Decl, MoveTemp(SigInfo));
 	}
 
 	// Emit each function
@@ -1061,36 +2775,114 @@ bool FAngelscriptTypedASTJIT::Generate(
 			FnResult.TypedDiagnostic = MoveTemp(Diag);
 		};
 
-		if (!Entry.RejectionReason.IsEmpty() || Entry.Decl == nullptr)
+		if (!Entry.RejectionReason.IsEmpty() || (Entry.Decl == nullptr && Entry.StaticClassTargetType == nullptr))
 		{
 			RejectFn(Entry.RejectionReason.IsEmpty() ? TEXT("Function not eligible for TypedASTJIT.") : Entry.RejectionReason);
 			continue;
 		}
 
-		TMap<const asCVarDecl*, FString> ParamNames;
-		for (int32 i = 0; i < Entry.Decl->GetParameters().Num(); ++i)
+		const asCScriptFunction* ScriptFn = static_cast<const asCScriptFunction*>(FnView.EngineLocalFunction);
+		TArray<FAngelscriptJITGenerationReference> EmittedReferences;
+		FString BodyCpp;
+		if (Entry.StaticClassTargetType != nullptr)
 		{
-			ParamNames.Add(Entry.Decl->GetParameters()[i], FString::Printf(TEXT("p_%d"), i));
+			const FAngelscriptStableModuleKey* FoundModKey = ModuleKeyByScriptModule.Find(Entry.StaticClassTargetType->module);
+			FAngelscriptStableTypeKey TypeKey;
+			if (FoundModKey == nullptr
+				|| !FAngelscriptCacheStableSymbolIdentity::TryBuildLocalTypeKey(*FoundModKey, *Entry.StaticClassTargetType, TypeKey))
+			{
+				RejectFn(TEXT("Failed to build ScriptType reference for synthetic StaticClass."));
+				continue;
+			}
+			FAngelscriptJITGenerationReference& GenRef = EmittedReferences.Emplace_GetRef();
+			GenRef.Flags = EAngelscriptJITReferenceSlotFlags::None;
+			GenRef.Reference.Kind = EAngelscriptArtifactReferenceKind::ScriptType;
+			GenRef.Reference.StableKey = TypeKey.Hash;
+			GenRef.Reference.ExpectedAbi = AngelscriptTypedASTJIT_Private::HashDomainUtf8Parts(
+				"AS.StaticJIT.ScriptTypeAbi.v1", { UTF8_TO_TCHAR(Entry.StaticClassTargetType->GetName()) });
+			BodyCpp = TEXT("\tasCTypeInfo* _ti = FAngelscriptJITGeneratedReferenceAccess::GetTypeInfo(Execution, 0u);\n\treturn _ti != nullptr ? static_cast<UClass*>(_ti->GetUserData()) : nullptr;\n");
+		}
+		else
+		{
+			TMap<const asCVarDecl*, FString> ParamNames;
+			for (int32 i = 0; i < Entry.Decl->GetParameters().Num(); ++i)
+			{
+				if (i < Entry.ParamIsRef.Num() && Entry.ParamIsRef[i])
+				{
+					ParamNames.Add(Entry.Decl->GetParameters()[i], FString::Printf(TEXT("(*p_%d)"), i));
+				}
+				else
+				{
+					ParamNames.Add(Entry.Decl->GetParameters()[i], FString::Printf(TEXT("p_%d"), i));
+				}
+			}
+
+			AngelscriptTypedASTJIT_Private::FTypedASTCppEmitter Emitter(
+				ScriptFn != nullptr ? ScriptFn->engine : nullptr,
+				ScriptFn != nullptr ? ScriptFn->module : nullptr,
+				static_cast<const asCCompilationSession*>(FnView.SealedAST),
+				ModuleKeyByScriptModule,
+				Entry.ReturnCppType,
+				ParamNames,
+				DirectCallSymbols,
+				EmittedReferences);
+
+			FString EmitReason;
+			if (!Emitter.EmitBody(Entry.Decl->GetBody(), BodyCpp, EmitReason))
+			{
+				RejectFn(EmitReason);
+				continue;
+			}
 		}
 
-		AngelscriptTypedASTJIT_Private::FTypedASTCppEmitter Emitter(
-			Entry.ReturnCppType, ParamNames, DirectCallSymbols);
-
-		FString BodyCpp;
-		FString EmitReason;
-		if (!Emitter.EmitBody(Entry.Decl->GetBody(), BodyCpp, EmitReason))
+		// Canonicalize reference slots to match AngelscriptJITGeneration's ReferenceLess sort order
+		// and patch placeholder tokens in BodyCpp to final sorted slot indices.
+		if (!EmittedReferences.IsEmpty())
 		{
-			RejectFn(EmitReason);
-			continue;
+			TArray<int32> Order;
+			Order.Reserve(EmittedReferences.Num());
+			for (int32 i = 0; i < EmittedReferences.Num(); ++i)
+			{
+				Order.Add(i);
+			}
+			Order.Sort([&EmittedReferences](int32 LeftIdx, int32 RightIdx)
+			{
+				const FAngelscriptJITGenerationReference& Left = EmittedReferences[LeftIdx];
+				const FAngelscriptJITGenerationReference& Right = EmittedReferences[RightIdx];
+				if (Left.Reference != Right.Reference)
+				{
+					return Left.Reference < Right.Reference;
+				}
+				return static_cast<uint32>(Left.Flags) < static_cast<uint32>(Right.Flags);
+			});
+
+			TArray<FAngelscriptJITGenerationReference> SortedRefs;
+			SortedRefs.Reserve(EmittedReferences.Num());
+			for (int32 NewIdx = 0; NewIdx < Order.Num(); ++NewIdx)
+			{
+				const int32 OldIdx = Order[NewIdx];
+				SortedRefs.Add(EmittedReferences[OldIdx]);
+				BodyCpp.ReplaceInline(
+					*FString::Printf(TEXT("__ASJIT_REF_SLOT_%u__"), static_cast<uint32>(OldIdx)),
+					*FString::Printf(TEXT("%uu"), static_cast<uint32>(NewIdx)),
+					ESearchCase::CaseSensitive);
+			}
+			EmittedReferences = MoveTemp(SortedRefs);
 		}
 
 		// Build RawEntry signature + declaration
-		FString RawParams = TEXT("FScriptExecution& Execution");
-		for (int32 i = 0; i < Entry.ParamCppTypes.Num(); ++i)
+		auto FormatParamList = [](const TArray<FString>& CppTypes, const TArray<bool>& IsRefFlags) -> FString
 		{
-			RawParams += FString::Printf(TEXT(", %s p_%d"), *Entry.ParamCppTypes[i], i);
-		}
+			FString Params = TEXT("FScriptExecution& Execution");
+			for (int32 i = 0; i < CppTypes.Num(); ++i)
+			{
+				const bool bRef = (i < IsRefFlags.Num() && IsRefFlags[i]);
+				Params += FString::Printf(TEXT(", %s%s p_%d"), *CppTypes[i], bRef ? TEXT("*") : TEXT(""), i);
+			}
+			return Params;
+		};
 
+		FString RawParams = FormatParamList(Entry.ParamCppTypes, Entry.ParamIsRef);
 		FString RawDecl = FString::Printf(TEXT("%s %s(%s);"),
 			*Entry.ReturnCppType, *Entry.SymbolBase, *RawParams);
 
@@ -1104,11 +2896,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 			}
 			if (Peer.View->ModuleKey == FnView.ModuleKey && Peer.SymbolBase != Entry.SymbolBase)
 			{
-				FString PeerParams = TEXT("FScriptExecution& Execution");
-				for (int32 p = 0; p < Peer.ParamCppTypes.Num(); ++p)
-				{
-					PeerParams += FString::Printf(TEXT(", %s p_%d"), *Peer.ParamCppTypes[p], p);
-				}
+				const FString PeerParams = FormatParamList(Peer.ParamCppTypes, Peer.ParamIsRef);
 				Impl += FString::Printf(TEXT("%s %s(%s);\n"), *Peer.ReturnCppType, *Peer.SymbolBase, *PeerParams);
 			}
 		}
@@ -1118,7 +2906,9 @@ bool FAngelscriptTypedASTJIT::Generate(
 		Impl += BodyCpp;
 		if (Entry.ReturnCppType != TEXT("void"))
 		{
-			Impl += FString::Printf(TEXT("\treturn %s{};\n"), *Entry.ReturnCppType);
+			Impl += AngelscriptTypedASTJIT_Private::IsUObjectHandleCppType(Entry.ReturnCppType)
+				? TEXT("\treturn nullptr;\n")
+				: FString::Printf(TEXT("\treturn %s{};\n"), *Entry.ReturnCppType);
 		}
 		Impl += TEXT("}\n");
 
@@ -1131,8 +2921,16 @@ bool FAngelscriptTypedASTJIT::Generate(
 			int32 FrameOffset = 0;
 			for (int32 i = 0; i < Entry.ParamCppTypes.Num(); ++i)
 			{
-				CallArgs += FString::Printf(TEXT(", *reinterpret_cast<const %s*>(l_fp + %d)"),
-					*Entry.ParamCppTypes[i], FrameOffset);
+				if (Entry.ParamIsRef[i])
+				{
+					CallArgs += FString::Printf(TEXT(", *reinterpret_cast<%s**>(l_fp + %d)"),
+						*Entry.ParamCppTypes[i], FrameOffset);
+				}
+				else
+				{
+					CallArgs += FString::Printf(TEXT(", *reinterpret_cast<const %s*>(l_fp + %d)"),
+						*Entry.ParamCppTypes[i], FrameOffset);
+				}
 				FrameOffset += Entry.ParamDWords[i];
 			}
 			if (Entry.ReturnCppType == TEXT("void"))
@@ -1159,8 +2957,16 @@ bool FAngelscriptTypedASTJIT::Generate(
 				Impl += FString::Printf(TEXT("\tParmsOffset = Align(ParmsOffset, alignof(%s));\n"), *Entry.ParamCppTypes[i]);
 				Impl += FString::Printf(TEXT("\tconst SIZE_T ParmOffset_%d = ParmsOffset;\n"), i);
 				Impl += FString::Printf(TEXT("\tParmsOffset += sizeof(%s);\n"), *Entry.ParamCppTypes[i]);
-				CallArgs += FString::Printf(TEXT(", *reinterpret_cast<const %s*>(reinterpret_cast<const uint8*>(Parms) + ParmOffset_%d)"),
-					*Entry.ParamCppTypes[i], i);
+				if (Entry.ParamIsRef[i])
+				{
+					CallArgs += FString::Printf(TEXT(", reinterpret_cast<%s*>(reinterpret_cast<uint8*>(Parms) + ParmOffset_%d)"),
+						*Entry.ParamCppTypes[i], i);
+				}
+				else
+				{
+					CallArgs += FString::Printf(TEXT(", *reinterpret_cast<const %s*>(reinterpret_cast<const uint8*>(Parms) + ParmOffset_%d)"),
+						*Entry.ParamCppTypes[i], i);
+				}
 			}
 			if (Entry.ReturnCppType == TEXT("void"))
 			{
@@ -1193,6 +2999,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 		GenFn.RawEntrySymbol = Entry.SymbolBase;
 		GenFn.ParmsEntrySymbol = Entry.SymbolBase + TEXT("_ParmsEntry");
 		GenFn.RawEntryDeclaration = RawDecl;
+		GenFn.References = MoveTemp(EmittedReferences);
 		GenFn.ImplementationTemplate = MoveTemp(Impl);
 
 		FnResult.Disposition = EAngelscriptStaticJITFunctionDisposition::Emitted;
