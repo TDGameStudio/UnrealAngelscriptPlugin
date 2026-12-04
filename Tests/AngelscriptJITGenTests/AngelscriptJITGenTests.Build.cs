@@ -30,7 +30,7 @@ public class AngelscriptJITGenTests : TestModuleRules
 			"Projects",
 			"AngelscriptCore",
 			"AngelscriptRuntime",
-			"AngelscriptTestCore",
+			"AngelscriptTestCode",
 		});
 	}
 }

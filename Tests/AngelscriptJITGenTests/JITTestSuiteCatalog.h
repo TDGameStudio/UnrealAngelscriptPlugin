@@ -1,27 +1,21 @@
 /*
    Shared StaticJIT test suite catalog consumed by both AngelscriptJITGenTests
    and AngelscriptJITRunTests so both modules always compile and verify the exact
-   same AngelscriptTestCore scripts (single source of truth; zero inline scripts),
+   same AngelscriptTestCode scripts (single source of truth; zero inline scripts),
    provider namespaces, coverage report, and handoff manifest.
 */
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/AngelscriptEngine.h"
+#include "Dom/JsonObject.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-
-namespace AngelscriptTest::JITMatrix
-{
-	ANGELSCRIPTTESTCORE_API void ForceLinkJITMatrixTestCode();
-}
-
-namespace AngelscriptTest::JITPerf
-{
-	ANGELSCRIPTTESTCORE_API void ForceLinkJITPerfBenchmarks();
-}
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 namespace AngelscriptJITTestCatalog
 {
@@ -76,7 +70,7 @@ namespace AngelscriptJITTestCatalog
 	inline TConstArrayView<FCuratedTestCodeEntry> GetCuratedEntries()
 	{
 		static const FCuratedTestCodeEntry Entries[] = {
-			// CoreCurated (existing AngelscriptTestCore scripts)
+			// CoreCurated (existing AngelscriptTestCode scripts)
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_If"), TEXT("Language/ControlFlow/If"), TEXT("if"), TEXT("JITSuite_ControlFlow_If.as") },
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_While"), TEXT("Language/ControlFlow/While"), TEXT("while"), TEXT("JITSuite_ControlFlow_While.as") },
 			{ TEXT("CoreCurated"), TEXT("ControlFlow_Switch"), TEXT("Language/ControlFlow/Switch"), TEXT("switch-basic"), TEXT("JITSuite_ControlFlow_Switch.as") },
@@ -84,7 +78,7 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("CoreCurated"), TEXT("TArray_FVector"), TEXT("Containers/TArray/AddAndOrderFVector"), TEXT("AddAndOrderFVector"), TEXT("JITSuite_TArray_FVector.as") },
 			{ TEXT("CoreCurated"), TEXT("TArray_FString"), TEXT("Containers/TArray/AddAndOrderFString"), TEXT("AddAndOrderFString"), TEXT("JITSuite_TArray_FString.as") },
 
-			// 11-Dimension StaticJIT Matrix (registered in Source/AngelscriptTestCore/TestCode/JIT/JITMatrixTestCode.cpp)
+			// 11-Dimension StaticJIT Matrix (Tests/TestCode/Authored/JIT/)
 			{ TEXT("D1_Primitives"), TEXT("D1_PrimitivesAndOperators"), TEXT("JIT/D1_Primitives"), TEXT("D1_Primitives"), TEXT("JITSuite_D1_Primitives.as") },
 			{ TEXT("D2_ControlFlow"), TEXT("D2_ControlFlowAndScopes"), TEXT("JIT/D2_ControlFlow"), TEXT("D2_ControlFlow"), TEXT("JITSuite_D2_ControlFlow.as") },
 			{ TEXT("D3_FunctionsABI"), TEXT("D3_FunctionsAndABI"), TEXT("JIT/D3_FunctionsABI"), TEXT("D3_FunctionsABI"), TEXT("JITSuite_D3_FunctionsABI.as") },
@@ -98,7 +92,7 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("D11_ExpandedUEAndABI"), TEXT("D11_ExpandedUEAndABI"), TEXT("JIT/D11_ExpandedUEAndABI"), TEXT("D11_ExpandedUEAndABI"), TEXT("JITSuite_D11_ExpandedUEAndABI.as") },
 			{ TEXT("D12_OpcodeCoverage"), TEXT("D12_OpcodeCoverage"), TEXT("JIT/D12_OpcodeCoverage"), TEXT("D12_OpcodeCoverage"), TEXT("JITSuite_D12_OpcodeCoverage.as") },
 
-			// Wave 3 Performance Benchmarks (registered in Source/AngelscriptTestCore/TestCode/JIT/JITPerfBenchmarks.cpp)
+			// Wave 3 Performance Benchmarks (Tests/TestCode/Authored/JITPerf/)
 			{ TEXT("JITPerf"), TEXT("JITPerf_ScalarLoop"), TEXT("JITPerf/ScalarLoop"), TEXT("ScalarLoop"), TEXT("JITPerf_ScalarLoop.as") },
 			{ TEXT("JITPerf"), TEXT("JITPerf_RecursionCall"), TEXT("JITPerf/RecursionCall"), TEXT("RecursionCall"), TEXT("JITPerf_RecursionCall.as") },
 			{ TEXT("JITPerf"), TEXT("JITPerf_UnrealMath"), TEXT("JITPerf/UnrealMath"), TEXT("UnrealMath"), TEXT("JITPerf_UnrealMath.as") },
@@ -166,39 +160,12 @@ namespace AngelscriptJITTestCatalog
 		return ResolveGeneratedRootDir() / TEXT("JITPerfReport.json");
 	}
 
-	inline FString ResolveSharedScriptStageDir()
+	inline FString ResolveAdmissionCacheDir()
 	{
 		FString RepoRoot = FPaths::ConvertRelativePathToFull(
 			ResolvePluginTestsDir() / TEXT("../../../.."));
 		FPaths::NormalizeDirectoryName(RepoRoot);
-		return RepoRoot / TEXT("Saved/AgentTemp/jit-tests/shared-scripts");
-	}
-
-	inline FString ResolveCuratedOnlyStageDir()
-	{
-		FString RepoRoot = FPaths::ConvertRelativePathToFull(
-			ResolvePluginTestsDir() / TEXT("../../../.."));
-		FPaths::NormalizeDirectoryName(RepoRoot);
-		return RepoRoot / TEXT("Saved/AgentTemp/jit-tests/curated-scripts");
-	}
-
-	inline bool WriteFileIfChanged(const FString& DestPath, TConstArrayView<uint8> SourceBytes, FString& OutError)
-	{
-		TArray<uint8> ExistingBytes;
-		const bool bMatchesExisting =
-			FPaths::FileExists(DestPath)
-			&& FFileHelper::LoadFileToArray(ExistingBytes, *DestPath)
-			&& ExistingBytes.Num() == SourceBytes.Num()
-			&& (SourceBytes.Num() == 0 || FMemory::Memcmp(ExistingBytes.GetData(), SourceBytes.GetData(), SourceBytes.Num()) == 0);
-		if (!bMatchesExisting)
-		{
-			if (!FFileHelper::SaveArrayToFile(SourceBytes, *DestPath))
-			{
-				OutError = FString::Printf(TEXT("Failed to write %s"), *DestPath);
-				return false;
-			}
-		}
-		return true;
+		return RepoRoot / TEXT("Saved/AgentTemp/jit-tests");
 	}
 
 	inline FString SanitizeIdentifier(const FString& In)
@@ -243,18 +210,20 @@ namespace AngelscriptJITTestCatalog
 		};
 
 		if (ContainsAnyCI(FileTag, {
-			TEXT("CompileFail"), TEXT("ParseFail"), TEXT("Error"), TEXT("Invalid"),
+			TEXT("CompileFail"), TEXT("RuntimeFail"), TEXT("ParseFail"), TEXT("Error"), TEXT("Invalid"),
 			TEXT("Diagnostic"), TEXT("Deprecation"), TEXT("APlayerController"),
 			TEXT("AVolume"), TEXT("WorldContext"), TEXT("AssetRegistry"),
 			TEXT("AssetManager"), TEXT("FFileHelper"), TEXT("FCommandLine"),
 			TEXT("GameplayDebugger"), TEXT("ActorClass"), TEXT("BlueprintEvent"),
-			TEXT("FActorSpawnParameters"), TEXT("FBodyInstance"), TEXT("FCollision") }))
+			TEXT("FActorSpawnParameters"), TEXT("FBodyInstance"), TEXT("FCollision"),
+			TEXT("Syntax/Overload") }))
 		{
 			OutReason = TEXT("StaticFilter:FileTag");
 			return true;
 		}
 		if (ContainsAnyCI(VersionTag, {
-			TEXT("CompileFail"), TEXT("ParseFail"), TEXT("error"), TEXT("invalid") }))
+			TEXT("CompileFail"), TEXT("ParseFail"), TEXT("error"), TEXT("invalid"),
+			TEXT("dtor-partial"), TEXT("fe-transfer-and-lifetime") }))
 		{
 			OutReason = TEXT("StaticFilter:VersionTag");
 			return true;
@@ -270,8 +239,9 @@ namespace AngelscriptJITTestCatalog
 			TEXT("UUnitTest"), TEXT("FUnitTest"), TEXT("GetWorld("), TEXT("SpawnActor"),
 			TEXT("GEditor"), TEXT("LoadObject"), TEXT("StaticLoadObject"),
 			TEXT("UCLASS"), TEXT("USTRUCT"), TEXT("UENUM"), TEXT("UPROPERTY"), TEXT("UFUNCTION"),
-			TEXT("DECLARE_DYNAMIC_"), TEXT("#include"), TEXT("import "), TEXT("BlueprintEvent"),
+			TEXT("DECLARE_DYNAMIC_"), TEXT("#include"), TEXT("#if"), TEXT("import "), TEXT("BlueprintEvent"),
 			TEXT("FFileHelper::"), TEXT("IFileManager"), TEXT("FConsoleVariable"), TEXT("FConsoleCommand"),
+			TEXT("FStringTableRegistry"),
 			TEXT("FOverlapResult"), TEXT("OverlapMulti"), TEXT("LineTrace"), TEXT("SweepMulti"), TEXT("ComponentSweep"),
 			TEXT(" is null"), TEXT("!is null"),
 			TEXT("RemoveAtSwap"), TEXT("struct\n"), TEXT("struct\r\n"), TEXT("class\n"), TEXT("class\r\n") }))
@@ -303,8 +273,6 @@ namespace AngelscriptJITTestCatalog
 		OutEntries.Reset();
 		OutSkipped.Reset();
 
-		AngelscriptTest::JITMatrix::ForceLinkJITMatrixTestCode();
-		AngelscriptTest::JITPerf::ForceLinkJITPerfBenchmarks();
 		AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
 		if (!Catalog.IsActivated())
 		{
@@ -327,6 +295,7 @@ namespace AngelscriptJITTestCatalog
 		};
 		const FDomainSpec Domains[] = {
 			{ TEXT("Language"),   Profile == EJITCorpusProfile::Full ? MAX_int32 : 500 },
+			{ TEXT("Generated"),  Profile == EJITCorpusProfile::Full ? MAX_int32 : 100 },
 			{ TEXT("Containers"), Profile == EJITCorpusProfile::Full ? MAX_int32 : 1150 },
 			{ TEXT("Unreal"),     Profile == EJITCorpusProfile::Full ? MAX_int32 : 1100 },
 		};
@@ -422,69 +391,107 @@ namespace AngelscriptJITTestCatalog
 		}
 	}
 
-	inline bool MaterializeCuratedOnlyScriptsToDisk(FString& OutScriptRoot, TArray<FString>& OutCaseIds, FString& OutError)
+	inline bool BuildCuratedInMemorySources(
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TArray<FString>& OutCaseIds,
+		FString& OutError)
 	{
-		OutScriptRoot = ResolveCuratedOnlyStageDir();
-		IFileManager::Get().MakeDirectory(*OutScriptRoot, true);
+		OutSources.Reset();
 		OutCaseIds.Reset();
 
-		AngelscriptTest::JITMatrix::ForceLinkJITMatrixTestCode();
-		AngelscriptTest::JITPerf::ForceLinkJITPerfBenchmarks();
 		AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
 		if (!Catalog.IsActivated())
 		{
 			Catalog.ActivateRegistrations();
 		}
 
-		TSet<FString> ActiveFilenames;
 		for (const FCuratedTestCodeEntry& Entry : GetCuratedEntries())
 		{
 			const AngelscriptTest::FAngelscriptTestSourceResult Result = Catalog.Get(Entry.FileTag, Entry.VersionTag);
 			if (!Result.IsSuccess() || Result.GetCase() == nullptr)
 			{
-				OutError = FString::Printf(TEXT("Missing AngelscriptTestCore entry %s::%s"), Entry.FileTag, Entry.VersionTag);
+				OutError = FString::Printf(TEXT("Missing AngelscriptTestCode entry %s::%s"), Entry.FileTag, Entry.VersionTag);
 				return false;
 			}
 			const AngelscriptTest::FAngelscriptTestSource Source = Result.GetCase()->GetSource();
-			const FString DestPath = OutScriptRoot / Entry.VirtualFilename;
-			if (!WriteFileIfChanged(DestPath, Source.GetBytes(), OutError))
-			{
-				return false;
-			}
-			ActiveFilenames.Add(Entry.VirtualFilename);
+			const TConstArrayView<uint8> Bytes = Source.GetBytes();
+			FAngelscriptInMemorySource MemSource;
+			MemSource.VirtualPath = Entry.VirtualFilename;
+			MemSource.SourceBytes.Append(Bytes.GetData(), Bytes.Num());
+			OutSources.Add(MoveTemp(MemSource));
 			OutCaseIds.Add(Entry.CaseId);
-		}
-
-		TArray<FString> ExistingFiles;
-		IFileManager::Get().FindFiles(ExistingFiles, *(OutScriptRoot / TEXT("*.as")), true, false);
-		for (const FString& File : ExistingFiles)
-		{
-			if (!ActiveFilenames.Contains(File))
-			{
-				IFileManager::Get().Delete(*(OutScriptRoot / File), false, true, true);
-			}
 		}
 		return true;
 	}
 
-	inline bool MaterializeSharedScriptsToDisk(FString& OutScriptRoot, TArray<FString>& OutCaseIds, FString& OutError)
+	inline bool BuildSuiteInMemorySources(
+		EJITCorpusProfile Profile,
+		const TSet<FString>& QuarantinedAutoFilenames,
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TArray<FString>& OutCaseIds,
+		FString& OutError)
 	{
-		// In AngelscriptJITRunTests, shared-scripts was already materialized & admitted by AngelscriptJITGenTests.
-		// If shared-scripts has admitted .as files, preserve them; otherwise materialize curated scripts.
-		OutScriptRoot = ResolveSharedScriptStageDir();
-		IFileManager::Get().MakeDirectory(*OutScriptRoot, true);
-		OutCaseIds.Reset();
-
-		TArray<FString> ExistingFiles;
-		IFileManager::Get().FindFiles(ExistingFiles, *(OutScriptRoot / TEXT("*.as")), true, false);
-		if (ExistingFiles.Num() >= GetCuratedEntries().Num())
+		if (!BuildCuratedInMemorySources(OutSources, OutCaseIds, OutError))
 		{
-			for (const FCuratedTestCodeEntry& Entry : GetCuratedEntries())
-			{
-				OutCaseIds.Add(Entry.CaseId);
-			}
-			return true;
+			return false;
 		}
-		return MaterializeCuratedOnlyScriptsToDisk(OutScriptRoot, OutCaseIds, OutError);
+
+		TArray<FAutoCorpusEntry> Candidates;
+		TArray<FSkippedCorpusEntry> Skipped;
+		DiscoverAutoCorpusCandidates(Profile, Candidates, Skipped);
+		for (FAutoCorpusEntry& Entry : Candidates)
+		{
+			if (QuarantinedAutoFilenames.Contains(Entry.VirtualFilename))
+			{
+				continue;
+			}
+			FAngelscriptInMemorySource MemSource;
+			MemSource.VirtualPath = Entry.VirtualFilename;
+			MemSource.SourceBytes = MoveTemp(Entry.SourceBytes);
+			OutSources.Add(MoveTemp(MemSource));
+			OutCaseIds.Add(Entry.CaseId);
+		}
+		return true;
+	}
+
+	inline bool BuildSuiteInMemorySourcesFromManifest(
+		const FString& ManifestPath,
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TArray<FString>& OutCaseIds,
+		FString& OutError)
+	{
+		EJITCorpusProfile Profile = GetActiveCorpusProfile();
+		TSet<FString> Quarantined;
+
+		FString ManifestText;
+		if (FFileHelper::LoadFileToString(ManifestText, *ManifestPath))
+		{
+			TSharedPtr<FJsonObject> Root;
+			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ManifestText);
+			if (FJsonSerializer::Deserialize(Reader, Root) && Root.IsValid())
+			{
+				FString ProfileStr;
+				if (Root->TryGetStringField(TEXT("corpusProfile"), ProfileStr)
+					&& ProfileStr.Equals(TEXT("Full"), ESearchCase::IgnoreCase))
+				{
+					Profile = EJITCorpusProfile::Full;
+				}
+				const TArray<TSharedPtr<FJsonValue>>* QuarantinedArr = nullptr;
+				if (Root->TryGetArrayField(TEXT("quarantinedAutoFiles"), QuarantinedArr) && QuarantinedArr != nullptr)
+				{
+					for (const TSharedPtr<FJsonValue>& Val : *QuarantinedArr)
+					{
+						FString Name;
+						if (Val.IsValid() && Val->TryGetString(Name) && !Name.IsEmpty())
+						{
+							Quarantined.Add(MoveTemp(Name));
+						}
+					}
+					return BuildSuiteInMemorySources(Profile, Quarantined, OutSources, OutCaseIds, OutError);
+				}
+			}
+		}
+
+		return BuildCuratedInMemorySources(OutSources, OutCaseIds, OutError);
 	}
 }

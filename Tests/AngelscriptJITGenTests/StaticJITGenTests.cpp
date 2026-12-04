@@ -1,7 +1,7 @@
 /*
    AngelscriptJITGenTests — isolated StaticJIT generation test module.
    Never compiles generated .jit.cpp files; generates dual-backend (Bytecode + TypedAST)
-   artifacts from the unified AngelscriptTestCore corpus (curated D1-D11 + auto-discovered
+   artifacts from the unified AngelscriptTestCode corpus (curated D1-D11 + auto-discovered
    Language/Containers/Unreal corpus) into AngelscriptJITRunTests/Generated/
    using sharded .jit.cpp translation units, and writes JITTestHandoffManifest.json
    and JITCoverageReport.json for handoff to AngelscriptJITRunTests.
@@ -39,6 +39,7 @@ namespace StaticJITGenTestsPrivate
 		AngelscriptJITTestCatalog::EJITCorpusProfile Profile = AngelscriptJITTestCatalog::EJITCorpusProfile::Default;
 		int32 CuratedCount = 0;
 		int32 AdmittedLanguage = 0;
+		int32 AdmittedGenerated = 0;
 		int32 AdmittedContainers = 0;
 		int32 AdmittedUnreal = 0;
 		int32 SkippedStatic = 0;
@@ -76,44 +77,27 @@ namespace StaticJITGenTestsPrivate
 		return OutBadFiles.Num() - Before;
 	}
 
-	static bool MaterializeFullCorpusWithAdmission(
-		FString& OutScriptRoot,
+	static bool BuildFullCorpusInMemoryWithAdmission(
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TSet<FString>& OutQuarantinedFiles,
 		TArray<FString>& OutCaseIds,
 		FCorpusAdmissionSummary& OutSummary,
 		FString& OutError)
 	{
-		OutScriptRoot = AngelscriptJITTestCatalog::ResolveSharedScriptStageDir();
-		IFileManager::Get().MakeDirectory(*OutScriptRoot, true);
+		OutSources.Reset();
+		OutQuarantinedFiles.Reset();
 		OutCaseIds.Reset();
 		OutSummary = FCorpusAdmissionSummary{};
 		OutSummary.Profile = AngelscriptJITTestCatalog::GetActiveCorpusProfile();
 
-		AngelscriptTest::JITMatrix::ForceLinkJITMatrixTestCode();
-		AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
-		if (!Catalog.IsActivated())
+		// 1. Always build mandatory curated + D1-D12 + JITPerf scripts in memory
+		TArray<FAngelscriptInMemorySource> CuratedSources;
+		if (!AngelscriptJITTestCatalog::BuildCuratedInMemorySources(CuratedSources, OutCaseIds, OutError))
 		{
-			Catalog.ActivateRegistrations();
+			return false;
 		}
-
-		TSet<FString> ActiveFilenames;
-
-		// 1. Always materialize mandatory curated + D1-D11 scripts
 		for (const AngelscriptJITTestCatalog::FCuratedTestCodeEntry& Entry : AngelscriptJITTestCatalog::GetCuratedEntries())
 		{
-			const AngelscriptTest::FAngelscriptTestSourceResult Result = Catalog.Get(Entry.FileTag, Entry.VersionTag);
-			if (!Result.IsSuccess() || Result.GetCase() == nullptr)
-			{
-				OutError = FString::Printf(TEXT("Missing AngelscriptTestCore entry %s::%s"), Entry.FileTag, Entry.VersionTag);
-				return false;
-			}
-			const AngelscriptTest::FAngelscriptTestSource Source = Result.GetCase()->GetSource();
-			const FString DestPath = OutScriptRoot / Entry.VirtualFilename;
-			if (!AngelscriptJITTestCatalog::WriteFileIfChanged(DestPath, Source.GetBytes(), OutError))
-			{
-				return false;
-			}
-			ActiveFilenames.Add(Entry.VirtualFilename);
-			OutCaseIds.Add(Entry.CaseId);
 			OutSummary.ModuleToDomain.Add(FPaths::GetBaseFilename(Entry.VirtualFilename), TEXT("Curated"));
 			++OutSummary.CuratedCount;
 		}
@@ -124,11 +108,10 @@ namespace StaticJITGenTestsPrivate
 		AngelscriptJITTestCatalog::DiscoverAutoCorpusCandidates(OutSummary.Profile, Candidates, Skipped);
 		OutSummary.SkippedStatic = Skipped.Num();
 
-		// 3. Fast batched diagnostic-driven admission with local cache (0ms skip on subsequent runs unless ANGELSCRIPT_JIT_REPROBE=1)
-		TSet<FString> QuarantinedFiles;
-		const FString CachePath = FPaths::ConvertRelativePathToFull(
-			OutScriptRoot / FString::Printf(TEXT("../AdmittedCorpusCache_%s_%d.txt"),
-				AngelscriptJITTestCatalog::CorpusProfileToString(OutSummary.Profile), Candidates.Num()));
+		// 3. Fast batched in-memory diagnostic-driven admission with local quarantine cache (0ms on subsequent runs unless ANGELSCRIPT_JIT_REPROBE=1)
+		const FString CacheDir = AngelscriptJITTestCatalog::ResolveAdmissionCacheDir();
+		const FString CachePath = CacheDir / FString::Printf(TEXT("AdmittedCorpusCache_%s_%d.txt"),
+			AngelscriptJITTestCatalog::CorpusProfileToString(OutSummary.Profile), Candidates.Num());
 		const bool bForceReprobe = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_REPROBE")) == TEXT("1");
 		bool bLoadedCache = false;
 		if (!bForceReprobe && FPaths::FileExists(CachePath))
@@ -141,7 +124,7 @@ namespace StaticJITGenTestsPrivate
 					const FString Trimmed = L.TrimStartAndEnd();
 					if (!Trimmed.IsEmpty())
 					{
-						QuarantinedFiles.Add(Trimmed);
+						OutQuarantinedFiles.Add(Trimmed);
 					}
 				}
 				bLoadedCache = true;
@@ -150,23 +133,18 @@ namespace StaticJITGenTestsPrivate
 
 		if (!bLoadedCache)
 		{
-			const FString ProbeDir = FPaths::ConvertRelativePathToFull(OutScriptRoot / TEXT("../probe-batch"));
 			int32 ProbeSeq = 0;
-			const int32 BatchSize = 900;
+			const int32 BatchSize = 400;
 			for (int32 Offset = 0; Offset < Candidates.Num(); Offset += BatchSize)
 			{
 				const int32 Count = FMath::Min(BatchSize, Candidates.Num() - Offset);
-				IFileManager::Get().DeleteDirectory(*ProbeDir, false, true);
-				IFileManager::Get().MakeDirectory(*ProbeDir, true);
-				TSet<FString> BatchFiles;
+				TMap<FString, int32> BatchFileToCandidateIdx;
 				for (int32 i = 0; i < Count; ++i)
 				{
-					const auto& Entry = Candidates[Offset + i];
-					FFileHelper::SaveArrayToFile(Entry.SourceBytes, *(ProbeDir / Entry.VirtualFilename));
-					BatchFiles.Add(Entry.VirtualFilename);
+					BatchFileToCandidateIdx.Add(Candidates[Offset + i].VirtualFilename, Offset + i);
 				}
 				bool bBatchClean = false;
-				for (int32 Pass = 0; Pass < 25 && !BatchFiles.IsEmpty(); ++Pass)
+				for (int32 Pass = 0; Pass < 60 && !BatchFileToCandidateIdx.IsEmpty(); ++Pass)
 				{
 					FAngelscriptStaticJITGenerationProfile GenProfile;
 					if (!FAngelscriptStaticJITGenerationProfile::TryCreate(
@@ -182,7 +160,14 @@ namespace StaticJITGenTestsPrivate
 					TUniquePtr<FAngelscriptEngine> ProbeEngine =
 						MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
 					FAngelscriptEngineStartupRequest Req{ true, true };
-					Req.SourceRoots.Add(ProbeDir);
+					Req.InMemorySources.Reserve(BatchFileToCandidateIdx.Num());
+					for (const TPair<FString, int32>& Pair : BatchFileToCandidateIdx)
+					{
+						FAngelscriptInMemorySource Mem;
+						Mem.VirtualPath = Candidates[Pair.Value].VirtualFilename;
+						Mem.SourceBytes = Candidates[Pair.Value].SourceBytes;
+						Req.InMemorySources.Add(MoveTemp(Mem));
+					}
 					Req.ScriptPackageName = FString::Printf(TEXT("/Script/AngelscriptJITBatch_%d"), ++ProbeSeq);
 					ProbeEngine->Start(Req);
 					const bool bOk = ProbeEngine->IsReady();
@@ -195,61 +180,34 @@ namespace StaticJITGenTestsPrivate
 					}
 					TSet<FString> NewlyBad;
 					ExtractFailingAutoFilenames(Diag, NewlyBad);
-					int32 Deleted = 0;
+					int32 Removed = 0;
 					for (const FString& BadFile : NewlyBad)
 					{
-						if (BatchFiles.Remove(BadFile) > 0)
+						if (BatchFileToCandidateIdx.Remove(BadFile) > 0)
 						{
-							QuarantinedFiles.Add(BadFile);
-							IFileManager::Get().Delete(*(ProbeDir / BadFile), false, true, true);
-							++Deleted;
+							OutQuarantinedFiles.Add(BadFile);
+							++Removed;
 						}
 					}
-					if (Deleted == 0)
+					if (Removed == 0)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("[JITBatchProbe] Offset=%d Pass=%d Removed=0 Remaining=%d Diag=%s"),
+							Offset, Pass, BatchFileToCandidateIdx.Num(), *Diag.Left(400));
 						break;
 					}
 				}
 				if (!bBatchClean)
 				{
-					for (const FString& Rem : BatchFiles)
+					UE_LOG(LogTemp, Warning, TEXT("[JITBatchProbe] Batch Offset=%d did not converge; quarantining remaining %d files"),
+						Offset, BatchFileToCandidateIdx.Num());
+					for (const TPair<FString, int32>& Pair : BatchFileToCandidateIdx)
 					{
-						QuarantinedFiles.Add(Rem);
+						OutQuarantinedFiles.Add(Pair.Key);
 					}
 				}
 			}
-			IFileManager::Get().DeleteDirectory(*ProbeDir, false, true);
-		}
 
-		// Write all batch-admitted files to shared-scripts and clean stale files
-		for (const AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
-		{
-			if (QuarantinedFiles.Contains(Entry.VirtualFilename))
-			{
-				continue;
-			}
-			const FString DestPath = OutScriptRoot / Entry.VirtualFilename;
-			if (!AngelscriptJITTestCatalog::WriteFileIfChanged(DestPath, Entry.SourceBytes, OutError))
-			{
-				return false;
-			}
-			ActiveFilenames.Add(Entry.VirtualFilename);
-		}
-		{
-			TArray<FString> ExistingFiles;
-			IFileManager::Get().FindFiles(ExistingFiles, *(OutScriptRoot / TEXT("*.as")), true, false);
-			for (const FString& File : ExistingFiles)
-			{
-				if (!ActiveFilenames.Contains(File))
-				{
-					IFileManager::Get().Delete(*(OutScriptRoot / File), false, true, true);
-				}
-			}
-		}
-
-		// Final combined verification pass (catches cross-batch Unreal type name conflicts in 1-3 passes)
-		if (!bLoadedCache)
-		{
+			// Final combined in-memory verification pass (catches cross-batch Unreal type name conflicts in 1-3 passes)
 			for (int32 Pass = 0; Pass < 8; ++Pass)
 			{
 				FAngelscriptStaticJITGenerationProfile GenProfile;
@@ -266,7 +224,17 @@ namespace StaticJITGenTestsPrivate
 				TUniquePtr<FAngelscriptEngine> ProbeEngine =
 					MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
 				FAngelscriptEngineStartupRequest Req{ true, true };
-				Req.SourceRoots.Add(OutScriptRoot);
+				Req.InMemorySources = CuratedSources;
+				for (const AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
+				{
+					if (!OutQuarantinedFiles.Contains(Entry.VirtualFilename))
+					{
+						FAngelscriptInMemorySource Mem;
+						Mem.VirtualPath = Entry.VirtualFilename;
+						Mem.SourceBytes = Entry.SourceBytes;
+						Req.InMemorySources.Add(MoveTemp(Mem));
+					}
+				}
 				Req.ScriptPackageName = FString::Printf(TEXT("/Script/AngelscriptJITAdmit_%d"), Pass);
 				ProbeEngine->Start(Req);
 				const bool bOk = ProbeEngine->IsReady();
@@ -278,44 +246,55 @@ namespace StaticJITGenTestsPrivate
 				}
 				TSet<FString> NewlyBad;
 				ExtractFailingAutoFilenames(Diag, NewlyBad);
-				int32 DeletedThisPass = 0;
+				int32 RemovedThisPass = 0;
 				for (const FString& BadFile : NewlyBad)
 				{
-					if (!QuarantinedFiles.Contains(BadFile))
+					if (!OutQuarantinedFiles.Contains(BadFile))
 					{
-						QuarantinedFiles.Add(BadFile);
-						IFileManager::Get().Delete(*(OutScriptRoot / BadFile), false, true, true);
-						++DeletedThisPass;
+						OutQuarantinedFiles.Add(BadFile);
+						++RemovedThisPass;
 					}
 				}
-				if (DeletedThisPass == 0)
+				if (RemovedThisPass == 0)
 				{
 					OutError = FString::Printf(TEXT("Combined admission failed without identifiable JITAuto_*.as: %s"), *Diag);
 					return false;
 				}
 			}
 
-			// Save quarantine cache for instant subsequent runs
-			TArray<FString> SortedQuarantined = QuarantinedFiles.Array();
+			// Save quarantine list cache for instant subsequent runs
+			IFileManager::Get().MakeDirectory(*CacheDir, true);
+			TArray<FString> SortedQuarantined = OutQuarantinedFiles.Array();
 			SortedQuarantined.Sort();
 			FFileHelper::SaveStringArrayToFile(SortedQuarantined, *CachePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 		}
 
-		OutSummary.SkippedCompileProbe = QuarantinedFiles.Num();
+		OutSummary.SkippedCompileProbe = OutQuarantinedFiles.Num();
 
-		// 4. Record admitted auto-corpus metadata
-		for (const AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
+		// 4. Assemble final admitted in-memory sources & metadata
+		OutSources = MoveTemp(CuratedSources);
+		OutSources.Reserve(OutSources.Num() + Candidates.Num());
+		for (AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
 		{
-			if (QuarantinedFiles.Contains(Entry.VirtualFilename))
+			if (OutQuarantinedFiles.Contains(Entry.VirtualFilename))
 			{
 				continue;
 			}
+			FAngelscriptInMemorySource Mem;
+			Mem.VirtualPath = Entry.VirtualFilename;
+			Mem.SourceBytes = MoveTemp(Entry.SourceBytes);
+			OutSources.Add(MoveTemp(Mem));
+
 			OutCaseIds.Add(Entry.CaseId);
 			const FString ModName = FPaths::GetBaseFilename(Entry.VirtualFilename);
 			OutSummary.ModuleToDomain.Add(ModName, Entry.Domain);
 			if (Entry.Domain == TEXT("Language"))
 			{
 				++OutSummary.AdmittedLanguage;
+			}
+			else if (Entry.Domain == TEXT("Generated"))
+			{
+				++OutSummary.AdmittedGenerated;
 			}
 			else if (Entry.Domain == TEXT("Containers"))
 			{
@@ -334,7 +313,6 @@ namespace StaticJITGenTestsPrivate
 		TUniquePtr<FAngelscriptEngine> Engine;
 		TArray<asIScriptModule*> Modules;
 		TArray<FString> CaseIds;
-		FString ScriptRoot;
 
 		~FCompiledSuiteOwner()
 		{
@@ -345,14 +323,13 @@ namespace StaticJITGenTestsPrivate
 			}
 		}
 
-		bool CompileFromStageDir(
-			const FString& InScriptRoot,
+		bool CompileFromInMemorySources(
+			const TArray<FAngelscriptInMemorySource>& InSources,
 			const TArray<FString>& InCaseIds,
 			const TCHAR* PackageName,
 			FString& OutError,
 			FAngelscriptStaticJITBackendId BackendId = FAngelscriptStaticJITBackendId::Bytecode())
 		{
-			ScriptRoot = InScriptRoot;
 			CaseIds = InCaseIds;
 
 			FAngelscriptStaticJITGenerationProfile GenProfile;
@@ -368,7 +345,7 @@ namespace StaticJITGenTestsPrivate
 			GenProfile.ApplyToEngineConfig(EngineConfig);
 			Engine = MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
 			FAngelscriptEngineStartupRequest StartupReq{ true, true };
-			StartupReq.SourceRoots.Add(ScriptRoot);
+			StartupReq.InMemorySources = InSources;
 			StartupReq.ScriptPackageName = PackageName;
 			Engine->Start(StartupReq);
 			if (!Engine->IsReady())
@@ -398,13 +375,13 @@ namespace StaticJITGenTestsPrivate
 			FString& OutError,
 			FAngelscriptStaticJITBackendId BackendId = FAngelscriptStaticJITBackendId::Bytecode())
 		{
-			FString Root;
+			TArray<FAngelscriptInMemorySource> Sources;
 			TArray<FString> Ids;
-			if (!AngelscriptJITTestCatalog::MaterializeCuratedOnlyScriptsToDisk(Root, Ids, OutError))
+			if (!AngelscriptJITTestCatalog::BuildCuratedInMemorySources(Sources, Ids, OutError))
 			{
 				return false;
 			}
-			return CompileFromStageDir(Root, Ids, PackageName, OutError, BackendId);
+			return CompileFromInMemorySources(Sources, Ids, PackageName, OutError, BackendId);
 		}
 	};
 
@@ -433,7 +410,7 @@ namespace StaticJITGenTestsPrivate
 		Settings.KnownNativeCallModules.Add(FName(TEXT("Engine")));
 		Settings.KnownNativeCallModules.Add(FName(TEXT("AngelscriptCore")));
 		Settings.KnownNativeCallModules.Add(FName(TEXT("AngelscriptRuntime")));
-		Settings.KnownNativeCallModules.Add(FName(TEXT("AngelscriptTestCore")));
+		Settings.KnownNativeCallModules.Add(FName(TEXT("AngelscriptTestCode")));
 		Settings.PublicNativeCallDependencyModules = Settings.KnownNativeCallModules;
 		return Settings;
 	}
@@ -621,19 +598,20 @@ namespace StaticJITGenTestsPrivate
 
 TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManifest", "[JITGen][StaticJIT]")
 {
-	FString SharedScriptRoot;
+	TArray<FAngelscriptInMemorySource> SuiteSources;
+	TSet<FString> QuarantinedAutoFiles;
 	TArray<FString> AdmittedCaseIds;
 	StaticJITGenTestsPrivate::FCorpusAdmissionSummary Admission;
 	FString AdmissionError;
-	const bool bAdmitted = StaticJITGenTestsPrivate::MaterializeFullCorpusWithAdmission(
-		SharedScriptRoot, AdmittedCaseIds, Admission, AdmissionError);
+	const bool bAdmitted = StaticJITGenTestsPrivate::BuildFullCorpusInMemoryWithAdmission(
+		SuiteSources, QuarantinedAutoFiles, AdmittedCaseIds, Admission, AdmissionError);
 	INFO(TCHAR_TO_UTF8(*AdmissionError));
 	REQUIRE(bAdmitted);
 
 	StaticJITGenTestsPrivate::FCompiledSuiteOwner Suite;
 	FString CompileError;
-	const bool bCompiled = Suite.CompileFromStageDir(
-		SharedScriptRoot, AdmittedCaseIds, TEXT("/Script/AngelscriptJITTestSuite"), CompileError);
+	const bool bCompiled = Suite.CompileFromInMemorySources(
+		SuiteSources, AdmittedCaseIds, TEXT("/Script/AngelscriptJITTestSuite"), CompileError);
 	INFO(TCHAR_TO_UTF8(*CompileError));
 	REQUIRE(bCompiled);
 	REQUIRE(Suite.Modules.Num() >= 17);
@@ -683,8 +661,8 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	{
 		StaticJITGenTestsPrivate::FCompiledSuiteOwner AstSuite;
 		FString AstCompileError;
-		const bool bAstCompiled = AstSuite.CompileFromStageDir(
-			SharedScriptRoot,
+		const bool bAstCompiled = AstSuite.CompileFromInMemorySources(
+			SuiteSources,
 			AdmittedCaseIds,
 			TEXT("/Script/AngelscriptJITGenTypedASTSuite"),
 			AstCompileError,
@@ -939,6 +917,15 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	}
 	Manifest->SetArrayField(TEXT("cases"), CaseArray);
 
+	TArray<FString> SortedQuarantined = QuarantinedAutoFiles.Array();
+	SortedQuarantined.Sort();
+	TArray<TSharedPtr<FJsonValue>> QuarantinedArray;
+	for (const FString& Name : SortedQuarantined)
+	{
+		QuarantinedArray.Add(MakeShared<FJsonValueString>(Name));
+	}
+	Manifest->SetArrayField(TEXT("quarantinedAutoFiles"), QuarantinedArray);
+
 	FString ManifestJson;
 	const TSharedRef<TJsonWriter<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>> Writer =
 		TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&ManifestJson);
@@ -1131,7 +1118,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.IncrementalSingleFileDirtyPublish", "[JIT
 	REQUIRE(Out.bHasProviderOutput);
 
 	const FString TempDir = FPaths::ConvertRelativePathToFull(
-		AngelscriptJITTestCatalog::ResolveCuratedOnlyStageDir() / TEXT("../incremental-publish-proof"));
+		AngelscriptJITTestCatalog::ResolveAdmissionCacheDir() / TEXT("incremental-publish-proof"));
 	IFileManager::Get().DeleteDirectory(*TempDir, false, true);
 	IFileManager::Get().MakeDirectory(*TempDir, true);
 	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*TempDir, false, true); };
@@ -1168,4 +1155,129 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.IncrementalSingleFileDirtyPublish", "[JIT
 	REQUIRE(Pass3.bSuccess);
 	CHECK(Pass3.WrittenFiles.Num() == 1);
 	CHECK(Pass3.UnchangedFiles.Num() == Pass1.WrittenFiles.Num() - 1);
+}
+
+TEST_CASE("AngelscriptJITGen.StaticJIT.InMemorySourcesDefaultsModuleCacheOff", "[AngelscriptJITGen][StaticJIT]")
+{
+	const FString TempCacheDir = FPaths::ConvertRelativePathToFull(
+		AngelscriptJITTestCatalog::ResolveAdmissionCacheDir() / TEXT("inmem-cache-isolation-proof"));
+	IFileManager::Get().DeleteDirectory(*TempCacheDir, false, true);
+	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*TempCacheDir, false, true); };
+
+	const FString ScriptText = TEXT("int InMemCacheProbe() { return 42; }\n");
+	FTCHARToUTF8 Utf8(*ScriptText);
+	FAngelscriptInMemorySource MemSrc;
+	MemSrc.VirtualPath = TEXT("InMemCacheProbe.as");
+	MemSrc.SourceBytes.Append(reinterpret_cast<const uint8*>(Utf8.Get()), Utf8.Length());
+
+	// 1. Default (bEnableModuleCache unset) with InMemorySources must NOT read/write disk ModuleCache,
+	//    even in a real non-automation host (GIsAutomationTesting == false).
+	{
+		TGuardValue<bool> NonAutomationHostGuard(GIsAutomationTesting, false);
+		FAngelscriptEngineConfig Config;
+		Config.Purpose = EAngelscriptEnginePurpose::Runtime;
+		TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(Config, FAngelscriptEngineDependencies{});
+		ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+		FAngelscriptEngineStartupRequest Req{ true, true };
+		Req.InMemorySources.Add(MemSrc);
+		Req.ScriptPackageName = TEXT("/Script/AngelscriptInMemCacheDefaultOff");
+		Req.CacheOverlayRootOverride = TempCacheDir;
+		Req.bSynchronousCacheWrite = true;
+		Engine->Start(Req);
+		INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
+		REQUIRE(Engine->IsReady());
+
+		TArray<FString> CacheFiles;
+		IFileManager::Get().FindFilesRecursive(CacheFiles, *TempCacheDir, TEXT("*"), true, false);
+		CHECK(CacheFiles.Num() == 0);
+	}
+
+	// 2. Explicit bEnableModuleCache = true is still respected
+	{
+		FAngelscriptEngineConfig Config;
+		Config.Purpose = EAngelscriptEnginePurpose::Runtime;
+		TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(Config, FAngelscriptEngineDependencies{});
+		ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+		FAngelscriptEngineStartupRequest Req{ true, true };
+		Req.InMemorySources.Add(MemSrc);
+		Req.ScriptPackageName = TEXT("/Script/AngelscriptInMemCacheExplicitOn");
+		Req.CacheOverlayRootOverride = TempCacheDir;
+		Req.bEnableModuleCache = true;
+		Req.bSynchronousCacheWrite = true;
+		Engine->Start(Req);
+		INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
+		REQUIRE(Engine->IsReady());
+
+		TArray<FString> CacheFiles;
+		IFileManager::Get().FindFilesRecursive(CacheFiles, *TempCacheDir, TEXT("*"), true, false);
+		CHECK(CacheFiles.Num() > 0);
+	}
+}
+
+TEST_CASE("AngelscriptJITGen.StaticJIT.ExecutionHashDistinguishesNativeCallSysTargets", "[AngelscriptJITGen][StaticJIT]")
+{
+	auto MakeMemSource = [](const TCHAR* VirtualPath, const TCHAR* Text)
+	{
+		FTCHARToUTF8 Utf8(Text);
+		FAngelscriptInMemorySource Src;
+		Src.VirtualPath = VirtualPath;
+		Src.SourceBytes.Append(reinterpret_cast<const uint8*>(Utf8.Get()), Utf8.Length());
+		return Src;
+	};
+
+	FAngelscriptStaticJITGenerationProfile GenProfile;
+	FString ProfileError;
+	REQUIRE(FAngelscriptStaticJITGenerationProfile::TryCreate(
+		FAngelscriptStaticJITBackendId::Bytecode(),
+		EAngelscriptJITTargetProfile::GameDevelopment,
+		GenProfile,
+		&ProfileError));
+
+	FAngelscriptEngineConfig EngineConfig;
+	GenProfile.ApplyToEngineConfig(EngineConfig);
+	TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
+	ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+	FAngelscriptEngineStartupRequest Req{ true, true };
+	Req.InMemorySources.Add(MakeMemSource(TEXT("CallSysHashA.as"), TEXT("double Compute(double x) { return Math::Sin(x); }\n")));
+	Req.InMemorySources.Add(MakeMemSource(TEXT("CallSysHashB.as"), TEXT("double Compute(double x) { return Math::Cos(x); }\n")));
+	Req.ScriptPackageName = TEXT("/Script/AngelscriptCallSysHashProof");
+	Engine->Start(Req);
+	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
+	REQUIRE(Engine->IsReady());
+
+	const TSharedPtr<const FAngelscriptStaticJITGenerationSnapshot, ESPMode::ThreadSafe> Snapshot =
+		Engine->GetStaticJITGenerationSnapshot();
+	REQUIRE(Snapshot.IsValid());
+
+	TMap<FString, FString> ModKeyToName;
+	for (const FAngelscriptStaticJITGenerationModule& Mod : Snapshot->Modules)
+	{
+		ModKeyToName.Add(Mod.ModuleKey.Hash.ToHexString(), Mod.CanonicalModuleName);
+	}
+	FAngelscriptHash256 HashA;
+	FAngelscriptHash256 HashB;
+	bool bFoundA = false;
+	bool bFoundB = false;
+	for (const FAngelscriptStaticJITGenerationFunction& Fn : Snapshot->Functions)
+	{
+		const FString* ModNamePtr = ModKeyToName.Find(Fn.ModuleKey.Hash.ToHexString());
+		if (ModNamePtr == nullptr) continue;
+		const FString& ModName = *ModNamePtr;
+		if (ModName == TEXT("CallSysHashA") && Fn.CanonicalDeclaration.Contains(TEXT("Compute")))
+		{
+			HashA = Fn.ExecutionHash;
+			bFoundA = true;
+		}
+		else if (ModName == TEXT("CallSysHashB") && Fn.CanonicalDeclaration.Contains(TEXT("Compute")))
+		{
+			HashB = Fn.ExecutionHash;
+			bFoundB = true;
+		}
+	}
+	REQUIRE(bFoundA);
+	REQUIRE(bFoundB);
+	CHECK(!(HashA == HashB));
 }
