@@ -94,6 +94,24 @@ namespace AngelscriptJITTestCatalog
 		return MakeArrayView(Entries);
 	}
 
+	inline TConstArrayView<FCuratedTestCodeEntry> GetPerformanceEntries()
+	{
+		static const FCuratedTestCodeEntry Entries[] = {
+			// Existing JITPerf benchmarks (Tests/TestCode/Authored/JITPerf/)
+			{ TEXT("JITPerf"), TEXT("JITPerf_ScalarLoop"), TEXT("JITPerf/ScalarLoop"), TEXT("ScalarLoop"), TEXT("JITPerf_ScalarLoop.as") },
+			{ TEXT("JITPerf"), TEXT("JITPerf_RecursionCall"), TEXT("JITPerf/RecursionCall"), TEXT("RecursionCall"), TEXT("JITPerf_RecursionCall.as") },
+			{ TEXT("JITPerf"), TEXT("JITPerf_UnrealMath"), TEXT("JITPerf/UnrealMath"), TEXT("UnrealMath"), TEXT("JITPerf_UnrealMath.as") },
+			{ TEXT("JITPerf"), TEXT("JITPerf_Containers"), TEXT("JITPerf/Containers"), TEXT("Containers"), TEXT("JITPerf_Containers.as") },
+			{ TEXT("JITPerf"), TEXT("JITPerf_StringOps"), TEXT("JITPerf/StringOps"), TEXT("StringOps"), TEXT("JITPerf_StringOps.as") },
+
+			// Absorbed UE-Angelscript performance benchmarks (Tests/TestCode/Authored/Performance/)
+			{ TEXT("Performance"), TEXT("Perf_ScriptSelfCalls"), TEXT("Performance/ScriptSelfCalls"), TEXT("ScriptSelfCalls"), TEXT("Perf_ScriptSelfCalls.as") },
+			{ TEXT("Performance"), TEXT("Perf_CppPropertyAccess"), TEXT("Performance/CppPropertyAccess"), TEXT("CppPropertyAccess"), TEXT("Perf_CppPropertyAccess.as") },
+			{ TEXT("Performance"), TEXT("Perf_CppFunctionCalls"), TEXT("Performance/CppFunctionCalls"), TEXT("CppFunctionCalls"), TEXT("Perf_CppFunctionCalls.as") },
+		};
+		return MakeArrayView(Entries);
+	}
+
 	inline FString SanitizeIdentifier(const FString& In)
 	{
 		FString Out;
@@ -312,7 +330,8 @@ namespace AngelscriptJITTestCatalog
 		}
 	}
 
-	inline bool BuildCuratedInMemorySources(
+	inline bool BuildEntriesInMemorySources(
+		const TConstArrayView<FCuratedTestCodeEntry> Entries,
 		TArray<FAngelscriptInMemorySource>& OutSources,
 		TArray<FString>& OutCaseIds,
 		FString& OutError)
@@ -326,7 +345,7 @@ namespace AngelscriptJITTestCatalog
 			Catalog.ActivateRegistrations();
 		}
 
-		for (const FCuratedTestCodeEntry& Entry : GetCuratedEntries())
+		for (const FCuratedTestCodeEntry& Entry : Entries)
 		{
 			const AngelscriptTest::FAngelscriptTestSourceResult Result = Catalog.Get(Entry.FileTag, Entry.VersionTag);
 			if (!Result.IsSuccess() || Result.GetCase() == nullptr)
@@ -343,6 +362,22 @@ namespace AngelscriptJITTestCatalog
 			OutCaseIds.Add(Entry.CaseId);
 		}
 		return true;
+	}
+
+	inline bool BuildCuratedInMemorySources(
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TArray<FString>& OutCaseIds,
+		FString& OutError)
+	{
+		return BuildEntriesInMemorySources(GetCuratedEntries(), OutSources, OutCaseIds, OutError);
+	}
+
+	inline bool BuildPerformanceInMemorySources(
+		TArray<FAngelscriptInMemorySource>& OutSources,
+		TArray<FString>& OutCaseIds,
+		FString& OutError)
+	{
+		return BuildEntriesInMemorySources(GetPerformanceEntries(), OutSources, OutCaseIds, OutError);
 	}
 
 	inline bool BuildSuiteInMemorySources(
