@@ -144,7 +144,7 @@ bool ObserveSubtractionNominal()
 /** @end */
 /**
  * @begin equality
- * @summary Copies
+ * @summary Verify FMargin equality behavior.
  * @topic Unreal
  */
 /**

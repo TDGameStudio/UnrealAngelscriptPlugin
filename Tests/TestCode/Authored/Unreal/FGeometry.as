@@ -73,7 +73,7 @@ bool ObserveMakeChildNominal()
 /** @end */
 /**
  * @begin get-local-size
- * @summary (0,0)
+ * @summary Verify FGeometry get local size behavior.
  * @topic Unreal
  */
 /**

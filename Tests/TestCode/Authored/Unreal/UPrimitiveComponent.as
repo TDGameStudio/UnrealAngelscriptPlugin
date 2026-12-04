@@ -102,7 +102,7 @@ bool ObserveGetBoundingBoxExtentsNominal(UPrimitiveComponent Primitive)
 /** @end */
 /**
  * @begin get-bounds-origin
- * @summary on the component.
+ * @summary Verify UPrimitiveComponent get bounds origin behavior.
  * @topic Unreal
  */
 /**
@@ -125,7 +125,7 @@ bool ObserveGetBoundsOriginNominal(UPrimitiveComponent Primitive, const FVector&
 /** @end */
 /**
  * @begin get-bounds-extent
- * @summary on the component.
+ * @summary Verify UPrimitiveComponent get bounds extent behavior.
  * @topic Unreal
  */
 /**
@@ -149,7 +149,7 @@ bool ObserveGetBoundsExtentNominal(UPrimitiveComponent Primitive)
 /** @end */
 /**
  * @begin get-bounds-radius
- * @summary on the component.
+ * @summary Verify UPrimitiveComponent get bounds radius behavior.
  * @topic Unreal
  */
 /**
@@ -172,7 +172,7 @@ bool ObserveGetBoundsRadiusNominal(UPrimitiveComponent Primitive)
 /** @end */
 /**
  * @begin getb-selectable
- * @summary on the component.
+ * @summary Verify UPrimitiveComponent getb selectable behavior.
  * @topic Unreal
  */
 /**

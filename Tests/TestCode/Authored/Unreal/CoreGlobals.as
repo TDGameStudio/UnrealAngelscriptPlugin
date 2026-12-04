@@ -10,7 +10,7 @@
  */
 /**
  * @begin is-running-cook-commandlet
- * @summary or own a commandlet instance.
+ * @summary Verify CoreGlobals is running cook commandlet behavior.
  * @topic Unreal
  */
 /**
@@ -31,7 +31,7 @@ bool ObserveIsRunningCookCommandletNominal(bool bExpectCookCommandlet)
 /** @end */
 /**
  * @begin is-running-dlc-cook-commandlet
- * @summary or own a commandlet instance.
+ * @summary Verify CoreGlobals is running dlc cook commandlet behavior.
  * @topic Unreal
  */
 /**
@@ -52,7 +52,7 @@ bool ObserveIsRunningDLCCookCommandletNominal(bool bExpectDlcCookCommandlet)
 /** @end */
 /**
  * @begin get-running-commandlet-class
- * @summary or own a commandlet instance.
+ * @summary Verify CoreGlobals get running commandlet class behavior.
  * @topic Unreal
  */
 /**

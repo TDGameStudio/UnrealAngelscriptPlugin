@@ -129,7 +129,7 @@ bool ObserveSurface007Nominal()
 /** @end */
 /**
  * @begin surface-017
- * @summary Unary
+ * @summary Verify FVector2D surface 017 behavior.
  * @topic Unreal
  */
 /**
@@ -945,7 +945,7 @@ bool ObserveGetSignVectorNominal()
 /** @end */
 /**
  * @begin get-clamped-to-max-size
- * @summary clamp.
+ * @summary Verify FVector2D get clamped to max size behavior.
  * @topic Unreal
  */
 /**

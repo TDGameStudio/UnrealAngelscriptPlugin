@@ -82,7 +82,7 @@ bool ObserveSurface007Nominal()
 /** @end */
 /**
  * @begin intersects
- * @summary Query.
+ * @summary Verify FSphere3f intersects behavior.
  * @topic Unreal
  */
 /**

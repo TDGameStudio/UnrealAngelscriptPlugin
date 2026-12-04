@@ -473,7 +473,7 @@ bool ObserveCreateNominal(AActor Actor)
 /** @end */
 /**
  * @begin has-begun-play
- * @summary clear.
+ * @summary Verify UActorComponent has begun play behavior.
  * @topic Unreal
  */
 /**
@@ -494,7 +494,7 @@ bool ObserveHasBegunPlayNominal(UActorComponent Component, bool bExpectBegunPlay
 /** @end */
 /**
  * @begin get-owner
- * @summary clear.
+ * @summary Verify UActorComponent get owner behavior.
  * @topic Unreal
  */
 /**
@@ -515,7 +515,7 @@ bool ObserveGetOwnerNominal(UActorComponent Component, AActor ExpectedOwner)
 /** @end */
 /**
  * @begin get-component-creation-method
- * @summary clear.
+ * @summary Verify UActorComponent get component creation method behavior.
  * @topic Unreal
  */
 /**
@@ -536,7 +536,7 @@ bool ObserveGetComponentCreationMethodNominal(UActorComponent Component, ECompon
 /** @end */
 /**
  * @begin is-visualization-component
- * @summary clear.
+ * @summary Verify UActorComponent is visualization component behavior.
  * @topic Unreal
  */
 /**
@@ -557,7 +557,7 @@ bool ObserveIsVisualizationComponentNominal(UActorComponent Component, bool bExp
 /** @end */
 /**
  * @begin get-component
- * @summary clear.
+ * @summary Verify UActorComponent get component behavior.
  * @topic Unreal
  */
 /**
@@ -589,7 +589,7 @@ bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActo
 /** @end */
 /**
  * @begin get-or-create-component
- * @summary clear.
+ * @summary Verify UActorComponent get or create component behavior.
  * @topic Unreal
  */
 /**
@@ -619,7 +619,7 @@ bool ObserveGetOrCreateComponentNominal(AActor Actor)
 /** @end */
 /**
  * @begin get-all-components
- * @summary clear.
+ * @summary Verify UActorComponent get all components behavior.
  * @topic Unreal
  */
 /**
@@ -644,7 +644,7 @@ bool ObserveGetAllComponentsNominal(AActor Actor, UActorComponent Sentinel)
 /** @end */
 /**
  * @begin get
- * @summary clear.
+ * @summary Verify UActorComponent get behavior.
  * @topic Unreal
  */
 /**
@@ -668,7 +668,7 @@ bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponen
 /** @end */
 /**
  * @begin get-or-create
- * @summary clear.
+ * @summary Verify UActorComponent get or create behavior.
  * @topic Unreal
  */
 /**

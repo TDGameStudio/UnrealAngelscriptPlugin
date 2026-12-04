@@ -369,7 +369,7 @@ bool ObserveSurface016Nominal()
 /** @end */
 /**
  * @begin getb-no-fail
- * @summary object.
+ * @summary Verify FActorSpawnParameters getb no fail behavior.
  * @topic Unreal
  */
 /**

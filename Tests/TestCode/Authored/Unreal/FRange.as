@@ -80,7 +80,7 @@ bool ObserveIntervalNominal()
 /** @end */
 /**
  * @begin difference
- * @summary B.
+ * @summary Verify FRange difference behavior.
  * @topic Unreal
  */
 /**

@@ -9,7 +9,7 @@
  */
 /**
  * @begin invalidate-cached-bounds
- * @summary on a null handle is the expected-failure path.
+ * @summary Verify USkinnedMeshComponent invalidate cached bounds behavior.
  * @topic Unreal
  */
 /**

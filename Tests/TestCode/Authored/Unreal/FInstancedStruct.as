@@ -189,7 +189,7 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin get
- * @summary path.
+ * @summary Verify FInstancedStruct get behavior.
  * @topic Unreal
  */
 /**
@@ -230,7 +230,7 @@ bool ObserveGetNominal()
 /** @end */
 /**
  * @begin get-mutable
- * @summary path.
+ * @summary Verify FInstancedStruct get mutable behavior.
  * @topic Unreal
  */
 /**
@@ -268,7 +268,7 @@ bool ObserveGetMutableNominal()
 /** @end */
 /**
  * @begin contains
- * @summary path.
+ * @summary Verify FInstancedStruct contains behavior.
  * @topic Unreal
  */
 /**
@@ -306,7 +306,7 @@ bool ObserveContainsNominal()
 /** @end */
 /**
  * @begin is-valid
- * @summary path.
+ * @summary Verify FInstancedStruct is valid behavior.
  * @topic Unreal
  */
 /**
@@ -340,7 +340,7 @@ bool ObserveIsValidNominal()
 /** @end */
 /**
  * @begin get-script-struct
- * @summary path.
+ * @summary Verify FInstancedStruct get script struct behavior.
  * @topic Unreal
  */
 /**

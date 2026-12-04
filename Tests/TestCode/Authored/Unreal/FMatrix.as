@@ -34,7 +34,7 @@ bool ObserveMatrixNominal()
 /** @end */
 /**
  * @begin transform-position
- * @summary when an identity matrix is required.
+ * @summary Verify FMatrix transform position behavior.
  * @topic Unreal
  */
 /**
@@ -56,7 +56,7 @@ bool ObserveTransformPositionNominal()
 /** @end */
 /**
  * @begin transform-vector
- * @summary when an identity matrix is required.
+ * @summary Verify FMatrix transform vector behavior.
  * @topic Unreal
  */
 /**

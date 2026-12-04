@@ -890,7 +890,7 @@ bool ObserveSlerpFullPathNominal()
 /** @end */
 /**
  * @begin squad
- * @summary and OutTan
+ * @summary Verify FQuat4f squad behavior.
  * @topic Unreal
  */
 /**

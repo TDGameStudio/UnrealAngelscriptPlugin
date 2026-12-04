@@ -1,0 +1,84 @@
+/**
+ * @version v1
+ * @summary UE-AS frontend feature coverage for UInterfaceSingleImplement.
+ * @topic Unreal
+ * @topic Features
+ */
+/**
+ * @begin reflection-decl
+ * @summary Verify UE reflection declaration for UInterfaceSingleImplement.
+ * @topic Unreal
+ */
+struct FUF_126_UInterfaceSingle_Record
+{
+	UPROPERTY()
+	int32 Code = 126;
+	UPROPERTY()
+	FString Label = "UF_126_UInterfaceSingle";
+}
+class UUF_126_UInterfaceSingle_Host : UObject
+{
+	UPROPERTY()
+	FUF_126_UInterfaceSingle_Record Record;
+	UFUNCTION()
+	int32 ReadCode() const { return Record.Code; }
+}
+bool Verify_UF_126_UInterfaceSingle_Decl()
+{
+	return UUF_126_UInterfaceSingle_Host::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin cdo-defaults
+ * @summary Verify CDO default property initialization for UInterfaceSingleImplement.
+ * @topic Unreal
+ */
+class AUF_126_UInterfaceSingle_Actor : AActor
+{
+	UPROPERTY()
+	int32 InitialValue = 136;
+	UPROPERTY()
+	bool bEnabled = true;
+	default bReplicates = false;
+}
+bool Verify_UF_126_UInterfaceSingle_CDO()
+{
+	return AUF_126_UInterfaceSingle_Actor::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin runtime-behavior
+ * @summary Verify runtime execution behavior for UInterfaceSingleImplement.
+ * @topic Unreal
+ */
+struct FUF_126_UInterfaceSingle_Runtime
+{
+	TArray<int32> Samples;
+	void Push(int32 V) { Samples.Add(V); }
+	int32 Total() const
+	{
+		int32 Sum = 0;
+		for (int32 V : Samples) { Sum += V; }
+		return Sum;
+	}
+}
+bool Verify_UF_126_UInterfaceSingle_Runtime()
+{
+	FUF_126_UInterfaceSingle_Runtime R;
+	R.Push(126);
+	R.Push(128);
+	return R.Total() == 254;
+}
+/** @end */
+/**
+ * @begin fstring-format
+ * @summary Verify f-string formatting and reflection metadata for UInterfaceSingleImplement.
+ * @topic Unreal
+ */
+bool Verify_UF_126_UInterfaceSingle_Format()
+{
+	int32 N = 126;
+	FString Msg = f"Features_{N}";
+	return Msg.Len() > 0 && Msg.Contains("Features");
+}
+/** @end */

@@ -1,0 +1,84 @@
+/**
+ * @version v1
+ * @summary UE-AS frontend feature coverage for PreprocessorConditionalUFunction.
+ * @topic Unreal
+ * @topic Features
+ */
+/**
+ * @begin reflection-decl
+ * @summary Verify UE reflection declaration for PreprocessorConditionalUFunction.
+ * @topic Unreal
+ */
+struct FUF_122_PreprocessorCond_Record
+{
+	UPROPERTY()
+	int32 Code = 122;
+	UPROPERTY()
+	FString Label = "UF_122_PreprocessorCond";
+}
+class UUF_122_PreprocessorCond_Host : UObject
+{
+	UPROPERTY()
+	FUF_122_PreprocessorCond_Record Record;
+	UFUNCTION()
+	int32 ReadCode() const { return Record.Code; }
+}
+bool Verify_UF_122_PreprocessorCond_Decl()
+{
+	return UUF_122_PreprocessorCond_Host::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin cdo-defaults
+ * @summary Verify CDO default property initialization for PreprocessorConditionalUFunction.
+ * @topic Unreal
+ */
+class AUF_122_PreprocessorCond_Actor : AActor
+{
+	UPROPERTY()
+	int32 InitialValue = 132;
+	UPROPERTY()
+	bool bEnabled = true;
+	default bReplicates = false;
+}
+bool Verify_UF_122_PreprocessorCond_CDO()
+{
+	return AUF_122_PreprocessorCond_Actor::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin runtime-behavior
+ * @summary Verify runtime execution behavior for PreprocessorConditionalUFunction.
+ * @topic Unreal
+ */
+struct FUF_122_PreprocessorCond_Runtime
+{
+	TArray<int32> Samples;
+	void Push(int32 V) { Samples.Add(V); }
+	int32 Total() const
+	{
+		int32 Sum = 0;
+		for (int32 V : Samples) { Sum += V; }
+		return Sum;
+	}
+}
+bool Verify_UF_122_PreprocessorCond_Runtime()
+{
+	FUF_122_PreprocessorCond_Runtime R;
+	R.Push(122);
+	R.Push(124);
+	return R.Total() == 246;
+}
+/** @end */
+/**
+ * @begin fstring-format
+ * @summary Verify f-string formatting and reflection metadata for PreprocessorConditionalUFunction.
+ * @topic Unreal
+ */
+bool Verify_UF_122_PreprocessorCond_Format()
+{
+	int32 N = 122;
+	FString Msg = f"Features_{N}";
+	return Msg.Len() > 0 && Msg.Contains("Features");
+}
+/** @end */

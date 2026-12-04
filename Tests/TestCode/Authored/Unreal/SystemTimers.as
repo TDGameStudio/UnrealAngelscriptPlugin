@@ -73,7 +73,7 @@ bool ObserveClearAndInvalidateTimerHandleNominal()
 /** @end */
 /**
  * @begin pause-timer-handle
- * @summary and do not own Handle.
+ * @summary Verify SystemTimers pause timer handle behavior.
  * @topic Unreal
  */
 /**
@@ -104,7 +104,7 @@ bool ObservePauseTimerHandleNominal()
 /** @end */
 /**
  * @begin un-pause-timer-handle
- * @summary and do not own Handle.
+ * @summary Verify SystemTimers un pause timer handle behavior.
  * @topic Unreal
  */
 /**
@@ -137,7 +137,7 @@ bool ObserveUnPauseTimerHandleNominal()
 /** @end */
 /**
  * @begin is-timer-paused-handle
- * @summary while the timer is registered.
+ * @summary Verify SystemTimers is timer paused handle behavior.
  * @topic Unreal
  */
 /**

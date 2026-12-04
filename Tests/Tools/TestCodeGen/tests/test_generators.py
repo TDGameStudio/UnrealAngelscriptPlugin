@@ -1,7 +1,8 @@
-"""Unit tests for the 13 offline Python procedural AngelScript generators."""
+"""Unit tests for the 75 offline Python procedural AngelScript generators (13 baseline + 62 G1-G8)."""
 
 from __future__ import annotations
 
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -13,13 +14,28 @@ sys.path.insert(0, str(TOOL_ROOT))
 import generate_all
 from angelscript_test_codegen.container_parser import parse_source_file
 from angelscript_test_codegen.discovery import discover_sources
+from angelscript_test_codegen.model import SourceInput
+from angelscript_test_codegen.tag_tree import check_tag_tree, extract_file_header_outline
+from generators.common import (
+    VersionNode,
+    VersionTreeFile,
+    annot_breakpoint,
+    annot_point,
+    annot_range,
+    render_version_tree_as,
+)
 
 
 class GeneratedLanguageCorpusTests(unittest.TestCase):
-    def test_all_13_themes_registered_and_non_empty(self) -> None:
-        themes = generate_all.collect_active_themes()
-        theme_names = {t.theme for t in themes}
-        expected = {
+    def test_all_75_themes_registered_across_domains(self) -> None:
+        all_themes = generate_all.collect_active_themes()
+        self.assertEqual(len(all_themes), 75)
+        theme_names = [t.theme for t in all_themes]
+        self.assertEqual(len(theme_names), len(set(theme_names)), "Duplicate theme names found")
+
+        legacy_themes = generate_all.collect_active_themes(["core_legacy"])
+        self.assertEqual(len(legacy_themes), 13)
+        expected_legacy = {
             "ControlFlow",
             "Foreach",
             "Operators",
@@ -34,10 +50,76 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
             "Constructors",
             "Destructors",
         }
-        self.assertEqual(expected, theme_names)
-        for theme in themes:
-            self.assertGreaterEqual(len(theme.positive_groups), 1, theme.theme)
-            self.assertGreaterEqual(len(theme.compile_fail_cases), 1, theme.theme)
+        self.assertEqual(expected_legacy, {t.theme for t in legacy_themes})
+        for theme in legacy_themes:
+            self.assertEqual(theme.domain_topic, "", theme.theme)
+
+        expanded = [t for t in all_themes if t.theme not in expected_legacy]
+        self.assertEqual(len(expanded), 62)
+        for theme in expanded:
+            self.assertIn(theme.domain_topic, {"GeneratedCore", "GeneratedUE"}, theme.theme)
+            total_units = (
+                len(theme.positive_groups)
+                + len(theme.compile_fail_cases)
+                + len(theme.runtime_fail_cases)
+                + len(theme.version_trees)
+            )
+            self.assertGreaterEqual(total_units, 1, theme.theme)
+
+    def test_domain_resolution_and_invalid_domain(self) -> None:
+        g1 = generate_all.resolve_domain_modules(["G1"])
+        self.assertEqual(len(g1), 16)
+        g2_g3 = generate_all.resolve_domain_modules(["G2,G3"])
+        self.assertEqual(len(g2_g3), 17)
+        with self.assertRaises(ValueError):
+            generate_all.resolve_domain_modules(["NonExistentDomain"])
+
+    def test_version_tree_and_inline_annotations_validate(self) -> None:
+        tree = VersionTreeFile(
+            filename="SampleTree.as",
+            summary="Sample @parent tree with inline annotations.",
+            nodes=(
+                VersionNode(
+                    "root",
+                    "Root version",
+                    f"int F() {{ {annot_breakpoint('bp0')} return {annot_range('expr', '1 + 2')}; }}",
+                    parent=None,
+                ),
+                VersionNode(
+                    "child-a",
+                    "Child A",
+                    f"int F() {{ {annot_point('p1')} return 42; }}",
+                    parent="root",
+                ),
+                VersionNode(
+                    "grandchild-a1",
+                    "Grandchild A1",
+                    "int F() { return 99; }",
+                    parent="child-a",
+                ),
+            ),
+        )
+        rendered = render_version_tree_as("SampleTheme", tree, domain_topic="GeneratedCore")
+        raw = rendered.encode("utf-8")
+        src = SourceInput(
+            full_path=Path("Generated/SampleTheme/SampleTree.as"),
+            relative_path="Generated/SampleTheme/SampleTree.as",
+            file_tag="Generated/SampleTheme/SampleTree",
+            output_relative_path="Generated/SampleTheme/SampleTree.generated.cpp",
+            content=raw,
+            content_sha256=hashlib.sha256(raw).hexdigest(),
+            symbol_suffix="000000000000",
+        )
+        parsed = parse_source_file(src)
+        self.assertEqual(len(parsed.versions), 3)
+        self.assertEqual(len(parsed.versions[0].annotations.breakpoints), 1)
+        self.assertEqual(len(parsed.versions[0].annotations.ranges), 1)
+        self.assertEqual(len(parsed.versions[1].annotations.points), 1)
+
+        outline = extract_file_header_outline(rendered)
+        versions = tuple((v.tag, v.parent) for v in parsed.versions)
+        diags = check_tag_tree(outline, versions, require_tree=True, require_comments=True, source_path=src.relative_path)
+        self.assertEqual(diags, ())
 
     def test_generated_as_files_are_deterministic_and_parse_cleanly(self) -> None:
         themes = generate_all.collect_active_themes()
@@ -49,7 +131,7 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
 
             sources1 = discover_sources(Path(d1))
             sources2 = discover_sources(Path(d2))
-            self.assertGreaterEqual(len(sources1), 26)
+            self.assertGreaterEqual(len(sources1), 100)
             self.assertEqual(
                 [(s.relative_path, s.content_sha256) for s in sources1],
                 [(s.relative_path, s.content_sha256) for s in sources2],
@@ -57,6 +139,16 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
             for src in sources1:
                 parsed = parse_source_file(src)
                 self.assertGreaterEqual(len(parsed.versions), 1, src.relative_path)
+                outline = extract_file_header_outline(src.content.decode("utf-8"))
+                versions = tuple((v.tag, v.parent) for v in parsed.versions)
+                diags = check_tag_tree(
+                    outline,
+                    versions,
+                    require_tree=True,
+                    require_comments=True,
+                    source_path=src.relative_path,
+                )
+                self.assertEqual(diags, (), f"Tag tree error in {src.relative_path}: {diags}")
 
 
 if __name__ == "__main__":

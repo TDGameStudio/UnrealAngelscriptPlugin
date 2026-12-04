@@ -444,7 +444,7 @@ bool ObserveSurface027Nominal()
 /** @end */
 /**
  * @begin normalize-axis
- * @summary and 0.
+ * @summary Verify FRotator3f normalize axis behavior.
  * @topic Unreal
  */
 /**
@@ -466,7 +466,7 @@ bool ObserveNormalizeAxisNominal()
 /** @end */
 /**
  * @begin clamp-axis
- * @summary in [0, 360).
+ * @summary Verify FRotator3f clamp axis behavior.
  * @topic Unreal
  */
 /**

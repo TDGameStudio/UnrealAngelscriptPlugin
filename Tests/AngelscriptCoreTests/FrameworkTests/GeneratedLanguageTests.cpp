@@ -136,6 +136,10 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedLanguage.PositiveGroups", "[F
 	int32 TotalGroupsExecuted = 0;
 	for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
 	{
+		if (FileMeta.Topics.Contains(TEXT("GeneratedUE")))
+		{
+			continue;
+		}
 		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 		REQUIRE(Catalog.FindCases(FileMeta.Tag, { TEXT("GeneratedPositive") }, Cases).IsSuccess());
 		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
@@ -177,6 +181,10 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedLanguage.CompileFailCases", "
 	int32 TotalCompileFailChecked = 0;
 	for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
 	{
+		if (FileMeta.Topics.Contains(TEXT("GeneratedUE")))
+		{
+			continue;
+		}
 		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 		REQUIRE(Catalog.FindCases(FileMeta.Tag, { TEXT("GeneratedCompileFail") }, Cases).IsSuccess());
 		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
@@ -210,6 +218,10 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedLanguage.RuntimeFailCases", "
 	int32 TotalRuntimeFailChecked = 0;
 	for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
 	{
+		if (FileMeta.Topics.Contains(TEXT("GeneratedUE")))
+		{
+			continue;
+		}
 		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 		REQUIRE(Catalog.FindCases(FileMeta.Tag, { TEXT("GeneratedRuntimeFail") }, Cases).IsSuccess());
 		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)

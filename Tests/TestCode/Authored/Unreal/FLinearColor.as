@@ -653,7 +653,7 @@ bool ObserveSurface046Nominal()
 /** @end */
 /**
  * @begin equality
- * @summary with tolerance.
+ * @summary Verify FLinearColor equality behavior.
  * @topic Unreal
  */
 /**

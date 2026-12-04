@@ -10,7 +10,7 @@
  */
 /**
  * @begin set-skeletal-mesh-asset
- * @summary object.
+ * @summary Verify USkeletalMeshComponent set skeletal mesh asset behavior.
  * @topic Unreal
  */
 /**

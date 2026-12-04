@@ -551,7 +551,7 @@ bool ObserveStaticClassNominal()
 /** @end */
 /**
  * @begin addition
- * @summary or take ownership of it.
+ * @summary Verify UObject addition behavior.
  * @topic Unreal
  */
 /**

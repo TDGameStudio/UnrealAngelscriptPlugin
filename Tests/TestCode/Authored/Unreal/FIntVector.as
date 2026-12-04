@@ -30,7 +30,7 @@
  */
 /**
  * @begin vector
- * @summary axes.
+ * @summary Verify FIntVector vector behavior.
  * @topic Unreal
  */
 /**
@@ -357,7 +357,7 @@ bool ObserveSubtractionNominal()
 /** @end */
 /**
  * @begin surface-013
- * @summary Vector
+ * @summary Verify FIntVector surface 013 behavior.
  * @topic Unreal
  */
 /**

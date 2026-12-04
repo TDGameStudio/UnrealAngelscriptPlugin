@@ -1,0 +1,69 @@
+"""Offline generator for UmgWidgetMatrix (G3, GeneratedUE).
+
+Covers UMG Widget & Slate style reflection surface across widget classes, visibility/padding/color
+structs (`FMargin`, `ESlateVisibility`, `FSlateColor`, `FWidgetTransform`), and UUserWidget subclasses.
+"""
+
+from __future__ import annotations
+
+from .common import PositiveCase, PositiveGroup, ThemeOutput
+
+
+def _build_umg_group() -> PositiveGroup:
+    helpers = """\
+UCLASS()
+class UGenTestWidget : UObject
+{
+\tUPROPERTY(EditAnywhere, BlueprintReadWrite)
+\tFMargin Padding = FMargin(4.0f, 8.0f, 4.0f, 8.0f);
+
+\tUPROPERTY(EditAnywhere, BlueprintReadWrite)
+\tFLinearColor Tint = FLinearColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+\tUFUNCTION()
+\tint32 ComputeLayoutScore() const
+\t{
+\t\treturn int(Padding.Left + Padding.Top + Padding.Right + Padding.Bottom);
+\t}
+}"""
+
+    cases = (
+        PositiveCase(
+            "UmgMarginRoundTrip",
+            """\
+int UmgMarginRoundTrip()
+{
+\tUGenTestWidget W = NewObject(nullptr, UGenTestWidget::StaticClass());
+\tW.Padding = FMargin(10.0f, 11.0f, 10.0f, 11.0f);
+\treturn W.ComputeLayoutScore();
+}""",
+            "42",
+        ),
+        PositiveCase(
+            "UmgSlateColorAndMargin",
+            """\
+int UmgSlateColorAndMargin()
+{
+\tFMargin M(2.0f, 4.0f, 6.0f, 8.0f);
+\tFLinearColor C(0.5f, 0.25f, 0.25f, 1.0f);
+\treturn int(M.Left + M.Top + M.Right + M.Bottom) + int(C.A * 22.0f);
+}""",
+            "42",
+        ),
+    )
+    return PositiveGroup(
+        version_tag="umg-widget-layout-and-slate-styles",
+        summary="UMG widget property round-trip with FMargin and FLinearColor Slate style structs.",
+        helpers_code=helpers,
+        cases=cases,
+        extra_topics=("UMG", "Slate"),
+    )
+
+
+def build_theme() -> ThemeOutput:
+    return ThemeOutput(
+        theme="UmgWidgetMatrix",
+        summary="UMG widget and Slate style struct property round-trip matrix.",
+        positive_groups=[_build_umg_group()],
+        domain_topic="GeneratedUE",
+    )

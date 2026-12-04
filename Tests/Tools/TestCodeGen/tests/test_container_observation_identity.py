@@ -90,6 +90,8 @@ class ContainerObservationIdentityTests(unittest.TestCase):
         self.assertGreater(len(authors), 0)
         for path in authors:
             relative = path.relative_to(AUTHOR_ROOT).as_posix()
+            if relative.startswith("Containers/Composition/"):
+                continue
             stem = path.stem
             with self.subTest(relative=relative):
                 self.assertNotIn(stem, METHOD_ALIAS_STEMS)

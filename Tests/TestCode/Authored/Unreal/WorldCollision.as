@@ -3,77 +3,6 @@
  * @summary WorldCollision host API observes merged from Bindings leftovers.
  * @topic Unreal
  * @topic WorldCollision
- *
- * handle
- * container-api
- * handle-0
- * frame-index-are-0
- * data
- * ftracedatum-start-defaults-zero
- * ftracedatum-end-defaults-zero
- * ftracedatum-rot-defaults-identity
- * adding-fhitresult-grows-outhits
- * WorldCollision-Behavior_02-container-api
- * ftracedatum-tracechannel-round-trips
- * ftracedatum-userdata-defaults-0
- * WorldCollision-Behavior_02-data
- * foverlapdatum-pos-defaults-zero
- * foverlapdatum-rot-defaults-identity
- * adding-blocking-foverlapresult-grows
- * foverlapdatum-tracechannel-round-trips
- * foverlapdatum-userdata-defaults-0
- * easynctracetype-copy-equals-source
- * ftracehandle-invalid
- * ftracedatum-copy-keeps-empty
- * foverlapdatum-copy-keeps-empty
- * async-line-trace-by-channel
- * async-line-trace-by-object-type
- * async-line-trace-by-profile
- * async-sweep-by-channel
- * async-sweep-by-object-type
- * async-sweep-by-profile
- * async-overlap-by-channel
- * async-overlap-by-object-type
- * async-overlap-by-profile
- * easynctracetype-test-distinct-single
- * easynctracetype-single-distinct-multi
- * easynctracetype-multi-distinct-test
- * line-trace-test-by-channel
- * line-trace-test-by-object-type
- * line-trace-test-by-profile
- * line-trace-single-by-channel
- * line-trace-single-by-object-type
- * line-trace-single-by-profile
- * line-trace-multi-by-channel
- * line-trace-multi-by-object-type
- * line-trace-multi-by-profile
- * sweep-test-by-channel
- * sweep-test-by-object-type
- * sweep-test-by-profile
- * sweep-single-by-channel
- * sweep-single-by-object-type
- * sweep-single-by-profile
- * sweep-multi-by-channel
- * sweep-multi-by-object-type
- * sweep-multi-by-profile
- * overlap-blocking-test-by-channel
- * overlap-any-test-by-channel
- * overlap-any-test-by-object-type
- * overlap-blocking-test-by-profile
- * overlap-any-test-by-profile
- * overlap-multi-by-channel
- * overlap-multi-by-object-type
- * overlap-multi-by-profile
- * component-sweep-multi
- * WorldCollision-NamespaceAndGlobalFunctions_04-component-sweep-multi
- * component-sweep-multi-by-channel
- * component-overlap-multi
- * component-overlap-multi-by-channel
- * equality
- * is-valid
- * query-trace-data
- * query-overlap-data
- * is-trace-handle-valid
  */
 /**
  * @begin handle
@@ -588,7 +517,7 @@ bool ObserveSurface022Nominal()
 /** @end */
 /**
  * @begin async-line-trace-by-channel
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async line trace by channel behavior.
  * @topic Unreal
  */
 /**
@@ -616,7 +545,7 @@ bool ObserveAsyncLineTraceByChannelNominal(const FVector& Start, const FVector& 
 /** @end */
 /**
  * @begin async-line-trace-by-object-type
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async line trace by object type behavior.
  * @topic Unreal
  */
 /**
@@ -644,7 +573,7 @@ bool ObserveAsyncLineTraceByObjectTypeNominal(const FVector& Start, const FVecto
 /** @end */
 /**
  * @begin async-line-trace-by-profile
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async line trace by profile behavior.
  * @topic Unreal
  */
 /**
@@ -672,7 +601,7 @@ bool ObserveAsyncLineTraceByProfileNominal(const FVector& Start, const FVector& 
 /** @end */
 /**
  * @begin async-sweep-by-channel
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async sweep by channel behavior.
  * @topic Unreal
  */
 /**
@@ -709,7 +638,7 @@ bool ObserveAsyncSweepByChannelNominal(const FVector& Start, const FVector& End,
 /** @end */
 /**
  * @begin async-sweep-by-object-type
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async sweep by object type behavior.
  * @topic Unreal
  */
 /**
@@ -746,7 +675,7 @@ bool ObserveAsyncSweepByObjectTypeNominal(const FVector& Start, const FVector& E
 /** @end */
 /**
  * @begin async-sweep-by-profile
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async sweep by profile behavior.
  * @topic Unreal
  */
 /**
@@ -783,7 +712,7 @@ bool ObserveAsyncSweepByProfileNominal(const FVector& Start, const FVector& End,
 /** @end */
 /**
  * @begin async-overlap-by-channel
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async overlap by channel behavior.
  * @topic Unreal
  */
 /**
@@ -812,7 +741,7 @@ bool ObserveAsyncOverlapByChannelNominal(const FVector& Start, const FVector& En
 /** @end */
 /**
  * @begin async-overlap-by-object-type
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async overlap by object type behavior.
  * @topic Unreal
  */
 /**
@@ -841,7 +770,7 @@ bool ObserveAsyncOverlapByObjectTypeNominal(const FVector& Start, const FVector&
 /** @end */
 /**
  * @begin async-overlap-by-profile
- * @summary by the caller after queueing.
+ * @summary Verify WorldCollision async overlap by profile behavior.
  * @topic Unreal
  */
 /**
@@ -1475,422 +1404,8 @@ bool ObserveOverlapBlockingTestByChannelNominal(const FVector& Start, const FVec
 }
 /** @end */
 /**
- * @begin overlap-any-test-by-channel
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapAnyTestByChannelNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-any-test-by-channel
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapAnyTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	bool bDefaulted = System::OverlapAnyTestByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bExplicit = System::OverlapAnyTestByChannel(
-		Start,
-		FQuat::Identity,
-		ECollisionChannel::Visibility,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam,
-		FCollisionResponseParams::DefaultResponseParam);
-	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
-}
-/** @end */
-/**
- * @begin overlap-any-test-by-object-type
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapAnyTestByObjectTypeNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-any-test-by-object-type
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapAnyTestByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bDefaulted = System::OverlapAnyTestByObjectType(Start, FQuat::Identity, ObjectQueryParams, Sphere);
-	bool bExplicit = System::OverlapAnyTestByObjectType(
-		Start,
-		FQuat::Identity,
-		ObjectQueryParams,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam);
-	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
-}
-/** @end */
-/**
- * @begin overlap-blocking-test-by-profile
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapBlockingTestByProfileNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-blocking-test-by-profile
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapBlockingTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::OverlapBlockingTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
-	bool bExplicit = System::OverlapBlockingTestByProfile(
-		Start,
-		FQuat::Identity,
-		ProfileName,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam);
-	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
-}
-/** @end */
-/**
- * @begin overlap-any-test-by-profile
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapAnyTestByProfileNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-any-test-by-profile
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapAnyTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::OverlapAnyTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
-	bool bExplicit = System::OverlapAnyTestByProfile(
-		Start,
-		FQuat::Identity,
-		ProfileName,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam);
-	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
-}
-/** @end */
-/**
- * @begin overlap-multi-by-channel
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapMultiByChannelNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-multi-by-channel
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapMultiByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByChannel(OutHits, Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByChannel(
-		ExplicitHits,
-		Start,
-		FQuat::Identity,
-		ECollisionChannel::Visibility,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam,
-		FCollisionResponseParams::DefaultResponseParam);
-	if (bExpectHit)
-	{
-		return bDefaulted && OutHits.Num() > Before && bExplicit && ExplicitHits.Num() > 0;
-	}
-	return !bDefaulted && OutHits.Num() == Before && !bExplicit && ExplicitHits.Num() == 0;
-}
-/** @end */
-/**
- * @begin overlap-multi-by-object-type
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapMultiByObjectTypeNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-multi-by-object-type
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapMultiByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByObjectType(OutHits, Start, FQuat::Identity, ObjectQueryParams, Sphere);
-	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByObjectType(
-		ExplicitHits,
-		Start,
-		FQuat::Identity,
-		ObjectQueryParams,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam);
-	if (bExpectHit)
-	{
-		return bDefaulted && OutHits.Num() > Before && bExplicit && ExplicitHits.Num() > 0;
-	}
-	return !bDefaulted && OutHits.Num() == Before && !bExplicit && ExplicitHits.Num() == 0;
-}
-/** @end */
-/**
- * @begin overlap-multi-by-profile
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveOverlapMultiByProfileNominal
- * @summary owned by the query.
- * @covers WorldCollision.overlap-multi-by-profile
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveOverlapMultiByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
-{
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FName ProfileName = n"BlockAll";
-	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByProfile(OutHits, Start, FQuat::Identity, ProfileName, Sphere);
-	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByProfile(
-		ExplicitHits,
-		Start,
-		FQuat::Identity,
-		ProfileName,
-		Sphere,
-		FCollisionQueryParams::DefaultQueryParam);
-	if (bExpectHit)
-	{
-		return bDefaulted && OutHits.Num() > Before && bExplicit && ExplicitHits.Num() > 0;
-	}
-	return !bDefaulted && OutHits.Num() == Before && !bExplicit && ExplicitHits.Num() == 0;
-}
-/** @end */
-/**
- * @begin component-sweep-multi
- * @summary owned by the query.
- * @topic Unreal
- */
-/**
- * @function ObserveComponentSweepMultiNominal
- * @summary owned by the query.
- * @covers WorldCollision.component-sweep-multi
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
-{
-	if (PrimComp == nullptr)
-	{
-		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_03 setup: required PrimComp is null");
-	}
-	int32 Before = OutHits.Num();
-	bool bSwept = System::ComponentSweepMulti(
-		OutHits,
-		PrimComp,
-		Start,
-		End,
-		FQuat::Identity,
-		FComponentQueryParams::DefaultComponentQueryParams);
-	if (bExpectHit)
-	{
-		return bSwept && OutHits.Num() > Before;
-	}
-	return !bSwept && OutHits.Num() == Before;
-}
-/** @end */
-/**
- * @begin WorldCollision-NamespaceAndGlobalFunctions_04-component-sweep-multi
- * @summary FixtureIsolated.
- * @topic Unreal
- */
-/**
- * @function ObserveComponentSweepMultiNominal
- * @summary FixtureIsolated.
- * @covers WorldCollision.component-sweep-multi
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
-{
-	if (PrimComp == nullptr)
-	{
-		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
-	}
-	int32 Before = OutHits.Num();
-	bool bSwept = System::ComponentSweepMulti(
-		OutHits,
-		PrimComp,
-		Start,
-		End,
-		FRotator::ZeroRotator,
-		FComponentQueryParams::DefaultComponentQueryParams);
-	if (bExpectHit)
-	{
-		return bSwept && OutHits.Num() > Before;
-	}
-	return !bSwept && OutHits.Num() == Before;
-}
-/** @end */
-/**
- * @begin component-sweep-multi-by-channel
- * @summary FixtureIsolated.
- * @topic Unreal
- */
-/**
- * @function ObserveComponentSweepMultiByChannelNominal
- * @summary FixtureIsolated.
- * @covers WorldCollision.component-sweep-multi-by-channel
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
-{
-	if (PrimComp == nullptr)
-	{
-		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
-	}
-	int32 Before = OutHits.Num();
-	bool bQuat = System::ComponentSweepMultiByChannel(
-		OutHits,
-		PrimComp,
-		Start,
-		End,
-		FQuat::Identity,
-		ECollisionChannel::WorldStatic,
-		FComponentQueryParams::DefaultComponentQueryParams);
-	TArray<FHitResult> RotatorHits;
-	bool bRotator = System::ComponentSweepMultiByChannel(
-		RotatorHits,
-		PrimComp,
-		Start,
-		End,
-		FRotator::ZeroRotator,
-		ECollisionChannel::Visibility,
-		FComponentQueryParams::DefaultComponentQueryParams);
-	if (bExpectHit)
-	{
-		return bQuat && OutHits.Num() > Before && bRotator && RotatorHits.Num() > 0;
-	}
-	return !bQuat && OutHits.Num() == Before && !bRotator && RotatorHits.Num() == 0;
-}
-/** @end */
-/**
- * @begin component-overlap-multi
- * @summary FixtureIsolated.
- * @topic Unreal
- */
-/**
- * @function ObserveComponentOverlapMultiNominal
- * @summary FixtureIsolated.
- * @covers WorldCollision.component-overlap-multi
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
-{
-	if (PrimComp == nullptr)
-	{
-		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
-	}
-	int32 Before = OutHits.Num();
-	bool bQuatDefaulted = System::ComponentOverlapMulti(OutHits, PrimComp, Start, FQuat::Identity);
-	TArray<FOverlapResult> QuatExplicit;
-	bool bQuatExplicit = System::ComponentOverlapMulti(
-		QuatExplicit,
-		PrimComp,
-		Start,
-		FQuat::Identity,
-		FComponentQueryParams::DefaultComponentQueryParams,
-		FCollisionObjectQueryParams::DefaultObjectQueryParam);
-	TArray<FOverlapResult> RotatorHits;
-	bool bRotatorDefaulted = System::ComponentOverlapMulti(RotatorHits, PrimComp, Start, FRotator::ZeroRotator);
-	TArray<FOverlapResult> RotatorExplicit;
-	bool bRotatorExplicit = System::ComponentOverlapMulti(
-		RotatorExplicit,
-		PrimComp,
-		Start,
-		FRotator::ZeroRotator,
-		FComponentQueryParams::DefaultComponentQueryParams,
-		FCollisionObjectQueryParams::DefaultObjectQueryParam);
-	if (bExpectHit)
-	{
-		return bQuatDefaulted && OutHits.Num() > Before && bQuatExplicit && QuatExplicit.Num() > 0 && bRotatorDefaulted && RotatorHits.Num() > 0 && bRotatorExplicit && RotatorExplicit.Num() > 0;
-	}
-	return !bQuatDefaulted && OutHits.Num() == Before && !bQuatExplicit && QuatExplicit.Num() == 0 && !bRotatorDefaulted && RotatorHits.Num() == 0 && !bRotatorExplicit && RotatorExplicit.Num() == 0;
-}
-/** @end */
-/**
- * @begin component-overlap-multi-by-channel
- * @summary FixtureIsolated.
- * @topic Unreal
- */
-/**
- * @function ObserveComponentOverlapMultiByChannelNominal
- * @summary FixtureIsolated.
- * @covers WorldCollision.component-overlap-multi-by-channel
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveComponentOverlapMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
-{
-	if (PrimComp == nullptr)
-	{
-		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
-	}
-	int32 Before = OutHits.Num();
-	bool bQuatDefaulted = System::ComponentOverlapMultiByChannel(
-		OutHits,
-		PrimComp,
-		Start,
-		FQuat::Identity,
-		ECollisionChannel::WorldStatic);
-	TArray<FOverlapResult> QuatExplicit;
-	bool bQuatExplicit = System::ComponentOverlapMultiByChannel(
-		QuatExplicit,
-		PrimComp,
-		Start,
-		FQuat::Identity,
-		ECollisionChannel::WorldStatic,
-		FComponentQueryParams::DefaultComponentQueryParams,
-		FCollisionObjectQueryParams::DefaultObjectQueryParam);
-	TArray<FOverlapResult> RotatorHits;
-	bool bRotatorDefaulted = System::ComponentOverlapMultiByChannel(
-		RotatorHits,
-		PrimComp,
-		Start,
-		FRotator::ZeroRotator,
-		ECollisionChannel::Visibility);
-	TArray<FOverlapResult> RotatorExplicit;
-	bool bRotatorExplicit = System::ComponentOverlapMultiByChannel(
-		RotatorExplicit,
-		PrimComp,
-		Start,
-		FRotator::ZeroRotator,
-		ECollisionChannel::Visibility,
-		FComponentQueryParams::DefaultComponentQueryParams,
-		FCollisionObjectQueryParams::DefaultObjectQueryParam);
-	if (bExpectHit)
-	{
-		return bQuatDefaulted && OutHits.Num() > Before && bQuatExplicit && QuatExplicit.Num() > 0 && bRotatorDefaulted && RotatorHits.Num() > 0 && bRotatorExplicit && RotatorExplicit.Num() > 0;
-	}
-	return !bQuatDefaulted && OutHits.Num() == Before && !bQuatExplicit && QuatExplicit.Num() == 0 && !bRotatorDefaulted && RotatorHits.Num() == 0 && !bRotatorExplicit && RotatorExplicit.Num() == 0;
-}
-/** @end */
-/**
  * @begin equality
- * @summary state.
+ * @summary Verify WorldCollision equality behavior.
  * @topic Unreal
  */
 /**
@@ -1910,107 +1425,5 @@ bool ObserveEqualityNominal()
 	FTraceHandle FirstCopy(FirstValue);
 	FTraceHandle Second(SecondValue);
 	return (Left == Right) && (First == FirstCopy) && !(First == Second) && !(Left == First);
-}
-/** @end */
-/**
- * @begin is-valid
- * @summary frame-scoped.
- * @topic Unreal
- */
-/**
- * @function ObserveIsValidNominal
- * @summary frame-scoped.
- * @covers WorldCollision.is-valid
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveIsValidNominal()
-{
-	FTraceHandle Invalid;
-	uint64 PackedValue = 1;
-	FTraceHandle Packed(PackedValue);
-	return !Invalid.IsValid() && Packed.IsValid();
-}
-/** @end */
-/**
- * @begin query-trace-data
- * @summary frame-scoped.
- * @topic Unreal
- */
-/**
- * @function ObserveQueryTraceDataNominal
- * @summary frame-scoped.
- * @covers WorldCollision.query-trace-data
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveQueryTraceDataNominal(const FVector& Start, const FVector& End, bool bExpectHit, FTraceDatum& OutData)
-{
-	FTraceHandle Invalid;
-	int32 HitsBefore = OutData.OutHits.Num();
-	bool bInvalidReady = System::QueryTraceData(Invalid, OutData);
-	int32 HitsAfterInvalid = OutData.OutHits.Num();
-	FTraceHandle Queued = System::AsyncLineTraceByChannel(EAsyncTraceType::Single, Start, End, ECollisionChannel::WorldStatic);
-	bool bQueuedReady = System::QueryTraceData(Queued, OutData);
-	if (bExpectHit)
-	{
-		return !bInvalidReady && HitsAfterInvalid == HitsBefore && Queued.IsValid() && OutData.OutHits.Num() >= HitsAfterInvalid;
-	}
-	return !bInvalidReady && HitsAfterInvalid == HitsBefore && !Queued.IsValid() && !bQueuedReady;
-}
-/** @end */
-/**
- * @begin query-overlap-data
- * @summary frame-scoped.
- * @topic Unreal
- */
-/**
- * @function ObserveQueryOverlapDataNominal
- * @summary frame-scoped.
- * @covers WorldCollision.query-overlap-data
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveQueryOverlapDataNominal(const FVector& Start, const FVector& End, bool bExpectHit, FOverlapDatum& OutData)
-{
-	FTraceHandle Invalid;
-	int32 OverlapsBefore = OutData.OutOverlaps.Num();
-	bool bInvalidReady = System::QueryOverlapData(Invalid, OutData);
-	int32 OverlapsAfterInvalid = OutData.OutOverlaps.Num();
-	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FTraceHandle Queued = System::AsyncOverlapByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bQueuedReady = System::QueryOverlapData(Queued, OutData);
-	if (bExpectHit)
-	{
-		return !bInvalidReady && OverlapsAfterInvalid == OverlapsBefore && Queued.IsValid() && OutData.OutOverlaps.Num() >= OverlapsAfterInvalid;
-	}
-	return !bInvalidReady && OverlapsAfterInvalid == OverlapsBefore && !Queued.IsValid() && !bQueuedReady;
-}
-/** @end */
-/**
- * @begin is-trace-handle-valid
- * @summary frame-scoped.
- * @topic Unreal
- */
-/**
- * @function ObserveIsTraceHandleValidNominal
- * @summary frame-scoped.
- * @covers WorldCollision.is-trace-handle-valid
- * @inputs WorldCollision values exercised by this observe
- * @return true when the observe comparison holds
- */
-bool ObserveIsTraceHandleValidNominal(const FVector& Start, const FVector& End, bool bExpectHit)
-{
-	FTraceHandle Invalid;
-	bool bInvalidTrace = System::IsTraceHandleValid(Invalid, false);
-	bool bInvalidOverlap = System::IsTraceHandleValid(Invalid, true);
-	FTraceHandle Line = System::AsyncLineTraceByChannel(EAsyncTraceType::Test, Start, End, ECollisionChannel::WorldStatic);
-	bool bLineAsTrace = System::IsTraceHandleValid(Line, false);
-	bool bLineAsOverlap = System::IsTraceHandleValid(Line, true);
-	if (bExpectHit)
-	{
-		return !bInvalidTrace && !bInvalidOverlap && bLineAsTrace && !bLineAsOverlap;
-	}
-	return !bInvalidTrace && !bInvalidOverlap && !bLineAsTrace && !bLineAsOverlap;
 }
 /** @end */

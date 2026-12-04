@@ -296,7 +296,7 @@ bool ObserveSurface032Nominal()
 /** @end */
 /**
  * @begin assignment
- * @summary alive.
+ * @summary Verify BlueprintType assignment behavior.
  * @topic Unreal
  */
 /**

@@ -28,7 +28,7 @@
  */
 /**
  * @begin set-control-rotation
- * @summary check.
+ * @summary Verify APlayerController set control rotation behavior.
  * @topic Unreal
  */
 /**
@@ -54,7 +54,7 @@ bool ObserveSetControlRotationNominal(APlayerController Controller)
 /** @end */
 /**
  * @begin set-player
- * @summary check.
+ * @summary Verify APlayerController set player behavior.
  * @topic Unreal
  */
 /**
@@ -83,7 +83,7 @@ bool ObserveSetPlayerNominal(APlayerController Controller)
 /** @end */
 /**
  * @begin set-view-target-with-blend
- * @summary check.
+ * @summary Verify APlayerController set view target with blend behavior.
  * @topic Unreal
  */
 /**
@@ -117,7 +117,7 @@ bool ObserveSetViewTargetWithBlendNominal(APlayerController Controller, AActor V
 /** @end */
 /**
  * @begin add-movement-input
- * @summary check.
+ * @summary Verify APlayerController add movement input behavior.
  * @topic Unreal
  */
 /**
@@ -144,7 +144,7 @@ bool ObserveAddMovementInputNominal(APawn Pawn)
 /** @end */
 /**
  * @begin add-controller-yaw-input
- * @summary check.
+ * @summary Verify APlayerController add controller yaw input behavior.
  * @topic Unreal
  */
 /**
@@ -178,7 +178,7 @@ bool ObserveAddControllerYawInputNominal(APawn Pawn)
 /** @end */
 /**
  * @begin add-controller-pitch-input
- * @summary check.
+ * @summary Verify APlayerController add controller pitch input behavior.
  * @topic Unreal
  */
 /**

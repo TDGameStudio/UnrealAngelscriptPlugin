@@ -742,7 +742,7 @@ bool ObserveGetSignVectorNominal()
 /** @end */
 /**
  * @begin get-clamped-to-max-size
- * @summary clamp.
+ * @summary Verify FVector2f get clamped to max size behavior.
  * @topic Unreal
  */
 /**

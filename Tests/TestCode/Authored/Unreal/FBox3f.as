@@ -56,7 +56,7 @@ bool ObserveBoxNominal()
 /** @end */
 /**
  * @begin surface-005
- * @summary FBox3f.
+ * @summary Verify FBox3f surface 005 behavior.
  * @topic Unreal
  */
 /**
@@ -75,7 +75,7 @@ bool ObserveSurface005Nominal()
 /** @end */
 /**
  * @begin surface-006
- * @summary FBox3f.
+ * @summary Verify FBox3f surface 006 behavior.
  * @topic Unreal
  */
 /**
@@ -297,7 +297,7 @@ bool ObserveAdditionNominal()
 /** @end */
 /**
  * @begin equality
- * @summary path.
+ * @summary Verify FBox3f equality behavior.
  * @topic Unreal
  */
 /**
@@ -319,7 +319,7 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin index
- * @summary path.
+ * @summary Verify FBox3f index behavior.
  * @topic Unreal
  */
 /**

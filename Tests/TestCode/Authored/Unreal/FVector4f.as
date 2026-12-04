@@ -136,7 +136,7 @@ bool ObserveSurface010Nominal()
 /** @end */
 /**
  * @begin surface-001
- * @summary Default
+ * @summary Verify FVector4f surface 001 behavior.
  * @topic Unreal
  */
 /**

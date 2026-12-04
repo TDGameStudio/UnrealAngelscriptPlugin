@@ -840,7 +840,7 @@ bool ObserveIsSamePathNominal()
 /** @end */
 /**
  * @begin is-under-directory
- * @summary them.
+ * @summary Verify FPaths is under directory behavior.
  * @topic Unreal
  */
 /**

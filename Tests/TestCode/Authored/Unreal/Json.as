@@ -456,7 +456,7 @@ bool ObserveSurface053Nominal()
 /** @end */
 /**
  * @begin parse-string
- * @summary in the nominal API, it returns invalid.
+ * @summary Verify Json parse string behavior.
  * @topic Unreal
  */
 /**

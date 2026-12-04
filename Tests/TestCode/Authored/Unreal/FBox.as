@@ -64,7 +64,7 @@ bool ObserveBoxNominal()
 /** @end */
 /**
  * @begin surface-004
- * @summary FBox.
+ * @summary Verify FBox surface 004 behavior.
  * @topic Unreal
  */
 /**
@@ -84,7 +84,7 @@ bool ObserveSurface004Nominal()
 /** @end */
 /**
  * @begin surface-005
- * @summary FBox.
+ * @summary Verify FBox surface 005 behavior.
  * @topic Unreal
  */
 /**
@@ -380,7 +380,7 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin index
- * @summary for other indices.
+ * @summary Verify FBox index behavior.
  * @topic Unreal
  */
 /**

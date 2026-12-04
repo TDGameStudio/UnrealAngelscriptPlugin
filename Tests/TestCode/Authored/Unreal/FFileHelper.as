@@ -114,7 +114,7 @@ bool ObserveSurface004Nominal()
 /** @end */
 /**
  * @begin load-file-to-string
- * @summary String.
+ * @summary Verify FFileHelper load file to string behavior.
  * @topic Unreal
  */
 /**
@@ -143,7 +143,7 @@ bool ObserveLoadFileToStringNominal()
 /** @end */
 /**
  * @begin save-string-to-file
- * @summary String.
+ * @summary Verify FFileHelper save string to file behavior.
  * @topic Unreal
  */
 /**

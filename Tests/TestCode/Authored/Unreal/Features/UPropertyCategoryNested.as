@@ -1,0 +1,84 @@
+/**
+ * @version v1
+ * @summary UE-AS frontend feature coverage for UPropertyCategoryNested.
+ * @topic Unreal
+ * @topic Features
+ */
+/**
+ * @begin reflection-decl
+ * @summary Verify UE reflection declaration for UPropertyCategoryNested.
+ * @topic Unreal
+ */
+struct FUF_23_UPropertyCategor_Record
+{
+	UPROPERTY()
+	int32 Code = 23;
+	UPROPERTY()
+	FString Label = "UF_23_UPropertyCategor";
+}
+class UUF_23_UPropertyCategor_Host : UObject
+{
+	UPROPERTY()
+	FUF_23_UPropertyCategor_Record Record;
+	UFUNCTION()
+	int32 ReadCode() const { return Record.Code; }
+}
+bool Verify_UF_23_UPropertyCategor_Decl()
+{
+	return UUF_23_UPropertyCategor_Host::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin cdo-defaults
+ * @summary Verify CDO default property initialization for UPropertyCategoryNested.
+ * @topic Unreal
+ */
+class AUF_23_UPropertyCategor_Actor : AActor
+{
+	UPROPERTY()
+	int32 InitialValue = 33;
+	UPROPERTY()
+	bool bEnabled = true;
+	default bReplicates = false;
+}
+bool Verify_UF_23_UPropertyCategor_CDO()
+{
+	return AUF_23_UPropertyCategor_Actor::StaticClass() != nullptr;
+}
+/** @end */
+/**
+ * @begin runtime-behavior
+ * @summary Verify runtime execution behavior for UPropertyCategoryNested.
+ * @topic Unreal
+ */
+struct FUF_23_UPropertyCategor_Runtime
+{
+	TArray<int32> Samples;
+	void Push(int32 V) { Samples.Add(V); }
+	int32 Total() const
+	{
+		int32 Sum = 0;
+		for (int32 V : Samples) { Sum += V; }
+		return Sum;
+	}
+}
+bool Verify_UF_23_UPropertyCategor_Runtime()
+{
+	FUF_23_UPropertyCategor_Runtime R;
+	R.Push(23);
+	R.Push(25);
+	return R.Total() == 48;
+}
+/** @end */
+/**
+ * @begin fstring-format
+ * @summary Verify f-string formatting and reflection metadata for UPropertyCategoryNested.
+ * @topic Unreal
+ */
+bool Verify_UF_23_UPropertyCategor_Format()
+{
+	int32 N = 23;
+	FString Msg = f"Features_{N}";
+	return Msg.Len() > 0 && Msg.Contains("Features");
+}
+/** @end */

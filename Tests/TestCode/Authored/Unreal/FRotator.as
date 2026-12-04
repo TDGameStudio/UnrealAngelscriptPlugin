@@ -206,7 +206,7 @@ bool ObserveNormalizeNominal()
 /** @end */
 /**
  * @begin vector
- * @summary and reports success.
+ * @summary Verify FRotator vector behavior.
  * @topic Unreal
  */
 /**
@@ -227,7 +227,7 @@ bool ObserveVectorNominal()
 /** @end */
 /**
  * @begin quaternion
- * @summary and reports success.
+ * @summary Verify FRotator quaternion behavior.
  * @topic Unreal
  */
 /**
@@ -248,7 +248,7 @@ bool ObserveQuaternionNominal()
 /** @end */
 /**
  * @begin euler
- * @summary and reports success.
+ * @summary Verify FRotator euler behavior.
  * @topic Unreal
  */
 /**
@@ -269,7 +269,7 @@ bool ObserveEulerNominal()
 /** @end */
 /**
  * @begin rotate-vector
- * @summary and reports success.
+ * @summary Verify FRotator rotate vector behavior.
  * @topic Unreal
  */
 /**
@@ -291,7 +291,7 @@ bool ObserveRotateVectorNominal()
 /** @end */
 /**
  * @begin unrotate-vector
- * @summary and reports success.
+ * @summary Verify FRotator unrotate vector behavior.
  * @topic Unreal
  */
 /**
@@ -313,7 +313,7 @@ bool ObserveUnrotateVectorNominal()
 /** @end */
 /**
  * @begin init-from-string
- * @summary and reports success.
+ * @summary Verify FRotator init from string behavior.
  * @topic Unreal
  */
 /**
@@ -336,7 +336,7 @@ bool ObserveInitFromStringNominal()
 /** @end */
 /**
  * @begin surface-001
- * @summary length.
+ * @summary Verify FRotator surface 001 behavior.
  * @topic Unreal
  */
 /**
@@ -829,7 +829,7 @@ bool ObserveSubtractionNominal()
 /** @end */
 /**
  * @begin prefix-rot
- * @summary and prefix "rot:".
+ * @summary Verify FRotator prefix rot behavior.
  * @topic Unreal
  */
 /**

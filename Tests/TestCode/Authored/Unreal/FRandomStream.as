@@ -60,7 +60,7 @@ bool ObserveStreamNominal()
 /** @end */
 /**
  * @begin initialize
- * @summary seed.
+ * @summary Verify FRandomStream initialize behavior.
  * @topic Unreal
  */
 /**
@@ -88,7 +88,7 @@ bool ObserveInitializeNominal()
 /** @end */
 /**
  * @begin generate-new-seed
- * @summary seed.
+ * @summary Verify FRandomStream generate new seed behavior.
  * @topic Unreal
  */
 /**
@@ -114,7 +114,7 @@ bool ObserveGenerateNewSeedNominal()
 /** @end */
 /**
  * @begin rand-range
- * @summary seed.
+ * @summary Verify FRandomStream rand range behavior.
  * @topic Unreal
  */
 /**
@@ -139,7 +139,7 @@ bool ObserveRandRangeNominal()
 /** @end */
 /**
  * @begin v-rand
- * @summary seed.
+ * @summary Verify FRandomStream v rand behavior.
  * @topic Unreal
  */
 /**

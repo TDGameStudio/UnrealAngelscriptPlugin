@@ -136,7 +136,7 @@ bool ObserveSetBoxNominal()
 /** @end */
 /**
  * @begin set-sphere
- * @summary cap.
+ * @summary Verify FCollisionShape set sphere behavior.
  * @topic Unreal
  */
 /**
@@ -160,7 +160,7 @@ bool ObserveSetSphereNominal()
 /** @end */
 /**
  * @begin set-capsule
- * @summary cap.
+ * @summary Verify FCollisionShape set capsule behavior.
  * @topic Unreal
  */
 /**

@@ -504,7 +504,7 @@ bool ObserveSubtractionNominal()
 /** @end */
 /**
  * @begin get-date
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get date behavior.
  * @topic Unreal
  */
 /**
@@ -527,7 +527,7 @@ bool ObserveGetDateNominal()
 /** @end */
 /**
  * @begin get-day
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get day behavior.
  * @topic Unreal
  */
 /**
@@ -545,7 +545,7 @@ bool ObserveGetDayNominal()
 /** @end */
 /**
  * @begin get-day-of-year
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get day of year behavior.
  * @topic Unreal
  */
 /**
@@ -563,7 +563,7 @@ bool ObserveGetDayOfYearNominal()
 /** @end */
 /**
  * @begin get-hour
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get hour behavior.
  * @topic Unreal
  */
 /**
@@ -582,7 +582,7 @@ bool ObserveGetHourNominal()
 /** @end */
 /**
  * @begin get-hour-12
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get hour 12 behavior.
  * @topic Unreal
  */
 /**
@@ -600,7 +600,7 @@ bool ObserveGetHour12Nominal()
 /** @end */
 /**
  * @begin get-millisecond
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get millisecond behavior.
  * @topic Unreal
  */
 /**
@@ -618,7 +618,7 @@ bool ObserveGetMillisecondNominal()
 /** @end */
 /**
  * @begin get-minute
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get minute behavior.
  * @topic Unreal
  */
 /**
@@ -636,7 +636,7 @@ bool ObserveGetMinuteNominal()
 /** @end */
 /**
  * @begin get-month
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get month behavior.
  * @topic Unreal
  */
 /**
@@ -654,7 +654,7 @@ bool ObserveGetMonthNominal()
 /** @end */
 /**
  * @begin get-second
- * @summary by the void overload and do not own the receiver.
+ * @summary Verify FDateTime get second behavior.
  * @topic Unreal
  */
 /**

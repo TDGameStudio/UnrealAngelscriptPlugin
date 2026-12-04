@@ -679,7 +679,7 @@ bool ObserveProjectOnToNominal()
 /** @end */
 /**
  * @begin project-on-to-normal
- * @summary Dist2D.
+ * @summary Verify FVector3f project on to normal behavior.
  * @topic Unreal
  */
 /**
@@ -699,7 +699,7 @@ bool ObserveProjectOnToNormalNominal()
 /** @end */
 /**
  * @begin unwind-euler
- * @summary Dist2D.
+ * @summary Verify FVector3f unwind euler behavior.
  * @topic Unreal
  */
 /**
@@ -720,7 +720,7 @@ bool ObserveUnwindEulerNominal()
 /** @end */
 /**
  * @begin heading-angle
- * @summary Dist2D.
+ * @summary Verify FVector3f heading angle behavior.
  * @topic Unreal
  */
 /**
@@ -741,7 +741,7 @@ bool ObserveHeadingAngleNominal()
 /** @end */
 /**
  * @begin points-are-same
- * @summary Dist2D.
+ * @summary Verify FVector3f points are same behavior.
  * @topic Unreal
  */
 /**
@@ -760,7 +760,7 @@ bool ObservePointsAreSameNominal()
 /** @end */
 /**
  * @begin points-are-near
- * @summary Dist2D.
+ * @summary Verify FVector3f points are near behavior.
  * @topic Unreal
  */
 /**
@@ -781,7 +781,7 @@ bool ObservePointsAreNearNominal()
 /** @end */
 /**
  * @begin distance
- * @summary Dist2D.
+ * @summary Verify FVector3f distance behavior.
  * @topic Unreal
  */
 /**
@@ -800,7 +800,7 @@ bool ObserveDistanceNominal()
 /** @end */
 /**
  * @begin dist-squared
- * @summary Dist2D.
+ * @summary Verify FVector3f dist squared behavior.
  * @topic Unreal
  */
 /**
@@ -819,7 +819,7 @@ bool ObserveDistSquaredNominal()
 /** @end */
 /**
  * @begin dist-2-d
- * @summary Dist2D.
+ * @summary Verify FVector3f dist 2 d behavior.
  * @topic Unreal
  */
 /**
@@ -838,7 +838,7 @@ bool ObserveDist2DNominal()
 /** @end */
 /**
  * @begin dist-xy
- * @summary Dist2D.
+ * @summary Verify FVector3f dist xy behavior.
  * @topic Unreal
  */
 /**
@@ -1323,7 +1323,7 @@ bool ObserveSurface087Nominal()
 /** @end */
 /**
  * @begin index
- * @summary path.
+ * @summary Verify FVector3f index behavior.
  * @topic Unreal
  */
 /**
@@ -1344,7 +1344,7 @@ bool ObserveIndexNominal()
 /** @end */
 /**
  * @begin equality
- * @summary path.
+ * @summary Verify FVector3f equality behavior.
  * @topic Unreal
  */
 /**
@@ -1391,7 +1391,7 @@ bool ObserveEqualsNominal()
 /** @end */
 /**
  * @begin get-max
- * @summary mutate.
+ * @summary Verify FVector3f get max behavior.
  * @topic Unreal
  */
 /**
@@ -1410,7 +1410,7 @@ bool ObserveGetMaxNominal()
 /** @end */
 /**
  * @begin get-abs-max
- * @summary mutate.
+ * @summary Verify FVector3f get abs max behavior.
  * @topic Unreal
  */
 /**
@@ -1429,7 +1429,7 @@ bool ObserveGetAbsMaxNominal()
 /** @end */
 /**
  * @begin get-min
- * @summary mutate.
+ * @summary Verify FVector3f get min behavior.
  * @topic Unreal
  */
 /**
@@ -1448,7 +1448,7 @@ bool ObserveGetMinNominal()
 /** @end */
 /**
  * @begin get-abs-min
- * @summary mutate.
+ * @summary Verify FVector3f get abs min behavior.
  * @topic Unreal
  */
 /**
@@ -1467,7 +1467,7 @@ bool ObserveGetAbsMinNominal()
 /** @end */
 /**
  * @begin get-abs
- * @summary mutate.
+ * @summary Verify FVector3f get abs behavior.
  * @topic Unreal
  */
 /**
@@ -1487,7 +1487,7 @@ bool ObserveGetAbsNominal()
 /** @end */
 /**
  * @begin is-nearly-zero
- * @summary mutate.
+ * @summary Verify FVector3f is nearly zero behavior.
  * @topic Unreal
  */
 /**
@@ -1507,7 +1507,7 @@ bool ObserveIsNearlyZeroNominal()
 /** @end */
 /**
  * @begin is-zero
- * @summary mutate.
+ * @summary Verify FVector3f is zero behavior.
  * @topic Unreal
  */
 /**
@@ -1526,7 +1526,7 @@ bool ObserveIsZeroNominal()
 /** @end */
 /**
  * @begin is-normalized
- * @summary mutate.
+ * @summary Verify FVector3f is normalized behavior.
  * @topic Unreal
  */
 /**
@@ -1545,7 +1545,7 @@ bool ObserveIsNormalizedNominal()
 /** @end */
 /**
  * @begin get-sign-vector
- * @summary mutate.
+ * @summary Verify FVector3f get sign vector behavior.
  * @topic Unreal
  */
 /**
