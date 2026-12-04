@@ -12,6 +12,7 @@
 
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSettings.h"
+#include "HAL/IConsoleManager.h"
 #include "StaticJIT/AngelscriptJITGeneratedFileStore.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
 #include "StaticJIT/AngelscriptStaticJITGenerationProfile.h"
@@ -37,6 +38,7 @@ namespace StaticJITGenTestsPrivate
 	struct FCorpusAdmissionSummary
 	{
 		AngelscriptJITTestCatalog::EJITCorpusProfile Profile = AngelscriptJITTestCatalog::EJITCorpusProfile::Default;
+		bool bUsedPinnedCorpus = false;
 		int32 CuratedCount = 0;
 		int32 AdmittedLanguage = 0;
 		int32 AdmittedGenerated = 0;
@@ -102,7 +104,39 @@ namespace StaticJITGenTestsPrivate
 			++OutSummary.CuratedCount;
 		}
 
-		// 2. Auto-discover Language / Containers / Unreal candidates
+		// 1b. Fast path: load pinned corpus manifest directly (zero dynamic admission probe!)
+		const FString PinnedPath = AngelscriptJITTestCatalog::ResolvePinnedCorpusPath();
+		const bool bRefreshPinned = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_JIT_REFRESH_PINNED")) == TEXT("1");
+		if (OutSummary.Profile == AngelscriptJITTestCatalog::EJITCorpusProfile::Default
+			&& !bRefreshPinned
+			&& FPaths::FileExists(PinnedPath))
+		{
+			TArray<AngelscriptJITTestCatalog::FAutoCorpusEntry> Pinned;
+			if (!AngelscriptJITTestCatalog::LoadPinnedCorpusEntries(PinnedPath, Pinned, OutError))
+			{
+				return false;
+			}
+			OutSummary.bUsedPinnedCorpus = true;
+			OutSources = MoveTemp(CuratedSources);
+			OutSources.Reserve(OutSources.Num() + Pinned.Num());
+			for (AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Pinned)
+			{
+				FAngelscriptInMemorySource Mem;
+				Mem.VirtualPath = Entry.VirtualFilename;
+				Mem.SourceBytes = MoveTemp(Entry.SourceBytes);
+				OutSources.Add(MoveTemp(Mem));
+				OutCaseIds.Add(Entry.CaseId);
+				const FString ModName = FPaths::GetBaseFilename(Entry.VirtualFilename);
+				OutSummary.ModuleToDomain.Add(ModName, Entry.Domain);
+				if (Entry.Domain == TEXT("Language")) ++OutSummary.AdmittedLanguage;
+				else if (Entry.Domain == TEXT("Generated")) ++OutSummary.AdmittedGenerated;
+				else if (Entry.Domain == TEXT("Containers")) ++OutSummary.AdmittedContainers;
+				else if (Entry.Domain == TEXT("Unreal")) ++OutSummary.AdmittedUnreal;
+			}
+			return true;
+		}
+
+		// 2. Auto-discover Language / Generated / Containers / Unreal candidates (explicit refresh or Full profile)
 		TArray<AngelscriptJITTestCatalog::FAutoCorpusEntry> Candidates;
 		TArray<AngelscriptJITTestCatalog::FSkippedCorpusEntry> Skipped;
 		AngelscriptJITTestCatalog::DiscoverAutoCorpusCandidates(OutSummary.Profile, Candidates, Skipped);
@@ -272,6 +306,7 @@ namespace StaticJITGenTestsPrivate
 		OutSummary.SkippedCompileProbe = OutQuarantinedFiles.Num();
 
 		// 4. Assemble final admitted in-memory sources & metadata
+		TArray<AngelscriptJITTestCatalog::FAutoCorpusEntry> AdmittedEntriesForPin;
 		OutSources = MoveTemp(CuratedSources);
 		OutSources.Reserve(OutSources.Num() + Candidates.Num());
 		for (AngelscriptJITTestCatalog::FAutoCorpusEntry& Entry : Candidates)
@@ -279,6 +314,15 @@ namespace StaticJITGenTestsPrivate
 			if (OutQuarantinedFiles.Contains(Entry.VirtualFilename))
 			{
 				continue;
+			}
+			if (OutSummary.Profile == AngelscriptJITTestCatalog::EJITCorpusProfile::Default
+				&& (bRefreshPinned || !FPaths::FileExists(PinnedPath)))
+			{
+				AngelscriptJITTestCatalog::FAutoCorpusEntry PinCopy;
+				PinCopy.Domain = Entry.Domain;
+				PinCopy.FileTag = Entry.FileTag;
+				PinCopy.VersionTag = Entry.VersionTag;
+				AdmittedEntriesForPin.Add(MoveTemp(PinCopy));
 			}
 			FAngelscriptInMemorySource Mem;
 			Mem.VirtualPath = Entry.VirtualFilename;
@@ -303,6 +347,14 @@ namespace StaticJITGenTestsPrivate
 			else if (Entry.Domain == TEXT("Unreal"))
 			{
 				++OutSummary.AdmittedUnreal;
+			}
+		}
+		if (!AdmittedEntriesForPin.IsEmpty())
+		{
+			FString SaveErr;
+			if (!AngelscriptJITTestCatalog::SavePinnedCorpusEntries(PinnedPath, AdmittedEntriesForPin, SaveErr))
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[StaticJITGenTests] %s"), *SaveErr);
 			}
 		}
 		return true;
@@ -507,7 +559,9 @@ namespace StaticJITGenTestsPrivate
 
 		for (int32 i = 0; i < ModuleFiles.Num(); ++i)
 		{
-			const int32 ShardIdx = i % NumShards;
+			// Stable module-to-shard mapping: adding/removing one module dirties only its owning shard.
+			const int32 ShardIdx = static_cast<int32>(
+				FCrc::StrCrc32(*ModuleFiles[i].RelativePath) % static_cast<uint32>(NumShards));
 			ShardContents[ShardIdx] += TEXT("\n// === Sharded Module: ");
 			ShardContents[ShardIdx] += ModuleFiles[i].RelativePath;
 			ShardContents[ShardIdx] += TEXT(" ===\n");
@@ -800,7 +854,7 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	{
 		if (Mod == nullptr) continue;
 		const FString ModName = UTF8_TO_TCHAR(Mod->GetName());
-		if (!ModName.StartsWith(TEXT("JITAuto_")))
+		if (!ModName.StartsWith(TEXT("JITAuto_")) && !ModName.StartsWith(TEXT("JITPinned_")))
 		{
 			continue;
 		}
@@ -891,9 +945,11 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.GenerateDualBackendsAndWriteHandoffManife
 	{
 		Manifest->SetStringField(TEXT("typedASTUnavailableReason"), TypedASTProbeError);
 	}
+	Manifest->SetBoolField(TEXT("usePinnedCorpus"), Admission.bUsedPinnedCorpus);
 	Manifest->SetStringField(TEXT("corpusProfile"), AngelscriptJITTestCatalog::CorpusProfileToString(Admission.Profile));
 	Manifest->SetNumberField(TEXT("curatedCaseCount"), Admission.CuratedCount);
 	Manifest->SetNumberField(TEXT("admittedLanguageCases"), Admission.AdmittedLanguage);
+	Manifest->SetNumberField(TEXT("admittedGeneratedCases"), Admission.AdmittedGenerated);
 	Manifest->SetNumberField(TEXT("admittedContainersCases"), Admission.AdmittedContainers);
 	Manifest->SetNumberField(TEXT("admittedUnrealCases"), Admission.AdmittedUnreal);
 	Manifest->SetNumberField(TEXT("skippedStaticCases"), Admission.SkippedStatic);
@@ -1280,4 +1336,91 @@ TEST_CASE("AngelscriptJITGen.StaticJIT.ExecutionHashDistinguishesNativeCallSysTa
 	REQUIRE(bFoundA);
 	REQUIRE(bFoundB);
 	CHECK(!(HashA == HashB));
+}
+
+TEST_CASE("AngelscriptJITGen.StaticJIT.ParallelAndSingleThreadedByteIdentical", "[JITGen][StaticJIT]")
+{
+	StaticJITGenTestsPrivate::FCompiledSuiteOwner Suite;
+	FString CompileError;
+	const bool bCompiled = Suite.CompileCuratedOnlySuite(
+		TEXT("/Script/AngelscriptJITParallelDeterminism"), CompileError, FAngelscriptStaticJITBackendId::TypedAST());
+	INFO(TCHAR_TO_UTF8(*CompileError));
+	REQUIRE(bCompiled);
+
+	IConsoleVariable* ThreadingCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.Threading.Enabled"));
+	REQUIRE(ThreadingCVar != nullptr);
+	const int32 SavedThreading = ThreadingCVar->GetInt();
+	ON_SCOPE_EXIT { ThreadingCVar->Set(SavedThreading); };
+
+	const FAngelscriptJITProviderGenerationSettings Settings =
+		StaticJITGenTestsPrivate::MakeProviderSettings(
+			TEXT("AngelscriptJITParallelDeterminism"),
+			TEXT("ASJIT_Determinism"),
+			TEXT("Determinism"));
+
+	FAngelscriptStaticJITGeneratorOutput SingleOut;
+	FString SingleErr;
+	ThreadingCVar->Set(0);
+	const bool bSingleOk = StaticJITGenTestsPrivate::GenerateForBackend(
+		Suite, FAngelscriptStaticJITBackendId::TypedAST(), Settings, SingleOut, SingleErr);
+	INFO(TCHAR_TO_UTF8(*SingleErr));
+	REQUIRE(bSingleOk);
+
+	FAngelscriptStaticJITGeneratorOutput ParallelOut;
+	FString ParallelErr;
+	ThreadingCVar->Set(1);
+	const bool bParallelOk = StaticJITGenTestsPrivate::GenerateForBackend(
+		Suite, FAngelscriptStaticJITBackendId::TypedAST(), Settings, ParallelOut, ParallelErr);
+	INFO(TCHAR_TO_UTF8(*ParallelErr));
+	REQUIRE(bParallelOk);
+
+	CHECK(SingleOut.ProviderOutput.ProviderGeneration == ParallelOut.ProviderOutput.ProviderGeneration);
+	CHECK(SingleOut.ProviderOutput.ArtifactSetDigest == ParallelOut.ProviderOutput.ArtifactSetDigest);
+	REQUIRE(SingleOut.ProviderOutput.Files.Num() == ParallelOut.ProviderOutput.Files.Num());
+	for (int32 i = 0; i < SingleOut.ProviderOutput.Files.Num(); ++i)
+	{
+		CHECK(SingleOut.ProviderOutput.Files[i].RelativePath == ParallelOut.ProviderOutput.Files[i].RelativePath);
+		CHECK(SingleOut.ProviderOutput.Files[i].Content == ParallelOut.ProviderOutput.Files[i].Content);
+	}
+}
+
+TEST_CASE("AngelscriptJITGen.StaticJIT.StableModuleToShardIsolation", "[JITGen][StaticJIT]")
+{
+	auto MakeSampleOutput = [](bool bIncludeExtraModule) -> FAngelscriptJITGenerationOutput
+	{
+		FAngelscriptJITGenerationOutput Out;
+		for (int32 i = 0; i < 40; ++i)
+		{
+			FAngelscriptJITGeneratedFile F;
+			F.Kind = EAngelscriptJITGeneratedFileKind::ModuleSource;
+			F.RelativePath = FString::Printf(TEXT("Mod_%03d.GameDevelopment.jit.cpp"), i);
+			F.Content = FString::Printf(TEXT("// body %d\n"), i);
+			Out.Files.Add(MoveTemp(F));
+		}
+		if (bIncludeExtraModule)
+		{
+			FAngelscriptJITGeneratedFile Extra;
+			Extra.Kind = EAngelscriptJITGeneratedFileKind::ModuleSource;
+			Extra.RelativePath = TEXT("Mod_015_Inserted.GameDevelopment.jit.cpp");
+			Extra.Content = TEXT("// inserted body\n");
+			Out.Files.Add(MoveTemp(Extra));
+		}
+		StaticJITGenTestsPrivate::ShardProviderModuleSources(Out, TEXT("ASJIT_Test"), 16);
+		return Out;
+	};
+
+	const FAngelscriptJITGenerationOutput BaseOut = MakeSampleOutput(false);
+	const FAngelscriptJITGenerationOutput WithExtraOut = MakeSampleOutput(true);
+	REQUIRE(BaseOut.Files.Num() == 16);
+	REQUIRE(WithExtraOut.Files.Num() == 16);
+
+	int32 ChangedShards = 0;
+	for (int32 s = 0; s < 16; ++s)
+	{
+		if (BaseOut.Files[s].Content != WithExtraOut.Files[s].Content)
+		{
+			++ChangedShards;
+		}
+	}
+	CHECK(ChangedShards == 1);
 }

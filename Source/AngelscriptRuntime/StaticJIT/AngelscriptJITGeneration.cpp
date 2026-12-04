@@ -1,6 +1,8 @@
 #include "StaticJIT/AngelscriptJITGeneration.h"
 #include "StaticJIT/AngelscriptJITProviderDiagnostics.h"
 
+#include "Async/ParallelFor.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 #include "HAL/PlatformProperties.h"
 #include "Misc/EngineVersion.h"
 
@@ -2099,6 +2101,37 @@ bool FAngelscriptJITGeneration::Generate(
 		Implementations[FunctionIndex] = MoveTemp(Implementation);
 	}
 
+	TMap<FAngelscriptStableModuleKey, TArray<int32>> ModuleFunctionIndices;
+	ModuleFunctionIndices.Reserve(Modules.Num());
+	for (int32 FunctionIndex = 0; FunctionIndex < OutOutput.Functions.Num(); ++FunctionIndex)
+	{
+		ModuleFunctionIndices.FindOrAdd(OutOutput.Functions[FunctionIndex].ModuleKey).Add(FunctionIndex);
+	}
+
+	const TCHAR* const Guard = ProfileGuard(Request.TargetProfile);
+	FString PreambleWithNamespace = Request.ModuleSourcePreamble;
+	if (!Request.CppNamespace.IsEmpty())
+	{
+		const FString OpenNs = FString::Printf(TEXT("\nnamespace %s\n{\n"), *Request.CppNamespace);
+		const int32 LastIncludeIdx = PreambleWithNamespace.Find(TEXT("#include"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+		if (LastIncludeIdx != INDEX_NONE)
+		{
+			const int32 LineEndIdx = PreambleWithNamespace.Find(TEXT("\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, LastIncludeIdx);
+			if (LineEndIdx != INDEX_NONE)
+			{
+				PreambleWithNamespace.InsertAt(LineEndIdx + 1, OpenNs);
+			}
+			else
+			{
+				PreambleWithNamespace += OpenNs;
+			}
+		}
+		else
+		{
+			PreambleWithNamespace += OpenNs;
+		}
+	}
+
 	for (int32 ModuleIndex = 0; ModuleIndex < Modules.Num(); ++ModuleIndex)
 	{
 		if (ModuleFunctionCounts[ModuleIndex] == 0)
@@ -2107,79 +2140,76 @@ bool FAngelscriptJITGeneration::Generate(
 				TEXT("Generated module %s owns no generated functions."),
 				*Modules[ModuleIndex].ModuleKey.Hash.ToHexString()));
 		}
+	}
 
-		FAngelscriptJITGeneratedModule& GeneratedModule =
-			OutOutput.Modules.Emplace_GetRef();
+	OutOutput.Modules.SetNum(Modules.Num());
+	TArray<FAngelscriptJITGeneratedFile> BuiltModuleFiles;
+	BuiltModuleFiles.SetNum(Modules.Num());
+
+	const bool bRunParallelModules = FAngelscriptThreadingPolicy::IsThreadingEnabled() && Modules.Num() >= 8;
+	const EParallelForFlags ModuleParallelFlags = bRunParallelModules
+		? EParallelForFlags::Unbalanced
+		: EParallelForFlags::ForceSingleThread;
+
+	ParallelFor(Modules.Num(), [&](int32 ModuleIndex)
+	{
+		FAngelscriptJITGeneratedModule& GeneratedModule = OutOutput.Modules[ModuleIndex];
 		GeneratedModule.ModuleKey = Modules[ModuleIndex].ModuleKey;
-		GeneratedModule.CanonicalModuleName =
-			Modules[ModuleIndex].CanonicalModuleName;
-		GeneratedModule.VirtualSourcePath =
-			Modules[ModuleIndex].VirtualSourcePath;
-		GeneratedModule.SourceRelativePath =
-			ModuleSourceRelativePaths[ModuleIndex];
+		GeneratedModule.CanonicalModuleName = Modules[ModuleIndex].CanonicalModuleName;
+		GeneratedModule.VirtualSourcePath = Modules[ModuleIndex].VirtualSourcePath;
+		GeneratedModule.SourceRelativePath = ModuleSourceRelativePaths[ModuleIndex];
 		GeneratedModule.FunctionCount = ModuleFunctionCounts[ModuleIndex];
 
-		FAngelscriptJITGeneratedFile& ModuleSource =
-			OutOutput.Files.Emplace_GetRef();
+		FAngelscriptJITGeneratedFile& ModuleSource = BuiltModuleFiles[ModuleIndex];
 		ModuleSource.RelativePath = GeneratedModule.SourceRelativePath;
 		ModuleSource.Kind = EAngelscriptJITGeneratedFileKind::ModuleSource;
-		const TCHAR* const Guard = ProfileGuard(Request.TargetProfile);
-		FString PreambleWithNamespace = Request.ModuleSourcePreamble;
-		if (!Request.CppNamespace.IsEmpty())
+
+		FString Content;
+		const TArray<int32>* FnIndices = ModuleFunctionIndices.Find(GeneratedModule.ModuleKey);
+		int32 EstimatedBytes = PreambleWithNamespace.Len() + Request.ModuleSourceFooter.Len() + 1024;
+		if (FnIndices != nullptr)
 		{
-			const FString OpenNs = FString::Printf(TEXT("\nnamespace %s\n{\n"), *Request.CppNamespace);
-			const int32 LastIncludeIdx = PreambleWithNamespace.Find(TEXT("#include"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
-			if (LastIncludeIdx != INDEX_NONE)
+			for (int32 FunctionIndex : *FnIndices)
 			{
-				const int32 LineEndIdx = PreambleWithNamespace.Find(TEXT("\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, LastIncludeIdx);
-				if (LineEndIdx != INDEX_NONE)
-				{
-					PreambleWithNamespace.InsertAt(LineEndIdx + 1, OpenNs);
-				}
-				else
-				{
-					PreambleWithNamespace += OpenNs;
-				}
-			}
-			else
-			{
-				PreambleWithNamespace += OpenNs;
+				EstimatedBytes += Implementations[FunctionIndex].Len();
 			}
 		}
-		ModuleSource.Content = FString(OwnershipPrefix)
-			+ TEXT("module-source\n")
-			+ BuildModuleMetadataBlock(Request, GeneratedModule)
-			+ FString::Printf(TEXT("#if %s\n"), Guard)
-			+ PreambleWithNamespace;
-		if (!PreambleWithNamespace.IsEmpty()
-			&& !PreambleWithNamespace.EndsWith(TEXT("\n")))
+		Content.Reserve(EstimatedBytes);
+		Content += OwnershipPrefix;
+		Content += TEXT("module-source\n");
+		Content += BuildModuleMetadataBlock(Request, GeneratedModule);
+		Content += FString::Printf(TEXT("#if %s\n"), Guard);
+		Content += PreambleWithNamespace;
+		if (!PreambleWithNamespace.IsEmpty() && !PreambleWithNamespace.EndsWith(TEXT("\n")))
 		{
-			ModuleSource.Content += TEXT("\n");
+			Content += TEXT("\n");
 		}
-		for (int32 FunctionIndex = 0;
-			FunctionIndex < OutOutput.Functions.Num();
-			++FunctionIndex)
+		if (FnIndices != nullptr)
 		{
-			if (OutOutput.Functions[FunctionIndex].ModuleKey
-				== GeneratedModule.ModuleKey)
+			for (int32 FunctionIndex : *FnIndices)
 			{
-				ModuleSource.Content += Implementations[FunctionIndex];
+				Content += Implementations[FunctionIndex];
 			}
 		}
 		if (!Request.CppNamespace.IsEmpty())
 		{
-			ModuleSource.Content += TEXT("\n#ifdef SCRIPT_DEBUG_FILENAME\n#undef SCRIPT_DEBUG_FILENAME\n#endif\n");
-			ModuleSource.Content += FString::Printf(TEXT("} // namespace %s\n"), *Request.CppNamespace);
+			Content += TEXT("\n#ifdef SCRIPT_DEBUG_FILENAME\n#undef SCRIPT_DEBUG_FILENAME\n#endif\n");
+			Content += FString::Printf(TEXT("} // namespace %s\n"), *Request.CppNamespace);
 		}
-		ModuleSource.Content += Request.ModuleSourceFooter;
-		if (!Request.ModuleSourceFooter.IsEmpty()
-			&& !Request.ModuleSourceFooter.EndsWith(TEXT("\n")))
+		Content += Request.ModuleSourceFooter;
+		if (!Request.ModuleSourceFooter.IsEmpty() && !Request.ModuleSourceFooter.EndsWith(TEXT("\n")))
 		{
-			ModuleSource.Content += TEXT("\n");
+			Content += TEXT("\n");
 		}
-		ModuleSource.Content += FString::Printf(
-			TEXT("#endif // %s\n"), Guard);
-		GeneratedModule.ContentHash = HashUtf8Content(ModuleSource.Content);
+		Content += FString::Printf(TEXT("#endif // %s\n"), Guard);
+		GeneratedModule.ContentHash = HashUtf8Content(Content);
+		ModuleSource.Content = MoveTemp(Content);
+	}, ModuleParallelFlags);
+
+	OutOutput.Files.Reserve(OutOutput.Files.Num() + BuiltModuleFiles.Num());
+	for (FAngelscriptJITGeneratedFile& BuiltFile : BuiltModuleFiles)
+	{
+		OutOutput.Files.Add(MoveTemp(BuiltFile));
 	}
 
 	OutOutput.ArtifactSetDigest =

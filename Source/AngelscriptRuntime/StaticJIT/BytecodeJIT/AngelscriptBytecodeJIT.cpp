@@ -4458,6 +4458,22 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 
 	PrecompiledData.InitFromActiveScript();
 
+	TMap<const asIScriptFunction*, const FAngelscriptFunctionRoute*> RouteByFunction;
+	TMap<FAngelscriptHash256, const FAngelscriptFunctionRoute*> RouteByStableKey;
+	RouteByFunction.Reserve(ActiveRouteSnapshot->FunctionRoutes.Num());
+	RouteByStableKey.Reserve(ActiveRouteSnapshot->FunctionRoutes.Num());
+	for (const FAngelscriptFunctionRoute& Candidate : ActiveRouteSnapshot->FunctionRoutes)
+	{
+		if (Candidate.Function != nullptr)
+		{
+			RouteByFunction.FindOrAdd(Candidate.Function) = &Candidate;
+			if (!Candidate.Identity.FunctionKey.Hash.IsZero())
+			{
+				RouteByStableKey.FindOrAdd(Candidate.Identity.FunctionKey.Hash) = &Candidate;
+			}
+		}
+	}
+
 	struct FFunctionAndRoute
 	{
 		asCScriptFunction* Function = nullptr;
@@ -4469,13 +4485,8 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		FAngelscriptBytecodeJIT::FGenerateFunction>& FunctionPair :
 		JIT.FunctionsToGenerate)
 	{
-		const FAngelscriptFunctionRoute* const Route =
-			ActiveRouteSnapshot->FunctionRoutes.FindByPredicate(
-				[Function = FunctionPair.Key](
-					const FAngelscriptFunctionRoute& Candidate)
-				{
-					return Candidate.Function == Function;
-				});
+		const FAngelscriptFunctionRoute* const* RoutePtr = RouteByFunction.Find(FunctionPair.Key);
+		const FAngelscriptFunctionRoute* const Route = RoutePtr != nullptr ? *RoutePtr : nullptr;
 		// CollectModuleFunctionsForGeneration also sees VM-generated helpers
 		// such as a script class' synthetic StaticClass function. A Provider is
 		// defined by the current verified artifact publication, so candidates
@@ -4538,15 +4549,18 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	{
 		return Fail(TEXT("StaticJIT Provider generation failed: the current artifact publication uses a different profile."));
 	}
+	TMap<FAngelscriptStableModuleKey, const FAngelscriptCacheCleanModuleArtifacts*> PublishedModuleByKey;
+	PublishedModuleByKey.Reserve(CurrentPublication->Modules.Num());
+	for (const FAngelscriptCacheCleanModuleArtifacts& Candidate : CurrentPublication->Modules)
+	{
+		PublishedModuleByKey.Add(Candidate.ModuleKey, &Candidate);
+	}
 	for (const FFunctionAndRoute& FunctionAndRoute : OrderedFunctions)
 	{
+		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+			PublishedModuleByKey.Find(FunctionAndRoute.Route->ModuleKey);
 		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
-			CurrentPublication->Modules.FindByPredicate(
-				[ModuleKey = FunctionAndRoute.Route->ModuleKey](
-					const FAngelscriptCacheCleanModuleArtifacts& Candidate)
-				{
-					return Candidate.ModuleKey == ModuleKey;
-				});
+			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		const FAngelscriptFunctionArtifactReferenceSet* const ReferenceSet =
 			PublishedModule != nullptr
 				? PublishedModule->ValidatedFunctionArtifactReferenceSets.
@@ -4588,14 +4602,10 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 			{
 				continue;
 			}
+			const FAngelscriptFunctionRoute* const* ReferencedRoutePtr =
+				RouteByStableKey.Find(Reference.StableKey);
 			const FAngelscriptFunctionRoute* const ReferencedRoute =
-				ActiveRouteSnapshot->FunctionRoutes.FindByPredicate(
-					[StableKey = Reference.StableKey](
-						const FAngelscriptFunctionRoute& Candidate)
-					{
-						return Candidate.Function != nullptr
-							&& Candidate.Identity.FunctionKey.Hash == StableKey;
-					});
+				ReferencedRoutePtr != nullptr ? *ReferencedRoutePtr : nullptr;
 			if (ReferencedRoute != nullptr)
 			{
 				JIT.StableProviderFunctionReferenceSlots.
@@ -4705,15 +4715,14 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	Request.NativeEnvironmentFingerprint =
 		Settings.NativeEnvironmentFingerprint;
 	TMap<asIScriptModule*, TSharedPtr<FAngelscriptModuleDesc>> ModuleDescs;
+	TSet<FAngelscriptStableModuleKey> AddedRequestModuleKeys;
+	AddedRequestModuleKeys.Reserve(PublishedModuleByKey.Num());
 	for (const FFunctionAndRoute& FunctionAndRoute : OrderedFunctions)
 	{
+		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+			PublishedModuleByKey.Find(FunctionAndRoute.Route->ModuleKey);
 		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
-			CurrentPublication->Modules.FindByPredicate(
-				[ModuleKey = FunctionAndRoute.Route->ModuleKey](
-					const FAngelscriptCacheCleanModuleArtifacts& Candidate)
-				{
-					return Candidate.ModuleKey == ModuleKey;
-				});
+			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		if (PublishedModule == nullptr
 			|| PublishedModule->CanonicalModuleName.IsEmpty())
 		{
@@ -4736,13 +4745,9 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 				TEXT("StaticJIT Provider generation requires module %s to resolve to exactly one virtual AngelScript source."),
 				*PublishedModule->CanonicalModuleName));
 		}
-		if (!Request.Modules.ContainsByPredicate(
-			[ModuleKey = PublishedModule->ModuleKey](
-				const FAngelscriptJITGenerationModule& Candidate)
-			{
-				return Candidate.ModuleKey == ModuleKey;
-			}))
+		if (!AddedRequestModuleKeys.Contains(PublishedModule->ModuleKey))
 		{
+			AddedRequestModuleKeys.Add(PublishedModule->ModuleKey);
 			Request.Modules.Add({PublishedModule->ModuleKey,
 				PublishedModule->CanonicalModuleName,
 				ModuleDesc->Code[0].VirtualPath});
@@ -4946,13 +4951,10 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		Function.ParmsEntrySymbol = GeneratedCode.bHasParmsEntry
 			? GeneratedCode.FunctionSymbolName + TEXT("_ParmsEntry") : FString();
 		Function.RawEntryDeclaration = GeneratedCode.FunctionDeclaration;
+		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+			PublishedModuleByKey.Find(Function.ModuleKey);
 		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
-			CurrentPublication->Modules.FindByPredicate(
-				[ModuleKey = Function.ModuleKey](
-					const FAngelscriptCacheCleanModuleArtifacts& Candidate)
-				{
-					return Candidate.ModuleKey == ModuleKey;
-				});
+			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		if (PublishedModule == nullptr)
 		{
 			return Fail(FString::Printf(

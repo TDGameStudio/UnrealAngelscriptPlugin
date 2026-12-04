@@ -2,6 +2,8 @@
 
 #if AS_CAN_GENERATE_JIT
 
+#include "Async/ParallelFor.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 #include "Hash/Blake3.h"
 #include "AngelscriptDescriptors.h"
 #include "AngelscriptType.h"
@@ -2922,11 +2924,26 @@ bool FAngelscriptTypedASTJIT::Generate(
 		}
 	}
 
-	for (int32 EntryIdx = 0; EntryIdx < Resolved.Num(); ++EntryIdx)
+	TMap<FAngelscriptStableModuleKey, TArray<int32>> PeerIndicesByModule;
+	for (int32 i = 0; i < Resolved.Num(); ++i)
+	{
+		if (Resolved[i].RejectionReason.IsEmpty() && Resolved[i].Decl != nullptr && !Resolved[i].SymbolBase.IsEmpty())
+		{
+			PeerIndicesByModule.FindOrAdd(Resolved[i].View->ModuleKey).Add(i);
+		}
+	}
+
+	OutOutput.Functions.SetNum(Resolved.Num());
+	const bool bRunParallelEmit = FAngelscriptThreadingPolicy::IsThreadingEnabled() && Resolved.Num() >= 8;
+	const EParallelForFlags EmitParallelFlags = bRunParallelEmit
+		? EParallelForFlags::Unbalanced
+		: EParallelForFlags::ForceSingleThread;
+
+	ParallelFor(Resolved.Num(), [&](int32 EntryIdx)
 	{
 		const FResolvedFunctionEntry& Entry = Resolved[EntryIdx];
 		const FAngelscriptStaticJITCompiledFunctionView& FnView = *Entry.View;
-		FAngelscriptStaticJITFunctionResult& FnResult = OutOutput.Functions.Emplace_GetRef();
+		FAngelscriptStaticJITFunctionResult& FnResult = OutOutput.Functions[EntryIdx];
 		FnResult.FunctionKey = FnView.FunctionKey;
 		FnResult.ActualBackendId = FAngelscriptStaticJITBackendId::TypedAST();
 
@@ -2943,7 +2960,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 		if (!Entry.RejectionReason.IsEmpty() || (Entry.Decl == nullptr && Entry.StaticClassTargetType == nullptr))
 		{
 			RejectFn(Entry.RejectionReason.IsEmpty() ? TEXT("Function not eligible for TypedASTJIT.") : Entry.RejectionReason);
-			continue;
+			return;
 		}
 
 		const asCScriptFunction* ScriptFn = static_cast<const asCScriptFunction*>(FnView.EngineLocalFunction);
@@ -2957,7 +2974,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 				|| !FAngelscriptCacheStableSymbolIdentity::TryBuildLocalTypeKey(*FoundModKey, *Entry.StaticClassTargetType, TypeKey))
 			{
 				RejectFn(TEXT("Failed to build ScriptType reference for synthetic StaticClass."));
-				continue;
+				return;
 			}
 			FAngelscriptJITGenerationReference& GenRef = EmittedReferences.Emplace_GetRef();
 			GenRef.Flags = EAngelscriptJITReferenceSlotFlags::None;
@@ -2996,7 +3013,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 			if (!Emitter.EmitBody(Entry.Decl->GetBody(), BodyCpp, EmitReason))
 			{
 				RejectFn(EmitReason);
-				continue;
+				return;
 			}
 			DirectCalleesPerFn[EntryIdx] = Emitter.GetDirectCallees();
 		}
@@ -3054,16 +3071,16 @@ bool FAngelscriptTypedASTJIT::Generate(
 
 		// Build ImplementationTemplate with forward declarations for same-module peers (enables mutual recursion)
 		FString Impl;
-		for (const FResolvedFunctionEntry& Peer : Resolved)
+		if (const TArray<int32>* PeerIndices = PeerIndicesByModule.Find(FnView.ModuleKey))
 		{
-			if (!Peer.RejectionReason.IsEmpty() || Peer.Decl == nullptr || Peer.SymbolBase.IsEmpty())
+			for (int32 PeerIdx : *PeerIndices)
 			{
-				continue;
-			}
-			if (Peer.View->ModuleKey == FnView.ModuleKey && Peer.SymbolBase != Entry.SymbolBase)
-			{
-				const FString PeerParams = FormatParamList(Peer.ParamCppTypes, Peer.ParamIsRef);
-				Impl += FString::Printf(TEXT("%s %s(%s);\n"), *Peer.ReturnCppType, *Peer.SymbolBase, *PeerParams);
+				const FResolvedFunctionEntry& Peer = Resolved[PeerIdx];
+				if (Peer.SymbolBase != Entry.SymbolBase)
+				{
+					const FString PeerParams = FormatParamList(Peer.ParamCppTypes, Peer.ParamIsRef);
+					Impl += FString::Printf(TEXT("%s %s(%s);\n"), *Peer.ReturnCppType, *Peer.SymbolBase, *PeerParams);
+				}
 			}
 		}
 		const bool bEmitDebugCallstackFrame = !EmittedReferences.IsEmpty();
@@ -3192,7 +3209,7 @@ bool FAngelscriptTypedASTJIT::Generate(
 
 		FnResult.Disposition = EAngelscriptStaticJITFunctionDisposition::Emitted;
 		FnResult.EmittedFunction = MoveTemp(GenFn);
-	}
+	}, EmitParallelFlags);
 
 	// Fixed-point validation: a direct C++ call to a *different* same-module function
 	// shares the caller's FScriptExecution reference table, so the callee must be
