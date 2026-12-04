@@ -58,9 +58,12 @@ bool FAngelscriptEngine::TryResolveStableFunctionKey(
 	FAngelscriptStableFunctionKey& OutFunctionKey)
 {
 	OutFunctionKey = {};
-	if (Function == nullptr
-		|| Function->GetEngine() != Engine
-		|| static_cast<const asCScriptFunction*>(Function)->module == nullptr)
+	if (Function == nullptr || Function->GetEngine() != Engine)
+	{
+		return false;
+	}
+	const asCScriptFunction& ScriptFn = *static_cast<const asCScriptFunction*>(Function);
+	if (ScriptFn.module == nullptr && ScriptFn.funcType != asFUNC_SCRIPT)
 	{
 		return false;
 	}
@@ -82,20 +85,40 @@ bool FAngelscriptEngine::TryResolveStableFunctionKey(
 		}
 	}
 
-	TSharedPtr<FAngelscriptModuleDesc> Module = GetModule(
-		static_cast<const asCScriptFunction*>(Function)->module);
+	TSharedPtr<FAngelscriptModuleDesc> Module = ScriptFn.module != nullptr
+		? GetModule(ScriptFn.module)
+		: GetModuleForFunction(const_cast<asIScriptFunction*>(Function));
 	if (!Module.IsValid())
 	{
 		return false;
 	}
 
 	FAngelscriptStableModuleKey ModuleKey;
-	return FAngelscriptCacheStableSymbolIdentity::TryBuildModuleKey(
-			*Module, ModuleKey)
-		&& FAngelscriptCacheStableSymbolIdentity::TryBuildFunctionKey(
-			ModuleKey,
-			*static_cast<const asCScriptFunction*>(Function),
-			OutFunctionKey);
+	if (!FAngelscriptCacheStableSymbolIdentity::TryBuildModuleKey(*Module, ModuleKey))
+	{
+		FAngelscriptArtifactCanonicalWriter Writer(TEXT("runtime-jit-inmemory-module-v1"));
+		Writer.WriteString(Module->ModuleName);
+		ModuleKey.Hash = Writer.FinalizeHash();
+	}
+	if (FAngelscriptCacheStableSymbolIdentity::TryBuildFunctionKey(
+		ModuleKey, ScriptFn, OutFunctionKey))
+	{
+		return true;
+	}
+	if (ScriptFn.funcType == asFUNC_SCRIPT)
+	{
+		FAngelscriptArtifactCanonicalWriter Writer(TEXT("runtime-jit-function-key-v1"));
+		Writer.WriteHash(ModuleKey.Hash);
+		Writer.WriteString(UTF8_TO_TCHAR(ScriptFn.GetNamespace()));
+		if (ScriptFn.objectType != nullptr)
+		{
+			Writer.WriteString(UTF8_TO_TCHAR(ScriptFn.objectType->GetName()));
+		}
+		Writer.WriteString(UTF8_TO_TCHAR(ScriptFn.GetDeclaration(true, true, true)));
+		OutFunctionKey.Hash = Writer.FinalizeHash();
+		return !OutFunctionKey.Hash.IsZero();
+	}
+	return false;
 }
 
 TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
@@ -113,22 +136,24 @@ bool FAngelscriptEngine::RefreshFunctionRouteSnapshotAfterStaticJITChange(
 	// Provider enumeration, entry identity/ABI matching and Live Coding state
 	// remain owned by the sibling StaticJIT system. A rejected upstream result
 	// cannot publish even an identical replacement snapshot.
-	if (!bValidatedProviderStateWasAppliedAtSafePoint
-		|| !CacheService.IsValid())
+	if (!bValidatedProviderStateWasAppliedAtSafePoint)
 	{
 		return false;
 	}
 
-	FAngelscriptCacheMutationGuard RouteRefresh = CacheService->EnterMutation(
-		EAngelscriptCacheMutationKind::RouteRefresh);
-	if (!RouteRefresh.IsEntered())
+	if (CacheService.IsValid())
 	{
-		return false;
+		FAngelscriptCacheMutationGuard RouteRefresh = CacheService->EnterMutation(
+			EAngelscriptCacheMutationKind::RouteRefresh);
+		if (!RouteRefresh.IsEntered())
+		{
+			return false;
+		}
+		RebuildFunctionRouteSnapshot();
+		return true;
 	}
 
-	// RebuildFunctionRouteSnapshot reads only current Engine-owned function
-	// state and preserves graph-validated identities from the prior immutable
-	// publication. It never consults or changes Current/Previous/Pending roots.
+	// Runtime JIT operates cleanly without CacheV2 enabled.
 	RebuildFunctionRouteSnapshot();
 	return true;
 }
@@ -199,10 +224,9 @@ void FAngelscriptEngine::RebuildFunctionRouteSnapshot(
 			if (!FAngelscriptCacheStableSymbolIdentity::TryBuildModuleKey(
 				*Module, ModuleKey, &ModuleKeyFailure))
 			{
-				UE_LOG(Angelscript, Verbose,
-					TEXT("[CacheV2][StableRoute] Module=%s skipped: %s"),
-					*Module->ModuleName, *ModuleKeyFailure);
-				continue;
+				FAngelscriptArtifactCanonicalWriter Writer(TEXT("runtime-jit-inmemory-module-v1"));
+				Writer.WriteString(Module->ModuleName);
+				ModuleKey.Hash = Writer.FinalizeHash();
 			}
 		}
 		const bool bModuleWasRebuilt = ContainsModule(
@@ -210,13 +234,77 @@ void FAngelscriptEngine::RebuildFunctionRouteSnapshot(
 		const bool bModuleArtifactWasInvalidated = ContainsModule(
 			ArtifactInvalidatedModules, ScriptModule);
 
+		TArray<asCScriptFunction*> ModuleFunctions;
+		TSet<asCScriptFunction*> SeenModuleFunctions;
+		auto CollectModuleFunction = [&](asCScriptFunction* Fn)
+		{
+			if (Fn == nullptr)
+			{
+				return;
+			}
+			if (Fn->funcType == asFUNC_VIRTUAL
+				&& Fn->objectType != nullptr
+				&& Fn->vfTableIdx >= 0
+				&& static_cast<asUINT>(Fn->vfTableIdx) < Fn->objectType->virtualFunctionTable.GetLength())
+			{
+				Fn = Fn->objectType->virtualFunctionTable[Fn->vfTableIdx];
+			}
+			const bool bOwnedByModule =
+				Fn != nullptr
+				&& Fn->funcType == asFUNC_SCRIPT
+				&& (Fn->module == ScriptModule || (Fn->module == nullptr && Fn->objectType != nullptr));
+			if (bOwnedByModule && !SeenModuleFunctions.Contains(Fn))
+			{
+				SeenModuleFunctions.Add(Fn);
+				ModuleFunctions.Add(Fn);
+			}
+		};
 		for (asUINT FunctionIndex = 0;
 			FunctionIndex < ScriptModule->scriptFunctions.GetLength();
 			++FunctionIndex)
 		{
-			asCScriptFunction* Function =
-				ScriptModule->scriptFunctions[FunctionIndex];
-			if (Function == nullptr || Function->module != ScriptModule)
+			CollectModuleFunction(ScriptModule->scriptFunctions[FunctionIndex]);
+		}
+		auto CollectTypeMethods = [&](asCObjectType* ClassType)
+		{
+			if (ClassType == nullptr)
+			{
+				return;
+			}
+			for (asUINT MethodIndex = 0;
+				MethodIndex < ClassType->methods.GetLength();
+				++MethodIndex)
+			{
+				CollectModuleFunction(Engine->GetScriptFunction(ClassType->methods[MethodIndex]));
+			}
+			for (asUINT VfIndex = 0;
+				VfIndex < ClassType->virtualFunctionTable.GetLength();
+				++VfIndex)
+			{
+				CollectModuleFunction(ClassType->virtualFunctionTable[VfIndex]);
+			}
+		};
+		for (asUINT ClassIndex = 0;
+			ClassIndex < ScriptModule->classTypes.GetLength();
+			++ClassIndex)
+		{
+			CollectTypeMethods(ScriptModule->classTypes[ClassIndex]);
+		}
+		for (const TSharedRef<FAngelscriptClassDesc>& ClassDesc : Module->Classes)
+		{
+			if (ClassDesc->ScriptType != nullptr)
+			{
+				CollectTypeMethods(static_cast<asCObjectType*>(ClassDesc->ScriptType));
+			}
+			for (const TSharedRef<FAngelscriptFunctionDesc>& MethodDesc : ClassDesc->Methods)
+			{
+				CollectModuleFunction(static_cast<asCScriptFunction*>(MethodDesc->ScriptFunction));
+			}
+		}
+
+		for (asCScriptFunction* Function : ModuleFunctions)
+		{
+			if (Function == nullptr || Function->funcType != asFUNC_SCRIPT)
 			{
 				continue;
 			}
@@ -304,7 +392,23 @@ void FAngelscriptEngine::RebuildFunctionRouteSnapshot(
 			if (!FAngelscriptCacheStableSymbolIdentity::TryBuildFunctionKey(
 				ModuleKey, *Function, FunctionKey))
 			{
-				continue;
+				if (Function->funcType != asFUNC_SCRIPT)
+				{
+					continue;
+				}
+				FAngelscriptArtifactCanonicalWriter Writer(TEXT("runtime-jit-function-key-v1"));
+				Writer.WriteHash(ModuleKey.Hash);
+				Writer.WriteString(UTF8_TO_TCHAR(Function->GetNamespace()));
+				if (Function->objectType != nullptr)
+				{
+					Writer.WriteString(UTF8_TO_TCHAR(Function->objectType->GetName()));
+				}
+				Writer.WriteString(UTF8_TO_TCHAR(Function->GetDeclaration(true, true, true)));
+				FunctionKey.Hash = Writer.FinalizeHash();
+				if (FunctionKey.Hash.IsZero())
+				{
+					continue;
+				}
 			}
 
 			FAngelscriptFunctionRoute Route;

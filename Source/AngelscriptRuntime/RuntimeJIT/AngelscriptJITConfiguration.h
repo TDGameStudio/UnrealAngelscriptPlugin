@@ -5,13 +5,7 @@
 #include "JIT/AngelscriptRuntimeJITBackend.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITState.h"
 
-enum class EAngelscriptJITExecutionMode : uint8
-{
-	Auto = 0,
-	VMOnly,
-	StaticAOTOnly,
-	RuntimeOnly,
-};
+struct FAngelscriptEngineConfig;
 
 enum class EAngelscriptJITExecutionTier : uint8
 {
@@ -33,10 +27,13 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITCoordinatorConfig
 	FAngelscriptRuntimeJITBackendId RuntimeBackendId;
 	EAngelscriptRuntimeJITCompilePolicy RuntimeCompilePolicy =
 		EAngelscriptRuntimeJITCompilePolicy::EagerSync;
+	uint32 RuntimeHotThreshold = 16;
+	FString RuntimeFunctionFilter;
 	EAngelscriptRuntimeJITPlatform RuntimePlatform =
 		EAngelscriptRuntimeJITPlatform::None;
 	EAngelscriptRuntimeJITBuildConfiguration RuntimeConfiguration =
 		EAngelscriptRuntimeJITBuildConfiguration::None;
+	TArray<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories;
 	bool bExecutionModeValid = true;
 	bool bRuntimeConfigurationValid = true;
 	FString ConfigurationError;
@@ -69,4 +66,29 @@ namespace FAngelscriptJITConfiguration
 		bool bHasExactStaticAOT,
 		bool bHasExactRuntime,
 		bool bConfigurationValid = true);
+
+	/** Resolve current target platform and build configuration for this binary */
+	ANGELSCRIPTRUNTIME_API EAngelscriptRuntimeJITPlatform GetCurrentPlatform();
+	ANGELSCRIPTRUNTIME_API EAngelscriptRuntimeJITBuildConfiguration GetCurrentBuildConfiguration();
+
+	/**
+	 * Resolve effective coordinator configuration honoring strict precedence:
+	 * Explicit FAngelscriptEngineConfig > CommandLine > CVars > UAngelscriptSettings.
+	 */
+	ANGELSCRIPTRUNTIME_API FAngelscriptJITCoordinatorConfig ResolveEffectiveConfig(
+		const FAngelscriptEngineConfig& EngineConfig);
+
+	/** Query current CVar values (empty / -1 means inherit UAngelscriptSettings) */
+	ANGELSCRIPTRUNTIME_API FString GetCVarJITMode();
+	ANGELSCRIPTRUNTIME_API FString GetCVarRuntimeBackend();
+	ANGELSCRIPTRUNTIME_API FString GetCVarCompilePolicy();
+	ANGELSCRIPTRUNTIME_API int32 GetCVarHotThreshold();
+	ANGELSCRIPTRUNTIME_API FString GetCVarFunctionFilter();
+
+	/** Monotonic counter incremented whenever any core Runtime JIT CVar changes */
+	ANGELSCRIPTRUNTIME_API uint64 GetCVarChangeGeneration();
+
+	/** Register/unregister GameThread live-reconfigure callback for CVar changes */
+	ANGELSCRIPTRUNTIME_API FDelegateHandle RegisterCVarChangeListener(FSimpleDelegate Callback);
+	ANGELSCRIPTRUNTIME_API void UnregisterCVarChangeListener(FDelegateHandle Handle);
 }

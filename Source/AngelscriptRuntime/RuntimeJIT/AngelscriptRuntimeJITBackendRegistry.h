@@ -12,8 +12,20 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITFactoryMetadataSnapshot
 		EAngelscriptRuntimeJITPlatform::None;
 	EAngelscriptRuntimeJITBuildConfiguration SupportedConfigurations =
 		EAngelscriptRuntimeJITBuildConfiguration::None;
+	EAngelscriptRuntimeJITCapability SupportedCapabilities =
+		EAngelscriptRuntimeJITCapability::ScalarWholeFunction;
 	EAngelscriptRuntimeJITCompileConcurrency CompileConcurrency =
 		EAngelscriptRuntimeJITCompileConcurrency::SerializedPerSession;
+};
+
+struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITDiscoveredBackend
+{
+	UClass* BackendClass = nullptr;
+	const UAngelscriptRuntimeJITBackend* CDO = nullptr;
+	FAngelscriptRuntimeJITFactoryMetadataSnapshot Metadata;
+	bool bMetadataValid = false;
+	bool bAvailable = false;
+	FString Summary;
 };
 
 enum class EAngelscriptRuntimeJITFactorySelectionCode : uint8
@@ -32,23 +44,38 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITFactorySelection
 		EAngelscriptRuntimeJITFactorySelectionCode::MissingBackend;
 	EAngelscriptRuntimeJITContractValidationCode ValidationCode =
 		EAngelscriptRuntimeJITContractValidationCode::Valid;
-	IAngelscriptRuntimeJITBackendFactory* Factory = nullptr;
+	IAngelscriptRuntimeJITBackendFactory* InjectedFactory = nullptr;
+	const UAngelscriptRuntimeJITBackend* ReflectedBackend = nullptr;
 	FAngelscriptRuntimeJITFactoryMetadataSnapshot Metadata;
 
 	bool IsSelected() const
 	{
 		return Code == EAngelscriptRuntimeJITFactorySelectionCode::Selected
-			&& Factory != nullptr;
+			&& (InjectedFactory != nullptr || ReflectedBackend != nullptr);
 	}
 };
 
 class ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendRegistry
 {
 public:
+	/** Discover all concrete UAngelscriptRuntimeJITBackend subclasses via UObject reflection (GameThread only) */
+	static TArray<FAngelscriptRuntimeJITDiscoveredBackend> DiscoverAll();
+
+	/** Resolve a BackendId or UClass name string (case-insensitive) to a canonical BackendId */
+	static bool TryResolveBackendId(
+		FStringView Text,
+		FAngelscriptRuntimeJITBackendId& OutBackendId,
+		TConstArrayView<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories = {});
+
+	/** Format a concise comma-separated list of all discovered backend IDs for diagnostics */
+	static FString FormatDiscoveredBackendList(
+		TConstArrayView<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories = {});
+
 	static FAngelscriptRuntimeJITFactorySelection Select(
 		const FAngelscriptRuntimeJITBackendId& BackendId,
 		EAngelscriptRuntimeJITPlatform Platform,
-		EAngelscriptRuntimeJITBuildConfiguration Configuration);
+		EAngelscriptRuntimeJITBuildConfiguration Configuration,
+		TConstArrayView<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories = {});
 };
 
 class FAngelscriptRuntimeJITBackendSessionOwner;
@@ -72,7 +99,8 @@ class ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendSessionOwner final
 {
 public:
 	static FAngelscriptRuntimeJITSessionCreateResult Create(
-		const FAngelscriptRuntimeJITBackendSessionConfig& Config);
+		const FAngelscriptRuntimeJITBackendSessionConfig& Config,
+		TConstArrayView<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories = {});
 
 	~FAngelscriptRuntimeJITBackendSessionOwner();
 

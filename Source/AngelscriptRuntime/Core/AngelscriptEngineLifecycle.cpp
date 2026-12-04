@@ -16,6 +16,7 @@
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Runtime/AngelscriptRuntimeReloadService.h"
+#include "RuntimeJIT/AngelscriptJITCoordinator.h"
 #include "Templates/UnrealTemplate.h"
 #include "UObject/GCObject.h"
 #include "UObject/ObjectKey.h"
@@ -562,6 +563,11 @@ void FAngelscriptEngine::LoadInitialSources()
 
 	ManagedLifecycle->PublishedSourceHashes = MoveTemp(SourceHashes);
 	ManagedLifecycle->AttachObjectLifecycle();
+	RebuildFunctionRouteSnapshot();
+	if (JITCoordinator != nullptr)
+	{
+		JITCoordinator->ProcessRuntimeSafePoint(*this);
+	}
 	InitialGenerationReady.Broadcast();
 }
 
@@ -823,5 +829,10 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	PublishedModuleCount = GetActiveModules().Num();
 	PreviouslyFailedReloadFiles.Reset();
 	QueuedFullReloadFiles.Reset();
+	RebuildFunctionRouteSnapshot();
+	if (JITCoordinator != nullptr)
+	{
+		JITCoordinator->ProcessRuntimeSafePoint(*this);
+	}
 	return EAngelscriptSourceReloadResult::Applied;
 }

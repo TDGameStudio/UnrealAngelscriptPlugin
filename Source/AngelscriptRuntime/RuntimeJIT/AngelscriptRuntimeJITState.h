@@ -5,13 +5,6 @@
 #include "RuntimeJIT/AngelscriptRuntimeJITBackendRegistry.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITSnapshot.h"
 
-enum class EAngelscriptRuntimeJITCompilePolicy : uint8
-{
-	EagerSync = 0,
-	EagerBackground,
-	LazyFirstCall,
-};
-
 enum class EAngelscriptRuntimeJITFunctionState : uint8
 {
 	Missing = 0,
@@ -46,8 +39,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITSelectionConfig
 	uint64 EngineNamespace = 0;
 	EAngelscriptRuntimeJITCompilePolicy CompilePolicy =
 		EAngelscriptRuntimeJITCompilePolicy::EagerSync;
+	uint32 HotThreshold = 16;
 	uint64 BackendConfigurationGeneration = 0;
 	uint64 CancellationGeneration = 0;
+	TArray<IAngelscriptRuntimeJITBackendFactory*> InjectedFactories;
 };
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITObserveResult
@@ -192,6 +187,25 @@ public:
 	bool RetireFunction(
 		const FAngelscriptStableFunctionKey& FunctionKey,
 		uint64 PublicationOrdinal);
+
+	struct FStatusSummary
+	{
+		FAngelscriptRuntimeJITSelectionConfig Selection;
+		bool bFactoryAvailable = false;
+		bool bSessionAvailable = false;
+		EAngelscriptRuntimeJITDiagnosticReason SessionReason =
+			EAngelscriptRuntimeJITDiagnosticReason::BackendUnavailable;
+		uint64 TotalCompileAttempts = 0;
+		uint64 TotalResults = 0;
+		uint64 StaleResultCount = 0;
+		uint64 CancelledResultCount = 0;
+		int32 ActiveOperationCount = 0;
+		int32 PublishedCount = 0;
+		int32 UnsupportedCount = 0;
+		int32 WaitingCount = 0;
+		int32 FailedCount = 0;
+	};
+	FStatusSummary CaptureStatusSummary() const;
 
 #if !UE_BUILD_SHIPPING
 	FAngelscriptRuntimeJITStateDiagnosticSnapshot CaptureDiagnostics() const;

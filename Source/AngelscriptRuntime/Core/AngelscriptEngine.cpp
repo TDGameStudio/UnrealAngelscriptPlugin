@@ -2866,11 +2866,15 @@ bool FAngelscriptEngine::InitializeRuntimeSubsystems(FString& OutDiagnostic)
 		{asEP_ALWAYS_IMPL_DEFAULT_COPY_CONSTRUCT, 1}, {asEP_MEMBER_INIT_MODE, 0},
 		{asEP_TYPECHECK_SWITCH_ENUMS, 1},
 		{asEP_FLOAT_IS_FLOAT64, ConfigSettings->bScriptFloatIsFloat64 ? 1u : 0u},
+#if AS_CAN_GENERATE_JIT
+		{asEP_INCLUDE_JIT_INSTRUCTIONS, 1},
+#endif
 	};
 	for (const FProperty& Property : Properties)
 	{
 		Engine->SetEngineProperty(Property.Name, Property.Value);
 	}
+	InstallJITCoordinator();
 	Engine->SetMessageCallback(asFUNCTION(AngelscriptEngineRuntimeHelpers_Private::CaptureRuntimeCompilerMessage), this, asCALL_CDECL);
 	Engine->SetContextCallbacks(&AngelscriptRequestContext, &AngelscriptReturnContext, nullptr);
 	// These are the shared UObject allocation hooks, not a legacy startup service.
@@ -3753,6 +3757,7 @@ void FAngelscriptEngine::RetireRuntimeContext()
 	for (UClass* Class : OwnedSubsystemClasses)
 		FSubsystemCollectionBase::DeactivateExternalSubsystem(Class);
 	Engine->SetNativeReferenceCastCallback(nullptr);
+	UninstallJITCoordinator();
 	bReadyForPublication = false;
 	FunctionRouteState.Reset();
 	ReleaseContextsForScriptEngine(GAngelscriptContextPool.FreeContexts, Engine);
@@ -4685,11 +4690,9 @@ void FAngelscriptEngine::Shutdown()
 	}
 #endif
 
-	if (bShouldReleaseOwnedEngine && JITCoordinator != nullptr)
+	if (bShouldReleaseOwnedEngine)
 	{
-		JITCoordinator->Shutdown();
-		delete JITCoordinator;
-		JITCoordinator = nullptr;
+		UninstallJITCoordinator();
 	}
 
 	if (bShouldReleaseOwnedEngine
@@ -4955,53 +4958,12 @@ void FAngelscriptEngine::PreInitialize_GameThread()
 		this,
 		GetAngelscriptRuntimeEngineOwnerUserDataType());
 #if AS_CAN_GENERATE_JIT
-	// Provider bindings are published after authoritative source/Cache V2
-	// compilation, but the VM entry instructions must be retained while that
-	// bytecode is built. Every FAngelscriptEngine owns one lifecycle adapter so
-	// provider publication and retirement remain engine-local.
-	// Do not hide either mutating call inside check/checkf: those expressions
-	// are compiled out in Shipping, while Provider routing still needs the VM
-	// entry instructions and the Engine-local compiler adapter.
 	const int IncludeJITInstructionsResult =
 		Engine->SetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS, 1);
 	checkf(IncludeJITInstructionsResult == asSUCCESS,
 		TEXT("AngelScript failed to enable the bytecode entry points required by StaticJIT Providers."));
-	check(JITCoordinator == nullptr);
-	FAngelscriptJITCoordinatorConfig CoordinatorConfig;
-	CoordinatorConfig.ExecutionMode = RuntimeConfig.JITExecutionMode;
-	CoordinatorConfig.RuntimeBackendId = RuntimeConfig.RuntimeJITBackend;
-	CoordinatorConfig.RuntimeCompilePolicy =
-		RuntimeConfig.RuntimeJITCompilePolicy;
-#if PLATFORM_WINDOWS
-	CoordinatorConfig.RuntimePlatform = EAngelscriptRuntimeJITPlatform::Win64;
-#elif PLATFORM_LINUX
-	CoordinatorConfig.RuntimePlatform = EAngelscriptRuntimeJITPlatform::Linux;
-#elif PLATFORM_MAC
-	CoordinatorConfig.RuntimePlatform = EAngelscriptRuntimeJITPlatform::Mac;
-#endif
-#if UE_BUILD_SHIPPING
-	CoordinatorConfig.RuntimeConfiguration =
-		EAngelscriptRuntimeJITBuildConfiguration::Shipping;
-#elif WITH_EDITOR
-	CoordinatorConfig.RuntimeConfiguration =
-		EAngelscriptRuntimeJITBuildConfiguration::EditorDevelopment;
-#else
-	CoordinatorConfig.RuntimeConfiguration =
-		EAngelscriptRuntimeJITBuildConfiguration::GameDevelopment;
-#endif
-	CoordinatorConfig.bExecutionModeValid =
-		RuntimeConfig.bJITExecutionModeValid;
-	CoordinatorConfig.bRuntimeConfigurationValid =
-		RuntimeConfig.bRuntimeJITConfigurationValid;
-	CoordinatorConfig.ConfigurationError =
-		RuntimeConfig.JITConfigurationError;
-	JITCoordinator = new FAngelscriptJITCoordinator(
-		Engine, CoordinatorConfig);
-	const int SetJITCompilerResult = Engine->SetJITCompiler(JITCoordinator);
-	checkf(SetJITCompilerResult == asSUCCESS,
-		TEXT("AngelScript failed to install its Engine-local JIT Coordinator."));
+	InstallJITCoordinator();
 	(void)IncludeJITInstructionsResult;
-	(void)SetJITCompilerResult;
 #endif
 
 	// Set up thread local data for game thread
@@ -7629,17 +7591,129 @@ static bool HasGameWorld()
 	return false;
 }
 
+static bool ShouldActivateJITCoordinator(const FAngelscriptJITCoordinatorConfig& Config)
+{
+	if (Config.ExecutionMode == EAngelscriptJITExecutionMode::VMOnly)
+	{
+		return false;
+	}
+	if (Config.ExecutionMode == EAngelscriptJITExecutionMode::RuntimeOnly
+		|| Config.ExecutionMode == EAngelscriptJITExecutionMode::StaticAOTOnly)
+	{
+		return true;
+	}
+	// Auto mode: activate if any Runtime JIT backend/injected factory is configured
+	if (Config.RuntimeBackendId.IsValid() || !Config.InjectedFactories.IsEmpty())
+	{
+		return true;
+	}
+	return false;
+}
+
+void FAngelscriptEngine::InstallJITCoordinator()
+{
+#if AS_CAN_GENERATE_JIT
+	if (Engine == nullptr)
+	{
+		return;
+	}
+	if (!JITCVarListenerHandle.IsValid())
+	{
+		JITCVarListenerHandle = FAngelscriptJITConfiguration::RegisterCVarChangeListener(
+			FSimpleDelegate::CreateLambda([this]()
+			{
+				ReconfigureJITFromCurrentCVars();
+			}));
+	}
+	if (JITCoordinator != nullptr)
+	{
+		return;
+	}
+	const FAngelscriptJITCoordinatorConfig CoordinatorConfig =
+		FAngelscriptJITConfiguration::ResolveEffectiveConfig(RuntimeConfig);
+	if (!ShouldActivateJITCoordinator(CoordinatorConfig))
+	{
+		return;
+	}
+	JITCoordinator = new FAngelscriptJITCoordinator(Engine, CoordinatorConfig);
+	const int SetJITCompilerResult = Engine->SetJITCompiler(JITCoordinator);
+	checkf(SetJITCompilerResult == asSUCCESS,
+		TEXT("AngelScript failed to install its Engine-local JIT Coordinator."));
+	(void)SetJITCompilerResult;
+#endif
+}
+
+void FAngelscriptEngine::UninstallJITCoordinator()
+{
+#if AS_CAN_GENERATE_JIT
+	if (JITCVarListenerHandle.IsValid())
+	{
+		FAngelscriptJITConfiguration::UnregisterCVarChangeListener(JITCVarListenerHandle);
+		JITCVarListenerHandle.Reset();
+	}
+	if (JITCoordinator != nullptr)
+	{
+		JITCoordinator->Shutdown();
+		delete JITCoordinator;
+		JITCoordinator = nullptr;
+	}
+#endif
+}
+
+bool FAngelscriptEngine::ReconfigureJIT(const FAngelscriptJITCoordinatorConfig& NewConfig)
+{
+#if AS_CAN_GENERATE_JIT
+	if (Engine == nullptr)
+	{
+		return false;
+	}
+	if (JITCoordinator == nullptr)
+	{
+		if (!ShouldActivateJITCoordinator(NewConfig))
+		{
+			return true;
+		}
+		JITCoordinator = new FAngelscriptJITCoordinator(Engine, NewConfig);
+		const int SetJITCompilerResult = Engine->SetJITCompiler(JITCoordinator);
+		checkf(SetJITCompilerResult == asSUCCESS,
+			TEXT("AngelScript failed to install its Engine-local JIT Coordinator."));
+		(void)SetJITCompilerResult;
+		JITCoordinator->ProcessRuntimeSafePoint(*this);
+		return true;
+	}
+	return JITCoordinator->Reconfigure(NewConfig, *this);
+#else
+	(void)NewConfig;
+	return false;
+#endif
+}
+
+bool FAngelscriptEngine::ReconfigureJITFromCurrentCVars()
+{
+#if AS_CAN_GENERATE_JIT
+	if (Engine == nullptr)
+	{
+		return false;
+	}
+	const FAngelscriptJITCoordinatorConfig Effective =
+		FAngelscriptJITConfiguration::ResolveEffectiveConfig(RuntimeConfig);
+	return ReconfigureJIT(Effective);
+#else
+	return false;
+#endif
+}
+
 void FAngelscriptEngine::Tick(float DeltaTime)
 {
+	if (JITCoordinator != nullptr)
+	{
+		JITCoordinator->ProcessRuntimeSafePoint(*this);
+	}
 	if (bRuntimeContext)
 	{
 		return;
 	}
 	TickPackagedRuntimeReload();
-	if (JITCoordinator != nullptr)
-	{
-		JITCoordinator->ProcessRuntimeSafePoint(*this);
-	}
 
 #if AS_CAN_HOTRELOAD
 	if (bScriptDevelopmentMode)

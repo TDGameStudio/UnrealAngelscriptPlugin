@@ -364,6 +364,39 @@ FAngelscriptRuntimeJITContractValidationResult
 				static_cast<int32>(Index));
 		}
 	}
+	Result = ValidateCountAndPointer(
+		Snapshot.SymbolCount,
+		FAngelscriptRuntimeJITBackendAbi::MaximumSymbolCount,
+		Snapshot.Symbols,
+		EAngelscriptRuntimeJITContractValidationCode::InvalidSymbolCount,
+		EAngelscriptRuntimeJITContractValidationCode::MissingSymbols);
+	if (!Result.IsValid()) return Result;
+	for (uint32 Index = 0; Index < Snapshot.SymbolCount; ++Index)
+	{
+		if (Snapshot.Symbols[Index].StructSize
+			!= sizeof(FAngelscriptRuntimeJITSymbolEntry))
+		{
+			return Invalid(
+				EAngelscriptRuntimeJITContractValidationCode::InvalidStructSize,
+				static_cast<int32>(Index));
+		}
+		if (Snapshot.Symbols[Index].Kind == EAngelscriptRuntimeJITSymbolKind::Invalid
+			|| Snapshot.Symbols[Index].Kind > EAngelscriptRuntimeJITSymbolKind::MemberOffset)
+		{
+			return Invalid(
+				EAngelscriptRuntimeJITContractValidationCode::InvalidSymbol,
+				static_cast<int32>(Index));
+		}
+	}
+	if (Snapshot.HelperTable != nullptr)
+	{
+		if (Snapshot.HelperTable->StructSize != sizeof(FAngelscriptRuntimeJITHelperTable)
+			|| Snapshot.HelperTable->AbiRevision != FAngelscriptRuntimeJITBackendAbi::Revision)
+		{
+			return Invalid(
+				EAngelscriptRuntimeJITContractValidationCode::InvalidHelperTable);
+		}
+	}
 	return FAngelscriptRuntimeJITCompileSnapshot::ValidateStructure(Snapshot);
 }
 
@@ -512,8 +545,16 @@ FAngelscriptRuntimeJITContractValidationResult
 	return {};
 }
 
-FName IAngelscriptRuntimeJITBackendFactory::FeatureName()
+FString UAngelscriptRuntimeJITBackend::GetBackendSummary() const
 {
-	static const FName Name(TEXT("AngelscriptRuntimeJITBackendFactory"));
-	return Name;
+	const FAngelscriptRuntimeJITBackendFactoryMetadata* const Meta = GetMetadata();
+	if (Meta == nullptr)
+	{
+		return FString::Printf(TEXT("%s (uninitialized)"), *GetClass()->GetName());
+	}
+	return FString::Printf(
+		TEXT("%s [%s] (%s)"),
+		Meta->DisplayName != nullptr ? Meta->DisplayName : TEXT("Unnamed"),
+		*Meta->BackendId.ToString(),
+		IsBackendAvailable() ? TEXT("Available") : TEXT("Unavailable"));
 }

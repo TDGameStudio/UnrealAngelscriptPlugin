@@ -78,7 +78,9 @@ public:
 		TArray<FAngelscriptRuntimeJITControlFlowEdge> ControlFlowEdges,
 		TArray<FAngelscriptRuntimeJITHelperToken> HelperTokens,
 		FString DiagnosticDeclaration = {},
-		FString DiagnosticSourceIdentity = {});
+		FString DiagnosticSourceIdentity = {},
+		TArray<FAngelscriptRuntimeJITSymbolEntry> Symbols = {},
+		const FAngelscriptRuntimeJITHelperTable* HelperTable = nullptr);
 
 	FAngelscriptRuntimeJITCompileSnapshotView GetView() const;
 	FAngelscriptRuntimeJITContractValidationResult Validate() const;
@@ -106,6 +108,14 @@ public:
 	{
 		return HelperTokens;
 	}
+	const TArray<FAngelscriptRuntimeJITSymbolEntry>& GetSymbols() const
+	{
+		return Symbols;
+	}
+	const FAngelscriptRuntimeJITHelperTable* GetHelperTable() const
+	{
+		return HelperTable;
+	}
 	const FString& GetDiagnosticDeclaration() const
 	{
 		return DiagnosticDeclaration;
@@ -125,6 +135,8 @@ private:
 	TArray<uint32> InstructionWordOffsets;
 	TArray<FAngelscriptRuntimeJITControlFlowEdge> ControlFlowEdges;
 	TArray<FAngelscriptRuntimeJITHelperToken> HelperTokens;
+	TArray<FAngelscriptRuntimeJITSymbolEntry> Symbols;
+	const FAngelscriptRuntimeJITHelperTable* HelperTable = nullptr;
 	FString DiagnosticDeclaration;
 	FString DiagnosticSourceIdentity;
 };

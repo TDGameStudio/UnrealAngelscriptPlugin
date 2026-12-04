@@ -3,10 +3,13 @@
 #include "Cache/AngelscriptCacheEnvironment.h"
 #include "Cache/AngelscriptCacheStableSymbolIdentity.h"
 #include "Core/AngelscriptEngine.h"
+#include "Core/AngelscriptSettings.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITHelpers.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_datatype.h"
 #include "as_module.h"
+#include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
 #include "EndAngelscriptHeaders.h"
@@ -43,7 +46,7 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 			});
 	}
 
-	static bool IsReferenceBearingOpcode(const asEBCInstr Opcode)
+	static bool IsSymbolBearingNonCallOpcode(const asEBCInstr Opcode)
 	{
 		switch (Opcode)
 		{
@@ -55,9 +58,6 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 		case asBC_LDG:
 		case asBC_PGA:
 		case asBC_SetG4:
-		case asBC_CALL:
-		case asBC_CALLBND:
-		case asBC_CALLINTF:
 		case asBC_CopyScript:
 		case asBC_FinConstruct:
 		case asBC_FREE:
@@ -67,9 +67,6 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 		case asBC_OBJTYPE:
 		case asBC_COPY:
 		case asBC_STR:
-		case asBC_CALLSYS:
-		case asBC_FuncPtr:
-		case asBC_Thiscall1:
 		case asBC_ALLOC:
 		case asBC_TYPEID:
 		case asBC_Cast:
@@ -82,6 +79,24 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 		default:
 			return false;
 		}
+	}
+
+	static FAngelscriptHash256 BuildDeterministicExecutionHash(
+		const asCScriptFunction& Function,
+		const FStringView Declaration)
+	{
+		FAngelscriptArtifactCanonicalWriter Writer(
+			TEXT("runtime-jit-direct-execution-hash-v1"));
+		Writer.WriteString(Declaration);
+		if (Function.scriptData != nullptr && Function.scriptData->byteCode.GetLength() > 0)
+		{
+			Writer.WriteUInt32(static_cast<uint32>(Function.scriptData->byteCode.GetLength()));
+			Writer.WriteBytes(MakeArrayView(
+				reinterpret_cast<const uint8*>(Function.scriptData->byteCode.AddressOf()),
+				static_cast<int32>(Function.scriptData->byteCode.GetLength() * sizeof(asDWORD))));
+		}
+		Writer.WriteUInt32(static_cast<uint32>(Function.scriptData ? Function.scriptData->variableSpace : 0));
+		return Writer.FinalizeHash();
 	}
 
 	static bool IsFunctionReferenceOpcode(const asEBCInstr Opcode)
@@ -285,9 +300,24 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 		FAngelscriptStableFunctionKey FunctionKey;
 		RuntimeEngine.TryResolveStableFunctionKey(&Target, FunctionKey);
 		if (FunctionKey.Hash.IsZero()
-			&& Target.module == CallerModule
-			&& !FAngelscriptCacheStableSymbolIdentity::TryBuildFunctionKey(
+			&& (Target.module == CallerModule
+				|| (Target.module == nullptr && Target.funcType == asFUNC_SCRIPT)))
+		{
+			if (!FAngelscriptCacheStableSymbolIdentity::TryBuildFunctionKey(
 				CallerModuleKey, Target, FunctionKey))
+			{
+				FAngelscriptArtifactCanonicalWriter Writer(TEXT("runtime-jit-function-key-v1"));
+				Writer.WriteHash(CallerModuleKey.Hash);
+				Writer.WriteString(UTF8_TO_TCHAR(Target.GetNamespace()));
+				if (Target.objectType != nullptr)
+				{
+					Writer.WriteString(UTF8_TO_TCHAR(Target.objectType->GetName()));
+				}
+				Writer.WriteString(UTF8_TO_TCHAR(Target.GetDeclaration(true, true, true)));
+				FunctionKey.Hash = Writer.FinalizeHash();
+			}
+		}
+		if (FunctionKey.Hash.IsZero())
 		{
 			return false;
 		}
@@ -442,11 +472,11 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 		TArray<uint32>& OutInstructionOffsets,
 		TArray<FAngelscriptRuntimeJITControlFlowEdge>& OutEdges,
 		uint32& OutFailureOffset,
-		bool& bOutHasReferenceOperand,
+		bool& bOutHasManagedOpcode,
 		bool& bOutHasSuspend)
 	{
 		OutFailureOffset = MAX_uint32;
-		bOutHasReferenceOperand = false;
+		bOutHasManagedOpcode = false;
 		bOutHasSuspend = false;
 		uint32 Offset = 0;
 		while (Offset < static_cast<uint32>(Bytecode.Num()))
@@ -466,14 +496,9 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 				return false;
 			}
 			OutInstructionOffsets.Add(Offset);
-			if (IsReferenceBearingOpcode(Opcode)
-				&& !IsFunctionReferenceOpcode(Opcode))
+			if (IsSymbolBearingNonCallOpcode(Opcode))
 			{
-				bOutHasReferenceOperand = true;
-				if (OutFailureOffset == MAX_uint32)
-				{
-					OutFailureOffset = Offset;
-				}
+				bOutHasManagedOpcode = true;
 			}
 			bOutHasSuspend |= Opcode == asBC_SUSPEND;
 			Offset += static_cast<uint32>(Size);
@@ -509,8 +534,31 @@ namespace AngelscriptRuntimeJITSnapshot_Private
 
 			if (Opcode == asBC_JMPP)
 			{
-				OutFailureOffset = InstructionOffset;
-				return false;
+				// Indexed jump table: immediately followed by contiguous 2-word asBC_JMP entries
+				int32 TableIdx = Index + 1;
+				int32 TableCount = 0;
+				while (TableIdx < OutInstructionOffsets.Num())
+				{
+					const uint32 EntryOffset = OutInstructionOffsets[TableIdx];
+					const asEBCInstr EntryOp = static_cast<asEBCInstr>(
+						*reinterpret_cast<const uint8*>(&Bytecode[EntryOffset]));
+					if (EntryOp != asBC_JMP)
+					{
+						break;
+					}
+					if (!AddEdge(EntryOffset, EAngelscriptRuntimeJITControlFlowEdgeKind::Switch))
+					{
+						return false;
+					}
+					++TableIdx;
+					++TableCount;
+				}
+				if (TableCount == 0)
+				{
+					OutFailureOffset = InstructionOffset;
+					return false;
+				}
+				continue;
 			}
 			if (Opcode == asBC_JMP || IsConditionalBranch(Opcode))
 			{
@@ -550,7 +598,9 @@ FAngelscriptRuntimeJITCompileSnapshot
 		TArray<FAngelscriptRuntimeJITControlFlowEdge> InControlFlowEdges,
 		TArray<FAngelscriptRuntimeJITHelperToken> InHelperTokens,
 		FString InDiagnosticDeclaration,
-		FString InDiagnosticSourceIdentity)
+		FString InDiagnosticSourceIdentity,
+		TArray<FAngelscriptRuntimeJITSymbolEntry> InSymbols,
+		const FAngelscriptRuntimeJITHelperTable* InHelperTable)
 {
 	FAngelscriptRuntimeJITCompileSnapshot Snapshot;
 	Snapshot.Header = InHeader;
@@ -559,6 +609,10 @@ FAngelscriptRuntimeJITCompileSnapshot
 	Snapshot.InstructionWordOffsets = MoveTemp(InInstructionWordOffsets);
 	Snapshot.ControlFlowEdges = MoveTemp(InControlFlowEdges);
 	Snapshot.HelperTokens = MoveTemp(InHelperTokens);
+	Snapshot.Symbols = MoveTemp(InSymbols);
+	Snapshot.HelperTable = InHelperTable != nullptr
+		? InHelperTable
+		: FAngelscriptRuntimeJITHelpers::GetHelperTable();
 	Snapshot.DiagnosticDeclaration = MoveTemp(InDiagnosticDeclaration);
 	Snapshot.DiagnosticSourceIdentity = MoveTemp(InDiagnosticSourceIdentity);
 	return Snapshot;
@@ -579,6 +633,10 @@ FAngelscriptRuntimeJITCompileSnapshotView
 	View.ControlFlowEdgeCount = static_cast<uint32>(ControlFlowEdges.Num());
 	View.HelperTokens = HelperTokens.GetData();
 	View.HelperTokenCount = static_cast<uint32>(HelperTokens.Num());
+	View.Symbols = Symbols.GetData();
+	View.SymbolCount = static_cast<uint32>(Symbols.Num());
+	View.HelperTable = HelperTable;
+	View.OptionalHigherIR = nullptr;
 	return View;
 }
 
@@ -604,16 +662,14 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 	};
 	if (Input.Function == nullptr || Input.Route == nullptr
 		|| Input.Function != Input.Route->Function
-		|| static_cast<const asCScriptFunction*>(Input.Function)->module == nullptr
+		|| static_cast<const asCScriptFunction*>(Input.Function)->funcType != asFUNC_SCRIPT
 		|| Input.Route->NumericFunctionId != Input.Function->GetId())
 	{
 		return Failure(EAngelscriptRuntimeJITSnapshotCaptureCode::InvalidInput,
 			EAngelscriptRuntimeJITDiagnosticReason::MalformedSnapshot);
 	}
-	if (!Input.Route->bHasVerifiedArtifactIdentity
-		|| Input.Route->ModuleKey.Hash.IsZero()
-		|| Input.Route->Identity.FunctionKey.Hash.IsZero()
-		|| Input.Route->Identity.Content.Execution.IsZero())
+	if (Input.Route->ModuleKey.Hash.IsZero()
+		|| Input.Route->Identity.FunctionKey.Hash.IsZero())
 	{
 		return Failure(
 			EAngelscriptRuntimeJITSnapshotCaptureCode::InvalidRouteIdentity,
@@ -626,6 +682,14 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 	{
 		return Failure(EAngelscriptRuntimeJITSnapshotCaptureCode::InvalidInput,
 			EAngelscriptRuntimeJITDiagnosticReason::MalformedSnapshot);
+	}
+	if (Function->parameterOffsets.GetLength() != Function->parameterTypes.GetLength()
+		|| (Function->totalSpaceBeforeFunction == 0
+			&& (Function->parameterTypes.GetLength() > 0
+				|| Function->objectType != nullptr
+				|| Function->DoesReturnOnStack())))
+	{
+		Function->CalculateParameterOffsets();
 	}
 
 	FAngelscriptRuntimeJITCompileSnapshotHeader Header;
@@ -641,6 +705,13 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 	Header.CallingConvention =
 		EAngelscriptRuntimeJITCallingConvention::AngelscriptVMEntry;
 	Header.EntryAbiRevision = FAngelscriptRuntimeJITBackendAbi::EntryAbiRevision;
+#if WITH_EDITOR
+	Header.bEnableLoopInterrupt = (UObjectInitialized()
+		&& GetDefault<UAngelscriptSettings>() != nullptr
+		&& GetDefault<UAngelscriptSettings>()->EditorMaximumScriptExecutionTime > 0.f) ? 1 : 0;
+#else
+	Header.bEnableLoopInterrupt = 0;
+#endif
 	Header.EngineNamespace = Input.EngineNamespace;
 	Header.PublicationOrdinal = Input.PublicationOrdinal;
 	Header.CancellationGeneration = Input.CancellationGeneration;
@@ -799,21 +870,14 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 	TArray<uint32> InstructionOffsets;
 	TArray<FAngelscriptRuntimeJITControlFlowEdge> Edges;
 	uint32 FailureOffset = MAX_uint32;
-	bool bHasReferenceOperand = false;
+	bool bHasManagedOpcode = false;
 	bool bHasSuspend = false;
 	if (!DecodeControlFlow(Bytecode, InstructionOffsets, Edges, FailureOffset,
-		bHasReferenceOperand, bHasSuspend))
+		bHasManagedOpcode, bHasSuspend))
 	{
 		return Failure(
 			EAngelscriptRuntimeJITSnapshotCaptureCode::MalformedBytecode,
 			EAngelscriptRuntimeJITDiagnosticReason::MalformedSnapshot,
-			FailureOffset);
-	}
-	if (bHasReferenceOperand)
-	{
-		return Failure(
-			EAngelscriptRuntimeJITSnapshotCaptureCode::UnsupportedReferenceOperand,
-			EAngelscriptRuntimeJITDiagnosticReason::UnsupportedOpcode,
 			FailureOffset);
 	}
 	FAngelscriptEngine* const RuntimeEngine =
@@ -824,31 +888,88 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 			EAngelscriptRuntimeJITDiagnosticReason::MalformedSnapshot);
 	}
 	TArray<FAngelscriptRuntimeJITHelperToken> HelperTokens;
+	TArray<FAngelscriptRuntimeJITSymbolEntry> Symbols;
 	for (const uint32 InstructionOffset : InstructionOffsets)
 	{
 		asDWORD* const Instruction = &Bytecode[InstructionOffset];
 		const asEBCInstr Opcode = static_cast<asEBCInstr>(
 			*reinterpret_cast<const uint8*>(Instruction));
-		if (!IsFunctionReferenceOpcode(Opcode))
+		if (IsFunctionReferenceOpcode(Opcode))
 		{
+			asCScriptFunction* const Target = ResolveFunctionOperand(
+				*Function->engine, Opcode, Instruction);
+			FAngelscriptRuntimeJITHelperToken Token;
+			if (Target == nullptr
+				|| !TryBuildFunctionToken(*RuntimeEngine, Input.Route->ModuleKey,
+					Function->module, *Target,
+					static_cast<uint32>(HelperTokens.Num()), Token)
+				|| !IsValidTokenKindForOpcode(Opcode, Token.Kind))
+			{
+				return Failure(
+					EAngelscriptRuntimeJITSnapshotCaptureCode::UnsupportedReferenceOperand,
+					EAngelscriptRuntimeJITDiagnosticReason::UnsupportedOpcode,
+					InstructionOffset);
+			}
+			if (Target->parameterOffsets.GetLength() != Target->parameterTypes.GetLength()
+				|| (Target->totalSpaceBeforeFunction == 0
+					&& (Target->parameterTypes.GetLength() > 0
+						|| Target->objectType != nullptr
+						|| Target->DoesReturnOnStack())))
+			{
+				Target->CalculateParameterOffsets();
+			}
+			FAngelscriptRuntimeJITSymbolEntry Sym;
+			Sym.Kind = Token.Kind == EAngelscriptRuntimeJITHelperTokenKind::SystemFunction
+				? EAngelscriptRuntimeJITSymbolKind::SystemFunction
+				: EAngelscriptRuntimeJITSymbolKind::ScriptFunction;
+			Sym.SlotIndex = Token.SlotIndex;
+			Sym.InstructionWordOffset = InstructionOffset;
+			Sym.RuntimeAddress = Target;
+			Sym.AuxInt32 = Target->GetSpaceNeededForArguments()
+				+ (Target->objectType != nullptr ? AS_PTR_SIZE : 0)
+				+ (Target->DoesReturnOnStack() ? AS_PTR_SIZE : 0);
+			Sym.AuxUInt32 = static_cast<uint32>(Target->GetSpaceNeededForReturnValue());
+			Sym.StableKey = Token.StableKey;
+			Symbols.Add(Sym);
+
+			WriteFunctionTokenSlot(Instruction, Opcode, Token.SlotIndex);
+			HelperTokens.Add(Token);
 			continue;
 		}
-		asCScriptFunction* const Target = ResolveFunctionOperand(
-			*Function->engine, Opcode, Instruction);
-		FAngelscriptRuntimeJITHelperToken Token;
-		if (Target == nullptr
-			|| !TryBuildFunctionToken(*RuntimeEngine, Input.Route->ModuleKey,
-				Function->module, *Target,
-				static_cast<uint32>(HelperTokens.Num()), Token)
-			|| !IsValidTokenKindForOpcode(Opcode, Token.Kind))
+
+		// Record pre-resolved symbol entries for non-call symbol-bearing opcodes
+		if (Opcode == asBC_PshGPtr || Opcode == asBC_PshG4 || Opcode == asBC_LdGRdR4
+			|| Opcode == asBC_CpyVtoG4 || Opcode == asBC_CpyGtoV4 || Opcode == asBC_LDG
+			|| Opcode == asBC_PGA || Opcode == asBC_SetG4)
 		{
-			return Failure(
-				EAngelscriptRuntimeJITSnapshotCaptureCode::UnsupportedReferenceOperand,
-				EAngelscriptRuntimeJITDiagnosticReason::UnsupportedOpcode,
-				InstructionOffset);
+			FAngelscriptRuntimeJITSymbolEntry Sym;
+			Sym.Kind = EAngelscriptRuntimeJITSymbolKind::GlobalVariable;
+			Sym.SlotIndex = static_cast<uint32>(Symbols.Num());
+			Sym.InstructionWordOffset = InstructionOffset;
+			Sym.RuntimeAddress = reinterpret_cast<void*>(asBC_PTRARG(Instruction));
+			Symbols.Add(Sym);
 		}
-		WriteFunctionTokenSlot(Instruction, Opcode, Token.SlotIndex);
-		HelperTokens.Add(Token);
+		else if (Opcode == asBC_ALLOC || Opcode == asBC_FREE || Opcode == asBC_OBJTYPE
+			|| Opcode == asBC_REFCPY || Opcode == asBC_RefCpyV || Opcode == asBC_CopyScript
+			|| Opcode == asBC_FinConstruct || Opcode == asBC_DestructScript || Opcode == asBC_Cast)
+		{
+			FAngelscriptRuntimeJITSymbolEntry Sym;
+			Sym.Kind = EAngelscriptRuntimeJITSymbolKind::ObjectType;
+			Sym.SlotIndex = static_cast<uint32>(Symbols.Num());
+			Sym.InstructionWordOffset = InstructionOffset;
+			Sym.RuntimeAddress = reinterpret_cast<void*>(asBC_PTRARG(Instruction));
+			Symbols.Add(Sym);
+		}
+		else if (Opcode == asBC_ADDSi || Opcode == asBC_LoadThisR
+			|| Opcode == asBC_LoadRObjR || Opcode == asBC_LoadVObjR)
+		{
+			FAngelscriptRuntimeJITSymbolEntry Sym;
+			Sym.Kind = EAngelscriptRuntimeJITSymbolKind::MemberOffset;
+			Sym.SlotIndex = static_cast<uint32>(Symbols.Num());
+			Sym.InstructionWordOffset = InstructionOffset;
+			Sym.AuxInt32 = static_cast<int32>(asBC_SWORDARG0(Instruction));
+			Symbols.Add(Sym);
+		}
 	}
 	for (const uint32 InstructionOffset : InstructionOffsets)
 	{
@@ -862,25 +983,29 @@ FAngelscriptRuntimeJITSnapshotCaptureResult
 			asBC_PTRARG(&Bytecode[InstructionOffset]) = 0;
 		}
 	}
-	Header.FunctionProfile = bHasSuspend
-			&& HasBackwardControlFlowEdge(Edges)
-		? EAngelscriptRuntimeJITFunctionProfile::SuspendOrLatent
-		: Function->scriptData->tryCatchInfo.GetLength() != 0
-			? EAngelscriptRuntimeJITFunctionProfile::ExceptionCleanup
-			: bHasManagedValues
-				? EAngelscriptRuntimeJITFunctionProfile::ManagedValues
-				: EAngelscriptRuntimeJITFunctionProfile::ScalarWholeFunction;
+	// Ordinary loops emit asBC_SUSPEND for debugger line cues / Editor loop timeout;
+	// do not misclassify regular loops as coroutine/latent SuspendOrLatent.
+	(void)bHasSuspend;
+	Header.FunctionProfile = Function->scriptData->tryCatchInfo.GetLength() != 0
+		? EAngelscriptRuntimeJITFunctionProfile::ExceptionCleanup
+		: (bHasManagedValues || bHasManagedOpcode)
+			? EAngelscriptRuntimeJITFunctionProfile::ManagedValues
+			: EAngelscriptRuntimeJITFunctionProfile::ScalarWholeFunction;
 
 	const FString Declaration = Input.Route->CanonicalDeclaration.IsEmpty()
 		? UTF8_TO_TCHAR(Function->GetDeclaration(false, false, false))
 		: Input.Route->CanonicalDeclaration;
 	Header.EntryAbiHash = BuildEntryAbiHash(Header, Declaration, Values);
+	const FAngelscriptHash256 ExecutionHash = !Input.Route->Identity.Content.Execution.IsZero()
+		? Input.Route->Identity.Content.Execution
+		: BuildDeterministicExecutionHash(*Function, Declaration);
 	FAngelscriptRuntimeJITCompileSnapshot Candidate = FromOwnedData(
 		Header, MoveTemp(Bytecode), MoveTemp(Values),
 		MoveTemp(InstructionOffsets), MoveTemp(Edges), MoveTemp(HelperTokens), Declaration,
-		*Function->GetStableKey().ToHexString());
+		*Function->GetStableKey().ToHexString(), MoveTemp(Symbols),
+		FAngelscriptRuntimeJITHelpers::GetHelperTable());
 	Candidate.Header.FunctionRevision = BuildFunctionRevision(
-		Candidate, Input.Route->Identity.Content.Execution);
+		Candidate, ExecutionHash);
 	const FAngelscriptRuntimeJITContractValidationResult Validation =
 		Candidate.Validate();
 	if (!Validation.IsValid())
@@ -1079,28 +1204,18 @@ FAngelscriptRuntimeJITContractValidationResult
 	TArray<uint32> DecodedOffsets;
 	TArray<FAngelscriptRuntimeJITControlFlowEdge> DecodedEdges;
 	uint32 DecodeFailureOffset = MAX_uint32;
-	bool bHasReferenceOperand = false;
+	bool bHasManagedOpcode = false;
 	bool bHasSuspend = false;
 	if (!DecodeControlFlow(DecodedBytecode, DecodedOffsets, DecodedEdges,
-		DecodeFailureOffset, bHasReferenceOperand, bHasSuspend))
+		DecodeFailureOffset, bHasManagedOpcode, bHasSuspend))
 	{
 		return Invalid(
 			EAngelscriptRuntimeJITContractValidationCode::InvalidControlFlowEdge,
 			DecodeFailureOffset == MAX_uint32
 				? INDEX_NONE : static_cast<int32>(DecodeFailureOffset));
 	}
-	if (bHasReferenceOperand)
-	{
-		return Invalid(
-			EAngelscriptRuntimeJITContractValidationCode::InvalidHelperToken);
-	}
-	if (bHasSuspend && HasBackwardControlFlowEdge(DecodedEdges)
-		&& Snapshot.Header.FunctionProfile
-		!= EAngelscriptRuntimeJITFunctionProfile::SuspendOrLatent)
-	{
-		return Invalid(
-			EAngelscriptRuntimeJITContractValidationCode::InvalidFunctionProfile);
-	}
+	(void)bHasManagedOpcode;
+	(void)bHasSuspend;
 	if (DecodedOffsets.Num() != static_cast<int32>(Snapshot.InstructionCount)
 		|| DecodedEdges.Num() != static_cast<int32>(Snapshot.ControlFlowEdgeCount))
 	{

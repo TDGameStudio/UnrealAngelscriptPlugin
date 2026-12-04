@@ -83,5 +83,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITDiagnostics
 	static FJsonResult Serialize(
 		const FAngelscriptJITDiagnosticSnapshot& Snapshot);
 	static FJsonResult CaptureJson(FAngelscriptEngine* Engine = nullptr);
+	static FString CaptureStatusText(FAngelscriptEngine* Engine = nullptr);
+	static void PrintStatus(const TArray<FString>& Args);
 	static void DumpDiagnostics(const TArray<FString>& Args);
 };

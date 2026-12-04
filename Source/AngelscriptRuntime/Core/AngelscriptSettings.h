@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "JIT/AngelscriptRuntimeJITBackend.h"
+#include "Templates/SubclassOf.h"
 
 #include "AngelscriptSettings.generated.h"
 
@@ -217,6 +219,22 @@ public:
 	 */
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript")
 	bool bEnableModuleCache = true;
+
+	/** Default JIT execution tier policy (can be overridden via as.JIT.Mode CVar or -as-jit-mode=). */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "JIT")
+	EAngelscriptJITExecutionMode JITExecutionMode = EAngelscriptJITExecutionMode::Auto;
+
+	/** Default Runtime JIT backend class discovered via UObject reflection (None = disabled; optional plugin classes appear automatically when enabled). */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "JIT")
+	TSubclassOf<UAngelscriptRuntimeJITBackend> RuntimeJITBackendClass;
+
+	/** Default Runtime JIT compile trigger policy (can be overridden via as.RuntimeJIT.CompilePolicy). */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "JIT")
+	EAngelscriptRuntimeJITCompilePolicy RuntimeJITCompilePolicy = EAngelscriptRuntimeJITCompilePolicy::EagerSync;
+
+	/** Call count threshold before compiling when RuntimeJITCompilePolicy is HotThreshold (can be overridden via as.RuntimeJIT.HotThreshold). */
+	UPROPERTY(Config, EditDefaultsOnly, Category = "JIT", Meta = (ClampMin = "1"))
+	int32 RuntimeJITHotThreshold = 16;
 
 	/**
 	 * Script package names (/Script/ModuleName) that should be considered editor-only for the purposes of checking for incorrect usage.

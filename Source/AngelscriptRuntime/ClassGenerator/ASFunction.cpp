@@ -1,5 +1,6 @@
 #include "ClassGenerator/ASFunction.h"
 #include "ClassGenerator/ASFunction_CallHelpers.h"
+#include "RuntimeJIT/AngelscriptRuntimeJITBindingContext.h"
 
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 
@@ -693,4 +694,66 @@ void UASFunction_NotThreadSafe::RuntimeCallFunction(UObject* Object, FFrame& Sta
 void UASFunction_NotThreadSafe::RuntimeCallEvent(UObject* Object, void* Parms)
 {
 	AngelscriptCallFromParms<false, false>(this, Object, Parms);
+}
+
+namespace ASFunctionJITQuery_Private
+{
+	static const asCScriptFunction* ResolveConcreteScriptFunction(
+		const asIScriptFunction* InFunction)
+	{
+		const asCScriptFunction* Fn = static_cast<const asCScriptFunction*>(InFunction);
+		if (Fn != nullptr
+			&& Fn->funcType == asFUNC_VIRTUAL
+			&& Fn->objectType != nullptr
+			&& Fn->vfTableIdx >= 0
+			&& static_cast<asUINT>(Fn->vfTableIdx) < Fn->objectType->virtualFunctionTable.GetLength())
+		{
+			return Fn->objectType->virtualFunctionTable[Fn->vfTableIdx];
+		}
+		return Fn;
+	}
+}
+
+EAngelscriptJITExecutionTier UASFunction::GetActiveJITTier() const
+{
+	const asCScriptFunction* const Fn =
+		ASFunctionJITQuery_Private::ResolveConcreteScriptFunction(ScriptFunction);
+	if (Fn == nullptr)
+	{
+		return EAngelscriptJITExecutionTier::VM;
+	}
+	const asSJITFunctionBinding Binding = Fn->GetJITBinding();
+	if (FAngelscriptRuntimeJITBindingContext::FromBindingUserData(Binding.UserData) != nullptr)
+	{
+		return EAngelscriptJITExecutionTier::Runtime;
+	}
+	if (FAngelscriptJITBindingContext::FromBindingUserData(Binding.UserData) != nullptr)
+	{
+		return EAngelscriptJITExecutionTier::StaticAOT;
+	}
+	return EAngelscriptJITExecutionTier::VM;
+}
+
+bool UASFunction::HasActiveJITBinding() const
+{
+	const asCScriptFunction* const Fn =
+		ASFunctionJITQuery_Private::ResolveConcreteScriptFunction(ScriptFunction);
+	return Fn != nullptr && Fn->HasJITBinding();
+}
+
+FAngelscriptRuntimeJITBackendId UASFunction::GetActiveRuntimeJITBackendId() const
+{
+	const asCScriptFunction* const Fn =
+		ASFunctionJITQuery_Private::ResolveConcreteScriptFunction(ScriptFunction);
+	if (Fn == nullptr)
+	{
+		return {};
+	}
+	const asSJITFunctionBinding Binding = Fn->GetJITBinding();
+	if (const FAngelscriptRuntimeJITBindingContext* const RuntimeCtx =
+		FAngelscriptRuntimeJITBindingContext::FromBindingUserData(Binding.UserData))
+	{
+		return RuntimeCtx->GetPublished().BackendId;
+	}
+	return {};
 }

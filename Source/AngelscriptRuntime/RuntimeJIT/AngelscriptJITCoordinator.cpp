@@ -96,8 +96,10 @@ FAngelscriptJITCoordinator::FAngelscriptJITCoordinator(
 		Selection.Configuration = Config.RuntimeConfiguration;
 		Selection.EngineNamespace = EngineNamespace;
 		Selection.CompilePolicy = Config.RuntimeCompilePolicy;
-		Selection.BackendConfigurationGeneration = 1;
-		Selection.CancellationGeneration = 1;
+		Selection.HotThreshold = FMath::Max<uint32>(1, Config.RuntimeHotThreshold);
+		Selection.BackendConfigurationGeneration = BackendConfigurationGeneration;
+		Selection.CancellationGeneration = CancellationGeneration;
+		Selection.InjectedFactories = Config.InjectedFactories;
 		RuntimeState =
 			MakeUnique<FAngelscriptRuntimeJITRequestStateMachine>(Selection);
 	}
@@ -204,8 +206,10 @@ void FAngelscriptJITCoordinator::OnJITEntry(
 	asIScriptFunction* ScriptFunction)
 {
 	if (!IsInstalledOwner(ScriptFunction) || !RuntimeState.IsValid()
-		|| Config.RuntimeCompilePolicy
-			!= EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall)
+		|| (Config.RuntimeCompilePolicy
+				!= EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall
+			&& Config.RuntimeCompilePolicy
+				!= EAngelscriptRuntimeJITCompilePolicy::HotThreshold))
 	{
 		return;
 	}
@@ -430,8 +434,13 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 		return false;
 	}
 
-	const TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
+	TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
 		ESPMode::ThreadSafe> Routes = Engine.GetFunctionRouteSnapshot();
+	if (!Routes.IsValid())
+	{
+		Engine.RefreshFunctionRouteSnapshotAfterStaticJITChange(true);
+		Routes = Engine.GetFunctionRouteSnapshot();
+	}
 	if (!Routes.IsValid())
 	{
 		return true;
@@ -486,7 +495,6 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 		asIScriptFunction* const Function = Route.Function;
 		if (Function == nullptr
 			|| Function->GetEngine() != OwnerScriptEngine
-			|| !Route.bHasVerifiedArtifactIdentity
 			|| Route.ModuleKey.Hash.IsZero()
 			|| Route.Identity.FunctionKey.Hash.IsZero())
 		{
@@ -498,7 +506,10 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 		const bool bHasStaticAOT =
 			FAngelscriptJITBindingContext::FromBindingUserData(
 				CurrentBinding.UserData) != nullptr;
+		const bool bMatchesFilter = Config.RuntimeFunctionFilter.IsEmpty()
+			|| Route.CanonicalDeclaration.Contains(Config.RuntimeFunctionFilter);
 		const bool bShouldUseRuntime = !bRuntimeRequiresBytecodeVisibility
+			&& bMatchesFilter
 			&& RuntimeState.IsValid()
 			&& (Config.ExecutionMode
 					== EAngelscriptJITExecutionMode::RuntimeOnly
@@ -527,7 +538,7 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 		CaptureInput.Configuration = Config.RuntimeConfiguration;
 		CaptureInput.EngineNamespace = EngineNamespace;
 		CaptureInput.PublicationOrdinal = PublicationOrdinal;
-		CaptureInput.CancellationGeneration = 1;
+		CaptureInput.CancellationGeneration = CancellationGeneration;
 		FAngelscriptRuntimeJITCompileSnapshot Snapshot;
 		const FAngelscriptRuntimeJITSnapshotCaptureResult Capture =
 			FAngelscriptRuntimeJITCompileSnapshot::Capture(
@@ -582,7 +593,10 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 			if (Current.FunctionKey == Published.FunctionKey
 				&& Current.FunctionRevision == Published.FunctionRevision
 				&& Current.PublicationOrdinal
-					== Published.PublicationOrdinal)
+					== Published.PublicationOrdinal
+				&& Current.BackendId == Published.BackendId
+				&& Current.BackendConfigurationGeneration
+					== Published.BackendConfigurationGeneration)
 			{
 				continue;
 			}
@@ -608,6 +622,195 @@ bool FAngelscriptJITCoordinator::ProcessRuntimeSafePoint(
 		return false;
 	}
 	return bPublicationSucceeded;
+}
+
+bool FAngelscriptJITCoordinator::Reconfigure(
+	const FAngelscriptJITCoordinatorConfig& NewConfig,
+	FAngelscriptEngine& Engine)
+{
+	if (Engine.GetScriptEngine() != OwnerScriptEngine
+		|| OwnerScriptEngine == nullptr
+		|| OwnerScriptEngine->GetJITCompiler() != this)
+	{
+		return false;
+	}
+
+	Config = NewConfig;
+	if (!FAngelscriptJITConfiguration::IsValidExecutionMode(Config.ExecutionMode))
+	{
+		Config.ExecutionMode = EAngelscriptJITExecutionMode::VMOnly;
+		Config.bExecutionModeValid = false;
+		Config.bRuntimeConfigurationValid = false;
+	}
+	if (!FAngelscriptJITConfiguration::IsValidCompilePolicy(Config.RuntimeCompilePolicy))
+	{
+		Config.bRuntimeConfigurationValid = false;
+	}
+	if (Config.RuntimeBackendId.IsValid()
+		&& (!FAngelscriptJITConfiguration::IsValidRuntimePlatform(Config.RuntimePlatform)
+			|| !FAngelscriptJITConfiguration::IsValidRuntimeConfiguration(Config.RuntimeConfiguration)))
+	{
+		Config.bRuntimeConfigurationValid = false;
+	}
+
+	++BackendConfigurationGeneration;
+	++CancellationGeneration;
+
+	// Clear existing runtime bindings (and StaticAOT bindings if switching to VMOnly/RuntimeOnly)
+	const TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
+		ESPMode::ThreadSafe> Routes = Engine.GetFunctionRouteSnapshot();
+	if (Routes.IsValid())
+	{
+		for (const FAngelscriptFunctionRoute& Route : Routes->FunctionRoutes)
+		{
+			if (Route.Function == nullptr || Route.Function->GetEngine() != OwnerScriptEngine)
+			{
+				continue;
+			}
+			ClearRuntimeSelection(Route.Function);
+			if (!AllowsStaticAOT())
+			{
+				ClearProviderSelection(Route.Function);
+			}
+		}
+	}
+
+	if (AllowsRuntime())
+	{
+		FAngelscriptRuntimeJITSelectionConfig Selection;
+		Selection.BackendId = Config.RuntimeBackendId;
+		Selection.Platform = Config.RuntimePlatform;
+		Selection.Configuration = Config.RuntimeConfiguration;
+		Selection.EngineNamespace = EngineNamespace;
+		Selection.CompilePolicy = Config.RuntimeCompilePolicy;
+		Selection.HotThreshold = FMath::Max<uint32>(1, Config.RuntimeHotThreshold);
+		Selection.BackendConfigurationGeneration = BackendConfigurationGeneration;
+		Selection.CancellationGeneration = CancellationGeneration;
+		Selection.InjectedFactories = Config.InjectedFactories;
+
+		if (RuntimeState.IsValid())
+		{
+			RuntimeState->Reconfigure(Selection);
+		}
+		else
+		{
+			RuntimeState =
+				MakeUnique<FAngelscriptRuntimeJITRequestStateMachine>(Selection);
+		}
+	}
+	else if (RuntimeState.IsValid())
+	{
+		RuntimeState->Shutdown();
+		RuntimeState.Reset();
+	}
+
+	return ProcessRuntimeSafePoint(Engine);
+}
+
+int32 FAngelscriptJITCoordinator::GetActiveRuntimeCodeLeaseCount() const
+{
+	FScopeLock Lock(&const_cast<FCriticalSection&>(BindingMutex));
+	return ActiveRuntimeBindingContexts.Num();
+}
+
+FString FAngelscriptJITCoordinator::FormatStatusReport(
+	FAngelscriptEngine& Engine) const
+{
+	auto ModeStr = [](const EAngelscriptJITExecutionMode Mode) -> const TCHAR*
+	{
+		switch (Mode)
+		{
+		case EAngelscriptJITExecutionMode::Auto: return TEXT("Auto");
+		case EAngelscriptJITExecutionMode::VMOnly: return TEXT("VMOnly");
+		case EAngelscriptJITExecutionMode::StaticAOTOnly: return TEXT("StaticAOTOnly");
+		case EAngelscriptJITExecutionMode::RuntimeOnly: return TEXT("RuntimeOnly");
+		default: return TEXT("Unknown");
+		}
+	};
+	auto PolicyStr = [](const EAngelscriptRuntimeJITCompilePolicy Policy) -> const TCHAR*
+	{
+		switch (Policy)
+		{
+		case EAngelscriptRuntimeJITCompilePolicy::EagerSync: return TEXT("EagerSync");
+		case EAngelscriptRuntimeJITCompilePolicy::EagerBackground: return TEXT("EagerBackground");
+		case EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall: return TEXT("LazyFirstCall");
+		case EAngelscriptRuntimeJITCompilePolicy::HotThreshold: return TEXT("HotThreshold");
+		default: return TEXT("Unknown");
+		}
+	};
+
+	FString Out;
+	Out += FString::Printf(
+		TEXT("AngelScript JIT Status:\n")
+		TEXT("  Mode:           %s (valid=%s)\n")
+		TEXT("  Backend:        %s\n")
+		TEXT("  CompilePolicy:  %s (HotThreshold=%u)\n")
+		TEXT("  FunctionFilter: %s\n"),
+		ModeStr(Config.ExecutionMode),
+		Config.bExecutionModeValid ? TEXT("true") : TEXT("false"),
+		Config.RuntimeBackendId.IsValid() ? *Config.RuntimeBackendId.ToString() : TEXT("none"),
+		PolicyStr(Config.RuntimeCompilePolicy),
+		Config.RuntimeHotThreshold,
+		Config.RuntimeFunctionFilter.IsEmpty() ? TEXT("<all>") : *Config.RuntimeFunctionFilter);
+
+	if (!Config.ConfigurationError.IsEmpty())
+	{
+		Out += FString::Printf(TEXT("  ConfigError:    %s\n"), *Config.ConfigurationError);
+	}
+
+	if (RuntimeState.IsValid())
+	{
+		const FAngelscriptRuntimeJITRequestStateMachine::FStatusSummary Summary =
+			RuntimeState->CaptureStatusSummary();
+		Out += FString::Printf(
+			TEXT("  RuntimeSession: %s (Attempts=%llu Published=%d Waiting=%d Unsupported=%d Failed=%d ActiveOps=%d LiveLeases=%d)\n"),
+			Summary.bSessionAvailable ? TEXT("Active") : TEXT("Unavailable"),
+			Summary.TotalCompileAttempts,
+			Summary.PublishedCount,
+			Summary.WaitingCount,
+			Summary.UnsupportedCount,
+			Summary.FailedCount,
+			Summary.ActiveOperationCount,
+			GetActiveRuntimeCodeLeaseCount());
+	}
+	else
+	{
+		Out += FString::Printf(
+			TEXT("  RuntimeSession: Inactive (LiveLeases=%d)\n"),
+			GetActiveRuntimeCodeLeaseCount());
+	}
+
+	const TArray<FAngelscriptRuntimeJITDiscoveredBackend> Discovered =
+		FAngelscriptRuntimeJITBackendRegistry::DiscoverAll();
+	Out += FString::Printf(TEXT("  Discovered Backends (%d):\n"), Discovered.Num());
+	if (Discovered.IsEmpty())
+	{
+		Out += TEXT("    <none>\n");
+	}
+	else
+	{
+		for (const FAngelscriptRuntimeJITDiscoveredBackend& Entry : Discovered)
+		{
+			Out += FString::Printf(TEXT("    - %s\n"), *Entry.Summary);
+		}
+	}
+	if (!Config.InjectedFactories.IsEmpty())
+	{
+		Out += FString::Printf(TEXT("  Injected Test Backends (%d):\n"), Config.InjectedFactories.Num());
+		for (IAngelscriptRuntimeJITBackendFactory* Factory : Config.InjectedFactories)
+		{
+			if (Factory != nullptr && Factory->GetMetadata() != nullptr)
+			{
+				const FAngelscriptRuntimeJITBackendFactoryMetadata& Meta = *Factory->GetMetadata();
+				Out += FString::Printf(
+					TEXT("    - %s [%s] (Injected)\n"),
+					Meta.DisplayName != nullptr ? Meta.DisplayName : TEXT("Unnamed"),
+					*Meta.BackendId.ToString());
+			}
+		}
+	}
+	(void)Engine;
+	return Out;
 }
 
 #if !UE_BUILD_SHIPPING

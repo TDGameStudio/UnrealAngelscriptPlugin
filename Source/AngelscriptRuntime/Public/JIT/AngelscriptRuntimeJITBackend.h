@@ -1,15 +1,21 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/Object.h"
 
 #include "Artifacts/AngelscriptArtifactIdentity.h"
-#include "Features/IModularFeatures.h"
 
 #include "AngelscriptInclude.h"
 
+#include "AngelscriptRuntimeJITBackend.generated.h"
+
+class asCObjectType;
+class asCScriptFunction;
+struct FScriptExecution;
+
 namespace FAngelscriptRuntimeJITBackendAbi
 {
-	inline constexpr uint32 Revision = 2;
+	inline constexpr uint32 Revision = 3;
 	inline constexpr uint32 EntryAbiRevision = 1;
 	inline constexpr uint32 BackendIdCapacity = 64;
 	inline constexpr uint32 MaximumBytecodeWordCount = 1u << 24;
@@ -17,9 +23,28 @@ namespace FAngelscriptRuntimeJITBackendAbi
 	inline constexpr uint32 MaximumInstructionCount = 1u << 24;
 	inline constexpr uint32 MaximumControlFlowEdgeCount = 1u << 24;
 	inline constexpr uint32 MaximumHelperTokenCount = 1u << 16;
+	inline constexpr uint32 MaximumSymbolCount = 1u << 16;
 }
 
-/** Stable, fixed-storage identifier owned by a Runtime JIT plugin. */
+UENUM()
+enum class EAngelscriptJITExecutionMode : uint8
+{
+	Auto = 0,
+	VMOnly,
+	StaticAOTOnly,
+	RuntimeOnly,
+};
+
+UENUM()
+enum class EAngelscriptRuntimeJITCompilePolicy : uint8
+{
+	EagerSync = 0,
+	EagerBackground,
+	LazyFirstCall,
+	HotThreshold,
+};
+
+/** Stable, fixed-storage identifier owned by a Runtime JIT plugin */
 struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendId
 {
 	ANSICHAR Value[FAngelscriptRuntimeJITBackendAbi::BackendIdCapacity]{};
@@ -73,6 +98,21 @@ enum class EAngelscriptRuntimeJITBuildConfiguration : uint32
 	Shipping = 1u << 2,
 };
 ENUM_CLASS_FLAGS(EAngelscriptRuntimeJITBuildConfiguration)
+
+enum class EAngelscriptRuntimeJITCapability : uint32
+{
+	None = 0,
+	ScalarWholeFunction = 1u << 0,
+	ScriptCalls = 1u << 1,
+	SystemCalls = 1u << 2,
+	ScriptMethods = 1u << 3,
+	GlobalsAndStrings = 1u << 4,
+	ManagedValues = 1u << 5,
+	Exceptions = 1u << 6,
+	LoopInterrupt = 1u << 7,
+	SwitchJumpTable = 1u << 8,
+};
+ENUM_CLASS_FLAGS(EAngelscriptRuntimeJITCapability)
 
 enum class EAngelscriptRuntimeJITCompileConcurrency : uint8
 {
@@ -199,6 +239,106 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITHelperToken
 	FAngelscriptHash256 ExpectedAbi;
 };
 
+enum class EAngelscriptRuntimeJITSymbolKind : uint8
+{
+	Invalid = 0,
+	ScriptFunction,
+	SystemFunction,
+	GlobalVariable,
+	StringLiteral,
+	ObjectType,
+	MemberOffset,
+};
+
+/** Pre-resolved immutable symbol entry captured on GameThread for worker lowering */
+struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITSymbolEntry
+{
+	uint32 StructSize = sizeof(FAngelscriptRuntimeJITSymbolEntry);
+	EAngelscriptRuntimeJITSymbolKind Kind =
+		EAngelscriptRuntimeJITSymbolKind::Invalid;
+	uint8 Reserved[3]{};
+	uint32 SlotIndex = 0;
+	uint32 InstructionWordOffset = MAX_uint32;
+	void* RuntimeAddress = nullptr;
+	int32 AuxInt32 = 0;
+	uint32 AuxUInt32 = 0;
+	FAngelscriptHash256 StableKey;
+};
+
+/** C-ABI runtime helper table owned by AngelscriptRuntime and consumed by JIT code */
+struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITHelperTable
+{
+	uint32 StructSize = sizeof(FAngelscriptRuntimeJITHelperTable);
+	uint32 AbiRevision = FAngelscriptRuntimeJITBackendAbi::Revision;
+
+	bool (*InvokeScriptBySlot)(
+		FScriptExecution* Execution,
+		asCScriptFunction* Callee,
+		asDWORD* ArgFrame,
+		asQWORD* OutValue) = nullptr;
+
+	bool (*InvokeSystem)(
+		FScriptExecution* Execution,
+		asCScriptFunction* SysFunc,
+		asDWORD* ArgFrame,
+		void* ObjectPtr,
+		asQWORD* OutValue) = nullptr;
+
+	bool (*InvokeScriptVirtual)(
+		FScriptExecution* Execution,
+		void* ObjectPtr,
+		int32 VfTableIndex,
+		asDWORD* ArgFrame,
+		asQWORD* OutValue) = nullptr;
+
+	bool (*InvokeInterface)(
+		FScriptExecution* Execution,
+		void* ObjectPtr,
+		asCScriptFunction* IntfFunc,
+		asDWORD* ArgFrame,
+		asQWORD* OutValue) = nullptr;
+
+	void* (*AllocObject)(
+		FScriptExecution* Execution,
+		asCObjectType* ObjectType) = nullptr;
+
+	void (*FreeObject)(
+		FScriptExecution* Execution,
+		void* Ptr,
+		asCObjectType* ObjectType) = nullptr;
+
+	void (*CopyObject)(
+		FScriptExecution* Execution,
+		void* Dst,
+		void* Src,
+		asCObjectType* ObjectType) = nullptr;
+
+	void* (*RefCopy)(
+		FScriptExecution* Execution,
+		void* Dst,
+		void* Src,
+		asCObjectType* ObjectType) = nullptr;
+
+	void* (*CastObject)(
+		FScriptExecution* Execution,
+		void* Ptr,
+		asCObjectType* TargetType) = nullptr;
+
+	void (*RaiseException)(
+		FScriptExecution* Execution,
+		const char* Message) = nullptr;
+
+	bool (*CheckLoopInterrupt)(
+		FScriptExecution* Execution) = nullptr;
+
+	double (*MathPowF64)(double Base, double Exp) = nullptr;
+	float (*MathPowF32)(float Base, float Exp) = nullptr;
+	double (*MathFmodF64)(double X, double Y) = nullptr;
+	float (*MathFmodF32)(float X, float Y) = nullptr;
+	int64 (*MathPowI64)(int64 Base, int64 Exp) = nullptr;
+	uint64 (*MathPowU64)(uint64 Base, uint64 Exp) = nullptr;
+};
+
 struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendFactoryMetadata
 {
 	uint32 StructSize = sizeof(FAngelscriptRuntimeJITBackendFactoryMetadata);
@@ -209,9 +349,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendFactoryMetadata
 		EAngelscriptRuntimeJITPlatform::None;
 	EAngelscriptRuntimeJITBuildConfiguration SupportedConfigurations =
 		EAngelscriptRuntimeJITBuildConfiguration::None;
+	EAngelscriptRuntimeJITCapability SupportedCapabilities =
+		EAngelscriptRuntimeJITCapability::ScalarWholeFunction;
 	EAngelscriptRuntimeJITCompileConcurrency CompileConcurrency =
 		EAngelscriptRuntimeJITCompileConcurrency::SerializedPerSession;
-	uint8 Reserved[7]{};
+	uint8 Reserved[3]{};
 };
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITCompileSnapshotHeader
@@ -234,7 +376,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITCompileSnapshotHeader
 		EAngelscriptRuntimeJITReceiverKind::None;
 	EAngelscriptRuntimeJITFunctionProfile FunctionProfile =
 		EAngelscriptRuntimeJITFunctionProfile::ScalarWholeFunction;
-	uint8 Reserved = 0;
+	uint8 bEnableLoopInterrupt = 0;
 	int32 ReceiverParameterIndex = INDEX_NONE;
 	uint32 ParameterFrameByteSize = 0;
 	uint32 LocalFrameByteSize = 0;
@@ -264,6 +406,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITCompileSnapshotView
 	uint32 ControlFlowEdgeCount = 0;
 	const FAngelscriptRuntimeJITHelperToken* HelperTokens = nullptr;
 	uint32 HelperTokenCount = 0;
+	const FAngelscriptRuntimeJITSymbolEntry* Symbols = nullptr;
+	uint32 SymbolCount = 0;
+	const FAngelscriptRuntimeJITHelperTable* HelperTable = nullptr;
+	/** Reserved pointer slot for optional higher-level IR (currently nullptr) */
+	const void* OptionalHigherIR = nullptr;
 };
 
 using FAngelscriptRuntimeJITReleaseCodeLease = void (*)(void* UserData);
@@ -276,7 +423,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITCodeLeaseView
 	FAngelscriptRuntimeJITReleaseCodeLease Release = nullptr;
 };
 
-/** Thread-safe shared ownership for executable code and backend resources. */
+/** Thread-safe shared ownership for executable code and backend resources */
 class ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITCodeLease
 {
 public:
@@ -394,6 +541,10 @@ enum class EAngelscriptRuntimeJITContractValidationCode : uint8
 	InvalidHelperTokenCount,
 	MissingHelperTokens,
 	InvalidHelperToken,
+	InvalidSymbolCount,
+	MissingSymbols,
+	InvalidSymbol,
+	InvalidHelperTable,
 	InvalidCodeLease,
 	InvalidCompileOutcome,
 	InvalidDiagnosticReason,
@@ -444,6 +595,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptRuntimeJITBackendSessionConfig
 	uint64 EngineNamespace = 0;
 };
 
+/**
+ * Pure C++ Engine-local JIT session owned by Coordinator.
+ * Must never touch UObject*, GC, or UClass on worker threads.
+ */
 class ANGELSCRIPTRUNTIME_API IAngelscriptRuntimeJITBackendSession
 {
 public:
@@ -454,8 +609,11 @@ public:
 	virtual void Cancel(uint64 CancellationGeneration) = 0;
 };
 
+/**
+ * Pure C++ backend factory interface for unit tests and direct EngineConfig injection.
+ * Production plugins implement UAngelscriptRuntimeJITBackend instead.
+ */
 class ANGELSCRIPTRUNTIME_API IAngelscriptRuntimeJITBackendFactory
-	: public IModularFeature
 {
 public:
 	virtual ~IAngelscriptRuntimeJITBackendFactory() = default;
@@ -464,8 +622,36 @@ public:
 		GetMetadata() const = 0;
 	virtual TUniquePtr<IAngelscriptRuntimeJITBackendSession> CreateSession(
 		const FAngelscriptRuntimeJITBackendSessionConfig& Config) = 0;
+};
 
-	static FName FeatureName();
+/**
+ * Reflection-discovered base class for Runtime JIT backend plugins.
+ * GameThread-only discovery, configuration, and session factory entry point;
+ * worker threads interact exclusively with the pure C++ session returned by CreateSession.
+ */
+UCLASS(Abstract)
+class ANGELSCRIPTRUNTIME_API UAngelscriptRuntimeJITBackend : public UObject
+{
+	GENERATED_BODY()
+public:
+	virtual const FAngelscriptRuntimeJITBackendFactoryMetadata*
+		GetMetadata() const
+	{
+		return nullptr;
+	}
+
+	virtual TUniquePtr<IAngelscriptRuntimeJITBackendSession> CreateSession(
+		const FAngelscriptRuntimeJITBackendSessionConfig& Config) const
+	{
+		return nullptr;
+	}
+
+	virtual bool IsBackendAvailable() const
+	{
+		return GetMetadata() != nullptr;
+	}
+
+	virtual FString GetBackendSummary() const;
 };
 
 static_assert(sizeof(FAngelscriptRuntimeJITBackendId)

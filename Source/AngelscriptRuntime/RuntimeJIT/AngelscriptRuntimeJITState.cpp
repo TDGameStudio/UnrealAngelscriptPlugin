@@ -38,7 +38,9 @@ namespace AngelscriptRuntimeJITState_Private
 			|| Policy
 				== EAngelscriptRuntimeJITCompilePolicy::EagerBackground
 			|| Policy
-				== EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall;
+				== EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall
+			|| Policy
+				== EAngelscriptRuntimeJITCompilePolicy::HotThreshold;
 	}
 
 	static bool IsValidSelection(
@@ -106,7 +108,8 @@ namespace AngelscriptRuntimeJITState_Private
 		SessionConfig.Configuration = Selection.Configuration;
 		SessionConfig.EngineNamespace = Selection.EngineNamespace;
 		FAngelscriptRuntimeJITSessionCreateResult CreateResult =
-			FAngelscriptRuntimeJITBackendSessionOwner::Create(SessionConfig);
+			FAngelscriptRuntimeJITBackendSessionOwner::Create(
+				SessionConfig, Selection.InjectedFactories);
 		Result.bFactoryAvailable = CreateResult.Code
 			!= EAngelscriptRuntimeJITFactorySelectionCode::MissingBackend;
 		Result.Reason = SelectionReason(CreateResult);
@@ -210,6 +213,7 @@ namespace AngelscriptRuntimeJITState_Private
 		FSessionPtr ActiveSession;
 		FAngelscriptRuntimeJITPublishedCode Published;
 		uint64 CompileAttemptCount = 0;
+		uint32 ObservedCallCount = 0;
 	};
 
 	static EAngelscriptRuntimeJITFunctionState StateForOutcome(
@@ -614,11 +618,14 @@ FAngelscriptRuntimeJITObserveResult
 			Impl->Functions.Add(MapKey, MoveTemp(Record));
 		}
 		else if (Policy
-			== EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall)
+				== EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall
+			|| Policy
+				== EAngelscriptRuntimeJITCompilePolicy::HotThreshold)
 		{
 			Record.State =
 				EAngelscriptRuntimeJITFunctionState::WaitingForFirstCall;
 			Record.Reason = EAngelscriptRuntimeJITDiagnosticReason::None;
+			Record.ObservedCallCount = 0;
 			Record.LazySnapshot.Emplace(MoveTemp(Snapshot));
 			Result.Action = EAngelscriptRuntimeJITRequestAction::Registered;
 			Result.State = Record.State;
@@ -717,6 +724,16 @@ FAngelscriptRuntimeJITLazyCallResult
 			return Result;
 		}
 
+		++Record->ObservedCallCount;
+		const uint32 EffectiveThreshold =
+			Impl->Selection.CompilePolicy == EAngelscriptRuntimeJITCompilePolicy::HotThreshold
+				? FMath::Max<uint32>(1, Impl->Selection.HotThreshold)
+				: 1u;
+		if (Record->ObservedCallCount < EffectiveThreshold)
+		{
+			return Result;
+		}
+
 		FAngelscriptRuntimeJITCompileSnapshot Snapshot =
 			MoveTemp(Record->LazySnapshot.GetValue());
 		Record->LazySnapshot.Reset();
@@ -796,6 +813,44 @@ bool FAngelscriptRuntimeJITRequestStateMachine::RetireFunction(
 	}
 	RetiredRecord.Reset();
 	return true;
+}
+
+FAngelscriptRuntimeJITRequestStateMachine::FStatusSummary
+	FAngelscriptRuntimeJITRequestStateMachine::CaptureStatusSummary() const
+{
+	FStatusSummary Summary;
+	FScopeLock Lock(&Impl->StateMutex);
+	Summary.Selection = Impl->Selection;
+	Summary.bFactoryAvailable = Impl->bFactoryAvailable;
+	Summary.bSessionAvailable = Impl->Session.IsValid();
+	Summary.SessionReason = Impl->SessionReason;
+	Summary.TotalCompileAttempts = Impl->TotalCompileAttempts;
+	Summary.TotalResults = Impl->TotalResults;
+	Summary.StaleResultCount = Impl->StaleResultCount;
+	Summary.CancelledResultCount = Impl->CancelledResultCount;
+	Summary.ActiveOperationCount = Impl->ActiveOperationCount;
+	for (const TPair<FBlake3Hash, FFunctionRecord>& Pair : Impl->Functions)
+	{
+		switch (Pair.Value.State)
+		{
+		case EAngelscriptRuntimeJITFunctionState::Published:
+			++Summary.PublishedCount;
+			break;
+		case EAngelscriptRuntimeJITFunctionState::Unsupported:
+			++Summary.UnsupportedCount;
+			break;
+		case EAngelscriptRuntimeJITFunctionState::WaitingForFirstCall:
+			++Summary.WaitingCount;
+			break;
+		case EAngelscriptRuntimeJITFunctionState::BackendFailure:
+		case EAngelscriptRuntimeJITFunctionState::InvalidInput:
+			++Summary.FailedCount;
+			break;
+		default:
+			break;
+		}
+	}
+	return Summary;
 }
 
 #if !UE_BUILD_SHIPPING

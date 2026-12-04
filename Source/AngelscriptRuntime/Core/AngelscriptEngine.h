@@ -168,6 +168,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineConfig
 	FAngelscriptRuntimeJITBackendId RuntimeJITBackend;
 	EAngelscriptRuntimeJITCompilePolicy RuntimeJITCompilePolicy =
 		EAngelscriptRuntimeJITCompilePolicy::EagerSync;
+	bool bExplicitJITConfiguration = false;
+	bool bIgnoreProcessCommandLineForJIT = false;
+	TOptional<EAngelscriptJITExecutionMode> JITExecutionModeOverride;
+	TOptional<FAngelscriptRuntimeJITBackendId> RuntimeJITBackendOverride;
+	TOptional<EAngelscriptRuntimeJITCompilePolicy> RuntimeJITCompilePolicyOverride;
+	TOptional<uint32> RuntimeJITHotThresholdOverride;
+	TOptional<FString> RuntimeJITFunctionFilterOverride;
+	TArray<IAngelscriptRuntimeJITBackendFactory*> InjectedRuntimeJITFactories;
 	bool bJITExecutionModeValid = true;
 	bool bRuntimeJITConfigurationValid = true;
 	FString JITConfigurationError;
@@ -868,6 +876,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	{
 		return JITCoordinator;
 	}
+
+	/** Live-reconfigure JIT execution mode / backend / policy without restarting */
+	bool ReconfigureJIT(const FAngelscriptJITCoordinatorConfig& NewConfig);
+
+	/** Re-resolve effective JIT configuration from EngineConfig/CmdLine/CVars/Settings and apply live */
+	bool ReconfigureJITFromCurrentCVars();
 #endif
 
 	UPackage* GetPackageInstance() const
@@ -1420,6 +1434,9 @@ public:
 
 private:
 	void WriteRequestedCacheV2ProcessReport() const;
+	void InstallJITCoordinator();
+	void UninstallJITCoordinator();
+	FDelegateHandle JITCVarListenerHandle;
 	FAngelscriptEngineConfig RuntimeConfig;
 	FAngelscriptEngineDependencies Dependencies;
 #if AS_CAN_GENERATE_JIT

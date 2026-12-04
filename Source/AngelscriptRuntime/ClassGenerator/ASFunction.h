@@ -77,9 +77,10 @@ public:
 	int32 ArgStackSize = 0;
 	FArgument ReturnArgument;
 
-	asJITFunction JitFunction = nullptr;
-	asJITFunction_ParmsEntry JitFunction_ParmsEntry = nullptr;
-	asJITFunction_Raw JitFunction_Raw = nullptr;
+	/** Read-only dynamic JIT tier/binding observation (zero cached JIT pointers on UASFunction) */
+	EAngelscriptJITExecutionTier GetActiveJITTier() const;
+	bool HasActiveJITBinding() const;
+	FAngelscriptRuntimeJITBackendId GetActiveRuntimeJITBackendId() const;
 
 	FString GetSourceFilePath() const;
 	int GetSourceLineNumber() const;

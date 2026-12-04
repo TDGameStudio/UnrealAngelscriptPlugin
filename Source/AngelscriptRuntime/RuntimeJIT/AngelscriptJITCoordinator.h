@@ -48,8 +48,21 @@ public:
 	bool ClearProviderSelection(asIScriptFunction* ScriptFunction);
 
 	/** Capture/consume Runtime work and publish exact results at an Engine-safe
-	 * route boundary. Returns true when no Runtime Binding publication failed. */
+	 * route boundary. Returns true when no Runtime Binding publication failed */
 	bool ProcessRuntimeSafePoint(FAngelscriptEngine& Engine);
+
+	/**
+	 * Live-reconfigure JIT execution mode, backend, compile policy, threshold,
+	 * or function filter at runtime without recreating UASFunction or restarting.
+	 */
+	bool Reconfigure(
+		const FAngelscriptJITCoordinatorConfig& NewConfig,
+		FAngelscriptEngine& Engine);
+
+	/** Format human-readable runtime status + dynamically discovered backends for as.JIT.Status */
+	FString FormatStatusReport(FAngelscriptEngine& Engine) const;
+
+	int32 GetActiveRuntimeCodeLeaseCount() const;
 
 #if !UE_BUILD_SHIPPING
 	/** Copy pointer-free coordinator/runtime observations for diagnostics. */
@@ -138,6 +151,8 @@ private:
 	FCriticalSection RuntimeRecordMutex;
 	TMap<asIScriptFunction*, FRuntimeFunctionRecord> RuntimeFunctionRecords;
 	uint64 NextPublicationOrdinal = 1;
+	uint64 BackendConfigurationGeneration = 1;
+	uint64 CancellationGeneration = 1;
 	TUniquePtr<FAngelscriptRuntimeJITRequestStateMachine> RuntimeState;
 	TArray<FSemanticDependentRecord> SemanticDependents;
 };

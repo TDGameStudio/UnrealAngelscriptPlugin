@@ -55,6 +55,8 @@ namespace
 			return TEXT("EagerBackground");
 		case EAngelscriptRuntimeJITCompilePolicy::LazyFirstCall:
 			return TEXT("LazyFirstCall");
+		case EAngelscriptRuntimeJITCompilePolicy::HotThreshold:
+			return TEXT("HotThreshold");
 		case EAngelscriptRuntimeJITCompilePolicy::EagerSync:
 		default:
 			return TEXT("EagerSync");
@@ -206,6 +208,12 @@ namespace
 		return Writer->Close() ? Json : FString();
 	}
 
+	FAutoConsoleCommand GJITStatusCommand(
+		TEXT("as.JIT.Status"),
+		TEXT("Print active AngelScript JIT mode, backend, compile policy, stats, and dynamically discovered Runtime JIT backends."),
+		FConsoleCommandWithArgsDelegate::CreateStatic(
+			&FAngelscriptJITDiagnostics::PrintStatus));
+
 #if AS_WITH_STATIC_JIT_DIAGNOSTICS
 	FAutoConsoleCommand GJITDumpDiagnosticsCommand(
 		TEXT("as.JIT.DumpDiagnostics"),
@@ -254,6 +262,37 @@ FAngelscriptJITDiagnostics::FJsonResult FAngelscriptJITDiagnostics::CaptureJson(
 	FAngelscriptEngine* Engine)
 {
 	return Serialize(CaptureSnapshot(Engine));
+}
+
+FString FAngelscriptJITDiagnostics::CaptureStatusText(FAngelscriptEngine* Engine)
+{
+	FAngelscriptEngine* const CurrentEngine = Engine != nullptr
+		? Engine : FAngelscriptEngine::TryGetCurrentEngine();
+	if (CurrentEngine == nullptr)
+	{
+		const FString Available =
+			FAngelscriptRuntimeJITBackendRegistry::FormatDiscoveredBackendList();
+		return FString::Printf(
+			TEXT("AngelScript JIT Status:\n  Engine: <none>\n  Discovered Backends: %s\n"),
+			*Available);
+	}
+	if (FAngelscriptJITCoordinator* const Coordinator =
+		CurrentEngine->GetJITCoordinator())
+	{
+		return Coordinator->FormatStatusReport(*CurrentEngine);
+	}
+	const FString Available =
+		FAngelscriptRuntimeJITBackendRegistry::FormatDiscoveredBackendList();
+	return FString::Printf(
+		TEXT("AngelScript JIT Status:\n  Mode: VMOnly/Inactive\n  Coordinator: <inactive>\n  Discovered Backends: %s\n"),
+		*Available);
+}
+
+void FAngelscriptJITDiagnostics::PrintStatus(const TArray<FString>& Args)
+{
+	(void)Args;
+	const FString StatusText = CaptureStatusText();
+	UE_LOG(LogJITDiagnostics, Display, TEXT("\n%s"), *StatusText);
 }
 
 void FAngelscriptJITDiagnostics::DumpDiagnostics(const TArray<FString>& Args)
