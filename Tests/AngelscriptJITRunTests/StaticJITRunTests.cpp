@@ -17,8 +17,8 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "StaticJIT/AngelscriptJITExecutionContext.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "StaticJIT/StaticJITHeader.h"
 #include "UObject/Package.h"
@@ -35,18 +35,18 @@
 #include <cmath>
 #include <cstring>
 
-#if __has_include("Generated/Bytecode/Provider.generated.h")
-#define AS_HAS_GENERATED_BYTECODE_PROVIDER 1
-#include "Generated/Bytecode/Provider.generated.h"
+#if __has_include("Generated/Bytecode/Library.generated.h")
+#define AS_HAS_GENERATED_BYTECODE_LIBRARY 1
+#include "Generated/Bytecode/Library.generated.h"
 #else
-#define AS_HAS_GENERATED_BYTECODE_PROVIDER 0
+#define AS_HAS_GENERATED_BYTECODE_LIBRARY 0
 #endif
 
-#if __has_include("Generated/TypedAST/Provider.generated.h")
-#define AS_HAS_GENERATED_TYPEDAST_PROVIDER 1
-#include "Generated/TypedAST/Provider.generated.h"
+#if __has_include("Generated/TypedAST/Library.generated.h")
+#define AS_HAS_GENERATED_TYPEDAST_LIBRARY 1
+#include "Generated/TypedAST/Library.generated.h"
 #else
-#define AS_HAS_GENERATED_TYPEDAST_PROVIDER 0
+#define AS_HAS_GENERATED_TYPEDAST_LIBRARY 0
 #endif
 
 namespace StaticJITRunTestsPrivate
@@ -166,7 +166,7 @@ namespace StaticJITRunTestsPrivate
 	}
 
 	static const FAngelscriptJITArtifactEntry* FindProviderEntry(
-		const FAngelscriptJITProviderView& Provider,
+		const FAngelscriptJITLibraryView& Provider,
 		const FAngelscriptStableFunctionKey& Key)
 	{
 		for (uint32 i = 0; i < Provider.EntryCount; ++i)
@@ -305,7 +305,7 @@ namespace StaticJITRunTestsPrivate
 
 	static bool ExecuteViaStaticJITProvider(
 		FAngelscriptEngine& Engine,
-		const FAngelscriptJITProviderView& Provider,
+		const FAngelscriptJITLibraryView& Provider,
 		const char* ModuleName,
 		asIScriptFunction* Function,
 		EJITArgKind ReturnKind,
@@ -314,14 +314,27 @@ namespace StaticJITRunTestsPrivate
 		asQWORD& OutResult,
 		bool& bOutDispatchedViaJIT,
 		bool& bOutThrewException,
-		FString& OutError)
+		FString& OutError,
+		const FAngelscriptJITSymbolMap* SharedResolver = nullptr,
+		const TMap<FAngelscriptStableFunctionKey, const FAngelscriptJITArtifactEntry*>* EntryMap = nullptr)
 	{
 		bOutDispatchedViaJIT = false;
 		bOutThrewException = false;
 		OutResult = 0;
 
 		const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey(ModuleName, Function);
-		const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
+		const FAngelscriptJITArtifactEntry* Entry = nullptr;
+		if (EntryMap != nullptr)
+		{
+			if (const FAngelscriptJITArtifactEntry* const* Found = EntryMap->Find(Key))
+			{
+				Entry = *Found;
+			}
+		}
+		else
+		{
+			Entry = FindProviderEntry(Provider, Key);
+		}
 		if (Entry == nullptr)
 		{
 			OutError = FString::Printf(TEXT("Provider '%s' missing entry for '%s'."),
@@ -338,28 +351,34 @@ namespace StaticJITRunTestsPrivate
 		TSharedPtr<const FAngelscriptJITResolvedReferenceTable, ESPMode::ThreadSafe> ResolvedTable;
 		if (Entry->ReferenceSlotCount > 0 && Entry->ReferenceSlots != nullptr)
 		{
-			TArray<FAngelscriptArtifactReference> ReqRefs;
-			ReqRefs.Reserve(Entry->ReferenceSlotCount);
-			for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i)
+			const FAngelscriptJITSymbolMap* ActiveResolver = SharedResolver;
+			FAngelscriptJITCurrentEngineReferenceBuildResult OwnedBuildRes;
+			if (ActiveResolver == nullptr)
 			{
-				ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
-			}
-			const FAngelscriptJITCurrentEngineReferenceBuildResult BuildRes =
-				FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(Engine, ReqRefs);
-			if (!BuildRes.Resolver.IsValid())
-			{
-				OutError = FString::Printf(TEXT("Reference resolver build failed for '%s': %s"),
-					UTF8_TO_TCHAR(Function->GetName()), *BuildRes.Detail);
-				return false;
+				TArray<FAngelscriptArtifactReference> ReqRefs;
+				ReqRefs.Reserve(Entry->ReferenceSlotCount);
+				for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i)
+				{
+					ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
+				}
+				OwnedBuildRes =
+					FAngelscriptJITSymbolBinder::Build(Engine, ReqRefs);
+				if (!OwnedBuildRes.Resolver.IsValid())
+				{
+					OutError = FString::Printf(TEXT("Reference resolver build failed for '%s': %s"),
+						UTF8_TO_TCHAR(Function->GetName()), *OwnedBuildRes.Detail);
+					return false;
+				}
+				ActiveResolver = OwnedBuildRes.Resolver.Get();
 			}
 			const FAngelscriptJITReferenceTableBuildResult TableRes =
-				FAngelscriptJITResolvedReferenceTableBuilder::Build(
+				FAngelscriptJITReferenceTableBuilder::Build(
 					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount),
-					*BuildRes.Resolver);
+					*ActiveResolver);
 			if (!TableRes.Table.IsValid())
 			{
 				OutError = FString::Printf(TEXT("Reference table build failed for '%s' (slot=%d, detail=%s)."),
-					UTF8_TO_TCHAR(Function->GetName()), TableRes.FailedSlotIndex, *BuildRes.Detail);
+					UTF8_TO_TCHAR(Function->GetName()), TableRes.FailedSlotIndex, *OwnedBuildRes.Detail);
 				return false;
 			}
 			ResolvedTable = TableRes.Table;
@@ -430,11 +449,11 @@ namespace StaticJITRunTestsPrivate
 	}
 }
 
-TEST_CASE("AngelscriptJITRun.StaticJIT.ManifestMatchesLinkedProviders", "[JITRun][StaticJIT]")
+TEST_CASE("AngelscriptJITRun.StaticJIT.ManifestMatchesLinkedLibraries", "[JITRun][StaticJIT]")
 {
-	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_LIBRARY == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY
 	const FString ManifestPath = AngelscriptJITTestCatalog::ResolveManifestPath();
 	FString ManifestText;
 	INFO("Manifest path: " << TCHAR_TO_UTF8(*ManifestPath));
@@ -445,21 +464,21 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ManifestMatchesLinkedProviders", "[JITRun
 	REQUIRE(FJsonSerializer::Deserialize(Reader, ManifestObj));
 	REQUIRE(ManifestObj.IsValid());
 
-	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
 	CHECK(BcProvider.EntryCount > 0);
 	CHECK(BcProvider.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("bytecodeProviderId")));
 	CHECK(static_cast<int32>(BcProvider.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("bytecodeFunctionCount"))));
 
 	const bool bTypedASTAvailable = ManifestObj->GetBoolField(TEXT("typedASTAvailable"));
 	REQUIRE(bTypedASTAvailable == true);
-#if AS_HAS_GENERATED_TYPEDAST_PROVIDER
-	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+#if AS_HAS_GENERATED_TYPEDAST_LIBRARY
+	const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 	CHECK(AstProvider.EntryCount > 0);
 	CHECK(AstProvider.ProviderId.Hash.ToHexString() == ManifestObj->GetStringField(TEXT("typedASTProviderId")));
 	CHECK(static_cast<int32>(AstProvider.EntryCount) == static_cast<int32>(ManifestObj->GetNumberField(TEXT("typedASTFunctionCount"))));
 	CHECK(static_cast<int32>(ManifestObj->GetNumberField(TEXT("typedASTHitCount"))) > 0);
 #else
-	FAIL("Manifest reports typedASTAvailable=true, but AS_HAS_GENERATED_TYPEDAST_PROVIDER is 0!");
+	FAIL("Manifest reports typedASTAvailable=true, but AS_HAS_GENERATED_TYPEDAST_LIBRARY is 0!");
 #endif
 
 	// Verify JITCoverageReport.json exists and has valid opcode stats
@@ -474,12 +493,12 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ManifestMatchesLinkedProviders", "[JITRun
 #endif
 }
 
-TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchProof", "[JITRun][StaticJIT]")
+TEST_CASE("AngelscriptJITRun.StaticJIT.CoreMatrixParity", "[JITRun][StaticJIT]")
 {
-	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
-	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_LIBRARY == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_LIBRARY == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY && AS_HAS_GENERATED_TYPEDAST_LIBRARY
 	using namespace StaticJITRunTestsPrivate;
 
 	TArray<FAngelscriptInMemorySource> SuiteSources;
@@ -499,8 +518,8 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
 	REQUIRE(Engine->IsReady());
 
-	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
+	const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 
 	const TArray<FDiffCallCase> Calls = {
 		// CoreCurated (from AngelscriptTestCode)
@@ -710,10 +729,10 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ThreeWayDifferentialExecutionAndDispatchP
 
 TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JITRun][StaticJIT]")
 {
-	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
-	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_LIBRARY == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_LIBRARY == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY && AS_HAS_GENERATED_TYPEDAST_LIBRARY
 	using namespace StaticJITRunTestsPrivate;
 
 	TArray<FAngelscriptInMemorySource> SuiteSources;
@@ -732,8 +751,8 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 	Engine->Start(StartupReq);
 	REQUIRE(Engine->IsReady());
 
-	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
+	const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 
 	// 1. Direct FString ReturnOnStack parity: VM vs BytecodeJIT vs TypedASTJIT
 	{
@@ -751,7 +770,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 		}
 		CHECK(VmStr == TEXT("Code=42"));
 
-		auto CallReturnFStringViaProvider = [&](const FAngelscriptJITProviderView& Provider, FString& OutStr)
+		auto CallReturnFStringViaProvider = [&](const FAngelscriptJITLibraryView& Provider, FString& OutStr)
 		{
 			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey("JITSuite_D11_ExpandedUEAndABI", Fn);
 			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
@@ -763,9 +782,9 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 			{
 				TArray<FAngelscriptArtifactReference> ReqRefs;
 				for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i) ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
-				const auto BuildRes = FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(*Engine, ReqRefs);
+				const auto BuildRes = FAngelscriptJITSymbolBinder::Build(*Engine, ReqRefs);
 				REQUIRE(BuildRes.Resolver.IsValid());
-				const auto TableRes = FAngelscriptJITResolvedReferenceTableBuilder::Build(
+				const auto TableRes = FAngelscriptJITReferenceTableBuilder::Build(
 					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount), *BuildRes.Resolver);
 				REQUIRE(TableRes.Table.IsValid());
 				ResolvedTable = TableRes.Table;
@@ -811,7 +830,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 		}
 		CHECK(VmVec.Equals(FVector(4.0, 6.0, 7.0), 1e-4));
 
-		auto CallReturnFVectorViaProvider = [&](const FAngelscriptJITProviderView& Provider, FVector& OutVec)
+		auto CallReturnFVectorViaProvider = [&](const FAngelscriptJITLibraryView& Provider, FVector& OutVec)
 		{
 			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey("JITSuite_D11_ExpandedUEAndABI", Fn);
 			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);
@@ -823,9 +842,9 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 			{
 				TArray<FAngelscriptArtifactReference> ReqRefs;
 				for (uint32 i = 0; i < Entry->ReferenceSlotCount; ++i) ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
-				const auto BuildRes = FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(*Engine, ReqRefs);
+				const auto BuildRes = FAngelscriptJITSymbolBinder::Build(*Engine, ReqRefs);
 				REQUIRE(BuildRes.Resolver.IsValid());
-				const auto TableRes = FAngelscriptJITResolvedReferenceTableBuilder::Build(
+				const auto TableRes = FAngelscriptJITReferenceTableBuilder::Build(
 					TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount), *BuildRes.Resolver);
 				REQUIRE(TableRes.Table.IsValid());
 				ResolvedTable = TableRes.Table;
@@ -893,40 +912,40 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ReturnOnStackAndUObjectGCSurvival", "[JIT
 #endif
 }
 
-TEST_CASE("AngelscriptJITRun.StaticJIT.ProviderRegistryAndHashMismatchFallback", "[JITRun][StaticJIT]")
+TEST_CASE("AngelscriptJITRun.StaticJIT.LibraryRegistryAndHashMismatchFallback", "[JITRun][StaticJIT]")
 {
-	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
-	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_LIBRARY == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_LIBRARY == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
-	static const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	static const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY && AS_HAS_GENERATED_TYPEDAST_LIBRARY
+	static const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
+	static const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 
 	// 1. Validate both providers pass manifest validation
-	const FAngelscriptJITProviderValidationResult BcVal = FAngelscriptJITProviderManifest::Validate(BcProvider);
-	const FAngelscriptJITProviderValidationResult AstVal = FAngelscriptJITProviderManifest::Validate(AstProvider);
+	const FAngelscriptJITLibraryValidationResult BcVal = FAngelscriptJITLibraryManifest::Validate(BcProvider);
+	const FAngelscriptJITLibraryValidationResult AstVal = FAngelscriptJITLibraryManifest::Validate(AstProvider);
 	CHECK(BcVal.IsValid());
 	CHECK(AstVal.IsValid());
 
-	// 2. Verify corrupted manifest fails closed in FAngelscriptJITProviderManifest::Validate
-	FAngelscriptJITProviderView CorruptedView = AstProvider;
+	// 2. Verify corrupted manifest fails closed in FAngelscriptJITLibraryManifest::Validate
+	FAngelscriptJITLibraryView CorruptedView = AstProvider;
 	CorruptedView.StructSize = 0;
-	CHECK(!FAngelscriptJITProviderManifest::Validate(CorruptedView).IsValid());
+	CHECK(!FAngelscriptJITLibraryManifest::Validate(CorruptedView).IsValid());
 
-	// 3. Verify FAngelscriptJITProviderRegistry fails closed cleanly in monolithic Program targets (CodeLifetimeUnavailable) or accepts DLL-backed providers
+	// 3. Verify FAngelscriptJITLibraryRegistry fails closed cleanly in monolithic Program targets (CodeLifetimeUnavailable) or accepts DLL-backed providers
 	struct FLocalArtifactProvider final : public IAngelscriptJITArtifactProvider
 	{
-		const FAngelscriptJITProviderView* View = nullptr;
-		explicit FLocalArtifactProvider(const FAngelscriptJITProviderView* InView) : View(InView) {}
-		virtual const FAngelscriptJITProviderView* GetAngelscriptJITProviderView() const override { return View; }
+		const FAngelscriptJITLibraryView* View = nullptr;
+		explicit FLocalArtifactProvider(const FAngelscriptJITLibraryView* InView) : View(InView) {}
+		virtual const FAngelscriptJITLibraryView* GetAngelscriptJITLibraryView() const override { return View; }
 	};
 	FLocalArtifactProvider BcWrap(&BcProvider);
 	FLocalArtifactProvider AstWrap(&AstProvider);
-	FAngelscriptJITProviderRegistry Registry;
-	const FAngelscriptJITProviderRegistrationResult BcReg = Registry.RegisterProvider(&BcWrap, BcWrap);
-	const FAngelscriptJITProviderRegistrationResult AstReg = Registry.RegisterProvider(&AstWrap, AstWrap);
-	CHECK((BcReg.IsAccepted() || BcReg.Code == EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable));
-	CHECK((AstReg.IsAccepted() || AstReg.Code == EAngelscriptJITProviderRegistrationCode::CodeLifetimeUnavailable));
+	FAngelscriptJITLibraryRegistry Registry;
+	const FAngelscriptJITLibraryRegistrationResult BcReg = Registry.RegisterProvider(&BcWrap, BcWrap);
+	const FAngelscriptJITLibraryRegistrationResult AstReg = Registry.RegisterProvider(&AstWrap, AstWrap);
+	CHECK((BcReg.IsAccepted() || BcReg.Code == EAngelscriptJITLibraryRegistrationCode::CodeLifetimeUnavailable));
+	CHECK((AstReg.IsAccepted() || AstReg.Code == EAngelscriptJITLibraryRegistrationCode::CodeLifetimeUnavailable));
 	CHECK(BcProvider.ProviderId != AstProvider.ProviderId);
 	CHECK(BcProvider.EntryCount == AstProvider.EntryCount);
 	const auto Snapshot = Registry.GetSnapshot();
@@ -949,12 +968,12 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.ProviderRegistryAndHashMismatchFallback",
 #endif
 }
 
-TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun][StaticJIT][Corpus]")
+TEST_CASE("AngelscriptJITRun.StaticJIT.StaticJITTestCaseParity", "[JITRun][StaticJIT][Corpus]")
 {
-	REQUIRE(AS_HAS_GENERATED_BYTECODE_PROVIDER == 1);
-	REQUIRE(AS_HAS_GENERATED_TYPEDAST_PROVIDER == 1);
+	REQUIRE(AS_HAS_GENERATED_BYTECODE_LIBRARY == 1);
+	REQUIRE(AS_HAS_GENERATED_TYPEDAST_LIBRARY == 1);
 
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY && AS_HAS_GENERATED_TYPEDAST_LIBRARY
 	using namespace StaticJITRunTestsPrivate;
 
 	const FString ManifestPath = AngelscriptJITTestCatalog::ResolveManifestPath();
@@ -986,8 +1005,39 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun]
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
 	REQUIRE(Engine->IsReady());
 
-	static const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	static const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+	static const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
+	static const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
+
+	// Build O(1) entry maps and ONE shared reference resolver for the entire corpus
+	TMap<FAngelscriptStableFunctionKey, const FAngelscriptJITArtifactEntry*> BcEntryMap;
+	TMap<FAngelscriptStableFunctionKey, const FAngelscriptJITArtifactEntry*> AstEntryMap;
+	BcEntryMap.Reserve(static_cast<int32>(BcProvider.EntryCount));
+	AstEntryMap.Reserve(static_cast<int32>(AstProvider.EntryCount));
+	TArray<FAngelscriptArtifactReference> AllRequiredRefs;
+	auto CollectProviderEntries = [&AllRequiredRefs](
+		const FAngelscriptJITLibraryView& Provider,
+		TMap<FAngelscriptStableFunctionKey, const FAngelscriptJITArtifactEntry*>& OutMap)
+	{
+		for (uint32 i = 0; i < Provider.EntryCount; ++i)
+		{
+			const FAngelscriptJITArtifactEntry& Entry = Provider.Entries[i];
+			OutMap.Add(Entry.FunctionKey, &Entry);
+			if (Entry.ReferenceSlotCount > 0 && Entry.ReferenceSlots != nullptr)
+			{
+				for (uint32 r = 0; r < Entry.ReferenceSlotCount; ++r)
+				{
+					AllRequiredRefs.Add(Entry.ReferenceSlots[r].Reference);
+				}
+			}
+		}
+	};
+	CollectProviderEntries(BcProvider, BcEntryMap);
+	CollectProviderEntries(AstProvider, AstEntryMap);
+	const FAngelscriptJITCurrentEngineReferenceBuildResult SharedResolverBuild =
+		FAngelscriptJITSymbolBinder::Build(*Engine, AllRequiredRefs);
+	INFO("SharedResolver build detail=" << TCHAR_TO_UTF8(*SharedResolverBuild.Detail));
+	REQUIRE(SharedResolverBuild.Resolver.IsValid());
+	const FAngelscriptJITSymbolMap* SharedResolver = SharedResolverBuild.Resolver.Get();
 
 	auto ParseKind = [](const FString& S) -> EJITArgKind
 	{
@@ -1085,7 +1135,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun]
 
 		// Check actual linked provider presence (authoritative fallback check)
 		const FAngelscriptStableFunctionKey FnKey = ComputeStableFunctionKey(ModUtf8.Get(), Fn);
-		if (FindProviderEntry(BcProvider, FnKey) == nullptr || FindProviderEntry(AstProvider, FnKey) == nullptr)
+		if (!BcEntryMap.Contains(FnKey) || !AstEntryMap.Contains(FnKey))
 		{
 			++TotalSkippedFallback;
 			continue;
@@ -1110,12 +1160,12 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun]
 			INFO("VM err=" << TCHAR_TO_UTF8(*VmErr));
 			REQUIRE(bVmOk);
 
-			const bool bBcOk = ExecuteViaStaticJITProvider(*Engine, BcProvider, ModUtf8.Get(), Fn, RetKind, Args, false, BcRes, bBcDisp, bBcEx, BcErr);
+			const bool bBcOk = ExecuteViaStaticJITProvider(*Engine, BcProvider, ModUtf8.Get(), Fn, RetKind, Args, false, BcRes, bBcDisp, bBcEx, BcErr, SharedResolver, &BcEntryMap);
 			INFO("Bytecode err=" << TCHAR_TO_UTF8(*BcErr));
 			REQUIRE(bBcOk);
 			REQUIRE(bBcDisp);
 
-			const bool bAstOk = ExecuteViaStaticJITProvider(*Engine, AstProvider, ModUtf8.Get(), Fn, RetKind, Args, false, AstRes, bAstDisp, bAstEx, AstErr);
+			const bool bAstOk = ExecuteViaStaticJITProvider(*Engine, AstProvider, ModUtf8.Get(), Fn, RetKind, Args, false, AstRes, bAstDisp, bAstEx, AstErr, SharedResolver, &AstEntryMap);
 			INFO("TypedAST err=" << TCHAR_TO_UTF8(*AstErr));
 			REQUIRE(bAstOk);
 			REQUIRE(bAstDisp);
@@ -1148,7 +1198,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.AutomatedCorpusThreeWayParity", "[JITRun]
 
 TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJIT][JITPerf]")
 {
-#if AS_HAS_GENERATED_BYTECODE_PROVIDER && AS_HAS_GENERATED_TYPEDAST_PROVIDER
+#if AS_HAS_GENERATED_BYTECODE_LIBRARY && AS_HAS_GENERATED_TYPEDAST_LIBRARY
 	using namespace StaticJITRunTestsPrivate;
 
 	TArray<FAngelscriptInMemorySource> SuiteSources;
@@ -1165,8 +1215,8 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 	INFO(TCHAR_TO_UTF8(*Engine->GetDiagnostic()));
 	REQUIRE(Engine->IsReady());
 
-	const FAngelscriptJITProviderView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITProviderView();
-	const FAngelscriptJITProviderView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITProviderView();
+	const FAngelscriptJITLibraryView BcProvider = ASJIT_Bytecode::GetGeneratedAngelscriptJITLibraryView();
+	const FAngelscriptJITLibraryView AstProvider = ASJIT_TypedAST::GetGeneratedAngelscriptJITLibraryView();
 
 	struct FPerfSpec
 	{
@@ -1206,14 +1256,14 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 			ReqRefs.Add(Entry->ReferenceSlots[i].Reference);
 		}
 		const FAngelscriptJITCurrentEngineReferenceBuildResult BuildRes =
-			FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(*Engine, ReqRefs);
+			FAngelscriptJITSymbolBinder::Build(*Engine, ReqRefs);
 		if (!BuildRes.Resolver.IsValid())
 		{
 			OutErr = BuildRes.Detail;
 			return false;
 		}
 		const FAngelscriptJITReferenceTableBuildResult TableRes =
-			FAngelscriptJITResolvedReferenceTableBuilder::Build(
+			FAngelscriptJITReferenceTableBuilder::Build(
 				TConstArrayView<FAngelscriptJITReferenceSlot>(Entry->ReferenceSlots, Entry->ReferenceSlotCount),
 				*BuildRes.Resolver);
 		if (!TableRes.Table.IsValid())
@@ -1272,7 +1322,7 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 		}
 
 		// 3. Time StaticJIT provider (pre-resolved reference table, direct VMEntry)
-		auto TimeProvider = [&](const FAngelscriptJITProviderView& Provider, TArray<double>& OutSamples)
+		auto TimeProvider = [&](const FAngelscriptJITLibraryView& Provider, TArray<double>& OutSamples)
 		{
 			const FAngelscriptStableFunctionKey Key = ComputeStableFunctionKey(Spec.ModuleName, Fn);
 			const FAngelscriptJITArtifactEntry* Entry = FindProviderEntry(Provider, Key);

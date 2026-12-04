@@ -4,7 +4,7 @@
 
 #include "Artifacts/AngelscriptArtifactReference.h"
 #include "Artifacts/AngelscriptFunctionRoute.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 struct FAngelscriptEngine;
 
@@ -102,11 +102,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITReferenceBinding
 		ESPMode::ThreadSafe> Lifetime;
 };
 
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITReferenceResolver final
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITSymbolMap final
 	: public IAngelscriptJITReferenceResolver
 {
 public:
-	FAngelscriptJITReferenceResolver(
+	FAngelscriptJITSymbolMap(
 		const void* InEngineIdentity,
 		TArray<FAngelscriptJITReferenceBinding>&& InBindings);
 
@@ -145,7 +145,7 @@ public:
 		const FAngelscriptArtifactReference& Reference,
 		asIScriptFunction* Function);
 
-	TSharedRef<const FAngelscriptJITReferenceResolver,
+	TSharedRef<const FAngelscriptJITSymbolMap,
 		ESPMode::ThreadSafe> Build() const;
 
 private:
@@ -167,7 +167,7 @@ FAngelscriptJITCurrentEngineReferenceBuildResult
 		EAngelscriptJITCurrentEngineReferenceBuildCode::InvalidEngine;
 	uint32 RequestedReferenceCount = 0;
 	uint32 ResolvedReferenceCount = 0;
-	TSharedPtr<const FAngelscriptJITReferenceResolver,
+	TSharedPtr<const FAngelscriptJITSymbolMap,
 		ESPMode::ThreadSafe> Resolver;
 	FString Detail;
 
@@ -185,7 +185,7 @@ FAngelscriptJITCurrentEngineReferenceBuildResult
  * while application symbols are rebuilt from the current registration surface.
  */
 class ANGELSCRIPTRUNTIME_API
-FAngelscriptJITCurrentEngineReferenceResolverBuilder
+FAngelscriptJITSymbolBinder
 {
 public:
 	static FAngelscriptJITCurrentEngineReferenceBuildResult Build(
@@ -208,7 +208,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITReferenceTableBuildResult
 	}
 };
 
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITResolvedReferenceTableBuilder
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITReferenceTableBuilder
 {
 public:
 	static FAngelscriptJITReferenceTableBuildResult Build(

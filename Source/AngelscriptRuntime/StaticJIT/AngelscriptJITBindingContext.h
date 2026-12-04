@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProviderMatcher.h"
+#include "StaticJIT/AngelscriptJITLibraryMatcher.h"
 
 /**
  * Runtime-owned immutable payload carried by asSJITFunctionBinding::UserData.
@@ -38,7 +38,7 @@ public:
 		return bImmutableCookedDirectDispatch;
 	}
 
-	const TSharedPtr<const FAngelscriptJITProviderCatalog,
+	const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe>& GetProvider() const
 	{
 		return Selection.Provider;

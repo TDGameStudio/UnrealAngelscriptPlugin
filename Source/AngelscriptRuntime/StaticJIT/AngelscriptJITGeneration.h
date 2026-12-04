@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 #include "StaticJIT/AngelscriptStaticJITRuntimeTypeBinding.h"
 #include "StaticJIT/StaticJITConfig.h"
 
@@ -263,7 +263,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITGenerationRequest
 {
 	EAngelscriptJITTargetProfile TargetProfile =
 		EAngelscriptJITTargetProfile::Invalid;
-	FAngelscriptJITProviderId ProviderId;
+	FAngelscriptJITLibraryId ProviderId;
 	FString ProviderName;
 	FString OwnerModuleName;
 	FAngelscriptArtifactProfileKey ArtifactProfile;
@@ -334,8 +334,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITGenerationOutput
 {
 	EAngelscriptJITTargetProfile TargetProfile =
 		EAngelscriptJITTargetProfile::Invalid;
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	FAngelscriptHash256 ArtifactSetDigest;
 	FAngelscriptArtifactProfileKey ArtifactProfile;
 	FAngelscriptHash256 NativeEnvironmentFingerprint;
@@ -383,11 +383,11 @@ public:
 };
 
 #if AS_CAN_GENERATE_JIT
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderGenerationSettings
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryGenerationSettings
 {
 	EAngelscriptJITTargetProfile TargetProfile =
 		EAngelscriptJITTargetProfile::Invalid;
-	FAngelscriptJITProviderId ProviderId;
+	FAngelscriptJITLibraryId ProviderId;
 	FString ProviderName;
 	FString OwnerModuleName;
 	FAngelscriptArtifactProfileKey ArtifactProfile;
@@ -404,14 +404,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderGenerationSettings
 /** Emit current compiled bytecode through the deterministic Provider layout. */
 ANGELSCRIPTRUNTIME_API bool GenerateStaticJITProviderArtifacts(
 	class asIScriptModule* Module,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError = nullptr);
 
 /** Emit several current modules as one sorted immutable Provider generation. */
 ANGELSCRIPTRUNTIME_API bool GenerateStaticJITProviderArtifacts(
 	TConstArrayView<class asIScriptModule*> Modules,
-	const FAngelscriptJITProviderGenerationSettings& Settings,
+	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptJITGenerationOutput& OutOutput,
 	FString* OutError = nullptr);
 #endif

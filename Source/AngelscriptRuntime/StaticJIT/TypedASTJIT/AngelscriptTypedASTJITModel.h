@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/Artifacts/AngelscriptArtifactReference.h"
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 #include "StartAngelscriptHeaders.h"
 #include "as_datatype.h"

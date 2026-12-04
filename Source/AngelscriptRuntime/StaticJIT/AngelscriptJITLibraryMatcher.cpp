@@ -1,4 +1,4 @@
-#include "StaticJIT/AngelscriptJITProviderMatcher.h"
+#include "StaticJIT/AngelscriptJITLibraryMatcher.h"
 
 #include "StaticJIT/AngelscriptJITGeneration.h"
 #include "StaticJIT/BytecodeJIT/AngelscriptBytecodeJIT.h"
@@ -118,7 +118,7 @@ namespace
 		{
 			return EAngelscriptArtifactMatchResult::SemanticDependencyMismatch;
 		}
-		if (FAngelscriptJITProviderManifest::SemanticDependencyRequiresExpectedContent(
+		if (FAngelscriptJITLibraryManifest::SemanticDependencyRequiresExpectedContent(
 				Row.Kind)
 			&& (!CurrentValue.IsSet()
 				|| !(CurrentValue.GetValue() == Row.ExpectedContentOrValue)))
@@ -148,7 +148,7 @@ namespace
 	}
 
 	static FEvaluatedCandidate Evaluate(
-		const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Provider,
 		const int32 EntryIndex,
 		const FAngelscriptJITFunctionMatchInput& Input,
@@ -158,7 +158,7 @@ namespace
 		Result.Diagnostic.ProviderId = Provider->ProviderId;
 		Result.Diagnostic.ProviderGeneration = Provider->ProviderGeneration;
 		Result.Diagnostic.EntryIndex = EntryIndex;
-		const FAngelscriptJITProviderCatalogEntry& Entry =
+		const FAngelscriptJITLibraryCatalogEntry& Entry =
 			Provider->Entries[EntryIndex];
 
 		if (!(Entry.ExecutionHash == Input.Identity.Content.Execution))
@@ -232,7 +232,7 @@ namespace
 		Result.MatchDepth = 8;
 
 		const FAngelscriptJITReferenceTableBuildResult ReferenceResult =
-			FAngelscriptJITResolvedReferenceTableBuilder::Build(
+			FAngelscriptJITReferenceTableBuilder::Build(
 				Entry.ReferenceSlots, ReferenceResolver);
 		if (!ReferenceResult.IsExact())
 		{
@@ -252,8 +252,8 @@ namespace
 	}
 }
 
-FAngelscriptJITFunctionMatchResult FAngelscriptJITProviderMatcher::Match(
-	const FAngelscriptJITProviderRegistrySnapshot& Providers,
+FAngelscriptJITFunctionMatchResult FAngelscriptJITLibraryMatcher::Match(
+	const FAngelscriptJITLibraryRegistrySnapshot& Providers,
 	const FAngelscriptJITFunctionMatchInput& Input,
 	const IAngelscriptJITReferenceResolver& ReferenceResolver)
 {
@@ -261,7 +261,7 @@ FAngelscriptJITFunctionMatchResult FAngelscriptJITProviderMatcher::Match(
 	TArray<FEvaluatedCandidate> Evaluated;
 	bool bHasDuplicateProviderEntry = false;
 
-	for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+	for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe>& Provider : Providers.Providers)
 	{
 		if (!Provider.IsValid())
@@ -273,7 +273,7 @@ FAngelscriptJITFunctionMatchResult FAngelscriptJITProviderMatcher::Match(
 			EntryIndex < Provider->Entries.Num();
 			++EntryIndex)
 		{
-			const FAngelscriptJITProviderCatalogEntry& Entry =
+			const FAngelscriptJITLibraryCatalogEntry& Entry =
 				Provider->Entries[EntryIndex];
 			if (Entry.ModuleKey == Input.ModuleKey
 				&& Entry.FunctionKey == Input.Identity.FunctionKey)
@@ -357,8 +357,8 @@ FAngelscriptJITFunctionMatchResult FAngelscriptJITProviderMatcher::Match(
 }
 
 FAngelscriptJITFunctionMatchResult
-FAngelscriptJITProviderMatcher::MatchPreferredThenFallback(
-	const FAngelscriptJITProviderRegistrySnapshot& Providers,
+FAngelscriptJITLibraryMatcher::MatchPreferredThenFallback(
+	const FAngelscriptJITLibraryRegistrySnapshot& Providers,
 	const FAngelscriptJITFunctionMatchInput& PreferredInput,
 	const FAngelscriptJITFunctionMatchInput& FallbackInput,
 	const IAngelscriptJITReferenceResolver& ReferenceResolver)

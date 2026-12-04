@@ -95,11 +95,11 @@ public:
 	static FAngelscriptJITOwnedOutputInspection InspectOwnedOutput(
 		FStringView RootDirectory,
 		EAngelscriptJITTargetProfile ExpectedProfile,
-		const FAngelscriptJITProviderId& ExpectedProviderId);
+		const FAngelscriptJITLibraryId& ExpectedProviderId);
 
 	/** Revalidate and remove only revision-2 inventory-listed owned files. */
 	static FAngelscriptJITOwnedOutputRetirement RetireOwnedOutput(
 		FStringView RootDirectory,
 		EAngelscriptJITTargetProfile ExpectedProfile,
-		const FAngelscriptJITProviderId& ExpectedProviderId);
+		const FAngelscriptJITLibraryId& ExpectedProviderId);
 };

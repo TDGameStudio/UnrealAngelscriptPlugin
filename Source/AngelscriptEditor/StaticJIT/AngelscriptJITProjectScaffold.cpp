@@ -200,8 +200,8 @@ namespace AngelscriptEditor::StaticJIT
 			return FString(OwnershipPrefix)
 				+ TEXT("module-source\n")
 				+ TEXT("#include \"Modules/ModuleManager.h\"\n")
-				+ TEXT("#include \"StaticJIT/AngelscriptJITProvider.h\"\n\n")
-				+ TEXT("#include \"Generated/Provider.generated.h\"\n")
+				+ TEXT("#include \"StaticJIT/AngelscriptJITLibrary.h\"\n\n")
+				+ TEXT("#include \"Generated/Library.generated.h\"\n")
 				+ TEXT("\n")
 				+ TEXT("class FAngelscriptJITModule final\n")
 				+ TEXT("\t: public IModuleInterface\n")
@@ -223,10 +223,10 @@ namespace AngelscriptEditor::StaticJIT
 				+ TEXT("\t\t\tbRegistered = false;\n")
 				+ TEXT("\t\t}\n")
 				+ TEXT("\t}\n\n")
-				+ TEXT("\tvirtual const FAngelscriptJITProviderView*\n")
-				+ TEXT("\tGetAngelscriptJITProviderView() const override\n")
+				+ TEXT("\tvirtual const FAngelscriptJITLibraryView*\n")
+				+ TEXT("\tGetAngelscriptJITLibraryView() const override\n")
 				+ TEXT("\t{\n")
-				+ TEXT("\t\treturn GetCurrentGeneratedAngelscriptJITProviderView();\n")
+				+ TEXT("\t\treturn GetCurrentGeneratedAngelscriptJITLibraryView();\n")
 				+ TEXT("\t}\n\n")
 				+ TEXT("\tvirtual bool SupportsDynamicReloading() override\n")
 				+ TEXT("\t{\n")
@@ -243,34 +243,34 @@ namespace AngelscriptEditor::StaticJIT
 			return FString(OwnershipPrefix)
 				+ TEXT("provider-selector-header\n")
 				+ TEXT("#pragma once\n\n")
-				+ TEXT("#include \"StaticJIT/AngelscriptJITProvider.h\"\n\n")
-				+ TEXT("const FAngelscriptJITProviderView* ")
-				+ TEXT("GetCurrentGeneratedAngelscriptJITProviderView();\n");
+				+ TEXT("#include \"StaticJIT/AngelscriptJITLibrary.h\"\n\n")
+				+ TEXT("const FAngelscriptJITLibraryView* ")
+				+ TEXT("GetCurrentGeneratedAngelscriptJITLibraryView();\n");
 		}
 
 		FString ProviderSelectorSourceContent()
 		{
 			return FString(OwnershipPrefix)
 				+ TEXT("provider-selector-source\n")
-				+ TEXT("#include \"Provider.generated.h\"\n\n")
-				+ TEXT("#if WITH_EDITOR && UE_BUILD_DEVELOPMENT && __has_include(\"EditorDevelopment/Provider.generated.inl\")\n")
-				+ TEXT("#include \"EditorDevelopment/Provider.generated.inl\"\n")
+				+ TEXT("#include \"Library.generated.h\"\n\n")
+				+ TEXT("#if WITH_EDITOR && UE_BUILD_DEVELOPMENT && __has_include(\"EditorDevelopment/Library.generated.inl\")\n")
+				+ TEXT("#include \"EditorDevelopment/Library.generated.inl\"\n")
 				+ TEXT("#define ANGELSCRIPT_JIT_HAS_SELECTED_PROVIDER 1\n")
-				+ TEXT("#elif !WITH_EDITOR && UE_BUILD_SHIPPING && __has_include(\"GameShipping/Provider.generated.inl\")\n")
-				+ TEXT("#include \"GameShipping/Provider.generated.inl\"\n")
+				+ TEXT("#elif !WITH_EDITOR && UE_BUILD_SHIPPING && __has_include(\"GameShipping/Library.generated.inl\")\n")
+				+ TEXT("#include \"GameShipping/Library.generated.inl\"\n")
 				+ TEXT("#define ANGELSCRIPT_JIT_HAS_SELECTED_PROVIDER 1\n")
-				+ TEXT("#elif !WITH_EDITOR && UE_BUILD_DEVELOPMENT && __has_include(\"GameDevelopment/Provider.generated.inl\")\n")
-				+ TEXT("#include \"GameDevelopment/Provider.generated.inl\"\n")
+				+ TEXT("#elif !WITH_EDITOR && UE_BUILD_DEVELOPMENT && __has_include(\"GameDevelopment/Library.generated.inl\")\n")
+				+ TEXT("#include \"GameDevelopment/Library.generated.inl\"\n")
 				+ TEXT("#define ANGELSCRIPT_JIT_HAS_SELECTED_PROVIDER 1\n")
 				+ TEXT("#else\n")
 				+ TEXT("#define ANGELSCRIPT_JIT_HAS_SELECTED_PROVIDER 0\n")
 				+ TEXT("#endif\n\n")
-				+ TEXT("const FAngelscriptJITProviderView*\n")
-				+ TEXT("GetCurrentGeneratedAngelscriptJITProviderView()\n")
+				+ TEXT("const FAngelscriptJITLibraryView*\n")
+				+ TEXT("GetCurrentGeneratedAngelscriptJITLibraryView()\n")
 				+ TEXT("{\n")
 				+ TEXT("#if ANGELSCRIPT_JIT_HAS_SELECTED_PROVIDER\n")
-				+ TEXT("\tstatic thread_local FAngelscriptJITProviderView View;\n")
-				+ TEXT("\tView = GetGeneratedAngelscriptJITProviderView();\n")
+				+ TEXT("\tstatic thread_local FAngelscriptJITLibraryView View;\n")
+				+ TEXT("\tView = GetGeneratedAngelscriptJITLibraryView();\n")
 				+ TEXT("\treturn &View;\n")
 				+ TEXT("#else\n")
 				+ TEXT("\treturn nullptr;\n")
@@ -284,9 +284,9 @@ namespace AngelscriptEditor::StaticJIT
 			Files.Add({TEXT("AngelscriptJIT.Build.cs"), BuildRulesContent()});
 			Files.Add({TEXT("AngelscriptJITModule.cpp"),
 				ModuleSourceContent()});
-			Files.Add({TEXT("Generated/Provider.generated.h"),
+			Files.Add({TEXT("Generated/Library.generated.h"),
 				ProviderSelectorHeaderContent()});
-			Files.Add({TEXT("Generated/Provider.generated.cpp"),
+			Files.Add({TEXT("Generated/Library.generated.cpp"),
 				ProviderSelectorSourceContent()});
 			return Files;
 		}
@@ -296,9 +296,9 @@ namespace AngelscriptEditor::StaticJIT
 			TArray<FScaffoldFile> Files;
 			Files.Add({TEXT("Private/AngelscriptJITModule.cpp"),
 				ModuleSourceContent()});
-			Files.Add({TEXT("Private/Generated/Provider.generated.h"),
+			Files.Add({TEXT("Private/Generated/Library.generated.h"),
 				ProviderSelectorHeaderContent()});
-			Files.Add({TEXT("Private/Generated/Provider.generated.cpp"),
+			Files.Add({TEXT("Private/Generated/Library.generated.cpp"),
 				ProviderSelectorSourceContent()});
 			return Files;
 		}
@@ -411,7 +411,7 @@ namespace AngelscriptEditor::StaticJIT
 			: FString::Join(Differences, TEXT("; "));
 	}
 
-	FAngelscriptJITProviderId
+	FAngelscriptJITLibraryId
 	FAngelscriptJITProjectScaffold::BuildProviderId(
 		const FStringView ProjectFile)
 	{

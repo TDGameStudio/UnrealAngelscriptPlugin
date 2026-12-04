@@ -3,9 +3,9 @@
 #include "Cache/AngelscriptCacheEnvironment.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
-#include "StaticJIT/AngelscriptJITProviderMatcher.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
-#include "StaticJIT/AngelscriptJITProviderRouter.h"
+#include "StaticJIT/AngelscriptJITLibraryMatcher.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRouter.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "StaticJIT/AngelscriptStaticJITGenerator.h"
 #include "StaticJIT/AngelscriptStaticJIT.h"
@@ -555,8 +555,8 @@ namespace
 			if (Provider.GenerationDiagnostics.IsSet())
 			{
 				Provider.GenerationDiagnostics->Functions.Sort([](
-					const FAngelscriptJITProviderCatalogFunctionDiagnostic& Left,
-					const FAngelscriptJITProviderCatalogFunctionDiagnostic& Right)
+					const FAngelscriptJITLibraryCatalogFunctionDiagnostic& Left,
+					const FAngelscriptJITLibraryCatalogFunctionDiagnostic& Right)
 				{
 					return Left.FunctionKey.Hash < Right.FunctionKey.Hash;
 				});
@@ -707,7 +707,7 @@ namespace
 			{
 				Provider.GenerationDiagnostics->Functions.RemoveAll(
 					[&SelectedKeys](
-						const FAngelscriptJITProviderCatalogFunctionDiagnostic&
+						const FAngelscriptJITLibraryCatalogFunctionDiagnostic&
 							Function)
 					{
 						return !SelectedKeys.Contains(Function.FunctionKey);
@@ -1045,7 +1045,7 @@ namespace
 	void WriteProviderDiagnosticSource(
 		const TSharedRef<FDiagnosticJsonWriter>& Writer,
 		const TCHAR* FieldName,
-		const FAngelscriptJITProviderCatalogDiagnosticSource& Source)
+		const FAngelscriptJITLibraryCatalogDiagnosticSource& Source)
 	{
 		Writer->WriteObjectStart(FieldName);
 		Writer->WriteValue(TEXT("section"), Source.Section);
@@ -1056,7 +1056,7 @@ namespace
 
 	void WriteProviderSemanticDiagnostic(
 		const TSharedRef<FDiagnosticJsonWriter>& Writer,
-		const FAngelscriptJITProviderCatalogCanonicalFunctionDiagnostic&
+		const FAngelscriptJITLibraryCatalogCanonicalFunctionDiagnostic&
 			Diagnostic,
 		const TCHAR* FieldName = nullptr)
 	{
@@ -1118,7 +1118,7 @@ namespace
 	}
 
 	FString BuildProviderCallMapping(
-		const FAngelscriptJITProviderCatalogTypedCallDiagnostic& Call)
+		const FAngelscriptJITLibraryCatalogTypedCallDiagnostic& Call)
 	{
 		const FString Target = !Call.RegisteredTarget.IsEmpty()
 			? Call.RegisteredTarget
@@ -1144,7 +1144,7 @@ namespace
 
 	void WriteProviderCallDiagnostic(
 		const TSharedRef<FDiagnosticJsonWriter>& Writer,
-		const FAngelscriptJITProviderCatalogTypedCallDiagnostic& Diagnostic)
+		const FAngelscriptJITLibraryCatalogTypedCallDiagnostic& Diagnostic)
 	{
 		Writer->WriteObjectStart();
 		Writer->WriteValue(TEXT("callerFunctionKey"),
@@ -1156,13 +1156,13 @@ namespace
 		WriteProviderDiagnosticSource(Writer, TEXT("processedSource"),
 			Diagnostic.ProcessedSource);
 		if (EnumHasAnyFlags(Diagnostic.SourceFlags,
-			EAngelscriptJITProviderDiagnosticSourceFlags::HasAuthoredSource))
+			EAngelscriptJITLibraryDiagnosticSourceFlags::HasAuthoredSource))
 		{
 			WriteProviderDiagnosticSource(Writer, TEXT("authoredSource"),
 				Diagnostic.AuthoredSource);
 		}
 		if (EnumHasAnyFlags(Diagnostic.SourceFlags,
-			EAngelscriptJITProviderDiagnosticSourceFlags::HasGeneratedSource))
+			EAngelscriptJITLibraryDiagnosticSourceFlags::HasGeneratedSource))
 		{
 			WriteProviderDiagnosticSource(Writer, TEXT("generatedSource"),
 				Diagnostic.GeneratedSource);
@@ -1207,7 +1207,7 @@ namespace
 
 	void WriteProviderGenerationDiagnostics(
 		const TSharedRef<FDiagnosticJsonWriter>& Writer,
-		const FAngelscriptJITProviderCatalogDiagnostics& Diagnostics)
+		const FAngelscriptJITLibraryCatalogDiagnostics& Diagnostics)
 	{
 		Writer->WriteObjectStart(TEXT("generationDiagnostics"));
 		Writer->WriteValue(TEXT("schemaRevision"), Diagnostics.SchemaRevision);
@@ -1246,7 +1246,7 @@ namespace
 		Writer->WriteObjectEnd();
 		Writer->WriteValue(TEXT("taskError"), Diagnostics.TaskError);
 		Writer->WriteArrayStart(TEXT("functions"));
-		for (const FAngelscriptJITProviderCatalogFunctionDiagnostic& Function
+		for (const FAngelscriptJITLibraryCatalogFunctionDiagnostic& Function
 			: Diagnostics.Functions)
 		{
 			Writer->WriteObjectStart();
@@ -1266,14 +1266,14 @@ namespace
 				{
 					break;
 				}
-				const FAngelscriptJITProviderCatalogBackendAttemptDiagnostic&
+				const FAngelscriptJITLibraryCatalogBackendAttemptDiagnostic&
 					Attempt = Diagnostics.BackendAttempts[AttemptIndex];
 				Writer->WriteObjectStart();
 				Writer->WriteValue(TEXT("backend"), Attempt.BackendId);
 				Writer->WriteValue(TEXT("disposition"), Attempt.Disposition);
 				Writer->WriteValue(TEXT("detail"), Attempt.Detail);
 				if (EnumHasAnyFlags(Attempt.Flags,
-					EAngelscriptJITProviderDiagnosticAttemptFlags::
+					EAngelscriptJITLibraryDiagnosticAttemptFlags::
 						HasTypedDiagnostic))
 				{
 					Writer->WriteObjectStart(TEXT("typedDiagnostic"));
@@ -1283,7 +1283,7 @@ namespace
 					WriteProviderDiagnosticSource(Writer,
 						TEXT("processedSource"), Attempt.ProcessedSource);
 					if (EnumHasAnyFlags(Attempt.Flags,
-						EAngelscriptJITProviderDiagnosticAttemptFlags::
+						EAngelscriptJITLibraryDiagnosticAttemptFlags::
 							HasSemanticFunction)
 						&& Diagnostics.SemanticFunctions.IsValidIndex(
 							Attempt.PrimarySemanticFunctionIndex))
@@ -1294,7 +1294,7 @@ namespace
 							TEXT("semanticFunction"));
 					}
 					if (EnumHasAnyFlags(Attempt.Flags,
-						EAngelscriptJITProviderDiagnosticAttemptFlags::
+						EAngelscriptJITLibraryDiagnosticAttemptFlags::
 							HasCallClosure))
 					{
 						Writer->WriteObjectStart(TEXT("callClosure"));
@@ -2356,19 +2356,19 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 	if (CurrentEngine != nullptr)
 	{
 		Snapshot.TargetProfile =
-			FAngelscriptJITProviderRouter::ResolveTargetProfile(
+			FAngelscriptJITLibraryRouter::ResolveTargetProfile(
 				CurrentEngine->GetRuntimeConfig());
 	}
 
-	const TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> ProviderSnapshot =
-		FAngelscriptJITProviderRegistry::Get().GetSnapshot();
+		FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
 	if (ProviderSnapshot.IsValid())
 	{
 		Snapshot.ProviderPublicationOrdinal =
 			ProviderSnapshot->PublicationOrdinal;
 		Snapshot.Providers.Reserve(ProviderSnapshot->Providers.Num());
-		for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Catalog : ProviderSnapshot->Providers)
 		{
 			if (!Catalog.IsValid())
@@ -2386,7 +2386,7 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 			Provider.OwnerModuleName = Catalog->OwnerModuleName;
 			Provider.GenerationDiagnostics = Catalog->Diagnostics;
 			Provider.Entries.Reserve(Catalog->Entries.Num());
-			for (const FAngelscriptJITProviderCatalogEntry& CatalogEntry
+			for (const FAngelscriptJITLibraryCatalogEntry& CatalogEntry
 				: Catalog->Entries)
 			{
 				FProviderEntryRecord& Entry =
@@ -2428,7 +2428,7 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 				}
 				Entry.NativeCallSites.Reserve(
 					CatalogEntry.NativeCallSites.Num());
-				for (const FAngelscriptJITProviderCatalogNativeCallSite&
+				for (const FAngelscriptJITLibraryCatalogNativeCallSite&
 					CatalogCallSite : CatalogEntry.NativeCallSites)
 				{
 					FNativeCallSiteRecord& CallSite =
@@ -2497,14 +2497,14 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 			TArray<FAngelscriptArtifactReference> RequiredReferences;
 			if (ProviderSnapshot.IsValid())
 			{
-				for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+				for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 					ESPMode::ThreadSafe>& Catalog : ProviderSnapshot->Providers)
 				{
 					if (!Catalog.IsValid())
 					{
 						continue;
 					}
-					for (const FAngelscriptJITProviderCatalogEntry& Entry
+					for (const FAngelscriptJITLibraryCatalogEntry& Entry
 						: Catalog->Entries)
 					{
 						for (const FAngelscriptJITReferenceSlot& Slot
@@ -2517,7 +2517,7 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 			}
 			const FAngelscriptJITCurrentEngineReferenceBuildResult
 				ReferenceBuild =
-					FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
+					FAngelscriptJITSymbolBinder::Build(
 						*CurrentEngine,
 						RequiredReferences);
 			TMap<const void*, FString> CurrentSystemFunctionDeclarations;
@@ -2643,7 +2643,7 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 						VMRawFallbackInput.RequiredEntryPoints =
 							EAngelscriptJITRequiredEntryPoints::VM
 							| EAngelscriptJITRequiredEntryPoints::Raw;
-						Match = FAngelscriptJITProviderMatcher::
+						Match = FAngelscriptJITLibraryMatcher::
 							MatchPreferredThenFallback(
 								*ProviderSnapshot,
 								Input,
@@ -2652,7 +2652,7 @@ FStaticJITDiagnostics::FSnapshot FStaticJITDiagnostics::CaptureSnapshot(FAngelsc
 					}
 					else
 					{
-						Match = FAngelscriptJITProviderMatcher::Match(
+						Match = FAngelscriptJITLibraryMatcher::Match(
 							*ProviderSnapshot,
 							Input,
 							*ReferenceBuild.Resolver);

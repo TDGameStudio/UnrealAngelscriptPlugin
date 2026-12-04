@@ -4,7 +4,7 @@
 #include "Core/AngelscriptEngine.h"
 #include "Artifacts/AngelscriptFunctionRoute.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "StaticJIT/StaticJITConfig.h"
 
@@ -284,8 +284,8 @@ struct ANGELSCRIPTRUNTIME_API FStaticJITDiagnostics
 
 	struct FProviderRecord
 	{
-		FAngelscriptJITProviderId ProviderId;
-		FAngelscriptJITProviderGeneration ProviderGeneration;
+		FAngelscriptJITLibraryId ProviderId;
+		FAngelscriptJITLibraryGeneration ProviderGeneration;
 		FAngelscriptHash256 ArtifactSetDigest;
 		FAngelscriptArtifactProfileKey ArtifactProfile;
 		FAngelscriptHash256 NativeEnvironmentFingerprint;
@@ -294,7 +294,7 @@ struct ANGELSCRIPTRUNTIME_API FStaticJITDiagnostics
 		uint32 CompatibleEntryCount = 0;
 		uint32 RejectedEntryCount = 0;
 		uint32 ConflictingEntryCount = 0;
-		TOptional<FAngelscriptJITProviderCatalogDiagnostics>
+		TOptional<FAngelscriptJITLibraryCatalogDiagnostics>
 			GenerationDiagnostics;
 		TArray<FProviderModuleRecord> Modules;
 		TArray<FProviderEntryRecord> Entries;
@@ -302,8 +302,8 @@ struct ANGELSCRIPTRUNTIME_API FStaticJITDiagnostics
 
 	struct FRouteCandidateRecord
 	{
-		FAngelscriptJITProviderId ProviderId;
-		FAngelscriptJITProviderGeneration ProviderGeneration;
+		FAngelscriptJITLibraryId ProviderId;
+		FAngelscriptJITLibraryGeneration ProviderGeneration;
 		int32 ProviderEntryIndex = INDEX_NONE;
 		EAngelscriptArtifactMatchResult MatchResult =
 			EAngelscriptArtifactMatchResult::MissingProviderEntry;
@@ -324,8 +324,8 @@ struct ANGELSCRIPTRUNTIME_API FStaticJITDiagnostics
 		bool bHasRawEntry = false;
 		bool bHasParmsEntry = false;
 		bool bImmutableCookedDirectDispatch = false;
-		FAngelscriptJITProviderId ProviderId;
-		FAngelscriptJITProviderGeneration ProviderGeneration;
+		FAngelscriptJITLibraryId ProviderId;
+		FAngelscriptJITLibraryGeneration ProviderGeneration;
 		int32 ProviderEntryIndex = INDEX_NONE;
 		uint32 ReferenceSlotCount = 0;
 		uint32 ResolvedReferenceSlotCount = 0;
@@ -340,7 +340,7 @@ struct ANGELSCRIPTRUNTIME_API FStaticJITDiagnostics
 		static constexpr uint32 CurrentSchemaVersion = 9;
 
 		uint32 SchemaVersion = CurrentSchemaVersion;
-		uint32 ProviderAbiRevision = FAngelscriptJITProviderAbi::Revision;
+		uint32 ProviderAbiRevision = FAngelscriptJITLibraryAbi::Revision;
 		bool bHasCurrentEngine = false;
 		bool bHasScriptEngine = false;
 		FString Query;

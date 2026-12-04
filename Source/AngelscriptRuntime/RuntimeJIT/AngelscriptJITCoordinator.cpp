@@ -290,7 +290,7 @@ bool FAngelscriptJITCoordinator::PublishProviderSelection(
 	{
 		return false;
 	}
-	const FAngelscriptJITProviderCatalogEntry& Entry =
+	const FAngelscriptJITLibraryCatalogEntry& Entry =
 		Selection.Provider->Entries[Selection.EntryIndex];
 	if (EnumHasAnyFlags(
 			Entry.Flags,

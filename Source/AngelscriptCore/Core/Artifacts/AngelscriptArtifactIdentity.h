@@ -21,6 +21,11 @@ struct ANGELSCRIPTCORE_API FAngelscriptHash256
 	{
 		return A.Value < B.Value;
 	}
+
+	friend uint32 GetTypeHash(const FAngelscriptHash256& InHash)
+	{
+		return GetTypeHash(InHash.Value);
+	}
 };
 
 struct ANGELSCRIPTCORE_API FAngelscriptStableModuleKey
@@ -34,6 +39,11 @@ struct ANGELSCRIPTCORE_API FAngelscriptStableModuleKey
 	friend bool operator!=(const FAngelscriptStableModuleKey& A, const FAngelscriptStableModuleKey& B)
 	{
 		return !(A == B);
+	}
+
+	friend uint32 GetTypeHash(const FAngelscriptStableModuleKey& InKey)
+	{
+		return GetTypeHash(InKey.Hash);
 	}
 };
 
@@ -62,6 +72,11 @@ struct ANGELSCRIPTCORE_API FAngelscriptStableFunctionKey
 	friend bool operator!=(const FAngelscriptStableFunctionKey& A, const FAngelscriptStableFunctionKey& B)
 	{
 		return !(A == B);
+	}
+
+	friend uint32 GetTypeHash(const FAngelscriptStableFunctionKey& InKey)
+	{
+		return GetTypeHash(InKey.Hash);
 	}
 };
 

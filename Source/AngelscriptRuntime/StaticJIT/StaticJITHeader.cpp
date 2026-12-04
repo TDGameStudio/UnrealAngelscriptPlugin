@@ -222,7 +222,7 @@ namespace
 			FAngelscriptJITBindingContext::FromBindingUserData(
 				Execution.jitBindingUserData))
 		{
-			const TSharedPtr<const FAngelscriptJITProviderCatalog,
+			const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 				ESPMode::ThreadSafe>& Provider = BindingContext->GetProvider();
 			if (Provider.IsValid() && !Provider->ProviderName.IsEmpty())
 			{

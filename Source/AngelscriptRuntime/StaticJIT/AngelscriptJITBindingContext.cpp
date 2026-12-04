@@ -59,7 +59,7 @@ asSJITFunctionBinding FAngelscriptJITBindingContext::BuildBinding() const
 	{
 		return Binding;
 	}
-	const FAngelscriptJITProviderCatalogEntry& Entry =
+	const FAngelscriptJITLibraryCatalogEntry& Entry =
 		Selection.Provider->Entries[Selection.EntryIndex];
 	Binding.VMEntry = Entry.EntryPoints.VMEntry;
 	Binding.RawEntry = Entry.EntryPoints.RawEntry;

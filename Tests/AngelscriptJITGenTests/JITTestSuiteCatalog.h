@@ -67,6 +67,11 @@ namespace AngelscriptJITTestCatalog
 		return ResolveGeneratedRootDir() / TEXT("JITPerfReport.json");
 	}
 
+	inline FString ResolvePinnedCorpusPath()
+	{
+		return ResolvePluginTestsDir() / TEXT("AngelscriptJITGenTests/StaticJITTestCase.json");
+	}
+
 	inline FString ResolveAdmissionCacheDir()
 	{
 		FString RepoRoot = FPaths::ConvertRelativePathToFull(

@@ -2,11 +2,11 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProvider.h"
+#include "StaticJIT/AngelscriptJITLibrary.h"
 
 #include <type_traits>
 
-namespace FAngelscriptJITProviderDiagnosticsAbi
+namespace FAngelscriptJITLibraryDiagnosticsAbi
 {
 	inline constexpr uint32 SchemaRevision = 3;
 	inline constexpr uint32 MaximumFallbackChainCount = 8;
@@ -15,27 +15,27 @@ namespace FAngelscriptJITProviderDiagnosticsAbi
 	inline constexpr uint32 MaximumCallCount = 1u << 20;
 }
 
-enum class EAngelscriptJITProviderDiagnosticSourceFlags : uint32
+enum class EAngelscriptJITLibraryDiagnosticSourceFlags : uint32
 {
 	None = 0,
 	HasAuthoredSource = 1u << 0,
 	HasGeneratedSource = 1u << 1,
 };
-ENUM_CLASS_FLAGS(EAngelscriptJITProviderDiagnosticSourceFlags)
+ENUM_CLASS_FLAGS(EAngelscriptJITLibraryDiagnosticSourceFlags)
 
-enum class EAngelscriptJITProviderDiagnosticAttemptFlags : uint32
+enum class EAngelscriptJITLibraryDiagnosticAttemptFlags : uint32
 {
 	None = 0,
 	HasTypedDiagnostic = 1u << 0,
 	HasSemanticFunction = 1u << 1,
 	HasCallClosure = 1u << 2,
 };
-ENUM_CLASS_FLAGS(EAngelscriptJITProviderDiagnosticAttemptFlags)
+ENUM_CLASS_FLAGS(EAngelscriptJITLibraryDiagnosticAttemptFlags)
 
 /** One owned-by-provider source coordinate; empty Section means unavailable. */
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderDiagnosticSource
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryDiagnosticSource
 {
-	uint32 StructSize = sizeof(FAngelscriptJITProviderDiagnosticSource);
+	uint32 StructSize = sizeof(FAngelscriptJITLibraryDiagnosticSource);
 	const TCHAR* Section = TEXT("");
 	uint32 Row = 0;
 	uint32 Column = 0;
@@ -43,10 +43,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderDiagnosticSource
 
 /** Flat semantic-function row referenced by one backend attempt. */
 struct ANGELSCRIPTRUNTIME_API
-FAngelscriptJITProviderCanonicalFunctionDiagnostic
+FAngelscriptJITLibraryCanonicalFunctionDiagnostic
 {
 	uint32 StructSize =
-		sizeof(FAngelscriptJITProviderCanonicalFunctionDiagnostic);
+		sizeof(FAngelscriptJITLibraryCanonicalFunctionDiagnostic);
 	FAngelscriptStableFunctionKey FunctionKey;
 	const TCHAR* Role = TEXT("NonRoot");
 	uint32 RawTraitBits = 0;
@@ -72,26 +72,26 @@ FAngelscriptJITProviderCanonicalFunctionDiagnostic
 	uint32 bRecursiveComponent = 0;
 	const TCHAR* EligibilityReason = TEXT("None");
 	const TCHAR* EligibilityDetail = TEXT("");
-	FAngelscriptJITProviderDiagnosticSource EligibilitySource;
+	FAngelscriptJITLibraryDiagnosticSource EligibilitySource;
 };
 
 /** Flat call row retaining both planner facts and actual emitted metadata. */
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderTypedCallDiagnostic
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryTypedCallDiagnostic
 {
-	uint32 StructSize = sizeof(FAngelscriptJITProviderTypedCallDiagnostic);
+	uint32 StructSize = sizeof(FAngelscriptJITLibraryTypedCallDiagnostic);
 	FAngelscriptStableFunctionKey CallerFunctionKey;
 	FAngelscriptStableFunctionKey CalleeFunctionKey;
 	uint32 ExpressionIndex = MAX_uint32;
-	EAngelscriptJITProviderDiagnosticSourceFlags SourceFlags =
-		EAngelscriptJITProviderDiagnosticSourceFlags::None;
-	FAngelscriptJITProviderDiagnosticSource ProcessedSource;
-	FAngelscriptJITProviderDiagnosticSource AuthoredSource;
-	FAngelscriptJITProviderDiagnosticSource GeneratedSource;
+	EAngelscriptJITLibraryDiagnosticSourceFlags SourceFlags =
+		EAngelscriptJITLibraryDiagnosticSourceFlags::None;
+	FAngelscriptJITLibraryDiagnosticSource ProcessedSource;
+	FAngelscriptJITLibraryDiagnosticSource AuthoredSource;
+	FAngelscriptJITLibraryDiagnosticSource GeneratedSource;
 	const TCHAR* TargetKind = TEXT("Unspecified");
 	const TCHAR* Disposition = TEXT("Unsupported");
 	const TCHAR* CalleeEligibilityReason = TEXT("None");
 	const TCHAR* CalleeEligibilityDetail = TEXT("");
-	FAngelscriptJITProviderDiagnosticSource CalleeEligibilitySource;
+	FAngelscriptJITLibraryDiagnosticSource CalleeEligibilitySource;
 	uint32 bHasNativeLinkageValidation = 0;
 	const TCHAR* NativeLinkageValidation = TEXT("NotApplicable");
 	const TCHAR* NativeLinkageValidationDetail = TEXT("");
@@ -110,18 +110,18 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderTypedCallDiagnostic
 
 /** One ordered backend attempt and its optional Typed diagnostic ranges. */
 struct ANGELSCRIPTRUNTIME_API
-FAngelscriptJITProviderBackendAttemptDiagnostic
+FAngelscriptJITLibraryBackendAttemptDiagnostic
 {
 	uint32 StructSize =
-		sizeof(FAngelscriptJITProviderBackendAttemptDiagnostic);
+		sizeof(FAngelscriptJITLibraryBackendAttemptDiagnostic);
 	const TCHAR* BackendId = TEXT("");
 	const TCHAR* Disposition = TEXT("Unsupported");
 	const TCHAR* Detail = TEXT("");
-	EAngelscriptJITProviderDiagnosticAttemptFlags Flags =
-		EAngelscriptJITProviderDiagnosticAttemptFlags::None;
+	EAngelscriptJITLibraryDiagnosticAttemptFlags Flags =
+		EAngelscriptJITLibraryDiagnosticAttemptFlags::None;
 	const TCHAR* FallbackReason = TEXT("");
 	const TCHAR* TypedDetail = TEXT("");
-	FAngelscriptJITProviderDiagnosticSource ProcessedSource;
+	FAngelscriptJITLibraryDiagnosticSource ProcessedSource;
 	int32 PrimarySemanticFunctionIndex = INDEX_NONE;
 	uint32 SemanticFunctionStart = 0;
 	uint32 SemanticFunctionCount = 0;
@@ -140,9 +140,9 @@ FAngelscriptJITProviderBackendAttemptDiagnostic
 };
 
 /** One packaged function row and its contiguous backend-attempt range. */
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderFunctionDiagnostic
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryFunctionDiagnostic
 {
-	uint32 StructSize = sizeof(FAngelscriptJITProviderFunctionDiagnostic);
+	uint32 StructSize = sizeof(FAngelscriptJITLibraryFunctionDiagnostic);
 	FAngelscriptStableFunctionKey FunctionKey;
 	const TCHAR* ActualBackendId = TEXT("");
 	const TCHAR* Disposition = TEXT("Unsupported");
@@ -156,11 +156,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderFunctionDiagnostic
  * It is diagnostic metadata only and does not participate in artifact,
  * function, profile, entry-ABI, reference-slot, or route identity.
  */
-struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderDiagnostics
+struct ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryDiagnostics
 {
-	uint32 StructSize = sizeof(FAngelscriptJITProviderDiagnostics);
+	uint32 StructSize = sizeof(FAngelscriptJITLibraryDiagnostics);
 	uint32 SchemaRevision =
-		FAngelscriptJITProviderDiagnosticsAbi::SchemaRevision;
+		FAngelscriptJITLibraryDiagnosticsAbi::SchemaRevision;
 	FAngelscriptHash256 DiagnosticDigest;
 	const TCHAR* RequestKind = TEXT("StaticJITArtifact");
 	const TCHAR* RequestedBackendId = TEXT("");
@@ -178,25 +178,25 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderDiagnostics
 	uint32 EmitModuleCount = 0;
 	uint32 bHasVerifiedCanonicalAST = 0;
 	const TCHAR* TaskError = TEXT("");
-	const FAngelscriptJITProviderFunctionDiagnostic* Functions = nullptr;
+	const FAngelscriptJITLibraryFunctionDiagnostic* Functions = nullptr;
 	uint32 FunctionCount = 0;
-	const FAngelscriptJITProviderBackendAttemptDiagnostic* BackendAttempts =
+	const FAngelscriptJITLibraryBackendAttemptDiagnostic* BackendAttempts =
 		nullptr;
 	uint32 BackendAttemptCount = 0;
-	const FAngelscriptJITProviderCanonicalFunctionDiagnostic*
+	const FAngelscriptJITLibraryCanonicalFunctionDiagnostic*
 		SemanticFunctions = nullptr;
 	uint32 SemanticFunctionCount = 0;
-	const FAngelscriptJITProviderTypedCallDiagnostic* Calls = nullptr;
+	const FAngelscriptJITLibraryTypedCallDiagnostic* Calls = nullptr;
 	uint32 CallCount = 0;
 };
 
-static_assert(std::is_standard_layout_v<FAngelscriptJITProviderDiagnosticSource>);
+static_assert(std::is_standard_layout_v<FAngelscriptJITLibraryDiagnosticSource>);
 static_assert(std::is_standard_layout_v<
-	FAngelscriptJITProviderCanonicalFunctionDiagnostic>);
+	FAngelscriptJITLibraryCanonicalFunctionDiagnostic>);
 static_assert(std::is_standard_layout_v<
-	FAngelscriptJITProviderTypedCallDiagnostic>);
+	FAngelscriptJITLibraryTypedCallDiagnostic>);
 static_assert(std::is_standard_layout_v<
-	FAngelscriptJITProviderBackendAttemptDiagnostic>);
+	FAngelscriptJITLibraryBackendAttemptDiagnostic>);
 static_assert(std::is_standard_layout_v<
-	FAngelscriptJITProviderFunctionDiagnostic>);
-static_assert(std::is_standard_layout_v<FAngelscriptJITProviderDiagnostics>);
+	FAngelscriptJITLibraryFunctionDiagnostic>);
+static_assert(std::is_standard_layout_v<FAngelscriptJITLibraryDiagnostics>);

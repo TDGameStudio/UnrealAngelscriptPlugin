@@ -1,8 +1,8 @@
-#include "StaticJIT/AngelscriptJITProviderRouter.h"
+#include "StaticJIT/AngelscriptJITLibraryRouter.h"
 
 #include "AngelscriptEngine.h"
-#include "StaticJIT/AngelscriptJITProviderMatcher.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryMatcher.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 #include "RuntimeJIT/AngelscriptJITCoordinator.h"
 #include "StaticJIT/BytecodeJIT/AngelscriptBytecodeJIT.h"
@@ -12,7 +12,7 @@
 namespace
 {
 	static bool IsCandidateForRoute(
-		const FAngelscriptJITProviderCatalogEntry& Entry,
+		const FAngelscriptJITLibraryCatalogEntry& Entry,
 		const FAngelscriptFunctionRoute& Route)
 	{
 		return Entry.ModuleKey == Route.ModuleKey
@@ -20,7 +20,7 @@ namespace
 	}
 
 	static FString BuildDetail(
-		const FAngelscriptJITProviderRouteRefreshResult& Result,
+		const FAngelscriptJITLibraryRouteRefreshResult& Result,
 		const int32 ProviderCount)
 	{
 		TArray<uint32> MatchResultCounts;
@@ -28,7 +28,7 @@ namespace
 			0,
 			static_cast<int32>(
 				EAngelscriptArtifactMatchResult::SemanticDependencyMismatch) + 1);
-		for (const FAngelscriptJITProviderRouteRecord& Route : Result.Routes)
+		for (const FAngelscriptJITLibraryRouteRecord& Route : Result.Routes)
 		{
 			const int32 MatchResultIndex = static_cast<int32>(Route.MatchResult);
 			if (MatchResultCounts.IsValidIndex(MatchResultIndex))
@@ -75,7 +75,7 @@ namespace
 }
 
 EAngelscriptJITTargetProfile
-FAngelscriptJITProviderRouter::ResolveTargetProfile(
+FAngelscriptJITLibraryRouter::ResolveTargetProfile(
 	const FAngelscriptEngineConfig& Config)
 {
 	if (Config.bOverrideTargetPreprocessorFlags)
@@ -99,24 +99,24 @@ FAngelscriptJITProviderRouter::ResolveTargetProfile(
 #endif
 }
 
-FAngelscriptJITProviderRouteRefreshResult
-FAngelscriptJITProviderRouter::Refresh(FAngelscriptEngine& Engine)
+FAngelscriptJITLibraryRouteRefreshResult
+FAngelscriptJITLibraryRouter::Refresh(FAngelscriptEngine& Engine)
 {
 	return Refresh(Engine,
 		ResolveTargetProfile(Engine.GetRuntimeConfig()));
 }
 
-FAngelscriptJITProviderRouteRefreshResult
-FAngelscriptJITProviderRouter::Refresh(
+FAngelscriptJITLibraryRouteRefreshResult
+FAngelscriptJITLibraryRouter::Refresh(
 	FAngelscriptEngine& Engine,
 	const EAngelscriptJITTargetProfile TargetProfile)
 {
-	FAngelscriptJITProviderRouteRefreshResult Result;
+	FAngelscriptJITLibraryRouteRefreshResult Result;
 	Result.TargetProfile = TargetProfile;
 	const double TotalStart = FPlatformTime::Seconds();
 	const auto Finish = [&Result](
 		const double InTotalStart,
-		const EAngelscriptJITProviderRouteRefreshCode Code,
+		const EAngelscriptJITLibraryRouteRefreshCode Code,
 		const int32 ProviderCount)
 	{
 		Result.Code = Code;
@@ -131,14 +131,14 @@ FAngelscriptJITProviderRouter::Refresh(
 		|| TargetProfile == EAngelscriptJITTargetProfile::All)
 	{
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::InvalidEngine, 0);
+			EAngelscriptJITLibraryRouteRefreshCode::InvalidEngine, 0);
 	}
 	if (Engine.JITCoordinator == nullptr
 		|| Engine.GetScriptEngine()->GetJITCompiler()
 			!= Engine.JITCoordinator)
 	{
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::
+			EAngelscriptJITLibraryRouteRefreshCode::
 				MissingStaticJITCompiler,
 			0);
 	}
@@ -146,15 +146,15 @@ FAngelscriptJITProviderRouter::Refresh(
 		Engine.JITCoordinator->AllowsStaticAOT();
 
 	const double ProviderCatalogStart = FPlatformTime::Seconds();
-	const TSharedPtr<const FAngelscriptJITProviderRegistrySnapshot,
+	const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
 		ESPMode::ThreadSafe> Providers =
-		FAngelscriptJITProviderRegistry::Get().GetSnapshot();
+		FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
 	Result.ProviderCatalogSnapshotMs =
 		(FPlatformTime::Seconds() - ProviderCatalogStart) * 1000.0;
 	if (!Providers.IsValid())
 	{
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::
+			EAngelscriptJITLibraryRouteRefreshCode::
 				MissingProviderSnapshot,
 			0);
 	}
@@ -166,7 +166,7 @@ FAngelscriptJITProviderRouter::Refresh(
 	if (!SourceRoutes.IsValid())
 	{
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::MissingRouteSnapshot,
+			EAngelscriptJITLibraryRouteRefreshCode::MissingRouteSnapshot,
 			ProviderCount);
 	}
 	Result.SourceRouteGeneration = SourceRoutes->Generation;
@@ -186,14 +186,14 @@ FAngelscriptJITProviderRouter::Refresh(
 			continue;
 		}
 		VerifiedRoutes.Add(&Route);
-		for (const TSharedPtr<const FAngelscriptJITProviderCatalog,
+		for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
 			ESPMode::ThreadSafe>& Provider : Providers->Providers)
 		{
 			if (!Provider.IsValid())
 			{
 				continue;
 			}
-			for (const FAngelscriptJITProviderCatalogEntry& Entry
+			for (const FAngelscriptJITLibraryCatalogEntry& Entry
 				: Provider->Entries)
 			{
 				if (!IsCandidateForRoute(Entry, Route))
@@ -216,7 +216,7 @@ FAngelscriptJITProviderRouter::Refresh(
 		Engine.JITCoordinator->ReplaceSemanticDependents({});
 		Engine.JITCoordinator->ProcessRuntimeSafePoint(Engine);
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::NoRoutes,
+			EAngelscriptJITLibraryRouteRefreshCode::NoRoutes,
 			ProviderCount);
 	}
 	if (!bAllowsStaticAOT)
@@ -225,7 +225,7 @@ FAngelscriptJITProviderRouter::Refresh(
 		bool bAnyBindingChanged = false;
 		for (const FAngelscriptFunctionRoute* Route : VerifiedRoutes)
 		{
-			FAngelscriptJITProviderRouteRecord& Record =
+			FAngelscriptJITLibraryRouteRecord& Record =
 				Result.Routes.AddDefaulted_GetRef();
 			Record.ModuleKey = Route->ModuleKey;
 			Record.FunctionKey = Route->Identity.FunctionKey;
@@ -237,7 +237,7 @@ FAngelscriptJITProviderRouter::Refresh(
 			&& !Engine.RefreshFunctionRouteSnapshotAfterStaticJITChange(true))
 		{
 			return Finish(TotalStart,
-				EAngelscriptJITProviderRouteRefreshCode::RoutePublicationFailed,
+				EAngelscriptJITLibraryRouteRefreshCode::RoutePublicationFailed,
 				ProviderCount);
 		}
 		Engine.JITCoordinator->ProcessRuntimeSafePoint(Engine);
@@ -250,13 +250,13 @@ FAngelscriptJITProviderRouter::Refresh(
 		Result.RouteMatchAndPublicationMs =
 			(FPlatformTime::Seconds() - ReferenceDiscoveryStart) * 1000.0;
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::Applied,
+			EAngelscriptJITLibraryRouteRefreshCode::Applied,
 			ProviderCount);
 	}
 
 	const double ReferenceResolutionStart = FPlatformTime::Seconds();
 	const FAngelscriptJITCurrentEngineReferenceBuildResult ReferenceBuild =
-		FAngelscriptJITCurrentEngineReferenceResolverBuilder::Build(
+		FAngelscriptJITSymbolBinder::Build(
 			Engine, RequiredReferences);
 	Result.StableReferenceResolutionMs =
 		(FPlatformTime::Seconds() - ReferenceResolutionStart) * 1000.0;
@@ -265,7 +265,7 @@ FAngelscriptJITProviderRouter::Refresh(
 	if (!ReferenceBuild.IsUsable())
 	{
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::
+			EAngelscriptJITLibraryRouteRefreshCode::
 				ReferenceResolutionUnavailable,
 			ProviderCount);
 	}
@@ -279,7 +279,7 @@ FAngelscriptJITProviderRouter::Refresh(
 	const double RouteMatchStart = FPlatformTime::Seconds();
 	for (const FAngelscriptFunctionRoute* Route : VerifiedRoutes)
 	{
-		FAngelscriptJITProviderRouteRecord& Record =
+		FAngelscriptJITLibraryRouteRecord& Record =
 			Result.Routes.AddDefaulted_GetRef();
 		Record.ModuleKey = Route->ModuleKey;
 		Record.FunctionKey = Route->Identity.FunctionKey;
@@ -315,7 +315,7 @@ FAngelscriptJITProviderRouter::Refresh(
 			VMRawFallbackInput.RequiredEntryPoints =
 				EAngelscriptJITRequiredEntryPoints::VM
 				| EAngelscriptJITRequiredEntryPoints::Raw;
-			Match = FAngelscriptJITProviderMatcher::
+			Match = FAngelscriptJITLibraryMatcher::
 				MatchPreferredThenFallback(
 					*Providers,
 					Input,
@@ -324,7 +324,7 @@ FAngelscriptJITProviderRouter::Refresh(
 		}
 		else if (bAllowsStaticAOT)
 		{
-			Match = FAngelscriptJITProviderMatcher::Match(
+			Match = FAngelscriptJITLibraryMatcher::Match(
 				*Providers, Input, *ReferenceBuild.Resolver);
 		}
 		Record.MatchResult = Match.Result;
@@ -344,7 +344,7 @@ FAngelscriptJITProviderRouter::Refresh(
 				PublishedFunctions.Add(Route->Function);
 				++Result.PublishedNativeCount;
 				bAnyBindingChanged = true;
-				const FAngelscriptJITProviderCatalogEntry& PublishedEntry =
+				const FAngelscriptJITLibraryCatalogEntry& PublishedEntry =
 					Selection.Provider->Entries[Selection.EntryIndex];
 				for (const FAngelscriptJITSemanticDependencyRow& Row
 					: PublishedEntry.SemanticDependencies)
@@ -389,14 +389,14 @@ FAngelscriptJITProviderRouter::Refresh(
 		}
 		Result.PublishedNativeCount = 0;
 		Result.VmFallbackCount = Result.VerifiedRouteCount;
-		for (FAngelscriptJITProviderRouteRecord& Record : Result.Routes)
+		for (FAngelscriptJITLibraryRouteRecord& Record : Result.Routes)
 		{
 			Record.bBindingPublished = false;
 		}
 		Result.RouteMatchAndPublicationMs =
 			(FPlatformTime::Seconds() - RouteMatchStart) * 1000.0;
 		return Finish(TotalStart,
-			EAngelscriptJITProviderRouteRefreshCode::RoutePublicationFailed,
+			EAngelscriptJITLibraryRouteRefreshCode::RoutePublicationFailed,
 			ProviderCount);
 	}
 
@@ -418,11 +418,11 @@ FAngelscriptJITProviderRouter::Refresh(
 	Result.RouteMatchAndPublicationMs =
 		(FPlatformTime::Seconds() - RouteMatchStart) * 1000.0;
 	return Finish(TotalStart,
-		EAngelscriptJITProviderRouteRefreshCode::Applied,
+		EAngelscriptJITLibraryRouteRefreshCode::Applied,
 		ProviderCount);
 }
 
-bool FAngelscriptJITProviderRouter::CollectSemanticDependents(
+bool FAngelscriptJITLibraryRouter::CollectSemanticDependents(
 	const FAngelscriptEngine& Engine,
 	const EAngelscriptArtifactSemanticDependencyKind Kind,
 	const FAngelscriptHash256& TargetStableKey,

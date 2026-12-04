@@ -375,7 +375,7 @@ public:
 		}
 
 		FAngelscriptJITGenerationRequest PackageRequest;
-		const FAngelscriptJITProviderGenerationSettings& Settings =
+		const FAngelscriptJITLibraryGenerationSettings& Settings =
 			Request.CompiledSourceGraph.Settings;
 		PackageRequest.TargetProfile = Settings.TargetProfile;
 		PackageRequest.ProviderId = Settings.ProviderId;
@@ -495,7 +495,7 @@ struct FAngelscriptStaticJITProviderGenerationRequest
 {
 	FAngelscriptStaticJITBackendId BackendId =
 		FAngelscriptStaticJITBackendId::Bytecode();
-	FAngelscriptJITProviderGenerationSettings Settings;
+	FAngelscriptJITLibraryGenerationSettings Settings;
 	FAngelscriptTypedASTJITGenerationCapabilityProfile
 		TypedASTJITCapabilityProfile;
 	FAngelscriptTypedASTJITExecutionRequirementsSnapshot

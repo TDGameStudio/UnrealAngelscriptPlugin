@@ -97,7 +97,7 @@ namespace AngelscriptEditor::StaticJIT
 			Report += FString::Printf(TEXT("Profile=%s\n"),
 				FAngelscriptJITTargetProfiles::ToString(Output.TargetProfile));
 			Report += FString::Printf(TEXT("ProviderAbiRevision=%u\n"),
-				FAngelscriptJITProviderAbi::Revision);
+				FAngelscriptJITLibraryAbi::Revision);
 			Report += FString::Printf(TEXT("ArtifactSetDigest=%s\n"),
 				*Output.ArtifactSetDigest.ToHexString());
 			Report += FString::Printf(TEXT("ArtifactProfile=%s\n"),
@@ -304,7 +304,7 @@ namespace AngelscriptEditor::StaticJIT
 			if (File.Kind
 				== EAngelscriptJITGeneratedFileKind::ProviderSource)
 			{
-				File.RelativePath = TEXT("Provider.generated.inl");
+				File.RelativePath = TEXT("Library.generated.inl");
 			}
 		}
 		return FAngelscriptJITGeneration::RefreshOwnedFileInventory(
@@ -768,7 +768,7 @@ namespace AngelscriptEditor::StaticJIT
 				const FAngelscriptProjectSourceGraphCompileView& View,
 				FString* ConsumerError)
 			{
-				FAngelscriptJITProviderGenerationSettings Settings;
+				FAngelscriptJITLibraryGenerationSettings Settings;
 				Settings.TargetProfile = TargetProfile;
 				Settings.ProviderId =
 					FAngelscriptJITProjectScaffold::BuildProviderId(

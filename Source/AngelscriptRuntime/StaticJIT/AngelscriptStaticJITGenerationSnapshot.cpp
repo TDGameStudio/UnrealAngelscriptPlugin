@@ -384,18 +384,28 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 			}
 
 			// Collect native type & function environment references used by this function's bytecode
+			struct FRefKeyFuncs : BaseKeyFuncs<FAngelscriptArtifactReference, FAngelscriptArtifactReference, false>
+			{
+				static const FAngelscriptArtifactReference& GetSetKey(const FAngelscriptArtifactReference& Element) { return Element; }
+				static bool Matches(const FAngelscriptArtifactReference& A, const FAngelscriptArtifactReference& B) { return A == B; }
+				static uint32 GetKeyHash(const FAngelscriptArtifactReference& Key)
+				{
+					return HashCombineFast(
+						HashCombineFast(static_cast<uint32>(Key.Kind), GetTypeHash(Key.StableKey)),
+						GetTypeHash(Key.ExpectedAbi));
+				}
+			};
+			TSet<FAngelscriptArtifactReference, FRefKeyFuncs> SeenDepsForFn;
 			auto AddDependency = [&](const FAngelscriptArtifactReference& Ref, const FString& Decl)
 			{
 				if (!Ref.IsValid())
 				{
 					return;
 				}
-				FnEntry.RequiredReferences.AddUnique(Ref);
-				if (!Snapshot->Dependencies.ContainsByPredicate([&](const FAngelscriptStaticJITGenerationDependency& Existing)
+				if (!SeenDepsForFn.Contains(Ref))
 				{
-					return Existing.OwnerFunctionKey == FunctionKey && Existing.Reference == Ref;
-				}))
-				{
+					SeenDepsForFn.Add(Ref);
+					FnEntry.RequiredReferences.Add(Ref);
 					Snapshot->Dependencies.Add({ FunctionKey, Ref, Decl });
 				}
 			};

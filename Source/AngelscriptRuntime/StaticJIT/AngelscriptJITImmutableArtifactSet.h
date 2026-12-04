@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-#include "StaticJIT/AngelscriptJITProviderMatcher.h"
+#include "StaticJIT/AngelscriptJITLibraryMatcher.h"
 
 enum class EAngelscriptJITArtifactSetRuntimeProfile : uint8
 {
@@ -37,7 +37,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITImmutableArtifactEntryMatch
 struct ANGELSCRIPTRUNTIME_API
 	FAngelscriptJITImmutableArtifactSetValidationInput
 {
-	TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> Provider;
 	EAngelscriptJITArtifactSetRuntimeProfile RuntimeProfile =
 		EAngelscriptJITArtifactSetRuntimeProfile::Reloadable;
@@ -81,7 +81,7 @@ private:
 	EAngelscriptJITImmutableArtifactSetValidationCode ValidationCode =
 		EAngelscriptJITImmutableArtifactSetValidationCode::MissingProvider;
 	int32 FailedEntry = INDEX_NONE;
-	TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> ValidatedProvider;
 	TSet<int32> DirectEntryIndices;
 };

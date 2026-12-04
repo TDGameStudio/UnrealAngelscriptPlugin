@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 
 #include "Artifacts/AngelscriptFunctionRoute.h"
-#include "StaticJIT/AngelscriptJITProviderRegistry.h"
+#include "StaticJIT/AngelscriptJITLibraryRegistry.h"
 #include "StaticJIT/AngelscriptJITReferenceResolver.h"
 
 enum class EAngelscriptJITRequiredEntryPoints : uint8
@@ -30,8 +30,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITFunctionMatchInput
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptJITArtifactMatchCandidate
 {
-	FAngelscriptJITProviderId ProviderId;
-	FAngelscriptJITProviderGeneration ProviderGeneration;
+	FAngelscriptJITLibraryId ProviderId;
+	FAngelscriptJITLibraryGeneration ProviderGeneration;
 	int32 EntryIndex = INDEX_NONE;
 	EAngelscriptArtifactMatchResult Result =
 		EAngelscriptArtifactMatchResult::MissingProviderEntry;
@@ -39,7 +39,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITArtifactMatchCandidate
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptJITArtifactSelection
 {
-	TSharedPtr<const FAngelscriptJITProviderCatalog,
+	TSharedPtr<const FAngelscriptJITLibraryCatalog,
 		ESPMode::ThreadSafe> Provider;
 	int32 EntryIndex = INDEX_NONE;
 	TSharedPtr<const FAngelscriptJITResolvedReferenceTable,
@@ -54,11 +54,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptJITFunctionMatchResult
 	TArray<FAngelscriptJITArtifactMatchCandidate> Candidates;
 };
 
-class ANGELSCRIPTRUNTIME_API FAngelscriptJITProviderMatcher
+class ANGELSCRIPTRUNTIME_API FAngelscriptJITLibraryMatcher
 {
 public:
 	static FAngelscriptJITFunctionMatchResult Match(
-		const FAngelscriptJITProviderRegistrySnapshot& Providers,
+		const FAngelscriptJITLibraryRegistrySnapshot& Providers,
 		const FAngelscriptJITFunctionMatchInput& Input,
 		const IAngelscriptJITReferenceResolver& ReferenceResolver);
 
@@ -68,7 +68,7 @@ public:
 	 * ambiguity is never hidden by the fallback attempt.
 	 */
 	static FAngelscriptJITFunctionMatchResult MatchPreferredThenFallback(
-		const FAngelscriptJITProviderRegistrySnapshot& Providers,
+		const FAngelscriptJITLibraryRegistrySnapshot& Providers,
 		const FAngelscriptJITFunctionMatchInput& PreferredInput,
 		const FAngelscriptJITFunctionMatchInput& FallbackInput,
 		const IAngelscriptJITReferenceResolver& ReferenceResolver);

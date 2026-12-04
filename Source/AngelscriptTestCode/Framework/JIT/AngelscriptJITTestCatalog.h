@@ -6,6 +6,7 @@
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -411,6 +412,130 @@ namespace AngelscriptJITTestCatalog
 		return true;
 	}
 
+	inline bool LoadPinnedCorpusEntries(
+		const FString& PinnedPath,
+		TArray<FAutoCorpusEntry>& OutEntries,
+		FString& OutError)
+	{
+		OutEntries.Reset();
+		FString JsonText;
+		if (!FFileHelper::LoadFileToString(JsonText, *PinnedPath))
+		{
+			OutError = FString::Printf(TEXT("Failed to read pinned JIT corpus manifest: %s"), *PinnedPath);
+			return false;
+		}
+		TSharedPtr<FJsonObject> Root;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonText);
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+		{
+			OutError = FString::Printf(TEXT("Failed to parse pinned JIT corpus JSON: %s"), *PinnedPath);
+			return false;
+		}
+		const TArray<TSharedPtr<FJsonValue>>* EntriesArr = nullptr;
+		if (!Root->TryGetArrayField(TEXT("entries"), EntriesArr) || EntriesArr == nullptr)
+		{
+			OutError = FString::Printf(TEXT("Pinned JIT corpus missing 'entries' array: %s"), *PinnedPath);
+			return false;
+		}
+
+		AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Catalog.IsActivated())
+		{
+			Catalog.ActivateRegistrations();
+		}
+
+		TSet<FString> SeenModBases;
+		OutEntries.Reserve(EntriesArr->Num());
+		for (const TSharedPtr<FJsonValue>& Val : *EntriesArr)
+		{
+			const TSharedPtr<FJsonObject>* ObjPtr = nullptr;
+			if (!Val.IsValid() || !Val->TryGetObject(ObjPtr) || ObjPtr == nullptr || !ObjPtr->IsValid())
+			{
+				continue;
+			}
+			FString Domain, FileTag, VersionTag;
+			if (!(*ObjPtr)->TryGetStringField(TEXT("domain"), Domain)
+				|| !(*ObjPtr)->TryGetStringField(TEXT("fileTag"), FileTag)
+				|| !(*ObjPtr)->TryGetStringField(TEXT("versionTag"), VersionTag))
+			{
+				continue;
+			}
+			const AngelscriptTest::FAngelscriptTestSourceResult Result = Catalog.Get(FileTag, VersionTag);
+			if (!Result.IsSuccess() || Result.GetCase() == nullptr)
+			{
+				OutError = FString::Printf(TEXT("Pinned JIT corpus entry missing from AngelscriptTestCode: %s::%s"), *FileTag, *VersionTag);
+				return false;
+			}
+			const AngelscriptTest::FAngelscriptTestSource Source = Result.GetCase()->GetSource();
+			const TConstArrayView<uint8> Bytes = Source.GetBytes();
+
+			const FString IdentityKey = FileTag + TEXT("::") + VersionTag;
+			const uint32 KeyHash = FCrc::StrCrc32(*IdentityKey);
+			FString ModBase = FString::Printf(TEXT("JITPinned_%s_%08X"), *Domain, KeyHash);
+			int32 CollisionSuffix = 1;
+			while (SeenModBases.Contains(ModBase))
+			{
+				ModBase = FString::Printf(TEXT("JITPinned_%s_%08X_%d"), *Domain, KeyHash, CollisionSuffix++);
+			}
+			SeenModBases.Add(ModBase);
+
+			FAutoCorpusEntry Entry;
+			Entry.Domain = Domain;
+			Entry.FileTag = FileTag;
+			Entry.VersionTag = VersionTag;
+			Entry.VirtualFilename = ModBase + TEXT(".as");
+			Entry.CaseId = FString::Printf(TEXT("Pinned_%s_%08X_%s"), *Domain, KeyHash, *SanitizeIdentifier(FileTag + TEXT("_") + VersionTag));
+
+			const FString OpenNs = FString::Printf(TEXT("namespace %s\n{\n"), *ModBase);
+			const FString CloseNs = TEXT("\n}\n");
+			FTCHARToUTF8 OpenUtf8(*OpenNs);
+			FTCHARToUTF8 CloseUtf8(*CloseNs);
+			Entry.SourceBytes.Reserve(OpenUtf8.Length() + Bytes.Num() + CloseUtf8.Length());
+			Entry.SourceBytes.Append(reinterpret_cast<const uint8*>(OpenUtf8.Get()), OpenUtf8.Length());
+			Entry.SourceBytes.Append(Bytes.GetData(), Bytes.Num());
+			Entry.SourceBytes.Append(reinterpret_cast<const uint8*>(CloseUtf8.Get()), CloseUtf8.Length());
+			OutEntries.Add(MoveTemp(Entry));
+		}
+		return !OutEntries.IsEmpty();
+	}
+
+	inline bool SavePinnedCorpusEntries(
+		const FString& PinnedPath,
+		TConstArrayView<FAutoCorpusEntry> Entries,
+		FString& OutError)
+	{
+		TArray<const FAutoCorpusEntry*> Sorted;
+		Sorted.Reserve(Entries.Num());
+		for (const FAutoCorpusEntry& E : Entries)
+		{
+			Sorted.Add(&E);
+		}
+		Sorted.Sort([](const FAutoCorpusEntry& A, const FAutoCorpusEntry& B)
+		{
+			if (A.Domain != B.Domain) return A.Domain < B.Domain;
+			if (A.FileTag != B.FileTag) return A.FileTag < B.FileTag;
+			return A.VersionTag < B.VersionTag;
+		});
+
+		FString Json;
+		Json.Reserve(Sorted.Num() * 110 + 128);
+		Json += TEXT("{\n\t\"version\": 1,\n\t\"entries\": [\n");
+		for (int32 i = 0; i < Sorted.Num(); ++i)
+		{
+			const FAutoCorpusEntry* E = Sorted[i];
+			Json += FString::Printf(
+				TEXT("\t\t{ \"domain\": \"%s\", \"fileTag\": \"%s\", \"versionTag\": \"%s\" }%s\n"),
+				*E->Domain, *E->FileTag, *E->VersionTag, (i + 1 < Sorted.Num()) ? TEXT(",") : TEXT(""));
+		}
+		Json += TEXT("\t]\n}\n");
+		if (!FFileHelper::SaveStringToFile(Json, *PinnedPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+		{
+			OutError = FString::Printf(TEXT("Failed to save pinned JIT corpus manifest: %s"), *PinnedPath);
+			return false;
+		}
+		return true;
+	}
+
 	inline bool BuildSuiteInMemorySourcesFromManifest(
 		const FString& ManifestPath,
 		TArray<FAngelscriptInMemorySource>& OutSources,
@@ -427,6 +552,32 @@ namespace AngelscriptJITTestCatalog
 			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ManifestText);
 			if (FJsonSerializer::Deserialize(Reader, Root) && Root.IsValid())
 			{
+				bool bUsePinnedCorpus = false;
+				if (Root->TryGetBoolField(TEXT("usePinnedCorpus"), bUsePinnedCorpus) && bUsePinnedCorpus)
+				{
+					if (!BuildCuratedInMemorySources(OutSources, OutCaseIds, OutError))
+					{
+						return false;
+					}
+					FString PinnedPath = FPaths::ConvertRelativePathToFull(
+						FPaths::GetPath(ManifestPath) / TEXT("../../AngelscriptJITGenTests/StaticJITTestCase.json"));
+					FPaths::NormalizeFilename(PinnedPath);
+					TArray<FAutoCorpusEntry> Pinned;
+					if (!LoadPinnedCorpusEntries(PinnedPath, Pinned, OutError))
+					{
+						return false;
+					}
+					OutSources.Reserve(OutSources.Num() + Pinned.Num());
+					for (FAutoCorpusEntry& Entry : Pinned)
+					{
+						FAngelscriptInMemorySource MemSource;
+						MemSource.VirtualPath = Entry.VirtualFilename;
+						MemSource.SourceBytes = MoveTemp(Entry.SourceBytes);
+						OutSources.Add(MoveTemp(MemSource));
+						OutCaseIds.Add(Entry.CaseId);
+					}
+					return true;
+				}
 				FString ProfileStr;
 				if (Root->TryGetStringField(TEXT("corpusProfile"), ProfileStr)
 					&& ProfileStr.Equals(TEXT("Full"), ESearchCase::IgnoreCase))
