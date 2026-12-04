@@ -236,6 +236,39 @@ void FAngelscriptJITCoordinator::OnJITEntry(
 		Record.PublicationOrdinal);
 }
 
+void FAngelscriptJITCoordinator::EnterExecutionEpoch()
+{
+	ActiveExecutionEpochReaders.fetch_add(1, std::memory_order_seq_cst);
+}
+
+void FAngelscriptJITCoordinator::LeaveExecutionEpoch()
+{
+	const uint32 Prev = ActiveExecutionEpochReaders.fetch_sub(1, std::memory_order_seq_cst);
+	check(Prev > 0);
+	if (Prev == 1 && bHasDeferredRetiredBindings.load(std::memory_order_seq_cst))
+	{
+		DrainDeferredRetiredBindings();
+	}
+}
+
+void FAngelscriptJITCoordinator::DrainDeferredRetiredBindings()
+{
+	TArray<TSharedPtr<const FAngelscriptRuntimeJITBindingContext,
+		ESPMode::ThreadSafe>> Releases;
+	{
+		FScopeLock Lock(&BindingMutex);
+		if (ActiveExecutionEpochReaders.load(std::memory_order_seq_cst) == 0
+			&& !DeferredRetiredRuntimeBindings.IsEmpty())
+		{
+			Releases = MoveTemp(DeferredRetiredRuntimeBindings);
+			DeferredRetiredRuntimeBindings.Reset();
+			bHasDeferredRetiredBindings.store(false, std::memory_order_relaxed);
+			UpdateBindingsDrainedEventLocked();
+		}
+	}
+	// Releases destruct outside BindingMutex, releasing backend CodeLeases safely
+}
+
 void FAngelscriptJITCoordinator::ReleaseFunctionBinding(
 	asIScriptFunction*,
 	const asSJITFunctionBinding& Binding)
@@ -252,6 +285,12 @@ void FAngelscriptJITCoordinator::ReleaseFunctionBinding(
 				Binding.UserData, RetiredProvider);
 			ActiveRuntimeBindingContexts.RemoveAndCopyValue(
 				Binding.UserData, RetiredRuntime);
+			if (RetiredRuntime.IsValid()
+				&& ActiveExecutionEpochReaders.load(std::memory_order_seq_cst) > 0)
+			{
+				DeferredRetiredRuntimeBindings.Add(MoveTemp(RetiredRuntime));
+				bHasDeferredRetiredBindings.store(true, std::memory_order_seq_cst);
+			}
 			UpdateBindingsDrainedEventLocked();
 		}
 	}
@@ -260,7 +299,8 @@ void FAngelscriptJITCoordinator::ReleaseFunctionBinding(
 bool FAngelscriptJITCoordinator::AreBindingContextsDrainedLocked() const
 {
 	return ActiveProviderBindingContexts.IsEmpty()
-		&& ActiveRuntimeBindingContexts.IsEmpty();
+		&& ActiveRuntimeBindingContexts.IsEmpty()
+		&& DeferredRetiredRuntimeBindings.IsEmpty();
 }
 
 void FAngelscriptJITCoordinator::UpdateBindingsDrainedEventLocked()
@@ -404,6 +444,7 @@ bool FAngelscriptJITCoordinator::PublishRuntimeSelection(
 		}
 		return false;
 	}
+	static_cast<asCScriptFunction*>(ScriptFunction)->SetFastVMEntry(Published.VMEntry);
 	return true;
 }
 
@@ -710,7 +751,7 @@ bool FAngelscriptJITCoordinator::Reconfigure(
 int32 FAngelscriptJITCoordinator::GetActiveRuntimeCodeLeaseCount() const
 {
 	FScopeLock Lock(&const_cast<FCriticalSection&>(BindingMutex));
-	return ActiveRuntimeBindingContexts.Num();
+	return ActiveRuntimeBindingContexts.Num() + DeferredRetiredRuntimeBindings.Num();
 }
 
 FString FAngelscriptJITCoordinator::FormatStatusReport(

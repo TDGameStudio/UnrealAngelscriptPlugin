@@ -1942,6 +1942,7 @@ int asCScriptFunction::SetJITBinding(const asSJITFunctionBinding &binding)
 
 		// Make the complete retired Binding unavailable before invoking user code.
 		// Active readers keep the previous generation alive until they exit.
+		fastVMEntry.store(nullptr, std::memory_order_seq_cst);
 		currentJITBindingNode.store(nullptr, std::memory_order_seq_cst);
 		bool releasedPreviousImmediately = false;
 		if( previousNode != nullptr )

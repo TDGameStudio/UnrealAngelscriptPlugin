@@ -324,6 +324,10 @@ public:
 	asETypeInfoKind GetTypeInfoKind() const { return typeInfoKind; }
 	asEFunctionIdentityKind GetDeclarationKind() const { return static_cast<asEFunctionIdentityKind>(declarationKind); }
 	std::shared_ptr<asSSystemFunctionInterface> GetProcessInterface() const { return processInterface; }
+	asSSystemFunctionInterface* GetCachedSystemInterface() const
+	{
+		return sysFuncIntf != nullptr ? sysFuncIntf : processInterface.get();
+	}
 	bool IsMetadataStatic() const { return metadataStaticDeclaration; }
 	bool IsMetadataLocal() const { return traits.GetTrait(asTRAIT_LOCAL); }
 	bool IsMetadataCallableSignature() const { return metadataCallableSignature; }
@@ -386,6 +390,19 @@ public:
 	bool HasJITBinding() const
 	{
 		return currentJITBindingNode.load(std::memory_order_acquire) != nullptr;
+	}
+	asJITFunction GetFastVMEntry() const
+	{
+		return fastVMEntry.load(std::memory_order_relaxed);
+	}
+	void SetFastVMEntry(asJITFunction Entry) const
+	{
+		fastVMEntry.store(Entry, std::memory_order_release);
+	}
+	static size_t GetFastVMEntryByteOffset()
+	{
+		const auto* Base = reinterpret_cast<const asCScriptFunction*>(static_cast<uintptr_t>(0x1000));
+		return reinterpret_cast<uintptr_t>(&Base->fastVMEntry) - static_cast<uintptr_t>(0x1000);
 	}
 	asSJITFunctionBinding AcquireJITBindingForExecution() const;
 	void ReleaseJITBindingAfterExecution() const;
@@ -460,6 +477,7 @@ private:
 		asIJITCompiler *Owner = nullptr;
 	};
 	mutable std::atomic<SJITBindingNode*> currentJITBindingNode{ nullptr };
+	mutable std::atomic<asJITFunction>    fastVMEntry{ nullptr };
 	mutable std::atomic<asUINT>           activeJITBindingReaders{ 0 };
 	mutable std::atomic<bool>             hasRetiredJITBindings{ false };
 	mutable std::mutex                    jitBindingMutex;

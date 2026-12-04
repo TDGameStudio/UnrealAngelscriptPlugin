@@ -520,3 +520,75 @@ TEST_CASE("AngelscriptRuntimeJIT.SharedTestCodeInMemoryCatalogLoadsCleanly", "[R
 	REQUIRE(Res.bSucceeded);
 	CHECK(!Res.bThrewException);
 }
+
+TEST_CASE("AngelscriptRuntimeJIT.StaticPreferredAndExecutionEpochDrain", "[RuntimeJIT][StaticPreferred]")
+{
+	using namespace RuntimeJITCoreContractTestsPrivate;
+	using namespace AngelscriptJITDiffHarness;
+	FScopedJITCVars Guard;
+
+	RuntimeJITMockState::FBackendCounters LocalCounters;
+	LocalCounters.Reset(700);
+	RuntimeJITMockState::FInjectedMockFactory InjectedFactory(
+		TEXT("static-pref-mock"),
+		TEXT("Static Preferred Mock Backend"),
+		&LocalCounters,
+		&RuntimeJITMockState::MockEntryA);
+
+	const FString ScriptCode = TEXT(
+		"int32 StaticCovered(int32 X) { return X + 100; }\n"
+		"int32 RuntimeCovered(int32 X) { return X * 2 + 1; }\n");
+
+	FAngelscriptEngineConfig EngineConfig;
+	EngineConfig.bIgnoreProcessCommandLineForJIT = true;
+	EngineConfig.JITExecutionModeOverride = EAngelscriptJITExecutionMode::Auto;
+	FAngelscriptRuntimeJITBackendId InjectedId;
+	FAngelscriptRuntimeJITBackendId::TryParse(TEXT("static-pref-mock"), InjectedId);
+	EngineConfig.RuntimeJITBackendOverride = InjectedId;
+	EngineConfig.RuntimeJITCompilePolicyOverride = EAngelscriptRuntimeJITCompilePolicy::EagerSync;
+	EngineConfig.RuntimeJITFunctionFilterOverride = TEXT("RuntimeCovered");
+	EngineConfig.InjectedRuntimeJITFactories.Add(&InjectedFactory);
+
+	{
+		TUniquePtr<FAngelscriptEngine> Engine = MakeUnique<FAngelscriptEngine>(EngineConfig, FAngelscriptEngineDependencies{});
+		ON_SCOPE_EXIT { Engine->Shutdown(); };
+
+		FAngelscriptEngineStartupRequest Req{ true, true };
+		Req.InMemorySources.Add(MakeSource(TEXT("StaticPref.as"), ScriptCode));
+		Req.ScriptPackageName = TEXT("/Script/RuntimeJITStaticPref");
+		Engine->Start(Req);
+		REQUIRE(Engine->IsReady());
+
+		asCScriptFunction* const RuntimeFn = static_cast<asCScriptFunction*>(
+			FindFunction(*Engine, "StaticPref", "RuntimeCovered"));
+		asCScriptFunction* const StaticFn = static_cast<asCScriptFunction*>(
+			FindFunction(*Engine, "StaticPref", "StaticCovered"));
+		REQUIRE(RuntimeFn != nullptr);
+		REQUIRE(StaticFn != nullptr);
+
+		// In Auto (StaticPreferred) mode: RuntimeCovered receives RuntimeJIT + FastVMEntry,
+		// while StaticCovered (filtered out) stays untouched on VM/Static path.
+		CHECK(RuntimeFn->HasJITBinding());
+		CHECK(RuntimeFn->GetFastVMEntry() != nullptr);
+		CHECK(!StaticFn->HasJITBinding());
+		CHECK(StaticFn->GetFastVMEntry() == nullptr);
+
+		// Verify Coordinator execution epoch defers runtime code-lease release until outer epoch exits
+		asIJITCompiler* const JitCompiler = Engine->GetScriptEngine()->GetJITCompiler();
+		REQUIRE(JitCompiler != nullptr);
+		JitCompiler->EnterExecutionEpoch();
+		FAngelscriptJITCoordinatorConfig VMCfg = FAngelscriptJITConfiguration::ResolveEffectiveConfig(EngineConfig);
+		VMCfg.ExecutionMode = EAngelscriptJITExecutionMode::VMOnly;
+		REQUIRE(Engine->ReconfigureJIT(VMCfg));
+		// Binding is cleared immediately (no new FastVMEntry calls), but lease stays alive inside active epoch
+		CHECK(!RuntimeFn->HasJITBinding());
+		CHECK(RuntimeFn->GetFastVMEntry() == nullptr);
+		CHECK(LocalCounters.LiveLeases.load() == 1);
+		JitCompiler->LeaveExecutionEpoch();
+		// Leaving the outer epoch drains the deferred retired binding immediately
+		CHECK(LocalCounters.LiveLeases.load() == 0);
+	}
+
+	CHECK(LocalCounters.LiveLeases.load() == 0);
+	CHECK(LocalCounters.ReleasedLeases.load() >= 1);
+}

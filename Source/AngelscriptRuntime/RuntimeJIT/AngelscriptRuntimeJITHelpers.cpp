@@ -7,10 +7,12 @@
 #include "StartAngelscriptHeaders.h"
 #include "as_callfunc.h"
 #include "as_context.h"
+#include "as_generic.h"
 #include "as_objecttype.h"
 #include "as_scriptengine.h"
 #include "as_scriptfunction.h"
 #include "as_scriptobject.h"
+#include "as_texts.h"
 #include "as_unreal_runtime_hooks.h"
 #include "as_vm_object.h"
 #include "EndAngelscriptHeaders.h"
@@ -90,48 +92,23 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			return false;
 		}
 
-		// Hot-reload-safe JIT-to-JIT fast path via lock-free execution lease
-		if (Callee->HasJITBinding())
+		// Hot-reload-safe JIT-to-JIT fast path reusing outer Coordinator execution epoch
+		if (asJITFunction const FastEntry = Callee->GetFastVMEntry())
 		{
-			const asSJITFunctionBinding Binding = Callee->AcquireJITBindingForExecution();
-			const asSUnrealRuntimeHooks& Hooks = asGetUnrealRuntimeHooks();
-			if (Binding.VMEntry != nullptr
-				&& Hooks.AllowsJITBindingExecution
-				&& Hooks.InvokeJITVM
-				&& Hooks.AllowsJITBindingExecution(Engine, Binding))
+			asIScriptFunction* const PrevFunction = Execution->jitFunction;
+			Execution->jitFunction = Callee;
+			asQWORD LocalOut = 0;
+			FastEntry(*Execution, ArgFrame, &LocalOut);
+			Execution->jitFunction = PrevFunction;
+			if (Execution->bExceptionThrown)
 			{
-				struct FBindingGuard
-				{
-					asCScriptFunction* Func;
-					~FBindingGuard() { Func->ReleaseJITBindingAfterExecution(); }
-				} BindingGuard{Callee};
-
-				FScriptExecution NestedExec(Execution->tld);
-				NestedExec.jitEngine = Engine;
-				NestedExec.jitFunction = Callee;
-				NestedExec.jitBinding = &Binding;
-				NestedExec.jitBindingUserData = Binding.UserData;
-
-				asQWORD LocalOut = 0;
-				Hooks.InvokeJITVM(
-					NestedExec,
-					Engine,
-					Callee,
-					Binding,
-					ArgFrame,
-					&LocalOut);
-				if (NestedExec.bExceptionThrown)
-				{
-					Execution->bExceptionThrown = true;
-					return false;
-				}
-				if (OutValue != nullptr)
-				{
-					*OutValue = LocalOut;
-				}
-				return true;
+				return false;
 			}
-			Callee->ReleaseJITBindingAfterExecution();
+			if (OutValue != nullptr)
+			{
+				*OutValue = LocalOut;
+			}
+			return true;
 		}
 
 		// Fallback to VM execution via pooled/temporary context
@@ -195,6 +172,47 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		return true;
 	}
 
+	static void CleanNativeValueArgumentsFast(
+		asCScriptEngine* Engine,
+		asCScriptFunction* Function,
+		asDWORD* Arguments)
+	{
+		if (Engine == nullptr || Function == nullptr || Arguments == nullptr)
+		{
+			return;
+		}
+		int32 Offset = Function->objectType != nullptr && !Function->IsMetadataStatic()
+			? AS_PTR_SIZE
+			: 0;
+		if (Function->DoesReturnOnStack())
+		{
+			Offset += AS_PTR_SIZE;
+		}
+		const asUINT ParamCount = Function->parameterTypes.GetLength();
+		for (asUINT Index = 0; Index < ParamCount; ++Index)
+		{
+			const asCDataType& Parameter = Function->parameterTypes[Index];
+			if (!Parameter.IsReference() && !Parameter.IsObjectHandle())
+			{
+				asCObjectType* const Type = CastToObjectType(Parameter.GetTypeInfo());
+				if (Type != nullptr
+					&& (Type->flags & asOBJ_VALUE) != 0
+					&& (Type->flags & asOBJ_SCRIPT_OBJECT) == 0)
+				{
+					void** const Address = reinterpret_cast<void**>(Arguments + Offset);
+					void* const Object = *Address;
+					*Address = nullptr;
+					if (Object != nullptr)
+					{
+						asVmInvokeDestruct(Object, Type, Engine);
+						Engine->CallFree(Object);
+					}
+				}
+			}
+			Offset += Parameter.GetSizeOnStackDWords();
+		}
+	}
+
 	static bool Helper_InvokeSystem(
 		FScriptExecution* Execution,
 		asCScriptFunction* SysFunc,
@@ -218,6 +236,230 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			return false;
 		}
 
+		// Zero-context direct caller & generic fast paths (avoids RequestContext/ReturnContext and mutex)
+		asSSystemFunctionInterface* SysIntf = SysFunc->GetCachedSystemInterface();
+		std::shared_ptr<asSSystemFunctionInterface> SysBinding;
+		if (SysIntf == nullptr)
+		{
+			SysBinding = Engine->AcquireSystemInterface(SysFunc);
+			SysIntf = SysBinding.get();
+		}
+		if (SysIntf != nullptr && Execution->tld != nullptr
+			&& (SysIntf->callConv == ICC_GENERIC_FUNC || SysIntf->callConv == ICC_GENERIC_METHOD))
+		{
+			void* CurrentObject = nullptr;
+			asDWORD* CleanArgs = ArgFrame;
+			if (SysIntf->callConv == ICC_GENERIC_METHOD)
+			{
+				CurrentObject = ObjectPtr != nullptr
+					? ObjectPtr
+					: (ArgFrame != nullptr ? *reinterpret_cast<void**>(ArgFrame) : nullptr);
+				if (CurrentObject == nullptr)
+				{
+					RecordHelperException(Execution, TXT_NULL_POINTER_ACCESS);
+					return false;
+				}
+				if (SysIntf->baseOffset != 0)
+				{
+					CurrentObject = reinterpret_cast<void*>(
+						asPWORD(CurrentObject) + SysIntf->baseOffset);
+				}
+				CleanArgs += AS_PTR_SIZE;
+			}
+			if (SysFunc->DoesReturnOnStack())
+			{
+				CleanArgs += AS_PTR_SIZE;
+			}
+			asCGeneric Generic(
+				Engine, SysFunc, CurrentObject, ArgFrame,
+				&SysIntf->CallFrame, SysIntf->auxiliary);
+			asCThreadLocalData* const Tld = Execution->tld;
+			asIScriptFunction* const PreviousFunction = Tld->activeFunction;
+			void* const PreviousAux = Tld->activeNativeCallAuxiliary;
+			Tld->activeNativeCallAuxiliary = SysIntf->auxiliary;
+			Tld->activeFunction = SysFunc;
+			auto* const Func = reinterpret_cast<void (*)(asIScriptGeneric*)>(SysIntf->func);
+			Func(&Generic);
+			Tld->activeFunction = PreviousFunction;
+			Tld->activeNativeCallAuxiliary = PreviousAux;
+
+			for (asUINT CleanIndex = 0; CleanIndex < SysIntf->cleanArgs.GetLength(); ++CleanIndex)
+			{
+				const asSSystemFunctionInterface::SClean& Clean = SysIntf->cleanArgs[CleanIndex];
+				void** Address = reinterpret_cast<void**>(&CleanArgs[Clean.off]);
+				if (*Address == nullptr)
+				{
+					continue;
+				}
+				if (Clean.op == 0)
+				{
+					if (Clean.ot != nullptr && Clean.ot->beh.release != 0)
+					{
+						Engine->CallObjectMethod(*Address, Clean.ot->beh.release);
+					}
+					*Address = nullptr;
+				}
+				else
+				{
+					if (Clean.op == 2 && Clean.ot != nullptr && Clean.ot->beh.destruct != 0)
+					{
+						Engine->CallObjectMethod(*Address, Clean.ot->beh.destruct);
+					}
+					Engine->CallFree(*Address);
+					*Address = nullptr;
+				}
+			}
+			if (Execution->bExceptionThrown
+				|| (Execution->prevContext != nullptr
+					&& Execution->prevContext->m_status == asEXECUTION_EXCEPTION))
+			{
+				Execution->bExceptionThrown = true;
+				return false;
+			}
+			if (OutValue != nullptr)
+			{
+				if ((SysFunc->returnType.IsObject() || SysFunc->returnType.IsCallableType())
+					&& !SysFunc->returnType.IsReference())
+				{
+					*OutValue = reinterpret_cast<asQWORD>(Generic.objectRegister);
+				}
+				else
+				{
+					*OutValue = Generic.returnVal;
+				}
+			}
+			return true;
+		}
+		if (SysIntf != nullptr && SysIntf->caller.IsBound() && Execution->tld != nullptr)
+		{
+			void* FunctionArgs[32];
+			asQWORD LocalValue = 0;
+			asQWORD* const ValueOut = OutValue != nullptr ? OutValue : &LocalValue;
+			void* ObjectRegister = nullptr;
+			void* ReturnAddress = ValueOut;
+			unsigned int ArgIndex = 0;
+
+			const bool bPassObjectLast =
+				SysIntf->callConv == ICC_CDECL_OBJLAST
+				|| SysIntf->callConv == ICC_CDECL_OBJLAST_RETURNINMEM;
+			void* ObjectArgument = nullptr;
+			if (SysIntf->callConv >= ICC_THISCALL)
+			{
+				ObjectArgument = ObjectPtr != nullptr
+					? ObjectPtr
+					: (ArgFrame != nullptr ? *reinterpret_cast<void**>(ArgFrame) : nullptr);
+				if (ObjectArgument == nullptr)
+				{
+					RecordHelperException(Execution, TXT_NULL_POINTER_ACCESS);
+					return false;
+				}
+				if (SysIntf->baseOffset != 0)
+				{
+					ObjectArgument = reinterpret_cast<void*>(
+						asPWORD(ObjectArgument) + SysIntf->baseOffset);
+				}
+				if (!bPassObjectLast)
+				{
+					FunctionArgs[ArgIndex++] = ObjectArgument;
+				}
+			}
+			if (SysIntf->passFirstParamMetaData != asEFirstParamMetaData::None)
+			{
+				FunctionArgs[ArgIndex++] =
+					SysIntf->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction
+						? static_cast<void*>(SysFunc)
+						: static_cast<void*>(SysFunc->objectType);
+			}
+			if (SysFunc->DoesReturnOnStack())
+			{
+				ReturnAddress = SysIntf->callConv >= ICC_THISCALL
+					? *reinterpret_cast<void**>(ArgFrame + AS_PTR_SIZE)
+					: *reinterpret_cast<void**>(ArgFrame);
+			}
+			else if (!SysFunc->returnType.IsReference()
+				&& (SysFunc->returnType.IsObjectHandle()
+					|| (SysFunc->returnType.IsObject()
+						&& SysFunc->returnType.GetTypeInfo() != nullptr
+						&& (SysFunc->returnType.GetTypeInfo()->flags & asOBJ_REF) != 0)))
+			{
+				ReturnAddress = &ObjectRegister;
+			}
+			else
+			{
+				*ValueOut = 0;
+			}
+
+			const bool bUseCallFrameOffsets =
+				SysIntf->CallFrame.ParameterOffsets.GetLength()
+					== SysFunc->parameterTypes.GetLength();
+			const int32 ParamCount = bUseCallFrameOffsets
+				? static_cast<int32>(SysIntf->CallFrame.ParameterOffsets.GetLength())
+				: static_cast<int32>(SysFunc->parameterOffsets.GetLength());
+			bool bHasByValNativeParam = false;
+			for (int32 Index = 0; Index < ParamCount; ++Index)
+			{
+				const asCDataType& ParamType = SysFunc->parameterTypes[Index];
+				const int ParamOffset = bUseCallFrameOffsets
+					? SysIntf->CallFrame.ParameterOffsets[Index]
+					: SysFunc->parameterOffsets[Index];
+				if (ParamType.GetTokenType() == ttQuestion)
+				{
+					FunctionArgs[ArgIndex++] = *reinterpret_cast<void**>(ArgFrame + ParamOffset);
+					FunctionArgs[ArgIndex++] = ArgFrame + ParamOffset + 2;
+				}
+				else if (ParamType.IsObject() || ParamType.IsReference())
+				{
+					FunctionArgs[ArgIndex++] = *reinterpret_cast<void**>(ArgFrame + ParamOffset);
+					if (!ParamType.IsReference() && !ParamType.IsObjectHandle())
+					{
+						bHasByValNativeParam = true;
+					}
+				}
+				else
+				{
+					FunctionArgs[ArgIndex++] = ArgFrame + ParamOffset;
+				}
+			}
+			if (bPassObjectLast)
+			{
+				FunctionArgs[ArgIndex++] = ObjectArgument;
+			}
+
+			asCThreadLocalData* const Tld = Execution->tld;
+			asIScriptFunction* const PreviousFunction = Tld->activeFunction;
+			void* const PreviousAux = Tld->activeNativeCallAuxiliary;
+			Tld->activeNativeCallAuxiliary = SysIntf->auxiliary;
+			Tld->activeFunction = SysFunc;
+			if (SysIntf->caller.type == 1)
+			{
+				SysIntf->caller.FunctionCaller(SysIntf->func, &FunctionArgs[0], ReturnAddress);
+			}
+			else
+			{
+				SysIntf->caller.MethodCaller(SysIntf->method, &FunctionArgs[0], ReturnAddress);
+			}
+			Tld->activeFunction = PreviousFunction;
+			Tld->activeNativeCallAuxiliary = PreviousAux;
+
+			if (bHasByValNativeParam)
+			{
+				CleanNativeValueArgumentsFast(Engine, SysFunc, ArgFrame);
+			}
+			if (Execution->bExceptionThrown
+				|| (Execution->prevContext != nullptr
+					&& Execution->prevContext->m_status == asEXECUTION_EXCEPTION))
+			{
+				Execution->bExceptionThrown = true;
+				return false;
+			}
+			if (ReturnAddress == &ObjectRegister && OutValue != nullptr)
+			{
+				*OutValue = reinterpret_cast<asQWORD>(ObjectRegister);
+			}
+			return true;
+		}
+
+		// Fallback for ICC_GENERIC_* or unbound callers
 		asCContext* const Ctx = static_cast<asCContext*>(Engine->RequestContext());
 		if (Ctx == nullptr)
 		{

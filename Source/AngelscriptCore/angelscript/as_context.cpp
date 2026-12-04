@@ -1374,11 +1374,24 @@ int asCContext::Execute()
 					struct FReleaseJITBinding
 					{
 						asCScriptFunction* Function;
+						asIJITCompiler* Compiler;
+						FReleaseJITBinding(asCScriptFunction* InFunction, asIJITCompiler* InCompiler)
+							: Function(InFunction), Compiler(InCompiler)
+						{
+							if (Compiler != nullptr)
+							{
+								Compiler->EnterExecutionEpoch();
+							}
+						}
 						~FReleaseJITBinding()
 						{
+							if (Compiler != nullptr)
+							{
+								Compiler->LeaveExecutionEpoch();
+							}
 							Function->ReleaseJITBindingAfterExecution();
 						}
-					} ReleaseJITBinding{m_currentFunction};
+					} ReleaseJITBinding(m_currentFunction, m_engine ? m_engine->GetJITCompiler() : nullptr);
 					FScriptExecution Execution(this);
 					Execution.jitEngine = m_engine;
 					Execution.jitFunction = m_currentFunction;
@@ -1894,11 +1907,24 @@ void asCContext::CallScriptFunction(asCScriptFunction *func, bool bAllowJIT)
 			struct FReleaseJITBinding
 			{
 				asCScriptFunction* Function;
+				asIJITCompiler* Compiler;
+				FReleaseJITBinding(asCScriptFunction* InFunction, asIJITCompiler* InCompiler)
+					: Function(InFunction), Compiler(InCompiler)
+				{
+					if (Compiler != nullptr)
+					{
+						Compiler->EnterExecutionEpoch();
+					}
+				}
 				~FReleaseJITBinding()
 				{
+					if (Compiler != nullptr)
+					{
+						Compiler->LeaveExecutionEpoch();
+					}
 					Function->ReleaseJITBindingAfterExecution();
 				}
-			} ReleaseJITBinding{func};
+			} ReleaseJITBinding(func, m_engine ? m_engine->GetJITCompiler() : nullptr);
 			FScriptExecution Execution(this);
 			Execution.jitEngine = m_engine;
 			Execution.jitFunction = func;

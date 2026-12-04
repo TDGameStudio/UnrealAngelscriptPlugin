@@ -7,6 +7,8 @@
 #include "RuntimeJIT/AngelscriptJITConfiguration.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITState.h"
 
+#include <atomic>
+
 struct FAngelscriptEngine;
 struct FAngelscriptJITDiagnosticSnapshot;
 
@@ -38,6 +40,8 @@ public:
 	void ReleaseFunctionBinding(
 		asIScriptFunction* ScriptFunction,
 		const asSJITFunctionBinding& Binding) override;
+	void EnterExecutionEpoch() override;
+	void LeaveExecutionEpoch() override;
 
 	bool PublishProviderSelection(
 		asIScriptFunction* ScriptFunction,
@@ -135,6 +139,7 @@ private:
 	bool ClearRuntimeSelection(asIScriptFunction* ScriptFunction);
 	bool AreBindingContextsDrainedLocked() const;
 	void UpdateBindingsDrainedEventLocked();
+	void DrainDeferredRetiredBindings();
 
 	asIScriptEngine* OwnerScriptEngine = nullptr;
 	FAngelscriptJITCoordinatorConfig Config;
@@ -148,6 +153,10 @@ private:
 		ESPMode::ThreadSafe>> ActiveProviderBindingContexts;
 	TMap<const void*, TSharedPtr<const class FAngelscriptRuntimeJITBindingContext,
 		ESPMode::ThreadSafe>> ActiveRuntimeBindingContexts;
+	TArray<TSharedPtr<const class FAngelscriptRuntimeJITBindingContext,
+		ESPMode::ThreadSafe>> DeferredRetiredRuntimeBindings;
+	std::atomic<uint32> ActiveExecutionEpochReaders{ 0 };
+	std::atomic<bool> bHasDeferredRetiredBindings{ false };
 	FCriticalSection RuntimeRecordMutex;
 	TMap<asIScriptFunction*, FRuntimeFunctionRecord> RuntimeFunctionRecords;
 	uint64 NextPublicationOrdinal = 1;

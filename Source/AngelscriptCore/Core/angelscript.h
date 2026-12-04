@@ -1924,6 +1924,11 @@ public:
 	// it is replaced, explicitly cleared, discarded, or destroyed. The function
 	// has already cleared the retired binding before this callback is entered.
 	virtual void ReleaseFunctionBinding(asIScriptFunction *function, const asSJITFunctionBinding &binding) = 0;
+	// Optional Coordinator-level execution epoch guards for outer VM->JIT entry.
+	// Nested JIT-to-JIT FastVMEntry calls reuse the outer epoch without per-call
+	// atomic binding reference counting.
+	virtual void EnterExecutionEpoch() {}
+	virtual void LeaveExecutionEpoch() {}
 public:
 	virtual ~asIJITCompiler() {}
 };
