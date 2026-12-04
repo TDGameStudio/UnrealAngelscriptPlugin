@@ -13,7 +13,7 @@
 bool PathIsSubobject()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("PathIsSubobject setup: required Actor CDO is null");
 	}

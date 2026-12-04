@@ -61,7 +61,7 @@ bool ObserveBoundsNominal()
  * @inputs FBoxSphereBounds values exercised by this observe
  * @return true when the observe comparison holds
  */
-Origin on (1,0,0) extent 1 radius 2. Oracle: Origin.X==1. Field read does not mutate.
+// Origin on (1,0,0) extent 1 radius 2. Oracle: Origin.X==1. Field read does not mutate.
 bool ObserveSurface008Nominal()
 {
 	FBoxSphereBounds Bounds(FVector(1, 0, 0), FVector(1, 1, 1), 2.0);
@@ -70,17 +70,17 @@ bool ObserveSurface008Nominal()
 /** @end */
 /**
  * @begin fboxspherebounds-boxextent-origin
- * @summary FBoxSphereBounds.BoxExtent on origin
+ * @summary Observe FBoxSphereBounds fboxspherebounds boxextent origin behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface009Nominal
- * @summary FBoxSphereBounds.BoxExtent on origin
+ * @summary Observe FBoxSphereBounds fboxspherebounds boxextent origin behavior.
  * @covers FBoxSphereBounds.fboxspherebounds-boxextent-origin
  * @inputs FBoxSphereBounds values exercised by this observe
  * @return true when the observe comparison holds
  */
- 0 extent (2,1,1). Oracle: BoxExtent.X==2. Field read does not mutate.
+// 0 extent (2,1,1). Oracle: BoxExtent.X==2. Field read does not mutate.
 bool ObserveSurface009Nominal()
 {
 	FBoxSphereBounds Bounds(FVector::ZeroVector, FVector(2, 1, 1), 2.0);
@@ -238,9 +238,7 @@ bool ObserveBoxesIntersectNominal()
  * @inputs FBoxSphereBounds values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Identical (0, extent 1, radius 1) bounds, a different origin, and
+// Inputs: Identical (0, extent 1, radius 1) bounds, a different origin, and
 // Zero origin with zero radius.
 // Expected observations: Identical copies compare true. Different origin
 // compares false. Equality does not mutate operands.

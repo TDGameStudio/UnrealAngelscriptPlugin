@@ -84,8 +84,7 @@ bool ObserveMakeChildNominal()
  * @return true when the observe comparison holds
  */
 // (0,0)
-
- with size (10,20) from MakeChild.
+// with size (10,20) from MakeChild.
 // Expected observations: Child local size matches (10,20). Absolute size is
 // non-negative. Default geometry sizes are consumed.
 // Boundary/ownership: Sizes are in Slate units. Queries do not mutate the

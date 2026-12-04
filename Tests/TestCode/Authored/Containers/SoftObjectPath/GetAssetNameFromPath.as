@@ -14,7 +14,7 @@ bool GetAssetNameFromPath()
 {
 	FSoftObjectPath Empty;
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("GetAssetNameFromPath setup: required Actor CDO is null");
 	}

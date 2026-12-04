@@ -29,14 +29,14 @@ class UTSSoftObjectPtrLoadAsyncReceiver : UObject
 bool LoadAsyncInvokesHandler()
 {
 	UObject LiveCdo = TSubclassOf<UObject>(UObject::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		return false;
 	}
 
 	UTSSoftObjectPtrLoadAsyncReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncReceiver>(
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncReceiver", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		return false;
 	}

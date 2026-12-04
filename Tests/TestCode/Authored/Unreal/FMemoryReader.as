@@ -106,19 +106,18 @@ bool ObserveSkipNominal()
 /** @end */
 /**
  * @begin total-size
- * @summary Expected
+ * @summary Observe FMemoryReader total size behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveTotalSizeNominal
- * @summary Expected
+ * @summary Observe FMemoryReader total size behavior.
  * @covers FMemoryReader.total-size
  * @inputs FMemoryReader values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: TotalSize() is 12 for the filled buffer and 0 for
+// observations: TotalSize() is 12 for the filled buffer and 0 for
 // the empty buffer. The value does not change after Tell/Seek because size
 // is not the cursor.
 // Boundary/ownership: TotalSize reports the borrowed array length. The reader

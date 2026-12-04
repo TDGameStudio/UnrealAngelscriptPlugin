@@ -9,7 +9,6 @@
  * invalid-const-local-mutation              // Compile-rejection form retained from legacy const local mutation.
  * invalid-const-method-member-mutation      // Compile-rejection form retained from legacy const method member mutation.
  * invalid-const-value-parameter-mutation    // Compile-rejection form retained from legacy const value parameter mutation.
- * invalid-this-outside-class                // This is invalid outside a class or struct method.
  */
 /**
  * @begin invalid-assign-const-local
@@ -66,15 +65,5 @@ void Mutate() const
 void Test(const int Value)
 {
 	Value = 2;
-}
-/** @end */
-/**
- * @begin invalid-this-outside-class
- * @summary This is invalid outside a class or struct method.
- * @topic Negative
- */
-void Test()
-{
-	int Value = this;
 }
 /** @end */

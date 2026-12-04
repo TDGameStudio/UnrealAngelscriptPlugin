@@ -22,9 +22,7 @@
  * @inputs FRange values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FFloatRange Range(float32 Lower, float32 Upper);
+// FFloatRange Range(float32 Lower, float32 Upper);
 // FFloatInterval Interval(float32 Min, float32 Max);
 // Inputs: Bound 4, range [1,5), interval [2,6], inverted range [5,1), and
 // zero interval [0,0].

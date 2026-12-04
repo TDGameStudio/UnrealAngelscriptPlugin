@@ -21,7 +21,7 @@
  */
 bool ObserveGetGameInstanceNominal(ULocalPlayer LocalPlayer, UGameInstance ExpectedInstance)
 {
-	if (LocalPlayer is null)
+	if (LocalPlayer == nullptr)
 	{
 		throw("TS_ULocalPlayer_Queries_01 setup: required LocalPlayer is null");
 	}
@@ -42,13 +42,13 @@ bool ObserveGetGameInstanceNominal(ULocalPlayer LocalPlayer, UGameInstance Expec
  */
 bool ObserveGetControllerIdNominal(ULocalPlayer LocalPlayer, int32 ExpectedControllerId)
 {
-	if (LocalPlayer is null)
+	if (LocalPlayer == nullptr)
 	{
 		throw("TS_ULocalPlayer_Queries_01 setup: required LocalPlayer is null");
 	}
 	int32 ControllerId = LocalPlayer.GetControllerId();
 	UGameInstance GameInstance = LocalPlayer.GetGameInstance();
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_ULocalPlayer_Queries_01 setup: required GameInstance is null");
 	}

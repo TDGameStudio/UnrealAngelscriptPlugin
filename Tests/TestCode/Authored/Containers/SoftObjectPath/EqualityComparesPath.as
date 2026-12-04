@@ -13,7 +13,7 @@
 bool EqualityComparesPath()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("EqualityComparesPath setup: required Actor CDO is null");
 	}
@@ -22,7 +22,7 @@ bool EqualityComparesPath()
 	FSoftObjectPath Empty;
 	FSoftObjectPath EmptyOther;
 	UObject ObjectCdo = TSubclassOf<UObject>(UObject::StaticClass()).GetDefaultObject();
-	if (ObjectCdo is null)
+	if (ObjectCdo == nullptr)
 	{
 		throw("EqualityComparesPath setup: required UObject CDO is null");
 	}

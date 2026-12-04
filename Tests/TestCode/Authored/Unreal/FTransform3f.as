@@ -56,19 +56,18 @@
  */
 /**
  * @begin world-axes-plus-translation
- * @summary world axes plus translation, FTransform conversion,
+ * @summary Observe FTransform3f world axes plus translation behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary world axes plus translation, FTransform conversion,
+ * @summary Observe FTransform3f world axes plus translation behavior.
  * @covers FTransform3f.world-axes-plus-translation
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // world axes plus translation, FTransform conversion,
-
- Inverse of (10,0,0),
+// Inverse of (10,0,0),
 // blend translations 0 and 10 at alpha 0/0.5/1.
 // Expected observations: Declaration and default construction equal Identity.
 // Copy is independent. Conversion constructors store the supplied parts.
@@ -173,19 +172,18 @@ bool ObserveBlendNominal()
 /** @end */
 /**
  * @begin blend-with
- * @summary yaw 90, Identity,
+ * @summary Observe FTransform3f blend with behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveBlendWithNominal
- * @summary yaw 90, Identity,
+ * @summary Observe FTransform3f blend with behavior.
  * @covers FTransform3f.blend-with
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // yaw 90, Identity,
-
- and local (1,0,0).
+// and local (1,0,0).
 // Expected observations: BlendWith alpha 0 keeps the receiver; 1 replaces it.
 // Per-axis ScaleTranslation yields (2,2,3). Accumulate writes translation and
 // scale. Identity TransformPosition preserves. Scale 2 scales positions but
@@ -400,8 +398,7 @@ bool ObserveTransformVectorNoScaleNominal()
  * @return true when the observe comparison holds
  */
 // Equals ignores scale. Rotator of yaw
-
- 90 is (0,90,0). ConcatenateRotation of
+// 90 is (0,90,0). ConcatenateRotation of
 // yaw 90 writes that yaw. InitFromString succeeds on formatter text and fails
 // on empty.
 // Boundary/ownership: NormalizeRotation and ConcatenateRotation mutate the
@@ -632,9 +629,7 @@ bool ObserveInitFromStringNominal()
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Translation (1,0,0) and (2,0,0), Identity, yaw-90 quat, and a copied
+// Inputs: Translation (1,0,0) and (2,0,0), Identity, yaw-90 quat, and a copied
 // original.
 // Expected observations: Assignment copies translation. Two translations
 // compose to X=3. Identity * yaw-90 has yaw 90. *= mutates. Original copy
@@ -691,9 +686,7 @@ bool ObserveMultiplyAssignNominal()
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Scale (2,2,2), child 13 vs parent 10, location (1,2,3), add (1,0,0),
+// Inputs: Scale (2,2,2), child 13 vs parent 10, location (1,2,3), add (1,0,0),
 // yaw-90 quat, default __SMALL_NUMBER_flt, and a repeated SetLocation.
 // Expected observations: RemoveScaling restores unit scale. Relative rewrite
 // yields X=3. SetLocation/SetTranslation write GetLocation. AddToTranslation
@@ -876,9 +869,7 @@ bool ObserveSetTranslationAndScale3DNominal()
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- explicit scale (2,2,2).
+// explicit scale (2,2,2).
 // Expected observations: Omitted scale is OneVector. Explicit scale is stored.
 // Identity has zero translation, identity rotation, and unit scale.
 // Boundary/ownership: Identity is a shared constant. Omitted InScale3D is
@@ -932,9 +923,7 @@ bool ObserveSurface060Nominal()
  * @inputs FTransform3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Scale (2,3,4), Identity, child translation 13 vs parent 10, same
+// Inputs: Scale (2,3,4), Identity, child translation 13 vs parent 10, same
 // rotation/translation with different scale, default __KINDA_SMALL_NUMBER_flt.
 // Expected observations: Max scale is 4, min is 2. Relative translation X is
 // 3. Identity rotation is normalized and valid. EqualsNoScale is true across

@@ -92,19 +92,18 @@
  */
 /**
  * @begin params
- * @summary AS-facing API:
+ * @summary Observe FCollisionQueryParams params behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveParamsNominal
- * @summary AS-facing API:
+ * @summary Observe FCollisionQueryParams params behavior.
  * @covers FCollisionQueryParams.params
  * @inputs FCollisionQueryParams values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FCollisionQueryParams Params();
+// FCollisionQueryParams Params();
 // FCollisionQueryParams Params(const FCollisionQueryParams& Other);
 // FCollisionEnabledMask Mask(); FCollisionEnabledMask Mask(ECollisionEnabled CollisionEnabled);
 // int8 FCollisionEnabledMask.Bits; FComponentQueryParams Params();
@@ -187,19 +186,18 @@ bool ObserveSurface020Nominal()
 /** @end */
 /**
  * @begin FCollisionQueryParams-Behavior_02-params
- * @summary AS-facing API:
+ * @summary Observe FCollisionQueryParams FCollisionQueryParams Behavior 02 params behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveParamsNominal
- * @summary AS-facing API:
+ * @summary Observe FCollisionQueryParams FCollisionQueryParams Behavior 02 params behavior.
  * @covers FCollisionQueryParams.params
  * @inputs FCollisionQueryParams values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FCollisionObjectQueryParams Params();
+// FCollisionObjectQueryParams Params();
 // FCollisionObjectQueryParams Params(ECollisionChannel QueryChannel);
 // FCollisionQueryParams Params(FName InTraceTag, bool bInTraceComplex, const AActor InIgnoreActor);
 // FName FCollisionQueryParams.TraceTag; FName FCollisionQueryParams.OwnerTag;
@@ -216,7 +214,7 @@ bool ObserveSurface020Nominal()
 // FCollisionObjectQueryParams empty vs WorldStatic, plus tagged FCollisionQueryParams(n"ConstructorQuery", true, IgnoreActor). Oracle: empty invalid, WorldStatic valid, tag stored, ignore Num==1, simple not complex. Runner owns IgnoreActor.
 bool ObserveParamsNominal(AActor IgnoreActor)
 {
-	if (IgnoreActor is null)
+	if (IgnoreActor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_Behavior_02 setup: required IgnoreActor is null");
 	}
@@ -405,9 +403,7 @@ bool ObserveSurface039Nominal()
  * @inputs FCollisionQueryParams values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FComponentQueryParams Params(FName InTraceTag, const AActor InIgnoreActor, FCollisionEnabledMask CollisionEnabledMask);
+// FComponentQueryParams Params(FName InTraceTag, const AActor InIgnoreActor, FCollisionEnabledMask CollisionEnabledMask);
 // FName FComponentQueryParams.TraceTag; FName FComponentQueryParams.OwnerTag;
 // bool FComponentQueryParams.bTraceComplex; bool FComponentQueryParams.bFindInitialOverlaps;
 // bool FComponentQueryParams.bReturnFaceIndex;
@@ -516,7 +512,7 @@ bool ObserveSurface043Nominal()
 
 bool ObserveParamsNominal(AActor IgnoreActor)
 {
-	if (IgnoreActor is null)
+	if (IgnoreActor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_Behavior_03 setup: required IgnoreActor is null");
 	}
@@ -658,9 +654,7 @@ bool ObserveSurface062Nominal()
  * @inputs FCollisionQueryParams values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FCollisionObjectQueryParams Params(ECollisionObjectQueryInitType QueryType);
+// FCollisionObjectQueryParams Params(ECollisionObjectQueryInitType QueryType);
 // FCollisionObjectQueryParams Params(int32 InObjectTypesToQuery);
 // int32 FCollisionObjectQueryParams.ObjectTypesToQuery;
 // Inputs: true/false flags, Static mobility, IgnoreMask 23, ShapeCollisionMask
@@ -881,9 +875,7 @@ bool ObserveSurface085Nominal()
  * @inputs FCollisionQueryParams values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FCollisionResponseContainer Responses(ECollisionResponse DefaultResponse);
+// FCollisionResponseContainer Responses(ECollisionResponse DefaultResponse);
 // bool FCollisionResponseContainer.ReplaceChannels(ECollisionResponse OldResponse, ECollisionResponse NewResponse);
 // Inputs: IgnoreMask 29, a valid WorldStatic object query, ECR_Ignore
 // container, replace Ignore with Block, then Block with Overlap, then a
@@ -1183,7 +1175,7 @@ bool ObserveToStringNominal()
  */
 bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
 	}
@@ -1208,7 +1200,7 @@ bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveClearIgnoredActorsNominal(AActor IgnoreActor)
 {
-	if (IgnoreActor is null)
+	if (IgnoreActor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
 	}
@@ -1233,7 +1225,7 @@ bool ObserveClearIgnoredActorsNominal(AActor IgnoreActor)
  */
 bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
 	}
@@ -1260,7 +1252,7 @@ bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredActorNominal(AActor IgnoreActor)
 {
-	if (IgnoreActor is null)
+	if (IgnoreActor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
 	}
@@ -1298,7 +1290,7 @@ bool ObserveAddIgnoredActorNominal(AActor IgnoreActor)
  */
 bool ObserveAddIgnoredActorsNominal(AActor IgnoreActor)
 {
-	if (IgnoreActor is null)
+	if (IgnoreActor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreActor is null");
 	}
@@ -1331,7 +1323,7 @@ bool ObserveAddIgnoredActorsNominal(AActor IgnoreActor)
  */
 bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
 	}
@@ -1358,7 +1350,7 @@ bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
 	}
@@ -1386,7 +1378,7 @@ bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_01 setup: required IgnoreComponent is null");
 	}
@@ -1415,7 +1407,7 @@ bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent I
  */
 bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
 	}
@@ -1440,7 +1432,7 @@ bool ObserveClearIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveClearIgnoredActorsNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required Actor is null");
 	}
@@ -1465,7 +1457,7 @@ bool ObserveClearIgnoredActorsNominal(AActor Actor)
  */
 bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
 	}
@@ -1492,7 +1484,7 @@ bool ObserveSetNumIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredActorNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required Actor is null");
 	}
@@ -1530,7 +1522,7 @@ bool ObserveAddIgnoredActorNominal(AActor Actor)
  */
 bool ObserveAddIgnoredActorsNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required Actor is null");
 	}
@@ -1563,7 +1555,7 @@ bool ObserveAddIgnoredActorsNominal(AActor Actor)
  */
 bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
 	}
@@ -1590,7 +1582,7 @@ bool ObserveAddIgnoredComponentNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
 	}
@@ -1618,7 +1610,7 @@ bool ObserveAddIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveAddIgnoredComponentLikelyDuplicatedRootNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_MutationAndLifecycle_02 setup: required IgnoreComponent is null");
 	}
@@ -1996,7 +1988,7 @@ bool ObserveEqualityNominal()
  */
 bool ObserveGetIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
 {
-	if (IgnoreComponent is null)
+	if (IgnoreComponent == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_Queries_01 setup: required IgnoreComponent is null");
 	}
@@ -2026,7 +2018,7 @@ bool ObserveGetIgnoredComponentsNominal(UPrimitiveComponent IgnoreComponent)
  */
 bool ObserveGetIgnoredActorsNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FCollisionQueryParams_Queries_01 setup: required Actor is null");
 	}

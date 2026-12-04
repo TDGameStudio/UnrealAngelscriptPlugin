@@ -77,19 +77,18 @@ bool ObserveCommandNominal()
 /** @end */
 /**
  * @begin inputs-named-int-handle
- * @summary Inputs: named int handle default 5, copy,
+ * @summary Observe Console inputs named int handle behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary Inputs: named int handle default 5, copy,
+ * @summary Observe Console inputs named int handle behavior.
  * @covers Console.inputs-named-int-handle
  * @inputs Console values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: A copied FConsoleVariable
-
- then SetInt(9) on the copy.
+// then SetInt(9) on the copy.
 // Oracle: copy GetInt is 5; source GetInt becomes 9 after copy mutation.
 // Ownership: copies share registration; last handle owns unregister.
 bool ObserveSurface001Nominal()
@@ -107,19 +106,18 @@ bool ObserveSurface001Nominal()
 /** @end */
 /**
  * @begin oracle-probe-console-variable
- * @summary Oracle: a probe console variable
+ * @summary Observe Console oracle probe console variable behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface002Nominal
- * @summary Oracle: a probe console variable
+ * @summary Observe Console oracle probe console variable behavior.
  * @covers Console.oracle-probe-console-variable
  * @inputs Console values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: A copied FConsoleVariable
-
- still GetInt()s 4 after assignment.
+// still GetInt()s 4 after assignment.
 // Ownership: copies share registration rather than creating a second native command.
 bool ObserveSurface002Nominal()
 {
@@ -133,19 +131,18 @@ bool ObserveSurface002Nominal()
 /** @end */
 /**
  * @begin set-bool
- * @summary Inputs:
+ * @summary Observe Console set bool behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSetBoolNominal
- * @summary Inputs:
+ * @summary Observe Console set bool behavior.
  * @covers Console.set-bool
  * @inputs Console values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Seeded handles (true, 1.5, 5, "seed"), mutation arguments (false,
+// Seeded handles (true, 1.5, 5, "seed"), mutation arguments (false,
 // 3.25, 42, "updated"), a repeated identical set, and restoration of the seed.
 // Expected observations: After each Set, the matching Get reports the new
 // value. A repeated Set is stable. Restoration returns the seeded value.

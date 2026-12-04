@@ -47,6 +47,7 @@ int Documented()
  * @summary Positive language form retained from legacy block comment before function.
  * @topic Syntax
  */
+/* block comment before function */
 void Test()
 	{
 		int X = 1;
@@ -66,6 +67,7 @@ void Test()
  * @summary Positive language form retained from legacy comment before function.
  * @topic Syntax
  */
+// line comment before function
 void Test()
 	{
 		int X = 1;

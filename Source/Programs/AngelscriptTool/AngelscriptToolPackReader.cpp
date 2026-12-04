@@ -13,7 +13,7 @@ namespace UE::Angelscript::Tool
 		static constexpr uint8 TocMagic[4] = { 'A', 'S', 'T', 'C' };
 		static constexpr uint8 FooterMagic[4] = { 'A', 'S', 'P', 'F' };
 		static constexpr uint32 ExpectedPackVersion = 1;
-		static constexpr uint32 ExpectedHeaderVersion = 1;
+		static constexpr uint32 ExpectedHeaderVersion = 2;
 		static constexpr uint32 PackHeaderSize = 44;
 		static constexpr uint32 PackFooterSize = 52;
 		static constexpr int32 MaxArrayCount = 1 << 18;

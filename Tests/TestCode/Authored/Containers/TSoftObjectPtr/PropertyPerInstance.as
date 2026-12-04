@@ -22,7 +22,7 @@ bool PropertyPerInstance()
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), n"TSSoftObjectPtrProperty_First", true));
 	UTSSoftObjectPtrPropertyPerInstanceHolder Second = Cast<UTSSoftObjectPtrPropertyPerInstanceHolder>(
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrPropertyPerInstanceHolder::StaticClass(), n"TSSoftObjectPtrProperty_Second", true));
-	if (First is null || Second is null || First == Second)
+	if (First == nullptr || Second == nullptr || First == Second)
 	{
 		return false;
 	}

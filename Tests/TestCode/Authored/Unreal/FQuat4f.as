@@ -76,9 +76,7 @@
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FQuat4f Value(float32 X, float32 Y, float32 Z, float32 W);
+// FQuat4f Value(float32 X, float32 Y, float32 Z, float32 W);
 // FQuat4f Value(const FRotator3f& R); FQuat4f Value(FVector3f Axis, float32 AngleRad);
 // FQuat4f Value(const FQuat& Quat); float32 FQuat4f.X; float32 FQuat4f.Y;
 // float32 FQuat4f.Z;
@@ -123,19 +121,17 @@ bool ObserveValueNominal()
 /** @end */
 /**
  * @begin fquat4f-x-stores-constructed
- * @summary FQuat4f.X stores the constructed
+ * @summary Observe FQuat4f fquat4f x stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface008Nominal
- * @summary FQuat4f.X stores the constructed
+ * @summary Observe FQuat4f fquat4f x stores constructed behavior.
  * @covers FQuat4f.fquat4f-x-stores-constructed
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- X of (0.1, 0.2, 0.3, 0.9). Oracle: X == 0.1. Value copy.
+// X of (0.1, 0.2, 0.3, 0.9). Oracle: X == 0.1. Value copy.
 bool ObserveSurface008Nominal()
 {
 	return FQuat4f(0.1, 0.2, 0.3, 0.9).X == 0.1;
@@ -143,19 +139,17 @@ bool ObserveSurface008Nominal()
 /** @end */
 /**
  * @begin fquat4f-y-stores-constructed
- * @summary FQuat4f.Y stores the constructed
+ * @summary Observe FQuat4f fquat4f y stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface009Nominal
- * @summary FQuat4f.Y stores the constructed
+ * @summary Observe FQuat4f fquat4f y stores constructed behavior.
  * @covers FQuat4f.fquat4f-y-stores-constructed
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Y of (0.1, 0.2, 0.3, 0.9). Oracle: Y == 0.2. Value copy.
+// Y of (0.1, 0.2, 0.3, 0.9). Oracle: Y == 0.2. Value copy.
 bool ObserveSurface009Nominal()
 {
 	return FQuat4f(0.1, 0.2, 0.3, 0.9).Y == 0.2;
@@ -163,19 +157,17 @@ bool ObserveSurface009Nominal()
 /** @end */
 /**
  * @begin fquat4f-z-stores-constructed
- * @summary FQuat4f.Z stores the constructed
+ * @summary Observe FQuat4f fquat4f z stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface010Nominal
- * @summary FQuat4f.Z stores the constructed
+ * @summary Observe FQuat4f fquat4f z stores constructed behavior.
  * @covers FQuat4f.fquat4f-z-stores-constructed
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Z of (0.1, 0.2, 0.3, 0.9). Oracle: Z == 0.3. Value copy.
+// Z of (0.1, 0.2, 0.3, 0.9). Oracle: Z == 0.3. Value copy.
 bool ObserveSurface010Nominal()
 {
 	return FQuat4f(0.1, 0.2, 0.3, 0.9).Z == 0.3;
@@ -193,9 +185,7 @@ bool ObserveSurface010Nominal()
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Components (0.1,0.2,0.3,0.9), (0,0,0,2), SMALL_NUMBER omitted and
+// Inputs: Components (0.1,0.2,0.3,0.9), (0,0,0,2), SMALL_NUMBER omitted and
 // explicit, Identity, yaw 90, and flipped Identity.
 // Expected observations: W stores 0.9. Normalize of (0,0,0,2) yields W=1.
 // Identity Size/SizeSquared are 1. Log/Exp of Identity round-trips. Inverse
@@ -221,9 +211,7 @@ bool ObserveSurface011Nominal()
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Normalize of (0,0,0,2) with default and SMALL_NUMBER yields W=1. Mutates the receiver.
+// Normalize of (0,0,0,2) with default and SMALL_NUMBER yields W=1. Mutates the receiver.
 bool ObserveNormalizeNominal()
 {
 	FQuat4f Doubled(0.0, 0.0, 0.0, 2.0);
@@ -674,19 +662,18 @@ bool ObserveToSwingTwistNominal()
 /** @end */
 /**
  * @begin expected-observations
- * @summary Expected observations:
+ * @summary Observe FQuat4f expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface055Nominal
- * @summary Expected observations:
+ * @summary Observe FQuat4f expected observations behavior.
  * @covers FQuat4f.expected-observations
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Identity is (0,0,0,1). Euler yaw turns Forward
+// Identity is (0,0,0,1). Euler yaw turns Forward
 // toward +Y. Lerp/Slerp at 0 and 1 match the endpoints. Error of Identity
 // vs itself is 0; vs yaw is positive.
 // Boundary/ownership: Identity is a shared constant. Interpolation returns
@@ -745,19 +732,18 @@ bool ObserveFastLerpNominal()
 /** @end */
 /**
  * @begin fast-bilerp
- * @summary FastBilerp of all-identity corners is
+ * @summary Observe FQuat4f fast bilerp behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFastBilerpNominal
- * @summary FastBilerp of all-identity corners is
+ * @summary Observe FQuat4f fast bilerp behavior.
  * @covers FQuat4f.fast-bilerp
  * @inputs FQuat4f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- identity at (0,0) and non-zero at (0.5,0.5). New values.
+// identity at (0,0) and non-zero at (0.5,0.5). New values.
 bool ObserveFastBilerpNominal()
 {
 	FQuat4f Identity = FQuat4f::Identity;
@@ -847,8 +833,7 @@ bool ObserveErrorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- ErrorAutoNormalize treats (0,0,0,2) as Identity; yaw 90 remains positive. Does not mutate inputs.
+// ErrorAutoNormalize treats (0,0,0,2) as Identity; yaw 90 remains positive. Does not mutate inputs.
 bool ObserveErrorAutoNormalizeNominal()
 {
 	FQuat4f Doubled(0.0, 0.0, 0.0, 2.0);
@@ -916,8 +901,7 @@ bool ObserveSlerpFullPathNominal()
  * @return true when the observe comparison holds
  */
 // and OutTan
-
- seeded to (0,0,0,2) before CalcTangents.
+// seeded to (0,0,0,2) before CalcTangents.
 // Expected observations: Squad at 0 is Quat1 and at 1 is Quat2. SquadFullPath
 // matches the same endpoints. CalcTangents overwrites OutTan.
 // Boundary/ownership: Interpolation returns new quaternions. OutTan is a

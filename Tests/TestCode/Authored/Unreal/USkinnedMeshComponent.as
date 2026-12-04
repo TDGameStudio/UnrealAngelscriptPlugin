@@ -21,7 +21,7 @@
  */
 bool ObserveInvalidateCachedBoundsNominal(USkinnedMeshComponent Mesh)
 {
-	if (Mesh is null)
+	if (Mesh == nullptr)
 	{
 		throw("TS_USkinnedMeshComponent_Behavior_01 setup: required Mesh is null");
 	}
@@ -46,7 +46,7 @@ bool ObserveInvalidateCachedBoundsNominal(USkinnedMeshComponent Mesh)
  */
 bool ObserveUpdateLODStatusNominal(USkinnedMeshComponent Mesh)
 {
-	if (Mesh is null)
+	if (Mesh == nullptr)
 	{
 		throw("TS_USkinnedMeshComponent_MutationAndLifecycle_01 setup: required Mesh is null");
 	}

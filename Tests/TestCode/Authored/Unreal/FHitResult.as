@@ -43,9 +43,7 @@
  * @inputs FHitResult values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FHitResult Hit(const FVector& TraceStart, const FVector& TraceEnd);
+// FHitResult Hit(const FVector& TraceStart, const FVector& TraceEnd);
 // int Hit.FaceIndex; uint8 Hit.ElementIndex; int Hit.Item; int Hit.MyItem;
 // float32 Hit.PenetrationDepth; float32 Hit.Distance; float32 Hit.Time;
 // FVector Hit.TraceStart;
@@ -63,11 +61,11 @@ bool ObserveHitNominal()
 {
 	AActor ActorCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
 	UBoxComponent BoxCdo = TSubclassOf<UBoxComponent>(UBoxComponent::StaticClass()).GetDefaultObject();
-	if (ActorCdo is null)
+	if (ActorCdo == nullptr)
 	{
 		throw("TS_FHitResult_Behavior_01 setup: required Actor CDO is null");
 	}
-	if (BoxCdo is null)
+	if (BoxCdo == nullptr)
 	{
 		throw("TS_FHitResult_Behavior_01 setup: required UBoxComponent CDO is null");
 	}
@@ -237,19 +235,17 @@ bool ObserveSurface009Nominal()
 /** @end */
 /**
  * @begin oracle-equals-zerovector
- * @summary Oracle: default equals ZeroVector,
+ * @summary Observe FHitResult oracle equals zerovector behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface010Nominal
- * @summary Oracle: default equals ZeroVector,
+ * @summary Observe FHitResult oracle equals zerovector behavior.
  * @covers FHitResult.oracle-equals-zerovector
  * @inputs FHitResult values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- assigned equals (5,6,7).
+// assigned equals (5,6,7).
 bool ObserveSurface010Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
@@ -261,19 +257,18 @@ bool ObserveSurface010Nominal()
 /** @end */
 /**
  * @begin surface-011
- * @summary Inputs:
+ * @summary Observe FHitResult surface 011 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface011Nominal
- * @summary Inputs:
+ * @summary Observe FHitResult surface 011 behavior.
  * @covers FHitResult.surface-011
  * @inputs FHitResult values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Trace hit (0,0,0)-(100,0,0), ImpactNormal (0,0,1), ImpactPoint
+// Trace hit (0,0,0)-(100,0,0), ImpactNormal (0,0,1), ImpactPoint
 // (50,0,0), Location (50,0,0), Normal (0,1,0), BoneName n"spine_01",
 // MyBoneName n"weapon_r".
 // Expected observations: TraceEnd matches the constructor end. Each vector
@@ -304,8 +299,7 @@ bool ObserveSurface011Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Inputs: assign (0,0,1). Oracle: assigned equals (0,0,1).
+// Inputs: assign (0,0,1). Oracle: assigned equals (0,0,1).
 bool ObserveSurface012Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
@@ -327,8 +321,7 @@ bool ObserveSurface012Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Inputs: assign (50,0,0). Oracle: assigned equals (50,0,0).
+// Inputs: assign (50,0,0). Oracle: assigned equals (50,0,0).
 bool ObserveSurface013Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
@@ -350,8 +343,7 @@ bool ObserveSurface013Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Inputs: assign (50,0,0). Oracle: assigned equals (50,0,0).
+// Inputs: assign (50,0,0). Oracle: assigned equals (50,0,0).
 bool ObserveSurface014Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
@@ -373,8 +365,7 @@ bool ObserveSurface014Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Inputs: assign (0,1,0). Oracle: assigned equals (0,1,0).
+// Inputs: assign (0,1,0). Oracle: assigned equals (0,1,0).
 bool ObserveSurface015Nominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
@@ -445,7 +436,7 @@ bool ObserveSetComponentNominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
 	UBoxComponent BoxCdo = TSubclassOf<UBoxComponent>(UBoxComponent::StaticClass()).GetDefaultObject();
-	if (BoxCdo is null)
+	if (BoxCdo == nullptr)
 	{
 		throw("TS_FHitResult_MutationAndLifecycle_01 setup: required UBoxComponent CDO is null");
 	}
@@ -473,7 +464,7 @@ bool ObserveSetActorNominal()
 {
 	FHitResult Hit(FVector::ZeroVector, FVector(100.0, 0.0, 0.0));
 	AActor ActorCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (ActorCdo is null)
+	if (ActorCdo == nullptr)
 	{
 		throw("TS_FHitResult_MutationAndLifecycle_01 setup: required Actor CDO is null");
 	}
@@ -501,11 +492,11 @@ bool ObserveResetNominal()
 {
 	AActor ActorCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
 	UBoxComponent BoxCdo = TSubclassOf<UBoxComponent>(UBoxComponent::StaticClass()).GetDefaultObject();
-	if (ActorCdo is null)
+	if (ActorCdo == nullptr)
 	{
 		throw("TS_FHitResult_MutationAndLifecycle_01 setup: required Actor CDO is null");
 	}
-	if (BoxCdo is null)
+	if (BoxCdo == nullptr)
 	{
 		throw("TS_FHitResult_MutationAndLifecycle_01 setup: required UBoxComponent CDO is null");
 	}
@@ -584,19 +575,18 @@ bool ObserveSetbStartPenetratingNominal()
 /** @end */
 /**
  * @begin get-component
- * @summary Inputs: Trace-
+ * @summary Observe FHitResult get component behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetComponentNominal
- * @summary Inputs: Trace-
+ * @summary Observe FHitResult get component behavior.
  * @covers FHitResult.get-component
  * @inputs FHitResult values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Trace-
-
-segment hit (0,0,0)-(100,0,0), actor/component constructor
+// segment hit (0,0,0)-(100,0,0), actor/component constructor
 // with AActor CDO and UBoxComponent CDO, and SetBlockingHit /
 // SetbStartPenetrating true/false.
 // Expected observations: Empty trace GetComponent/GetActor are null. CDO
@@ -610,11 +600,11 @@ bool ObserveGetComponentNominal()
 	UPrimitiveComponent EmptyComponent = Empty.GetComponent();
 	AActor ActorCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
 	UBoxComponent BoxCdo = TSubclassOf<UBoxComponent>(UBoxComponent::StaticClass()).GetDefaultObject();
-	if (ActorCdo is null)
+	if (ActorCdo == nullptr)
 	{
 		throw("TS_FHitResult_Queries_01 setup: required Actor CDO is null");
 	}
-	if (BoxCdo is null)
+	if (BoxCdo == nullptr)
 	{
 		throw("TS_FHitResult_Queries_01 setup: required UBoxComponent CDO is null");
 	}
@@ -643,11 +633,11 @@ bool ObserveGetActorNominal()
 	AActor EmptyActor = Empty.GetActor();
 	AActor ActorCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
 	UBoxComponent BoxCdo = TSubclassOf<UBoxComponent>(UBoxComponent::StaticClass()).GetDefaultObject();
-	if (ActorCdo is null)
+	if (ActorCdo == nullptr)
 	{
 		throw("TS_FHitResult_Queries_01 setup: required Actor CDO is null");
 	}
-	if (BoxCdo is null)
+	if (BoxCdo == nullptr)
 	{
 		throw("TS_FHitResult_Queries_01 setup: required UBoxComponent CDO is null");
 	}

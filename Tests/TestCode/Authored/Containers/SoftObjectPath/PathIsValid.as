@@ -14,7 +14,7 @@ bool PathIsValid()
 {
 	FSoftObjectPath Empty;
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("PathIsValid setup: required Actor CDO is null");
 	}

@@ -37,7 +37,7 @@ bool ObserveToDebugStringNominal()
 
 	UDataTable Table = Cast<UDataTable>(
 		NewObject(GetTransientPackage(), UDataTable::StaticClass(), n"TSDataTableDebug", true));
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_ConversionAndFormatting_01 setup: required Table is null");
 	}
@@ -81,7 +81,7 @@ struct FTSDataTableMutationRow
 
 bool ObserveEmptyTableNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_MutationAndLifecycle_01 setup: required Table is null");
 	}
@@ -123,7 +123,7 @@ struct FTSDataTableMutationRow
 
 bool ObserveRemoveRowNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_MutationAndLifecycle_01 setup: required Table is null");
 	}
@@ -168,7 +168,7 @@ struct FTSDataTableMutationRow
 
 bool ObserveAddRowNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_MutationAndLifecycle_01 setup: required Table is null");
 	}
@@ -197,19 +197,18 @@ bool ObserveAddRowNominal(UDataTable Table)
 /** @end */
 /**
  * @begin equality
- * @summary RowName/ColumnName/
+ * @summary Observe UDataTable equality behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveEqualityNominal
- * @summary RowName/ColumnName/
+ * @summary Observe UDataTable equality behavior.
  * @covers UDataTable.equality
  * @inputs UDataTable values exercised by this observe
  * @return true when the observe comparison holds
  */
 // RowName/ColumnName/
-
-RowContents differ (n"Alpha" vs n"Beta", n"Category"
+// RowContents differ (n"Alpha" vs n"Beta", n"Category"
 // vs n"Other").
 // Expected observations: Two defaults compare true. Copy identity is true.
 // Changing RowName or category fields makes equality false.
@@ -280,7 +279,7 @@ struct FTSDataTableRow
 
 bool ObserveGetRowNamesNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}
@@ -335,7 +334,7 @@ struct FTSDataTableRow
 
 bool ObserveFindRowNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}
@@ -394,7 +393,7 @@ struct FTSDataTableRow
 
 bool ObserveGetAllRowsNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}
@@ -447,7 +446,7 @@ struct FTSDataTableRow
 
 bool ObserveIsNullNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}
@@ -494,7 +493,7 @@ struct FTSDataTableRow
 
 bool ObserveGetRowNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}
@@ -564,7 +563,7 @@ struct FTSDataTableRow
 
 bool ObserveGetRowsNominal(UDataTable Table)
 {
-	if (Table is null)
+	if (Table == nullptr)
 	{
 		throw("TS_UDataTable_Queries_01 setup: required Table is null");
 	}

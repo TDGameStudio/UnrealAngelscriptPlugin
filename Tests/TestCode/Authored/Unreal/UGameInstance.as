@@ -17,25 +17,24 @@
  */
 /**
  * @begin get-local-player-by-index
- * @summary Expected
+ * @summary Observe UGameInstance get local player by index behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetLocalPlayerByIndexNominal
- * @summary Expected
+ * @summary Observe UGameInstance get local player by index behavior.
  * @covers UGameInstance.get-local-player-by-index
  * @inputs UGameInstance values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: GetLocalPlayerByIndex(Index) equals Expected.
+// observations: GetLocalPlayerByIndex(Index) equals Expected.
 // Identity of index 0 matches GetFirstGamePlayer when that player exists.
 // Boundary/ownership: The returned ULocalPlayer is not owned by the caller.
 // Invalid Index is the expected-failure path. SetupOwner=Runner.
 bool ObserveGetLocalPlayerByIndexNominal(UGameInstance GameInstance, int32 Index, ULocalPlayer Expected)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_IndexAndIteration_01 setup: required GameInstance is null");
 	}
@@ -62,7 +61,7 @@ bool ObserveGetLocalPlayerByIndexNominal(UGameInstance GameInstance, int32 Index
  */
 bool ObserveCreateInitialPlayerNominal(UGameInstance GameInstance, bool bExpectPlayer)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_MutationAndLifecycle_01 setup: required GameInstance is null");
 	}
@@ -92,7 +91,7 @@ bool ObserveCreateInitialPlayerNominal(UGameInstance GameInstance, bool bExpectP
  */
 bool ObserveCreateLocalPlayerNominal(UGameInstance GameInstance, bool bExpectPlayer)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_MutationAndLifecycle_01 setup: required GameInstance is null");
 	}
@@ -141,7 +140,7 @@ bool ObserveCreateLocalPlayerNominal(UGameInstance GameInstance, bool bExpectPla
  */
 bool ObserveAddLocalPlayerNominal(UGameInstance GameInstance)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_MutationAndLifecycle_01 setup: required GameInstance is null");
 	}
@@ -155,7 +154,7 @@ bool ObserveAddLocalPlayerNominal(UGameInstance GameInstance)
 	{
 		GameInstance.RemoveLocalPlayer(Created);
 	}
-	if (Created is null)
+	if (Created == nullptr)
 	{
 		return NullIndex < 0;
 	}
@@ -176,7 +175,7 @@ bool ObserveAddLocalPlayerNominal(UGameInstance GameInstance)
  */
 bool ObserveRemoveLocalPlayerNominal(UGameInstance GameInstance)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_MutationAndLifecycle_01 setup: required GameInstance is null");
 	}
@@ -188,7 +187,7 @@ bool ObserveRemoveLocalPlayerNominal(UGameInstance GameInstance)
 		bRemovedCreated = GameInstance.RemoveLocalPlayer(Created);
 	}
 	bool bRemovedNull = GameInstance.RemoveLocalPlayer(nullptr);
-	if (Created is null)
+	if (Created == nullptr)
 	{
 		return !bRemovedNull;
 	}
@@ -209,7 +208,7 @@ bool ObserveRemoveLocalPlayerNominal(UGameInstance GameInstance)
  */
 bool ObserveGetNumLocalPlayersNominal(UGameInstance GameInstance, int32 ExpectedCount)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_Queries_01 setup: required GameInstance is null");
 	}
@@ -230,7 +229,7 @@ bool ObserveGetNumLocalPlayersNominal(UGameInstance GameInstance, int32 Expected
  */
 bool ObserveGetFirstLocalPlayerControllerNominal(UGameInstance GameInstance, UWorld World, APlayerController Expected)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_Queries_01 setup: required GameInstance is null");
 	}
@@ -253,13 +252,13 @@ bool ObserveGetFirstLocalPlayerControllerNominal(UGameInstance GameInstance, UWo
  */
 bool ObserveFindLocalPlayerFromControllerIdNominal(UGameInstance GameInstance, int32 ControllerId, ULocalPlayer Expected)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_Queries_01 setup: required GameInstance is null");
 	}
 	ULocalPlayer Found = GameInstance.FindLocalPlayerFromControllerId(ControllerId);
 	ULocalPlayer Missing = GameInstance.FindLocalPlayerFromControllerId(99);
-	return Found == Expected && Missing is null;
+	return Found == Expected && Missing == nullptr;
 }
 /** @end */
 /**
@@ -276,13 +275,13 @@ bool ObserveFindLocalPlayerFromControllerIdNominal(UGameInstance GameInstance, i
  */
 bool ObserveFindLocalPlayerFromUniqueNetIdNominal(UGameInstance GameInstance)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_Queries_01 setup: required GameInstance is null");
 	}
 	FUniqueNetIdRepl UniqueNetId;
 	ULocalPlayer EmptyId = GameInstance.FindLocalPlayerFromUniqueNetId(UniqueNetId);
-	return EmptyId is null;
+	return EmptyId == nullptr;
 }
 /** @end */
 /**
@@ -299,7 +298,7 @@ bool ObserveFindLocalPlayerFromUniqueNetIdNominal(UGameInstance GameInstance)
  */
 bool ObserveGetFirstGamePlayerNominal(UGameInstance GameInstance, ULocalPlayer Expected)
 {
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UGameInstance_Queries_01 setup: required GameInstance is null");
 	}

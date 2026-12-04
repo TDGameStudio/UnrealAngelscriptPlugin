@@ -13,7 +13,7 @@
 bool ResolveClassReturnsClass()
 {
 	UClass ActorClass = AActor::StaticClass();
-	if (ActorClass is null)
+	if (ActorClass == nullptr)
 	{
 		throw("ResolveClassReturnsClass setup: required Actor class is null");
 	}
@@ -21,6 +21,6 @@ bool ResolveClassReturnsClass()
 	UClass Resolved = FromClass.ResolveClass();
 	FSoftClassPath Empty;
 	UClass EmptyResolved = Empty.ResolveClass();
-	return Resolved == ActorClass && EmptyResolved is null;
+	return Resolved == ActorClass && EmptyResolved == nullptr;
 }
 /** @end */

@@ -60,7 +60,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -105,7 +105,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -159,7 +159,7 @@ struct FKeyedRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}

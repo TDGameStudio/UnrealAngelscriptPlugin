@@ -4744,7 +4744,7 @@ class AClassUCLASSActor : AActor
 	int UClassActorDefaultsToNull()
 	{
 		AClassUCLASSActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}

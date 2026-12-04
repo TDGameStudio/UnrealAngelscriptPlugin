@@ -71,8 +71,7 @@
  * @return true when the observe comparison holds
  */
 // FJsonObject Value; FJsonObjectFieldIterator Value;
-
- FJsonValue Value();
+// FJsonValue Value();
 // TryGetNumber float64/float32/int32/int64.
 // Inputs: Empty wrappers, a numeric JSON value obtained from an array, 0 and
 // 42 as number payloads.
@@ -244,9 +243,7 @@ bool ObserveTryGetNumberNominal()
  * @inputs Json values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FJsonObject Value(const FJsonObject& InObject); FJsonObject Value();
+// FJsonObject Value(const FJsonObject& InObject); FJsonObject Value();
 // TryGetObjectField; TryGetArrayField; CanProceed.
 // Inputs: String/bool/array/object JSON values, empty constructors, shared
 // object copy, missing field names.

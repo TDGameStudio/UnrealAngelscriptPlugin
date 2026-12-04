@@ -71,6 +71,6 @@ bool ObserveGetRunningCommandletClassNominal(bool bExpectCommandlet)
 	{
 		return IsRunningCommandlet() && CommandletClass != nullptr;
 	}
-	return !IsRunningCommandlet() && CommandletClass is null;
+	return !IsRunningCommandlet() && CommandletClass == nullptr;
 }
 /** @end */

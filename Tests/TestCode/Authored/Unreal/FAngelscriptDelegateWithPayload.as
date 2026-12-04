@@ -31,7 +31,7 @@ class UTSDelegateWithPayloadMutationReceiver : UObject
 bool ObserveExecuteIfBoundNominal()
 {
 	UTSDelegateWithPayloadMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_FAngelscriptDelegateWithPayload_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -74,7 +74,7 @@ class UTSDelegateWithPayloadMutationReceiver : UObject
 bool ObserveBindUFunctionNominal()
 {
 	UTSDelegateWithPayloadMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_FAngelscriptDelegateWithPayload_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -114,7 +114,7 @@ class UTSDelegateWithPayloadMutationReceiver : UObject
 bool ObserveBindWithPayloadNominal()
 {
 	UTSDelegateWithPayloadMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_FAngelscriptDelegateWithPayload_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -167,7 +167,7 @@ bool ObserveIsBoundNominal()
 	bool bDefaultUnbound = Delegate.IsBound();
 
 	UTSDelegateWithPayloadQueryReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_FAngelscriptDelegateWithPayload_Queries_01 setup: required Receiver is null");
 	}

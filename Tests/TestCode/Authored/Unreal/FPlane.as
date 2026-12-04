@@ -23,9 +23,7 @@
  * @inputs FPlane values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FPlane Plane(const FVector& PointA, const FVector& PointB, const FVector& PointC);
+// FPlane Plane(const FVector& PointA, const FVector& PointB, const FVector& PointC);
 // FPlane Plane(const FPlane4f& Plane);
 // float64 Plane.PlaneDot(const FVector& Location) const;
 // FVector Plane.RayPlaneIntersection(const FVector& RayOrigin, const FVector& RayDirection) const;
@@ -122,19 +120,18 @@ bool ObserveSegmentPlaneIntersectionNominal()
 /** @end */
 /**
  * @begin get-origin
- * @summary Inputs:
+ * @summary Observe FPlane get origin behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetOriginNominal
- * @summary Inputs:
+ * @summary Observe FPlane get origin behavior.
  * @covers FPlane.get-origin
  * @inputs FPlane values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Plane through (0,0,5) with normal (0,0,1), a default-unrelated
+// Plane through (0,0,5) with normal (0,0,1), a default-unrelated
 // second plane through the origin, and a write to Plane.Z after taking the
 // normal reference.
 // Expected observations: Origin is (0,0,5). Normal is (0,0,1) and matches

@@ -39,9 +39,7 @@
  * @inputs UUserWidget values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FSlateColor Color(const FLinearColor& InColor); FSlateColor Color(const FColor& InColor);
+// FSlateColor Color(const FLinearColor& InColor); FSlateColor Color(const FColor& InColor);
 // FSlateColor Color(EStyleColor InColorTableId);
 // FSlateBrush Brush(const FName& BrushStyleName); FSlateBrush Brush(const FLinearColor& Color);
 // Inputs: Default FPaintContext, box at (0,0) size (10,20) in White and
@@ -214,7 +212,7 @@ class UTSUserWidgetConstructProbe : UUserWidget
 
 bool ObserveConstructWidgetNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_ConstructionAndAssignment_01 setup: required Widget is null");
 	}
@@ -223,7 +221,7 @@ bool ObserveConstructWidgetNominal(UUserWidget Widget)
 	TSubclassOf<UWidget> EmptyClass;
 	UWidget NullChild = Widget.ConstructWidget(EmptyClass);
 	UWidget NullNamed = Widget.ConstructWidget(EmptyClass, NAME_None);
-	return DefaultNamed != nullptr && DefaultNamed != Widget && ExplicitNamed != nullptr && ExplicitNamed != DefaultNamed && NullChild is null && NullNamed is null;
+	return DefaultNamed != nullptr && DefaultNamed != Widget && ExplicitNamed != nullptr && ExplicitNamed != DefaultNamed && NullChild == nullptr && NullNamed == nullptr;
 }
 /** @end */
 /**
@@ -245,7 +243,7 @@ class UTSUserWidgetMutationProbe : UUserWidget
 
 bool ObserveSetPaletteCategoryNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
@@ -279,12 +277,12 @@ class UTSUserWidgetMutationProbe : UUserWidget
 
 bool ObserveSetRootWidgetNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
 	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.MutationRoot");
-	if (Child is null)
+	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: ConstructWidget returned null");
 	}
@@ -294,7 +292,7 @@ bool ObserveSetRootWidgetNominal(UUserWidget Widget)
 	UWidget AfterRepeat = Widget.GetRootWidget();
 	Widget.SetRootWidget(nullptr);
 	UWidget AfterNull = Widget.GetRootWidget();
-	return AfterFirst == Child && AfterRepeat == Child && AfterNull is null;
+	return AfterFirst == Child && AfterRepeat == Child && AfterNull == nullptr;
 }
 /** @end */
 /**
@@ -316,12 +314,12 @@ class UTSUserWidgetMutationProbe : UUserWidget
 
 bool ObserveRemoveWidgetNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
 	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.MutationChild");
-	if (Child is null)
+	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: ConstructWidget returned null");
 	}
@@ -352,7 +350,7 @@ class UTSUserWidgetMutationProbe : UUserWidget
 
 bool ObserveAddToViewportNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required Widget is null");
 	}
@@ -381,7 +379,7 @@ class UTSUserWidgetMutationProbe : UUserWidget
 
 bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
 {
-	if (OwningPlayer is null)
+	if (OwningPlayer == nullptr)
 	{
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required OwningPlayer is null");
 	}
@@ -390,7 +388,7 @@ bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
 	TSubclassOf<UUserWidget> EmptyClass;
 	UUserWidget EmptyCreated = WidgetBlueprint::CreateWidget(EmptyClass, OwningPlayer);
 	UUserWidget BaseCreated = WidgetBlueprint::CreateWidget(UUserWidget::StaticClass(), OwningPlayer);
-	return Created != nullptr && EmptyCreated is null && BaseCreated != nullptr;
+	return Created != nullptr && EmptyCreated == nullptr && BaseCreated != nullptr;
 }
 /** @end */
 /**
@@ -405,9 +403,7 @@ bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
  * @inputs UUserWidget values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FSlateBrush Brush(UTexture2D Texture, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White);
+// FSlateBrush Brush(UTexture2D Texture, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White);
 // FSlateBrush Brush(UMaterialInterface Material, const FVector2D& ImageSize, const FLinearColor& Tint = FLinearColor::White);
 // Inputs: Default FPaintContext, Position (0,0) and Size (10,20), n"WhiteBrush",
 // a color brush, allotted geometry, runner-owned USlateBrushAsset plus null asset,
@@ -420,7 +416,7 @@ bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
 // Null USlateBrushAsset is a no-op draw. SetupOwner=Runner for asset/texture.
 bool ObserveDrawBoxNominal(USlateBrushAsset BrushAsset)
 {
-	if (BrushAsset is null)
+	if (BrushAsset == nullptr)
 	{
 		throw("TS_UUserWidget_NamespaceAndGlobalFunctions_01 setup: required BrushAsset is null");
 	}
@@ -486,7 +482,7 @@ bool ObserveDrawRotatedBoxNominal()
 
 bool ObserveBrushNominal(UTexture2D Texture)
 {
-	if (Texture is null)
+	if (Texture == nullptr)
 	{
 		throw("TS_UUserWidget_NamespaceAndGlobalFunctions_01 setup: required Texture is null");
 	}
@@ -519,7 +515,7 @@ class UTSUserWidgetQueryProbe : UUserWidget
 
 bool ObserveGetPaletteCategoryNominal(UUserWidget Widget, const FString& Expected)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: required Widget is null");
 	}
@@ -545,13 +541,13 @@ class UTSUserWidgetQueryProbe : UUserWidget
 
 bool ObserveGetRootWidgetNominal(UUserWidget Widget)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: required Widget is null");
 	}
 	UWidget EmptyRoot = Widget.GetRootWidget();
 	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.QueryRoot");
-	if (Child is null)
+	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: ConstructWidget returned null");
 	}
@@ -559,7 +555,7 @@ bool ObserveGetRootWidgetNominal(UUserWidget Widget)
 	UWidget Root = Widget.GetRootWidget();
 	Widget.SetRootWidget(nullptr);
 	UWidget ClearedRoot = Widget.GetRootWidget();
-	return EmptyRoot is null && Root == Child && ClearedRoot is null;
+	return EmptyRoot == nullptr && Root == Child && ClearedRoot == nullptr;
 }
 /** @end */
 /**
@@ -581,7 +577,7 @@ class UTSUserWidgetQueryProbe : UUserWidget
 
 bool ObserveGetAllWidgetsNominal(UUserWidget Widget, UWidget Sentinel)
 {
-	if (Widget is null)
+	if (Widget == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: required Widget is null");
 	}
@@ -590,7 +586,7 @@ bool ObserveGetAllWidgetsNominal(UUserWidget Widget, UWidget Sentinel)
 	int32 EmptyBefore = EmptyWidgets.Num();
 	Widget.GetAllWidgets(EmptyWidgets);
 	UWidget Child = Widget.ConstructWidget(UTextBlock::StaticClass(), n"TestSource.QueryChild");
-	if (Child is null)
+	if (Child == nullptr)
 	{
 		throw("TS_UUserWidget_Queries_01 setup: ConstructWidget returned null");
 	}

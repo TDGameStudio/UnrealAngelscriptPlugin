@@ -43,9 +43,7 @@
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FBox Box(const FBox3f& Box); FVector Box.Min; FVector Box.Max;
+// FBox Box(const FBox3f& Box); FVector Box.Min; FVector Box.Max;
 // InverseTransformBy; TransformBy; Intersect; IntersectXY; Overlap.
 // Inputs: Default/invalid box, (0,0,0)-(2,2,2), FBox3f conversion, identity
 // transform, overlapping and disjoint neighbors.
@@ -76,9 +74,7 @@ bool ObserveBoxNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
-Min on (0,0,0)-(2,2,2). Oracle: Min.X==0. Field read does not mutate.
+// Min on (0,0,0)-(2,2,2). Oracle: Min.X==0. Field read does not mutate.
 bool ObserveSurface004Nominal()
 {
 	FBox Box(FVector(0, 0, 0), FVector(2, 2, 2));
@@ -98,9 +94,7 @@ bool ObserveSurface004Nominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
-Max on (0,0,0)-(2,2,2). Oracle: Max.X==2. Field read does not mutate.
+// Max on (0,0,0)-(2,2,2). Oracle: Max.X==2. Field read does not mutate.
 bool ObserveSurface005Nominal()
 {
 	FBox Box(FVector(0, 0, 0), FVector(2, 2, 2));
@@ -162,9 +156,7 @@ bool ObserveTransformByNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Intersect overlapping (1,1,1)-(3,3,3) vs disjoint (5,5,5)-(6,6,6). Oracle: true then false. No mutation.
+// Intersect overlapping (1,1,1)-(3,3,3) vs disjoint (5,5,5)-(6,6,6). Oracle: true then false. No mutation.
 bool ObserveIntersectNominal()
 {
 	FBox Box(FVector(0, 0, 0), FVector(2, 2, 2));
@@ -185,9 +177,7 @@ bool ObserveIntersectNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- overlapping XY (1,1,9)-(3,3,10) vs disjoint XY. Oracle: true then false. Z ignored.
+// overlapping XY (1,1,9)-(3,3,10) vs disjoint XY. Oracle: true then false. Z ignored.
 bool ObserveIntersectXYNominal()
 {
 	FBox Box(FVector(0, 0, 0), FVector(2, 2, 2));
@@ -208,9 +198,7 @@ bool ObserveIntersectXYNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Overlap of (0,0,0)-(2,2,2) and (1,1,1)-(3,3,3). Oracle: volume > 0. Returns a new box.
+// Overlap of (0,0,0)-(2,2,2) and (1,1,1)-(3,3,3). Oracle: volume > 0. Returns a new box.
 bool ObserveOverlapNominal()
 {
 	FBox Box(FVector(0, 0, 0), FVector(2, 2, 2));
@@ -231,9 +219,7 @@ bool ObserveOverlapNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Box (0,0,0)-(2,2,2), W=1, V=(1,0,0), Offset=(1,0,0), Destination
+// Inputs: Box (0,0,0)-(2,2,2), W=1, V=(1,0,0), Offset=(1,0,0), Destination
 // (5,5,5), and W=0 as the empty expansion.
 // Expected observations: ExpandBy(1) grows extent. ShiftBy moves both corners
 // equally. MoveTo places the center at Destination. W=0 preserves the box.
@@ -303,9 +289,7 @@ bool ObserveMoveToNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- copy stays (1,1,1).
+// copy stays (1,1,1).
 // Boundary/ownership: + returns a new box. += mutates the left operand.
 bool ObserveAssignmentNominal()
 {
@@ -355,9 +339,7 @@ bool ObserveAddAssignNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Origin (1,1,1), Extent (1,1,1), and ZeroVector extent as the empty
+// Inputs: Origin (1,1,1), Extent (1,1,1), and ZeroVector extent as the empty
 // volume case.
 // Expected observations: Result min is (0,0,0) and max is (2,2,2). Zero
 // extent yields min==max at the origin.
@@ -382,9 +364,7 @@ bool ObserveBuildAABBNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Identical (0,0,0)-(1,1,1) boxes, a different max, index 0/1, and
+// Inputs: Identical (0,0,0)-(1,1,1) boxes, a different max, index 0/1, and
 // an invalid index as the diagnostic path.
 // Expected observations: Identical boxes compare true. Box[0] aliases Min and
 // writing through it is visible on Box.Min. Box[1] is Max.
@@ -603,9 +583,7 @@ bool ObserveIsInsideXYNominal()
  * @inputs FBox values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Box (0,0,0)-(2,2,2), on-edge XY point (0,1,9), exterior XY (3,1,1),
+// Inputs: Box (0,0,0)-(2,2,2), on-edge XY point (0,1,9), exterior XY (3,1,1),
 // inner XY box, and a box that extends outside in XY.
 // Expected observations: On-edge XY is inside-or-on. Exterior XY is false.
 // Inner XY box is inside; overflowing XY box is not.

@@ -9,7 +9,6 @@
  * invalid-namespace-missing-member     // Compile-rejection form retained from legacy namespace missing member.
  * invalid-namespace-undeclared         // Compile-rejection form retained from legacy namespace undeclared.
  * invalid-namespace-using-directive    // Compile-rejection form retained from legacy namespace using directive.
- * invalid-namespace-using-symbol       // Compile-rejection form retained from legacy namespace using symbol.
  */
 /**
  * @begin invalid-unknown-qualifier
@@ -51,16 +50,6 @@ void Test()
 /**
  * @begin invalid-namespace-using-directive
  * @summary Compile-rejection form retained from legacy namespace using directive.
- * @topic Negative
- */
-int Add(int A, int B)
-	{
-		return A + B;
-	}
-/** @end */
-/**
- * @begin invalid-namespace-using-symbol
- * @summary Compile-rejection form retained from legacy namespace using symbol.
  * @topic Negative
  */
 int Add(int A, int B)

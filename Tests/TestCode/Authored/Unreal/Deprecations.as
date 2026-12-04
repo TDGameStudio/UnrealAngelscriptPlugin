@@ -8,19 +8,18 @@
  */
 /**
  * @begin expected-observations
- * @summary Expected observations: The
+ * @summary Observe Deprecations expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary Expected observations: The
+ * @summary Observe Deprecations expected observations behavior.
  * @covers Deprecations.expected-observations
  * @inputs Deprecations values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: The
-
- replacement SetVariable(FName, float) is the
+// replacement SetVariable(FName, float) is the
 // supported call. Legacy SetNiagaraVariableFloat remains callable for this
 // wave so the deprecation metadata can be observed later by a compiler
 // diagnostic driver. After both calls the component remains a named live handle.
@@ -33,7 +32,7 @@
 // Ownership: component owns Niagara variable storage; null Component throws.
 bool ObserveSurface001Nominal(UNiagaraComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_Deprecations_Behavior_01 setup: required Component is null");
 	}

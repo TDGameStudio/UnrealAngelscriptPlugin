@@ -20,11 +20,11 @@
  */
 bool ObserveIsDirtyNominal(UPackage Package, UObject Marker)
 {
-	if (Package is null)
+	if (Package == nullptr)
 	{
 		throw("TS_UPackage_Queries_01 setup: required Package is null");
 	}
-	if (Marker is null)
+	if (Marker == nullptr)
 	{
 		throw("TS_UPackage_Queries_01 setup: required Marker is null");
 	}

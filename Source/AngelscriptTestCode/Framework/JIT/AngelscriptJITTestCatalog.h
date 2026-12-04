@@ -186,15 +186,9 @@ namespace AngelscriptJITTestCatalog
 			TEXT("FFileHelper::"), TEXT("IFileManager"), TEXT("FConsoleVariable"), TEXT("FConsoleCommand"),
 			TEXT("FStringTableRegistry"),
 			TEXT("FOverlapResult"), TEXT("OverlapMulti"), TEXT("LineTrace"), TEXT("SweepMulti"), TEXT("ComponentSweep"),
-			TEXT(" is null"), TEXT("!is null"),
 			TEXT("RemoveAtSwap"), TEXT("struct\n"), TEXT("struct\r\n"), TEXT("class\n"), TEXT("class\r\n") }))
 		{
 			OutReason = TEXT("StaticFilter:UnsupportedHostOrReflectedDecl");
-			return true;
-		}
-		if (Domain == TEXT("Unreal") && SourceText.Contains(TEXT("*/\n//\n\n ")))
-		{
-			OutReason = TEXT("StaticFilter:UncommentedDocSignature");
 			return true;
 		}
 		if (Domain != TEXT("Containers") && ContainsAnyCI(SourceText, {

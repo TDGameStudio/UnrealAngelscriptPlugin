@@ -61,7 +61,7 @@ bool ObserveBoundsNominal()
  * @inputs FBoxSphereBounds3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-Origin on (1,0,0) extent 1 radius 2. Oracle: Origin.X==1. Field read does not mutate.
+// Origin on (1,0,0) extent 1 radius 2. Oracle: Origin.X==1. Field read does not mutate.
 bool ObserveSurface008Nominal()
 {
 	FBoxSphereBounds3f Bounds(FVector3f(1, 0, 0), FVector3f(1, 1, 1), 2.0);
@@ -70,17 +70,17 @@ bool ObserveSurface008Nominal()
 /** @end */
 /**
  * @begin fboxspherebounds3f-boxextent-origin
- * @summary FBoxSphereBounds3f.BoxExtent on origin
+ * @summary Observe FBoxSphereBounds3f fboxspherebounds3f boxextent origin behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface009Nominal
- * @summary FBoxSphereBounds3f.BoxExtent on origin
+ * @summary Observe FBoxSphereBounds3f fboxspherebounds3f boxextent origin behavior.
  * @covers FBoxSphereBounds3f.fboxspherebounds3f-boxextent-origin
  * @inputs FBoxSphereBounds3f values exercised by this observe
  * @return true when the observe comparison holds
  */
- 0 extent (2,1,1). Oracle: BoxExtent.X==2. Field read does not mutate.
+// 0 extent (2,1,1). Oracle: BoxExtent.X==2. Field read does not mutate.
 bool ObserveSurface009Nominal()
 {
 	FBoxSphereBounds3f Bounds(FVector3f::ZeroVector, FVector3f(2, 1, 1), 2.0);

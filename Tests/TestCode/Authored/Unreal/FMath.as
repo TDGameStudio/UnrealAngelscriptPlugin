@@ -234,19 +234,18 @@ bool ObserveClosestPointOnInfiniteLineNominal()
 /** @end */
 /**
  * @begin rand-helper
- * @summary float;
+ * @summary Observe FMath rand helper behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveRandHelperNominal
- * @summary float;
+ * @summary Observe FMath rand helper behavior.
  * @covers FMath.rand-helper
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
 // float;
-
- VRandCone axis (0,0,1) with half-angle PI/4 and the two-arg cone;
+// VRandCone axis (0,0,1) with half-angle PI/4 and the two-arg cone;
 // circle radius 4; pulse time 0.25 at 1 Hz with omitted and explicit phase;
 // zero DDir as the diagnostic companion.
 // Expected observations: RandHelper is in [0, Max) and nonpositive Max
@@ -1231,8 +1230,7 @@ bool ObserveQInterpToNominal()
  * @return true when the observe comparison holds
  */
 // to Target. Nearby sphere intersects; far sphere does not.
-
- Ray hits (0,0,0).
+// Ray hits (0,0,0).
 // Boundary/ownership: RadiusSquared is the squared radius. Call Math::.
 bool ObserveFInterpConstantToNominal()
 {
@@ -1387,9 +1385,7 @@ bool ObserveRayPlaneIntersectionNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Line (0,0,1)-(0,0,-1) vs Z=0 plane; segment along +X through a
+// Inputs: Line (0,0,1)-(0,0,-1) vs Z=0 plane; segment along +X through a
 // unit sphere; box [-1,1] with StartToEnd (4,0,0); 45-degree cone radius 10;
 // 1.9 and -1.9.
 // Expected observations: Plane hit is (0,0,0). The X-axis segment hits the
@@ -1534,8 +1530,7 @@ bool ObserveTruncToIntNominal()
  * @return true when the observe comparison holds
  */
 // is 2. FloorToInt(1.9) is 1
-
- and FloorToInt(-1.1) is -2. Zero stays 0.
+// and FloorToInt(-1.1) is -2. Zero stays 0.
 // Boundary/ownership: Trunc preserves sign and drops the fraction. Floor
 // rounds down. Call Math::. DefaultSafe; no fixture.
 bool ObserveTruncToFloatNominal()
@@ -1675,19 +1670,18 @@ bool ObserveFloorToIntNominal()
 /** @end */
 /**
  * @begin floor-to-float
- * @summary Expected
+ * @summary Observe FMath floor to float behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFloorToFloatNominal
- * @summary Expected
+ * @summary Observe FMath floor to float behavior.
  * @covers FMath.floor-to-float
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: Floor(1.9) is 1 and Floor(-1.1) is -2. Ceil(1.1)
+// observations: Floor(1.9) is 1 and Floor(-1.1) is -2. Ceil(1.1)
 // is 2 and Ceil(-1.1) is -1. RoundFromZero(1.5) is 2 and RoundFromZero(-1.5)
 // is -2.
 // Boundary/ownership: Floor rounds down. Ceil rounds up. RoundFromZero
@@ -1828,19 +1822,18 @@ bool ObserveRoundFromZeroNominal()
 /** @end */
 /**
  * @begin inv-sqrt
- * @summary Expected
+ * @summary Observe FMath inv sqrt behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveInvSqrtNominal
- * @summary Expected
+ * @summary Observe FMath inv sqrt behavior.
  * @covers FMath.inv-sqrt
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: InvSqrt(4) is 0.5. Fractional(1.25) is 0.25 and
+// observations: InvSqrt(4) is 0.5. Fractional(1.25) is 0.25 and
 // Fractional(-1.25) is -0.25. Frac(-1.25) is nonnegative. Exp(0) is 1.
 // Exp2(3) is 8.
 // Boundary/ownership: Fractional keeps the sign after truncating toward zero.
@@ -1989,9 +1982,7 @@ bool ObserveExp2Nominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Loge(1) and Loge(EULERS_NUMBER); Log2(8); LogX(10, 100); Fmod(5,2)
+// Inputs: Loge(1) and Loge(EULERS_NUMBER); Log2(8); LogX(10, 100); Fmod(5,2)
 // and Fmod(-5,2); Sin/Cos of 0 and HALF_PI; Acos(1) and Acos(0); Tan(0);
 // Atan(0).
 // Expected observations: Loge(1) is 0. Log2(8) is 3. LogX(10,100) is 2.
@@ -2208,9 +2199,7 @@ bool ObserveAtanNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Atan2(1,0) and Atan2(0,1); Sqrt(4); Pow(2,3); float32 Exp(0)/Exp2(3);
+// Inputs: Atan2(1,0) and Atan2(0,1); Sqrt(4); Pow(2,3); float32 Exp(0)/Exp2(3);
 // Loge(1); Log2(8); LogX(10,100); Fmod(5,2); Sin(0) and Sin(HALF_PI).
 // Expected observations: Atan2(1,0) is HALF_PI. Sqrt(4) is 2. Pow(2,3) is 8.
 // Float32 Exp(0) is 1 and Exp2(3) is 8. Log and Fmod match the float64
@@ -2442,9 +2431,7 @@ bool ObserveSinNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Sinh(0); Cos(0)/Cos(PI); Acos(1)/Acos(0); Tan(0); Atan(1);
+// Inputs: Sinh(0); Cos(0)/Cos(PI); Acos(1)/Acos(0); Tan(0); Atan(1);
 // Atan2(1,0); Sqrt(4); Pow(2,3); Rand and FRand samples.
 // Expected observations: Float32 trig matches the float64 identities. Rand
 // is nonnegative. FRand is in [0,1].
@@ -2676,9 +2663,7 @@ bool ObserveFRandNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- and Square(0) is 0.
+// and Square(0) is 0.
 // Boundary/ownership: Sign(0) is 0. uint32 Square is unsigned. Call Math::.
 bool ObserveAbsNominal()
 {
@@ -2758,19 +2743,18 @@ bool ObserveSquareNominal()
 /** @end */
 /**
  * @begin perlin-noise-1-d
- * @summary Inputs: Noise at
+ * @summary Observe FMath perlin noise 1 d behavior.
  * @topic Unreal
  */
 /**
  * @function ObservePerlinNoise1DNominal
- * @summary Inputs: Noise at
+ * @summary Observe FMath perlin noise 1 d behavior.
  * @covers FMath.perlin-noise-1-d
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Noise at
-
- 0 and (1,2)/(1,2,3); GridSnap 5 onto 2 and 5 onto 0;
+// 0 and (1,2)/(1,2,3); GridSnap 5 onto 2 and 5 onto 0;
 // segments (0,0)-(2,0) vs (1,-1)-(1,1); springs from 0 toward 10 / Identity
 // toward 90 yaw with omitted and explicit mass; EaseIn 0-to-10 at 0/0.5/1
 // with Exp 2.
@@ -3722,9 +3706,7 @@ bool ObserveExpoInNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: FVector (0,0,0) to (10,0,0) at alpha 0/0.5/1; NormalizeToRange
+// Inputs: FVector (0,0,0) to (10,0,0) at alpha 0/0.5/1; NormalizeToRange
 // 5 and 15 over [0,10]; IntegerDivisionTrunc 7/3, -7/3, and unsigned 10/3;
 // DivideBy 0 as the diagnostic companion.
 // Expected observations: Vector endpoints match A and B. NormalizeToRange(5)
@@ -3914,9 +3896,7 @@ bool ObserveIntegerDivisionTruncNominal()
  * @inputs FMath values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Direction (1,0,0) with unit normal (-1,0,0); 1 vs 1 and 1 vs 2;
+// Inputs: Direction (1,0,0) with unit normal (-1,0,0); 1 vs 1 and 1 vs 2;
 // 0 and SMALL_NUMBER/2; 8/7/0/1; 0-to-90 degrees and 0-to-HALF_PI radians;
 // a zero SurfaceNormal as the diagnostic companion.
 // Expected observations: Reflection X is -1. Equal pairs are true; 1 vs 2 is

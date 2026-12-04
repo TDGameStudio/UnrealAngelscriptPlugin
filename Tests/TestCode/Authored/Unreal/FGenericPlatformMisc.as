@@ -8,19 +8,18 @@
  */
 /**
  * @begin request-exit
- * @summary Expected
+ * @summary Observe FGenericPlatformMisc request exit behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveRequestExitNominal
- * @summary Expected
+ * @summary Observe FGenericPlatformMisc request exit behavior.
  * @covers FGenericPlatformMisc.request-exit
  * @inputs FGenericPlatformMisc values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: RequestExit(false) returns to the caller. The
+// observations: RequestExit(false) returns to the caller. The
 // boolean argument is consumed as the graceful rather than immediate path.
 // Boundary/ownership: SubprocessOnly. SetupOwner=Runner. CleanupOwner=None.
 // Immediate Force=true is not called. Missing allow-flag is setup failure.

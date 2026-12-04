@@ -1214,9 +1214,7 @@ class UCompilerStringDefaultCarrier : UObject
  * @inputs FName values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FName Name(const FString& Other); const FName NAME_None;
+// FName Name(const FString& Other); const FName NAME_None;
 // const FName& Name = __STATIC_NAME(int Id);
 // Inputs: Default construction, copy of n"Alpha", string "Alpha_1", and
 // NAME_None as the empty interned name.
@@ -1695,9 +1693,7 @@ bool ObserveReplaceCharWithEscapedCharNominal()
  * @inputs FString values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FString Text(ImplicitContributedValue);
+// FString Text(ImplicitContributedValue);
 // Inputs: "a\\nb", "ab" padded to 4, quoted "\"ab\"", "  ab  ", TrimChar 46
 // ('.'), integer 7 as implicit construction.
 // Expected observations: Unescape shrinks or restores control characters.
@@ -2261,8 +2257,7 @@ bool ObserveParseIntoArrayWSNominal()
  * @return true when the observe comparison holds
  */
 // on "ab". -1
-
- and Len() are false.
+// and Len() are false.
 // Boundary/ownership: Index addresses a UTF-16 code unit, not a glyph. The
 // query does not mutate the string.
 bool ObserveIsValidIndexNominal()
@@ -2274,19 +2269,18 @@ bool ObserveIsValidIndexNominal()
 /** @end */
 /**
  * @begin append
- * @summary Inputs: Seeded "ab", Other "c",
+ * @summary Observe Strings append behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAppendNominal
- * @summary Inputs: Seeded "ab", Other "c",
+ * @summary Observe Strings append behavior.
  * @covers FString.append
  * @inputs FString values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Seeded "ab", Other "c",
-
- char 100 ('d'), int 7, insert at 1, Empty
+// char 100 ('d'), int 7, insert at 1, Empty
 // then restore via Append, Reserve(16), Shrink.
 // Expected observations: Append returns this and the later read sees the
 // suffix. InsertAt shifts characters. Empty yields length 0. Reset also
@@ -2460,19 +2454,18 @@ bool ObserveShrinkNominal()
 /** @end */
 /**
  * @begin remove-at
- * @summary Expected
+ * @summary Observe Strings remove at behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveRemoveAtNominal
- * @summary Expected
+ * @summary Observe Strings remove at behavior.
  * @covers FString.remove-at
  * @inputs FString values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: RemoveAt(2,1) drops one code unit. RemoveSpacesInline
+// observations: RemoveAt(2,1) drops one code unit. RemoveSpacesInline
 // yields "abc". Matching RemoveFromStart/End return true and mutate; missing
 // prefixes return false.
 // Boundary/ownership: RemoveAt past Len is the diagnostic path. Append of a
@@ -2788,19 +2781,18 @@ bool ObserveIndexNominal()
 /** @end */
 /**
  * @begin is-empty
- * @summary Inputs: "", "7", "AlphaBetaAlpha", needle "Alpha",
+ * @summary Observe Strings is empty behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveIsEmptyNominal
- * @summary Inputs: "", "7", "AlphaBetaAlpha", needle "Alpha",
+ * @summary Observe Strings is empty behavior.
  * @covers FString.is-empty
  * @inputs FString values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: "", "7", "AlphaBetaAlpha", needle "Alpha",
-
- char 65 ('A'), wildcard
+// char 65 ('A'), wildcard
 // "A*a", and INDEX_NONE as the missing-match sentinel.
 // Expected observations: Empty is empty and length 0. "7" is numeric. Find
 // returns 0 then a later index from the end. Missing needles return
@@ -3267,9 +3259,7 @@ bool ObserveSurface004Nominal()
  * @inputs FText values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FText NSLOCTEXT(const FString& Namespace, const FString& Key, const FString& Text);
+// FText NSLOCTEXT(const FString& Namespace, const FString& Key, const FString& Text);
 // Inputs: Empty construction, copy of FromString("Hello"), and NSLOCTEXT
 // literals "TestSource", "Greeting", "Hello".
 // Expected observations: Default FText is empty. Copy is independent after
@@ -3362,7 +3352,7 @@ bool ObserveSurface002Nominal()
  * @inputs FText values exercised by this observe
  * @return true when the observe comparison holds
  */
- and FromString("Hello"),
+// and FromString("Hello"),
 // then reassign Right to "Other". Formatted text contains Hello; Left is
 // not empty. Assignment copies history; Right mutation does not clear Left.
 bool ObserveAssignmentNominal()
@@ -3378,19 +3368,18 @@ bool ObserveAssignmentNominal()
 /** @end */
 /**
  * @begin from-string-table
- * @summary Expected
+ * @summary Observe Strings from string table behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFromStringTableNominal
- * @summary Expected
+ * @summary Observe Strings from string table behavior.
  * @covers FText.from-string-table
  * @inputs FText values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: FromString("Hello") is not empty. FromName text
+// observations: FromString("Hello") is not empty. FromName text
 // contains Alpha. Date/time/timespan formatters return non-empty display
 // strings. AsNumber of 0 still produces text.
 // Boundary/ownership: FromStringTable with Find does not create a table.
@@ -3673,19 +3662,18 @@ bool ObserveFormatNominal()
 /** @end */
 /**
  * @begin identical-to
- * @summary Inputs:
+ * @summary Observe Strings identical to behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveIdenticalToNominal
- * @summary Inputs:
+ * @summary Observe Strings identical to behavior.
  * @covers FText.identical-to
  * @inputs FText values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Two FromString("Hello") values, a different "Other", default flags
+// Two FromString("Hello") values, a different "Other", default flags
 // and DeepCompare, delimiter ",", argument arrays with two entries and empty.
 // Expected observations: Identical copies compare true. Different strings
 // compare false. Join of two texts contains both and the delimiter. Empty

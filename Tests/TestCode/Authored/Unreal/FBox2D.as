@@ -10,19 +10,18 @@
  */
 /**
  * @begin box
- * @summary AS-facing API:
+ * @summary Observe FBox2D box behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveBoxNominal
- * @summary AS-facing API:
+ * @summary Observe FBox2D box behavior.
  * @covers FBox2D.box
  * @inputs FBox2D values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FBox2D Box(const FVector2D& InMin, const FVector2D& InMax);
+// FBox2D Box(const FVector2D& InMin, const FVector2D& InMax);
 // FBox2D FBox2D.ExpandBy(float64 Amount) const;
 // Inputs: (0,0)-(2,2), Amount 1.0 and 0.0.
 // Expected observations: Constructor stores min/max. ExpandBy(1) grows both
@@ -68,9 +67,7 @@ bool ObserveExpandByNominal()
  * @inputs FBox2D values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Box (0,0)-(2,2), interior (1,1), exterior (3,1), and on-edge (0,1).
+// Inputs: Box (0,0)-(2,2), interior (1,1), exterior (3,1), and on-edge (0,1).
 // Expected observations: Interior is true. Exterior is false. On-edge min is
 // excluded because native IsInside is open on both bounds.
 // Boundary/ownership: IsInside does not mutate the box.

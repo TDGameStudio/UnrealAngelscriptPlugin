@@ -29,9 +29,7 @@
  * @inputs FGuid values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FGuid Guid(const FString& InGuidStr); bool bOrdered = Left < Right;
+// FGuid Guid(const FString& InGuidStr); bool bOrdered = Left < Right;
 // void Guid.Invalidate();
 // Inputs: Words (1,2,3,4), the default ToString of that GUID, empty string
 // construction as the boundary, and a larger GUID for ordering.
@@ -106,7 +104,7 @@ bool ObserveInvalidateNominal()
  * @inputs FGuid values exercised by this observe
  * @return true when the observe comparison holds
  */
- Inputs: Guid(1,2,3,4). Oracle: Digits copy, assignment to DigitsWithHyphens,
+// Inputs: Guid(1,2,3,4). Oracle: Digits copy, assignment to DigitsWithHyphens,
 // every format yields a non-empty string. Shared enumerators.
 bool ObserveSurface001Nominal()
 {
@@ -137,9 +135,7 @@ bool ObserveSurface001Nominal()
  * @inputs FGuid values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Guid(1,2,3,4), Digits and DigitsWithHyphens formats, empty string,
+// Inputs: Guid(1,2,3,4), Digits and DigitsWithHyphens formats, empty string,
 // and a Digits string parsed with the wrong exact format.
 // Expected observations: Default ToString is non-empty. Parse of that text
 // succeeds. Parse of empty text fails. ParseExact with the matching format
@@ -237,9 +233,7 @@ bool ObserveNewGuidNominal()
  * @inputs FGuid values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Guid(1,2,3,4), an identical copy, a zero Guid(0,0,0,0), and index
+// Inputs: Guid(1,2,3,4), an identical copy, a zero Guid(0,0,0,0), and index
 // 0 as the first word plus 3 as the last word.
 // Expected observations: Identical GUIDs compare true. Zero vs nonzero is
 // false. Guid[0] is 1. Assigning through the mutable reference changes word 0

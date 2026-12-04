@@ -35,17 +35,17 @@ int ValueParam(int Amount)
 	return Amount + 1;
 }
 
-int ConstInParam(const int& In Amount)
+int ConstInParam(const int&in Amount)
 {
 	return Amount;
 }
 
-void OutParam(int& Out Amount)
+void OutParam(int&out Amount)
 {
 	Amount = 4;
 }
 
-void InOutParam(int& InOut Amount)
+void InOutParam(int&inout Amount)
 {
 	Amount += 1;
 }
@@ -414,7 +414,7 @@ struct FScriptQuat
 	float W;
 }
 
-void Identity(FScriptQuat& Out Value)
+void Identity(FScriptQuat&out Value)
 {
 	Value.X = 0.0f;
 	Value.Y = 0.0f;
@@ -437,7 +437,7 @@ string Prefix(string Text)
  * @summary A const-in string parameter.
  * @topic Syntax
  */
-int LengthOf(const string& In Text)
+int LengthOf(const string&in Text)
 {
 	return Text.length();
 }
@@ -447,7 +447,7 @@ int LengthOf(const string& In Text)
  * @summary A string written through an out parameter.
  * @topic Syntax
  */
-void WriteHello(string& Out Text)
+void WriteHello(string&out Text)
 {
 	Text = "Hello";
 }
@@ -457,7 +457,7 @@ void WriteHello(string& Out Text)
  * @summary A string updated through an inout parameter.
  * @topic Syntax
  */
-void AppendMark(string& InOut Text)
+void AppendMark(string&inout Text)
 {
 	Text += "!";
 }

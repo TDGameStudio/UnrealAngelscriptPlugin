@@ -324,7 +324,7 @@ class AMyAbstractConcrete : AMyAbstract
 	int AbstractHandleDefaultsToNull()
 	{
 		AMyAbstract Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -423,7 +423,7 @@ class AClassMembersActor : AActor
 	int MemberActorDefaultsToNull()
 	{
 		AClassMembersActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -519,7 +519,7 @@ class AClassMethodsActor : AActor
 	int MethodActorDefaultsToNull()
 	{
 		AClassMethodsActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -566,7 +566,7 @@ class MyActor : AActor
 	int UnprefixedActorDefaultsToNull()
 	{
 		MyActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -764,7 +764,7 @@ class AClassBasicActor : AActor
 	int EmptySubclassDefaultsToNull()
 	{
 		AClassBasicActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -829,7 +829,7 @@ class AFinalClassActor : AActor final
 	int FinalActorDefaultsToNull()
 	{
 		AFinalClassActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -894,7 +894,7 @@ class AClassMultiBaseActor : AActor, APawn
 	int MultiBaseActorDefaultsToNull()
 	{
 		AClassMultiBaseActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -1003,7 +1003,7 @@ class AClassCtorActor : AActor
 	int ConstructorActorDefaultsToNull()
 	{
 		AClassCtorActor Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -1055,7 +1055,7 @@ class AChildChainActor : ABaseChainActor
 	int ChainChildDefaultsToNull()
 	{
 		AChildChainActor Child;
-		if (Child is null)
+		if (Child == nullptr)
 		{
 			return 1;
 		}
@@ -1352,7 +1352,7 @@ class AFinalActorMisc : AActor final
 	int FinalClassHandleDefaultsToNull()
 	{
 		AFinalActorMisc Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}
@@ -1430,7 +1430,7 @@ class AActorSuper : AActor
 	int SuperHandleDefaultsToNull()
 	{
 		AActorSuper Unset;
-		if (Unset is null)
+		if (Unset == nullptr)
 		{
 			return 1;
 		}

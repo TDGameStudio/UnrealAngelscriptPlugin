@@ -11,19 +11,18 @@
  */
 /**
  * @begin city-hash-32
- * @summary seed 1,
+ * @summary Observe Hash city hash 32 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveCityHash32Nominal
- * @summary seed 1,
+ * @summary Observe Hash city hash 32 behavior.
  * @covers Hash.city-hash-32
  * @inputs Hash values exercised by this observe
  * @return true when the observe comparison holds
  */
 // seed 1,
-
- and seeds (1, 2).
+// and seeds (1, 2).
 // Expected observations: The same buffer hashes deterministically. Empty
 // buffers still return a value. Changing the seed changes the 64-bit result.
 // Boundary/ownership: Hashing copies the bytes for the computation and does

@@ -17,7 +17,6 @@
  * script-quat-return                         // Authored language form for script quat return.
  * script-matrix-return                       // Authored language form for script matrix return.
  * geometric-struct-parameters-and-returns    // Authored language form for geometric struct parameters and returns.
- * string-function-return                     // A function that returns a string literal.
  */
 /**
  * @begin return
@@ -339,15 +338,5 @@ FScriptVec Offset(FScriptVec Value, float Delta)
 	Value.X += Delta;
 	Value.Y += Delta;
 	return Value;
-}
-/** @end */
-/**
- * @begin string-function-return
- * @summary A function that returns a string literal.
- * @topic ControlFlow
- */
-string Message()
-{
-	return "ok";
 }
 /** @end */

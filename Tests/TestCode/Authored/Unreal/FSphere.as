@@ -54,7 +54,7 @@ bool ObserveSphereNominal()
  * @inputs FSphere values exercised by this observe
  * @return true when the observe comparison holds
  */
- Input center (1,2,3) radius 4. W is 4. Field read; radius is W.
+// Input center (1,2,3) radius 4. W is 4. Field read; radius is W.
 bool ObserveSurface006Nominal()
 {
 	FSphere Sphere(FVector(1.0, 2.0, 3.0), 4.0);
@@ -73,7 +73,7 @@ bool ObserveSurface006Nominal()
  * @inputs FSphere values exercised by this observe
  * @return true when the observe comparison holds
  */
- Input center (1,2,3) radius 4. Center is (1,2,3).
+// Input center (1,2,3) radius 4. Center is (1,2,3).
 // Field read; no mutation.
 bool ObserveSurface007Nominal()
 {

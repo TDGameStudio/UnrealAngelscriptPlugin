@@ -25,7 +25,7 @@
 bool ObserveInfoNominal()
 {
 	UObject Target = TSubclassOf<UObject>(UObject::StaticClass()).GetDefaultObject();
-	if (Target is null)
+	if (Target == nullptr)
 	{
 		throw("TS_FLatentActionInfo_Behavior_01 setup: required UObject CDO is null");
 	}
@@ -36,7 +36,7 @@ bool ObserveInfoNominal()
 		Info.UUID == 99 &&
 		Info.ExecutionFunction == n"OnLatentComplete" &&
 		Info.CallbackTarget == Target &&
-		NullInfo.CallbackTarget is null &&
+		NullInfo.CallbackTarget == nullptr &&
 		NullInfo.ExecutionFunction == NAME_None;
 }
 /** @end */
@@ -118,7 +118,7 @@ bool ObserveSurface004Nominal()
 bool ObserveSurface005Nominal()
 {
 	UObject Target = TSubclassOf<UObject>(UObject::StaticClass()).GetDefaultObject();
-	if (Target is null)
+	if (Target == nullptr)
 	{
 		throw("TS_FLatentActionInfo_Behavior_01 setup: required UObject CDO is null");
 	}
@@ -126,6 +126,6 @@ bool ObserveSurface005Nominal()
 	UObject Stored = Info.CallbackTarget;
 	UObject NullTarget;
 	Info.CallbackTarget = NullTarget;
-	return Stored == Target && Info.CallbackTarget is null;
+	return Stored == Target && Info.CallbackTarget == nullptr;
 }
 /** @end */

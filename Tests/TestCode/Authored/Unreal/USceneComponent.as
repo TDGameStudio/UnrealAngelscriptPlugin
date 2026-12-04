@@ -18,19 +18,18 @@
  */
 /**
  * @begin scope
- * @summary AS-facing API:
+ * @summary Observe USceneComponent scope behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveScopeNominal
- * @summary AS-facing API:
+ * @summary Observe USceneComponent scope behavior.
  * @covers USceneComponent.scope
  * @inputs USceneComponent values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FScopedMovementUpdate Scope(USceneComponent Component);
+// FScopedMovementUpdate Scope(USceneComponent Component);
 // Inputs: Runner-owned USceneComponent and a relative location written while
 // the scope is alive.
 // Expected observations: SetRelativeLocation issued inside the scope still
@@ -40,7 +39,7 @@
 // SetupOwner=Runner.
 bool ObserveScopeNominal(USceneComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Behavior_01 setup: required Component is null");
 	}
@@ -68,7 +67,7 @@ bool ObserveScopeNominal(USceneComponent Component)
  */
 bool ObserveSurface010Nominal(USceneComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_ConstructionAndAssignment_01 setup: required Component is null");
 	}
@@ -90,7 +89,7 @@ bool ObserveSurface010Nominal(USceneComponent Component)
  */
 bool ObserveSetRelativeLocationNominal(USceneComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -114,7 +113,7 @@ bool ObserveSetRelativeLocationNominal(USceneComponent Component)
  */
 bool ObserveSetRelativeRotationNominal(USceneComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -138,7 +137,7 @@ bool ObserveSetRelativeRotationNominal(USceneComponent Component)
  */
 bool ObserveSetComponentVelocityNominal(USceneComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -164,7 +163,7 @@ bool ObserveSetComponentVelocityNominal(USceneComponent Component)
  */
 bool ObserveSetSphereRadiusNominal(USphereComponent Sphere)
 {
-	if (Sphere is null)
+	if (Sphere == nullptr)
 	{
 		throw("TS_USceneComponent_MutationAndLifecycle_01 setup: required Sphere is null");
 	}
@@ -179,24 +178,23 @@ bool ObserveSetSphereRadiusNominal(USphereComponent Sphere)
 /** @end */
 /**
  * @begin get-num-children-components
- * @summary keeps a sentinel at
+ * @summary Observe USceneComponent get num children components behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetNumChildrenComponentsNominal
- * @summary keeps a sentinel at
+ * @summary Observe USceneComponent get num children components behavior.
  * @covers USceneComponent.get-num-children-components
  * @inputs USceneComponent values exercised by this observe
  * @return true when the observe comparison holds
  */
 // keeps a sentinel at
-
- index 0 (append-without-clear).
+// index 0 (append-without-clear).
 // Boundary/ownership: OutChildren element type matches ComponentClass.
 // SetupOwner=Runner.
 bool ObserveGetNumChildrenComponentsNominal(USceneComponent Component, int32 ExpectedCount)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Queries_01 setup: required Component is null");
 	}
@@ -219,7 +217,7 @@ bool ObserveGetNumChildrenComponentsNominal(USceneComponent Component, int32 Exp
 
 bool ObserveGetChildComponentByClassNominal(USceneComponent Component, USceneComponent Expected)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Queries_01 setup: required Component is null");
 	}
@@ -227,7 +225,7 @@ bool ObserveGetChildComponentByClassNominal(USceneComponent Component, USceneCom
 	USceneComponent Child = Component.GetChildComponentByClass(SceneClass);
 	TSubclassOf<USceneComponent> SphereClass = USphereComponent::StaticClass();
 	USceneComponent SphereChild = Component.GetChildComponentByClass(SphereClass);
-	return Child == Expected && SphereChild is null;
+	return Child == Expected && SphereChild == nullptr;
 }
 /** @end */
 /**
@@ -246,7 +244,7 @@ bool ObserveGetChildComponentByClassNominal(USceneComponent Component, USceneCom
 
 bool ObserveGetChildrenComponentsByClassNominal(USceneComponent Component, USceneComponent Sentinel)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Queries_01 setup: required Component is null");
 	}
@@ -277,7 +275,7 @@ bool ObserveGetChildrenComponentsByClassNominal(USceneComponent Component, UScen
 
 bool ObserveGetComponentTransformNominal(USceneComponent Component, const FTransform& Expected)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Queries_01 setup: required Component is null");
 	}
@@ -300,7 +298,7 @@ bool ObserveGetComponentTransformNominal(USceneComponent Component, const FTrans
 
 bool ObserveGetComponentVelocityNominal(USceneComponent Component, const FVector& Expected)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_USceneComponent_Queries_01 setup: required Component is null");
 	}

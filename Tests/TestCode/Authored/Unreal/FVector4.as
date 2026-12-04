@@ -16,19 +16,18 @@
  */
 /**
  * @begin vector
- * @summary Expected observations:
+ * @summary Observe FVector4 vector behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveVectorNominal
- * @summary Expected observations:
+ * @summary Observe FVector4 vector behavior.
  * @covers FVector4.vector
  * @inputs FVector4 values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default is (0,0,0,0). Copy preserves W 4. FVector
+// Default is (0,0,0,0). Copy preserves W 4. FVector
 // conversion fills XYZ and the supplied W. FVector4f conversion keeps all
 // four components. Fields match constructors.
 // Boundary/ownership: Constructors copy values. Components are float64.
@@ -64,8 +63,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-X of (1,2,3,4) is 1. Field read does not mutate.
+// X of (1,2,3,4) is 1. Field read does not mutate.
 bool ObserveSurface006Nominal()
 {
 	return FVector4(1, 2, 3, 4).X == 1.0;
@@ -84,8 +82,7 @@ bool ObserveSurface006Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Y of (1,2,3,4) is 2. Field read does not mutate.
+// Y of (1,2,3,4) is 2. Field read does not mutate.
 bool ObserveSurface007Nominal()
 {
 	return FVector4(1, 2, 3, 4).Y == 2.0;
@@ -104,8 +101,7 @@ bool ObserveSurface007Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Z of (1,2,3,4) is 3. Field read does not mutate.
+// Z of (1,2,3,4) is 3. Field read does not mutate.
 bool ObserveSurface008Nominal()
 {
 	return FVector4(1, 2, 3, 4).Z == 3.0;
@@ -124,8 +120,7 @@ bool ObserveSurface008Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-W of (1,2,3,4) is 4. Field read does not mutate.
+// W of (1,2,3,4) is 4. Field read does not mutate.
 bool ObserveSurface009Nominal()
 {
 	return FVector4(1, 2, 3, 4).W == 4.0;

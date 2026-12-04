@@ -89,19 +89,18 @@
  */
 /**
  * @begin vector
- * @summary Expected observations:
+ * @summary Observe FVector3f vector behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveVectorNominal
- * @summary Expected observations:
+ * @summary Observe FVector3f vector behavior.
  * @covers FVector3f.vector
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default is (0,0,0). Uniform 7 fills all axes. Copy
+// Default is (0,0,0). Uniform 7 fills all axes. Copy
 // preserves (1,2,3). X cross Y is Z. X dot Y is 0. (1,1,1) components are
 // equal.
 // Boundary/ownership: Constructors copy values. Components are float32.
@@ -129,8 +128,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-X of (1,2,3) is 1. Field read does not mutate.
+// X of (1,2,3) is 1. Field read does not mutate.
 bool ObserveSurface005Nominal()
 {
 	return FVector3f(1.0f, 2.0f, 3.0f).X == 1.0f;
@@ -149,8 +147,7 @@ bool ObserveSurface005Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Y of (1,2,3) is 2. Field read does not mutate.
+// Y of (1,2,3) is 2. Field read does not mutate.
 bool ObserveSurface006Nominal()
 {
 	return FVector3f(1.0f, 2.0f, 3.0f).Y == 2.0f;
@@ -169,8 +166,7 @@ bool ObserveSurface006Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Z of (1,2,3) is 3. Field read does not mutate.
+// Z of (1,2,3) is 3. Field read does not mutate.
 bool ObserveSurface007Nominal()
 {
 	return FVector3f(1.0f, 2.0f, 3.0f).Z == 3.0f;
@@ -219,19 +215,18 @@ bool ObserveDotProductNominal()
 /** @end */
 /**
  * @begin all-components-equal
- * @summary AllComponentsEqual is
+ * @summary Observe FVector3f all components equal behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAllComponentsEqualNominal
- * @summary AllComponentsEqual is
+ * @summary Observe FVector3f all components equal behavior.
  * @covers FVector3f.all-components-equal
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- true for (1,1,1) and false for (1,2,1).
+// true for (1,1,1) and false for (1,2,1).
 bool ObserveAllComponentsEqualNominal()
 {
 	return FVector3f(1.0f, 1.0f, 1.0f).AllComponentsEqual() && !FVector3f(1.0f, 2.0f, 1.0f).AllComponentsEqual();
@@ -250,8 +245,7 @@ bool ObserveAllComponentsEqualNominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Forward/Right and -Forward, (2,0,-1)
-
- vs min (0,0,0) max (1,1,1),
+// vs min (0,0,0) max (1,1,1),
 // (3,4,0) Size 5, (3,4,12) SizeSquared 169 and XY size 5.
 // Expected observations: Forward is parallel and coincident with itself,
 // parallel but not coincident with -Forward, orthogonal to Right. Component
@@ -450,19 +444,18 @@ bool ObserveSizeSquared2DNominal()
 /** @end */
 /**
  * @begin normalize
- * @summary Expected observations:
+ * @summary Observe FVector3f normalize behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveNormalizeNominal
- * @summary Expected observations:
+ * @summary Observe FVector3f normalize behavior.
  * @covers FVector3f.normalize
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Normalize of (3,0,0) yields unit X and true. Zero
+// Normalize of (3,0,0) yields unit X and true. Zero
 // stays zero and false. Projection of (2,4,2) is (1,2,1). GridSnap rounds.
 // Cube/box clamp. Reciprocal of 2 is 0.5; zero uses __BIG_NUMBER_flt. Mirror
 // of (1,1,0) across X is (-1,1,0). Plane project drops Z. 90 deg maps X to
@@ -661,19 +654,18 @@ bool ObserveCosineAngle2DNominal()
 /** @end */
 /**
  * @begin project-on-to
- * @summary Expected observations: ProjectOnTo
+ * @summary Observe FVector3f project on to behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveProjectOnToNominal
- * @summary Expected observations: ProjectOnTo
+ * @summary Observe FVector3f project on to behavior.
  * @covers FVector3f.project-on-to
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: ProjectOnTo
-
- X keeps (2,0,0). Unwind maps 370 to 10
+// X keeps (2,0,0). Unwind maps 370 to 10
 // and -190 to 170. Forward heading is 0. Right heading is __HALF_PI_flt.
 // Same points are same; far points are not near Dist 2. Distance of
 // (3,4,12) is 13. DistSquared is 169. Dist2D and DistXY are 5.
@@ -875,9 +867,7 @@ bool ObserveDistXYNominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FVector3f Vector(const FVector& Other).
+// FVector3f Vector(const FVector& Other).
 // Inputs: (0,0,0) to (3,4,12), ForwardVector, UE text "X=1 Y=2 Z=3", empty
 // text, FVector(4,5,6).
 // Expected observations: DistSquaredXY and DistSquared2D are 25. Forward
@@ -1148,19 +1138,18 @@ bool ObserveAssignmentNominal()
 /** @end */
 /**
  * @begin to-direction-and-length
- * @summary Expected observations:
+ * @summary Observe FVector3f to direction and length behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveToDirectionAndLengthNominal
- * @summary Expected observations:
+ * @summary Observe FVector3f to direction and length behavior.
  * @covers FVector3f.to-direction-and-length
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Direction of (3,4,0) is (0.6,0.8,0) and length is
+// Direction of (3,4,0) is (0.6,0.8,0) and length is
 // 5. Zero writes zero direction and length 0. Forward orientation rotator
 // is identity. Up rotator pitch is 90. Forward quat W is 1.
 // Boundary/ownership: OutDir/OutLength are writebacks. Orientation helpers
@@ -1251,9 +1240,7 @@ bool ObserveAddBoundedNominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Forward is (1,0,0). Right is (0,1,0).
+// Forward is (1,0,0). Right is (0,1,0).
 // Boundary/ownership: Constants are shared values, not factory functions.
 // Down/Backward/Left are not published on FVector3f.
 // FVector3f::ZeroVector is (0,0,0). Shared constant, not a factory.
@@ -1274,9 +1261,7 @@ bool ObserveSurface083Nominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FVector3f::OneVector is (1,1,1). Shared constant, not a factory.
+// FVector3f::OneVector is (1,1,1). Shared constant, not a factory.
 bool ObserveSurface084Nominal()
 {
 	return FVector3f::OneVector.X == 1.0f && FVector3f::OneVector.Y == 1.0f && FVector3f::OneVector.Z == 1.0f;
@@ -1294,9 +1279,7 @@ bool ObserveSurface084Nominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FVector3f::UpVector is (0,0,1). Shared constant, not a factory.
+// FVector3f::UpVector is (0,0,1). Shared constant, not a factory.
 bool ObserveSurface085Nominal()
 {
 	return FVector3f::UpVector.X == 0.0f && FVector3f::UpVector.Y == 0.0f && FVector3f::UpVector.Z == 1.0f;
@@ -1314,9 +1297,7 @@ bool ObserveSurface085Nominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FVector3f::ForwardVector is (1,0,0). Shared constant, not a factory.
+// FVector3f::ForwardVector is (1,0,0). Shared constant, not a factory.
 bool ObserveSurface086Nominal()
 {
 	return FVector3f::ForwardVector.X == 1.0f && FVector3f::ForwardVector.Y == 0.0f && FVector3f::ForwardVector.Z == 0.0f;
@@ -1334,9 +1315,7 @@ bool ObserveSurface086Nominal()
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FVector3f::RightVector is (0,1,0). Shared constant, not a factory.
+// FVector3f::RightVector is (0,1,0). Shared constant, not a factory.
 bool ObserveSurface087Nominal()
 {
 	return FVector3f::RightVector.X == 0.0f && FVector3f::RightVector.Y == 1.0f && FVector3f::RightVector.Z == 0.0f;
@@ -1385,19 +1364,18 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin equals
- * @summary Expected observations:
+ * @summary Observe FVector3f equals behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveEqualsNominal
- * @summary Expected observations:
+ * @summary Observe FVector3f equals behavior.
  * @covers FVector3f.equals
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- GetMax of (2,-8,4) is 4. GetAbsMax is 8. GetMin is
+// GetMax of (2,-8,4) is 4. GetAbsMax is 8. GetMin is
 // -8. GetAbsMin is 2. GetAbs drops signs. Tiny is nearly zero. Unit X is
 // normalized. Sign vector of (1,-2,0) is (1,-1,1).
 // Boundary/ownership: Equals uses __KINDA_SMALL_NUMBER_flt. Queries do not
@@ -1587,19 +1565,18 @@ bool ObserveGetSignVectorNominal()
 /** @end */
 /**
  * @begin get-unsafe-normal
- * @summary Expected observations: Unsafe
+ * @summary Observe FVector3f get unsafe normal behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetUnsafeNormalNominal
- * @summary Expected observations: Unsafe
+ * @summary Observe FVector3f get unsafe normal behavior.
  * @covers FVector3f.get-unsafe-normal
  * @inputs FVector3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: Unsafe
-
- normal of (0,0,2) is (0,0,1). Size clamp of
+// normal of (0,0,2) is (0,0,1). Size clamp of
 // (10,0,0) into [2,5] is length 5. 2D clamps preserve Z. Uniform (2,2,2) is
 // true. Safe normal of zero is ZeroVector or ResultIfZero. Best axes are
 // unit and orthogonal to UpVector. Finite vectors are not NaN.

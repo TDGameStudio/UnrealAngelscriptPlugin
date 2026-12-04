@@ -37,9 +37,7 @@
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FBox3f Box(const FBox& Box); Min; Max; Intersect; InverseTransformBy;
+// FBox3f Box(const FBox& Box); Min; Max; Intersect; InverseTransformBy;
 // TransformBy(FTransform3f).
 // Inputs: Default box, (0,0,0)-(2,2,2), FBox conversion, overlapping and
 // disjoint neighbors, identity transforms.
@@ -68,9 +66,7 @@ bool ObserveBoxNominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
-Min on (0,0,0)-(2,2,2). Oracle: Min.X==0. Field read does not mutate.
+// Min on (0,0,0)-(2,2,2). Oracle: Min.X==0. Field read does not mutate.
 bool ObserveSurface005Nominal()
 {
 	FBox3f Box(FVector3f(0, 0, 0), FVector3f(2, 2, 2));
@@ -89,9 +85,7 @@ bool ObserveSurface005Nominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
-Max on (0,0,0)-(2,2,2). Oracle: Max.X==2. Field read does not mutate.
+// Max on (0,0,0)-(2,2,2). Oracle: Max.X==2. Field read does not mutate.
 bool ObserveSurface006Nominal()
 {
 	FBox3f Box(FVector3f(0, 0, 0), FVector3f(2, 2, 2));
@@ -110,9 +104,7 @@ bool ObserveSurface006Nominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Intersect overlapping (1,1,1)-(3,3,3) vs disjoint (5,5,5)-(6,6,6). Oracle: true then false. No mutation.
+// Intersect overlapping (1,1,1)-(3,3,3) vs disjoint (5,5,5)-(6,6,6). Oracle: true then false. No mutation.
 bool ObserveIntersectNominal()
 {
 	FBox3f Box(FVector3f(0, 0, 0), FVector3f(2, 2, 2));
@@ -175,7 +167,7 @@ bool ObserveTransformByNominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
- constructed as (0,0,0)-(1,1,1). Oracle: Max.X==1. Value type declaration.
+// constructed as (0,0,0)-(1,1,1). Oracle: Max.X==1. Value type declaration.
 bool ObserveSurface001Nominal()
 {
 	FBox3f Box(FVector3f(0, 0, 0), FVector3f(1, 1, 1));
@@ -264,9 +256,7 @@ bool ObserveAppendNominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Origin (1,1,1), Extent (1,1,1), zero extent.
+// Inputs: Origin (1,1,1), Extent (1,1,1), zero extent.
 // Expected observations: Min is (0,0,0) and Max is (2,2,2). Zero extent is
 // a point box at the origin.
 // Boundary/ownership: Origin is the center. The factory returns a new box.
@@ -289,9 +279,7 @@ bool ObserveBuildAABBNominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Identical (0,0,0)-(1,1,1), different max, point (2,2,2), index 0/1,
+// Inputs: Identical (0,0,0)-(1,1,1), different max, point (2,2,2), index 0/1,
 // prefix "box:".
 // Expected observations: + of boxes grows the copy. == is true for identical
 // corners. Box[0] is Min. Text + Box is longer than the prefix.
@@ -363,9 +351,7 @@ bool ObserveIndexNominal()
  * @inputs FBox3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Box (0,0,0)-(2,2,2), interior (1,1,1), on-face (0,1,1), exterior
+// Inputs: Box (0,0,0)-(2,2,2), interior (1,1,1), on-face (0,1,1), exterior
 // (3,1,1).
 // Expected observations: Center/extent are (1,1,1). Closest exterior point
 // clamps to 2. Interior IsInside true; on-face IsInsideOrOn true.

@@ -14,6 +14,6 @@ bool ResolveClassMissingPath()
 {
 	FSoftClassPath Missing("/Game/DoesNotExist.DoesNotExist");
 	UClass Resolved = Missing.ResolveClass();
-	return Resolved is null;
+	return Resolved == nullptr;
 }
 /** @end */

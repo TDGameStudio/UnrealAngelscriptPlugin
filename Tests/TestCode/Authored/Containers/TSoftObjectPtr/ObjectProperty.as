@@ -20,7 +20,7 @@ bool ObjectProperty()
 {
 	UTSSoftObjectPtrObjectPropertyHolder Holder = Cast<UTSSoftObjectPtrObjectPropertyHolder>(
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrObjectPropertyHolder::StaticClass(), n"TSSoftObjectPtrProperty_Unset", true));
-	if (Holder is null)
+	if (Holder == nullptr)
 	{
 		return false;
 	}

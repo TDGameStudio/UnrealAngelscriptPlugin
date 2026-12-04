@@ -13,7 +13,7 @@
 bool TryLoadClassReturnsClass()
 {
 	UClass ActorClass = AActor::StaticClass();
-	if (ActorClass is null)
+	if (ActorClass == nullptr)
 	{
 		throw("TryLoadClassReturnsClass setup: required Actor class is null");
 	}
@@ -23,6 +23,6 @@ bool TryLoadClassReturnsClass()
 	UClass EmptyLoaded = Empty.TryLoadClass();
 	FSoftClassPath Missing("/Game/DoesNotExist.DoesNotExist");
 	UClass MissingLoaded = Missing.TryLoadClass();
-	return Loaded == ActorClass && EmptyLoaded is null && MissingLoaded is null;
+	return Loaded == ActorClass && EmptyLoaded == nullptr && MissingLoaded == nullptr;
 }
 /** @end */

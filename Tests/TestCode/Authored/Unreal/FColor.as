@@ -44,9 +44,7 @@
  * @inputs FColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FColor Value(uint DWColor); uint FColor.DWColor;
+// FColor Value(uint DWColor); uint FColor.DWColor;
 // bool FColor.InitFromString(const FString& SourceString);
 // FLinearColor FColor.ReinterpretAsLinear() const;
 // Inputs: RGBA (255, 128, 64) with omitted alpha, packed DWColor from that
@@ -169,9 +167,7 @@ bool ObserveAddAssignNominal()
  * @inputs FColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: FColor(255, 0, 0, 255), empty/black, hex "FF0000" and "#FF0000FF",
+// Inputs: FColor(255, 0, 0, 255), empty/black, hex "FF0000" and "#FF0000FF",
 // invalid "not-hex", and bSRGB true/false.
 // Expected observations: ToHex is an 8-digit RRGGBBAA string. FromHex of a
 // valid RGB string yields red. Invalid text does not match Red. ToFColor
@@ -266,7 +262,7 @@ bool ObserveToFColorNominal()
  * @inputs FColor values exercised by this observe
  * @return true when the observe comparison holds
  */
- is 255 (opaque). Shared factory, no fixture.
+// is 255 (opaque). Shared factory, no fixture.
 bool ObserveMakeRandomColorNominal()
 {
 	FColor First = FColor::MakeRandomColor();
@@ -276,17 +272,17 @@ bool ObserveMakeRandomColorNominal()
 /** @end */
 /**
  * @begin make-red-to-green-color-from-scalar
- * @summary Oracle:
+ * @summary Observe FColor make red to green color from scalar behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveMakeRedToGreenColorFromScalarNominal
- * @summary Oracle:
+ * @summary Observe FColor make red to green color from scalar behavior.
  * @covers FColor.make-red-to-green-color-from-scalar
  * @inputs FColor values exercised by this observe
  * @return true when the observe comparison holds
  */
- 0 is (255,0,0), 1 is (0,255,0), 0.5 is (255,255,0).
+// 0 is (255,0,0), 1 is (0,255,0), 0.5 is (255,255,0).
 bool ObserveMakeRedToGreenColorFromScalarNominal()
 {
 	FColor AtZero = FColor::MakeRedToGreenColorFromScalar(0.0);

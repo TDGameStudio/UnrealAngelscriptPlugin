@@ -22,7 +22,7 @@
  */
 bool ObserveEncompassesPointNominal(AVolume Volume, const FVector& Point, bool bExpectInside, float32& OutDistance)
 {
-	if (Volume is null)
+	if (Volume == nullptr)
 	{
 		throw("TS_AVolume_Behavior_01 setup: required Volume is null");
 	}
@@ -52,7 +52,7 @@ bool ObserveEncompassesPointNominal(AVolume Volume, const FVector& Point, bool b
  */
 bool ObserveSetBrushColorNominal(AVolume Volume)
 {
-	if (Volume is null)
+	if (Volume == nullptr)
 	{
 		throw("TS_AVolume_MutationAndLifecycle_01 setup: required Volume is null");
 	}
@@ -77,7 +77,7 @@ bool ObserveSetBrushColorNominal(AVolume Volume)
  */
 bool ObserveGetBoundsNominal(AVolume Volume)
 {
-	if (Volume is null)
+	if (Volume == nullptr)
 	{
 		throw("TS_AVolume_Queries_01 setup: required Volume is null");
 	}

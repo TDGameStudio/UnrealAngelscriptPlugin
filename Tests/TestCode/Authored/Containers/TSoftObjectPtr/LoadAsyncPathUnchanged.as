@@ -22,7 +22,7 @@ bool LoadAsyncPathUnchanged()
 {
 	UTSSoftObjectPtrLoadAsyncPathReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncPathReceiver>(
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncPathReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncPathReceiver", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		return false;
 	}

@@ -103,17 +103,17 @@ bool ObserveRotatorNominal()
 /** @end */
 /**
  * @begin frotator-pitch-stores-constructed
- * @summary FRotator.Pitch stores the constructed
+ * @summary Observe FRotator frotator pitch stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface008Nominal
- * @summary FRotator.Pitch stores the constructed
+ * @summary Observe FRotator frotator pitch stores constructed behavior.
  * @covers FRotator.frotator-pitch-stores-constructed
  * @inputs FRotator values exercised by this observe
  * @return true when the observe comparison holds
  */
- pitch of (10,20,30). Oracle: Pitch == 10. Value copy.
+// pitch of (10,20,30). Oracle: Pitch == 10. Value copy.
 bool ObserveSurface008Nominal()
 {
 	FRotator Rotator(10.0, 20.0, 30.0);
@@ -122,17 +122,17 @@ bool ObserveSurface008Nominal()
 /** @end */
 /**
  * @begin frotator-yaw-stores-constructed
- * @summary FRotator.Yaw stores the constructed
+ * @summary Observe FRotator frotator yaw stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface009Nominal
- * @summary FRotator.Yaw stores the constructed
+ * @summary Observe FRotator frotator yaw stores constructed behavior.
  * @covers FRotator.frotator-yaw-stores-constructed
  * @inputs FRotator values exercised by this observe
  * @return true when the observe comparison holds
  */
- yaw of (10,20,30). Oracle: Yaw == 20. Value copy.
+// yaw of (10,20,30). Oracle: Yaw == 20. Value copy.
 bool ObserveSurface009Nominal()
 {
 	FRotator Rotator(10.0, 20.0, 30.0);
@@ -141,17 +141,17 @@ bool ObserveSurface009Nominal()
 /** @end */
 /**
  * @begin frotator-roll-stores-constructed
- * @summary FRotator.Roll stores the constructed
+ * @summary Observe FRotator frotator roll stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface010Nominal
- * @summary FRotator.Roll stores the constructed
+ * @summary Observe FRotator frotator roll stores constructed behavior.
  * @covers FRotator.frotator-roll-stores-constructed
  * @inputs FRotator values exercised by this observe
  * @return true when the observe comparison holds
  */
- roll of (10,20,30). Oracle: Roll == 30. Value copy.
+// roll of (10,20,30). Oracle: Roll == 30. Value copy.
 bool ObserveSurface010Nominal()
 {
 	FRotator Rotator(10.0, 20.0, 30.0);
@@ -191,8 +191,7 @@ bool ObserveClampNominal()
  * @return true when the observe comparison holds
  */
 // Zero Quaternion is Identity.
-
- Euler of (10,20,30) is (30,10,20). Yaw 90
+// Euler of (10,20,30) is (30,10,20). Yaw 90
 // rotates X onto Y. InitFromString succeeds for P/Y/R text and fails on empty.
 // Boundary/ownership: Normalize mutates the receiver. InitFromString mutates
 // and reports success. Euler is (Roll, Pitch, Yaw).
@@ -348,8 +347,7 @@ bool ObserveInitFromStringNominal()
  * @return true when the observe comparison holds
  */
 // length. The copied
-
- original stays (10,20,30).
+// original stays (10,20,30).
 // Boundary/ownership: Compound operators mutate the left rotator. Text +=
 // appends ToString text without mutating the rotator.
 // Default FRotator is the zero rotator. Oracle: Pitch/Yaw/Roll == 0. Value construction.
@@ -521,19 +519,18 @@ bool ObserveAppendNominal()
 /** @end */
 /**
  * @begin boundary-ownership
- * @summary Boundary/ownership:
+ * @summary Observe FRotator boundary ownership behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface030Nominal
- * @summary Boundary/ownership:
+ * @summary Observe FRotator boundary ownership behavior.
  * @covers FRotator.boundary-ownership
  * @inputs FRotator values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Boundary/ownership:
-
- NormalizeAxis uses (-180, 180]. ClampAxis uses [0, 360).
+// NormalizeAxis uses (-180, 180]. ClampAxis uses [0, 360).
 // MakeFrom* returns a new rotator and prioritizes the first named axis.
 // FRotator::ZeroRotator is the shared zero constant. Oracle: IsZero and exact 0 components. Not owned by the caller.
 bool ObserveSurface030Nominal()
@@ -555,8 +552,7 @@ bool ObserveSurface030Nominal()
  * @return true when the observe comparison holds
  */
 // Boundary/ownership:
-
- Degrees in (-180, 180].
+// Degrees in (-180, 180].
 bool ObserveNormalizeAxisNominal()
 {
 	float64 Wrapped = FRotator::NormalizeAxis(270.0);
@@ -794,8 +790,7 @@ bool ObserveMakeFromZYNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations: + is (11,22,33). - is (9,18,27). *
-
- 2 is (20,40,60).
+// 2 is (20,40,60).
 // Identical copies compare true. Zero addition is stable. Text + Rotator is
 // longer than the prefix. Left operands are unchanged.
 // Boundary/ownership: These operators return new values. They do not mutate
@@ -845,8 +840,7 @@ bool ObserveSubtractionNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations: + is (11,22,33). - is (9,18,27). *
-
- Scaled is (20,40,60); concat length exceeds 4.
+// Scaled is (20,40,60); concat length exceeds 4.
 // Value-returning; rotator unchanged.
 bool ObserveSurface016Nominal()
 {
@@ -869,8 +863,7 @@ bool ObserveSurface016Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations: + is (11,22,33). - is (9,18,27). *
-
- Inputs identical (10,20,30) copies and a 21 yaw.
+// Inputs identical (10,20,30) copies and a 21 yaw.
 // Identical copies are true; different yaw is false. Exact degrees.
 bool ObserveEqualityNominal()
 {
@@ -1128,13 +1121,6 @@ bool ObserveGetUpVectorNominal()
  * @inputs none
  * @return FRotator(30, 60, 90)
  */
- add yields (15, 30, 45).
- *
- * @Kind Observe
- * @Covers FRotator.ArithmeticOperators
- * @Inputs none
- * @Return true when OpAdd equals (15, 30, 45)
- */
 UFUNCTION()
 bool OpAddNominal()
 {
@@ -1172,9 +1158,6 @@ bool OpEquals_True()
  * @inputs none
  * @return FRotator(0, 0, 180)
  */
-eturn FRotator(0, 0, 180);
-}
-
 /**
  * Observe that the default constructor yields the zero rotator.
  *

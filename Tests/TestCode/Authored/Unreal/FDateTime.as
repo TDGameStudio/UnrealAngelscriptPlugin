@@ -129,19 +129,18 @@ bool ObserveSubtractAssignNominal()
 /** @end */
 /**
  * @begin to-unix-timestamp
- * @summary Expected
+ * @summary Observe FDateTime to unix timestamp behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveToUnixTimestampNominal
- * @summary Expected
+ * @summary Observe FDateTime to unix timestamp behavior.
  * @covers FDateTime.to-unix-timestamp
  * @inputs FDateTime values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: FromUnixTimestamp(0) is a valid date. Parse of the
+// observations: FromUnixTimestamp(0) is a valid date. Parse of the
 // engine string succeeds. Parse of empty text fails. Today has zero time-of-day.
 // Boundary/ownership: Parse writes OutDateTime only on success. Format strings
 // are engine date-time specifiers, not printf.
@@ -335,19 +334,18 @@ bool ObserveParseIso8601Nominal()
 /** @end */
 /**
  * @begin append
- * @summary value,
+ * @summary Observe FDateTime append behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAppendNominal
- * @summary value,
+ * @summary Observe FDateTime append behavior.
  * @covers FDateTime.append
  * @inputs FDateTime values exercised by this observe
  * @return true when the observe comparison holds
  */
 // value,
-
- and Empty() as cleanup.
+// and Empty() as cleanup.
 // Expected observations: First append increases length. Second append grows
 // further. Empty restores length 0.
 // Boundary/ownership: Append copies formatted date-time text into the string.

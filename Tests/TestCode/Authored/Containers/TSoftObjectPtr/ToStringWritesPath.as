@@ -13,7 +13,7 @@ bool ToStringWritesPath()
 {
 	TSoftObjectPtr<UObject> Empty;
 	UObject LiveCdo = TSubclassOf<UObject>(UObject::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		return false;
 	}

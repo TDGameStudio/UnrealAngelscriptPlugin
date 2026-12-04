@@ -80,19 +80,18 @@
  */
 /**
  * @begin transform
- * @summary world axes plus translation, FTransform3f conversion,
+ * @summary Observe FTransform transform behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveTransformNominal
- * @summary world axes plus translation, FTransform3f conversion,
+ * @summary Observe FTransform transform behavior.
  * @covers FTransform.transform
  * @inputs FTransform values exercised by this observe
  * @return true when the observe comparison holds
  */
 // world axes plus translation, FTransform3f conversion,
-
- Inverse of (10,0,0),
+// Inverse of (10,0,0),
 // blend translations 0 and 10 at alpha 0/0.5/1.
 // Expected observations: Default equals Identity. Copy is independent.
 // Translation/quat/rotator/axes/FTransform3f store the supplied parts. Inverse
@@ -210,9 +209,7 @@ bool ObserveBlendWithNominal()
  * @inputs FTransform values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Translation (1,2,3), scale (2,2,2), yaw 90, Identity, and local
+// Inputs: Translation (1,2,3), scale (2,2,2), yaw 90, Identity, and local
 // (1,0,0).
 // Expected observations: Per-axis ScaleTranslation yields (2,2,3). Uniform
 // *2 doubles translation. Accumulate of (1,0,0)/(2,2,2) writes those parts.
@@ -426,8 +423,7 @@ bool ObserveInverseTransformVectorNominal()
  * @return true when the observe comparison holds
  */
 // Rotator of yaw
-
- 90 is (0,90,0). ConcatenateRotation of yaw 90 writes that
+// 90 is (0,90,0). ConcatenateRotation of yaw 90 writes that
 // yaw. InitFromString succeeds on ToString text and fails on empty.
 // Boundary/ownership: NormalizeRotation and ConcatenateRotation mutate the
 // receiver. InitFromString mutates and reports success.
@@ -691,8 +687,7 @@ bool ObserveMultiplyAssignNominal()
  * @return true when the observe comparison holds
  */
 // Inverse
-
- matrix maps (10,0,0) back to the origin.
+// matrix maps (10,0,0) back to the origin.
 // Boundary/ownership: Matrix conversions return new matrices. They do not
 // mutate the transform.
 bool ObserveToMatrixWithScaleNominal()
@@ -765,9 +760,7 @@ bool ObserveToInverseMatrixWithScaleNominal()
  * @inputs FTransform values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Scale (2,2,2), child 13 vs parent 10, location (1,2,3), add (1,0,0),
+// Inputs: Scale (2,2,2), child 13 vs parent 10, location (1,2,3), add (1,0,0),
 // yaw-90 quat, default SMALL_NUMBER, and a repeated SetLocation.
 // Expected observations: RemoveScaling restores unit scale. Relative rewrite
 // yields X=3. SetLocation/SetTranslation write GetLocation. AddToTranslation
@@ -940,19 +933,18 @@ bool ObserveSetTranslationAndScale3DNominal()
 /** @end */
 /**
  * @begin surface-003
- * @summary scale, and
+ * @summary Observe FTransform surface 003 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface003Nominal
- * @summary scale, and
+ * @summary Observe FTransform surface 003 behavior.
  * @covers FTransform.surface-003
  * @inputs FTransform values exercised by this observe
  * @return true when the observe comparison holds
  */
 // scale, and
-
- explicit scale (2,2,2).
+// explicit scale (2,2,2).
 // Expected observations: Identity has zero translation and unit scale. Omitted
 // scale is OneVector. Explicit scale is stored. Rotation constructors keep
 // the supplied translation.
@@ -1007,9 +999,7 @@ bool ObserveTransformNominal()
  * @inputs FTransform values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Scale (2,3,4), Identity, child translation 13 vs parent 10, same
+// Inputs: Scale (2,3,4), Identity, child translation 13 vs parent 10, same
 // rotation/translation with different scale, default KINDA_SMALL_NUMBER.
 // Expected observations: Max scale is 4, min is 2. Relative translation X is
 // 3. Identity rotation is normalized and valid. EqualsNoScale is true across
@@ -1426,9 +1416,6 @@ bool ComposeTransformsNominal()
  * @inputs none
  * @return the transform for a ninety degree yaw at (50, 100, 150)
  */
-eturn FTransform(Rot, FVector(50, 100, 150));
-}
-
 /**
  * Observe that the default constructor yields the identity transform.
  *
@@ -1493,8 +1480,6 @@ bool GetInverseNominal()
  * @covers FTransform.MemberAccess
  * @inputs none
  * @return identity with a ninety degree yaw
- */
- GetLocation equals (100, 200, 300)
  */
 UFUNCTION()
 bool GetLocationNominal()

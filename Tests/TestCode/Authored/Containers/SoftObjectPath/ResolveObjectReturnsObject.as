@@ -13,7 +13,7 @@
 bool ResolveObjectReturnsObject()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("ResolveObjectReturnsObject setup: required Actor CDO is null");
 	}
@@ -23,6 +23,6 @@ bool ResolveObjectReturnsObject()
 	UObject EmptyResolved = Empty.ResolveObject();
 	FSoftObjectPath Missing("/Game/DoesNotExist.DoesNotExist");
 	UObject MissingResolved = Missing.ResolveObject();
-	return Resolved == LiveCdo && EmptyResolved is null && MissingResolved is null;
+	return Resolved == LiveCdo && EmptyResolved == nullptr && MissingResolved == nullptr;
 }
 /** @end */

@@ -43,12 +43,12 @@
 bool ObserveDelegateNominal()
 {
 	UTSDelegatesBehaviorReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_Behavior_01 setup: required Receiver is null");
 	}
 	ATSDelegatesBehaviorSparseReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_Behavior_01 setup: required SparseOwner is null");
 	}
@@ -141,7 +141,7 @@ bool ObserveDelegateNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveDelegateNominal()
 {
@@ -150,13 +150,13 @@ bool ObserveDelegateNominal()
 	bool bCopiedEmptyUnbound = !CopiedEmpty.IsBound();
 
 	UTSDelegatesSignatureReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_Behavior_02 setup: required Receiver is null");
 	}
 	FTSDelegatesSignatureMulticast TypedMulti;
 	UDelegateFunction Signature = __DelegateSignature(TypedMulti);
-	if (Signature is null)
+	if (Signature == nullptr)
 	{
 		throw("TS_Delegates_Behavior_02 setup: required Signature is null");
 	}
@@ -182,7 +182,7 @@ bool ObserveDelegateNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveDelegateSignatureNominal()
 {
@@ -216,12 +216,12 @@ bool ObserveDelegateSignatureNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveAssignmentNominal()
 {
 	UTSDelegatesAssignmentReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_ConstructionAndAssignment_01 setup: required Receiver is null");
 	}
@@ -321,7 +321,7 @@ bool ObserveAssignmentNominal()
 bool ObserveClearNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -338,7 +338,7 @@ bool ObserveClearNominal()
 	bool bMultiUnboundAfterClear = !Multi.IsBound();
 
 	ATSDelegatesMutationSparseReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required SparseOwner is null");
 	}
@@ -372,7 +372,7 @@ bool ObserveClearNominal()
 bool ObserveBindUFunctionNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -408,7 +408,7 @@ bool ObserveBindUFunctionNominal()
 bool ObserveExecuteNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -442,7 +442,7 @@ bool ObserveExecuteNominal()
 bool ObserveExecuteIfBoundNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -479,7 +479,7 @@ bool ObserveExecuteIfBoundNominal()
 bool ObserveAddUFunctionNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -513,7 +513,7 @@ bool ObserveAddUFunctionNominal()
 bool ObserveUnbindNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -550,7 +550,7 @@ bool ObserveUnbindNominal()
 bool ObserveUnbindObjectNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -582,7 +582,7 @@ bool ObserveUnbindObjectNominal()
 bool ObserveBroadcastNominal()
 {
 	UTSDelegatesMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -618,12 +618,12 @@ bool ObserveBroadcastNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveAddUFunctionNominal()
 {
 	ATSDelegatesSparseMutationReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
@@ -633,7 +633,7 @@ bool ObserveAddUFunctionNominal()
 	bool bSparseRepeatedAddRemainsBound = SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UTSDelegatesErasedReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required Receiver is null");
 	}
@@ -663,12 +663,12 @@ bool ObserveAddUFunctionNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveUnbindNominal()
 {
 	ATSDelegatesSparseMutationReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
@@ -677,7 +677,7 @@ bool ObserveUnbindNominal()
 	bool bSparseUnbindRemovedMatching = !SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UTSDelegatesErasedReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required Receiver is null");
 	}
@@ -708,12 +708,12 @@ bool ObserveUnbindNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveUnbindObjectNominal()
 {
 	ATSDelegatesSparseMutationReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
@@ -722,7 +722,7 @@ bool ObserveUnbindObjectNominal()
 	bool bSparseUnbindObjectCleared = !SparseOwner.OnActorBeginOverlap.IsBound();
 
 	UTSDelegatesErasedReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required Receiver is null");
 	}
@@ -749,12 +749,12 @@ bool ObserveUnbindObjectNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveBroadcastNominal()
 {
 	ATSDelegatesSparseMutationReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required SparseOwner is null");
 	}
@@ -791,12 +791,12 @@ bool ObserveBroadcastNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveClearNominal()
 {
 	UTSDelegatesErasedReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required Receiver is null");
 	}
@@ -834,12 +834,12 @@ bool ObserveClearNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveBindUFunctionNominal()
 {
 	UTSDelegatesErasedReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_MutationAndLifecycle_02 setup: required Receiver is null");
 	}
@@ -873,12 +873,12 @@ bool ObserveBindUFunctionNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveIsBoundNominal()
 {
 	UTSDelegatesQueryReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_Queries_01 setup: required Receiver is null");
 	}
@@ -893,7 +893,7 @@ bool ObserveIsBoundNominal()
 	bool bBoundMulti = Multi.IsBound();
 
 	ATSDelegatesQuerySparseReceiver SparseOwner;
-	if (SparseOwner is null)
+	if (SparseOwner == nullptr)
 	{
 		throw("TS_Delegates_Queries_01 setup: required SparseOwner is null");
 	}
@@ -938,18 +938,18 @@ bool ObserveIsBoundNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveGetUObjectNominal()
 {
 	UTSDelegatesQueryReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_Queries_01 setup: required Receiver is null");
 	}
 	FTSDelegatesQueryCompute Single;
 	UObject EmptySingleObject = Single.GetUObject();
-	bool bEmptySingleIsNull = EmptySingleObject is null;
+	bool bEmptySingleIsNull = EmptySingleObject == nullptr;
 
 	Single.BindUFunction(Receiver, n"OnCompute");
 	UObject BoundSingleObject = Single.GetUObject();
@@ -958,7 +958,7 @@ bool ObserveGetUObjectNominal()
 	UDelegateFunction Signature = __DelegateSignature(Single);
 	_FScriptDelegate Erased;
 	UObject EmptyErasedObject = Erased.GetUObject();
-	bool bEmptyErasedIsNull = EmptyErasedObject is null;
+	bool bEmptyErasedIsNull = EmptyErasedObject == nullptr;
 
 	Erased.BindUFunction(Receiver, n"OnCompute", Signature);
 	UObject BoundErasedObject = Erased.GetUObject();
@@ -982,12 +982,12 @@ bool ObserveGetUObjectNominal()
  * @inputs Delegates values exercised by this observe
  * @return true when the observe comparison holds
  */
-delegate
+// delegate
 
 bool ObserveGetFunctionNameNominal()
 {
 	UTSDelegatesQueryReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_Delegates_Queries_01 setup: required Receiver is null");
 	}

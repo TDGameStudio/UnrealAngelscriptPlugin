@@ -17,19 +17,18 @@
  */
 /**
  * @begin margin
- * @summary Expected observations: Uniform desired
+ * @summary Observe FMargin margin behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveMarginNominal
- * @summary Expected observations: Uniform desired
+ * @summary Observe FMargin margin behavior.
  * @covers FMargin.margin
  * @inputs FMargin values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: Uniform desired
-
- size is (8,8). HV horizontal total
+// size is (8,8). HV horizontal total
 // is 4. LTRB top-left is (1,2). Vector constructors match the matching HV/LTRB
 // forms.
 // Boundary/ownership: FVector2D is (Horizontal, Vertical). FVector4 is
@@ -52,19 +51,18 @@ bool ObserveMarginNominal()
 /** @end */
 /**
  * @begin inputs-uniform-4-scale
- * @summary Inputs: Uniform 4, Scale 2,
+ * @summary Observe FMargin inputs uniform 4 scale behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface006Nominal
- * @summary Inputs: Uniform 4, Scale 2,
+ * @summary Observe FMargin inputs uniform 4 scale behavior.
  * @covers FMargin.inputs-uniform-4-scale
  * @inputs FMargin values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Uniform 4, Scale 2,
-
- InScale FMargin(2,1,2,1) or FVector? The
+// InScale FMargin(2,1,2,1) or FVector? The
 // component-wise scale is Margin * InScale where InScale is another margin.
 // Zero margin as the empty operand.
 // Expected observations: * 2 doubles all sides. + adds sides. Equal copies
@@ -80,19 +78,18 @@ bool ObserveSurface006Nominal()
 /** @end */
 /**
  * @begin margin-inscale-component
- * @summary Margin * InScale is component-
+ * @summary Observe FMargin margin inscale component behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface007Nominal
- * @summary Margin * InScale is component-
+ * @summary Observe FMargin margin inscale component behavior.
  * @covers FMargin.margin-inscale-component
  * @inputs FMargin values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Uniform 4, Scale 2,
-
-wise: HV(4,2) * HV(2,1) horizontal total is 16.
+// wise: HV(4,2) * HV(2,1) horizontal total is 16.
 bool ObserveSurface007Nominal()
 {
 	FMargin Margin(4.0, 2.0);
@@ -158,8 +155,7 @@ bool ObserveSubtractionNominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Uniform 4, Scale 2,
-
- of HV(4,2) compare true; uniform 0 compares false.
+// of HV(4,2) compare true; uniform 0 compares false.
 bool ObserveEqualityNominal()
 {
 	FMargin Left(4.0, 2.0);
@@ -180,9 +176,7 @@ bool ObserveEqualityNominal()
  * @inputs FMargin values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: LTRB (1,2,3,4), uniform 0, uniform 5.
+// Inputs: LTRB (1,2,3,4), uniform 0, uniform 5.
 // Expected observations: TopLeft is (1,2). Desired size is (4,6). Horizontal
 // total is 4. Vertical total is 6. Zero margin totals are 0.
 // Boundary/ownership: Queries do not mutate the margin.

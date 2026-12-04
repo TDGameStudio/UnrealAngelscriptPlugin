@@ -11,19 +11,18 @@
  */
 /**
  * @begin matrix
- * @summary Boundary/ownership: Default construction is uninitialized;
+ * @summary Observe FMatrix matrix behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveMatrixNominal
- * @summary Boundary/ownership: Default construction is uninitialized;
+ * @summary Observe FMatrix matrix behavior.
  * @covers FMatrix.matrix
  * @inputs FMatrix values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Boundary/ownership: Default construction is uninitialized;
-
- use Identity()
+// use Identity()
 // when an identity matrix is required. Transform helpers return FVector4.
 bool ObserveMatrixNominal()
 {
@@ -79,19 +78,18 @@ bool ObserveTransformVectorNominal()
 /** @end */
 /**
  * @begin identity
- * @summary A
+ * @summary Observe FMatrix identity behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveIdentityNominal
- * @summary A
+ * @summary Observe FMatrix identity behavior.
  * @covers FMatrix.identity
  * @inputs FMatrix values exercised by this observe
  * @return true when the observe comparison holds
  */
 // A
-
- second Identity() produces the same transform. Default construction is
+// second Identity() produces the same transform. Default construction is
 // not used here; Identity() is the published identity factory.
 // Boundary/ownership: Identity() returns a new matrix value. It is not a
 // shared FMatrix::Identity field.

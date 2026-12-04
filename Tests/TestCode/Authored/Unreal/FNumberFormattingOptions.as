@@ -251,19 +251,18 @@ bool ObserveOptionsNominal()
 /** @end */
 /**
  * @begin get-type-hash
- * @summary Inputs: Two default options, one mutated
+ * @summary Observe FNumberFormattingOptions get type hash behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetTypeHashNominal
- * @summary Inputs: Two default options, one mutated
+ * @summary Observe FNumberFormattingOptions get type hash behavior.
  * @covers FNumberFormattingOptions.get-type-hash
  * @inputs FNumberFormattingOptions values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Two default options, one mutated
-
- with SetAlwaysSign(true), and the
+// with SetAlwaysSign(true), and the
 // shared grouped/ungrouped defaults.
 // Expected observations: Identical defaults share a hash and IsIdentical true.
 // Mutated options are not identical to the original. Grouped vs ungrouped is

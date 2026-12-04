@@ -21,19 +21,18 @@
  */
 /**
  * @begin inputs-zero-3-4
- * @summary Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
+ * @summary Observe FIntPoint inputs zero 3 4 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
+ * @summary Observe FIntPoint inputs zero 3 4 behavior.
  * @covers FIntPoint.inputs-zero-3-4
  * @inputs FIntPoint values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
-
- copy of (3,4).
+// copy of (3,4).
 // Expected observations: Default is (0,0). Uniform 7 is (7,7). Copy preserves
 // (3,4). Size of (3,4) is 5.
 // Boundary/ownership: Size is integer length of the vector. Construction
@@ -58,8 +57,7 @@ bool ObserveSurface001Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
-
- copy of (3,4).
+// copy of (3,4).
 bool ObserveValueNominal()
 {
 	FIntPoint Explicit(3, 4);
@@ -82,8 +80,7 @@ bool ObserveValueNominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
-
- field of (3,4) is 3. Query, no fixture.
+// field of (3,4) is 3. Query, no fixture.
 bool ObserveSurface006Nominal()
 {
 	FIntPoint Point(3, 4);
@@ -103,8 +100,7 @@ bool ObserveSurface006Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
-
- field of (3,4) is 4. Query, no fixture.
+// field of (3,4) is 4. Query, no fixture.
 bool ObserveSurface007Nominal()
 {
 	FIntPoint Point(3, 4);
@@ -124,8 +120,7 @@ bool ObserveSurface007Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Default/zero, (3,4) so Size is 5, uniform 7,
-
-Size of (3,4) is 5 and Size of (0,0) is 0. Integer Euclidean length.
+// Size of (3,4) is 5 and Size of (0,0) is 0. Integer Euclidean length.
 bool ObserveSizeNominal()
 {
 	FIntPoint Point(3, 4);
@@ -146,8 +141,7 @@ bool ObserveSizeNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations: + is (3,5). *
-
- 2 is (4,8). / 2 is (1,2). += mutates
+// 2 is (4,8). / 2 is (1,2). += mutates
 // in place. Zero addition is stable. Integer division truncates.
 // Boundary/ownership: Value-returning operators do not mutate Point.
 bool ObserveAssignmentNominal()

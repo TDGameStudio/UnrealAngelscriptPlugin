@@ -24,19 +24,18 @@
  */
 /**
  * @begin vector
- * @summary Expected observations:
+ * @summary Observe FVector4f vector behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveVectorNominal
- * @summary Expected observations:
+ * @summary Observe FVector4f vector behavior.
  * @covers FVector4f.vector
  * @inputs FVector4f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default is (0,0,0,0). Copy preserves W 4. FVector3f
+// Default is (0,0,0,0). Copy preserves W 4. FVector3f
 // conversion fills XYZ and the supplied W. FVector4 conversion keeps all
 // four components. Fields match constructors.
 // Boundary/ownership: Constructors copy values. Components are float32.
@@ -72,8 +71,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-X of (1,2,3,4) is 1. Field read does not mutate.
+// X of (1,2,3,4) is 1. Field read does not mutate.
 bool ObserveSurface007Nominal()
 {
 	return FVector4f(1.0f, 2.0f, 3.0f, 4.0f).X == 1.0f;
@@ -92,8 +90,7 @@ bool ObserveSurface007Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Y of (1,2,3,4) is 2. Field read does not mutate.
+// Y of (1,2,3,4) is 2. Field read does not mutate.
 bool ObserveSurface008Nominal()
 {
 	return FVector4f(1.0f, 2.0f, 3.0f, 4.0f).Y == 2.0f;
@@ -112,8 +109,7 @@ bool ObserveSurface008Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Z of (1,2,3,4) is 3. Field read does not mutate.
+// Z of (1,2,3,4) is 3. Field read does not mutate.
 bool ObserveSurface009Nominal()
 {
 	return FVector4f(1.0f, 2.0f, 3.0f, 4.0f).Z == 3.0f;
@@ -132,8 +128,7 @@ bool ObserveSurface009Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-W of (1,2,3,4) is 4. Field read does not mutate.
+// W of (1,2,3,4) is 4. Field read does not mutate.
 bool ObserveSurface010Nominal()
 {
 	return FVector4f(1.0f, 2.0f, 3.0f, 4.0f).W == 4.0f;
@@ -151,7 +146,7 @@ bool ObserveSurface010Nominal()
  * @inputs FVector4f values exercised by this observe
  * @return true when the observe comparison holds
  */
- FVector4f is (0,0,0,0). Value type, no fixture.
+// FVector4f is (0,0,0,0). Value type, no fixture.
 bool ObserveSurface001Nominal()
 {
 	FVector4f Value;
@@ -276,7 +271,7 @@ bool ObserveAppendNominal()
  * @inputs FVector4f values exercised by this observe
  * @return true when the observe comparison holds
  */
- Other is (3,5,7,9). FString + Vector grows past the "v:" prefix.
+// Other is (3,5,7,9). FString + Vector grows past the "v:" prefix.
 bool ObserveAdditionNominal()
 {
 	FVector4f Vector(2.0f, 4.0f, 6.0f, 8.0f);
@@ -287,17 +282,17 @@ bool ObserveAdditionNominal()
 /** @end */
 /**
  * @begin subtraction
- * @summary Vector -
+ * @summary Observe FVector4f subtraction behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSubtractionNominal
- * @summary Vector -
+ * @summary Observe FVector4f subtraction behavior.
  * @covers FVector4f.subtraction
  * @inputs FVector4f values exercised by this observe
  * @return true when the observe comparison holds
  */
- Other is (1,3,5,7) and does not mutate Vector.
+// Other is (1,3,5,7) and does not mutate Vector.
 bool ObserveSubtractionNominal()
 {
 	FVector4f Vector(2.0f, 4.0f, 6.0f, 8.0f);

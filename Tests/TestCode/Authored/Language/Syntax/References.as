@@ -15,17 +15,17 @@
  * @begin references
  * @summary In, out, and inout references plus a local alias.
  */
-void WriteRef(int& Out Value)
+void WriteRef(int&out Value)
 {
 	Value = 5;
 }
 
-void AdjustRef(int& InOut Value)
+void AdjustRef(int&inout Value)
 {
 	Value += 2;
 }
 
-int ReadRef(const int& In Value)
+int ReadRef(const int&in Value)
 {
 	return Value;
 }
@@ -95,12 +95,12 @@ int UseRef()
  * @summary Two inout references update the same local in sequence.
  * @topic Syntax
  */
-void AddOne(int& InOut Amount)
+void AddOne(int&inout Amount)
 {
 	Amount += 1;
 }
 
-void AddTwo(int& InOut Amount)
+void AddTwo(int&inout Amount)
 {
 	Amount += 2;
 }

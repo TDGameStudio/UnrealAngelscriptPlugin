@@ -435,7 +435,7 @@ class AMacroActor : AActor
 	UFUNCTION()
 	bool MeshDefaultsToNull()
 	{
-		return Mesh is null;
+		return Mesh == nullptr;
 	}
 
 	/**
@@ -451,7 +451,7 @@ class AMacroActor : AActor
 	bool EmptyBeginPlayLeavesMeshNull()
 	{
 		BeginPlay();
-		return Mesh is null;
+		return Mesh == nullptr;
 	}
 }
 /** @end */

@@ -40,19 +40,18 @@
  */
 /**
  * @begin expected-observations
- * @summary Expected observations:
+ * @summary Observe FVector2f expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary Expected observations:
+ * @summary Observe FVector2f expected observations behavior.
  * @covers FVector2f.expected-observations
  * @inputs FVector2f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default is (0,0). Copy preserves (3,4). FVector3f
+// Default is (0,0). Copy preserves (3,4). FVector3f
 // conversion keeps XY and drops 9. FVector2D conversion keeps 5/6. Cross of
 // (1,0) and (0,1) is 1. Dot of those is 0.
 // Boundary/ownership: Components are float32. FVector3f conversion discards
@@ -107,8 +106,7 @@ bool ObserveValueNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-X of (3,4) is 3. Field read, no mutation.
+// X of (3,4) is 3. Field read, no mutation.
 bool ObserveSurface007Nominal()
 {
 	return FVector2f(3.0f, 4.0f).X == 3.0f;
@@ -127,8 +125,7 @@ bool ObserveSurface007Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Y of (3,4) is 4. Field read, no mutation.
+// Y of (3,4) is 4. Field read, no mutation.
 bool ObserveSurface008Nominal()
 {
 	return FVector2f(3.0f, 4.0f).Y == 4.0f;
@@ -178,19 +175,18 @@ bool ObserveDotProductNominal()
 /** @end */
 /**
  * @begin size
- * @summary Expected observations:
+ * @summary Observe FVector2f size behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSizeNominal
- * @summary Expected observations:
+ * @summary Observe FVector2f size behavior.
  * @covers FVector2f.size
  * @inputs FVector2f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Size of (3,4) is 5. SizeSquared is 25. Normalize of
+// Size of (3,4) is 5. SizeSquared is 25. Normalize of
 // (3,0) yields (1,0). Normalize of zero yields zero. Distance is 5.
 // DistSquared is 25. InitFromString true parses (1,2); empty returns false.
 // Boundary/ownership: Normalize is void and mutates. InitFromString mutates.
@@ -317,8 +313,7 @@ bool ObserveInitFromStringNominal()
  * @return true when the observe comparison holds
  */
 // + is (3,5). Component * is (2,8). *
-
- 2 is (4,8). / 2 is (1,2). Negation
+// 2 is (4,8). / 2 is (1,2). Negation
 // flips signs. Original Vector is unchanged by value-returning operators.
 // Boundary/ownership: Components are float32. Compound mutation is not used
 // here. Assignment does not alias Other.
@@ -460,19 +455,18 @@ bool ObserveToDirectionAndLengthNominal()
 /** @end */
 /**
  * @begin inputs-each-published-constant
- * @summary Inputs: Each published constant
+ * @summary Observe FVector2f inputs each published constant behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface048Nominal
- * @summary Inputs: Each published constant
+ * @summary Observe FVector2f inputs each published constant behavior.
  * @covers FVector2f.inputs-each-published-constant
  * @inputs FVector2f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Each published constant
-
- compared against (0,0) and (1,1).
+// compared against (0,0) and (1,1).
 // Expected observations: ZeroVector is (0,0). UnitVector is (1,1).
 // Boundary/ownership: Constants are shared values, not factory functions.
 // FVector2f::ZeroVector is (0,0). Shared constant, not a factory.
@@ -494,8 +488,7 @@ bool ObserveSurface048Nominal()
  * @return true when the observe comparison holds
  */
 // Inputs: Each published constant
-
- FVector2f::UnitVector is (1,1). Shared constant, not a factory.
+// FVector2f::UnitVector is (1,1). Shared constant, not a factory.
 bool ObserveSurface049Nominal()
 {
 	return FVector2f::UnitVector.X == 1.0f && FVector2f::UnitVector.Y == 1.0f;
@@ -544,19 +537,18 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin equals
- * @summary Expected observations:
+ * @summary Observe FVector2f equals behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveEqualsNominal
- * @summary Expected observations:
+ * @summary Observe FVector2f equals behavior.
  * @covers FVector2f.equals
  * @inputs FVector2f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- GetMax of (2,-8) is 2. GetAbsMax is 8. GetMin is
+// GetMax of (2,-8) is 2. GetAbsMax is 8. GetMin is
 // -8. GetAbs is (2,8). Tiny is nearly zero. (3,4) safe-normal is (0.6,0.8).
 // Finite is not NaN. Sign of (1,-2) is (1,-1).
 // Boundary/ownership: Equals uses __KINDA_SMALL_NUMBER_flt. GetSafeNormal

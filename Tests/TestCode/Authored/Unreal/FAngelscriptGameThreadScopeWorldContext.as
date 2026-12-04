@@ -8,19 +8,18 @@
  */
 /**
  * @begin scope
- * @summary AS-facing API:
+ * @summary Observe FAngelscriptGameThreadScopeWorldContext scope behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveScopeNominal
- * @summary AS-facing API:
+ * @summary Observe FAngelscriptGameThreadScopeWorldContext scope behavior.
  * @covers FAngelscriptGameThreadScopeWorldContext.scope
  * @inputs FAngelscriptGameThreadScopeWorldContext values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FAngelscriptGameThreadScopeWorldContext Scope(UObject WorldContext);
+// FAngelscriptGameThreadScopeWorldContext Scope(UObject WorldContext);
 // Inputs: Null WorldContext, GetTransientPackage() as an empty UObject
 // context, and a runner-owned UObject as a nominal world-context object.
 // Expected observations: Each constructor returns a named NoDiscard scope.
@@ -31,7 +30,7 @@
 // SetupOwner=Runner. CleanupOwner=Runner.
 bool ObserveScopeNominal(UObject WorldContext)
 {
-	if (WorldContext is null)
+	if (WorldContext == nullptr)
 	{
 		throw("TS_FAngelscriptGameThreadScopeWorldContext_Behavior_01 setup: required WorldContext is null");
 	}
@@ -44,7 +43,7 @@ bool ObserveScopeNominal(UObject WorldContext)
 	}
 
 	UObject PackageContext = GetTransientPackage();
-	if (PackageContext is null)
+	if (PackageContext == nullptr)
 	{
 		throw("TS_FAngelscriptGameThreadScopeWorldContext_Behavior_01 setup: required PackageContext is null");
 	}

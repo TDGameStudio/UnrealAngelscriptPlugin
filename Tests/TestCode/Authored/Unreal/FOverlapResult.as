@@ -47,8 +47,7 @@ bool ObserveSurface001Nominal()
  * @return true when the observe comparison holds
  */
 // actor handle. SetBlockingHit(true)
-
- then SetBlockingHit(false) is visible on
+// then SetBlockingHit(false) is visible on
 // GetbBlockingHit.
 // Boundary/ownership: SetComponent stores a weak object reference and does not
 // own the primitive. SetActor writes the actor-instance handle. Clearing with
@@ -57,7 +56,7 @@ bool ObserveSetComponentNominal()
 {
 	FOverlapResult Overlap;
 	UPrimitiveComponent Primitive = TSubclassOf<UPrimitiveComponent>(UPrimitiveComponent::StaticClass()).GetDefaultObject();
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_FOverlapResult_MutationAndLifecycle_01 setup: required Primitive is null");
 	}
@@ -67,7 +66,7 @@ bool ObserveSetComponentNominal()
 	UPrimitiveComponent Repeated = Overlap.GetComponent();
 	Overlap.SetComponent(nullptr);
 	UPrimitiveComponent Cleared = Overlap.GetComponent();
-	return First == Primitive && Repeated == Primitive && Cleared is null;
+	return First == Primitive && Repeated == Primitive && Cleared == nullptr;
 }
 /** @end */
 /**
@@ -88,7 +87,7 @@ bool ObserveSetActorNominal()
 {
 	FOverlapResult Overlap;
 	AActor Actor = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FOverlapResult_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -98,7 +97,7 @@ bool ObserveSetActorNominal()
 	AActor Repeated = Overlap.GetActor();
 	Overlap.SetActor(nullptr);
 	AActor Cleared = Overlap.GetActor();
-	return First == Actor && Repeated == Actor && Cleared is null;
+	return First == Actor && Repeated == Actor && Cleared == nullptr;
 }
 /** @end */
 /**
@@ -143,10 +142,10 @@ bool ObserveGetComponentNominal()
 {
 	FOverlapResult Overlap;
 	UPrimitiveComponent EmptyComponent = Overlap.GetComponent();
-	bool bDefaultComponentIsNull = EmptyComponent is null;
+	bool bDefaultComponentIsNull = EmptyComponent == nullptr;
 
 	UPrimitiveComponent Primitive = TSubclassOf<UPrimitiveComponent>(UPrimitiveComponent::StaticClass()).GetDefaultObject();
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_FOverlapResult_Queries_01 setup: required Primitive is null");
 	}
@@ -156,7 +155,7 @@ bool ObserveGetComponentNominal()
 
 	Overlap.SetComponent(nullptr);
 	UPrimitiveComponent Cleared = Overlap.GetComponent();
-	return bDefaultComponentIsNull && bStoredMatches && Cleared is null;
+	return bDefaultComponentIsNull && bStoredMatches && Cleared == nullptr;
 }
 /** @end */
 /**
@@ -175,10 +174,10 @@ bool ObserveGetActorNominal()
 {
 	FOverlapResult Overlap;
 	AActor EmptyActor = Overlap.GetActor();
-	bool bDefaultActorIsNull = EmptyActor is null;
+	bool bDefaultActorIsNull = EmptyActor == nullptr;
 
 	AActor Actor = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_FOverlapResult_Queries_01 setup: required Actor is null");
 	}
@@ -188,7 +187,7 @@ bool ObserveGetActorNominal()
 
 	Overlap.SetActor(nullptr);
 	AActor Cleared = Overlap.GetActor();
-	return bDefaultActorIsNull && bStoredMatches && Cleared is null;
+	return bDefaultActorIsNull && bStoredMatches && Cleared == nullptr;
 }
 /** @end */
 /**

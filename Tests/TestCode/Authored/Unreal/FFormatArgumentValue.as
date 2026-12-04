@@ -19,9 +19,7 @@
  * @inputs FFormatArgumentValue values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FFormatArgumentValue Value(const int32 Value);
+// FFormatArgumentValue Value(const int32 Value);
 // FFormatArgumentValue Value(const uint32 Value);
 // FFormatArgumentValue Value(const int64 Value);
 // FFormatArgumentValue Value(const uint64 Value);

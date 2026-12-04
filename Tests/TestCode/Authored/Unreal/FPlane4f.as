@@ -21,9 +21,7 @@
  * @inputs FPlane4f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FPlane4f Plane(const FVector3f& PointA, const FVector3f& PointB, const FVector3f& PointC);
+// FPlane4f Plane(const FVector3f& PointA, const FVector3f& PointB, const FVector3f& PointC);
 // FPlane4f Plane(const FPlane& Plane);
 // float32 FPlane4f.PlaneDot(const FVector3f& Location) const;
 // Inputs: Point+normal (0,0,5)/(0,0,1), three-point XY plane, FPlane
@@ -72,19 +70,18 @@ bool ObservePlaneDotNominal()
 /** @end */
 /**
  * @begin get-origin
- * @summary Inputs:
+ * @summary Observe FPlane4f get origin behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetOriginNominal
- * @summary Inputs:
+ * @summary Observe FPlane4f get origin behavior.
  * @covers FPlane4f.get-origin
  * @inputs FPlane4f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Plane through (0,0,5) with normal (0,0,1), a through-origin
+// Plane through (0,0,5) with normal (0,0,1), a through-origin
 // companion, and a write to Plane.Z after taking the normal reference.
 // Expected observations: Origin is (0,0,5). Normal is (0,0,1) and matches
 // XYZ. Writing Plane.Z is visible through the returned normal reference.

@@ -93,7 +93,7 @@ bool ObserveColorNominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-R of (0.2,0.4,0.6,1) is 0.2. Query, no fixture.
+// R of (0.2,0.4,0.6,1) is 0.2. Query, no fixture.
 bool ObserveSurface004Nominal()
 {
 	return FLinearColor(0.2, 0.4, 0.6, 1.0).R == 0.2;
@@ -111,7 +111,7 @@ bool ObserveSurface004Nominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-G of (0.2,0.4,0.6,1) is 0.4. Query, no fixture.
+// G of (0.2,0.4,0.6,1) is 0.4. Query, no fixture.
 bool ObserveSurface005Nominal()
 {
 	return FLinearColor(0.2, 0.4, 0.6, 1.0).G == 0.4;
@@ -129,7 +129,7 @@ bool ObserveSurface005Nominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-B of (0.2,0.4,0.6,1) is 0.6. Query, no fixture.
+// B of (0.2,0.4,0.6,1) is 0.6. Query, no fixture.
 bool ObserveSurface006Nominal()
 {
 	return FLinearColor(0.2, 0.4, 0.6, 1.0).B == 0.6;
@@ -147,7 +147,7 @@ bool ObserveSurface006Nominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
-A of (0.2,0.4,0.6,0.5) is 0.5. Query, no fixture.
+// A of (0.2,0.4,0.6,0.5) is 0.5. Query, no fixture.
 bool ObserveSurface007Nominal()
 {
 	return FLinearColor(0.2, 0.4, 0.6, 0.5).A == 0.5;
@@ -457,7 +457,7 @@ bool ObserveMakeFromHexNominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
- FLinearColor::White is (1,1,1,1). Palette constant.
+// FLinearColor::White is (1,1,1,1). Palette constant.
 bool ObserveSurface035Nominal()
 {
 	return FLinearColor::White.R == 1.0 && FLinearColor::White.A == 1.0;
@@ -492,7 +492,7 @@ bool ObserveSurface036Nominal()
  * @inputs FLinearColor values exercised by this observe
  * @return true when the observe comparison holds
  */
- FLinearColor::Black is (0,*,*,1). Palette constant.
+// FLinearColor::Black is (0,*,*,1). Palette constant.
 bool ObserveSurface037Nominal()
 {
 	return FLinearColor::Black.R == 0.0 && FLinearColor::Black.A == 1.0;
@@ -814,8 +814,6 @@ bool EqualsWithinTolerance()
  * @inputs none
  * @return FLinearColor(1.0, 0.8, 0.6, 0.4)
  */
- result equals (0.6, 0.6, 0.6, 0.6)
- */
 UFUNCTION()
 bool OpAddNominal()
 {
@@ -852,13 +850,6 @@ bool OpEquals_True()
  * @covers FLinearColor.Construction
  * @inputs none
  * @return FLinearColor::Yellow
- */
- constructor yields (0, 0, 0, 1).
- *
- * @Kind Observe
- * @Covers FLinearColor.Construction
- * @Inputs none
- * @Return true when the result equals (0, 0, 0, 1)
  */
 UFUNCTION()
 bool ConstructDefaultNominal()

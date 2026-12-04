@@ -22,6 +22,6 @@ bool ObserveSurface001Nominal()
 {
 	UClass ActorClass = AActor::StaticClass();
 	UObject NullObject = nullptr;
-	return ActorClass != nullptr && NullObject is null;
+	return ActorClass != nullptr && NullObject == nullptr;
 }
 /** @end */

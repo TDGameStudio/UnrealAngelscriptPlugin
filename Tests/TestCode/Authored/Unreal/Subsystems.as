@@ -25,8 +25,7 @@
  * @return true when the observe comparison holds
  */
 // destroy them. Editor-
-
-only Get() forms exist only for editor scripts.
+// only Get() forms exist only for editor scripts.
 bool ObserveGetEngineSubsystemNominal()
 {
 	UClass NullClass = nullptr;
@@ -34,7 +33,7 @@ bool ObserveGetEngineSubsystemNominal()
 	UObject FromActorClass = USubsystemLibrary::GetEngineSubsystem(AActor::StaticClass());
 	UObject FromLibrary = USubsystemLibrary::GetEngineSubsystem(UAngelscriptSubsystem::StaticClass());
 	UAngelscriptSubsystem FromGet = UAngelscriptSubsystem::Get();
-	return FromNullClass is null && FromActorClass is null && FromLibrary == FromGet && FromLibrary != nullptr;
+	return FromNullClass == nullptr && FromActorClass == nullptr && FromLibrary == FromGet && FromLibrary != nullptr;
 }
 /** @end */
 /**
@@ -57,7 +56,7 @@ bool ObserveGetGameInstanceSubsystemNominal()
 	UObject FromNullClass = USubsystemLibrary::GetGameInstanceSubsystem(NullClass);
 	UObject FromEngineClass = USubsystemLibrary::GetGameInstanceSubsystem(UAngelscriptSubsystem::StaticClass());
 	UObject FromBaseClass = USubsystemLibrary::GetGameInstanceSubsystem(UGameInstanceSubsystem::StaticClass());
-	return FromNullClass is null && FromEngineClass is null && FromBaseClass is null;
+	return FromNullClass == nullptr && FromEngineClass == nullptr && FromBaseClass == nullptr;
 }
 /** @end */
 /**
@@ -82,7 +81,7 @@ bool ObserveGetLocalPlayerSubsystemNominal()
 	UObject Ambient = USubsystemLibrary::GetLocalPlayerSubsystem(UEnhancedInputLocalPlayerSubsystem::StaticClass());
 	UEnhancedInputLocalPlayerSubsystem TypedAmbient = Cast<UEnhancedInputLocalPlayerSubsystem>(Ambient);
 	UObject TypedAsObject = TypedAmbient;
-	return FromNullClass is null && FromEngineClass is null && TypedAsObject == Ambient;
+	return FromNullClass == nullptr && FromEngineClass == nullptr && TypedAsObject == Ambient;
 }
 /** @end */
 /**
@@ -106,7 +105,7 @@ bool ObserveGetWorldSubsystemNominal()
 	UObject FromEngineClass = USubsystemLibrary::GetWorldSubsystem(UAngelscriptSubsystem::StaticClass());
 	UObject FromLibrary = USubsystemLibrary::GetWorldSubsystem(UNetworkSubsystem::StaticClass());
 	UNetworkSubsystem FromGet = UNetworkSubsystem::Get();
-	return FromNullClass is null && FromEngineClass is null && FromLibrary == FromGet;
+	return FromNullClass == nullptr && FromEngineClass == nullptr && FromLibrary == FromGet;
 }
 /** @end */
 /**
@@ -132,7 +131,7 @@ bool ObserveGetLocalPlayerSubsystemFromLocalPlayerNominal()
 	UObject FromNullClass = USubsystemLibrary::GetLocalPlayerSubsystemFromLocalPlayer(
 		NullPlayer,
 		nullptr);
-	return FromNullPlayer is null && FromNullClass is null;
+	return FromNullPlayer == nullptr && FromNullClass == nullptr;
 }
 /** @end */
 /**
@@ -158,7 +157,7 @@ bool ObserveGetLocalPlayerSubsystemFromPlayerControllerNominal()
 	UObject FromNullClass = USubsystemLibrary::GetLocalPlayerSubsystemFromPlayerController(
 		NullController,
 		nullptr);
-	return FromNullController is null && FromNullClass is null;
+	return FromNullController == nullptr && FromNullClass == nullptr;
 }
 /** @end */
 /**
@@ -187,6 +186,6 @@ bool ObserveGetNominal()
 	UEnhancedInputLocalPlayerSubsystem FromNullPlayer = UEnhancedInputLocalPlayerSubsystem::Get(NullPlayer);
 	APlayerController NullController = nullptr;
 	UEnhancedInputLocalPlayerSubsystem FromNullController = UEnhancedInputLocalPlayerSubsystem::Get(NullController);
-	return EngineSubsystem == EngineFromLibrary && WorldSubsystem == WorldFromLibrary && EngineAsObject != WorldAsObject && FromNullPlayer is null && FromNullController is null;
+	return EngineSubsystem == EngineFromLibrary && WorldSubsystem == WorldFromLibrary && EngineAsObject != WorldAsObject && FromNullPlayer == nullptr && FromNullController == nullptr;
 }
 /** @end */

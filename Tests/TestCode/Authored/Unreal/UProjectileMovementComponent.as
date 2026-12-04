@@ -21,11 +21,11 @@
  */
 bool ObserveSetHomingTargetComponentNominal(UProjectileMovementComponent Projectile, USceneComponent Target)
 {
-	if (Projectile is null)
+	if (Projectile == nullptr)
 	{
 		throw("TS_UProjectileMovementComponent_MutationAndLifecycle_01 setup: required Projectile is null");
 	}
-	if (Target is null)
+	if (Target == nullptr)
 	{
 		throw("TS_UProjectileMovementComponent_MutationAndLifecycle_01 setup: required Target is null");
 	}
@@ -37,7 +37,7 @@ bool ObserveSetHomingTargetComponentNominal(UProjectileMovementComponent Project
 	Projectile.SetHomingTargetComponent(nullptr);
 	USceneComponent Cleared = Projectile.GetHomingTargetComponent();
 	Projectile.SetHomingTargetComponent(Original);
-	return First == Target && Repeated == Target && Cleared is null;
+	return First == Target && Repeated == Target && Cleared == nullptr;
 }
 /** @end */
 /**
@@ -54,11 +54,11 @@ bool ObserveSetHomingTargetComponentNominal(UProjectileMovementComponent Project
  */
 bool ObserveGetHomingTargetComponentNominal(UProjectileMovementComponent Projectile, USceneComponent Target)
 {
-	if (Projectile is null)
+	if (Projectile == nullptr)
 	{
 		throw("TS_UProjectileMovementComponent_Queries_01 setup: required Projectile is null");
 	}
-	if (Target is null)
+	if (Target == nullptr)
 	{
 		throw("TS_UProjectileMovementComponent_Queries_01 setup: required Target is null");
 	}
@@ -68,6 +68,6 @@ bool ObserveGetHomingTargetComponentNominal(UProjectileMovementComponent Project
 	Projectile.SetHomingTargetComponent(nullptr);
 	USceneComponent Cleared = Projectile.GetHomingTargetComponent();
 	Projectile.SetHomingTargetComponent(Original);
-	return Stored == Target && Cleared is null;
+	return Stored == Target && Cleared == nullptr;
 }
 /** @end */

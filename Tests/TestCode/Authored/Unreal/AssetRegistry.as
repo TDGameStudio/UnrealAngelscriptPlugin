@@ -43,9 +43,7 @@
  * @inputs AssetRegistry values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FTopLevelAssetPath Path(const FString& AssetPath);
+// FTopLevelAssetPath Path(const FString& AssetPath);
 // FTopLevelAssetPath Path(const FName& PackageName, const FName& AssetName);
 // Inputs: AActor::StaticClass() as the object, "/Script/Engine.Actor" as the
 // string, n"/Script/Engine" plus n"Actor" as names, nullptr as the empty
@@ -134,7 +132,7 @@ bool ObserveAssignmentNominal()
 bool ObserveAssetCreatedNominal()
 {
 	UObject NewAsset = NewObject(GetTransientPackage(), UTexture2D::StaticClass(), n"TSAssetRegistryCreated", true);
-	if (NewAsset is null)
+	if (NewAsset == nullptr)
 	{
 		throw("TS_AssetRegistry_ConversionAndFormatting_01 setup: required NewAsset is null");
 	}

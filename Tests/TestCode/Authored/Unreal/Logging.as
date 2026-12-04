@@ -500,7 +500,7 @@ bool ObservePrintFromObjectNominal()
 	FString Text = "nominal";
 	PrintFromObject(Context, Text);
 	PrintFromObject(Context, Text, 0.0, FLinearColor::LucBlue);
-	return Context is null && Text == "nominal";
+	return Context == nullptr && Text == "nominal";
 }
 /** @end */
 /**
@@ -570,7 +570,7 @@ bool ObserveDrawDebugStringFromObjectNominal()
 	FString Text = "nominal";
 	DrawDebugStringFromObject(Context, Location, Text);
 	DrawDebugStringFromObject(Context, Location, Text, 5.0, FLinearColor::White);
-	return Context is null && Location.Equals(FVector::ZeroVector) && Text == "nominal";
+	return Context == nullptr && Location.Equals(FVector::ZeroVector) && Text == "nominal";
 }
 /** @end */
 /**

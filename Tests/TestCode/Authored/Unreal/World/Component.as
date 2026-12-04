@@ -284,7 +284,7 @@ class UTestComponentActorOwner : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentActorOwner Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ActorOwner setup: required Second is null");
 		}
@@ -361,7 +361,7 @@ class AAdvancedInputBindingPawn : APawn
 	UFUNCTION()
 	bool CopyIndependence(AAdvancedInputBindingPawn Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("AdvancedInputComponentBindingCollections setup: required Second is null");
 		}
@@ -578,7 +578,7 @@ class UTestComponentBeginPlay : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentBeginPlay Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("BeginPlay setup: required Second is null");
 		}
@@ -671,7 +671,7 @@ class ACoverageSpecialBoxActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialBoxActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("BoxComponent setup: required Second is null");
 		}
@@ -783,7 +783,7 @@ class ACoverageSpecialCameraActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCameraActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("CameraComponent setup: required Second is null");
 		}
@@ -894,7 +894,7 @@ class ACoverageSpecialCapsuleActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCapsuleActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("CapsuleComponent setup: required Second is null");
 		}
@@ -1017,7 +1017,7 @@ class ACoverageSpecialCharacterMovementActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialCharacterMovementActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("CharacterMovementComponent setup: required Second is null");
 		}
@@ -1125,7 +1125,7 @@ class ACoverageComponentActivationActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentActivationActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentActivation setup: required Second is null");
 		}
@@ -1617,7 +1617,7 @@ class ACoveragePhysicsComponentCollisionEventActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePhysicsComponentCollisionEventActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentCollisionEventDispatch setup: required Second is null");
 		}
@@ -1710,7 +1710,7 @@ class ACoverageComponentDestructionActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentDestructionActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentDestruction setup: required Second is null");
 		}
@@ -1932,7 +1932,7 @@ class ACoverageComponentFindingActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentFindingActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentFinding setup: required Second is null");
 		}
@@ -2083,7 +2083,7 @@ class ACoverageComponentFindingByClassAndTagActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentFindingByClassAndTagActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentFindingByClassAndTag setup: required Second is null");
 		}
@@ -2532,7 +2532,7 @@ class ACoverageComponentRegistrationActivationActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentRegistrationActivationActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentRegistrationAndActivation setup: required Second is null");
 		}
@@ -2693,7 +2693,7 @@ class ACoverageComponentRuntimeTickIntervalActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentRuntimeTickIntervalActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentRuntimeTickIntervalControl setup: required Second is null");
 		}
@@ -2852,7 +2852,7 @@ class ACoverageComponentTagsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentTagsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentTags setup: required Second is null");
 		}
@@ -3004,7 +3004,7 @@ class ACoverageComponentTickConfigurationActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageComponentTickConfigurationActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentTickConfigurationAndPrerequisites setup: required Second is null");
 		}
@@ -3158,7 +3158,7 @@ class UTestComponentLifecycleExactTickProbe : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentLifecycleExactTickProbe Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ComponentTickDispatchIsExact setup: required Second is null");
 		}
@@ -3618,7 +3618,7 @@ class ATestComponentLifecycleDestroy : AActor
 	UFUNCTION()
 	bool CopyIndependence(ATestComponentLifecycleDestroy Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("DestroyComponentUnregistersRuntimeComponent setup: required Second is null");
 		}
@@ -3692,7 +3692,7 @@ class UTestComponentLifecycleEndPlayProbe : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentLifecycleEndPlayProbe Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("EndPlayReceivesDestroyedReason setup: required Second is null");
 		}
@@ -3878,7 +3878,7 @@ class AEnhancedInputCoverageActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(AEnhancedInputCoverageActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("EnhancedInputComponentBindingEventsAndRemoval setup: required Second is null");
 		}
@@ -4159,7 +4159,7 @@ class ACoverageEventBuiltInActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageEventBuiltInActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("EventBuiltInActorAndComponentInstances setup: required Second is null");
 		}
@@ -4242,7 +4242,7 @@ class AFunctionalMultiLevelActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(AFunctionalMultiLevelActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("FourLevelAttachChainResolves setup: required Second is null");
 		}
@@ -4843,7 +4843,7 @@ class ATestActorGetOrCreateComponent : AActor
 	UFUNCTION()
 	bool CopyIndependence(ATestActorGetOrCreateComponent Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("GetOrCreateComponent setup: required Second is null");
 		}
@@ -5149,7 +5149,7 @@ class ACoverageHandleMemberReferenceActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageHandleMemberReferenceActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("MemberObjectActorComponentReferences setup: required Second is null");
 		}
@@ -5268,7 +5268,7 @@ class ACoverageSpecialMultipleShapesActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialMultipleShapesActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("MultipleShapeComponents setup: required Second is null");
 		}
@@ -5374,7 +5374,7 @@ class ATestActorComponentManagementNameClassFilter : AActor
 	UFUNCTION()
 	bool CopyIndependence(ATestActorComponentManagementNameClassFilter Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("NameAndClassFilteringAreStrict setup: required Second is null");
 		}
@@ -5500,7 +5500,7 @@ class ACoveragePrimitiveCollisionChannelMatrixActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionChannelMatrixActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveCollisionChannelMatrixReadback setup: required Second is null");
 		}
@@ -5609,7 +5609,7 @@ class ACoveragePrimitiveCollisionConfigurationReadbackActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionConfigurationReadbackActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveCollisionConfigurationReadback setup: required Second is null");
 		}
@@ -5748,7 +5748,7 @@ class ACoveragePrimitiveCollisionEventsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionEventsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveCollisionEvents setup: required Second is null");
 		}
@@ -5887,7 +5887,7 @@ class ACoveragePrimitiveCollisionResponseActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveCollisionResponseActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveCollisionResponse setup: required Second is null");
 		}
@@ -5979,7 +5979,7 @@ class ACoveragePrimitiveHiddenInGameActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveHiddenInGameActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveHiddenInGame setup: required Second is null");
 		}
@@ -6101,7 +6101,7 @@ class ACoveragePrimitiveHitEventsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveHitEventsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveHitEvents setup: required Second is null");
 		}
@@ -6222,7 +6222,7 @@ class ACoveragePrimitivePhysicsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitivePhysicsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitivePhysics setup: required Second is null");
 		}
@@ -6371,7 +6371,7 @@ class ACoveragePrimitivePhysicsStateReadbackActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitivePhysicsStateReadbackActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitivePhysicsStateReadback setup: required Second is null");
 		}
@@ -6493,7 +6493,7 @@ class ACoveragePrimitiveRenderingActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveRenderingActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveRendering setup: required Second is null");
 		}
@@ -6638,7 +6638,7 @@ class ACoveragePrimitiveTraceObjectQueryActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoveragePrimitiveTraceObjectQueryActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("PrimitiveTraceObjectQueryReadback setup: required Second is null");
 		}
@@ -6706,7 +6706,7 @@ class UTestComponentReceiveEndPlay : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentReceiveEndPlay Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("ReceiveEndPlay setup: required Second is null");
 		}
@@ -7047,7 +7047,7 @@ class ACoverageSceneComponentCompleteTransformActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentCompleteTransformActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SceneComponentCompleteTransform setup: required Second is null");
 		}
@@ -7185,7 +7185,7 @@ class ACoverageSceneComponentHierarchyActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentHierarchyActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SceneComponentHierarchy setup: required Second is null");
 		}
@@ -7302,7 +7302,7 @@ class ACoverageSceneComponentRelativeTransformActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentRelativeTransformActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SceneComponentRelativeTransform setup: required Second is null");
 		}
@@ -7420,7 +7420,7 @@ class ACoverageSceneComponentTagsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentTagsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SceneComponentTags setup: required Second is null");
 		}
@@ -7543,7 +7543,7 @@ class ACoverageSceneComponentWorldTransformActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSceneComponentWorldTransformActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SceneComponentWorldTransform setup: required Second is null");
 		}
@@ -7756,7 +7756,7 @@ class ACoverageSpecialComponentOperationsActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialComponentOperationsActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SpecialComponentOperations setup: required Second is null");
 		}
@@ -7851,7 +7851,7 @@ class ACoverageSpecialSphereActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialSphereActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SphereComponent setup: required Second is null");
 		}
@@ -7956,7 +7956,7 @@ class ACoverageSpecialSpringArmActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialSpringArmActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("SpringArmComponent setup: required Second is null");
 		}
@@ -8049,7 +8049,7 @@ class ACoverageSpecialStaticMeshActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageSpecialStaticMeshActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("StaticMeshComponent setup: required Second is null");
 		}
@@ -8163,7 +8163,7 @@ class ATestActorComponentManagementTypedAccessors : AActor
 	UFUNCTION()
 	bool CopyIndependence(ATestActorComponentManagementTypedAccessors Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("StaticTypedAccessorsCreateGetAndReuse setup: required Second is null");
 		}
@@ -8239,7 +8239,7 @@ class UTestComponentTick : UActorComponent
 	UFUNCTION()
 	bool CopyIndependence(UTestComponentTick Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("Tick setup: required Second is null");
 		}
@@ -8412,7 +8412,7 @@ class ACoverageTimerCompileStableActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageTimerCompileStableActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("TimerCompileStableActorAndComponentCallSites setup: required Second is null");
 		}
@@ -8632,7 +8632,7 @@ class ACoverageTimerComponentOwnerActor : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageTimerComponentOwnerActor Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("TimerComponentCallbacksRunOnOwnerWorld setup: required Second is null");
 		}
@@ -8801,7 +8801,7 @@ class ACoverageTimerDestroyedComponentOwner : AActor
 	UFUNCTION()
 	bool CopyIndependence(ACoverageTimerDestroyedComponentOwner Second)
 	{
-		if (Second is null)
+		if (Second == nullptr)
 		{
 			throw("TimerDestroyedComponentStopsCallbacks setup: required Second is null");
 		}

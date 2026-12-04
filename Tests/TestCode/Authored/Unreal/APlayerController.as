@@ -40,7 +40,7 @@
  */
 bool ObserveSetControlRotationNominal(APlayerController Controller)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -66,7 +66,7 @@ bool ObserveSetControlRotationNominal(APlayerController Controller)
  */
 bool ObserveSetPlayerNominal(APlayerController Controller)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -78,7 +78,7 @@ bool ObserveSetPlayerNominal(APlayerController Controller)
 	{
 		Controller.SetPlayer(Before);
 	}
-	return After is null;
+	return After == nullptr;
 }
 /** @end */
 /**
@@ -95,11 +95,11 @@ bool ObserveSetPlayerNominal(APlayerController Controller)
  */
 bool ObserveSetViewTargetWithBlendNominal(APlayerController Controller, AActor ViewTarget)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Controller is null");
 	}
-	if (ViewTarget is null)
+	if (ViewTarget == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required ViewTarget is null");
 	}
@@ -129,7 +129,7 @@ bool ObserveSetViewTargetWithBlendNominal(APlayerController Controller, AActor V
  */
 bool ObserveAddMovementInputNominal(APawn Pawn)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Pawn is null");
 	}
@@ -156,12 +156,12 @@ bool ObserveAddMovementInputNominal(APawn Pawn)
  */
 bool ObserveAddControllerYawInputNominal(APawn Pawn)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Pawn is null");
 	}
 	AController Controller = Pawn.GetController();
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -190,12 +190,12 @@ bool ObserveAddControllerYawInputNominal(APawn Pawn)
  */
 bool ObserveAddControllerPitchInputNominal(APawn Pawn)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Pawn is null");
 	}
 	AController Controller = Pawn.GetController();
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -224,17 +224,17 @@ bool ObserveAddControllerPitchInputNominal(APawn Pawn)
  */
 bool ObserveGetPawnNominal(APlayerController Controller, APawn Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
-	return Cdo.GetPawn() is null && Controller.GetPawn() == Expected;
+	return Cdo.GetPawn() == nullptr && Controller.GetPawn() == Expected;
 }
 /** @end */
 /**
@@ -251,17 +251,17 @@ bool ObserveGetPawnNominal(APlayerController Controller, APawn Expected)
  */
 bool ObserveGetCharacterNominal(APlayerController Controller, ACharacter Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
-	return Cdo.GetCharacter() is null && Controller.GetCharacter() == Expected;
+	return Cdo.GetCharacter() == nullptr && Controller.GetCharacter() == Expected;
 }
 /** @end */
 /**
@@ -278,13 +278,13 @@ bool ObserveGetCharacterNominal(APlayerController Controller, ACharacter Expecte
  */
 bool ObserveIsLocalControllerNominal(APlayerController Controller, bool bExpectLocal)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
@@ -305,13 +305,13 @@ bool ObserveIsLocalControllerNominal(APlayerController Controller, bool bExpectL
  */
 bool ObserveIsPlayerControllerNominal(APlayerController Controller)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<AController> ControllerClass = AController::StaticClass();
 	AController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
@@ -332,13 +332,13 @@ bool ObserveIsPlayerControllerNominal(APlayerController Controller)
  */
 bool ObserveIsLocalPlayerControllerNominal(APlayerController Controller, bool bExpectLocalPlayer)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<AController> ControllerClass = AController::StaticClass();
 	AController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
@@ -359,7 +359,7 @@ bool ObserveIsLocalPlayerControllerNominal(APlayerController Controller, bool bE
  */
 bool ObserveGetControlRotationNominal(APlayerController Controller, const FRotator& Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
@@ -380,17 +380,17 @@ bool ObserveGetControlRotationNominal(APlayerController Controller, const FRotat
  */
 bool ObserveGetLocalPlayerNominal(APlayerController Controller, ULocalPlayer Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
-	return Cdo.GetLocalPlayer() is null && Controller.GetLocalPlayer() == Expected;
+	return Cdo.GetLocalPlayer() == nullptr && Controller.GetLocalPlayer() == Expected;
 }
 /** @end */
 /**
@@ -407,17 +407,17 @@ bool ObserveGetLocalPlayerNominal(APlayerController Controller, ULocalPlayer Exp
  */
 bool ObserveGetPlayerStateNominal(APlayerController Controller, APlayerState Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
-	return Cdo.GetPlayerState() is null && Controller.GetPlayerState() == Expected;
+	return Cdo.GetPlayerState() == nullptr && Controller.GetPlayerState() == Expected;
 }
 /** @end */
 /**
@@ -434,17 +434,17 @@ bool ObserveGetPlayerStateNominal(APlayerController Controller, APlayerState Exp
  */
 bool ObserveGetPlayerCameraManagerNominal(APlayerController Controller, APlayerCameraManager Expected)
 {
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller is null");
 	}
 	TSubclassOf<APlayerController> ControllerClass = APlayerController::StaticClass();
 	APlayerController Cdo = ControllerClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Controller CDO is null");
 	}
-	return Cdo.GetPlayerCameraManager() is null && Controller.GetPlayerCameraManager() == Expected;
+	return Cdo.GetPlayerCameraManager() == nullptr && Controller.GetPlayerCameraManager() == Expected;
 }
 /** @end */
 /**
@@ -461,17 +461,17 @@ bool ObserveGetPlayerCameraManagerNominal(APlayerController Controller, APlayerC
  */
 bool ObserveGetControllerNominal(APawn Pawn, AController Expected)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_01 setup: required Pawn CDO is null");
 	}
-	return Cdo.GetController() is null && Pawn.GetController() == Expected;
+	return Cdo.GetController() == nullptr && Pawn.GetController() == Expected;
 }
 /** @end */
 /**
@@ -488,17 +488,17 @@ bool ObserveGetControllerNominal(APawn Pawn, AController Expected)
  */
 bool ObserveGetPlayerControllerNominal(APawn Pawn, APlayerController Expected)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn CDO is null");
 	}
-	return Cdo.GetPlayerController() is null && Pawn.GetPlayerController() == Expected;
+	return Cdo.GetPlayerController() == nullptr && Pawn.GetPlayerController() == Expected;
 }
 /** @end */
 /**
@@ -515,13 +515,13 @@ bool ObserveGetPlayerControllerNominal(APawn Pawn, APlayerController Expected)
  */
 bool ObserveIsLocallyControlledNominal(APawn Pawn, bool bExpectLocal)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn CDO is null");
 	}
@@ -542,13 +542,13 @@ bool ObserveIsLocallyControlledNominal(APawn Pawn, bool bExpectLocal)
  */
 bool ObserveIsPlayerControlledNominal(APawn Pawn, bool bExpectPlayerControlled)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn CDO is null");
 	}
@@ -569,13 +569,13 @@ bool ObserveIsPlayerControlledNominal(APawn Pawn, bool bExpectPlayerControlled)
  */
 bool ObserveIsBotControlledNominal(APawn Pawn, bool bExpectBotControlled)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn CDO is null");
 	}
@@ -596,16 +596,16 @@ bool ObserveIsBotControlledNominal(APawn Pawn, bool bExpectBotControlled)
  */
 bool ObserveGetPlayerStateNominal(APawn Pawn, APlayerState Expected)
 {
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn is null");
 	}
 	TSubclassOf<APawn> PawnClass = APawn::StaticClass();
 	APawn Cdo = PawnClass.GetDefaultObject();
-	if (Cdo is null)
+	if (Cdo == nullptr)
 	{
 		throw("TS_APlayerController_Queries_02 setup: required Pawn CDO is null");
 	}
-	return Cdo.GetPlayerState() is null && Pawn.GetPlayerState() == Expected;
+	return Cdo.GetPlayerState() == nullptr && Pawn.GetPlayerState() == Expected;
 }
 /** @end */

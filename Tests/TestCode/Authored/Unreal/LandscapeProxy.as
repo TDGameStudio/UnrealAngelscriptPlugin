@@ -20,7 +20,7 @@
  */
 bool ObserveGetHeightAtLocationNominal(ALandscapeProxy Landscape, const FVector& Location, bool bExpectSample)
 {
-	if (Landscape is null)
+	if (Landscape == nullptr)
 	{
 		throw("TS_LandscapeProxy_Queries_01 setup: required Landscape is null");
 	}

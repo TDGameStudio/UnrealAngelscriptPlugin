@@ -85,9 +85,7 @@
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FQuat Quat(float64 X, float64 Y, float64 Z, float64 W);
+// FQuat Quat(float64 X, float64 Y, float64 Z, float64 W);
 // void Quat.Normalize(float64 Tolerance = SMALL_NUMBER);
 // float64 Quat.Size() const; float64 Quat.SizeSquared() const;
 // FQuat Quat.Log() const; FQuat Quat.Exp() const; FQuat Quat.Inverse() const;
@@ -264,9 +262,7 @@ bool ObserveAngularDistanceNominal()
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FQuat Quat(const FRotator& R); FQuat Quat(FVector Axis, float64 AngleRad);
+// FQuat Quat(const FRotator& R); FQuat Quat(FVector Axis, float64 AngleRad);
 // FQuat Quat(const FQuat4f& Quat); FVector Quat.Euler() const;
 // FVector Quat.RotateVector(FVector V) const;
 // Inputs: Components (0.1,0.2,0.3,0.9), flipped Identity vs Identity,
@@ -284,19 +280,17 @@ bool ObserveSurface028Nominal()
 /** @end */
 /**
  * @begin fquat-y-stores-constructed
- * @summary FQuat.Y stores the constructed
+ * @summary Observe FQuat fquat y stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface029Nominal
- * @summary FQuat.Y stores the constructed
+ * @summary Observe FQuat fquat y stores constructed behavior.
  * @covers FQuat.fquat-y-stores-constructed
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Y of (0.1, 0.2, 0.3, 0.9). Oracle: Y == 0.2. Value copy.
+// Y of (0.1, 0.2, 0.3, 0.9). Oracle: Y == 0.2. Value copy.
 bool ObserveSurface029Nominal()
 {
 	return FQuat(0.1, 0.2, 0.3, 0.9).Y == 0.2;
@@ -304,19 +298,17 @@ bool ObserveSurface029Nominal()
 /** @end */
 /**
  * @begin fquat-z-stores-constructed
- * @summary FQuat.Z stores the constructed
+ * @summary Observe FQuat fquat z stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface030Nominal
- * @summary FQuat.Z stores the constructed
+ * @summary Observe FQuat fquat z stores constructed behavior.
  * @covers FQuat.fquat-z-stores-constructed
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Z of (0.1, 0.2, 0.3, 0.9). Oracle: Z == 0.3. Value copy.
+// Z of (0.1, 0.2, 0.3, 0.9). Oracle: Z == 0.3. Value copy.
 bool ObserveSurface030Nominal()
 {
 	return FQuat(0.1, 0.2, 0.3, 0.9).Z == 0.3;
@@ -324,19 +316,17 @@ bool ObserveSurface030Nominal()
 /** @end */
 /**
  * @begin fquat-w-stores-constructed
- * @summary FQuat.W stores the constructed
+ * @summary Observe FQuat fquat w stores constructed behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface031Nominal
- * @summary FQuat.W stores the constructed
+ * @summary Observe FQuat fquat w stores constructed behavior.
  * @covers FQuat.fquat-w-stores-constructed
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- W of (0.1, 0.2, 0.3, 0.9). Oracle: W == 0.9. Value copy.
+// W of (0.1, 0.2, 0.3, 0.9). Oracle: W == 0.9. Value copy.
 bool ObserveSurface031Nominal()
 {
 	return FQuat(0.1, 0.2, 0.3, 0.9).W == 0.9;
@@ -512,19 +502,18 @@ bool ObserveInitFromStringNominal()
 /** @end */
 /**
  * @begin assignment
- * @summary Inputs: Identity, a
+ * @summary Observe FQuat assignment behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAssignmentNominal
- * @summary Inputs: Identity, a
+ * @summary Observe FQuat assignment behavior.
  * @covers FQuat.assignment
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: Identity, a
-
- copy of (0,0,0,2), Other Identity, Scale 2.0, and a
+// copy of (0,0,0,2), Other Identity, Scale 2.0, and a
 // saved original for independence.
 // Expected observations: Assignment copies W. Identity + Identity has W=2.
 // += mutates in place. Identity * Identity remains identity. * 2 doubles W.
@@ -703,19 +692,18 @@ bool ObserveToSwingTwistNominal()
 /** @end */
 /**
  * @begin expected-observations
- * @summary Expected observations:
+ * @summary Observe FQuat expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface043Nominal
- * @summary Expected observations:
+ * @summary Observe FQuat expected observations behavior.
  * @covers FQuat.expected-observations
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Identity is (0,0,0,1). Euler/rotator yaw turns
+// Identity is (0,0,0,1). Euler/rotator yaw turns
 // Forward toward +Y. Lerp/Slerp at 0 and 1 match the endpoints. Error of
 // Identity vs itself is 0; vs yaw is positive.
 // Boundary/ownership: Identity is a shared constant. Interpolation returns
@@ -795,19 +783,18 @@ bool ObserveFastLerpNominal()
 /** @end */
 /**
  * @begin fast-bilerp
- * @summary FastBilerp of all-identity corners is
+ * @summary Observe FQuat fast bilerp behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFastBilerpNominal
- * @summary FastBilerp of all-identity corners is
+ * @summary Observe FQuat fast bilerp behavior.
  * @covers FQuat.fast-bilerp
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- identity at (0,0) and non-zero at (0.5,0.5). New values.
+// identity at (0,0) and non-zero at (0.5,0.5). New values.
 bool ObserveFastBilerpNominal()
 {
 	FQuat Identity = FQuat::Identity;
@@ -897,8 +884,7 @@ bool ObserveErrorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- ErrorAutoNormalize treats (0,0,0,2) as Identity; yaw 90 remains positive. Does not mutate inputs.
+// ErrorAutoNormalize treats (0,0,0,2) as Identity; yaw 90 remains positive. Does not mutate inputs.
 bool ObserveErrorAutoNormalizeNominal()
 {
 	FQuat Doubled(0.0, 0.0, 0.0, 2.0);
@@ -932,19 +918,18 @@ bool ObserveSlerpFullPathNotNormalizedNominal()
 /** @end */
 /**
  * @begin slerp-full-path
- * @summary Tension 0, and OutTan
+ * @summary Observe FQuat slerp full path behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSlerpFullPathNominal
- * @summary Tension 0, and OutTan
+ * @summary Observe FQuat slerp full path behavior.
  * @covers FQuat.slerp-full-path
  * @inputs FQuat values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Tension 0, and OutTan
-
- seeded to (0,0,0,2) before CalcTangents.
+// seeded to (0,0,0,2) before CalcTangents.
 // Expected observations: SlerpFullPath at 0/1 matches endpoints. Squad at 0
 // is Quat1 and at 1 is Quat2. CalcTangents overwrites OutTan.
 // Boundary/ownership: Interpolation returns new quaternions. OutTan is a
@@ -1413,9 +1398,6 @@ bool CopyAssignAndEquality()
  * @inputs none
  * @return the quaternion for a ninety degree turn about the up axis
  */
-eturn FQuat(axis, angleRad);
-}
-
 /**
  * Observe that the default constructor yields the identity rotation.
  *
@@ -1441,8 +1423,6 @@ bool DefaultIsIdentity()
  * @covers FQuat.ConversionMethods
  * @inputs none
  * @return the Z axis, which should be the up vector
- */
- equals FRotator(0, 90, 0)
  */
 UFUNCTION()
 bool QuatToRotatorNominal()

@@ -219,9 +219,7 @@ class AInputBindingVisibilityPawn : APawn
  * @inputs gameplay settings previously parked under TSet
  * @return true when the observe comparison holds
  */
-//
-
- ExecuteAndExpectInt InputSettingsReadApi()==1 and RuntimeMappingSignatureEntry()==1.
+// ExecuteAndExpectInt InputSettingsReadApi()==1 and RuntimeMappingSignatureEntry()==1.
 // Extra: missing action/axis names stay absent; RuntimeMappingSignatureEntry is the constant 1.
 // DefaultSafe. Source owns locals. PlayerInput is not invoked from observations.
 
@@ -583,19 +581,18 @@ class AInputSetupPawn : APawn
 /** @end */
 /**
  * @begin text-block-set-font-applies-slate-font-info-fields
- * @summary Optional font/outline C++ tokens
+ * @summary Observe GameplaySettings text block set font applies slate font info fields behavior.
  * @topic Unreal
  */
 /**
  * @function SetFontFromStruct
- * @summary Optional font/outline C++ tokens
+ * @summary Observe GameplaySettings text block set font applies slate font info fields behavior.
  * @covers TextBlockSetFontAppliesSlateFontInfoFields
  * @inputs gameplay settings previously parked under TSet
  * @return true when the observe comparison holds
  */
 // Optional font/outline C++ tokens
-
- stay omitted (empty substitution); only always-present fields.
+// stay omitted (empty substitution); only always-present fields.
 // Oracle: SetFontFromStruct()==1 after Size 31, Typeface Bold, outline size 2, copy-then-SetFont.
 // Extra: default Font.Size is 0; mutating a copy does not change the source Size until assigned.
 // DefaultSafe. Widget is created by MakeWidget.

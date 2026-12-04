@@ -42,7 +42,7 @@
 bool ObserveGenerateEnumPrefixNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Behavior_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -111,19 +111,18 @@ bool ObserveSurface002Nominal()
 /** @end */
 /**
  * @begin get-name-by-index
- * @summary Inputs: UEnum for EAttachmentRule
+ * @summary Observe UEnum get name by index behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetNameByIndexNominal
- * @summary Inputs: UEnum for EAttachmentRule
+ * @summary Observe UEnum get name by index behavior.
  * @covers UEnum.get-name-by-index
  * @inputs UEnum values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: UEnum for EAttachmentRule
-
- via FindObject("/Script/Engine.EAttachmentRule"),
+// via FindObject("/Script/Engine.EAttachmentRule"),
 // index 0 and last NumEnums()-1, KeepWorld name/string, missing
 // "DefinitelyMissing", Flags None/CaseSensitive/CheckAuthoredName, and
 // ErrorIfNotFound as the diagnostic flag.
@@ -135,7 +134,7 @@ bool ObserveSurface002Nominal()
 bool ObserveGetNameByIndexNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_IndexAndIteration_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -164,7 +163,7 @@ bool ObserveGetNameByIndexNominal()
 bool ObserveGetIndexByNameNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_IndexAndIteration_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -198,7 +197,7 @@ bool ObserveGetIndexByNameNominal()
 bool ObserveGetNameStringByIndexNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_IndexAndIteration_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -225,7 +224,7 @@ bool ObserveGetNameStringByIndexNominal()
 bool ObserveGetIndexByNameStringNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_IndexAndIteration_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -259,7 +258,7 @@ bool ObserveGetIndexByNameStringNominal()
 bool ObserveGetDisplayNameTextByIndexNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_IndexAndIteration_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -286,7 +285,7 @@ bool ObserveSurface003Nominal()
 {
 	EGetByNameFlags None = EGetByNameFlags::None;
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_NamespaceAndGlobalFunctions_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -312,7 +311,7 @@ bool ObserveSurface004Nominal()
 {
 	EGetByNameFlags ErrorIfNotFound = EGetByNameFlags::ErrorIfNotFound;
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_NamespaceAndGlobalFunctions_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -337,7 +336,7 @@ bool ObserveSurface005Nominal()
 {
 	EGetByNameFlags CaseSensitive = EGetByNameFlags::CaseSensitive;
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_NamespaceAndGlobalFunctions_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -362,7 +361,7 @@ bool ObserveSurface006Nominal()
 {
 	EGetByNameFlags CheckAuthoredName = EGetByNameFlags::CheckAuthoredName;
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_NamespaceAndGlobalFunctions_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -390,7 +389,7 @@ bool ObserveSurface006Nominal()
 bool ObserveGetNameByValueNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -415,7 +414,7 @@ bool ObserveGetNameByValueNominal()
 bool ObserveGetValueByNameNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -445,7 +444,7 @@ bool ObserveGetValueByNameNominal()
 bool ObserveGetNameStringByValueNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -470,7 +469,7 @@ bool ObserveGetNameStringByValueNominal()
 bool ObserveGetValueByNameStringNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -500,7 +499,7 @@ bool ObserveGetValueByNameStringNominal()
 bool ObserveGetDisplayNameTextByValueNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -525,7 +524,7 @@ bool ObserveGetDisplayNameTextByValueNominal()
 bool ObserveGetMaxEnumValueNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -549,7 +548,7 @@ bool ObserveGetMaxEnumValueNominal()
 bool ObserveNumEnumsNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -571,7 +570,7 @@ bool ObserveNumEnumsNominal()
 bool ObserveIsValidEnumValueNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -594,7 +593,7 @@ bool ObserveIsValidEnumValueNominal()
 bool ObserveIsValidEnumNameNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}
@@ -619,7 +618,7 @@ bool ObserveIsValidEnumNameNominal()
 bool ObserveContainsExistingMaxNominal()
 {
 	UEnum EnumObject = Cast<UEnum>(FindObject("/Script/Engine.EAttachmentRule"));
-	if (EnumObject is null)
+	if (EnumObject == nullptr)
 	{
 		throw("TS_UEnum_Queries_01 setup: required EAttachmentRule UEnum is null");
 	}

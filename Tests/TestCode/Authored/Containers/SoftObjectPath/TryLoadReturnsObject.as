@@ -13,7 +13,7 @@
 bool TryLoadReturnsObject()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TryLoadReturnsObject setup: required Actor CDO is null");
 	}
@@ -23,6 +23,6 @@ bool TryLoadReturnsObject()
 	UObject EmptyLoaded = Empty.TryLoad();
 	FSoftObjectPath Missing("/Game/DoesNotExist.DoesNotExist");
 	UObject MissingLoaded = Missing.TryLoad();
-	return Loaded == LiveCdo && EmptyLoaded is null && MissingLoaded is null;
+	return Loaded == LiveCdo && EmptyLoaded == nullptr && MissingLoaded == nullptr;
 }
 /** @end */

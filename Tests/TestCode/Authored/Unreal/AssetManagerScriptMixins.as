@@ -29,13 +29,13 @@ class UTSAssetManagerScanReceiver : UObject
 bool ObserveCallOrRegisterOnCompletedInitialScanNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_AssetManagerScriptMixins_Behavior_01 setup: required AssetManager is null");
 	}
 	UTSAssetManagerScanReceiver Receiver = Cast<UTSAssetManagerScanReceiver>(
 		NewObject(GetTransientPackage(), UTSAssetManagerScanReceiver::StaticClass(), n"TSAssetManagerScanReceiver", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_AssetManagerScriptMixins_Behavior_01 setup: required Receiver is null");
 	}
@@ -58,19 +58,18 @@ bool ObserveCallOrRegisterOnCompletedInitialScanNominal()
 /** @end */
 /**
  * @begin get-primary-asset-data
- * @summary FPrimaryAssetId,
+ * @summary Observe AssetManagerScriptMixins get primary asset data behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetPrimaryAssetDataNominal
- * @summary FPrimaryAssetId,
+ * @summary Observe AssetManagerScriptMixins get primary asset data behavior.
  * @covers AssetManagerScriptMixins.get-primary-asset-data
  * @inputs AssetManagerScriptMixins values exercised by this observe
  * @return true when the observe comparison holds
  */
 // FPrimaryAssetId,
-
- and FPrimaryAssetId("MissingType:MissingName") as a
+// and FPrimaryAssetId("MissingType:MissingName") as a
 // negative lookup key.
 // Expected observations: Missing and invalid ids return false from
 // GetPrimaryAssetData and leave Data invalid. GetPrimaryAssetObject returns
@@ -81,7 +80,7 @@ bool ObserveCallOrRegisterOnCompletedInitialScanNominal()
 bool ObserveGetPrimaryAssetDataNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_AssetManagerScriptMixins_Queries_01 setup: required AssetManager is null");
 	}
@@ -118,7 +117,7 @@ bool ObserveGetPrimaryAssetDataNominal()
 bool ObserveGetPrimaryAssetObjectNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_AssetManagerScriptMixins_Queries_01 setup: required AssetManager is null");
 	}
@@ -128,6 +127,6 @@ bool ObserveGetPrimaryAssetObjectNominal()
 	FPrimaryAssetId MissingId("MissingType:MissingName");
 	UObject MissingObject = AssetManager.GetPrimaryAssetObject(MissingId);
 
-	return InvalidObject is null && MissingObject is null;
+	return InvalidObject == nullptr && MissingObject == nullptr;
 }
 /** @end */

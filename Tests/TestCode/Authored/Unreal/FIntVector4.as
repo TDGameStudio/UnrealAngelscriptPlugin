@@ -51,7 +51,7 @@ bool ObserveVectorNominal()
  * @inputs FIntVector4 values exercised by this observe
  * @return true when the observe comparison holds
  */
-X of (1,2,3,4) is 1. Query, no fixture.
+// X of (1,2,3,4) is 1. Query, no fixture.
 bool ObserveSurface005Nominal()
 {
 	return FIntVector4(1, 2, 3, 4).X == 1;
@@ -69,7 +69,7 @@ bool ObserveSurface005Nominal()
  * @inputs FIntVector4 values exercised by this observe
  * @return true when the observe comparison holds
  */
-Y of (1,2,3,4) is 2. Query, no fixture.
+// Y of (1,2,3,4) is 2. Query, no fixture.
 bool ObserveSurface006Nominal()
 {
 	return FIntVector4(1, 2, 3, 4).Y == 2;
@@ -87,7 +87,7 @@ bool ObserveSurface006Nominal()
  * @inputs FIntVector4 values exercised by this observe
  * @return true when the observe comparison holds
  */
-Z of (1,2,3,4) is 3. Query, no fixture.
+// Z of (1,2,3,4) is 3. Query, no fixture.
 bool ObserveSurface007Nominal()
 {
 	return FIntVector4(1, 2, 3, 4).Z == 3;
@@ -105,7 +105,7 @@ bool ObserveSurface007Nominal()
  * @inputs FIntVector4 values exercised by this observe
  * @return true when the observe comparison holds
  */
-W of (1,2,3,4) is 4. Query, no fixture.
+// W of (1,2,3,4) is 4. Query, no fixture.
 bool ObserveSurface008Nominal()
 {
 	return FIntVector4(1, 2, 3, 4).W == 4;

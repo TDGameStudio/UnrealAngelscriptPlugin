@@ -30,7 +30,7 @@ bool LoadAsyncMissingPackage()
 {
 	UTSSoftObjectPtrLoadAsyncMissingReceiver Receiver = Cast<UTSSoftObjectPtrLoadAsyncMissingReceiver>(
 		NewObject(GetTransientPackage(), UTSSoftObjectPtrLoadAsyncMissingReceiver::StaticClass(), n"TSSoftObjectPtrLoadAsyncMissingReceiver", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		return false;
 	}

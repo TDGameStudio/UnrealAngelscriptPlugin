@@ -21,7 +21,7 @@
  */
 bool ObserveAllocateTransformDataNominal(UPoseableMeshComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UPoseableMeshComponent_Behavior_01 setup: required Component is null");
 	}
@@ -44,7 +44,7 @@ bool ObserveAllocateTransformDataNominal(UPoseableMeshComponent Component)
  */
 bool ObserveRefreshBoneTransformsNominal(UPoseableMeshComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UPoseableMeshComponent_Behavior_01 setup: required Component is null");
 	}

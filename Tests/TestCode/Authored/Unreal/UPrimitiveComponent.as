@@ -14,26 +14,25 @@
  */
 /**
  * @begin setb-selectable
- * @summary Expected
+ * @summary Observe UPrimitiveComponent setb selectable behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSetbSelectableNominal
- * @summary Expected
+ * @summary Observe UPrimitiveComponent setb selectable behavior.
  * @covers UPrimitiveComponent.setb-selectable
  * @inputs UPrimitiveComponent values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: SetbSelectable(false) is visible on GetbSelectable.
+// observations: SetbSelectable(false) is visible on GetbSelectable.
 // SetbSelectable(true) restores selectable. SetLightmapType leaves the
 // component valid with a non-negative bounds radius.
 // Boundary/ownership: Selectable is an editor flag. Lightmap type is stored on
 // the component; it does not allocate a lightmap. SetupOwner=Runner.
 bool ObserveSetbSelectableNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_MutationAndLifecycle_01 setup: required Primitive is null");
 	}
@@ -64,7 +63,7 @@ bool ObserveSetbSelectableNominal(UPrimitiveComponent Primitive)
 
 bool ObserveSetLightmapTypeNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_MutationAndLifecycle_01 setup: required Primitive is null");
 	}
@@ -87,14 +86,13 @@ bool ObserveSetLightmapTypeNominal(UPrimitiveComponent Primitive)
  * @return true when the observe comparison holds
  */
 // Expected. Radius is >= 0. GetbSelectable is false
-
- after SetbSelectable(false)
+// after SetbSelectable(false)
 // and true after SetbSelectable(true).
 // Boundary/ownership: Bounds values are copies. Selectable is an editor flag
 // on the component. SetupOwner=Runner.
 bool ObserveGetBoundingBoxExtentsNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_Queries_01 setup: required Primitive is null");
 	}
@@ -118,7 +116,7 @@ bool ObserveGetBoundingBoxExtentsNominal(UPrimitiveComponent Primitive)
 
 bool ObserveGetBoundsOriginNominal(UPrimitiveComponent Primitive, const FVector& Expected)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_Queries_01 setup: required Primitive is null");
 	}
@@ -141,7 +139,7 @@ bool ObserveGetBoundsOriginNominal(UPrimitiveComponent Primitive, const FVector&
 
 bool ObserveGetBoundsExtentNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_Queries_01 setup: required Primitive is null");
 	}
@@ -165,7 +163,7 @@ bool ObserveGetBoundsExtentNominal(UPrimitiveComponent Primitive)
 
 bool ObserveGetBoundsRadiusNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_Queries_01 setup: required Primitive is null");
 	}
@@ -188,7 +186,7 @@ bool ObserveGetBoundsRadiusNominal(UPrimitiveComponent Primitive)
 
 bool ObserveGetbSelectableNominal(UPrimitiveComponent Primitive)
 {
-	if (Primitive is null)
+	if (Primitive == nullptr)
 	{
 		throw("TS_UPrimitiveComponent_Queries_01 setup: required Primitive is null");
 	}

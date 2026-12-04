@@ -55,9 +55,7 @@
  * @inputs FTimespan values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FTimespan Value(int32 Hours, int32 Minutes, int32 Seconds);
+// FTimespan Value(int32 Hours, int32 Minutes, int32 Seconds);
 // FTimespan Value(int32 Days, int32 Hours, int32 Minutes, int32 Seconds);
 // FTimespan Value(int32 Days, int32 Hours, int32 Minutes, int32 Seconds, int32 FractionNano);
 // bool bLess = Span < Other; bool bGreater = Span > Other;
@@ -226,19 +224,18 @@ bool ObserveSurface015Nominal()
 /** @end */
 /**
  * @begin from-days
- * @summary Expected
+ * @summary Observe FTimespan from days behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFromDaysNominal
- * @summary Expected
+ * @summary Observe FTimespan from days behavior.
  * @covers FTimespan.from-days
  * @inputs FTimespan values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: FromHours(1) has 1 total hour. FromDays(0) is zero.
+// observations: FromHours(1) has 1 total hour. FromDays(0) is zero.
 // Default ToString is non-empty. Pattern ToString is non-empty.
 // Boundary/ownership: Factories return new durations. Format is a UE timespan
 // pattern, not printf.

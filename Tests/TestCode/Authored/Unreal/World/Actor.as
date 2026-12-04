@@ -3031,19 +3031,18 @@ class ACoverageTimerDelayedSpawnActor : AActor
 /** @end */
 /**
  * @begin set-actor-scale-3-d
- * @summary Expected observations:
+ * @summary Observe Actor set actor scale 3 d behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSetActorScale3DNominal
- * @summary Expected observations:
+ * @summary Observe Actor set actor scale 3 d behavior.
  * @covers AActor.set-actor-scale-3-d
  * @inputs AActor values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Scale becomes (2,3,4). Tick interval becomes 0.25
+// Scale becomes (2,3,4). Tick interval becomes 0.25
 // then 0. EnableInput creates an input component; DisableInput is issued
 // after. SetReplicates(true) then false is visible on GetIsReplicated. Spawn
 // helpers return a live actor; null Class is the diagnostic path.
@@ -3051,7 +3050,7 @@ class ACoverageTimerDelayedSpawnActor : AActor
 // Source via DestroyActor. FixtureIsolated. Null Class is DiagnosticOnly.
 bool ObserveSetActorScale3DNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -3078,7 +3077,7 @@ bool ObserveSetActorScale3DNominal(AActor Actor)
 
 bool ObserveSetActorTickIntervalNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -3107,11 +3106,11 @@ bool ObserveSetActorTickIntervalNominal(AActor Actor)
 
 bool ObserveEnableInputNominal(AActor Actor, APlayerController Controller)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Actor is null");
 	}
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -3137,11 +3136,11 @@ bool ObserveEnableInputNominal(AActor Actor, APlayerController Controller)
 
 bool ObserveDisableInputNominal(AActor Actor, APlayerController Controller)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Actor is null");
 	}
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Controller is null");
 	}
@@ -3168,7 +3167,7 @@ bool ObserveDisableInputNominal(AActor Actor, APlayerController Controller)
 
 bool ObserveSetReplicatesNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -3202,7 +3201,7 @@ bool ObserveSpawnActorNominal()
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromParams = AActor::SpawnActor(ActorClass, SpawnTransform, Params);
-	if (FromParams is null)
+	if (FromParams == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: spawn with params returned null");
 	}
@@ -3210,7 +3209,7 @@ bool ObserveSpawnActorNominal()
 	FromParams.DestroyActor();
 
 	AActor FromLocation = AActor::SpawnActor(ActorClass, FVector(200.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_SpawnLocation");
-	if (FromLocation is null)
+	if (FromLocation == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: spawn at location returned null");
 	}
@@ -3219,7 +3218,7 @@ bool ObserveSpawnActorNominal()
 	FromLocation.DestroyActor();
 
 	AActor FromDefaults = AActor::SpawnActor(ActorClass);
-	if (FromDefaults is null)
+	if (FromDefaults == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: default spawn returned null");
 	}
@@ -3227,14 +3226,14 @@ bool ObserveSpawnActorNominal()
 
 	ULevel Level;
 	AActor FromLevel = AActor::SpawnActor(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, NAME_None, false, Level);
-	if (FromLevel is null)
+	if (FromLevel == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: spawn with level returned null");
 	}
 	FromLevel.DestroyActor();
 
 	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_SpawnDeferred", true);
-	if (Deferred is null)
+	if (Deferred == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: deferred spawn returned null");
 	}
@@ -3242,7 +3241,7 @@ bool ObserveSpawnActorNominal()
 	bool bDeferredLocation = Deferred.GetActorLocation().Equals(FVector(300.0, 0.0, 0.0));
 	Deferred.DestroyActor();
 
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: required World is null");
 	}
@@ -3251,7 +3250,7 @@ bool ObserveSpawnActorNominal()
 	WorldParams.NameMode = ESpawnActorNameMode::Requested;
 	WorldParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromWorld = World.SpawnActor(ActorClass, SpawnTransform, WorldParams);
-	if (FromWorld is null)
+	if (FromWorld == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: world spawn returned null");
 	}
@@ -3282,7 +3281,7 @@ bool ObserveSpawnPersistentActorNominal()
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor FromParams = AActor::SpawnPersistentActor(ActorClass, SpawnTransform, Params);
-	if (FromParams is null)
+	if (FromParams == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: persistent spawn with params returned null");
 	}
@@ -3290,7 +3289,7 @@ bool ObserveSpawnPersistentActorNominal()
 	FromParams.DestroyActor();
 
 	AActor FromLocation = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_PersistentLocation");
-	if (FromLocation is null)
+	if (FromLocation == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: persistent spawn at location returned null");
 	}
@@ -3298,14 +3297,14 @@ bool ObserveSpawnPersistentActorNominal()
 	FromLocation.DestroyActor();
 
 	AActor FromDefaults = AActor::SpawnPersistentActor(ActorClass);
-	if (FromDefaults is null)
+	if (FromDefaults == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: default persistent spawn returned null");
 	}
 	FromDefaults.DestroyActor();
 
 	AActor Deferred = AActor::SpawnPersistentActor(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, NAME_None, true);
-	if (Deferred is null)
+	if (Deferred == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_01 setup: deferred persistent spawn returned null");
 	}
@@ -3316,19 +3315,18 @@ bool ObserveSpawnPersistentActorNominal()
 /** @end */
 /**
  * @begin spawn
- * @summary Inputs:
+ * @summary Observe Actor spawn behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSpawnNominal
- * @summary Inputs:
+ * @summary Observe Actor spawn behavior.
  * @covers AActor.spawn
  * @inputs AActor values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs:
-
- Default Spawn(), location (100,0,0), NAME_None, explicit name
+// Default Spawn(), location (100,0,0), NAME_None, explicit name
 // n"TS_AActor_TypedSpawn", null ULevel, Identity transform, and
 // FActorSpawnParameters with NameMode Requested then Required_ErrorAndReturnNull.
 // Expected observations: Each Spawn returns a live actor of the requested type
@@ -3339,14 +3337,14 @@ bool ObserveSpawnPersistentActorNominal()
 bool ObserveSpawnNominal()
 {
 	AActor DefaultSpawned = AActor::Spawn();
-	if (DefaultSpawned is null)
+	if (DefaultSpawned == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: AActor::Spawn() returned null");
 	}
 	DefaultSpawned.DestroyActor();
 
 	AActor LocationSpawned = AActor::Spawn(FVector(100.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_TypedSpawn");
-	if (LocationSpawned is null)
+	if (LocationSpawned == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: AActor::Spawn(location) returned null");
 	}
@@ -3355,7 +3353,7 @@ bool ObserveSpawnNominal()
 
 	ULevel Level;
 	AActor LevelSpawned = AActor::Spawn(FVector::ZeroVector, FRotator::ZeroRotator, NAME_None, Level);
-	if (LevelSpawned is null)
+	if (LevelSpawned == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: AActor::Spawn(level) returned null");
 	}
@@ -3367,7 +3365,7 @@ bool ObserveSpawnNominal()
 	Params.NameMode = ESpawnActorNameMode::Requested;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor ParamSpawned = AActor::Spawn(SpawnTransform, Params);
-	if (ParamSpawned is null)
+	if (ParamSpawned == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: AActor::Spawn(params) returned null");
 	}
@@ -3375,14 +3373,14 @@ bool ObserveSpawnNominal()
 	ParamSpawned.DestroyActor();
 
 	APlayerController Controller = APlayerController::Spawn();
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: APlayerController::Spawn() returned null");
 	}
 	Controller.DestroyActor();
 
 	APawn Pawn = APawn::Spawn(FVector(0.0, 100.0, 0.0));
-	if (Pawn is null)
+	if (Pawn == nullptr)
 	{
 		throw("TS_AActor_MutationAndLifecycle_02 setup: APawn::Spawn() returned null");
 	}
@@ -3393,19 +3391,18 @@ bool ObserveSpawnNominal()
 /** @end */
 /**
  * @begin finish-spawning-actor
- * @summary handle, current actor transform, and
+ * @summary Observe Actor finish spawning actor behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveFinishSpawningActorNominal
- * @summary handle, current actor transform, and
+ * @summary Observe Actor finish spawning actor behavior.
  * @covers AActor.finish-spawning-actor
  * @inputs AActor values exercised by this observe
  * @return true when the observe comparison holds
  */
 // handle, current actor transform, and
-
- FTransform at (350,0,0).
+// FTransform at (350,0,0).
 // Expected observations: nullptr is ignored. A deferred actor becomes
 // finishable and reports the requested location after the transform overload.
 // Boundary/ownership: nullptr is ignored (API contract, not setup failure).
@@ -3416,11 +3413,11 @@ bool ObserveFinishSpawningActorNominal()
 	AActor NullActor;
 	AActor::FinishSpawningActor(NullActor);
 	AActor::FinishSpawningActor(NullActor, FTransform());
-	bool bNullIgnored = NullActor is null;
+	bool bNullIgnored = NullActor == nullptr;
 
 	TSubclassOf<AActor> ActorClass = AActor::StaticClass();
 	AActor Deferred = AActor::SpawnActor(ActorClass, FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_FinishDeferred", true);
-	if (Deferred is null)
+	if (Deferred == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred SpawnActor returned null");
 	}
@@ -3430,7 +3427,7 @@ bool ObserveFinishSpawningActorNominal()
 	Deferred.DestroyActor();
 
 	AActor DeferredTransform = AActor::SpawnActor(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, n"TS_AActor_FinishTransform", true);
-	if (DeferredTransform is null)
+	if (DeferredTransform == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred transform SpawnActor returned null");
 	}
@@ -3441,7 +3438,7 @@ bool ObserveFinishSpawningActorNominal()
 	DeferredTransform.DestroyActor();
 
 	AActor PersistentDeferred = AActor::SpawnPersistentActor(ActorClass, FVector(450.0, 0.0, 0.0), FRotator::ZeroRotator, n"TS_AActor_FinishPersistent", true);
-	if (PersistentDeferred is null)
+	if (PersistentDeferred == nullptr)
 	{
 		throw("TS_AActor_NamespaceAndGlobalFunctions_01 setup: deferred SpawnPersistentActor returned null");
 	}
@@ -3454,23 +3451,22 @@ bool ObserveFinishSpawningActorNominal()
 /** @end */
 /**
  * @begin is-actor-initialized
- * @summary keeps a sentinel at
+ * @summary Observe Actor is actor initialized behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveIsActorInitializedNominal
- * @summary keeps a sentinel at
+ * @summary Observe Actor is actor initialized behavior.
  * @covers AActor.is-actor-initialized
  * @inputs AActor values exercised by this observe
  * @return true when the observe comparison holds
  */
 // keeps a sentinel at
-
- index 0 (append-without-clear).
+// index 0 (append-without-clear).
 // Boundary/ownership: SetupOwner=Runner. CleanupOwner=Runner. FixtureIsolated.
 bool ObserveIsActorInitializedNominal(AActor Actor, bool bExpectInitialized)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3493,7 +3489,7 @@ bool ObserveIsActorInitializedNominal(AActor Actor, bool bExpectInitialized)
 
 bool ObserveHasActorBegunPlayNominal(AActor Actor, bool bExpectBegunPlay)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3516,7 +3512,7 @@ bool ObserveHasActorBegunPlayNominal(AActor Actor, bool bExpectBegunPlay)
 
 bool ObserveIsHiddenNominal(AActor Actor, bool bExpectHidden)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3539,7 +3535,7 @@ bool ObserveIsHiddenNominal(AActor Actor, bool bExpectHidden)
 
 bool ObserveGetActorLocationNominal(AActor Actor, const FVector& Expected)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3562,7 +3558,7 @@ bool ObserveGetActorLocationNominal(AActor Actor, const FVector& Expected)
 
 bool ObserveGetActorRotationNominal(AActor Actor, const FRotator& Expected)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3585,7 +3581,7 @@ bool ObserveGetActorRotationNominal(AActor Actor, const FRotator& Expected)
 
 bool ObserveGetActorNameOrLabelNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3608,7 +3604,7 @@ bool ObserveGetActorNameOrLabelNominal(AActor Actor)
 
 bool ObserveGetGameInstanceNominal(AActor Actor, bool bExpectInstance)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3617,7 +3613,7 @@ bool ObserveGetGameInstanceNominal(AActor Actor, bool bExpectInstance)
 	{
 		return Instance != nullptr;
 	}
-	return Instance is null;
+	return Instance == nullptr;
 }
 /** @end */
 /**
@@ -3636,7 +3632,7 @@ bool ObserveGetGameInstanceNominal(AActor Actor, bool bExpectInstance)
 
 bool ObserveGetComponentsByClassNominal(AActor Actor, UActorComponent Sentinel)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3667,7 +3663,7 @@ bool ObserveGetComponentsByClassNominal(AActor Actor, UActorComponent Sentinel)
 
 bool ObserveGetInstigatorNominal(AActor Actor, APawn Expected)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_01 setup: required Actor is null");
 	}
@@ -3688,14 +3684,14 @@ bool ObserveGetInstigatorNominal(AActor Actor, APawn Expected)
  */
 bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_02 setup: required Actor is null");
 	}
 	TSubclassOf<AActor> ActorClass = AActor::StaticClass();
 	AActor Cdo = ActorClass.GetDefaultObject();
 	AController CdoController = Cdo.GetInstigatorController();
-	return CdoController is null && Actor.GetInstigatorController() == Expected;
+	return CdoController == nullptr && Actor.GetInstigatorController() == Expected;
 }
 /** @end */
 /**
@@ -3712,11 +3708,11 @@ bool ObserveGetInstigatorControllerNominal(AActor Actor, AController Expected)
  */
 bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_02 setup: required Actor is null");
 	}
-	if (Controller is null)
+	if (Controller == nullptr)
 	{
 		throw("TS_AActor_Queries_02 setup: required Controller is null");
 	}
@@ -3727,7 +3723,7 @@ bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
 	Actor.EnableInput(Controller);
 	UInputComponent After = Actor.GetInputComponent();
 	Actor.DisableInput(Controller);
-	return CdoInput is null && Before is null && After != nullptr;
+	return CdoInput == nullptr && Before == nullptr && After != nullptr;
 }
 /** @end */
 /**
@@ -3744,7 +3740,7 @@ bool ObserveGetInputComponentNominal(AActor Actor, APlayerController Controller)
  */
 bool ObserveGetAllActorsOfClassNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_02 setup: required Actor is null");
 	}
@@ -3793,7 +3789,7 @@ bool ObserveGetAllActorsOfClassNominal(AActor Actor)
  */
 bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_AActor_Queries_02 setup: required Actor is null");
 	}
@@ -3825,19 +3821,18 @@ bool ObserveGetAllActorsOfClassWithTagNominal(AActor Actor)
 /** @end */
 /**
  * @begin world-context
- * @summary Boundary/ownership: ServerTravel can change the
+ * @summary Observe Actor world context behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveWorldContextNominal
- * @summary Boundary/ownership: ServerTravel can change the
+ * @summary Observe Actor world context behavior.
  * @covers UWorld.world-context
  * @inputs UWorld values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Boundary/ownership: ServerTravel can change the
-
- running map (SubprocessOnly).
+// running map (SubprocessOnly).
 // WorldType aliases the world field. GFrameNumber is process global.
 // Missing World or allow-flag is setup failure.
 // __WorldContext returns the implicit script world object, or null.
@@ -3848,7 +3843,7 @@ bool ObserveWorldContextNominal(bool bExpectContext)
 	{
 		return Context != nullptr;
 	}
-	return Context is null;
+	return Context == nullptr;
 }
 /** @end */
 /**
@@ -3867,7 +3862,7 @@ bool ObserveWorldContextNominal(bool bExpectContext)
 
 bool ObserveServerTravelNominal(UWorld World, bool bAllowTravel, const FString& Url, bool bAbsolute, bool bShouldSkipGameNotify, bool bExpectTravel)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Behavior_01 setup: required World is null");
 	}
@@ -3894,7 +3889,7 @@ bool ObserveServerTravelNominal(UWorld World, bool bAllowTravel, const FString& 
 
 bool ObserveSurface035Nominal(UWorld World, EWorldType Expected)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Behavior_01 setup: required World is null");
 	}
@@ -3974,11 +3969,11 @@ bool ObserveSurface010Nominal()
  */
 bool ObserveSetGameInstanceNominal(UWorld World, UGameInstance GameInstance)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_MutationAndLifecycle_01 setup: required World is null");
 	}
-	if (GameInstance is null)
+	if (GameInstance == nullptr)
 	{
 		throw("TS_UWorld_MutationAndLifecycle_01 setup: required GameInstance is null");
 	}
@@ -4227,19 +4222,18 @@ bool ObserveSurface015Nominal()
 /** @end */
 /**
  * @begin get-current-world
- * @summary AS-facing API:
+ * @summary Observe Actor get current world behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetCurrentWorldNominal
- * @summary AS-facing API:
+ * @summary Observe Actor get current world behavior.
  * @covers UWorld.get-current-world
  * @inputs UWorld values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- UWorld GetCurrentWorld();
+// UWorld GetCurrentWorld();
 // bool UWorld.IsGameWorld() const;
 // bool UWorld.IsEditorWorld() const;
 // bool UWorld.IsPreviewWorld() const;
@@ -4256,7 +4250,7 @@ bool ObserveSurface015Nominal()
 // Clock values are copies. Do not call ServerTravel. SetupOwner=Runner.
 bool ObserveGetCurrentWorldNominal(UWorld World)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4279,7 +4273,7 @@ bool ObserveGetCurrentWorldNominal(UWorld World)
 
 bool ObserveIsGameWorldNominal(UWorld World, bool bExpectGameWorld)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4302,7 +4296,7 @@ bool ObserveIsGameWorldNominal(UWorld World, bool bExpectGameWorld)
 
 bool ObserveIsEditorWorldNominal(UWorld World, bool bExpectEditorWorld)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4325,7 +4319,7 @@ bool ObserveIsEditorWorldNominal(UWorld World, bool bExpectEditorWorld)
 
 bool ObserveIsPreviewWorldNominal(UWorld World, bool bExpectPreviewWorld)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4348,7 +4342,7 @@ bool ObserveIsPreviewWorldNominal(UWorld World, bool bExpectPreviewWorld)
 
 bool ObserveGetNetModeNominal(UWorld World, ENetMode Expected)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4371,7 +4365,7 @@ bool ObserveGetNetModeNominal(UWorld World, ENetMode Expected)
 
 bool ObserveGetGameStateNominal(UWorld World, bool bExpectGameState)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4380,7 +4374,7 @@ bool ObserveGetGameStateNominal(UWorld World, bool bExpectGameState)
 	{
 		return GameState != nullptr;
 	}
-	return GameState is null;
+	return GameState == nullptr;
 }
 /** @end */
 /**
@@ -4399,7 +4393,7 @@ bool ObserveGetGameStateNominal(UWorld World, bool bExpectGameState)
 
 bool ObserveGetTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4422,7 +4416,7 @@ bool ObserveGetTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 
 bool ObserveGetUnpausedTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4445,7 +4439,7 @@ bool ObserveGetUnpausedTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 
 bool ObserveGetRealTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4468,7 +4462,7 @@ bool ObserveGetRealTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 
 bool ObserveGetAudioTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_01 setup: required World is null");
 	}
@@ -4477,19 +4471,18 @@ bool ObserveGetAudioTimeSecondsNominal(UWorld World, float64 ExpectedMinimum)
 /** @end */
 /**
  * @begin get-delta-seconds
- * @summary expected game-instance presence, and a follow-
+ * @summary Observe Actor get delta seconds behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetDeltaSecondsNominal
- * @summary expected game-instance presence, and a follow-
+ * @summary Observe Actor get delta seconds behavior.
  * @covers UWorld.get-delta-seconds
  * @inputs UWorld values exercised by this observe
  * @return true when the observe comparison holds
  */
 // expected game-instance presence, and a follow-
-
-up Num() read on the returned
+// up Num() read on the returned
 // actor array reference.
 // Expected observations: returned bool is the exact comparison. GetActors
 // Num is stable across two aliasing reads.
@@ -4497,7 +4490,7 @@ up Num() read on the returned
 // GetGameInstance does not transfer ownership. SetupOwner=Runner.
 bool ObserveGetDeltaSecondsNominal(UWorld World, float32 ExpectedMinimum)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
@@ -4520,7 +4513,7 @@ bool ObserveGetDeltaSecondsNominal(UWorld World, float32 ExpectedMinimum)
 
 bool ObserveIsStartingUpNominal(UWorld World, bool bExpectStartingUp)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
@@ -4543,7 +4536,7 @@ bool ObserveIsStartingUpNominal(UWorld World, bool bExpectStartingUp)
 
 bool ObserveIsTearingDownNominal(UWorld World, bool bExpectTearingDown)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
@@ -4566,7 +4559,7 @@ bool ObserveIsTearingDownNominal(UWorld World, bool bExpectTearingDown)
 
 bool ObserveGetGameInstanceNominal(UWorld World, bool bExpectInstance)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
@@ -4575,7 +4568,7 @@ bool ObserveGetGameInstanceNominal(UWorld World, bool bExpectInstance)
 	{
 		return GameInstance != nullptr;
 	}
-	return GameInstance is null;
+	return GameInstance == nullptr;
 }
 /** @end */
 /**
@@ -4594,12 +4587,12 @@ bool ObserveGetGameInstanceNominal(UWorld World, bool bExpectInstance)
 
 bool ObserveGetLevelScriptActorNominal(UWorld World, bool bExpectWorldScript, bool bExpectLevelScript)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
 	ULevel PersistentLevel = World.GetPersistentLevel();
-	if (PersistentLevel is null)
+	if (PersistentLevel == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required PersistentLevel is null");
 	}
@@ -4607,7 +4600,7 @@ bool ObserveGetLevelScriptActorNominal(UWorld World, bool bExpectWorldScript, bo
 	ALevelScriptActor LevelScript = PersistentLevel.GetLevelScriptActor();
 	if (bExpectWorldScript)
 	{
-		if (WorldLevelScript is null)
+		if (WorldLevelScript == nullptr)
 		{
 			return false;
 		}
@@ -4620,7 +4613,7 @@ bool ObserveGetLevelScriptActorNominal(UWorld World, bool bExpectWorldScript, bo
 	{
 		return LevelScript != nullptr;
 	}
-	return LevelScript is null;
+	return LevelScript == nullptr;
 }
 /** @end */
 /**
@@ -4639,7 +4632,7 @@ bool ObserveGetLevelScriptActorNominal(UWorld World, bool bExpectWorldScript, bo
 
 bool ObserveGetPersistentLevelNominal(UWorld World)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
@@ -4663,12 +4656,12 @@ bool ObserveGetPersistentLevelNominal(UWorld World)
 
 bool ObserveIsVisibleNominal(UWorld World, bool bExpectVisible)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
 	ULevel PersistentLevel = World.GetPersistentLevel();
-	if (PersistentLevel is null)
+	if (PersistentLevel == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required PersistentLevel is null");
 	}
@@ -4691,12 +4684,12 @@ bool ObserveIsVisibleNominal(UWorld World, bool bExpectVisible)
 
 bool ObserveIsBeingRemovedNominal(UWorld World, bool bExpectBeingRemoved)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
 	ULevel PersistentLevel = World.GetPersistentLevel();
-	if (PersistentLevel is null)
+	if (PersistentLevel == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required PersistentLevel is null");
 	}
@@ -4719,12 +4712,12 @@ bool ObserveIsBeingRemovedNominal(UWorld World, bool bExpectBeingRemoved)
 
 bool ObserveGetActorsNominal(UWorld World)
 {
-	if (World is null)
+	if (World == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required World is null");
 	}
 	ULevel PersistentLevel = World.GetPersistentLevel();
-	if (PersistentLevel is null)
+	if (PersistentLevel == nullptr)
 	{
 		throw("TS_UWorld_Queries_02 setup: required PersistentLevel is null");
 	}

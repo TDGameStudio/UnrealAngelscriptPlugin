@@ -49,7 +49,7 @@
  * @inputs FRotator3f values exercised by this observe
  * @return true when the observe comparison holds
  */
- Copy stays (10,20,30); default is zero;
+// Copy stays (10,20,30); default is zero;
 // scalar fills axes. Constructors return values; copy is independent.
 bool ObserveRotatorNominal()
 {
@@ -182,8 +182,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations: Zero Quaternion is Identity.
-
- Euler of (10,20,30) is
+// Euler of (10,20,30) is
 // (30,10,20). Yaw 90 rotates X onto Y. Identity quat constructs zero. FRotator
 // converts. InitFromString succeeds for P/Y/R text and fails on empty.
 // Boundary/ownership: Euler is (Roll, Pitch, Yaw). InitFromString mutates the
@@ -316,9 +315,7 @@ bool ObserveInitFromStringNominal()
  * @inputs FRotator3f values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- copy stays (10,20,30).
+// copy stays (10,20,30).
 // Boundary/ownership: Value-returning operators do not mutate Left. Compound
 // operators mutate the left operand.
 bool ObserveAssignmentNominal()
@@ -421,19 +418,18 @@ bool ObserveToColorStringNominal()
 /** @end */
 /**
  * @begin inputs-270-270-90
- * @summary Inputs: 270, -270, -90, 370, 0,
+ * @summary Observe FRotator3f inputs 270 270 90 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface027Nominal
- * @summary Inputs: 270, -270, -90, 370, 0,
+ * @summary Observe FRotator3f inputs 270 270 90 behavior.
  * @covers FRotator3f.inputs-270-270-90
  * @inputs FRotator3f values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Inputs: 270, -270, -90, 370, 0,
-
- and Euler (30,10,20) as Roll/Pitch/Yaw.
+// and Euler (30,10,20) as Roll/Pitch/Yaw.
 // Expected observations: ZeroRotator is zero. NormalizeAxis(270) is -90.
 // ClampAxis(-90) is 270. MakeFromEuler stores Pitch 10, Yaw 20, Roll 30.
 // Boundary/ownership: NormalizeAxis uses the signed axis range. ClampAxis uses
@@ -503,8 +499,7 @@ bool ObserveClampAxisNominal()
  * @return true when the observe comparison holds
  */
 // Inputs: 270, -270, -90, 370, 0,
-
- Input FVector3f(30,10,20) as Roll/Pitch/Yaw.
+// Input FVector3f(30,10,20) as Roll/Pitch/Yaw.
 // Pitch 10, Yaw 20, Roll 30. Returns a new rotator.
 bool ObserveMakeFromEulerNominal()
 {

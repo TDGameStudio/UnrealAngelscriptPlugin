@@ -41,8 +41,7 @@
  * @return true when the observe comparison holds
  */
 // axes. Negation flips signs.
-
- Size of (3,4,12) is 13.
+// Size of (3,4,12) is 13.
 // Boundary/ownership: Size is integer length. Constructors copy values.
 // FIntVector(X,Y,Z), default zero, uniform F, and copy. Inputs (3,4,12) and 7.
 bool ObserveVectorNominal()
@@ -67,8 +66,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // axes. Negation flips signs.
-
-X of (3,4,12) is 3. Query, no fixture.
+// X of (3,4,12) is 3. Query, no fixture.
 bool ObserveSurface006Nominal()
 {
 	return FIntVector(3, 4, 12).X == 3;
@@ -87,8 +85,7 @@ bool ObserveSurface006Nominal()
  * @return true when the observe comparison holds
  */
 // axes. Negation flips signs.
-
-Y of (3,4,12) is 4. Query, no fixture.
+// Y of (3,4,12) is 4. Query, no fixture.
 bool ObserveSurface007Nominal()
 {
 	return FIntVector(3, 4, 12).Y == 4;
@@ -107,8 +104,7 @@ bool ObserveSurface007Nominal()
  * @return true when the observe comparison holds
  */
 // axes. Negation flips signs.
-
-Z of (3,4,12) is 12. Query, no fixture.
+// Z of (3,4,12) is 12. Query, no fixture.
 bool ObserveSurface008Nominal()
 {
 	return FIntVector(3, 4, 12).Z == 12;
@@ -147,8 +143,7 @@ bool ObserveSurface012Nominal()
  * @return true when the observe comparison holds
  */
 // axes. Negation flips signs.
-
-Size of (3,4,12) is 13 and Size of zero is 0. Integer Euclidean length.
+// Size of (3,4,12) is 13 and Size of zero is 0. Integer Euclidean length.
 bool ObserveSizeNominal()
 {
 	return FIntVector(3, 4, 12).Size() == 13 && FIntVector(0, 0, 0).Size() == 0;
@@ -156,17 +151,17 @@ bool ObserveSizeNominal()
 /** @end */
 /**
  * @begin surface-001
- * @summary FIntVector default
+ * @summary Observe FIntVector surface 001 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface001Nominal
- * @summary FIntVector default
+ * @summary Observe FIntVector surface 001 behavior.
  * @covers FIntVector.surface-001
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- construction is (0,0,0). Type declaration, no fixture.
+// construction is (0,0,0). Type declaration, no fixture.
 bool ObserveSurface001Nominal()
 {
 	FIntVector Vector;
@@ -185,7 +180,7 @@ bool ObserveSurface001Nominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- Other copies (1,1,1) into (2,4,6). Assignment mutates Left.
+// Other copies (1,1,1) into (2,4,6). Assignment mutates Left.
 bool ObserveAssignmentNominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -206,7 +201,7 @@ bool ObserveAssignmentNominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- 2 doubles (2,4,6) to (4,8,12). In-place scale.
+// 2 doubles (2,4,6) to (4,8,12). In-place scale.
 bool ObserveMultiplyAssignNominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -226,7 +221,7 @@ bool ObserveMultiplyAssignNominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- 2 halves (2,4,6) to (1,2,3) with integer division.
+// 2 halves (2,4,6) to (1,2,3) with integer division.
 bool ObserveDivideAssignNominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -331,7 +326,7 @@ bool ObserveAppendNominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- Other is (3,5,7). FString + Vector is longer than "v:". Source unchanged.
+// Other is (3,5,7). FString + Vector is longer than "v:". Source unchanged.
 bool ObserveAdditionNominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -342,17 +337,17 @@ bool ObserveAdditionNominal()
 /** @end */
 /**
  * @begin subtraction
- * @summary Vector -
+ * @summary Observe FIntVector subtraction behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSubtractionNominal
- * @summary Vector -
+ * @summary Observe FIntVector subtraction behavior.
  * @covers FIntVector.subtraction
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- Other is (1,3,5). Value-returning subtraction.
+// Other is (1,3,5). Value-returning subtraction.
 bool ObserveSubtractionNominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -372,7 +367,7 @@ bool ObserveSubtractionNominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- 2 is (4,8,12). Value-returning scale.
+// 2 is (4,8,12). Value-returning scale.
 bool ObserveSurface013Nominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -382,17 +377,17 @@ bool ObserveSurface013Nominal()
 /** @end */
 /**
  * @begin surface-014
- * @summary Vector /
+ * @summary Observe FIntVector surface 014 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface014Nominal
- * @summary Vector /
+ * @summary Observe FIntVector surface 014 behavior.
  * @covers FIntVector.surface-014
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- 2 is (1,2,3) with integer division.
+// 2 is (1,2,3) with integer division.
 bool ObserveSurface014Nominal()
 {
 	FIntVector Vector(2, 4, 6);
@@ -450,9 +445,7 @@ bool ObserveEqualityNominal()
  * @inputs FIntVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- only for (0,0,0). Negative components participate in min.
+// only for (0,0,0). Negative components participate in min.
 // Boundary/ownership: Queries return scalars and do not mutate the vector.
 bool ObserveGetMaxNominal()
 {

@@ -10,19 +10,18 @@
  */
 /**
  * @begin anchors
- * @summary AS-facing API:
+ * @summary Observe FAnchors anchors behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAnchorsNominal
- * @summary AS-facing API:
+ * @summary Observe FAnchors anchors behavior.
  * @covers FAnchors.anchors
  * @inputs FAnchors values exercised by this observe
  * @return true when the observe comparison holds
  */
 // AS-facing API:
-
- FAnchors Anchors(float32 UnifromAnchors);
+// FAnchors Anchors(float32 UnifromAnchors);
 // FAnchors Anchors(float32 Horizontal, float32 Vertical);
 // FAnchors Anchors(float32 MinX, float32 MinY, float32 MaxX, float32 MaxY);
 // Inputs: Uniform 0.5, point (0.25, 0.75), range (0,0,1,1), and uniform 0.0
@@ -53,9 +52,7 @@ bool ObserveAnchorsNominal()
  * @inputs FAnchors values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Identical (0.5, 0.5) point anchors, a stretched (0,0,1,1) range,
+// Inputs: Identical (0.5, 0.5) point anchors, a stretched (0,0,1,1) range,
 // and a zero uniform 0.0 anchor.
 // Expected observations: Identical constructors compare true. Point vs
 // stretched range is false. Equality does not mutate either operand.

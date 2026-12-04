@@ -120,19 +120,18 @@
  */
 /**
  * @begin expected-observations
- * @summary Expected observations:
+ * @summary Observe FVector expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface002Nominal
- * @summary Expected observations:
+ * @summary Observe FVector expected observations behavior.
  * @covers FVector.expected-observations
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default is (0,0,0). Uniform 7 fills all axes. Copy
+// Default is (0,0,0). Uniform 7 fills all axes. Copy
 // preserves (1,2,3). FVector3f conversion keeps 4/5/6. Fields match. Negation
 // flips signs. Net-quantize properties are observed as FVector values.
 // Boundary/ownership: Constructors copy values. FVector_NetQuantize* reflected
@@ -186,8 +185,7 @@ bool ObserveVectorNominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-X of (1,2,3) is 1. Field read, no mutation.
+// X of (1,2,3) is 1. Field read, no mutation.
 bool ObserveSurface008Nominal()
 {
 	return FVector(1, 2, 3).X == 1.0;
@@ -206,8 +204,7 @@ bool ObserveSurface008Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Y of (1,2,3) is 2. Field read, no mutation.
+// Y of (1,2,3) is 2. Field read, no mutation.
 bool ObserveSurface009Nominal()
 {
 	return FVector(1, 2, 3).Y == 2.0;
@@ -226,8 +223,7 @@ bool ObserveSurface009Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
-Z of (1,2,3) is 3. Field read, no mutation.
+// Z of (1,2,3) is 3. Field read, no mutation.
 bool ObserveSurface010Nominal()
 {
 	return FVector(1, 2, 3).Z == 3.0;
@@ -246,8 +242,7 @@ bool ObserveSurface010Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- minus of (1,2,3) is (-1,-2,-3). Returns a new vector.
+// minus of (1,2,3) is (-1,-2,-3). Returns a new vector.
 bool ObserveSurface018Nominal()
 {
 	FVector Negated = -FVector(1, 2, 3);
@@ -436,19 +431,18 @@ bool ObserveSizeNominal()
 /** @end */
 /**
  * @begin size-squared
- * @summary Expected observations:
+ * @summary Observe FVector size squared behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSizeSquaredNominal
- * @summary Expected observations:
+ * @summary Observe FVector size squared behavior.
  * @covers FVector.size-squared
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- SizeSquared of (3,4,12) is 169. Size2D of (3,4,12)
+// SizeSquared of (3,4,12) is 169. Size2D of (3,4,12)
 // is 5. Normalize of (3,0,0) yields unit X and true; zero stays zero and
 // false. Projection of (2,4,2) is (1,2,1). GridSnap rounds to integers.
 // Cube/box clamp components. Reciprocal of 2 is 0.5; zero uses BIG_NUMBER.
@@ -833,8 +827,7 @@ bool ObserveDistanceNominal()
  * @return true when the observe comparison holds
  */
 // InitFromString
-
- true parses (1,2,3); empty returns false.
+// true parses (1,2,3); empty returns false.
 // Boundary/ownership: DistXY aliases Dist2D. DistSquared2D aliases
 // DistSquaredXY. InitFromString mutates the receiver. Rotation returns a
 // new FRotator.
@@ -975,7 +968,7 @@ bool ObserveInitFromStringNominal()
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
- Value is (0,0,0). Declaration, no fixture.
+// Value is (0,0,0). Declaration, no fixture.
 bool ObserveSurface001Nominal()
 {
 	FVector Value;
@@ -1015,7 +1008,7 @@ bool ObserveAssignmentNominal()
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-2 is (4,8,12); *0.5 restores (2,4,6). Mutates receiver.
+// 2 is (4,8,12); *0.5 restores (2,4,6). Mutates receiver.
 bool ObserveMultiplyAssignNominal()
 {
 	FVector Vector(2, 4, 6);
@@ -1027,17 +1020,17 @@ bool ObserveMultiplyAssignNominal()
 /** @end */
 /**
  * @begin divide-assign
- * @summary Vector /= Scale then /= Other: (2,4,6)/
+ * @summary Observe FVector divide assign behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveDivideAssignNominal
- * @summary Vector /= Scale then /= Other: (2,4,6)/
+ * @summary Observe FVector divide assign behavior.
  * @covers FVector.divide-assign
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-2 is (1,2,3); /(1,2,3) is (1,1,1). Mutates receiver.
+// 2 is (1,2,3); /(1,2,3) is (1,1,1). Mutates receiver.
 bool ObserveDivideAssignNominal()
 {
 	FVector Vector(2, 4, 6);
@@ -1090,19 +1083,18 @@ bool ObserveSubtractAssignNominal()
 /** @end */
 /**
  * @begin to-direction-and-length
- * @summary Expected observations:
+ * @summary Observe FVector to direction and length behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveToDirectionAndLengthNominal
- * @summary Expected observations:
+ * @summary Observe FVector to direction and length behavior.
  * @covers FVector.to-direction-and-length
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Direction of (3,4,0) is (0.6,0.8,0) for both
+// Direction of (3,4,0) is (0.6,0.8,0) for both
 // overloads. Zero writes zero direction and length 0. Forward orientation
 // rotator is identity. Up rotator pitch is 90. Forward quat W is 1. ToString
 // is non-empty.
@@ -1203,9 +1195,7 @@ bool ObserveToStringNominal()
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Seeded (0,0,0) plus (100,0,0) with Radius 10, default-radius add of
+// Inputs: Seeded (0,0,0) plus (100,0,0) with Radius 10, default-radius add of
 // (1,0,0), text "v:", vector (1,2,3), repeated append, Empty cleanup.
 // Expected observations: Radius 10 clamps X to 10. Default radius keeps 1.
 // First append grows length, second grows further, Empty restores 0. Vector
@@ -1250,19 +1240,18 @@ bool ObserveAppendNominal()
 /** @end */
 /**
  * @begin FVector-NamespaceAndGlobalFunctions_01-expected-observations
- * @summary Expected observations:
+ * @summary Observe FVector FVector NamespaceAndGlobalFunctions 01 expected observations behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface087Nominal
- * @summary Expected observations:
+ * @summary Observe FVector FVector NamespaceAndGlobalFunctions 01 expected observations behavior.
  * @covers FVector.expected-observations
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Zero is (0,0,0). One is (1,1,1). Up is (0,0,1).
+// Zero is (0,0,0). One is (1,1,1). Up is (0,0,1).
 // Down is (0,0,-1). Forward is (1,0,0). Backward is (-1,0,0). Right is
 // (0,1,0). Left is (0,-1,0).
 // Boundary/ownership: Constants are shared values, not factory functions.
@@ -1285,8 +1274,7 @@ bool ObserveSurface087Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::OneVector is (1,1,1). Shared constant.
+// FVector::OneVector is (1,1,1). Shared constant.
 bool ObserveSurface088Nominal()
 {
 	return FVector::OneVector.X == 1.0 && FVector::OneVector.Y == 1.0 && FVector::OneVector.Z == 1.0;
@@ -1305,8 +1293,7 @@ bool ObserveSurface088Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::UpVector is (0,0,1). Shared constant.
+// FVector::UpVector is (0,0,1). Shared constant.
 bool ObserveSurface089Nominal()
 {
 	return FVector::UpVector.X == 0.0 && FVector::UpVector.Y == 0.0 && FVector::UpVector.Z == 1.0;
@@ -1325,8 +1312,7 @@ bool ObserveSurface089Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::DownVector is (0,0,-1). Shared constant.
+// FVector::DownVector is (0,0,-1). Shared constant.
 bool ObserveSurface090Nominal()
 {
 	return FVector::DownVector.X == 0.0 && FVector::DownVector.Y == 0.0 && FVector::DownVector.Z == -1.0;
@@ -1345,8 +1331,7 @@ bool ObserveSurface090Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::ForwardVector is (1,0,0). Shared constant.
+// FVector::ForwardVector is (1,0,0). Shared constant.
 bool ObserveSurface091Nominal()
 {
 	return FVector::ForwardVector.X == 1.0 && FVector::ForwardVector.Y == 0.0 && FVector::ForwardVector.Z == 0.0;
@@ -1365,8 +1350,7 @@ bool ObserveSurface091Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::BackwardVector is (-1,0,0). Shared constant.
+// FVector::BackwardVector is (-1,0,0). Shared constant.
 bool ObserveSurface092Nominal()
 {
 	return FVector::BackwardVector.X == -1.0 && FVector::BackwardVector.Y == 0.0 && FVector::BackwardVector.Z == 0.0;
@@ -1385,8 +1369,7 @@ bool ObserveSurface092Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::RightVector is (0,1,0). Shared constant.
+// FVector::RightVector is (0,1,0). Shared constant.
 bool ObserveSurface093Nominal()
 {
 	return FVector::RightVector.X == 0.0 && FVector::RightVector.Y == 1.0 && FVector::RightVector.Z == 0.0;
@@ -1405,8 +1388,7 @@ bool ObserveSurface093Nominal()
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- FVector::LeftVector is (0,-1,0). Shared constant.
+// FVector::LeftVector is (0,-1,0). Shared constant.
 bool ObserveSurface094Nominal()
 {
 	return FVector::LeftVector.X == 0.0 && FVector::LeftVector.Y == -1.0 && FVector::LeftVector.Z == 0.0;
@@ -1501,7 +1483,7 @@ bool ObserveSurface015Nominal()
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-2 is (4,*,12). Source X stays 2.
+// 2 is (4,*,12). Source X stays 2.
 bool ObserveSurface016Nominal()
 {
 	FVector Vector(2, 4, 6);
@@ -1511,17 +1493,17 @@ bool ObserveSurface016Nominal()
 /** @end */
 /**
  * @begin FVector-Operators_01-vector-scale-2-4
- * @summary Vector / Scale: (2,4,6)/
+ * @summary Observe FVector FVector Operators 01 vector scale 2 4 behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSurface017Nominal
- * @summary Vector / Scale: (2,4,6)/
+ * @summary Observe FVector FVector Operators 01 vector scale 2 4 behavior.
  * @covers FVector.vector-scale-2-4
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
-2 is (1,2,3).
+// 2 is (1,2,3).
 bool ObserveSurface017Nominal()
 {
 	FVector Vector(2, 4, 6);
@@ -1574,19 +1556,18 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin equals
- * @summary Expected observations:
+ * @summary Observe FVector equals behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveEqualsNominal
- * @summary Expected observations:
+ * @summary Observe FVector equals behavior.
  * @covers FVector.equals
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- GetMax of (2,-8,4) is 4. GetAbsMax is 8. GetMin is
+// GetMax of (2,-8,4) is 4. GetAbsMax is 8. GetMin is
 // -8. GetAbsMin is 2. GetAbs drops signs. Zero is exactly zero; a tiny
 // vector is nearly zero. Unit X is normalized. Sign vector of (1,-2,0) is
 // (1,-1,1).
@@ -1777,19 +1758,18 @@ bool ObserveGetSignVectorNominal()
 /** @end */
 /**
  * @begin get-unsafe-normal
- * @summary Expected observations: Unsafe
+ * @summary Observe FVector get unsafe normal behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetUnsafeNormalNominal
- * @summary Expected observations: Unsafe
+ * @summary Observe FVector get unsafe normal behavior.
  * @covers FVector.get-unsafe-normal
  * @inputs FVector values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations: Unsafe
-
- normal of (0,0,2) is (0,0,1). Size clamp of
+// normal of (0,0,2) is (0,0,1). Size clamp of
 // (10,0,0) into [2,5] is length 5. 2D clamps preserve Z. Uniform (2,2,2) is
 // true. Safe normal of zero is ZeroVector or ResultIfZero. Best axes are
 // unit and orthogonal to UpVector. Finite vectors are not NaN.
@@ -2005,8 +1985,7 @@ bool ObserveContainsNaNNominal()
  * @return true when the observe comparison holds
  */
 // not. A large tolerance
-
- can treat (2,0,0) as unit when squared length is
+// can treat (2,0,0) as unit when squared length is
 // near one only under that wide window if the API uses |SizeSquared-1|.
 // Boundary/ownership: Query does not mutate. Default tolerance is
 // KINDA_SMALL_NUMBER.
@@ -2029,8 +2008,6 @@ bool ObserveIsUnitNominal()
  * @covers FVector.ArithmeticOperators
  * @inputs none
  * @return FVector(5, 10, 15)
- */
- equals FVector(5, 7, 9)
  */
 UFUNCTION()
 bool OpAddNominal()
@@ -2388,8 +2365,6 @@ class ACoverageFVectorWriteActor : AActor
  * @covers FVector.Vector4IntPointIntVectorExpressions
  * @inputs none
  * @return FVector4(2, 3, 4, 5)
- */
-Return FIntPoint(3, 4)
  */
 UFUNCTION()
 FIntPoint TestIntPointConstruction()

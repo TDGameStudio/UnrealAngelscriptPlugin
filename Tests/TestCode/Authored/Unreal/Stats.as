@@ -21,9 +21,7 @@
  * @inputs Stats values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FScopeCycleCounter Scope(const FStatID& Stat);
+// FScopeCycleCounter Scope(const FStatID& Stat);
 // FScopeCycleCounter Scope(const UObject Object);
 // Inputs: Name n"TestSource.Stats.Nominal", NAME_None, a live actor CDO, and
 // a null UObject as the empty object boundary.
@@ -63,7 +61,7 @@ bool ObserveScopeNominal()
 		NamedWork = 1;
 	}
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_Stats_Behavior_01 setup: required Actor CDO is null");
 	}

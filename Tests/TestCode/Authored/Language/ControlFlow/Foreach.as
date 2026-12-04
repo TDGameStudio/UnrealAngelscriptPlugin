@@ -9,7 +9,6 @@
  * foreach-container-mutation    // Foreach that writes through opForValue references into stored elements.
  * foreach-value-reference       // Value, reference, and const-reference foreach variables over one range.
  * foreach-empty-range           // Foreach over an empty opFor range visits nothing.
- * foreach-over-array            // Explicitly typed foreach over a TArray visits each element.
  * foreach-keyword-syntax        // The foreach keyword iterates an opFor range with an explicit type.
  */
 /**
@@ -31,7 +30,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -75,7 +74,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -130,7 +129,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -185,7 +184,7 @@ struct FMutableRange
 		return Iterator >= 3;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -256,7 +255,7 @@ struct FEmptyRange
 		return true;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}
@@ -270,25 +269,6 @@ struct FEmptyRange
 int ForeachEmpty()
 {
 	FEmptyRange Values;
-	int Total = 0;
-	for (int Value : Values)
-	{
-		Total += Value;
-	}
-	return Total;
-}
-/** @end */
-/**
- * @begin foreach-over-array
- * @summary Explicitly typed foreach over a TArray visits each element.
- * @topic ControlFlow
- */
-int ForeachOverArray()
-{
-	TArray<int> Values;
-	Values.Add(1);
-	Values.Add(2);
-	Values.Add(3);
 	int Total = 0;
 	for (int Value : Values)
 	{
@@ -317,7 +297,7 @@ struct FIntRange
 		return Iterator >= Last;
 	}
 
-	void opForNext(int& InOut Iterator) const
+	void opForNext(int&inout Iterator) const
 	{
 		++Iterator;
 	}

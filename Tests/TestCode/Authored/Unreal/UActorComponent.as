@@ -44,7 +44,7 @@
 
 bool ObserveActivateNominal(UActorComponent Component, AActor ExpectedOwner)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Component is null");
 	}
@@ -70,7 +70,7 @@ bool ObserveActivateNominal(UActorComponent Component, AActor ExpectedOwner)
 
 bool ObserveDeactivateNominal(UActorComponent Component, AActor ExpectedOwner)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Component is null");
 	}
@@ -96,7 +96,7 @@ bool ObserveDeactivateNominal(UActorComponent Component, AActor ExpectedOwner)
 
 bool ObserveComponentHasTagNominal(UActorComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Component is null");
 	}
@@ -124,7 +124,7 @@ bool ObserveComponentHasTagNominal(UActorComponent Component)
 
 bool ObserveActorGetComponentByClassNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponent ExpectedRoot)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
@@ -151,7 +151,7 @@ bool ObserveActorGetComponentByClassNominal(AActor Actor, USceneComponent Expect
 
 bool ObserveActorGetOrCreateComponentByClassNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
@@ -185,7 +185,7 @@ bool ObserveActorGetOrCreateComponentByClassNominal(AActor Actor)
 
 bool ObserveActorGetAllComponentsByClassNominal(AActor Actor, USceneComponent Sentinel)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
@@ -212,7 +212,7 @@ bool ObserveActorGetAllComponentsByClassNominal(AActor Actor, USceneComponent Se
 
 bool ObserveActorCreateComponentByClassNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
@@ -248,7 +248,7 @@ bool ObserveActorCreateComponentByClassNominal(AActor Actor)
 
 bool ObserveValueNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Behavior_01 setup: required Actor is null");
 	}
@@ -285,35 +285,35 @@ bool ObserveValueNominal(AActor Actor)
  */
 bool ObserveDestroyComponentNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Actor is null");
 	}
 	TSubclassOf<UActorComponent> SceneClass = USceneComponent::StaticClass();
 	UActorComponent DefaultDestroy = Actor.CreateComponent(SceneClass, n"TS_DefaultDestroy");
-	if (DefaultDestroy is null)
+	if (DefaultDestroy == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent DefaultDestroy returned null");
 	}
 	DefaultDestroy.DestroyComponent();
 
 	UActorComponent Promoted = Actor.CreateComponent(SceneClass, n"TS_PromoteDestroy");
-	if (Promoted is null)
+	if (Promoted == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent PromoteDestroy returned null");
 	}
 	Promoted.DestroyComponent(true);
 
 	UActorComponent Unpromoted = Actor.CreateComponent(SceneClass, n"TS_UnpromoteDestroy");
-	if (Unpromoted is null)
+	if (Unpromoted == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: CreateComponent UnpromoteDestroy returned null");
 	}
 	Unpromoted.DestroyComponent(false);
 
-	return Actor.GetComponent(SceneClass, n"TS_DefaultDestroy") is null &&
-		Actor.GetComponent(SceneClass, n"TS_PromoteDestroy") is null &&
-		Actor.GetComponent(SceneClass, n"TS_UnpromoteDestroy") is null;
+	return Actor.GetComponent(SceneClass, n"TS_DefaultDestroy") == nullptr &&
+		Actor.GetComponent(SceneClass, n"TS_PromoteDestroy") == nullptr &&
+		Actor.GetComponent(SceneClass, n"TS_UnpromoteDestroy") == nullptr;
 }
 /** @end */
 /**
@@ -330,7 +330,7 @@ bool ObserveDestroyComponentNominal(AActor Actor)
  */
 bool ObserveSetbTickInEditorNominal(UActorComponent Component, AActor ExpectedOwner)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -354,7 +354,7 @@ bool ObserveSetbTickInEditorNominal(UActorComponent Component, AActor ExpectedOw
  */
 bool ObserveSetbIsEditorOnlyNominal(UActorComponent Component)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -383,7 +383,7 @@ bool ObserveSetbIsEditorOnlyNominal(UActorComponent Component)
  */
 bool ObserveSetIsVisualizationComponentNominal(UActorComponent Component, bool bExpectVisualizationTrue)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Component is null");
 	}
@@ -410,7 +410,7 @@ bool ObserveSetIsVisualizationComponentNominal(UActorComponent Component, bool b
  */
 bool ObserveCreateComponentNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -448,7 +448,7 @@ bool ObserveCreateComponentNominal(AActor Actor)
  */
 bool ObserveCreateNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_MutationAndLifecycle_01 setup: required Actor is null");
 	}
@@ -485,7 +485,7 @@ bool ObserveCreateNominal(AActor Actor)
  */
 bool ObserveHasBegunPlayNominal(UActorComponent Component, bool bExpectBegunPlay)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Component is null");
 	}
@@ -506,7 +506,7 @@ bool ObserveHasBegunPlayNominal(UActorComponent Component, bool bExpectBegunPlay
  */
 bool ObserveGetOwnerNominal(UActorComponent Component, AActor ExpectedOwner)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Component is null");
 	}
@@ -527,7 +527,7 @@ bool ObserveGetOwnerNominal(UActorComponent Component, AActor ExpectedOwner)
  */
 bool ObserveGetComponentCreationMethodNominal(UActorComponent Component, EComponentCreationMethod Expected)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Component is null");
 	}
@@ -548,7 +548,7 @@ bool ObserveGetComponentCreationMethodNominal(UActorComponent Component, ECompon
  */
 bool ObserveIsVisualizationComponentNominal(UActorComponent Component, bool bExpectVisualization)
 {
-	if (Component is null)
+	if (Component == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Component is null");
 	}
@@ -569,7 +569,7 @@ bool ObserveIsVisualizationComponentNominal(UActorComponent Component, bool bExp
  */
 bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActorComponent ExpectedRoot)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
@@ -580,8 +580,8 @@ bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActo
 	UActorComponent AnyName = Actor.GetComponent(SceneClass);
 	UActorComponent Named = Actor.GetComponent(SceneClass, n"Root");
 	UActorComponent NoneName = Actor.GetComponent(SceneClass, NAME_None);
-	return FromReference is null &&
-		FromNullOwner is null &&
+	return FromReference == nullptr &&
+		FromNullOwner == nullptr &&
 		AnyName == ExpectedAny &&
 		Named == ExpectedRoot &&
 		NoneName == ExpectedAny;
@@ -601,7 +601,7 @@ bool ObserveGetComponentNominal(AActor Actor, UActorComponent ExpectedAny, UActo
  */
 bool ObserveGetOrCreateComponentNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
@@ -631,7 +631,7 @@ bool ObserveGetOrCreateComponentNominal(AActor Actor)
  */
 bool ObserveGetAllComponentsNominal(AActor Actor, UActorComponent Sentinel)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
@@ -656,7 +656,7 @@ bool ObserveGetAllComponentsNominal(AActor Actor, UActorComponent Sentinel)
  */
 bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponent ExpectedRoot)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}
@@ -680,7 +680,7 @@ bool ObserveGetNominal(AActor Actor, USceneComponent ExpectedAny, USceneComponen
  */
 bool ObserveGetOrCreateNominal(AActor Actor)
 {
-	if (Actor is null)
+	if (Actor == nullptr)
 	{
 		throw("TS_UActorComponent_Queries_01 setup: required Actor is null");
 	}

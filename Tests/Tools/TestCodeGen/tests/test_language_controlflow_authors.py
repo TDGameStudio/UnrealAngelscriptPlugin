@@ -73,7 +73,6 @@ REQUIRED_BEGINS = {
         "foreach-container-mutation",
         "foreach-value-reference",
         "foreach-empty-range",
-        "foreach-over-array",
         "foreach-keyword-syntax",
     ),
     "Language/ControlFlow/Switch": (

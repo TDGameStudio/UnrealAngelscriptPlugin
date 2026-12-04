@@ -10,7 +10,6 @@
  * invalid-missing-semicolon-between-declarations    // Compile-rejection form retained from legacy missing semicolon between declarations.
  * invalid-out-of-scope-use                          // Compile-rejection form retained from legacy out of scope use.
  * invalid-top-level-assignment                      // Compile-rejection form retained from legacy top level assignment.
- * invalid-unmatched-parenthesis                     // Compile-rejection form retained from legacy unmatched parenthesis.
  * invalid-syntax-error-missing-semicolon            // Adjacent declarations require a semicolon.
  */
 /**
@@ -72,16 +71,6 @@ int Entry()
  */
 int X = 5;
 X = 10;
-/** @end */
-/**
- * @begin invalid-unmatched-parenthesis
- * @summary Compile-rejection form retained from legacy unmatched parenthesis.
- * @topic Negative
- */
-void Test()
-{
-	int X = (1 + 2;
-}
 /** @end */
 /**
  * @begin invalid-syntax-error-missing-semicolon

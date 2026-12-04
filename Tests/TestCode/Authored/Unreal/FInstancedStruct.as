@@ -111,7 +111,7 @@ bool ObserveResetNominal()
 	Instanced.Reset();
 	return bSeededValid &&
 		bResetInvalid &&
-		AfterResetType is null &&
+		AfterResetType == nullptr &&
 		!Instanced.IsValid();
 }
 /** @end */
@@ -371,6 +371,6 @@ bool ObserveGetScriptStructNominal()
 	FTSInstancedStructQueryPayload Payload;
 	FInstancedStruct Instanced = FInstancedStruct::Make(Payload);
 	UScriptStruct SeededType = Instanced.GetScriptStruct();
-	return EmptyType is null && SeededType != nullptr;
+	return EmptyType == nullptr && SeededType != nullptr;
 }
 /** @end */

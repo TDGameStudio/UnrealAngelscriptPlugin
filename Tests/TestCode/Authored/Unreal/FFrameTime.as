@@ -19,9 +19,7 @@
  * @inputs FFrameTime values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FFrameTime Time(FFrameNumber Frame, float32 SubFrame);
+// FFrameTime Time(FFrameNumber Frame, float32 SubFrame);
 // Inputs: Frame 0, Frame 24, SubFrame 0.0 and 0.5.
 // Expected observations: Constructed frame numbers store Value. SubFrame 0
 // produces a whole-frame time. SubFrame 0.5 is a fractional offset.

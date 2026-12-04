@@ -10,19 +10,18 @@
  */
 /**
  * @begin convert-to-collision-channel
- * @summary Expected
+ * @summary Observe UCollisionProfile convert to collision channel behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveConvertToCollisionChannelNominal
- * @summary Expected
+ * @summary Observe UCollisionProfile convert to collision channel behavior.
  * @covers UCollisionProfile.convert-to-collision-channel
  * @inputs UCollisionProfile values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected
-
- observations: ConvertToObjectType(WorldStatic) round-trips through
+// observations: ConvertToObjectType(WorldStatic) round-trips through
 // ConvertToCollisionChannel(false, Index). ConvertToTraceType(Visibility)
 // round-trips through ConvertToCollisionChannel(true, Index). Camera and
 // WorldDynamic remain distinct from those sources.

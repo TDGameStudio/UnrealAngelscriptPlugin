@@ -31,19 +31,18 @@
  */
 /**
  * @begin shape
- * @summary Expected observations:
+ * @summary Observe FCollisionShape shape behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveShapeNominal
- * @summary Expected observations:
+ * @summary Observe FCollisionShape shape behavior.
  * @covers FCollisionShape.shape
  * @inputs FCollisionShape values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Default Shape() is Line. ShapeType follows SetBox
+// Default Shape() is Line. ShapeType follows SetBox
 // to Box, SetSphere to Sphere, and SetCapsule to Capsule.
 // Boundary/ownership: Default construction is an empty line. ShapeType is
 // the current primitive kind on this value.
@@ -118,9 +117,7 @@ bool ObserveSurface001Nominal()
  * @inputs FCollisionShape values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: HalfExtent (1,2,3), Radius 4, capsule (10,20), FVector3f(10,0,20)
+// Inputs: HalfExtent (1,2,3), Radius 4, capsule (10,20), FVector3f(10,0,20)
 // where X is radius and Z is half height, and a copied original line.
 // Expected observations: SetBox makes IsBox true and GetBox (1,2,3). SetSphere
 // makes GetSphereRadius 4. SetCapsule(10,20) makes radius 10 and half height
@@ -187,19 +184,18 @@ bool ObserveSetCapsuleNominal()
 /** @end */
 /**
  * @begin make-box
- * @summary capsule (10,20),
+ * @summary Observe FCollisionShape make box behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveMakeBoxNominal
- * @summary capsule (10,20),
+ * @summary Observe FCollisionShape make box behavior.
  * @covers FCollisionShape.make-box
  * @inputs FCollisionShape values exercised by this observe
  * @return true when the observe comparison holds
  */
 // capsule (10,20),
-
- and Extent (10,0,20) where X is radius and Z is half height.
+// and Extent (10,0,20) where X is radius and Z is half height.
 // Expected observations: MakeBox returns IsBox with GetBox (1,2,3). MakeSphere
 // returns radius 4. Both MakeCapsule overloads return radius 10 and half
 // height 20.
@@ -259,19 +255,18 @@ bool ObserveMakeCapsuleNominal()
 /** @end */
 /**
  * @begin is-line
- * @summary IsBox true and
+ * @summary Observe FCollisionShape is line behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveIsLineNominal
- * @summary IsBox true and
+ * @summary Observe FCollisionShape is line behavior.
  * @covers FCollisionShape.is-line
  * @inputs FCollisionShape values exercised by this observe
  * @return true when the observe comparison holds
  */
 // IsBox true and
-
- GetBox is (1,2,3). Sphere GetSphereRadius is 4. Capsule
+// GetBox is (1,2,3). Sphere GetSphereRadius is 4. Capsule
 // GetCapsuleRadius is 10 and GetCapsuleAxisHalfLength is 10.
 // Boundary/ownership: Getters return copies of dimensions. Kind tests are
 // mutually exclusive for a single shape.

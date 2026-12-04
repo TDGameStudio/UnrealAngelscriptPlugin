@@ -20,7 +20,7 @@
  */
 bool ObserveDeactivateImmediateNominal(UFXSystemComponent FXSystemComponent, AActor ExpectedOwner)
 {
-	if (FXSystemComponent is null)
+	if (FXSystemComponent == nullptr)
 	{
 		throw("TS_UFXSystemComponent_Behavior_01 setup: required FXSystemComponent is null");
 	}

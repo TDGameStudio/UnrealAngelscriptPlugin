@@ -74,7 +74,7 @@
 
 bool ObserveModifyNominal(UObject Object, bool bExpectDefault, bool bExpectAlways, bool bExpectNotAlways)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Object is null");
 	}
@@ -97,7 +97,7 @@ bool ObserveModifyNominal(UObject Object, bool bExpectDefault, bool bExpectAlway
 
 bool ObserveMarkPackageDirtyNominal(UObject Object, bool bExpectFirst, bool bExpectSecond)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Object is null");
 	}
@@ -122,7 +122,7 @@ bool ObserveMarkPackageDirtyNominal(UObject Object, bool bExpectFirst, bool bExp
 
 bool ObserveImplementsInterfaceNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Object is null");
 	}
@@ -145,7 +145,7 @@ bool ObserveImplementsInterfaceNominal(UObject Object)
 
 bool ObserveReloadConfigNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Object is null");
 	}
@@ -171,11 +171,11 @@ bool ObserveReloadConfigNominal(UObject Object)
 
 bool ObserveCopyScriptPropertiesFromNominal(UTSObjectBehaviorCarrier Source, UTSObjectBehaviorCarrier Target)
 {
-	if (Source is null)
+	if (Source == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Source is null");
 	}
-	if (Target is null)
+	if (Target == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Target is null");
 	}
@@ -203,7 +203,7 @@ bool ObserveSurface047Nominal()
 {
 	UObject CanonicalNull = null;
 	UObject ExplicitNull = nullptr;
-	return CanonicalNull is null && CanonicalNull == ExplicitNull && !IsValid(null);
+	return CanonicalNull == nullptr && CanonicalNull == ExplicitNull && !IsValid(null);
 }
 /** @end */
 /**
@@ -223,7 +223,7 @@ bool ObserveSurface047Nominal()
 bool ObserveNewObjectNominal()
 {
 	UPackage Transient = GetTransientPackage();
-	if (Transient is null)
+	if (Transient == nullptr)
 	{
 		throw("TS_UObject_Behavior_01 setup: required Transient package is null");
 	}
@@ -248,7 +248,7 @@ bool ObserveNewObjectNominal()
  */
 bool ObserveAssignmentNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_ConstructionAndAssignment_01 setup: required Object is null");
 	}
@@ -257,7 +257,7 @@ bool ObserveAssignmentNominal(UObject Object)
 	UTexture2D FromNull = Cast<UTexture2D>(nullptr);
 	UObject NullObject = nullptr;
 	UTexture2D FromNullObject = Cast<UTexture2D>(NullObject);
-	return Texture != nullptr && Texture == Object && AsClass is null && FromNull is null && FromNullObject is null;
+	return Texture != nullptr && Texture == Object && AsClass == nullptr && FromNull == nullptr && FromNullObject == nullptr;
 }
 /** @end */
 /**
@@ -274,7 +274,7 @@ bool ObserveAssignmentNominal(UObject Object)
  */
 bool ObserveAddAssignNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_ConstructionAndAssignment_01 setup: required Object is null");
 	}
@@ -304,7 +304,7 @@ bool ObserveAddAssignNominal(UObject Object)
  */
 bool ObserveToStringNominal(UObject Object, const FString& ExpectedName)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_ConversionAndFormatting_01 setup: required Object is null");
 	}
@@ -315,19 +315,18 @@ bool ObserveToStringNominal(UObject Object, const FString& ExpectedName)
 /** @end */
 /**
  * @begin add-to-root
- * @summary Text.Append(Object);
+ * @summary Observe UObject add to root behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveAddToRootNominal
- * @summary Text.Append(Object);
+ * @summary Observe UObject add to root behavior.
  * @covers UObject.add-to-root
  * @inputs UObject values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Text.Append(Object);
-
- UObject LoadObject(UObject Outer, const FString& Name);
+// UObject LoadObject(UObject Outer, const FString& Name);
 // Inputs: Runner-owned UObject, prefix "obj:", LoadObject of that object's
 // path, a missing path, and empty name.
 // Expected observations: AddToRoot makes GetIsRooted true; RemoveFromRoot
@@ -338,7 +337,7 @@ bool ObserveToStringNominal(UObject Object, const FString& ExpectedName)
 // Outer as resolution context. SetupOwner=Runner.
 bool ObserveAddToRootNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -370,7 +369,7 @@ bool ObserveAddToRootNominal(UObject Object)
 
 bool ObserveRemoveFromRootNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -403,7 +402,7 @@ bool ObserveRemoveFromRootNominal(UObject Object)
 
 bool ObserveSetTransactionalNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -430,7 +429,7 @@ bool ObserveSetTransactionalNominal(UObject Object)
 
 bool ObserveSaveConfigNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -456,7 +455,7 @@ bool ObserveSaveConfigNominal(UObject Object)
 
 bool ObserveLoadConfigNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -482,7 +481,7 @@ bool ObserveLoadConfigNominal(UObject Object)
 
 bool ObserveAppendNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -514,7 +513,7 @@ bool ObserveAppendNominal(UObject Object)
 
 bool ObserveLoadObjectNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_MutationAndLifecycle_01 setup: required Object is null");
 	}
@@ -523,7 +522,7 @@ bool ObserveLoadObjectNominal(UObject Object)
 	UObject Loaded = LoadObject(Outer, PathName);
 	UObject Missing = LoadObject(Outer, "DefinitelyMissingObject");
 	UObject Empty = LoadObject(Outer, "");
-	return Loaded == Object && Missing is null && Empty is null;
+	return Loaded == Object && Missing == nullptr && Empty == nullptr;
 }
 /** @end */
 /**
@@ -547,7 +546,7 @@ bool ObserveStaticClassNominal()
 	UClass ScriptClass = UClass::__StaticClass("UTSObjectStaticClassCarrier");
 	UClass Missing = UClass::__StaticClass("DefinitelyMissingClass");
 	UClass Empty = UClass::__StaticClass("");
-	return ObjectClass == UObject::StaticClass() && TextureClass == UTexture2D::StaticClass() && ScriptClass == UTSObjectStaticClassCarrier::StaticClass() && Missing is null && Empty is null;
+	return ObjectClass == UObject::StaticClass() && TextureClass == UTexture2D::StaticClass() && ScriptClass == UTSObjectStaticClassCarrier::StaticClass() && Missing == nullptr && Empty == nullptr;
 }
 /** @end */
 /**
@@ -564,7 +563,7 @@ bool ObserveStaticClassNominal()
  */
 bool ObserveAdditionNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Operators_01 setup: required Object is null");
 	}
@@ -590,7 +589,7 @@ bool ObserveAdditionNominal(UObject Object)
  */
 bool ObserveGetIsRootedNominal(UObject Object, bool bExpectRooted)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -611,7 +610,7 @@ bool ObserveGetIsRootedNominal(UObject Object, bool bExpectRooted)
  */
 bool ObserveIsTransientNominal(UObject Object, bool bExpectTransient)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -632,7 +631,7 @@ bool ObserveIsTransientNominal(UObject Object, bool bExpectTransient)
  */
 bool ObserveIsEditorOnlyNominal(UObject Object, bool bExpectEditorOnly)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -653,7 +652,7 @@ bool ObserveIsEditorOnlyNominal(UObject Object, bool bExpectEditorOnly)
  */
 bool ObserveIsSupportedForNetworkingNominal(UObject Object, bool bExpectSupported)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -674,7 +673,7 @@ bool ObserveIsSupportedForNetworkingNominal(UObject Object, bool bExpectSupporte
  */
 bool ObserveGetClassNominal(UObject Object, UClass Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -695,7 +694,7 @@ bool ObserveGetClassNominal(UObject Object, UClass Expected)
  */
 bool ObserveGetOuterNominal(UObject Object, UObject Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -716,18 +715,18 @@ bool ObserveGetOuterNominal(UObject Object, UObject Expected)
  */
 bool ObserveGetTypedOuterNominal(UObject Child, UObject Parent)
 {
-	if (Child is null)
+	if (Child == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Child is null");
 	}
-	if (Parent is null)
+	if (Parent == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Parent is null");
 	}
 	UObject TypedTexture = Child.GetTypedOuter(UTexture2D::StaticClass());
 	UObject TypedPackage = Child.GetTypedOuter(UPackage::StaticClass());
 	UObject Missing = Child.GetTypedOuter(AActor::StaticClass());
-	return TypedTexture == Parent && TypedPackage != nullptr && Missing is null;
+	return TypedTexture == Parent && TypedPackage != nullptr && Missing == nullptr;
 }
 /** @end */
 /**
@@ -744,11 +743,11 @@ bool ObserveGetTypedOuterNominal(UObject Child, UObject Parent)
  */
 bool ObserveGetOutermostNominal(UObject Object, UPackage Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
-	if (Expected is null)
+	if (Expected == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Expected package is null");
 	}
@@ -769,11 +768,11 @@ bool ObserveGetOutermostNominal(UObject Object, UPackage Expected)
  */
 bool ObserveGetPackageNominal(UObject Object, UPackage Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
-	if (Expected is null)
+	if (Expected == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Expected package is null");
 	}
@@ -794,7 +793,7 @@ bool ObserveGetPackageNominal(UObject Object, UPackage Expected)
  */
 bool ObserveGetWorldNominal(UObject Object, UWorld Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_01 setup: required Object is null");
 	}
@@ -817,7 +816,7 @@ bool ObserveGetWorldNominal(UObject Object, UWorld Expected)
 
 bool ObserveGetNameNominal(UObject Object, const FName& Expected)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Object is null");
 	}
@@ -840,7 +839,7 @@ bool ObserveGetNameNominal(UObject Object, const FName& Expected)
 
 bool ObserveGetFullNameNominal(UObject Object, UObject StopOuter, const FString& ExpectedName)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Object is null");
 	}
@@ -866,7 +865,7 @@ bool ObserveGetFullNameNominal(UObject Object, UObject StopOuter, const FString&
 
 bool ObserveGetPathNameNominal(UObject Object, UObject StopOuter, const FString& ExpectedName)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Object is null");
 	}
@@ -892,15 +891,15 @@ bool ObserveGetPathNameNominal(UObject Object, UObject StopOuter, const FString&
 
 bool ObserveIsANominal(UObject Object, UClass Matching, UClass NonMatching)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Object is null");
 	}
-	if (Matching is null)
+	if (Matching == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Matching class is null");
 	}
-	if (NonMatching is null)
+	if (NonMatching == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required NonMatching class is null");
 	}
@@ -923,7 +922,7 @@ bool ObserveIsANominal(UObject Object, UClass Matching, UClass NonMatching)
 
 bool ObserveIsValidNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Object is null");
 	}
@@ -947,13 +946,13 @@ bool ObserveIsValidNominal(UObject Object)
 
 bool ObserveGetDefaultObjectNominal(UClass Class)
 {
-	if (Class is null)
+	if (Class == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required Class is null");
 	}
 	UObject Cdo = Class.GetDefaultObject();
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
@@ -978,13 +977,13 @@ bool ObserveGetDefaultObjectNominal(UClass Class)
 bool ObserveGetSourceFilePathNominal()
 {
 	UClass NativeClass = UTexture2D::StaticClass();
-	if (NativeClass is null)
+	if (NativeClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required NativeClass is null");
 	}
 	FString NativePath = NativeClass.GetSourceFilePath();
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
@@ -1009,13 +1008,13 @@ bool ObserveGetSourceFilePathNominal()
 bool ObserveGetScriptModuleNameNominal()
 {
 	UClass NativeClass = UTexture2D::StaticClass();
-	if (NativeClass is null)
+	if (NativeClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required NativeClass is null");
 	}
 	FString NativeModule = NativeClass.GetScriptModuleName();
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
@@ -1040,13 +1039,13 @@ bool ObserveGetScriptModuleNameNominal()
 bool ObserveGetScriptTypeDeclarationNominal()
 {
 	UClass NativeClass = UTexture2D::StaticClass();
-	if (NativeClass is null)
+	if (NativeClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required NativeClass is null");
 	}
 	FString NativeDecl = NativeClass.GetScriptTypeDeclaration();
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
@@ -1071,13 +1070,13 @@ bool ObserveGetScriptTypeDeclarationNominal()
 bool ObserveIsFunctionImplementedInScriptNominal()
 {
 	UClass NativeClass = UTexture2D::StaticClass();
-	if (NativeClass is null)
+	if (NativeClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required NativeClass is null");
 	}
 	bool bNativeImplemented = NativeClass.IsFunctionImplementedInScript(n"ReadStoredValue");
 	UClass ScriptClass = UTSObjectQueries02Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_02 setup: required ScriptClass is null");
 	}
@@ -1106,14 +1105,14 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveFindFunctionByNameNominal()
 {
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
 	UFunction Found = ScriptClass.FindFunctionByName(n"ReadStoredValue");
 	UFunction Missing = ScriptClass.FindFunctionByName(n"MissingFunction");
 	UFunction NoneFunction = ScriptClass.FindFunctionByName(NAME_None);
-	return Found != nullptr && Missing is null && NoneFunction is null;
+	return Found != nullptr && Missing == nullptr && NoneFunction == nullptr;
 }
 /** @end */
 /**
@@ -1138,19 +1137,19 @@ bool ObserveIsChildOfNominal()
 	UClass ActorClass = AActor::StaticClass();
 	UClass ObjectClass = UObject::StaticClass();
 	UClass TextureClass = UTexture2D::StaticClass();
-	if (PawnClass is null)
+	if (PawnClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required PawnClass is null");
 	}
-	if (ActorClass is null)
+	if (ActorClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ActorClass is null");
 	}
-	if (ObjectClass is null)
+	if (ObjectClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ObjectClass is null");
 	}
-	if (TextureClass is null)
+	if (TextureClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required TextureClass is null");
 	}
@@ -1175,17 +1174,17 @@ class UTSObjectQueries03Carrier : UObject
 
 bool ObserveIsAbstractNominal(UClass Class, bool bExpectAbstract)
 {
-	if (Class is null)
+	if (Class == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required Class is null");
 	}
 	UClass TextureClass = UTexture2D::StaticClass();
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (TextureClass is null)
+	if (TextureClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required TextureClass is null");
 	}
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
@@ -1211,24 +1210,24 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveGetSuperClassNominal()
 {
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
 	UClass ScriptSuper = ScriptClass.GetSuperClass();
 	UClass PawnClass = APawn::StaticClass();
-	if (PawnClass is null)
+	if (PawnClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required PawnClass is null");
 	}
 	UClass PawnSuper = PawnClass.GetSuperClass();
 	UClass ObjectClass = UObject::StaticClass();
-	if (ObjectClass is null)
+	if (ObjectClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ObjectClass is null");
 	}
 	UClass ObjectSuper = ObjectClass.GetSuperClass();
-	return ScriptSuper == UObject::StaticClass() && PawnSuper != nullptr && ObjectSuper is null;
+	return ScriptSuper == UObject::StaticClass() && PawnSuper != nullptr && ObjectSuper == nullptr;
 }
 /** @end */
 /**
@@ -1253,7 +1252,7 @@ bool ObserveFindClassNominal()
 	UClass TextureClass = UClass::FindClass("Texture2D");
 	UClass Missing = UClass::FindClass("DefinitelyMissingClass");
 	UClass Empty = UClass::FindClass("");
-	return ActorClass != nullptr && TextureClass != nullptr && Missing is null && Empty is null;
+	return ActorClass != nullptr && TextureClass != nullptr && Missing == nullptr && Empty == nullptr;
 }
 /** @end */
 /**
@@ -1309,7 +1308,7 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveGetAllSubclassesOfNominal()
 {
 	UClass ActorClass = AActor::StaticClass();
-	if (ActorClass is null)
+	if (ActorClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ActorClass is null");
 	}
@@ -1338,12 +1337,12 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveGetSourceFilePathNominal()
 {
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
 	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
-	if (ScriptFunction is null)
+	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");
 	}
@@ -1370,12 +1369,12 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveGetSourceLineNumberNominal()
 {
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
 	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
-	if (ScriptFunction is null)
+	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");
 	}
@@ -1402,12 +1401,12 @@ class UTSObjectQueries03Carrier : UObject
 bool ObserveGetScriptFunctionDeclarationNominal()
 {
 	UClass ScriptClass = UTSObjectQueries03Carrier::StaticClass();
-	if (ScriptClass is null)
+	if (ScriptClass == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptClass is null");
 	}
 	UFunction ScriptFunction = ScriptClass.FindFunctionByName(n"ReadStoredValue");
-	if (ScriptFunction is null)
+	if (ScriptFunction == nullptr)
 	{
 		throw("TS_UObject_Queries_03 setup: required ScriptFunction is null");
 	}
@@ -1455,7 +1454,7 @@ bool ObserveFindClassNominal()
 	UClass ObjectClass = FindClass("UObject");
 	UClass Missing = FindClass("DefinitelyMissingClass");
 	UClass Empty = FindClass("");
-	return TextureClass == UTexture2D::StaticClass() && ObjectClass == UObject::StaticClass() && Missing is null && Empty is null;
+	return TextureClass == UTexture2D::StaticClass() && ObjectClass == UObject::StaticClass() && Missing == nullptr && Empty == nullptr;
 }
 /** @end */
 /**
@@ -1506,7 +1505,7 @@ bool ObserveGetAllClassesNominal()
 
 bool ObserveFindObjectNominal(UObject Object)
 {
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_UObject_Queries_04 setup: required Object is null");
 	}
@@ -1518,6 +1517,6 @@ bool ObserveFindObjectNominal(UObject Object)
 	UObject Missing = FindObject("DefinitelyMissingObject");
 	UObject MissingInOuter = FindObject(Outer, "DefinitelyMissingObject");
 	UObject Empty = FindObject("");
-	return ByPath == Object && ByOuterAndName == Object && Missing is null && MissingInOuter is null && Empty is null;
+	return ByPath == Object && ByOuterAndName == Object && Missing == nullptr && MissingInOuter == nullptr && Empty == nullptr;
 }
 /** @end */

@@ -30,9 +30,7 @@
  * @inputs UAssetManager values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FPrimaryAssetId Id(const FString& InString);
+// FPrimaryAssetId Id(const FString& InString);
 // int Unloaded = AssetManager.UnloadPrimaryAsset(const FPrimaryAssetId& AssetToUnload);
 // int Unloaded = AssetManager.UnloadPrimaryAssets(const TArray<FPrimaryAssetId>& AssetsToUnload);
 // Inputs: n"Weapon", "Weapon:Sword", empty name/string, UAssetManager::Get(),
@@ -91,7 +89,7 @@ bool ObserveIdNominal()
 bool ObserveUnloadPrimaryAssetNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_Behavior_01 setup: required AssetManager is null");
 	}
@@ -120,7 +118,7 @@ bool ObserveUnloadPrimaryAssetNominal()
 bool ObserveUnloadPrimaryAssetsNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_Behavior_01 setup: required AssetManager is null");
 	}
@@ -200,7 +198,7 @@ class UTSAssetManagerLoadReceiver : UObject
 bool ObserveLoadPrimaryAssetNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required AssetManager is null");
 	}
@@ -209,7 +207,7 @@ bool ObserveLoadPrimaryAssetNominal()
 	LoadBundles.Add(n"Bundle");
 	UTSAssetManagerLoadReceiver Receiver = Cast<UTSAssetManagerLoadReceiver>(
 		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), n"TSAssetManagerLoadReceiver", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -245,7 +243,7 @@ class UTSAssetManagerLoadReceiver : UObject
 bool ObserveLoadPrimaryAssetsNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required AssetManager is null");
 	}
@@ -258,7 +256,7 @@ bool ObserveLoadPrimaryAssetsNominal()
 	TArray<FName> EmptyBundles;
 	UTSAssetManagerLoadReceiver Receiver = Cast<UTSAssetManagerLoadReceiver>(
 		NewObject(GetTransientPackage(), UTSAssetManagerLoadReceiver::StaticClass(), n"TSAssetManagerLoadReceiverList", true));
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_UAssetManager_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -317,9 +315,7 @@ bool ObserveEqualityNominal()
  * @inputs UAssetManager values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: FPrimaryAssetType(n"Weapon"), empty type, FPrimaryAssetId("Weapon:Sword"),
+// Inputs: FPrimaryAssetType(n"Weapon"), empty type, FPrimaryAssetId("Weapon:Sword"),
 // empty id, FSoftObjectPath("/Script/Engine.Default__Actor"), empty
 // FSoftObjectPath, and default FAssetData. Receiver is UAssetManager::Get().
 // Expected observations: GetName of Weapon is n"Weapon". Empty type/id are
@@ -381,7 +377,7 @@ bool ObserveIsValidNominal()
 bool ObserveGetPrimaryAssetIdForPathNominal(bool bExpectActorId)
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_Queries_01 setup: required AssetManager is null");
 	}
@@ -411,7 +407,7 @@ bool ObserveGetPrimaryAssetIdForPathNominal(bool bExpectActorId)
 bool ObserveGetPrimaryAssetPathNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_Queries_01 setup: required AssetManager is null");
 	}
@@ -439,7 +435,7 @@ bool ObserveGetPrimaryAssetPathNominal()
 bool ObserveGetPrimaryAssetIdForDataNominal()
 {
 	UAssetManager AssetManager = UAssetManager::Get();
-	if (AssetManager is null)
+	if (AssetManager == nullptr)
 	{
 		throw("TS_UAssetManager_Queries_01 setup: required AssetManager is null");
 	}

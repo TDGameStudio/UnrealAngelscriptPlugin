@@ -32,9 +32,7 @@
  * @inputs FActorSpawnParameters values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FActorSpawnParameters Params(const FActorSpawnParameters& Other);
+// FActorSpawnParameters Params(const FActorSpawnParameters& Other);
 // FName Params.Name; AActor Params.Template; AActor Params.Owner;
 // APawn Params.Instigator; ULevel Params.OverrideLevel;
 // ESpawnActorCollisionHandlingMethod Params.SpawnCollisionHandlingOverride;
@@ -101,7 +99,7 @@ bool ObserveSurface005Nominal()
 
 bool ObserveSurface006Nominal(AActor Template)
 {
-	if (Template is null)
+	if (Template == nullptr)
 	{
 		throw("TS_FActorSpawnParameters_Behavior_01 setup: required Template is null");
 	}
@@ -110,7 +108,7 @@ bool ObserveSurface006Nominal(AActor Template)
 	Params.Template = Template;
 	AActor Assigned = Params.Template;
 	Params.Template = DefaultTemplate;
-	return DefaultTemplate is null && Assigned == Template && Params.Template is null;
+	return DefaultTemplate == nullptr && Assigned == Template && Params.Template == nullptr;
 }
 /** @end */
 /**
@@ -129,7 +127,7 @@ bool ObserveSurface006Nominal(AActor Template)
 
 bool ObserveSurface007Nominal(AActor Owner)
 {
-	if (Owner is null)
+	if (Owner == nullptr)
 	{
 		throw("TS_FActorSpawnParameters_Behavior_01 setup: required Owner is null");
 	}
@@ -138,7 +136,7 @@ bool ObserveSurface007Nominal(AActor Owner)
 	Params.Owner = Owner;
 	AActor Assigned = Params.Owner;
 	Params.Owner = DefaultOwner;
-	return DefaultOwner is null && Assigned == Owner && Params.Owner is null;
+	return DefaultOwner == nullptr && Assigned == Owner && Params.Owner == nullptr;
 }
 /** @end */
 /**
@@ -157,7 +155,7 @@ bool ObserveSurface007Nominal(AActor Owner)
 
 bool ObserveSurface008Nominal(APawn Instigator)
 {
-	if (Instigator is null)
+	if (Instigator == nullptr)
 	{
 		throw("TS_FActorSpawnParameters_Behavior_01 setup: required Instigator is null");
 	}
@@ -166,7 +164,7 @@ bool ObserveSurface008Nominal(APawn Instigator)
 	Params.Instigator = Instigator;
 	APawn Assigned = Params.Instigator;
 	Params.Instigator = DefaultInstigator;
-	return DefaultInstigator is null && Assigned == Instigator && Params.Instigator is null;
+	return DefaultInstigator == nullptr && Assigned == Instigator && Params.Instigator == nullptr;
 }
 /** @end */
 /**
@@ -190,7 +188,7 @@ bool ObserveSurface009Nominal()
 	ULevel NullLevel;
 	Params.OverrideLevel = NullLevel;
 	ULevel Assigned = Params.OverrideLevel;
-	return DefaultLevel is null && Assigned is null;
+	return DefaultLevel == nullptr && Assigned == nullptr;
 }
 /** @end */
 /**

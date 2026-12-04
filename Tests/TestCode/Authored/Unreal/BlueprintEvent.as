@@ -28,7 +28,7 @@
 bool ObserveEvtExecuteDelegateNominal()
 {
 	UTSBlueprintEventBehaviorOwner Owner;
-	if (Owner is null)
+	if (Owner == nullptr)
 	{
 		throw("TS_BlueprintEvent_Behavior_01 setup: required Owner is null");
 	}
@@ -59,15 +59,13 @@ bool ObserveEvtExecuteDelegateNominal()
  * @inputs BlueprintEvent values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- Inputs: Compute(21) then Compute(0).
+// Inputs: Compute(21) then Compute(0).
 // Oracle: 21 returns 42 with LastValue 21; 0 returns 21.
 // Ownership: instance call mutates Owner; no new receiver is spawned.
 bool ObserveEventNameNominal()
 {
 	UTSBlueprintEventBehaviorOwner Owner;
-	if (Owner is null)
+	if (Owner == nullptr)
 	{
 		throw("TS_BlueprintEvent_Behavior_01 setup: required Owner is null");
 	}
@@ -88,12 +86,12 @@ bool ObserveEventNameNominal()
  * @inputs BlueprintEvent values exercised by this observe
  * @return true when the observe comparison holds
  */
-event
+// event
 
 bool ObserveBroadcastNominal()
 {
 	ATSBlueprintEventMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_BlueprintEvent_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -128,12 +126,12 @@ bool ObserveBroadcastNominal()
  * @inputs BlueprintEvent values exercised by this observe
  * @return true when the observe comparison holds
  */
-event
+// event
 
 bool ObserveExecuteNominal()
 {
 	ATSBlueprintEventMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_BlueprintEvent_MutationAndLifecycle_01 setup: required Receiver is null");
 	}
@@ -162,12 +160,12 @@ bool ObserveExecuteNominal()
  * @inputs BlueprintEvent values exercised by this observe
  * @return true when the observe comparison holds
  */
-event
+// event
 
 bool ObserveExecuteIfBoundNominal()
 {
 	ATSBlueprintEventMutationReceiver Receiver;
-	if (Receiver is null)
+	if (Receiver == nullptr)
 	{
 		throw("TS_BlueprintEvent_MutationAndLifecycle_01 setup: required Receiver is null");
 	}

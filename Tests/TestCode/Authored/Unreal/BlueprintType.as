@@ -42,7 +42,7 @@
 bool ObserveSurface001Nominal()
 {
 	UTSBlueprintTypeBehaviorCarrier Object;
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_BlueprintType_Behavior_01 setup: required Object is null");
 	}
@@ -62,8 +62,7 @@ bool ObserveSurface001Nominal()
  * @return true when the observe comparison holds
  */
 // TSubclassOf<T> Value;
-
- Oracle: Get() identity equals StaticClass().
+// Oracle: Get() identity equals StaticClass().
 // Ownership: borrowed UClass; no new instance.
 bool ObserveSurface003Nominal()
 {
@@ -89,7 +88,7 @@ bool ObserveSurface003Nominal()
 bool ObserveSurface004Nominal()
 {
 	UTSBlueprintTypeBehaviorCarrier Object;
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_BlueprintType_Behavior_01 setup: required Object is null");
 	}
@@ -116,7 +115,7 @@ bool ObserveSurface004Nominal()
 bool ObserveSurface005Nominal()
 {
 	UTSBlueprintTypeBehaviorCarrier Object;
-	if (Object is null)
+	if (Object == nullptr)
 	{
 		throw("TS_BlueprintType_Behavior_01 setup: required Object is null");
 	}
@@ -174,7 +173,7 @@ bool ObserveValueNominal()
 	TObjectPtr<AActor> NullConstructed = TObjectPtr<AActor>();
 	AActor DeclaredResolved = DeclaredPtr;
 	AActor NullResolved = NullConstructed;
-	bool bObjectPtrDefaultIsNull = DeclaredResolved is null && NullResolved is null;
+	bool bObjectPtrDefaultIsNull = DeclaredResolved == nullptr && NullResolved == nullptr;
 
 	return bEmptySubclassIsInvalid &&
 		bCopyConstructorPreservesIdentity &&
@@ -195,8 +194,7 @@ bool ObserveValueNominal()
  * @return true when the observe comparison holds
  */
 // TSubclassOf<T> Value;
-
- Oracle: Get() is null for both.
+// Oracle: Get() is null for both.
 // Ownership: strong wrapper of a null handle; no UObject is created.
 bool ObserveSurface022Nominal()
 {
@@ -204,7 +202,7 @@ bool ObserveSurface022Nominal()
 	TObjectPtr<UTSBlueprintTypeBehaviorCarrier> NullConstructed;
 	UTSBlueprintTypeBehaviorCarrier FromDeclared = DeclaredPtr.Get();
 	UTSBlueprintTypeBehaviorCarrier FromNull = NullConstructed.Get();
-	return FromDeclared is null && FromNull is null;
+	return FromDeclared == nullptr && FromNull == nullptr;
 }
 /** @end */
 /**
@@ -219,9 +217,7 @@ bool ObserveSurface022Nominal()
  * @inputs BlueprintType values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- TObjectPtr<T> Value(T Object);
+// TObjectPtr<T> Value(T Object);
 // TWeakObjectPtr<T> Value;
 // TWeakObjectPtr<T> Value();
 // TWeakObjectPtr<T> Value(const TWeakObjectPtr<T>& Other);
@@ -241,7 +237,7 @@ bool ObserveSurface022Nominal()
 bool ObserveValueNominal()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Behavior_02 setup: required Actor CDO is null");
 	}
@@ -253,7 +249,7 @@ bool ObserveValueNominal()
 	AActor NullObject = nullptr;
 	TObjectPtr<AActor> FromNull(NullObject);
 	AActor NullResolved = FromNull.Get();
-	return CopiedResolved == LiveCdo && FromObjectResolved == LiveCdo && NullResolved is null;
+	return CopiedResolved == LiveCdo && FromObjectResolved == LiveCdo && NullResolved == nullptr;
 }
 /** @end */
 /**
@@ -278,7 +274,7 @@ bool ObserveSurface032Nominal()
 	bool bDefaultIsExplicitlyNull = DefaultConstructed.IsExplicitlyNull();
 
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Behavior_02 setup: required Actor CDO is null");
 	}
@@ -289,7 +285,7 @@ bool ObserveSurface032Nominal()
 	AActor FromObjectResolved = FromObject.Get();
 	AActor NullObject = nullptr;
 	TWeakObjectPtr<AActor> FromNull(NullObject);
-	bool bNullWeakIsExplicitlyNull = FromNull.IsExplicitlyNull() && FromNull.Get() is null;
+	bool bNullWeakIsExplicitlyNull = FromNull.IsExplicitlyNull() && FromNull.Get() == nullptr;
 
 	return bDeclaredIsExplicitlyNull &&
 		bDefaultIsExplicitlyNull &&
@@ -326,7 +322,7 @@ bool ObserveAssignmentNominal()
 	bool bAssignedObjectIdentity = AssignedAsObject == APawn::StaticClass();
 
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_ConstructionAndAssignment_01 setup: required Actor CDO is null");
 	}
@@ -345,7 +341,7 @@ bool ObserveAssignmentNominal()
 	TObjectPtr<AActor> NullPtr;
 	NullPtr = NullObject;
 	AActor NullResolved = NullPtr;
-	bool bNullObjectPtrResolvesNull = NullResolved is null;
+	bool bNullObjectPtrResolvesNull = NullResolved == nullptr;
 
 	TWeakObjectPtr<AActor> EmptyWeak;
 	TWeakObjectPtr<AActor> OtherWeak = LiveCdo;
@@ -360,7 +356,7 @@ bool ObserveAssignmentNominal()
 
 	WeakPtr = NullObject;
 	AActor NullWeakResolved = WeakPtr;
-	bool bNullWeakResolvesNull = NullWeakResolved is null;
+	bool bNullWeakResolvesNull = NullWeakResolved == nullptr;
 
 	return bCopiedSubclassIdentity &&
 		bAssignedClassIdentity &&
@@ -375,19 +371,18 @@ bool ObserveAssignmentNominal()
 /** @end */
 /**
  * @begin set
- * @summary Expected observations:
+ * @summary Observe BlueprintType set behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveSetNominal
- * @summary Expected observations:
+ * @summary Observe BlueprintType set behavior.
  * @covers BlueprintType.set
  * @inputs BlueprintType values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- After Set(APawn) Get() identity is APawn. A second
+// After Set(APawn) Get() identity is APawn. A second
 // identical Set leaves identity unchanged. Set(null) clears IsValid().
 // Boundary/ownership: Class must derive from T or the call is a diagnostic
 // failure. The wrapper does not own the UClass object; it only stores the
@@ -406,7 +401,7 @@ bool ObserveSetNominal()
 
 	Subclass.Set(nullptr);
 	UClass AfterNull = Subclass.Get();
-	bool bNullSetClearsSelection = AfterNull is null && !Subclass.IsValid();
+	bool bNullSetClearsSelection = AfterNull == nullptr && !Subclass.IsValid();
 
 	return bSetReplacedSelectedClass && bRepeatedSetIsStable && bNullSetClearsSelection;
 }
@@ -443,13 +438,13 @@ bool ObserveStaticClassNominal()
  * @inputs BlueprintType values exercised by this observe
  * @return true when the observe comparison holds
  */
- then GetName().
+// then GetName().
 // Oracle: class name is "Actor".
 // Ownership: GetName returns a new FString; UClass is borrowed.
 bool ObserveSurface006Nominal()
 {
 	UClass ActorClass = AActor::StaticClass();
-	if (ActorClass is null)
+	if (ActorClass == nullptr)
 	{
 		throw("TS_BlueprintType_NamespaceAndGlobalFunctions_01 setup: required ActorClass is null");
 	}
@@ -484,7 +479,7 @@ bool ObserveEqualityNominal()
 	bool bSubclassEqualityExact = bSubclassSame && !bSubclassDifferent && bSubclassEqualsClass && !bSubclassNotEqualsOtherClass;
 
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Operators_01 setup: required Actor CDO is null");
 	}
@@ -512,19 +507,18 @@ bool ObserveEqualityNominal()
 /** @end */
 /**
  * @begin get
- * @summary Expected observations:
+ * @summary Observe BlueprintType get behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveGetNominal
- * @summary Expected observations:
+ * @summary Observe BlueprintType get behavior.
  * @covers BlueprintType.get
  * @inputs BlueprintType values exercised by this observe
  * @return true when the observe comparison holds
  */
 // Expected observations:
-
- Empty Get() is null and IsValid() is false. Pawn
+// Empty Get() is null and IsValid() is false. Pawn
 // IsChildOf(AActor) is true. Live Get() returns the same CDO identity.
 // Explicitly null weak pointers report IsExplicitlyNull true and IsStale false.
 // Boundary/ownership: GetDefaultObject returns the class CDO without transferring
@@ -534,14 +528,14 @@ bool ObserveGetNominal()
 {
 	TSubclassOf<AActor> EmptySubclass;
 	UClass EmptyClass = EmptySubclass.Get();
-	bool bEmptyGetIsNull = EmptyClass is null;
+	bool bEmptyGetIsNull = EmptyClass == nullptr;
 
 	TSubclassOf<AActor> ActorSubclass = AActor::StaticClass();
 	UClass SelectedClass = ActorSubclass.Get();
 	bool bSelectedGetMatches = SelectedClass == AActor::StaticClass();
 
 	AActor LiveCdo = ActorSubclass.GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Queries_01 setup: required Actor CDO is null");
 	}
@@ -551,7 +545,7 @@ bool ObserveGetNominal()
 
 	TObjectPtr<AActor> NullPtr;
 	AActor FromNullPtr = NullPtr.Get();
-	bool bNullObjectPtrGetIsNull = FromNullPtr is null;
+	bool bNullObjectPtrGetIsNull = FromNullPtr == nullptr;
 
 	TWeakObjectPtr<AActor> WeakPtr = LiveCdo;
 	AActor FromWeak = WeakPtr.Get();
@@ -559,7 +553,7 @@ bool ObserveGetNominal()
 
 	TWeakObjectPtr<AActor> NullWeak;
 	AActor FromNullWeak = NullWeak.Get();
-	bool bNullWeakGetIsNull = FromNullWeak is null;
+	bool bNullWeakGetIsNull = FromNullWeak == nullptr;
 
 	return bEmptyGetIsNull &&
 		bSelectedGetMatches &&
@@ -591,7 +585,7 @@ bool ObserveIsValidNominal()
 	bool bActorSubclassValid = ActorSubclass.IsValid();
 
 	AActor LiveCdo = ActorSubclass.GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Queries_01 setup: required Actor CDO is null");
 	}
@@ -645,7 +639,7 @@ bool ObserveGetDefaultObjectNominal()
 {
 	TSubclassOf<AActor> EmptySubclass;
 	AActor EmptyCdo = EmptySubclass.GetDefaultObject();
-	bool bEmptyCdoIsNull = EmptyCdo is null;
+	bool bEmptyCdoIsNull = EmptyCdo == nullptr;
 
 	TSubclassOf<AActor> ActorSubclass = AActor::StaticClass();
 	AActor ActorCdo = ActorSubclass.GetDefaultObject();
@@ -670,7 +664,7 @@ bool ObserveGetDefaultObjectNominal()
 bool ObserveIsStaleNominal()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Queries_01 setup: required Actor CDO is null");
 	}
@@ -698,7 +692,7 @@ bool ObserveIsStaleNominal()
 bool ObserveIsExplicitlyNullNominal()
 {
 	AActor LiveCdo = TSubclassOf<AActor>(AActor::StaticClass()).GetDefaultObject();
-	if (LiveCdo is null)
+	if (LiveCdo == nullptr)
 	{
 		throw("TS_BlueprintType_Queries_01 setup: required Actor CDO is null");
 	}

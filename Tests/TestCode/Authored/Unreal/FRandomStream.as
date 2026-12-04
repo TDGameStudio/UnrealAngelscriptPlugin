@@ -34,9 +34,7 @@
  * @inputs FRandomStream values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FRandomStream Stream(uint32 InSeed); void FRandomStream.Initialize(int32 InSeed);
+// FRandomStream Stream(uint32 InSeed); void FRandomStream.Initialize(int32 InSeed);
 // void FRandomStream.Initialize(uint32 InSeed); void FRandomStream.Initialize(FName InName);
 // void FRandomStream.GenerateNewSeed();
 // int32 FRandomStream.RandRange(int32 Min, int32 Max) const;

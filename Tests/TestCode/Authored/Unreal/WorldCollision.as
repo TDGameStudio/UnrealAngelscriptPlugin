@@ -77,19 +77,18 @@
  */
 /**
  * @begin handle
- * @summary uint32 FTraceHandle._Index;
+ * @summary Observe WorldCollision handle behavior.
  * @topic Unreal
  */
 /**
  * @function ObserveHandleNominal
- * @summary uint32 FTraceHandle._Index;
+ * @summary Observe WorldCollision handle behavior.
  * @covers WorldCollision.handle
  * @inputs WorldCollision values exercised by this observe
  * @return true when the observe comparison holds
  */
 // uint32 FTraceHandle._Index;
-
- FTraceDatum Data(); FVector FTraceDatum.Start;
+// FTraceDatum Data(); FVector FTraceDatum.Start;
 // FVector FTraceDatum.End; FQuat FTraceDatum.Rot; TArray<FHitResult> FTraceDatum.OutHits;
 // Inputs: Default handle, packed uint64 0 and 1, default FTraceDatum, Start
 // (0,0,100), End (0,0,0), identity rotation, and an empty OutHits diagnostic.
@@ -119,8 +118,7 @@ bool ObserveHandleNominal()
  * @return true when the observe comparison holds
  */
 // uint32 FTraceHandle._Index;
-
- Packed FTraceHandle(0) is invalid; FTraceHandle(1) stores _Handle 1.
+// Packed FTraceHandle(0) is invalid; FTraceHandle(1) stores _Handle 1.
 bool ObserveSurface010Nominal()
 {
 	uint64 ZeroValue = 0;
@@ -301,9 +299,7 @@ bool ObserveSurface018Nominal()
  * @inputs WorldCollision values exercised by this observe
  * @return true when the observe comparison holds
  */
-//
-
- FOverlapDatum Data(); FVector FOverlapDatum.Pos; FQuat FOverlapDatum.Rot;
+// FOverlapDatum Data(); FVector FOverlapDatum.Pos; FQuat FOverlapDatum.Rot;
 // TArray<FOverlapResult> FOverlapDatum.OutOverlaps;
 // ECollisionChannel FOverlapDatum.TraceChannel; uint32 FOverlapDatum.UserData;
 // Inputs: Default FTraceDatum/FOverlapDatum, EAsyncTraceType::Single,
@@ -457,7 +453,7 @@ bool ObserveSurface026Nominal()
 	int32 After = Data.OutOverlaps.Num();
 	bool bFirstBlocking = Data.OutOverlaps[0].GetbBlockingHit();
 	UPrimitiveComponent FirstComponent = Data.OutOverlaps[0].GetComponent();
-	return Before == 0 && After == 1 && bFirstBlocking && FirstComponent is null;
+	return Before == 0 && After == 1 && bFirstBlocking && FirstComponent == nullptr;
 }
 /** @end */
 /**
@@ -1695,7 +1691,7 @@ bool ObserveOverlapMultiByProfileNominal(const FVector& Start, const FVector& En
  */
 bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
-	if (PrimComp is null)
+	if (PrimComp == nullptr)
 	{
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_03 setup: required PrimComp is null");
 	}
@@ -1728,7 +1724,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
  */
 bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
-	if (PrimComp is null)
+	if (PrimComp == nullptr)
 	{
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
@@ -1761,7 +1757,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
  */
 bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
-	if (PrimComp is null)
+	if (PrimComp == nullptr)
 	{
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
@@ -1804,7 +1800,7 @@ bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, co
  */
 bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
-	if (PrimComp is null)
+	if (PrimComp == nullptr)
 	{
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
@@ -1849,7 +1845,7 @@ bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVe
  */
 bool ObserveComponentOverlapMultiByChannelNominal(UPrimitiveComponent PrimComp, const FVector& Start, const FVector& End, bool bExpectHit, TArray<FOverlapResult>& OutHits)
 {
-	if (PrimComp is null)
+	if (PrimComp == nullptr)
 	{
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}

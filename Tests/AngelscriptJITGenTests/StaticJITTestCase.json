@@ -972,7 +972,7 @@
     {"domain": "Language", "fileTag": "Language/ControlFlow/DoWhile", "versionTag": "do-while-false-after-first"},
     {"domain": "Language", "fileTag": "Language/ControlFlow/DoWhile", "versionTag": "do-while-nested"},
     {"domain": "Language", "fileTag": "Language/ControlFlow/DoWhile", "versionTag": "do-while-once"},
-    {"domain": "Language", "fileTag": "Language/ControlFlow/Foreach", "versionTag": "foreach-over-array"},
+    {"domain": "Containers", "fileTag": "Containers/TArray/ForeachOverArray", "versionTag": "ForeachOverArray"},
     {"domain": "Language", "fileTag": "Language/ControlFlow/If", "versionTag": "bare-if-true"},
     {"domain": "Language", "fileTag": "Language/ControlFlow/If", "versionTag": "if"},
     {"domain": "Language", "fileTag": "Language/ControlFlow/If", "versionTag": "if-compound-and-condition"},

@@ -7,7 +7,6 @@
  * invalid-bitwise-on-float               // Bitwise and cannot take float operands.
  * invalid-shift-on-bool                  // Shift operators cannot take boolean operands.
  * invalid-bitwise-and-missing-operand    // Compile-rejection form retained from legacy bitwise and missing operand.
- * invalid-bitwise-and-on-float           // Compile-rejection form retained from legacy bitwise and on float.
  * invalid-bitwise-not-on-string          // Compile-rejection form retained from legacy bitwise not on string.
  * invalid-bitwise-or-on-float            // Compile-rejection form retained from legacy bitwise or on float.
  * invalid-bitwise-xor-on-bool            // Compile-rejection form retained from legacy bitwise xor on bool.
@@ -42,16 +41,6 @@ void Test()
 void Test()
 {
 	int X = 0xFF & ;
-}
-/** @end */
-/**
- * @begin invalid-bitwise-and-on-float
- * @summary Compile-rejection form retained from legacy bitwise and on float.
- * @topic Negative
- */
-void Test()
-{
-	float X = 1.0f & 2.0f;
 }
 /** @end */
 /**
