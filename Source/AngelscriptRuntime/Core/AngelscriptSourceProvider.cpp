@@ -154,6 +154,12 @@ void FAngelscriptDiskSourceProvider::FindSources(
 
 bool FAngelscriptDiskSourceProvider::LoadSourceText(const FAngelscriptSource& Source, FString& OutSourceText)
 {
+	if (Source.bHasSourceText)
+	{
+		OutSourceText = FString(Source.GetSourceText());
+		return true;
+	}
+
 	if (Source.AbsoluteFilename.IsEmpty())
 	{
 		return false;
@@ -166,6 +172,11 @@ bool FAngelscriptDiskSourceProvider::LoadSourceBytes(
 	const FAngelscriptSource& Source,
 	TArray<uint8>& OutSourceBytes)
 {
+	if (Source.bHasSourceText)
+	{
+		return IAngelscriptSourceProvider::LoadSourceBytes(Source, OutSourceBytes);
+	}
+
 	OutSourceBytes.Reset();
 	if (Source.AbsoluteFilename.IsEmpty())
 	{
@@ -219,4 +230,121 @@ bool FAngelscriptDiskSourceProvider::QuerySourceState(const FAngelscriptSource& 
 		: 0;
 	OutState.bHasContentHash = true;
 	return true;
+}
+
+FAngelscriptInMemorySourceProvider::FAngelscriptInMemorySourceProvider(
+	TArray<FAngelscriptInMemorySource> InSources,
+	TSharedPtr<IAngelscriptSourceProvider> InBaseProvider)
+	: MemorySources(MoveTemp(InSources))
+	, BaseProvider(MoveTemp(InBaseProvider))
+{
+}
+
+void FAngelscriptInMemorySourceProvider::FindSources(
+	const TArray<FAngelscriptSourceRoot>& ScriptRoots,
+	bool bSkipDevelopmentScripts,
+	bool bSkipEditorScripts,
+	TArray<FAngelscriptSource>& OutSources)
+{
+	if (BaseProvider.IsValid() && !ScriptRoots.IsEmpty())
+	{
+		BaseProvider->FindSources(
+			ScriptRoots,
+			bSkipDevelopmentScripts,
+			bSkipEditorScripts,
+			OutSources);
+	}
+
+	for (const FAngelscriptInMemorySource& Mem : MemorySources)
+	{
+		const FString TrimmedPath = Mem.VirtualPath.TrimStartAndEnd();
+		if (TrimmedPath.IsEmpty())
+		{
+			continue;
+		}
+		FUTF8ToTCHAR Utf8Conv(
+			reinterpret_cast<const ANSICHAR*>(Mem.SourceBytes.GetData()),
+			Mem.SourceBytes.Num());
+		const FString SourceText(Utf8Conv.Length(), Utf8Conv.Get());
+
+		if (TrimmedPath.StartsWith(TEXT("/Angelscript/Memory/"), ESearchCase::CaseSensitive))
+		{
+			FAngelscriptSource MemSource;
+			if (FAngelscriptSource::TryFromMemorySource(TrimmedPath, SourceText, MemSource))
+			{
+				OutSources.Add(MoveTemp(MemSource));
+			}
+		}
+		else
+		{
+			FString RelativePath = TrimmedPath;
+			const FString GamePrefix = TEXT("/Angelscript/Game/");
+			if (RelativePath.StartsWith(GamePrefix, ESearchCase::CaseSensitive))
+			{
+				RelativePath.RightChopInline(GamePrefix.Len());
+			}
+			FAngelscriptSource GameMemSource = FAngelscriptSource::FromGameFile(RelativePath, RelativePath);
+			GameMemSource.SourceText = FUtf8String(SourceText);
+			GameMemSource.bHasSourceText = true;
+			OutSources.Add(MoveTemp(GameMemSource));
+		}
+	}
+}
+
+bool FAngelscriptInMemorySourceProvider::LoadSourceText(
+	const FAngelscriptSource& Source,
+	FString& OutSourceText)
+{
+	if (Source.bHasSourceText)
+	{
+		OutSourceText = FString(Source.GetSourceText());
+		return true;
+	}
+	return BaseProvider.IsValid() ? BaseProvider->LoadSourceText(Source, OutSourceText) : false;
+}
+
+bool FAngelscriptInMemorySourceProvider::LoadSourceBytes(
+	const FAngelscriptSource& Source,
+	TArray<uint8>& OutSourceBytes)
+{
+	if (Source.bHasSourceText)
+	{
+		return IAngelscriptSourceProvider::LoadSourceBytes(Source, OutSourceBytes);
+	}
+	return BaseProvider.IsValid() ? BaseProvider->LoadSourceBytes(Source, OutSourceBytes) : false;
+}
+
+bool FAngelscriptInMemorySourceProvider::QuerySourceState(
+	const FAngelscriptSource& Source,
+	FAngelscriptSourceState& OutState)
+{
+	if (Source.bHasSourceText && Source.AbsoluteFilename.IsEmpty())
+	{
+		const FString SourceText(Source.GetSourceText());
+		OutState.Timestamp = FDateTime::MinValue();
+		OutState.ContentHash = SourceText.Len() > 0
+			? static_cast<uint64>(XXH64(*SourceText, SourceText.Len() * sizeof(TCHAR), 0))
+			: 0;
+		OutState.bHasContentHash = true;
+		return true;
+	}
+	return BaseProvider.IsValid() ? BaseProvider->QuerySourceState(Source, OutState) : false;
+}
+
+bool FAngelscriptInMemorySourceProvider::QuerySourceDescriptor(
+	const FAngelscriptSource& Source,
+	FAngelscriptSourceProviderDescriptor& OutDescriptor)
+{
+	if (Source.AbsoluteFilename.IsEmpty() || Source.SourceKind == EAngelscriptSourceKind::Memory)
+	{
+		OutDescriptor = {};
+		OutDescriptor.Kind = EAngelscriptSourceProviderDescriptorKind::Memory;
+		OutDescriptor.CanonicalImplementationIdentity =
+			TEXT("Angelscript.BuiltInInMemorySourceProvider.V1");
+		OutDescriptor.StableInstanceIdentity = FString(TEXT("built-in-in-memory"));
+		OutDescriptor.Version = FString(TEXT("1"));
+		OutDescriptor.Configuration = FString(TEXT("in-memory-sources-v1"));
+		return true;
+	}
+	return BaseProvider.IsValid() ? BaseProvider->QuerySourceDescriptor(Source, OutDescriptor) : false;
 }

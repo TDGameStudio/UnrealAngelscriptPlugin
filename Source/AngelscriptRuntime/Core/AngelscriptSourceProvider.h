@@ -76,6 +76,18 @@ struct ANGELSCRIPTRUNTIME_API IAngelscriptSourceProvider
 		FAngelscriptSourceProviderDescriptor& OutDescriptor);
 };
 
+struct ANGELSCRIPTRUNTIME_API FAngelscriptInMemorySource
+{
+	/**
+	 * Virtual path for the in-memory script:
+	 * - Canonical virtual path ("/Angelscript/Memory/..." or "/Angelscript/Game/..."), OR
+	 * - Relative script path (e.g. "JITSuite_D1_Primitives.as"), mapped to "/Angelscript/Game/<RelativePath>".
+	 */
+	FString VirtualPath;
+	/** Raw UTF-8 source bytes. */
+	TArray<uint8> SourceBytes;
+};
+
 struct ANGELSCRIPTRUNTIME_API FAngelscriptDiskSourceProvider final : IAngelscriptSourceProvider
 {
 	virtual void FindSources(
@@ -103,4 +115,30 @@ private:
 		TArray<FAngelscriptSource>& OutSources,
 		bool bSkipDevelopmentScripts,
 		bool bSkipEditorScripts);
+};
+
+struct ANGELSCRIPTRUNTIME_API FAngelscriptInMemorySourceProvider final : IAngelscriptSourceProvider
+{
+	FAngelscriptInMemorySourceProvider(
+		TArray<FAngelscriptInMemorySource> InSources,
+		TSharedPtr<IAngelscriptSourceProvider> InBaseProvider = nullptr);
+
+	virtual void FindSources(
+		const TArray<FAngelscriptSourceRoot>& ScriptRoots,
+		bool bSkipDevelopmentScripts,
+		bool bSkipEditorScripts,
+		TArray<FAngelscriptSource>& OutSources) override;
+
+	virtual bool LoadSourceText(const FAngelscriptSource& Source, FString& OutSourceText) override;
+	virtual bool QuerySourceState(const FAngelscriptSource& Source, FAngelscriptSourceState& OutState) override;
+	virtual bool LoadSourceBytes(
+		const FAngelscriptSource& Source,
+		TArray<uint8>& OutSourceBytes) override;
+	virtual bool QuerySourceDescriptor(
+		const FAngelscriptSource& Source,
+		FAngelscriptSourceProviderDescriptor& OutDescriptor) override;
+
+private:
+	TArray<FAngelscriptInMemorySource> MemorySources;
+	TSharedPtr<IAngelscriptSourceProvider> BaseProvider;
 };

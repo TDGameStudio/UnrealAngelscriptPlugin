@@ -7144,6 +7144,8 @@ FString FAngelscriptBytecode::GetInstrDebugString(
 		case asBC_COPY:
 		case asBC_ALLOC:
 		case asBC_Cast:
+		case asBC_RefCast:
+		case asBC_SetListType:
 		case asBC_CALL:
 		case asBC_CALLINTF:
 		case asBC_CALLBND:

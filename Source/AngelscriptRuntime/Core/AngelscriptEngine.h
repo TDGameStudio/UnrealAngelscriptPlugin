@@ -480,6 +480,8 @@ struct FAngelscriptEngineStartupRequest
 	bool bHostModulesReady = false;
 	bool bEngineInitialized = false;
 	TArray<FString> SourceRoots;
+	/** Optional in-memory script sources compiled directly without staging .as files to disk. */
+	TArray<FAngelscriptInMemorySource> InMemorySources;
 	FString ScriptPackageName = TEXT("/Script/Angelscript");
 	/** Optional source authority; the default is the built-in disk provider. */
 	TSharedPtr<IAngelscriptSourceProvider> SourceProvider;

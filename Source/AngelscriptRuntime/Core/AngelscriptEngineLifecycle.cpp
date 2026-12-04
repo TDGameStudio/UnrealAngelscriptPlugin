@@ -284,6 +284,14 @@ void FAngelscriptEngine::Start(const FAngelscriptEngineStartupRequest& Request)
 			return;
 		}
 	}
+	for (const FAngelscriptInMemorySource& MemSource : Request.InMemorySources)
+	{
+		if (MemSource.VirtualPath.TrimStartAndEnd().IsEmpty())
+		{
+			FailStartup(TEXT("An in-memory Runtime source VirtualPath cannot be empty."));
+			return;
+		}
+	}
 
 	if (!FPackageName::IsValidLongPackageName(Request.ScriptPackageName, true)
 		|| !FPackageName::IsScriptPackage(Request.ScriptPackageName))
@@ -354,9 +362,13 @@ void FAngelscriptEngine::PrepareHost()
 	}
 
 	TUniquePtr<FManagedLifecycle, FManagedLifecycleDeleter> CandidateLifecycle(new FManagedLifecycle(*this));
-	CandidateLifecycle->SourceProvider = StartupRequest.SourceProvider.IsValid()
+	TSharedPtr<IAngelscriptSourceProvider> BaseProvider = StartupRequest.SourceProvider.IsValid()
 		? StartupRequest.SourceProvider
 		: MakeShared<FAngelscriptDiskSourceProvider>();
+	CandidateLifecycle->SourceProvider = !StartupRequest.InMemorySources.IsEmpty()
+		? TSharedPtr<IAngelscriptSourceProvider>(
+			MakeShared<FAngelscriptInMemorySourceProvider>(StartupRequest.InMemorySources, BaseProvider))
+		: BaseProvider;
 
 	asCScriptEngine* CandidateEngine = static_cast<asCScriptEngine*>(asCreateScriptEngine());
 	if (!CandidateEngine)
@@ -409,7 +421,7 @@ void FAngelscriptEngine::PrepareHost()
 	EngineState = EAngelscriptEngineState::HostReady;
 	StartupFailureStage = EAngelscriptEngineState::Stopped;
 
-	if (!StartupRequest.SourceRoots.IsEmpty())
+	if (!StartupRequest.SourceRoots.IsEmpty() || !StartupRequest.InMemorySources.IsEmpty())
 	{
 		LoadInitialSources();
 	}
@@ -611,7 +623,7 @@ UClass* FAngelscriptEngine::FindScriptClass(const FString& Name) const
 
 bool FAngelscriptEngine::CanReloadSources() const
 {
-	if (bLoadingInitialSources || StartupRequest.SourceRoots.IsEmpty())
+	if (bLoadingInitialSources || (StartupRequest.SourceRoots.IsEmpty() && StartupRequest.InMemorySources.IsEmpty()))
 	{
 		return false;
 	}

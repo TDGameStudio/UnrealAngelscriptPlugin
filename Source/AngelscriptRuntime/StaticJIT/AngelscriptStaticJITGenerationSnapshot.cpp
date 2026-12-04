@@ -40,12 +40,13 @@ namespace AngelscriptStaticJITGenerationSnapshot_Private
 	}
 
 	static FAngelscriptHash256 HashBytecodeExecution(
+		const asIScriptEngine* ScriptEngine,
 		const FString& CanonicalDeclaration,
 		const asDWORD* ByteCode,
 		asUINT ByteCodeLength)
 	{
 		FBlake3 Hasher;
-		static constexpr ANSICHAR Domain[] = "AS.StaticJIT.BytecodeExec.v2";
+		static constexpr ANSICHAR Domain[] = "AS.StaticJIT.BytecodeExec.v3";
 		Hasher.Update(Domain, sizeof(Domain));
 		FTCHARToUTF8 DeclUtf8(*CanonicalDeclaration);
 		const uint32 DeclLen = static_cast<uint32>(DeclUtf8.Length());
@@ -55,6 +56,15 @@ namespace AngelscriptStaticJITGenerationSnapshot_Private
 			Hasher.Update(DeclUtf8.Get(), DeclLen);
 		}
 		Hasher.Update(&ByteCodeLength, sizeof(ByteCodeLength));
+		auto HashAnsiTag = [&Hasher](const ANSICHAR* Str)
+		{
+			const uint32 Len = Str != nullptr ? static_cast<uint32>(FCStringAnsi::Strlen(Str)) : 0u;
+			Hasher.Update(&Len, sizeof(Len));
+			if (Len > 0)
+			{
+				Hasher.Update(Str, Len);
+			}
+		};
 		if (ByteCode != nullptr && ByteCodeLength > 0)
 		{
 			asUINT Offset = 0;
@@ -75,7 +85,8 @@ namespace AngelscriptStaticJITGenerationSnapshot_Private
 				asDWORD Normalized[8] = {};
 				const int32 CopyCount = FMath::Min(Size, 8);
 				FMemory::Memcpy(Normalized, &ByteCode[Offset], CopyCount * sizeof(asDWORD));
-				// Scrub process-local ASLR pointers so ExecutionHash is deterministic across runs.
+				// Scrub process-local ASLR pointers and parallel-compile-order-dependent
+				// numeric funcId/typeId values so ExecutionHash is 100% deterministic across runs.
 				switch (Type)
 				{
 				case asBCTYPE_PTR_ARG:
@@ -85,6 +96,73 @@ namespace AngelscriptStaticJITGenerationSnapshot_Private
 					if (1 + AS_PTR_SIZE <= CopyCount)
 					{
 						FMemory::Memzero(&Normalized[1], AS_PTR_SIZE * sizeof(asDWORD));
+					}
+					break;
+				default:
+					break;
+				}
+				switch (Op)
+				{
+				case asBC_CALLSYS:
+				case asBC_Thiscall1:
+				case asBC_FuncPtr:
+					if (1 + AS_PTR_SIZE <= CopyCount)
+					{
+						const asIScriptFunction* Callee =
+							reinterpret_cast<const asIScriptFunction*>(asBC_PTRARG(&ByteCode[Offset]));
+						HashAnsiTag(Callee != nullptr ? Callee->GetDeclaration(true, true, true) : "");
+					}
+					break;
+				case asBC_CALL:
+				case asBC_CALLBND:
+				case asBC_CALLINTF:
+					if (CopyCount >= 2)
+					{
+						const int FuncId = static_cast<int>(Normalized[1]);
+						Normalized[1] = 0;
+						const asIScriptFunction* Callee =
+							ScriptEngine != nullptr ? ScriptEngine->GetFunctionById(FuncId) : nullptr;
+						HashAnsiTag(Callee != nullptr ? Callee->GetDeclaration(true, true, true) : "");
+					}
+					break;
+				case asBC_ALLOC:
+					if (1 + AS_PTR_SIZE < CopyCount)
+					{
+						const int CtorId = static_cast<int>(Normalized[1 + AS_PTR_SIZE]);
+						Normalized[1 + AS_PTR_SIZE] = 0;
+						const asIScriptFunction* Ctor =
+							(ScriptEngine != nullptr && CtorId != 0) ? ScriptEngine->GetFunctionById(CtorId) : nullptr;
+						HashAnsiTag(Ctor != nullptr ? Ctor->GetDeclaration(true, true, true) : "");
+					}
+					break;
+				case asBC_TYPEID:
+				case asBC_Cast:
+					if (CopyCount >= 2)
+					{
+						const int TypeId = static_cast<int>(Normalized[1]);
+						Normalized[1] = 0;
+						const ANSICHAR* TypeDecl =
+							ScriptEngine != nullptr ? ScriptEngine->GetTypeDeclaration(TypeId, true) : nullptr;
+						HashAnsiTag(TypeDecl);
+					}
+					break;
+				case asBC_RefCast:
+					if (CopyCount >= 3)
+					{
+						const int FromTypeId = static_cast<int>(Normalized[1]);
+						const int ToTypeId = static_cast<int>(Normalized[2]);
+						Normalized[1] = 0;
+						Normalized[2] = 0;
+						HashAnsiTag(ScriptEngine != nullptr ? ScriptEngine->GetTypeDeclaration(FromTypeId, true) : nullptr);
+						HashAnsiTag(ScriptEngine != nullptr ? ScriptEngine->GetTypeDeclaration(ToTypeId, true) : nullptr);
+					}
+					break;
+				case asBC_SetListType:
+					if (CopyCount >= 3)
+					{
+						const int TypeId = static_cast<int>(Normalized[2]);
+						Normalized[2] = 0;
+						HashAnsiTag(ScriptEngine != nullptr ? ScriptEngine->GetTypeDeclaration(TypeId, true) : nullptr);
 					}
 					break;
 				default:
@@ -254,7 +332,7 @@ bool BuildAngelscriptStaticJITGenerationSnapshot(
 			const asDWORD* ByteCodePtr = RawFn->GetByteCode(&ByteCodeLen);
 			const FAngelscriptHash256 ExecHash =
 				AngelscriptStaticJITGenerationSnapshot_Private::HashBytecodeExecution(
-					CanonicalDecl, ByteCodePtr, ByteCodeLen);
+					Engine.GetScriptEngine(), CanonicalDecl, ByteCodePtr, ByteCodeLen);
 			const FAngelscriptHash256 DebugHash =
 				AngelscriptStaticJITGenerationSnapshot_Private::HashDomainUtf8(
 					"AS.StaticJIT.Debug.v1", { ExecHash.ToHexString(), CanonicalDecl });

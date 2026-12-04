@@ -1504,7 +1504,7 @@ namespace AngelscriptTypedASTJIT_Private
 			{
 				return *LocalName;
 			}
-			const FString Generated = MakeSafeCppIdent(VarDecl->GetName(), VarDecl->GetContextLocalID());
+			const FString Generated = MakeSafeCppIdent(VarDecl->GetName(), static_cast<uint32>(LocalNames.Num()));
 			LocalNames.Add(VarDecl, Generated);
 			return Generated;
 		}

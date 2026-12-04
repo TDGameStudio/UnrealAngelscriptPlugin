@@ -2973,9 +2973,9 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
 		const bool bSkipDevelopmentScripts = !ShouldUseEditorScripts();
 		IAngelscriptSourceProvider* ActiveSourceProvider =
-			StartupRequest.SourceProvider.IsValid()
-				? StartupRequest.SourceProvider.Get()
-				: Dependencies.SourceProvider.Get();
+			Dependencies.SourceProvider.IsValid()
+				? Dependencies.SourceProvider.Get()
+				: StartupRequest.SourceProvider.Get();
 		TArray<FAngelscriptSourceRoot> CaptureRoots = GetEffectiveScriptRootDescriptors();
 		if (CaptureRoots.IsEmpty() && !StartupRequest.SourceRoots.IsEmpty())
 		{
@@ -2985,7 +2985,7 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 				CaptureRoots.Add(FAngelscriptSourceRoot::FromGameRoot(RootPath));
 			}
 		}
-		if (ActiveSourceProvider != nullptr && !CaptureRoots.IsEmpty())
+		if (ActiveSourceProvider != nullptr && (!CaptureRoots.IsEmpty() || !StartupRequest.InMemorySources.IsEmpty()))
 		{
 			FAngelscriptCacheCompileCaptureContext PreparedContext;
 			const FAngelscriptCacheCompileCapturePreparationResult Preparation =
@@ -3096,9 +3096,19 @@ struct FAngelscriptEngine::FReloadCapturedModuleArtifact
 
 bool FAngelscriptEngine::ResolveModuleCacheEnabled() const
 {
+	if (RuntimeConfig.Purpose == EAngelscriptEnginePurpose::StaticJITGeneration)
+	{
+		// StaticJIT generation requires fresh source/AST compilation to freeze StaticJITGenerationSnapshot.
+		return false;
+	}
 	if (StartupRequest.bEnableModuleCache.IsSet())
 	{
 		return StartupRequest.bEnableModuleCache.GetValue();
+	}
+	if (!StartupRequest.InMemorySources.IsEmpty())
+	{
+		// In-memory sources are transient and must not read/write the project disk cache unless explicitly opted in.
+		return false;
 	}
 	if (GIsAutomationTesting)
 	{
