@@ -1507,6 +1507,32 @@ asCGlobalProperty* asCScriptEngine::FindGlobalProperty(const asSStableKey& Key) 
 	return globalsByKey.FindRef(Key);
 }
 
+void* asCScriptEngine::FindGlobalBindingAddress(const asSStableKey& Key) const
+{
+	std::lock_guard<std::mutex> Lock(registrationMutex);
+	return globalBindings.FindRef(Key);
+}
+
+TArray<TPair<asCGlobalProperty*, void*>> asCScriptEngine::GetScriptGlobalProperties() const
+{
+	std::lock_guard<std::mutex> Lock(registrationMutex);
+	TArray<TPair<asCGlobalProperty*, void*>> Result;
+	for (const TPair<asSStableKey, asCGlobalProperty*>& Pair : globalsByKey)
+	{
+		asCGlobalProperty* Prop = Pair.Value;
+		if (Prop != nullptr && Prop->HasScriptStorage())
+		{
+			void* Addr = Prop->GetAddressOfValue();
+			if (Addr == nullptr)
+			{
+				Addr = globalBindings.FindRef(Pair.Key);
+			}
+			Result.Emplace(Prop, Addr);
+		}
+	}
+	return Result;
+}
+
 TPair<asUINT, asUINT> asCScriptEngine::GetRegistrationCounts() const
 {
 	std::lock_guard<std::mutex> Lock(registrationMutex);

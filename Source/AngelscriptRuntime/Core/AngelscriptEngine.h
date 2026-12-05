@@ -500,6 +500,8 @@ struct FAngelscriptEngineStartupRequest
 	bool bAllowCacheWrites = true;
 	/** When true, flush cache writes synchronously before Start()/ReloadSources() returns (useful for deterministic tests). */
 	bool bSynchronousCacheWrite = false;
+	/** Optional override for the debug server listen port (unset = RuntimeConfig.DebugServerPort; <= 0 disables). */
+	TOptional<int32> DebugServerPort;
 };
 
 USTRUCT()

@@ -614,6 +614,8 @@ class ANGELSCRIPTRUNTIME_API FAngelscriptDebugServer
 
 public:
 	FAngelscriptEngine* GetOwnerEngine() const { return OwnerEngine; }
+	FAngelscriptEngine& GetEngine() const;
+	uint16 GetListeningPort() const;
 
 public:
 	TAtomic<bool> bBreakNextScriptLine { false };

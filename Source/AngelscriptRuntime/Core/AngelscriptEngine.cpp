@@ -3053,6 +3053,20 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bRuntimePackagePublished = true;
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
+#if WITH_AS_DEBUGSERVER
+	if (DebugServer == nullptr)
+	{
+		const int32 EffectiveDebugServerPort = StartupRequest.DebugServerPort.IsSet()
+			? StartupRequest.DebugServerPort.GetValue()
+			: RuntimeConfig.DebugServerPort;
+		if (RuntimeConfig.Purpose != EAngelscriptEnginePurpose::StaticJITGeneration
+			&& EffectiveDebugServerPort > 0
+			&& (FApp::HasProjectName() || StartupRequest.DebugServerPort.IsSet()))
+		{
+			DebugServer = new FAngelscriptDebugServer(this, EffectiveDebugServerPort);
+		}
+	}
+#endif
 	return true;
 }
 
@@ -3970,10 +3984,13 @@ bool FAngelscriptEngine::InitializeWithoutInitialCompile()
 	bIsInitialCompileFinished = true;
 
 #if WITH_AS_DEBUGSERVER
+	const int32 EffectiveDebugServerPort = StartupRequest.DebugServerPort.IsSet()
+		? StartupRequest.DebugServerPort.GetValue()
+		: RuntimeConfig.DebugServerPort;
 	if (RuntimeConfig.Purpose != EAngelscriptEnginePurpose::StaticJITGeneration
-		&& RuntimeConfig.DebugServerPort > 0)
+		&& EffectiveDebugServerPort > 0)
 	{
-		DebugServer = new FAngelscriptDebugServer(this, RuntimeConfig.DebugServerPort);
+		DebugServer = new FAngelscriptDebugServer(this, EffectiveDebugServerPort);
 	}
 #endif
 
@@ -5092,9 +5109,14 @@ bool FAngelscriptEngine::Initialize_AnyThread()
 	Start the debug server that external tools can connect to.
 	*/
 #if WITH_AS_DEBUGSERVER
-	if (!bStaticJITGeneration && FApp::HasProjectName())
+	const int32 EffectiveDebugServerPort = StartupRequest.DebugServerPort.IsSet()
+		? StartupRequest.DebugServerPort.GetValue()
+		: RuntimeConfig.DebugServerPort;
+	if (!bStaticJITGeneration
+		&& EffectiveDebugServerPort > 0
+		&& (FApp::HasProjectName() || StartupRequest.DebugServerPort.IsSet()))
 	{
-		DebugServer = new FAngelscriptDebugServer(this, RuntimeConfig.DebugServerPort);
+		DebugServer = new FAngelscriptDebugServer(this, EffectiveDebugServerPort);
 	}
 #endif
 
@@ -11314,8 +11336,11 @@ void LogAngelscriptException(asIScriptContext* Context)
 #if WITH_AS_DEBUGSERVER
 	if (IsInGameThread())
 	{
-		if (auto* DebugServer = FAngelscriptEngine::Get().DebugServer)
-			DebugServer->ProcessException(Context);
+		if (FAngelscriptEngine* AngelscriptManager = FAngelscriptEngine::TryGetByScriptEngine(Context->GetEngine()))
+		{
+			if (auto* DebugServer = AngelscriptManager->DebugServer)
+				DebugServer->ProcessException(Context);
+		}
 	}
 #endif
 }

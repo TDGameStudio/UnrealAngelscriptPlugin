@@ -386,6 +386,8 @@ public:
 	asCScriptFunction* FindRegisteredFunction(const asSStableKey& Key) const;
 	asCGlobalProperty* FindGlobalProperty(const char* Namespace, const char* Name) const;
 	asCGlobalProperty* FindGlobalProperty(const asSStableKey& Key) const;
+	void* FindGlobalBindingAddress(const asSStableKey& Key) const;
+	TArray<TPair<asCGlobalProperty*, void*>> GetScriptGlobalProperties() const;
 	TPair<asUINT, asUINT> GetRegistrationCounts() const;
 	TArray<const asCDefinitions*> GetRegisteredDefinitions() const;
 

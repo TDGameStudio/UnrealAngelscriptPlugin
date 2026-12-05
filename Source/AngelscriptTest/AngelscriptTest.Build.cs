@@ -122,6 +122,14 @@ namespace UnrealBuildTool.Rules
 				{
 					PrivateDependencyModuleNames.Add("BlueprintGraph");
 				}
+				if (!PrivateDependencyModuleNames.Contains("Networking"))
+				{
+					PrivateDependencyModuleNames.Add("Networking");
+				}
+				if (!PrivateDependencyModuleNames.Contains("Sockets"))
+				{
+					PrivateDependencyModuleNames.Add("Sockets");
+				}
 			}
 		}
 	}

@@ -1358,7 +1358,8 @@ int asCContext::Execute()
 		if( m_currentFunction->funcType == asFUNC_SCRIPT )
 		{
 			// Fast acquire-load avoids any atomic RMW on pure-VM calls.
-			if (m_currentFunction->HasJITBinding())
+			// When a debugger/coverage line callback is active, fall back to VM so breakpoints & stepping always hit.
+			if ((m_lineCallback == nullptr || !CanEverRunLineCallback) && m_currentFunction->HasJITBinding())
 			{
 				// Try to call the JIT function directly
 				const asSJITFunctionBinding jitBinding =
@@ -1892,8 +1893,8 @@ bool asCContext::ReserveStackSpace(asUINT size)
 void asCContext::CallScriptFunction(asCScriptFunction *func, bool bAllowJIT)
 {
 	if (!func) { SetInternalException("Missing script execution binding"); return; }
-	// Try to call the JIT function directly (skip atomic RMW when pure VM).
-	if (bAllowJIT && func->HasJITBinding())
+	// Try to call the JIT function directly (skip atomic RMW when pure VM, and bypass when debugging).
+	if (bAllowJIT && (m_lineCallback == nullptr || !CanEverRunLineCallback) && func->HasJITBinding())
 	{
 		const asSJITFunctionBinding jitBinding = func->AcquireJITBindingForExecution();
 		auto* jitFunction = jitBinding.VMEntry;

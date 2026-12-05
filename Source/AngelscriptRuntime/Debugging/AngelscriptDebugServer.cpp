@@ -732,10 +732,18 @@ void FAngelscriptDebugServer::ResetClientStateForShutdown()
 	StackFrameThis.Empty();
 }
 
-	FAngelscriptDebugServer::FAngelscriptDebugServer(FAngelscriptEngine* InOwnerEngine, int Port)
+FAngelscriptDebugServer::FAngelscriptDebugServer(FAngelscriptEngine* InOwnerEngine, int Port)
 {
 	LLM_SCOPE_BYTAG(Angelscript);
 	OwnerEngine = InOwnerEngine;
+	// Ensure Sockets and Networking modules are loaded on the game thread before
+	// FTcpListener's background thread calls ISocketSubsystem::Get() / FIPv4Endpoint.
+	if (IsInGameThread())
+	{
+		FModuleManager::Get().LoadModule(TEXT("Sockets"));
+		FModuleManager::Get().LoadModule(TEXT("Networking"));
+		ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+	}
 	Listener = new FTcpListener(FIPv4Endpoint(FIPv4Address::Any, Port));
 	Listener->OnConnectionAccepted().BindRaw(this, &FAngelscriptDebugServer::HandleConnectionAccepted);
 
@@ -755,6 +763,16 @@ void FAngelscriptDebugServer::ResetClientStateForShutdown()
 	}
 	DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle = ::AddVectoredExceptionHandler(0, DataBreakpoint_Windows::DebugRegisterExceptionHandler);
 #endif
+}
+
+FAngelscriptEngine& FAngelscriptDebugServer::GetEngine() const
+{
+	return OwnerEngine != nullptr ? *OwnerEngine : FAngelscriptEngine::Get();
+}
+
+uint16 FAngelscriptDebugServer::GetListeningPort() const
+{
+	return (Listener != nullptr && Listener->IsActive()) ? Listener->GetLocalEndpoint().Port : 0;
 }
 
 bool FAngelscriptDebugServer::IsListening() const
@@ -780,6 +798,11 @@ FAngelscriptDebugServer::~FAngelscriptDebugServer()
 	}
 
 	ResetClientStateForShutdown();
+
+	if (OwnerEngine != nullptr)
+	{
+		OwnerEngine->UpdateLineCallbackState();
+	}
 }
 
 void FAngelscriptDebugServer::Tick()
@@ -815,6 +838,11 @@ void FAngelscriptDebugServer::ProcessException(class asIScriptContext* Context)
 
 void FAngelscriptDebugServer::ProcessScriptLine(class asCContext* Context)
 {
+	TOptional<FAngelscriptEngineScope> EngineScope;
+	if (OwnerEngine != nullptr)
+	{
+		EngineScope.Emplace(*OwnerEngine);
+	}
 	// Early out from the line callback if we're not debugging
 	if (!bIsDebugging)
 		return;
@@ -858,7 +886,7 @@ void FAngelscriptDebugServer::ProcessScriptLine(class asCContext* Context)
 				if (bBreakNextScriptLine.Load())
 				{
 					bBreakNextScriptLine.Store(false);
-					FAngelscriptEngine::Get().UpdateLineCallbackState();
+					GetEngine().UpdateLineCallbackState();
 				}
 
 				FString InfoText = "";
@@ -939,7 +967,7 @@ void FAngelscriptDebugServer::ProcessScriptLine(class asCContext* Context)
 			ConditionBreakFrame = -1;
 			ConditionBreakFunction = nullptr;
 
-			FAngelscriptEngine::Get().UpdateLineCallbackState();
+			GetEngine().UpdateLineCallbackState();
 		}
 	}
 	else if (BreakpointCount > 0
@@ -958,7 +986,10 @@ void FAngelscriptDebugServer::ProcessScriptLine(class asCContext* Context)
 			TSharedPtr<FFileBreakpoints>& ActiveBreakpoints = SectionBreakpoints.FindOrAdd(Section);
 			if (!ActiveBreakpoints.IsValid())
 			{
-				FString ModuleName = ANSI_TO_TCHAR(Context->m_currentFunction->module->baseModuleName.AddressOf());
+				const char* RawModuleName = Context->m_currentFunction->module->baseModuleName.GetLength() > 0
+					? Context->m_currentFunction->module->baseModuleName.AddressOf()
+					: Context->m_currentFunction->module->GetName();
+				FString ModuleName = ANSI_TO_TCHAR(RawModuleName);
 				TSharedPtr<FFileBreakpoints>& BreakpointStore = Breakpoints.FindOrAdd(ModuleName);
 				if (!BreakpointStore.IsValid())
 				{
@@ -1044,9 +1075,7 @@ bool FAngelscriptDebugServer::ShouldBreakOnActiveSide()
 	if (WorldContext == nullptr)
 		return true;
 
-	auto& Delegate = OwnerEngine != nullptr
-		? OwnerEngine->GetDebugCheckBreakOptions()
-		: FAngelscriptEngine::Get().GetDebugCheckBreakOptions();
+	auto& Delegate = GetEngine().GetDebugCheckBreakOptions();
 	if (Delegate.IsBound())
 	{
 		return Delegate.Execute(BreakOptions, WorldContext);
@@ -1115,6 +1144,11 @@ void FAngelscriptDebugServer::SleepForCommunicate(float Duration)
 
 void FAngelscriptDebugServer::ProcessMessages()
 {
+	TOptional<FAngelscriptEngineScope> EngineScope;
+	if (OwnerEngine != nullptr)
+	{
+		EngineScope.Emplace(*OwnerEngine);
+	}
 	if (!PendingClients.IsEmpty())
 	{
 		FSocket* Client = NULL;
@@ -1236,7 +1270,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 	{
 		ClientsThatWantDebugDatabase.Add(Client);
 		SendDebugDatabase(Client);
-		FAngelscriptEngine::Get().EmitDiagnostics(Client);
+		GetEngine().EmitDiagnostics(Client);
 	}
 	else if (MessageType == EDebugMessageType::Pause)
 	{
@@ -1246,7 +1280,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		ConditionBreakFrame = -1;
 		ConditionBreakFunction = nullptr;
 
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::Continue)
 	{
@@ -1257,7 +1291,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		ConditionBreakFrame = -1;
 		ConditionBreakFunction = nullptr;
 
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::StepIn)
 	{
@@ -1268,7 +1302,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		ConditionBreakFrame = -1;
 		ConditionBreakFunction = nullptr;
 
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::StepOver)
 	{
@@ -1289,7 +1323,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 			ConditionBreakFunction = nullptr;
 		}
 
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::StepOut)
 	{
@@ -1312,7 +1346,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 			ConditionBreakFunction = nullptr;
 		}
 
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::StartDebugging)
 	{
@@ -1336,7 +1370,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		}
 
 		ClientsThatAreDebugging.AddUnique(Client);
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::StopDebugging)
 	{
@@ -1347,7 +1381,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		ClearAllBreakpoints();
 
 		ClientsThatAreDebugging.Remove(Client);
-		FAngelscriptEngine::Get().UpdateLineCallbackState();
+		GetEngine().UpdateLineCallbackState();
 	}
 	else if (MessageType == EDebugMessageType::RequestCallStack)
 	{
@@ -1360,7 +1394,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 
 		BP.Filename = CanonizeFilename(BP.Filename);
 		
-		auto& Manager = FAngelscriptEngine::Get();
+		auto& Manager = GetEngine();
 		auto ModuleDesc = Manager.GetModuleByFilenameOrModuleName(BP.Filename, BP.ModuleName);
 
 		const FString& Key = ModuleDesc.IsValid() ? ModuleDesc->ModuleName : BP.Filename;
@@ -1388,7 +1422,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		FString OriginalFilename = BP.Filename;
 		BP.Filename = CanonizeFilename(BP.Filename);
 		
-		auto& Manager = FAngelscriptEngine::Get();
+		auto& Manager = GetEngine();
 		auto ModuleDesc = Manager.GetModuleByFilenameOrModuleName(BP.Filename, BP.ModuleName);
 
 		// If the module wasn't found, use the filename as a fallback so the rest of the
@@ -1586,8 +1620,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 	else if (MessageType == EDebugMessageType::RequestBreakFilters)
 	{
 		TMap<FName, FString> FilterList;
-		FAngelscriptEngine& Engine = OwnerEngine != nullptr ? *OwnerEngine : FAngelscriptEngine::Get();
-		Engine.GetDebugBreakFilters().ExecuteIfBound(FilterList);
+		GetEngine().GetDebugBreakFilters().ExecuteIfBound(FilterList);
 
 		FAngelscriptBreakFilters Filters;
 		for (auto& Elem : FilterList)
@@ -1604,7 +1637,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		*Datagram << AssetList;
 
 		UASClass* BaseClass = nullptr;
-		auto ClassDesc = FAngelscriptEngine::Get().GetClass(AssetList.ClassName);
+		auto ClassDesc = GetEngine().GetClass(AssetList.ClassName);
 		if (ClassDesc.IsValid() && Cast<UASClass>(ClassDesc->Class) != nullptr)
 			BaseClass = Cast<UASClass>(ClassDesc->Class);
 		FAngelscriptEditorDebugBridge::GetDebugListAssets().Broadcast(AssetList.Assets, BaseClass);
@@ -1614,7 +1647,7 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 		FAngelscriptCreateBlueprint CreateBlueprint;
 		*Datagram << CreateBlueprint;
 
-		auto ClassDesc = FAngelscriptEngine::Get().GetClass(CreateBlueprint.ClassName);
+		auto ClassDesc = GetEngine().GetClass(CreateBlueprint.ClassName);
 		if (ClassDesc.IsValid() && Cast<UASClass>(ClassDesc->Class) != nullptr)
 		{
 			FAngelscriptEditorDebugBridge::GetEditorCreateBlueprint().Broadcast(Cast<UASClass>(ClassDesc->Class));
@@ -1636,7 +1669,8 @@ void FAngelscriptDebugServer::HandleMessage(EDebugMessageType MessageType, FArra
 
 void FAngelscriptDebugServer::ReapplyBreakpoints()
 {
-	auto& Manager = FAngelscriptEngine::Get();
+	auto& Manager = GetEngine();
+	SectionBreakpoints.Empty();
 	for (auto& BreakpointElem : Breakpoints)
 	{
 		auto FileBreakpoints = BreakpointElem.Value;
@@ -1722,13 +1756,13 @@ void FAngelscriptDebugServer::UpdateDataBreakpoints()
 	}
 #endif
 
-	FAngelscriptEngine::Get().UpdateLineCallbackState();
+	GetEngine().UpdateLineCallbackState();
 }
 
 void FAngelscriptDebugServer::GoToDefinition(const FAngelscriptGoToDefinition GoTo)
 {
 #if WITH_EDITOR
-	auto* Engine = FAngelscriptEngine::Get().Engine;
+	auto* Engine = GetEngine().Engine;
 	UE_LOG(Angelscript, Warning, TEXT("GoToDefinition: [%s, %s]"), *GoTo.TypeName, *GoTo.SymbolName);
 
 
@@ -1934,10 +1968,10 @@ void FAngelscriptDebugServer::SendDebugDatabase(FSocket* Client)
 {
 	double StartTime = FPlatformTime::Seconds();
 
-	auto* ScriptEngine = FAngelscriptEngine::Get().Engine;
+	auto* ScriptEngine = GetEngine().Engine;
 
 	FAngelscriptDebugDatabaseSettings DebugSettings;
-	DebugSettings.bAutomaticImports = FAngelscriptEngine::Get().ShouldUseAutomaticImportMethod();
+	DebugSettings.bAutomaticImports = GetEngine().ShouldUseAutomaticImportMethod();
 	DebugSettings.bFloatIsFloat64 = GetDefault<UAngelscriptSettings>()->bScriptFloatIsFloat64;
 	DebugSettings.bDeprecateStaticClass = GetDefault<UAngelscriptSettings>()->StaticClassDeprecation == EAngelscriptStaticClassMode::Deprecated;
 	DebugSettings.bDisallowStaticClass = GetDefault<UAngelscriptSettings>()->StaticClassDeprecation == EAngelscriptStaticClassMode::Disallowed;
@@ -3036,11 +3070,21 @@ bool FAngelscriptDebugServer::GetDebuggerValue(const FString& Path, FDebuggerVal
 				GlobalProperty = Engine->allScriptGlobalVariables.FindFirst(AnsiVariableName.Get(), ns);
 			}
 
+			// APV2 script globals are registered in Engine->FindGlobalProperty / FindGlobalBindingAddress
+			if (GlobalProperty == nullptr)
+			{
+				GlobalProperty = Engine->FindGlobalProperty(ns ? ns->name.AddressOf() : "", AnsiVariableName.Get());
+			}
+
 			if (GlobalProperty != nullptr)
 			{
 				auto Usage = FAngelscriptTypeUsage::FromDataType(GlobalProperty->type);
 
 				auto* GlobalAddress = GlobalProperty->GetAddressOfValue();
+				if (GlobalAddress == nullptr)
+				{
+					GlobalAddress = Engine->FindGlobalBindingAddress(GlobalProperty->GetStableKey());
+				}
 				if (GlobalAddress != nullptr)
 				{
 					// Value types are still stored as a pointer inside the global variable and allocated on the heap
@@ -3273,6 +3317,7 @@ bool FAngelscriptDebugServer::GetDebuggerScope(const FString& Path, FDebuggerSco
 				auto* Module = Function != nullptr ? static_cast<const asCScriptFunction*>(Function)->module : nullptr;
 				if (Module != nullptr)
 				{
+					TSet<FString> SeenNames;
 					int32 VarCount = Module->GetGlobalVarCount();
 					for (int32 i = 0; i < VarCount; ++i)
 					{
@@ -3287,7 +3332,42 @@ bool FAngelscriptDebugServer::GetDebuggerScope(const FString& Path, FDebuggerSco
 							VarValue.Name = ANSI_TO_TCHAR(VarName);
 							if (!VarValue.Name.StartsWith(TEXT("__")))
 							{
+								SeenNames.Add(VarValue.Name);
 								Scope.Values.Add(MoveTemp(VarValue));
+							}
+						}
+					}
+
+					// Also include APV2 script globals registered on the engine
+					if (asCScriptEngine* ScriptEngine = static_cast<asCContext*>(Context)->m_engine)
+					{
+						for (const TPair<asCGlobalProperty*, void*>& Pair : ScriptEngine->GetScriptGlobalProperties())
+						{
+							asCGlobalProperty* Prop = Pair.Key;
+							void* GlobalAddr = Pair.Value;
+							if (Prop == nullptr || GlobalAddr == nullptr)
+							{
+								continue;
+							}
+							const FString PropName = ANSI_TO_TCHAR(Prop->name.AddressOf());
+							if (PropName.StartsWith(TEXT("__")) || SeenNames.Contains(PropName))
+							{
+								continue;
+							}
+							if (Prop->type.IsObject() && !Prop->type.IsObjectHandle())
+							{
+								GlobalAddr = *(void**)GlobalAddr;
+							}
+							if (GlobalAddr != nullptr)
+							{
+								auto Usage = FAngelscriptTypeUsage::FromDataType(Prop->type);
+								FDebuggerValue VarValue;
+								if (Usage.GetDebuggerValue(GlobalAddr, VarValue))
+								{
+									VarValue.Name = PropName;
+									SeenNames.Add(PropName);
+									Scope.Values.Add(MoveTemp(VarValue));
+								}
 							}
 						}
 					}

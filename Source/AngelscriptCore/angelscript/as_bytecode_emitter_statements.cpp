@@ -1,6 +1,7 @@
 #include "as_bytecode_emitter_internal.h"
 #include "as_bytecode_opcode.h"
 #include "as_config.h"
+#include "as_scriptengine.h"
 #include "Misc/ScopeExit.h"
 #include "frontend/AST/as_type.h"
 
@@ -163,6 +164,16 @@ bool asEmitStmt(asSByteCodeEmitFrame& Frame, asCStmt* Stmt)
 		return asEmitStmt(Frame, ClassDefault->GetStatement());
 	}
 	if (!asEmitNoteSource(Frame, Stmt)) return false;
+	if (!isa<asCCompoundStmt>(Stmt)
+		&& !isa<asCNullStmt>(Stmt)
+		&& !isa<asCFallthroughStmt>(Stmt)
+		&& !(Frame.Function && Frame.Function->engine && Frame.Function->engine->ep.buildWithoutLineCues))
+	{
+		if (Frame.Builder->Emit(asBC_SUSPEND, TConstArrayView<asSByteCodeOperand>()) != asEByteCodeImageStatus::Succeeded)
+		{
+			return false;
+		}
+	}
 	if (auto* Return = dyn_cast<asCReturnStmt>(Stmt))
 	{
 		return asEmitReturn(Frame, Return);

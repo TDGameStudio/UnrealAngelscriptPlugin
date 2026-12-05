@@ -334,6 +334,16 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 			FailEmission(Result, Session, asEByteCodeEmissionStatus::UnsupportedLowering, Current, CurrentBody, TEXT("handle-parameters"));
 			return Result;
 		}
+		if (Declaration != nullptr)
+		{
+			for (asCVarDecl* Param : Declaration->GetParameters())
+			{
+				if (const int32* Offset = Frame.Locals.Find(Param))
+				{
+					Frame.SourceLocals.Add({ Param, *Offset, 0, asUINT(-1) });
+				}
+			}
+		}
 		if (Frame.bConstructor)
 		{
             if(!asEmitBeginValueConstruction(Frame))

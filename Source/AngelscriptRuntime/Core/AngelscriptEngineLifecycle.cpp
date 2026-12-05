@@ -1,4 +1,5 @@
 #include "Core/AngelscriptEngine.h"
+#include "Debugging/AngelscriptDebugServer.h"
 
 #include "Binds/BlueprintEventSignatureRegistry.h"
 #include "ClassGenerator/ASClass.h"
@@ -561,6 +562,12 @@ void FAngelscriptEngine::LoadInitialSources()
 	ManagedLifecycle->PublishedSourceHashes = MoveTemp(SourceHashes);
 	ManagedLifecycle->AttachObjectLifecycle();
 	RebuildFunctionRouteSnapshot();
+#if WITH_AS_DEBUGSERVER
+	if (DebugServer != nullptr)
+	{
+		DebugServer->ReapplyBreakpoints();
+	}
+#endif
 	if (JITCoordinator != nullptr)
 	{
 		JITCoordinator->ProcessRuntimeSafePoint(*this);
@@ -827,6 +834,12 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	PreviouslyFailedReloadFiles.Reset();
 	QueuedFullReloadFiles.Reset();
 	RebuildFunctionRouteSnapshot();
+#if WITH_AS_DEBUGSERVER
+	if (DebugServer != nullptr)
+	{
+		DebugServer->ReapplyBreakpoints();
+	}
+#endif
 	if (JITCoordinator != nullptr)
 	{
 		JITCoordinator->ProcessRuntimeSafePoint(*this);
