@@ -3054,17 +3054,14 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	bIsInitialCompileFinished = true;
 	bReadyForPublication = true;
 #if WITH_AS_DEBUGSERVER
-	if (DebugServer == nullptr)
+	// Isolated StartupRequest engines only start a DebugServer when DebugServerPort is explicitly requested,
+	// preserving isolation (e.g. DiskStartup tests) and avoiding port 27099 contention with the host Editor engine.
+	if (DebugServer == nullptr
+		&& RuntimeConfig.Purpose != EAngelscriptEnginePurpose::StaticJITGeneration
+		&& StartupRequest.DebugServerPort.IsSet()
+		&& StartupRequest.DebugServerPort.GetValue() > 0)
 	{
-		const int32 EffectiveDebugServerPort = StartupRequest.DebugServerPort.IsSet()
-			? StartupRequest.DebugServerPort.GetValue()
-			: RuntimeConfig.DebugServerPort;
-		if (RuntimeConfig.Purpose != EAngelscriptEnginePurpose::StaticJITGeneration
-			&& EffectiveDebugServerPort > 0
-			&& (FApp::HasProjectName() || StartupRequest.DebugServerPort.IsSet()))
-		{
-			DebugServer = new FAngelscriptDebugServer(this, EffectiveDebugServerPort);
-		}
+		DebugServer = new FAngelscriptDebugServer(this, StartupRequest.DebugServerPort.GetValue());
 	}
 #endif
 	return true;

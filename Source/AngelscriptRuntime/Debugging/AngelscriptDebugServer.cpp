@@ -737,23 +737,34 @@ FAngelscriptDebugServer::FAngelscriptDebugServer(FAngelscriptEngine* InOwnerEngi
 	LLM_SCOPE_BYTAG(Angelscript);
 	OwnerEngine = InOwnerEngine;
 	// Ensure Sockets and Networking modules are loaded on the game thread before
-	// FTcpListener's background thread calls ISocketSubsystem::Get() / FIPv4Endpoint.
+	// creating the non-blocking TCP listen socket.
 	if (IsInGameThread())
 	{
 		FModuleManager::Get().LoadModule(TEXT("Sockets"));
 		FModuleManager::Get().LoadModule(TEXT("Networking"));
 		ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
 	}
-	Listener = new FTcpListener(FIPv4Endpoint(FIPv4Address::Any, Port));
-	Listener->OnConnectionAccepted().BindRaw(this, &FAngelscriptDebugServer::HandleConnectionAccepted);
+	ListenEndpoint = FIPv4Endpoint(FIPv4Address::Any, Port);
+	ListenSocket = FTcpSocketBuilder(TEXT("AngelscriptDebugServer"))
+		.AsReusable(true)
+		.AsNonBlocking()
+		.BoundToEndpoint(ListenEndpoint)
+		.Listening(8)
+		.WithSendBufferSize(2 * 1024 * 1024);
 
-	if (Listener->IsActive())
+	if (ListenSocket != nullptr)
 	{
-		UE_LOG(Angelscript, Log, TEXT("Angelscript debug server listening on %s"), *Listener->GetLocalEndpoint().ToText().ToString());
+		if (ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM))
+		{
+			TSharedRef<FInternetAddr> LocalAddress = SocketSubsystem->CreateInternetAddr();
+			ListenSocket->GetAddress(*LocalAddress);
+			ListenEndpoint = FIPv4Endpoint(LocalAddress);
+		}
+		UE_LOG(Angelscript, Log, TEXT("Angelscript debug server listening on %s"), *ListenEndpoint.ToText().ToString());
 	}
 	else
 	{
-		UE_LOG(Angelscript, Warning, TEXT("Angelscript debug server failed to listen on %s"), *Listener->GetLocalEndpoint().ToText().ToString());
+		UE_LOG(Angelscript, Warning, TEXT("Angelscript debug server failed to listen on %s"), *ListenEndpoint.ToText().ToString());
 	}
 #if PLATFORM_WINDOWS && WITH_AS_DEBUGSERVER
 	DataBreakpoint_Windows::GActiveDebugServer.Store(this);
@@ -772,12 +783,12 @@ FAngelscriptEngine& FAngelscriptDebugServer::GetEngine() const
 
 uint16 FAngelscriptDebugServer::GetListeningPort() const
 {
-	return (Listener != nullptr && Listener->IsActive()) ? Listener->GetLocalEndpoint().Port : 0;
+	return ListenSocket != nullptr ? ListenEndpoint.Port : 0;
 }
 
 bool FAngelscriptDebugServer::IsListening() const
 {
-	return Listener != nullptr && Listener->IsActive();
+	return ListenSocket != nullptr;
 }
 
 FAngelscriptDebugServer::~FAngelscriptDebugServer()
@@ -785,16 +796,25 @@ FAngelscriptDebugServer::~FAngelscriptDebugServer()
 	UnbindAssetRegistry();
 
 #if PLATFORM_WINDOWS && WITH_AS_DEBUGSERVER
-	DataBreakpoint_Windows::GActiveDebugServer.Store(nullptr);
-	::RemoveVectoredExceptionHandler(DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle);
-	DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle = nullptr;
+	FAngelscriptDebugServer* ExpectedServer = this;
+	if (DataBreakpoint_Windows::GActiveDebugServer.CompareExchange(ExpectedServer, nullptr))
+	{
+		if (DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle)
+		{
+			::RemoveVectoredExceptionHandler(DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle);
+			DataBreakpoint_Windows::DegbugRegisterExceptionHandlerHandle = nullptr;
+		}
+	}
 #endif
 
-	if (Listener)
+	if (ListenSocket != nullptr)
 	{
-		Listener->Stop();
-		delete Listener;
-		Listener = NULL;
+		ListenSocket->Close();
+		if (ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM))
+		{
+			SocketSubsystem->DestroySocket(ListenSocket);
+		}
+		ListenSocket = nullptr;
 	}
 
 	ResetClientStateForShutdown();
@@ -1148,6 +1168,27 @@ void FAngelscriptDebugServer::ProcessMessages()
 	if (OwnerEngine != nullptr)
 	{
 		EngineScope.Emplace(*OwnerEngine);
+	}
+	if (ListenSocket != nullptr)
+	{
+		if (ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM))
+		{
+			bool bHasPendingConnection = false;
+			while (ListenSocket->HasPendingConnection(bHasPendingConnection) && bHasPendingConnection)
+			{
+				TSharedRef<FInternetAddr> RemoteAddress = SocketSubsystem->CreateInternetAddr();
+				FSocket* ClientSocket = ListenSocket->Accept(*RemoteAddress, TEXT("AngelscriptDebugServer client"));
+				if (ClientSocket == nullptr)
+				{
+					break;
+				}
+				ClientSocket->SetNonBlocking(true);
+				if (!HandleConnectionAccepted(ClientSocket, FIPv4Endpoint(RemoteAddress)))
+				{
+					CloseAndDestroyClient(ClientSocket);
+				}
+			}
+		}
 	}
 	if (!PendingClients.IsEmpty())
 	{

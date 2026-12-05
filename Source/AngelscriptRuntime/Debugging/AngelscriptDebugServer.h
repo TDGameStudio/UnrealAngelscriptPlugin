@@ -599,7 +599,8 @@ struct FAngelscriptReplaceAssetDefinition : FDebugMessage
 class ANGELSCRIPTRUNTIME_API FAngelscriptDebugServer
 {
 	FAngelscriptEngine* OwnerEngine;
-	class FTcpListener* Listener;
+	class FSocket* ListenSocket = nullptr;
+	FIPv4Endpoint ListenEndpoint;
 	TQueue<class FSocket*, EQueueMode::Mpsc> PendingClients;
 	TArray<class FSocket*> Clients;
 	TArray<class FSocket*> ClientsThatWantDebugDatabase;
