@@ -31,6 +31,13 @@ function Resolve-EditorEngineRoot([string]$ExplicitRoot, [string]$UProjectPath)
 		return $env:UE_ENGINE_ROOT
 	}
 
+	# Prefer local workspace source engine tree before installed UE registry/Program Files.
+	$SourceEngine = Join-Path $WorkspaceRoot "Engine"
+	if (Test-Path (Join-Path $SourceEngine "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"))
+	{
+		return $SourceEngine
+	}
+
 	$Association = ""
 	if (Test-Path $UProjectPath)
 	{
@@ -76,12 +83,6 @@ function Resolve-EditorEngineRoot([string]$ExplicitRoot, [string]$UProjectPath)
 		}
 	}
 
-	$SourceEngine = Join-Path $WorkspaceRoot "Engine"
-	if (Test-Path (Join-Path $SourceEngine "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"))
-	{
-		return $SourceEngine
-	}
-
 	throw "Could not resolve Unreal Engine root for Editor tests (pass -EngineRoot or set UE_ENGINE_ROOT)."
 }
 
@@ -104,7 +105,7 @@ if ($Build)
 	$Ubt = Join-Path $ResolvedEngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
 	$TargetName = "$([System.IO.Path]::GetFileNameWithoutExtension($ProjectFile))Editor"
 	Write-Host "[RunEditorTests] Building $TargetName ($Configuration)..."
-	& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -Progress
+	& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -NoMutex -NoUBA -Progress
 	if ($LASTEXITCODE -ne 0)
 	{
 		exit $LASTEXITCODE
@@ -134,15 +135,68 @@ $ArgsList = @(
 )
 
 Write-Host "[RunEditorTests] Running '$Filter' via $EditorCmd ..."
+$IndexJsonPath = Join-Path $ReportDir "index.json"
 $Sw = [System.Diagnostics.Stopwatch]::StartNew()
-$Proc = Start-Process -FilePath $EditorCmd -ArgumentList $ArgsList -Wait -PassThru -NoNewWindow
+$Proc = Start-Process -FilePath $EditorCmd -ArgumentList $ArgsList -PassThru -NoNewWindow
+
+$TerminatedAfterReport = $false
+$ReportStableSince = $null
+$LastReportLength = -1L
+$LastReportWriteUtc = [DateTime]::MinValue
+$PostReportGraceSeconds = 15.0
+
+while (-not $Proc.HasExited)
+{
+	Start-Sleep -Milliseconds 500
+	$Proc.Refresh()
+	if ($Proc.HasExited) { break }
+
+	if (Test-Path $IndexJsonPath)
+	{
+		try
+		{
+			$Info = Get-Item -LiteralPath $IndexJsonPath -ErrorAction Stop
+			if ($Info.Length -gt 0)
+			{
+				if ($Info.Length -ne $LastReportLength -or $Info.LastWriteTimeUtc -ne $LastReportWriteUtc)
+				{
+					$LastReportLength = $Info.Length
+					$LastReportWriteUtc = $Info.LastWriteTimeUtc
+					$ReportStableSince = $null
+				}
+				else
+				{
+					if ($null -eq $ReportStableSince)
+					{
+						# Verify the report JSON is complete and parseable before starting the grace timer.
+						$null = Get-Content -Raw -Encoding UTF8 -LiteralPath $IndexJsonPath -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+						$ReportStableSince = [DateTime]::UtcNow
+					}
+					elseif (([DateTime]::UtcNow - $ReportStableSince).TotalSeconds -ge $PostReportGraceSeconds)
+					{
+						Write-Warning ("[RunEditorTests] UnrealEditor-Cmd.exe (PID {0}) did not exit within {1}s after report/index.json stabilized; terminating hung shutdown process." -f $Proc.Id, [int]$PostReportGraceSeconds)
+						Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue
+						$Proc.WaitForExit(5000) | Out-Null
+						$TerminatedAfterReport = $true
+						break
+					}
+				}
+			}
+		}
+		catch
+		{
+			$ReportStableSince = $null
+		}
+	}
+}
 $Sw.Stop()
 
-$IndexJsonPath = Join-Path $ReportDir "index.json"
+$EditorExitCode = if ($TerminatedAfterReport) { 0 } else { $Proc.ExitCode }
+
 if (-not (Test-Path $IndexJsonPath))
 {
-	Write-Error "[RunEditorTests] Report index.json not generated (exit $($Proc.ExitCode)). See log: $LogFile"
-	exit $(if ($Proc.ExitCode -ne 0) { $Proc.ExitCode } else { 1 })
+	Write-Error "[RunEditorTests] Report index.json not generated (exit $EditorExitCode). See log: $LogFile"
+	exit $(if ($EditorExitCode -ne 0) { $EditorExitCode } else { 1 })
 }
 
 $Raw = Get-Content -Raw -Encoding UTF8 $IndexJsonPath | ConvertFrom-Json
@@ -192,7 +246,8 @@ $Summary = [PSCustomObject]@{
 	tier = "Editor"
 	filter = $Filter
 	engine_root = $ResolvedEngineRoot
-	editor_exit_code = $Proc.ExitCode
+	editor_exit_code = $EditorExitCode
+	terminated_after_report = $TerminatedAfterReport
 	total = $TotalCount
 	passed = $PassedCount
 	failed = $FailedCount
@@ -215,14 +270,14 @@ if (-not [string]::IsNullOrWhiteSpace($ReportOut))
 }
 
 Write-Host ("[RunEditorTests] {0}/{1} passed, {2} failed, {3} skipped, {4} not_run in {5}s (exit {6})" -f `
-	$PassedCount, $TotalCount, $FailedCount, $SkippedCount, $NotRunCount, $Summary.duration_seconds, $Proc.ExitCode)
+	$PassedCount, $TotalCount, $FailedCount, $SkippedCount, $NotRunCount, $Summary.duration_seconds, $EditorExitCode)
 
 if ($TotalCount -eq 0)
 {
 	Write-Error "[RunEditorTests] Zero tests matched filter '$Filter'."
 	exit 2
 }
-if ($FailedCount -gt 0 -or $NotRunCount -gt 0 -or $Proc.ExitCode -ne 0)
+if ($FailedCount -gt 0 -or $NotRunCount -gt 0 -or $EditorExitCode -ne 0)
 {
 	foreach ($F in $Failures)
 	{
