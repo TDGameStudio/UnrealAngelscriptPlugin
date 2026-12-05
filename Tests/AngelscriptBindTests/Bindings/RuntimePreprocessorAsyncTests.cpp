@@ -1,7 +1,8 @@
+#include "BindTestHarness.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "UObject/UnrealType.h"
 
-#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#if WITH_ANGELSCRIPT_TESTS
 namespace AngelscriptAsyncFile
 {
 using namespace AngelscriptPreprocessorTestUtils;
@@ -113,8 +114,10 @@ struct FConstantProgram
     ~FConstantProgram() { Runtime.Stop(); }
 };
 
-TEST_CLASS_WITH_FLAGS(PreprocessorAsync, "Angelscript.UnitTest.Runtime", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+struct FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
+	using PreprocessorAsync = FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0;
+
 private:
 	// ========================================================================
 	// Snapshot types for async/sync parity comparison
@@ -390,7 +393,7 @@ private:
 	}
 
 public:
-	TEST_METHOD(AsyncMatchesSynchronousPreprocess)
+	void AsyncMatchesSynchronousPreprocess()
 	{
 		using namespace PreprocessorTestHelpers;
 
@@ -502,7 +505,7 @@ int UseProvider()
 		}
 	}
 
-	TEST_METHOD(AsyncZeroByteFileMatchesSyncPath)
+	void AsyncZeroByteFileMatchesSyncPath()
 	{
 		using namespace PreprocessorTestHelpers;
 
@@ -598,7 +601,7 @@ int UseProvider()
 		}
 	}
 
-	TEST_METHOD(TreatAsDeletedProducesEmptyModule)
+	void TreatAsDeletedProducesEmptyModule()
 	{
 		using namespace PreprocessorTestHelpers;
 
@@ -735,7 +738,7 @@ class UDeletedFileProbe : UObject
 		}
 	}
 
-    TEST_METHOD(ImportedReadonlyIntegralMatrix)
+    void ImportedReadonlyIntegralMatrix()
     {
         struct FCase { const TCHAR* Declaration; const TCHAR* Expression; int32 Expected; };
         const FCase Cases[] = {
@@ -757,7 +760,7 @@ class UDeletedFileProbe : UObject
         if (Good) TestRunner->AddInfo(TEXT("ImportedConstantMatrix Int8=-7 UInt8=250 UInt64Low=5 BoolTrue=1 BoolFalse=0 CdoAndVm=1"));
     }
 
-    TEST_METHOD(ImportedReadonlyConstantChain)
+    void ImportedReadonlyConstantChain()
     {
         FConstantProgram Program;
         const bool Ready = Program.Start(*TestRunner, {
@@ -770,7 +773,7 @@ class UDeletedFileProbe : UObject
         if (Good) TestRunner->AddInfo(TEXT("ImportedConstantChain Modules=3 Base=6 Multiplier=12 Entry=36 Cdo=12"));
     }
 
-    TEST_METHOD(ImportedReadonlyReferenceAndWriteBoundary)
+    void ImportedReadonlyReferenceAndWriteBoundary()
     {
         FConstantProgram Program;
         const bool Ready = Program.Start(*TestRunner, {
@@ -788,6 +791,39 @@ class UDeletedFileProbe : UObject
         if (Good) TestRunner->AddInfo(TEXT("ImportedConstantReference Entry=42 Cdo=41 WriteRejected=1 NoPublication=1"));
     }
 
+
 };
+
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.AsyncMatchesSynchronousPreprocess", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.AsyncMatchesSynchronousPreprocess();
+}
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.AsyncZeroByteFileMatchesSyncPath", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.AsyncZeroByteFileMatchesSyncPath();
+}
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.TreatAsDeletedProducesEmptyModule", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.TreatAsDeletedProducesEmptyModule();
+}
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.ImportedReadonlyIntegralMatrix", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.ImportedReadonlyIntegralMatrix();
+}
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.ImportedReadonlyConstantChain", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.ImportedReadonlyConstantChain();
+}
+TEST_CASE("AngelscriptBind.Bindings.PreprocessorAsync.ImportedReadonlyReferenceAndWriteBoundary", "[Bindings][PreprocessorAsync]")
+{
+	FBindFixture_RuntimePreprocessorAsyncTests_PreprocessorAsync_0 FixtureInstance;
+	FixtureInstance.ImportedReadonlyReferenceAndWriteBoundary();
+}
+
 }
 #endif

@@ -1,6 +1,6 @@
-#include "CQTest.h"
+#include "BindTestHarness.h"
 #include "RuntimeCompilerStringMetadataUtils.h"
-#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#if WITH_ANGELSCRIPT_TESTS
 namespace OriginalMacroRejectionCoveragePrivate
 {
 using namespace CompilerStringMetadataUtils;
@@ -122,11 +122,12 @@ inline bool CompileAndExpectFailure(
 		CaseLabel,
 		ExpectedDiagnosticFragments);
 }
-TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindings",
-    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+struct FBindFixture_RuntimeOriginalMacroRejectionCoverageTests_OriginalMacroRejectionCoverage_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
+	using OriginalMacroRejectionCoverage = FBindFixture_RuntimeOriginalMacroRejectionCoverageTests_OriginalMacroRejectionCoverage_0;
+
 #if 0 // Whole original contract retained; current behavior is verified independently.
-	TEST_METHOD(UInterfaceMacroDeclarationRejected)
+	void UInterfaceMacroDeclarationRejected()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -156,7 +157,7 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 #endif
 
 #if 0 // Whole original contract retained; current behavior is verified independently.
-	TEST_METHOD(GeneratedBodyInsideInterfaceRejected)
+	void GeneratedBodyInsideInterfaceRejected()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -184,7 +185,7 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 #endif
 
 #if 0 // Whole original contract retained; current behavior is verified independently.
-	TEST_METHOD(ScriptInterfaceDeclarationBoundariesRejected)
+	void ScriptInterfaceDeclarationBoundariesRejected()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -267,7 +268,7 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 #endif
 
 #if 0 // Whole original contract retained; current behavior is verified independently.
-	TEST_METHOD(UDelegateMacroDeclarationRejected)
+	void UDelegateMacroDeclarationRejected()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -293,7 +294,7 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 	}
 #endif
 
-	TEST_METHOD(WithEditorMacroNameRejected)
+	void WithEditorMacroNameRejected()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -323,7 +324,7 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 	}
 
 #if 0 // Whole original contract retained; current behavior is verified independently.
-	TEST_METHOD(UParamModifiers)
+	void UParamModifiers()
 	{
 		FCurrentCompilerStringRuntime Fixture(*TestRunner);auto* EnginePtr=Fixture.Start();
         ASSERT_THAT(IsNotNull(EnginePtr));if(!EnginePtr)return;
@@ -356,6 +357,14 @@ TEST_CLASS_WITH_FLAGS(OriginalMacroRejectionCoverage,"Angelscript.UnitTest.Bindi
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 #endif
+
 };
+
+TEST_CASE("AngelscriptBind.Bindings.OriginalMacroRejectionCoverage.WithEditorMacroNameRejected", "[Bindings][OriginalMacroRejectionCoverage]")
+{
+	FBindFixture_RuntimeOriginalMacroRejectionCoverageTests_OriginalMacroRejectionCoverage_0 FixtureInstance;
+	FixtureInstance.WithEditorMacroNameRejected();
+}
+
 }
 #endif

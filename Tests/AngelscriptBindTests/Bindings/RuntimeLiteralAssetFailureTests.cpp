@@ -1,4 +1,4 @@
-#include "CQTest.h"
+#include "BindTestHarness.h"
 #include "Core/AngelscriptEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
@@ -7,7 +7,7 @@
 #include "Misc/Paths.h"
 #include "UObject/Package.h"
 
-#if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#if WITH_ANGELSCRIPT_TESTS
 namespace AngelscriptLiteralFailureFile
 {
     static constexpr const TCHAR* RetiredLiteralAssetDiagnostic =
@@ -62,10 +62,11 @@ namespace AngelscriptLiteralFailureFile
     };
 }
 
-TEST_CLASS_WITH_FLAGS(LiteralAssetFailure, "Angelscript.UnitTest.Runtime",
-    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+struct FBindFixture_RuntimeLiteralAssetFailureTests_LiteralAssetFailure_0 : ::AngelscriptBindTest::FBindTestFixtureBase
 {
-    TEST_METHOD(RetiredLiteralAssetSyntaxFailsStartupCleanlyAndCanRetryWithDataAsset)
+	using LiteralAssetFailure = FBindFixture_RuntimeLiteralAssetFailureTests_LiteralAssetFailure_0;
+
+    void RetiredLiteralAssetSyntaxFailsStartupCleanlyAndCanRetryWithDataAsset()
     {
         using namespace AngelscriptLiteralFailureFile;
         FFixture Fixture(*TestRunner);
@@ -90,7 +91,7 @@ TEST_CLASS_WITH_FLAGS(LiteralAssetFailure, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsFalse(FAngelscriptEngine::IsInitialized()));
     }
 
-    TEST_METHOD(RetiredLiteralAssetHelpersFailAsUnresolved)
+    void RetiredLiteralAssetHelpersFailAsUnresolved()
     {
         using namespace AngelscriptLiteralFailureFile;
         FFixture Fixture(*TestRunner);
@@ -103,5 +104,18 @@ TEST_CLASS_WITH_FLAGS(LiteralAssetFailure, "Angelscript.UnitTest.Runtime",
         ASSERT_THAT(IsNull(Fixture.Runtime.GetScriptEngine()));
         ASSERT_THAT(AreEqual(0, Fixture.Runtime.GetPublishedModuleCount()));
     }
+
 };
+
+TEST_CASE("AngelscriptBind.Bindings.LiteralAssetFailure.RetiredLiteralAssetSyntaxFailsStartupCleanlyAndCanRetryWithDataAsset", "[Bindings][LiteralAssetFailure]")
+{
+	FBindFixture_RuntimeLiteralAssetFailureTests_LiteralAssetFailure_0 FixtureInstance;
+	FixtureInstance.RetiredLiteralAssetSyntaxFailsStartupCleanlyAndCanRetryWithDataAsset();
+}
+TEST_CASE("AngelscriptBind.Bindings.LiteralAssetFailure.RetiredLiteralAssetHelpersFailAsUnresolved", "[Bindings][LiteralAssetFailure]")
+{
+	FBindFixture_RuntimeLiteralAssetFailureTests_LiteralAssetFailure_0 FixtureInstance;
+	FixtureInstance.RetiredLiteralAssetHelpersFailAsUnresolved();
+}
+
 #endif

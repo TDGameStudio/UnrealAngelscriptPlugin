@@ -1,4 +1,4 @@
-#include "CQTest.h"
+#include "TestHarness.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "Framework/Source/AngelscriptTestSource.h"
 
@@ -7,7 +7,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
-#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#if WITH_ANGELSCRIPT_TESTS
 
 namespace
 {
@@ -180,12 +180,11 @@ void AppendRangeObject(TArray<uint8>& Out, const TArray<FNamedRange>& Items)
 FString ResolvedActualPath()
 {
 	const FString LogFile(FGenericPlatformOutputDevices::GetAbsoluteLogFilename());
-	if (LogFile.IsEmpty())
-	{
-		return FString();
-	}
+	const FString BaseDir = LogFile.IsEmpty()
+		? FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"))
+		: FPaths::GetPath(LogFile);
 	const FString Directory = FPaths::ConvertRelativePathToFull(
-		FPaths::Combine(FPaths::GetPath(LogFile), TEXT("HandwrittenCorpus")));
+		FPaths::Combine(BaseDir, TEXT("HandwrittenCorpus")));
 	return FPaths::Combine(Directory, TEXT("Actual.as"));
 }
 
@@ -213,23 +212,18 @@ bool WriteActualDump(const TArray<uint8>& Bytes, FString& OutError)
 }
 }
 
-TEST_CLASS_WITH_FLAGS(
-	LanguageFixtureCorpus,
-	"Angelscript.UnitTest.Framework",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
-{
-public:
-	TEST_METHOD(DumpsAllAuthoredSources)
+TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.DumpsAllAuthoredSources", "[FrameworkTests][LanguageFixtureCorpus]")
 	{
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
-		ASSERT_THAT(IsTrue(Code.IsActivated()));
-		ASSERT_THAT(AreEqual(0, Code.GetRegistrationErrors().Num()));
-		ASSERT_THAT(IsFalse(Code.Get(TEXT("Language/Counter"), TEXT("root")).IsSuccess()));
+		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }
+		CHECK((Code.IsActivated()));
+		CHECK((Code.GetRegistrationErrors().Num()) == (0));
+		CHECK(!(Code.Get(TEXT("Language/Counter"), TEXT("root")).IsSuccess()));
 
 		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
 		const TArray<FString> LanguageTopic = {FString(TEXT("Language"))};
 		const auto FileStatus = Code.FindFiles(LanguageTopic, Files);
-		ASSERT_THAT(IsTrue(FileStatus.IsSuccess()));
+		CHECK((FileStatus.IsSuccess()));
 		if (!FileStatus.IsSuccess())
 		{
 			return;
@@ -246,7 +240,7 @@ public:
 		{
 			TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
 			const auto CaseStatus = Code.FindCases(File.Tag, TArray<FString>(), Cases);
-			ASSERT_THAT(IsTrue(CaseStatus.IsSuccess()));
+			CHECK((CaseStatus.IsSuccess()));
 			if (!CaseStatus.IsSuccess())
 			{
 				return;
@@ -279,9 +273,7 @@ public:
 			TArray<FNamedRange> Ranges;
 			CollectAnnotations(Source.GetAnnotations(), Points, Breakpoints, Ranges);
 			FoundAnnotations += Points.Num() + Breakpoints.Num() + Ranges.Num();
-			ASSERT_THAT(AreEqual(
-				Source.GetAnnotations().Num(),
-				Points.Num() + Breakpoints.Num() + Ranges.Num()));
+			CHECK((Points.Num() + Breakpoints.Num() + Ranges.Num()) == (Source.GetAnnotations().Num()));
 
 			Dump.Append(reinterpret_cast<const uint8*>("// "), 3);
 			Dump.Add(static_cast<uint8>('{'));
@@ -323,21 +315,22 @@ public:
 		}
 
 		FString WriteError;
-		ASSERT_THAT(IsTrue(WriteActualDump(Dump, WriteError)));
+		CHECK((WriteActualDump(Dump, WriteError)));
 		if (!WriteError.IsEmpty())
 		{
-			ASSERT_THAT(IsTrue(false, *WriteError));
+			CHECK((false));
 		}
-		ASSERT_THAT(IsTrue(FoundAnnotations >= 3));
+		CHECK((FoundAnnotations >= 3));
 	}
 
-	TEST_METHOD(CorpusHasClassHandleCast)
+TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasClassHandleCast", "[FrameworkTests][LanguageFixtureCorpus]")
 	{
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }
 		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
 		const TArray<FString> LanguageTopic = {FString(TEXT("Language"))};
 		const auto FileStatus = Code.FindFiles(LanguageTopic, Files);
-		ASSERT_THAT(IsTrue(FileStatus.IsSuccess()));
+		CHECK((FileStatus.IsSuccess()));
 		if (!FileStatus.IsSuccess())
 		{
 			return;
@@ -353,17 +346,18 @@ public:
 			{
 				return File.Tag == TEXT("Language/Casting/ClassCast");
 			});
-		ASSERT_THAT(IsTrue(bHasClassHandleCast));
-		ASSERT_THAT(IsFalse(bHasClassCast));
+		CHECK((bHasClassHandleCast));
+		CHECK(!(bHasClassCast));
 	}
 
-	TEST_METHOD(CorpusHasSyntaxCoverageChapters)
+TEST_CASE("AngelscriptCore.FrameworkTests.LanguageFixtureCorpus.CorpusHasSyntaxCoverageChapters", "[FrameworkTests][LanguageFixtureCorpus]")
 	{
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }
 		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
 		const TArray<FString> LanguageTopic = {FString(TEXT("Language"))};
 		const auto FileStatus = Code.FindFiles(LanguageTopic, Files);
-		ASSERT_THAT(IsTrue(FileStatus.IsSuccess()));
+		CHECK((FileStatus.IsSuccess()));
 		if (!FileStatus.IsSuccess())
 		{
 			return;
@@ -386,7 +380,7 @@ public:
 				{
 					return File.Tag == Required;
 				});
-			ASSERT_THAT(IsTrue(bFound));
+			CHECK((bFound));
 		}
 
 		const FString RetiredFlats[] = {
@@ -404,8 +398,8 @@ public:
 				{
 					return File.Tag == Retired;
 				});
-			ASSERT_THAT(IsFalse(bFound));
-			ASSERT_THAT(IsFalse(Code.Get(Retired, TEXT("root")).IsSuccess()));
+			CHECK(!(bFound));
+			CHECK(!(Code.Get(Retired, TEXT("root")).IsSuccess()));
 		}
 
 		const bool bHasClassHandleCast = Files.ContainsByPredicate(
@@ -418,9 +412,9 @@ public:
 			{
 				return File.Tag == TEXT("Language/Casting/ClassCast");
 			});
-		ASSERT_THAT(IsTrue(bHasClassHandleCast));
-		ASSERT_THAT(IsFalse(bHasClassCast));
+		CHECK((bHasClassHandleCast));
+		CHECK(!(bHasClassCast));
 	}
-};
+
 
 #endif // WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS

@@ -2,6 +2,23 @@
 
 #include "NativeEngineTestSupport.h"
 
+#ifndef WITH_ANGELSCRIPT_UNITTESTS
+#error WITH_ANGELSCRIPT_UNITTESTS must be defined by AngelscriptRuntime.Build.cs.
+#endif
+
+#ifndef WITH_ANGELSCRIPT_TESTS
+#error WITH_ANGELSCRIPT_TESTS must be defined by AngelscriptRuntime.Build.cs.
+#endif
+
+static_assert(WITH_ANGELSCRIPT_TESTS == 1, "Replacement NativeEngine tests require the replacement test gate.");
+static_assert(WITH_ANGELSCRIPT_UNITTESTS == 0, "Replacement NativeEngine tests must not enable the legacy test gate.");
+
+TEST_CASE("AngelscriptCore.Basic.Foundation.ReplacementGateEnabledAndLegacyDisabled", "[Basic][Foundation]")
+{
+	CHECK(WITH_ANGELSCRIPT_TESTS == 1);
+	CHECK(WITH_ANGELSCRIPT_UNITTESTS == 0);
+}
+
 TEST_CASE("AngelscriptCore.Basic.Foundation.SourceInputOwnsUtf8Bytes", "[Basic][Foundation]")
 {
 	FString MutableSource = TEXT("class C {}");

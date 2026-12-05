@@ -1,21 +1,16 @@
-#include "CQTest.h"
+#include "TestHarness.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 
-#if WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
+#if WITH_ANGELSCRIPT_TESTS
 
-TEST_CLASS_WITH_FLAGS(
-	UnrealFixtureCorpus,
-	"Angelscript.UnitTest.Framework",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
-{
-public:
-	TEST_METHOD(CorpusHasCastingAndWorldActor)
+TEST_CASE("AngelscriptCore.FrameworkTests.UnrealFixtureCorpus.CorpusHasCastingAndWorldActor", "[FrameworkTests][UnrealFixtureCorpus]")
 	{
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }
 		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
 		const TArray<FString> UnrealTopic = {FString(TEXT("Unreal"))};
 		const auto FileStatus = Code.FindFiles(UnrealTopic, Files);
-		ASSERT_THAT(IsTrue(FileStatus.IsSuccess()));
+		CHECK((FileStatus.IsSuccess()));
 		if (!FileStatus.IsSuccess())
 		{
 			return;
@@ -36,18 +31,19 @@ public:
 			{
 				return File.Tag == TEXT("Language/Casting/ClassHandleCast");
 			});
-		ASSERT_THAT(IsTrue(bHasCasting));
-		ASSERT_THAT(IsTrue(bHasWorldActor));
-		ASSERT_THAT(IsFalse(bHasLanguageCast));
+		CHECK((bHasCasting));
+		CHECK((bHasWorldActor));
+		CHECK(!(bHasLanguageCast));
 	}
 
-	TEST_METHOD(LanguageTopicOmitsUnreal)
+TEST_CASE("AngelscriptCore.FrameworkTests.UnrealFixtureCorpus.LanguageTopicOmitsUnreal", "[FrameworkTests][UnrealFixtureCorpus]")
 	{
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }
 		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
 		const TArray<FString> LanguageTopic = {FString(TEXT("Language"))};
 		const auto FileStatus = Code.FindFiles(LanguageTopic, Files);
-		ASSERT_THAT(IsTrue(FileStatus.IsSuccess()));
+		CHECK((FileStatus.IsSuccess()));
 		if (!FileStatus.IsSuccess())
 		{
 			return;
@@ -58,8 +54,8 @@ public:
 			{
 				return File.Tag.StartsWith(TEXT("Unreal/"));
 			});
-		ASSERT_THAT(IsFalse(bHasUnrealTag));
+		CHECK(!(bHasUnrealTag));
 	}
-};
+
 
 #endif // WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS
