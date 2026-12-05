@@ -7072,14 +7072,14 @@ TEST_CLASS_WITH_FLAGS(IntegerExpressionBoundaryCurrentContracts,"Angelscript.Uni
         ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
         {
             TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
-            return D.bIsError&&D.Row==4&&D.Column==2&&FPaths::GetCleanFilename(D.Section)==TEXT("CurrentReverseVectorBoundary.as")
-                &&Lines.Num()>0&&Lines[0]==TEXT("incompatible return value");
-        })));
-        ASSERT_THAT(IsTrue(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
-        {
-            TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
             return D.bIsError&&D.Row==4&&D.Column==9&&FPaths::GetCleanFilename(D.Section)==TEXT("CurrentReverseVectorBoundary.as")
                 &&Lines.Num()>0&&Lines[0]==TEXT("invalid-binary-operand-types");
+        })));
+        // Cascade error suppression in ActOnReturn omits the secondary incompatible-return-value diagnostic on the recovery expression.
+        ASSERT_THAT(IsFalse(Summary.Diagnostics.ContainsByPredicate([](const auto& D)
+        {
+            TArray<FString> Lines;D.Message.ParseIntoArrayLines(Lines);
+            return D.bIsError&&Lines.Num()>0&&Lines[0]==TEXT("incompatible return value");
         })));
         ASSERT_THAT(IsTrue(Fixture.Runtime.CompiledOwner->IsReady()));
         ASSERT_THAT(AreEqual(Before,Fixture.Runtime.CompiledOwner->GetPublishedModuleCount()));

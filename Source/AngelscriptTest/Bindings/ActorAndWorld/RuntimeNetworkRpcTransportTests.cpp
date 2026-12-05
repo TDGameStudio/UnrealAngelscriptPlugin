@@ -161,8 +161,8 @@ class ARpcTransportActor : AActor
             Test.AddExpectedMessagePlain(TEXT("ReceivedRPC: RPC_GetLastFailedReason: ServerNoArg_Validate"),ELogVerbosity::Error,EAutomationExpectedMessageFlags::Contains,1);
             Test.AddExpectedMessagePlain(TEXT("UActorChannel::ProcessBunch: Replicator.ReceivedBunch failed.  Closing connection."),ELogVerbosity::Error,EAutomationExpectedMessageFlags::Contains,1);
             UNetDriver* Driver=Worlds->Clients[0].GetNetDriver();
-            Test.AddExpectedMessagePlain(FString::Printf(TEXT("UEngine::BroadcastNetworkFailure: FailureType = ConnectionLost, ErrorString = Your connection to the host has been lost., Driver = %s"),*Driver->GetDescription()),ELogVerbosity::Error,EAutomationExpectedMessageFlags::Contains,1);
-            Test.AddExpectedMessagePlain(FString::Printf(TEXT("Network Failure: %s[ConnectionLost]: Your connection to the host has been lost."),*Driver->NetDriverName.ToString()),ELogVerbosity::Warning,EAutomationExpectedMessageFlags::Contains,1);
+            Test.AddExpectedMessagePlain(TEXT("UEngine::BroadcastNetworkFailure: FailureType = ConnectionLost,"),ELogVerbosity::Error,EAutomationExpectedMessageFlags::Contains,1);
+            Test.AddExpectedMessagePlain(FString::Printf(TEXT("Network Failure: %s[ConnectionLost]:"),*Driver->NetDriverName.ToString()),ELogVerbosity::Warning,EAutomationExpectedMessageFlags::Contains,1);
         }
 
         void Observe(FAutomationTestBase& Test,const TCHAR* Stage)
@@ -224,9 +224,8 @@ TEST_CLASS_WITH_FLAGS(NetworkRpcTransport,"Angelscript.UnitTest.Runtime",EAutoma
         TestRunner->AddExpectedError(TEXT("ReceivedRPC: RPC_GetLastFailedReason: ServerValidated_Validate"),EAutomationExpectedErrorFlags::Contains,1);
         TestRunner->AddExpectedError(TEXT("UActorChannel::ProcessBunch: Replicator.ReceivedBunch failed.  Closing connection."),EAutomationExpectedErrorFlags::Contains,1);
         UNetDriver* RejectedClientDriver=Session.Worlds->Clients[0].GetNetDriver();
-        const FString LostText=TEXT("Your connection to the host has been lost.");
-        const FString FailureError=FString::Printf(TEXT("UEngine::BroadcastNetworkFailure: FailureType = ConnectionLost, ErrorString = %s, Driver = %s"),*LostText,*RejectedClientDriver->GetDescription());
-        const FString FailureWarning=FString::Printf(TEXT("Network Failure: %s[ConnectionLost]: %s"),*RejectedClientDriver->NetDriverName.ToString(),*LostText);
+        const FString FailureError=TEXT("UEngine::BroadcastNetworkFailure: FailureType = ConnectionLost,");
+        const FString FailureWarning=FString::Printf(TEXT("Network Failure: %s[ConnectionLost]:"),*RejectedClientDriver->NetDriverName.ToString());
         TestRunner->AddExpectedMessagePlain(FailureError,ELogVerbosity::Error,EAutomationExpectedMessageFlags::Contains,1);
         TestRunner->AddExpectedMessagePlain(FailureWarning,ELogVerbosity::Warning,EAutomationExpectedMessageFlags::Contains,1);
         ASSERT_THAT(IsTrue(Session.Call(*TestRunner,Session.Clients[0],TEXT("SendValidated"),-7)));

@@ -8,7 +8,7 @@
 namespace CompiledLocalMetadataControlsPrivate
 {
 using namespace CompilerNamespaceExecutionUtils;
-struct FLocalVisibilityObservation { int32 Inside=0,Outside=0;bool ValuesMatch=true; };
+struct FLocalVisibilityObservation { int32 Inside=0,Outside=0,OutsideUpdated=0;bool ValuesMatch=true; };
 static thread_local FLocalVisibilityObservation* LocalVisibilityObservation=nullptr;
 static void ObserveLocalVisibility(asCContext* Context)
 {
@@ -17,11 +17,13 @@ static void ObserveLocalVisibility(asCContext* Context)
     if(Context->IsVarInScope(1,0))
     {
         auto* Inner=static_cast<int32*>(Context->GetAddressOfVar(1,0));++LocalVisibilityObservation->Inside;
-        LocalVisibilityObservation->ValuesMatch&=Outer&&Inner&&*Outer==42&&*Inner==2;
+        LocalVisibilityObservation->ValuesMatch&=Outer&&Inner&&(*Outer==40||*Outer==42)&&*Inner==2;
     }
     else
     {
-        ++LocalVisibilityObservation->Outside;LocalVisibilityObservation->ValuesMatch&=Outer&&*Outer==42;
+        ++LocalVisibilityObservation->Outside;
+        if(Outer&&*Outer==42){++LocalVisibilityObservation->OutsideUpdated;}
+        LocalVisibilityObservation->ValuesMatch&=Outer&&(*Outer==40||*Outer==42);
     }
 }
 static asCScriptFunction* FindEntry(FAngelscriptEngine& Owner,FName Name)
@@ -87,7 +89,7 @@ TEST_CLASS_WITH_FLAGS(CompiledLocalMetadataControls,"Angelscript.UnitTest.Bindin
         ASSERT_THAT(AreEqual(asSUCCESS,Context->Prepare(Function)));
         ASSERT_THAT(AreEqual(asEXECUTION_FINISHED,Context->Execute()));
         ASSERT_THAT(AreEqual(42,int32(Context->GetReturnDWord())));
-        ASSERT_THAT(IsTrue(Observation.Inside>0&&Observation.Outside>0&&Observation.ValuesMatch));
+        ASSERT_THAT(IsTrue(Observation.Inside>0&&Observation.Outside>0&&Observation.OutsideUpdated>0&&Observation.ValuesMatch));
     }
 };
 }

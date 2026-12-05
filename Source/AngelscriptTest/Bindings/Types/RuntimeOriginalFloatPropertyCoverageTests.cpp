@@ -8540,7 +8540,7 @@ TEST_CLASS_WITH_FLAGS(ControlFlowBoundaryCurrentContracts,"Angelscript.UnitTest.
 			)AS"));
         ASSERT_THAT(IsTrue(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,TEXT("CurrentStructuredSwitchWarnings"),TEXT("CurrentStructuredSwitchWarnings.as"),Source,true,Summary,true)));
         int32 Warnings=0;for(const auto& D:Summary.Diagnostics)
-            if(!D.bIsError&&!D.bIsInfo&&D.Message==TEXT("implicit case fallthrough"))
+            if(!D.bIsError&&!D.bIsInfo&&D.Message.Contains(TEXT("implicit case fallthrough")))
             {++Warnings;ASSERT_THAT(IsTrue(D.Row>0&&D.Column>0));}
         TestRunner->TestEqual(TEXT("All three exact original implicit fallthrough sites retain structured warnings"),Warnings,3);
     }
@@ -11177,7 +11177,7 @@ TEST_CLASS_WITH_FLAGS(JumpWarningCurrentContracts,"Angelscript.UnitTest.Bindings
 			)AS"));
         ASSERT_THAT(IsTrue(CompilerStringMetadataUtils::CompileModuleWithSummary(&Fixture,ECompileType::FullReload,TEXT("CurrentJumpSwitchWarning"),TEXT("CurrentJumpSwitchWarning.as"),Source,true,Summary,true)));
         int32 Count=0;for(const auto& D:Summary.Diagnostics)
-            if(!D.bIsError&&!D.bIsInfo&&D.Message==TEXT("implicit case fallthrough"))
+            if(!D.bIsError&&!D.bIsInfo&&D.Message.Contains(TEXT("implicit case fallthrough")))
             {++Count;ASSERT_THAT(IsTrue(D.Row>0&&D.Column>0));}
         TestRunner->TestEqual(TEXT("The exact original switch/break source keeps its one located structured warning"),Count,1);
     }

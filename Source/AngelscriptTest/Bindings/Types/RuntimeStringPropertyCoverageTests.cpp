@@ -158,9 +158,6 @@ namespace AngelscriptStringPropertyTests
 			&& Test.TestEqual(TEXT("Publish no unsupported container module"), Observation.CompiledModuleCount, 0)
 			&& Test.TestTrue(TEXT("Reject the original container declaration"), bRejected);
 	}
-}
-
-using namespace AngelscriptStringPropertyTests;
 
 TEST_CLASS_WITH_FLAGS(StringPropertyCoverage, "Angelscript.UnitTest.Runtime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -1456,5 +1453,6 @@ public:
 			)AS")), TEXT("FText should remain unsupported as a TSet element")));
 	}
 };
+} // namespace AngelscriptStringPropertyTests
 
 #endif
