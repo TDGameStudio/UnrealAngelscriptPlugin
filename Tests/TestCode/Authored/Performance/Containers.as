@@ -1,14 +1,14 @@
 /**
  * @version v1
  * @summary Benchmark 4: TArray<int32> Reserve/Add/Index + TMap<int32,int32> Contains/Num.
- * @topic JITPerf
+ * @topic Performance
  *
  * Containers // Benchmark 4: TArray<int32> Reserve/Add/Index + TMap<int32,int32> Contains/Num.
  */
 /**
  * @begin Containers
  * @summary Benchmark 4: TArray<int32> Reserve/Add/Index + TMap<int32,int32> Contains/Num.
- * @topic JITPerf
+ * @topic Performance
  */
 int32 Perf_ArrayAndMap(int32 N)
 {

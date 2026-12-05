@@ -1,14 +1,14 @@
 /**
  * @version v1
  * @summary Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
- * @topic JITPerf
+ * @topic Performance
  *
  * StringOps // Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
  */
 /**
  * @begin StringOps
  * @summary Benchmark 5: FString concatenation, Len, ToUpper, and equality checks.
- * @topic JITPerf
+ * @topic Performance
  */
 int32 Perf_StringOps(int32 N)
 {

@@ -1,14 +1,14 @@
 /**
  * @version v1
  * @summary Benchmark 1: Tight integer/float scalar loop with branching.
- * @topic JITPerf
+ * @topic Performance
  *
  * ScalarLoop // Benchmark 1: Tight integer/float scalar loop with branching.
  */
 /**
  * @begin ScalarLoop
  * @summary Benchmark 1: Tight integer/float scalar loop with branching.
- * @topic JITPerf
+ * @topic Performance
  */
 int32 Perf_ScalarLoop(int32 N)
 {

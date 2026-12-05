@@ -110,6 +110,7 @@ GENERATOR_DOMAINS: dict[str, tuple[str, ...]] = {
         "jit_typedast_matrix",
         "jit_o2_stress",
         "jit_runtime_policies",
+        "jit_parity_matrix",
     ),
     "G8": (
         "abi_sret_core",

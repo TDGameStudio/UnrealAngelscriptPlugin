@@ -71,46 +71,91 @@ namespace AngelscriptJITTestCatalog
 			{ TEXT("CoreCurated"), TEXT("TArray_FVector"), TEXT("Containers/TArray/AddAndOrderFVector"), TEXT("AddAndOrderFVector"), TEXT("JITSuite_TArray_FVector.as") },
 			{ TEXT("CoreCurated"), TEXT("TArray_FString"), TEXT("Containers/TArray/AddAndOrderFString"), TEXT("AddAndOrderFString"), TEXT("JITSuite_TArray_FString.as") },
 
-			// 12-Dimension JIT Matrix (Tests/TestCode/Authored/JIT/)
-			{ TEXT("D1_Primitives"), TEXT("D1_PrimitivesAndOperators"), TEXT("JIT/D1_Primitives"), TEXT("D1_Primitives"), TEXT("JITSuite_D1_Primitives.as") },
-			{ TEXT("D2_ControlFlow"), TEXT("D2_ControlFlowAndScopes"), TEXT("JIT/D2_ControlFlow"), TEXT("D2_ControlFlow"), TEXT("JITSuite_D2_ControlFlow.as") },
-			{ TEXT("D3_FunctionsABI"), TEXT("D3_FunctionsAndABI"), TEXT("JIT/D3_FunctionsABI"), TEXT("D3_FunctionsABI"), TEXT("JITSuite_D3_FunctionsABI.as") },
-			{ TEXT("D4_OOP"), TEXT("D4_OOPAndPolymorphism"), TEXT("JIT/D4_OOP"), TEXT("D4_OOP"), TEXT("JITSuite_D4_OOP.as") },
-			{ TEXT("D5_GlobalsStrings"), TEXT("D5_GlobalsAndStrings"), TEXT("JIT/D5_GlobalsStrings"), TEXT("D5_GlobalsStrings"), TEXT("JITSuite_D5_GlobalsStrings.as") },
-			{ TEXT("D6_DelegatesEvents"), TEXT("D6_DelegatesAndEvents"), TEXT("JIT/D6_DelegatesEvents"), TEXT("D6_DelegatesEvents"), TEXT("JITSuite_D6_DelegatesEvents.as") },
-			{ TEXT("D7_UEContainers"), TEXT("D7_UEContainers"), TEXT("JIT/D7_UEContainers"), TEXT("D7_UEContainers"), TEXT("JITSuite_D7_UEContainers.as") },
-			{ TEXT("D8_UnrealMathReflection"), TEXT("D8_UnrealMathAndReflection"), TEXT("JIT/D8_UnrealMathReflection"), TEXT("D8_UnrealMathReflection"), TEXT("JITSuite_D8_UnrealMathReflection.as") },
-			{ TEXT("D9_Exceptions"), TEXT("D9_ExceptionsAndUnwinding"), TEXT("JIT/D9_Exceptions"), TEXT("D9_Exceptions"), TEXT("JITSuite_D9_Exceptions.as") },
-			{ TEXT("D10_ExpandedLanguage"), TEXT("D10_ExpandedLanguage"), TEXT("JIT/D10_ExpandedLanguage"), TEXT("D10_ExpandedLanguage"), TEXT("JITSuite_D10_ExpandedLanguage.as") },
-			{ TEXT("D11_ExpandedUEAndABI"), TEXT("D11_ExpandedUEAndABI"), TEXT("JIT/D11_ExpandedUEAndABI"), TEXT("D11_ExpandedUEAndABI"), TEXT("JITSuite_D11_ExpandedUEAndABI.as") },
-			{ TEXT("D12_OpcodeCoverage"), TEXT("D12_OpcodeCoverage"), TEXT("JIT/D12_OpcodeCoverage"), TEXT("D12_OpcodeCoverage"), TEXT("JITSuite_D12_OpcodeCoverage.as") },
+			// 12-Dimension JIT Parity Matrix (Tests/TestCode/Generated/JITParity/)
+			{ TEXT("D1_Primitives"), TEXT("D1_PrimitivesAndOperators"), TEXT("Generated/JITParity/Primitives"), TEXT("Primitives"), TEXT("JITSuite_D1_Primitives.as") },
+			{ TEXT("D2_ControlFlow"), TEXT("D2_ControlFlowAndScopes"), TEXT("Generated/JITParity/ControlFlow"), TEXT("ControlFlow"), TEXT("JITSuite_D2_ControlFlow.as") },
+			{ TEXT("D3_FunctionsABI"), TEXT("D3_FunctionsAndABI"), TEXT("Generated/JITParity/FunctionsABI"), TEXT("FunctionsABI"), TEXT("JITSuite_D3_FunctionsABI.as") },
+			{ TEXT("D4_OOP"), TEXT("D4_OOPAndPolymorphism"), TEXT("Generated/JITParity/OOP"), TEXT("OOP"), TEXT("JITSuite_D4_OOP.as") },
+			{ TEXT("D5_GlobalsStrings"), TEXT("D5_GlobalsAndStrings"), TEXT("Generated/JITParity/GlobalsStrings"), TEXT("GlobalsStrings"), TEXT("JITSuite_D5_GlobalsStrings.as") },
+			{ TEXT("D6_DelegatesEvents"), TEXT("D6_DelegatesAndEvents"), TEXT("Generated/JITParity/DelegatesEvents"), TEXT("DelegatesEvents"), TEXT("JITSuite_D6_DelegatesEvents.as") },
+			{ TEXT("D7_UEContainers"), TEXT("D7_UEContainers"), TEXT("Generated/JITParity/UEContainers"), TEXT("UEContainers"), TEXT("JITSuite_D7_UEContainers.as") },
+			{ TEXT("D8_UnrealMathReflection"), TEXT("D8_UnrealMathAndReflection"), TEXT("Generated/JITParity/UnrealMathReflection"), TEXT("UnrealMathReflection"), TEXT("JITSuite_D8_UnrealMathReflection.as") },
+			{ TEXT("D9_Exceptions"), TEXT("D9_ExceptionsAndUnwinding"), TEXT("Generated/JITParity/Exceptions"), TEXT("Exceptions"), TEXT("JITSuite_D9_Exceptions.as") },
+			{ TEXT("D10_ExpandedLanguage"), TEXT("D10_ExpandedLanguage"), TEXT("Generated/JITParity/ExpandedLanguage"), TEXT("ExpandedLanguage"), TEXT("JITSuite_D10_ExpandedLanguage.as") },
+			{ TEXT("D11_ExpandedUEAndABI"), TEXT("D11_ExpandedUEAndABI"), TEXT("Generated/JITParity/ExpandedUEAndABI"), TEXT("ExpandedUEAndABI"), TEXT("JITSuite_D11_ExpandedUEAndABI.as") },
+			{ TEXT("D12_OpcodeCoverage"), TEXT("D12_OpcodeCoverage"), TEXT("Generated/JITParity/OpcodeCoverage"), TEXT("OpcodeCoverage"), TEXT("JITSuite_D12_OpcodeCoverage.as") },
 
-			// Performance Benchmarks (Tests/TestCode/Authored/JITPerf/)
-			{ TEXT("JITPerf"), TEXT("JITPerf_ScalarLoop"), TEXT("JITPerf/ScalarLoop"), TEXT("ScalarLoop"), TEXT("JITPerf_ScalarLoop.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_RecursionCall"), TEXT("JITPerf/RecursionCall"), TEXT("RecursionCall"), TEXT("JITPerf_RecursionCall.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_UnrealMath"), TEXT("JITPerf/UnrealMath"), TEXT("UnrealMath"), TEXT("JITPerf_UnrealMath.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_Containers"), TEXT("JITPerf/Containers"), TEXT("Containers"), TEXT("JITPerf_Containers.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_StringOps"), TEXT("JITPerf/StringOps"), TEXT("StringOps"), TEXT("JITPerf_StringOps.as") },
+			// Performance Benchmarks (Tests/TestCode/Authored/Performance/)
+			{ TEXT("Performance"), TEXT("Perf_ScalarLoop"), TEXT("Performance/ScalarLoop"), TEXT("ScalarLoop"), TEXT("Perf_ScalarLoop.as") },
+			{ TEXT("Performance"), TEXT("Perf_RecursionCall"), TEXT("Performance/RecursionCall"), TEXT("RecursionCall"), TEXT("Perf_RecursionCall.as") },
+			{ TEXT("Performance"), TEXT("Perf_UnrealMath"), TEXT("Performance/UnrealMath"), TEXT("UnrealMath"), TEXT("Perf_UnrealMath.as") },
+			{ TEXT("Performance"), TEXT("Perf_Containers"), TEXT("Performance/Containers"), TEXT("Containers"), TEXT("Perf_Containers.as") },
+			{ TEXT("Performance"), TEXT("Perf_StringOps"), TEXT("Performance/StringOps"), TEXT("StringOps"), TEXT("Perf_StringOps.as") },
 		};
 		return MakeArrayView(Entries);
 	}
 
-	inline TConstArrayView<FCuratedTestCodeEntry> GetPerformanceEntries()
+	struct FDynamicPerformanceEntry
 	{
-		static const FCuratedTestCodeEntry Entries[] = {
-			// Existing JITPerf benchmarks (Tests/TestCode/Authored/JITPerf/)
-			{ TEXT("JITPerf"), TEXT("JITPerf_ScalarLoop"), TEXT("JITPerf/ScalarLoop"), TEXT("ScalarLoop"), TEXT("JITPerf_ScalarLoop.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_RecursionCall"), TEXT("JITPerf/RecursionCall"), TEXT("RecursionCall"), TEXT("JITPerf_RecursionCall.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_UnrealMath"), TEXT("JITPerf/UnrealMath"), TEXT("UnrealMath"), TEXT("JITPerf_UnrealMath.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_Containers"), TEXT("JITPerf/Containers"), TEXT("Containers"), TEXT("JITPerf_Containers.as") },
-			{ TEXT("JITPerf"), TEXT("JITPerf_StringOps"), TEXT("JITPerf/StringOps"), TEXT("StringOps"), TEXT("JITPerf_StringOps.as") },
+		FString FileTag;
+		FString VersionTag;
+		FString CaseId;
+		FString VirtualFilename;
+		TArray<uint8> SourceBytes;
+	};
 
-			// Absorbed UE-Angelscript performance benchmarks (Tests/TestCode/Authored/Performance/)
-			{ TEXT("Performance"), TEXT("Perf_ScriptSelfCalls"), TEXT("Performance/ScriptSelfCalls"), TEXT("ScriptSelfCalls"), TEXT("Perf_ScriptSelfCalls.as") },
-			{ TEXT("Performance"), TEXT("Perf_CppPropertyAccess"), TEXT("Performance/CppPropertyAccess"), TEXT("CppPropertyAccess"), TEXT("Perf_CppPropertyAccess.as") },
-			{ TEXT("Performance"), TEXT("Perf_CppFunctionCalls"), TEXT("Performance/CppFunctionCalls"), TEXT("CppFunctionCalls"), TEXT("Perf_CppFunctionCalls.as") },
-		};
-		return MakeArrayView(Entries);
+	inline bool DiscoverPerformanceEntries(
+		TArray<FDynamicPerformanceEntry>& OutEntries,
+		FString& OutError)
+	{
+		OutEntries.Reset();
+		AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+		if (!Catalog.IsActivated())
+		{
+			Catalog.ActivateRegistrations();
+		}
+
+		TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
+		const AngelscriptTest::FAngelscriptTestStatus FindStatus = Catalog.FindFiles({ TEXT("Performance") }, Files);
+		if (!FindStatus.IsSuccess())
+		{
+			OutError = TEXT("Failed to discover @topic Performance files from FAngelscriptTestCode.");
+			return false;
+		}
+		Files.Sort([](const AngelscriptTest::FAngelscriptTestFileMeta& A, const AngelscriptTest::FAngelscriptTestFileMeta& B)
+		{
+			return A.Tag < B.Tag;
+		});
+
+		for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
+		{
+			TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
+			const AngelscriptTest::FAngelscriptTestStatus CaseStatus = Catalog.FindCases(FileMeta.Tag, {}, Cases);
+			if (!CaseStatus.IsSuccess())
+			{
+				continue;
+			}
+			for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
+			{
+				const FString VersionTag = Case.GetVersionMeta().Tag;
+				const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
+				const TConstArrayView<uint8> Bytes = Source.GetBytes();
+				FDynamicPerformanceEntry Entry;
+				Entry.FileTag = FileMeta.Tag;
+				Entry.VersionTag = VersionTag;
+				Entry.CaseId = FString::Printf(TEXT("Perf_%s"), *VersionTag);
+				Entry.VirtualFilename = FString::Printf(TEXT("Perf_%s.as"), *VersionTag);
+				Entry.SourceBytes.Append(Bytes.GetData(), Bytes.Num());
+				OutEntries.Add(MoveTemp(Entry));
+			}
+		}
+
+		if (OutEntries.IsEmpty())
+		{
+			OutError = TEXT("Zero @topic Performance scripts discovered in FAngelscriptTestCode.");
+			return false;
+		}
+		return true;
 	}
 
 	inline FString SanitizeIdentifier(const FString& In)
@@ -372,7 +417,22 @@ namespace AngelscriptJITTestCatalog
 		TArray<FString>& OutCaseIds,
 		FString& OutError)
 	{
-		return BuildEntriesInMemorySources(GetPerformanceEntries(), OutSources, OutCaseIds, OutError);
+		OutSources.Reset();
+		OutCaseIds.Reset();
+		TArray<FDynamicPerformanceEntry> Entries;
+		if (!DiscoverPerformanceEntries(Entries, OutError))
+		{
+			return false;
+		}
+		for (FDynamicPerformanceEntry& Entry : Entries)
+		{
+			FAngelscriptInMemorySource MemSource;
+			MemSource.VirtualPath = Entry.VirtualFilename;
+			MemSource.SourceBytes = MoveTemp(Entry.SourceBytes);
+			OutSources.Add(MoveTemp(MemSource));
+			OutCaseIds.Add(MoveTemp(Entry.CaseId));
+		}
+		return true;
 	}
 
 	inline bool BuildSuiteInMemorySources(

@@ -1229,11 +1229,11 @@ TEST_CASE("AngelscriptJITRun.StaticJIT.PerformanceBenchmarks", "[JITRun][StaticJ
 		int32 TimedRuns;
 	};
 	const FPerfSpec Specs[] = {
-		{ TEXT("ScalarLoop"),    "JITPerf_ScalarLoop",    "Perf_ScalarLoop",  EJITArgKind::Int32,   50000, 2, 7 },
-		{ TEXT("RecursionCall"), "JITPerf_RecursionCall", "Perf_Fib",         EJITArgKind::Int32,   24,    2, 7 },
-		{ TEXT("UnrealMath"),    "JITPerf_UnrealMath",    "Perf_VectorMath",  EJITArgKind::Float64, 20000, 2, 7 },
-		{ TEXT("Containers"),    "JITPerf_Containers",    "Perf_ArrayAndMap", EJITArgKind::Int32,   2000,  2, 7 },
-		{ TEXT("StringOps"),     "JITPerf_StringOps",     "Perf_StringOps",   EJITArgKind::Int32,   2000,  2, 7 },
+		{ TEXT("ScalarLoop"),    "Perf_ScalarLoop",    "Perf_ScalarLoop",  EJITArgKind::Int32,   50000, 2, 7 },
+		{ TEXT("RecursionCall"), "Perf_RecursionCall", "Perf_Fib",         EJITArgKind::Int32,   24,    2, 7 },
+		{ TEXT("UnrealMath"),    "Perf_UnrealMath",    "Perf_VectorMath",  EJITArgKind::Float64, 20000, 2, 7 },
+		{ TEXT("Containers"),    "Perf_Containers",    "Perf_ArrayAndMap", EJITArgKind::Int32,   2000,  2, 7 },
+		{ TEXT("StringOps"),     "Perf_StringOps",     "Perf_StringOps",   EJITArgKind::Int32,   2000,  2, 7 },
 	};
 
 	auto ComputeMedianMs = [](TArray<double>& Samples) -> double

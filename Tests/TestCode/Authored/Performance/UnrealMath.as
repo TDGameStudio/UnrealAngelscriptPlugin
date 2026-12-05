@@ -1,14 +1,14 @@
 /**
  * @version v1
  * @summary Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
- * @topic JITPerf
+ * @topic Performance
  *
  * UnrealMath // Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
  */
 /**
  * @begin UnrealMath
  * @summary Benchmark 3: High-frequency FVector arithmetic, DotProduct, CrossProduct, and Size.
- * @topic JITPerf
+ * @topic Performance
  */
 float64 Perf_VectorMath(int32 N)
 {
