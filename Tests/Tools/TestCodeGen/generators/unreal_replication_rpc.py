@@ -49,7 +49,7 @@ def _build_replication_group() -> PositiveGroup:
 int CheckRepActorStaticClass()
 {
 \tUClass Cls = AGenRepActor::StaticClass();
-\treturn Cls !is nullptr ? 14 : 0;
+\treturn Cls != nullptr ? 14 : 0;
 }""",
             "14",
         ),
@@ -66,19 +66,19 @@ int CheckRepActorStaticClass()
 def _build_compile_fail() -> list[NegativeCase]:
     return [
         NegativeCase(
-            "rep-fail-client-and-server",
-            "RPC cannot be both Client and Server.",
-            "UCLASS()\nclass ABadRpc1 : AActor { UFUNCTION(Client, Server) void Bad() {} }",
+            "rep-fail-override-and-server",
+            "UFUNCTION cannot be both BlueprintOverride and Server RPC.",
+            "UCLASS()\nclass ABadRpc1 : AActor { UFUNCTION(BlueprintOverride, Server) void Bad() {} }",
         ),
         NegativeCase(
-            "rep-fail-server-and-multicast",
-            "RPC cannot be both Server and NetMulticast.",
-            "UCLASS()\nclass ABadRpc2 : AActor { UFUNCTION(Server, NetMulticast) void Bad() {} }",
+            "rep-fail-withvalidation-no-rpc",
+            "WithValidation requires Server or Client RPC specifier.",
+            "UCLASS()\nclass ABadRpc2 : AActor { UFUNCTION(WithValidation) void Bad() {} }",
         ),
         NegativeCase(
-            "rep-fail-rpc-return-value",
-            "Replicated RPC cannot return a non-void value.",
-            "UCLASS()\nclass ABadRpc3 : AActor { UFUNCTION(Server) int32 Bad() { return 1; } }",
+            "rep-fail-replicatedusing-no-func",
+            "ReplicatedUsing without specifying a callback function.",
+            "UCLASS()\nclass ABadRep3 : AActor { UPROPERTY(ReplicatedUsing) int32 X; }",
         ),
         NegativeCase(
             "rep-fail-unknown-cond",

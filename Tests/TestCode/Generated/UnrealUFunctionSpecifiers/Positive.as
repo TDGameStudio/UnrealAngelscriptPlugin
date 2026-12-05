@@ -58,67 +58,67 @@ class UGenUFnHost : UObject
 
 int CallUFn_Default()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_Default(10);
 }
 
 int CallUFn_BlueprintCallable()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_BlueprintCallable(10);
 }
 
 int CallUFn_BlueprintPure()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_BlueprintPure(10);
 }
 
 int CallUFn_BlueprintEvent()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_BlueprintEvent(10);
 }
 
 int CallUFn_CallInEditor()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_CallInEditor(10);
 }
 
 int CallUFn_NotBlueprintCallable()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_NotBlueprintCallable(10);
 }
 
 int CallUFn_Category()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_Category(10);
 }
 
 int CallUFn_DisplayName()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_DisplayName(10);
 }
 
 int CallUFn_Keywords()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_Keywords(10);
 }
 
 int CallUFn_MetaTooltip()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_MetaTooltip(10);
 }
 
 int CallUFn_Exec()
 {
-	UGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+	UGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 	return Host.Fn_Exec(10);
 }
 

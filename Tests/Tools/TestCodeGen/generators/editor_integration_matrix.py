@@ -35,7 +35,7 @@ class UGenEditorToolHost : UObject
             """\
 int EditorToolActionRoundTrip()
 {
-\tUGenEditorToolHost Tool = NewObject(nullptr, UGenEditorToolHost::StaticClass());
+\tUGenEditorToolHost Tool = Cast<UGenEditorToolHost>(NewObject(nullptr, UGenEditorToolHost::StaticClass()));
 \treturn Tool.RunEditorAction();
 }""",
             "42",

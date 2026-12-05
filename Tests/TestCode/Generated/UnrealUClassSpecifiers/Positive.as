@@ -61,8 +61,8 @@ class UGenUClass_Transient : UObject
 	int32 TagId = 6;
 }
 
-UCLASS(Placeable)
-class UGenUClass_Placeable : UObject
+UCLASS(EditInlineNew)
+class UGenUClass_EditInlineNew : UObject
 {
 	UPROPERTY()
 	int32 TagId = 7;
@@ -89,15 +89,15 @@ class UGenUClass_DefaultToInstanced : UObject
 	int32 TagId = 10;
 }
 
-UCLASS(CollapseCategories)
-class UGenUClass_CollapseCategories : UObject
+UCLASS(ClassGroup = "GenGroup")
+class UGenUClass_ClassGroup : UObject
 {
 	UPROPERTY()
 	int32 TagId = 11;
 }
 
-UCLASS(DontCollapseCategories)
-class UGenUClass_DontCollapseCategories : UObject
+UCLASS(HideCategories = "Rendering")
+class UGenUClass_HideCategories : UObject
 {
 	UPROPERTY()
 	int32 TagId = 12;
@@ -134,97 +134,97 @@ class UGenUClass_CombinedFlags : UObject
 int CheckUClass_Default()
 {
 	UClass Cls = UGenUClass_Default::StaticClass();
-	return Cls !is nullptr ? 1 : 0;
+	return Cls != nullptr ? 1 : 0;
 }
 
 int CheckUClass_Abstract()
 {
 	UClass Cls = UGenUClass_Abstract::StaticClass();
-	return Cls !is nullptr ? 2 : 0;
+	return Cls != nullptr ? 2 : 0;
 }
 
 int CheckUClass_Blueprintable()
 {
 	UClass Cls = UGenUClass_Blueprintable::StaticClass();
-	return Cls !is nullptr ? 3 : 0;
+	return Cls != nullptr ? 3 : 0;
 }
 
 int CheckUClass_NotBlueprintable()
 {
 	UClass Cls = UGenUClass_NotBlueprintable::StaticClass();
-	return Cls !is nullptr ? 4 : 0;
+	return Cls != nullptr ? 4 : 0;
 }
 
 int CheckUClass_BlueprintType()
 {
 	UClass Cls = UGenUClass_BlueprintType::StaticClass();
-	return Cls !is nullptr ? 5 : 0;
+	return Cls != nullptr ? 5 : 0;
 }
 
 int CheckUClass_Transient()
 {
 	UClass Cls = UGenUClass_Transient::StaticClass();
-	return Cls !is nullptr ? 6 : 0;
+	return Cls != nullptr ? 6 : 0;
 }
 
-int CheckUClass_Placeable()
+int CheckUClass_EditInlineNew()
 {
-	UClass Cls = UGenUClass_Placeable::StaticClass();
-	return Cls !is nullptr ? 7 : 0;
+	UClass Cls = UGenUClass_EditInlineNew::StaticClass();
+	return Cls != nullptr ? 7 : 0;
 }
 
 int CheckUClass_NotPlaceable()
 {
 	UClass Cls = UGenUClass_NotPlaceable::StaticClass();
-	return Cls !is nullptr ? 8 : 0;
+	return Cls != nullptr ? 8 : 0;
 }
 
 int CheckUClass_HideDropdown()
 {
 	UClass Cls = UGenUClass_HideDropdown::StaticClass();
-	return Cls !is nullptr ? 9 : 0;
+	return Cls != nullptr ? 9 : 0;
 }
 
 int CheckUClass_DefaultToInstanced()
 {
 	UClass Cls = UGenUClass_DefaultToInstanced::StaticClass();
-	return Cls !is nullptr ? 10 : 0;
+	return Cls != nullptr ? 10 : 0;
 }
 
-int CheckUClass_CollapseCategories()
+int CheckUClass_ClassGroup()
 {
-	UClass Cls = UGenUClass_CollapseCategories::StaticClass();
-	return Cls !is nullptr ? 11 : 0;
+	UClass Cls = UGenUClass_ClassGroup::StaticClass();
+	return Cls != nullptr ? 11 : 0;
 }
 
-int CheckUClass_DontCollapseCategories()
+int CheckUClass_HideCategories()
 {
-	UClass Cls = UGenUClass_DontCollapseCategories::StaticClass();
-	return Cls !is nullptr ? 12 : 0;
+	UClass Cls = UGenUClass_HideCategories::StaticClass();
+	return Cls != nullptr ? 12 : 0;
 }
 
 int CheckUClass_ConfigGame()
 {
 	UClass Cls = UGenUClass_ConfigGame::StaticClass();
-	return Cls !is nullptr ? 13 : 0;
+	return Cls != nullptr ? 13 : 0;
 }
 
 int CheckUClass_DefaultConfig()
 {
 	UClass Cls = UGenUClass_DefaultConfig::StaticClass();
-	return Cls !is nullptr ? 14 : 0;
+	return Cls != nullptr ? 14 : 0;
 }
 
 int CheckUClass_MetaDisplayName()
 {
 	UClass Cls = UGenUClass_MetaDisplayName::StaticClass();
-	return Cls !is nullptr ? 15 : 0;
+	return Cls != nullptr ? 15 : 0;
 }
 
 int CheckUClass_CombinedFlags()
 {
 	UClass Cls = UGenUClass_CombinedFlags::StaticClass();
-	return Cls !is nullptr ? 16 : 0;
+	return Cls != nullptr ? 16 : 0;
 }
 
 int VerifyGroup()
@@ -235,12 +235,12 @@ int VerifyGroup()
 	if (CheckUClass_NotBlueprintable() != (4)) return 4;
 	if (CheckUClass_BlueprintType() != (5)) return 5;
 	if (CheckUClass_Transient() != (6)) return 6;
-	if (CheckUClass_Placeable() != (7)) return 7;
+	if (CheckUClass_EditInlineNew() != (7)) return 7;
 	if (CheckUClass_NotPlaceable() != (8)) return 8;
 	if (CheckUClass_HideDropdown() != (9)) return 9;
 	if (CheckUClass_DefaultToInstanced() != (10)) return 10;
-	if (CheckUClass_CollapseCategories() != (11)) return 11;
-	if (CheckUClass_DontCollapseCategories() != (12)) return 12;
+	if (CheckUClass_ClassGroup() != (11)) return 11;
+	if (CheckUClass_HideCategories() != (12)) return 12;
 	if (CheckUClass_ConfigGame() != (13)) return 13;
 	if (CheckUClass_DefaultConfig() != (14)) return 14;
 	if (CheckUClass_MetaDisplayName() != (15)) return 15;

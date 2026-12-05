@@ -2365,8 +2365,11 @@ void FAngelscriptPreprocessor::ResolveSuperClass(TSharedPtr<FAngelscriptClassDes
 
 		if (SuperClassDesc.IsValid())
 		{
-			// Find the supermost class to find the correct code class
+			// Find the supermost class to find the correct code class (guard against inheritance cycles)
 			TSharedPtr<FAngelscriptClassDesc> Supermost = SuperClassDesc;
+			TSet<const FAngelscriptClassDesc*> VisitedSupermost;
+			VisitedSupermost.Add(ClassDesc.Get());
+			VisitedSupermost.Add(Supermost.Get());
 			while (!Supermost->bSuperIsCodeClass)
 			{
 				TSharedPtr<FAngelscriptClassDesc> CheckSuper = GetClassDescFor(Supermost->SuperClass);
@@ -2375,9 +2378,11 @@ void FAngelscriptPreprocessor::ResolveSuperClass(TSharedPtr<FAngelscriptClassDes
 					CheckSuper = LookupExistingClass(Supermost->SuperClass);
 				}
 
-				if (!CheckSuper.IsValid())
+				if (!CheckSuper.IsValid() || VisitedSupermost.Contains(CheckSuper.Get()))
 					break;
-				else if (!ResolvingClasses.Contains(CheckSuper))
+				VisitedSupermost.Add(CheckSuper.Get());
+
+				if (!ResolvingClasses.Contains(CheckSuper))
 					ResolveSuperClass(CheckSuper, false);
 
 				Supermost = CheckSuper;

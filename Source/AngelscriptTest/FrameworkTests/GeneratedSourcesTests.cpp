@@ -65,7 +65,7 @@ public:
 		ASSERT_THAT(IsTrue(GeneratedBytesEqual(
 			AddFieldSource.GetBytes(), GeneratedStructFieldsAddField)));
 		ASSERT_THAT(AreEqual(
-			FString(TEXT("Language/Syntax/StructFields.as")),
+			FString(TEXT("Authored/Language/Syntax/StructFields.as")),
 			FString(FieldsTwoSource.GetOriginMap().GetHostFile())));
 		ASSERT_THAT(AreEqual(
 			FString(TEXT("Struct field declaration, in-class initializers, and annotated insertion points.")),

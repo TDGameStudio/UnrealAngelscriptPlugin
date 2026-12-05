@@ -25,13 +25,12 @@ def _build_uproperty_group() -> PositiveGroup:
         ("BlueprintReadOnly", "BlueprintReadOnly"),
         ("BlueprintHidden", "BlueprintHidden"),
         ("Transient", "Transient"),
-        ("DuplicateTransient", "DuplicateTransient"),
+        ("SkipSerialization", "SkipSerialization"),
         ("SaveGame", "SaveGame"),
         ("Interp", "Interp"),
         ("AdvancedDisplay", "AdvancedDisplay"),
         ("NoClear", "NoClear"),
         ("Config", "Config"),
-        ("NotReplicated", "NotReplicated"),
         ("Category", 'Category = "GenProps"'),
         ("ClampMeta", 'EditAnywhere, Meta = (ClampMin = "0", ClampMax = "100")'),
         ("UIMeta", 'EditAnywhere, Meta = (UIMin = "1", UIMax = "50", DisplayName = "GenProp")'),
@@ -47,14 +46,33 @@ def _build_uproperty_group() -> PositiveGroup:
                 f"""\
 int {fn}()
 {{
-\tUGenUPropHost Host = NewObject(nullptr, UGenUPropHost::StaticClass());
+\tUGenUPropHost Host = Cast<UGenUPropHost>(NewObject(nullptr, UGenUPropHost::StaticClass()));
 \treturn Host.Prop_{label};
 }}""",
                 str(idx),
             )
         )
 
-    helpers = "UCLASS()\nclass UGenUPropHost : UObject\n{\n" + "\n\n".join(fields) + "\n}"
+    not_rep_idx = len(prop_specs) + 1
+    cases.append(
+        PositiveCase(
+            "ReadProp_NotReplicated",
+            f"""\
+int ReadProp_NotReplicated()
+{{
+\tFGenUPropNotRepStruct S;
+\treturn S.Prop_NotReplicated;
+}}""",
+            str(not_rep_idx),
+        )
+    )
+
+    helpers = (
+        f"USTRUCT()\nstruct FGenUPropNotRepStruct\n{{\n\tUPROPERTY(NotReplicated)\n\tint32 Prop_NotReplicated = {not_rep_idx};\n}}\n\n"
+        + "UCLASS()\nclass UGenUPropHost : UObject\n{\n"
+        + "\n\n".join(fields)
+        + "\n}"
+    )
     return PositiveGroup(
         version_tag="ue-uproperty-specifier-matrix",
         summary="21 UPROPERTY specifier and metadata combinations on UObject fields.",
@@ -77,9 +95,9 @@ def _build_compile_fail() -> list[NegativeCase]:
             "UCLASS()\nclass UBadProp2 : UObject {\n\tUPROPERTY(BlueprintSetter = SetVal)\n\tint32 Val = 0;\n}",
         ),
         NegativeCase(
-            "uprop-fail-edit-visible-conflict",
-            "Conflicting EditAnywhere and VisibleAnywhere on same UPROPERTY.",
-            "UCLASS()\nclass UBadProp3 : UObject {\n\tUPROPERTY(EditAnywhere, VisibleAnywhere)\n\tint32 Val = 0;\n}",
+            "uprop-fail-notreplicated-on-class",
+            "NotReplicated specifier is only allowed on structs, not UCLASS.",
+            "UCLASS()\nclass UBadProp3 : UObject {\n\tUPROPERTY(NotReplicated)\n\tint32 Val = 0;\n}",
         ),
         NegativeCase(
             "uprop-fail-on-local",

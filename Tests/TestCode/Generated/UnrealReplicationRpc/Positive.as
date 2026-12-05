@@ -83,7 +83,7 @@ class AGenRepActor : AActor
 int CheckRepActorStaticClass()
 {
 	UClass Cls = AGenRepActor::StaticClass();
-	return Cls !is nullptr ? 14 : 0;
+	return Cls != nullptr ? 14 : 0;
 }
 
 int VerifyGroup()

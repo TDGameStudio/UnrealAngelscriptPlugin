@@ -16,13 +16,15 @@ namespace GeneratedLanguageTests_Private
 		const char* EntryName,
 		int& OutExecStatus,
 		int32& OutReturnValue,
-		FString& OutDiag)
+		FString& OutDiag,
+		bool bOptimizeByteCode = false)
 	{
 		OutExecStatus = -1;
 		OutReturnValue = -1;
 		OutDiag.Reset();
 
 		FSourceExecutionInput Input(SourceText);
+		Input.Options.bOptimizeByteCode = bOptimizeByteCode;
 		asCBuilder Builder(Input.Sources, Input.Options);
 		if (!Builder.RunThrough())
 		{
@@ -245,4 +247,62 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedLanguage.RuntimeFailCases", "
 		}
 	}
 	CHECK(TotalRuntimeFailChecked >= 15);
+}
+
+TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedLanguage.OptParityDualPass", "[FrameworkTests][GeneratedLanguage][OptParity]")
+{
+	AngelscriptTest::FAngelscriptTestCode& Catalog = AngelscriptTest::FAngelscriptTestCode::GetInstance();
+	if (!Catalog.IsActivated())
+	{
+		Catalog.ActivateRegistrations();
+	}
+
+	TArray<AngelscriptTest::FAngelscriptTestFileMeta> Files;
+	REQUIRE(Catalog.FindFiles({ TEXT("Generated"), TEXT("GeneratedPositive"), TEXT("OptParity") }, Files).IsSuccess());
+	REQUIRE(Files.Num() >= 1);
+
+	int32 TotalOptParityGroups = 0;
+	for (const AngelscriptTest::FAngelscriptTestFileMeta& FileMeta : Files)
+	{
+		if (FileMeta.Topics.Contains(TEXT("GeneratedUE")))
+		{
+			continue;
+		}
+		TArray<AngelscriptTest::FAngelscriptTestSourceCase> Cases;
+		REQUIRE(Catalog.FindCases(FileMeta.Tag, { TEXT("GeneratedPositive"), TEXT("OptParity") }, Cases).IsSuccess());
+		for (const AngelscriptTest::FAngelscriptTestSourceCase& Case : Cases)
+		{
+			const AngelscriptTest::FAngelscriptTestSource Source = Case.GetSource();
+			const FString SourceText = GeneratedLanguageTests_Private::BytesToFString(Source.GetBytes());
+
+			int ExecStatusUnopt = -1;
+			int32 RetUnopt = -1;
+			FString DiagUnopt;
+			const bool bCompiledUnopt = GeneratedLanguageTests_Private::CompileAndRunIntFunction(
+				SourceText, "VerifyGroup", ExecStatusUnopt, RetUnopt, DiagUnopt, false);
+
+			int ExecStatusOpt = -1;
+			int32 RetOpt = -1;
+			FString DiagOpt;
+			const bool bCompiledOpt = GeneratedLanguageTests_Private::CompileAndRunIntFunction(
+				SourceText, "VerifyGroup", ExecStatusOpt, RetOpt, DiagOpt, true);
+
+			INFO("File=" << TCHAR_TO_UTF8(*FileMeta.Tag)
+				<< " Group=" << TCHAR_TO_UTF8(*Case.GetVersionMeta().Tag)
+				<< " DiagUnopt=" << TCHAR_TO_UTF8(*DiagUnopt)
+				<< " DiagOpt=" << TCHAR_TO_UTF8(*DiagOpt));
+			CHECK(bCompiledUnopt);
+			CHECK(bCompiledOpt);
+			if (bCompiledUnopt && bCompiledOpt)
+			{
+				CHECK(ExecStatusUnopt == asEXECUTION_FINISHED);
+				CHECK(ExecStatusOpt == asEXECUTION_FINISHED);
+				CHECK(RetUnopt == 0);
+				CHECK(RetOpt == 0);
+				CHECK(RetUnopt == RetOpt);
+			}
+			++TotalOptParityGroups;
+		}
+	}
+	CHECK(TotalOptParityGroups >= 5);
 }

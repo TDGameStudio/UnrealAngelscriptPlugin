@@ -46,7 +46,7 @@ namespace GenDumpNS
             """\
 int DumpSurfaceRoundTrip()
 {
-\tGenDumpNS::UDumpClass Obj = NewObject(nullptr, GenDumpNS::UDumpClass::StaticClass());
+\tGenDumpNS::UDumpClass Obj = Cast<GenDumpNS::UDumpClass>(NewObject(nullptr, GenDumpNS::UDumpClass::StaticClass()));
 \tint32 OutB = 0;
 \tint32 InOutC = 12;
 \tint32 R = Obj.Compute(10, OutB, InOutC);

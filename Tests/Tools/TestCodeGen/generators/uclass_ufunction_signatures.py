@@ -64,7 +64,7 @@ class UGenSigHost : UObject
             """\
 int SigDefaultParam()
 {
-\tUGenSigHost H = NewObject(nullptr, UGenSigHost::StaticClass());
+\tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
 \treturn H.SigValAndDefault(5) + H.SigValAndDefault(5, 10);
 }""",
             "27",
@@ -74,7 +74,7 @@ int SigDefaultParam()
             """\
 int SigOutUSTRUCT()
 {
-\tUGenSigHost H = NewObject(nullptr, UGenSigHost::StaticClass());
+\tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
 \tFGenSigPair P;
 \tH.SigOutStruct(14, P);
 \treturn P.A + P.B;
@@ -86,7 +86,7 @@ int SigOutUSTRUCT()
             """\
 int SigInOutTArray()
 {
-\tUGenSigHost H = NewObject(nullptr, UGenSigHost::StaticClass());
+\tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
 \tTArray<int32> Data;
 \tData.Add(3);
 \tData.Add(4);
@@ -99,7 +99,7 @@ int SigInOutTArray()
             """\
 int SigFStringFName()
 {
-\tUGenSigHost H = NewObject(nullptr, UGenSigHost::StaticClass());
+\tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
 \treturn H.SigStringAndName("Hello", n"Tag");
 }""",
             "15",
@@ -109,9 +109,9 @@ int SigFStringFName()
             """\
 int SigFVectorReturn()
 {
-\tUGenSigHost H = NewObject(nullptr, UGenSigHost::StaticClass());
+\tUGenSigHost H = Cast<UGenSigHost>(NewObject(nullptr, UGenSigHost::StaticClass()));
 \tFVector R = H.SigVectorAdd(FVector(1, 2, 3), FVector(4, 5, 6));
-\treturn int(R.X + R.Y + R.Z);
+\treturn Cast<int>(R.X + R.Y + R.Z);
 }""",
             "21",
         ),

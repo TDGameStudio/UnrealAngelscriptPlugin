@@ -23,7 +23,7 @@ class UGenTestWidget : UObject
 \tUFUNCTION()
 \tint32 ComputeLayoutScore() const
 \t{
-\t\treturn int(Padding.Left + Padding.Top + Padding.Right + Padding.Bottom);
+\t\treturn Cast<int>(Padding.GetTotalSpaceAlongHorizontal() + Padding.GetTotalSpaceAlongVertical());
 \t}
 }"""
 
@@ -33,7 +33,7 @@ class UGenTestWidget : UObject
             """\
 int UmgMarginRoundTrip()
 {
-\tUGenTestWidget W = NewObject(nullptr, UGenTestWidget::StaticClass());
+\tUGenTestWidget W = Cast<UGenTestWidget>(NewObject(nullptr, UGenTestWidget::StaticClass()));
 \tW.Padding = FMargin(10.0f, 11.0f, 10.0f, 11.0f);
 \treturn W.ComputeLayoutScore();
 }""",
@@ -46,7 +46,7 @@ int UmgSlateColorAndMargin()
 {
 \tFMargin M(2.0f, 4.0f, 6.0f, 8.0f);
 \tFLinearColor C(0.5f, 0.25f, 0.25f, 1.0f);
-\treturn int(M.Left + M.Top + M.Right + M.Bottom) + int(C.A * 22.0f);
+\treturn Cast<int>(M.GetTotalSpaceAlongHorizontal() + M.GetTotalSpaceAlongVertical()) + Cast<int>(C.A * 22.0f);
 }""",
             "42",
         ),

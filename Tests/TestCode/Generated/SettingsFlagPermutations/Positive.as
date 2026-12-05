@@ -34,8 +34,8 @@ class UGenSettingsProbe : UObject
 
 int SettingsConfigSchemaProbe()
 {
-	UGenSettingsProbe P = NewObject(nullptr, UGenSettingsProbe::StaticClass());
-	return P.IntSetting + (P.bFlagSetting ? 20 : 0) + int(P.FloatSetting);
+	UGenSettingsProbe P = Cast<UGenSettingsProbe>(NewObject(nullptr, UGenSettingsProbe::StaticClass()));
+	return P.IntSetting + (P.bFlagSetting ? 20 : 0) + Cast<int>(P.FloatSetting);
 }
 
 int SettingsTargetPreprocessorTruthTable()

@@ -80,8 +80,8 @@ def _build_topology_trees() -> list[VersionTreeFile]:
 def _build_cycle_rejections() -> list[NegativeCase]:
     return [
         NegativeCase("cycle-1-self", "1-node self-inheritance cycle.", "class SelfCycle : SelfCycle {}"),
-        NegativeCase("cycle-2-mutual", "2-node mutual inheritance cycle.", "class CycA : CycB {}\nclass CycB : CycA {}"),
-        NegativeCase("cycle-3-ring", "3-node ring inheritance cycle.", "class R1 : R2 {}\nclass R2 : R3 {}\nclass R3 : R1 {}"),
+        NegativeCase("cycle-2-mutual", "2-node mutual interface inheritance cycle.", "interface ICycA : ICycB {}\ninterface ICycB : ICycA {}"),
+        NegativeCase("cycle-3-ring", "3-node ring interface inheritance cycle.", "interface IR1 : IR2 {}\ninterface IR2 : IR3 {}\ninterface IR3 : IR1 {}"),
         NegativeCase("cycle-4-typedef", "2-node cyclic typedef dependency.", "typedef TB TA;\ntypedef TA TB;"),
         NegativeCase("cycle-5-enum", "3-node cyclic enum constant dependency.", "enum EC { A = B, B = C, C = A }"),
     ]

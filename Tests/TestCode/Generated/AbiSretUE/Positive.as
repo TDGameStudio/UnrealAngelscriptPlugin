@@ -49,17 +49,17 @@ class UGenSretHost : UObject
 
 int UeSretFTransform96B()
 {
-	UGenSretHost H = NewObject(nullptr, UGenSretHost::StaticClass());
+	UGenSretHost H = Cast<UGenSretHost>(NewObject(nullptr, UGenSretHost::StaticClass()));
 	FTransform T = H.MakeTransformWithOddArgs(2, 10, FVector(10, 10, 10));
 	FVector L = T.GetLocation();
-	return int(L.X + L.Y + L.Z);
+	return Cast<int>(L.X + L.Y + L.Z);
 }
 
 int UeSretCustom48B()
 {
-	UGenSretHost H = NewObject(nullptr, UGenSretHost::StaticClass());
+	UGenSretHost H = Cast<UGenSretHost>(NewObject(nullptr, UGenSretHost::StaticClass()));
 	FGenSret48B B = H.Make48B(true, 8);
-	return int(B.Pos.X + B.Pos.Y + B.Pos.Z + B.Vel.X + B.Vel.Y + B.Vel.Z);
+	return Cast<int>(B.Pos.X + B.Pos.Y + B.Pos.Z + B.Vel.X + B.Vel.Y + B.Vel.Z);
 }
 
 int VerifyGroup()

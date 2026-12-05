@@ -13,16 +13,16 @@ from .common import PositiveCase, PositiveGroup, ThemeOutput
 def _build_numeric_uproperty_group() -> PositiveGroup:
     types_spec = [
         ("Bool", "bool", "true", "false", "Host.P_Bool ? 1 : 2", 2),
-        ("Int8", "int8", "12", "34", "int(Host.P_Int8)", 34),
-        ("Int16", "int16", "120", "340", "int(Host.P_Int16)", 340),
-        ("Int32", "int32", "1200", "3400", "int(Host.P_Int32)", 3400),
-        ("Int64", "int64", "12000", "34000", "int(Host.P_Int64)", 34000),
-        ("UInt8", "uint8", "21", "43", "int(Host.P_UInt8)", 43),
-        ("UInt16", "uint16", "210", "430", "int(Host.P_UInt16)", 430),
-        ("UInt32", "uint32", "2100", "4300", "int(Host.P_UInt32)", 4300),
-        ("UInt64", "uint64", "21000", "43000", "int(Host.P_UInt64)", 43000),
-        ("Float32", "float32", "1.5f", "4.5f", "int(Host.P_Float32 * 10.0f)", 45),
-        ("Float64", "float64", "2.5", "6.5", "int(Host.P_Float64 * 10.0)", 65),
+        ("Int8", "int8", "12", "34", "Cast<int>(Host.P_Int8)", 34),
+        ("Int16", "int16", "120", "340", "Cast<int>(Host.P_Int16)", 340),
+        ("Int32", "int32", "1200", "3400", "Cast<int>(Host.P_Int32)", 3400),
+        ("Int64", "int64", "12000", "34000", "Cast<int>(Host.P_Int64)", 34000),
+        ("UInt8", "uint8", "21", "43", "Cast<int>(Host.P_UInt8)", 43),
+        ("UInt16", "uint16", "210", "430", "Cast<int>(Host.P_UInt16)", 430),
+        ("UInt32", "uint32", "2100", "4300", "Cast<int>(Host.P_UInt32)", 4300),
+        ("UInt64", "uint64", "21000", "43000", "Cast<int>(Host.P_UInt64)", 43000),
+        ("Float32", "float32", "1.5f", "4.5f", "Cast<int>(Host.P_Float32 * 10.0f)", 45),
+        ("Float64", "float64", "2.5", "6.5", "Cast<int>(Host.P_Float64 * 10.0)", 65),
     ]
     fields: list[str] = []
     cases: list[PositiveCase] = []
@@ -35,7 +35,7 @@ def _build_numeric_uproperty_group() -> PositiveGroup:
                 f"""\
 int {fn}()
 {{
-\tUGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+\tUGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 \tHost.P_{label} = {new_v};
 \treturn {read_expr};
 }}""",

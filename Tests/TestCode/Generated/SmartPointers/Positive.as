@@ -48,7 +48,7 @@ int SmartPtrTSubclassOf()
 
 int SmartPtrTWeakObjectPtr()
 {
-	UGenSmartPtrHost Obj = NewObject(nullptr, UGenSmartPtrHost::StaticClass());
+	UGenSmartPtrHost Obj = Cast<UGenSmartPtrHost>(NewObject(nullptr, UGenSmartPtrHost::StaticClass()));
 	TWeakObjectPtr<UObject> Weak = Obj;
 	return Weak.IsValid() ? 20 : 0;
 }
@@ -62,7 +62,7 @@ int SmartPtrSoftObjectAndClassPaths()
 
 int SmartPtrSoftObjectAndClassPtrs()
 {
-	UGenSmartPtrHost Host = NewObject(nullptr, UGenSmartPtrHost::StaticClass());
+	UGenSmartPtrHost Host = Cast<UGenSmartPtrHost>(NewObject(nullptr, UGenSmartPtrHost::StaticClass()));
 	Host.SubClassRef = UGenSmartPtrHost::StaticClass();
 	Host.WeakRef = Host;
 	bool bNullSoftObj = Host.SoftObjRef.IsNull();

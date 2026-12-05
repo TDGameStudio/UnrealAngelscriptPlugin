@@ -60,7 +60,7 @@ class UGenStructHost : UObject
             """\
 int UStructContainerRoundTrip()
 {
-\tUGenStructHost Host = NewObject(nullptr, UGenStructHost::StaticClass());
+\tUGenStructHost Host = Cast<UGenStructHost>(NewObject(nullptr, UGenStructHost::StaticClass()));
 \tHost.Payload.Inner.Key = 10;
 \tHost.Payload.Scores.Add(5);
 \tHost.Payload.Scores.Add(7);

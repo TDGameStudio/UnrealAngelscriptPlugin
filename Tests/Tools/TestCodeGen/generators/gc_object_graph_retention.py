@@ -56,8 +56,8 @@ class UGenGcRootHolder : UObject
             """\
 int GcRootHolderAllContainers()
 {
-\tUGenGcRootHolder Root = NewObject(nullptr, UGenGcRootHolder::StaticClass());
-\tUGenGcPayload Item = NewObject(Root, UGenGcPayload::StaticClass());
+\tUGenGcRootHolder Root = Cast<UGenGcRootHolder>(NewObject(nullptr, UGenGcRootHolder::StaticClass()));
+\tUGenGcPayload Item = Cast<UGenGcPayload>(NewObject(Root, UGenGcPayload::StaticClass()));
 \tItem.Token = 10;
 \tRoot.DirectRef = Item;
 \tRoot.ArrayRefs.Add(Item);

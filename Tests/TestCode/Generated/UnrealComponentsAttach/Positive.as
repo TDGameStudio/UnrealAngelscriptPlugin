@@ -41,8 +41,8 @@ class AGenCompDerivedActor : AGenCompBaseActor
 
 int CheckComponentHierarchyClasses()
 {
-	bool bBase = AGenCompBaseActor::StaticClass() !is nullptr;
-	bool bDerived = AGenCompDerivedActor::StaticClass() !is nullptr;
+	bool bBase = AGenCompBaseActor::StaticClass() != nullptr;
+	bool bDerived = AGenCompDerivedActor::StaticClass() != nullptr;
 	return (bBase && bDerived) ? 42 : 0;
 }
 

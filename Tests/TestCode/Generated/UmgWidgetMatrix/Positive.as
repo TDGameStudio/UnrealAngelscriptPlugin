@@ -31,13 +31,13 @@ class UGenTestWidget : UObject
 	UFUNCTION()
 	int32 ComputeLayoutScore() const
 	{
-		return int(Padding.Left + Padding.Top + Padding.Right + Padding.Bottom);
+		return Cast<int>(Padding.GetTotalSpaceAlongHorizontal() + Padding.GetTotalSpaceAlongVertical());
 	}
 }
 
 int UmgMarginRoundTrip()
 {
-	UGenTestWidget W = NewObject(nullptr, UGenTestWidget::StaticClass());
+	UGenTestWidget W = Cast<UGenTestWidget>(NewObject(nullptr, UGenTestWidget::StaticClass()));
 	W.Padding = FMargin(10.0f, 11.0f, 10.0f, 11.0f);
 	return W.ComputeLayoutScore();
 }
@@ -46,7 +46,7 @@ int UmgSlateColorAndMargin()
 {
 	FMargin M(2.0f, 4.0f, 6.0f, 8.0f);
 	FLinearColor C(0.5f, 0.25f, 0.25f, 1.0f);
-	return int(M.Left + M.Top + M.Right + M.Bottom) + int(C.A * 22.0f);
+	return Cast<int>(M.GetTotalSpaceAlongHorizontal() + M.GetTotalSpaceAlongVertical()) + Cast<int>(C.A * 22.0f);
 }
 
 int VerifyGroup()

@@ -19,12 +19,12 @@ def _build_uclass_positive_group() -> PositiveGroup:
         ("NotBlueprintable", "NotBlueprintable"),
         ("BlueprintType", "BlueprintType"),
         ("Transient", "Transient"),
-        ("Placeable", "Placeable"),
+        ("EditInlineNew", "EditInlineNew"),
         ("NotPlaceable", "NotPlaceable"),
         ("HideDropdown", "HideDropdown"),
         ("DefaultToInstanced", "DefaultToInstanced"),
-        ("CollapseCategories", "CollapseCategories"),
-        ("DontCollapseCategories", "DontCollapseCategories"),
+        ("ClassGroup", 'ClassGroup = "GenGroup"'),
+        ("HideCategories", 'HideCategories = "Rendering"'),
         ("ConfigGame", "Config = Game"),
         ("DefaultConfig", "Config = Game, DefaultConfig"),
         ("MetaDisplayName", 'Meta = (DisplayName = "GenClass")'),
@@ -51,7 +51,7 @@ class {cls_name} : UObject
 int {fn}()
 {{
 \tUClass Cls = {cls_name}::StaticClass();
-\treturn Cls !is nullptr ? {idx} : 0;
+\treturn Cls != nullptr ? {idx} : 0;
 }}""",
                 str(idx),
             )
@@ -69,9 +69,9 @@ int {fn}()
 def _build_compile_fail() -> list[NegativeCase]:
     return [
         NegativeCase(
-            "uclass-fail-on-struct",
-            "UCLASS applied to struct instead of class.",
-            "UCLASS()\nstruct FBadStruct { int32 X; }",
+            "uclass-fail-unsupported-placeable",
+            "Unsupported Placeable specifier on UCLASS.",
+            "UCLASS(Placeable)\nclass UBadPlaceable : UObject {}",
         ),
         NegativeCase(
             "uclass-fail-unknown-spec",
@@ -79,9 +79,9 @@ def _build_compile_fail() -> list[NegativeCase]:
             "UCLASS(TotallyUnknownSpecXYZ)\nclass UBadSpec : UObject {}",
         ),
         NegativeCase(
-            "uclass-fail-conflict-bp",
-            "Conflicting Blueprintable and NotBlueprintable specifiers.",
-            "UCLASS(Blueprintable, NotBlueprintable)\nclass UConflictBp : UObject {}",
+            "uclass-fail-unknown-enum-spec",
+            "Unknown UENUM specifier rejected.",
+            "UENUM(UnknownEnumSpecXYZ)\nenum EBadEnumSpec { First }",
         ),
         NegativeCase(
             "uclass-fail-missing-parens",

@@ -37,7 +37,7 @@ def _build_ufunction_group() -> PositiveGroup:
                 f"""\
 int {fn}()
 {{
-\tUGenUFnHost Host = NewObject(nullptr, UGenUFnHost::StaticClass());
+\tUGenUFnHost Host = Cast<UGenUFnHost>(NewObject(nullptr, UGenUFnHost::StaticClass()));
 \treturn Host.Fn_{label}(10);
 }}""",
                 str(10 + idx),

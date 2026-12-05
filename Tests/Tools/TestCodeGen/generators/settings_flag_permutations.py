@@ -30,8 +30,8 @@ class UGenSettingsProbe : UObject
             """\
 int SettingsConfigSchemaProbe()
 {
-\tUGenSettingsProbe P = NewObject(nullptr, UGenSettingsProbe::StaticClass());
-\treturn P.IntSetting + (P.bFlagSetting ? 20 : 0) + int(P.FloatSetting);
+\tUGenSettingsProbe P = Cast<UGenSettingsProbe>(NewObject(nullptr, UGenSettingsProbe::StaticClass()));
+\treturn P.IntSetting + (P.bFlagSetting ? 20 : 0) + Cast<int>(P.FloatSetting);
 }""",
             "42",
         ),

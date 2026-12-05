@@ -46,10 +46,10 @@ class UGenSretHost : UObject
             """\
 int UeSretFTransform96B()
 {
-\tUGenSretHost H = NewObject(nullptr, UGenSretHost::StaticClass());
+\tUGenSretHost H = Cast<UGenSretHost>(NewObject(nullptr, UGenSretHost::StaticClass()));
 \tFTransform T = H.MakeTransformWithOddArgs(2, 10, FVector(10, 10, 10));
 \tFVector L = T.GetLocation();
-\treturn int(L.X + L.Y + L.Z);
+\treturn Cast<int>(L.X + L.Y + L.Z);
 }""",
             "42",
         ),
@@ -58,9 +58,9 @@ int UeSretFTransform96B()
             """\
 int UeSretCustom48B()
 {
-\tUGenSretHost H = NewObject(nullptr, UGenSretHost::StaticClass());
+\tUGenSretHost H = Cast<UGenSretHost>(NewObject(nullptr, UGenSretHost::StaticClass()));
 \tFGenSret48B B = H.Make48B(true, 8);
-\treturn int(B.Pos.X + B.Pos.Y + B.Pos.Z + B.Vel.X + B.Vel.Y + B.Vel.Z);
+\treturn Cast<int>(B.Pos.X + B.Pos.Y + B.Pos.Z + B.Vel.X + B.Vel.Y + B.Vel.Z);
 }""",
             str(8 + 9 + 10 + 10 + 2 + 3),
         ),

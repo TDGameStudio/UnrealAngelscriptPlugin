@@ -58,79 +58,79 @@ class UGenNumericPropHost : UObject
 
 int NumericPropRoundTrip_Bool()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Bool = false;
 	return Host.P_Bool ? 1 : 2;
 }
 
 int NumericPropRoundTrip_Int8()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Int8 = 34;
-	return int(Host.P_Int8);
+	return Cast<int>(Host.P_Int8);
 }
 
 int NumericPropRoundTrip_Int16()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Int16 = 340;
-	return int(Host.P_Int16);
+	return Cast<int>(Host.P_Int16);
 }
 
 int NumericPropRoundTrip_Int32()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Int32 = 3400;
-	return int(Host.P_Int32);
+	return Cast<int>(Host.P_Int32);
 }
 
 int NumericPropRoundTrip_Int64()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Int64 = 34000;
-	return int(Host.P_Int64);
+	return Cast<int>(Host.P_Int64);
 }
 
 int NumericPropRoundTrip_UInt8()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_UInt8 = 43;
-	return int(Host.P_UInt8);
+	return Cast<int>(Host.P_UInt8);
 }
 
 int NumericPropRoundTrip_UInt16()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_UInt16 = 430;
-	return int(Host.P_UInt16);
+	return Cast<int>(Host.P_UInt16);
 }
 
 int NumericPropRoundTrip_UInt32()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_UInt32 = 4300;
-	return int(Host.P_UInt32);
+	return Cast<int>(Host.P_UInt32);
 }
 
 int NumericPropRoundTrip_UInt64()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_UInt64 = 43000;
-	return int(Host.P_UInt64);
+	return Cast<int>(Host.P_UInt64);
 }
 
 int NumericPropRoundTrip_Float32()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Float32 = 4.5f;
-	return int(Host.P_Float32 * 10.0f);
+	return Cast<int>(Host.P_Float32 * 10.0f);
 }
 
 int NumericPropRoundTrip_Float64()
 {
-	UGenNumericPropHost Host = NewObject(nullptr, UGenNumericPropHost::StaticClass());
+	UGenNumericPropHost Host = Cast<UGenNumericPropHost>(NewObject(nullptr, UGenNumericPropHost::StaticClass()));
 	Host.P_Float64 = 6.5;
-	return int(Host.P_Float64 * 10.0);
+	return Cast<int>(Host.P_Float64 * 10.0);
 }
 
 int VerifyGroup()

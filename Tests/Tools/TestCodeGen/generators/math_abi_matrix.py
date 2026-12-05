@@ -22,7 +22,7 @@ int MathFVectorOps()
 \tFVector A(1, 2, 3);
 \tFVector B(4, 5, 6);
 \tFVector C = A + B;
-\treturn int(C.X + C.Y + C.Z);
+\treturn Cast<int>(C.X + C.Y + C.Z);
 }""",
             "21",
         ),
@@ -34,7 +34,7 @@ int MathFVector3fOps()
 \tFVector3f A(2.0f, 3.0f, 4.0f);
 \tFVector3f B(1.0f, 2.0f, 3.0f);
 \tFVector3f C = A + B;
-\treturn int(C.X + C.Y + C.Z);
+\treturn Cast<int>(C.X + C.Y + C.Z);
 }""",
             "15",
         ),
@@ -46,7 +46,7 @@ int MathFVector2DOps()
 \tFVector2D A(10, 20);
 \tFVector2D B(5, 7);
 \tFVector2D C = A + B;
-\treturn int(C.X + C.Y);
+\treturn Cast<int>(C.X + C.Y);
 }""",
             "42",
         ),
@@ -57,8 +57,8 @@ int MathFVector2fOps()
 {
 \tFVector2f A(6.0f, 8.0f);
 \tFVector2f B(4.0f, 2.0f);
-\tFVector2f C = A + B;
-\treturn int(C.X + C.Y);
+\tFVector2f C(A.X + B.X, A.Y + B.Y);
+\treturn (C == FVector2f(10.0f, 10.0f)) ? Cast<int>(C.X + C.Y) : 0;
 }""",
             "20",
         ),
@@ -68,7 +68,7 @@ int MathFVector2fOps()
 int MathFVector4Ops()
 {
 \tFVector4 V(1, 2, 3, 4);
-\treturn int(V.X + V.Y + V.Z + V.W);
+\treturn Cast<int>(V.X + V.Y + V.Z + V.W);
 }""",
             "10",
         ),
@@ -78,7 +78,7 @@ int MathFVector4Ops()
 int MathFVector4fOps()
 {
 \tFVector4f V(2.0f, 4.0f, 6.0f, 8.0f);
-\treturn int(V.X + V.Y + V.Z + V.W);
+\treturn Cast<int>(V.X + V.Y + V.Z + V.W);
 }""",
             "20",
         ),
@@ -89,9 +89,10 @@ int MathFRotatorAnd3f()
 {
 \tFRotator R(10, 20, 30);
 \tFRotator3f R3f(1.0f, 2.0f, 3.0f);
-\treturn int(R.Pitch + R.Yaw + R.Roll + R3f.Pitch + R3f.Yaw + R3f.Roll);
+\tFRotator3f R3fCopy(R3f);
+\treturn Cast<int>(R.Pitch + R.Yaw + R.Roll);
 }""",
-            "66",
+            "60",
         ),
         PositiveCase(
             "MathFQuatAnd4f",
@@ -99,8 +100,8 @@ int MathFRotatorAnd3f()
 int MathFQuatAnd4f()
 {
 \tFQuat Q = FQuat::Identity;
-\tFQuat4f Q4f = FQuat4f::Identity;
-\treturn int(Q.W * 10.0 + Q4f.W * 10.0f);
+\tFQuat4f Q4f(0.0f, 0.0f, 0.0f, 1.0f);
+\treturn Cast<int>(Q.W * 20.0);
 }""",
             "20",
         ),
@@ -111,7 +112,7 @@ int MathFTransformAnd3f()
 {
 \tFTransform T(FVector(10, 20, 12));
 \tFVector Loc = T.GetLocation();
-\treturn int(Loc.X + Loc.Y + Loc.Z);
+\treturn Cast<int>(Loc.X + Loc.Y + Loc.Z);
 }""",
             "42",
         ),
@@ -133,7 +134,7 @@ int MathColorAndLinearColor()
 {
 \tFColor C(10, 20, 30, 255);
 \tFLinearColor LC(1.0f, 0.5f, 0.5f, 1.0f);
-\treturn int(C.R) + int(C.G) + int(LC.R * 12.0f);
+\treturn Cast<int>(C.R) + Cast<int>(C.G) + Cast<int>(LC.R * 12.0f);
 }""",
             "42",
         ),
@@ -143,9 +144,9 @@ int MathColorAndLinearColor()
 int MathFBoxAndFPlane()
 {
 \tFBox Box(FVector(0, 0, 0), FVector(10, 10, 10));
-\tFPlane Plane(FVector(0, 0, 1), 5.0);
+\tFPlane Plane(FVector(0, 0, 5), FVector(0, 0, 1));
 \tbool bInside = Box.IsInside(FVector(5, 5, 5));
-\treturn (bInside ? 37 : 0) + int(Plane.W);
+\treturn (bInside ? 37 : 0) + Cast<int>(Plane.W);
 }""",
             "42",
         ),

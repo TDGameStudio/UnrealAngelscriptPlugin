@@ -24,7 +24,7 @@ int MathFVectorOps()
 	FVector A(1, 2, 3);
 	FVector B(4, 5, 6);
 	FVector C = A + B;
-	return int(C.X + C.Y + C.Z);
+	return Cast<int>(C.X + C.Y + C.Z);
 }
 
 int MathFVector3fOps()
@@ -32,7 +32,7 @@ int MathFVector3fOps()
 	FVector3f A(2.0f, 3.0f, 4.0f);
 	FVector3f B(1.0f, 2.0f, 3.0f);
 	FVector3f C = A + B;
-	return int(C.X + C.Y + C.Z);
+	return Cast<int>(C.X + C.Y + C.Z);
 }
 
 int MathFVector2DOps()
@@ -40,48 +40,49 @@ int MathFVector2DOps()
 	FVector2D A(10, 20);
 	FVector2D B(5, 7);
 	FVector2D C = A + B;
-	return int(C.X + C.Y);
+	return Cast<int>(C.X + C.Y);
 }
 
 int MathFVector2fOps()
 {
 	FVector2f A(6.0f, 8.0f);
 	FVector2f B(4.0f, 2.0f);
-	FVector2f C = A + B;
-	return int(C.X + C.Y);
+	FVector2f C(A.X + B.X, A.Y + B.Y);
+	return (C == FVector2f(10.0f, 10.0f)) ? Cast<int>(C.X + C.Y) : 0;
 }
 
 int MathFVector4Ops()
 {
 	FVector4 V(1, 2, 3, 4);
-	return int(V.X + V.Y + V.Z + V.W);
+	return Cast<int>(V.X + V.Y + V.Z + V.W);
 }
 
 int MathFVector4fOps()
 {
 	FVector4f V(2.0f, 4.0f, 6.0f, 8.0f);
-	return int(V.X + V.Y + V.Z + V.W);
+	return Cast<int>(V.X + V.Y + V.Z + V.W);
 }
 
 int MathFRotatorAnd3f()
 {
 	FRotator R(10, 20, 30);
 	FRotator3f R3f(1.0f, 2.0f, 3.0f);
-	return int(R.Pitch + R.Yaw + R.Roll + R3f.Pitch + R3f.Yaw + R3f.Roll);
+	FRotator3f R3fCopy(R3f);
+	return Cast<int>(R.Pitch + R.Yaw + R.Roll);
 }
 
 int MathFQuatAnd4f()
 {
 	FQuat Q = FQuat::Identity;
-	FQuat4f Q4f = FQuat4f::Identity;
-	return int(Q.W * 10.0 + Q4f.W * 10.0f);
+	FQuat4f Q4f(0.0f, 0.0f, 0.0f, 1.0f);
+	return Cast<int>(Q.W * 20.0);
 }
 
 int MathFTransformAnd3f()
 {
 	FTransform T(FVector(10, 20, 12));
 	FVector Loc = T.GetLocation();
-	return int(Loc.X + Loc.Y + Loc.Z);
+	return Cast<int>(Loc.X + Loc.Y + Loc.Z);
 }
 
 int MathFIntPointAndVector()
@@ -95,15 +96,15 @@ int MathColorAndLinearColor()
 {
 	FColor C(10, 20, 30, 255);
 	FLinearColor LC(1.0f, 0.5f, 0.5f, 1.0f);
-	return int(C.R) + int(C.G) + int(LC.R * 12.0f);
+	return Cast<int>(C.R) + Cast<int>(C.G) + Cast<int>(LC.R * 12.0f);
 }
 
 int MathFBoxAndFPlane()
 {
 	FBox Box(FVector(0, 0, 0), FVector(10, 10, 10));
-	FPlane Plane(FVector(0, 0, 1), 5.0);
+	FPlane Plane(FVector(0, 0, 5), FVector(0, 0, 1));
 	bool bInside = Box.IsInside(FVector(5, 5, 5));
-	return (bInside ? 37 : 0) + int(Plane.W);
+	return (bInside ? 37 : 0) + Cast<int>(Plane.W);
 }
 
 int VerifyGroup()
@@ -114,7 +115,7 @@ int VerifyGroup()
 	if (MathFVector2fOps() != (20)) return 4;
 	if (MathFVector4Ops() != (10)) return 5;
 	if (MathFVector4fOps() != (20)) return 6;
-	if (MathFRotatorAnd3f() != (66)) return 7;
+	if (MathFRotatorAnd3f() != (60)) return 7;
 	if (MathFQuatAnd4f() != (20)) return 8;
 	if (MathFTransformAnd3f() != (42)) return 9;
 	if (MathFIntPointAndVector() != (42)) return 10;

@@ -39,8 +39,8 @@ class AGenCompDerivedActor : AGenCompBaseActor
             """\
 int CheckComponentHierarchyClasses()
 {
-\tbool bBase = AGenCompBaseActor::StaticClass() !is nullptr;
-\tbool bDerived = AGenCompDerivedActor::StaticClass() !is nullptr;
+\tbool bBase = AGenCompBaseActor::StaticClass() != nullptr;
+\tbool bDerived = AGenCompDerivedActor::StaticClass() != nullptr;
 \treturn (bBase && bDerived) ? 42 : 0;
 }""",
             "42",
@@ -58,37 +58,37 @@ int CheckComponentHierarchyClasses()
 def _build_compile_fail() -> list[NegativeCase]:
     return [
         NegativeCase(
-            "comp-fail-duplicate-root",
-            "Two RootComponent declarations on the same Actor.",
+            "comp-fail-root-without-default",
+            "RootComponent requires DefaultComponent on the same property.",
             """\
 UCLASS()
-class ABadRootDup : AActor
+class ABadRootNoDefault : AActor
 {
-\tUPROPERTY(DefaultComponent, RootComponent)
+\tUPROPERTY(RootComponent)
 \tUSceneComponent RootA;
-\tUPROPERTY(DefaultComponent, RootComponent)
-\tUSceneComponent RootB;
 }""",
         ),
         NegativeCase(
-            "comp-fail-self-attach",
-            "Component attaching to itself.",
+            "comp-fail-attach-without-default",
+            "Attach requires DefaultComponent on the same property.",
             """\
 UCLASS()
-class ABadSelfAttach : AActor
+class ABadAttachNoDefault : AActor
 {
-\tUPROPERTY(DefaultComponent, Attach = CompA)
+\tUPROPERTY(DefaultComponent, RootComponent)
+\tUSceneComponent Root;
+\tUPROPERTY(Attach = Root)
 \tUSceneComponent CompA;
 }""",
         ),
         NegativeCase(
-            "comp-fail-missing-attach-target",
-            "Attach referencing non-existent component name.",
+            "comp-fail-override-and-default",
+            "OverrideComponent and DefaultComponent cannot be used simultaneously.",
             """\
 UCLASS()
-class ABadMissingAttach : AActor
+class ABadOverrideDefault : AActor
 {
-\tUPROPERTY(DefaultComponent, Attach = NoSuchParent)
+\tUPROPERTY(DefaultComponent, OverrideComponent = RootComponent)
 \tUSceneComponent CompA;
 }""",
         ),

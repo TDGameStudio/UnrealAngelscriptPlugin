@@ -46,7 +46,7 @@ class UGenScriptTestHost : UObject
             """\
 int TestFrameworkLifecycleAndAsserts()
 {
-\tUGenScriptTestHost Suite = NewObject(nullptr, UGenScriptTestHost::StaticClass());
+\tUGenScriptTestHost Suite = Cast<UGenScriptTestHost>(NewObject(nullptr, UGenScriptTestHost::StaticClass()));
 \tSuite.OnSetup();
 \tbool b1 = Suite.AssertEq(21 + 21, 42);
 \tbool b2 = Suite.AssertNear(1.501f, 1.500f, 0.01f);

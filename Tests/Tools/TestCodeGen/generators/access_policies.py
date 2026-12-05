@@ -13,10 +13,11 @@ from .common import NegativeCase, PositiveCase, PositiveGroup, ThemeOutput
 
 def _build_access_positive_group() -> PositiveGroup:
     helpers = """\
-class AccessBase
+UCLASS()
+class UAccessBase : UObject
 {
-\taccess Internal = class, AccessFriend;
-\taccess ReadOnly = class, AccessReader (readonly);
+\taccess Internal = private, UAccessFriend;
+\taccess ReadOnly = private, UAccessReader (readonly);
 
 \taccess:Internal
 \tint SecretValue = 10;
@@ -38,7 +39,8 @@ class AccessBase
 \t}
 }
 
-class AccessDerived : AccessBase
+UCLASS()
+class UAccessDerived : UAccessBase
 {
 \tint ReadProtected() const
 \t{
@@ -46,18 +48,20 @@ class AccessDerived : AccessBase
 \t}
 }
 
-class AccessFriend
+UCLASS()
+class UAccessFriend : UObject
 {
-\tint BumpSecret(AccessBase& Target, int Delta)
+\tint BumpSecret(UAccessBase Target, int Delta)
 \t{
 \t\tTarget.SecretValue += Delta;
 \t\treturn Target.SecretValue;
 \t}
 }
 
-class AccessReader
+UCLASS()
+class UAccessReader : UObject
 {
-\tint Inspect(const AccessBase& Target)
+\tint Inspect(const UAccessBase Target)
 \t{
 \t\treturn Target.ExposedValue;
 \t}
@@ -69,7 +73,7 @@ class AccessReader
             """\
 int AccessOwnRead()
 {
-\tAccessBase Obj;
+\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
 \treturn Obj.ReadOwn();
 }""",
             "42",
@@ -79,7 +83,7 @@ int AccessOwnRead()
             """\
 int AccessOwnMutate()
 {
-\tAccessBase Obj;
+\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
 \tObj.MutateOwn(3);
 \treturn Obj.ReadOwn();
 }""",
@@ -90,7 +94,7 @@ int AccessOwnMutate()
             """\
 int AccessDerivedProtected()
 {
-\tAccessDerived Obj;
+\tUAccessDerived Obj = Cast<UAccessDerived>(NewObject(nullptr, UAccessDerived::StaticClass()));
 \treturn Obj.ReadProtected();
 }""",
             "7",
@@ -100,8 +104,8 @@ int AccessDerivedProtected()
             """\
 int AccessFriendWrite()
 {
-\tAccessBase Obj;
-\tAccessFriend Friend;
+\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
+\tUAccessFriend Friend = Cast<UAccessFriend>(NewObject(nullptr, UAccessFriend::StaticClass()));
 \treturn Friend.BumpSecret(Obj, 5);
 }""",
             "15",
@@ -111,8 +115,8 @@ int AccessFriendWrite()
             """\
 int AccessReaderReadOnly()
 {
-\tAccessBase Obj;
-\tAccessReader Reader;
+\tUAccessBase Obj = Cast<UAccessBase>(NewObject(nullptr, UAccessBase::StaticClass()));
+\tUAccessReader Reader = Cast<UAccessReader>(NewObject(nullptr, UAccessReader::StaticClass()));
 \treturn Reader.Inspect(Obj);
 }""",
             "25",
@@ -142,7 +146,7 @@ int Leak() { PrivHost H; return H.Secret; }""",
             """\
 class RoHost
 {
-\taccess Ro = class, RoWriter (readonly);
+\taccess Ro = private, RoWriter (readonly);
 \taccess:Ro int Val = 1;
 }
 class RoWriter
@@ -156,8 +160,8 @@ class RoWriter
             """\
 class DupPolicy
 {
-\taccess P = class;
-\taccess P = class;
+\taccess P = private;
+\taccess P = private;
 }""",
         ),
         NegativeCase(
@@ -175,7 +179,7 @@ class UnknownPol
             """\
 class Guarded
 {
-\taccess OnlySelf = class;
+\taccess OnlySelf = private;
 \taccess:OnlySelf int X = 1;
 }
 class Intruder
