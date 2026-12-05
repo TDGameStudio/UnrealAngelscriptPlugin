@@ -17,9 +17,9 @@ This guide is the authoritative quick reference for the active test architecture
 | **Editor** | `Source/AngelscriptTest/` | `UnrealEditor-Cmd` (CQTest + UE Automation) | ~1,280 cases | `UnrealEd` / `AngelscriptEditor` scenarios (hot reload, PIE, Blueprint/CDO reinstancing, SourceNavigation, Widget/UMG, startup/compile perf benchmarks) |
 | **StaticJIT** | `Tests/AngelscriptJITGenTests/` + `Tests/AngelscriptJITRunTests/` | Two-stage Catch2 LLT (`RunJITTests.ps1`) | Gen 7 + Run 6 (12,695 assertions) | `BytecodeJIT` + `TypedASTJIT` AOT generation (`StaticJITTestCase.json`, 1,427 modules) & 3-way VM/BytecodeJIT/TypedASTJIT parity |
 | **RuntimeJIT** | `Tests/AngelscriptRuntimeJITTests/` + `AngelscriptMIRJIT` / `AngelscriptLLVMJIT` | Standalone Catch2 LLT (`RunRuntimeJITTests.ps1`) | Core 7 + MIR 6 + LLVM 6 | RuntimeJIT core contract, ExecutionEpoch drain, MIR & LLVM backends (incl. 520-module AutoCorpus + ReturnOnStack/GC) |
-| **Perf** | `Tests/AngelscriptPerfTests/` | Standalone Catch2 LLT (`RunPerfTests.ps1`) | 57 cases (409 assertions) | VM vs MIR vs LLVM runtime execution benchmarks (0-mismatch parity + speedup report) |
+| **Perf** | `Tests/AngelscriptPerfTests/` | Standalone Catch2 LLT (`RunPerfTests.ps1`) | 90 runtime benchmarks + `[CompilePerf]` (727 assertions) | C++ vs VM vs MIR vs LLVM runtime benchmarks (0-mismatch parity + JSON/CSV report) & 64-module cold-compile / ModuleCache incremental reload |
 | **Tool E2E** | `Tools/AngelscriptTool/Tests/` | PowerShell + `AngelscriptCLI.exe` / `AngelscriptTool.dll` | 29 checks | Standalone offline toolchain (`check` / `inspect` / `symbols`, Python `ctypes` DLL, Node.js wrapper, real UE `ModuleCache.aspack` v2) |
-| **TestCodeGen** | `Tests/Tools/TestCodeGen/` | Python `unittest` + `codegen.py` / `generate_all.py` | 144 Python tests | Dual-track test corpus (`Authored/` 3,703 `.as` + 75 Python generators → `Generated/` 133 `.as`) hygiene, tag-tree & C++ projection sync |
+| **TestCodeGen** | `Tests/Tools/TestCodeGen/` | Python `unittest` + `generate_all.py` | 144+ Python tests | Dual-track `.as` corpus (`Authored/` 4 domains: `Language/`, `Containers/`, `Unreal/`, `Performance/` + Python generators → `Generated/`, incl. `Generated/JITParity/`) loaded directly from disk via `ParallelFor` (zero `.generated.cpp`) |
 
 - **3-Tier Fast LLT Subtotal (Core + Bind + Game)**: **3,210 / 3,210 PASS** (default fast regression gate).
 
@@ -47,16 +47,17 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\
 # 5) StaticJIT two-stage Gen + Run (supports -Stage All|Gen|Run, -CorpusProfile Default|Full, -Build)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunJITTests.ps1 -Build
 
-# 6) RuntimeJIT & Perf benchmarks (supports -Build, -Filter, -Configuration)
+# 6) RuntimeJIT & Perf benchmarks (supports -Build, -Filter, -CaseFilter, -Config, -Scale, -Configuration)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunRuntimeJITTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Build
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -CaseFilter "Script" -Scale "0.2"
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Filter "[CompilePerf]"
 
 # 7) Offline AngelscriptTool E2E (CLI + Python ctypes DLL + Node.js)
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tools\AngelscriptTool\Tests\RunAngelscriptToolTests.ps1
 
-# 8) TestCode corpus regeneration, projection sync, and Python unit tests
-python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\generate_all.py --sync
-python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\codegen.py check
+# 8) TestCode corpus regeneration and Python unit tests (no C++ recompile needed; FAngelscriptTestCode loads .as directly from disk via ParallelFor)
+python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\generate_all.py
 python -m unittest discover -s Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\tests
 ```
 
@@ -84,16 +85,19 @@ Always place tests in the **fastest tier** that covers the required dependencies
 
 ```text
 Tests/
-├── TestCode/
-│   ├── Authored/                     # Hand-authored .as corpus (3,703 .as, 10,482 @begin cases, 532 @parent edges)
-│   └── Generated/                    # Machine-generated .as corpus (133 .as from 75 Python generators)
+├── TestCode/                         # Loaded directly from disk at startup via ParallelFor (override root via AS_TESTCODE_ROOT; zero .generated.cpp)
+│   ├── Authored/                     # Hand-authored .as corpus in 4 semantic domains:
+│   │   ├── Language/                 # Pure AngelScript syntax/semantics
+│   │   ├── Containers/               # TArray / TMap / TSet / FString / FName
+│   │   ├── Unreal/                   # UObject / AActor / UClass / Blueprint / Delegates
+│   │   └── Performance/              # @topic Performance benchmarks + PerfSuiteConfig.json (auto-discovered)
+│   └── Generated/                    # Machine-generated .as corpus (incl. Generated/JITParity/ 12-dimension parity suite)
 └── Tools/
     ├── RunAllTests.ps1 / Run*Tests.ps1
     └── TestCodeGen/
-        ├── generate_all.py           # Runs all 75 generators + optional --sync to Source/AngelscriptTestCode/
-        ├── codegen.py                # Projects Tests/TestCode/ -> Source/AngelscriptTestCode/ (generate | check)
-        ├── generators/               # 75 theme generators (core_legacy + G1-G8 matrices)
-        └── tests/                    # 144 Python unit & hygiene tests
+        ├── generate_all.py           # Runs all Python theme generators -> Tests/TestCode/Generated/
+        ├── generators/               # Offline theme generators (core_legacy + G1-G8 matrices + jit_parity_matrix)
+        └── tests/                    # Python unit & hygiene tests
 ```
 
 ### 4.2 `Source/AngelscriptTest/` (Editor Automation)

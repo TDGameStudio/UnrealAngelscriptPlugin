@@ -45,7 +45,7 @@ function Invoke-UbtBuild([string]$TargetName)
 	}
 	$Ubt = Join-Path $EngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
 	Write-Host "[RunJITTests] Building $TargetName ($Configuration)..."
-	& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -Progress
+	& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -Progress -NoMutex -NoUBA
 	if ($LASTEXITCODE -ne 0)
 	{
 		throw "UBT build failed for $TargetName (exit $LASTEXITCODE)"

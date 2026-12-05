@@ -17,9 +17,9 @@
 | **Editor** | `Source/AngelscriptTest/` | `UnrealEditor-Cmd`（CQTest + UE Automation） | ~1,280 用例 | 依赖 `UnrealEd` / `AngelscriptEditor` 的场景（热重载、PIE、Blueprint 蓝图/CDO、SourceNavigation、Widget/UMG、启动/编译性能基准） |
 | **StaticJIT** | `Tests/AngelscriptJITGenTests/` + `Tests/AngelscriptJITRunTests/` | 两阶段 Catch2 LLT（`RunJITTests.ps1`） | Gen 7 + Run 6（12,695 断言） | `BytecodeJIT` + `TypedASTJIT` AOT 生成（`StaticJITTestCase.json` 1,427 模块）与 VM/BytecodeJIT/TypedASTJIT 三方对拍 |
 | **RuntimeJIT** | `Tests/AngelscriptRuntimeJITTests/` + `AngelscriptMIRJIT` / `AngelscriptLLVMJIT` | 独立 Catch2 LLT（`RunRuntimeJITTests.ps1`） | Core 7 + MIR 6 + LLVM 6 | RuntimeJIT 核心合同、ExecutionEpoch 排空、MIR 与 LLVM 后端（含 520 模块 AutoCorpus + ReturnOnStack/GC） |
-| **Perf** | `Tests/AngelscriptPerfTests/` | 独立 Catch2 LLT（`RunPerfTests.ps1`） | 57 用例（409 断言） | VM vs MIR vs LLVM 运行时执行性能基准（零差异对拍 + 加速比报告） |
+| **Perf** | `Tests/AngelscriptPerfTests/` | 独立 Catch2 LLT（`RunPerfTests.ps1`） | 90 项运行时基准 + `[CompilePerf]`（727 断言） | C++ vs VM vs MIR vs LLVM 运行时执行性能基准（零差异对拍 + JSON/CSV 报告）与 64 模块冷编译 / ModuleCache 增量热重载基准 |
 | **Tool E2E** | `Tools/AngelscriptTool/Tests/` | PowerShell + `AngelscriptCLI.exe` / `AngelscriptTool.dll` | 29 项检查 | 独立离线工具链（`check` / `inspect` / `symbols`、Python `ctypes` DLL、Node.js 封装、真实 UE `ModuleCache.aspack` v2） |
-| **TestCodeGen** | `Tests/Tools/TestCodeGen/` | Python `unittest` + `codegen.py` / `generate_all.py` | 144 项 Python 单测 | 双轨测试语料（`Authored/` 3,703 `.as` + 75 个 Python 生成器 → `Generated/` 133 `.as`）卫生校验、Tag 树与 C++ 投影同步 |
+| **TestCodeGen** | `Tests/Tools/TestCodeGen/` | Python `unittest` + `generate_all.py` | 144+ 项 Python 单测 | 双轨 `.as` 语料（`Authored/` 4 语义域：`Language/`、`Containers/`、`Unreal/`、`Performance/` + Python 生成器 → `Generated/`，含 `Generated/JITParity/`），由 `FAngelscriptTestCode` 启动时 `ParallelFor` 直接读盘加载（零 `.generated.cpp`） |
 
 - **3 层快速 LLT 合计（Core + Bind + Game）**：**3,210 / 3,210 PASS**（日常开发与提交前主力快速门禁）。
 
@@ -47,16 +47,17 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\
 # 5) StaticJIT 两阶段 Gen + Run（支持 -Stage All|Gen|Run、-CorpusProfile Default|Full、-Build）
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunJITTests.ps1 -Build
 
-# 6) RuntimeJIT 与 Perf 性能基准（支持 -Build / -Filter / -Configuration）
+# 6) RuntimeJIT 与 Perf 性能基准（支持 -Build / -Filter / -CaseFilter / -Config / -Scale / -Configuration）
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunRuntimeJITTests.ps1 -Build
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Build
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -CaseFilter "Script" -Scale "0.2"
+pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tests\Tools\RunPerfTests.ps1 -Filter "[CompilePerf]"
 
 # 7) 离线工具链 AngelscriptTool E2E（CLI + Python ctypes DLL + Node.js）
 pwsh -NoProfile -ExecutionPolicy Bypass -File Project\Plugins\Angelscript\Tools\AngelscriptTool\Tests\RunAngelscriptToolTests.ps1
 
-# 8) TestCode 语料重新生成、C++ 投影校验与 Python 单元测试
-python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\generate_all.py --sync
-python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\codegen.py check
+# 8) TestCode 语料重新生成与 Python 单元测试（改 .as 无需重编 C++，FAngelscriptTestCode 启动时 ParallelFor 直接读盘）
+python Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\generate_all.py
 python -m unittest discover -s Project\Plugins\Angelscript\Tests\Tools\TestCodeGen\tests
 ```
 
@@ -84,16 +85,19 @@ python -m unittest discover -s Project\Plugins\Angelscript\Tests\Tools\TestCodeG
 
 ```text
 Tests/
-├── TestCode/
-│   ├── Authored/                     # 人工手写 .as 语料（3,703 份 .as、10,482 个 @begin 用例、532 条 @parent 边）
-│   └── Generated/                    # 机器托管 .as 语料（75 个 Python 生成器输出 133 份 .as）
+├── TestCode/                         # 启动时由 FAngelscriptTestCode ParallelFor 直接读盘加载（支持 AS_TESTCODE_ROOT 覆盖；零 .generated.cpp）
+│   ├── Authored/                     # 人工手写 .as 语料（4 语义域）：
+│   │   ├── Language/                 # 纯 AngelScript 语法/语义
+│   │   ├── Containers/               # TArray / TMap / TSet / FString / FName
+│   │   ├── Unreal/                   # UObject / AActor / UClass / Blueprint / Delegate
+│   │   └── Performance/              # @topic Performance 性能基准 + PerfSuiteConfig.json（自动发现）
+│   └── Generated/                    # 机器托管 .as 语料（含 Generated/JITParity/ 12 维对拍矩阵）
 └── Tools/
     ├── RunAllTests.ps1 / Run*Tests.ps1
     └── TestCodeGen/
-        ├── generate_all.py           # 执行全部 75 个生成器，支持 --sync 同步投影至 Source/AngelscriptTestCode/
-        ├── codegen.py                # 将 Tests/TestCode/ 投影为 Source/AngelscriptTestCode/（generate | check）
-        ├── generators/               # 75 个离线主题生成器（core_legacy + G1–G8 组合矩阵）
-        └── tests/                    # 144 项 Python 单元与语料卫生回归测试
+        ├── generate_all.py           # 执行全部 Python 生成器 -> Tests/TestCode/Generated/
+        ├── generators/               # 离线主题生成器（core_legacy + G1–G8 组合矩阵 + jit_parity_matrix）
+        └── tests/                    # Python 单元与语料卫生回归测试
 ```
 
 ### 4.2 `Source/AngelscriptTest/`（Editor 自动化测试）

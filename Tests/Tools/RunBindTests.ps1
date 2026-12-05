@@ -44,7 +44,7 @@ if ($Build)
 	}
 	$Ubt = Join-Path $EngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
 	Write-Host "[RunBindTests] Building AngelscriptBindTests ($Configuration)..."
-	& $Dotnet $Ubt AngelscriptBindTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -Progress
+	& $Dotnet $Ubt AngelscriptBindTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -NoMutex -NoUBA -Progress
 	if ($LASTEXITCODE -ne 0)
 	{
 		exit $LASTEXITCODE

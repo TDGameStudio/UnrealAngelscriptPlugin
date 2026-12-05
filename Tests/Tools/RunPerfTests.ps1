@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param(
 	[string]$Filter = "",
+	[string]$CaseFilter = "",
+	[string]$Config = "",
+	[string]$Scale = "",
 	[switch]$Build,
 	[string]$Configuration = "Development",
 	[string]$ExePath = "",
@@ -40,7 +43,7 @@ if ($Build)
 	}
 	$Ubt = Join-Path $EngineRoot "Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll"
 	Write-Host "[RunPerfTests] Building AngelscriptPerfTests ($Configuration)..."
-	& $Dotnet $Ubt AngelscriptPerfTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -NoXGE -Progress
+	& $Dotnet $Ubt AngelscriptPerfTests Win64 $Configuration "-Project=$ProjectFile" -Mode=Test -NoMutex -NoUBA -NoXGE -Progress
 	if ($LASTEXITCODE -ne 0)
 	{
 		exit $LASTEXITCODE
@@ -53,6 +56,9 @@ if (-not (Test-Path $ExePath))
 }
 
 $env:UE_ENGINE_ROOT = $EngineRoot
+if (-not [string]::IsNullOrWhiteSpace($Config)) { $env:AS_PERF_CONFIG = $Config }
+if (-not [string]::IsNullOrWhiteSpace($CaseFilter)) { $env:AS_PERF_FILTER = $CaseFilter }
+if (-not [string]::IsNullOrWhiteSpace($Scale)) { $env:AS_PERF_SCALE = $Scale }
 $ArgsList = @()
 if (-not [string]::IsNullOrWhiteSpace($Filter))
 {
