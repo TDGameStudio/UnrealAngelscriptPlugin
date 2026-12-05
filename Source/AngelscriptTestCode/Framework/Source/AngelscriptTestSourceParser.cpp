@@ -395,8 +395,12 @@ bool ParseHeader(
 
 FAngelscriptTestCodeBuildResult FAngelscriptTestSourceParser::Parse(
 	FStringView FileTag,
-	TConstArrayView<uint8> RawBytes)
+	TConstArrayView<uint8> RawBytes,
+	FStringView HostFile)
 {
+	const FString EffectiveHostFile = HostFile.IsEmpty()
+		? (FString(FileTag) + TEXT(".as"))
+		: FString(HostFile);
 	const int32 BomLength = RawBytes.Num() >= 3
 		&& RawBytes[0] == 0xef && RawBytes[1] == 0xbb && RawBytes[2] == 0xbf
 		? 3
@@ -579,7 +583,7 @@ FAngelscriptTestCodeBuildResult FAngelscriptTestSourceParser::Parse(
 		}
 		BodyOffsets.Add(Container.RawOffsets[BodyEnd]);
 		FAngelscriptTestSourceOriginMap BodyOriginMap;
-		BodyOriginMap.HostFile = FString(FileTag) + TEXT(".as");
+		BodyOriginMap.HostFile = EffectiveHostFile;
 		BodyOriginMap.HostLine = BodyLine;
 		BodyOriginMap.OriginalByteOffsets = MoveTemp(BodyOffsets);
 		FAngelscriptTestSource BodySource = FAngelscriptTestSource::FromParsedData(

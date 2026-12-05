@@ -1,8 +1,14 @@
 #include "Framework/Catalog/AngelscriptTestCode.h"
 #include "Framework/Catalog/AngelscriptTestCodeRegistration.h"
+#include "Framework/Source/AngelscriptTestSourceParser.h"
 
+#include "Async/ParallelFor.h"
 #include "Containers/Map.h"
 #include "Containers/Set.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Templates/UnrealTemplate.h"
 
 namespace AngelscriptTest
@@ -74,13 +80,47 @@ FAngelscriptTestCode& FAngelscriptTestCode::GetInstance()
 	return Instance;
 }
 
+FString FAngelscriptTestCode::ResolveTestCodeRootDir()
+{
+	const FString EnvRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_TESTCODE_ROOT"));
+	if (!EnvRoot.IsEmpty() && IFileManager::Get().DirectoryExists(*EnvRoot))
+	{
+		return FPaths::ConvertRelativePathToFull(EnvRoot);
+	}
+
+	const FString FromSourceFile = FPaths::ConvertRelativePathToFull(FPaths::Combine(
+		FPaths::GetPath(FString(ANSI_TO_TCHAR(__FILE__))),
+		TEXT("../../../../Tests/TestCode")));
+	if (IFileManager::Get().DirectoryExists(*FromSourceFile))
+	{
+		return FromSourceFile;
+	}
+
+	const FString FromProjectPlugins = FPaths::ConvertRelativePathToFull(
+		FPaths::ProjectPluginsDir() / TEXT("Angelscript/Tests/TestCode"));
+	if (IFileManager::Get().DirectoryExists(*FromProjectPlugins))
+	{
+		return FromProjectPlugins;
+	}
+
+	const FString FromProjectDir = FPaths::ConvertRelativePathToFull(
+		FPaths::ProjectDir() / TEXT("Plugins/Angelscript/Tests/TestCode"));
+	if (IFileManager::Get().DirectoryExists(*FromProjectDir))
+	{
+		return FromProjectDir;
+	}
+
+	return FromSourceFile;
+}
+
 FAngelscriptTestStatus FAngelscriptTestCode::ActivateRegistrations()
 {
-	return ActivateRegistrations(FAngelscriptTestCodeRegistration::GetGlobalRegistry());
+	return ActivateRegistrations(FAngelscriptTestCodeRegistration::GetGlobalRegistry(), /*bLoadDiskSources=*/true);
 }
 
 FAngelscriptTestStatus FAngelscriptTestCode::ActivateRegistrations(
-	FAngelscriptTestCodeRegistry& Registry)
+	FAngelscriptTestCodeRegistry& Registry,
+	bool bLoadDiskSources)
 {
 	if (Data->bActivated)
 	{
@@ -140,6 +180,107 @@ FAngelscriptTestStatus FAngelscriptTestCode::ActivateRegistrations(
 		}
 		Record.Factory(Batch.Files, Batch.Errors);
 	}
+
+	if (bLoadDiskSources)
+	{
+		const FString TestCodeRoot = ResolveTestCodeRootDir();
+		if (IFileManager::Get().DirectoryExists(*TestCodeRoot))
+		{
+			FString NormalizedRoot = TestCodeRoot;
+			FPaths::NormalizeDirectoryName(NormalizedRoot);
+			if (!NormalizedRoot.EndsWith(TEXT("/")))
+			{
+				NormalizedRoot += TEXT("/");
+			}
+
+			TArray<FString> FoundFiles;
+			IFileManager::Get().FindFilesRecursive(FoundFiles, *TestCodeRoot, TEXT("*.as"), true, false);
+			FoundFiles.Sort([](const FString& Left, const FString& Right)
+			{
+				return Left.Compare(Right, ESearchCase::IgnoreCase) < 0;
+			});
+
+			struct FDiskEntry
+			{
+				FString AbsolutePath;
+				FString RelativePath;
+				FString FileTag;
+			};
+			TArray<FDiskEntry> DiskEntries;
+			DiskEntries.Reserve(FoundFiles.Num());
+			for (const FString& AbsPath : FoundFiles)
+			{
+				FString NormPath = FPaths::ConvertRelativePathToFull(AbsPath);
+				FPaths::NormalizeFilename(NormPath);
+				if (!NormPath.StartsWith(NormalizedRoot, ESearchCase::IgnoreCase))
+				{
+					continue;
+				}
+				const FString RelPath = NormPath.Mid(NormalizedRoot.Len());
+				if (!RelPath.EndsWith(TEXT(".as"), ESearchCase::IgnoreCase) || RelPath.Len() <= 3)
+				{
+					continue;
+				}
+				FString LogicalPath = RelPath;
+				if (LogicalPath.StartsWith(TEXT("Authored/"), ESearchCase::CaseSensitive))
+				{
+					LogicalPath.RightChopInline(9, EAllowShrinking::No);
+				}
+				const FString FileTag = LogicalPath.LeftChop(3);
+				DiskEntries.Add({ AbsPath, RelPath, FileTag });
+			}
+
+			TArray<FAdmissionBatch> DiskBatches;
+			DiskBatches.SetNum(DiskEntries.Num());
+
+			// Lock-free parallel disk read + parse per .as file; deterministic merge follows on calling thread.
+			ParallelFor(DiskEntries.Num(), [&DiskEntries, &DiskBatches](int32 Index)
+			{
+				const FDiskEntry& Entry = DiskEntries[Index];
+				FAdmissionBatch& Batch = DiskBatches[Index];
+				Batch.OwnerModule = TEXT("AngelscriptTestCode");
+				Batch.SourceFile = Entry.RelativePath;
+				Batch.SourceLine = 1;
+
+				TArray<uint8> Bytes;
+				if (!FFileHelper::LoadFileToArray(Bytes, *Entry.AbsolutePath))
+				{
+					FAngelscriptTestError LoadError = MakeCodeError(
+						TEXT("DiskLoadFailed"),
+						FString::Printf(TEXT("Failed to read TestCode source file: %s"), *Entry.AbsolutePath),
+						Entry.FileTag,
+						FStringView(),
+						Batch.OwnerModule);
+					LoadError.SourcePath = Entry.RelativePath;
+					LoadError.SourceLine = 1;
+					Batch.Errors.Add(MoveTemp(LoadError));
+					return;
+				}
+
+				Batch.Files.Add(FAngelscriptTestSourceParser::Parse(Entry.FileTag, Bytes, Entry.RelativePath));
+			});
+
+			Batches.Reserve(Batches.Num() + DiskBatches.Num());
+			for (FAdmissionBatch& DiskBatch : DiskBatches)
+			{
+				Batches.Add(MoveTemp(DiskBatch));
+			}
+		}
+		else
+		{
+			FAdmissionBatch& Batch = Batches.AddDefaulted_GetRef();
+			Batch.OwnerModule = TEXT("AngelscriptTestCode");
+			Batch.SourceFile = TestCodeRoot;
+			Batch.SourceLine = 1;
+			Batch.Errors.Add(MakeCodeError(
+				TEXT("MissingTestCodeRoot"),
+				FString::Printf(TEXT("TestCode root directory not found: %s"), *TestCodeRoot),
+				FStringView(),
+				FStringView(),
+				Batch.OwnerModule));
+		}
+	}
+
 	return AdmitDetachedBatches(MoveTemp(Batches));
 }
 

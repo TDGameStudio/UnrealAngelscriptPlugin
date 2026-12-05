@@ -1,6 +1,7 @@
 #include "TestHarness.h"
 #include "Framework/Catalog/AngelscriptTestCode.h"
 
+#include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
@@ -137,16 +138,15 @@ TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.RegistrationAndCaseMe
 
 TEST_CASE("AngelscriptCore.FrameworkTests.GeneratedSources.GeneratedActivationHasNoParserDependency", "[FrameworkTests][GeneratedSources]")
 	{
-		FString GeneratedPath = FPaths::ConvertRelativePathToFull(FPaths::Combine(
+		const FString GeneratedDir = FPaths::ConvertRelativePathToFull(FPaths::Combine(
 			FPaths::GetPath(FString(ANSI_TO_TCHAR(__FILE__))),
-			TEXT("../../../Source/AngelscriptTestCode/TestCode/Generated/Language/Syntax/StructFields.generated.cpp")));
-		FString Text;
-		CHECK((FFileHelper::LoadFileToString(Text, *GeneratedPath)));
-		CHECK((Text.Contains(TEXT("format=v2"))));
-		CHECK((Text.Contains(TEXT("GRegistration_Language_Syntax_StructFields"))));
-		CHECK(!(Text.Contains(TEXT("AngelscriptTestSourceParser.h"))));
-		CHECK(!(Text.Contains(TEXT("FAngelscriptTestSourceParser::Parse"))));
-		CHECK(!(Text.Contains(TEXT("constexpr uint8 GSource"))));
+			TEXT("../../../Source/AngelscriptTestCode/TestCode/Generated")));
+		TArray<FString> LegacyGeneratedFiles;
+		if (IFileManager::Get().DirectoryExists(*GeneratedDir))
+		{
+			IFileManager::Get().FindFilesRecursive(LegacyGeneratedFiles, *GeneratedDir, TEXT("*.generated.cpp"), true, false);
+		}
+		CHECK(LegacyGeneratedFiles.IsEmpty());
 
 		auto& Code = AngelscriptTest::FAngelscriptTestCode::GetInstance();
 		if (!Code.IsActivated()) { Code.ActivateRegistrations(); }

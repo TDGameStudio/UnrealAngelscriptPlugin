@@ -12,6 +12,7 @@ class ANGELSCRIPTTESTCODE_API FAngelscriptTestSourceParser
 public:
 	static FAngelscriptTestCodeBuildResult Parse(
 		FStringView FileTag,
-		TConstArrayView<uint8> Bytes);
+		TConstArrayView<uint8> Bytes,
+		FStringView HostFile = FStringView());
 };
 }

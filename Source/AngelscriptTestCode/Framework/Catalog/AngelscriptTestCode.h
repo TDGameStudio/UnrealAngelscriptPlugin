@@ -21,6 +21,7 @@ public:
 	FAngelscriptTestCode& operator=(const FAngelscriptTestCode&) = delete;
 
 	static FAngelscriptTestCode& GetInstance();
+	static FString ResolveTestCodeRootDir();
 	FAngelscriptTestStatus ActivateRegistrations();
 
 	FAngelscriptTestSourceResult Get(FStringView FileTag, FStringView VersionTag) const;
@@ -46,7 +47,7 @@ private:
 	};
 
 	FAngelscriptTestCode();
-	FAngelscriptTestStatus ActivateRegistrations(FAngelscriptTestCodeRegistry& Registry);
+	FAngelscriptTestStatus ActivateRegistrations(FAngelscriptTestCodeRegistry& Registry, bool bLoadDiskSources = false);
 	FAngelscriptTestStatus AdmitDetachedBatches(TArray<FAdmissionBatch> Batches);
 	void RetainRegistrationError(FAngelscriptTestError Error);
 
