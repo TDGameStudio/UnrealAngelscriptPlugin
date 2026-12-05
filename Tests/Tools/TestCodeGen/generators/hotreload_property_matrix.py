@@ -38,7 +38,7 @@ class UGenHrPropHost : UObject
         ("v1-spec-add-transient", "FullReload: add Transient specifier.", "FullReload", base_cls.replace("EditAnywhere, BlueprintReadWrite", "EditAnywhere, BlueprintReadWrite, Transient")),
         ("v1-spec-add-savegame", "FullReload: add SaveGame specifier.", "FullReload", base_cls.replace("EditAnywhere, BlueprintReadWrite", "EditAnywhere, BlueprintReadWrite, SaveGame")),
         ("v1-spec-add-replicated", "FullReload: add Replicated specifier.", "FullReload", base_cls.replace("EditAnywhere, BlueprintReadWrite", "EditAnywhere, BlueprintReadWrite, Replicated")),
-        ("v1-spec-add-category", "SoftReload: metadata/category edit.", "SoftReload", base_cls.replace("EditAnywhere)", 'EditAnywhere, Category = "Tuning")')),
+        ("v1-spec-add-category", "FullReload: metadata/category edit.", "FullReload", base_cls.replace("EditAnywhere)", 'EditAnywhere, Category = "Tuning")')),
     ]
 
     nodes: list[VersionNode] = [
