@@ -449,4 +449,144 @@ int32 Perf_GetCppSet(int32 Loop, FAngelscriptPerfTarget& Target)
 	}
 	return Acc;
 }
+
+int32 Perf_SetCppText(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	FText Val = FText::FromString("PerfTextValue");
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.TextValue = Val;
+	}
+	return Target.TextValue.ToString().Len() + Loop;
+}
+
+int32 Perf_GetCppText(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.TextValue = FText::FromString("PerfTextValue");
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		FText Val = Target.TextValue;
+		if (!Val.IsEmpty())
+		{
+			Acc += 1;
+		}
+	}
+	return Acc;
+}
+
+int32 Perf_SetCppEnum(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.LegacyEnumValue = EPerfLegacyEnum(i & 3);
+	}
+	return int32(Target.LegacyEnumValue) + Loop;
+}
+
+int32 Perf_GetCppEnum(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.LegacyEnumValue = EPerfLegacyEnum::Two;
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Acc += int32(Target.LegacyEnumValue);
+	}
+	return Acc;
+}
+
+int32 Perf_SetCppEnumClass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.EnumClassValue = EPerfEnumClass(i & 3);
+	}
+	return int32(Target.EnumClassValue) + Loop;
+}
+
+int32 Perf_GetCppEnumClass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.EnumClassValue = EPerfEnumClass::Gamma;
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Acc += int32(Target.EnumClassValue);
+	}
+	return Acc;
+}
+
+int32 Perf_SetCppObject(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	UObject Obj = UObject::StaticClass();
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.ObjectValue = ((i & 1) == 0) ? Obj : nullptr;
+	}
+	return (Target.ObjectValue != nullptr ? 1 : 0) + Loop;
+}
+
+int32 Perf_GetCppObject(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.ObjectValue = UObject::StaticClass();
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		UObject Val = Target.ObjectValue;
+		if (Val != nullptr)
+		{
+			Acc += 1;
+		}
+	}
+	return Acc;
+}
+
+int32 Perf_SetCppClass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	UClass Cls = UObject::StaticClass();
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.ClassValue = ((i & 1) == 0) ? Cls : nullptr;
+	}
+	return (Target.ClassValue != nullptr ? 1 : 0) + Loop;
+}
+
+int32 Perf_GetCppClass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.ClassValue = UObject::StaticClass();
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		UClass Val = Target.ClassValue;
+		if (Val != nullptr)
+		{
+			Acc += 1;
+		}
+	}
+	return Acc;
+}
+
+int32 Perf_SetCppSubclass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	TSubclassOf<UObject> SubCls = UObject::StaticClass();
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		Target.SubclassValue = SubCls;
+	}
+	return (Target.SubclassValue.Get() != nullptr ? 1 : 0) + Loop;
+}
+
+int32 Perf_GetCppSubclass(int32 Loop, FAngelscriptPerfTarget& Target)
+{
+	Target.SubclassValue = UObject::StaticClass();
+	int32 Acc = 0;
+	for (int32 i = 0; i < Loop; ++i)
+	{
+		TSubclassOf<UObject> Val = Target.SubclassValue;
+		if (Val.Get() != nullptr)
+		{
+			Acc += 1;
+		}
+	}
+	return Acc;
+}
 /** @end */

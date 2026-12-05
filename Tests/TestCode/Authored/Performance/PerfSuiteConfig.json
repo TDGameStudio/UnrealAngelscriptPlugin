@@ -1,0 +1,30 @@
+{
+	"scale": 1.0,
+	"warmup": 1,
+	"filter": "",
+	"backends": [],
+	"cases": {
+		"ScalarLoop": { "enabled": true, "n": 50000, "repeats": 15 },
+		"RecursionCall": { "enabled": true, "n": 26, "repeats": 5 },
+		"UnrealMath": { "enabled": true, "n": 10000, "repeats": 9 },
+		"Containers": { "enabled": true, "n": 2000, "repeats": 9 },
+		"StringOps": { "enabled": true, "n": 5000, "repeats": 7 },
+		"ScriptClassProp": { "enabled": true, "n": 50000, "repeats": 5 },
+		"ScriptThisProp": { "enabled": true, "n": 50000, "repeats": 5 },
+		"ScriptGlobalVar": { "enabled": true, "n": 50000, "repeats": 5 },
+		"ScriptMethodCall": { "enabled": true, "n": 5000, "repeats": 5 },
+		"ScriptInterfaceCall": { "enabled": true, "n": 5000, "repeats": 5 },
+		"ScriptReturnByValue": { "enabled": true, "n": 10000, "repeats": 5 },
+		"ScriptObjectAssign": { "enabled": true, "n": 50000, "repeats": 5 },
+		"ScriptAllocChurn": { "enabled": true, "n": 5000, "repeats": 5 },
+		"DenseSwitch": { "enabled": true, "n": 50000, "repeats": 5 },
+		"Int64AndMath": { "enabled": true, "n": 50000, "repeats": 5 },
+		"DelegateBroadcast": { "enabled": true, "n": 5000, "repeats": 5 },
+		"UFunctionProcessEvent": { "enabled": true, "n": 5000, "repeats": 5 },
+		"ArrayForeachAndSort": { "enabled": true, "n": 500, "repeats": 5 },
+		"MapLargeLookup": { "enabled": true, "n": 20000, "repeats": 5 },
+		"TransformQuatChain": { "enabled": true, "n": 20000, "repeats": 5 },
+		"FormatString": { "enabled": true, "n": 5000, "repeats": 5 },
+		"WeakObjectPtrResolve": { "enabled": true, "n": 50000, "repeats": 5 }
+	}
+}

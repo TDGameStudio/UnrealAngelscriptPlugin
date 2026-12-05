@@ -15,6 +15,8 @@
 #include "RuntimeJIT/AngelscriptJITDiagnostics.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITBackendRegistry.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITBindingContext.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 
 #include "StartAngelscriptHeaders.h"
@@ -27,6 +29,128 @@
 namespace AngelscriptPerfCompareTests_Private
 {
 	using EJITArgKind = AngelscriptJITDiffHarness::EJITArgKind;
+
+	struct FPerfCaseOverride
+	{
+		bool bHasEnabled = false;
+		bool bEnabled = true;
+		bool bHasLoop = false;
+		int32 Loop = 0;
+		bool bHasRepeats = false;
+		int32 Repeats = 0;
+	};
+
+	struct FPerfSuiteConfig
+	{
+		double Scale = 1.0;
+		int32 Warmup = 1;
+		FString Filter;
+		TSet<FString> AllowedBackends;
+		TMap<FString, FPerfCaseOverride> CaseOverrides;
+		FString LoadedPath;
+	};
+
+	static FPerfSuiteConfig LoadPerfSuiteConfig()
+	{
+		FPerfSuiteConfig Config;
+		FString ConfigPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_PERF_CONFIG"));
+		if (ConfigPath.IsEmpty())
+		{
+			ConfigPath = AngelscriptTest::FAngelscriptTestCode::ResolveTestCodeRootDir()
+				/ TEXT("Authored/Performance/PerfSuiteConfig.json");
+		}
+
+		FString JsonText;
+		if (FFileHelper::LoadFileToString(JsonText, *ConfigPath))
+		{
+			TSharedPtr<FJsonObject> Root;
+			TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonText);
+			if (FJsonSerializer::Deserialize(Reader, Root) && Root.IsValid())
+			{
+				Config.LoadedPath = ConfigPath;
+				double ParsedScale = 1.0;
+				if (Root->TryGetNumberField(TEXT("scale"), ParsedScale) && ParsedScale > 0.0)
+				{
+					Config.Scale = ParsedScale;
+				}
+				int32 ParsedWarmup = 1;
+				if (Root->TryGetNumberField(TEXT("warmup"), ParsedWarmup) && ParsedWarmup >= 0)
+				{
+					Config.Warmup = ParsedWarmup;
+				}
+				FString ParsedFilter;
+				if (Root->TryGetStringField(TEXT("filter"), ParsedFilter))
+				{
+					Config.Filter = ParsedFilter;
+				}
+				const TArray<TSharedPtr<FJsonValue>>* BackendsArray = nullptr;
+				if (Root->TryGetArrayField(TEXT("backends"), BackendsArray) && BackendsArray != nullptr)
+				{
+					for (const TSharedPtr<FJsonValue>& Val : *BackendsArray)
+					{
+						FString Id;
+						if (Val.IsValid() && Val->TryGetString(Id) && !Id.IsEmpty())
+						{
+							Config.AllowedBackends.Add(Id);
+						}
+					}
+				}
+				const TSharedPtr<FJsonObject>* CasesObj = nullptr;
+				if (Root->TryGetObjectField(TEXT("cases"), CasesObj) && CasesObj != nullptr && CasesObj->IsValid())
+				{
+					for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*CasesObj)->Values)
+					{
+						const TSharedPtr<FJsonObject>* EntryObj = nullptr;
+						if (!Pair.Value.IsValid() || !Pair.Value->TryGetObject(EntryObj) || !EntryObj || !EntryObj->IsValid())
+						{
+							continue;
+						}
+						FPerfCaseOverride Ov;
+						bool bEn = true;
+						if ((*EntryObj)->TryGetBoolField(TEXT("enabled"), bEn))
+						{
+							Ov.bHasEnabled = true;
+							Ov.bEnabled = bEn;
+						}
+						int32 N = 0;
+						if ((*EntryObj)->TryGetNumberField(TEXT("n"), N) && N > 0)
+						{
+							Ov.bHasLoop = true;
+							Ov.Loop = N;
+						}
+						int32 Rep = 0;
+						if ((*EntryObj)->TryGetNumberField(TEXT("repeats"), Rep) && Rep > 0)
+						{
+							Ov.bHasRepeats = true;
+							Ov.Repeats = Rep;
+						}
+						Config.CaseOverrides.Add(Pair.Key, Ov);
+					}
+				}
+			}
+		}
+
+		// Environment variable overrides take precedence over JSON config.
+		FString ScaleEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_PERF_SCALE"));
+		if (ScaleEnv.IsEmpty())
+		{
+			ScaleEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_PERF_LOOP_SCALE"));
+		}
+		if (!ScaleEnv.IsEmpty())
+		{
+			const double Parsed = FCString::Atod(*ScaleEnv);
+			if (Parsed > 0.0)
+			{
+				Config.Scale = Parsed;
+			}
+		}
+		const FString FilterEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_PERF_FILTER"));
+		if (!FilterEnv.IsEmpty())
+		{
+			Config.Filter = FilterEnv;
+		}
+		return Config;
+	}
 
 	struct FPerfCaseSpec
 	{
@@ -505,16 +629,16 @@ namespace AngelscriptPerfCompareTests_Private
 		using namespace AngelscriptPerfBench;
 		TArray<FPerfCaseSpec> Specs;
 
-		// 1. Existing 5 JITPerf benchmarks
-		Specs.Add({ TEXT("ScalarLoop"), TEXT("JITPerf"), "JITPerf_ScalarLoop", "Perf_ScalarLoop", EJITArgKind::Int32, false, 50000, 15,
+		// 1. Core compute & container benchmarks (merged from JITPerf into Performance)
+		Specs.Add({ TEXT("ScalarLoop"), TEXT("CoreCompute"), "Perf_ScalarLoop", "Perf_ScalarLoop", EJITArgKind::Int32, false, 50000, 15,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScalarLoop(N)); } });
-		Specs.Add({ TEXT("RecursionCall"), TEXT("JITPerf"), "JITPerf_RecursionCall", "Perf_Fib", EJITArgKind::Int32, false, 26, 5,
+		Specs.Add({ TEXT("RecursionCall"), TEXT("CoreCompute"), "Perf_RecursionCall", "Perf_Fib", EJITArgKind::Int32, false, 26, 5,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Fib(N)); } });
-		Specs.Add({ TEXT("UnrealMath"), TEXT("JITPerf"), "JITPerf_UnrealMath", "Perf_VectorMath", EJITArgKind::Float64, false, 10000, 9,
+		Specs.Add({ TEXT("UnrealMath"), TEXT("CoreCompute"), "Perf_UnrealMath", "Perf_VectorMath", EJITArgKind::Float64, false, 10000, 9,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackFloat64(Cpp_Perf_VectorMath(N)); } });
-		Specs.Add({ TEXT("Containers"), TEXT("JITPerf"), "JITPerf_Containers", "Perf_ArrayAndMap", EJITArgKind::Int32, false, 2000, 9,
+		Specs.Add({ TEXT("Containers"), TEXT("CoreCompute"), "Perf_Containers", "Perf_ArrayAndMap", EJITArgKind::Int32, false, 2000, 9,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ArrayAndMap(N)); } });
-		Specs.Add({ TEXT("StringOps"), TEXT("JITPerf"), "JITPerf_StringOps", "Perf_StringOps", EJITArgKind::Int32, false, 5000, 7,
+		Specs.Add({ TEXT("StringOps"), TEXT("CoreCompute"), "Perf_StringOps", "Perf_StringOps", EJITArgKind::Int32, false, 5000, 7,
 			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_StringOps(N)); } });
 
 		// 2. ScriptSelfCalls (5 benchmarks)
@@ -606,8 +730,32 @@ namespace AngelscriptPerfCompareTests_Private
 			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppSet(N, T)); } });
 		Specs.Add({ TEXT("GetCppSet"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppSet", EJITArgKind::Int32, true, 10000, 5,
 			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppSet(N, T)); } });
+		Specs.Add({ TEXT("SetCppText"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppText", EJITArgKind::Int32, true, 10000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppText(N, T)); } });
+		Specs.Add({ TEXT("GetCppText"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppText", EJITArgKind::Int32, true, 10000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppText(N, T)); } });
+		Specs.Add({ TEXT("SetCppEnum"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppEnum", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppEnum(N, T)); } });
+		Specs.Add({ TEXT("GetCppEnum"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppEnum", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppEnum(N, T)); } });
+		Specs.Add({ TEXT("SetCppEnumClass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppEnumClass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppEnumClass(N, T)); } });
+		Specs.Add({ TEXT("GetCppEnumClass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppEnumClass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppEnumClass(N, T)); } });
+		Specs.Add({ TEXT("SetCppObject"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppObject", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppObject(N, T)); } });
+		Specs.Add({ TEXT("GetCppObject"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppObject", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppObject(N, T)); } });
+		Specs.Add({ TEXT("SetCppClass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppClass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppClass(N, T)); } });
+		Specs.Add({ TEXT("GetCppClass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppClass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppClass(N, T)); } });
+		Specs.Add({ TEXT("SetCppSubclass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_SetCppSubclass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetCppSubclass(N, T)); } });
+		Specs.Add({ TEXT("GetCppSubclass"), TEXT("CppProperty"), "Perf_CppPropertyAccess", "Perf_GetCppSubclass", EJITArgKind::Int32, true, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_GetCppSubclass(N, T)); } });
 
-		// 4. CppFunctionCalls (9 benchmarks)
+		// 4. CppFunctionCalls (15 benchmarks)
 		Specs.Add({ TEXT("StaticCppCall"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_StaticCppCall", EJITArgKind::Int32, true, 25000, 5,
 			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_StaticCppCall(N, T)); } });
 		Specs.Add({ TEXT("MemberCppCall"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_MemberCppCall", EJITArgKind::Int32, true, 25000, 5,
@@ -626,6 +774,52 @@ namespace AngelscriptPerfCompareTests_Private
 			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetArrayFn(N, T)); } });
 		Specs.Add({ TEXT("SetGetMapFn"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_SetGetMapFn", EJITArgKind::Int32, true, 5000, 5,
 			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetMapFn(N, T)); } });
+		Specs.Add({ TEXT("SetGetTextFn"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_SetGetTextFn", EJITArgKind::Int32, true, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetTextFn(N, T)); } });
+		Specs.Add({ TEXT("SetGetEnumFn"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_SetGetEnumFn", EJITArgKind::Int32, true, 25000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetEnumFn(N, T)); } });
+		Specs.Add({ TEXT("SetGetObjectFn"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_SetGetObjectFn", EJITArgKind::Int32, true, 25000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetObjectFn(N, T)); } });
+		Specs.Add({ TEXT("SetGetClassFn"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_SetGetClassFn", EJITArgKind::Int32, true, 25000, 5,
+			[](int32 N, FAngelscriptPerfTarget& T) { return PackInt32(Cpp_Perf_SetGetClassFn(N, T)); } });
+		Specs.Add({ TEXT("DelegateBroadcast"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_DelegateBroadcast", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_DelegateBroadcast(N)); } });
+		Specs.Add({ TEXT("UFunctionProcessEvent"), TEXT("CppFunction"), "Perf_CppFunctionCalls", "Perf_UFunctionProcessEvent", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_UFunctionProcessEvent(N)); } });
+
+		// 5. ScriptObjectAndCalls (10 benchmarks: script OOP, globals, virtual/interface, SRET, assign, churn, switch, int64/math)
+		Specs.Add({ TEXT("ScriptClassProp"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptClassProp", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptClassProp(N)); } });
+		Specs.Add({ TEXT("ScriptThisProp"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptThisProp", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptThisProp(N)); } });
+		Specs.Add({ TEXT("ScriptGlobalVar"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptGlobalVar", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptGlobalVar(N)); } });
+		Specs.Add({ TEXT("ScriptMethodCall"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptMethodCall", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptMethodCall(N)); } });
+		Specs.Add({ TEXT("ScriptInterfaceCall"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptInterfaceCall", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptInterfaceCall(N)); } });
+		Specs.Add({ TEXT("ScriptReturnByValue"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptReturnByValue", EJITArgKind::Int32, false, 10000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptReturnByValue(N)); } });
+		Specs.Add({ TEXT("ScriptObjectAssign"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptObjectAssign", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptObjectAssign(N)); } });
+		Specs.Add({ TEXT("ScriptAllocChurn"), TEXT("ScriptOOP"), "Perf_ScriptObjectAndCalls", "Perf_ScriptAllocChurn", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ScriptAllocChurn(N)); } });
+		Specs.Add({ TEXT("DenseSwitch"), TEXT("ControlFlow"), "Perf_ScriptObjectAndCalls", "Perf_DenseSwitch", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_DenseSwitch(N)); } });
+		Specs.Add({ TEXT("Int64AndMath"), TEXT("ControlFlow"), "Perf_ScriptObjectAndCalls", "Perf_Int64AndMath", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_Int64AndMath(N)); } });
+
+		// 6. UnrealGameplayHotspots (5 benchmarks)
+		Specs.Add({ TEXT("ArrayForeachAndSort"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_ArrayForeachAndSort", EJITArgKind::Int32, false, 500, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_ArrayForeachAndSort(N)); } });
+		Specs.Add({ TEXT("MapLargeLookup"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_MapLargeLookup", EJITArgKind::Int32, false, 20000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_MapLargeLookup(N)); } });
+		Specs.Add({ TEXT("TransformQuatChain"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_TransformQuatChain", EJITArgKind::Int32, false, 20000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_TransformQuatChain(N)); } });
+		Specs.Add({ TEXT("FormatString"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_FormatString", EJITArgKind::Int32, false, 5000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_FormatString(N)); } });
+		Specs.Add({ TEXT("WeakObjectPtrResolve"), TEXT("GameplayHotspots"), "Perf_UnrealGameplayHotspots", "Perf_WeakObjectPtrResolve", EJITArgKind::Int32, false, 50000, 5,
+			[](int32 N, FAngelscriptPerfTarget&) { return PackInt32(Cpp_Perf_WeakObjectPtrResolve(N)); } });
 
 		return Specs;
 	}
@@ -636,6 +830,8 @@ TEST_CASE("Angelscript.Performance.CppVsVMVsRuntimeJITBackends", "[Performance][
 	using namespace AngelscriptPerfCompareTests_Private;
 	using namespace AngelscriptJITDiffHarness;
 
+	const FPerfSuiteConfig SuiteConfig = LoadPerfSuiteConfig();
+
 	// Discover all available Runtime JIT backends purely through reflection registry
 	const TArray<FAngelscriptRuntimeJITDiscoveredBackend> AllDiscovered =
 		FAngelscriptRuntimeJITBackendRegistry::DiscoverAll();
@@ -644,7 +840,11 @@ TEST_CASE("Angelscript.Performance.CppVsVMVsRuntimeJITBackends", "[Performance][
 	{
 		if (Entry.bAvailable && Entry.bMetadataValid && Entry.Metadata.BackendId.IsValid())
 		{
-			AvailableBackends.Add(Entry);
+			if (SuiteConfig.AllowedBackends.IsEmpty()
+				|| SuiteConfig.AllowedBackends.Contains(Entry.Metadata.BackendId.ToString()))
+			{
+				AvailableBackends.Add(Entry);
+			}
 		}
 	}
 
@@ -707,19 +907,40 @@ TEST_CASE("Angelscript.Performance.CppVsVMVsRuntimeJITBackends", "[Performance][
 		}
 	};
 
-	// Optional loop scaling via ANGELSCRIPT_PERF_LOOP_SCALE (default 1.0)
-	double LoopScale = 1.0;
-	const FString ScaleEnv = FPlatformMisc::GetEnvironmentVariable(TEXT("ANGELSCRIPT_PERF_LOOP_SCALE"));
-	if (!ScaleEnv.IsEmpty())
-	{
-		const double Parsed = FCString::Atod(*ScaleEnv);
-		if (Parsed > 0.0)
-		{
-			LoopScale = Parsed;
-		}
-	}
+	const double LoopScale = SuiteConfig.Scale;
 
-	const TArray<FPerfCaseSpec> Specs = BuildBenchmarkSpecs();
+	const TArray<FPerfCaseSpec> AllSpecs = BuildBenchmarkSpecs();
+	TArray<FPerfCaseSpec> Specs;
+	Specs.Reserve(AllSpecs.Num());
+	for (FPerfCaseSpec Spec : AllSpecs)
+	{
+		if (const FPerfCaseOverride* Ov = SuiteConfig.CaseOverrides.Find(FString(Spec.Name)))
+		{
+			if (Ov->bHasEnabled && !Ov->bEnabled)
+			{
+				continue;
+			}
+			if (Ov->bHasLoop)
+			{
+				Spec.DefaultLoop = Ov->Loop;
+			}
+			if (Ov->bHasRepeats)
+			{
+				Spec.Repeats = Ov->Repeats;
+			}
+		}
+		if (!SuiteConfig.Filter.IsEmpty())
+		{
+			const FString NameStr(Spec.Name);
+			const FString CatStr(Spec.Category);
+			if (!NameStr.Contains(SuiteConfig.Filter, ESearchCase::IgnoreCase)
+				&& !CatStr.Contains(SuiteConfig.Filter, ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+		}
+		Specs.Add(Spec);
+	}
 	REQUIRE(Specs.Num() > 0);
 
 	TArray<FPerfCompareRow> Rows;

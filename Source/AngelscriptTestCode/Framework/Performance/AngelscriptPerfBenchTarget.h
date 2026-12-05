@@ -2,6 +2,28 @@
 
 #include "CoreMinimal.h"
 #include "Core/AngelscriptBinds.h"
+#include "UObject/Class.h"
+#include "UObject/Object.h"
+#include "Templates/SubclassOf.h"
+
+namespace EPerfLegacyEnum
+{
+	enum Type : uint8
+	{
+		Zero = 0,
+		One = 1,
+		Two = 2,
+		Three = 3,
+	};
+}
+
+enum class EPerfEnumClass : int32
+{
+	Alpha = 0,
+	Beta = 1,
+	Gamma = 2,
+	Delta = 3,
+};
 
 /**
  * Pure C++ benchmark target bound into AngelScript via FAngelscriptBinds for headless
@@ -22,6 +44,12 @@ struct FAngelscriptPerfTarget
 	double DoubleValue = 0.0;
 	FName NameValue;
 	FString StringValue;
+	FText TextValue;
+	TEnumAsByte<EPerfLegacyEnum::Type> LegacyEnumValue = EPerfLegacyEnum::Zero;
+	EPerfEnumClass EnumClassValue = EPerfEnumClass::Alpha;
+	UObject* ObjectValue = nullptr;
+	UClass* ClassValue = nullptr;
+	TSubclassOf<UObject> SubclassValue;
 	FVector VectorValue = FVector::ZeroVector;
 	TArray<int32> ArrayValue;
 	TSet<int32> SetValue;
@@ -87,6 +115,18 @@ struct FAngelscriptPerfTarget
 
 	FORCENOINLINE void SetMapValueFunction(const TMap<int32, int32>& InValue) { MapValue = InValue; }
 	FORCENOINLINE TMap<int32, int32> GetMapValueFunction() const { return MapValue; }
+
+	FORCENOINLINE void SetTextValueFunction(const FText& InValue) { TextValue = InValue; }
+	FORCENOINLINE FText GetTextValueFunction() const { return TextValue; }
+
+	FORCENOINLINE void SetEnumClassValueFunction(const EPerfEnumClass InValue) { EnumClassValue = InValue; }
+	FORCENOINLINE EPerfEnumClass GetEnumClassValueFunction() const { return EnumClassValue; }
+
+	FORCENOINLINE void SetObjectValueFunction(UObject* InValue) { ObjectValue = InValue; }
+	FORCENOINLINE UObject* GetObjectValueFunction() const { return ObjectValue; }
+
+	FORCENOINLINE void SetClassValueFunction(UClass* InValue) { ClassValue = InValue; }
+	FORCENOINLINE UClass* GetClassValueFunction() const { return ClassValue; }
 };
 
 namespace AngelscriptPerfBench_Private
@@ -201,6 +241,18 @@ namespace AngelscriptPerfBench
 			EAngelscriptBindPhase::TypeDeclarations,
 			[](FAngelscriptBinds& Binds)
 			{
+				auto LegacyEnum = Binds.EnumForTarget("EPerfLegacyEnum");
+				LegacyEnum["Zero"] = static_cast<int32>(EPerfLegacyEnum::Zero);
+				LegacyEnum["One"] = static_cast<int32>(EPerfLegacyEnum::One);
+				LegacyEnum["Two"] = static_cast<int32>(EPerfLegacyEnum::Two);
+				LegacyEnum["Three"] = static_cast<int32>(EPerfLegacyEnum::Three);
+
+				auto EnumClass = Binds.EnumForTarget("EPerfEnumClass");
+				EnumClass["Alpha"] = static_cast<int32>(EPerfEnumClass::Alpha);
+				EnumClass["Beta"] = static_cast<int32>(EPerfEnumClass::Beta);
+				EnumClass["Gamma"] = static_cast<int32>(EPerfEnumClass::Gamma);
+				EnumClass["Delta"] = static_cast<int32>(EPerfEnumClass::Delta);
+
 				FBindFlags Flags;
 				Binds.ValueClassForTarget<FAngelscriptPerfTarget>("FAngelscriptPerfTarget", Flags);
 			});
@@ -239,6 +291,12 @@ namespace AngelscriptPerfBench
 				TargetClass.Property("float64 DoubleValue", &FAngelscriptPerfTarget::DoubleValue);
 				TargetClass.Property("FName NameValue", &FAngelscriptPerfTarget::NameValue);
 				TargetClass.Property("FString StringValue", &FAngelscriptPerfTarget::StringValue);
+				TargetClass.Property("FText TextValue", &FAngelscriptPerfTarget::TextValue);
+				TargetClass.Property("EPerfLegacyEnum LegacyEnumValue", &FAngelscriptPerfTarget::LegacyEnumValue);
+				TargetClass.Property("EPerfEnumClass EnumClassValue", &FAngelscriptPerfTarget::EnumClassValue);
+				TargetClass.Property("UObject ObjectValue", &FAngelscriptPerfTarget::ObjectValue);
+				TargetClass.Property("UClass ClassValue", &FAngelscriptPerfTarget::ClassValue);
+				TargetClass.Property("TSubclassOf<UObject> SubclassValue", &FAngelscriptPerfTarget::SubclassValue);
 				TargetClass.Property("FVector VectorValue", &FAngelscriptPerfTarget::VectorValue);
 				TargetClass.Property("TArray<int32> ArrayValue", &FAngelscriptPerfTarget::ArrayValue);
 				TargetClass.Property("TSet<int32> SetValue", &FAngelscriptPerfTarget::SetValue);
@@ -297,6 +355,18 @@ namespace AngelscriptPerfBench
 
 				TargetClass.Method("void SetMapValueFunction(const TMap<int32, int32>& InValue)", METHOD(FAngelscriptPerfTarget, SetMapValueFunction));
 				TargetClass.Method("TMap<int32, int32> GetMapValueFunction() const", METHOD(FAngelscriptPerfTarget, GetMapValueFunction));
+
+				TargetClass.Method("void SetTextValueFunction(const FText& InValue)", METHOD(FAngelscriptPerfTarget, SetTextValueFunction));
+				TargetClass.Method("FText GetTextValueFunction() const", METHOD(FAngelscriptPerfTarget, GetTextValueFunction));
+
+				TargetClass.Method("void SetEnumClassValueFunction(EPerfEnumClass InValue)", METHOD_TRIVIAL(FAngelscriptPerfTarget, SetEnumClassValueFunction));
+				TargetClass.Method("EPerfEnumClass GetEnumClassValueFunction() const", METHOD_TRIVIAL(FAngelscriptPerfTarget, GetEnumClassValueFunction));
+
+				TargetClass.Method("void SetObjectValueFunction(UObject InValue)", METHOD_TRIVIAL(FAngelscriptPerfTarget, SetObjectValueFunction));
+				TargetClass.Method("UObject GetObjectValueFunction() const", METHOD_TRIVIAL(FAngelscriptPerfTarget, GetObjectValueFunction));
+
+				TargetClass.Method("void SetClassValueFunction(UClass InValue)", METHOD_TRIVIAL(FAngelscriptPerfTarget, SetClassValueFunction));
+				TargetClass.Method("UClass GetClassValueFunction() const", METHOD_TRIVIAL(FAngelscriptPerfTarget, GetClassValueFunction));
 
 				// Static namespace functions
 				{
@@ -1003,6 +1073,577 @@ namespace AngelscriptPerfBench
 			Target.SetMapValueFunction(Src);
 			const TMap<int32, int32> Out = Target.GetMapValueFunction();
 			Acc += Out.Num();
+		}
+		return Acc;
+	}
+
+	// ---- ScriptObjectAndCalls (10 benchmarks) ----
+
+	struct FCppPerfScriptVec3
+	{
+		int32 X = 0;
+		int32 Y = 0;
+		int32 Z = 0;
+	};
+
+	struct FCppPerfScriptPayload
+	{
+		int32 F0 = 0;
+		int32 F1 = 0;
+		int32 F2 = 0;
+		int32 F3 = 0;
+		int32 F4 = 0;
+		int32 F5 = 0;
+	};
+
+	struct FCppPerfScriptFields
+	{
+		int32 A = 1;
+		int32 B = 2;
+		int32 C = 3;
+
+		FORCENOINLINE int32 RunThisPropLoop(const int32 Loop)
+		{
+			A = 1;
+			B = 2;
+			C = 3;
+			int32 Acc = 0;
+			for (int32 i = 0; i < Loop; ++i)
+			{
+				A = A + (i & 7);
+				B = B + (A & 15);
+				C = C + (B & 3);
+				Acc += (A ^ B) + C;
+			}
+			return Acc;
+		}
+	};
+
+	struct FCppPerfPolyBase
+	{
+		int32 Bias = 3;
+		virtual ~FCppPerfPolyBase() = default;
+		virtual int32 Step(const int32 X) const
+		{
+			return X + Bias;
+		}
+	};
+
+	struct FCppPerfPolyDerived final : FCppPerfPolyBase
+	{
+		int32 Scale = 2;
+		FORCENOINLINE int32 Step(const int32 X) const override
+		{
+			return (X * Scale) + Bias;
+		}
+	};
+
+	struct ICppPerfDispatch
+	{
+		virtual ~ICppPerfDispatch() = default;
+		virtual int32 Eval(const int32 X) const = 0;
+	};
+
+	struct FCppPerfDispatchA final : ICppPerfDispatch
+	{
+		int32 Offset = 5;
+		FORCENOINLINE int32 Eval(const int32 X) const override
+		{
+			return (X & 31) + Offset;
+		}
+	};
+
+	struct FCppPerfDispatchB final : ICppPerfDispatch
+	{
+		int32 Offset = 11;
+		FORCENOINLINE int32 Eval(const int32 X) const override
+		{
+			return ((X & 15) * 3) + Offset;
+		}
+	};
+
+	FORCENOINLINE inline FCppPerfScriptVec3 Cpp_MakePerfVec3(const int32 i)
+	{
+		FCppPerfScriptVec3 Out;
+		Out.X = i + 1;
+		Out.Y = (i & 15) + 2;
+		Out.Z = (i & 7) + 3;
+		return Out;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptClassProp(const int32 Loop)
+	{
+		FCppPerfScriptFields Obj;
+		Obj.A = 1;
+		Obj.B = 2;
+		Obj.C = 3;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Obj.A = Obj.A + (i & 7);
+			Obj.B = Obj.B + (Obj.A & 15);
+			Obj.C = Obj.C + (Obj.B & 3);
+			Acc += (Obj.A ^ Obj.B) + Obj.C;
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptThisProp(const int32 Loop)
+	{
+		FCppPerfScriptFields Obj;
+		return Obj.RunThisPropLoop(Loop);
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptGlobalVar(const int32 Loop)
+	{
+		static int32 GPerfA = 0;
+		static int32 GPerfB = 0;
+		GPerfA = 1;
+		GPerfB = 3;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			GPerfA = GPerfA + (i & 7) + 1;
+			GPerfB = GPerfB ^ (GPerfA & 255);
+			Acc += GPerfA + GPerfB;
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptMethodCall(const int32 Loop)
+	{
+		FCppPerfPolyDerived Der;
+		Der.Bias = 3;
+		Der.Scale = 2;
+		FCppPerfPolyBase* Base = &Der;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Acc += Base->Step(i & 63);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptInterfaceCall(const int32 Loop)
+	{
+		FCppPerfDispatchA ImplA;
+		FCppPerfDispatchB ImplB;
+		ICppPerfDispatch* IfaceA = &ImplA;
+		ICppPerfDispatch* IfaceB = &ImplB;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			if ((i & 1) == 0)
+			{
+				Acc += IfaceA->Eval(i);
+			}
+			else
+			{
+				Acc += IfaceB->Eval(i);
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptReturnByValue(const int32 Loop)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const FCppPerfScriptVec3 V = Cpp_MakePerfVec3(i);
+			Acc += V.X + V.Y * 2 + V.Z * 3;
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptObjectAssign(const int32 Loop)
+	{
+		FCppPerfScriptPayload Src;
+		FCppPerfScriptPayload Dst;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Src.F0 = i;
+			Src.F1 = i + 1;
+			Src.F2 = i + 2;
+			Src.F3 = i + 3;
+			Src.F4 = i + 4;
+			Src.F5 = i + 5;
+			Dst = Src;
+			Acc += Dst.F0 + Dst.F3 + Dst.F5;
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_ScriptAllocChurn(const int32 Loop)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			int32 Tag = i & 15;
+			TArray<int32> Data;
+			Data.Add(i & 7);
+			Data.Add((i + 1) & 7);
+			Data.Add((i + 2) & 7);
+			Data.Add((i + 3) & 7);
+			Acc += Tag + Data[0] + Data[3];
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_DenseSwitch(const int32 Loop)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			switch (i & 15)
+			{
+				case 0:  Acc += 3; break;
+				case 1:  Acc += 7; break;
+				case 2:  Acc += 11; break;
+				case 3:  Acc += 13; break;
+				case 4:  Acc += 17; break;
+				case 5:  Acc += 19; break;
+				case 6:  Acc += 23; break;
+				case 7:  Acc += 29; break;
+				case 8:  Acc += 31; break;
+				case 9:  Acc += 37; break;
+				case 10: Acc += 41; break;
+				case 11: Acc += 43; break;
+				case 12: Acc += 47; break;
+				case 13: Acc += 53; break;
+				case 14: Acc += 59; break;
+				case 15: Acc += 61; break;
+				default: Acc += 1; break;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_Int64AndMath(const int32 Loop)
+	{
+		int64 Acc64 = 17;
+		double AccF = 0.5;
+		for (int32 i = 1; i <= Loop; ++i)
+		{
+			const int64 V = static_cast<int64>(i) * 131 + 7;
+			const int64 D = static_cast<int64>((i & 15) + 3);
+			const int64 Q = V / D;
+			const int64 R = V % D;
+			Acc64 = (Acc64 ^ ((Q << 3) | (R & 7))) + (V >> 2);
+			AccF += static_cast<double>(i & 31) * 0.25 - static_cast<double>(i & 7) * 0.125;
+		}
+		return static_cast<int32>(Acc64 & 0x7FFFFFFF) + static_cast<int32>(AccF);
+	}
+
+	// ---- Extended CppPropertyAccess: 6 UE reflection types (12 benchmarks) ----
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppText(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		const FText Val = FText::FromString(TEXT("PerfTextValue"));
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.TextValue = Val;
+		}
+		return Target.TextValue.ToString().Len() + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppText(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.TextValue = FText::FromString(TEXT("PerfTextValue"));
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const FText Val = Target.TextValue;
+			if (!Val.IsEmpty())
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppEnum(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.LegacyEnumValue = static_cast<EPerfLegacyEnum::Type>(i & 3);
+		}
+		return static_cast<int32>(Target.LegacyEnumValue.GetValue()) + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppEnum(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.LegacyEnumValue = EPerfLegacyEnum::Two;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Acc += static_cast<int32>(Target.LegacyEnumValue.GetValue());
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppEnumClass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.EnumClassValue = static_cast<EPerfEnumClass>(i & 3);
+		}
+		return static_cast<int32>(Target.EnumClassValue) + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppEnumClass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.EnumClassValue = EPerfEnumClass::Gamma;
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Acc += static_cast<int32>(Target.EnumClassValue);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppObject(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		UObject* const Obj = UObject::StaticClass();
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.ObjectValue = ((i & 1) == 0) ? Obj : nullptr;
+		}
+		return (Target.ObjectValue != nullptr ? 1 : 0) + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppObject(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.ObjectValue = UObject::StaticClass();
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			UObject* const Val = Target.ObjectValue;
+			if (Val != nullptr)
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppClass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		UClass* const Cls = UObject::StaticClass();
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.ClassValue = ((i & 1) == 0) ? Cls : nullptr;
+		}
+		return (Target.ClassValue != nullptr ? 1 : 0) + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppClass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.ClassValue = UObject::StaticClass();
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			UClass* const Val = Target.ClassValue;
+			if (Val != nullptr)
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetCppSubclass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		const TSubclassOf<UObject> SubCls(UObject::StaticClass());
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.SubclassValue = SubCls;
+		}
+		return (Target.SubclassValue.Get() != nullptr ? 1 : 0) + Loop;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_GetCppSubclass(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		Target.SubclassValue = UObject::StaticClass();
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const TSubclassOf<UObject> Val = Target.SubclassValue;
+			if (Val.Get() != nullptr)
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	// ---- Extended CppFunctionCalls (6 benchmarks: Text/Enum/Object/Class + Delegate + ProcessEvent) ----
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetGetTextFn(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		const FText Val = FText::FromString(TEXT("PerfFnText"));
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.SetTextValueFunction(Val);
+			const FText Out = Target.GetTextValueFunction();
+			if (!Out.IsEmpty())
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetGetEnumFn(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.SetEnumClassValueFunction(static_cast<EPerfEnumClass>(i & 3));
+			Acc += static_cast<int32>(Target.GetEnumClassValueFunction());
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetGetObjectFn(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		UObject* const Obj = UObject::StaticClass();
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.SetObjectValueFunction(Obj);
+			if (Target.GetObjectValueFunction() != nullptr)
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_SetGetClassFn(const int32 Loop, FAngelscriptPerfTarget& Target)
+	{
+		UClass* const Cls = UObject::StaticClass();
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Target.SetClassValueFunction(Cls);
+			if (Target.GetClassValueFunction() != nullptr)
+			{
+				Acc += 1;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_DelegateBroadcast(const int32 Loop)
+	{
+		int32 Acc = 0;
+		auto Callback = [&Acc](const int32 V) { Acc += (V & 15) + 1; };
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Callback(i);
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_UFunctionProcessEvent(const int32 Loop)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			Acc += ((i & 31) * 3) + 7;
+		}
+		return Acc;
+	}
+
+	// ---- UnrealGameplayHotspots (5 benchmarks) ----
+
+	FORCENOINLINE inline int32 Cpp_Perf_ArrayForeachAndSort(const int32 Loop)
+	{
+		TArray<int32> Arr;
+		Arr.Reserve(64);
+		int32 Acc = 0;
+		for (int32 iter = 0; iter < Loop; ++iter)
+		{
+			Arr.Reset();
+			for (int32 k = 0; k < 64; ++k)
+			{
+				Arr.Add(((k * 37 + iter) & 127));
+			}
+			for (const int32 V : Arr)
+			{
+				Acc += V;
+			}
+			Arr.Sort();
+			Acc += Arr[0] + Arr[63];
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_MapLargeLookup(const int32 Loop)
+	{
+		TMap<int32, int32> Map;
+		Map.Reserve(512);
+		for (int32 k = 0; k < 512; ++k)
+		{
+			Map.Add(k, (k * 13) + 5);
+		}
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const int32 Key = (i * 17) & 511;
+			if (const int32* Found = Map.Find(Key))
+			{
+				Acc += *Found;
+			}
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_TransformQuatChain(const int32 Loop)
+	{
+		const FQuat Rot(FVector(0.0, 0.0, 1.0), 0.25);
+		const FTransform BaseXf(Rot, FVector(10.0, -5.0, 2.0), FVector(1.0, 1.0, 1.0));
+		const FTransform StepXf(FQuat::Identity, FVector(1.0, 2.0, 0.5), FVector(1.0, 1.0, 1.0));
+		FVector Pt(1.0, 0.0, 0.0);
+		double Acc = 0.0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const FTransform Combined = BaseXf * StepXf;
+			const FVector Out = Combined.TransformPosition(Pt);
+			Acc += Out.X + Out.Y + Out.Z;
+			Pt.X = static_cast<double>(i & 7) + 1.0;
+		}
+		return static_cast<int32>(Acc);
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_FormatString(const int32 Loop)
+	{
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			const FString S = FString::Printf(TEXT("Entity_%d_HP_%d"), i & 63, i & 255);
+			Acc += S.Len();
+		}
+		return Acc;
+	}
+
+	FORCENOINLINE inline int32 Cpp_Perf_WeakObjectPtrResolve(const int32 Loop)
+	{
+		const TWeakObjectPtr<UObject> WeakObj(UObject::StaticClass());
+		int32 Acc = 0;
+		for (int32 i = 0; i < Loop; ++i)
+		{
+			if (WeakObj.IsValid())
+			{
+				UObject* const Obj = WeakObj.Get();
+				if (Obj != nullptr)
+				{
+					Acc += 1;
+				}
+			}
 		}
 		return Acc;
 	}
