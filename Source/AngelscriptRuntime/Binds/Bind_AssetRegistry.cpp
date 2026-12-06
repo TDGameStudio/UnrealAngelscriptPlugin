@@ -95,7 +95,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(
 			Binds,
 			TEXT("FTopLevelAssetPath"),
@@ -104,15 +103,33 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_ToStringContribution(
 
 namespace
 {
-	void BindAssetPathQueries(FAngelscriptBinds& Binds)
+	void BindAssetRegistryNamespaceFunctions(FAngelscriptBinds& Binds)
 	{
 		FAngelscriptBinds::FNamespace Namespace(Binds, "AssetRegistry");
+		Binds.BindGlobalFunctionForTarget("bool IsLoadingAssets()", &FAngelscriptAssetRegistryBinds::IsLoadingAssets);
 		Binds.BindGlobalFunctionForTarget(
 			"bool HasAssets(const FName PackagePath, const bool bRecursive = false)",
 			&FAngelscriptAssetRegistryBinds::HasAssets);
 		Binds.BindGlobalFunctionForTarget(
+			"bool GetAssetsByPackageName(FName PackageName, TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
+			&FAngelscriptAssetRegistryBinds::GetAssetsByPackageName);
+		Binds.BindGlobalFunctionForTarget(
 			"bool GetAssetsByPath(FName PackagePath, TArray<FAssetData>& OutAssetData, bool bRecursive = false, bool bIncludeOnlyOnDiskAssets = false)",
 			&FAngelscriptAssetRegistryBinds::GetAssetsByPath);
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetAssetsByClass(const FTopLevelAssetPath& ClassPath, TArray<FAssetData>& OutAssetData, bool bSearchSubClasses = false)",
+			&FAngelscriptAssetRegistryBinds::GetAssetsByClass);
+		Binds.BindGlobalFunctionForTarget(
+			"void GetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets)",
+			&FAngelscriptAssetRegistryBinds::GetBlueprintCDOsByParentClass);
+#if WITH_EDITOR
+		Binds.BindGlobalFunctionForTarget(
+			"void GetWidgetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets)",
+			&FAngelscriptAssetRegistryBinds::GetWidgetBlueprintCDOsByParentClass);
+#endif
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetAssetsByTags(const TArray<FName>& AssetTags, TArray<FAssetData>& OutAssetData)",
+			&FAngelscriptAssetRegistryBinds::GetAssetsByTags);
 		Binds.BindGlobalFunctionForTarget(
 			"FAssetData GetAssetByObjectPath(const FSoftObjectPath& ObjectPath, bool bIncludeOnlyOnDiskAssets = false)",
 			&FAngelscriptAssetRegistryBinds::GetAssetByObjectPath);
@@ -120,17 +137,38 @@ namespace
 			"bool GetAllAssets(TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
 			&FAngelscriptAssetRegistryBinds::GetAllAssets);
 		Binds.BindGlobalFunctionForTarget(
-			"bool GetAssetsByClass(const FTopLevelAssetPath& ClassPath, TArray<FAssetData>& OutAssetData, bool bSearchSubClasses = false)",
-			&FAngelscriptAssetRegistryBinds::GetAssetsByClass);
+			"bool GetAssets(const FARFilter& Filter, TArray<FAssetData>& OutAssetData, bool bSkipARFilteredAssets = true)",
+			&FAngelscriptAssetRegistryBinds::GetAssets);
 		Binds.BindGlobalFunctionForTarget(
-			"void GetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets)",
-			&FAngelscriptAssetRegistryBinds::GetBlueprintCDOsByParentClass);
+			"bool GetDependencies(FName PackageName, const FAssetRegistryDependencyOptions& DependencyOptions, TArray<FName>& OutDependencies)",
+			&FAngelscriptAssetRegistryBinds::GetDependencies);
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetReferencers(FName PackageName, const FAssetRegistryDependencyOptions& ReferenceOptions, TArray<FName>& OutReferencers)",
+			&FAngelscriptAssetRegistryBinds::GetReferencers);
+		Binds.BindGlobalFunctionForTarget(
+			"void GetDerivedClassNames(const TArray<FTopLevelAssetPath>& ClassNames, const TSet<FTopLevelAssetPath>& ExcludedClassNames, TSet<FTopLevelAssetPath>&OutDerivedClassNames)",
+			&FAngelscriptAssetRegistryBinds::GetDerivedClassNames);
+		Binds.BindGlobalFunctionForTarget(
+			"bool GetGeneratedClassName(const FAssetData& AssetData, FTopLevelAssetPath& OutGeneratedClassName)",
+			&FAngelscriptAssetRegistryBinds::GetGeneratedClassName);
+		Binds.BindGlobalFunctionForTarget("void AssetCreated(UObject NewAsset)", &FAngelscriptAssetRegistryBinds::AssetCreated);
+		Binds.BindGlobalFunctionForTarget(
+			"void LoadAllBlueprintsUnderPath(FName PathToLoadFrom, FString OptionalFileIncludeRegex = \"\")",
+			&FAngelscriptAssetRegistryBinds::LoadAllBlueprintsUnderPath);
+	}
+
+	UObject* GetAssetDataAsset(const FAssetData* AssetData)
+	{
+		return AssetData->GetAsset();
 	}
 
 	void BindAssetDataPaths(FAngelscriptBinds& AssetData)
 	{
 		AssetData.Method("FSoftObjectPath GetSoftObjectPath() const", METHOD_TRIVIAL(FAssetData, GetSoftObjectPath));
 		AssetData.Method("FString GetObjectPathString() const", METHOD_TRIVIAL(FAssetData, GetObjectPathString));
+		AssetData.Method(
+			"bool IsInstanceOf(const UClass BaseClass, bool bResolveClass = false) const",
+			&FAngelscriptAssetRegistryBinds::IsAssetDataInstanceOf);
 	}
 
 	FString TopLevelAssetPathToString(const FTopLevelAssetPath* Path)
@@ -170,8 +208,28 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_HostQueries(
 		if (!Binds.IsHostTarget()) return;
 		auto AssetData = Binds.ExistingClassForTarget("FAssetData");
 		BindAssetDataPaths(AssetData);
+		AssetData.Method("UObject GetAsset() const", &GetAssetDataAsset);
+		AssetData.Property("FName AssetName", &FAssetData::AssetName);
+		AssetData.Property("FName PackageName", &FAssetData::PackageName);
+		AssetData.Property("FName PackagePath", &FAssetData::PackagePath);
+		AssetData.Property("FTopLevelAssetPath AssetClassPath", &FAssetData::AssetClassPath);
+
+		auto ARFilter = Binds.ExistingClassForTarget("FARFilter");
+		ARFilter.Property("TArray<FName> PackageNames", &FARFilter::PackageNames);
+		ARFilter.Property("TArray<FName> PackagePaths", &FARFilter::PackagePaths);
+		ARFilter.Property("TArray<FTopLevelAssetPath> ClassPaths", &FARFilter::ClassPaths);
+		ARFilter.Property("bool bRecursivePaths", &FARFilter::bRecursivePaths);
+		ARFilter.Property("bool bRecursiveClasses", &FARFilter::bRecursiveClasses);
+
+		auto DependencyOptions = Binds.ExistingClassForTarget("FAssetRegistryDependencyOptions");
+		DependencyOptions.Property("bool bIncludeSoftPackageReferences", &FAssetRegistryDependencyOptions::bIncludeSoftPackageReferences);
+		DependencyOptions.Property("bool bIncludeHardPackageReferences", &FAssetRegistryDependencyOptions::bIncludeHardPackageReferences);
+		DependencyOptions.Property("bool bIncludeSearchableNames", &FAssetRegistryDependencyOptions::bIncludeSearchableNames);
+		DependencyOptions.Property("bool bIncludeSoftManagementReferences", &FAssetRegistryDependencyOptions::bIncludeSoftManagementReferences);
+		DependencyOptions.Property("bool bIncludeHardManagementReferences", &FAssetRegistryDependencyOptions::bIncludeHardManagementReferences);
+
 		BindTopLevelAssetPath(Binds);
-		BindAssetPathQueries(Binds);
+		BindAssetRegistryNamespaceFunctions(Binds);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
@@ -182,45 +240,8 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 		if (Binds.IsHostTarget()) return;
 		auto AssetDataType = Binds.ExistingClassForTarget("FAssetData");
 		BindAssetDataPaths(AssetDataType);
-		BindAssetPathQueries(Binds);
-		AssetDataType.Method(
-			"bool IsInstanceOf(const UClass BaseClass, bool bResolveClass = false) const",
-			&FAngelscriptAssetRegistryBinds::IsAssetDataInstanceOf);
-
 		BindTopLevelAssetPath(Binds);
-
-		FAngelscriptBinds::FNamespace Namespace(Binds, "AssetRegistry");
-		Binds.BindGlobalFunctionForTarget("bool IsLoadingAssets()", &FAngelscriptAssetRegistryBinds::IsLoadingAssets);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetAssetsByPackageName(FName PackageName, TArray<FAssetData>& OutAssetData, bool bIncludeOnlyOnDiskAssets = false)",
-			&FAngelscriptAssetRegistryBinds::GetAssetsByPackageName);
-#if WITH_EDITOR
-		Binds.BindGlobalFunctionForTarget(
-			"void GetWidgetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets)",
-			&FAngelscriptAssetRegistryBinds::GetWidgetBlueprintCDOsByParentClass);
-#endif
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetAssetsByTags(const TArray<FName>& AssetTags, TArray<FAssetData>& OutAssetData)",
-			&FAngelscriptAssetRegistryBinds::GetAssetsByTags);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetAssets(const FARFilter& Filter, TArray<FAssetData>& OutAssetData, bool bSkipARFilteredAssets = true)",
-			&FAngelscriptAssetRegistryBinds::GetAssets);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetDependencies(FName PackageName, const FAssetRegistryDependencyOptions& DependencyOptions, TArray<FName>& OutDependencies)",
-			&FAngelscriptAssetRegistryBinds::GetDependencies);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetReferencers(FName PackageName, const FAssetRegistryDependencyOptions& ReferenceOptions, TArray<FName>& OutReferencers)",
-			&FAngelscriptAssetRegistryBinds::GetReferencers);
-		Binds.BindGlobalFunctionForTarget(
-			"void GetDerivedClassNames(const TArray<FTopLevelAssetPath>& ClassNames, const TSet<FTopLevelAssetPath>& ExcludedClassNames, TSet<FTopLevelAssetPath>&OutDerivedClassNames)",
-			&FAngelscriptAssetRegistryBinds::GetDerivedClassNames);
-		Binds.BindGlobalFunctionForTarget(
-			"bool GetGeneratedClassName(const FAssetData& AssetData, FTopLevelAssetPath& OutGeneratedClassName)",
-			&FAngelscriptAssetRegistryBinds::GetGeneratedClassName);
-		Binds.BindGlobalFunctionForTarget("void AssetCreated(UObject NewAsset)", &FAngelscriptAssetRegistryBinds::AssetCreated);
-		Binds.BindGlobalFunctionForTarget(
-			"void LoadAllBlueprintsUnderPath(FName PathToLoadFrom, FString OptionalFileIncludeRegex = \"\")",
-			&FAngelscriptAssetRegistryBinds::LoadAllBlueprintsUnderPath);
+		BindAssetRegistryNamespaceFunctions(Binds);
 	});
 
 uint32 FAngelscriptAssetRegistryBinds::GetTopLevelAssetPathHash(const FTopLevelAssetPath* Self)

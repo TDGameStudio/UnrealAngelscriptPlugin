@@ -508,6 +508,20 @@ namespace AngelscriptEngineBuilderJoin_Private
 			if (auto* Function = static_cast<asCScriptFunction*>(FunctionDesc->ScriptFunction))
 				if (asCDefinitions* Set = Function->GetDefinitions()) return Set;
 		}
+		if (Host.ScriptModule != nullptr)
+		{
+			const asUINT FnCount = Host.ScriptModule->GetFunctionCount();
+			for (asUINT Index = 0; Index < FnCount; ++Index)
+			{
+				if (asCScriptFunction* Function = static_cast<asCScriptFunction*>(Host.ScriptModule->GetFunctionByIndex(Index)))
+				{
+					if (asCDefinitions* Set = Function->GetDefinitions())
+					{
+						return Set;
+					}
+				}
+			}
+		}
 		return nullptr;
 	}
 
@@ -998,6 +1012,83 @@ namespace AngelscriptEngineBuilderJoin_Private
 		return true;
 	}
 
+	static FCriticalSection GEngineTypeContextLock;
+	static TMap<const asCScriptEngine*, TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>> GEngineTypeContexts;
+	static TMap<const asCScriptEngine*, TMap<FString, asCDefinitions*>> GEnginePublishedScriptSets;
+
+	TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> GetOrCreateEngineTypeContext(
+		const asCDefinitions* Graph,
+		const asCScriptEngine& ScriptEngine)
+	{
+		FScopeLock Lock(&GEngineTypeContextLock);
+		if (TSharedPtr<asCTypeContext, ESPMode::ThreadSafe>* Existing = GEngineTypeContexts.Find(&ScriptEngine))
+		{
+			if (Existing->IsValid())
+			{
+				return *Existing;
+			}
+		}
+		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> Created = CreateCompilationTypeContext(Graph, ScriptEngine);
+		GEngineTypeContexts.Add(&ScriptEngine, Created);
+		return Created;
+	}
+
+	void RecordPublishedScriptSet(const asCScriptEngine* ScriptEngine, const FString& ModuleName, asCDefinitions* Set)
+	{
+		if (ScriptEngine == nullptr || ModuleName.IsEmpty() || Set == nullptr || ModuleName.Contains(TEXT("Immediate.")))
+		{
+			return;
+		}
+		FScopeLock Lock(&GEngineTypeContextLock);
+		GEnginePublishedScriptSets.FindOrAdd(ScriptEngine).Add(ModuleName, Set);
+	}
+
+	void RemovePublishedScriptSet(const asCScriptEngine* ScriptEngine, const FString& ModuleName)
+	{
+		if (ScriptEngine == nullptr || ModuleName.IsEmpty())
+		{
+			return;
+		}
+		FScopeLock Lock(&GEngineTypeContextLock);
+		if (TMap<FString, asCDefinitions*>* Map = GEnginePublishedScriptSets.Find(ScriptEngine))
+		{
+			Map->Remove(ModuleName);
+		}
+	}
+
+	void CollectPublishedScriptSets(
+		const asCScriptEngine* ScriptEngine,
+		const TSet<FString>& ExcludeModuleNames,
+		TArray<asCDefinitions*>& OutSets)
+	{
+		if (ScriptEngine == nullptr)
+		{
+			return;
+		}
+		FScopeLock Lock(&GEngineTypeContextLock);
+		if (const TMap<FString, asCDefinitions*>* Map = GEnginePublishedScriptSets.Find(ScriptEngine))
+		{
+			for (const TPair<FString, asCDefinitions*>& Pair : *Map)
+			{
+				if (Pair.Value != nullptr && !ExcludeModuleNames.Contains(Pair.Key))
+				{
+					OutSets.AddUnique(Pair.Value);
+				}
+			}
+		}
+	}
+
+	void ClearEngineTypeContext(const asCScriptEngine* ScriptEngine)
+	{
+		if (ScriptEngine == nullptr)
+		{
+			return;
+		}
+		FScopeLock Lock(&GEngineTypeContextLock);
+		GEngineTypeContexts.Remove(ScriptEngine);
+		GEnginePublishedScriptSets.Remove(ScriptEngine);
+	}
+
 	bool CompileInitialModulesThroughBuilder(
 		asCScriptEngine& ScriptEngine,
 		const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules,
@@ -1298,7 +1389,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 			Waves.Add(MoveTemp(CurrentWave));
 		}
 
-		const auto TypeContext = SharedTypeContext.IsValid() ? SharedTypeContext : CreateCompilationTypeContext(Graph, ScriptEngine);
+		const auto TypeContext = SharedTypeContext.IsValid() ? SharedTypeContext : GetOrCreateEngineTypeContext(Graph, ScriptEngine);
 		const int32 TotalWorkers = FAngelscriptThreadingPolicy::ResolveCompilerWorkerCount();
 		TArray<asCDefinitions*> AttachedScriptSets;
 		AttachedScriptSets.Append(InitialAttachedScriptSets.GetData(), InitialAttachedScriptSets.Num());
@@ -1373,6 +1464,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 					return false;
 				}
 				AttachedScriptSets.AddUnique(CompiledDefinitions);
+				RecordPublishedScriptSet(&ScriptEngine, Module->ModuleName, CompiledDefinitions);
 			}
 		}
 		if (OutAttachedScriptSets)
@@ -2435,6 +2527,7 @@ void FAngelscriptEngine::ShutdownBindings()
 	if (ScriptEngine)
 	{
 		// Keep the owner address valid through native cleanup and sidecar release.
+		AngelscriptEngineBuilderJoin_Private::ClearEngineTypeContext(ScriptEngine);
 		ScriptEngine->AddRef();
 		ScriptEngine->ShutDownAndRelease();
 	}
@@ -2705,7 +2798,8 @@ bool FAngelscriptEngine::InitializeRuntimeSubsystems(FString& OutDiagnostic)
 	RuntimeConfig.bUseCanonicalStagedCompiler = true;
 	RuntimeConfig.bIsEditor = GIsEditor;
 	RuntimeConfig.bRunningCommandlet = IsRunningCommandlet();
-	bUseEditorScripts = WITH_EDITOR && GIsEditor && !IsRunningCommandlet();
+	bForcePreprocessEditorCode = RuntimeConfig.bForcePreprocessEditorCode;
+	bUseEditorScripts = WITH_EDITOR && ((GIsEditor && !IsRunningCommandlet()) || RuntimeConfig.bForcePreprocessEditorCode);
 	bUseAutomaticImportMethod = ConfigSettings->bAutomaticImports;
 	TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
 	BindState = MakeUnique<FAngelscriptBindState>();
@@ -4083,6 +4177,8 @@ bool FAngelscriptEngine::DiscardModule(const TCHAR* ModuleName)
 	if (Engine == nullptr)
 		return false;
 
+	AngelscriptEngineBuilderJoin_Private::RemovePublishedScriptSet(Engine, FString(ModuleName));
+
 	asIScriptEngine* ScriptEngine = Engine;
 	ReleaseContextsForScriptEngine(GAngelscriptContextPool.FreeContexts, ScriptEngine);
 	{
@@ -4452,6 +4548,7 @@ void FAngelscriptEngine::Shutdown()
 		FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);
 		// Drop script-enum -> asITypeInfo* entries before AS engine release so
 		// any late access in the teardown window cannot read a dangling pointer.
+		AngelscriptEngineBuilderJoin_Private::ClearEngineTypeContext(Engine);
 		ScriptEnumTypeLookupByName.Reset();
 		Engine->ShutDownAndRelease();
 	}
@@ -7244,11 +7341,15 @@ ECompileResult FAngelscriptEngine::CompileModules(
 			CompiledModules.Add(Module);
 		}
 
+		TArray<asCDefinitions*> ExistingAttachedScriptSets;
 		if (CompileType != ECompileType::Initial)
 		{
+			TSet<FString> ReplacingModuleNames;
 			TArray<asCDefinitions*> ReplaceSets;
 			for (const TSharedRef<FAngelscriptModuleDesc>& Module : InModules)
 			{
+				ReplacingModuleNames.Add(Module->ModuleName);
+				AngelscriptEngineBuilderJoin_Private::RemovePublishedScriptSet(ScriptEngine, Module->ModuleName);
 				if (TSharedRef<FAngelscriptModuleDesc>* Old =
 					ActiveModules.Find(MakeModuleName(Module->ModuleName)))
 				{
@@ -7259,6 +7360,10 @@ ECompileResult FAngelscriptEngine::CompileModules(
 					}
 				}
 			}
+			AngelscriptEngineBuilderJoin_Private::CollectPublishedScriptSets(
+				ScriptEngine,
+				ReplacingModuleNames,
+				ExistingAttachedScriptSets);
 			if (ReplaceSets.Num() > 0)
 			{
 				ScriptEngine->UnpublishDefinitionSets(ReplaceSets);
@@ -7299,7 +7404,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
                 default:break;
                 }
             },
-            /*InitialAttachedScriptSets=*/ {},
+            ExistingAttachedScriptSets,
             bCaptureModuleCacheArtifactsDuringReload
                 ? TFunction<void(const FAngelscriptModuleDesc&, const asCDefinitions&, AngelscriptEngineBuilderJoin_Private::FBuiltByteCodeCapture&&)>(
                     [this](const FAngelscriptModuleDesc& CommittedDesc,

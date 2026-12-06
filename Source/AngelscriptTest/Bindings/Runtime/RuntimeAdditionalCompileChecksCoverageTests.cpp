@@ -1,5 +1,6 @@
 #include "CQTest.h"
 #include "Core/AngelscriptEngine.h"
+#include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/AngelscriptAdditionalCompileChecks.h"
 #include "RuntimePreprocessorTestUtils.h"
 #include "GameFramework/Actor.h"

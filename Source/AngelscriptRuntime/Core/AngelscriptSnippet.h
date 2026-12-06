@@ -32,6 +32,7 @@ enum class EAngelscriptSnippetResultCode : uint8
 	TimedOut,
 	EngineBusy,
 	ExecutionException,
+	AssertionFailed,
 };
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRequest
@@ -58,6 +59,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRequest
 	int32 MaxLogLines = 200;
 	int32 MaxOutputChars = 16384;
 	FString SessionId;
+	FString InputJson;
+	FString ArtifactRootDir;
 
 	static FAngelscriptSnippetRequest ForCodeMode(
 		FString InSourceText,
@@ -88,6 +91,13 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetDiagnostic
 	int32 UserRow = 0;
 };
 
+struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetCheckRecord
+{
+	FString Name;
+	bool bPassed = false;
+	FString DetailJson;
+};
+
 struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
 {
 	bool bSucceeded = false;
@@ -101,7 +111,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
 	int32 ExceptionLine = 0;
 	TArray<FAngelscriptSnippetDiagnostic> Diagnostics;
 
-	// Code Mode structured output & diagnostics
+	// Code Mode structured output, telemetry & evidence
 	FString ResultPayload;
 	TArray<FString> CapturedLogs;
 	bool bTruncated = false;
@@ -109,12 +119,26 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetResult
 	FString WorldName;
 	FString WorldType;
 	int32 LingeringExternalRefCount = 0;
+
+	double PreprocessMs = 0.0;
+	double CompileMs = 0.0;
+	double ExecuteMs = 0.0;
+	double TotalMs = 0.0;
+
+	int32 SessionCallCount = 0;
+	double SessionTotalMs = 0.0;
+	TArray<FString> SessionKeys;
+
+	TArray<FAngelscriptSnippetCheckRecord> Checks;
+	int32 FailedCheckCount = 0;
+	TArray<FString> WrittenArtifacts;
 };
 
-/** Optional execution scope guard (e.g. Editor FScopedTransaction for Mutate mode). */
+/** Optional execution scope guard (eg. Editor FScopedTransaction for Mutate mode) */
 struct ANGELSCRIPTRUNTIME_API IAngelscriptCodeModeScopeGuard
 {
 	virtual ~IAngelscriptCodeModeScopeGuard() = default;
+	virtual void OnExecutionFailed() {}
 };
 
 struct ANGELSCRIPTRUNTIME_API IAngelscriptCodeModeExecutionHook
@@ -134,4 +158,34 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptSnippetRunner
 
 	static void ClearSession(const FString& SessionId);
 	static void ClearAllSessions();
+
+	/** Compiles all .as library files under DirectoryPath into Engine so transient snippets can call them */
+	static bool LoadLibraryRoot(
+		FAngelscriptEngine& Engine,
+		const FString& DirectoryPath,
+		TArray<FString>* OutLoadedModules = nullptr,
+		FString* OutError = nullptr);
+
+	/** Resolves RelativePath strictly within ArtifactRootDir; rejects traversal, drive letters, UNC, and absolute paths */
+	static bool TryResolveSafeArtifactPath(
+		const FString& ArtifactRootDir,
+		const FString& RelativePath,
+		FString& OutFullPath,
+		FString* OutError = nullptr);
+
+	/** Returns the active request's ArtifactRootDir on the current Code Mode thread */
+	static FString GetActiveArtifactRootDir();
+
+	/** Records an artifact path written by an Editor/Runtime Code Mode primitive on the active thread */
+	static void RecordWrittenArtifact(const FString& FullPath);
+
+	/** Updates the active thread's resolved world (eg. after CodeMode::Editor::NewTransientLevel replaces the world) */
+	static void SetActiveWorld(UWorld* NewWorld);
+
+	/** Returns the canonical corpus root (<PluginDir>/Tests/TestCode) unless overridden for tests */
+	static FString GetCorpusRootDir();
+	static void SetCorpusRootDirOverride(const FString& DirectoryPath);
+
+	/** Serializes FAngelscriptSnippetResult into deterministic JSON */
+	static FString ResultToJson(const FAngelscriptSnippetResult& Result);
 };

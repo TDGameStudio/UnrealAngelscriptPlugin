@@ -5,7 +5,11 @@
 #include "AngelscriptType.h"
 
 #include "Components/InputComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -190,6 +194,26 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 			AActorType.Method("float32 GetNetCullDistanceSquared() const", METHOD_TRIVIAL(AActor, GetNetCullDistanceSquared));
 			AActorType.Method("UActorComponent GetComponentByClass(TSubclassOf<UActorComponent> ComponentClass) const", METHODPR_TRIVIAL(UActorComponent*, AActor, GetComponentByClass, (TSubclassOf<UActorComponent>) const)).DeterminesOutputType(0);
 			AActorType.Method("TArray<UActorComponent> GetComponentsByTag(TSubclassOf<UActorComponent> ComponentClass, FName Tag) const", METHOD_TRIVIAL(AActor, GetComponentsByTag)).DeterminesOutputType(0);
+			AActorType.Method("void GetActorBounds(bool bOnlyCollidingComponents, FVector& Origin, FVector& BoxExtent, bool bIncludeFromChildActors = false) const", METHOD_TRIVIAL(AActor, GetActorBounds));
+			AActorType.Method("FVector GetActorScale3D() const", METHOD_TRIVIAL(AActor, GetActorScale3D));
+			AActorType.Method("USceneComponent GetRootComponent() const", METHOD_TRIVIAL(AActor, GetRootComponent));
+			AActorType.Method("bool ActorHasTag(FName Tag) const", METHOD_TRIVIAL(AActor, ActorHasTag));
+			AActorType.Method("bool IsActorTickEnabled() const", METHOD_TRIVIAL(AActor, IsActorTickEnabled));
+			AActorType.Method("AActor GetAttachParentActor() const", METHOD_TRIVIAL(AActor, GetAttachParentActor));
+
+			auto StaticMeshActorType = Binds.ExistingClassForTarget("AStaticMeshActor");
+			StaticMeshActorType.Method("UStaticMeshComponent GetStaticMeshComponent() const", METHOD_TRIVIAL(AStaticMeshActor, GetStaticMeshComponent));
+			if (const auto* StaticMeshCompProp = FindFProperty<FObjectProperty>(AStaticMeshActor::StaticClass(), TEXT("StaticMeshComponent")))
+			{
+				StaticMeshActorType.Property("const UStaticMeshComponent StaticMeshComponent", static_cast<size_t>(StaticMeshCompProp->GetOffset_ForInternal()));
+			}
+
+			auto CharacterType = Binds.ExistingClassForTarget("ACharacter");
+			CharacterType.Method("UCharacterMovementComponent GetCharacterMovement() const", METHODPR_TRIVIAL(UCharacterMovementComponent*, ACharacter, GetCharacterMovement, () const));
+			if (const auto* CharacterMovementProp = FindFProperty<FObjectProperty>(ACharacter::StaticClass(), TEXT("CharacterMovement")))
+			{
+				CharacterType.Property("const UCharacterMovementComponent CharacterMovement", static_cast<size_t>(CharacterMovementProp->GetOffset_ForInternal()));
+			}
 		}
 
 		AActorType.Method("bool IsActorInitialized() const", METHOD_TRIVIAL(AActor, IsActorInitialized));

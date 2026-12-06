@@ -203,3 +203,80 @@ TEST_CASE("AngelscriptGame.CodeMode.MultiWorldActorInspectionAndGCHygiene", "[Ga
 		CHECK_FALSE(Res.ResultPayload.IsEmpty());
 	}
 }
+
+TEST_CASE("AngelscriptGame.CodeMode.Runner", "[CodeModeRunner]")
+{
+	using namespace CodeModeMultiWorldAndGCTests_Private;
+
+	const FString ScriptPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_SCRIPT"));
+	if (ScriptPath.IsEmpty())
+	{
+		return;
+	}
+
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+	REQUIRE(CVar != nullptr);
+	const int32 PrevEnabled = CVar->GetInt();
+	CVar->Set(1);
+	ON_SCOPE_EXIT
+	{
+		CVar->Set(PrevEnabled);
+		FAngelscriptSnippetRunner::ClearAllSessions();
+	};
+
+	FString SourceText;
+	REQUIRE(FFileHelper::LoadFileToString(SourceText, *ScriptPath));
+
+	FScopedTempScriptRoot TempRoot;
+	FAngelscriptEngineStartupRequest StartupReq;
+	StartupReq.bHostModulesReady = true;
+	StartupReq.bEngineInitialized = true;
+	StartupReq.SourceRoots.Add(TempRoot.Root);
+	StartupReq.ScriptPackageName = TEXT("/Script/ASCodeModeGame_Runner");
+	StartupReq.bEnableModuleCache = false;
+
+	FAngelscriptEngine Engine;
+	Engine.Start(StartupReq);
+	ON_SCOPE_EXIT { Engine.Stop(); };
+	REQUIRE(Engine.IsReady());
+
+	const FString LibRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_LIB_ROOT"));
+	if (!LibRoot.IsEmpty())
+	{
+		FString LoadErr;
+		const bool bLoaded = FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
+		INFO("LoadLibraryRoot error: " << TCHAR_TO_UTF8(*LoadErr));
+		REQUIRE(bLoaded);
+	}
+
+	AngelscriptBindTests::FHeadlessGameWorld GameWorld;
+	REQUIRE(GameWorld.Create(TEXT("CodeModeGameRunnerWorld")));
+	REQUIRE(GameWorld.GetWorld() != nullptr);
+
+	FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		SourceText,
+		EAngelscriptSnippetSourceMode::FullSource,
+		EAngelscriptCodeModeAccess::ReadOnly);
+	Req.Label = FPaths::GetBaseFilename(ScriptPath);
+	Req.WorldContextObject = GameWorld.GetWorld();
+	Req.InputJson = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_INPUT_JSON"));
+	Req.ArtifactRootDir = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_ARTIFACT_DIR"));
+	Req.TimeoutMs = 0;
+	Req.MaxSteps = 0;
+	Req.MaxOutputChars = 4 * 1024 * 1024;
+	Req.MaxLogLines = 5000;
+
+	const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+	const FString OutputJsonPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_OUTPUT_JSON"));
+	if (!OutputJsonPath.IsEmpty())
+	{
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutputJsonPath), true);
+		FFileHelper::SaveStringToFile(
+			FAngelscriptSnippetRunner::ResultToJson(Res),
+			*OutputJsonPath,
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+	REQUIRE(Res.bSucceeded);
+}

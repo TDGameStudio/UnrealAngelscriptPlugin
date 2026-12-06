@@ -43,6 +43,8 @@ namespace UnrealBuildTool.Rules
 				"ToolWidgets",
 				"Json",
 				"JsonUtilities",
+				"ImageWrapper",
+				"NavigationSystem",
 				"CQTest",
 				"AutomationController",
             });

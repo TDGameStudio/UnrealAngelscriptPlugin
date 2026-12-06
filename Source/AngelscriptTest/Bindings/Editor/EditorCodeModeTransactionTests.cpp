@@ -4,6 +4,8 @@
 
 #include "CQTest.h"
 #include "Components/SceneComponent.h"
+#include "Core/AngelscriptApiSearch.h"
+#include "Core/AngelscriptEditorCodeModeHook.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSnippet.h"
 #include "Editor.h"
@@ -162,6 +164,91 @@ TEST_CLASS_WITH_FLAGS(
 			ASSERT_THAT(IsTrue(
 				SearchOut.Lines.ContainsByPredicate([](const FString& L) { return L.Contains(TEXT("Emit")); }),
 				TEXT("as.CodeMode.Search returned matching API entries")));
+		}
+	}
+
+	TEST_METHOD(EditorNamespacePrimitivesFixtureSandboxAndRollbackOnFailure)
+	{
+		using namespace EditorCodeModeTransactionTests_Private;
+
+		const FString TempRoot = FPaths::ConvertRelativePathToFull(
+			FPaths::ProjectSavedDir() / TEXT("AgentTemp") / (TEXT("CodeModeEditorPrim_") + FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+		const FString ArtifactDir = FPaths::ConvertRelativePathToFull(
+			FPaths::ProjectSavedDir() / TEXT("AgentTemp") / (TEXT("CodeModeEditorArt_") + FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+		const FString LibDir = FPaths::ConvertRelativePathToFull(
+			FPaths::ProjectSavedDir() / TEXT("AgentTemp") / (TEXT("CodeModeEditorLib_") + FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+		IFileManager::Get().MakeDirectory(*TempRoot, true);
+		IFileManager::Get().MakeDirectory(*ArtifactDir, true);
+		IFileManager::Get().MakeDirectory(*LibDir, true);
+		FFileHelper::SaveStringToFile(TEXT("void __CodeModeSeed() {}\n"), *(TempRoot / TEXT("Seed.as")));
+		FFileHelper::SaveStringToFile(
+			TEXT("namespace CodeMode\n{\n\tnamespace Editor\n\t{\n\t\tFString CustomEditorHelper()\n\t\t{\n\t\t\treturn \"EditorAsExtOk\";\n\t\t}\n\t}\n}\n"),
+			*(LibDir / TEXT("EditorExtHelper.as")));
+		ON_SCOPE_EXIT
+		{
+			FAngelscriptEditorCodeModeHook::CleanupTrackedFixturePackages();
+			IFileManager::Get().DeleteDirectory(*TempRoot, false, true);
+			IFileManager::Get().DeleteDirectory(*ArtifactDir, false, true);
+			IFileManager::Get().DeleteDirectory(*LibDir, false, true);
+		};
+
+		FAngelscriptEngineStartupRequest StartupReq;
+		StartupReq.bHostModulesReady = true;
+		StartupReq.bEngineInitialized = true;
+		StartupReq.SourceRoots.Add(TempRoot);
+		StartupReq.ScriptPackageName = TEXT("/Script/ASCodeModeEditor_Prim");
+		StartupReq.bEnableModuleCache = false;
+
+		FAngelscriptEngine Engine;
+		Engine.Start(StartupReq);
+		ON_SCOPE_EXIT { Engine.Stop(); };
+		ASSERT_THAT(IsTrue(Engine.IsReady(), TEXT("Engine ready for Editor primitives test")));
+
+		FString LoadErr;
+		ASSERT_THAT(IsTrue(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr), *LoadErr));
+
+		// 1. FAngelscriptApiSearch discovers both C++ CodeMode::Editor::* and AS-extended CodeMode::Editor::CustomEditorHelper
+		{
+			FAngelscriptApiSearchRequest SearchReq;
+			SearchReq.Query = TEXT("CodeMode::Editor::");
+			SearchReq.Kind = EAngelscriptApiSearchKind::GlobalFunction;
+			SearchReq.Limit = 100;
+			const FAngelscriptApiSearchResult SearchRes = FAngelscriptApiSearch::Search(Engine, SearchReq);
+			ASSERT_THAT(IsTrue(SearchRes.TotalMatches >= 10, TEXT("Discovered CodeMode::Editor::* primitives")));
+			const bool bFoundExt = SearchRes.Entries.ContainsByPredicate([](const FAngelscriptApiSearchEntry& E)
+			{
+				return E.Name == TEXT("CustomEditorHelper");
+			});
+			ASSERT_THAT(IsTrue(bFoundExt, TEXT("Discovered AS-extended CodeMode::Editor::CustomEditorHelper")));
+		}
+
+		// 2. Fixture asset sandbox + screenshot graceful NullRHI receipt + AS extension call + cleanup leaves zero dirty fixture packages
+		{
+			const FString Code = TEXT(
+				"UDataTable DT = CodeMode::Editor::CreateFixtureDataTable(\"SmokeDT\");\n"
+				"UMaterialInstanceConstant MIC = CodeMode::Editor::CreateFixtureMaterialInstance(\"SmokeMIC\", nullptr);\n"
+				"UBlueprint BP = CodeMode::Editor::CreateFixtureBlueprint(\"SmokeBP\", nullptr);\n"
+				"CodeMode::RecordCheck(\"fixtures_created\", DT != nullptr && MIC != nullptr && BP != nullptr, \"{}\");\n"
+				"FString Shot = CodeMode::Editor::CaptureViewportScreenshot(\"screenshots/smoke.png\");\n"
+				"CodeMode::RecordCheck(\"screenshot_receipt\", Shot.Contains(\"captured\"), Shot);\n"
+				"int32 Cleaned = CodeMode::Editor::CleanupFixturePackages();\n"
+				"CodeMode::RecordCheck(\"fixtures_cleaned\", Cleaned >= 3, \"{}\");\n"
+				"FString Ext = CodeMode::Editor::CustomEditorHelper();\n"
+				"CodeMode::SetResultJson(Ext + \"|\" + Shot);\n");
+
+			FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(Code);
+			Req.ArtifactRootDir = ArtifactDir;
+			const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+			ASSERT_THAT(IsTrue(Res.bSucceeded, *FormatDiagnostics(Res)));
+			ASSERT_THAT(IsTrue(Res.ResultPayload.Contains(TEXT("EditorAsExtOk")), TEXT("AS extension executed")));
+			ASSERT_THAT(AreEqual(0, Res.FailedCheckCount, TEXT("All Editor primitive checks passed")));
+			ASSERT_THAT(AreEqual(0, Res.LingeringExternalRefCount, TEXT("Zero lingering external refs")));
+		}
+
+		// 3. Console commands as.CodeMode.Exec and as.CodeMode.RunFile exist
+		{
+			ASSERT_THAT(IsNotNull(IConsoleManager::Get().FindConsoleObject(TEXT("as.CodeMode.Exec")), TEXT("as.CodeMode.Exec registered")));
+			ASSERT_THAT(IsNotNull(IConsoleManager::Get().FindConsoleObject(TEXT("as.CodeMode.RunFile")), TEXT("as.CodeMode.RunFile registered")));
 		}
 	}
 };

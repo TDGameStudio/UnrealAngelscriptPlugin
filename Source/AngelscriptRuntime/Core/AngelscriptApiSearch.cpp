@@ -48,9 +48,21 @@ FAngelscriptApiSearchResult FAngelscriptApiSearch::Search(
 	const int32 Offset = FMath::Max(0, Request.Offset);
 	const int32 MaxChars = FMath::Clamp(Request.MaxOutputChars, 256, 262144);
 	int32 AccumulatedChars = 0;
+	TSet<FString> SeenKeys;
 
 	auto TryAdd = [&](FAngelscriptApiSearchEntry&& Entry)
 	{
+		const FString DedupKey = FString::Printf(
+			TEXT("%d|%s|%s"),
+			static_cast<int32>(Entry.Kind),
+			*Entry.Namespace,
+			*Entry.Declaration);
+		if (SeenKeys.Contains(DedupKey))
+		{
+			return;
+		}
+		SeenKeys.Add(DedupKey);
+
 		const int32 MatchIdx = Result.TotalMatches++;
 		if (MatchIdx < Offset)
 		{
@@ -207,6 +219,105 @@ FAngelscriptApiSearchResult FAngelscriptApiSearch::Search(
 					? FString::Printf(TEXT("enum %s"), *EnumName)
 					: FString::Printf(TEXT("enum %s::%s"), *EnumNs, *EnumName);
 				TryAdd(MoveTemp(Entry));
+			}
+		}
+	}
+
+	// Also scan loaded AngelScript modules (excluding transient Immediate snippet modules) so AS-extended namespaces are discoverable
+	const asUINT ModuleCount = ScriptEngine->GetModuleCount();
+	for (asUINT m = 0; m < ModuleCount; ++m)
+	{
+		asIScriptModule* const Mod = ScriptEngine->GetModuleByIndex(m);
+		if (Mod == nullptr || Mod->GetName() == nullptr)
+		{
+			continue;
+		}
+
+		const FString ModName = UTF8_TO_TCHAR(Mod->GetName());
+		if (ModName.StartsWith(TEXT("Immediate.")) || ModName.StartsWith(TEXT("Immediate/"))
+			|| ModName.Contains(TEXT(".Immediate.")) || ModName.Contains(TEXT("/Immediate/")))
+		{
+			continue;
+		}
+
+		if (bWantGlobals)
+		{
+			const asUINT ModFnCount = Mod->GetFunctionCount();
+			for (asUINT f = 0; f < ModFnCount; ++f)
+			{
+				asIScriptFunction* const Fn = Mod->GetFunctionByIndex(f);
+				if (Fn == nullptr || Fn->GetObjectType() != nullptr)
+				{
+					continue;
+				}
+				const FString FnName = UTF8_TO_TCHAR(Fn->GetName());
+				const FString FnNs = Fn->GetNamespace() != nullptr ? UTF8_TO_TCHAR(Fn->GetNamespace()) : FString();
+				const FString Decl = UTF8_TO_TCHAR(Fn->GetDeclaration(true, true, true));
+				if (MatchesQuery(FnName, Request.Query) || MatchesQuery(Decl, Request.Query))
+				{
+					FAngelscriptApiSearchEntry Entry;
+					Entry.Kind = EAngelscriptApiSearchKind::GlobalFunction;
+					Entry.Namespace = FnNs;
+					Entry.Name = FnName;
+					Entry.Declaration = Decl;
+					TryAdd(MoveTemp(Entry));
+				}
+			}
+		}
+
+		if (bWantClasses || bWantMethods || bWantProps)
+		{
+			const asUINT ModTypeCount = Mod->GetObjectTypeCount();
+			for (asUINT t = 0; t < ModTypeCount; ++t)
+			{
+				asITypeInfo* const TypeInfo = Mod->GetObjectTypeByIndex(t);
+				if (TypeInfo == nullptr)
+				{
+					continue;
+				}
+				const FString TypeName = UTF8_TO_TCHAR(TypeInfo->GetName());
+				const FString TypeNs = TypeInfo->GetNamespace() != nullptr ? UTF8_TO_TCHAR(TypeInfo->GetNamespace()) : FString();
+				if (!Request.OwnerType.IsEmpty() && !TypeName.Equals(Request.OwnerType, ESearchCase::IgnoreCase))
+				{
+					continue;
+				}
+				if (bWantClasses && MatchesQuery(TypeName, Request.Query))
+				{
+					FAngelscriptApiSearchEntry Entry;
+					Entry.Kind = EAngelscriptApiSearchKind::Class;
+					Entry.Namespace = TypeNs;
+					Entry.Name = TypeName;
+					Entry.Declaration = TypeNs.IsEmpty()
+						? FString::Printf(TEXT("type %s"), *TypeName)
+						: FString::Printf(TEXT("type %s::%s"), *TypeNs, *TypeName);
+					TryAdd(MoveTemp(Entry));
+				}
+			}
+		}
+
+		if (bWantEnums)
+		{
+			const asUINT ModEnumCount = Mod->GetEnumCount();
+			for (asUINT e = 0; e < ModEnumCount; ++e)
+			{
+				asITypeInfo* const EnumType = Mod->GetEnumByIndex(e);
+				if (EnumType == nullptr)
+				{
+					continue;
+				}
+				const FString EnumName = UTF8_TO_TCHAR(EnumType->GetName());
+				const FString EnumNs = EnumType->GetNamespace() != nullptr ? UTF8_TO_TCHAR(EnumType->GetNamespace()) : FString();
+				if (MatchesQuery(EnumName, Request.Query))
+				{
+					FAngelscriptApiSearchEntry Entry;
+					Entry.Kind = EAngelscriptApiSearchKind::Enum;
+					Entry.Namespace = EnumNs;
+					Entry.Name = EnumName;
+					Entry.Declaration = EnumNs.IsEmpty()
+						? FString::Printf(TEXT("enum %s"), *EnumName)
+						: FString::Printf(TEXT("enum %s::%s"), *EnumNs, *EnumName);
+					TryAdd(MoveTemp(Entry));
+				}
 			}
 		}
 	}

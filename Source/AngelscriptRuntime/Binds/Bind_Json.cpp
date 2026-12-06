@@ -154,7 +154,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Json_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto EJsonValueType = Binds.EnumForTarget("EJsonType");
 		EJsonValueType["None"] = EJson::None;
 		EJsonValueType["Null"] = EJson::Null;
@@ -175,7 +174,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Json(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto JsonValue = Binds.ExistingClassForTarget("FJsonValue");
 		JsonValue.Constructor("void f()", &FAngelscriptJsonBinds::ConstructValue);
 		JsonValue.Destructor("void f()", &FAngelscriptJsonBinds::DestructValue);
@@ -195,6 +193,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Json(
 		JsonValueArray.Method("void AddString(const FString& Str)", &FJsonValueArrayContainer::AddString);
 		JsonValueArray.Method("void AddNumber(int32 I)", &FJsonValueArrayContainer::AddNumberInt);
 		JsonValueArray.Method("void AddNumber(float64 D)", &FJsonValueArrayContainer::AddNumberDouble);
+		JsonValueArray.Method("void AddBool(bool B)", &FJsonValueArrayContainer::AddBoolean);
+		JsonValueArray.Method("void AddBoolean(bool B)", &FJsonValueArrayContainer::AddBoolean);
+		JsonValueArray.Method("void AddArray(const FJsonArray& ArrayValue)", &FJsonValueArrayContainer::AddArray);
+		JsonValueArray.Method("void AddObject(const FJsonObject& ObjectValue)", &FJsonValueArrayContainer::AddObject);
+		JsonValueArray.Method("void AddValue(const FJsonValue& Value)", &FJsonValueArrayContainer::AddValue);
 		JsonValueArray.Method("int32 Num() const", &FJsonValueArrayContainer::Num);
 		JsonValueArray.Method("FJsonValue GetValueAt(int32 Index) const", &FJsonValueArrayContainer::GetValueAt);
 

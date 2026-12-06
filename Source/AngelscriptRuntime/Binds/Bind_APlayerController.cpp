@@ -62,14 +62,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AController(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
-		{
-			auto AController_ = Binds.ExistingClassForTarget("AController");
-			AController_.Method("bool IsLocalController() const", &FAngelscriptAPlayerControllerBinds::IsLocalController);
-			AController_.Method("bool IsPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsPlayerController);
-			AController_.Method("bool IsLocalPlayerController() const", &FAngelscriptAPlayerControllerBinds::IsLocalPlayerController);
-			return;
-		}
 		auto AController_ = Binds.ExistingClassForTarget("AController");
 		AController_.Method("APawn GetPawn() const", &FAngelscriptAPlayerControllerBinds::GetPawn);
 		AController_.Method("ACharacter GetCharacter() const", &FAngelscriptAPlayerControllerBinds::GetCharacter);

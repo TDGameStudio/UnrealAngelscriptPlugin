@@ -303,3 +303,196 @@ TEST_CASE("AngelscriptBind.CodeMode.GuardsTimeoutEscapeAndSession", "[Bindings][
 		CHECK_FALSE(FAngelscriptApiSearch::FormatResultText(SearchRes).IsEmpty());
 	}
 }
+
+TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Bindings][CodeMode]")
+{
+	using namespace CodeModeEvalAndGuardTests_Private;
+
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+	REQUIRE(CVar != nullptr);
+	const int32 PrevEnabled = CVar->GetInt();
+	CVar->Set(1);
+	ON_SCOPE_EXIT
+	{
+		CVar->Set(PrevEnabled);
+		FAngelscriptSnippetRunner::ClearAllSessions();
+	};
+
+	FScopedTempScriptRoot TempRoot;
+	const FString ArtifactDir = TempRoot.Root / TEXT("Artifacts");
+	const FString LibDir = FPaths::ProjectSavedDir() / TEXT("AgentTemp") / (TEXT("CodeModeExtLib_") + FGuid::NewGuid().ToString(EGuidFormats::Digits));
+	IFileManager::Get().MakeDirectory(*ArtifactDir, true);
+	IFileManager::Get().MakeDirectory(*LibDir, true);
+	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*LibDir, false, true); };
+	REQUIRE(FFileHelper::SaveStringToFile(
+		TEXT("namespace CodeMode\n{\n\tFString CustomExtHello(FString Name)\n\t{\n\t\treturn \"HelloFromAsExt:\" + Name;\n\t}\n}\n"),
+		*(LibDir / TEXT("CodeModeExtTest.as"))));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(TempRoot.MakeRequest(TEXT("/Script/ASCodeModeBind_CtxExt")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+	REQUIRE(Engine.IsReady());
+
+	// 1. LoadLibraryRoot + FAngelscriptApiSearch discovers AS-extended CodeMode::CustomExtHello
+	{
+		TArray<FString> LoadedMods;
+		FString LoadErr;
+		REQUIRE(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, &LoadedMods, &LoadErr));
+		CHECK(LoadedMods.Num() >= 1);
+
+		FAngelscriptApiSearchRequest SearchReq;
+		SearchReq.Query = TEXT("CustomExtHello");
+		SearchReq.Kind = EAngelscriptApiSearchKind::GlobalFunction;
+		const FAngelscriptApiSearchResult SearchRes = FAngelscriptApiSearch::Search(Engine, SearchReq);
+		CHECK(SearchRes.TotalMatches >= 1);
+	}
+
+	// 2. InputJson round-trip, stage timings, Session::* stats, RecordCheck, WriteArtifact, AppendJsonlCheckpoint
+	{
+		const FString SessionId = TEXT("ctx-session-01");
+		const FString Code = TEXT(
+			"FString In = CodeMode::GetInputJson();\n"
+			"CodeMode::Session::Set(\"k1\", \"v1\");\n"
+			"bool bHas = CodeMode::Session::Has(\"k1\");\n"
+			"TArray<FString> Keys = CodeMode::Session::ListKeys();\n"
+			"float64 Elapsed = CodeMode::GetElapsedMs();\n"
+			"CodeMode::RecordCheck(\"input_present\", In.Contains(\"alpha\"), \"{}\");\n"
+			"CodeMode::RecordCheck(\"session_key\", bHas && Keys.Num() == 1, \"{}\");\n"
+			"bool bWrote = CodeMode::WriteArtifact(\"sub/snap.json\", \"{\\\"ok\\\":true}\");\n"
+			"bool bBlocked = !CodeMode::WriteArtifact(\"../escape.txt\", \"nope\");\n"
+			"bool bCheckpointed = CodeMode::AppendJsonlCheckpoint(\"shard.jsonl\", \"{\\\"event\\\":\\\"ping\\\"}\");\n"
+			"CodeMode::RecordCheck(\"artifact_guards\", bWrote && bBlocked && bCheckpointed, \"{}\");\n"
+			"FString Ext = CodeMode::CustomExtHello(\"World\");\n"
+			"CodeMode::SetResultJson(Ext + \"|\" + In + \"|\" + (Elapsed >= 0.0 ? \"elapsed_ok\" : \"bad\"));\n");
+
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(Code);
+		Req.SessionId = SessionId;
+		Req.InputJson = TEXT("{\"tag\":\"alpha\"}");
+		Req.ArtifactRootDir = ArtifactDir;
+
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+		REQUIRE(Res.bSucceeded);
+		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::Succeeded);
+		CHECK(Res.ResultPayload.Contains(TEXT("HelloFromAsExt:World")));
+		CHECK(Res.ResultPayload.Contains(TEXT("alpha")));
+		CHECK(Res.TotalMs >= 0.0);
+		CHECK(Res.PreprocessMs >= 0.0);
+		CHECK(Res.CompileMs >= 0.0);
+		CHECK(Res.ExecuteMs >= 0.0);
+		CHECK(Res.SessionCallCount == 1);
+		CHECK(Res.SessionKeys.Contains(TEXT("k1")));
+		CHECK(Res.Checks.Num() == 3);
+		CHECK(Res.FailedCheckCount == 0);
+		CHECK(Res.LingeringExternalRefCount == 0);
+		CHECK(IFileManager::Get().FileExists(*(ArtifactDir / TEXT("sub/snap.json"))));
+		CHECK(IFileManager::Get().FileExists(*(ArtifactDir / TEXT("shard.jsonl"))));
+		CHECK_FALSE(IFileManager::Get().FileExists(*(TempRoot.Root / TEXT("escape.txt"))));
+
+		// Second call verifies InputJson did NOT leak into Session and SessionCallCount increments
+		FAngelscriptSnippetRequest Req2 = FAngelscriptSnippetRequest::ForCodeMode(
+			TEXT("CodeMode::SetResultJson(CodeMode::GetInputJson() + \"|\" + CodeMode::Session::GetStatsJson());"));
+		Req2.SessionId = SessionId;
+		const FAngelscriptSnippetResult Res2 = FAngelscriptSnippetRunner::Execute(Engine, Req2);
+		REQUIRE(Res2.bSucceeded);
+		CHECK(Res2.SessionCallCount == 2);
+		CHECK_FALSE(Res2.ResultPayload.Contains(TEXT("alpha")));
+		CHECK(Res2.ResultPayload.Contains(TEXT("\"callCount\":1")));
+	}
+
+	// 3. Assert failure sets AssertionFailed and bSucceeded == false
+	{
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+			TEXT("CodeMode::Assert(false, \"boom_check\");"));
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		CHECK_FALSE(Res.bSucceeded);
+		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::AssertionFailed);
+		CHECK(Res.FailedCheckCount == 1);
+	}
+
+	// 4. Nested EvalSnippet works at depth 1 and fails closed beyond MaxNestingDepth (2)
+	{
+		const FString NestedCode = TEXT(
+			"FString Child = CodeMode::EvalSnippet(\"void Main() { CodeMode::Emit(\\\"inner_ok\\\"); }\", true, false, \"\", 1000, 10000);\n"
+			"CodeMode::SetResultJson(Child);\n");
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(NestedCode);
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+		REQUIRE(Res.bSucceeded);
+		CHECK(Res.ResultPayload.Contains(TEXT("inner_ok")));
+
+		// Depth 3 must fail closed with EngineBusy
+		const FString DeepCode = TEXT(
+			"FString L1 = \"void Main() { FString L2 = \\\"void Main() { CodeMode::SetResultJson(CodeMode::EvalSnippet(\\\\\\\"void Main() {}\\\\\\\", true, false, \\\\\\\"\\\\\\\", 500, 5000)); }\\\"; CodeMode::SetResultJson(CodeMode::EvalSnippet(L2, true, false, \\\"\\\", 500, 5000)); }\";\n"
+			"CodeMode::SetResultJson(CodeMode::EvalSnippet(L1, true, false, \"\", 1000, 10000));\n");
+		FAngelscriptSnippetRequest DeepReq = FAngelscriptSnippetRequest::ForCodeMode(DeepCode);
+		const FAngelscriptSnippetResult DeepRes = FAngelscriptSnippetRunner::Execute(Engine, DeepReq);
+		REQUIRE(DeepRes.bSucceeded);
+		CHECK(DeepRes.ResultPayload.Contains(TEXT("EngineBusy")));
+	}
+}
+
+TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
+{
+	using namespace CodeModeEvalAndGuardTests_Private;
+
+	const FString ScriptPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_SCRIPT"));
+	if (ScriptPath.IsEmpty())
+	{
+		return;
+	}
+
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+	REQUIRE(CVar != nullptr);
+	const int32 PrevEnabled = CVar->GetInt();
+	CVar->Set(1);
+	ON_SCOPE_EXIT
+	{
+		CVar->Set(PrevEnabled);
+		FAngelscriptSnippetRunner::ClearAllSessions();
+	};
+
+	FString SourceText;
+	REQUIRE(FFileHelper::LoadFileToString(SourceText, *ScriptPath));
+
+	FScopedTempScriptRoot TempRoot;
+	FAngelscriptEngine Engine;
+	Engine.Start(TempRoot.MakeRequest(TEXT("/Script/ASCodeModeBind_Runner")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+	REQUIRE(Engine.IsReady());
+
+	const FString LibRoot = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_LIB_ROOT"));
+	if (!LibRoot.IsEmpty())
+	{
+		FString LoadErr;
+		const bool bLoaded = FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibRoot, nullptr, &LoadErr);
+		INFO("LoadLibraryRoot error: " << TCHAR_TO_UTF8(*LoadErr));
+		REQUIRE(bLoaded);
+	}
+
+	FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+		SourceText,
+		EAngelscriptSnippetSourceMode::FullSource,
+		EAngelscriptCodeModeAccess::ReadOnly);
+	Req.Label = FPaths::GetBaseFilename(ScriptPath);
+	Req.InputJson = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_INPUT_JSON"));
+	Req.ArtifactRootDir = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_ARTIFACT_DIR"));
+	Req.TimeoutMs = 0;
+	Req.MaxSteps = 0;
+	Req.MaxOutputChars = 4 * 1024 * 1024;
+	Req.MaxLogLines = 5000;
+
+	const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+	const FString OutputJsonPath = FPlatformMisc::GetEnvironmentVariable(TEXT("AS_CODEMODE_OUTPUT_JSON"));
+	if (!OutputJsonPath.IsEmpty())
+	{
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutputJsonPath), true);
+		FFileHelper::SaveStringToFile(
+			FAngelscriptSnippetRunner::ResultToJson(Res),
+			*OutputJsonPath,
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+	REQUIRE(Res.bSucceeded);
+}

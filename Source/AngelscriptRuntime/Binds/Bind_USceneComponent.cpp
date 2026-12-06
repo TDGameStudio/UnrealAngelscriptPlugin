@@ -75,6 +75,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 			SceneComponent.Method("void DetachFromComponent(EDetachmentRule LocationRule = EDetachmentRule::KeepRelative, EDetachmentRule RotationRule = EDetachmentRule::KeepRelative, EDetachmentRule ScaleRule = EDetachmentRule::KeepRelative, bool bCallModify = true)", METHOD_TRIVIAL(USceneComponent, K2_DetachFromComponent));
 			SceneComponent.Method("bool IsAttachedTo(const USceneComponent CheckComponent) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo));
 			SceneComponent.Method("bool IsAttachedTo(const AActor CheckActor) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo_Actor));
+			SceneComponent.Method("void SetMobility(EComponentMobility InMobility)", METHOD_TRIVIAL(USceneComponent, SetMobility));
 			return;
 		}
 		auto USceneComponent_ = Binds.ExistingClassForTarget("USceneComponent");
@@ -130,6 +131,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent_NativeProperties(
 		const auto* RelativeRotation = FindFProperty<FStructProperty>(USceneComponent::StaticClass(), TEXT("RelativeRotation"));
 		check(RelativeRotation != nullptr);
 		Binds.ExistingClassForTarget("USceneComponent").Property("const FRotator RelativeRotation", static_cast<size_t>(RelativeRotation->GetOffset_ForInternal()));
+		Binds.ExistingClassForTarget("USceneComponent").Property("EComponentMobility Mobility", &USceneComponent::Mobility);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FScopedMovementUpdate_TypeInfrastructure(

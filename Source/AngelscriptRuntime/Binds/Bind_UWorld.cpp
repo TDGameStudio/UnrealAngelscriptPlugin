@@ -5,6 +5,7 @@ class AGameStateBase;
 class ALevelScriptActor;
 class UGameInstance;
 class ULevel;
+class ULevelStreaming;
 class UObject;
 class UWorld;
 
@@ -19,6 +20,7 @@ struct FAngelscriptUWorldBinds
 	static EWorldType::Type GetWorldType(UWorld* World);
 	static ALevelScriptActor* GetWorldLevelScriptActor(UWorld* World);
 	static ULevel* GetPersistentLevel(UWorld* World);
+	static const TArray<ULevelStreaming*>& GetStreamingLevels(UWorld* World);
 	static ALevelScriptActor* GetLevelScriptActor(ULevel* Level);
 	static bool IsLevelVisible(ULevel* Level);
 	static bool IsLevelBeingRemoved(ULevel* Level);
@@ -177,6 +179,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_World(
 		UWorld_.Method("UGameInstance GetGameInstance() const", &FAngelscriptUWorldBinds::GetGameInstance);
 		UWorld_.Method("ALevelScriptActor GetLevelScriptActor() const", &FAngelscriptUWorldBinds::GetWorldLevelScriptActor);
 		UWorld_.Method("ULevel GetPersistentLevel() const", &FAngelscriptUWorldBinds::GetPersistentLevel);
+		UWorld_.Method("const TArray<ULevelStreaming>& GetStreamingLevels() const", &FAngelscriptUWorldBinds::GetStreamingLevels);
 		UWorld_.Method("EWorldType GetWorldType() const", &FAngelscriptUWorldBinds::GetWorldType);
 		UWorld_.Property("const EWorldType WorldType", &UWorld::WorldType);
 
@@ -239,6 +242,11 @@ ALevelScriptActor* FAngelscriptUWorldBinds::GetWorldLevelScriptActor(UWorld* Wor
 ULevel* FAngelscriptUWorldBinds::GetPersistentLevel(UWorld* World)
 {
 	return World->PersistentLevel;
+}
+
+const TArray<ULevelStreaming*>& FAngelscriptUWorldBinds::GetStreamingLevels(UWorld* World)
+{
+	return ObjectPtrDecay(World->GetStreamingLevels());
 }
 
 ALevelScriptActor* FAngelscriptUWorldBinds::GetLevelScriptActor(ULevel* Level)

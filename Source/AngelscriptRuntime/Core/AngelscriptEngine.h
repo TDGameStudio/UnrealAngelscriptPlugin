@@ -733,6 +733,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	/* If the angelscript debugger is attached, do an angelscript breakpoint. Returns whether we broke in AS debugging. */
 	static bool TryBreakpointAngelscriptDebugging(const TCHAR* Message = nullptr);
 	UObject* GetCurrentWorldContextObject() const { return WorldContextObject; }
+	void SetCurrentWorldContextObject(UObject* NewWorldContext) { WorldContextObject = NewWorldContext; }
 	bool ShouldUseEditorScripts() const { return bUseEditorScripts; }
 	bool ShouldUseAutomaticImportMethod() const { return bUseAutomaticImportMethod; }
 
