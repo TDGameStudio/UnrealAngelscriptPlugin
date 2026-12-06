@@ -190,6 +190,15 @@ namespace AngelscriptNativeBindingTable_Private
 		{
 			return;
 		}
+		const uint64 HostDefsBytesBefore = Binds.EstimateHostDefinitionsMemoryBytes();
+
+		SIZE_T StaticDescriptorBytes = 0;
+		for (const FAngelscriptNativeModuleTable* Table : Tables)
+		{
+			StaticDescriptorBytes += sizeof(FAngelscriptNativeModuleTable)
+				+ static_cast<SIZE_T>(Table->StructCount) * sizeof(FAngelscriptNativeStructDesc)
+				+ static_cast<SIZE_T>(Table->FuncCount) * sizeof(FAngelscriptNativeFuncDesc);
+		}
 
 		TSet<FString> ExistingMethodNames;
 		Binds.BuildExistingHostMethodNameSet(ExistingMethodNames);
@@ -309,11 +318,21 @@ namespace AngelscriptNativeBindingTable_Private
 		}
 
 		const double ElapsedMs = (FPlatformTime::Seconds() - StartSeconds) * 1000.0;
+		const uint64 HostDefsBytesAfter = Binds.EstimateHostDefinitionsMemoryBytes();
+		const uint64 DeltaHostDefsBytes = (HostDefsBytesAfter >= HostDefsBytesBefore)
+			? (HostDefsBytesAfter - HostDefsBytesBefore)
+			: 0ull;
 		if (RegisteredStructs > 0 || RegisteredFuncs > 0 || SkippedMissingOwner > 0 || SkippedUnregisteredType > 0 || SkippedDuplicate > 0)
 		{
 			UE_LOG(Angelscript, Log,
-				TEXT("[NativeBindingTable] Registered %d native structs and %d native functions across %d module table(s) in %.2f ms (skipped: missingOwner=%d, unregisteredType=%d, duplicate=%d)."),
-				RegisteredStructs, RegisteredFuncs, Tables.Num(), ElapsedMs, SkippedMissingOwner, SkippedUnregisteredType, SkippedDuplicate);
+				TEXT("[NativeBindingTable] tables=%d structs=%d funcs=%d skippedMissingOwner=%d skippedUnregisteredType=%d skippedDuplicate=%d elapsedMs=%.2f staticRdataKB=%.1f hostDefsDeltaMB=%.2f hostDefsTotalMB=%.2f bytesPerFunc=%llu"),
+				Tables.Num(), RegisteredStructs, RegisteredFuncs,
+				SkippedMissingOwner, SkippedUnregisteredType, SkippedDuplicate,
+				ElapsedMs,
+				static_cast<double>(StaticDescriptorBytes) / 1024.0,
+				static_cast<double>(DeltaHostDefsBytes) / (1024.0 * 1024.0),
+				static_cast<double>(HostDefsBytesAfter) / (1024.0 * 1024.0),
+				RegisteredFuncs > 0 ? (DeltaHostDefsBytes / static_cast<uint64>(RegisteredFuncs)) : 0ull);
 		}
 	});
 }

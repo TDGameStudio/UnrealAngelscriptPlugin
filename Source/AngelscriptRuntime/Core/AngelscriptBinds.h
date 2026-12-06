@@ -649,6 +649,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	FAngelscriptBoundFunction GenericMethod(FBindString Signature, void(CDECL *Fun)(asIScriptGeneric*), void* UserData);
 	FAngelscriptBoundFunction TryGenericMethod(FBindString Signature, void(CDECL *Fun)(asIScriptGeneric*), void* UserData, int32& OutStatus);
 	void BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerColonMethod) const;
+	uint64 EstimateHostDefinitionsMemoryBytes() const;
 	FAngelscriptBoundFunction TryGenericMethodForOwner(FBindString OwnerTypeName, FBindString Signature, void(CDECL *Fun)(asIScriptGeneric*), void* UserData, int32& OutStatus, const TSet<FString>* ExistingOwnerMethodNames = nullptr);
 
 	template<typename T>

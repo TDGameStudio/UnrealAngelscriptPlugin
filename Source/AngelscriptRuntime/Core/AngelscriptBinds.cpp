@@ -3008,6 +3008,37 @@ void FAngelscriptBinds::BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerCo
 	}
 }
 
+uint64 FAngelscriptBinds::EstimateHostDefinitionsMemoryBytes() const
+{
+	if (!HostDefinitions)
+	{
+		return 0;
+	}
+	const TConstArrayView<asCScriptFunction*> AllFuncs = HostDefinitions->GetFunctions();
+	uint64 TotalBytes = static_cast<uint64>(AllFuncs.Num()) * (sizeof(asCScriptFunction*) + sizeof(asSStableKey) + 16ull);
+	for (const asCScriptFunction* Fn : AllFuncs)
+	{
+		if (Fn == nullptr)
+		{
+			continue;
+		}
+		TotalBytes += sizeof(asCScriptFunction);
+		TotalBytes += static_cast<uint64>(Fn->name.GetLength());
+		TotalBytes += static_cast<uint64>(Fn->parameterTypes.GetLength()) * sizeof(asCDataType);
+		TotalBytes += static_cast<uint64>(Fn->inOutFlags.GetLength()) * sizeof(asETypeModifiers);
+		TotalBytes += static_cast<uint64>(Fn->parameterNames.GetLength()) * sizeof(asCString);
+		for (asUINT p = 0; p < Fn->parameterNames.GetLength(); ++p)
+		{
+			TotalBytes += static_cast<uint64>(Fn->parameterNames[p].GetLength());
+		}
+		if (Fn->sysFuncIntf != nullptr)
+		{
+			TotalBytes += sizeof(asSSystemFunctionInterface);
+		}
+	}
+	return TotalBytes;
+}
+
 FAngelscriptBoundFunction FAngelscriptBinds::TryGenericMethod(
 	FBindString Signature,
 	void(CDECL *Fun)(asIScriptGeneric*),
