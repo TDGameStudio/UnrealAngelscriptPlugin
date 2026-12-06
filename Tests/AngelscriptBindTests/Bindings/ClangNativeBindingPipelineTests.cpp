@@ -153,23 +153,23 @@ int TestEngineEdge()
 	REQUIRE(Result == 0);
 }
 
-TEST_CASE("AngelscriptBind.ClangNativeBindingPipeline.NativeInternalApiMacroGuard", "[Bindings][ClangBind]")
+TEST_CASE("AngelscriptBind.ClangNativeBindingPipeline.WithEngineNativeApiMacroGuard", "[Bindings][ClangBind]")
 {
+	// In standalone AngelscriptBindTests (no Engine DLL loaded), WITH_ENGINE_NATIVE_API must evaluate to false
+	// so scripts fall back cleanly to the #else branch (matching Installed/non-source-engine builds).
 	const char* Script = R"(
-int TestNativeInternalApiMacro()
+int TestWithEngineNativeApiMacro()
 {
-#if NATIVE_INTERNAL_API
-	FClangPilotInternalMetrics M = FClangPilotInternalService::MakeMetrics(2, 5.0);
-	if (M.ComputeWeighted(3.0) != 13.0) return 1;
-	return 0;
+#if WITH_ENGINE_NATIVE_API
+	return 1;
 #else
-	return 99;
+	return 0;
 #endif
 }
 )";
 
 	FString Diag;
-	const int32 Result = ClangNativeBindingPipelineTests_Private::CompileAndRunScript(Script, "TestNativeInternalApiMacro", Diag);
+	const int32 Result = ClangNativeBindingPipelineTests_Private::CompileAndRunScript(Script, "TestWithEngineNativeApiMacro", Diag);
 	INFO(TCHAR_TO_UTF8(*Diag));
 	REQUIRE(Result == 0);
 }

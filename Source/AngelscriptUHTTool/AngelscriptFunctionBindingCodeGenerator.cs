@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using EpicGames.Core;
@@ -428,6 +430,7 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		return new BindingSettings(new AngelscriptFunctionBindingSettings(
 			AngelscriptFunctionBindingMethod.NativeRuntimeLinked,
 			new HashSet<string>(StringComparer.OrdinalIgnoreCase),
+			new HashSet<string>(StringComparer.OrdinalIgnoreCase),
 			new HashSet<string>(StringComparer.OrdinalIgnoreCase)), string.Empty, AngelscriptFunctionBindingConfigurationResolver.ClassifyEngineDistribution(AngelscriptFunctionBindingConfigurationResolver.ResolveEngineDirectory(factory)));
 	}
 
@@ -440,20 +443,70 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		{
 			return 0;
 		}
-		string tablesDir = Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
-		if (!Directory.Exists(tablesDir))
-		{
-			return 0;
-		}
+		DirectoryInfo? pluginsDir = pluginRoot.Parent;
+		DirectoryInfo? projectDir = pluginsDir?.Parent;
+		string? engineDir = AngelscriptFunctionBindingConfigurationResolver.ResolveEngineDirectory(factory);
+
+		BindingSettings bindingSettings = ReadBindingSettings(factory, runtimeBuildCsPath);
+		HashSet<string> configuredModules = bindingSettings.Settings.NativeBindingTableModules;
+
+		string? clangBindExe = projectDir != null
+			? Path.Combine(projectDir.FullName, "Binaries", "Win64", "AngelscriptClangBindTool.exe")
+			: null;
+		string? excludeFile = Path.Combine(pluginRoot.FullName, "Config", "NativeBindingExcludes.txt");
+		string? resourceDir = pluginsDir != null
+			? Path.Combine(pluginsDir.FullName, "UnrealLLVM", "Saved", "LLVMBuild", "23.1.7", "install-md", "lib", "clang", "23")
+			: null;
+		string? cacheRoot = projectDir != null
+			? Path.Combine(projectDir.FullName, "Intermediate", "AngelscriptNativeBindingCache")
+			: null;
+		string tablesDir = !string.IsNullOrEmpty(cacheRoot)
+			? Path.Combine(cacheRoot, "Tables")
+			: Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
+		string fallbackTablesDir = Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
+		bool canAutoInvoke = !string.IsNullOrEmpty(clangBindExe) && File.Exists(clangBindExe)
+			&& !string.IsNullOrEmpty(engineDir)
+			&& !string.IsNullOrEmpty(resourceDir) && Directory.Exists(resourceDir)
+			&& !string.IsNullOrEmpty(cacheRoot);
 
 		int injectedCount = 0;
+		int autoRefreshedCount = 0;
+		int cacheHitCount = 0;
+
 		foreach (UhtModule module in factory.Session.Modules)
 		{
-			string fileName = $"AS_NativeBinding_{module.ShortName}.gen.cpp";
+			string modName = module.ShortName;
+			string fileName = $"AS_NativeBinding_{modName}.gen.cpp";
 			string sourcePath = Path.Combine(tablesDir, fileName);
+
+			bool isConfigured = configuredModules.Contains(modName);
+			if (isConfigured && canAutoInvoke)
+			{
+				Directory.CreateDirectory(tablesDir);
+				TryAutoRefreshNativeBindingTable(
+					module,
+					clangBindExe!,
+					engineDir!,
+					resourceDir!,
+					excludeFile,
+					cacheRoot!,
+					tablesDir,
+					sourcePath,
+					ref autoRefreshedCount,
+					ref cacheHitCount);
+			}
+
 			if (!File.Exists(sourcePath))
 			{
-				continue;
+				string fallbackPath = Path.Combine(fallbackTablesDir, fileName);
+				if (File.Exists(fallbackPath))
+				{
+					sourcePath = fallbackPath;
+				}
+				else
+				{
+					continue;
+				}
 			}
 			factory.AddExternalDependency(sourcePath);
 			string outPath = Path.Combine(module.Module.OutputDirectory, fileName);
@@ -461,7 +514,177 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			generatedPaths.Add(outPath);
 			injectedCount++;
 		}
+
+		if (injectedCount > 0)
+		{
+			Console.WriteLine($"AngelscriptUHTTool NativeBindingTables: injected={injectedCount}, autoRefreshed={autoRefreshedCount}, cacheHits={cacheHitCount}");
+		}
 		return injectedCount;
+	}
+
+	private static void TryAutoRefreshNativeBindingTable(
+		UhtModule module,
+		string clangBindExe,
+		string engineDir,
+		string resourceDir,
+		string? excludeFile,
+		string cacheRoot,
+		string tablesDir,
+		string expectedOutFile,
+		ref int autoRefreshedCount,
+		ref int cacheHitCount)
+	{
+		string modName = module.ShortName;
+		string? rspDir = ResolveModuleGcdRspDir(engineDir, modName, module.Module.BaseDirectory);
+		if (rspDir == null)
+		{
+			return;
+		}
+		string rspPath = Path.Combine(rspDir, $"{modName}.Shared.rsp");
+		string defsPath = Path.Combine(rspDir, "Definitions.h");
+		if (!File.Exists(rspPath) || !File.Exists(defsPath))
+		{
+			return;
+		}
+
+		// Collect UHT-known UCLASS headers in Public/Classes for this module
+		List<string> headerPaths = new();
+		foreach (UhtHeaderFile hf in module.Headers)
+		{
+			string normalized = hf.FilePath.Replace('\\', '/');
+			if (normalized.Contains("/Public/", StringComparison.OrdinalIgnoreCase)
+				|| normalized.Contains("/Classes/", StringComparison.OrdinalIgnoreCase))
+			{
+				if (File.Exists(hf.FilePath))
+				{
+					headerPaths.Add(hf.FilePath);
+				}
+			}
+		}
+		if (headerPaths.Count == 0)
+		{
+			return;
+		}
+		headerPaths.Sort(StringComparer.OrdinalIgnoreCase);
+
+		// Fast mtime stamp check (< 1 ms per module) before spawning ClangBindTool
+		Directory.CreateDirectory(cacheRoot);
+		string stampPath = Path.Combine(cacheRoot, $"{modName}.mtime.sha256");
+		StringBuilder sb = new();
+		sb.AppendLine(modName);
+		long maxInputTicks = 0;
+		if (!string.IsNullOrEmpty(excludeFile) && File.Exists(excludeFile))
+		{
+			long t = File.GetLastWriteTimeUtc(excludeFile).Ticks;
+			if (t > maxInputTicks) maxInputTicks = t;
+			sb.AppendLine($"EXCL:{t}");
+		}
+		foreach (string hp in headerPaths)
+		{
+			long t = File.GetLastWriteTimeUtc(hp).Ticks;
+			if (t > maxInputTicks) maxInputTicks = t;
+			sb.Append(hp).Append('|').Append(t).Append('\n');
+		}
+		string currentStamp = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+		if (File.Exists(expectedOutFile))
+		{
+			if (File.Exists(stampPath) && string.Equals(File.ReadAllText(stampPath).Trim(), currentStamp, StringComparison.Ordinal))
+			{
+				cacheHitCount++;
+				return;
+			}
+			if (!File.Exists(stampPath) && File.GetLastWriteTimeUtc(expectedOutFile).Ticks >= maxInputTicks)
+			{
+				File.WriteAllText(stampPath, currentStamp);
+				cacheHitCount++;
+				return;
+			}
+		}
+
+		// Mtime changed or output missing: invoke AngelscriptClangBindTool with Blake3 content cache
+		string headerListPath = Path.Combine(cacheRoot, $"headers_{modName}.txt");
+		string blake3CachePath = Path.Combine(cacheRoot, $"{modName}.blake3");
+		File.WriteAllLines(headerListPath, headerPaths, new UTF8Encoding(false));
+
+		string filterToken = module.Module.BaseDirectory.Replace('\\', '/').TrimEnd('/') + "/";
+		int sourceIdx = filterToken.IndexOf("/Source/", StringComparison.OrdinalIgnoreCase);
+		if (sourceIdx >= 0)
+		{
+			filterToken = filterToken[(sourceIdx + 1)..];
+		}
+
+		string engineSourceDir = Path.Combine(engineDir, "Source");
+		List<string> args = new()
+		{
+			"--module", modName,
+			"--target-mode", "InModuleTable",
+			"--header-list", headerListPath,
+			"--batch-size", "150",
+			"--rsp", rspPath,
+			"--definitions", defsPath,
+			"--base-dir", engineSourceDir,
+			"--resource-dir", resourceDir,
+			"--filter-header", filterToken,
+			"--uobject-methods-only",
+			"--cache-file", blake3CachePath,
+			"--out-shards", tablesDir,
+		};
+		if (!string.IsNullOrEmpty(excludeFile) && File.Exists(excludeFile))
+		{
+			args.Add("--exclude-file");
+			args.Add(excludeFile);
+		}
+
+		ProcessStartInfo psi = new()
+		{
+			FileName = clangBindExe,
+			UseShellExecute = false,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			CreateNoWindow = true,
+		};
+		foreach (string a in args)
+		{
+			psi.ArgumentList.Add(a);
+		}
+		using Process? proc = Process.Start(psi);
+		if (proc == null)
+		{
+			return;
+		}
+		proc.StandardOutput.ReadToEnd();
+		proc.StandardError.ReadToEnd();
+		proc.WaitForExit();
+		if (proc.ExitCode == 0 && File.Exists(expectedOutFile))
+		{
+			File.WriteAllText(stampPath, currentStamp);
+			autoRefreshedCount++;
+		}
+	}
+
+	private static string? ResolveModuleGcdRspDir(string engineDir, string modName, string moduleBaseDir)
+	{
+		string engineCandidate = Path.Combine(engineDir, "Intermediate", "Build", "Win64", "x64", "UnrealEditorGCD", "Development", modName);
+		if (Directory.Exists(engineCandidate))
+		{
+			return engineCandidate;
+		}
+		// Check plugin intermediate dir (e.g. Engine/Plugins/FX/Niagara/Intermediate/...)
+		DirectoryInfo? dir = new(moduleBaseDir);
+		while (dir != null)
+		{
+			if (string.Equals(dir.Name, "Source", StringComparison.OrdinalIgnoreCase) && dir.Parent != null)
+			{
+				string pluginCandidate = Path.Combine(dir.Parent.FullName, "Intermediate", "Build", "Win64", "x64", "UnrealEditorGCD", "Development", modName);
+				if (Directory.Exists(pluginCandidate))
+				{
+					return pluginCandidate;
+				}
+				break;
+			}
+			dir = dir.Parent;
+		}
+		return null;
 	}
 
 	private static string LoadLayoutVersion(IUhtExportFactory factory)

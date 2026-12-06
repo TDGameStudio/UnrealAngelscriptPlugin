@@ -4,6 +4,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformStackWalk.h"
 #include "Hash/Blake3.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -19,6 +20,7 @@
 #undef check
 #undef verify
 #undef PI
+#pragma pack(push, 16)
 THIRD_PARTY_INCLUDES_START
 #if defined(_MSC_VER)
 #pragma warning(push)
@@ -36,20 +38,30 @@ THIRD_PARTY_INCLUDES_START
 #include "clang/Frontend/FrontendAction.h"
 #include "clang/Tooling/CompilationDatabase.h"
 #include "clang/Tooling/Tooling.h"
+#include "llvm/Support/ErrorHandling.h"
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
 THIRD_PARTY_INCLUDES_END
+#pragma pack(pop)
 #pragma pop_macro("PI")
 #pragma pop_macro("TEXT")
 #pragma pop_macro("verify")
 #pragma pop_macro("check")
+static_assert(sizeof(clang::Type) == 32, "clang::Type layout must match UnrealLLVM default x64 packing (32 bytes, not UE /Zp8 24 bytes)");
 #endif
 
+#include <csignal>
 #include <cstdio>
 #include <memory>
 #include <string>
 #include <vector>
+
+#if PLATFORM_WINDOWS
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <Windows.h>
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
 
 IMPLEMENT_APPLICATION(AngelscriptClangBindTool, "AngelscriptClangBindTool");
 
@@ -81,9 +93,11 @@ namespace AngelscriptClangBindTool_Private
 		bool bIsDllExported = false;
 		bool bIsDeprecated = false;
 		bool bIsNoDiscard = false;
+		bool bIsUFunction = false;
 		bool bBindable = false;
 		FString SkipReason;
 		FString HeaderFile;
+		FString IncludePath;
 		int32 Line = 0;
 		FString RawComment;
 	};
@@ -221,8 +235,17 @@ namespace AngelscriptClangBindTool_Private
 			}
 			if (bRef)
 			{
+				if (bIsReturn)
+				{
+					if (!bConst)
+					{
+						return false;
+					}
+					OutAsType = *MappedScalar;
+					return true;
+				}
 				OutAsType = bConst ? FString::Printf(TEXT("const %s&in"), **MappedScalar)
-					: (bIsReturn ? FString::Printf(TEXT("%s&"), **MappedScalar) : FString::Printf(TEXT("%s&out"), **MappedScalar));
+					: FString::Printf(TEXT("%s&out"), **MappedScalar);
 				return true;
 			}
 			OutAsType = *MappedScalar;
@@ -245,9 +268,18 @@ namespace AngelscriptClangBindTool_Private
 			}
 			if (bRef)
 			{
+				if (bIsReturn)
+				{
+					if (!bConst)
+					{
+						return false;
+					}
+					OutAsType = T;
+					return true;
+				}
 				OutAsType = bConst
 					? FString::Printf(TEXT("const %s&in"), *T)
-					: (bIsReturn ? FString::Printf(TEXT("%s&"), *T) : FString::Printf(TEXT("%s&"), *T));
+					: FString::Printf(TEXT("%s&"), *T);
 				return true;
 			}
 			OutAsType = T;
@@ -267,16 +299,26 @@ namespace AngelscriptClangBindTool_Private
 #if WITH_ANGELSCRIPT_CLANG_LIBTOOLING
 	static bool InheritsFromUObject(const clang::CXXRecordDecl* Record)
 	{
-		if (Record == nullptr || !Record->hasDefinition())
+		if (Record == nullptr)
 		{
 			return false;
 		}
-		if (Record->getName() == "UObject" || Record->getName() == "AActor" || Record->getName() == "UActorComponent")
+		Record = Record->getDefinition();
+		if (Record == nullptr || !Record->isCompleteDefinition() || Record->getIdentifier() == nullptr)
+		{
+			return false;
+		}
+		const llvm::StringRef Name = Record->getName();
+		if (Name == "UObject" || Name == "AActor" || Name == "UActorComponent")
 		{
 			return true;
 		}
 		for (const clang::CXXBaseSpecifier& Base : Record->bases())
 		{
+			if (Base.getType().isNull())
+			{
+				continue;
+			}
 			if (const clang::CXXRecordDecl* BaseDecl = Base.getType()->getAsCXXRecordDecl())
 			{
 				if (InheritsFromUObject(BaseDecl))
@@ -305,7 +347,7 @@ namespace AngelscriptClangBindTool_Private
 				return false;
 			}
 			const clang::SourceManager& SM = Context.getSourceManager();
-			const clang::SourceLocation SpellingLoc = SM.getSpellingLoc(Loc);
+			const clang::SourceLocation SpellingLoc = SM.getExpansionLoc(Loc);
 			if (SM.isInSystemHeader(SpellingLoc))
 			{
 				return false;
@@ -322,13 +364,117 @@ namespace AngelscriptClangBindTool_Private
 			return FilePath.Contains(HeaderFilter, ESearchCase::IgnoreCase);
 		}
 
+		static bool HasUhtExecSibling(const clang::CXXRecordDecl* Record, const std::string& MethodName)
+		{
+			if (Record == nullptr || MethodName.empty())
+			{
+				return false;
+			}
+			const std::string ExecName = "exec" + MethodName;
+			for (const clang::CXXMethodDecl* M : Record->methods())
+			{
+				if (M != nullptr && M->getIdentifier() != nullptr && M->getName() == ExecName)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		static bool HasStaticClassMethod(const clang::CXXRecordDecl* Record)
+		{
+			if (Record == nullptr)
+			{
+				return false;
+			}
+			for (const clang::CXXMethodDecl* M : Record->methods())
+			{
+				if (M != nullptr && M->isStatic() && M->getIdentifier() != nullptr && M->getName() == "StaticClass")
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		static bool IsInternalUeBoilerplateName(const FString& Name)
+		{
+			if (Name.IsEmpty() || Name.StartsWith(TEXT("_")) || Name.StartsWith(TEXT("exec"))
+				|| Name.StartsWith(TEXT("event")) || Name.StartsWith(TEXT("K2_"))
+				|| Name.StartsWith(TEXT("OnRep_")) || Name.StartsWith(TEXT("Internal_"))
+				|| Name.StartsWith(TEXT("GetPrivateStatic")) || Name.StartsWith(TEXT("Static")))
+			{
+				return true;
+			}
+			static const TSet<FString> BoilerplateNames = {
+				TEXT("Serialize"), TEXT("PostLoad"), TEXT("PostLoadSubobjects"), TEXT("BeginDestroy"),
+				TEXT("FinishDestroy"), TEXT("PostInitProperties"), TEXT("PostEditChangeProperty"),
+				TEXT("PostEditChangeChainProperty"), TEXT("GetLifetimeReplicatedProps"),
+				TEXT("AddReferencedObjects"), TEXT("IsValidLowLevel"), TEXT("IsValidLowLevelFast"),
+				TEXT("MarkAsGarbage"), TEXT("ConditionalBeginDestroy"), TEXT("BeginPlay"),
+				TEXT("EndPlay"), TEXT("Tick"), TEXT("ReceiveBeginPlay"), TEXT("ReceiveTick"),
+				TEXT("ReceiveEndPlay"), TEXT("PostInitializeComponents"), TEXT("PreInitializeComponents"),
+				TEXT("PostRegisterAllComponents"), TEXT("UnregisterComponent"), TEXT("RegisterComponent"),
+				TEXT("InitializeComponent"), TEXT("UninitializeComponent"), TEXT("OnRegister"),
+				TEXT("OnUnregister"), TEXT("OnComponentCreated"), TEXT("OnComponentDestroyed"),
+				TEXT("CreateRenderState_Concurrent"), TEXT("DestroyRenderState_Concurrent"),
+				TEXT("SendRenderDynamicData_Concurrent"), TEXT("SendRenderTransform_Concurrent"),
+				TEXT("SendRenderEndOfFrameUpdates"), TEXT("GetWorld"), TEXT("GetClass"),
+				TEXT("GetOuter"), TEXT("GetName"), TEXT("GetFName"), TEXT("GetNetMode"),
+				TEXT("IsNetMode"), TEXT("PreSave"), TEXT("PostDuplicate"), TEXT("PostRename"),
+				TEXT("PostNetReceive"), TEXT("PreNetReceive"), TEXT("Destroy"), TEXT("Destroyed"),
+				TEXT("GetDefaultObject"), TEXT("GetResourceSizeBytes"), TEXT("GetDesc"),
+			};
+			return BoilerplateNames.Contains(Name);
+		}
+
+		static FString ExtractModuleRelativeInclude(const FString& NormalizedHeaderPath)
+		{
+			static const TCHAR* Markers[] = { TEXT("/Classes/"), TEXT("/Public/"), TEXT("/Internal/"), TEXT("/Private/") };
+			for (const TCHAR* Marker : Markers)
+			{
+				const int32 Idx = NormalizedHeaderPath.Find(Marker, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+				if (Idx != INDEX_NONE)
+				{
+					return NormalizedHeaderPath.Mid(Idx + FCString::Strlen(Marker));
+				}
+			}
+			return FPaths::GetCleanFilename(NormalizedHeaderPath);
+		}
+
+		static bool CanSafelyComputeLayout(const clang::CXXRecordDecl* Record)
+		{
+			if (Record == nullptr || !Record->isCompleteDefinition() || Record->isInvalidDecl() || Record->isDependentType())
+			{
+				return false;
+			}
+			for (const clang::CXXBaseSpecifier& Base : Record->bases())
+			{
+				if (Base.getType().isNull()) return false;
+				const clang::CXXRecordDecl* BaseDecl = Base.getType()->getAsCXXRecordDecl();
+				if (BaseDecl == nullptr || !BaseDecl->hasDefinition()) return false;
+			}
+			for (const clang::FieldDecl* Field : Record->fields())
+			{
+				if (Field == nullptr || Field->isInvalidDecl() || Field->getType().isNull() || Field->getType()->isIncompleteType())
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+
 		bool VisitCXXRecordDecl(clang::CXXRecordDecl* Record)
 		{
 			if (Record == nullptr || !Record->isThisDeclarationADefinition() || !Record->isCompleteDefinition())
 			{
 				return true;
 			}
-			if (Record->isDependentType() || Record->isAnonymousStructOrUnion() || Record->getName().empty())
+			if (Record->getDeclContext() == nullptr || !Record->getDeclContext()->isTranslationUnit())
+			{
+				return true;
+			}
+			if (Record->getIdentifier() == nullptr || Record->isDependentType() || Record->isAnonymousStructOrUnion() || Record->getName().empty())
 			{
 				return true;
 			}
@@ -346,14 +492,14 @@ namespace AngelscriptClangBindTool_Private
 			}
 
 			const clang::SourceManager& SM = Context.getSourceManager();
-			const FString HeaderPath = NormalizeHeaderPath(ToFString(SM.getFilename(SM.getSpellingLoc(Record->getLocation())).str()));
+			const FString HeaderPath = NormalizeHeaderPath(ToFString(SM.getFilename(SM.getExpansionLoc(Record->getLocation())).str()));
 			FNativeBindStruct S;
 			S.Name = ToFString(Record->getNameAsString());
 			S.bIsUObject = InheritsFromUObject(Record);
 			S.bIsDllExported = Record->hasAttr<clang::DLLExportAttr>();
 			S.bTriviallyCopyable = Record->isTriviallyCopyable();
 			S.HeaderFile = HeaderPath;
-			if (!S.bIsUObject && !Record->isInvalidDecl())
+			if (!S.bIsUObject && CanSafelyComputeLayout(Record))
 			{
 				const clang::ASTRecordLayout& Layout = Context.getASTRecordLayout(Record);
 				S.SizeBytes = static_cast<int64>(Layout.getSize().getQuantity());
@@ -394,7 +540,7 @@ namespace AngelscriptClangBindTool_Private
 
 		bool VisitFunctionDecl(clang::FunctionDecl* Fn)
 		{
-			if (Fn == nullptr || Fn->isImplicit() || Fn->isDeleted() || Fn->isTemplated() || Fn->isOverloadedOperator())
+			if (Fn == nullptr || Fn->isImplicit() || Fn->isDeleted() || Fn->isTemplated() || Fn->isOverloadedOperator() || Fn->getIdentifier() == nullptr)
 			{
 				return true;
 			}
@@ -414,24 +560,46 @@ namespace AngelscriptClangBindTool_Private
 				{
 					return true;
 				}
-				if (Method->getParent() == nullptr || Method->getParent()->isDependentType() || Method->getParent()->getName().empty())
+				const clang::CXXRecordDecl* Parent = Method->getParent();
+				if (Parent == nullptr || Parent->isDependentType() || Parent->getName().empty())
+				{
+					return true;
+				}
+				if (Parent->getDeclContext() == nullptr || !Parent->getDeclContext()->isTranslationUnit())
+				{
+					return true;
+				}
+				if (llvm::isa<clang::ClassTemplateSpecializationDecl>(Parent))
+				{
+					return true;
+				}
+			}
+			else
+			{
+				if (Fn->getDeclContext() == nullptr || !Fn->getDeclContext()->isTranslationUnit())
 				{
 					return true;
 				}
 			}
 
 			const clang::SourceManager& SM = Context.getSourceManager();
-			const clang::SourceLocation SpellingLoc = SM.getSpellingLoc(Fn->getLocation());
+			const clang::SourceLocation SpellingLoc = SM.getExpansionLoc(Fn->getLocation());
+			if (SpellingLoc.isInvalid())
+			{
+				return true;
+			}
 
 			FNativeBindFunction OutFn;
 			if (Method != nullptr)
 			{
-				OutFn.OwnerClass = ToFString(Method->getParent()->getNameAsString());
-				OutFn.bOwnerIsUObject = InheritsFromUObject(Method->getParent());
+				const clang::CXXRecordDecl* Parent = Method->getParent();
+				OutFn.OwnerClass = ToFString(Parent->getNameAsString());
+				OutFn.bOwnerIsUObject = InheritsFromUObject(Parent) || HasStaticClassMethod(Parent);
 				OutFn.bIsStatic = Method->isStatic();
 				OutFn.bIsConst = Method->isConst();
 				OutFn.bIsVirtual = Method->isVirtual();
-				OutFn.bIsDllExported = Method->hasAttr<clang::DLLExportAttr>() || Method->getParent()->hasAttr<clang::DLLExportAttr>();
+				OutFn.bIsDllExported = Method->hasAttr<clang::DLLExportAttr>() || Parent->hasAttr<clang::DLLExportAttr>();
+				OutFn.bIsUFunction = HasUhtExecSibling(Parent, Fn->getNameAsString());
 			}
 			else
 			{
@@ -440,11 +608,17 @@ namespace AngelscriptClangBindTool_Private
 			}
 
 			OutFn.Name = ToFString(Fn->getNameAsString());
-			OutFn.ReturnCppType = ToFString(Fn->getReturnType().getAsString(PrintingPolicy));
+			const clang::QualType RetQT = Fn->getReturnType();
+			OutFn.ReturnCppType = ToFString(RetQT.getAsString(PrintingPolicy));
+			if (OutFn.ReturnCppType.Contains(TEXT("::")) && RetQT.getCanonicalType()->isBuiltinType())
+			{
+				OutFn.ReturnCppType = ToFString(RetQT.getCanonicalType().getAsString(PrintingPolicy));
+			}
 			OutFn.bIsInline = Fn->isInlined() || Fn->isThisDeclarationADefinition();
 			OutFn.bIsDeprecated = Fn->hasAttr<clang::DeprecatedAttr>();
 			OutFn.bIsNoDiscard = Fn->hasAttr<clang::WarnUnusedResultAttr>();
 			OutFn.HeaderFile = NormalizeHeaderPath(ToFString(SM.getFilename(SpellingLoc).str()));
+			OutFn.IncludePath = ExtractModuleRelativeInclude(OutFn.HeaderFile);
 			OutFn.Line = static_cast<int32>(SM.getSpellingLineNumber(SpellingLoc));
 			if (const clang::RawComment* RC = Context.getRawCommentForAnyRedecl(Fn))
 			{
@@ -491,9 +665,13 @@ namespace AngelscriptClangBindTool_Private
 
 		virtual void HandleTranslationUnit(clang::ASTContext& Context) override
 		{
+			fprintf(stdout, "[AngelscriptClangBindTool] AST built, traversing declarations...\n");
+			fflush(stdout);
 			FClangBindASTVisitor Visitor(Context, IR, HeaderFilter);
 			Visitor.TraverseDecl(Context.getTranslationUnitDecl());
 			KnownStructs.Append(Visitor.KnownValueStructs);
+			fprintf(stdout, "[AngelscriptClangBindTool] Traversal complete: structs=%d funcs=%d\n", IR.Structs.Num(), IR.Functions.Num());
+			fflush(stdout);
 		}
 
 	private:
@@ -522,7 +700,11 @@ namespace AngelscriptClangBindTool_Private
 	};
 #endif
 
-	static void FinalizeBindability(FNativeBindIR& IR, const TSet<FString>& KnownValueStructs)
+	static void FinalizeBindability(
+		FNativeBindIR& IR,
+		const TSet<FString>& KnownValueStructs,
+		bool bUObjectMethodsOnly = false,
+		const TSet<FString>* ExcludedSymbols = nullptr)
 	{
 		for (FNativeBindStruct& S : IR.Structs)
 		{
@@ -533,15 +715,49 @@ namespace AngelscriptClangBindTool_Private
 		}
 
 		const bool bExternalOnly = IR.TargetMode.Equals(TEXT("ExternalPluginShard"), ESearchCase::IgnoreCase);
+		static const TSet<FString> EmptyStructs;
+		const TSet<FString>& AllowedStructs = bUObjectMethodsOnly ? EmptyStructs : KnownValueStructs;
+		TSet<FString> SeenSignatures;
 		for (FNativeBindFunction& Fn : IR.Functions)
 		{
+			if (ExcludedSymbols != nullptr && !Fn.OwnerClass.IsEmpty()
+				&& ExcludedSymbols->Contains(FString::Printf(TEXT("%s::%s"), *Fn.OwnerClass, *Fn.Name)))
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("excluded-unimplemented");
+				continue;
+			}
+			if (Fn.bIsUFunction)
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("uht-ufunction-already-bound");
+				continue;
+			}
+			if (Fn.bIsDeprecated)
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("deprecated");
+				continue;
+			}
+			if (Fn.bOwnerIsUObject && FClangBindASTVisitor::IsInternalUeBoilerplateName(Fn.Name))
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("internal-ue-boilerplate");
+				continue;
+			}
+			if (bUObjectMethodsOnly && (!Fn.bOwnerIsUObject || Fn.bIsStatic))
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("filtered-non-uobject-method");
+				continue;
+			}
 			if (bExternalOnly && !Fn.bIsDllExported && !Fn.bIsInline)
 			{
 				Fn.bBindable = false;
 				Fn.SkipReason = TEXT("unexported-external-symbol");
 				continue;
 			}
-			if (!TryMapCppTypeToAngelscript(Fn.ReturnCppType, KnownValueStructs, true, Fn.ReturnAsType))
+			if (!TryMapCppTypeToAngelscript(Fn.ReturnCppType, AllowedStructs, true, Fn.ReturnAsType))
 			{
 				Fn.bBindable = false;
 				Fn.SkipReason = FString::Printf(TEXT("unsupported-return:%s"), *Fn.ReturnCppType);
@@ -550,7 +766,7 @@ namespace AngelscriptClangBindTool_Private
 			bool bAllParamsOk = true;
 			for (FNativeBindParam& P : Fn.Params)
 			{
-				if (!TryMapCppTypeToAngelscript(P.CppType, KnownValueStructs, false, P.AsType))
+				if (!TryMapCppTypeToAngelscript(P.CppType, AllowedStructs, false, P.AsType))
 				{
 					Fn.bBindable = false;
 					Fn.SkipReason = FString::Printf(TEXT("unsupported-param:%s"), *P.CppType);
@@ -558,9 +774,146 @@ namespace AngelscriptClangBindTool_Private
 					break;
 				}
 			}
-			if (bAllParamsOk)
+			if (!bAllParamsOk)
 			{
-				Fn.bBindable = true;
+				continue;
+			}
+			// Deduplicate identical (OwnerClass, Name, ArgCount) to avoid const/non-const overload ambiguity in AS
+			const FString OverloadKey = FString::Printf(TEXT("%s::%s#%d"), *Fn.OwnerClass, *Fn.Name, Fn.Params.Num());
+			if (SeenSignatures.Contains(OverloadKey))
+			{
+				Fn.bBindable = false;
+				Fn.SkipReason = TEXT("duplicate-overload");
+				continue;
+			}
+			SeenSignatures.Add(OverloadKey);
+			Fn.bBindable = true;
+		}
+	}
+
+	static bool WriteCensusJson(const FNativeBindIR& IR, const FString& OutPath, int32 ScannedHeaderCount)
+	{
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutPath), true);
+		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+		Root->SetStringField(TEXT("module"), IR.ModuleName);
+		Root->SetStringField(TEXT("targetMode"), IR.TargetMode);
+		Root->SetNumberField(TEXT("scannedHeaders"), ScannedHeaderCount);
+		Root->SetNumberField(TEXT("totalStructs"), IR.Structs.Num());
+		Root->SetNumberField(TEXT("totalFunctions"), IR.Functions.Num());
+
+		int32 BindableFuncs = 0;
+		int32 UnexportedNonApiFuncs = 0;
+		int32 InlineFuncs = 0;
+		int32 ExportedFuncs = 0;
+		TMap<FString, int32> SkipReasonCounts;
+		TMap<FString, int32> ClassBindableCounts;
+
+		for (const FNativeBindFunction& Fn : IR.Functions)
+		{
+			if (Fn.bBindable)
+			{
+				++BindableFuncs;
+				if (!Fn.bIsDllExported && !Fn.bIsInline) ++UnexportedNonApiFuncs;
+				else if (Fn.bIsInline) ++InlineFuncs;
+				else ++ExportedFuncs;
+				ClassBindableCounts.FindOrAdd(Fn.OwnerClass) += 1;
+			}
+			else
+			{
+				FString Bucket = Fn.SkipReason;
+				int32 ColonIdx = INDEX_NONE;
+				if (Bucket.FindChar(TEXT(':'), ColonIdx))
+				{
+					Bucket.LeftInline(ColonIdx);
+				}
+				SkipReasonCounts.FindOrAdd(Bucket) += 1;
+			}
+		}
+
+		Root->SetNumberField(TEXT("bindableFunctions"), BindableFuncs);
+		Root->SetNumberField(TEXT("unexportedNonApiFunctions"), UnexportedNonApiFuncs);
+		Root->SetNumberField(TEXT("inlineFunctions"), InlineFuncs);
+		Root->SetNumberField(TEXT("exportedFunctions"), ExportedFuncs);
+
+		TSharedRef<FJsonObject> SkipObj = MakeShared<FJsonObject>();
+		for (const auto& Pair : SkipReasonCounts)
+		{
+			SkipObj->SetNumberField(Pair.Key, Pair.Value);
+		}
+		Root->SetObjectField(TEXT("skipReasons"), SkipObj);
+
+		ClassBindableCounts.ValueSort([](int32 A, int32 B) { return A > B; });
+		TSharedRef<FJsonObject> TopObj = MakeShared<FJsonObject>();
+		int32 TopCount = 0;
+		for (const auto& Pair : ClassBindableCounts)
+		{
+			TopObj->SetNumberField(Pair.Key, Pair.Value);
+			if (++TopCount >= 25) break;
+		}
+		Root->SetObjectField(TEXT("topClasses"), TopObj);
+
+		FString OutJson;
+		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&OutJson);
+		FJsonSerializer::Serialize(Root, Writer);
+		return FFileHelper::SaveStringToFile(OutJson, *OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	static void ParseUbtSharedRsp(
+		const FString& RspPath,
+		const FString& BaseDir,
+		std::vector<std::string>& OutClangArgs)
+	{
+		FString Content;
+		if (!FFileHelper::LoadFileToString(Content, *RspPath))
+		{
+			return;
+		}
+		TArray<FString> Lines;
+		Content.ParseIntoArrayLines(Lines);
+		for (FString Line : Lines)
+		{
+			Line.TrimStartAndEndInline();
+			if (Line.IsEmpty()) continue;
+
+			auto ResolvePathArg = [&BaseDir](FString RawPath) -> FString
+			{
+				RawPath.TrimStartAndEndInline();
+				RawPath.TrimQuotesInline();
+				RawPath.TrimStartAndEndInline();
+				RawPath.ReplaceInline(TEXT("\\"), TEXT("/"));
+				if (!FPaths::IsRelative(RawPath) || BaseDir.IsEmpty())
+				{
+					return RawPath;
+				}
+				FString NormalizedBase = BaseDir;
+				NormalizedBase.ReplaceInline(TEXT("\\"), TEXT("/"));
+				FString Combined = NormalizedBase / RawPath;
+				FPaths::CollapseRelativeDirectories(Combined);
+				return Combined;
+			};
+
+			if (Line.StartsWith(TEXT("/I")) || Line.StartsWith(TEXT("-I")))
+			{
+				const FString Dir = ResolvePathArg(Line.Mid(2));
+				OutClangArgs.push_back("-I");
+				OutClangArgs.push_back(std::string(TCHAR_TO_UTF8(*Dir)));
+			}
+			else if (Line.StartsWith(TEXT("/imsvc")))
+			{
+				const FString Dir = ResolvePathArg(Line.Mid(6));
+				OutClangArgs.push_back("-isystem");
+				OutClangArgs.push_back(std::string(TCHAR_TO_UTF8(*Dir)));
+			}
+			else if (Line.StartsWith(TEXT("/D")) || Line.StartsWith(TEXT("-D")))
+			{
+				FString Def = Line.Mid(2);
+				Def.TrimStartAndEndInline();
+				Def.TrimQuotesInline();
+				OutClangArgs.push_back(std::string("-D") + TCHAR_TO_UTF8(*Def));
+			}
+			else if (Line.StartsWith(TEXT("-fms-compatibility-version=")))
+			{
+				OutClangArgs.push_back(std::string(TCHAR_TO_UTF8(*Line)));
 			}
 		}
 	}
@@ -727,30 +1080,34 @@ namespace AngelscriptClangBindTool_Private
 		const FNativeBindIR& IR,
 		const FString& OutDir,
 		const FString& IncludePrefix,
-		const TArray<FString>& ExplicitIncludes)
+		const TArray<FString>& ExplicitIncludes,
+		bool bUObjectMethodsOnly = false)
 	{
 		IFileManager::Get().MakeDirectory(*OutDir, true);
 
 		TArray<const FNativeBindStruct*> ValueStructs;
-		for (const FNativeBindStruct& S : IR.Structs)
+		if (!bUObjectMethodsOnly)
 		{
-			const bool bLooksLikeUObject = S.bIsUObject
-				|| (S.Name.Len() >= 2 && (S.Name[0] == TEXT('U') || S.Name[0] == TEXT('A')) && FChar::IsUpper(S.Name[1]));
-			if (!bLooksLikeUObject && S.SizeBytes > 0)
+			for (const FNativeBindStruct& S : IR.Structs)
 			{
-				// Skip pure-static utility classes with no fields and size 1 that only own static methods
-				bool bHasNonStaticMethod = false;
-				for (const FNativeBindFunction& Fn : IR.Functions)
+				const bool bLooksLikeUObject = S.bIsUObject
+					|| (S.Name.Len() >= 2 && (S.Name[0] == TEXT('U') || S.Name[0] == TEXT('A')) && FChar::IsUpper(S.Name[1]));
+				if (!bLooksLikeUObject && S.SizeBytes > 0)
 				{
-					if (Fn.bBindable && !Fn.bIsStatic && Fn.OwnerClass == S.Name)
+					// Skip pure-static utility classes with no fields and size 1 that only own static methods
+					bool bHasNonStaticMethod = false;
+					for (const FNativeBindFunction& Fn : IR.Functions)
 					{
-						bHasNonStaticMethod = true;
-						break;
+						if (Fn.bBindable && !Fn.bIsStatic && Fn.OwnerClass == S.Name)
+						{
+							bHasNonStaticMethod = true;
+							break;
+						}
 					}
-				}
-				if (S.Fields.Num() > 0 || bHasNonStaticMethod)
-				{
-					ValueStructs.Add(&S);
+					if (S.Fields.Num() > 0 || bHasNonStaticMethod)
+					{
+						ValueStructs.Add(&S);
+					}
 				}
 			}
 		}
@@ -768,17 +1125,29 @@ namespace AngelscriptClangBindTool_Private
 		if (Includes.IsEmpty())
 		{
 			TSet<FString> Seen;
-			for (const FString& H : IR.SourceHeaders)
+			for (const FNativeBindFunction* Fn : BindableFuncs)
 			{
-				const FString Inc = IncludePrefix.IsEmpty()
-					? FPaths::GetCleanFilename(H)
-					: (IncludePrefix + FPaths::GetCleanFilename(H));
-				if (!Seen.Contains(Inc))
+				const FString Inc = !Fn->IncludePath.IsEmpty()
+					? Fn->IncludePath
+					: (IncludePrefix.IsEmpty() ? FPaths::GetCleanFilename(Fn->HeaderFile) : (IncludePrefix + FPaths::GetCleanFilename(Fn->HeaderFile)));
+				if (!Inc.IsEmpty() && !Seen.Contains(Inc))
 				{
 					Seen.Add(Inc);
 					Includes.Add(Inc);
 				}
 			}
+			for (const FNativeBindStruct* S : ValueStructs)
+			{
+				const FString Inc = IncludePrefix.IsEmpty()
+					? FPaths::GetCleanFilename(S->HeaderFile)
+					: (IncludePrefix + FPaths::GetCleanFilename(S->HeaderFile));
+				if (!Inc.IsEmpty() && !Seen.Contains(Inc))
+				{
+					Seen.Add(Inc);
+					Includes.Add(Inc);
+				}
+			}
+			Includes.Sort();
 		}
 
 		const FString NsName = FString::Printf(TEXT("AngelscriptNativeTable_%s"), *IR.ModuleName);
@@ -786,6 +1155,7 @@ namespace AngelscriptClangBindTool_Private
 		Cpp += TEXT("// @generated by AngelscriptClangBindTool (InModuleTable pure C ABI)\n");
 		Cpp += TEXT("// Zero dependency on AngelscriptRuntime or IModularFeatures; compiled directly inside the owning module DLL.\n");
 		Cpp += TEXT("#if !UE_BUILD_SHIPPING\n\n");
+		Cpp += TEXT("#if defined(_MSC_VER)\n#pragma warning(push)\n#pragma warning(disable: 4996)\n#endif\n\n");
 		Cpp += TEXT("#include <cstddef>\n");
 		Cpp += TEXT("#include <cstdint>\n");
 		Cpp += TEXT("#include <new>\n");
@@ -921,14 +1291,21 @@ namespace AngelscriptClangBindTool_Private
 			{
 				const FNativeBindParam& P = Fn.Params[p];
 				if (p > 0) CallArgs += TEXT(", ");
-				const FString BaseType = StripConstAndRef(P.CppType);
-				if (P.bIsReference && !P.bIsConst)
+				if (P.bIsPointer)
 				{
-					Cpp += FString::Printf(TEXT("\t\t%s& Arg%d = *static_cast<%s*>(Frame->ArgSlots[%d]);\n"), *BaseType, p, *BaseType, p);
+					Cpp += FString::Printf(TEXT("\t\t%s Arg%d = *static_cast<%s const*>(Frame->ArgSlots[%d]);\n"), *P.CppType, p, *P.CppType, p);
 				}
 				else
 				{
-					Cpp += FString::Printf(TEXT("\t\tconst %s& Arg%d = *static_cast<const %s*>(Frame->ArgSlots[%d]);\n"), *BaseType, p, *BaseType, p);
+					const FString BaseType = StripConstAndRef(P.CppType);
+					if (P.bIsReference && !P.bIsConst)
+					{
+						Cpp += FString::Printf(TEXT("\t\t%s& Arg%d = *static_cast<%s*>(Frame->ArgSlots[%d]);\n"), *BaseType, p, *BaseType, p);
+					}
+					else
+					{
+						Cpp += FString::Printf(TEXT("\t\tconst %s& Arg%d = *static_cast<const %s*>(Frame->ArgSlots[%d]);\n"), *BaseType, p, *BaseType, p);
+					}
 				}
 				CallArgs += FString::Printf(TEXT("Arg%d"), p);
 			}
@@ -957,9 +1334,13 @@ namespace AngelscriptClangBindTool_Private
 			}
 			else
 			{
-				const FString RetBase = StripConstAndRef(Fn.ReturnCppType);
-				Cpp += FString::Printf(TEXT("\t\t%s RetVal = %s;\n"), *RetBase, *CallExpr);
-				Cpp += FString::Printf(TEXT("\t\tif (Frame->ReturnSlot != nullptr) { new (Frame->ReturnSlot) %s(RetVal); }\n"), *RetBase);
+				const FString TrimmedRet = Fn.ReturnCppType.TrimStartAndEnd();
+				const FString RetCppType = TrimmedRet.EndsWith(TEXT("*"))
+					? TrimmedRet
+					: StripConstAndRef(TrimmedRet);
+				Cpp += FString::Printf(TEXT("\t\tusing RetT = %s;\n"), *RetCppType);
+				Cpp += FString::Printf(TEXT("\t\tRetT RetVal = %s;\n"), *CallExpr);
+				Cpp += TEXT("\t\tif (Frame->ReturnSlot != nullptr) { new (Frame->ReturnSlot) RetT(RetVal); }\n");
 			}
 			Cpp += TEXT("\t}\n");
 		}
@@ -977,9 +1358,13 @@ namespace AngelscriptClangBindTool_Private
 				if (Fn.bIsNoDiscard) FuncFlags |= (1u << 3);
 				if (Fn.bIsDeprecated) FuncFlags |= (1u << 4);
 				if (!Fn.bIsDllExported && !Fn.bIsInline) FuncFlags |= (1u << 5);
+				const FString TrimmedRet = Fn.ReturnCppType.TrimStartAndEnd();
+				const FString RetSizeType = TrimmedRet.EndsWith(TEXT("*"))
+					? TrimmedRet
+					: StripConstAndRef(TrimmedRet);
 				const FString RetSizeExpr = (Fn.ReturnAsType == TEXT("void"))
 					? TEXT("0u")
-					: FString::Printf(TEXT("static_cast<uint16_t>(sizeof(%s))"), *StripConstAndRef(Fn.ReturnCppType));
+					: FString::Printf(TEXT("static_cast<uint16_t>(sizeof(%s))"), *RetSizeType);
 				const FString OwnerLit = Fn.OwnerClass.IsEmpty()
 					? TEXT("nullptr")
 					: FString::Printf(TEXT("\"%s\""), *Fn.OwnerClass);
@@ -1009,6 +1394,7 @@ namespace AngelscriptClangBindTool_Private
 		Cpp += FString::Printf(TEXT("extern \"C\" __attribute__((visibility(\"default\"))) const void* Angelscript_GetNativeBindingTable_%s()\n"), *IR.ModuleName);
 		Cpp += TEXT("#endif\n");
 		Cpp += FString::Printf(TEXT("{\n\treturn &%s::GModuleTable;\n}\n"), *NsName);
+		Cpp += TEXT("#if defined(_MSC_VER)\n#pragma warning(pop)\n#endif\n");
 		Cpp += TEXT("#endif // !UE_BUILD_SHIPPING\n");
 
 		const FString OutFile = OutDir / FString::Printf(TEXT("AS_NativeBinding_%s.gen.cpp"), *IR.ModuleName);
@@ -1196,6 +1582,40 @@ namespace AngelscriptClangBindTool_Private
 	}
 	static int32 RunClangBindToolMain(int32 ArgC, TCHAR* ArgV[])
 	{
+#if WITH_ANGELSCRIPT_CLANG_LIBTOOLING
+		llvm::install_fatal_error_handler([](void*, const char* Reason, bool)
+		{
+			fprintf(stderr, "[AngelscriptClangBindTool] LLVM FATAL ERROR: %s\n", Reason ? Reason : "(null)");
+			fflush(stderr);
+		}, nullptr);
+#endif
+		std::signal(SIGABRT, [](int)
+		{
+			fprintf(stderr, "[AngelscriptClangBindTool] SIGABRT received!\n");
+			fflush(stderr);
+		});
+#if PLATFORM_WINDOWS
+		AddVectoredExceptionHandler(1, [](PEXCEPTION_POINTERS Ep) -> LONG
+		{
+			const DWORD Code = Ep->ExceptionRecord->ExceptionCode;
+			if (Code == EXCEPTION_ACCESS_VIOLATION || Code == EXCEPTION_STACK_OVERFLOW || Code == EXCEPTION_ILLEGAL_INSTRUCTION || Code == 0xE06D7363)
+			{
+				const uintptr_t Base = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
+				const uintptr_t Addr = reinterpret_cast<uintptr_t>(Ep->ExceptionRecord->ExceptionAddress);
+				fprintf(stderr, "[AngelscriptClangBindTool] SEH Exception 0x%08lX at %p (RVA=0x%llX)\n",
+					Code, Ep->ExceptionRecord->ExceptionAddress, static_cast<unsigned long long>(Addr - Base));
+				void* Frames[16] = {};
+				const USHORT Num = RtlCaptureStackBackTrace(0, 16, Frames, nullptr);
+				for (USHORT i = 0; i < Num; ++i)
+				{
+					const uintptr_t F = reinterpret_cast<uintptr_t>(Frames[i]);
+					fprintf(stderr, "  #%02u RVA=0x%llX\n", i, static_cast<unsigned long long>(F > Base ? (F - Base) : F));
+				}
+				fflush(stderr);
+			}
+			return EXCEPTION_CONTINUE_SEARCH;
+		});
+#endif
 		FNativeBindIR IR;
 	IR.ModuleName = TEXT("PilotModule");
 
@@ -1205,18 +1625,35 @@ namespace AngelscriptClangBindTool_Private
 	TArray<FString> ExplicitIncludes;
 	TSet<FString> OnlyClasses;
 	TSet<FString> OnlyFuncs;
+	TSet<FString> ExcludedSymbols;
+	FString ExcludeFilePath;
 	FString CompileCommandsDir;
 	FString SourceFile;
 	FString HeaderFilter;
 	FString IncludePrefix;
 	FString OutIRPath;
+	FString OutCensusPath;
 	FString OutShardsDir;
 	FString CacheFilePath;
+	FString RspPath;
+	FString DefinitionsPath;
+	FString BaseDir;
+	FString HeaderListPath;
+	FString ResourceDir;
+	bool bUObjectMethodsOnly = false;
+	int32 BatchSize = 0;
 
 	for (int32 i = 1; i < ArgC; ++i)
 	{
 		const FString Arg = ArgV[i];
 		if (Arg == TEXT("--header") && i + 1 < ArgC) Headers.Add(ArgV[++i]);
+		else if (Arg == TEXT("--header-list") && i + 1 < ArgC) HeaderListPath = ArgV[++i];
+		else if (Arg == TEXT("--rsp") && i + 1 < ArgC) RspPath = ArgV[++i];
+		else if (Arg == TEXT("--definitions") && i + 1 < ArgC) DefinitionsPath = ArgV[++i];
+		else if (Arg == TEXT("--base-dir") && i + 1 < ArgC) BaseDir = ArgV[++i];
+		else if (Arg == TEXT("--resource-dir") && i + 1 < ArgC) ResourceDir = ArgV[++i];
+		else if (Arg == TEXT("--uobject-methods-only")) bUObjectMethodsOnly = true;
+		else if (Arg == TEXT("--batch-size") && i + 1 < ArgC) BatchSize = FCString::Atoi(ArgV[++i]);
 		else if (Arg == TEXT("--compile-commands") && i + 1 < ArgC) CompileCommandsDir = ArgV[++i];
 		else if (Arg == TEXT("--source") && i + 1 < ArgC) SourceFile = ArgV[++i];
 		else if (Arg == TEXT("--filter-header") && i + 1 < ArgC) HeaderFilter = ArgV[++i];
@@ -1224,15 +1661,55 @@ namespace AngelscriptClangBindTool_Private
 		else if (Arg == TEXT("--include") && i + 1 < ArgC) ExplicitIncludes.Add(ArgV[++i]);
 		else if (Arg == TEXT("--only-class") && i + 1 < ArgC) OnlyClasses.Add(ArgV[++i]);
 		else if (Arg == TEXT("--only-func") && i + 1 < ArgC) OnlyFuncs.Add(ArgV[++i]);
+		else if (Arg == TEXT("--exclude-file") && i + 1 < ArgC) ExcludeFilePath = ArgV[++i];
 		else if (Arg == TEXT("--module") && i + 1 < ArgC) IR.ModuleName = ArgV[++i];
 		else if (Arg == TEXT("--target-mode") && i + 1 < ArgC) IR.TargetMode = ArgV[++i];
 		else if (Arg == TEXT("--out-ir") && i + 1 < ArgC) OutIRPath = ArgV[++i];
+		else if (Arg == TEXT("--out-census") && i + 1 < ArgC) OutCensusPath = ArgV[++i];
 		else if (Arg == TEXT("--out-shards") && i + 1 < ArgC) OutShardsDir = ArgV[++i];
 		else if (Arg == TEXT("--cache-file") && i + 1 < ArgC) CacheFilePath = ArgV[++i];
 		else if (Arg == TEXT("-I") && i + 1 < ArgC) IncludeDirs.Add(ArgV[++i]);
 		else if (Arg.StartsWith(TEXT("-I"))) IncludeDirs.Add(Arg.Mid(2));
 		else if (Arg == TEXT("-D") && i + 1 < ArgC) Defines.Add(ArgV[++i]);
 		else if (Arg.StartsWith(TEXT("-D"))) Defines.Add(Arg.Mid(2));
+	}
+
+	if (!ExcludeFilePath.IsEmpty() && FPaths::FileExists(ExcludeFilePath))
+	{
+		FString ExcludeText;
+		if (FFileHelper::LoadFileToString(ExcludeText, *ExcludeFilePath))
+		{
+			TArray<FString> Lines;
+			ExcludeText.ParseIntoArrayLines(Lines);
+			for (FString Line : Lines)
+			{
+				Line.TrimStartAndEndInline();
+				if (!Line.IsEmpty() && !Line.StartsWith(TEXT("#")))
+				{
+					ExcludedSymbols.Add(Line);
+				}
+			}
+		}
+	}
+
+	if (!HeaderListPath.IsEmpty())
+	{
+		FString ListText;
+		if (!FFileHelper::LoadFileToString(ListText, *HeaderListPath))
+		{
+			fprintf(stderr, "Failed to read header list: %s\n", TCHAR_TO_UTF8(*HeaderListPath));
+			return 1;
+		}
+		TArray<FString> Lines;
+		ListText.ParseIntoArrayLines(Lines);
+		for (FString Line : Lines)
+		{
+			Line.TrimStartAndEndInline();
+			if (!Line.IsEmpty() && !Line.StartsWith(TEXT("#")))
+			{
+				Headers.Add(Line);
+			}
+		}
 	}
 
 	if (Headers.IsEmpty() && CompileCommandsDir.IsEmpty())
@@ -1300,6 +1777,19 @@ namespace AngelscriptClangBindTool_Private
 			"-Wno-everything",
 			"-D__ANGELSCRIPT_CLANG_BIND_TOOL__=1",
 		};
+		if (!ResourceDir.IsEmpty())
+		{
+			ClangArgs.push_back(std::string("-resource-dir=") + TCHAR_TO_UTF8(*ResourceDir));
+		}
+		if (!RspPath.IsEmpty())
+		{
+			ParseUbtSharedRsp(RspPath, BaseDir, ClangArgs);
+		}
+		if (!DefinitionsPath.IsEmpty())
+		{
+			ClangArgs.push_back("-include");
+			ClangArgs.push_back(std::string(TCHAR_TO_UTF8(*DefinitionsPath)));
+		}
 		for (const FString& Inc : IncludeDirs)
 		{
 			ClangArgs.push_back(std::string("-I") + TCHAR_TO_UTF8(*Inc));
@@ -1309,27 +1799,83 @@ namespace AngelscriptClangBindTool_Private
 			ClangArgs.push_back(std::string("-D") + TCHAR_TO_UTF8(*Def));
 		}
 
-		for (const FString& Header : Headers)
+		if (!ExcludeFilePath.IsEmpty() && FPaths::FileExists(ExcludeFilePath))
+	{
+		FString ExcludeText;
+		if (FFileHelper::LoadFileToString(ExcludeText, *ExcludeFilePath))
 		{
-			FString Code;
-			if (!FFileHelper::LoadFileToString(Code, *Header))
+			TArray<FString> Lines;
+			ExcludeText.ParseIntoArrayLines(Lines);
+			for (FString Line : Lines)
 			{
-				fprintf(stderr, "Failed to read header: %s\n", TCHAR_TO_UTF8(*Header));
-				return 1;
+				Line.TrimStartAndEndInline();
+				if (!Line.IsEmpty() && !Line.StartsWith(TEXT("#")))
+				{
+					ExcludedSymbols.Add(Line);
+				}
 			}
-			const FString EffectiveFilter = HeaderFilter.IsEmpty() ? Header : HeaderFilter;
-			auto Action = std::make_unique<FClangBindFrontendAction>(IR, EffectiveFilter, KnownValueStructs);
-			const FTCHARToUTF8 CodeUtf8(*Code);
-			const FTCHARToUTF8 FileUtf8(*Header);
-			clang::tooling::runToolOnCodeWithArgs(
-				std::move(Action),
-				llvm::StringRef(CodeUtf8.Get(), CodeUtf8.Length()),
-				ClangArgs,
-				llvm::StringRef(FileUtf8.Get(), FileUtf8.Length()));
 		}
 	}
 
-	FinalizeBindability(IR, KnownValueStructs);
+	if (!HeaderListPath.IsEmpty())
+		{
+			const int32 EffectiveBatch = (BatchSize > 0) ? BatchSize : Headers.Num();
+			const int32 NumBatches = (Headers.Num() + EffectiveBatch - 1) / FMath::Max(1, EffectiveBatch);
+			for (int32 BatchIdx = 0; BatchIdx < NumBatches; ++BatchIdx)
+			{
+				const int32 StartIdx = BatchIdx * EffectiveBatch;
+				const int32 EndIdx = FMath::Min(Headers.Num(), StartIdx + EffectiveBatch);
+				FString UmbrellaCode;
+				UmbrellaCode += TEXT("#include \"CoreMinimal.h\"\n");
+				for (int32 h = StartIdx; h < EndIdx; ++h)
+				{
+					UmbrellaCode += FString::Printf(TEXT("#include \"%s\"\n"), *NormalizeHeaderPath(Headers[h]));
+				}
+				fprintf(stdout, "[AngelscriptClangBindTool] Parsing batch %d/%d (%d headers, %zu clang args)...\n",
+					BatchIdx + 1, NumBatches, EndIdx - StartIdx, ClangArgs.size());
+				fflush(stdout);
+				const FString EffectiveFilter = HeaderFilter;
+				auto Action = std::make_unique<FClangBindFrontendAction>(IR, EffectiveFilter, KnownValueStructs);
+				const FTCHARToUTF8 CodeUtf8(*UmbrellaCode);
+				clang::tooling::runToolOnCodeWithArgs(
+					std::move(Action),
+					llvm::StringRef(CodeUtf8.Get(), CodeUtf8.Length()),
+					ClangArgs,
+					"AngelscriptClangBindUmbrella.cpp");
+			}
+			// Deduplicate structs across batches by name
+			TSet<FString> SeenStructNames;
+			IR.Structs.RemoveAll([&SeenStructNames](const FNativeBindStruct& S)
+			{
+				if (SeenStructNames.Contains(S.Name)) return true;
+				SeenStructNames.Add(S.Name);
+				return false;
+			});
+		}
+		else
+		{
+			for (const FString& Header : Headers)
+			{
+				FString Code;
+				if (!FFileHelper::LoadFileToString(Code, *Header))
+				{
+					fprintf(stderr, "Failed to read header: %s\n", TCHAR_TO_UTF8(*Header));
+					return 1;
+				}
+				const FString EffectiveFilter = HeaderFilter.IsEmpty() ? Header : HeaderFilter;
+				auto Action = std::make_unique<FClangBindFrontendAction>(IR, EffectiveFilter, KnownValueStructs);
+				const FTCHARToUTF8 CodeUtf8(*Code);
+				const FTCHARToUTF8 FileUtf8(*Header);
+				clang::tooling::runToolOnCodeWithArgs(
+					std::move(Action),
+					llvm::StringRef(CodeUtf8.Get(), CodeUtf8.Length()),
+					ClangArgs,
+					llvm::StringRef(FileUtf8.Get(), FileUtf8.Length()));
+			}
+		}
+	}
+
+	FinalizeBindability(IR, KnownValueStructs, bUObjectMethodsOnly, &ExcludedSymbols);
 	if (!OnlyClasses.IsEmpty())
 	{
 		IR.Structs.RemoveAll([&OnlyClasses](const FNativeBindStruct& S) { return !OnlyClasses.Contains(S.Name); });
@@ -1349,10 +1895,15 @@ namespace AngelscriptClangBindTool_Private
 		fprintf(stderr, "Failed to write IR JSON: %s\n", TCHAR_TO_UTF8(*OutIRPath));
 		return 1;
 	}
+	if (!OutCensusPath.IsEmpty() && !WriteCensusJson(IR, OutCensusPath, Headers.Num()))
+	{
+		fprintf(stderr, "Failed to write census JSON: %s\n", TCHAR_TO_UTF8(*OutCensusPath));
+		return 1;
+	}
 	if (!OutShardsDir.IsEmpty())
 	{
 		const bool bEmitOk = IR.TargetMode.Equals(TEXT("InModuleTable"), ESearchCase::IgnoreCase)
-			? WriteInModuleTableCpp(IR, OutShardsDir, IncludePrefix, ExplicitIncludes)
+			? WriteInModuleTableCpp(IR, OutShardsDir, IncludePrefix, ExplicitIncludes, bUObjectMethodsOnly)
 			: WriteShardedBindings(IR, OutShardsDir, IncludePrefix);
 		if (!bEmitOk)
 		{

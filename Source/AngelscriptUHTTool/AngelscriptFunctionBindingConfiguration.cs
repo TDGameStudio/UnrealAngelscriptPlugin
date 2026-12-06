@@ -7,7 +7,8 @@ namespace AngelscriptUHTTool;
 internal sealed record AngelscriptFunctionBindingSettings(
 	AngelscriptFunctionBindingMethod FunctionBindingMethod,
 	HashSet<string> NativeRuntimeLinkedModules,
-	HashSet<string> NativeModuleFunctionAddressModules);
+	HashSet<string> NativeModuleFunctionAddressModules,
+	HashSet<string> NativeBindingTableModules);
 
 internal static class AngelscriptFunctionBindingConfiguration
 {
@@ -15,12 +16,14 @@ internal static class AngelscriptFunctionBindingConfiguration
 	internal const string FunctionBindingMethodKey = "FunctionBindingMethod";
 	internal const string NativeRuntimeLinkedModulesKey = "NativeRuntimeLinkedModules";
 	internal const string NativeModuleFunctionAddressModulesKey = "NativeModuleFunctionAddressModules";
+	internal const string NativeBindingTableModulesKey = "NativeBindingTableModules";
 
 	internal static AngelscriptFunctionBindingSettings ReadFile(string configPath)
 	{
 		AngelscriptFunctionBindingMethod method = AngelscriptFunctionBindingMethod.NativeRuntimeLinked;
 		HashSet<string> runtimeLinkedModules = new(StringComparer.OrdinalIgnoreCase);
 		HashSet<string> nativeModuleFunctionAddressModules = new(StringComparer.OrdinalIgnoreCase);
+		HashSet<string> nativeBindingTableModules = new(StringComparer.OrdinalIgnoreCase);
 		bool inSection = false;
 
 		foreach (string rawLine in File.ReadAllLines(configPath))
@@ -69,9 +72,13 @@ internal static class AngelscriptFunctionBindingConfiguration
 			{
 				ApplyArrayOperation(nativeModuleFunctionAddressModules, operation, value, configPath, key);
 			}
+			else if (key.Equals(NativeBindingTableModulesKey, StringComparison.OrdinalIgnoreCase))
+			{
+				ApplyArrayOperation(nativeBindingTableModules, operation, value, configPath, key);
+			}
 		}
 
-		return new AngelscriptFunctionBindingSettings(method, runtimeLinkedModules, nativeModuleFunctionAddressModules);
+		return new AngelscriptFunctionBindingSettings(method, runtimeLinkedModules, nativeModuleFunctionAddressModules, nativeBindingTableModules);
 	}
 
 	private static AngelscriptFunctionBindingMethod ParseMethod(string value, string configPath)

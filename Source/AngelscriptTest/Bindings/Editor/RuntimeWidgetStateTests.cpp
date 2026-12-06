@@ -16,21 +16,15 @@ TEST_CLASS_WITH_FLAGS(WidgetState, "Angelscript.UnitTest.Runtime",
 	TEST_METHOD(GetWidgetFromNameUnsupportedBoundary)
 	{
 		FWidgetStateRuntime Engine;
-
-		const TArray<FString> ExpectedDiagnostics = { TEXT("GetWidgetFromName") };
-		ASSERT_THAT(IsTrue(CompileAndExpectFailure(
-			*TestRunner,
-			Engine,
-			TEXT("ASCoverageWidget_GetWidgetFromNameUnsupported"),
-			TEXT(R"AS(
+		const FString ScriptBody = TEXT(R"AS(
 			UWidget LookupNamedWidget(UUserWidget Widget)
 			{
 				return Widget.GetWidgetFromName(n"CoverageLookupText");
 			}
-			)AS"),
-			TEXT("UUserWidget.GetWidgetFromName should remain an explicit AS binding boundary"),
-			ExpectedDiagnostics),
-			TEXT("unbound UUserWidget.GetWidgetFromName should fail to compile as a documented boundary")));
+			)AS");
+		// UUserWidget::GetWidgetFromName is now bound natively via UMG In-DLL NativeBindingTable.
+		ASSERT_THAT(IsTrue(Engine.LoadFixtureProgram(*TestRunner, ScriptBody, FixtureClassSource),
+			TEXT("UUserWidget.GetWidgetFromName should compile via UMG NativeBindingTable")));
 	}
 
 	TEST_METHOD(WidgetVisibilityEnabledAndFocusQueries)

@@ -164,7 +164,7 @@ namespace AngelscriptComponentDestructionTests
 					FVector Location = Child.GetComponentLocation();
 				}
 			}
-			)AS"),{TEXT("unresolved-member-call:SetWorldLocation"),TEXT("unresolved-member-call:GetComponentLocation")},false);}
+			)AS"),{TEXT("unresolved-member-call:SetWorldLocation")},false);}
 TEST_CLASS_WITH_FLAGS(ComponentDestructions,"Angelscript.UnitTest.Runtime",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 {
 	TEST_METHOD(ComponentDestruction)

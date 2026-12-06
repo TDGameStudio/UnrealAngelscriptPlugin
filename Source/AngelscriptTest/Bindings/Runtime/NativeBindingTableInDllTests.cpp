@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
 
 #include "Core/AngelscriptEngine.h"
+#include "FunctionBinding/NativeBindingTableBridge.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Guid.h"
 #include "Misc/ScopeExit.h"
@@ -18,10 +19,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FNativeBindingTableInDllEngineNonApiTest::RunTest(const FString& Parameters)
 {
+	TestTrue(TEXT("Engine/Module NativeBindingTables should be detected at runtime"), GAngelscriptHasLoadedEngineNativeBindingTables());
+
 	const char* Script = R"(
+UCLASS()
+class UInDllTestUserWidget : UUserWidget
+{
+}
+
 int VerifyInDllNonApiEngineCalls()
 {
-#if NATIVE_INTERNAL_API
+#if WITH_ENGINE_NATIVE_API
+	// 1. Engine non-ENGINE_API non-UFUNCTION methods (UnrealEditor-Engine.dll)
 	UGameUserSettings Settings = NewObject(nullptr, UGameUserSettings::StaticClass());
 	if (Settings == nullptr) return 1;
 	int32 MaxSlots = Settings.GetMaxNumWindowPositionSaveSlots();
@@ -32,6 +41,21 @@ int VerifyInDllNonApiEngineCalls()
 	if (Effect.GetDuration() < 0.0f) return 4;
 	if (Effect.GetTotalDevicePropertyDuration() < 0.0f) return 5;
 
+	// 2. Newly scanned Engine UActorComponent / USceneComponent native C++ methods
+	USceneComponent SceneComp = NewObject(nullptr, USceneComponent::StaticClass());
+	if (SceneComp == nullptr) return 8;
+	if (SceneComp.HasBeenCreated()) return 9;
+	if (SceneComp.HasBeenInitialized()) return 10;
+	FVector Loc = SceneComp.GetComponentLocation();
+	if (Loc.X != 0.0 || Loc.Y != 0.0 || Loc.Z != 0.0) return 11;
+
+	// 3. Newly scanned UMG UUserWidget native C++ method (UnrealEditor-UMG.dll)
+	UUserWidget Widget = Cast<UUserWidget>(NewObject(nullptr, UInDllTestUserWidget::StaticClass()));
+	if (Widget == nullptr) return 12;
+	UWidget MissingChild = Widget.GetWidgetFromName(n"NonExistentChild");
+	if (MissingChild != nullptr) return 13;
+
+	// 4. AngelscriptRuntime value-struct + field-offset pilot table
 	FClangPilotInternalMetrics M = FClangPilotInternalService::MakeMetrics(3, 4.0);
 	M.AddSample(2);
 	if (M.ComputeWeighted(1.0) != 21.0) return 6;

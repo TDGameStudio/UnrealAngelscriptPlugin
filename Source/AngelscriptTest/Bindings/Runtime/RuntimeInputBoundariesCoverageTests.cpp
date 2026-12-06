@@ -167,7 +167,6 @@ TEST_CLASS_WITH_FLAGS(InputBoundariesCoverage, "Angelscript.UnitTest.Runtime",
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 
 		const TArray<FString> ExpectedDiagnostics = {
-			TEXT("No matching signatures to 'SetShowMouseCursor(const bool)'"),
 			TEXT("No matching signatures to 'GetShowMouseCursor()'")
 		};
 		const bool bFailedAsExpected = CompileAndExpectFailure(

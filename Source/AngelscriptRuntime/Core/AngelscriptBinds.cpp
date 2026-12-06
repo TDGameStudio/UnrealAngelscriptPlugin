@@ -2989,6 +2989,141 @@ FAngelscriptBoundFunction FAngelscriptBinds::GenericMethod(FBindString Signature
 	return OnBindForTarget(FunctionId, UserData, nullptr, TEXT("generic method"), Signature);
 }
 
+void FAngelscriptBinds::BuildExistingHostMethodNameSet(TSet<FString>& OutOwnerColonMethod) const
+{
+	if (!HostDefinitions)
+	{
+		return;
+	}
+	const TConstArrayView<asCScriptFunction*> AllFuncs = HostDefinitions->GetFunctions();
+	OutOwnerColonMethod.Reserve(AllFuncs.Num());
+	for (const asCScriptFunction* Fn : AllFuncs)
+	{
+		if (Fn != nullptr && Fn->objectType != nullptr && Fn->name.GetLength() > 0)
+		{
+			OutOwnerColonMethod.Add(FString::Printf(TEXT("%s::%s"),
+				UTF8_TO_TCHAR(Fn->objectType->name.AddressOf()),
+				UTF8_TO_TCHAR(Fn->name.AddressOf())));
+		}
+	}
+}
+
+FAngelscriptBoundFunction FAngelscriptBinds::TryGenericMethod(
+	FBindString Signature,
+	void(CDECL *Fun)(asIScriptGeneric*),
+	void* UserData,
+	int32& OutStatus)
+{
+	return TryGenericMethodForOwner(ClassName, Signature, Fun, UserData, OutStatus, nullptr);
+}
+
+FAngelscriptBoundFunction FAngelscriptBinds::TryGenericMethodForOwner(
+	FBindString OwnerTypeName,
+	FBindString Signature,
+	void(CDECL *Fun)(asIScriptGeneric*),
+	void* UserData,
+	int32& OutStatus,
+	const TSet<FString>* ExistingOwnerMethodNames)
+{
+	OutStatus = 0;
+	if (IsRecording())
+	{
+		return RecordCallable(Signature, asFUNCTION(Fun), ASAutoCaller::FunctionCaller::Make(), asCALL_GENERIC, UserData);
+	}
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled() || HasRegistrationFailure())
+		{
+			OutStatus = 1;
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		asCObjectType* Type = (ScriptType && OwnerTypeName.ToCString() == ClassName.ToCString())
+			? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType))
+			: CastToObjectType(HostDefinitions->FindType(OwnerTypeName.ToCString()));
+		if (!Type)
+		{
+			OutStatus = 1; // missing owner type
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttInt);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters))
+		{
+			OutStatus = 2; // unregistered param or return type
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		if (ExistingOwnerMethodNames != nullptr)
+		{
+			const FString MethodNameStr(UTF8_TO_TCHAR(Name.AddressOf()));
+			for (const asCObjectType* Cur = Type; Cur != nullptr; Cur = Cur->derivedFrom)
+			{
+				const FString Key = FString::Printf(TEXT("%s::%s"), UTF8_TO_TCHAR(Cur->name.AddressOf()), *MethodNameStr);
+				if (ExistingOwnerMethodNames->Contains(Key))
+				{
+					OutStatus = 3; // already bound on this class or a base class; avoid shadowing overloads/defaults
+					return FAngelscriptBoundFunction(TargetEngine, 0);
+				}
+			}
+		}
+		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
+		if ((Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0)
+			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
+		{
+			OutStatus = 2;
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		if (HostDefinitions->FindFunction(FunctionKey) != nullptr)
+		{
+			OutStatus = 3; // already registered (deduped)
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		asCScriptFunction* Function = nullptr;
+		if (HostDefinitions->CreateFunction(FunctionKey,
+			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->BindNativeFunction(*Function, asFUNCTION(Fun), asCALL_GENERIC, asFunctionCaller(nullptr), UserData)
+				!= asEDefinitionResult::Succeeded)
+		{
+			OutStatus = 3;
+			return FAngelscriptBoundFunction(TargetEngine, 0);
+		}
+		if (UserData != nullptr)
+		{
+			Function->SetUserData(UserData, 0);
+		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		OutStatus = 0;
+		return FAngelscriptBoundFunction::ForHostMetadata(Function);
+	}
+	if (TargetEngine != nullptr && HasRegistrationFailure())
+	{
+		OutStatus = 1;
+		return FAngelscriptBoundFunction(TargetEngine, 0);
+	}
+	auto& Manager = ResolveTargetEngine();
+	asITypeInfo* TypeInfo = Manager.Engine->GetTypeInfoByName(OwnerTypeName.ToCString());
+	if (TypeInfo == nullptr)
+	{
+		OutStatus = 1;
+		return FAngelscriptBoundFunction(TargetEngine, 0);
+	}
+	if (TypeInfo->GetMethodByDecl(Signature.ToCString()) != nullptr)
+	{
+		OutStatus = 3;
+		return FAngelscriptBoundFunction(TargetEngine, 0);
+	}
+	int FunctionId = Manager.Engine->RegisterObjectMethod(OwnerTypeName.ToCString(), Signature.ToCString(), asFUNCTION(Fun), asCALL_GENERIC, nullptr);
+	if (FunctionId < 0)
+	{
+		OutStatus = (FunctionId == asALREADY_REGISTERED) ? 3 : 2;
+		return FAngelscriptBoundFunction(TargetEngine, 0);
+	}
+	OutStatus = 0;
+	return OnBindForTarget(FunctionId, UserData, nullptr, TEXT("generic method"), Signature);
+}
+
 FAngelscriptBoundFunction FAngelscriptBinds::BindBehaviour(asEBehaviours Beh, FBindString Signature, asSFuncPtr Ptr, ASAutoCaller::FunctionCaller Caller)
 {
 	if (IsRecording()) return RecordCallable(Signature, Ptr, Caller, asCALL_THISCALL, nullptr, Beh);

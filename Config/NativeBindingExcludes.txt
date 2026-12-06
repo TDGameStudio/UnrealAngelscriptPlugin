@@ -1,0 +1,18 @@
+# Orphaned C++ declarations in UE 5.8 headers that have no .cpp definition (LNK2019 if referenced).
+# Format: ClassName::MethodName
+ULevel::ResetNavList
+UPendingNetGame::InitPeerListen
+USkeletalMeshComponent::InitSkelControls
+USkeletalMeshComponent::UpdateClothCollision
+UModel::ApplyWorldOffset
+AInstancedPlacementPartitionActor::NotifySettingsObjectChanged
+UMaterialExpressionTextureSample::UpdateTextureResource
+UParticleLODLevel::AddCurvesToEditor
+UParticleLODLevel::RemoveCurvesFromEditor
+UParticleLODLevel::ChangeEditorColor
+USoundfieldEndpointSubmix::RecurseCheckChild
+ALevelSequenceActor::InitializePlayerWithSequence
+UMovieSceneCompiledDataManager::MakeCompiledData
+UMovieSceneTrackInstanceInstantiator::FindOutput
+UDebugSkelMeshComponent::SetShowClothProperty
+UTrueTypeFontFactory::FindBitmapFontFile

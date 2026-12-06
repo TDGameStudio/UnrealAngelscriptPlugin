@@ -180,18 +180,25 @@ namespace AngelscriptNativeBindingTable_Private
 	});
 
 	AS_FORCE_LINK const FAngelscriptBind Bind_AS_NativeBindingTable_Members(
-		TEXT("NativeBindingTable.PostReflectionBindings"),
-		EAngelscriptBindPhase::PostReflectionBindings,
+		TEXT("NativeBindingTable.Finalization"),
+		EAngelscriptBindPhase::Finalization,
 		[](FAngelscriptBinds& Binds)
 	{
+		const double StartSeconds = FPlatformTime::Seconds();
 		const TArray<const FAngelscriptNativeModuleTable*> Tables = DiscoverAllLoadedTables();
 		if (Tables.IsEmpty())
 		{
 			return;
 		}
 
+		TSet<FString> ExistingMethodNames;
+		Binds.BuildExistingHostMethodNameSet(ExistingMethodNames);
+
 		int32 RegisteredStructs = 0;
 		int32 RegisteredFuncs = 0;
+		int32 SkippedMissingOwner = 0;
+		int32 SkippedUnregisteredType = 0;
+		int32 SkippedDuplicate = 0;
 
 		for (const FAngelscriptNativeModuleTable* Table : Tables)
 		{
@@ -272,21 +279,41 @@ namespace AngelscriptNativeBindingTable_Private
 				}
 				else
 				{
-					auto Type = Binds.ExistingClassForTarget(Fn.OwnerType);
-					FAngelscriptBoundFunction Bound = Type.GenericMethod(
+					int32 Status = 0;
+					FAngelscriptBoundFunction Bound = Binds.TryGenericMethodForOwner(
+						Fn.OwnerType,
 						Fn.AsSignature,
 						&GAngelscriptNativeBindingTableGenericThunk,
-						const_cast<FAngelscriptNativeFuncDesc*>(&Fn));
-					ApplyBoundFunctionTraits(Bound, Fn.Flags);
-					++RegisteredFuncs;
+						const_cast<FAngelscriptNativeFuncDesc*>(&Fn),
+						Status,
+						&ExistingMethodNames);
+					if (Status == 0)
+					{
+						ApplyBoundFunctionTraits(Bound, Fn.Flags);
+						++RegisteredFuncs;
+					}
+					else if (Status == 1)
+					{
+						++SkippedMissingOwner;
+					}
+					else if (Status == 2)
+					{
+						++SkippedUnregisteredType;
+					}
+					else
+					{
+						++SkippedDuplicate;
+					}
 				}
 			}
 		}
 
-		if (RegisteredStructs > 0 || RegisteredFuncs > 0)
+		const double ElapsedMs = (FPlatformTime::Seconds() - StartSeconds) * 1000.0;
+		if (RegisteredStructs > 0 || RegisteredFuncs > 0 || SkippedMissingOwner > 0 || SkippedUnregisteredType > 0 || SkippedDuplicate > 0)
 		{
-			UE_LOG(Angelscript, Log, TEXT("[NativeBindingTable] Registered %d native structs and %d native functions across %d module table(s)."),
-				RegisteredStructs, RegisteredFuncs, Tables.Num());
+			UE_LOG(Angelscript, Log,
+				TEXT("[NativeBindingTable] Registered %d native structs and %d native functions across %d module table(s) in %.2f ms (skipped: missingOwner=%d, unregisteredType=%d, duplicate=%d)."),
+				RegisteredStructs, RegisteredFuncs, Tables.Num(), ElapsedMs, SkippedMissingOwner, SkippedUnregisteredType, SkippedDuplicate);
 		}
 	});
 }
@@ -331,6 +358,21 @@ void GAngelscriptNativeBindingTableGenericThunk(asIScriptGeneric* Generic)
 		Desc->Flags
 	};
 	Desc->Thunk(Self, &Frame);
+}
+
+bool GAngelscriptHasLoadedEngineNativeBindingTables()
+{
+	const TArray<const FAngelscriptNativeModuleTable*> Tables = AngelscriptNativeBindingTable_Private::DiscoverAllLoadedTables();
+	for (const FAngelscriptNativeModuleTable* Table : Tables)
+	{
+		if (Table != nullptr && Table->ModuleName != nullptr
+			&& FCStringAnsi::Stricmp(Table->ModuleName, "AngelscriptRuntime") != 0
+			&& (Table->FuncCount > 0 || Table->StructCount > 0))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 #endif // !UE_BUILD_SHIPPING

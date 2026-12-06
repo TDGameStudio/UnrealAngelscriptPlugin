@@ -105,4 +105,5 @@ static_assert(sizeof(FAngelscriptNativeModuleTable) == 48, "FAngelscriptNativeMo
 
 #if !UE_BUILD_SHIPPING
 ANGELSCRIPTRUNTIME_API void GAngelscriptNativeBindingTableGenericThunk(asIScriptGeneric* Generic);
+ANGELSCRIPTRUNTIME_API bool GAngelscriptHasLoadedEngineNativeBindingTables();
 #endif
