@@ -1,0 +1,61 @@
+/**
+ * @version v1
+ * @summary Detects stalled EQS FEnvQueryInstance entries lingering in UEnvQueryManager beyond maximum frame-age limits.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:EQS
+ *
+ * detect-stalled-eqs-queries
+ */
+/**
+ * @begin detect-stalled-eqs-queries
+ * @summary Checks elapsed execution time and step index of every running EQS query to identify time-sliced queries stuck across frames.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for stalled EQS query audit.");
+}
+
+UEnvQueryManager EQSManager = EQSDebug::GetQueryManager(World);
+if (EQSManager == nullptr)
+{
+	Throw("UEnvQueryManager is not available in the current world.");
+}
+
+TArray<FEQSRunningQueryInfo> RunningQueries;
+EQSDebug::GetRunningQueries(EQSManager, RunningQueries);
+
+const float32 MaxStallSeconds = 0.5f;
+const int32 MaxFramesAlive = 15;
+FJsonArray StalledQueries;
+
+for (int32 Index = 0; Index < RunningQueries.Num(); ++Index)
+{
+	FEQSRunningQueryInfo Query = RunningQueries[Index];
+	if (Query.ElapsedWallSeconds > MaxStallSeconds || Query.FramesInFlight > MaxFramesAlive)
+	{
+		FJsonObject Item;
+		Item.SetNumberField("queryID", Query.QueryID);
+		Item.SetStringField("templateName", Query.QueryTemplateName);
+		Item.SetStringField("querier", Query.QuerierActorName);
+		Item.SetNumberField("elapsedWallSeconds", Query.ElapsedWallSeconds);
+		Item.SetNumberField("framesInFlight", Query.FramesInFlight);
+		Item.SetNumberField("currentTestIndex", Query.CurrentTestIndex);
+		Item.SetNumberField("totalTestCount", Query.TotalTestCount);
+		StalledQueries.AddObject(Item);
+		Warning(f"EQS query #{Query.QueryID} ({Query.QueryTemplateName}) stalled for {Query.FramesInFlight} frames ({Query.ElapsedWallSeconds}s).");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("runningQueryCount", RunningQueries.Num());
+Report.SetNumberField("stalledQueryCount", StalledQueries.Num());
+Report.SetArrayField("stalledQueries", StalledQueries);
+
+Log(f"EQS stall audit: {StalledQueries.Num()} stalled queries out of {RunningQueries.Num()} in flight.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

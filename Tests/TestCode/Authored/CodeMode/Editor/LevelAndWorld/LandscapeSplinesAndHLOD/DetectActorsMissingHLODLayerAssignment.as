@@ -1,0 +1,81 @@
+/**
+ * @version v1
+ * @summary Detects large spatially loaded World Partition actors that are missing HLOD layer assignments or excluded from HLOD generation.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:WorldPartitionStreaming
+ *
+ * detect-actors-missing-hlod-layer-assignment
+ */
+/**
+ * @begin detect-actors-missing-hlod-layer-assignment
+ * @summary Iterates World Partition actor descriptors and flags large static actors with bounds exceeding 800 cm that lack a valid HLODLayer.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active world bound for missing HLOD assignment audit.");
+}
+
+const float64 LandmarkExtentThresholdCm = 800.0;
+
+TArray<FWorldPartitionActorDesc> ActorDescs;
+UWorldPartitionBlueprintLibrary::GetActorDescs(ActorDescs);
+
+int32 SpatiallyLoadedLandmarks = 0;
+FJsonArray MissingHlodActors;
+
+for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
+{
+	FWorldPartitionActorDesc Desc = ActorDescs[Index];
+	if (!Desc.bIsSpatiallyLoaded)
+	{
+		continue;
+	}
+
+	FBox Bounds = Desc.Bounds;
+	FVector Extent = Bounds.GetExtent();
+	float64 MaxExtent = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+
+	if (MaxExtent < LandmarkExtentThresholdCm)
+	{
+		continue;
+	}
+
+	SpatiallyLoadedLandmarks += 1;
+	bool bNoHlodLayer = !Desc.HLODLayer.IsValid();
+	bool bExcludedFromHlod = !Desc.bIncludeInHLOD;
+
+	if (bNoHlodLayer || bExcludedFromHlod)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("actorLabel", f"{Desc.ActorLabel}");
+		Entry.SetStringField("actorClass", f"{Desc.NativeClass}");
+		Entry.SetStringField("guid", Desc.Guid.ToString());
+		Entry.SetNumberField("maxExtentCm", MaxExtent);
+		Entry.SetBoolField("missingHLODLayer", bNoHlodLayer);
+		Entry.SetBoolField("excludedFromHLOD", bExcludedFromHlod);
+		MissingHlodActors.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetNumberField("totalActorDescs", ActorDescs.Num());
+Report.SetNumberField("spatiallyLoadedLandmarks", SpatiallyLoadedLandmarks);
+Report.SetNumberField("missingHlodCount", MissingHlodActors.Num());
+Report.SetArrayField("missingHlodActors", MissingHlodActors);
+
+if (MissingHlodActors.Num() > 0)
+{
+	Warning(f"Found {MissingHlodActors.Num()} large spatially loaded actors missing HLOD coverage.");
+}
+else
+{
+	Log(f"Verified HLOD coverage across {SpatiallyLoadedLandmarks} large spatially loaded World Partition actors.");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

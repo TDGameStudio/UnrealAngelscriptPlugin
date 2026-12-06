@@ -1,0 +1,96 @@
+/**
+ * @version v1
+ * @summary Audits all UHLODLayer assets in the project for builder type, cell size, loading range, and spatial loading configuration errors.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:WorldPartitionStreaming
+ *
+ * audit-hlod-layer-builder-type-configuration
+ */
+/**
+ * @begin audit-hlod-layer-builder-type-configuration
+ * @summary Inspects UHLODLayer assets via AssetRegistry and flags invalid Instanced, Merged, Simplified, or Approximate builder settings.
+ * @topic CodeMode
+ */
+TArray<FAssetData> HlodAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+
+TMap<FString, int32> BuilderCounts;
+FJsonArray MisconfiguredLayers;
+
+for (int32 Index = 0; Index < HlodAssets.Num(); ++Index)
+{
+	UHLODLayer Layer = Cast<UHLODLayer>(HlodAssets[Index].GetAsset());
+	if (Layer == nullptr)
+	{
+		continue;
+	}
+
+	EHLODLayerType LayerType = Layer.GetLayerType();
+	FString TypeName = "Custom";
+	if (LayerType == EHLODLayerType::Instancing)
+	{
+		TypeName = "Instanced";
+	}
+	else if (LayerType == EHLODLayerType::MeshMerge)
+	{
+		TypeName = "Merged";
+	}
+	else if (LayerType == EHLODLayerType::MeshSimplify)
+	{
+		TypeName = "Simplified";
+	}
+	else if (LayerType == EHLODLayerType::MeshApproximate)
+	{
+		TypeName = "Approximate";
+	}
+
+	int32 PrevCount = 0;
+	BuilderCounts.Find(TypeName, PrevCount);
+	BuilderCounts.Add(TypeName, PrevCount + 1);
+
+	int32 CellSize = Layer.GetCellSize();
+	float64 LoadingRange = Layer.GetLoadingRange();
+	bool bSpatiallyLoaded = Layer.IsSpatiallyLoaded();
+
+	bool bInvalidCell = bSpatiallyLoaded && CellSize <= 0;
+	bool bInvalidRange = bSpatiallyLoaded && LoadingRange <= 0.0;
+	bool bMissingBuilderSettings = (LayerType != EHLODLayerType::Instancing) && (Layer.GetHLODBuilderSettings() == nullptr);
+
+	if (bInvalidCell || bInvalidRange || bMissingBuilderSettings)
+	{
+		FJsonObject Issue;
+		Issue.SetStringField("layerPath", Layer.GetPathName());
+		Issue.SetStringField("builderType", TypeName);
+		Issue.SetNumberField("cellSize", CellSize);
+		Issue.SetNumberField("loadingRange", LoadingRange);
+		Issue.SetBoolField("isSpatiallyLoaded", bSpatiallyLoaded);
+		Issue.SetBoolField("missingBuilderSettings", bMissingBuilderSettings);
+		MisconfiguredLayers.AddObject(Issue);
+	}
+}
+
+FJsonObject TypeBreakdown;
+for (auto Key, auto Value : BuilderCounts)
+{
+	TypeBreakdown.SetNumberField(Key, Value);
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalHLODLayers", HlodAssets.Num());
+Report.SetObjectField("builderTypeBreakdown", TypeBreakdown);
+Report.SetNumberField("misconfiguredCount", MisconfiguredLayers.Num());
+Report.SetArrayField("misconfiguredLayers", MisconfiguredLayers);
+
+if (MisconfiguredLayers.Num() > 0)
+{
+	Warning(f"Detected {MisconfiguredLayers.Num()} misconfigured UHLODLayer assets across {HlodAssets.Num()} layers.");
+}
+else
+{
+	Log(f"Audited {HlodAssets.Num()} UHLODLayer assets with valid builder settings.");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

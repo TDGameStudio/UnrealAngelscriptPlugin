@@ -1,0 +1,53 @@
+/**
+ * @version v1
+ * @summary Inspects PCG hierarchical generation settings and HiGen grid size nodes to catch mismatched cell sizes on open-world graphs.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:PCGGraph
+ *
+ * audit-pcg-runtime-hierarchical-generation-grid-sizes
+ */
+/**
+ * @begin audit-pcg-runtime-hierarchical-generation-grid-sizes
+ * @summary Audits UPCGGraph HiGen enablement and UPCGHiGenGridSizeSettings transitions for invalid coarse-to-fine grid ratios.
+ * @topic CodeMode
+ */
+TArray<FAssetData> PcgAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/PCG/OpenWorld", PcgAssets, true);
+
+FJsonArray HiGenIssues;
+int32 AuditedGraphs = 0;
+
+for (int32 Index = 0; Index < PcgAssets.Num(); ++Index)
+{
+	UPCGGraph Graph = Cast<UPCGGraph>(PcgAssets[Index].GetAsset());
+	if (Graph == nullptr)
+	{
+		continue;
+	}
+
+	AuditedGraphs += 1;
+	FPCGHiGenAuditResult HiGen = PcgAudit::InspectHierarchicalGeneration(Graph);
+
+	if (!HiGen.bUseHierarchicalGeneration || HiGen.bHasFineToCoarseDependency || HiGen.DefaultGridSizeCm > 25600)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("graphPath", Graph.GetPathName());
+		Entry.SetBoolField("useHierarchicalGeneration", HiGen.bUseHierarchicalGeneration);
+		Entry.SetNumberField("defaultGridSizeCm", HiGen.DefaultGridSizeCm);
+		Entry.SetNumberField("hiGenGridNodeCount", HiGen.GridSizeNodeCount);
+		Entry.SetBoolField("hasFineToCoarseDependency", HiGen.bHasFineToCoarseDependency);
+		HiGenIssues.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedOpenWorldGraphs", AuditedGraphs);
+Report.SetNumberField("hiGenIssueCount", HiGenIssues.Num());
+Report.SetArrayField("hiGenIssues", HiGenIssues);
+
+Log(f"Audited {AuditedGraphs} open-world PCG graphs; {HiGenIssues.Num()} have HiGen grid size or dependency issues.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

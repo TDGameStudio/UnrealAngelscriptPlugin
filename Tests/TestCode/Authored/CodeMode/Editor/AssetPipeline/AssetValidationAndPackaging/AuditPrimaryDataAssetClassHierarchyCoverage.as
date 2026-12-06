@@ -1,0 +1,61 @@
+/**
+ * @version v1
+ * @summary Inventories all PrimaryDataAsset subclasses discovered in the AssetRegistry and reports instance counts per concrete DataAsset class.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * audit-primary-data-asset-class-hierarchy-coverage
+ */
+/**
+ * @begin audit-primary-data-asset-class-hierarchy-coverage
+ * @summary Expands derived class names of PrimaryDataAsset via AssetRegistry::GetDerivedClassNames and counts registered /Game/ assets for each subclass.
+ * @topic CodeMode
+ */
+TArray<FTopLevelAssetPath> BaseClasses;
+BaseClasses.Add(FTopLevelAssetPath(n"/Script/Engine", n"PrimaryDataAsset"));
+TSet<FTopLevelAssetPath> ExcludedClasses;
+TSet<FTopLevelAssetPath> DerivedClasses;
+AssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
+
+FJsonArray SubclassStats;
+int32 TotalInstances = 0;
+int32 EmptySubclasses = 0;
+
+for (FTopLevelAssetPath ClassPath : DerivedClasses)
+{
+	TArray<FAssetData> ClassAssets;
+	AssetRegistry::GetAssetsByClass(ClassPath, ClassAssets);
+
+	int32 GameCount = 0;
+	for (int32 Idx = 0; Idx < ClassAssets.Num(); ++Idx)
+	{
+		FString PkgStr = f"{ClassAssets[Idx].PackageName}";
+		if (PkgStr.StartsWith("/Game/"))
+		{
+			GameCount += 1;
+		}
+	}
+
+	TotalInstances += GameCount;
+	if (GameCount == 0)
+	{
+		EmptySubclasses += 1;
+	}
+
+	FJsonObject Entry;
+	Entry.SetStringField("classPath", f"{ClassPath.PackageName}.{ClassPath.AssetName}");
+	Entry.SetNumberField("gameInstanceCount", GameCount);
+	SubclassStats.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("derivedSubclassCount", DerivedClasses.Num());
+Report.SetNumberField("totalGameInstances", TotalInstances);
+Report.SetNumberField("zeroInstanceSubclasses", EmptySubclasses);
+Report.SetArrayField("subclasses", SubclassStats);
+
+Log(f"PrimaryDataAsset census found {DerivedClasses.Num()} subclasses with {TotalInstances} total /Game/ instances ({EmptySubclasses} unused).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

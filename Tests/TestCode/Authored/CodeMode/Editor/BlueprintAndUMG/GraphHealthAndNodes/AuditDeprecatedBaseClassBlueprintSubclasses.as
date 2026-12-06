@@ -1,0 +1,67 @@
+/**
+ * @version v1
+ * @summary Inventories Blueprints whose parent class or naming indicates reliance on deprecated or legacy base classes.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ClassReflection
+ *
+ * audit-deprecated-base-class-blueprint-subclasses
+ */
+/**
+ * @begin audit-deprecated-base-class-blueprint-subclasses
+ * @summary Walks loaded UObject subclasses via UClass::GetAllClasses to detect Blueprint classes inheriting from Deprecated, Legacy, or Old base classes.
+ * @topic CodeMode
+ */
+TArray<UClass> AllClasses;
+UClass::GetAllClasses(AllClasses);
+
+FJsonArray LegacySubclasses;
+int32 AuditedBlueprintClasses = 0;
+
+for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
+{
+	UClass Cls = AllClasses[Index];
+	if (Cls == nullptr)
+	{
+		continue;
+	}
+
+	FString ClassName = f"{Cls.GetName()}";
+	if (!ClassName.EndsWith("_C") || ClassName.StartsWith("SKEL_") || ClassName.StartsWith("REINST_"))
+	{
+		continue;
+	}
+
+	AuditedBlueprintClasses += 1;
+	UClass Cursor = Cls.GetSuperClass();
+	FString MatchedLegacyAncestor;
+
+	while (Cursor != nullptr)
+	{
+		FString SuperName = f"{Cursor.GetName()}";
+		if (SuperName.Contains("Deprecated") || SuperName.Contains("Legacy") || SuperName.StartsWith("Old_") || SuperName.StartsWith("BP_Old"))
+		{
+			MatchedLegacyAncestor = SuperName;
+			break;
+		}
+		Cursor = Cursor.GetSuperClass();
+	}
+
+	if (!MatchedLegacyAncestor.IsEmpty())
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("blueprintClassPath", Cls.GetPathName());
+		Entry.SetStringField("legacyAncestor", MatchedLegacyAncestor);
+		LegacySubclasses.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedBlueprintClasses", AuditedBlueprintClasses);
+Report.SetNumberField("legacySubclassCount", LegacySubclasses.Num());
+Report.SetArrayField("legacySubclasses", LegacySubclasses);
+
+Log(f"Audited {AuditedBlueprintClasses} loaded Blueprint classes and found {LegacySubclasses.Num()} inheriting from legacy/deprecated ancestors.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

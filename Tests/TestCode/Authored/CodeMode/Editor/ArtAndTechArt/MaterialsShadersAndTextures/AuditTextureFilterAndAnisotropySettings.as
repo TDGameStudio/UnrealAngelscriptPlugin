@@ -1,0 +1,62 @@
+/**
+ * @version v1
+ * @summary Audits environment Texture2D Filter modes and LODBias overrides to flag unintended nearest-neighbor filtering or negative LOD bias.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:TexturePixelAudit
+ *
+ * audit-texture-filter-and-anisotropy-settings
+ */
+/**
+ * @begin audit-texture-filter-and-anisotropy-settings
+ * @summary Scans environment UTexture2D assets for TF_Nearest filtering on PBR maps or negative LODBias overrides that bypass texture group budgets.
+ * @topic CodeMode
+ */
+TArray<FAssetData> TextureAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+
+FJsonArray Violations;
+int32 AuditedCount = 0;
+
+for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
+{
+	UTexture2D Texture = Cast<UTexture2D>(TextureAssets[Index].GetAsset());
+	if (Texture == nullptr)
+	{
+		continue;
+	}
+
+	AuditedCount += 1;
+	bool bNearestFilter = Texture.Filter == TextureFilter::TF_Nearest;
+	bool bNegativeLodBias = Texture.LODBias < 0;
+
+	if (bNearestFilter || bNegativeLodBias)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("texturePath", Texture.GetPathName());
+		Entry.SetStringField("filter", f"{Texture.Filter}");
+		Entry.SetNumberField("lodBias", Texture.LODBias);
+		Entry.SetBoolField("hasNearestFilter", bNearestFilter);
+		Entry.SetBoolField("hasNegativeLodBias", bNegativeLodBias);
+		Violations.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedTextures", AuditedCount);
+Report.SetNumberField("violationCount", Violations.Num());
+Report.SetArrayField("violations", Violations);
+
+if (Violations.Num() > 0)
+{
+	Warning(f"Found {Violations.Num()} environment textures using TF_Nearest or negative LODBias.");
+}
+else
+{
+	Log(f"All {AuditedCount} environment textures use approved filter and LODBias settings.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

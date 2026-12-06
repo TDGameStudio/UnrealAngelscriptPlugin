@@ -1,0 +1,70 @@
+/**
+ * @version v1
+ * @summary Audits AMassSpawner actors in the world to detect oversized spawn counts, missing generators, or overlapping crowd zones.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:MassEntity
+ *
+ * audit-mass-spawner-entity-density
+ */
+/**
+ * @begin audit-mass-spawner-entity-density
+ * @summary Inspects all AMassSpawner instances for configured entity counts, active spawned totals, and empty entity type lists.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for MassSpawner density audit.");
+}
+
+TArray<AMassSpawner> Spawners;
+GetAllActorsOfClass(Spawners);
+
+const int32 MaxSpawnerCount = 2000;
+int32 TotalConfiguredCount = 0;
+int32 TotalSpawnedCount = 0;
+FJsonArray FlaggedSpawners;
+
+for (int32 Index = 0; Index < Spawners.Num(); ++Index)
+{
+	AMassSpawner Spawner = Spawners[Index];
+	if (Spawner == nullptr)
+	{
+		continue;
+	}
+
+	FMassSpawnerAuditInfo Info = MassDebug::InspectSpawner(Spawner);
+	TotalConfiguredCount += Info.ConfiguredCount;
+	TotalSpawnedCount += Info.LiveSpawnedCount;
+
+	bool bMissingTypes = Info.EntityTypeCount == 0;
+	bool bMissingGenerators = Info.SpawnDataGeneratorCount == 0;
+	bool bOverBudget = Info.ConfiguredCount > MaxSpawnerCount;
+
+	if (bMissingTypes || bMissingGenerators || bOverBudget)
+	{
+		FJsonObject Item;
+		Item.SetStringField("spawner", Spawner.GetActorNameOrLabel());
+		Item.SetNumberField("configuredCount", Info.ConfiguredCount);
+		Item.SetNumberField("liveSpawnedCount", Info.LiveSpawnedCount);
+		Item.SetNumberField("entityTypeCount", Info.EntityTypeCount);
+		Item.SetNumberField("generatorCount", Info.SpawnDataGeneratorCount);
+		Item.SetBoolField("overBudget", bOverBudget);
+		FlaggedSpawners.AddObject(Item);
+		Warning(f"MassSpawner {Spawner.GetActorNameOrLabel()} flagged: configured={Info.ConfiguredCount}, types={Info.EntityTypeCount}.");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("spawnerCount", Spawners.Num());
+Report.SetNumberField("totalConfiguredEntities", TotalConfiguredCount);
+Report.SetNumberField("totalLiveSpawnedEntities", TotalSpawnedCount);
+Report.SetNumberField("flaggedCount", FlaggedSpawners.Num());
+Report.SetArrayField("flaggedSpawners", FlaggedSpawners);
+
+Log(f"MassSpawner audit: {Spawners.Num()} spawners, {TotalSpawnedCount}/{TotalConfiguredCount} live, {FlaggedSpawners.Num()} flagged.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

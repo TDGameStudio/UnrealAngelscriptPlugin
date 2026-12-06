@@ -1,0 +1,83 @@
+/**
+ * @version v1
+ * @summary Audits AssetBundles metadata tags on Character and Weapon DataAssets to ensure every bundle name matches the project's approved bundle vocabulary.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:AssetRegistryTags
+ *
+ * audit-asset-bundle-state-consistency
+ */
+/**
+ * @begin audit-asset-bundle-state-consistency
+ * @summary Parses AssetBundles tag values under /Game/Characters/ and /Game/Weapons/ and flags unknown or mistyped bundle state names.
+ * @topic CodeMode
+ */
+TSet<FString> ApprovedBundles;
+ApprovedBundles.Add("Client");
+ApprovedBundles.Add("Server");
+ApprovedBundles.Add("UI");
+ApprovedBundles.Add("Equip");
+ApprovedBundles.Add("Cinematic");
+ApprovedBundles.Add("Audio");
+
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+TArray<FAssetData> WeaponAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Weapons", WeaponAssets, true);
+Assets.Append(WeaponAssets);
+
+int32 TaggedAssets = 0;
+FJsonArray UnknownBundleEntries;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FAssetData Asset = Assets[Index];
+	FString BundlesRaw;
+	if (!AssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesRaw) || BundlesRaw.IsEmpty())
+	{
+		continue;
+	}
+
+	TaggedAssets += 1;
+	TArray<FString> Tokens;
+	BundlesRaw.ParseIntoArray(Tokens, ",", true);
+
+	FJsonArray InvalidTokens;
+	for (int32 TokIdx = 0; TokIdx < Tokens.Num(); ++TokIdx)
+	{
+		FString CleanToken = Tokens[TokIdx].TrimStartAndEnd();
+		CleanToken = CleanToken.Replace("(", "").Replace(")", "").Replace("\"", "");
+		if (!CleanToken.IsEmpty() && !ApprovedBundles.Contains(CleanToken))
+		{
+			InvalidTokens.AddString(CleanToken);
+		}
+	}
+
+	if (InvalidTokens.Num() > 0)
+	{
+		FJsonObject Violation;
+		Violation.SetStringField("packageName", f"{Asset.PackageName}");
+		Violation.SetStringField("rawBundlesTag", BundlesRaw);
+		Violation.SetArrayField("unknownBundles", InvalidTokens);
+		UnknownBundleEntries.AddObject(Violation);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedAssets", Assets.Num());
+Report.SetNumberField("taggedAssets", TaggedAssets);
+Report.SetNumberField("violationCount", UnknownBundleEntries.Num());
+Report.SetArrayField("violations", UnknownBundleEntries);
+
+if (UnknownBundleEntries.Num() > 0)
+{
+	Warning(f"AssetBundle vocabulary audit found {UnknownBundleEntries.Num()} assets using unapproved bundle names.");
+}
+else
+{
+	Log(f"All {TaggedAssets} bundled assets conform to the approved AssetBundle vocabulary.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

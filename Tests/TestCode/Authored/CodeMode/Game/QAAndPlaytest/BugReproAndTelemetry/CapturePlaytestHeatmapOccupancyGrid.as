@@ -1,0 +1,91 @@
+/**
+ * @version v1
+ * @summary Quantize active pawns and characters into a 2D spatial heatmap grid to identify playtest density hotspots and export JSON occupancy telemetry.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:TelemetryProbe
+ *
+ * capture-playtest-heatmap-occupancy-grid
+ */
+/**
+ * @begin capture-playtest-heatmap-occupancy-grid
+ * @summary Buckets live APawn positions into coarse 2D world cells using flat parallel arrays and exports occupancy hotspot telemetry as JSON.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for playtest heatmap occupancy capture.");
+}
+
+const double CellSizeCm = 1000.0;
+TArray<APawn> Pawns;
+GetAllActorsOfClass(Pawns);
+
+TMap<FString, int32> CellCounts;
+TArray<FString> CellKeys;
+TArray<int32> CellXCoords;
+TArray<int32> CellYCoords;
+
+for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
+{
+	APawn Pawn = Pawns[Idx];
+	if (Pawn == nullptr)
+	{
+		continue;
+	}
+
+	FVector Loc = Pawn.GetActorLocation();
+	int32 CellX = Math::FloorToInt(Loc.X / CellSizeCm);
+	int32 CellY = Math::FloorToInt(Loc.Y / CellSizeCm);
+	FString Key = f"{CellX}:{CellY}";
+
+	int32 CurrentCount = 0;
+	if (CellCounts.Find(Key, CurrentCount))
+	{
+		CellCounts.Add(Key, CurrentCount + 1);
+	}
+	else
+	{
+		CellCounts.Add(Key, 1);
+		CellKeys.Add(Key);
+		CellXCoords.Add(CellX);
+		CellYCoords.Add(CellY);
+	}
+}
+
+FJsonArray Cells;
+FString HottestCell = "";
+int32 MaxOccupancy = 0;
+
+for (auto Key, auto Count : CellCounts)
+{
+	if (Count > MaxOccupancy)
+	{
+		MaxOccupancy = Count;
+		HottestCell = Key;
+	}
+
+	FJsonObject CellObj;
+	CellObj.SetStringField("cellKey", Key);
+	CellObj.SetNumberField("occupancy", Count);
+	Cells.AddObject(CellObj);
+}
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetNumberField("cellSizeCm", CellSizeCm);
+Report.SetNumberField("pawnCount", Pawns.Num());
+Report.SetNumberField("occupiedCellCount", CellKeys.Num());
+Report.SetStringField("hottestCell", HottestCell);
+Report.SetNumberField("maxOccupancy", MaxOccupancy);
+Report.SetArrayField("cells", Cells);
+
+FString OutPath = FPaths::ProjectSavedDir() + "QAReports/PlaytestHeatmapOccupancy.json";
+FFileHelper::SaveStringToFile(Report.SaveToString(false), OutPath);
+Report.SetStringField("reportPath", OutPath);
+
+Log(f"Playtest heatmap captured {Pawns.Num()} pawns across {CellKeys.Num()} cells (hottest={HottestCell}, count={MaxOccupancy}).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

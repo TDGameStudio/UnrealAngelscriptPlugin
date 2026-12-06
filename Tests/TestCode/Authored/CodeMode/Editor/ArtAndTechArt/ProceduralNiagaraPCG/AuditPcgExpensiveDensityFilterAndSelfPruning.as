@@ -1,0 +1,82 @@
+/**
+ * @version v1
+ * @summary Flags PCG SelfPruning, Distance, and Difference nodes configured with expensive spatial search radii or quadratic pruning modes.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:PCGGraph
+ *
+ * audit-pcg-expensive-density-filter-and-self-pruning
+ */
+/**
+ * @begin audit-pcg-expensive-density-filter-and-self-pruning
+ * @summary Inspects UPCGSelfPruningSettings and UPCGDistanceSettings across PCG graphs for oversized radius queries and unoptimized pruning modes.
+ * @topic CodeMode
+ */
+float32 MaxDistanceQueryRadius = 2500.0f;
+
+TArray<FAssetData> PcgAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+
+FJsonArray ExpensiveSpatialNodes;
+int32 AuditedSpatialNodes = 0;
+
+for (int32 Index = 0; Index < PcgAssets.Num(); ++Index)
+{
+	UPCGGraph Graph = Cast<UPCGGraph>(PcgAssets[Index].GetAsset());
+	if (Graph == nullptr)
+	{
+		continue;
+	}
+
+	TArray<UPCGNode> Nodes = Graph.GetNodes();
+	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
+	{
+		UPCGNode Node = Nodes[NodeIdx];
+		if (Node == nullptr || Node.GetSettings() == nullptr)
+		{
+			continue;
+		}
+
+		UPCGSelfPruningSettings SelfPrune = Cast<UPCGSelfPruningSettings>(Node.GetSettings());
+		if (SelfPrune != nullptr && SelfPrune.bEnabled)
+		{
+			AuditedSpatialNodes += 1;
+			if (SelfPrune.RadiusSimilarityFactor < 0.1f && !SelfPrune.bRandomizedPruning)
+			{
+				FJsonObject Entry;
+				Entry.SetStringField("graphPath", Graph.GetPathName());
+				Entry.SetStringField("nodeTitle", Node.GetNodeTitle().ToString());
+				Entry.SetStringField("nodeType", "SelfPruning");
+				Entry.SetNumberField("radiusSimilarityFactor", SelfPrune.RadiusSimilarityFactor);
+				ExpensiveSpatialNodes.AddObject(Entry);
+			}
+			continue;
+		}
+
+		UPCGDistanceSettings DistNode = Cast<UPCGDistanceSettings>(Node.GetSettings());
+		if (DistNode != nullptr && DistNode.bEnabled)
+		{
+			AuditedSpatialNodes += 1;
+			if (DistNode.MaximumDistance > MaxDistanceQueryRadius)
+			{
+				FJsonObject Entry;
+				Entry.SetStringField("graphPath", Graph.GetPathName());
+				Entry.SetStringField("nodeTitle", Node.GetNodeTitle().ToString());
+				Entry.SetStringField("nodeType", "Distance");
+				Entry.SetNumberField("maximumDistance", DistNode.MaximumDistance);
+				ExpensiveSpatialNodes.AddObject(Entry);
+			}
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedSpatialNodes", AuditedSpatialNodes);
+Report.SetNumberField("flaggedCount", ExpensiveSpatialNodes.Num());
+Report.SetArrayField("flaggedSpatialNodes", ExpensiveSpatialNodes);
+
+Log(f"Audited {AuditedSpatialNodes} PCG spatial pruning and distance nodes; flagged {ExpensiveSpatialNodes.Num()} expensive configurations.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

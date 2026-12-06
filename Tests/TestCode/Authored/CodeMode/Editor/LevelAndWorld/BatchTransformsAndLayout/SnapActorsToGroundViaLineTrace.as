@@ -1,0 +1,82 @@
+/**
+ * @version v1
+ * @summary Drops tagged actors onto the nearest collision surface below them using a downward visibility line trace.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * snap-actors-to-ground-via-line-trace
+ */
+/**
+ * @begin snap-actors-to-ground-via-line-trace
+ * @summary Traces downward from each SnapToGround actor and offsets its pivot so the actor's bounding box bottom rests flush on the floor.
+ * @topic CodeMode
+ */
+TArray<AActor> GroundTargets;
+GetAllActorsOfClassWithTag(n"SnapToGround", GroundTargets);
+
+float64 TraceUpPadding = 200.0;
+float64 TraceDownDistance = 5000.0;
+int32 GroundedCount = 0;
+int32 MissedCount = 0;
+FJsonArray GroundedActors;
+
+for (int32 Index = 0; Index < GroundTargets.Num(); ++Index)
+{
+	AActor Actor = GroundTargets[Index];
+	if (Actor == nullptr)
+	{
+		continue;
+	}
+
+	FVector CurrentLoc = Actor.GetActorLocation();
+	FVector BoundsOrigin;
+	FVector BoundsExtent;
+	Actor.GetActorBounds(false, BoundsOrigin, BoundsExtent);
+	float64 PivotToBottomOffset = CurrentLoc.Z - (BoundsOrigin.Z - BoundsExtent.Z);
+
+	FVector TraceStart = CurrentLoc + FVector(0.0, 0.0, TraceUpPadding);
+	FVector TraceEnd = CurrentLoc - FVector(0.0, 0.0, TraceDownDistance);
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(Actor);
+	QueryParams.bTraceComplex = true;
+
+	FHitResult HitResult;
+	bool bHit = System::LineTraceSingleByChannel(
+		HitResult,
+		TraceStart,
+		TraceEnd,
+		ECollisionChannel::ECC_Visibility,
+		QueryParams
+	);
+
+	if (!bHit)
+	{
+		MissedCount += 1;
+		Warning(f"No ground surface found below {Actor.GetActorNameOrLabel()} within {TraceDownDistance} cm.");
+		continue;
+	}
+
+	FVector NewLoc(CurrentLoc.X, CurrentLoc.Y, HitResult.ImpactPoint.Z + PivotToBottomOffset);
+	Actor.Modify();
+	Actor.SetActorLocation(NewLoc);
+	GroundedCount += 1;
+
+	FJsonObject Item;
+	Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+	Item.SetNumberField("groundZ", HitResult.ImpactPoint.Z);
+	Item.SetNumberField("finalZ", NewLoc.Z);
+	GroundedActors.AddObject(Item);
+}
+
+FJsonObject Report;
+Report.SetNumberField("candidateCount", GroundTargets.Num());
+Report.SetNumberField("groundedCount", GroundedCount);
+Report.SetNumberField("missedCount", MissedCount);
+Report.SetArrayField("groundedActors", GroundedActors);
+
+Log(f"Grounded {GroundedCount} actors via line trace ({MissedCount} had no surface below).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

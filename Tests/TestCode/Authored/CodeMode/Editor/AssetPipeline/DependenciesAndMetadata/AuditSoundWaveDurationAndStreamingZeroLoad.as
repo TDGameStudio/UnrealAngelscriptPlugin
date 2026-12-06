@@ -1,0 +1,71 @@
+/**
+ * @version v1
+ * @summary Performs a zero-load audit of SoundWave AssetRegistry tags to flag long multi-channel audio assets and high sample-rate cues.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:AssetRegistryTags
+ *
+ * audit-sound-wave-duration-and-streaming-zero-load
+ */
+/**
+ * @begin audit-sound-wave-duration-and-streaming-zero-load
+ * @summary Inspects Duration, NumChannels, and SampleRate AssetRegistry tags on /Game/Audio/ SoundWaves to detect long stereo files needing streaming review.
+ * @topic CodeMode
+ */
+TArray<FAssetData> AudioAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+
+const float64 LongDurationSeconds = 10.0;
+const int32 MaxStandardSampleRate = 48000;
+int32 SoundWavesScanned = 0;
+float64 TotalDurationSeconds = 0.0;
+FJsonArray StreamingCandidates;
+
+for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
+{
+	FAssetData Asset = AudioAssets[Index];
+	if (Asset.AssetClassPath.AssetName != n"SoundWave")
+	{
+		continue;
+	}
+
+	SoundWavesScanned += 1;
+
+	FString DurationStr;
+	FString ChannelsStr;
+	FString SampleRateStr;
+	AssetRegistry::GetAssetTagValue(Asset, n"Duration", DurationStr);
+	AssetRegistry::GetAssetTagValue(Asset, n"NumChannels", ChannelsStr);
+	AssetRegistry::GetAssetTagValue(Asset, n"SampleRate", SampleRateStr);
+
+	float64 Duration = String::Conv_StringToDouble(DurationStr);
+	int32 Channels = String::Conv_StringToInt(ChannelsStr);
+	int32 SampleRate = String::Conv_StringToInt(SampleRateStr);
+	TotalDurationSeconds += Duration;
+
+	bool bLongMultiChannel = Duration >= LongDurationSeconds && Channels >= 2;
+	bool bOversampled = SampleRate > MaxStandardSampleRate;
+
+	if (bLongMultiChannel || bOversampled)
+	{
+		FJsonObject Candidate;
+		Candidate.SetStringField("packageName", f"{Asset.PackageName}");
+		Candidate.SetNumberField("durationSeconds", Duration);
+		Candidate.SetNumberField("numChannels", Channels);
+		Candidate.SetNumberField("sampleRate", SampleRate);
+		Candidate.SetBoolField("longMultiChannel", bLongMultiChannel);
+		Candidate.SetBoolField("oversampled", bOversampled);
+		StreamingCandidates.AddObject(Candidate);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("soundWavesScanned", SoundWavesScanned);
+Report.SetNumberField("totalDurationSeconds", TotalDurationSeconds);
+Report.SetNumberField("flaggedCount", StreamingCandidates.Num());
+Report.SetArrayField("streamingCandidates", StreamingCandidates);
+
+Log(f"Zero-load audio audit scanned {SoundWavesScanned} SoundWaves ({TotalDurationSeconds}s total) and flagged {StreamingCandidates.Num()} cues.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

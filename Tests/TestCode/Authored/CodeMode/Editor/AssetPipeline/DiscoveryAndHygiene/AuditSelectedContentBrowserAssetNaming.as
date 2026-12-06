@@ -1,0 +1,83 @@
+/**
+ * @version v1
+ * @summary Validate naming prefixes for assets currently selected in the Content Browser and report per-selection compliance.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:EditorWorkflow
+ *
+ * audit-selected-content-browser-asset-naming
+ */
+/**
+ * @begin audit-selected-content-browser-asset-naming
+ * @summary Read ContentBrowser::GetSelectedAssets and validate each selected asset's prefix against its Unreal asset class.
+ * @topic CodeMode
+ */
+TArray<FAssetData> SelectedAssets = ContentBrowser::GetSelectedAssets();
+if (SelectedAssets.Num() == 0)
+{
+	Warning("No assets are currently selected in the Content Browser.");
+}
+
+FJsonArray Violations;
+int32 CompliantCount = 0;
+
+for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
+{
+	FAssetData Asset = SelectedAssets[Index];
+	FString ClassName = f"{Asset.AssetClassPath.GetAssetName()}";
+	FString AssetName = f"{Asset.AssetName}";
+	FString ExpectedPrefix = "";
+
+	if (ClassName == "StaticMesh")
+	{
+		ExpectedPrefix = "SM_";
+	}
+	else if (ClassName == "SkeletalMesh")
+	{
+		ExpectedPrefix = "SK_";
+	}
+	else if (ClassName == "Texture2D")
+	{
+		ExpectedPrefix = "T_";
+	}
+	else if (ClassName == "Material")
+	{
+		ExpectedPrefix = "M_";
+	}
+	else if (ClassName == "MaterialInstanceConstant")
+	{
+		ExpectedPrefix = "MI_";
+	}
+	else if (ClassName == "Blueprint")
+	{
+		ExpectedPrefix = "BP_";
+	}
+	else if (ClassName == "WidgetBlueprint")
+	{
+		ExpectedPrefix = "WBP_";
+	}
+
+	if (ExpectedPrefix.IsEmpty() || AssetName.StartsWith(ExpectedPrefix))
+	{
+		CompliantCount += 1;
+	}
+	else
+	{
+		FJsonObject Item;
+		Item.SetStringField("objectPath", Asset.GetObjectPathString());
+		Item.SetStringField("assetClass", ClassName);
+		Item.SetStringField("expectedPrefix", ExpectedPrefix);
+		Violations.AddObject(Item);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("selectedCount", SelectedAssets.Num());
+Report.SetNumberField("compliantCount", CompliantCount);
+Report.SetNumberField("violationCount", Violations.Num());
+Report.SetArrayField("violations", Violations);
+
+Log(f"Checked {SelectedAssets.Num()} Content Browser selection(s): {CompliantCount} compliant, {Violations.Num()} non-compliant.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

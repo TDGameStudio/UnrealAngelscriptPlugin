@@ -1,0 +1,72 @@
+/**
+ * @version v1
+ * @summary Detects non-player pawns lacking an AIController possession after spawn or level streaming.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:AIController
+ *
+ * detect-uncontrolled-ai-pawns
+ */
+/**
+ * @begin detect-uncontrolled-ai-pawns
+ * @summary Scans all runtime APawn actors that are not player-controlled and flags those with a null controller or missing AIController.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for uncontrolled AI pawn detection.");
+}
+
+TArray<APawn> Pawns;
+GetAllActorsOfClass(Pawns);
+
+FJsonArray UncontrolledPawns;
+int32 PlayerPawnCount = 0;
+int32 AIControlledCount = 0;
+
+for (int32 Index = 0; Index < Pawns.Num(); ++Index)
+{
+	APawn Pawn = Pawns[Index];
+	if (Pawn == nullptr || Pawn.IsHidden())
+	{
+		continue;
+	}
+
+	if (Pawn.IsPlayerControlled())
+	{
+		PlayerPawnCount += 1;
+		continue;
+	}
+
+	AController Controller = Pawn.GetController();
+	AAIController AI = Cast<AAIController>(Controller);
+	if (AI != nullptr)
+	{
+		AIControlledCount += 1;
+		continue;
+	}
+
+	FVector Pos = Pawn.GetActorLocation();
+	FJsonObject Entry;
+	Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
+	Entry.SetStringField("class", Pawn.GetClass().GetName());
+	Entry.SetStringField("controllerClass", Controller != nullptr ? Controller.GetClass().GetName() : "None");
+	Entry.SetNumberField("x", Pos.X);
+	Entry.SetNumberField("y", Pos.Y);
+	Entry.SetNumberField("z", Pos.Z);
+	UncontrolledPawns.AddObject(Entry);
+	Warning(f"Non-player pawn {Pawn.GetActorNameOrLabel()} has no AAIController.");
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalPawns", Pawns.Num());
+Report.SetNumberField("playerPawns", PlayerPawnCount);
+Report.SetNumberField("aiControlledPawns", AIControlledCount);
+Report.SetNumberField("uncontrolledCount", UncontrolledPawns.Num());
+Report.SetArrayField("uncontrolledPawns", UncontrolledPawns);
+
+Log(f"Uncontrolled AI pawn audit: {UncontrolledPawns.Num()} uncontrolled non-player pawns out of {Pawns.Num()} total.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

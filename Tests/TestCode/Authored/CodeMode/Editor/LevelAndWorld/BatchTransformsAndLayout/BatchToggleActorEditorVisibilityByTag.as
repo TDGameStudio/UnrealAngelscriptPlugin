@@ -1,0 +1,62 @@
+/**
+ * @version v1
+ * @summary Batch toggles editor viewport visibility and in-game hidden state on tagged greybox helper actors.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * batch-toggle-actor-editor-visibility-by-tag
+ */
+/**
+ * @begin batch-toggle-actor-editor-visibility-by-tag
+ * @summary Inverts the current hidden state of GreyboxHelper actors in both editor viewport and runtime game view.
+ * @topic CodeMode
+ */
+TArray<AActor> HelperActors;
+GetAllActorsOfClassWithTag(n"GreyboxHelper", HelperActors);
+
+int32 HiddenCount = 0;
+int32 ShownCount = 0;
+FJsonArray ToggledActors;
+
+for (int32 Index = 0; Index < HelperActors.Num(); ++Index)
+{
+	AActor Helper = HelperActors[Index];
+	if (Helper == nullptr)
+	{
+		continue;
+	}
+
+	bool bWasHidden = Helper.IsHidden();
+	bool bNewHiddenState = !bWasHidden;
+
+	Helper.Modify();
+	Helper.SetActorHiddenInGame(bNewHiddenState);
+	Helper.SetIsTemporarilyHiddenInEditor(bNewHiddenState);
+
+	if (bNewHiddenState)
+	{
+		HiddenCount += 1;
+	}
+	else
+	{
+		ShownCount += 1;
+	}
+
+	FJsonObject Entry;
+	Entry.SetStringField("actor", Helper.GetActorNameOrLabel());
+	Entry.SetBoolField("wasHidden", bWasHidden);
+	Entry.SetBoolField("isNowHidden", bNewHiddenState);
+	ToggledActors.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("helperCount", HelperActors.Num());
+Report.SetNumberField("nowHiddenCount", HiddenCount);
+Report.SetNumberField("nowShownCount", ShownCount);
+Report.SetArrayField("toggledActors", ToggledActors);
+
+Log(f"Toggled visibility on {HelperActors.Num()} GreyboxHelper actors ({HiddenCount} hidden, {ShownCount} shown).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

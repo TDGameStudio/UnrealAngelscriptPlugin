@@ -1,0 +1,91 @@
+/**
+ * @version v1
+ * @summary Quantifies embedded editor thumbnail and header metadata byte overhead in /Game/ packages using FPackageFileSummary offsets from FPackageReader.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:PackageReader
+ *
+ * audit-package-thumbnail-and-editor-only-payload-overhead
+ */
+/**
+ * @begin audit-package-thumbnail-and-editor-only-payload-overhead
+ * @summary Computes embedded thumbnail table bytes and header-to-file size ratios across /Game/ packages to identify assets bloated by high-res editor thumbnails.
+ * @topic CodeMode
+ */
+const int64 ThumbnailWarnBytes = 512 * 1024;
+
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+
+TSet<FName> SeenPackages;
+FJsonArray HeavyThumbnailPackages;
+int64 TotalThumbnailBytes = 0;
+int64 TotalPackageDiskBytes = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FName PackageName = Assets[Index].PackageName;
+	if (SeenPackages.Contains(PackageName))
+	{
+		continue;
+	}
+	SeenPackages.Add(PackageName);
+
+	FPackageReader Reader;
+	if (!Reader.OpenPackageFile(PackageName))
+	{
+		continue;
+	}
+
+	FPackageFileSummary Summary = Reader.GetPackageFileSummary();
+	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(PackageName);
+	if (DiskBytes <= 0)
+	{
+		continue;
+	}
+	TotalPackageDiskBytes += DiskBytes;
+
+	int64 ThumbOffset = Summary.ThumbnailTableOffset;
+	int64 AssetRegistryOffset = Summary.AssetRegistryDataOffset;
+	int64 EstimatedThumbBytes = 0;
+	if (ThumbOffset > 0)
+	{
+		int64 EndOffset = (AssetRegistryOffset > ThumbOffset) ? AssetRegistryOffset : Summary.BulkDataStartOffset;
+		if (EndOffset > ThumbOffset)
+		{
+			EstimatedThumbBytes = EndOffset - ThumbOffset;
+		}
+	}
+
+	TotalThumbnailBytes += EstimatedThumbBytes;
+	if (EstimatedThumbBytes > ThumbnailWarnBytes)
+	{
+		FJsonObject Item;
+		Item.SetStringField("packageName", f"{PackageName}");
+		Item.SetNumberField("thumbnailKB", float64(EstimatedThumbBytes) / 1024.0);
+		Item.SetNumberField("packageDiskKB", float64(DiskBytes) / 1024.0);
+		Item.SetNumberField("thumbnailRatioPct", (float64(EstimatedThumbBytes) * 100.0) / float64(DiskBytes));
+		HeavyThumbnailPackages.AddObject(Item);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedPackages", SeenPackages.Num());
+Report.SetNumberField("totalThumbnailMB", float64(TotalThumbnailBytes) / (1024.0 * 1024.0));
+Report.SetNumberField("totalPackageDiskMB", float64(TotalPackageDiskBytes) / (1024.0 * 1024.0));
+Report.SetNumberField("heavyThumbnailPackageCount", HeavyThumbnailPackages.Num());
+Report.SetArrayField("heavyThumbnailPackages", HeavyThumbnailPackages);
+
+if (HeavyThumbnailPackages.Num() > 0)
+{
+	Warning(f"Found {HeavyThumbnailPackages.Num()} packages with embedded thumbnails exceeding 512 KB (total {TotalThumbnailBytes / (1024 * 1024)} MB).");
+}
+else
+{
+	Log(f"Thumbnail payload overhead across {SeenPackages.Num()} packages totals {TotalThumbnailBytes / 1024} KB with no outliers.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

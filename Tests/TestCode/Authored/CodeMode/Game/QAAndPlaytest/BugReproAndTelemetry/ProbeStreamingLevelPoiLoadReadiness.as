@@ -1,0 +1,95 @@
+/**
+ * @version v1
+ * @summary Inspect streaming sublevel load and visibility readiness alongside floor collision presence at every StreamingProbe anchor.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:StreamingQA
+ *
+ * probe-streaming-level-poi-load-readiness
+ */
+/**
+ * @begin probe-streaming-level-poi-load-readiness
+ * @summary Evaluates ULevelStreaming loaded/visible states and probes floor collision at StreamingProbe anchors to detect missing streamed geometry.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for streaming level POI readiness probe.");
+}
+
+TArray<ULevelStreaming> StreamingLevels = World.GetStreamingLevels();
+int32 LoadedSublevels = 0;
+int32 VisibleSublevels = 0;
+FJsonArray SublevelStates;
+
+for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
+{
+	ULevelStreaming Sublevel = StreamingLevels[Idx];
+	if (Sublevel == nullptr)
+	{
+		continue;
+	}
+
+	bool bLoaded = Sublevel.IsLevelLoaded();
+	bool bVisible = Sublevel.IsLevelVisible();
+	if (bLoaded)
+	{
+		LoadedSublevels += 1;
+	}
+	if (bVisible)
+	{
+		VisibleSublevels += 1;
+	}
+
+	FJsonObject Entry;
+	Entry.SetStringField("package", Sublevel.GetWorldAssetPackageName());
+	Entry.SetBoolField("loaded", bLoaded);
+	Entry.SetBoolField("visible", bVisible);
+	SublevelStates.AddObject(Entry);
+}
+
+TArray<AActor> Probes;
+GetAllActorsOfClassWithTag(n"StreamingProbe", Probes);
+FJsonArray MissingFloors;
+
+for (int32 Idx = 0; Idx < Probes.Num(); ++Idx)
+{
+	AActor Probe = Probes[Idx];
+	if (Probe == nullptr)
+	{
+		continue;
+	}
+
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(Probe);
+	FVector Start = Probe.GetActorLocation() + FVector(0.0, 0.0, 100.0);
+	FVector End = Probe.GetActorLocation() - FVector(0.0, 0.0, 600.0);
+	bool bFloorFound = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params);
+
+	if (!bFloorFound)
+	{
+		FJsonObject Hole;
+		Hole.SetStringField("probe", Probe.GetActorNameOrLabel());
+		Hole.SetNumberField("x", Probe.GetActorLocation().X);
+		Hole.SetNumberField("y", Probe.GetActorLocation().Y);
+		Hole.SetNumberField("z", Probe.GetActorLocation().Z);
+		MissingFloors.AddObject(Hole);
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetNumberField("totalStreamingLevels", StreamingLevels.Num());
+Report.SetNumberField("loadedSublevels", LoadedSublevels);
+Report.SetNumberField("visibleSublevels", VisibleSublevels);
+Report.SetNumberField("probeCount", Probes.Num());
+Report.SetNumberField("missingFloorCount", MissingFloors.Num());
+Report.SetArrayField("streamingLevels", SublevelStates);
+Report.SetArrayField("missingFloors", MissingFloors);
+
+Log(f"Streaming readiness probe checked {Probes.Num()} anchors across {StreamingLevels.Num()} sublevels ({MissingFloors.Num()} missing floors).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

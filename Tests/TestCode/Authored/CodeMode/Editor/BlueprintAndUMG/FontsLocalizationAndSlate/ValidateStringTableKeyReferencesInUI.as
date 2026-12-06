@@ -1,0 +1,72 @@
+/**
+ * @version v1
+ * @summary Validates StringTable IDs and keys referenced by UI FText properties against FStringTableRegistry.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:UMGTreeAudit
+ * @topic Cap:ClangAutoBind
+ *
+ * validate-string-table-key-references-in-ui
+ */
+/**
+ * @begin validate-string-table-key-references-in-ui
+ * @summary Validates StringTable IDs and keys referenced by UI FText properties against FStringTableRegistry.
+ * @topic CodeMode
+ */
+TArray<FAssetData> WidgetAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+
+FJsonArray BrokenKeys;
+int32 TableBackedTexts = 0;
+
+for (int32 i = 0; i < WidgetAssets.Num(); ++i)
+{
+	if (WidgetAssets[i].AssetClassPath.GetAssetName() != n"WidgetBlueprint")
+	{
+		continue;
+	}
+
+	TArray<UWidget> Widgets;
+	UMGAudit::GetWidgetTree(WidgetAssets[i].GetSoftObjectPath().ToString(), Widgets);
+
+	for (int32 w = 0; w < Widgets.Num(); ++w)
+	{
+		UTextBlock Txt = Cast<UTextBlock>(Widgets[w]);
+		if (Txt == nullptr)
+		{
+			continue;
+		}
+
+		const FText& Value = Txt.GetText();
+		if (!FTextInspector::IsFromStringTable(Value))
+		{
+			continue;
+		}
+
+		TableBackedTexts++;
+		FName TableId = FTextInspector::GetTableId(Value);
+		FString Key = FTextInspector::GetKey(Value);
+		FString ResolvedSource;
+		bool bResolved = TextInspector::TryResolveStringTableEntry(TableId, Key, ResolvedSource);
+
+		if (!bResolved || ResolvedSource.Contains("<MISSING STRING TABLE ENTRY>"))
+		{
+			FJsonObject Issue;
+			Issue.SetStringField("asset", WidgetAssets[i].PackageName.ToString());
+			Issue.SetStringField("widget", Txt.GetName());
+			Issue.SetStringField("tableId", TableId.ToString());
+			Issue.SetStringField("key", Key);
+			BrokenKeys.AddObject(Issue);
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("tableBackedTextsChecked", TableBackedTexts);
+Report.SetNumberField("brokenKeyCount", BrokenKeys.Num());
+Report.SetArrayField("brokenKeys", BrokenKeys);
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+Log(f"Validated {TableBackedTexts} StringTable-backed UI texts; found {BrokenKeys.Num()} missing or unresolved keys.");
+/** @end */

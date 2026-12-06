@@ -1,0 +1,68 @@
+/**
+ * @version v1
+ * @summary Detects UActorComponent subclasses that override ReceiveTick or ReceiveBeginPlay in AngelScript for tick-budget auditing.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:PendingBind
+ * @topic Cap:EngineIntrospection
+ *
+ * detect-script-function-overrides-on-components
+ */
+/**
+ * @begin detect-script-function-overrides-on-components
+ * @summary Scans UActorComponent subclasses using IsFunctionImplementedInScript to flag script-side tick and begin-play overrides.
+ * @topic CodeMode
+ */
+TArray<UClass> ComponentClasses;
+UClass::GetAllSubclassesOf(UActorComponent::StaticClass(), ComponentClasses);
+
+int32 ScriptTickCount = 0;
+int32 ScriptBeginPlayCount = 0;
+int32 BothOverrideCount = 0;
+FJsonArray TickComponents;
+
+for (int32 Index = 0; Index < ComponentClasses.Num(); ++Index)
+{
+	UClass Cls = ComponentClasses[Index];
+	if (Cls == nullptr)
+	{
+		continue;
+	}
+
+	bool bHasTick = AngelscriptReflection::IsFunctionImplementedInScript(Cls, n"ReceiveTick");
+	bool bHasBeginPlay = AngelscriptReflection::IsFunctionImplementedInScript(Cls, n"ReceiveBeginPlay");
+
+	if (bHasTick)
+	{
+		ScriptTickCount += 1;
+	}
+	if (bHasBeginPlay)
+	{
+		ScriptBeginPlayCount += 1;
+	}
+	if (bHasTick && bHasBeginPlay)
+	{
+		BothOverrideCount += 1;
+	}
+
+	if (bHasTick && TickComponents.Num() < 150)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("className", Cls.GetName());
+		Entry.SetStringField("moduleName", AngelscriptReflection::GetScriptModuleName(Cls));
+		Entry.SetBoolField("implementsReceiveTick", bHasTick);
+		Entry.SetBoolField("implementsReceiveBeginPlay", bHasBeginPlay);
+		TickComponents.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedComponentClasses", ComponentClasses.Num());
+Report.SetNumberField("scriptTickOverrides", ScriptTickCount);
+Report.SetNumberField("scriptBeginPlayOverrides", ScriptBeginPlayCount);
+Report.SetNumberField("bothOverrides", BothOverrideCount);
+Report.SetArrayField("tickingScriptComponents", TickComponents);
+
+Log(f"Found {ScriptTickCount} component classes implementing ReceiveTick in script out of {ComponentClasses.Num()} scanned.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

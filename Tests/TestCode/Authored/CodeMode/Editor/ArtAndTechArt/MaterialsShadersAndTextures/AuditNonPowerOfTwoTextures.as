@@ -1,0 +1,70 @@
+/**
+ * @version v1
+ * @summary Detects non-power-of-two Texture2D assets outside UI folders that break mipmap chain generation and GPU block compression.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:TexturePixelAudit
+ *
+ * audit-non-power-of-two-textures
+ */
+/**
+ * @begin audit-non-power-of-two-textures
+ * @summary Checks imported dimensions of non-UI UTexture2D assets with bitwise power-of-two tests and reports NPOT textures.
+ * @topic CodeMode
+ */
+TArray<FAssetData> TextureAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+
+FJsonArray NpotTextures;
+int32 AuditedCount = 0;
+
+for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
+{
+	FString PackageStr = f"{TextureAssets[Index].PackageName}";
+	if (!PackageStr.StartsWith("/Game/") || PackageStr.StartsWith("/Game/UI/") || PackageStr.StartsWith("/Game/HUD/"))
+	{
+		continue;
+	}
+
+	UTexture2D Texture = Cast<UTexture2D>(TextureAssets[Index].GetAsset());
+	if (Texture == nullptr)
+	{
+		continue;
+	}
+
+	AuditedCount += 1;
+	int32 Width = Texture.GetSizeX();
+	int32 Height = Texture.GetSizeY();
+	bool bWidthPot = Width > 0 && (Width & (Width - 1)) == 0;
+	bool bHeightPot = Height > 0 && (Height & (Height - 1)) == 0;
+
+	if (!bWidthPot || !bHeightPot)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("texturePath", Texture.GetPathName());
+		Entry.SetNumberField("width", Width);
+		Entry.SetNumberField("height", Height);
+		Entry.SetStringField("powerOfTwoMode", f"{Texture.PowerOfTwoMode}");
+		Entry.SetStringField("lodGroup", f"{Texture.LODGroup}");
+		NpotTextures.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedNonUiTextures", AuditedCount);
+Report.SetNumberField("npotViolationCount", NpotTextures.Num());
+Report.SetArrayField("npotTextures", NpotTextures);
+
+if (NpotTextures.Num() > 0)
+{
+	Warning(f"Found {NpotTextures.Num()} non-power-of-two world textures that disable streaming mip chains.");
+}
+else
+{
+	Log(f"All {AuditedCount} non-UI textures use power-of-two dimensions.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

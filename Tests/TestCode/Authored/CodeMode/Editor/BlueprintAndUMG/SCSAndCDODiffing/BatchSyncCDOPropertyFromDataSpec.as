@@ -1,0 +1,67 @@
+/**
+ * @version v1
+ * @summary Synchronizes NetDormancy and NetUpdateFrequency CDO properties on environment Blueprints to match networking policy targets.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:FPropertyBridge
+ *
+ * batch-sync-cdo-property-from-data-spec
+ */
+/**
+ * @begin batch-sync-cdo-property-from-data-spec
+ * @summary Applies standardized NetDormancy and NetUpdateFrequency values to drifted replicated environment Blueprint CDOs via Reflection::SetEditorPropertyText.
+ * @topic CodeMode
+ */
+const FString TargetDormancy = "DORM_DormantAll";
+const FString TargetUpdateFreq = "10.0";
+
+TArray<UObject> ActorCDOs;
+AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+
+FJsonArray UpdatedAssets;
+
+for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
+{
+	AActor ActorCDO = Cast<AActor>(ActorCDOs[Index]);
+	if (ActorCDO == nullptr || !ActorCDO.bReplicates)
+	{
+		continue;
+	}
+
+	FString ClassPath = ActorCDO.GetClass().GetPathName();
+	if (!ClassPath.StartsWith("/Game/Environment/Interactive/"))
+	{
+		continue;
+	}
+
+	FString CurrentDormancy;
+	FString CurrentFreq;
+	Reflection::GetEditorPropertyText(ActorCDO, n"NetDormancy", CurrentDormancy);
+	Reflection::GetEditorPropertyText(ActorCDO, n"NetUpdateFrequency", CurrentFreq);
+
+	if (CurrentDormancy != TargetDormancy || CurrentFreq != TargetUpdateFreq)
+	{
+		ActorCDO.Modify();
+		bool bDormancySet = Reflection::SetEditorPropertyText(ActorCDO, n"NetDormancy", TargetDormancy);
+		bool bFreqSet = Reflection::SetEditorPropertyText(ActorCDO, n"NetUpdateFrequency", TargetUpdateFreq);
+
+		FJsonObject Entry;
+		Entry.SetStringField("classPath", ClassPath);
+		Entry.SetStringField("oldDormancy", CurrentDormancy);
+		Entry.SetStringField("oldFrequency", CurrentFreq);
+		Entry.SetBoolField("dormancySynced", bDormancySet);
+		Entry.SetBoolField("frequencySynced", bFreqSet);
+		UpdatedAssets.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("targetDormancy", TargetDormancy);
+Report.SetStringField("targetUpdateFrequency", TargetUpdateFreq);
+Report.SetNumberField("updatedBlueprintCount", UpdatedAssets.Num());
+Report.SetArrayField("updatedBlueprints", UpdatedAssets);
+
+Log(f"Synchronized networking CDO defaults on {UpdatedAssets.Num()} interactive environment Blueprints.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

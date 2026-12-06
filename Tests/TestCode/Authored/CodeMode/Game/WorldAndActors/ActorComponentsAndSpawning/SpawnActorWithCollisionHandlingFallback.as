@@ -1,0 +1,57 @@
+/**
+ * @version v1
+ * @summary Spawns an actor using FActorSpawnParameters with collision adjustment fallback and measures spawn displacement.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * spawn-actor-with-collision-handling-fallback
+ */
+/**
+ * @begin spawn-actor-with-collision-handling-fallback
+ * @summary Configures FActorSpawnParameters with AdjustIfPossibleButAlwaysSpawn and compares requested versus resolved world coordinates.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active world available for collision-aware spawn test.");
+}
+
+FVector RequestedLocation(0.0, 0.0, 50.0);
+FRotator RequestedRotation(0.0, 90.0, 0.0);
+
+FActorSpawnParameters SpawnParams;
+SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+SpawnParams.bNoFail = true;
+
+AActor Spawned = Actor::SpawnActor(AActor::StaticClass(), RequestedLocation, RequestedRotation, SpawnParams);
+if (Spawned == nullptr)
+{
+	Throw("Actor::SpawnActor failed even with bNoFail and AdjustIfPossibleButAlwaysSpawn.");
+}
+
+FVector ResolvedLocation = Spawned.GetActorLocation();
+float64 DisplacementCm = FVector::Dist(RequestedLocation, ResolvedLocation);
+bool bWasAdjusted = DisplacementCm > 0.1;
+FString ActorLabel = Spawned.GetActorNameOrLabel();
+
+Spawned.DestroyActor();
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetStringField("actor", ActorLabel);
+Report.SetNumberField("requestedX", RequestedLocation.X);
+Report.SetNumberField("requestedY", RequestedLocation.Y);
+Report.SetNumberField("requestedZ", RequestedLocation.Z);
+Report.SetNumberField("resolvedX", ResolvedLocation.X);
+Report.SetNumberField("resolvedY", ResolvedLocation.Y);
+Report.SetNumberField("resolvedZ", ResolvedLocation.Z);
+Report.SetNumberField("displacementCm", DisplacementCm);
+Report.SetBoolField("wasAdjusted", bWasAdjusted);
+Report.SetBoolField("cleanedUp", true);
+
+Log(f"Spawned {ActorLabel} with displacement {DisplacementCm} cm (adjusted={bWasAdjusted}) and cleaned up.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

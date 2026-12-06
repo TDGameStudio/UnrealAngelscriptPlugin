@@ -1,0 +1,72 @@
+/**
+ * @version v1
+ * @summary Audits Blueprint Reliable RPC calls invoked from ReceiveTick, Timelines, or continuous input events.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:BPGraph
+ *
+ * audit-replicated-rpc-node-reliability
+ */
+/**
+ * @begin audit-replicated-rpc-node-reliability
+ * @summary Detects Reliable Server, Client, and Multicast RPC K2Nodes triggered on high-frequency Tick or Timeline paths that risk reliable buffer overflow.
+ * @topic CodeMode
+ */
+TArray<FAssetData> BlueprintAssets;
+AssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+
+FJsonArray ReliableRpcRisks;
+int32 AuditedBlueprints = 0;
+int32 TotalReliableRpcCalls = 0;
+
+for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
+{
+	FAssetData Asset = BlueprintAssets[Index];
+	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	{
+		continue;
+	}
+
+	AuditedBlueprints += 1;
+	FString PackagePath = f"{Asset.PackageName}";
+	TArray<FBlueprintNodeInfo> Nodes = BlueprintAudit::GetAllNodes(PackagePath);
+
+	for (int32 NodeIdx = 0; NodeIdx < Nodes.Num(); ++NodeIdx)
+	{
+		FBlueprintNodeInfo Node = Nodes[NodeIdx];
+		if (!Node.bIsRpcCall || !Node.bIsReliableRpc)
+		{
+			continue;
+		}
+
+		TotalReliableRpcCalls += 1;
+		bool bFromTick = BlueprintAudit::IsReachableFromEvent(PackagePath, Node.NodeGuid, "ReceiveTick");
+		bool bFromTimeline = BlueprintAudit::IsReachableFromTimelineUpdate(PackagePath, Node.NodeGuid);
+
+		if (!bFromTick && !bFromTimeline)
+		{
+			continue;
+		}
+
+		FJsonObject Risk;
+		Risk.SetStringField("package", PackagePath);
+		Risk.SetStringField("graph", Node.GraphName);
+		Risk.SetStringField("rpcName", Node.TargetMemberName);
+		Risk.SetStringField("rpcScope", Node.RpcNetScope);
+		Risk.SetBoolField("reachableFromTick", bFromTick);
+		Risk.SetBoolField("reachableFromTimelineUpdate", bFromTimeline);
+		ReliableRpcRisks.AddObject(Risk);
+		Warning(f"Reliable RPC {Node.TargetMemberName} ({Node.RpcNetScope}) invoked on high-frequency path in {PackagePath}.");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedBlueprints", AuditedBlueprints);
+Report.SetNumberField("totalReliableRpcCalls", TotalReliableRpcCalls);
+Report.SetNumberField("highFrequencyReliableRisks", ReliableRpcRisks.Num());
+Report.SetArrayField("risks", ReliableRpcRisks);
+
+Log(f"Audited {TotalReliableRpcCalls} Reliable RPC calls across {AuditedBlueprints} Blueprints; flagged {ReliableRpcRisks.Num()} Tick/Timeline saturation risks.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

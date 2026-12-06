@@ -1,0 +1,72 @@
+/**
+ * @version v1
+ * @summary Demonstrates structured Log, Warning, Error, CodeMode::Emit, and CodeMode::SetResultJson severity reporting during a class naming check.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:SupportedNow
+ * @topic Cap:DiagnosticsAndLogging
+ *
+ * format-structured-diagnostic-logs-and-severity-counts
+ */
+/**
+ * @begin format-structured-diagnostic-logs-and-severity-counts
+ * @summary Checks AActor subclass naming prefixes, emits severity-appropriate diagnostic logs, and publishes a structured JSON summary.
+ * @topic CodeMode
+ */
+TArray<UClass> ActorClasses;
+UClass::GetAllSubclassesOf(AActor::StaticClass(), ActorClasses);
+
+int32 InfoCount = 0;
+int32 WarningCount = 0;
+int32 ErrorCount = 0;
+FJsonArray Anomalies;
+
+for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
+{
+	UClass Cls = ActorClasses[Index];
+	if (Cls == nullptr)
+	{
+		continue;
+	}
+
+	FString ClsName = Cls.GetName();
+	if (ClsName.StartsWith("REINST_") || ClsName.StartsWith("TRASHCLASS_"))
+	{
+		ErrorCount += 1;
+		if (ErrorCount <= 5)
+		{
+			Error(f"Transient or reinstanced actor class detected in registry: {ClsName}");
+		}
+		if (Anomalies.Num() < 50)
+		{
+			FJsonObject Item;
+			Item.SetStringField("className", ClsName);
+			Item.SetStringField("severity", "error");
+			Anomalies.AddObject(Item);
+		}
+	}
+	else if (ClsName.StartsWith("SKEL_"))
+	{
+		WarningCount += 1;
+		if (WarningCount <= 5)
+		{
+			Warning(f"Skeleton Blueprint actor class encountered: {ClsName}");
+		}
+	}
+	else
+	{
+		InfoCount += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedActors", ActorClasses.Num());
+Report.SetNumberField("infoCount", InfoCount);
+Report.SetNumberField("warningCount", WarningCount);
+Report.SetNumberField("errorCount", ErrorCount);
+Report.SetArrayField("anomalies", Anomalies);
+
+Log(f"Naming hygiene sweep complete: info={InfoCount}, warnings={WarningCount}, errors={ErrorCount}.");
+CodeMode::Emit(f"summary:info={InfoCount},warn={WarningCount},err={ErrorCount}");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

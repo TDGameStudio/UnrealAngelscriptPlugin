@@ -1,0 +1,67 @@
+/**
+ * @version v1
+ * @summary Audits BlackboardComponent observer delegate counts via Clang C++ internals to detect leaked key-change subscriptions.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:RuntimeDeepDebug
+ *
+ * audit-blackboard-observer-callback-count
+ */
+/**
+ * @begin audit-blackboard-observer-callback-count
+ * @summary Inspects internal UBlackboardComponent::Observers multimap counts and flags blackboards exceeding observer thresholds.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for Blackboard observer count audit.");
+}
+
+TArray<AAIController> Controllers;
+GetAllActorsOfClass(Controllers);
+
+int32 HighObserverThreshold = 48;
+FJsonArray HeavyBlackboards;
+int32 TotalObservers = 0;
+int32 MaxObserversSeen = 0;
+
+for (int32 Index = 0; Index < Controllers.Num(); ++Index)
+{
+	AAIController AI = Controllers[Index];
+	if (AI == nullptr || AI.GetBlackboardComponent() == nullptr)
+	{
+		continue;
+	}
+
+	UBlackboardComponent BB = AI.GetBlackboardComponent();
+	FBlackboardObserverStats Stats = Blackboard::GetObserverStats(BB);
+	TotalObservers += Stats.TotalObserverCount;
+	if (Stats.TotalObserverCount > MaxObserversSeen)
+	{
+		MaxObserversSeen = Stats.TotalObserverCount;
+	}
+
+	if (Stats.TotalObserverCount > HighObserverThreshold || Stats.UnboundStaleObserverCount > 0)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("controller", AI.GetActorNameOrLabel());
+		Entry.SetNumberField("totalObservers", Stats.TotalObserverCount);
+		Entry.SetNumberField("staleObservers", Stats.UnboundStaleObserverCount);
+		Entry.SetNumberField("queuedNotifications", Stats.PausedNotificationCount);
+		HeavyBlackboards.AddObject(Entry);
+		Warning(f"Blackboard on {AI.GetActorNameOrLabel()} has {Stats.TotalObserverCount} observers ({Stats.UnboundStaleObserverCount} stale).");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalObserversAcrossWorld", TotalObservers);
+Report.SetNumberField("maxObserversOnSingleAgent", MaxObserversSeen);
+Report.SetNumberField("flaggedBlackboardCount", HeavyBlackboards.Num());
+Report.SetArrayField("flaggedBlackboards", HeavyBlackboards);
+
+Log(f"Blackboard observer audit: {TotalObservers} total observers, max {MaxObserversSeen}/agent, {HeavyBlackboards.Num()} flagged.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

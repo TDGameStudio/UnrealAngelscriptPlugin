@@ -1,0 +1,75 @@
+/**
+ * @version v1
+ * @summary Audits instanced foliage types for excessive instance counts, missing cull distances, and dynamic shadow casting on dense groundcover.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:WorldPartitionStreaming
+ *
+ * audit-instanced-foliage-density-and-cull-distances
+ */
+/**
+ * @begin audit-instanced-foliage-density-and-cull-distances
+ * @summary Calls FoliageAudit::GetFoliageTypeStats to inspect per-type instance counts, end cull distance, and dynamic shadow settings, flagging unculled high-density foliage.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active world bound for foliage type statistics audit.");
+}
+
+TArray<FJsonObject> FoliageStats;
+FoliageAudit::GetFoliageTypeStats(World, FoliageStats);
+
+const int32 HighDensityInstanceThreshold = 5000;
+int32 TotalInstances = 0;
+FJsonArray UnculledTypes;
+FJsonArray DenseShadowCasters;
+
+for (int32 Index = 0; Index < FoliageStats.Num(); ++Index)
+{
+	FJsonObject Stat = FoliageStats[Index];
+	FString TypeName = Stat.GetStringField("foliageTypeName");
+	int32 InstanceCount = int32(Stat.GetNumberField("instanceCount"));
+	float64 EndCullDist = Stat.GetNumberField("endCullDistance");
+	bool bCastDynamicShadow = Stat.GetBoolField("castDynamicShadow");
+	TotalInstances += InstanceCount;
+
+	if (InstanceCount > 0 && EndCullDist <= 0.0)
+	{
+		FJsonObject Item;
+		Item.SetStringField("foliageType", TypeName);
+		Item.SetNumberField("instanceCount", InstanceCount);
+		UnculledTypes.AddObject(Item);
+	}
+
+	if (InstanceCount >= HighDensityInstanceThreshold && bCastDynamicShadow && (TypeName.Contains("Grass") || TypeName.Contains("Fern") || TypeName.Contains("Flower")))
+	{
+		FJsonObject ShadowItem;
+		ShadowItem.SetStringField("foliageType", TypeName);
+		ShadowItem.SetNumberField("instanceCount", InstanceCount);
+		ShadowItem.SetNumberField("endCullDistance", EndCullDist);
+		DenseShadowCasters.AddObject(ShadowItem);
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetNumberField("foliageTypeCount", FoliageStats.Num());
+Report.SetNumberField("totalFoliageInstances", TotalInstances);
+Report.SetNumberField("unculledTypeCount", UnculledTypes.Num());
+Report.SetNumberField("denseGroundcoverShadowCasters", DenseShadowCasters.Num());
+Report.SetArrayField("unculledTypes", UnculledTypes);
+Report.SetArrayField("denseShadowCasters", DenseShadowCasters);
+
+if (UnculledTypes.Num() > 0 || DenseShadowCasters.Num() > 0)
+{
+	Warning(f"Foliage audit found {UnculledTypes.Num()} unculled foliage types and {DenseShadowCasters.Num()} dense groundcover shadow casters.");
+}
+else
+{
+	Log(f"Audited {FoliageStats.Num()} foliage types totaling {TotalInstances} instances with healthy culling and shadow flags.");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

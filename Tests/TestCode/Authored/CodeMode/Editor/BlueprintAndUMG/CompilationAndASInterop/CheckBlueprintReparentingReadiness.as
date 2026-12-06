@@ -1,0 +1,99 @@
+/**
+ * @version v1
+ * @summary Evaluates whether Character Blueprints are ready to reparent to an AngelScript base class without variable, SCS, or CDO conflicts.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:BPGraph
+ * @topic Cap:FPropertyBridge
+ *
+ * check-blueprint-reparenting-readiness
+ */
+/**
+ * @begin check-blueprint-reparenting-readiness
+ * @summary Audits Character Blueprints for unused variables, SCS component collisions, and archetype diffs prior to reparenting onto an AngelScript base.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+
+TSet<FString> ReservedASMemberNames;
+ReservedASMemberNames.Add("HealthComponent");
+ReservedASMemberNames.Add("MovementConfig");
+ReservedASMemberNames.Add("AbilitySystem");
+
+FJsonArray ReadinessReports;
+int32 ReadyCount = 0;
+int32 BlockedCount = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FAssetData Asset = Assets[Index];
+	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	{
+		continue;
+	}
+
+	UBlueprint BP = Cast<UBlueprint>(Asset.GetAsset());
+	if (BP == nullptr || BP.GeneratedClass == nullptr)
+	{
+		continue;
+	}
+
+	TArray<FString> UnusedVars;
+	BlueprintAudit::GetUnusedVariables(BP, UnusedVars);
+
+	TArray<FBlueprintSCSNodeInfo> SCSNodes;
+	BlueprintAudit::GetSCSNodes(BP, SCSNodes);
+
+	FJsonArray CollidingComponents;
+	for (int32 SIdx = 0; SIdx < SCSNodes.Num(); ++SIdx)
+	{
+		if (ReservedASMemberNames.Contains(SCSNodes[SIdx].VariableName))
+		{
+			CollidingComponents.AddString(SCSNodes[SIdx].VariableName);
+		}
+	}
+
+	UObject CDO = BP.GeneratedClass.GetDefaultObject(false);
+	TArray<FPropertyDiffEntry> ArchetypeDiffs;
+	if (CDO != nullptr)
+	{
+		Reflection::DiffAgainstArchetype(CDO, ArchetypeDiffs);
+	}
+
+	bool bReady = CollidingComponents.Num() == 0;
+	if (bReady)
+	{
+		ReadyCount += 1;
+	}
+	else
+	{
+		BlockedCount += 1;
+	}
+
+	FJsonObject Entry;
+	Entry.SetStringField("blueprintPath", Asset.PackageName.ToString());
+	Entry.SetBoolField("readyToReparent", bReady);
+	Entry.SetNumberField("unusedVariableCount", UnusedVars.Num());
+	Entry.SetNumberField("cdoOverrideCount", ArchetypeDiffs.Num());
+	Entry.SetArrayField("collidingSCSComponents", CollidingComponents);
+	ReadinessReports.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("readyCount", ReadyCount);
+Report.SetNumberField("blockedCount", BlockedCount);
+Report.SetArrayField("readinessReports", ReadinessReports);
+
+if (BlockedCount > 0)
+{
+	Warning(f"Reparenting readiness check: {BlockedCount} Character Blueprints have SCS component collisions; {ReadyCount} are ready.");
+}
+else
+{
+	Log(f"All {ReadyCount} Character Blueprints passed reparenting readiness checks.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

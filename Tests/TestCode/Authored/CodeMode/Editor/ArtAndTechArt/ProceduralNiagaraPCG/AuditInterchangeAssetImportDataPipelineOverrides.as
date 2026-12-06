@@ -1,0 +1,65 @@
+/**
+ * @version v1
+ * @summary Inspects UInterchangeAssetImportData on imported meshes and textures to flag assets whose stored pipeline settings drifted from studio presets.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:InterchangeReimport
+ *
+ * audit-interchange-asset-import-data-pipeline-overrides
+ */
+/**
+ * @begin audit-interchange-asset-import-data-pipeline-overrides
+ * @summary Compares serialized UInterchangePipelineBase properties stored on imported assets against the baseline project pipeline asset.
+ * @topic CodeMode
+ */
+FString BaselinePipelinePath = "/Game/Pipelines/IC_StudioPropMeshPipeline.IC_StudioPropMeshPipeline";
+
+TArray<FAssetData> ArtAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Art/Props", ArtAssets, true);
+
+FJsonArray DriftedAssets;
+int32 AuditedInterchangeAssets = 0;
+
+for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
+{
+	UObject Asset = ArtAssets[Index].GetAsset();
+	if (Asset == nullptr)
+	{
+		continue;
+	}
+
+	UInterchangeAssetImportData ImportData = InterchangeAudit::GetInterchangeImportData(Asset);
+	if (ImportData == nullptr)
+	{
+		continue;
+	}
+
+	AuditedInterchangeAssets += 1;
+	TArray<FString> DiffFields = InterchangeAudit::DiffPipelineSettingsAgainstPreset(ImportData, BaselinePipelinePath);
+	if (DiffFields.Num() > 0)
+	{
+		FJsonArray DiffArray;
+		for (int32 DiffIdx = 0; DiffIdx < DiffFields.Num(); ++DiffIdx)
+		{
+			DiffArray.AddString(DiffFields[DiffIdx]);
+		}
+
+		FJsonObject Entry;
+		Entry.SetStringField("assetPath", Asset.GetPathName());
+		Entry.SetNumberField("driftedPropertyCount", DiffFields.Num());
+		Entry.SetArrayField("driftedProperties", DiffArray);
+		DriftedAssets.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("baselinePipeline", BaselinePipelinePath);
+Report.SetNumberField("auditedInterchangeAssets", AuditedInterchangeAssets);
+Report.SetNumberField("driftedAssetCount", DriftedAssets.Num());
+Report.SetArrayField("driftedAssets", DriftedAssets);
+
+Log(f"Audited {AuditedInterchangeAssets} Interchange-imported assets; {DriftedAssets.Num()} drifted from baseline pipeline settings.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,80 @@
+/**
+ * @version v1
+ * @summary Audits plugin content mount points to detect stray assets placed directly at the plugin content root instead of organized subfolders.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * verify-plugin-asset-naming-and-root-structure
+ */
+/**
+ * @begin verify-plugin-asset-naming-and-root-structure
+ * @summary Inspects package paths under every non-Engine plugin mount point and flags assets lacking at least one subfolder below /<PluginMount>/.
+ * @topic CodeMode
+ */
+TArray<FAssetData> AllAssets;
+AssetRegistry::GetAllAssets(AllAssets);
+
+int32 PluginAssetsScanned = 0;
+FJsonArray RootDumpedAssets;
+TMap<FString, int32> RootDumpByPlugin;
+
+for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
+{
+	FAssetData Asset = AllAssets[Index];
+	FString PkgStr = f"{Asset.PackageName}";
+	if (PkgStr.StartsWith("/Game/") || PkgStr.StartsWith("/Engine/") || PkgStr.StartsWith("/Script/") || PkgStr.StartsWith("/Temp/"))
+	{
+		continue;
+	}
+
+	PluginAssetsScanned += 1;
+	TArray<FString> Segments;
+	PkgStr.ParseIntoArray(Segments, "/", true);
+
+	// Expected layout: /<Mount>/<Subfolder>/<AssetName> (at least 3 segments).
+	if (Segments.Num() < 3)
+	{
+		FString MountName = Segments.Num() > 0 ? Segments[0] : "Unknown";
+		FJsonObject Stray;
+		Stray.SetStringField("pluginMount", MountName);
+		Stray.SetStringField("packageName", PkgStr);
+		Stray.SetStringField("assetClass", f"{Asset.AssetClassPath.AssetName}");
+		RootDumpedAssets.AddObject(Stray);
+
+		int32 Count = 0;
+		if (RootDumpByPlugin.Find(MountName, Count))
+		{
+			RootDumpByPlugin[MountName] = Count + 1;
+		}
+		else
+		{
+			RootDumpByPlugin.Add(MountName, 1);
+		}
+	}
+}
+
+FJsonObject PluginSummary;
+for (auto MapKey, auto MapValue : RootDumpByPlugin)
+{
+	PluginSummary.SetNumberField(MapKey, MapValue);
+}
+
+FJsonObject Report;
+Report.SetNumberField("pluginAssetsScanned", PluginAssetsScanned);
+Report.SetNumberField("rootStrayAssetCount", RootDumpedAssets.Num());
+Report.SetObjectField("straysByPlugin", PluginSummary);
+Report.SetArrayField("rootStrayAssets", RootDumpedAssets);
+
+if (RootDumpedAssets.Num() > 0)
+{
+	Warning(f"Plugin folder hygiene audit found {RootDumpedAssets.Num()} assets dumped directly at plugin content roots.");
+}
+else
+{
+	Log(f"All {PluginAssetsScanned} plugin assets are properly organized under mount subfolders.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,60 @@
+/**
+ * @version v1
+ * @summary Discover all WidgetBlueprint CDOs derived from UUserWidget via AssetRegistry::GetWidgetBlueprintCDOsByParentClass and audit naming and focusability defaults.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * discover-widget-blueprint-cdos-by-parent
+ */
+/**
+ * @begin discover-widget-blueprint-cdos-by-parent
+ * @summary Query UUserWidget WidgetBlueprint CDOs and inspect their generated class paths, WBP_ prefix compliance, and focusable defaults.
+ * @topic CodeMode
+ */
+TArray<UObject> WidgetCDOs;
+AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
+
+FJsonArray WidgetSummaries;
+int32 FocusableCount = 0;
+int32 NonWbpPrefixCount = 0;
+
+for (int32 Index = 0; Index < WidgetCDOs.Num(); ++Index)
+{
+	UUserWidget WidgetCDO = Cast<UUserWidget>(WidgetCDOs[Index]);
+	if (WidgetCDO == nullptr)
+	{
+		continue;
+	}
+
+	FString ClassName = f"{WidgetCDO.GetClass().GetName()}";
+	bool bHasWbpPrefix = ClassName.StartsWith("WBP_");
+	if (!bHasWbpPrefix)
+	{
+		NonWbpPrefixCount += 1;
+	}
+
+	bool bIsFocusable = WidgetCDO.bIsFocusable;
+	if (bIsFocusable)
+	{
+		FocusableCount += 1;
+	}
+
+	FJsonObject Entry;
+	Entry.SetStringField("className", ClassName);
+	Entry.SetStringField("classPath", WidgetCDO.GetClass().GetPathName());
+	Entry.SetBoolField("hasWbpPrefix", bHasWbpPrefix);
+	Entry.SetBoolField("isFocusable", bIsFocusable);
+	WidgetSummaries.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("widgetBlueprintCount", WidgetSummaries.Num());
+Report.SetNumberField("focusableCount", FocusableCount);
+Report.SetNumberField("nonWbpPrefixCount", NonWbpPrefixCount);
+Report.SetArrayField("widgets", WidgetSummaries);
+
+Log(f"Discovered {WidgetSummaries.Num()} WidgetBlueprint CDOs ({FocusableCount} focusable, {NonWbpPrefixCount} missing WBP_ prefix).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

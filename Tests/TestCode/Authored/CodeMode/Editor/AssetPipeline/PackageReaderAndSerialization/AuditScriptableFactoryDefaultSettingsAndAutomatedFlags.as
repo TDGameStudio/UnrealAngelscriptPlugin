@@ -1,0 +1,88 @@
+/**
+ * @version v1
+ * @summary Inspects UFactory and custom scriptable factory CDOs to catch factories with null or abstract SupportedClass definitions or broken create/import flags.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:ImportPipeline
+ *
+ * audit-scriptable-factory-default-settings-and-automated-flags
+ */
+/**
+ * @begin audit-scriptable-factory-default-settings-and-automated-flags
+ * @summary Iterates all concrete UFactory subclasses and validates SupportedClass, bCreateNew, bEditorImport, and bEditAfterNew invariants on each factory CDO.
+ * @topic CodeMode
+ */
+TArray<UClass> FactoryClasses;
+UClass::GetAllSubclassesOf(UFactory::StaticClass(), FactoryClasses);
+
+FJsonArray MisconfiguredFactories;
+int32 ConcreteFactories = 0;
+int32 CreateNewFactories = 0;
+
+for (int32 i = 0; i < FactoryClasses.Num(); ++i)
+{
+	UClass Cls = FactoryClasses[i];
+	if (Cls == nullptr || Cls.HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated))
+	{
+		continue;
+	}
+
+	UFactory CDO = cast<UFactory>(Cls.GetDefaultObject());
+	if (CDO == nullptr)
+	{
+		continue;
+	}
+	ConcreteFactories += 1;
+
+	if (CDO.bCreateNew)
+	{
+		CreateNewFactories += 1;
+	}
+
+	FJsonArray Issues;
+	UClass Supported = CDO.SupportedClass;
+	if (Supported == nullptr && (CDO.bCreateNew || CDO.bEditorImport))
+	{
+		Issues.AddString("NullSupportedClass");
+	}
+	else if (Supported != nullptr && Supported.HasAnyClassFlags(CLASS_Abstract) && CDO.bCreateNew)
+	{
+		Issues.AddString("CreateNewTargetsAbstractClass");
+	}
+
+	if (!CDO.bCreateNew && !CDO.bEditorImport && !CDO.bText)
+	{
+		Issues.AddString("NoActiveCreationOrImportMode");
+	}
+
+	if (Issues.Num() > 0)
+	{
+		FJsonObject Item;
+		Item.SetStringField("factoryClass", Cls.GetName());
+		Item.SetStringField("supportedClass", (Supported != nullptr) ? Supported.GetName() : "None");
+		Item.SetBoolField("bCreateNew", CDO.bCreateNew);
+		Item.SetBoolField("bEditorImport", CDO.bEditorImport);
+		Item.SetArrayField("issues", Issues);
+		MisconfiguredFactories.AddObject(Item);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("concreteFactoryCount", ConcreteFactories);
+Report.SetNumberField("createNewFactoryCount", CreateNewFactories);
+Report.SetNumberField("misconfiguredFactoryCount", MisconfiguredFactories.Num());
+Report.SetArrayField("misconfiguredFactories", MisconfiguredFactories);
+
+if (MisconfiguredFactories.Num() > 0)
+{
+	Warning(f"Factory CDO audit found {MisconfiguredFactories.Num()} misconfigured factories with invalid SupportedClass or mode flags.");
+}
+else
+{
+	Log(f"All {ConcreteFactories} concrete UFactory CDOs pass SupportedClass and creation-mode invariants.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

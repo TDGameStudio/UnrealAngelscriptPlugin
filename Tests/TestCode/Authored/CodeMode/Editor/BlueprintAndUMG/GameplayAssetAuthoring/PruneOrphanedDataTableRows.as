@@ -1,0 +1,102 @@
+/**
+ * @version v1
+ * @summary Prunes deprecated or scratch rows from project UDataTables using FDataTableEditorUtils::RemoveRow while preserving referenced tables.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:DataTableAuthoring
+ *
+ * prune-orphaned-data-table-rows
+ */
+/**
+ * @begin prune-orphaned-data-table-rows
+ * @summary Removes rows prefixed with TEST_ or DEPRECATED_ from UDataTables under /Game/Data and logs per-table deletion counts.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+
+FJsonArray ModifiedTables;
+int32 ScannedTables = 0;
+int32 TotalRemovedRows = 0;
+int32 ProtectedTablesSkipped = 0;
+
+FScopedTransaction Transaction(FText::FromString("Prune Deprecated DataTable Rows"));
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FAssetData Asset = Assets[Index];
+	if (Asset.AssetClassPath.AssetName != n"DataTable")
+	{
+		continue;
+	}
+
+	UDataTable Table = Cast<UDataTable>(Asset.GetAsset());
+	if (Table == nullptr)
+	{
+		continue;
+	}
+
+	ScannedTables += 1;
+
+	TArray<FName> RowNames = Table.GetRowNames();
+	TArray<FName> RowsToDelete;
+	for (int32 RIdx = 0; RIdx < RowNames.Num(); ++RIdx)
+	{
+		FString RowStr = RowNames[RIdx].ToString();
+		if (RowStr.StartsWith("TEST_") || RowStr.StartsWith("DEPRECATED_"))
+		{
+			RowsToDelete.Add(RowNames[RIdx]);
+		}
+	}
+
+	if (RowsToDelete.Num() == 0)
+	{
+		continue;
+	}
+
+	if (RowsToDelete.Num() == RowNames.Num())
+	{
+		ProtectedTablesSkipped += 1;
+		Warning(f"Skipped {Table.GetPathName()} because pruning would remove all {RowNames.Num()} rows.");
+		continue;
+	}
+
+	FDataTableEditorUtils::BroadcastPreChange(Table, EDataTableChangeInfo::RowList);
+	Table.Modify();
+
+	FJsonArray RemovedList;
+	for (int32 DIdx = 0; DIdx < RowsToDelete.Num(); ++DIdx)
+	{
+		if (FDataTableEditorUtils::RemoveRow(Table, RowsToDelete[DIdx]))
+		{
+			RemovedList.AddString(RowsToDelete[DIdx].ToString());
+			TotalRemovedRows += 1;
+		}
+	}
+
+	FDataTableEditorUtils::BroadcastPostChange(Table, EDataTableChangeInfo::RowList);
+	if (RemovedList.Num() > 0)
+	{
+		Table.MarkPackageDirty();
+
+		FJsonObject TableEntry;
+		TableEntry.SetStringField("tablePath", Table.GetPathName());
+		TableEntry.SetNumberField("removedCount", RemovedList.Num());
+		TableEntry.SetNumberField("remainingRows", Table.GetRowNames().Num());
+		TableEntry.SetArrayField("removedRows", RemovedList);
+		ModifiedTables.AddObject(TableEntry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedTables", ScannedTables);
+Report.SetNumberField("modifiedTableCount", ModifiedTables.Num());
+Report.SetNumberField("totalRemovedRows", TotalRemovedRows);
+Report.SetNumberField("protectedTablesSkipped", ProtectedTablesSkipped);
+Report.SetArrayField("modifiedTables", ModifiedTables);
+
+Log(f"Pruned {TotalRemovedRows} deprecated rows across {ModifiedTables.Num()} of {ScannedTables} DataTables.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

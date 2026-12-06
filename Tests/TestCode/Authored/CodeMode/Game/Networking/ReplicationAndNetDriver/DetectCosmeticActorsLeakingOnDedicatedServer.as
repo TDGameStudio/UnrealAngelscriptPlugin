@@ -1,0 +1,113 @@
+/**
+ * @version v1
+ * @summary Detect cosmetic-only actors such as decals, audio emitters, and point lights leaking onto a Dedicated Server world.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * detect-cosmetic-actors-leaking-on-dedicated-server
+ */
+/**
+ * @begin detect-cosmetic-actors-leaking-on-dedicated-server
+ * @summary Scan the active world for purely cosmetic actors with no collision or gameplay components that should not spawn on a Dedicated Server.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld found for Dedicated Server cosmetic leak audit.");
+}
+
+bool bIsDedicatedServer = (World.GetNetMode() == ENetMode::NM_DedicatedServer);
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AllActors);
+
+TMap<FString, int32> LeakCountByClass;
+FJsonArray LeakedCosmeticActors;
+
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
+{
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr || Cast<AInfo>(Actor) != nullptr || Cast<APawn>(Actor) != nullptr)
+	{
+		continue;
+	}
+
+	TArray<UActorComponent> Components;
+	Actor.GetComponentsByClass(Components);
+	if (Components.Num() == 0)
+	{
+		continue;
+	}
+
+	bool bHasCosmeticComp = false;
+	bool bHasGameplayOrCollisionComp = false;
+
+	for (int32 CompIdx = 0; CompIdx < Components.Num(); ++CompIdx)
+	{
+		UActorComponent Comp = Components[CompIdx];
+		if (Comp == nullptr)
+		{
+			continue;
+		}
+
+		if (Cast<UAudioComponent>(Comp) != nullptr || Cast<ULightComponent>(Comp) != nullptr || Cast<UDecalComponent>(Comp) != nullptr)
+		{
+			bHasCosmeticComp = true;
+		}
+		else
+		{
+			UPrimitiveComponent Prim = Cast<UPrimitiveComponent>(Comp);
+			if (Prim != nullptr && Prim.GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+			{
+				bHasGameplayOrCollisionComp = true;
+			}
+		}
+	}
+
+	if (bHasCosmeticComp && !bHasGameplayOrCollisionComp && !Actor.GetIsReplicated())
+	{
+		FString ClassName = Actor.GetClass().GetName().ToString();
+		int32 Prev = 0;
+		if (LeakCountByClass.Find(ClassName, Prev))
+		{
+			LeakCountByClass[ClassName] = Prev + 1;
+		}
+		else
+		{
+			LeakCountByClass.Add(ClassName, 1);
+		}
+
+		FJsonObject Item;
+		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+		Item.SetStringField("class", ClassName);
+		Item.SetNumberField("componentCount", Components.Num());
+		Item.SetBoolField("tickEnabled", Actor.IsActorTickEnabled());
+		LeakedCosmeticActors.AddObject(Item);
+	}
+}
+
+FJsonObject ClassSummary;
+for (auto ClassName, auto Count : LeakCountByClass)
+{
+	ClassSummary.SetNumberField(ClassName, Count);
+}
+
+FJsonObject Report;
+Report.SetBoolField("isDedicatedServer", bIsDedicatedServer);
+Report.SetNumberField("leakedCosmeticActorCount", LeakedCosmeticActors.Num());
+Report.SetObjectField("byClass", ClassSummary);
+Report.SetArrayField("leakedActors", LeakedCosmeticActors);
+
+if (bIsDedicatedServer && LeakedCosmeticActors.Num() > 0)
+{
+	Warning(f"Dedicated Server holds {LeakedCosmeticActors.Num()} cosmetic-only non-replicated actors.");
+}
+else
+{
+	Log(f"Cosmetic leak audit scanned {AllActors.Num()} actors; found {LeakedCosmeticActors.Num()} cosmetic-only candidates (DedicatedServer={bIsDedicatedServer}).");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

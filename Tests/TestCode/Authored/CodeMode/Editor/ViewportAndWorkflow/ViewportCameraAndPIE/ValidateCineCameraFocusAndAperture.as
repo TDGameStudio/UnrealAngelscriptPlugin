@@ -1,0 +1,78 @@
+/**
+ * @version v1
+ * @summary Validates all placed level camera actors for valid field of view, aspect ratio constraints, and immediate foreground clipping obstacles.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * validate-cine-camera-focus-and-aperture
+ */
+/**
+ * @begin validate-cine-camera-focus-and-aperture
+ * @summary Audits placed ACameraActor instances for lens sanity and tests a short forward raycast for immediate foreground clipping.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active world bound for camera validation.");
+}
+
+TArray<ACameraActor> Cameras;
+GetAllActorsOfClass(Cameras);
+
+FJsonArray CameraResults;
+int32 ClippedCount = 0;
+const float64 MinForegroundClearanceCm = 50.0;
+
+for (int32 Index = 0; Index < Cameras.Num(); ++Index)
+{
+	ACameraActor Cam = Cameras[Index];
+	if (Cam == nullptr)
+	{
+		continue;
+	}
+
+	FVector Origin = Cam.GetActorLocation();
+	FVector Forward = Cam.GetActorForwardVector();
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(Cam);
+
+	bool bHitClose = System::LineTraceSingleByChannel(Hit, Origin, Origin + Forward * MinForegroundClearanceCm, ECollisionChannel::ECC_Visibility, Params);
+	if (bHitClose)
+	{
+		ClippedCount += 1;
+	}
+
+	UCameraComponent CamComp = Cam.GetCameraComponent();
+	float32 Fov = CamComp != nullptr ? CamComp.FieldOfView : 0.0f;
+	float32 Aspect = CamComp != nullptr ? CamComp.AspectRatio : 0.0f;
+
+	FJsonObject Entry;
+	Entry.SetStringField("camera", Cam.GetActorNameOrLabel());
+	Entry.SetNumberField("fov", Fov);
+	Entry.SetNumberField("aspectRatio", Aspect);
+	Entry.SetBoolField("foregroundClipped", bHitClose);
+	Entry.SetNumberField("hitDistanceCm", bHitClose ? Hit.Distance : MinForegroundClearanceCm);
+	CameraResults.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetNumberField("totalCameras", Cameras.Num());
+Report.SetNumberField("clippedCameras", ClippedCount);
+Report.SetArrayField("cameras", CameraResults);
+
+if (ClippedCount > 0)
+{
+	Warning(f"Found {ClippedCount} camera actor(s) with foreground geometry within {MinForegroundClearanceCm} cm.");
+}
+else
+{
+	Log(f"Validated {Cameras.Num()} camera actor(s) with clean foreground clearance.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

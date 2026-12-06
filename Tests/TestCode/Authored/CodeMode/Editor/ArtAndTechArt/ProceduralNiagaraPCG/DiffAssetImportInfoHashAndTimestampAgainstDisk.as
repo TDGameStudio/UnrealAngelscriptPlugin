@@ -1,0 +1,70 @@
+/**
+ * @version v1
+ * @summary Compares FAssetImportInfo MD5 file hashes and timestamps against live on-disk DCC source files to detect stale UE assets.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:InterchangeReimport
+ *
+ * diff-asset-import-info-hash-and-timestamp-against-disk
+ */
+/**
+ * @begin diff-asset-import-info-hash-and-timestamp-against-disk
+ * @summary Computes live MD5 hashes and modification timestamps for source files referenced by /Game/Art assets to separate true content changes from timestamp-only touches.
+ * @topic CodeMode
+ */
+TArray<FAssetData> ArtAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+
+FJsonArray StaleAssets;
+int32 AuditedAssets = 0;
+int32 Md5ChangedCount = 0;
+int32 TimestampOnlyChangedCount = 0;
+
+for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
+{
+	UObject Asset = ArtAssets[Index].GetAsset();
+	if (Asset == nullptr)
+	{
+		continue;
+	}
+
+	FSourceFileSyncDiff Diff = ReimportAudit::DiffSourceFileMd5AndTimestamp(Asset);
+	if (!Diff.bHasImportData || !Diff.bSourceFileExists)
+	{
+		continue;
+	}
+
+	AuditedAssets += 1;
+	if (Diff.bMd5Differs)
+	{
+		Md5ChangedCount += 1;
+	}
+	else if (Diff.bTimestampNewerOnDisk)
+	{
+		TimestampOnlyChangedCount += 1;
+	}
+
+	if (Diff.bMd5Differs || Diff.bTimestampNewerOnDisk)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("assetPath", Asset.GetPathName());
+		Entry.SetStringField("sourceFile", Diff.ResolvedSourcePath);
+		Entry.SetStringField("storedMd5", Diff.StoredMd5Hex);
+		Entry.SetStringField("diskMd5", Diff.DiskMd5Hex);
+		Entry.SetBoolField("md5Differs", Diff.bMd5Differs);
+		Entry.SetBoolField("timestampNewerOnDisk", Diff.bTimestampNewerOnDisk);
+		StaleAssets.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedAssets", AuditedAssets);
+Report.SetNumberField("md5ChangedCount", Md5ChangedCount);
+Report.SetNumberField("timestampOnlyChangedCount", TimestampOnlyChangedCount);
+Report.SetArrayField("staleAssets", StaleAssets);
+
+Log(f"Diffed {AuditedAssets} assets against disk: {Md5ChangedCount} have changed MD5 hashes and {TimestampOnlyChangedCount} have timestamp-only updates.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

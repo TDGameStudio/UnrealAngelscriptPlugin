@@ -1,0 +1,58 @@
+/**
+ * @version v1
+ * @summary Audits UStaticMesh source model build settings across environment assets for inconsistent normal, tangent, MikkTSpace, and degenerate-removal flags.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:MeshDescription
+ *
+ * audit-source-model-build-settings-consistency
+ */
+/**
+ * @begin audit-source-model-build-settings-consistency
+ * @summary Inspects UStaticMesh::GetSourceModel(0).BuildSettings via Clang-bound C++ access and reports assets deviating from MikkTSpace and degenerate cleanup standards.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+
+FJsonArray Deviations;
+int32 AuditedCount = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	UStaticMesh StaticMesh = Cast<UStaticMesh>(Assets[Index].GetAsset());
+	if (StaticMesh == nullptr || StaticMesh.GetNumSourceModels() == 0)
+	{
+		continue;
+	}
+
+	AuditedCount += 1;
+	const FStaticMeshSourceModel& SourceModel = StaticMesh.GetSourceModel(0);
+	const FMeshBuildSettings& BuildSettings = SourceModel.BuildSettings;
+
+	bool bMissingMikkT = !BuildSettings.bUseMikkTSpace;
+	bool bKeepsDegenerates = !BuildSettings.bRemoveDegenerates;
+	bool bRecomputesNormals = BuildSettings.bRecomputeNormals;
+
+	if (bMissingMikkT || bKeepsDegenerates || bRecomputesNormals)
+	{
+		FJsonObject Item;
+		Item.SetStringField("asset", StaticMesh.GetPathName());
+		Item.SetBoolField("useMikkTSpace", BuildSettings.bUseMikkTSpace);
+		Item.SetBoolField("removeDegenerates", BuildSettings.bRemoveDegenerates);
+		Item.SetBoolField("recomputeNormals", BuildSettings.bRecomputeNormals);
+		Item.SetBoolField("recomputeTangents", BuildSettings.bRecomputeTangents);
+		Deviations.AddObject(Item);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("auditedMeshes", AuditedCount);
+Report.SetNumberField("deviationCount", Deviations.Num());
+Report.SetArrayField("deviations", Deviations);
+
+Log(f"Audited {AuditedCount} static mesh SourceModel BuildSettings; found {Deviations.Num()} tangent/normal/degenerate policy deviations.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

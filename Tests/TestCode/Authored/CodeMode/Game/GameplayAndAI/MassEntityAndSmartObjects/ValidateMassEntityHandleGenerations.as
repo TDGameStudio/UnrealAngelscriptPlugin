@@ -1,0 +1,62 @@
+/**
+ * @version v1
+ * @summary Validates FMassEntityHandle serial number exhaustion and free-list slot churn in FMassEntityManager.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:MassEntity
+ *
+ * validate-mass-entity-handle-generations
+ */
+/**
+ * @begin validate-mass-entity-handle-generations
+ * @summary Inspects FMassEntityManager entity table capacity, free-list size, and high-generation serial churn.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for Mass entity handle validation.");
+}
+
+UMassEntitySubsystem MassSubsystem = MassDebug::GetEntitySubsystem(World);
+if (MassSubsystem == nullptr)
+{
+	Throw("UMassEntitySubsystem is not initialized in this world.");
+}
+
+FMassEntityTableStats TableStats = MassDebug::GetEntityTableStats(MassSubsystem);
+
+float32 FreeSlotRatio = 0.0f;
+if (TableStats.AllocatedEntitySlots > 0)
+{
+	FreeSlotRatio = float32(TableStats.FreeListCount) / float32(TableStats.AllocatedEntitySlots);
+}
+
+const int32 HighChurnSerialThreshold = 50000;
+bool bHighFreeListFragmentation = FreeSlotRatio > 0.60f && TableStats.AllocatedEntitySlots > 4096;
+bool bHighSerialChurn = TableStats.MaxObservedSerialNumber > HighChurnSerialThreshold;
+
+if (bHighFreeListFragmentation)
+{
+	Warning(f"Mass entity table has {TableStats.FreeListCount}/{TableStats.AllocatedEntitySlots} free slots (ratio={FreeSlotRatio}).");
+}
+if (bHighSerialChurn)
+{
+	Warning(f"Mass entity handle serial numbers reached {TableStats.MaxObservedSerialNumber}, indicating heavy spawn/destroy churn.");
+}
+
+FJsonObject Report;
+Report.SetNumberField("allocatedSlots", TableStats.AllocatedEntitySlots);
+Report.SetNumberField("activeEntities", TableStats.ActiveEntityCount);
+Report.SetNumberField("reservedEntities", TableStats.ReservedEntityCount);
+Report.SetNumberField("freeListCount", TableStats.FreeListCount);
+Report.SetNumberField("freeSlotRatio", FreeSlotRatio);
+Report.SetNumberField("maxObservedSerial", TableStats.MaxObservedSerialNumber);
+Report.SetBoolField("highFreeListFragmentation", bHighFreeListFragmentation);
+Report.SetBoolField("highSerialChurn", bHighSerialChurn);
+
+Log(f"Mass handle audit: active={TableStats.ActiveEntityCount}, reserved={TableStats.ReservedEntityCount}, free={TableStats.FreeListCount}.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

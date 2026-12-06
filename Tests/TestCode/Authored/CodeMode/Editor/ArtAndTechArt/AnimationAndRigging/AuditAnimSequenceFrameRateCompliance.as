@@ -1,0 +1,80 @@
+/**
+ * @version v1
+ * @summary Audits animation sequence sample frame rates via IAnimationDataModel to enforce 30fps or 60fps project standards.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:AnimAudioNiagara
+ *
+ * audit-anim-sequence-frame-rate-compliance
+ */
+/**
+ * @begin audit-anim-sequence-frame-rate-compliance
+ * @summary Reads IAnimationDataModel::GetFrameRate on UAnimSequence assets to flag non-standard rates such as 24fps, 29.97fps, or 120fps mocap imports.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+
+int32 ScannedSequences = 0;
+TMap<FString, int32> RateHistogram;
+FJsonArray NonCompliant;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	UAnimSequence Seq = Cast<UAnimSequence>(Assets[Index].GetAsset());
+	if (Seq == nullptr)
+	{
+		continue;
+	}
+
+	IAnimationDataModel DataModel = Seq.GetDataModel();
+	if (DataModel == nullptr)
+	{
+		continue;
+	}
+
+	ScannedSequences += 1;
+	FFrameRate Rate = DataModel.GetFrameRate();
+	FString RateKey = f"{Rate.Numerator}/{Rate.Denominator}";
+	int32 PrevCount = 0;
+	if (RateHistogram.Find(RateKey, PrevCount))
+	{
+		RateHistogram.Add(RateKey, PrevCount + 1);
+	}
+	else
+	{
+		RateHistogram.Add(RateKey, 1);
+	}
+
+	bool bIs30 = (Rate.Numerator == 30 && Rate.Denominator == 1);
+	bool bIs60 = (Rate.Numerator == 60 && Rate.Denominator == 1);
+	if (!bIs30 && !bIs60)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("sequence", Seq.GetPathName());
+		Entry.SetNumberField("numerator", Rate.Numerator);
+		Entry.SetNumberField("denominator", Rate.Denominator);
+		Entry.SetNumberField("frameCount", DataModel.GetNumberOfFrames());
+		Entry.SetNumberField("playLength", DataModel.GetPlayLength());
+		NonCompliant.AddObject(Entry);
+		Warning(f"Non-standard animation frame rate {RateKey} on {Seq.GetPathName()}.");
+	}
+}
+
+FJsonObject HistogramJson;
+for (auto RateLabel, auto Count : RateHistogram)
+{
+	HistogramJson.SetNumberField(RateLabel, Count);
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedSequences", ScannedSequences);
+Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
+Report.SetObjectField("rateHistogram", HistogramJson);
+Report.SetArrayField("nonCompliant", NonCompliant);
+
+Log(f"Audited frame rates across {ScannedSequences} anim sequences; {NonCompliant.Num()} use non-standard rates.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

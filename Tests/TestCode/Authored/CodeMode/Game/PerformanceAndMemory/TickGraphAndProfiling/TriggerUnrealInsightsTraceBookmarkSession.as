@@ -1,0 +1,49 @@
+/**
+ * @version v1
+ * @summary Programmatically start or verify an Unreal Insights trace session via FTraceAuxiliary and emit a named diagnostic bookmark.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:RuntimeDeepDebug
+ *
+ * trigger-unreal-insights-trace-bookmark-session
+ */
+/**
+ * @begin trigger-unreal-insights-trace-bookmark-session
+ * @summary Ensures FTraceAuxiliary is connected with cpu, frame, and counters channels, emits a world-scoped bookmark, and reports trace state.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for Unreal Insights trace bookmark session.");
+}
+
+bool bWasConnected = TraceAuxiliary::IsConnected();
+bool bStartedNow = false;
+FString Channels = "cpu,frame,counters,bookmark,loadtime";
+
+if (!bWasConnected)
+{
+	bStartedNow = TraceAuxiliary::StartToFile("Saved/Profiling/CodeMode_TickGraphCapture.utrace", Channels);
+}
+
+bool bIsConnectedNow = TraceAuxiliary::IsConnected();
+FString BookmarkLabel = f"CodeMode_Bookmark_{World.GetName()}";
+if (bIsConnectedNow)
+{
+	TraceAuxiliary::EmitBookmark(BookmarkLabel);
+}
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetBoolField("wasAlreadyConnected", bWasConnected);
+Report.SetBoolField("startedNewTrace", bStartedNow);
+Report.SetBoolField("isConnectedNow", bIsConnectedNow);
+Report.SetStringField("channels", Channels);
+Report.SetStringField("emittedBookmark", bIsConnectedNow ? BookmarkLabel : "None");
+
+Log(f"Unreal Insights trace: connected={bIsConnectedNow}, startedNew={bStartedNow}, bookmark={BookmarkLabel}.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

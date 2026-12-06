@@ -1,0 +1,53 @@
+/**
+ * @version v1
+ * @summary Diagnose texture streaming pool over-budget pressure via IStreamingManager to report pool size, required memory, and dropped mips.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:RuntimeDeepDebug
+ *
+ * audit-texture-streaming-pool-budget-overrun
+ */
+/**
+ * @begin audit-texture-streaming-pool-budget-overrun
+ * @summary Queries IStreamingManager::GetTextureStreamingStats and flags over-budget VRAM utilization and mip-drop counts.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for texture streaming pool overrun audit.");
+}
+
+auto Stats = StreamingDebug::GetTextureStreamingStats();
+float64 UtilizationPct = Stats.PoolSizeMB > 0.01 ? (Stats.AllocatedMemoryMB / Stats.PoolSizeMB) * 100.0 : 0.0;
+float64 OverBudgetMB = Stats.RequiredPoolMB - Stats.PoolSizeMB;
+if (OverBudgetMB < 0.0)
+{
+	OverBudgetMB = 0.0;
+}
+
+bool bIsOverBudget = OverBudgetMB > 0.0 || Stats.NumTexturesWithDroppedMips > 0;
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetNumberField("poolSizeMB", Stats.PoolSizeMB);
+Report.SetNumberField("allocatedMemoryMB", Stats.AllocatedMemoryMB);
+Report.SetNumberField("requiredPoolMB", Stats.RequiredPoolMB);
+Report.SetNumberField("overBudgetMB", OverBudgetMB);
+Report.SetNumberField("poolUtilizationPct", UtilizationPct);
+Report.SetNumberField("numStreamedTextures", Stats.NumStreamedTextures);
+Report.SetNumberField("numTexturesWithDroppedMips", Stats.NumTexturesWithDroppedMips);
+Report.SetBoolField("isOverBudget", bIsOverBudget);
+
+if (bIsOverBudget)
+{
+	Warning(f"Texture streaming pool over budget by {OverBudgetMB} MB ({Stats.NumTexturesWithDroppedMips} textures with dropped mips).");
+}
+else
+{
+	Log(f"Texture streaming pool healthy: {Stats.AllocatedMemoryMB}/{Stats.PoolSizeMB} MB ({UtilizationPct}%).");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,66 @@
+/**
+ * @version v1
+ * @summary Identify unreferenced Texture2D assets across the project while excluding developer sandboxes and UI icon atlases.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * audit-unused-textures-in-content-tree
+ */
+/**
+ * @begin audit-unused-textures-in-content-tree
+ * @summary Query Texture2D assets via GetAssetsByClass and report unused textures outside exempt folders.
+ * @topic CodeMode
+ */
+TArray<FAssetData> TextureAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/Engine.Texture2D"), TextureAssets, false);
+
+FAssetRegistryDependencyOptions RefOptions;
+RefOptions.bIncludeHardPackageReferences = true;
+RefOptions.bIncludeSoftPackageReferences = true;
+
+FJsonArray UnusedTextures;
+int32 SkippedExemptCount = 0;
+int32 ActiveTextureCount = 0;
+
+for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
+{
+	FAssetData Asset = TextureAssets[Index];
+	FString PkgPath = f"{Asset.PackagePath}";
+
+	if (!PkgPath.StartsWith("/Game/"))
+	{
+		continue;
+	}
+	if (PkgPath.StartsWith("/Game/Developers") || PkgPath.StartsWith("/Game/UI/Icons"))
+	{
+		SkippedExemptCount += 1;
+		continue;
+	}
+
+	TArray<FName> Referencers;
+	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	if (Referencers.Num() == 0)
+	{
+		UnusedTextures.AddString(Asset.GetObjectPathString());
+	}
+	else
+	{
+		ActiveTextureCount += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalProjectTextures", ActiveTextureCount + UnusedTextures.Num());
+Report.SetNumberField("skippedExemptTextures", SkippedExemptCount);
+Report.SetNumberField("unusedTextureCount", UnusedTextures.Num());
+Report.SetArrayField("unusedTextures", UnusedTextures);
+
+if (UnusedTextures.Num() > 0)
+{
+	Warning(f"Detected {UnusedTextures.Num()} unreferenced Texture2D assets in /Game.");
+}
+Log(f"Texture usage audit complete: {ActiveTextureCount} active, {UnusedTextures.Num()} unused.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

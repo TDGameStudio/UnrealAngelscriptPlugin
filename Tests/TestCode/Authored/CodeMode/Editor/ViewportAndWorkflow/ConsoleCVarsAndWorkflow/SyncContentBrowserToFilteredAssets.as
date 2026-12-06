@@ -1,0 +1,54 @@
+/**
+ * @version v1
+ * @summary Queries AssetRegistry for static meshes matching an environment naming prefix and focuses them in the Content Browser via FContentBrowserModule.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:EditorWorkflow
+ *
+ * sync-content-browser-to-filtered-assets
+ */
+/**
+ * @begin sync-content-browser-to-filtered-assets
+ * @summary Filters StaticMesh assets under /Game/Environment by prefix SM_ and syncs the Content Browser selection to matching items.
+ * @topic CodeMode
+ */
+TArray<FAssetData> CandidateAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment", CandidateAssets, true);
+
+TArray<FAssetData> MatchedAssets;
+FJsonArray MatchedPaths;
+
+for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
+{
+	FAssetData Item = CandidateAssets[Index];
+	FString AssetName = Item.AssetName.ToString();
+	FString ClassName = Item.AssetClassPath.GetAssetName().ToString();
+
+	if (ClassName == "StaticMesh" && AssetName.StartsWith("SM_"))
+	{
+		MatchedAssets.Add(Item);
+		MatchedPaths.AddString(Item.PackageName.ToString());
+	}
+}
+
+bool bSynced = false;
+if (MatchedAssets.Num() > 0)
+{
+	bSynced = ContentBrowser::SyncBrowserToAssets(MatchedAssets, true);
+}
+else
+{
+	Warning("No StaticMesh assets with prefix SM_ found under /Game/Environment to sync.");
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedCount", CandidateAssets.Num());
+Report.SetNumberField("matchedCount", MatchedAssets.Num());
+Report.SetBoolField("contentBrowserSynced", bSynced);
+Report.SetArrayField("syncedPackages", MatchedPaths);
+
+Log(f"Synced Content Browser to {MatchedAssets.Num()} SM_ StaticMesh assets (scanned={CandidateAssets.Num()}).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

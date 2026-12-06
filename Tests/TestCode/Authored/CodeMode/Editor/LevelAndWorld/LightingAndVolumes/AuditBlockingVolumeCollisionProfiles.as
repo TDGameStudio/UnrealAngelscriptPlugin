@@ -1,0 +1,73 @@
+/**
+ * @version v1
+ * @summary Audits BlockingVolume actors to verify blocking collision is active and flag volumes mistakenly set to NoCollision or Overlap.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * audit-blocking-volume-collision-profiles
+ */
+/**
+ * @begin audit-blocking-volume-collision-profiles
+ * @summary Inspects BlockingVolume primitive components for disabled collision or non-blocking collision profiles.
+ * @topic CodeMode
+ */
+TArray<ABlockingVolume> BlockingVolumes;
+GetAllActorsOfClass(BlockingVolumes);
+
+int32 MisconfiguredCount = 0;
+FJsonArray Misconfigured;
+
+for (int32 Index = 0; Index < BlockingVolumes.Num(); ++Index)
+{
+	ABlockingVolume Volume = BlockingVolumes[Index];
+	if (Volume == nullptr)
+	{
+		continue;
+	}
+
+	TArray<UPrimitiveComponent> Prims;
+	Volume.GetComponentsByClass(Prims);
+	for (int32 CompIdx = 0; CompIdx < Prims.Num(); ++CompIdx)
+	{
+		UPrimitiveComponent Prim = Prims[CompIdx];
+		if (Prim == nullptr)
+		{
+			continue;
+		}
+
+		FName Profile = Prim.GetCollisionProfileName();
+		ECollisionEnabled CollisionMode = Prim.GetCollisionEnabled();
+		bool bDisabled = CollisionMode == ECollisionEnabled::NoCollision;
+		bool bOverlapProfile = Profile == n"OverlapAll" || Profile == n"OverlapAllDynamic" || Profile == n"Trigger";
+
+		if (bDisabled || bOverlapProfile)
+		{
+			MisconfiguredCount += 1;
+			FJsonObject Entry;
+			Entry.SetStringField("actor", Volume.GetActorNameOrLabel());
+			Entry.SetStringField("collisionProfile", Profile.ToString());
+			Entry.SetBoolField("collisionDisabled", bDisabled);
+			Entry.SetBoolField("usesOverlapProfile", bOverlapProfile);
+			Misconfigured.AddObject(Entry);
+		}
+	}
+}
+
+if (MisconfiguredCount > 0)
+{
+	Warning(f"Found {MisconfiguredCount} misconfigured BlockingVolumes out of {BlockingVolumes.Num()} total.");
+}
+else
+{
+	Log(f"All {BlockingVolumes.Num()} BlockingVolumes have active blocking collision.");
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalBlockingVolumes", BlockingVolumes.Num());
+Report.SetNumberField("misconfiguredCount", MisconfiguredCount);
+Report.SetArrayField("misconfiguredVolumes", Misconfigured);
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

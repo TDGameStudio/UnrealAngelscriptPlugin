@@ -1,0 +1,82 @@
+/**
+ * @version v1
+ * @summary Inspects FPackageFileSummary::GatherableTextDataCount via FPackageReader across UI and Dialogue packages to catch assets saved without localization gather headers.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:LocalizationGather
+ *
+ * audit-gatherable-text-data-package-coverage
+ */
+/**
+ * @begin audit-gatherable-text-data-package-coverage
+ * @summary Scans /Game/UI and /Game/Dialogue package summaries via FPackageReader to flag WidgetBlueprints and Dialogue assets with zero serialized GatherableTextData entries.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+TArray<FAssetData> DialogueAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Dialogue", DialogueAssets, true);
+Assets.Append(DialogueAssets);
+
+TSet<FName> SeenPackages;
+FJsonArray ZeroGatherPackages;
+int32 PackagesWithTextData = 0;
+int32 TotalGatherEntries = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FName ClassName = Assets[Index].AssetClassPath.AssetName;
+	if (ClassName != n"WidgetBlueprint" && ClassName != n"DataTable" && ClassName != n"DialogueWave")
+	{
+		continue;
+	}
+
+	FName PackageName = Assets[Index].PackageName;
+	if (SeenPackages.Contains(PackageName))
+	{
+		continue;
+	}
+	SeenPackages.Add(PackageName);
+
+	FPackageReader Reader;
+	if (!Reader.OpenPackageFile(PackageName))
+	{
+		continue;
+	}
+
+	FPackageFileSummary Summary = Reader.GetPackageFileSummary();
+	if (Summary.GatherableTextDataCount > 0)
+	{
+		PackagesWithTextData += 1;
+		TotalGatherEntries += Summary.GatherableTextDataCount;
+	}
+	else
+	{
+		FJsonObject Missing;
+		Missing.SetStringField("packageName", f"{PackageName}");
+		Missing.SetStringField("assetClass", f"{ClassName}");
+		Missing.SetNumberField("gatherableTextDataOffset", Summary.GatherableTextDataOffset);
+		ZeroGatherPackages.AddObject(Missing);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedLocalizationPackages", SeenPackages.Num());
+Report.SetNumberField("packagesWithTextData", PackagesWithTextData);
+Report.SetNumberField("totalGatherableEntries", TotalGatherEntries);
+Report.SetNumberField("zeroGatherPackageCount", ZeroGatherPackages.Num());
+Report.SetArrayField("zeroGatherPackages", ZeroGatherPackages);
+
+if (ZeroGatherPackages.Num() > 0)
+{
+	Warning(f"Found {ZeroGatherPackages.Num()} UI/Dialogue packages with zero serialized GatherableTextData entries.");
+}
+else
+{
+	Log(f"All {PackagesWithTextData} UI/Dialogue packages contain valid GatherableTextData headers ({TotalGatherEntries} entries).");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

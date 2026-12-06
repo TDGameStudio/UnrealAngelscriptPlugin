@@ -1,0 +1,62 @@
+/**
+ * @version v1
+ * @summary Batches bulk material instance static switch and parent updates inside a single FMaterialUpdateContext scope to avoid per-asset shader stalls.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:MeshDescription
+ *
+ * batched-material-update-context-recompile
+ */
+/**
+ * @begin batched-material-update-context-recompile
+ * @summary Opens a single FMaterialUpdateContext via Clang C++ bindings, updates static switches across foliage instances, and triggers one unified recompile.
+ * @topic CodeMode
+ */
+FName FoliageMaterialFolder = n"/Game/Foliage/Materials";
+FName WindSwitchName = n"bEnablePivotPainterWind";
+
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(FoliageMaterialFolder, Assets, true);
+
+FJsonArray UpdatedPaths;
+int32 BatchedCount = 0;
+
+{
+	FMaterialUpdateContext UpdateContext;
+
+	for (int32 Index = 0; Index < Assets.Num(); ++Index)
+	{
+		UMaterialInstanceConstant Instance = Cast<UMaterialInstanceConstant>(Assets[Index].GetAsset());
+		if (Instance == nullptr)
+		{
+			continue;
+		}
+
+		bool bWindEnabled = UMaterialEditingLibrary::GetMaterialInstanceStaticSwitchParameterValue(Instance, WindSwitchName);
+		if (bWindEnabled)
+		{
+			continue;
+		}
+
+		Instance.Modify();
+		UpdateContext.AddMaterialInstance(Instance);
+		UMaterialEditingLibrary::SetMaterialInstanceStaticSwitchParameterValue(Instance, WindSwitchName, true);
+		Instance.PostEditChange();
+
+		BatchedCount += 1;
+		UpdatedPaths.AddString(Instance.GetPathName());
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("folder", f"{FoliageMaterialFolder}");
+Report.SetStringField("switchParameter", f"{WindSwitchName}");
+Report.SetNumberField("batchedMaterialInstances", BatchedCount);
+Report.SetBoolField("singleScopeRecompile", true);
+Report.SetArrayField("updatedInstances", UpdatedPaths);
+
+Log(f"Batched {BatchedCount} foliage material instance updates inside one FMaterialUpdateContext scope.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,75 @@
+/**
+ * @version v1
+ * @summary Detect gameplay packages whose only referencers are themselves or developer sandbox packages, exposing dead content islands.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * detect-self-only-referencing-assets
+ */
+/**
+ * @begin detect-self-only-referencing-assets
+ * @summary Inspect referencers of /Game/Gameplay packages and flag assets referenced only by themselves or /Game/Developers.
+ * @topic CodeMode
+ */
+TArray<FAssetData> GameplayAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true, true);
+
+FAssetRegistryDependencyOptions RefOptions;
+RefOptions.bIncludeHardPackageReferences = true;
+RefOptions.bIncludeSoftPackageReferences = true;
+
+FJsonArray SelfOnlyPackages;
+FJsonArray DevOnlyPackages;
+
+for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
+{
+	FAssetData Asset = GameplayAssets[Index];
+	TArray<FName> Referencers;
+	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+
+	int32 ProdExternalRefs = 0;
+	int32 DevRefs = 0;
+	int32 SelfRefs = 0;
+
+	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
+	{
+		FName RefPkg = Referencers[RefIdx];
+		if (RefPkg == Asset.PackageName)
+		{
+			SelfRefs += 1;
+			continue;
+		}
+
+		FString RefStr = f"{RefPkg}";
+		if (RefStr.StartsWith("/Game/Developers"))
+		{
+			DevRefs += 1;
+		}
+		else
+		{
+			ProdExternalRefs += 1;
+		}
+	}
+
+	if (ProdExternalRefs == 0 && DevRefs > 0)
+	{
+		DevOnlyPackages.AddString(f"{Asset.PackageName}");
+	}
+	else if (ProdExternalRefs == 0 && SelfRefs > 0)
+	{
+		SelfOnlyPackages.AddString(f"{Asset.PackageName}");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedGameplayAssets", GameplayAssets.Num());
+Report.SetNumberField("selfOnlyCount", SelfOnlyPackages.Num());
+Report.SetNumberField("devOnlyReferencedCount", DevOnlyPackages.Num());
+Report.SetArrayField("selfOnlyPackages", SelfOnlyPackages);
+Report.SetArrayField("devOnlyPackages", DevOnlyPackages);
+
+Log(f"Dead-island audit found {SelfOnlyPackages.Num()} self-only and {DevOnlyPackages.Num()} dev-only referenced packages.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

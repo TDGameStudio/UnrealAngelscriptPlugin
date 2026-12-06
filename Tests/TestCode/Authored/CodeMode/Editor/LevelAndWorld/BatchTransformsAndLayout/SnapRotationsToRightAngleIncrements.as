@@ -1,0 +1,68 @@
+/**
+ * @version v1
+ * @summary Quantizes modular architectural wall actors to exact 90-degree rotational increments to close seam gaps.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * snap-rotations-to-right-angle-increments
+ */
+/**
+ * @begin snap-rotations-to-right-angle-increments
+ * @summary Rounds pitch, yaw, and roll of ModularWall actors to the nearest 90-degree step and records total angular correction.
+ * @topic CodeMode
+ */
+TArray<AActor> ModularWalls;
+GetAllActorsOfClassWithTag(n"ModularWall", ModularWalls);
+
+float64 SnapStepDeg = 90.0;
+int32 QuantizedCount = 0;
+float64 TotalCorrectionDeg = 0.0;
+FJsonArray QuantizedList;
+
+for (int32 Index = 0; Index < ModularWalls.Num(); ++Index)
+{
+	AActor Wall = ModularWalls[Index];
+	if (Wall == nullptr)
+	{
+		continue;
+	}
+
+	FRotator CurrentRot = Wall.GetActorRotation();
+	FRotator SnappedRot(
+		Math::RoundToFloat(CurrentRot.Pitch / SnapStepDeg) * SnapStepDeg,
+		Math::RoundToFloat(CurrentRot.Yaw / SnapStepDeg) * SnapStepDeg,
+		Math::RoundToFloat(CurrentRot.Roll / SnapStepDeg) * SnapStepDeg
+	);
+
+	float64 AngularError = Math::Abs(CurrentRot.Pitch - SnappedRot.Pitch)
+		+ Math::Abs(CurrentRot.Yaw - SnappedRot.Yaw)
+		+ Math::Abs(CurrentRot.Roll - SnappedRot.Roll);
+
+	if (AngularError <= 0.01)
+	{
+		continue;
+	}
+
+	Wall.Modify();
+	Wall.SetActorRotation(SnappedRot);
+	QuantizedCount += 1;
+	TotalCorrectionDeg += AngularError;
+
+	FJsonObject Entry;
+	Entry.SetStringField("actor", Wall.GetActorNameOrLabel());
+	Entry.SetNumberField("angularCorrectionDeg", AngularError);
+	Entry.SetNumberField("snappedYawDeg", SnappedRot.Yaw);
+	QuantizedList.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("wallCount", ModularWalls.Num());
+Report.SetNumberField("quantizedCount", QuantizedCount);
+Report.SetNumberField("totalCorrectionDeg", TotalCorrectionDeg);
+Report.SetArrayField("quantizedWalls", QuantizedList);
+
+Log(f"Snapped {QuantizedCount} modular walls to 90-degree increments (total correction {TotalCorrectionDeg} deg).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

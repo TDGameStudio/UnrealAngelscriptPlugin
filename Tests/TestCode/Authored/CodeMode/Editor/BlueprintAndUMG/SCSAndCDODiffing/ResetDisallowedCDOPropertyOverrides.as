@@ -1,0 +1,86 @@
+/**
+ * @version v1
+ * @summary Resets unauthorized bAlwaysRelevant and InitialLifeSpan CDO overrides on prop Blueprints back to parent defaults.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:FPropertyBridge
+ *
+ * reset-disallowed-cdo-property-overrides
+ */
+/**
+ * @begin reset-disallowed-cdo-property-overrides
+ * @summary Detects disallowed bAlwaysRelevant or InitialLifeSpan overrides on /Game/Props Blueprint CDOs and restores parent values via Reflection::SetEditorPropertyText.
+ * @topic CodeMode
+ */
+TArray<FName> RestrictedProps;
+RestrictedProps.Add(n"bAlwaysRelevant");
+RestrictedProps.Add(n"InitialLifeSpan");
+
+TArray<UObject> ActorCDOs;
+AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+
+FJsonArray ResetLog;
+int32 ModifiedBlueprints = 0;
+
+for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
+{
+	UObject CDO = ActorCDOs[Index];
+	if (CDO == nullptr || CDO.GetClass().GetSuperClass() == nullptr)
+	{
+		continue;
+	}
+
+	FString ClassPath = CDO.GetClass().GetPathName();
+	if (!ClassPath.StartsWith("/Game/Props/"))
+	{
+		continue;
+	}
+
+	UObject ParentCDO = CDO.GetClass().GetSuperClass().GetDefaultObject();
+	if (ParentCDO == nullptr)
+	{
+		continue;
+	}
+
+	bool bModifiedThisCDO = false;
+	for (int32 PropIndex = 0; PropIndex < RestrictedProps.Num(); ++PropIndex)
+	{
+		FName PropName = RestrictedProps[PropIndex];
+		FString ChildVal;
+		FString ParentVal;
+		if (!Reflection::GetEditorPropertyText(CDO, PropName, ChildVal) || !Reflection::GetEditorPropertyText(ParentCDO, PropName, ParentVal))
+		{
+			continue;
+		}
+
+		if (ChildVal != ParentVal)
+		{
+			CDO.Modify();
+			if (Reflection::SetEditorPropertyText(CDO, PropName, ParentVal))
+			{
+				bModifiedThisCDO = true;
+				FJsonObject Change;
+				Change.SetStringField("classPath", ClassPath);
+				Change.SetStringField("propertyName", PropName.ToString());
+				Change.SetStringField("previousValue", ChildVal);
+				Change.SetStringField("restoredValue", ParentVal);
+				ResetLog.AddObject(Change);
+			}
+		}
+	}
+
+	if (bModifiedThisCDO)
+	{
+		ModifiedBlueprints += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("modifiedBlueprints", ModifiedBlueprints);
+Report.SetNumberField("resetPropertyCount", ResetLog.Num());
+Report.SetArrayField("resets", ResetLog);
+
+Log(f"Restored {ResetLog.Num()} disallowed CDO property overrides across {ModifiedBlueprints} prop Blueprints.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,75 @@
+/**
+ * @version v1
+ * @summary Iterates Chaos solver particle handles directly to detect out-of-bounds or denormalized particles orphaned from actors.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:ChaosPhysics
+ *
+ * detect-chaos-solver-out-of-bounds-particles
+ */
+/**
+ * @begin detect-chaos-solver-out-of-bounds-particles
+ * @summary Scans active dynamic Chaos particle handles for coordinates beyond 20 km world bounds or non-finite linear momentum.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld is available for Chaos particle bounds scan.");
+}
+
+Chaos::FPBDRigidsSolver Solver = World.GetPhysicsScene().GetSolver();
+TArray<FChaosParticleSnapshot> Snapshots;
+ChaosDebug::CollectActiveDynamicParticles(Solver, Snapshots);
+
+float64 MaxWorldExtentCm = 2000000.0;
+int32 OutOfBoundsCount = 0;
+int32 NonFiniteCount = 0;
+FJsonArray Anomalies;
+
+for (int32 Idx = 0; Idx < Snapshots.Num(); ++Idx)
+{
+	FChaosParticleSnapshot P = Snapshots[Idx];
+	bool bFinite = Math::IsFinite(P.Position.X) && Math::IsFinite(P.Position.Y) && Math::IsFinite(P.Position.Z)
+		&& Math::IsFinite(P.LinearVelocity.X) && Math::IsFinite(P.LinearVelocity.Y) && Math::IsFinite(P.LinearVelocity.Z);
+	bool bOutOfBounds = !bFinite || P.Position.GetAbsMax() > MaxWorldExtentCm;
+
+	if (!bFinite)
+	{
+		NonFiniteCount++;
+	}
+	if (bOutOfBounds)
+	{
+		OutOfBoundsCount++;
+		if (Anomalies.Num() < 32)
+		{
+			FJsonObject Item;
+			Item.SetNumberField("particleUniqueIdx", P.UniqueIdx);
+			Item.SetStringField("debugName", P.DebugName);
+			Item.SetBoolField("isFinite", bFinite);
+			Item.SetNumberField("absMaxCoordCm", P.Position.GetAbsMax());
+			Anomalies.AddObject(Item);
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("world", f"{World.GetName()}");
+Report.SetNumberField("scannedActiveParticles", Snapshots.Num());
+Report.SetNumberField("outOfBoundsCount", OutOfBoundsCount);
+Report.SetNumberField("nonFiniteCount", NonFiniteCount);
+Report.SetArrayField("anomalies", Anomalies);
+
+if (OutOfBoundsCount > 0 || NonFiniteCount > 0)
+{
+	Warning(f"Chaos solver has {OutOfBoundsCount} out-of-bounds and {NonFiniteCount} non-finite active particles.");
+}
+else
+{
+	Log(f"All {Snapshots.Num()} active Chaos particles are finite and within world extents.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

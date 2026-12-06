@@ -1,0 +1,65 @@
+/**
+ * @version v1
+ * @summary Audits replicated Actor Blueprint CDOs for oversized NetCullDistanceSquared values or unexpected bAlwaysRelevant flags.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:BlueprintClass
+ *
+ * audit-blueprint-cdo-net-cull-distance
+ */
+/**
+ * @begin audit-blueprint-cdo-net-cull-distance
+ * @summary Inspects replicated Actor Blueprint CDOs to flag bAlwaysRelevant or NetCullDistanceSquared values exceeding the 250-meter relevancy cap.
+ * @topic CodeMode
+ */
+const float32 MaxCullDistanceCm = 25000.0f;
+const float32 MaxCullDistSq = MaxCullDistanceCm * MaxCullDistanceCm;
+
+TArray<UObject> ActorCDOs;
+AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+
+FJsonArray FlaggedActors;
+int32 AlwaysRelevantCount = 0;
+int32 OversizedCullCount = 0;
+
+for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
+{
+	AActor ActorCDO = Cast<AActor>(ActorCDOs[Index]);
+	if (ActorCDO == nullptr || !ActorCDO.bReplicates)
+	{
+		continue;
+	}
+
+	float32 CullDistSq = ActorCDO.GetNetCullDistanceSquared();
+	bool bAlwaysRelevant = ActorCDO.bAlwaysRelevant;
+	bool bOversized = CullDistSq > MaxCullDistSq;
+
+	if (bAlwaysRelevant)
+	{
+		AlwaysRelevantCount += 1;
+	}
+	if (bOversized)
+	{
+		OversizedCullCount += 1;
+	}
+
+	if (bAlwaysRelevant || bOversized)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("classPath", ActorCDO.GetClass().GetPathName());
+		Entry.SetBoolField("alwaysRelevant", bAlwaysRelevant);
+		Entry.SetNumberField("netCullDistanceCm", Math::Sqrt(CullDistSq));
+		FlaggedActors.AddObject(Entry);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedCDOs", ActorCDOs.Num());
+Report.SetNumberField("alwaysRelevantCount", AlwaysRelevantCount);
+Report.SetNumberField("oversizedCullCount", OversizedCullCount);
+Report.SetArrayField("flaggedActors", FlaggedActors);
+
+Log(f"Relevancy audit complete: {AlwaysRelevantCount} always-relevant and {OversizedCullCount} oversized NetCullDistance Blueprint CDOs.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

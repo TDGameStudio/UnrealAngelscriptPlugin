@@ -1,4 +1,5 @@
 #include "Core/AngelscriptEditorModule.h"
+#include "Core/AngelscriptEditorCodeModeHook.h"
 #include "HotReload/AngelscriptDirectoryWatcherInternal.h"
 #include "HotReload/ClassReloadHelper.h"
 #include "HotReload/AngelscriptRuntimeReloadService.h"
@@ -622,8 +623,12 @@ void OnEngineInitDone()
 FAngelscriptEditorModule::FAngelscriptEditorModule() = default;
 FAngelscriptEditorModule::~FAngelscriptEditorModule() = default;
 
+static TUniquePtr<FAngelscriptEditorCodeModeHook> GEditorCodeModeHook;
+
 void FAngelscriptEditorModule::StartupModule()
 {
+	GEditorCodeModeHook = MakeUnique<FAngelscriptEditorCodeModeHook>();
+	GEditorCodeModeHook->Register();
 	RuntimeReloadService = MakeUnique<FAngelscriptRuntimeReloadService>();
 	IModularFeatures::Get().RegisterModularFeature(IAngelscriptRuntimeReloadService::GetFeatureName(), RuntimeReloadService.Get());
 	SubsystemInitHandle = UAngelscriptSubsystem::OnSubsystemInitialized().AddLambda(
@@ -856,6 +861,11 @@ void FAngelscriptEditorModule::ShowAssetListPopup(const TArray<FString>& AssetPa
 
 void FAngelscriptEditorModule::ShutdownModule()
 {
+	if (GEditorCodeModeHook.IsValid())
+	{
+		GEditorCodeModeHook->Unregister();
+		GEditorCodeModeHook.Reset();
+	}
 	UAngelscriptSubsystem::OnSubsystemInitialized().Remove(SubsystemInitHandle);
 	UAngelscriptSubsystem::OnSubsystemDeinitializing().Remove(SubsystemDeinitHandle);
 	SubsystemInitHandle.Reset();

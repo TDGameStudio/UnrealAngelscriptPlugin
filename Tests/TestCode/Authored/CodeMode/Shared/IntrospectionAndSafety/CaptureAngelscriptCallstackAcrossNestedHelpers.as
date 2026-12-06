@@ -1,0 +1,46 @@
+/**
+ * @version v1
+ * @summary Captures a formatted AngelScript callstack across nested helper frames in FullSource mode to verify stack trace attribution.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:PendingBind
+ * @topic Cap:CallstackDiagnostics
+ *
+ * capture-angelscript-callstack-across-nested-helpers
+ */
+/**
+ * @begin capture-angelscript-callstack-across-nested-helpers
+ * @summary Invokes three nested FullSource helper functions and calls FormatAngelscriptCallstack at the leaf frame.
+ * @topic CodeMode
+ */
+FString CaptureLeafStack(FString Tag)
+{
+	Log(f"Capturing AngelScript callstack at leaf tag={Tag}.");
+	return FormatAngelscriptCallstack();
+}
+
+FString EvaluateMiddleFrame(FString Tag, int32 Depth)
+{
+	if (Depth <= 0)
+	{
+		return CaptureLeafStack(Tag);
+	}
+	return EvaluateMiddleFrame(Tag, Depth - 1);
+}
+
+void Main()
+{
+	FString TraceText = EvaluateMiddleFrame("codemode-stack-probe", 2);
+	bool bHasLeafFrame = TraceText.Contains("CaptureLeafStack");
+	bool bHasMiddleFrame = TraceText.Contains("EvaluateMiddleFrame");
+
+	FJsonObject Report;
+	Report.SetBoolField("hasLeafFrame", bHasLeafFrame);
+	Report.SetBoolField("hasMiddleFrame", bHasMiddleFrame);
+	Report.SetNumberField("traceLength", TraceText.Len());
+	Report.SetStringField("callstack", TraceText);
+
+	Log(f"Captured callstack ({TraceText.Len()} chars, leaf={bHasLeafFrame}, middle={bHasMiddleFrame}).");
+	CodeMode::SetResultJson(Report.SaveToString(false));
+}
+/** @end */

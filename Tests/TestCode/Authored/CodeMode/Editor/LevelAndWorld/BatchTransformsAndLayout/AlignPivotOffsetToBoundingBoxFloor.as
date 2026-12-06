@@ -1,0 +1,68 @@
+/**
+ * @version v1
+ * @summary Compensates for off-center static mesh pivots by shifting tagged props so their visual bounding-box floor sits on a target elevation.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * align-pivot-offset-to-bounding-box-floor
+ */
+/**
+ * @begin align-pivot-offset-to-bounding-box-floor
+ * @summary Measures the vertical gap between each FloorSeated actor's pivot and its visual bounds bottom, then aligns the bottom to Z=0.
+ * @topic CodeMode
+ */
+TArray<AActor> FloorActors;
+GetAllActorsOfClassWithTag(n"FloorSeated", FloorActors);
+
+float64 TargetFloorElevationZ = 0.0;
+int32 SeatedCount = 0;
+FJsonArray SeatedEntries;
+
+for (int32 Index = 0; Index < FloorActors.Num(); ++Index)
+{
+	AActor Actor = FloorActors[Index];
+	if (Actor == nullptr)
+	{
+		continue;
+	}
+
+	FVector BoundsOrigin;
+	FVector BoundsExtent;
+	Actor.GetActorBounds(false, BoundsOrigin, BoundsExtent);
+	if (BoundsExtent.IsNearlyZero())
+	{
+		continue;
+	}
+
+	float64 CurrentBottomZ = BoundsOrigin.Z - BoundsExtent.Z;
+	float64 RequiredShiftZ = TargetFloorElevationZ - CurrentBottomZ;
+	if (Math::Abs(RequiredShiftZ) <= 0.05)
+	{
+		continue;
+	}
+
+	FVector CurrentLoc = Actor.GetActorLocation();
+	float64 PivotToBottomGap = CurrentLoc.Z - CurrentBottomZ;
+	FVector NewLoc(CurrentLoc.X, CurrentLoc.Y, CurrentLoc.Z + RequiredShiftZ);
+
+	Actor.Modify();
+	Actor.SetActorLocation(NewLoc);
+	SeatedCount += 1;
+
+	FJsonObject Entry;
+	Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
+	Entry.SetNumberField("pivotToBottomGapCm", PivotToBottomGap);
+	Entry.SetNumberField("appliedShiftZ", RequiredShiftZ);
+	SeatedEntries.AddObject(Entry);
+}
+
+FJsonObject Report;
+Report.SetNumberField("targetFloorElevationZ", TargetFloorElevationZ);
+Report.SetNumberField("seatedCount", SeatedCount);
+Report.SetArrayField("seatedActors", SeatedEntries);
+
+Log(f"Seated {SeatedCount} actors so their visual bounding-box floors align cleanly to Z={TargetFloorElevationZ}.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

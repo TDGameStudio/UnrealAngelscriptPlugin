@@ -1,0 +1,65 @@
+/**
+ * @version v1
+ * @summary Audits unsaved dirty content and map packages before a cook or submit step and optionally triggers a non-interactive save pass.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:EditorWorkflow
+ *
+ * audit-dirty-unsaved-packages-before-build
+ */
+/**
+ * @begin audit-dirty-unsaved-packages-before-build
+ * @summary Queries EditorFileUtils::GetDirtyPackages to list unsaved map and content packages and calls EditorFileUtils::SaveDirtyPackages when auto-save is requested.
+ * @topic CodeMode
+ */
+const bool bAutoSaveDirtyPackages = false;
+
+TArray<FString> DirtyPackages;
+EditorFileUtils::GetDirtyPackages(DirtyPackages);
+
+FJsonArray DirtyMaps;
+FJsonArray DirtyContent;
+
+for (int32 Index = 0; Index < DirtyPackages.Num(); ++Index)
+{
+	FString PkgPath = DirtyPackages[Index];
+	if (PkgPath.Contains("/Maps/") || PkgPath.EndsWith(".umap"))
+	{
+		DirtyMaps.AddString(PkgPath);
+	}
+	else
+	{
+		DirtyContent.AddString(PkgPath);
+	}
+}
+
+bool bSaveExecuted = false;
+bool bSaveSucceeded = false;
+if (bAutoSaveDirtyPackages && DirtyPackages.Num() > 0)
+{
+	bSaveExecuted = true;
+	bSaveSucceeded = EditorFileUtils::SaveDirtyPackages(false, true, true);
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalDirtyPackages", DirtyPackages.Num());
+Report.SetNumberField("dirtyMapCount", DirtyMaps.Num());
+Report.SetNumberField("dirtyContentCount", DirtyContent.Num());
+Report.SetBoolField("autoSaveRequested", bAutoSaveDirtyPackages);
+Report.SetBoolField("saveExecuted", bSaveExecuted);
+Report.SetBoolField("saveSucceeded", bSaveSucceeded);
+Report.SetArrayField("dirtyMaps", DirtyMaps);
+Report.SetArrayField("dirtyContent", DirtyContent);
+
+if (DirtyPackages.Num() > 0 && !bSaveSucceeded)
+{
+	Warning(f"Pre-build dirty package audit found {DirtyPackages.Num()} unsaved packages ({DirtyMaps.Num()} maps, {DirtyContent.Num()} content).");
+}
+else
+{
+	Log(f"Pre-build dirty package audit complete; workspace has {DirtyPackages.Num()} dirty packages.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

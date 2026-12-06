@@ -1,0 +1,55 @@
+/**
+ * @version v1
+ * @summary Audit Animation Budget Allocator frame budget utilization, significance throttling, and interpolated component counts.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:RuntimeDeepDebug
+ * @topic Cap:AnimAudioNiagara
+ *
+ * audit-animation-budget-allocator-significance-and-throttling
+ */
+/**
+ * @begin audit-animation-budget-allocator-significance-and-throttling
+ * @summary Inspects IAnimationBudgetAllocator runtime stats to verify animation CPU cost stays within budget and reduced-work throttling activates.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for Animation Budget Allocator audit.");
+}
+
+auto BudgetStats = AnimBudgetDebug::GetBudgetAllocatorStats(World);
+float64 BudgetUtilPct = BudgetStats.BudgetInMs > 0.01
+	? (BudgetStats.ActualWorkMs / BudgetStats.BudgetInMs) * 100.0
+	: 0.0;
+float64 ReducedWorkPct = BudgetStats.RegisteredComponentCount > 0
+	? (float64(BudgetStats.ReducedWorkComponentCount) / float64(BudgetStats.RegisteredComponentCount)) * 100.0
+	: 0.0;
+
+bool bOverBudget = BudgetStats.ActualWorkMs > BudgetStats.BudgetInMs;
+bool bAllocatorDisabled = !BudgetStats.bIsEnabled;
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetBoolField("allocatorEnabled", BudgetStats.bIsEnabled);
+Report.SetNumberField("budgetMs", BudgetStats.BudgetInMs);
+Report.SetNumberField("actualWorkMs", BudgetStats.ActualWorkMs);
+Report.SetNumberField("budgetUtilizationPct", BudgetUtilPct);
+Report.SetNumberField("registeredComponents", BudgetStats.RegisteredComponentCount);
+Report.SetNumberField("fullRateComponents", BudgetStats.FullRateComponentCount);
+Report.SetNumberField("interpolatedComponents", BudgetStats.InterpolatedComponentCount);
+Report.SetNumberField("reducedWorkComponents", BudgetStats.ReducedWorkComponentCount);
+Report.SetNumberField("reducedWorkPct", ReducedWorkPct);
+Report.SetNumberField("averageWorkUnitMs", BudgetStats.AverageWorkUnitMs);
+Report.SetBoolField("overBudgetFlag", bOverBudget);
+
+if (bAllocatorDisabled || bOverBudget)
+{
+	Warning(f"Animation Budget Allocator alert: enabled={BudgetStats.bIsEnabled}, work={BudgetStats.ActualWorkMs}/{BudgetStats.BudgetInMs}ms.");
+}
+Log(f"AnimBudgetAllocator: {BudgetStats.ActualWorkMs}/{BudgetStats.BudgetInMs}ms ({BudgetUtilPct}%), {BudgetStats.RegisteredComponentCount} registered ({ReducedWorkPct}% reduced).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

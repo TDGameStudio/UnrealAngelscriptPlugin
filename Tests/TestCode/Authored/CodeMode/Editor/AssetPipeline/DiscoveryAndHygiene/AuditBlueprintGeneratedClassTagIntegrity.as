@@ -1,0 +1,52 @@
+/**
+ * @version v1
+ * @summary Verify that every Blueprint asset under /Game exposes a valid GeneratedClass AssetRegistry tag via AssetRegistry::GetGeneratedClassName.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * audit-blueprint-generated-class-tag-integrity
+ */
+/**
+ * @begin audit-blueprint-generated-class-tag-integrity
+ * @summary Iterate all UBlueprint assets under /Game and detect broken or stale Blueprints lacking a valid GeneratedClass tag.
+ * @topic CodeMode
+ */
+FARFilter Filter;
+Filter.bRecursivePaths = true;
+Filter.PackagePaths.Add(n"/Game");
+Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Blueprint"));
+
+TArray<FAssetData> Blueprints;
+AssetRegistry::GetAssets(Filter, Blueprints, true);
+
+FJsonArray MissingTagAssets;
+int32 ValidTagCount = 0;
+
+for (int32 Index = 0; Index < Blueprints.Num(); ++Index)
+{
+	FAssetData Asset = Blueprints[Index];
+	FTopLevelAssetPath GeneratedClassPath;
+	bool bHasGeneratedClass = AssetRegistry::GetGeneratedClassName(Asset, GeneratedClassPath);
+
+	if (bHasGeneratedClass && GeneratedClassPath.IsValid())
+	{
+		ValidTagCount += 1;
+	}
+	else
+	{
+		MissingTagAssets.AddString(Asset.GetObjectPathString());
+		Warning(f"Blueprint missing valid GeneratedClass registry tag: {Asset.GetObjectPathString()}");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedBlueprints", Blueprints.Num());
+Report.SetNumberField("validGeneratedClassCount", ValidTagCount);
+Report.SetNumberField("missingTagCount", MissingTagAssets.Num());
+Report.SetArrayField("missingTagAssets", MissingTagAssets);
+
+Log(f"Blueprint GeneratedClass tag integrity check: {ValidTagCount}/{Blueprints.Num()} valid.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

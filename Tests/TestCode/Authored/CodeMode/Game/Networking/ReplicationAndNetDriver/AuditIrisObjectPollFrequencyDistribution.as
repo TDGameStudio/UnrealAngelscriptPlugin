@@ -1,0 +1,87 @@
+/**
+ * @version v1
+ * @summary Audit Iris UObjectReplicationBridge per-object poll frequencies to catch actors polling at frame rate unnecessarily.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:RuntimeDeepDebug
+ *
+ * audit-iris-object-poll-frequency-distribution
+ */
+/**
+ * @begin audit-iris-object-poll-frequency-distribution
+ * @summary Inspect Iris poll frequencies assigned to replicated actors and flag non-player objects polling at or above 60 Hz.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld found for Iris poll frequency audit.");
+}
+
+UNetDriver NetDriver = World.GetNetDriver();
+if (NetDriver == nullptr || NetDriver.GetReplicationSystem() == nullptr)
+{
+	Throw("Requires an active UNetDriver with Iris UReplicationSystem enabled.");
+}
+
+const float32 HighPollThresholdHz = 60.0f;
+UReplicationSystem RepSystem = NetDriver.GetReplicationSystem();
+TArray<FIrisPollFrequencyEntry> Entries;
+IrisDebug::CollectObjectPollFrequencies(RepSystem, Entries);
+
+int32 HighPollCount = 0;
+int32 DirtyOnlyCount = 0;
+TMap<FString, int32> HighPollByClass;
+FJsonArray HighPollSamples;
+
+for (int32 Index = 0; Index < Entries.Num(); ++Index)
+{
+	FIrisPollFrequencyEntry Entry = Entries[Index];
+	if (Entry.PollFrequencyHz <= 0.0f)
+	{
+		DirtyOnlyCount += 1;
+		continue;
+	}
+
+	if (Entry.PollFrequencyHz >= HighPollThresholdHz)
+	{
+		HighPollCount += 1;
+		int32 Prev = 0;
+		if (HighPollByClass.Find(Entry.ClassName, Prev))
+		{
+			HighPollByClass[Entry.ClassName] = Prev + 1;
+		}
+		else
+		{
+			HighPollByClass.Add(Entry.ClassName, 1);
+		}
+
+		if (HighPollSamples.Num() < 32)
+		{
+			FJsonObject Item;
+			Item.SetStringField("object", Entry.ObjectName);
+			Item.SetStringField("class", Entry.ClassName);
+			Item.SetNumberField("pollFrequencyHz", Entry.PollFrequencyHz);
+			HighPollSamples.AddObject(Item);
+		}
+	}
+}
+
+FJsonObject ClassHistogram;
+for (auto ClassName, auto Count : HighPollByClass)
+{
+	ClassHistogram.SetNumberField(ClassName, Count);
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalIrisObjects", Entries.Num());
+Report.SetNumberField("dirtyMarkedOnlyCount", DirtyOnlyCount);
+Report.SetNumberField("highPollCount", HighPollCount);
+Report.SetObjectField("highPollByClass", ClassHistogram);
+Report.SetArrayField("highPollSamples", HighPollSamples);
+
+Log(f"Iris poll audit: {Entries.Num()} objects, {DirtyOnlyCount} dirty-only, {HighPollCount} polling >= {HighPollThresholdHz} Hz.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

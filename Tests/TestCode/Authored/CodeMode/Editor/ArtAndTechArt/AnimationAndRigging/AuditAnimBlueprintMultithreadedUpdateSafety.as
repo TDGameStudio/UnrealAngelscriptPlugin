@@ -1,0 +1,56 @@
+/**
+ * @version v1
+ * @summary Audits AnimBlueprints for multithreaded update enablement and legacy GameThread BlueprintUpdateAnimation event usage.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:AnimAudioNiagara
+ * @topic Cap:BPGraph
+ *
+ * audit-anim-blueprint-multithreaded-update-safety
+ */
+/**
+ * @begin audit-anim-blueprint-multithreaded-update-safety
+ * @summary Checks UAnimBlueprint bUseMultiThreadedAnimationUpdate and flags EventGraph BlueprintUpdateAnimation nodes that should migrate to BlueprintThreadSafeUpdateAnimation.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+
+int32 ScannedCount = 0;
+FJsonArray NonCompliant;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	UAnimBlueprint AnimBp = Cast<UAnimBlueprint>(Assets[Index].GetAsset());
+	if (AnimBp == nullptr)
+	{
+		continue;
+	}
+
+	ScannedCount += 1;
+	bool bMultiThreaded = AnimBp.bUseMultiThreadedAnimationUpdate;
+	bool bHasLegacyUpdateEvent = AnimAudit::HasConnectedBlueprintUpdateAnimationEvent(AnimBp);
+	bool bHasThreadSafeUpdate = AnimAudit::HasThreadSafeUpdateAnimationOverride(AnimBp);
+
+	if (!bMultiThreaded || (bHasLegacyUpdateEvent && !bHasThreadSafeUpdate))
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("animBlueprint", AnimBp.GetPathName());
+		Entry.SetBoolField("useMultiThreadedUpdate", bMultiThreaded);
+		Entry.SetBoolField("hasLegacyUpdateEvent", bHasLegacyUpdateEvent);
+		Entry.SetBoolField("hasThreadSafeUpdate", bHasThreadSafeUpdate);
+		NonCompliant.AddObject(Entry);
+		Warning(f"AnimBlueprint {AnimBp.GetName()} is not fully multithreaded-update compliant.");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedAnimBlueprints", ScannedCount);
+Report.SetNumberField("nonCompliantCount", NonCompliant.Num());
+Report.SetArrayField("nonCompliant", NonCompliant);
+
+Log(f"Audited multithreaded animation update safety across {ScannedCount} AnimBlueprints; {NonCompliant.Num()} require migration.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,79 @@
+/**
+ * @version v1
+ * @summary Validates item DataAssets under /Game/Data/Items/ for zero redirector dependencies before saving modified packages with UEditorAssetSubsystem::SaveDirectory.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * batch-save-and-verify-validated-data-directory
+ */
+/**
+ * @begin batch-save-and-verify-validated-data-directory
+ * @summary Cross-checks /Game/Data/Items/ dependencies against all ObjectRedirectors and invokes SaveDirectory only when the folder is redirector-clean.
+ * @topic CodeMode
+ */
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = true;
+
+UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
+if (AssetSubsys == nullptr)
+{
+	Throw("UEditorAssetSubsystem is unavailable for validated directory saving.");
+}
+
+TArray<FAssetData> RedirectorAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+TSet<FName> RedirectorSet;
+for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
+{
+	RedirectorSet.Add(RedirectorAssets[Index].PackageName);
+}
+
+const FString TargetDir = "/Game/Data/Items";
+TArray<FAssetData> ItemAssets;
+AssetRegistry::GetAssetsByPath(FName(TargetDir), ItemAssets, true);
+
+FJsonArray RedirectorBlockers;
+for (int32 Index = 0; Index < ItemAssets.Num(); ++Index)
+{
+	FName PkgName = ItemAssets[Index].PackageName;
+	TArray<FName> DirectDeps;
+	AssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
+	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
+	{
+		if (RedirectorSet.Contains(DirectDeps[DepIdx]))
+		{
+			FJsonObject Blocker;
+			Blocker.SetStringField("itemPackage", f"{PkgName}");
+			Blocker.SetStringField("redirectorDependency", f"{DirectDeps[DepIdx]}");
+			RedirectorBlockers.AddObject(Blocker);
+		}
+	}
+}
+
+bool bDirectorySaved = false;
+if (RedirectorBlockers.Num() == 0)
+{
+	bDirectorySaved = AssetSubsys.SaveDirectory(TargetDir, true, true);
+}
+
+FJsonObject Report;
+Report.SetStringField("targetDirectory", TargetDir);
+Report.SetNumberField("itemAssetsChecked", ItemAssets.Num());
+Report.SetNumberField("redirectorBlockerCount", RedirectorBlockers.Num());
+Report.SetBoolField("directorySaved", bDirectorySaved);
+Report.SetArrayField("redirectorBlockers", RedirectorBlockers);
+
+if (RedirectorBlockers.Num() > 0)
+{
+	Warning(f"Skipped SaveDirectory on {TargetDir} because {RedirectorBlockers.Num()} redirector dependencies were detected.");
+}
+else
+{
+	Log(f"Validated {ItemAssets.Num()} item assets redirector-clean and saved {TargetDir} (success={bDirectorySaved}).");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

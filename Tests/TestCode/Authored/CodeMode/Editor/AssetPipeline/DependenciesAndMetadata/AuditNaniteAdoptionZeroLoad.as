@@ -1,0 +1,68 @@
+/**
+ * @version v1
+ * @summary Measures Nanite adoption across environment prop StaticMeshes using zero-load AssetRegistry tags and lists dense non-Nanite holdouts.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:AssetRegistryTags
+ *
+ * audit-nanite-adoption-zero-load
+ */
+/**
+ * @begin audit-nanite-adoption-zero-load
+ * @summary Reads NaniteEnabled and Triangles AssetRegistry tags on /Game/Environment/Props StaticMeshes to compute Nanite adoption rate and list dense non-Nanite props.
+ * @topic CodeMode
+ */
+TArray<FAssetData> PropAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", PropAssets, true);
+
+const int32 NonNaniteTriThreshold = 15000;
+int32 TotalStaticMeshes = 0;
+int32 NaniteEnabledCount = 0;
+FJsonArray DenseNonNaniteHoldouts;
+
+for (int32 Index = 0; Index < PropAssets.Num(); ++Index)
+{
+	FAssetData Asset = PropAssets[Index];
+	if (Asset.AssetClassPath.AssetName != n"StaticMesh")
+	{
+		continue;
+	}
+
+	TotalStaticMeshes += 1;
+	FString NaniteTag;
+	bool bHasNaniteTag = AssetRegistry::GetAssetTagValue(Asset, n"NaniteEnabled", NaniteTag);
+	bool bIsNanite = bHasNaniteTag && (NaniteTag == "True" || NaniteTag == "true" || NaniteTag == "1");
+
+	if (bIsNanite)
+	{
+		NaniteEnabledCount += 1;
+		continue;
+	}
+
+	FString TriTag;
+	if (AssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag))
+	{
+		int32 TriCount = String::Conv_StringToInt(TriTag);
+		if (TriCount >= NonNaniteTriThreshold)
+		{
+			FJsonObject Holdout;
+			Holdout.SetStringField("packageName", f"{Asset.PackageName}");
+			Holdout.SetNumberField("triangles", TriCount);
+			DenseNonNaniteHoldouts.AddObject(Holdout);
+		}
+	}
+}
+
+float64 AdoptionPercent = TotalStaticMeshes > 0 ? (100.0 * float64(NaniteEnabledCount) / float64(TotalStaticMeshes)) : 0.0;
+
+FJsonObject Report;
+Report.SetNumberField("totalPropStaticMeshes", TotalStaticMeshes);
+Report.SetNumberField("naniteEnabledCount", NaniteEnabledCount);
+Report.SetNumberField("naniteAdoptionPercent", AdoptionPercent);
+Report.SetNumberField("denseNonNaniteCount", DenseNonNaniteHoldouts.Num());
+Report.SetArrayField("denseNonNaniteHoldouts", DenseNonNaniteHoldouts);
+
+Log(f"Nanite adoption on environment props: {NaniteEnabledCount}/{TotalStaticMeshes} ({AdoptionPercent}%), {DenseNonNaniteHoldouts.Num()} dense holdouts.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */
