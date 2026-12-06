@@ -68,6 +68,8 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			}
 		}
 
+		generatedFileCount += InjectPreGeneratedNativeBindingTables(factory, generatedPaths);
+
 		DeleteStaleOutputs(factory, generatedPaths, moduleOutputDirectories);
 		WriteStatistics(factory, supportedModules, summaries, generatedDiagnostics, skippedDiagnostics, generatedFileCount);
 		WriteCoverageDiagnostics(summaries);
@@ -427,6 +429,39 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			AngelscriptFunctionBindingMethod.NativeRuntimeLinked,
 			new HashSet<string>(StringComparer.OrdinalIgnoreCase),
 			new HashSet<string>(StringComparer.OrdinalIgnoreCase)), string.Empty, AngelscriptFunctionBindingConfigurationResolver.ClassifyEngineDistribution(AngelscriptFunctionBindingConfigurationResolver.ResolveEngineDirectory(factory)));
+	}
+
+	private static int InjectPreGeneratedNativeBindingTables(IUhtExportFactory factory, HashSet<string> generatedPaths)
+	{
+		string runtimeBuildCsPath = AngelscriptFunctionBindingConfigurationResolver.ResolveRuntimeBuildCsPath(factory);
+		DirectoryInfo? sourceDir = Directory.GetParent(Path.GetDirectoryName(runtimeBuildCsPath)!);
+		DirectoryInfo? pluginRoot = sourceDir?.Parent;
+		if (pluginRoot == null)
+		{
+			return 0;
+		}
+		string tablesDir = Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
+		if (!Directory.Exists(tablesDir))
+		{
+			return 0;
+		}
+
+		int injectedCount = 0;
+		foreach (UhtModule module in factory.Session.Modules)
+		{
+			string fileName = $"AS_NativeBinding_{module.ShortName}.gen.cpp";
+			string sourcePath = Path.Combine(tablesDir, fileName);
+			if (!File.Exists(sourcePath))
+			{
+				continue;
+			}
+			factory.AddExternalDependency(sourcePath);
+			string outPath = Path.Combine(module.Module.OutputDirectory, fileName);
+			factory.CommitOutput(outPath, File.ReadAllText(sourcePath));
+			generatedPaths.Add(outPath);
+			injectedCount++;
+		}
+		return injectedCount;
 	}
 
 	private static string LoadLayoutVersion(IUhtExportFactory factory)

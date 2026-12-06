@@ -2935,6 +2935,51 @@ FAngelscriptBinds::FAngelscriptBinds(FAngelscriptEngine& InTargetEngine, FBindSt
 FAngelscriptBoundFunction FAngelscriptBinds::GenericMethod(FBindString Signature, void(CDECL *Fun)(asIScriptGeneric*), void* UserData)
 {
 	if (IsRecording()) return RecordCallable(Signature, asFUNCTION(Fun), ASAutoCaller::FunctionCaller::Make(), asCALL_GENERIC, UserData);
+	if (HostDefinitions)
+	{
+		if (!IsHostExplicitAuthoringEnabled()) return FAngelscriptBoundFunction(TargetEngine, 0);
+		if (HasRegistrationFailure()) return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		asCObjectType* Type = ScriptType
+			? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType))
+			: CastToObjectType(HostDefinitions->FindType(ClassName.ToCString()));
+		if (!Type)
+		{
+			RecordRegistrationFailure(TEXT("host generic method target"), Signature, asINVALID_TYPE);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		asCDataType ReturnType = HostDefinitions->Primitive(ttInt);
+		asCString Name;
+		TArray<asSDefinitionParameter> Parameters;
+		if (!ParseHostMethodSignature(*HostDefinitions, Signature.ToCString(), ReturnType, Name, Parameters))
+		{
+			RecordRegistrationFailure(TEXT("host generic method"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		asSStableKey FunctionKey = MakeHostBindKey("method", Name.AddressOf());
+		if ((Type->GetTemplateDefinition() || (Type->flags & asOBJ_TEMPLATE) == 0)
+			&& !MakeHostMethodIdentity(*HostDefinitions, Type, Name, ReturnType, Parameters, Signature.ToCString(), FunctionKey))
+		{
+			RecordRegistrationFailure(TEXT("host generic method identity"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		asCScriptFunction* Function = nullptr;
+		if (HostDefinitions->CreateFunction(FunctionKey,
+			Name.AddressOf(), TCHAR_TO_UTF8(*HostNamespace), asFUNC_SYSTEM, Function) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->DefineFunction(*Function, ReturnType, Parameters, Type) != asEDefinitionResult::Succeeded
+			|| HostDefinitions->BindNativeFunction(*Function, asFUNCTION(Fun), asCALL_GENERIC, asFunctionCaller(nullptr), UserData)
+				!= asEDefinitionResult::Succeeded)
+		{
+			RecordRegistrationFailure(TEXT("host generic method"), Signature, asINVALID_DECLARATION);
+			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		if (UserData != nullptr)
+		{
+			Function->SetUserData(UserData, 0);
+		}
+		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
+		if (Tail) { ++Tail; SkipHostSpaces(Tail); Function->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		return FAngelscriptBoundFunction::ForHostMetadata(Function);
+	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
 		return FAngelscriptBoundFunction(TargetEngine, asERROR);
@@ -3403,6 +3448,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionForTarget(FBindSt
 			RecordRegistrationFailure(TEXT("host global function"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
 		}
+		if (UserData != nullptr)
+		{
+			Created->SetUserData(UserData, 0);
+		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
 	if (HasRegistrationFailure())
@@ -3454,6 +3503,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalFunctionDirectForTarget(
 		{
 			RecordRegistrationFailure(TEXT("host global function"), Signature, asINVALID_DECLARATION);
 			return FAngelscriptBoundFunction(TargetEngine, asERROR);
+		}
+		if (UserData != nullptr)
+		{
+			Created->SetUserData(UserData, 0);
 		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
@@ -3551,6 +3604,10 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindMethodDirectForTarget(
 		}
 		const char* Tail = FCStringAnsi::Strrchr(Signature.ToCString(), ')');
 		if (Tail) { ++Tail; SkipHostSpaces(Tail); Created->SetReadOnly(FCStringAnsi::Strncmp(Tail, "const", 5) == 0); }
+		if (UserData != nullptr)
+		{
+			Created->SetUserData(UserData, 0);
+		}
 		return FAngelscriptBoundFunction::ForHostMetadata(Created);
 	}
 	if (HasRegistrationFailure())

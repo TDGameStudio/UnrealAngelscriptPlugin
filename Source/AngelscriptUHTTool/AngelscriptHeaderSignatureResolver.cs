@@ -32,12 +32,6 @@ internal static class AngelscriptHeaderSignatureResolver
 			failureReason = "class-range";
 			return false;
 		}
-		if (ContainsConditionalPreprocessor(header, classBodyStart, classBodyEnd))
-		{
-			failureReason = "preprocessor-context-ambiguous";
-			return false;
-		}
-
 		List<CandidateDeclaration> candidates = FindCandidates(header, classBodyStart, classBodyEnd, function.SourceName);
 		if (candidates.Count == 0)
 		{
@@ -45,7 +39,14 @@ internal static class AngelscriptHeaderSignatureResolver
 			return false;
 		}
 
-		List<CandidateDeclaration> publicCandidates = candidates.FindAll(static candidate => candidate.IsPublic);
+		List<CandidateDeclaration> unconditionalCandidates = candidates.FindAll(candidate => !IsInsideUnsupportedConditionalPreprocessor(header, classBodyStart, candidate.NameIndex));
+		if (unconditionalCandidates.Count == 0)
+		{
+			failureReason = "preprocessor-context-ambiguous";
+			return false;
+		}
+
+		List<CandidateDeclaration> publicCandidates = unconditionalCandidates.FindAll(static candidate => candidate.IsPublic);
 		if (publicCandidates.Count == 0)
 		{
 			failureReason = "non-public";
@@ -128,12 +129,6 @@ internal static class AngelscriptHeaderSignatureResolver
 			failureReason = "class-range";
 			return false;
 		}
-		if (ContainsConditionalPreprocessor(header, classBodyStart, classBodyEnd))
-		{
-			failureReason = "preprocessor-context-ambiguous";
-			return false;
-		}
-
 		List<CandidateDeclaration> candidates = FindCandidates(header, classBodyStart, classBodyEnd, function.SourceName);
 		if (candidates.Count == 0)
 		{
@@ -141,7 +136,14 @@ internal static class AngelscriptHeaderSignatureResolver
 			return false;
 		}
 
-		List<CandidateDeclaration> publicCandidates = candidates.FindAll(static candidate => candidate.IsPublic);
+		List<CandidateDeclaration> unconditionalCandidates = candidates.FindAll(candidate => !IsInsideUnsupportedConditionalPreprocessor(header, classBodyStart, candidate.NameIndex));
+		if (unconditionalCandidates.Count == 0)
+		{
+			failureReason = "preprocessor-context-ambiguous";
+			return false;
+		}
+
+		List<CandidateDeclaration> publicCandidates = unconditionalCandidates.FindAll(static candidate => candidate.IsPublic);
 		if (publicCandidates.Count == 0)
 		{
 			failureReason = "non-public";
@@ -434,27 +436,52 @@ internal static class AngelscriptHeaderSignatureResolver
 		return classHasApiMacro && !classIsMinimalApi;
 	}
 
-	private static bool ContainsConditionalPreprocessor(string header, int startIndex, int endIndex)
+	private static bool IsInsideUnsupportedConditionalPreprocessor(string header, int classBodyStart, int targetIndex)
 	{
-		int lineStart = startIndex;
-		while (lineStart < endIndex)
+		Stack<bool> unsupportedStack = new();
+		int lineStart = classBodyStart;
+		while (lineStart < targetIndex)
 		{
-			int lineEnd = header.IndexOf('\n', lineStart, endIndex - lineStart);
+			int lineEnd = header.IndexOf('\n', lineStart, targetIndex - lineStart);
 			if (lineEnd < 0)
 			{
-				lineEnd = endIndex;
+				lineEnd = targetIndex;
 			}
 
 			string line = header.Substring(lineStart, lineEnd - lineStart).TrimStart();
-			if (line.StartsWith("#if", StringComparison.Ordinal) ||
-				line.StartsWith("#else", StringComparison.Ordinal) ||
-				line.StartsWith("#elif", StringComparison.Ordinal) ||
-				line.StartsWith("#endif", StringComparison.Ordinal))
+			if (line.StartsWith("#if", StringComparison.Ordinal))
+			{
+				bool isKnownEditorGuard =
+					line.Contains("WITH_EDITORONLY_DATA", StringComparison.Ordinal) ||
+					line.Contains("WITH_EDITOR", StringComparison.Ordinal);
+				bool isNegated = line.Contains("!", StringComparison.Ordinal) || line.StartsWith("#ifndef", StringComparison.Ordinal);
+				unsupportedStack.Push(!(isKnownEditorGuard && !isNegated));
+			}
+			else if (line.StartsWith("#elif", StringComparison.Ordinal) || line.StartsWith("#else", StringComparison.Ordinal))
+			{
+				if (unsupportedStack.Count > 0)
+				{
+					unsupportedStack.Pop();
+				}
+				unsupportedStack.Push(true);
+			}
+			else if (line.StartsWith("#endif", StringComparison.Ordinal))
+			{
+				if (unsupportedStack.Count > 0)
+				{
+					unsupportedStack.Pop();
+				}
+			}
+
+			lineStart = lineEnd < targetIndex ? lineEnd + 1 : targetIndex;
+		}
+
+		foreach (bool unsupported in unsupportedStack)
+		{
+			if (unsupported)
 			{
 				return true;
 			}
-
-			lineStart = lineEnd < endIndex ? lineEnd + 1 : endIndex;
 		}
 		return false;
 	}
@@ -590,8 +617,13 @@ internal static class AngelscriptHeaderSignatureResolver
 	private static string FindAccessSpecifier(string header, int classBodyStart, int targetIndex)
 	{
 		string access = "private";
+		int braceDepth = 0;
 		for (int index = classBodyStart; index < targetIndex; index++)
 		{
+			char ch = header[index];
+			if (ch == '{') { braceDepth++; continue; }
+			if (ch == '}') { braceDepth = Math.Max(0, braceDepth - 1); continue; }
+			if (braceDepth != 0) { continue; }
 			if (MatchesLabel(header, index, "public:"))
 			{
 				access = "public";
@@ -604,8 +636,38 @@ internal static class AngelscriptHeaderSignatureResolver
 			{
 				access = "private";
 			}
+			else if (MatchesPublicGeneratedBodyMacro(header, index))
+			{
+				access = "public";
+			}
+			else if (MatchesPrivateGeneratedBodyMacro(header, index))
+			{
+				access = "private";
+			}
 		}
 		return access;
+	}
+
+	private static bool MatchesPublicGeneratedBodyMacro(string header, int index)
+	{
+		if (index > 0 && (char.IsLetterOrDigit(header[index - 1]) || header[index - 1] == '_'))
+		{
+			return false;
+		}
+		ReadOnlySpan<char> remaining = header.AsSpan(index);
+		return remaining.StartsWith("GENERATED_UCLASS_BODY(".AsSpan(), StringComparison.Ordinal) ||
+			remaining.StartsWith("GENERATED_USTRUCT_BODY(".AsSpan(), StringComparison.Ordinal) ||
+			remaining.StartsWith("GENERATED_IINTERFACE_BODY(".AsSpan(), StringComparison.Ordinal);
+	}
+
+	private static bool MatchesPrivateGeneratedBodyMacro(string header, int index)
+	{
+		if (index > 0 && (char.IsLetterOrDigit(header[index - 1]) || header[index - 1] == '_'))
+		{
+			return false;
+		}
+		ReadOnlySpan<char> remaining = header.AsSpan(index);
+		return remaining.StartsWith("GENERATED_BODY(".AsSpan(), StringComparison.Ordinal);
 	}
 
 	private static bool MatchesLabel(string header, int index, string label)

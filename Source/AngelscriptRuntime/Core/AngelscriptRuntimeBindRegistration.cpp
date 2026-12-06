@@ -1,5 +1,9 @@
 #include "Core/AngelscriptRuntimeBindRegistration.h"
 
+#if !UE_BUILD_SHIPPING
+extern "C" const void* Angelscript_GetNativeBindingTable_AngelscriptRuntime();
+#endif
+
 namespace UE::Angelscript::Private
 {
 	int32 LinkRuntimeBind_Binds_Bind_AActor();
@@ -103,6 +107,7 @@ namespace UE::Angelscript::Private
 	int32 LinkRuntimeBind_Binds_Bind_Logging();
 	int32 LinkRuntimeBind_Binds_Bind_NativeInterface();
 	int32 LinkRuntimeBind_Binds_Bind_NativeModuleFunctionBinding();
+	int32 LinkRuntimeBind_Binds_Bind_NativeBindingTable();
 	int32 LinkRuntimeBind_Binds_Bind_Primitives();
 	int32 LinkRuntimeBind_Binds_Bind_RuntimeBlueprintEvent();
 	int32 LinkRuntimeBind_Binds_Bind_SoftObjectPath();
@@ -287,6 +292,10 @@ void RegisterAngelscriptRuntimeBinds()
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_Logging();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_NativeInterface();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_NativeModuleFunctionBinding();
+	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_NativeBindingTable();
+#if !UE_BUILD_SHIPPING
+	Count += (Angelscript_GetNativeBindingTable_AngelscriptRuntime() != nullptr) ? 1 : 0;
+#endif
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_Primitives();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_RuntimeBlueprintEvent();
 	Count += UE::Angelscript::Private::LinkRuntimeBind_Binds_Bind_SoftObjectPath();

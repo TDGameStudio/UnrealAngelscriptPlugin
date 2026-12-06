@@ -26,7 +26,7 @@
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  */
 
-void GAngelscriptNativeModuleFunctionBindingGenericThunk(asIScriptGeneric* Generic);
+ANGELSCRIPTRUNTIME_API void GAngelscriptNativeModuleFunctionBindingGenericThunk(asIScriptGeneric* Generic);
 void GAngelscriptNativeModuleFunctionBindingUnregisterEngine(FAngelscriptEngine& Engine);
 #if WITH_DEV_AUTOMATION_TESTS || WITH_ANGELSCRIPT_TESTS
 ANGELSCRIPTRUNTIME_API void GAngelscriptNativeModuleFunctionBindingEnsureRegisteredForTesting();
@@ -726,13 +726,16 @@ void GAngelscriptNativeModuleFunctionBindingGenericThunk(asIScriptGeneric* Gener
 	UObject* Self = (Binding->Flags & FAngelscriptNativeModuleFunctionBindingBridge::FlagStatic) != 0
 		? nullptr
 		: static_cast<UObject*>(Generic->GetObject());
+	UObject* WorldContext = (Binding->Flags & FAngelscriptNativeModuleFunctionBindingBridge::FlagWorldContext) != 0
+		? FAngelscriptEngine::TryGetCurrentWorldContextObject()
+		: nullptr;
 	FAngelscriptNativeModuleFunctionBindingCallFrame Frame = {
 		Args.GetData(),
 		Binding->ArgCount,
 		0,
 		Binding->RetSize > 0 ? Generic->GetAddressOfReturnLocation() : nullptr,
 		Self,
-		nullptr,
+		WorldContext,
 		Binding->Flags,
 		0
 	};

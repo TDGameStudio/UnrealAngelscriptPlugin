@@ -2,7 +2,7 @@
 param(
 	[ValidateSet("Development", "Shipping", "DebugGame")]
 	[string]$Configuration = "Development",
-	[ValidateSet("All", "CLI", "DLL")]
+	[ValidateSet("All", "CLI", "DLL", "ClangBind")]
 	[string]$Target = "All",
 	[string]$EngineRoot = "",
 	[string]$ProjectFile = ""
@@ -41,6 +41,7 @@ if (-not (Test-Path $Ubt))
 $TargetsToBuild = @()
 if ($Target -eq "All" -or $Target -eq "CLI") { $TargetsToBuild += "AngelscriptCLI" }
 if ($Target -eq "All" -or $Target -eq "DLL") { $TargetsToBuild += "AngelscriptTool" }
+if ($Target -eq "ClangBind") { $TargetsToBuild += "AngelscriptClangBindTool" }
 
 # UBT scans <Project>/Intermediate/Source for project-scoped .Target.cs files, while plugin
 # modules under <Plugin>/Source/** (.Build.cs) are discovered automatically. Stage the plugin's
@@ -66,7 +67,7 @@ try
 	foreach ($TargetName in $TargetsToBuild)
 	{
 		Write-Host "[BuildAngelscriptTool] Building $TargetName (Win64 $Configuration)..."
-		& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -Progress
+		& $Dotnet $Ubt $TargetName Win64 $Configuration "-Project=$ProjectFile" -NoMutex -NoUBA -Progress
 		if ($LASTEXITCODE -ne 0)
 		{
 			throw "UBT build failed for $TargetName with exit code $LASTEXITCODE"

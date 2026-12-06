@@ -12,6 +12,7 @@ internal static class AngelscriptFunctionBindingPolicy
 	{
 		("UUniversalObjectLocatorScriptingExtensions", "MakeUniversalObjectLocator"),
 		("UUniversalObjectLocatorScriptingExtensions", "UniversalObjectLocatorFromString"),
+		("UImportanceSamplingLibrary", "MakeImportanceTexture"),
 	};
 
 	internal static bool IsEligible(UhtClass classObj, UhtFunction function, bool supportedHeader)
@@ -54,8 +55,9 @@ internal static class AngelscriptFunctionBindingPolicy
 	internal static bool IsSafeNativeModuleFunctionAddressSignature(AngelscriptFunctionSignature signature, UhtClass classObj, UhtFunction function)
 	{
 		return IsSafeReturn(signature, function) && HasOnlySafeParameters(function) &&
-			!HasOutParams(function) && !HasWorldContext(function) && !HasReturnReference(signature, function) &&
-			!HasScriptMethodMixinProjection(signature, classObj, function);
+			!HasStaticArrayParameter(function) && !ReturnsStaticArray(function) &&
+			!HasDelegateParameter(function) && !ReturnsDelegate(function) &&
+			!HasFieldPathParameter(function) && !ReturnsFieldPath(function);
 	}
 
 	internal static string ClassifyUnsupportedNativeModuleFunctionBindingSignature(AngelscriptFunctionSignature signature, UhtClass classObj, UhtFunction function)
@@ -81,7 +83,8 @@ internal static class AngelscriptFunctionBindingPolicy
 	{
 		if (signature.ReturnType == "void") return true;
 		if (function.ReturnProperty is not UhtProperty returnProperty) return false;
-		return returnProperty is UhtBoolProperty or UhtNumericProperty or UhtEnumProperty or UhtStructProperty or UhtStrProperty or UhtNameProperty or UhtTextProperty ||
+		return returnProperty is UhtBoolProperty or UhtNumericProperty or UhtEnumProperty or UhtStructProperty or UhtStrProperty or UhtNameProperty or UhtTextProperty
+			or UhtContainerBaseProperty or UhtInterfaceProperty or UhtClassProperty or UhtSoftObjectProperty or UhtWeakObjectPtrProperty ||
 			returnProperty is UhtObjectProperty && signature.ReturnType.EndsWith("*", StringComparison.Ordinal);
 	}
 
@@ -99,7 +102,7 @@ internal static class AngelscriptFunctionBindingPolicy
 
 	private static bool IsSafeParameter(UhtProperty property)
 	{
-		return property.ArrayDimensions == null && (property is UhtBoolProperty or UhtNumericProperty or UhtEnumProperty or UhtStructProperty or UhtStrProperty or UhtNameProperty or UhtTextProperty or UhtObjectProperty or UhtClassProperty or UhtSoftObjectProperty or UhtWeakObjectPtrProperty);
+		return property.ArrayDimensions == null && (property is UhtBoolProperty or UhtNumericProperty or UhtEnumProperty or UhtStructProperty or UhtStrProperty or UhtNameProperty or UhtTextProperty or UhtObjectProperty or UhtClassProperty or UhtSoftObjectProperty or UhtWeakObjectPtrProperty or UhtContainerBaseProperty or UhtInterfaceProperty);
 	}
 
 	internal static bool HasWorldContext(UhtFunction function) => function.MetaData.ContainsKey("WorldContext");

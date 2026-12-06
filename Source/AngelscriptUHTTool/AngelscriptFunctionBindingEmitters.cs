@@ -143,6 +143,9 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagWorldContext = 1u << 2;");
 		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagHasOutParams = 1u << 3;");
 		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagReturnByRef = 1u << 4;");
+		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagEditorOnly = 1u << 5;");
+		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagNonShippingOnly = 1u << 6;");
+		builder.AppendLine("\tconstexpr uint32 GNativeModuleFunctionBindingFlagReadOnly = GNativeModuleFunctionBindingFlagConst;");
 		builder.AppendLine("\tbool bNativeModuleFunctionBindingShuttingDown = false;");
 		builder.AppendLine();
 		builder.AppendLine("\ttemplate <typename T>");
@@ -174,7 +177,11 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		builder.AppendLine("\t\t\treturn;");
 		builder.AppendLine("\t\t}");
 		builder.AppendLine("\t\tusing ReturnType = typename TRemoveReference<T>::Type;");
-		builder.AppendLine("\t\tif constexpr (TIsArithmetic<ReturnType>::Value || TIsEnum<ReturnType>::Value || TIsPointer<ReturnType>::Value)");
+		builder.AppendLine("\t\tif constexpr (TIsReferenceType<T>::Value)");
+		builder.AppendLine("\t\t{");
+		builder.AppendLine("\t\t\t*static_cast<ReturnType**>(Frame->ReturnSlot) = const_cast<ReturnType*>(&Value);");
+		builder.AppendLine("\t\t}");
+		builder.AppendLine("\t\telse if constexpr (TIsArithmetic<ReturnType>::Value || TIsEnum<ReturnType>::Value || TIsPointer<ReturnType>::Value)");
 		builder.AppendLine("\t\t{");
 		builder.AppendLine("\t\t\t*static_cast<ReturnType*>(Frame->ReturnSlot) = Value;");
 		builder.AppendLine("\t\t}");
