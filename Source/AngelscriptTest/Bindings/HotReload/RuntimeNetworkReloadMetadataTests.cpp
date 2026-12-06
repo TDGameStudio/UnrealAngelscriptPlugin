@@ -246,7 +246,7 @@ public:
 		UClass* ClassBeforeReload = FindGeneratedClass(&Engine, RpcClassName);
 		ASSERT_THAT(IsNotNull(ClassBeforeReload, TEXT("RPC class should exist before reload")));
 
-		UFunction* RoutedActionBeforeReload = FindGeneratedFunction(ClassBeforeReload, TEXT("RoutedAction"));
+		UFunction* RoutedActionBeforeReload = AngelscriptRuntimeNetworkReloadTests::FindGeneratedFunction(ClassBeforeReload, TEXT("RoutedAction"));
 		ASSERT_THAT(IsNotNull(RoutedActionBeforeReload, TEXT("RoutedAction should exist before reload")));
 		ASSERT_THAT(IsTrue(RoutedActionBeforeReload->HasAnyFunctionFlags(FUNC_Net), TEXT("Initial RPC should carry FUNC_Net")));
 		ASSERT_THAT(IsTrue(RoutedActionBeforeReload->HasAnyFunctionFlags(FUNC_NetClient), TEXT("Initial RPC should be a Client RPC")));
@@ -283,8 +283,8 @@ public:
 		ASSERT_THAT(IsNotNull(ClassAfterReload, TEXT("RPC class should exist after reload")));
 		ASSERT_THAT(AreNotEqual(ClassBeforeReload, ClassAfterReload, TEXT("RPC full reload should replace the generated class")));
 
-		UFunction* RoutedActionAfterReload = FindGeneratedFunction(ClassAfterReload, TEXT("RoutedAction"));
-		UFunction* ValidateAfterReload = FindGeneratedFunction(ClassAfterReload, TEXT("RoutedAction_Validate"));
+		UFunction* RoutedActionAfterReload = AngelscriptRuntimeNetworkReloadTests::FindGeneratedFunction(ClassAfterReload, TEXT("RoutedAction"));
+		UFunction* ValidateAfterReload = AngelscriptRuntimeNetworkReloadTests::FindGeneratedFunction(ClassAfterReload, TEXT("RoutedAction_Validate"));
 		ASSERT_THAT(IsNotNull(RoutedActionAfterReload, TEXT("RoutedAction should exist after reload")));
 		ASSERT_THAT(IsNotNull(ValidateAfterReload, TEXT("RoutedAction_Validate should exist after reload")));
 		ASSERT_THAT(AreNotEqual(RoutedActionBeforeReload, RoutedActionAfterReload, TEXT("RPC full reload should replace the routed UFunction")));
@@ -365,7 +365,7 @@ public:
 		ASSERT_THAT(AreNotEqual(ClassBeforeReload, ClassAfterReload, TEXT("Replication full reload should replace the generated class")));
 
 		FProperty* ScoreAfterReload = FindFProperty<FProperty>(ClassAfterReload, TEXT("Score"));
-		UFunction* RepNotifyFunction = FindGeneratedFunction(ClassAfterReload, TEXT("OnRep_Score"));
+		UFunction* RepNotifyFunction = AngelscriptRuntimeNetworkReloadTests::FindGeneratedFunction(ClassAfterReload, TEXT("OnRep_Score"));
 		ASSERT_THAT(IsNotNull(ScoreAfterReload, TEXT("Score should exist after reload")));
 		ASSERT_THAT(IsNotNull(RepNotifyFunction, TEXT("OnRep_Score should exist after reload")));
 

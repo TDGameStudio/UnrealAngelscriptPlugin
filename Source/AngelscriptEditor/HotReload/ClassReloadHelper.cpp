@@ -472,11 +472,22 @@ void FClassReloadHelper::FReloadState::PerformReinstance(FAngelscriptEngine& Con
 					FStructureEditorUtils::BroadcastPreChange(userStruct);
 				}
 
-				// Update struct pointers in DataTable with newly generated replacements.
+				// Update struct pointers in DataTable with newly generated replacements and migrate row memory safely.
 				TArray<UDataTable*> Tables = GetTablesDependentOnStruct(Struct.Key);
 				for (UDataTable* Table : Tables)
 				{
+					const bool bHadRows = Table->GetRowMap().Num() > 0;
+					FString PreservedJson;
+					if (bHadRows)
+					{
+						PreservedJson = Table->GetTableAsJSON();
+						Table->EmptyTable();
+					}
 					Table->RowStruct = Struct.Value;
+					if (bHadRows && !PreservedJson.IsEmpty())
+					{
+						Table->CreateTableFromJSONString(PreservedJson);
+					}
 				}
 			}
 		}
@@ -734,7 +745,11 @@ void UAngelscriptReferenceReplacementHelper::Serialize(FStructuredArchive::FReco
 	{
 		// Workaround to replace references to open assets in the asset editor subsystem.
 		// If we don't do this, we will have stale object pointers, because it doesn't GC them.
-		UAssetEditorSubsystem* SubSystem = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
+		UAssetEditorSubsystem* SubSystem = GEditor != nullptr ? GEditor->GetEditorSubsystem<UAssetEditorSubsystem>() : nullptr;
+		if (SubSystem == nullptr)
+		{
+			return;
+		}
 
 		TArray<UObject*> OpenAssets = SubSystem->GetAllEditedAssets();
 		for (UObject* OriginalAsset : OpenAssets)
