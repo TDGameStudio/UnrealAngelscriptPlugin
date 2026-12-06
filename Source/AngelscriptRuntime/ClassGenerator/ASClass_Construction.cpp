@@ -7,8 +7,12 @@
 #include "GameFramework/Actor.h"
 #include "Components/ActorComponent.h"
 #include "Components/SceneComponent.h"
+#if WITH_EDITOR
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
+#endif
 
-static TArray<FObjectInitializer> CurrentObjectInitializers;
+static thread_local TArray<TUniquePtr<FObjectInitializer>> CurrentObjectInitializers;
 bool GConstructASObjectWithoutDefaults = false;
 
 namespace
@@ -293,11 +297,13 @@ void* UASClass::AllocScriptObject(class asITypeInfo* ScriptType, size_t Size)
 
 	// We delay destroying the initializer until we know our constructor has been called,
 	// since it's script calling the constructor instead of our ClassConstructor static function.
-	FObjectInitializer& Initializer = CurrentObjectInitializers.Emplace_GetRef(
-		Result, nullptr, EObjectInitializerOptions::InitializeProperties, nullptr
+	TUniquePtr<FObjectInitializer>& InitializerPtr = CurrentObjectInitializers.Emplace_GetRef(
+		MakeUnique<FObjectInitializer>(
+			Result, nullptr, EObjectInitializerOptions::InitializeProperties, nullptr
+		)
 	);
 
-	(*Class->ClassConstructor)( Initializer );
+	(*Class->ClassConstructor)( *InitializerPtr );
 
 	return Result;
 }
@@ -383,7 +389,7 @@ void UASClass::FinishConstructObject(class asIScriptObject* ScriptObject, class 
 	}
 
 	UObject* Object = FAngelscriptEngine::AngelscriptToUObject(ScriptObject);
-	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last().GetObj() == Object;
+	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last()->GetObj() == Object;
 
 	if (bIsScriptAllocation)
 	{
@@ -438,7 +444,7 @@ bool UASClass::AbortConstructObject(
 	int32 InitializerIndex = INDEX_NONE;
 	for (int32 Index = CurrentObjectInitializers.Num() - 1; Index >= 0; --Index)
 	{
-		if (CurrentObjectInitializers[Index].GetObj() == Object)
+		if (CurrentObjectInitializers[Index]->GetObj() == Object)
 		{
 			InitializerIndex = Index;
 			break;
@@ -769,11 +775,25 @@ void UASClass::StaticActorConstructor(const FObjectInitializer& Initializer)
 
 	// We need to run the C++ constructor first so everything is valid
 	Class->CodeSuperClass->ClassConstructor(Initializer);
+
+#if WITH_EDITOR
+	// UAnimInstance::UAnimInstance() registers OnObjectsReinstanced for non-native,
+	// non-CDO instances and later assumes GetOuter() is a USkeletalMeshComponent.
+	// During structural reload, FBlueprintCompileReinstancer can construct duplicated
+	// or transient objects with a UPackage outer; detach them to prevent CastChecked crashes.
+	if (UAnimInstance* AnimInstance = Cast<UAnimInstance>(Object))
+	{
+		if (AnimInstance->GetOuter() == nullptr || !AnimInstance->GetOuter()->IsA<USkeletalMeshComponent>())
+		{
+			FCoreUObjectDelegates::OnObjectsReinstanced.RemoveAll(AnimInstance);
+		}
+	}
+#endif
 	Actor->PrimaryActorTick.bCanEverTick = Class->bCanEverTick;
 	Actor->PrimaryActorTick.bStartWithTickEnabled = Class->bStartWithTickEnabled;
 
 	// Construct the C++ part of the angelscript scriptobject
-	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last().GetObj() == Object;
+	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last()->GetObj() == Object;
 
 	if (!bIsScriptAllocation && ScriptType != nullptr)
 		new(Object) asCScriptObject(ScriptType);
@@ -850,11 +870,25 @@ void UASClass::StaticComponentConstructor(const FObjectInitializer& Initializer)
 
 	// We need to run the C++ constructor first so everything is valid
 	Class->CodeSuperClass->ClassConstructor(Initializer);
+
+#if WITH_EDITOR
+	// UAnimInstance::UAnimInstance() registers OnObjectsReinstanced for non-native,
+	// non-CDO instances and later assumes GetOuter() is a USkeletalMeshComponent.
+	// During structural reload, FBlueprintCompileReinstancer can construct duplicated
+	// or transient objects with a UPackage outer; detach them to prevent CastChecked crashes.
+	if (UAnimInstance* AnimInstance = Cast<UAnimInstance>(Object))
+	{
+		if (AnimInstance->GetOuter() == nullptr || !AnimInstance->GetOuter()->IsA<USkeletalMeshComponent>())
+		{
+			FCoreUObjectDelegates::OnObjectsReinstanced.RemoveAll(AnimInstance);
+		}
+	}
+#endif
 	Component->PrimaryComponentTick.bCanEverTick = Class->bCanEverTick;
 	Component->PrimaryComponentTick.bStartWithTickEnabled = Class->bStartWithTickEnabled;
 
 	// Construct the C++ part of the angelscript scriptobject
-	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last().GetObj() == Object;
+	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last()->GetObj() == Object;
 
 	if (!bIsScriptAllocation && ScriptType != nullptr)
 		new(Object) asCScriptObject(ScriptType);
@@ -910,13 +944,27 @@ void UASClass::StaticObjectConstructor(const FObjectInitializer& Initializer)
 	// We need to run the C++ constructor first so everything is valid
 	Class->CodeSuperClass->ClassConstructor(Initializer);
 
+#if WITH_EDITOR
+	// UAnimInstance::UAnimInstance() registers OnObjectsReinstanced for non-native,
+	// non-CDO instances and later assumes GetOuter() is a USkeletalMeshComponent.
+	// During structural reload, FBlueprintCompileReinstancer can construct duplicated
+	// or transient objects with a UPackage outer; detach them to prevent CastChecked crashes.
+	if (UAnimInstance* AnimInstance = Cast<UAnimInstance>(Object))
+	{
+		if (AnimInstance->GetOuter() == nullptr || !AnimInstance->GetOuter()->IsA<USkeletalMeshComponent>())
+		{
+			FCoreUObjectDelegates::OnObjectsReinstanced.RemoveAll(AnimInstance);
+		}
+	}
+#endif
+
 #if WITH_AS_DEBUGVALUES
 	// Init the object's debug value
 	Object->Debug = Class->DebugValues.Instantiate(Object);
 #endif
 
 	// Construct the C++ part of the angelscript scriptobject
-	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last().GetObj() == Object;
+	const bool bIsScriptAllocation = CurrentObjectInitializers.Num() != 0 && CurrentObjectInitializers.Last()->GetObj() == Object;
 
 	if (!bIsScriptAllocation && ScriptType != nullptr)
 		new(Object) asCScriptObject(ScriptType);

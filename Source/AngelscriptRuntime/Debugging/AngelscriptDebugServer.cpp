@@ -3452,9 +3452,15 @@ void FAngelscriptDebugServer::TrySendingMessages(FSocket* Client)
 		if (Msg.FirstTry < 0)
 			Msg.FirstTry = FPlatformTime::Seconds();
 
-		int32 BytesSent;
-		if (!Client->Send(Msg.Buffer.GetData(), Msg.Buffer.Num(), BytesSent))
+		int32 BytesSent = 0;
+		if (!Client->Send(Msg.Buffer.GetData(), Msg.Buffer.Num(), BytesSent) || BytesSent <= 0)
 			break;
+
+		if (BytesSent < Msg.Buffer.Num())
+		{
+			Msg.Buffer.RemoveAt(0, BytesSent);
+			break;
+		}
 
 		Queue.RemoveAt(0);
 	}

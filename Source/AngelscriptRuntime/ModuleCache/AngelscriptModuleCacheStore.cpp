@@ -992,6 +992,10 @@ namespace UE::Angelscript::ModuleCache
 			return true;
 		}
 
+		// Serialize concurrent startup/hot-reload overlay commits to prevent pack TOC/payload corruption
+		static FCriticalSection GOverlayCommitLock;
+		FScopeLock OverlayCommitScope(&GOverlayCommitLock);
+
 		// Read current overlay TOC (if an existing valid pack exists)
 		FModulePackToc ExistingToc;
 		const bool bHasExistingPack = ReadPackToc(PackPath, Config.Compat, ExistingToc);

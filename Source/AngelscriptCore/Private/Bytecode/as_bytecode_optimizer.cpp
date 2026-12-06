@@ -192,6 +192,9 @@ namespace ByteCodeOptimizerPrivate
 					&& (Body.Instructions[I].Opcode == asBC_SetV1 || Body.Instructions[I].Opcode == asBC_SetV4)
 					&& Body.Instructions[I + 1].Opcode == asBC_CpyVtoR4
 					&& IsConstantZeroBranch(Body.Instructions[I + 2].Opcode)
+					&& (Body.Instructions[I].Opcode == asBC_SetV4
+						|| Body.Instructions[I + 2].Opcode == asBC_JLowZ
+						|| Body.Instructions[I + 2].Opcode == asBC_JLowNZ)
 					&& !IsJumpTarget[I + 1] && !IsJumpTarget[I + 2]
 					&& !Pinned[I + 2] && !HasCleanup[I + 2]
 					&& Body.Instructions[I].Operands.Num() >= 2

@@ -32,7 +32,11 @@ FAngelscriptRuntimeSourceWatcher::~FAngelscriptRuntimeSourceWatcher()
 void FAngelscriptRuntimeSourceWatcher::StartWatching()
 {
 	check(IsInGameThread());
-	if (!WatchHandles.IsEmpty() || Engine.GetSourceRoots().IsEmpty()
+	if (!WatchHandles.IsEmpty())
+	{
+		StopWatching();
+	}
+	if (Engine.GetSourceRoots().IsEmpty()
 		|| Engine.GetState() == EAngelscriptEngineState::Stopped
 		|| Engine.GetState() == EAngelscriptEngineState::Stopping)
 	{
@@ -160,6 +164,12 @@ void FAngelscriptRuntimeSourceWatcher::OnFilesChanged(const TArray<FFileChangeDa
 bool FAngelscriptRuntimeSourceWatcher::Tick(float DeltaTime)
 {
 	check(IsInGameThread());
+	static bool bInSourceWatcherTick = false;
+	if (bInSourceWatcherTick)
+	{
+		return true;
+	}
+	TGuardValue<bool> ReentrancyGuard(bInSourceWatcherTick, true);
 	if (!bPending || !Engine.HasEngineInitialization() || !Engine.CanReloadSources()
 		|| FPlatformTime::Seconds() < EarliestReloadTime)
 	{

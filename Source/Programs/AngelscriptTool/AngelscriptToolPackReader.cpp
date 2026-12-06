@@ -52,7 +52,10 @@ namespace UE::Angelscript::Tool
 				return false;
 			}
 			const int64 TotalSize = Reader->TotalSize();
-			if (TotalSize < 0 || Offset > static_cast<uint64>(TotalSize) || static_cast<uint64>(Size) > static_cast<uint64>(TotalSize) - Offset)
+			if (TotalSize < 0
+				|| static_cast<uint64>(Size) > static_cast<uint64>(MAX_int32)
+				|| Offset > static_cast<uint64>(TotalSize)
+				|| static_cast<uint64>(Size) > static_cast<uint64>(TotalSize) - Offset)
 			{
 				return false;
 			}
@@ -60,6 +63,26 @@ namespace UE::Angelscript::Tool
 			OutBytes.SetNumUninitialized(static_cast<int32>(Size));
 			Reader->Serialize(OutBytes.GetData(), static_cast<int64>(Size));
 			return !Reader->IsError();
+		}
+
+		static bool ReadBoundedStringArray(FArchive& Ar, TArray<FString>& OutArray)
+		{
+			int32 Count = 0;
+			Ar << Count;
+			if (Ar.IsError() || Count < 0 || Count > MaxArrayCount)
+			{
+				return false;
+			}
+			OutArray.SetNum(Count);
+			for (int32 i = 0; i < Count; ++i)
+			{
+				Ar << OutArray[i];
+				if (Ar.IsError())
+				{
+					return false;
+				}
+			}
+			return true;
 		}
 
 		static bool ReadHeaderFields(FArchive& Ar, const AS_NAMESPACE_QUALIFIER asSFingerprintDigest& PackCompat, FPackModuleEntry& OutEntry)
@@ -90,10 +113,16 @@ namespace UE::Angelscript::Tool
 			}
 
 			ReadDigest(Ar, OutEntry.ExportedInterfaceHash);
-			Ar << OutEntry.TopLevelSymbolNames;
+			if (!ReadBoundedStringArray(Ar, OutEntry.TopLevelSymbolNames))
+			{
+				return false;
+			}
 
 			TArray<FString> ReferencedNames;
-			Ar << ReferencedNames;
+			if (!ReadBoundedStringArray(Ar, ReferencedNames))
+			{
+				return false;
+			}
 
 			int32 ContractCount = 0;
 			Ar << ContractCount;
@@ -108,7 +137,10 @@ namespace UE::Angelscript::Tool
 				ReadDigest(Ar, UnusedDigest);
 			}
 
-			Ar << OutEntry.ExplicitImportedModules;
+			if (!ReadBoundedStringArray(Ar, OutEntry.ExplicitImportedModules))
+			{
+				return false;
+			}
 
 			int32 DepCount = 0;
 			Ar << DepCount;

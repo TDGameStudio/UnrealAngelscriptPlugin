@@ -33,6 +33,11 @@ void UASFunction::FinalizeArguments()
 		Arg.StackOffset = ArgStackSize;
 		Arg.PosInParmStruct = Arg.Property->GetOffset_ForUFunction();
 
+		if (CastField<FInterfaceProperty>(Arg.Property) != nullptr)
+		{
+			bHasInterface = true;
+		}
+
 		if (Arg.Type.bIsReference)
 		{
 			Arg.ParmBehavior = EArgumentParmBehavior::Reference;
@@ -110,6 +115,10 @@ void UASFunction::FinalizeArguments()
 
 	if (ReturnArgument.Property != nullptr)
 	{
+		if (CastField<FInterfaceProperty>(ReturnArgument.Property) != nullptr)
+		{
+			bHasInterface = true;
+		}
 		ReturnArgument.PosInParmStruct = ReturnArgument.Property->GetOffset_ForUFunction();
 		ReturnArgument.ValueBytes = ReturnArgument.Type.GetValueSize();
 

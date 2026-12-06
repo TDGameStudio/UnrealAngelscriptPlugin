@@ -216,7 +216,7 @@ ETickableTickType UAngelscriptSubsystem::GetTickableTickType() const
 
 bool UAngelscriptSubsystem::IsAllowedToTick() const
 {
-	return !IsTemplate() && Engine && Engine->CanTick();
+	return !IsTemplate() && Engine && (Engine->CanTick() || (AsyncReloadCoordinator && Engine->CanReloadSources()));
 }
 
 bool UAngelscriptSubsystem::IsTickableInEditor() const

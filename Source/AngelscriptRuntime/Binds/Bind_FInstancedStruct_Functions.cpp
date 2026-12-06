@@ -94,11 +94,17 @@ FScriptStructWildcard& FAngelscriptFInstancedStructBinds::GetMemory(
 		return EmptyInstancedStructWildcard;
 	}
 
+	if (StructType == nullptr)
+	{
+		FAngelscriptEngine::Throw("Target struct type is null.");
+		return EmptyInstancedStructWildcard;
+	}
+
 	if (StructType != Self->GetScriptStruct())
 	{
 		const FString Debug = FString::Printf(
 			TEXT("Mismatching types. FInstancedStruct contains a %s but tried to Get a %s."),
-			*Self->GetScriptStruct()->GetStructCPPName(),
+			Self->GetScriptStruct() != nullptr ? *Self->GetScriptStruct()->GetStructCPPName() : TEXT("<null>"),
 			*StructType->GetStructCPPName());
 		FAngelscriptEngine::Throw(TCHAR_TO_ANSI(*Debug));
 		return EmptyInstancedStructWildcard;

@@ -1,6 +1,7 @@
 #include "RuntimeJIT/AngelscriptRuntimeJITHelpers.h"
 
 #include "AngelscriptEngine.h"
+#include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptSettings.h"
 #include "HAL/PlatformTime.h"
 
@@ -140,7 +141,7 @@ namespace AngelscriptRuntimeJITHelpers_Private
 
 		// Copy raw argument frame words directly onto prepared VM stack frame
 		const int32 TotalArgDwords =
-			(Callee->objectType != nullptr ? AS_PTR_SIZE : 0)
+			((Callee->objectType != nullptr && !Callee->IsMetadataStatic()) ? AS_PTR_SIZE : 0)
 			+ (Callee->DoesReturnOnStack() ? AS_PTR_SIZE : 0)
 			+ Callee->GetSpaceNeededForArguments();
 		if (TotalArgDwords > 0 && ArgFrame != nullptr && Ctx->m_regs.stackFramePointer != nullptr)
@@ -332,12 +333,11 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		}
 		if (SysIntf != nullptr && SysIntf->caller.IsBound() && Execution->tld != nullptr)
 		{
-			void* FunctionArgs[32];
+			TArray<void*, TInlineAllocator<32>> FunctionArgs;
 			asQWORD LocalValue = 0;
 			asQWORD* const ValueOut = OutValue != nullptr ? OutValue : &LocalValue;
 			void* ObjectRegister = nullptr;
 			void* ReturnAddress = ValueOut;
-			unsigned int ArgIndex = 0;
 
 			const bool bPassObjectLast =
 				SysIntf->callConv == ICC_CDECL_OBJLAST
@@ -360,15 +360,15 @@ namespace AngelscriptRuntimeJITHelpers_Private
 				}
 				if (!bPassObjectLast)
 				{
-					FunctionArgs[ArgIndex++] = ObjectArgument;
+					FunctionArgs.Add(ObjectArgument);
 				}
 			}
 			if (SysIntf->passFirstParamMetaData != asEFirstParamMetaData::None)
 			{
-				FunctionArgs[ArgIndex++] =
+				FunctionArgs.Add(
 					SysIntf->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction
 						? static_cast<void*>(SysFunc)
-						: static_cast<void*>(SysFunc->objectType);
+						: static_cast<void*>(SysFunc->objectType));
 			}
 			if (SysFunc->DoesReturnOnStack())
 			{
@@ -404,12 +404,12 @@ namespace AngelscriptRuntimeJITHelpers_Private
 					: SysFunc->parameterOffsets[Index];
 				if (ParamType.GetTokenType() == ttQuestion)
 				{
-					FunctionArgs[ArgIndex++] = *reinterpret_cast<void**>(ArgFrame + ParamOffset);
-					FunctionArgs[ArgIndex++] = ArgFrame + ParamOffset + 2;
+					FunctionArgs.Add(*reinterpret_cast<void**>(ArgFrame + ParamOffset));
+					FunctionArgs.Add(ArgFrame + ParamOffset + 2);
 				}
 				else if (ParamType.IsObject() || ParamType.IsReference())
 				{
-					FunctionArgs[ArgIndex++] = *reinterpret_cast<void**>(ArgFrame + ParamOffset);
+					FunctionArgs.Add(*reinterpret_cast<void**>(ArgFrame + ParamOffset));
 					if (!ParamType.IsReference() && !ParamType.IsObjectHandle())
 					{
 						bHasByValNativeParam = true;
@@ -417,12 +417,12 @@ namespace AngelscriptRuntimeJITHelpers_Private
 				}
 				else
 				{
-					FunctionArgs[ArgIndex++] = ArgFrame + ParamOffset;
+					FunctionArgs.Add(ArgFrame + ParamOffset);
 				}
 			}
 			if (bPassObjectLast)
 			{
-				FunctionArgs[ArgIndex++] = ObjectArgument;
+				FunctionArgs.Add(ObjectArgument);
 			}
 
 			asCThreadLocalData* const Tld = Execution->tld;
@@ -432,11 +432,11 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			Tld->activeFunction = SysFunc;
 			if (SysIntf->caller.type == 1)
 			{
-				SysIntf->caller.FunctionCaller(SysIntf->func, &FunctionArgs[0], ReturnAddress);
+				SysIntf->caller.FunctionCaller(SysIntf->func, FunctionArgs.GetData(), ReturnAddress);
 			}
 			else
 			{
-				SysIntf->caller.MethodCaller(SysIntf->method, &FunctionArgs[0], ReturnAddress);
+				SysIntf->caller.MethodCaller(SysIntf->method, FunctionArgs.GetData(), ReturnAddress);
 			}
 			Tld->activeFunction = PreviousFunction;
 			Tld->activeNativeCallAuxiliary = PreviousAux;
@@ -524,8 +524,15 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		asCObjectType* ObjType = asVmTypeFromPayload(ObjectPtr);
 		if (ObjType == nullptr)
 		{
-			asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
-			ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+			ObjType = static_cast<asCObjectType*>(UASClass::GetRawScriptObjectType(ObjectPtr));
+		}
+		if (ObjType == nullptr)
+		{
+			UObject* const Obj = static_cast<UObject*>(ObjectPtr);
+			if (UASClass* const ScriptClass = UASClass::GetFirstASClass(Obj))
+			{
+				ObjType = static_cast<asCObjectType*>(ScriptClass->ScriptTypePtr);
+			}
 		}
 		if (ObjType == nullptr
 			|| VfTableIndex >= static_cast<int32>(ObjType->virtualFunctionTable.GetLength()))
@@ -552,8 +559,15 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		asCObjectType* ObjType = asVmTypeFromPayload(ObjectPtr);
 		if (ObjType == nullptr)
 		{
-			asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(ObjectPtr);
-			ObjType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+			ObjType = static_cast<asCObjectType*>(UASClass::GetRawScriptObjectType(ObjectPtr));
+		}
+		if (ObjType == nullptr)
+		{
+			UObject* const Obj = static_cast<UObject*>(ObjectPtr);
+			if (UASClass* const ScriptClass = UASClass::GetFirstASClass(Obj))
+			{
+				ObjType = static_cast<asCObjectType*>(ScriptClass->ScriptTypePtr);
+			}
 		}
 		if (ObjType == nullptr)
 		{
@@ -666,8 +680,11 @@ namespace AngelscriptRuntimeJITHelpers_Private
 		}
 		if ((TargetType->flags & asOBJ_SCRIPT_OBJECT) != 0)
 		{
-			asCScriptObject* const ScriptObj = static_cast<asCScriptObject*>(Ptr);
-			asCObjectType* const ActualType = static_cast<asCObjectType*>(ScriptObj->GetObjectType());
+			asCObjectType* ActualType = asVmTypeFromPayload(Ptr);
+			if (ActualType == nullptr)
+			{
+				ActualType = static_cast<asCObjectType*>(UASClass::GetRawScriptObjectType(Ptr));
+			}
 			if (ActualType != nullptr && ActualType->DerivesFrom(TargetType))
 			{
 				Engine->AddRefScriptObject(Ptr, TargetType);
@@ -675,7 +692,16 @@ namespace AngelscriptRuntimeJITHelpers_Private
 			}
 			return nullptr;
 		}
-		return Ptr;
+		if (UClass* const TargetClass = static_cast<UClass*>(TargetType->GetUserData()))
+		{
+			UObject* const Obj = static_cast<UObject*>(Ptr);
+			if (TargetClass->HasAnyClassFlags(CLASS_Interface))
+			{
+				return (Obj->GetClass() != nullptr && Obj->GetClass()->ImplementsInterface(TargetClass)) ? Ptr : nullptr;
+			}
+			return Obj->IsA(TargetClass) ? Ptr : nullptr;
+		}
+		return nullptr;
 	}
 
 	static void Helper_RaiseException(

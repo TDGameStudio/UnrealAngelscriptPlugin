@@ -208,6 +208,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 	const asSJITFunctionBinding& JITBinding = JITBindingLease.GetBinding();
 
 	if (!TThreadSafe
+		&& !ASFunction->bHasInterface
 		&& JITBinding.VMEntry != nullptr
 		&& FAngelscriptEngine::AllowsJITBindingExecution(
 			ScriptFunction->GetEngine(), JITBinding))
@@ -379,7 +380,13 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromBPVM(UASFunction* ASFuncti
 			*(float*)RESULT_PARAM = (float)(double&)OutValue;
 		break;
 		case UASFunction::EArgumentVMBehavior::ReturnObjectPOD:
+		break;
 		case UASFunction::EArgumentVMBehavior::ReturnObjectValue:
+			if (Execution.bExceptionThrown)
+			{
+				// Restore a valid object so BPVM exit does not double-destruct uninitialized storage
+				ASFunction->ReturnArgument.Type.ConstructValue(RESULT_PARAM);
+			}
 		break;
 		case UASFunction::EArgumentVMBehavior::Value1Byte:
 			*(asBYTE*)RESULT_PARAM = (asBYTE)(asDWORD&)OutValue;
@@ -550,6 +557,7 @@ static FORCEINLINE_DEBUGGABLE void AngelscriptCallFromParms(UASFunction* ASFunct
 	const asSJITFunctionBinding& JITBinding = JITBindingLease.GetBinding();
 
 	if (!TThreadSafe
+		&& !ASFunction->bHasInterface
 		&& JITBinding.ParmsEntry != nullptr
 		&& FAngelscriptEngine::AllowsJITBindingExecution(
 			ScriptFunction->GetEngine(), JITBinding))

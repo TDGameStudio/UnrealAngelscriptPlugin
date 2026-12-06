@@ -95,7 +95,7 @@ static bool TryExtractMulticastFunctionNames(const FMulticastScriptDelegate& Del
 	return true;
 }
 
-TMap<UClass*, TMap<FString, UFunction*>> GBlueprintEventsByScriptName;
+TMap<TObjectKey<UClass>, TMap<FString, TWeakObjectPtr<UFunction>>> GBlueprintEventsByScriptName;
 
 static bool ShouldCacheBlueprintEventsForCurrentEngine()
 {
@@ -113,7 +113,7 @@ static bool ShouldCacheBlueprintEventsForCurrentEngine()
 ANGELSCRIPTRUNTIME_API int32 GetBlueprintEventsByScriptNameTotalCount()
 {
 	int32 Total = 0;
-	for (const TPair<UClass*, TMap<FString, UFunction*>>& Outer : GBlueprintEventsByScriptName)
+	for (const TPair<TObjectKey<UClass>, TMap<FString, TWeakObjectPtr<UFunction>>>& Outer : GBlueprintEventsByScriptName)
 	{
 		Total += Outer.Value.Num();
 	}
@@ -124,8 +124,8 @@ void CleanupStaleBlueprintEventsByScriptName()
 {
 	for (auto ClassIt = GBlueprintEventsByScriptName.CreateIterator(); ClassIt; ++ClassIt)
 	{
-		UClass* Class = ClassIt.Key();
-		if (Class == nullptr || !Class->IsValidLowLevelFast() || Class->HasAnyClassFlags(CLASS_NewerVersionExists) || Class->IsUnreachable() || Cast<UASClass>(Class) != nullptr)
+		UClass* Class = ClassIt.Key().ResolveObjectPtr();
+		if (Class == nullptr || Class->HasAnyClassFlags(CLASS_NewerVersionExists) || Class->IsUnreachable() || Cast<UASClass>(Class) != nullptr)
 		{
 			ClassIt.RemoveCurrent();
 			continue;
@@ -133,8 +133,8 @@ void CleanupStaleBlueprintEventsByScriptName()
 
 		for (auto FunctionIt = ClassIt.Value().CreateIterator(); FunctionIt; ++FunctionIt)
 		{
-			UFunction* Function = FunctionIt.Value();
-			if (Function == nullptr || !Function->IsValidLowLevelFast() || Function->IsUnreachable())
+			UFunction* Function = FunctionIt.Value().Get();
+			if (Function == nullptr || Function->IsUnreachable())
 			{
 				FunctionIt.RemoveCurrent();
 			}
@@ -152,13 +152,16 @@ UFunction* GetBlueprintEventByScriptName(UClass* Class, const FString& ScriptNam
 	UClass* CheckClass = Class;
 	while(CheckClass != nullptr)
 	{
-		auto* List = GBlueprintEventsByScriptName.Find(CheckClass);
+		auto* List = GBlueprintEventsByScriptName.Find(TObjectKey<UClass>(CheckClass));
 		if (List != nullptr)
 		{
-			auto** Function = List->Find(ScriptName);
-			if (Function != nullptr)
+			if (TWeakObjectPtr<UFunction>* FunctionPtr = List->Find(ScriptName))
 			{
-				return *Function;
+				if (UFunction* Function = FunctionPtr->Get())
+				{
+					return Function;
+				}
+				List->Remove(ScriptName);
 			}
 		}
 
@@ -171,7 +174,7 @@ UFunction* GetBlueprintEventByScriptName(UClass* Class, const FString& ScriptNam
 			{
 				if (ShouldCacheBlueprintEventsForCurrentEngine())
 				{
-					GBlueprintEventsByScriptName.FindOrAdd(CheckClass).Add(
+					GBlueprintEventsByScriptName.FindOrAdd(TObjectKey<UClass>(CheckClass)).Add(
 						ScriptName, Function);
 				}
 				return Function;

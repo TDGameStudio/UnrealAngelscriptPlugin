@@ -14,7 +14,15 @@ namespace
 	UClass* GetSoftPtrSubType()
 	{
 		asITypeInfo* TemplateType = FAngelscriptEngine::GetCurrentFunctionObjectType();
+		if (TemplateType == nullptr)
+		{
+			return nullptr;
+		}
 		asITypeInfo* SubType = TemplateType->GetSubType(0);
+		if (SubType == nullptr)
+		{
+			return nullptr;
+		}
 		return static_cast<UClass*>(SubType->GetUserData());
 	}
 }

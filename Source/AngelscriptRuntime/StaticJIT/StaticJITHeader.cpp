@@ -761,9 +761,8 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 	{ 
 		asDWORD* StackArgs = (asDWORD*)l_sp;
 
-		void* FunctionArgs[32];
+		TArray<void*, TInlineAllocator<32>> FunctionArgs;
 		void* ReturnAddress;
-		unsigned int ArgIndex = 0;
 		const bool bPassObjectArgumentLast =
 			sysFunc->callConv == ICC_CDECL_OBJLAST
 			|| sysFunc->callConv == ICC_CDECL_OBJLAST_RETURNINMEM;
@@ -774,13 +773,21 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 		{
 			// The object pointer should be popped from the context stack
 			ObjectArgument = *(void**)&StackArgs[0];
+			if (ObjectArgument == nullptr)
+			{
+				FStaticJITFunction::SetException(Execution, EJITException::NullPointer);
+				return;
+			}
+			if (sysFunc->baseOffset != 0)
+			{
+				ObjectArgument = reinterpret_cast<void*>(asPWORD(ObjectArgument) + sysFunc->baseOffset);
+			}
 
 			// The VM always stores the object before explicit script parameters.
 			// CDECL_OBJLAST is the exception at the native call boundary.
 			if (!bPassObjectArgumentLast)
 			{
-				FunctionArgs[ArgIndex] = ObjectArgument;
-				ArgIndex++;
+				FunctionArgs.Add(ObjectArgument);
 			}
 		}
 
@@ -789,13 +796,11 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 		{
 			if (sysFunc->passFirstParamMetaData == asEFirstParamMetaData::ScriptFunction)
 			{
-				FunctionArgs[ArgIndex] = descr;
-				ArgIndex++;
+				FunctionArgs.Add(descr);
 			}
 			else
 			{
-				FunctionArgs[ArgIndex] = descr->objectType;
-				ArgIndex++;
+				FunctionArgs.Add(descr->objectType);
 			}
 		}
 
@@ -830,26 +835,22 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 
 			if (paramType.GetTokenType() == ttQuestion)
 			{
-				FunctionArgs[ArgIndex] = *(void**)&StackArgs[paramOffset];
-				++ArgIndex;
-				FunctionArgs[ArgIndex] = &StackArgs[paramOffset+2];
+				FunctionArgs.Add(*(void**)&StackArgs[paramOffset]);
+				FunctionArgs.Add(&StackArgs[paramOffset+2]);
 			}
 			else if (paramType.IsObject() || paramType.IsReference())
 			{
-				FunctionArgs[ArgIndex] = *(void**)&StackArgs[paramOffset];
+				FunctionArgs.Add(*(void**)&StackArgs[paramOffset]);
 			}
 			else
 			{
-				FunctionArgs[ArgIndex] = &StackArgs[paramOffset];
+				FunctionArgs.Add(&StackArgs[paramOffset]);
 			}
-
-			++ArgIndex;
 		}
 
 		if (bPassObjectArgumentLast)
 		{
-			FunctionArgs[ArgIndex] = ObjectArgument;
-			ArgIndex++;
+			FunctionArgs.Add(ObjectArgument);
 		}
 
 		TGuardValue<void*> ThreadNativeAuxiliaryScope(Execution.tld->activeNativeCallAuxiliary, sysFunc->auxiliary);
@@ -858,9 +859,9 @@ void FStaticJITFunction::ScriptCallNative(FScriptExecution& Execution, asCScript
 		tld->activeFunction = descr;
 
 		if (sysFunc->caller.type == 1)
-			sysFunc->caller.FunctionCaller(sysFunc->func, &FunctionArgs[0], ReturnAddress);
+			sysFunc->caller.FunctionCaller(sysFunc->func, FunctionArgs.GetData(), ReturnAddress);
 		else //if (sysFunc->caller.type == 2)
-			sysFunc->caller.MethodCaller(sysFunc->method, &FunctionArgs[0], ReturnAddress);
+			sysFunc->caller.MethodCaller(sysFunc->method, FunctionArgs.GetData(), ReturnAddress);
 
 		tld->activeFunction = prevActiveFunction;
 

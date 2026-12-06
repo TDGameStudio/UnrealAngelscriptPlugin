@@ -69,6 +69,7 @@ public:
 
 	bool bIsWorldContextGenerated = false;
 	bool bIsNoOp = false;
+	bool bHasInterface = false;
 	int32 WorldContextOffsetInParms = -1;
 	int32 WorldContextIndex = -1;
 

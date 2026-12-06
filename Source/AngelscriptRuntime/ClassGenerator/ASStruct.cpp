@@ -42,10 +42,22 @@ struct FASStructOps : UASStruct::ICppStructOps
 
 	static thread_local FASStructOps* ConstructingOps;
 
+	static FRWLock& GetRegisteredOpsLock()
+	{
+		static FRWLock RegisteredOpsLock;
+		return RegisteredOpsLock;
+	}
+
 	static TSet<const FASStructOps*>& GetRegisteredOps()
 	{
 		static TSet<const FASStructOps*> RegisteredOps;
 		return RegisteredOps;
+	}
+
+	static bool IsRegisteredOps(const FASStructOps* Ops)
+	{
+		FReadScopeLock ScopeLock(GetRegisteredOpsLock());
+		return GetRegisteredOps().Contains(Ops);
 	}
 
 	FASStructOps(UASStruct* InStruct, int32 InSize, int32 InAlignment)
@@ -75,14 +87,22 @@ struct FASStructOps : UASStruct::ICppStructOps
 		FakeVTable.Identical = &FASStructOps::Identical;
 		FakeVTable.GetStructTypeHash = &FASStructOps::GetStructTypeHash;
 
+		RefreshCapabilities();
+
+		{
+			FWriteScopeLock ScopeLock(GetRegisteredOpsLock());
+			GetRegisteredOps().Add(this);
+		}
+	}
+
+	void RefreshCapabilities()
+	{
 		FMemory::Memzero(FakeVTable.Capabilities);
 		FakeVTable.Capabilities.HasDestructor = true;
 		FakeVTable.Capabilities.HasCopy = true;
 		FakeVTable.Capabilities.HasIdentical = (EqualsFunction != nullptr);
 		FakeVTable.Capabilities.HasGetTypeHash = (HashFunction != nullptr);
 		FakeVTable.Capabilities.ComputedPropertyFlags |= (HashFunction != nullptr) ? CPF_HasGetValueTypeHash : CPF_None;
-
-		GetRegisteredOps().Add(this);
 	}
 
 	void SetFromStruct(UASStruct* InStruct)
@@ -174,14 +194,14 @@ struct FASStructOps : UASStruct::ICppStructOps
         {
             auto* Struct=static_cast<UASStruct*>(ValueType->GetUserData());
             auto* Ops=Struct?static_cast<FASStructOps*>(Struct->GetCppStructOps()):nullptr;
-            return Ops&&GetRegisteredOps().Contains(Ops)&&Ops->ScriptType==ValueType?Ops:nullptr;
+            return Ops&&IsRegisteredOps(Ops)&&Ops->ScriptType==ValueType?Ops:nullptr;
         }
 		const UASStruct::FScriptStructValueHeader* Header = UASStruct::GetValueHeader(Address);
 		if (!Header->IsValid())
 			return nullptr;
 
 		FASStructOps* Ops = static_cast<FASStructOps*>(Header->CppStructOps);
-		if (!GetRegisteredOps().Contains(Ops))
+		if (!IsRegisteredOps(Ops))
 			return nullptr;
 		if (Ops == nullptr || Ops->Struct == nullptr || Ops->ScriptType == nullptr)
 			return nullptr;
@@ -441,9 +461,13 @@ void UASStruct::PrepareCppStructOps()
 void UASStruct::UpdateScriptType()
 {
 	FASStructOps* Ops = ((FASStructOps*)GetCppStructOps());
-	Ops->SetFromStruct(this);
+	if (Ops != nullptr)
+	{
+		Ops->SetFromStruct(this);
+		Ops->RefreshCapabilities();
+	}
 
-	if (Ops->EqualsFunction != nullptr)
+	if (Ops != nullptr && Ops->EqualsFunction != nullptr)
 		StructFlags = EStructFlags(StructFlags | STRUCT_IdenticalNative);
 	else
 		StructFlags = EStructFlags(StructFlags & ~STRUCT_IdenticalNative);
