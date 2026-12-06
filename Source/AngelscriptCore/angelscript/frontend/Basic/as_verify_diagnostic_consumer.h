@@ -34,6 +34,12 @@ class ANGELSCRIPTCORE_API asCVerifyDiagnosticConsumer final : public asIDiagnost
 public:
 	void HandleDiagnosticResult(const asCDiagnosticResult& Result) override;
 
+	/** Configure expectation comment prefix (default: "expected", e.g. "default", "static", "werror"). */
+	void SetPrefix(FString InPrefix) { Prefix = InPrefix.IsEmpty() ? FString(TEXT("expected")) : MoveTemp(InPrefix); }
+	const FString& GetPrefix() const { return Prefix; }
+	/** When true, fail verification if source files contain zero matching expectation directives. */
+	void SetRequireDirectives(bool bInRequire) { bRequireDirectives = bInRequire; }
+
 	bool Passed() const { return Mismatches.IsEmpty(); }
 	TConstArrayView<FString> GetMismatches() const { return MakeArrayView(Mismatches); }
 	TConstArrayView<asSExpectedDiagnostic> GetExpectations() const { return MakeArrayView(Expectations); }
@@ -43,6 +49,8 @@ public:
 private:
 	void ParseExpectations(const asCSourceManager& Sources);
 
+	FString Prefix = TEXT("expected");
+	bool bRequireDirectives = false;
 	TArray<asSExpectedDiagnostic> Expectations;
 	TArray<FString> Mismatches;
 	bool bExpectNoDiagnostics = false;

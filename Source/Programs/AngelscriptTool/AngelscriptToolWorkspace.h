@@ -25,6 +25,8 @@ namespace UE::Angelscript::Tool
 		FString Code;
 		FString Severity;
 		FString Message;
+		TArray<FString> Notes;
+		TArray<FString> Fixes;
 	};
 
 	struct FToolCheckResult
@@ -85,6 +87,7 @@ namespace UE::Angelscript::Tool
 		 * or the specified target files (reusing unchanged cached modules from ModuleCache.aspack when available).
 		 */
 		FToolCheckResult Check(const TArray<FString>& TargetFiles, bool bEnableStaticChecks = true) const;
+		FToolCheckResult Verify(const TArray<FString>& TargetFiles, bool bEnableStaticChecks = true, const FString& Prefix = TEXT("expected")) const;
 
 		/** Inspect a type, function, or global symbol across Host + cached/workspace definitions */
 		FToolInspectResult InspectSymbol(const FString& SymbolName) const;

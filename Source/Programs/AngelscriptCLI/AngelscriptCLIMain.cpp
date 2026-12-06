@@ -117,6 +117,8 @@ INT32_MAIN_INT32_ARGC_TCHAR_ARGV()
 	FToolWorkspaceConfig Config;
 	FString Format = TEXT("text");
 	bool bEnableStaticChecks = true;
+	bool bVerifyMode = false;
+	FString VerifyPrefix = TEXT("expected");
 	FString FilterGlob;
 	int32 MaxResults = 500;
 	TArray<FString> Positionals;
@@ -149,6 +151,14 @@ INT32_MAIN_INT32_ARGC_TCHAR_ARGV()
 		else if (Arg == TEXT("--no-static-checks"))
 		{
 			bEnableStaticChecks = false;
+		}
+		else if (Arg == TEXT("--verify"))
+		{
+			bVerifyMode = true;
+		}
+		else if (Arg == TEXT("--verify-prefix") && i + 1 < Args.Num())
+		{
+			VerifyPrefix = Args[++i];
 		}
 		else if (Arg == TEXT("--filter") && i + 1 < Args.Num())
 		{
@@ -193,80 +203,80 @@ INT32_MAIN_INT32_ARGC_TCHAR_ARGV()
 		return Code;
 	}
 
-	FAngelscriptToolWorkspace Workspace;
-	FString InitError;
-	if (!Workspace.Initialize(Config, InitError))
-	{
-		const int32 Code = EmitInfraError(InitError, bJson);
-		FEngineLoop::AppExit();
-		return Code;
-	}
-
 	int32 ExitCode = 0;
-
-	if (Command == TEXT("check"))
 	{
-		TArray<FString> ResolvedFiles;
-		ResolvedFiles.Reserve(Positionals.Num());
-		for (const FString& FileArg : Positionals)
+		FAngelscriptToolWorkspace Workspace;
+		FString InitError;
+		if (!Workspace.Initialize(Config, InitError))
 		{
-			ResolvedFiles.Add(ResolveCliPath(FileArg));
+			ExitCode = EmitInfraError(InitError, bJson);
 		}
-		const FToolCheckResult Result = Workspace.Check(ResolvedFiles, bEnableStaticChecks);
-		if (bJson)
+		else if (Command == TEXT("check"))
 		{
-			WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatCheckResultJson(Result) + TEXT("\n"));
-		}
-		else
-		{
-			WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatCheckResultText(Result));
-		}
-
-		if (Result.bInfrastructureError)
-		{
-			ExitCode = 2;
-		}
-		else if (!Result.bSuccess)
-		{
-			ExitCode = 1;
-		}
-		else
-		{
-			ExitCode = 0;
-		}
-	}
-	else if (Command == TEXT("inspect"))
-	{
-		if (Positionals.Num() == 0)
-		{
-			ExitCode = EmitInfraError(TEXT("inspect requires a <SymbolName> argument"), bJson);
-		}
-		else
-		{
-			const FToolInspectResult Result = Workspace.InspectSymbol(Positionals[0]);
+			TArray<FString> ResolvedFiles;
+			ResolvedFiles.Reserve(Positionals.Num());
+			for (const FString& FileArg : Positionals)
+			{
+				ResolvedFiles.Add(ResolveCliPath(FileArg));
+			}
+			const FToolCheckResult Result = bVerifyMode
+				? Workspace.Verify(ResolvedFiles, bEnableStaticChecks, VerifyPrefix)
+				: Workspace.Check(ResolvedFiles, bEnableStaticChecks);
 			if (bJson)
 			{
-				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatInspectResultJson(Result) + TEXT("\n"));
+				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatCheckResultJson(Result) + TEXT("\n"));
 			}
 			else
 			{
-				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatInspectResultText(Result));
+				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatCheckResultText(Result));
 			}
-			ExitCode = Result.bFound ? 0 : 1;
+
+			if (Result.bInfrastructureError)
+			{
+				ExitCode = 2;
+			}
+			else if (!Result.bSuccess)
+			{
+				ExitCode = 1;
+			}
+			else
+			{
+				ExitCode = 0;
+			}
 		}
-	}
-	else if (Command == TEXT("symbols"))
-	{
-		const TArray<FToolSymbolSummary> Symbols = Workspace.ListSymbols(FilterGlob, MaxResults);
-		if (bJson)
+		else if (Command == TEXT("inspect"))
 		{
-			WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatSymbolsJson(Symbols) + TEXT("\n"));
+			if (Positionals.Num() == 0)
+			{
+				ExitCode = EmitInfraError(TEXT("inspect requires a <SymbolName> argument"), bJson);
+			}
+			else
+			{
+				const FToolInspectResult Result = Workspace.InspectSymbol(Positionals[0]);
+				if (bJson)
+				{
+					WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatInspectResultJson(Result) + TEXT("\n"));
+				}
+				else
+				{
+					WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatInspectResultText(Result));
+				}
+				ExitCode = Result.bFound ? 0 : 1;
+			}
 		}
-		else
+		else if (Command == TEXT("symbols"))
 		{
-			WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatSymbolsText(Symbols));
+			const TArray<FToolSymbolSummary> Symbols = Workspace.ListSymbols(FilterGlob, MaxResults);
+			if (bJson)
+			{
+				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatSymbolsJson(Symbols) + TEXT("\n"));
+			}
+			else
+			{
+				WriteUtf8Stdout(FAngelscriptToolWorkspace::FormatSymbolsText(Symbols));
+			}
+			ExitCode = 0;
 		}
-		ExitCode = 0;
 	}
 
 	FEngineLoop::AppExit();

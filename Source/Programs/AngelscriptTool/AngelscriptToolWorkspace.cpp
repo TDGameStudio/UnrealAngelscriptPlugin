@@ -7,6 +7,8 @@
 #include "as_scriptfunction.h"
 #include "frontend/Basic/as_diagnostic_renderer.h"
 #include "frontend/Basic/as_diagnostics.h"
+#include "frontend/Basic/as_verify_diagnostic_consumer.h"
+#include "frontend/Sema/as_ast_checks.h"
 
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -563,13 +565,20 @@ namespace UE::Angelscript::Tool
 		asCBuilder Builder(Sources, Options);
 		const bool bVerified = Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::ASTVerified);
 
+		if (bEnableStaticChecks && Builder.GetCompilationSession() != nullptr)
+		{
+			AS_NAMESPACE_QUALIFIER asCASTCheckRunner CheckRunner;
+			CheckRunner.AddDefaultAICodeChecks();
+			CheckRunner.Run(*Builder.GetCompilationSession(), Builder.GetCompilationSession()->GetDiagnosticsEngine());
+		}
+
 		// 4. Extract structured diagnostics and Clang-style rendered text
 		const TSharedRef<const AS_NAMESPACE_QUALIFIER asCDiagnosticResult, ESPMode::ThreadSafe> DiagResult =
 			Builder.CaptureDiagnosticResult();
 		AS_NAMESPACE_QUALIFIER asCDiagnosticRenderer Renderer;
 		Result.RenderedClangText = Renderer.FormatAllClang(*DiagResult);
 
-		for (const AS_NAMESPACE_QUALIFIER asSDiagnosticGroup& Group : DiagResult->GetGroups())
+		for (const AS_NAMESPACE_QUALIFIER asSDiagnosticGroup& Group : DiagResult->GetVisibleGroups())
 		{
 			const AS_NAMESPACE_QUALIFIER asSDiagnosticRecord& Record = Group.Primary;
 			FToolDiagnosticItem Item;
@@ -590,6 +599,21 @@ namespace UE::Angelscript::Tool
 			Item.Message = AS_NAMESPACE_QUALIFIER asCDiagnosticRenderer::Render(
 				Desc ? FStringView(Desc->Format) : FStringView(TEXT("{0}")),
 				Record);
+			for (const AS_NAMESPACE_QUALIFIER asSDiagnosticRecord& Note : Group.Notes)
+			{
+				const AS_NAMESPACE_QUALIFIER asSDiagnosticCatalogDescriptor* NoteDesc =
+					AS_NAMESPACE_QUALIFIER asFindDiagnosticCatalog(Note.DiagnosticID);
+				Item.Notes.Add(AS_NAMESPACE_QUALIFIER asCDiagnosticRenderer::Render(
+					NoteDesc ? FStringView(NoteDesc->Format) : FStringView(TEXT("{0}")),
+					Note));
+			}
+			for (const AS_NAMESPACE_QUALIFIER asSDiagnosticFixIt& FixIt : Record.FixIts)
+			{
+				const FUTF8ToTCHAR FixConv(
+					reinterpret_cast<const ANSICHAR*>(FixIt.ReplacementUtf8.GetData()),
+					FixIt.ReplacementUtf8.Num());
+				Item.Fixes.Add(FString(FixConv.Length(), FixConv.Get()));
+			}
 
 			if (Record.Severity == AS_NAMESPACE_QUALIFIER asEDiagnosticSeverity::Error)
 			{
@@ -625,6 +649,94 @@ namespace UE::Angelscript::Tool
 		}
 
 		Result.bSuccess = bVerified && Result.ErrorCount == 0;
+		Result.ElapsedMs = (FPlatformTime::Seconds() - StartSec) * 1000.0;
+		return Result;
+	}
+
+	FToolCheckResult FAngelscriptToolWorkspace::Verify(
+		const TArray<FString>& TargetFiles,
+		bool bEnableStaticChecks,
+		const FString& Prefix) const
+	{
+		FToolCheckResult Result;
+		const double StartSec = FPlatformTime::Seconds();
+		if (!bInitialized)
+		{
+			Result.bInfrastructureError = true;
+			Result.ErrorMessage = TEXT("Workspace is not initialized");
+			return Result;
+		}
+		if (TargetFiles.IsEmpty())
+		{
+			Result.bInfrastructureError = true;
+			Result.ErrorMessage = TEXT("Verify requires at least one target .as file");
+			return Result;
+		}
+
+		TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> Sources;
+		for (const FString& File : TargetFiles)
+		{
+			FString RawCode;
+			if (!FFileHelper::LoadFileToString(RawCode, *File))
+			{
+				Result.bInfrastructureError = true;
+				Result.ErrorMessage = FString::Printf(TEXT("Failed to read source file: %s"), *File);
+				return Result;
+			}
+			const FString Processed = ToolWorkspace_Private::PreprocessUnrealDirectives(RawCode);
+			FString LogicalPath = FPaths::GetCleanFilename(File);
+			FAngelscriptSource Src(LogicalPath, FUtf8String(Processed));
+			Src.AbsoluteFilename = File;
+			Src.RelativeFilename = LogicalPath;
+			Src.ModuleName = FPaths::GetBaseFilename(File);
+			Sources.Add(MakeShared<const FAngelscriptSource, ESPMode::ThreadSafe>(MoveTemp(Src)));
+		}
+
+		Result.FilesChecked = Sources.Num();
+		AS_NAMESPACE_QUALIFIER asSBuilderOptions Options;
+		Options.StableScope = TEXT("angelscript-tool-verify");
+		Options.TypeContext = HostTypeContext;
+		if (HostDefs.IsValid())
+		{
+			Options.Dependencies.Add(HostDefs.Get());
+		}
+		Options.Diagnostics.bEnableWarnings = bEnableStaticChecks;
+		for (const FString& Def : Config.PreprocessorDefines)
+		{
+			Options.PreprocessorFlags.Add(Def, true);
+		}
+		if (!Options.PreprocessorFlags.Contains(TEXT("EDITOR")))
+		{
+			Options.PreprocessorFlags.Add(TEXT("EDITOR"), true);
+		}
+
+		asCBuilder Builder(Sources, Options);
+		Builder.RunThrough(AS_NAMESPACE_QUALIFIER asEBuilderStage::ASTVerified);
+		if (bEnableStaticChecks && Builder.GetCompilationSession() != nullptr)
+		{
+			AS_NAMESPACE_QUALIFIER asCASTCheckRunner CheckRunner;
+			CheckRunner.AddDefaultAICodeChecks();
+			CheckRunner.Run(*Builder.GetCompilationSession(), Builder.GetCompilationSession()->GetDiagnosticsEngine());
+		}
+
+		const TSharedRef<const AS_NAMESPACE_QUALIFIER asCDiagnosticResult, ESPMode::ThreadSafe> DiagResult =
+			Builder.CaptureDiagnosticResult();
+		AS_NAMESPACE_QUALIFIER asCVerifyDiagnosticConsumer Verifier;
+		Verifier.SetPrefix(Prefix);
+		Verifier.SetRequireDirectives(true);
+		Verifier.HandleDiagnosticResult(*DiagResult);
+
+		Result.bSuccess = Verifier.Passed();
+		Result.RenderedClangText = Verifier.FormatReport();
+		for (const FString& Mismatch : Verifier.GetMismatches())
+		{
+			FToolDiagnosticItem Item;
+			Item.Severity = TEXT("error");
+			Item.Code = TEXT("VERIFY");
+			Item.Message = Mismatch;
+			Result.Diagnostics.Add(MoveTemp(Item));
+			++Result.ErrorCount;
+		}
 		Result.ElapsedMs = (FPlatformTime::Seconds() - StartSec) * 1000.0;
 		return Result;
 	}
@@ -882,6 +994,24 @@ namespace UE::Angelscript::Tool
 			D->SetStringField(TEXT("code"), Item.Code);
 			D->SetStringField(TEXT("severity"), Item.Severity);
 			D->SetStringField(TEXT("message"), Item.Message);
+			if (!Item.Notes.IsEmpty())
+			{
+				TArray<TSharedPtr<FJsonValue>> NotesArr;
+				for (const FString& Note : Item.Notes)
+				{
+					NotesArr.Add(MakeShared<FJsonValueString>(Note));
+				}
+				D->SetArrayField(TEXT("notes"), NotesArr);
+			}
+			if (!Item.Fixes.IsEmpty())
+			{
+				TArray<TSharedPtr<FJsonValue>> FixesArr;
+				for (const FString& Fix : Item.Fixes)
+				{
+					FixesArr.Add(MakeShared<FJsonValueString>(Fix));
+				}
+				D->SetArrayField(TEXT("fixes"), FixesArr);
+			}
 			DiagArray.Add(MakeShared<FJsonValueObject>(D));
 		}
 		Root->SetArrayField(TEXT("diagnostics"), DiagArray);

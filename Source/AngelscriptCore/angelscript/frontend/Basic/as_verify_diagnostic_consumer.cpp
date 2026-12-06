@@ -52,36 +52,69 @@ namespace VerifyDiagnosticPrivate
 		return false;
 	}
 
+	static int32 FindLineCommentStart(const FString& LineText)
+	{
+		bool bInDoubleQuote = false;
+		bool bInSingleQuote = false;
+		for (int32 i = 0; i + 1 < LineText.Len(); ++i)
+		{
+			const TCHAR Ch = LineText[i];
+			if ((bInDoubleQuote || bInSingleQuote) && Ch == TEXT('\\'))
+			{
+				++i;
+				continue;
+			}
+			if (!bInSingleQuote && Ch == TEXT('"'))
+			{
+				bInDoubleQuote = !bInDoubleQuote;
+				continue;
+			}
+			if (!bInDoubleQuote && Ch == TEXT('\''))
+			{
+				bInSingleQuote = !bInSingleQuote;
+				continue;
+			}
+			if (!bInDoubleQuote && !bInSingleQuote && Ch == TEXT('/') && LineText[i + 1] == TEXT('/'))
+			{
+				return i;
+			}
+		}
+		return INDEX_NONE;
+	}
+
 	static void ParseLineExpectations(
 		const FString& FileKey,
 		asUINT LineNumber,
 		const FString& LineText,
+		const FString& Prefix,
 		TArray<asSExpectedDiagnostic>& OutExpectations,
 		bool& OutNoDiagnostics)
 	{
-		const int32 CommentIndex = LineText.Find(TEXT("//"), ESearchCase::CaseSensitive);
+		const int32 CommentIndex = FindLineCommentStart(LineText);
 		if (CommentIndex == INDEX_NONE)
 		{
 			return;
 		}
 
 		const FString Comment = LineText.Mid(CommentIndex + 2);
-		if (Comment.Contains(TEXT("expected-no-diagnostics"), ESearchCase::CaseSensitive))
+		const FString NoDiagMarker = Prefix + TEXT("-no-diagnostics");
+		if (Comment.Contains(NoDiagMarker, ESearchCase::CaseSensitive))
 		{
 			OutNoDiagnostics = true;
 			return;
 		}
 
+		const FString DirectivePrefix = Prefix + TEXT("-");
 		int32 SearchPos = 0;
 		while (true)
 		{
-			const int32 Marker = Comment.Find(TEXT("expected-"), ESearchCase::CaseSensitive, ESearchDir::FromStart, SearchPos);
+			const int32 Marker = Comment.Find(DirectivePrefix, ESearchCase::CaseSensitive, ESearchDir::FromStart, SearchPos);
 			if (Marker == INDEX_NONE)
 			{
 				break;
 			}
 
-			int32 Cursor = Marker + 9;
+			int32 Cursor = Marker + DirectivePrefix.Len();
 			int32 SevEnd = Cursor;
 			while (SevEnd < Comment.Len() && FChar::IsAlpha(Comment[SevEnd]))
 			{
@@ -131,6 +164,25 @@ namespace VerifyDiagnosticPrivate
 				}
 			}
 
+			int32 RepeatCount = 1;
+			{
+				int32 CountCursor = Cursor;
+				while (CountCursor < Comment.Len() && FChar::IsWhitespace(Comment[CountCursor]))
+				{
+					++CountCursor;
+				}
+				int32 CountEnd = CountCursor;
+				while (CountEnd < Comment.Len() && FChar::IsDigit(Comment[CountEnd]))
+				{
+					++CountEnd;
+				}
+				if (CountEnd > CountCursor)
+				{
+					RepeatCount = FMath::Clamp(FCString::Atoi(*Comment.Mid(CountCursor, CountEnd - CountCursor)), 1, 64);
+					Cursor = CountEnd;
+				}
+			}
+
 			const int32 OpenBrace = Comment.Find(TEXT("{{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Cursor);
 			if (OpenBrace == INDEX_NONE)
 			{
@@ -143,13 +195,16 @@ namespace VerifyDiagnosticPrivate
 				break;
 			}
 
-			asSExpectedDiagnostic Expected;
-			Expected.FileKey = FileKey;
-			Expected.Line = static_cast<asUINT>(FMath::Max(1, TargetLine));
-			Expected.Severity = Severity;
-			Expected.ExpectedID = ExpectedID;
-			Expected.MessageSubstring = Comment.Mid(OpenBrace + 2, CloseBrace - OpenBrace - 2);
-			OutExpectations.Add(MoveTemp(Expected));
+			for (int32 RepeatIdx = 0; RepeatIdx < RepeatCount; ++RepeatIdx)
+			{
+				asSExpectedDiagnostic Expected;
+				Expected.FileKey = FileKey;
+				Expected.Line = static_cast<asUINT>(FMath::Max(1, TargetLine));
+				Expected.Severity = Severity;
+				Expected.ExpectedID = ExpectedID;
+				Expected.MessageSubstring = Comment.Mid(OpenBrace + 2, CloseBrace - OpenBrace - 2);
+				OutExpectations.Add(MoveTemp(Expected));
+			}
 
 			SearchPos = CloseBrace + 2;
 		}
@@ -188,6 +243,7 @@ void asCVerifyDiagnosticConsumer::ParseExpectations(const asCSourceManager& Sour
 				FileKey,
 				static_cast<asUINT>(LineIdx + 1),
 				Lines[LineIdx],
+				Prefix,
 				Expectations,
 				bExpectNoDiagnostics);
 		}
@@ -198,6 +254,13 @@ void asCVerifyDiagnosticConsumer::HandleDiagnosticResult(const asCDiagnosticResu
 {
 	Reset();
 	ParseExpectations(Result.GetSources());
+	if (bRequireDirectives && !bExpectNoDiagnostics && Expectations.IsEmpty())
+	{
+		Mismatches.Add(FString::Printf(
+			TEXT("no '%s-*' verification directives found in source"),
+			*Prefix));
+		return;
+	}
 
 	TArray<asSDiagnosticRecord> Observed;
 	for (const asSDiagnosticGroup& Group : Result.GetVisibleGroups())
