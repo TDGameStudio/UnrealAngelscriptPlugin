@@ -1,0 +1,64 @@
+/**
+ * @version v1
+ * @summary Exercises exact MaxLogLines boundary markers across mixed Log, Warning, and Error severities while preserving JSON output.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:SupportedNow
+ * @topic Cap:OutputTruncation
+ *
+ * verify-exact-max-log-lines-boundary-preservation
+ */
+/**
+ * @begin verify-exact-max-log-lines-boundary-preservation
+ * @summary Emits indexed log lines across boundary markers (first, midpoint, cap, overflow) and reports exact counts in SetResultJson.
+ * @topic CodeMode
+ */
+const int32 TotalLines = 128;
+int32 InfoCount = 0;
+int32 WarnCount = 0;
+int32 ErrorCount = 0;
+
+for (int32 LineNumber = 1; LineNumber <= TotalLines; ++LineNumber)
+{
+	FString Marker = "body";
+	if (LineNumber == 1)
+	{
+		Marker = "first-line";
+	}
+	else if (LineNumber == 64)
+	{
+		Marker = "exact-cap-64";
+	}
+	else if (LineNumber == 65)
+	{
+		Marker = "first-overflow-65";
+	}
+	else if (LineNumber == TotalLines)
+	{
+		Marker = "final-line";
+	}
+
+	if ((LineNumber % 16) == 0)
+	{
+		Error(f"BoundaryCheck line={LineNumber} marker={Marker} severity=error");
+		ErrorCount += 1;
+	}
+	else if ((LineNumber % 8) == 0)
+	{
+		Warning(f"BoundaryCheck line={LineNumber} marker={Marker} severity=warning");
+		WarnCount += 1;
+	}
+	else
+	{
+		Log(f"BoundaryCheck line={LineNumber} marker={Marker} severity=info");
+		InfoCount += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("totalEmittedLines", TotalLines);
+Report.SetNumberField("infoCount", InfoCount);
+Report.SetNumberField("warnCount", WarnCount);
+Report.SetNumberField("errorCount", ErrorCount);
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

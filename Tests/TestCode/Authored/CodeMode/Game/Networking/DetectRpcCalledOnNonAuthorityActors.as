@@ -1,0 +1,80 @@
+/**
+ * @version v1
+ * @summary Audit runtime gameplay actors for role and replication mismatches that silently drop networked RPC invocations.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * detect-rpc-called-on-non-authority-actors
+ */
+/**
+ * @begin detect-rpc-called-on-non-authority-actors
+ * @summary Scan actors tagged for RPC dispatch against GetIsReplicated, GetLocalRole, and GetRemoteRole to flag non-replicated or simulated-proxy misuse.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld found for RPC authority role audit.");
+}
+
+TArray<AActor> TaggedActors;
+GetAllActorsOfClassWithTag(n"RpcDispatchTarget", TaggedActors);
+
+if (TaggedActors.Num() == 0)
+{
+	GetAllActorsOfClass(APawn::StaticClass(), TaggedActors);
+}
+
+int32 ValidAuthorityActors = 0;
+int32 NonReplicatedMisconfig = 0;
+int32 SimulatedProxyMisconfig = 0;
+FJsonArray FlaggedActors;
+
+for (int32 Idx = 0; Idx < TaggedActors.Num(); ++Idx)
+{
+	AActor Actor = TaggedActors[Idx];
+	if (Actor == nullptr)
+	{
+		continue;
+	}
+
+	bool bReplicated = Actor.GetIsReplicated();
+	ENetRole LocalRole = Actor.GetLocalRole();
+	ENetRole RemoteRole = Actor.GetRemoteRole();
+
+	if (!bReplicated)
+	{
+		NonReplicatedMisconfig += 1;
+		FJsonObject Item;
+		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+		Item.SetStringField("class", Actor.GetClass().GetName().ToString());
+		Item.SetStringField("issue", "NotReplicated");
+		FlaggedActors.AddObject(Item);
+	}
+	else if (LocalRole == ENetRole::ROLE_SimulatedProxy && RemoteRole == ENetRole::ROLE_Authority)
+	{
+		SimulatedProxyMisconfig += 1;
+		FJsonObject Item;
+		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+		Item.SetStringField("class", Actor.GetClass().GetName().ToString());
+		Item.SetStringField("issue", "SimulatedProxyCannotSendServerRpc");
+		FlaggedActors.AddObject(Item);
+	}
+	else
+	{
+		ValidAuthorityActors += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("evaluatedActors", TaggedActors.Num());
+Report.SetNumberField("validAuthorityOrAutonomousCount", ValidAuthorityActors);
+Report.SetNumberField("nonReplicatedCount", NonReplicatedMisconfig);
+Report.SetNumberField("simulatedProxyCount", SimulatedProxyMisconfig);
+Report.SetArrayField("flaggedActors", FlaggedActors);
+
+Log(f"RPC role readiness: {ValidAuthorityActors}/{TaggedActors.Num()} valid, {NonReplicatedMisconfig} non-replicated, {SimulatedProxyMisconfig} simulated proxies.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

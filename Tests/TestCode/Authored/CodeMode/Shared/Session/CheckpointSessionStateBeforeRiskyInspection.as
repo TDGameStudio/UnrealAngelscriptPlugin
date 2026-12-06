@@ -1,0 +1,36 @@
+/**
+ * @version v1
+ * @summary Persists a serialized JSON checkpoint in the CodeMode session store before executing a high-risk inspection pass.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:SupportedNow
+ * @topic Cap:SessionIsolation
+ *
+ * checkpoint-session-state-before-risky-inspection
+ */
+/**
+ * @begin checkpoint-session-state-before-risky-inspection
+ * @summary Writes a JSON checkpoint payload into CodeMode session state, reads it back, and verifies byte-for-byte persistence.
+ * @topic CodeMode
+ */
+FString CheckpointKey = "guardrail::lastSafeCheckpoint";
+
+FJsonObject Checkpoint;
+Checkpoint.SetStringField("stage", "pre-inspection");
+Checkpoint.SetNumberField("processedActors", 64);
+Checkpoint.SetBoolField("mutationAllowed", false);
+
+FString SerializedCheckpoint = Checkpoint.SaveToString(false);
+CodeMode::SessionSet(CheckpointKey, SerializedCheckpoint);
+
+FString RestoredCheckpoint = CodeMode::SessionGet(CheckpointKey);
+bool bExactMatch = (RestoredCheckpoint == SerializedCheckpoint);
+
+FJsonObject Report;
+Report.SetBoolField("checkpointPresent", CodeMode::SessionHas(CheckpointKey));
+Report.SetBoolField("roundTripExactMatch", bExactMatch);
+Report.SetNumberField("checkpointChars", RestoredCheckpoint.Len());
+
+Log(f"Checkpoint persisted ({RestoredCheckpoint.Len()} chars), exactMatch={bExactMatch}");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

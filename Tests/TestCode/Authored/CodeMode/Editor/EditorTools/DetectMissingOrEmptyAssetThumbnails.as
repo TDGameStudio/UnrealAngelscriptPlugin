@@ -1,0 +1,73 @@
+/**
+ * @version v1
+ * @summary Scans packages under a content folder to detect assets with missing, uncached, or zero-byte embedded thumbnails.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:EditorWorkflow
+ * @topic Cap:ClangAutoBind
+ *
+ * detect-missing-or-empty-asset-thumbnails
+ */
+/**
+ * @begin detect-missing-or-empty-asset-thumbnails
+ * @summary Uses ThumbnailTools::LoadThumbnailsFromPackage to inspect FObjectThumbnail dimensions and compressed payload bytes across content assets.
+ * @topic CodeMode
+ */
+FName ScanFolder = n"/Game/Art/Props";
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(ScanFolder, Assets, true);
+
+int32 AuditedAssets = 0;
+int32 HealthyThumbnails = 0;
+FJsonArray MissingOrEmpty;
+
+for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
+{
+	FAssetData Item = Assets[Idx];
+	FString ClassName = f"{Item.AssetClassPath.AssetName}";
+	if (ClassName != "StaticMesh" && ClassName != "SkeletalMesh" && ClassName != "Material" && ClassName != "MaterialInstanceConstant" && ClassName != "Blueprint")
+	{
+		continue;
+	}
+
+	AuditedAssets += 1;
+	FString ObjectFullName = f"{ClassName} {Item.GetSoftObjectPath()}";
+	FObjectThumbnail Thumb;
+	bool bFound = ThumbnailTools::LoadThumbnailForAsset(Item, Thumb);
+
+	if (!bFound || Thumb.IsEmpty() || Thumb.GetImageWidth() <= 0 || Thumb.GetImageHeight() <= 0)
+	{
+		FJsonObject Bad;
+		Bad.SetStringField("packageName", f"{Item.PackageName}");
+		Bad.SetStringField("assetClass", ClassName);
+		Bad.SetBoolField("thumbnailRecordFound", bFound);
+		Bad.SetNumberField("width", bFound ? Thumb.GetImageWidth() : 0);
+		Bad.SetNumberField("height", bFound ? Thumb.GetImageHeight() : 0);
+		Bad.SetNumberField("compressedBytes", bFound ? Thumb.GetCompressedDataSize() : 0);
+		MissingOrEmpty.AddObject(Bad);
+	}
+	else
+	{
+		HealthyThumbnails += 1;
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("scanFolder", f"{ScanFolder}");
+Report.SetNumberField("auditedAssets", AuditedAssets);
+Report.SetNumberField("healthyThumbnails", HealthyThumbnails);
+Report.SetNumberField("missingOrEmptyCount", MissingOrEmpty.Num());
+Report.SetArrayField("missingOrEmptyThumbnails", MissingOrEmpty);
+
+if (MissingOrEmpty.Num() > 0)
+{
+	Warning(f"Thumbnail audit found {MissingOrEmpty.Num()} missing or empty thumbnails across {AuditedAssets} visual assets.");
+}
+else
+{
+	Log(f"All {HealthyThumbnails} visual assets in {ScanFolder} have valid cached thumbnails.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

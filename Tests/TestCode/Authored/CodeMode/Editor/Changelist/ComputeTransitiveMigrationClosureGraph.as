@@ -1,0 +1,125 @@
+/**
+ * @version v1
+ * @summary Computes the full transitive hard and soft package closure for a migration root folder before running MigratePackages.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * compute-transitive-migration-closure-graph
+ */
+/**
+ * @begin compute-transitive-migration-closure-graph
+ * @summary Performs iterative breadth-first traversal over 3-arg AssetRegistry::GetDependencies to enumerate every package required by a migration root.
+ * @topic CodeMode
+ */
+FName MigrationRoot = n"/Game/Weapons/RiflePack";
+TArray<FAssetData> RootAssets;
+AssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
+
+FAssetRegistryDependencyOptions ClosureOptions;
+ClosureOptions.bIncludeHardPackageReferences = true;
+ClosureOptions.bIncludeSoftPackageReferences = true;
+ClosureOptions.bIncludeSearchableNames = false;
+ClosureOptions.bIncludeSoftManagementReferences = false;
+ClosureOptions.bIncludeHardManagementReferences = false;
+
+TArray<FName> Queue;
+TArray<int32> QueueDepths;
+TSet<FName> Visited;
+TMap<FString, int32> CountByMountRoot;
+
+for (int32 Idx = 0; Idx < RootAssets.Num(); ++Idx)
+{
+	FName Pkg = RootAssets[Idx].PackageName;
+	if (!Visited.Contains(Pkg))
+	{
+		Visited.Add(Pkg);
+		Queue.Add(Pkg);
+		QueueDepths.Add(0);
+	}
+}
+
+int32 MaxDepth = 0;
+int32 TotalEdges = 0;
+int32 Cursor = 0;
+
+while (Cursor < Queue.Num())
+{
+	FName CurrentPkg = Queue[Cursor];
+	int32 Depth = QueueDepths[Cursor];
+	Cursor += 1;
+
+	if (Depth > MaxDepth)
+	{
+		MaxDepth = Depth;
+	}
+
+	FString PkgStr = f"{CurrentPkg}";
+	FString MountRoot = "/Other";
+	if (PkgStr.StartsWith("/Game/"))
+	{
+		MountRoot = "/Game";
+	}
+	else if (PkgStr.StartsWith("/Engine/"))
+	{
+		MountRoot = "/Engine";
+	}
+	else if (PkgStr.StartsWith("/"))
+	{
+		TArray<FString> Segments;
+		PkgStr.ParseIntoArray(Segments, "/", true);
+		if (Segments.Num() > 0)
+		{
+			MountRoot = f"/{Segments[0]}";
+		}
+	}
+
+	int32 PrevMountCount = 0;
+	CountByMountRoot.Find(MountRoot, PrevMountCount);
+	CountByMountRoot.Add(MountRoot, PrevMountCount + 1);
+
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(CurrentPkg, ClosureOptions, Deps);
+	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
+	{
+		FString DepStr = f"{Deps[DepIdx]}";
+		if (DepStr.StartsWith("/Script/") || DepStr.StartsWith("/Memory/"))
+		{
+			continue;
+		}
+		TotalEdges += 1;
+		if (!Visited.Contains(Deps[DepIdx]))
+		{
+			Visited.Add(Deps[DepIdx]);
+			Queue.Add(Deps[DepIdx]);
+			QueueDepths.Add(Depth + 1);
+		}
+	}
+}
+
+FJsonObject MountBreakdown;
+for (auto MountName, auto PkgCount : CountByMountRoot)
+{
+	MountBreakdown.SetNumberField(MountName, PkgCount);
+}
+
+FJsonArray SampleClosure;
+int32 SampleCap = Queue.Num() < 50 ? Queue.Num() : 50;
+for (int32 SampleIdx = 0; SampleIdx < SampleCap; ++SampleIdx)
+{
+	SampleClosure.AddString(f"{Queue[SampleIdx]}");
+}
+
+FJsonObject Report;
+Report.SetStringField("migrationRoot", f"{MigrationRoot}");
+Report.SetNumberField("rootAssetCount", RootAssets.Num());
+Report.SetNumberField("totalClosurePackages", Queue.Num());
+Report.SetNumberField("totalDependencyEdges", TotalEdges);
+Report.SetNumberField("maxDependencyDepth", MaxDepth);
+Report.SetObjectField("packagesByMountRoot", MountBreakdown);
+Report.SetArrayField("sampleClosurePackages", SampleClosure);
+
+Log(f"Computed transitive migration closure for {MigrationRoot}: {Queue.Num()} packages across {TotalEdges} edges (max depth {MaxDepth}).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

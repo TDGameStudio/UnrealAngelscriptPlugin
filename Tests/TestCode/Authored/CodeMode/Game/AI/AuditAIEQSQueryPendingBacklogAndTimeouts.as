@@ -1,0 +1,89 @@
+/**
+ * @version v1
+ * @summary Inspects UEnvQueryManager running EQS queries for queue backlogs, frame-budget overruns, or repeated querier timeouts.
+ * @topic CodeMode
+ * @topic CodeModeGame
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:AI
+ * @topic Cap:RuntimeDeepDebug
+ *
+ * audit-ai-eqs-query-pending-backlog-and-timeouts
+ */
+/**
+ * @begin audit-ai-eqs-query-pending-backlog-and-timeouts
+ * @summary Audits active UEnvQueryManager instances to catch stalled tactical cover/flanking EQS queries exceeding time slicing budgets or flooding the queue.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available for EQS query backlog audit.");
+}
+
+const int32 MaxPendingEqsQueries = 24;
+const float32 MaxSingleQueryAgeSec = 1.5f;
+const float32 MaxQueryExecTimeMs = 4.0f;
+
+TArray<FAIEqsQueryInstanceSnapshot> RunningQueries;
+AISquadDebug::GetRunningEqsQueries(World, RunningQueries);
+
+TMap<FString, int32> QueriesPerQuerier;
+FJsonArray SlowOrStalled;
+
+for (int32 i = 0; i < RunningQueries.Num(); ++i)
+{
+	FAIEqsQueryInstanceSnapshot Q = RunningQueries[i];
+	int32 Count = QueriesPerQuerier.Contains(Q.QuerierLabel) ? QueriesPerQuerier[Q.QuerierLabel] + 1 : 1;
+	QueriesPerQuerier.Add(Q.QuerierLabel, Count);
+
+	bool bTimedOut = (Q.AgeSec > MaxSingleQueryAgeSec);
+	bool bHeavyExec = (Q.AccumulatedExecTimeMs > MaxQueryExecTimeMs);
+	bool bZeroCandidateItems = (Q.EvaluatedItemCount == 0 && Q.CurrentOptionIndex > 0);
+
+	if (bTimedOut || bHeavyExec || bZeroCandidateItems)
+	{
+		FJsonObject Entry;
+		Entry.SetStringField("queryTemplate", Q.QueryTemplateName);
+		Entry.SetStringField("querier", Q.QuerierLabel);
+		Entry.SetNumberField("ageSec", Q.AgeSec);
+		Entry.SetNumberField("execTimeMs", Q.AccumulatedExecTimeMs);
+		Entry.SetNumberField("itemCount", Q.EvaluatedItemCount);
+		Entry.SetBoolField("timedOut", bTimedOut);
+		Entry.SetBoolField("heavyExec", bHeavyExec);
+		SlowOrStalled.AddObject(Entry);
+	}
+}
+
+FJsonArray FloodedQueriers;
+for (auto QuerierName, auto PendingCount : QueriesPerQuerier)
+{
+	if (PendingCount >= 3)
+	{
+		FJsonObject QEntry;
+		QEntry.SetStringField("querier", QuerierName);
+		QEntry.SetNumberField("pendingQueryCount", PendingCount);
+		FloodedQueriers.AddObject(QEntry);
+	}
+}
+
+bool bQueueOverloaded = (RunningQueries.Num() > MaxPendingEqsQueries);
+
+FJsonObject Report;
+Report.SetStringField("world", World.GetName());
+Report.SetNumberField("runningEqsQueryCount", RunningQueries.Num());
+Report.SetBoolField("queueOverloaded", bQueueOverloaded);
+Report.SetNumberField("slowOrStalledCount", SlowOrStalled.Num());
+Report.SetArrayField("slowOrStalledQueries", SlowOrStalled);
+Report.SetArrayField("floodedQueriers", FloodedQueriers);
+
+if (bQueueOverloaded || SlowOrStalled.Num() > 0 || FloodedQueriers.Num() > 0)
+{
+	Warning(f"EQS backlog audit flagged {RunningQueries.Num()} running queries ({SlowOrStalled.Num()} slow/stalled, {FloodedQueriers.Num()} flooded queriers).");
+}
+else
+{
+	Log(f"EQS query backlog audit healthy ({RunningQueries.Num()} active queries).");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

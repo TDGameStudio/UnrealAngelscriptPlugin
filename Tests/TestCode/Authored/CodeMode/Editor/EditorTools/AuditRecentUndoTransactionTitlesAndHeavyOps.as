@@ -1,0 +1,56 @@
+/**
+ * @version v1
+ * @summary Walks recent UTransBuffer undo transactions to list transaction titles, modified object counts, and flag disproportionately heavy edits.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:EditorWorkflow
+ *
+ * audit-recent-undo-transaction-titles-and-heavy-ops
+ */
+/**
+ * @begin audit-recent-undo-transaction-titles-and-heavy-ops
+ * @summary Enumerates recent Editor undo history entries and flags transactions modifying more than 100 objects or consuming over 10 MB.
+ * @topic CodeMode
+ */
+TArray<FTransactionEntryInfo> RecentTransactions;
+EditorTransactions::GetRecentTransactions(25, RecentTransactions);
+
+FJsonArray EntryList;
+FJsonArray HeavyTransactions;
+int32 TotalModifiedObjects = 0;
+
+for (int32 Idx = 0; Idx < RecentTransactions.Num(); ++Idx)
+{
+	FTransactionEntryInfo Tx = RecentTransactions[Idx];
+	float32 TxSizeMB = float32(Tx.MemoryBytes) / (1024.0f * 1024.0f);
+	bool bHeavy = Tx.ModifiedObjectCount >= 100 || TxSizeMB >= 10.0f;
+	TotalModifiedObjects += Tx.ModifiedObjectCount;
+
+	FJsonObject Row;
+	Row.SetNumberField("index", Tx.QueueIndex);
+	Row.SetStringField("title", Tx.Title);
+	Row.SetStringField("context", Tx.Context);
+	Row.SetNumberField("modifiedObjects", Tx.ModifiedObjectCount);
+	Row.SetNumberField("memoryMB", TxSizeMB);
+	Row.SetBoolField("isHeavy", bHeavy);
+	EntryList.AddObject(Row);
+
+	if (bHeavy)
+	{
+		HeavyTransactions.AddObject(Row);
+		Warning(f"Heavy undo transaction [{Tx.Title}]: {Tx.ModifiedObjectCount} objects, {TxSizeMB} MB.");
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("inspectedTransactions", EntryList.Num());
+Report.SetNumberField("heavyTransactionCount", HeavyTransactions.Num());
+Report.SetNumberField("totalModifiedObjects", TotalModifiedObjects);
+Report.SetArrayField("recentTransactions", EntryList);
+Report.SetArrayField("heavyTransactions", HeavyTransactions);
+
+Log(f"Audited {EntryList.Num()} recent undo transactions; flagged {HeavyTransactions.Num()} heavy operations.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

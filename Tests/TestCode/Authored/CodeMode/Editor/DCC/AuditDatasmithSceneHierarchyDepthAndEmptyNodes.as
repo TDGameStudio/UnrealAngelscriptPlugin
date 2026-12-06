@@ -1,0 +1,103 @@
+/**
+ * @version v1
+ * @summary Walks Datasmith-imported actor attachment hierarchies to detect excessive nesting depth and empty intermediate scene nodes.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:ActorScene
+ *
+ * audit-datasmith-scene-hierarchy-depth-and-empty-nodes
+ */
+/**
+ * @begin audit-datasmith-scene-hierarchy-depth-and-empty-nodes
+ * @summary Measures parent-chain depth and empty USceneComponent wrappers on actors tagged Datasmith or prefixed DSM_ to identify hierarchy bloat.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active editor world available for Datasmith hierarchy audit.");
+}
+
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AActor::StaticClass(), AllActors);
+
+const int32 MaxHierarchyDepth = 8;
+int32 DatasmithActorsScanned = 0;
+int32 DeepActorCount = 0;
+int32 EmptyWrapperCount = 0;
+int32 MaxObservedDepth = 0;
+FJsonArray DeepNodes;
+
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
+{
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr)
+	{
+		continue;
+	}
+
+	FString Label = Actor.GetActorNameOrLabel();
+	bool bDatasmithCandidate = Actor.ActorHasTag(n"Datasmith") || Label.StartsWith("DSM_") || Label.Contains("Datasmith");
+	if (!bDatasmithCandidate)
+	{
+		continue;
+	}
+
+	DatasmithActorsScanned += 1;
+
+	int32 Depth = 0;
+	AActor Cursor = Actor.GetAttachParentActor();
+	while (Cursor != nullptr && Depth < 64)
+	{
+		Depth += 1;
+		Cursor = Cursor.GetAttachParentActor();
+	}
+
+	if (Depth > MaxObservedDepth)
+	{
+		MaxObservedDepth = Depth;
+	}
+
+	TArray<UPrimitiveComponent> Prims;
+	Actor.GetComponentsByClass(UPrimitiveComponent::StaticClass(), Prims);
+	TArray<AActor> Children;
+	Actor.GetAttachedActors(Children, true);
+
+	bool bIsEmptyWrapper = Prims.Num() == 0 && Children.Num() > 0;
+	if (bIsEmptyWrapper)
+	{
+		EmptyWrapperCount += 1;
+	}
+
+	if (Depth > MaxHierarchyDepth)
+	{
+		DeepActorCount += 1;
+		FJsonObject Node;
+		Node.SetStringField("actorLabel", Label);
+		Node.SetNumberField("depth", Depth);
+		Node.SetBoolField("isEmptyWrapper", bIsEmptyWrapper);
+		Node.SetNumberField("directChildCount", Children.Num());
+		DeepNodes.AddObject(Node);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("datasmithActorsScanned", DatasmithActorsScanned);
+Report.SetNumberField("maxObservedDepth", MaxObservedDepth);
+Report.SetNumberField("depthBudget", MaxHierarchyDepth);
+Report.SetNumberField("deepActorCount", DeepActorCount);
+Report.SetNumberField("emptyWrapperCount", EmptyWrapperCount);
+Report.SetArrayField("deepNodes", DeepNodes);
+
+if (DeepActorCount > 0 || EmptyWrapperCount > 25)
+{
+	Warning(f"Datasmith hierarchy audit found {DeepActorCount} actors deeper than {MaxHierarchyDepth} levels and {EmptyWrapperCount} empty wrapper nodes.");
+}
+else
+{
+	Log(f"Datasmith hierarchy audit passed: {DatasmithActorsScanned} actors checked, max depth {MaxObservedDepth}.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

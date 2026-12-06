@@ -1,0 +1,72 @@
+/**
+ * @version v1
+ * @summary Audits serialized FSoftObjectPath references in /Game DataAssets and Maps to detect broken paths or stale CoreRedirects hops.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:AssetRegistry
+ *
+ * audit-linker-load-broken-soft-object-redirect-chains
+ */
+/**
+ * @begin audit-linker-load-broken-soft-object-redirect-chains
+ * @summary Uses zero-load package soft-reference inspection and CoreRedirects resolution to flag broken or un-resaved soft object references.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+
+FJsonArray BrokenSoftPaths;
+FJsonArray RedirectedSoftPaths;
+int32 InspectedPackages = 0;
+
+for (int32 i = 0; i < Assets.Num() && InspectedPackages < 500; ++i)
+{
+	FString ClassName = Assets[i].AssetClassPath.AssetName.ToString();
+	if (ClassName != "DataAsset" && ClassName != "World" && ClassName != "PrimaryDataAsset")
+	{
+		continue;
+	}
+
+	InspectedPackages += 1;
+	TArray<FString> SoftPaths;
+	PackageAudit::GetSoftObjectReferences(Assets[i].PackageName, SoftPaths);
+
+	for (int32 p = 0; p < SoftPaths.Num(); ++p)
+	{
+		FString RawPath = SoftPaths[p];
+		FString ResolvedPath = CoreRedirects::ResolveObjectPath(RawPath);
+		bool bWasRedirected = (ResolvedPath != RawPath);
+		bool bTargetExists = UEditorAssetSubsystem::Get().DoesAssetExist(ResolvedPath);
+
+		if (!bTargetExists)
+		{
+			FJsonObject Broken;
+			Broken.SetStringField("ownerPackage", Assets[i].PackageName.ToString());
+			Broken.SetStringField("rawSoftPath", RawPath);
+			Broken.SetStringField("resolvedPath", ResolvedPath);
+			BrokenSoftPaths.AddObject(Broken);
+		}
+		else if (bWasRedirected)
+		{
+			FJsonObject Redir;
+			Redir.SetStringField("ownerPackage", Assets[i].PackageName.ToString());
+			Redir.SetStringField("rawSoftPath", RawPath);
+			Redir.SetStringField("resolvedPath", ResolvedPath);
+			RedirectedSoftPaths.AddObject(Redir);
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetBoolField("passed", BrokenSoftPaths.Num() == 0);
+Report.SetNumberField("inspectedPackages", InspectedPackages);
+Report.SetNumberField("brokenSoftPathCount", BrokenSoftPaths.Num());
+Report.SetNumberField("staleRedirectedSoftPathCount", RedirectedSoftPaths.Num());
+Report.SetArrayField("brokenSoftPaths", BrokenSoftPaths);
+Report.SetArrayField("redirectedSoftPaths", RedirectedSoftPaths);
+
+Log(f"Inspected {InspectedPackages} packages for soft object redirect chains: {BrokenSoftPaths.Num()} broken, {RedirectedSoftPaths.Num()} stale redirects.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

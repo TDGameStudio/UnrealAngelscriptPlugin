@@ -1,0 +1,80 @@
+/**
+ * @version v1
+ * @summary Verifies that migrated gameplay Blueprints inherit from their expected AngelScript base classes and expose valid default objects.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Cap:AssetRegistry
+ *
+ * verify-post-reparent-as-class-hierarchy
+ */
+/**
+ * @begin verify-post-reparent-as-class-hierarchy
+ * @summary Inspects Blueprint assets under /Game/Gameplay to confirm parent class migration onto /Script/AngelscriptCode bases and valid CDOs.
+ * @topic CodeMode
+ */
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+
+int32 MigratedToASCount = 0;
+int32 StillLegacyNativeCount = 0;
+int32 MissingCDOOrClassCount = 0;
+FJsonArray LegacyHoldouts;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	FAssetData Asset = Assets[Index];
+	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	{
+		continue;
+	}
+
+	UBlueprint BP = Cast<UBlueprint>(Asset.GetAsset());
+	if (BP == nullptr || BP.GeneratedClass == nullptr || BP.ParentClass == nullptr)
+	{
+		MissingCDOOrClassCount += 1;
+		continue;
+	}
+
+	UObject CDO = BP.GeneratedClass.GetDefaultObject(false);
+	if (CDO == nullptr)
+	{
+		MissingCDOOrClassCount += 1;
+		continue;
+	}
+
+	bool bHasASAncestor = false;
+	UClass WalkClass = BP.ParentClass;
+	while (WalkClass != nullptr)
+	{
+		if (WalkClass.GetPathName().StartsWith("/Script/AngelscriptCode."))
+		{
+			bHasASAncestor = true;
+			break;
+		}
+		WalkClass = WalkClass.GetSuperClass();
+	}
+
+	if (bHasASAncestor)
+	{
+		MigratedToASCount += 1;
+	}
+	else
+	{
+		StillLegacyNativeCount += 1;
+		FJsonObject Holdout;
+		Holdout.SetStringField("blueprint", Asset.PackageName.ToString());
+		Holdout.SetStringField("currentParent", BP.ParentClass.GetPathName());
+		LegacyHoldouts.AddObject(Holdout);
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("migratedToASCount", MigratedToASCount);
+Report.SetNumberField("stillLegacyNativeCount", StillLegacyNativeCount);
+Report.SetNumberField("missingCDOOrClassCount", MissingCDOOrClassCount);
+Report.SetArrayField("legacyHoldouts", LegacyHoldouts);
+
+Log(f"Post-reparent verification: {MigratedToASCount} Blueprints inherit from AngelScript bases, {StillLegacyNativeCount} legacy holdouts remain.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

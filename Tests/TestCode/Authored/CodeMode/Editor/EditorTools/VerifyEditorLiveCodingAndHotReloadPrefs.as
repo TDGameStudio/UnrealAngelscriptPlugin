@@ -1,0 +1,71 @@
+/**
+ * @version v1
+ * @summary Audits ULiveCodingSettings for enabled state, startup mode, and precompiled header caching compliance with team C++ iteration guidelines.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:EditorWorkflow
+ * @topic Cap:FPropertyBridge
+ * @topic Cap:ClangAutoBind
+ *
+ * verify-editor-live-coding-and-hot-reload-prefs
+ */
+/**
+ * @begin verify-editor-live-coding-and-hot-reload-prefs
+ * @summary Inspects ULiveCodingSettings CDO fields and active Live Coding module status to verify workstation C++ patching defaults.
+ * @topic CodeMode
+ */
+UObject LiveCodingCdo = Reflection::FindDefaultObjectByClassPath("/Script/LiveCoding.LiveCodingSettings");
+if (LiveCodingCdo == nullptr)
+{
+	Throw("ULiveCodingSettings class is not loaded in this editor build.");
+}
+
+FString EnabledStr;
+FString StartupStr;
+FString PreloadNamedStr;
+FString EnableReinstancingStr;
+
+Reflection::GetEditorPropertyText(LiveCodingCdo, "bEnabled", EnabledStr);
+Reflection::GetEditorPropertyText(LiveCodingCdo, "Startup", StartupStr);
+Reflection::GetEditorPropertyText(LiveCodingCdo, "bPreloadNamedModules", PreloadNamedStr);
+Reflection::GetEditorPropertyText(LiveCodingCdo, "bEnableReinstancing", EnableReinstancingStr);
+
+bool bEnabled = EnabledStr == "True";
+bool bReinstancing = EnableReinstancingStr == "True";
+
+FJsonArray Warnings;
+if (!bEnabled)
+{
+	Warnings.AddString("Live Coding is disabled; legacy Hot Reload is discouraged in UE5.");
+}
+if (StartupStr != "Automatic" && StartupStr != "AutomaticButHidden")
+{
+	Warnings.AddString(f"Unexpected Live Coding startup mode '{StartupStr}' (expected Automatic or AutomaticButHidden).");
+}
+if (!bReinstancing)
+{
+	Warnings.AddString("Live Coding reinstancing is disabled; UPROPERTY/UFUNCTION layout changes will not refresh CDOs.");
+}
+
+bool bCompliant = Warnings.Num() == 0;
+FJsonObject Report;
+Report.SetBoolField("liveCodingCompliant", bCompliant);
+Report.SetBoolField("liveCodingEnabled", bEnabled);
+Report.SetStringField("startupMode", StartupStr);
+Report.SetStringField("preloadNamedModules", PreloadNamedStr);
+Report.SetBoolField("reinstancingEnabled", bReinstancing);
+Report.SetNumberField("warningCount", Warnings.Num());
+Report.SetArrayField("warnings", Warnings);
+
+if (!bCompliant)
+{
+	Warning(f"Live Coding preference audit raised {Warnings.Num()} workstation warnings.");
+}
+else
+{
+	Log(f"Live Coding preferences match team baseline (startup={StartupStr}, reinstancing=True).");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

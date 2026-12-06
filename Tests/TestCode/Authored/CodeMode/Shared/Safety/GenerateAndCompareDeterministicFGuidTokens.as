@@ -1,0 +1,40 @@
+/**
+ * @version v1
+ * @summary Validates deterministic FGuid construction, validity checks, string formatting, and equality deduplication.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic Status:SupportedNow
+ * @topic Cap:DeterministicReporting
+ *
+ * generate-and-compare-deterministic-fguid-tokens
+ */
+/**
+ * @begin generate-and-compare-deterministic-fguid-tokens
+ * @summary Creates deterministic and default-invalid FGuid tokens, formats them as strings, and verifies set deduplication behavior.
+ * @topic CodeMode
+ */
+FGuid InvalidGuid;
+FGuid CorrelationAlpha = FGuid(0x11223344, 0x55667788, 0x99AABBCC, 0xDDEEFF00);
+FGuid CorrelationAlphaCopy = FGuid(0x11223344, 0x55667788, 0x99AABBCC, 0xDDEEFF00);
+FGuid CorrelationBeta = FGuid(0x01020304, 0x05060708, 0x090A0B0C, 0x0D0E0F10);
+
+bool bAlphaMatchesCopy = (CorrelationAlpha == CorrelationAlphaCopy);
+bool bAlphaDiffersBeta = (CorrelationAlpha != CorrelationBeta);
+
+TSet<FString> UniqueGuidStrings;
+UniqueGuidStrings.Add(CorrelationAlpha.ToString());
+UniqueGuidStrings.Add(CorrelationAlphaCopy.ToString());
+UniqueGuidStrings.Add(CorrelationBeta.ToString());
+
+FJsonObject Report;
+Report.SetBoolField("defaultGuidIsValid", InvalidGuid.IsValid());
+Report.SetBoolField("alphaIsValid", CorrelationAlpha.IsValid());
+Report.SetBoolField("alphaEqualsCopy", bAlphaMatchesCopy);
+Report.SetBoolField("alphaDiffersBeta", bAlphaDiffersBeta);
+Report.SetStringField("alphaToken", CorrelationAlpha.ToString());
+Report.SetStringField("betaToken", CorrelationBeta.ToString());
+Report.SetNumberField("uniqueTokenCount", UniqueGuidStrings.Num());
+
+Log(f"FGuid validation complete: uniqueTokens={UniqueGuidStrings.Num()}, alpha={CorrelationAlpha.ToString()}");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

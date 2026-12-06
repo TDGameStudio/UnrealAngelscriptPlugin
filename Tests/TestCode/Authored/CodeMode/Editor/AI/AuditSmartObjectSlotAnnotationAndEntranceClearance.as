@@ -1,0 +1,91 @@
+/**
+ * @version v1
+ * @summary Audits USmartObjectDefinition slot entrance and exit annotations for missing entry points or excessive entrance offset distances.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:SmartObjectAudit
+ *
+ * audit-smart-object-slot-annotation-and-entrance-clearance
+ */
+/**
+ * @begin audit-smart-object-slot-annotation-and-entrance-clearance
+ * @summary Inspects FSmartObjectSlotEntranceAnnotation entries across all USmartObjectDefinition slots to flag missing entry/exit annotations or offsets exceeding 300cm.
+ * @topic CodeMode
+ */
+float32 MaxEntranceOffsetCm = 300.0f;
+
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+
+FJsonArray Issues;
+int32 ScannedDefs = 0;
+int32 SlotsWithoutEntranceCount = 0;
+int32 ExcessiveOffsetCount = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
+{
+	if (Assets[Index].AssetClassPath.AssetName != n"SmartObjectDefinition")
+	{
+		continue;
+	}
+
+	USmartObjectDefinition Def = Cast<USmartObjectDefinition>(Assets[Index].GetAsset());
+	if (Def == nullptr)
+	{
+		continue;
+	}
+
+	ScannedDefs += 1;
+	int32 SlotCount = SmartObjectAudit::GetSlotCount(Def);
+	for (int32 SIdx = 0; SIdx < SlotCount; ++SIdx)
+	{
+		int32 EntranceCount = 0;
+		int32 ExitCount = 0;
+		float32 MaxOffsetFoundCm = 0.0f;
+		SmartObjectAudit::InspectSlotEntranceAnnotations(Def, SIdx, EntranceCount, ExitCount, MaxOffsetFoundCm);
+
+		if (EntranceCount == 0 || ExitCount == 0)
+		{
+			SlotsWithoutEntranceCount += 1;
+			FJsonObject Item;
+			Item.SetStringField("definitionPath", Def.GetPathName());
+			Item.SetNumberField("slotIndex", SIdx);
+			Item.SetNumberField("entranceCount", EntranceCount);
+			Item.SetNumberField("exitCount", ExitCount);
+			Item.SetStringField("issue", "MissingEntryOrExitAnnotation");
+			Issues.AddObject(Item);
+		}
+
+		if (MaxOffsetFoundCm > MaxEntranceOffsetCm)
+		{
+			ExcessiveOffsetCount += 1;
+			FJsonObject Item;
+			Item.SetStringField("definitionPath", Def.GetPathName());
+			Item.SetNumberField("slotIndex", SIdx);
+			Item.SetNumberField("maxEntranceOffsetCm", MaxOffsetFoundCm);
+			Item.SetStringField("issue", "ExcessiveEntranceOffsetDistance");
+			Issues.AddObject(Item);
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedDefinitions", ScannedDefs);
+Report.SetNumberField("maxEntranceOffsetCm", MaxEntranceOffsetCm);
+Report.SetNumberField("slotsWithoutEntranceOrExitCount", SlotsWithoutEntranceCount);
+Report.SetNumberField("excessiveOffsetCount", ExcessiveOffsetCount);
+Report.SetArrayField("issues", Issues);
+
+if (Issues.Num() > 0)
+{
+	Warning(f"Flagged {Issues.Num()} SmartObject slot annotation issues ({SlotsWithoutEntranceCount} missing entry/exit, {ExcessiveOffsetCount} > {MaxEntranceOffsetCm}cm offset).");
+}
+else
+{
+	Log(f"All slots across {ScannedDefs} USmartObjectDefinition assets have valid entry/exit annotations within {MaxEntranceOffsetCm}cm.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

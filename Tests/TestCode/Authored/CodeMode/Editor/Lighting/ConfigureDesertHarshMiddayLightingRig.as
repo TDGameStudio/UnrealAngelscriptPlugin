@@ -1,0 +1,120 @@
+/**
+ * @version v1
+ * @summary Configures a harsh desert midday lighting rig with steep high-lux sun, warm dust haze fog, and high-EV exposure compensation.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:FPropertyBridge
+ * @topic Cap:EditorLevelEditing
+ *
+ * configure-desert-harsh-midday-lighting-rig
+ */
+/**
+ * @begin configure-desert-harsh-midday-lighting-rig
+ * @summary Sets a razor-sharp 74-degree overhead desert sun with tight shadow cascades, dusty SkyAtmosphere Mie scattering, warm sand-albedo SkyLight bounce, ochre height fog, and sunny-16 exposure clamp.
+ * @topic CodeMode
+ */
+const float64 SunPitchDeg = -74.0;
+const float64 SunYawDeg = 195.0;
+const float64 ShadowLengthRatio = 1.0 / Math::Tan(Math::DegreesToRadians(74.0));
+
+int32 SunConfigured = 0;
+int32 AtmosphereConfigured = 0;
+int32 FogConfigured = 0;
+int32 PostConfigured = 0;
+
+// 1. High-lux overhead desert sun with crisp shadow edges (narrow source angle)
+TArray<ADirectionalLight> DirLights;
+GetAllActorsOfClass(DirLights);
+for (int32 DIdx = 0; DIdx < DirLights.Num(); ++DIdx)
+{
+	ADirectionalLight Dir = DirLights[DIdx];
+	if (Dir == nullptr) continue;
+	Dir.Modify();
+	Dir.SetActorRotation(FRotator(SunPitchDeg, SunYawDeg, 0.0));
+	TArray<UDirectionalLightComponent> Comps;
+	Dir.GetComponentsByClass(Comps);
+	if (Comps.Num() > 0 && Comps[0] != nullptr)
+	{
+		Comps[0].SetIntensity(14.0);
+		Comps[0].SetLightColor(FLinearColor(1.0, 0.96, 0.88, 1.0));
+		Reflection::SetEditorPropertyText(Comps[0], "LightSourceAngle", "0.53");
+		Reflection::SetEditorPropertyText(Comps[0], "DynamicShadowCascades", "4");
+		Reflection::SetEditorPropertyText(Comps[0], "DynamicShadowDistanceMovableLight", "24000.0");
+		Reflection::SetEditorPropertyText(Comps[0], "CascadeDistributionExponent", "2.6");
+		SunConfigured += 1;
+	}
+}
+
+// 2. Desert dust Mie scattering and warm sand ground albedo on SkyAtmosphere
+TArray<ASkyAtmosphere> SkyAtmosActors;
+GetAllActorsOfClass(SkyAtmosActors);
+for (int32 AIdx = 0; AIdx < SkyAtmosActors.Num(); ++AIdx)
+{
+	ASkyAtmosphere Atmos = SkyAtmosActors[AIdx];
+	if (Atmos == nullptr) continue;
+	Atmos.Modify();
+	TArray<USkyAtmosphereComponent> AtmosComps;
+	Atmos.GetComponentsByClass(AtmosComps);
+	if (AtmosComps.Num() > 0 && AtmosComps[0] != nullptr)
+	{
+		Reflection::SetEditorPropertyText(AtmosComps[0], "GroundAlbedo", "(R=196,G=162,B=112,A=255)");
+		Reflection::SetEditorPropertyText(AtmosComps[0], "MieScatteringScale", "0.011");
+		Reflection::SetEditorPropertyText(AtmosComps[0], "MieAnisotropy", "0.84");
+		Reflection::SetEditorPropertyText(AtmosComps[0], "MieExponentialDistribution", "1.6");
+		AtmosphereConfigured += 1;
+	}
+}
+
+// 3. Warm ochre dust-haze distance fog
+TArray<AExponentialHeightFog> FogActors;
+GetAllActorsOfClass(FogActors);
+for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
+{
+	AExponentialHeightFog Fog = FogActors[FIdx];
+	if (Fog == nullptr) continue;
+	Fog.Modify();
+	TArray<UExponentialHeightFogComponent> FogComps;
+	Fog.GetComponentsByClass(FogComps);
+	if (FogComps.Num() > 0 && FogComps[0] != nullptr)
+	{
+		Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", "0.012");
+		Reflection::SetEditorPropertyText(FogComps[0], "FogHeightFalloff", "0.28");
+		Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.86,G=0.73,B=0.52,A=1.0)");
+		Reflection::SetEditorPropertyText(FogComps[0], "StartDistance", "1200.0");
+		FogConfigured += 1;
+	}
+}
+
+// 4. Sunny-16 high-EV exposure and warm contrast lift to prevent sand highlight clipping
+TArray<APostProcessVolume> PPVolumes;
+GetAllActorsOfClass(PPVolumes);
+for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
+{
+	APostProcessVolume PPV = PPVolumes[PIdx];
+	if (PPV == nullptr) continue;
+	PPV.Modify();
+	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureMinBrightness", "True");
+	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureMinBrightness", "1.0");
+	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureMaxBrightness", "True");
+	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureMaxBrightness", "4.0");
+	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
+	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureBias", "-0.45");
+	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_ColorContrast", "True");
+	Reflection::SetEditorPropertyText(PPV, "Settings.ColorContrast", "(X=1.08,Y=1.06,Z=1.02,W=1.0)");
+	PostConfigured += 1;
+}
+
+FJsonObject Report;
+Report.SetStringField("preset", "DesertHarshMidday");
+Report.SetNumberField("sunIntensityLux", 14.0);
+Report.SetNumberField("sunPitchDeg", SunPitchDeg);
+Report.SetNumberField("shadowLengthRatio", ShadowLengthRatio);
+Report.SetNumberField("sunConfigured", SunConfigured);
+Report.SetNumberField("atmosphereConfigured", AtmosphereConfigured);
+Report.SetNumberField("fogConfigured", FogConfigured);
+Report.SetNumberField("postConfigured", PostConfigured);
+
+Log(f"Configured harsh desert midday rig ({SunConfigured} sun at 14 lux, {AtmosphereConfigured} sky atmosphere, {FogConfigured} dust fog, {PostConfigured} PPVs).");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

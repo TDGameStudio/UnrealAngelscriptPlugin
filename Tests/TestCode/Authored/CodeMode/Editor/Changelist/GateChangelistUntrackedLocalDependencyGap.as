@@ -1,0 +1,94 @@
+/**
+ * @version v1
+ * @summary Verifies that every local newly created asset referenced by active changelist files is marked for add in source control.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Cap:EditorWorkflow
+ * @topic Cap:ClangAutoBind
+ *
+ * gate-changelist-untracked-local-dependency-gap
+ */
+/**
+ * @begin gate-changelist-untracked-local-dependency-gap
+ * @summary Traverses direct dependencies of active changelist packages and flags any dependency file that exists locally but is not tracked in source control.
+ * @topic CodeMode
+ */
+TArray<FString> ChangelistFiles;
+SourceControl::GetActiveChangelistFiles(ChangelistFiles);
+
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = true;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeSoftManagementReferences = false;
+DepOptions.bIncludeHardManagementReferences = false;
+
+TSet<FString> CheckedDepPackages;
+FJsonArray UntrackedDeps;
+int32 AuditedSources = 0;
+
+for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
+{
+	FString SourcePkg;
+	if (!FPackageName::TryConvertFilenameToLongPackageName(ChangelistFiles[FileIdx], SourcePkg))
+	{
+		continue;
+	}
+
+	if (!SourcePkg.StartsWith("/Game/"))
+	{
+		continue;
+	}
+
+	AuditedSources += 1;
+	TArray<FName> DirectDeps;
+	AssetRegistry::GetDependencies(FName(SourcePkg), DepOptions, DirectDeps);
+
+	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
+	{
+		FString DepPkg = f"{DirectDeps[DepIdx]}";
+		if (!DepPkg.StartsWith("/Game/") || CheckedDepPackages.Contains(DepPkg))
+		{
+			continue;
+		}
+		CheckedDepPackages.Add(DepPkg);
+
+		FString DepDiskPath;
+		if (!FPackageName::TryConvertLongPackageNameToFilename(DepPkg, DepDiskPath, ".uasset"))
+		{
+			continue;
+		}
+
+		FSourceControlFileStatus State = SourceControl::GetFileState(DepDiskPath);
+		if (!State.bIsSourceControlled && !State.bIsAdded)
+		{
+			FJsonObject Gap;
+			Gap.SetStringField("referencedBy", SourcePkg);
+			Gap.SetStringField("untrackedPackage", DepPkg);
+			Gap.SetStringField("localDiskPath", DepDiskPath);
+			Gap.SetBoolField("isUnknownToVcs", State.bIsUnknown);
+			UntrackedDeps.AddObject(Gap);
+		}
+	}
+}
+
+bool bGatePassed = UntrackedDeps.Num() == 0;
+FJsonObject Report;
+Report.SetBoolField("gatePassed", bGatePassed);
+Report.SetNumberField("auditedSourcePackages", AuditedSources);
+Report.SetNumberField("uniqueDependenciesChecked", CheckedDepPackages.Num());
+Report.SetNumberField("untrackedDependencyCount", UntrackedDeps.Num());
+Report.SetArrayField("untrackedDependencies", UntrackedDeps);
+
+if (!bGatePassed)
+{
+	Warning(f"Untracked dependency gate blocked submit: {UntrackedDeps.Num()} referenced local assets are missing from source control.");
+}
+else
+{
+	Log(f"Untracked dependency gate passed: all {CheckedDepPackages.Num()} direct dependencies are tracked.");
+}
+
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

@@ -1,0 +1,25 @@
+/**
+ * @version v1
+ * @summary Verifies exact source line-number mapping when dry-run compilation encounters a missing semicolon and unclosed block.
+ * @topic CodeMode
+ * @topic CodeModeBind
+ * @topic CodeModeNegative
+ * @topic Status:SupportedNow
+ * @topic Cap:DryRunDiagnostics
+ *
+ * diagnose-dry-run-missing-semicolon-and-brace-error
+ */
+/**
+ * @begin diagnose-dry-run-missing-semicolon-and-brace-error
+ * @summary Contains valid preamble statements followed by a deliberate missing semicolon and unclosed brace for diagnostic line mapping.
+ * @topic CodeMode
+ */
+int32 ScannedActors = 12;
+int32 FlaggedActors = 3;
+Log(f"Preamble valid: scanned={ScannedActors}, flagged={FlaggedActors}");
+
+if (FlaggedActors > 0)
+{
+	FString DiagnosticBanner = "Intentional syntax error below"
+	Log(DiagnosticBanner);
+/** @end */
