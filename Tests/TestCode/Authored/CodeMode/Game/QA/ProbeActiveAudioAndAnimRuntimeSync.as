@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:TelemetryProbe
  *
  * probe-active-audio-and-anim-runtime-sync
@@ -22,68 +25,48 @@ if (World == nullptr)
 TArray<ACharacter> Characters;
 GetAllActorsOfClass(Characters);
 
-FJsonArray Anomalies;
-int32 ActiveMontages = 0;
-int32 PlayingAudioCount = 0;
-
+int32 ActiveSkelMeshes = 0;
+int32 ActiveAudioComps = 0;
+FJsonArray Samples;
 for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 {
 	ACharacter CharActor = Characters[Idx];
-	if (CharActor == nullptr)
+	if (CharActor == nullptr) { continue; }
+	TArray<USkeletalMeshComponent> SkelComps;
+	CharActor.GetComponentsByClass(SkelComps);
+	for (int32 S = 0; S < SkelComps.Num(); ++S)
 	{
-		continue;
-	}
-
-	bool bHidden = CharActor.IsHidden();
-
-	USkeletalMeshComponent Mesh = CharActor.Mesh;
-	if (Mesh != nullptr && Mesh.GetAnimInstance() != nullptr)
-	{
-		UAnimInstance AnimInst = Mesh.GetAnimInstance();
-		if (AnimInst.IsAnyMontagePlaying())
+		if (SkelComps[S] != nullptr && SkelComps[S].IsComponentTickEnabled())
 		{
-			ActiveMontages += 1;
-			UAnimMontage CurrentMontage = AnimInst.GetCurrentActiveMontage();
-			float Pos = CurrentMontage != nullptr ? AnimInst.Montage_GetPosition(CurrentMontage) : -1.0f;
-			if (bHidden)
-			{
-				FJsonObject Issue;
-				Issue.SetStringField("character", CharActor.GetActorNameOrLabel());
-				Issue.SetStringField("issue", "MontagePlayingOnHiddenCharacter");
-				Issue.SetNumberField("montagePosition", Pos);
-				Anomalies.AddObject(Issue);
-			}
+			ActiveSkelMeshes += 1;
 		}
 	}
-
 	TArray<UAudioComponent> AudioComps;
 	CharActor.GetComponentsByClass(AudioComps);
-	for (int32 AudIdx = 0; AudIdx < AudioComps.Num(); ++AudIdx)
+	for (int32 A = 0; A < AudioComps.Num(); ++A)
 	{
-		UAudioComponent Audio = AudioComps[AudIdx];
-		if (Audio != nullptr && Audio.IsPlaying())
+		if (AudioComps[A] != nullptr && AudioComps[A].IsActive())
 		{
-			PlayingAudioCount += 1;
-			if (bHidden)
-			{
-				FJsonObject Issue;
-				Issue.SetStringField("character", CharActor.GetActorNameOrLabel());
-				Issue.SetStringField("component", Audio.GetName());
-				Issue.SetStringField("issue", "AudioPlayingOnHiddenCharacter");
-				Anomalies.AddObject(Issue);
-			}
+			ActiveAudioComps += 1;
 		}
+	}
+	if (Samples.Num() < 20)
+	{
+		FJsonObject Item;
+		Item.SetStringField("character", CharActor.GetActorNameOrLabel());
+		Item.SetNumberField("skelMeshCount", SkelComps.Num());
+		Item.SetNumberField("audioCompCount", AudioComps.Num());
+		Samples.AddObject(Item);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("characterCount", Characters.Num());
-Report.SetNumberField("activeMontages", ActiveMontages);
-Report.SetNumberField("playingAudioCount", PlayingAudioCount);
-Report.SetNumberField("anomalyCount", Anomalies.Num());
-Report.SetArrayField("anomalies", Anomalies);
+Report.SetNumberField("activeSkelMeshes", ActiveSkelMeshes);
+Report.SetNumberField("activeAudioComponents", ActiveAudioComps);
+Report.SetArrayField("samples", Samples);
 
-Log(f"Audio/anim sync probe inspected {Characters.Num()} characters ({ActiveMontages} montages, {PlayingAudioCount} playing audio, {Anomalies.Num()} anomalies).");
+Log(f"Audio/anim runtime sync probe: {Characters.Num()} characters, {ActiveSkelMeshes} ticking skel meshes, {ActiveAudioComps} active audio comps.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

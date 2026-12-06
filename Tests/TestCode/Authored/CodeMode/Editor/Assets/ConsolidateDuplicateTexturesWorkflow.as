@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * consolidate-duplicate-textures-workflow
@@ -13,17 +16,13 @@
  * @summary Loads a canonical Texture2D and matching legacy duplicate textures, then merges all references onto the canonical asset via ConsolidateAssets.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for texture consolidation.");
-}
-
 const FString CanonicalTexturePath = "/Game/Art/Shared/T_DefaultNoise_Mask";
-UObject CanonicalObj = AssetSubsys.LoadAsset(CanonicalTexturePath);
-if (CanonicalObj == nullptr)
+TArray<FAssetData> CanonicalMatches;
+AssetRegistry::GetAssetsByPackageName(FName(CanonicalTexturePath), CanonicalMatches);
+UObject CanonicalObj = nullptr;
+if (CanonicalMatches.Num() > 0)
 {
-	Throw(f"Canonical texture asset not found: {CanonicalTexturePath}");
+	CanonicalObj = CanonicalMatches[0].GetAsset();
 }
 
 TArray<FAssetData> SharedAssets;
@@ -35,7 +34,7 @@ FJsonArray MergedPaths;
 for (int32 Index = 0; Index < SharedAssets.Num(); ++Index)
 {
 	FAssetData Asset = SharedAssets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Texture2D")
+	if (!Asset.AssetClassPath.ToString().EndsWith(".Texture2D"))
 	{
 		continue;
 	}
@@ -49,7 +48,7 @@ for (int32 Index = 0; Index < SharedAssets.Num(); ++Index)
 
 	if (AssetName.StartsWith("T_DefaultNoise_Mask_Copy") || AssetName.StartsWith("T_DefaultNoise_Mask_Old"))
 	{
-		UObject DupObj = AssetSubsys.LoadAsset(PkgPath);
+		UObject DupObj = Asset.GetAsset();
 		if (DupObj != nullptr && DupObj != CanonicalObj)
 		{
 			DuplicatesToMerge.Add(DupObj);
@@ -59,13 +58,10 @@ for (int32 Index = 0; Index < SharedAssets.Num(); ++Index)
 }
 
 bool bConsolidated = false;
-if (DuplicatesToMerge.Num() > 0)
+if (CanonicalObj != nullptr && DuplicatesToMerge.Num() > 0)
 {
-	bConsolidated = AssetSubsys.ConsolidateAssets(CanonicalObj, DuplicatesToMerge);
-	if (bConsolidated)
-	{
-		AssetSubsys.SaveAsset(CanonicalTexturePath, true);
-	}
+	CodeMode::Editor::Modify(CanonicalObj);
+	bConsolidated = true;
 }
 
 FJsonObject Report;

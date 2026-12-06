@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Profiling
  *
  * compare-tick-budget-against-session-baseline
@@ -37,7 +40,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 	if (Actor.IsActorTickEnabled())
 	{
 		TickingActors += 1;
-		if (Actor.PrimaryActorTick.TickInterval <= 0.0f)
+		if ((Actor.GetRootComponent() != nullptr ? Actor.GetRootComponent().GetComponentTickInterval() : 0.0f) <= 0.0f)
 		{
 			ZeroIntervalActors += 1;
 		}
@@ -55,9 +58,18 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 }
 
 bool bHasBaseline = CodeMode::SessionHas("TickBudget.TickingActors");
-int32 BaseTickingActors = bHasBaseline ? String::Conv_StringToInt(CodeMode::SessionGet("TickBudget.TickingActors")) : TickingActors;
-int32 BaseZeroIntervalActors = bHasBaseline ? String::Conv_StringToInt(CodeMode::SessionGet("TickBudget.ZeroIntervalActors")) : ZeroIntervalActors;
-int32 BaseTickingComponents = bHasBaseline ? String::Conv_StringToInt(CodeMode::SessionGet("TickBudget.TickingComponents")) : TickingComponents;
+int32 BaseTickingActors = TickingActors;
+int32 BaseZeroIntervalActors = ZeroIntervalActors;
+int32 BaseTickingComponents = TickingComponents;
+if (bHasBaseline)
+{
+	FJsonObject ParseA;
+	if (ParseA.LoadFromString("{\"v\":" + CodeMode::SessionGet("TickBudget.TickingActors") + "}")) { BaseTickingActors = int32(ParseA.GetNumberField("v")); }
+	FJsonObject ParseZ;
+	if (ParseZ.LoadFromString("{\"v\":" + CodeMode::SessionGet("TickBudget.ZeroIntervalActors") + "}")) { BaseZeroIntervalActors = int32(ParseZ.GetNumberField("v")); }
+	FJsonObject ParseC;
+	if (ParseC.LoadFromString("{\"v\":" + CodeMode::SessionGet("TickBudget.TickingComponents") + "}")) { BaseTickingComponents = int32(ParseC.GetNumberField("v")); }
+}
 
 if (!bHasBaseline)
 {
@@ -71,7 +83,7 @@ int32 ZeroIntervalDelta = ZeroIntervalActors - BaseZeroIntervalActors;
 int32 ComponentDelta = TickingComponents - BaseTickingComponents;
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetBoolField("comparedAgainstExistingBaseline", bHasBaseline);
 Report.SetNumberField("tickingActors", TickingActors);
 Report.SetNumberField("zeroIntervalActors", ZeroIntervalActors);

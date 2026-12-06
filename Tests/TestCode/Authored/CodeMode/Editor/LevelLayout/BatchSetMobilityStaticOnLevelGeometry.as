@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * batch-set-mobility-static-on-level-geometry
@@ -28,7 +31,7 @@ for (int32 Index = 0; Index < ArchitectureActors.Num(); ++Index)
 		continue;
 	}
 
-	UStaticMeshComponent MeshComp = MeshActor.StaticMeshComponent;
+	UStaticMeshComponent MeshComp = MeshActor.GetStaticMeshComponent();
 	if (MeshComp == nullptr)
 	{
 		continue;

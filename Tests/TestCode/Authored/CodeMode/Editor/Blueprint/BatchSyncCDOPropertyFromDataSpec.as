@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:FPropertyBridge
  *
  * batch-sync-cdo-property-from-data-spec

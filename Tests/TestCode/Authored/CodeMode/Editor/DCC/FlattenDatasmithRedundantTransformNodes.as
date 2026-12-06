@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * flatten-datasmith-redundant-transform-nodes
@@ -70,9 +73,13 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 	CandidatesEvaluated += 1;
 	FTransform WorldXf = MeshActor.GetActorTransform();
-	MeshActor.Modify();
-	MeshActor.AttachToActor(RootCandidate, NAME_None, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	MeshActor.SetActorTransform(WorldXf);
+	CodeMode::Editor::Modify(MeshActor);
+	USceneComponent MeshRoot = MeshActor.GetRootComponent();
+	USceneComponent TargetRoot = RootCandidate.GetRootComponent();
+	if (MeshRoot != nullptr && TargetRoot != nullptr)
+	{
+		MeshRoot.AttachToComponent(TargetRoot, NAME_None, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	}
 
 	FlattenedCount += 1;
 	CollapsedLevelsTotal += IntermediateEmptyCount;

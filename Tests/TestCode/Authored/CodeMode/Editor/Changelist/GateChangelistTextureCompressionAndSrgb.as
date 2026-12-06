@@ -4,8 +4,11 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EditorWorkflow
- * @topic Cap:TexturePixelAudit
+ * @topic Cap:TexturePixelInspect
  * @topic Cap:ClangAutoBind
  *
  * gate-changelist-texture-compression-and-srgb

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:PendingBind
+ * @topic Fixture:SharedOnly
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AccessPolicyGuard
  *
  * guard-read-only-mode-against-mutating-workflow

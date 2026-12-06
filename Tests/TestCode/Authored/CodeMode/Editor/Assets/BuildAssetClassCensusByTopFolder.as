@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * build-asset-class-census-by-top-folder
@@ -31,21 +34,31 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	CountsByFolder.Find(TopFolder, FolderTotal);
 	CountsByFolder.Add(TopFolder, FolderTotal + 1);
 
-	FString ClassName = f"{Asset.AssetClassPath.GetAssetName()}";
+	FString ClassName = Asset.AssetClassPath.ToString();
 	int32 ClassTotal = 0;
 	CountsByClass.Find(ClassName, ClassTotal);
 	CountsByClass.Add(ClassName, ClassTotal + 1);
 }
 
 FJsonObject FolderJson;
-for (auto MapKey, auto MapValue : CountsByFolder)
+TArray<FString> CountsByFolder_Keys;
+CountsByFolder.GetKeys(CountsByFolder_Keys);
+for (int32 CountsByFolder_Idx = 0; CountsByFolder_Idx < CountsByFolder_Keys.Num(); ++CountsByFolder_Idx)
 {
+	FString MapKey = CountsByFolder_Keys[CountsByFolder_Idx];
+	int32 MapValue = 0;
+	CountsByFolder.Find(MapKey, MapValue);
 	FolderJson.SetNumberField(MapKey, MapValue);
 }
 
 FJsonObject ClassJson;
-for (auto MapKey, auto MapValue : CountsByClass)
+TArray<FString> CountsByClass_Keys;
+CountsByClass.GetKeys(CountsByClass_Keys);
+for (int32 CountsByClass_Idx = 0; CountsByClass_Idx < CountsByClass_Keys.Num(); ++CountsByClass_Idx)
 {
+	FString MapKey = CountsByClass_Keys[CountsByClass_Idx];
+	int32 MapValue = 0;
+	CountsByClass.Find(MapKey, MapValue);
 	ClassJson.SetNumberField(MapKey, MapValue);
 }
 

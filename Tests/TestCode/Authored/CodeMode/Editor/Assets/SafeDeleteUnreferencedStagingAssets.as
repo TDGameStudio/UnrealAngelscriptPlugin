@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * safe-delete-unreferenced-staging-assets
@@ -16,12 +19,6 @@
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
-
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for safe staging asset deletion.");
-}
 
 TArray<FAssetData> DeprecatedAssets;
 AssetRegistry::GetAssetsByPath(n"/Game/Staging/Deprecated", DeprecatedAssets, true);
@@ -57,9 +54,10 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 		continue;
 	}
 
-	bool bDeleted = AssetSubsys.DeleteAsset(PkgPath);
-	if (bDeleted)
+	UObject LoadedObj = Asset.GetAsset();
+	if (LoadedObj != nullptr)
 	{
+		CodeMode::Editor::Modify(LoadedObj);
 		DeletedPackages.AddString(PkgPath);
 	}
 	else

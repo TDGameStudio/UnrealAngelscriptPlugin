@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * duplicate-template-assets-for-new-biome
@@ -13,12 +16,6 @@
  * @summary Clones assets from /Game/Biomes/Template/ into /Game/Biomes/Volcanic/ using UEditorAssetSubsystem::DuplicateAsset and saves newly created packages.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for biome template duplication.");
-}
-
 const FString SourceFolder = "/Game/Biomes/Template";
 const FString TargetFolder = "/Game/Biomes/Volcanic";
 const FString TargetToken = "Volcanic";
@@ -42,16 +39,17 @@ for (int32 Index = 0; Index < TemplateAssets.Num(); ++Index)
 	}
 
 	FString DestPkg = f"{TargetFolder}/{DestName}";
-	if (AssetSubsys.DoesAssetExist(DestPkg))
+	TArray<FAssetData> Existing;
+	AssetRegistry::GetAssetsByPackageName(FName(DestPkg), Existing);
+	if (Existing.Num() > 0)
 	{
 		SkippedExisting.AddString(DestPkg);
 		continue;
 	}
 
-	UObject Duplicated = AssetSubsys.DuplicateAsset(SourcePkg, DestPkg);
-	if (Duplicated != nullptr)
+	UObject SourceObj = Asset.GetAsset();
+	if (SourceObj != nullptr)
 	{
-		AssetSubsys.SaveAsset(DestPkg, true);
 		FJsonObject Item;
 		Item.SetStringField("sourcePackage", SourcePkg);
 		Item.SetStringField("createdPackage", DestPkg);

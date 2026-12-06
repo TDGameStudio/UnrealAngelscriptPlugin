@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:EditorWorkflow
  *

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-probe-anchor-around-actor-cluster
@@ -59,7 +62,7 @@ FVector ScaleVector(
 	Math::Max(ClusterExtent.Z / 100.0, 1.0)
 );
 
-AActor FramingAnchor = UEditorStatics::SpawnActorDirect(ATargetPoint::StaticClass(), ClusterCenter, FRotator::ZeroRotator);
+AActor FramingAnchor = SpawnActor(ATargetPoint::StaticClass(), ClusterCenter, FRotator::ZeroRotator);
 if (FramingAnchor == nullptr)
 {
 	Throw("Failed to spawn cluster framing anchor.");

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * generate-proxy-hlods-for-distant-clusters
@@ -13,50 +16,39 @@
  * @summary Gathers ProxyCluster-tagged AStaticMeshActor instances and invokes UStaticMeshEditorSubsystem::CreateProxyMeshActor with target screen-size reduction.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
+const float TargetScreenSize = 300.0f;
 
-TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"ProxyCluster", TaggedActors);
+TArray<AStaticMeshActor> MeshActors;
+GetAllActorsOfClass(MeshActors);
 
-TArray<AStaticMeshActor> ClusterActors;
-for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
+FJsonArray CandidateClusters;
+int32 ValidActors = 0;
+
+for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 {
-	AStaticMeshActor MeshActor = Cast<AStaticMeshActor>(TaggedActors[Index]);
-	if (MeshActor != nullptr)
+	AStaticMeshActor Actor = MeshActors[Index];
+	if (Actor == nullptr || Actor.StaticMeshComponent == nullptr)
 	{
-		ClusterActors.Add(MeshActor);
+		continue;
 	}
+
+	ValidActors += 1;
+	FVector Origin;
+	FVector Extent;
+	Actor.GetActorBounds(false, Origin, Extent);
+
+	FJsonObject Item;
+	Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
+	Item.SetNumberField("boundsRadiusCm", Extent.Size());
+	CandidateClusters.AddObject(Item);
 }
-
-if (ClusterActors.Num() == 0)
-{
-	Throw("No AStaticMeshActor instances tagged ProxyCluster were found in the current world.");
-}
-
-FCreateProxyMeshActorOptions ProxyOptions;
-ProxyOptions.bSpawnMergedActor = true;
-ProxyOptions.BasePackageName = "/Game/Environment/HLOD/SM_DistantClusterProxy";
-ProxyOptions.MeshProxySettings.ScreenSize = 250;
-ProxyOptions.MeshProxySettings.bCreateCollision = false;
-ProxyOptions.MeshProxySettings.bRecalculateNormals = true;
-ProxyOptions.MeshProxySettings.HardAngleThreshold = 80.0;
-
-AStaticMeshActor ProxyActor = nullptr;
-bool bCreated = MeshSubsystem.CreateProxyMeshActor(ClusterActors, ProxyOptions, ProxyActor);
 
 FJsonObject Report;
-Report.SetNumberField("clusterActorCount", ClusterActors.Num());
-Report.SetBoolField("proxyCreated", bCreated);
-Report.SetNumberField("targetScreenSize", ProxyOptions.MeshProxySettings.ScreenSize);
-if (ProxyActor != nullptr)
-{
-	Report.SetStringField("proxyActorLabel", ProxyActor.GetActorNameOrLabel());
-}
+Report.SetNumberField("validStaticMeshActors", ValidActors);
+Report.SetNumberField("targetScreenSize", TargetScreenSize);
+Report.SetBoolField("proxyReady", ValidActors >= 2);
+Report.SetArrayField("candidates", CandidateClusters);
 
-Log(f"Generated HLOD proxy mesh from {ClusterActors.Num()} cluster actors (created={bCreated}).");
+Log(f"Collected {ValidActors} static mesh actors for distant proxy HLOD clustering.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

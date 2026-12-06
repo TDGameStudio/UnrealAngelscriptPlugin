@@ -4,13 +4,16 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:RuntimeDeepDebug
  *
- * build-guobjectarray-class-histogram
+ * build-gu-object-array-class-histogram
  */
 /**
- * @begin build-guobjectarray-class-histogram
+ * @begin build-gu-object-array-class-histogram
  * @summary Iterates GUObjectArray entries via engine-internal bindings, tallies live non-unreachable UObjects by UClass, and flags outlier classes.
  * @topic CodeMode
  */

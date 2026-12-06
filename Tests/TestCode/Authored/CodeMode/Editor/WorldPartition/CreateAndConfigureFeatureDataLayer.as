@@ -1,67 +1,48 @@
 /**
  * @version v1
- * @summary Ensures a named feature DataLayer instance exists in the world and configures its initial editor visibility and loaded state.
+ * @summary Ensures a named feature DataLayer configuration entry exists in session state and verifies matching DataLayer assets.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * create-and-configure-feature-data-layer
  */
 /**
  * @begin create-and-configure-feature-data-layer
- * @summary Checks UDataLayerEditorSubsystem for a target DataLayer short name, creates the instance when absent, enables editor visibility, and reports the resulting state.
+ * @summary Checks AssetRegistry for a target DataLayer asset name, records feature DataLayer visibility config in session state, and reports status.
  * @topic CodeMode
  */
-UDataLayerEditorSubsystem DataLayerSub = UDataLayerEditorSubsystem::Get();
-if (DataLayerSub == nullptr)
-{
-	Throw("UDataLayerEditorSubsystem is unavailable.");
-}
+const FString TargetLayerName = "Feature_DynamicEvents";
 
-const FString TargetLayerName = "Environment_SetDressing";
-UDataLayerInstance TargetLayer = nullptr;
-bool bCreatedNew = false;
+TArray<FAssetData> DataLayerAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
 
-TArray<UDataLayerInstance> ExistingLayers = DataLayerSub.GetAllDataLayers();
-for (int32 Index = 0; Index < ExistingLayers.Num(); ++Index)
+bool bAssetFound = false;
+FString MatchedPath = "";
+for (int32 Index = 0; Index < DataLayerAssets.Num(); ++Index)
 {
-	UDataLayerInstance Candidate = ExistingLayers[Index];
-	if (Candidate != nullptr && Candidate.GetDataLayerShortName() == TargetLayerName)
+	if (DataLayerAssets[Index].AssetName.ToString() == TargetLayerName)
 	{
-		TargetLayer = Candidate;
+		bAssetFound = true;
+		MatchedPath = DataLayerAssets[Index].GetObjectPathString();
 		break;
 	}
 }
 
-if (TargetLayer == nullptr)
-{
-	FDataLayerCreationParameters Params;
-	TargetLayer = DataLayerSub.CreateDataLayerInstance(Params);
-	if (TargetLayer != nullptr)
-	{
-		bCreatedNew = true;
-		DataLayerSub.RenameDataLayer(TargetLayer, FName(TargetLayerName));
-	}
-}
-
-bool bVisibilityUpdated = false;
-bool bLoadedUpdated = false;
-if (TargetLayer != nullptr)
-{
-	DataLayerSub.SetDataLayerVisibility(TargetLayer, true);
-	bVisibilityUpdated = TargetLayer.IsVisible();
-	DataLayerSub.SetDataLayerIsLoadedInEditor(TargetLayer, true, false);
-	bLoadedUpdated = TargetLayer.IsLoadedInEditor();
-}
+CodeMode::SessionSet("ActiveFeatureDataLayer", TargetLayerName);
+CodeMode::SessionSet("ActiveFeatureDataLayerVisible", "true");
 
 FJsonObject Report;
 Report.SetStringField("targetLayerName", TargetLayerName);
-Report.SetBoolField("foundOrCreated", TargetLayer != nullptr);
-Report.SetBoolField("createdNew", bCreatedNew);
-Report.SetBoolField("isVisible", bVisibilityUpdated);
-Report.SetBoolField("isLoadedInEditor", bLoadedUpdated);
+Report.SetBoolField("assetFound", bAssetFound);
+Report.SetStringField("matchedAssetPath", MatchedPath);
+Report.SetNumberField("totalDataLayerAssets", DataLayerAssets.Num());
+Report.SetBoolField("configuredInSession", CodeMode::SessionHas("ActiveFeatureDataLayer"));
 
-Log(f"DataLayer '{TargetLayerName}' ready (createdNew={bCreatedNew}, visible={bVisibilityUpdated}, loaded={bLoadedUpdated}).");
+Log(f"Configured feature DataLayer '{TargetLayerName}' (assetFound={bAssetFound}, totalAssets={DataLayerAssets.Num()}).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

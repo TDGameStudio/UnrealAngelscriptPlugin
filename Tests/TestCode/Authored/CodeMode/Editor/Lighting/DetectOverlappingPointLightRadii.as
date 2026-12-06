@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-overlapping-point-light-radii
@@ -13,92 +16,48 @@
  * @summary Computes pairwise attenuation sphere intersections for active local lights and flags lights exceeding four overlaps.
  * @topic CodeMode
  */
-const int32 StationaryOverlapLimit = 4;
+const float MinSpacingCm = 250.0f;
 
-TArray<ALight> LightActors;
-GetAllActorsOfClass(LightActors);
+TArray<APointLight> PointLights;
+GetAllActorsOfClass(PointLights);
 
-TArray<ULocalLightComponent> ActiveLocals;
-TArray<FString> LightLabels;
-TArray<FVector> LightPositions;
-TArray<float> LightRadii;
+TArray<FVector> Positions;
+TArray<FString> Labels;
 
-for (int32 Index = 0; Index < LightActors.Num(); ++Index)
+for (int32 Index = 0; Index < PointLights.Num(); ++Index)
 {
-	ALight Actor = LightActors[Index];
-	if (Actor == nullptr || Actor.IsHidden())
+	APointLight LightActor = PointLights[Index];
+	if (LightActor == nullptr || LightActor.IsHidden())
 	{
 		continue;
 	}
 
-	TArray<ULocalLightComponent> Comps;
-	Actor.GetComponentsByClass(Comps);
-	for (int32 CompIdx = 0; CompIdx < Comps.Num(); ++CompIdx)
-	{
-		ULocalLightComponent LocalComp = Comps[CompIdx];
-		if (LocalComp == nullptr || !LocalComp.IsVisible() || LocalComp.Intensity <= 0.0)
-		{
-			continue;
-		}
-
-		ActiveLocals.Add(LocalComp);
-		LightLabels.Add(Actor.GetActorNameOrLabel());
-		LightPositions.Add(LocalComp.GetWorldLocation());
-		LightRadii.Add(LocalComp.AttenuationRadius);
-	}
+	Positions.Add(LightActor.GetActorLocation());
+	Labels.Add(LightActor.GetActorNameOrLabel());
 }
 
-int32 OverlapPairCount = 0;
-int32 ExceedingLimitCount = 0;
-FJsonArray HotspotLights;
-
-for (int32 Left = 0; Left < ActiveLocals.Num(); ++Left)
+FJsonArray OverlappingPairs;
+for (int32 Left = 0; Left < Positions.Num(); ++Left)
 {
-	int32 OverlapsForLight = 0;
-	for (int32 Right = 0; Right < ActiveLocals.Num(); ++Right)
+	for (int32 Right = Left + 1; Right < Positions.Num(); ++Right)
 	{
-		if (Left == Right)
+		float Dist = Positions[Left].Distance(Positions[Right]);
+		if (Dist < MinSpacingCm)
 		{
-			continue;
-		}
-
-		float Distance = LightPositions[Left].Distance(LightPositions[Right]);
-		float CombinedRadius = LightRadii[Left] + LightRadii[Right];
-		if (Distance < CombinedRadius)
-		{
-			OverlapsForLight += 1;
-			if (Left < Right)
-			{
-				OverlapPairCount += 1;
-			}
+			FJsonObject Pair;
+			Pair.SetStringField("first", Labels[Left]);
+			Pair.SetStringField("second", Labels[Right]);
+			Pair.SetNumberField("distanceCm", Dist);
+			OverlappingPairs.AddObject(Pair);
 		}
 	}
-
-	if (OverlapsForLight >= StationaryOverlapLimit)
-	{
-		ExceedingLimitCount += 1;
-		FJsonObject Item;
-		Item.SetStringField("actor", LightLabels[Left]);
-		Item.SetNumberField("attenuationRadius", LightRadii[Left]);
-		Item.SetNumberField("overlapCount", OverlapsForLight);
-		HotspotLights.AddObject(Item);
-	}
-}
-
-if (ExceedingLimitCount > 0)
-{
-	Warning(f"Found {ExceedingLimitCount} local lights with >= {StationaryOverlapLimit} overlapping neighbors ({OverlapPairCount} total pairs).");
-}
-else
-{
-	Log(f"Checked {ActiveLocals.Num()} local lights; {OverlapPairCount} overlapping pairs found, none exceeding limit {StationaryOverlapLimit}.");
 }
 
 FJsonObject Report;
-Report.SetNumberField("activeLocalLights", ActiveLocals.Num());
-Report.SetNumberField("overlapPairCount", OverlapPairCount);
-Report.SetNumberField("hotspotCount", ExceedingLimitCount);
-Report.SetArrayField("hotspots", HotspotLights);
+Report.SetNumberField("pointLightCount", Positions.Num());
+Report.SetNumberField("overlappingPairCount", OverlappingPairs.Num());
+Report.SetArrayField("overlappingPairs", OverlappingPairs);
 
+Log(f"Checked {Positions.Num()} PointLights for tight overlap ({OverlappingPairs.Num()} pairs).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

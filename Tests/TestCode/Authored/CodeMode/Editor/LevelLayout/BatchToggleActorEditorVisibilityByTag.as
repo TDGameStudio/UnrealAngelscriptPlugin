@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * batch-toggle-actor-editor-visibility-by-tag
@@ -32,8 +35,7 @@ for (int32 Index = 0; Index < HelperActors.Num(); ++Index)
 	bool bNewHiddenState = !bWasHidden;
 
 	Helper.Modify();
-	Helper.SetActorHiddenInGame(bNewHiddenState);
-	Helper.SetIsTemporarilyHiddenInEditor(bNewHiddenState);
+	{ USceneComponent _Root = Helper.GetRootComponent(); if (_Root != nullptr) { _Root.SetHiddenInGame(bNewHiddenState, true); _Root.SetVisibility(!bNewHiddenState, true); } }
 
 	if (bNewHiddenState)
 	{

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * compute-transitive-migration-closure-graph
@@ -99,8 +102,13 @@ while (Cursor < Queue.Num())
 }
 
 FJsonObject MountBreakdown;
-for (auto MountName, auto PkgCount : CountByMountRoot)
+TArray<FString> MountKeys;
+CountByMountRoot.GetKeys(MountKeys);
+for (int32 KIdx = 0; KIdx < MountKeys.Num(); ++KIdx)
 {
+	FString MountName = MountKeys[KIdx];
+	int32 PkgCount = 0;
+	CountByMountRoot.Find(MountName, PkgCount);
 	MountBreakdown.SetNumberField(MountName, PkgCount);
 }
 

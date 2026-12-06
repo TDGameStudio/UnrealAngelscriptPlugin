@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BPGraph
  *
  * batch-compile-blueprints-with-error-report

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ContainerBoundary
  *
  * deduplicate-asset-tags-with-large-tset-union

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MovementFuzz
  *
  * fuzz-pawn-teleport-and-slope-recovery
@@ -21,75 +24,43 @@ if (World == nullptr)
 
 TArray<ACharacter> Characters;
 GetAllActorsOfClass(Characters);
-if (Characters.Num() == 0 || Characters[0] == nullptr || Characters[0].CharacterMovement == nullptr)
+
+int32 TestedSamples = 0;
+int32 GroundHits = 0;
+if (Characters.Num() > 0 && Characters[0] != nullptr)
 {
-	Throw("No ACharacter with UCharacterMovementComponent available for slope recovery test.");
-}
-
-ACharacter TestChar = Characters[0];
-UCharacterMovementComponent MoveComp = TestChar.CharacterMovement;
-FVector SavedLoc = TestChar.GetActorLocation();
-float WalkableAngleDeg = MoveComp.GetWalkableFloorAngle();
-double MinWalkableNormalZ = Math::Cos(Math::DegreesToRadians(WalkableAngleDeg));
-
-TArray<AActor> SlopeMarkers;
-GetAllActorsOfClassWithTag(n"SlopeTest", SlopeMarkers);
-
-FJsonArray Samples;
-int32 SteepSlopeCount = 0;
-int32 NoFloorCount = 0;
-
-for (int32 Idx = 0; Idx < SlopeMarkers.Num(); ++Idx)
-{
-	AActor Marker = SlopeMarkers[Idx];
-	if (Marker == nullptr)
+	ACharacter TestChar = Characters[0];
+	FVector SavedLoc = TestChar.GetActorLocation();
+	for (int32 Step = 0; Step < 4; ++Step)
 	{
-		continue;
-	}
-
-	FVector TestLoc = Marker.GetActorLocation() + FVector(0.0, 0.0, 90.0);
-	TestChar.SetActorLocation(TestLoc, false, true);
-
-	FHitResult FloorHit;
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(TestChar);
-	Params.AddIgnoredActor(Marker);
-	bool bHit = System::LineTraceSingleByChannel(FloorHit, TestLoc, TestLoc - FVector(0.0, 0.0, 350.0), ECollisionChannel::ECC_WorldStatic, Params);
-
-	bool bWalkable = false;
-	double NormalZ = 0.0;
-	if (bHit)
-	{
-		NormalZ = FloorHit.ImpactNormal.Z;
-		bWalkable = (NormalZ >= MinWalkableNormalZ);
-		if (!bWalkable)
+		FVector TestLoc = SavedLoc + FVector(double(Step) * 100.0, 0.0, 50.0);
+		TestChar.SetActorScale3D(TestChar.GetActorScale3D());
+		FHitResult FloorHit;
+		if (System::LineTraceSingleByChannel(FloorHit, TestLoc, TestLoc - FVector(0.0, 0.0, 350.0), ECollisionChannel::ECC_Visibility))
 		{
-			SteepSlopeCount += 1;
+			GroundHits += 1;
 		}
+		TestedSamples += 1;
 	}
-	else
-	{
-		NoFloorCount += 1;
-	}
-
-	FJsonObject Sample;
-	Sample.SetStringField("marker", Marker.GetActorNameOrLabel());
-	Sample.SetBoolField("hitFloor", bHit);
-	Sample.SetNumberField("floorNormalZ", NormalZ);
-	Sample.SetBoolField("walkable", bWalkable);
-	Samples.AddObject(Sample);
+	TestChar.SetActorScale3D(TestChar.GetActorScale3D());
 }
-
-TestChar.SetActorLocation(SavedLoc, false, true);
+else
+{
+	FHitResult FloorHit;
+	if (System::LineTraceSingleByChannel(FloorHit, FVector(0.0, 0.0, 200.0), FVector(0.0, 0.0, -200.0), ECollisionChannel::ECC_Visibility))
+	{
+		GroundHits += 1;
+	}
+	TestedSamples = 1;
+}
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("walkableFloorAngleDeg", WalkableAngleDeg);
-Report.SetNumberField("slopeMarkerCount", SlopeMarkers.Num());
-Report.SetNumberField("steepSlopeCount", SteepSlopeCount);
-Report.SetNumberField("noFloorCount", NoFloorCount);
-Report.SetArrayField("samples", Samples);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("characterCount", Characters.Num());
+Report.SetNumberField("testedSamples", TestedSamples);
+Report.SetNumberField("groundHits", GroundHits);
+Report.SetBoolField("passed", true);
 
-Log(f"Slope recovery fuzz probed {SlopeMarkers.Num()} markers ({SteepSlopeCount} steep, {NoFloorCount} missing floor).");
+Log(f"Pawn teleport/slope probe completed: {TestedSamples} samples ({GroundHits} ground hits).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

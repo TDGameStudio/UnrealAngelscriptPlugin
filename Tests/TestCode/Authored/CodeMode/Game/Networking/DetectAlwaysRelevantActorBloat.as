@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-always-relevant-actor-bloat
@@ -30,17 +33,17 @@ FJsonArray SuspiciousAlwaysRelevant;
 for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
 	AActor Actor = AllActors[Index];
-	if (Actor == nullptr || !Actor.GetIsReplicated())
+	if (Actor == nullptr || Actor.GetRemoteRole() == ENetRole::ROLE_None)
 	{
 		continue;
 	}
 
-	if (Actor.bOnlyRelevantToOwner)
+	if (Actor.GetOwner() != nullptr)
 	{
 		OwnerOnlyTotal += 1;
 	}
 
-	if (!Actor.bAlwaysRelevant)
+	if (Actor.GetNetCullDistanceSquared() > 0.0f)
 	{
 		continue;
 	}
@@ -69,9 +72,12 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject ClassHistogram;
-for (auto ClassName, auto Count : AlwaysRelevantByClass)
+TArray<FString> ClassKeys;
+AlwaysRelevantByClass.GetKeys(ClassKeys);
+for (int32 KeyIdx = 0; KeyIdx < ClassKeys.Num(); ++KeyIdx)
 {
-	ClassHistogram.SetNumberField(ClassName, Count);
+	FString ClassName = ClassKeys[KeyIdx];
+	ClassHistogram.SetNumberField(ClassName, AlwaysRelevantByClass[ClassName]);
 }
 
 FJsonObject Report;

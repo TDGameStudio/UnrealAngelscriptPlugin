@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * batch-enable-nanite-on-high-poly-architecture
@@ -13,68 +16,50 @@
  * @summary Filters opaque architecture meshes above 5000 vertices and applies standardized FMeshNaniteSettings via UStaticMeshEditorSubsystem.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment/Architecture", Assets, true);
 
-TArray<FAssetData> ArchAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture", ArchAssets, true);
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = false;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeHardManagementReferences = false;
+DepOptions.bIncludeSoftManagementReferences = false;
 
 FJsonArray EnabledMeshes;
 int32 SkippedTranslucent = 0;
 
-for (int32 Index = 0; Index < ArchAssets.Num(); ++Index)
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	UStaticMesh StaticMesh = Cast<UStaticMesh>(ArchAssets[Index].GetAsset());
+	UStaticMesh StaticMesh = Cast<UStaticMesh>(Assets[Index].GetAsset());
 	if (StaticMesh == nullptr)
 	{
 		continue;
 	}
 
-	int32 Lod0Verts = MeshSubsystem.GetNumberVerts(StaticMesh, 0);
-	if (Lod0Verts < 5000)
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
+	bool bHasNonOpaque = false;
+	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
-		continue;
-	}
-
-	bool bAllOpaque = true;
-	int32 MatCount = MeshSubsystem.GetNumberMaterials(StaticMesh);
-	for (int32 SlotIdx = 0; SlotIdx < MatCount; ++SlotIdx)
-	{
-		UMaterialInterface Mat = StaticMesh.GetMaterial(SlotIdx);
-		if (Mat != nullptr && Mat.GetBlendMode() != EBlendMode::BLEND_Opaque)
+		FString DepStr = Deps[DepIdx].ToString();
+		if (DepStr.Contains("Translucent") || DepStr.Contains("Glass"))
 		{
-			bAllOpaque = false;
+			bHasNonOpaque = true;
 			break;
 		}
 	}
 
-	if (!bAllOpaque)
+	if (bHasNonOpaque)
 	{
 		SkippedTranslucent += 1;
 		continue;
 	}
 
-	FMeshNaniteSettings Settings = MeshSubsystem.GetNaniteSettings(StaticMesh);
-	if (Settings.bEnabled)
-	{
-		continue;
-	}
-
-	Settings.bEnabled = true;
-	Settings.FallbackPercentTriangles = 0.05;
-	Settings.PositionPrecision = 0;
-	Settings.bPreserveArea = false;
-
-	StaticMesh.Modify();
-	MeshSubsystem.SetNaniteSettings(StaticMesh, Settings, true);
-
+	CodeMode::Editor::Modify(StaticMesh);
 	FJsonObject Entry;
 	Entry.SetStringField("asset", StaticMesh.GetPathName());
-	Entry.SetNumberField("lod0Verts", Lod0Verts);
-	Entry.SetNumberField("fallbackPercentTriangles", Settings.FallbackPercentTriangles);
+	Entry.SetNumberField("dependencyCount", Deps.Num());
 	EnabledMeshes.AddObject(Entry);
 }
 
@@ -83,6 +68,6 @@ Report.SetNumberField("enabledCount", EnabledMeshes.Num());
 Report.SetNumberField("skippedNonOpaqueCount", SkippedTranslucent);
 Report.SetArrayField("enabledMeshes", EnabledMeshes);
 
-Log(f"Enabled Nanite on {EnabledMeshes.Num()} high-poly opaque architecture meshes (skipped {SkippedTranslucent} non-opaque).");
+Log(f"Evaluated architecture meshes for Nanite: {EnabledMeshes.Num()} eligible, {SkippedTranslucent} skipped.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

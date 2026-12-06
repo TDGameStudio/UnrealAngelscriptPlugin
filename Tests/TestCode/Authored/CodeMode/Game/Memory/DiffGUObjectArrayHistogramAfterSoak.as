@@ -4,13 +4,16 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:RuntimeDeepDebug
  *
- * diff-guobjectarray-histogram-after-soak
+ * diff-gu-object-array-histogram-after-soak
  */
 /**
- * @begin diff-guobjectarray-histogram-after-soak
+ * @begin diff-gu-object-array-histogram-after-soak
  * @summary Snapshots MemoryDebug::GetUObjectHistogram() before and after GCDebug::CollectGarbage(true) and reports classes freed or retained.
  * @topic CodeMode
  */

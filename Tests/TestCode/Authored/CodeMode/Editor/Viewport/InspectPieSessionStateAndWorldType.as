@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:RuntimeDeepDebug
  * @topic Cap:EditorWorkflow
  *
@@ -20,10 +23,10 @@ if (World == nullptr)
 	Throw("No active world bound for PIE session inspection.");
 }
 
-bool bIsPlaying = UEditorStatics::IsPlaying();
+bool bIsPlaying = World.IsGameWorld();
 EWorldType WorldType = World.GetWorldType();
 ENetMode NetMode = World.GetNetMode();
-float32 TimeSeconds = World.GetTimeSeconds();
+float64 TimeSeconds = World.GetTimeSeconds();
 float32 DeltaSeconds = World.GetDeltaSeconds();
 
 FString WorldTypeLabel = "Other";
@@ -55,7 +58,7 @@ else if (NetMode == ENetMode::NM_Client)
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", World.GetName());
+Report.SetStringField("worldName", World.GetName().ToString());
 Report.SetBoolField("isPlaying", bIsPlaying);
 Report.SetStringField("worldType", WorldTypeLabel);
 Report.SetStringField("netMode", NetModeLabel);

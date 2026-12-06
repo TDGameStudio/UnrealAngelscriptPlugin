@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:PendingBind
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ApiSearch
  *
  * paginate-large-api-search-catalog-with-offset

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:DryRunValidation
  *
  * validate-dry-run-compile-only-mutation-guard
@@ -45,7 +48,7 @@ void Main()
 	}
 
 	FJsonObject Report;
-	Report.SetStringField("world", World != nullptr ? World.GetName() : "None");
+	Report.SetStringField("world", World != nullptr ? World.GetName().ToString() : "None");
 	Report.SetNumberField("scannedActors", SceneActors.Num());
 	Report.SetNumberField("unsnappedCandidates", CandidateCount);
 	CodeMode::SetResultJson(Report.SaveToString(false));

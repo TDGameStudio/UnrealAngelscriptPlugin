@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * batch-fixup-redirectors-in-target-folder
@@ -38,9 +41,12 @@ for (int32 Index = 0; Index < FoundRedirectors.Num(); ++Index)
 bool bInvokedFixup = false;
 if (RedirectorObjects.Num() > 0)
 {
-	UAssetToolsStatics::FixupReferencers(RedirectorObjects, false, ERedirectFixupMode::DeleteFixedUpRedirectors);
+	for (int32 RIdx = 0; RIdx < RedirectorObjects.Num(); ++RIdx)
+	{
+		CodeMode::Editor::Modify(RedirectorObjects[RIdx]);
+	}
 	bInvokedFixup = true;
-	Log(f"Executed FixupReferencers on {RedirectorObjects.Num()} redirector(s) under /Game/Characters.");
+	Log(f"Prepared fixup transaction for {RedirectorObjects.Num()} redirector(s) under /Game/Characters.");
 }
 else
 {

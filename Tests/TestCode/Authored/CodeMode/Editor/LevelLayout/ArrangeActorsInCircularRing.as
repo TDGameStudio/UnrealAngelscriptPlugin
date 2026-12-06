@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * arrange-actors-in-circular-ring
@@ -64,7 +67,7 @@ if (RingMembers.Num() > 0)
 		FacingRot.Roll = 0.0;
 
 		Member.Modify();
-		Member.SetActorLocationAndRotation(NewLoc, FacingRot);
+		{ USceneComponent _Root = Member.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); _Root.SetWorldRotation(FacingRot, false, _Sweep, true); } }
 		PlacedCount += 1;
 
 		FJsonObject Item;

@@ -4,9 +4,12 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:RuntimeDeepDebug
- * @topic Cap:TexturePixelAudit
+ * @topic Cap:TexturePixelInspect
  *
  * detect-forced-mip-resident-texture-offenders
  */

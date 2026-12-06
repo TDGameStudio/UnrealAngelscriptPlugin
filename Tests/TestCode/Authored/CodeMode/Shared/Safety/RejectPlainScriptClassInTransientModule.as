@@ -5,6 +5,9 @@
  * @topic CodeModeBind
  * @topic CodeModeNegative
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:GuardReject
  * @topic Cap:TypeDeclarationGuard
  *
  * reject-plain-script-class-in-transient-module

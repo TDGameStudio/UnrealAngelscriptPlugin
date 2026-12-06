@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ProjectileMovement
  *
  * detect-extreme-projectile-speeds
@@ -48,28 +51,28 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		}
 
 		CheckedCount += 1;
-		float32 CurrentSpeed = Proj.Velocity.Size();
-		if (CurrentSpeed > PeakObservedSpeed)
+		float32 ConfiguredPeak = Proj.MaxSpeed > Proj.InitialSpeed ? Proj.MaxSpeed : Proj.InitialSpeed;
+		if (ConfiguredPeak > PeakObservedSpeed)
 		{
-			PeakObservedSpeed = CurrentSpeed;
+			PeakObservedSpeed = ConfiguredPeak;
 		}
 
-		bool bHyperVelocity = CurrentSpeed > ExtremeSpeedThreshold || Proj.InitialSpeed > ExtremeSpeedThreshold;
-		bool bExceedsMaxSpeed = Proj.MaxSpeed > 0.0f && CurrentSpeed > Proj.MaxSpeed * 1.15f;
-		bool bStalledActive = CurrentSpeed < StalledSpeedThreshold && Proj.InitialSpeed > 10.0f;
+		bool bHyperVelocity = Proj.InitialSpeed > ExtremeSpeedThreshold || Proj.MaxSpeed > ExtremeSpeedThreshold;
+		bool bExceedsMaxSpeed = Proj.MaxSpeed > 0.0f && Proj.InitialSpeed > Proj.MaxSpeed * 1.15f;
+		bool bStalledActive = Proj.InitialSpeed < StalledSpeedThreshold && Proj.MaxSpeed < StalledSpeedThreshold;
 
 		if (bHyperVelocity || bExceedsMaxSpeed || bStalledActive)
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetNumberField("currentSpeed", CurrentSpeed);
+			Item.SetNumberField("configuredPeakSpeed", ConfiguredPeak);
 			Item.SetNumberField("initialSpeed", Proj.InitialSpeed);
 			Item.SetNumberField("maxSpeed", Proj.MaxSpeed);
 			Item.SetBoolField("hyperVelocity", bHyperVelocity);
 			Item.SetBoolField("exceedsMaxSpeed", bExceedsMaxSpeed);
 			Item.SetBoolField("stalledActive", bStalledActive);
 			SpeedAnomalies.AddObject(Item);
-			Warning(f"Projectile {Actor.GetActorNameOrLabel()} speed anomaly: current={CurrentSpeed}, initial={Proj.InitialSpeed}, max={Proj.MaxSpeed}.");
+			Warning(f"Projectile {Actor.GetActorNameOrLabel()} speed anomaly: initial={Proj.InitialSpeed}, max={Proj.MaxSpeed}.");
 		}
 	}
 }

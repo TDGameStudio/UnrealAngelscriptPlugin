@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-negative-scale-level-actors
@@ -62,7 +65,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			continue;
 		}
 
-		FVector RelScale = Comp.GetRelativeScale3D();
+		FVector RelScale = Comp.GetComponentTransform().GetScale3D();
 		if (RelScale.X < 0.0 || RelScale.Y < 0.0 || RelScale.Z < 0.0)
 		{
 			BadChildComps += 1;

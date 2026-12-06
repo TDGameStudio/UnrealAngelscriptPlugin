@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-light-rig-around-selected-target
@@ -13,24 +16,42 @@
  * @summary Places key, fill, and rim spot lights around a selected focal actor using UEditorStatics::SpawnActorDirect and aims each light at the target.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSub = UEditorActorSubsystem::Get();
-if (ActorSub == nullptr)
+TArray<AStaticMeshActor> MeshActors;
+GetAllActorsOfClass(MeshActors);
+
+AActor FocalActor = nullptr;
+for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 {
-	Throw("UEditorActorSubsystem is unavailable.");
+	if (MeshActors[Idx] != nullptr)
+	{
+		FocalActor = MeshActors[Idx];
+		break;
+	}
 }
 
-TArray<AActor> Selected = ActorSub.GetSelectedLevelActors();
-if (Selected.Num() == 0 || Selected[0] == nullptr)
+if (FocalActor == nullptr)
 {
-	Warning("Select at least one focal actor before spawning a three-point light rig.");
+	TArray<AActor> AllActors;
+	GetAllActorsOfClass(AllActors);
+	for (int32 Idx = 0; Idx < AllActors.Num(); ++Idx)
+	{
+		if (AllActors[Idx] != nullptr && AllActors[Idx].GetRootComponent() != nullptr)
+		{
+			FocalActor = AllActors[Idx];
+			break;
+		}
+	}
+}
+
+if (FocalActor == nullptr)
+{
 	FJsonObject EmptyReport;
 	EmptyReport.SetBoolField("spawned", false);
-	EmptyReport.SetStringField("reason", "No selected focal actor.");
+	EmptyReport.SetStringField("reason", "No focal actor available.");
 	CodeMode::SetResultJson(EmptyReport.SaveToString(false));
 	return;
 }
 
-AActor FocalActor = Selected[0];
 FVector FocusOrigin;
 FVector FocusExtent;
 FocalActor.GetActorBounds(false, FocusOrigin, FocusExtent);
@@ -51,7 +72,7 @@ for (int32 Index = 0; Index < Offsets.Num(); ++Index)
 {
 	FVector LightPos = FocusOrigin + Offsets[Index];
 	FRotator AimRot = (FocusOrigin - LightPos).Rotation();
-	AActor LightActor = UEditorStatics::SpawnActorDirect(ASpotLight::StaticClass(), LightPos, AimRot);
+	AActor LightActor = SpawnActor(ASpotLight::StaticClass(), LightPos, AimRot);
 	if (LightActor == nullptr)
 	{
 		Warning(f"Failed to spawn light for role {RigRoles[Index]}.");

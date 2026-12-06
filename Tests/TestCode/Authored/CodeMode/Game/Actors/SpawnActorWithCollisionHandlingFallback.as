@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-actor-with-collision-handling-fallback
@@ -23,24 +26,25 @@ FVector RequestedLocation(0.0, 0.0, 50.0);
 FRotator RequestedRotation(0.0, 90.0, 0.0);
 
 FActorSpawnParameters SpawnParams;
-SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-SpawnParams.bNoFail = true;
+SpawnParams.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+SpawnParams.SetbNoFail(true);
 
-AActor Spawned = Actor::SpawnActor(AActor::StaticClass(), RequestedLocation, RequestedRotation, SpawnParams);
+FTransform SpawnTransform(RequestedRotation, RequestedLocation);
+AActor Spawned = SpawnActor(AActor::StaticClass(), SpawnTransform, SpawnParams);
 if (Spawned == nullptr)
 {
 	Throw("Actor::SpawnActor failed even with bNoFail and AdjustIfPossibleButAlwaysSpawn.");
 }
 
 FVector ResolvedLocation = Spawned.GetActorLocation();
-float64 DisplacementCm = FVector::Dist(RequestedLocation, ResolvedLocation);
+float64 DisplacementCm = (RequestedLocation).Distance(ResolvedLocation);
 bool bWasAdjusted = DisplacementCm > 0.1;
 FString ActorLabel = Spawned.GetActorNameOrLabel();
 
 Spawned.DestroyActor();
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetStringField("actor", ActorLabel);
 Report.SetNumberField("requestedX", RequestedLocation.X);
 Report.SetNumberField("requestedY", RequestedLocation.Y);

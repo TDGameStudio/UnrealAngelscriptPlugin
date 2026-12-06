@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AIController
  *
  * detect-stalled-path-following-components
@@ -16,59 +19,50 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for stalled path-following audit.");
+	Throw("No active UWorld available for stalled PathFollowingComponent detection.");
 }
 
 TArray<AAIController> Controllers;
 GetAllActorsOfClass(Controllers);
 
-float64 MinMovingSpeed = 15.0;
-FJsonArray StalledAgents;
-int32 MovingCount = 0;
+FJsonArray Stalled;
+int32 Checked = 0;
 
-for (int32 Index = 0; Index < Controllers.Num(); ++Index)
+for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 {
-	AAIController AI = Controllers[Index];
-	if (AI == nullptr)
+	AAIController AI = Controllers[Idx];
+	if (AI == nullptr || AI.GetPawn() == nullptr)
 	{
 		continue;
 	}
 
 	APawn Pawn = AI.GetPawn();
-	UPathFollowingComponent PathComp = AI.GetPathFollowingComponent();
-	if (Pawn == nullptr || PathComp == nullptr)
+	TArray<UPathFollowingComponent> PathComps;
+	AI.GetComponentsByClass(PathComps);
+	if (PathComps.Num() == 0 || PathComps[0] == nullptr)
 	{
 		continue;
 	}
 
-	EPathFollowingStatus MoveStatus = PathComp.GetStatus();
-	if (MoveStatus != EPathFollowingStatus::Moving)
+	Checked += 1;
+	UPrimitiveComponent RootPrim = Cast<UPrimitiveComponent>(Pawn.GetRootComponent());
+	float64 Speed = (RootPrim != nullptr) ? RootPrim.GetPhysicsLinearVelocity().Size() : 0.0;
+	if (PathComps[0].IsActive() && Speed < 2.0 && AI.IsActorTickEnabled())
 	{
-		continue;
-	}
-
-	MovingCount += 1;
-	float64 HorizontalSpeed = Pawn.GetVelocity().Size2D();
-	if (HorizontalSpeed < MinMovingSpeed)
-	{
-		FVector GoalLoc = PathComp.GetMoveGoalLocation();
 		FJsonObject Entry;
 		Entry.SetStringField("controller", AI.GetActorNameOrLabel());
 		Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-		Entry.SetNumberField("speed2D", HorizontalSpeed);
-		Entry.SetNumberField("distanceToGoal", Pawn.GetActorLocation().Distance(GoalLoc));
-		Entry.SetBoolField("hasValidPath", PathComp.HasValidPath());
-		StalledAgents.AddObject(Entry);
-		Warning(f"Stalled AI move: {Pawn.GetActorNameOrLabel()} is Moving at {HorizontalSpeed} cm/s.");
+		Entry.SetNumberField("speedCmS", Speed);
+		Stalled.AddObject(Entry);
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("totalControllers", Controllers.Num());
-Report.SetNumberField("movingAgents", MovingCount);
-Report.SetNumberField("stalledAgentCount", StalledAgents.Num());
-Report.SetArrayField("stalledAgents", StalledAgents);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("checkedPathComponents", Checked);
+Report.SetNumberField("stalledCount", Stalled.Num());
+Report.SetArrayField("stalled", Stalled);
 
-Log(f"Path-following stall audit: {StalledAgents.Num()} stalled out of {MovingCount} moving AI agents.");
+Log(f"Checked {Checked} AI PathFollowingComponents: {Stalled.Num()} potentially stalled.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

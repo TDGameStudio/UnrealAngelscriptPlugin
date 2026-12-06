@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * cleanup-temporary-test-props-by-tag
@@ -28,7 +31,7 @@ FJsonArray RemovedActors;
 for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
 	AActor Candidate = AllActors[Index];
-	if (Candidate == nullptr || Candidate.IsActorBeingDestroyed())
+	if (Candidate == nullptr || (Candidate.GetRootComponent() != nullptr && Candidate.GetRootComponent().IsBeingDestroyed()))
 	{
 		continue;
 	}
@@ -56,7 +59,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 	FJsonObject Entry;
 	Entry.SetStringField("actor", Candidate.GetActorNameOrLabel());
-	Entry.SetStringField("class", Candidate.GetClass().GetName());
+	Entry.SetStringField("class", f"{Candidate.GetClass().GetName()}");
 	RemovedActors.AddObject(Entry);
 
 	Candidate.DestroyActor();

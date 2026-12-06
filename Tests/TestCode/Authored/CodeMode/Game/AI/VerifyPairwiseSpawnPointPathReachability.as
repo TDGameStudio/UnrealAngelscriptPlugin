@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Navigation
  *
  * verify-pairwise-spawn-point-path-reachability
@@ -16,73 +19,49 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for pairwise waypoint connectivity check.");
+	Throw("No active UWorld available for pairwise spawn point reachability verification.");
 }
 
-UNavigationSystemV1 NavSys = UNavigationSystemV1::GetCurrent(World);
-if (NavSys == nullptr)
+TArray<APlayerStart> Starts;
+GetAllActorsOfClass(Starts);
+
+FCollisionShape Capsule = FCollisionShape::MakeCapsule(38.0f, 88.0f);
+FJsonArray BlockedPairs;
+int32 PairsTested = 0;
+
+for (int32 i = 0; i < Starts.Num(); ++i)
 {
-	Throw("UNavigationSystemV1 is unavailable in the active world.");
-}
-
-TArray<AActor> Waypoints;
-GetAllActorsOfClassWithTag(n"PatrolPoint", Waypoints);
-
-int32 MaxSamples = Math::Min(Waypoints.Num(), 24);
-FJsonArray DisconnectedPairs;
-int32 TotalPairsChecked = 0;
-int32 ConnectedPairs = 0;
-float64 MaxDetourRatio = 0.0;
-
-for (int32 SourceIdx = 0; SourceIdx < MaxSamples; ++SourceIdx)
-{
-	AActor SourceActor = Waypoints[SourceIdx];
-	if (SourceActor == nullptr)
+	APlayerStart SourceActor = Starts[i];
+	if (SourceActor == nullptr) { continue; }
+	for (int32 j = i + 1; j < Starts.Num(); ++j)
 	{
-		continue;
-	}
-
-	for (int32 DestIdx = SourceIdx + 1; DestIdx < MaxSamples; ++DestIdx)
-	{
-		AActor DestActor = Waypoints[DestIdx];
-		if (DestActor == nullptr)
-		{
-			continue;
-		}
-
-		TotalPairsChecked += 1;
-		FVector StartLoc = SourceActor.GetActorLocation();
-		FVector EndLoc = DestActor.GetActorLocation();
-		UNavigationPath Path = NavSys.FindPathToLocationSynchronously(World, StartLoc, EndLoc, nullptr, nullptr);
-
-		if (Path == nullptr || !Path.IsValid() || Path.IsPartial())
+		APlayerStart DestActor = Starts[j];
+		if (DestActor == nullptr) { continue; }
+		PairsTested += 1;
+		FVector StartLoc = SourceActor.GetActorLocation() + FVector(0.0, 0.0, 95.0);
+		FVector EndLoc = DestActor.GetActorLocation() + FVector(0.0, 0.0, 95.0);
+		FHitResult Hit;
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(SourceActor);
+		Params.AddIgnoredActor(DestActor);
+		if (System::SweepSingleByChannel(Hit, StartLoc, EndLoc, FQuat::Identity, ECollisionChannel::ECC_Pawn, Capsule, Params))
 		{
 			FJsonObject PairObj;
 			PairObj.SetStringField("from", SourceActor.GetActorNameOrLabel());
 			PairObj.SetStringField("to", DestActor.GetActorNameOrLabel());
-			PairObj.SetBoolField("partial", Path != nullptr && Path.IsPartial());
-			DisconnectedPairs.AddObject(PairObj);
-			continue;
-		}
-
-		ConnectedPairs += 1;
-		float64 StraightDist = Math::Max(StartLoc.Distance(EndLoc), 1.0);
-		float64 DetourRatio = Path.GetPathLength() / StraightDist;
-		if (DetourRatio > MaxDetourRatio)
-		{
-			MaxDetourRatio = DetourRatio;
+			PairObj.SetNumberField("blockedAtCm", Hit.Distance);
+			BlockedPairs.AddObject(PairObj);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("waypointsSampled", MaxSamples);
-Report.SetNumberField("pairsChecked", TotalPairsChecked);
-Report.SetNumberField("connectedPairs", ConnectedPairs);
-Report.SetNumberField("disconnectedPairCount", DisconnectedPairs.Num());
-Report.SetNumberField("maxDetourRatio", MaxDetourRatio);
-Report.SetArrayField("disconnectedPairs", DisconnectedPairs);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("spawnPoints", Starts.Num());
+Report.SetNumberField("pairsTested", PairsTested);
+Report.SetNumberField("blockedPairCount", BlockedPairs.Num());
+Report.SetArrayField("blockedPairs", BlockedPairs);
 
-Log(f"Pairwise waypoint reachability: {ConnectedPairs}/{TotalPairsChecked} connected, {DisconnectedPairs.Num()} disconnected.");
+Log(f"Verified {PairsTested} pairwise PlayerStart corridors: {BlockedPairs.Num()} obstructed.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

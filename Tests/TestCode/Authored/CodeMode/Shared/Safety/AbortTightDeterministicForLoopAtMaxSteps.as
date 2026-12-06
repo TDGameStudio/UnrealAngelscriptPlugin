@@ -4,6 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:TimedOut
+ * @topic CodeModeNegative
  * @topic Cap:ExecutionSafety
  *
  * abort-tight-deterministic-for-loop-at-max-steps

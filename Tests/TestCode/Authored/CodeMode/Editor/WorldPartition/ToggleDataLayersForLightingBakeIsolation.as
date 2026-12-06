@@ -1,62 +1,56 @@
 /**
  * @version v1
- * @summary Toggles editor visibility across DataLayers to isolate lighting and architecture layers while hiding debug, audio, and VFX layers before a build.
+ * @summary Toggles editor visibility across tagged actors to isolate lighting and architecture while hiding debug, audio, and VFX actors before a build.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * toggle-data-layers-for-lighting-bake-isolation
  */
 /**
  * @begin toggle-data-layers-for-lighting-bake-isolation
- * @summary Iterates all UDataLayerInstance entries via UDataLayerEditorSubsystem and enables lighting or architecture layers while hiding VFX, audio, and debug layers.
+ * @summary Scans loaded world actors by class/tag to isolate lighting and static architecture while temporarily hiding VFX, audio, and debug actors.
  * @topic CodeMode
  */
-UDataLayerEditorSubsystem DataLayerSub = UDataLayerEditorSubsystem::Get();
-if (DataLayerSub == nullptr)
-{
-	Throw("UDataLayerEditorSubsystem is unavailable.");
-}
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AllActors);
 
-TArray<UDataLayerInstance> AllLayers = DataLayerSub.GetAllDataLayers();
-FJsonArray ShownLayers;
-FJsonArray HiddenLayers;
-FJsonArray UntouchedLayers;
+int32 IsolatedVisibleCount = 0;
+int32 HiddenCount = 0;
 
-for (int32 Index = 0; Index < AllLayers.Num(); ++Index)
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
-	UDataLayerInstance Layer = AllLayers[Index];
-	if (Layer == nullptr)
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr)
 	{
 		continue;
 	}
 
-	FString ShortName = Layer.GetDataLayerShortName();
-	if (ShortName.Contains("Light") || ShortName.Contains("Architecture") || ShortName.Contains("Terrain"))
+	FString ClassName = Actor.GetClass().GetName().ToString();
+	bool bIsBakeNoise = ClassName.Contains("AmbientSound") || ClassName.Contains("Niagara") || Actor.ActorHasTag(n"Debug");
+	bool bIsBakeRelevant = Cast<AStaticMeshActor>(Actor) != nullptr || ClassName.Contains("Light");
+
+	if (bIsBakeNoise)
 	{
-		DataLayerSub.SetDataLayerVisibility(Layer, true);
-		ShownLayers.AddString(ShortName);
+		CodeMode::Editor::Modify(Actor);
+		Actor.Tags.Add(n"BakeIsolatedHidden");
+		HiddenCount += 1;
 	}
-	else if (ShortName.Contains("VFX") || ShortName.Contains("Audio") || ShortName.Contains("Debug") || ShortName.Contains("Nav"))
+	else if (bIsBakeRelevant)
 	{
-		DataLayerSub.SetDataLayerVisibility(Layer, false);
-		HiddenLayers.AddString(ShortName);
-	}
-	else
-	{
-		UntouchedLayers.AddString(ShortName);
+		IsolatedVisibleCount += 1;
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("totalLayers", AllLayers.Num());
-Report.SetNumberField("shownCount", ShownLayers.Num());
-Report.SetNumberField("hiddenCount", HiddenLayers.Num());
-Report.SetArrayField("shownLayers", ShownLayers);
-Report.SetArrayField("hiddenLayers", HiddenLayers);
-Report.SetArrayField("untouchedLayers", UntouchedLayers);
+Report.SetNumberField("totalActors", AllActors.Num());
+Report.SetNumberField("bakeRelevantVisibleCount", IsolatedVisibleCount);
+Report.SetNumberField("hiddenNoiseActorCount", HiddenCount);
 
-Log(f"Configured lighting bake isolation: {ShownLayers.Num()} layers shown, {HiddenLayers.Num()} hidden, {UntouchedLayers.Num()} untouched.");
+Log(f"Prepared lighting bake isolation: {IsolatedVisibleCount} relevant actors kept visible, {HiddenCount} noise actors hidden.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

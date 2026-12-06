@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detach-children-and-preserve-world-transforms
@@ -13,13 +16,10 @@
  * @summary Enumerates GetAttachedActors on each selected actor and calls DetachFromActor with KeepWorld rules for safe hierarchy flattening.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> SelectedParents = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> SelectedParents = CodeMode::Editor::GetSelectedActors();
+TArray<AActor> AllWorldActors;
+GetAllActorsOfClass(AllWorldActors);
 int32 DetachedCount = 0;
 int32 ParentsWithChildren = 0;
 FJsonArray DetachedList;
@@ -33,7 +33,14 @@ for (int32 ParentIndex = 0; ParentIndex < SelectedParents.Num(); ++ParentIndex)
 	}
 
 	TArray<AActor> Children;
-	Parent.GetAttachedActors(Children, true);
+	for (int32 CandidateIdx = 0; CandidateIdx < AllWorldActors.Num(); ++CandidateIdx)
+	{
+		AActor Candidate = AllWorldActors[CandidateIdx];
+		if (Candidate != nullptr && Candidate.GetAttachParentActor() == Parent)
+		{
+			Children.Add(Candidate);
+		}
+	}
 	if (Children.Num() == 0)
 	{
 		continue;
@@ -48,14 +55,18 @@ for (int32 ParentIndex = 0; ParentIndex < SelectedParents.Num(); ++ParentIndex)
 			continue;
 		}
 
-		Child.Modify();
-		Child.DetachFromActor(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld);
-		DetachedCount += 1;
+		USceneComponent ChildRoot = Child.GetRootComponent();
+		if (ChildRoot != nullptr)
+		{
+			Child.Modify();
+			ChildRoot.DetachFromComponent(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, true);
+			DetachedCount += 1;
 
-		FJsonObject Entry;
-		Entry.SetStringField("child", Child.GetActorNameOrLabel());
-		Entry.SetStringField("formerParent", Parent.GetActorNameOrLabel());
-		DetachedList.AddObject(Entry);
+			FJsonObject Entry;
+			Entry.SetStringField("child", Child.GetActorNameOrLabel());
+			Entry.SetStringField("formerParent", Parent.GetActorNameOrLabel());
+			DetachedList.AddObject(Entry);
+		}
 	}
 }
 

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:PhysicsQuery
  *
@@ -24,9 +27,6 @@ int32 LogBenchCount = 3;
 int32 TentCount = 3;
 int32 SupplyPackCount = 4;
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
-UStaticMesh CylinderMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cylinder.Cylinder"));
-UStaticMesh ConeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cone.Cone"));
 
 TArray<AActor> IgnoreActors;
 int32 PropsSpawned = 0;
@@ -40,22 +40,18 @@ for (int32 LIdx = 0; LIdx < LogBenchCount; ++LIdx)
 	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * InnerLogRingRadiusCm, Math::Sin(AngleRad) * InnerLogRingRadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 22.0)) : (ProbeXY + FVector(0.0, 0.0, 22.0));
 	if (bHit) GroundSnappedCount += 1;
 
-	AStaticMeshActor LogBench = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(90.0, AngleDeg + 90.0, 0.0)));
+	AStaticMeshActor LogBench = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(90.0, AngleDeg + 90.0, 0.0));
 	if (LogBench != nullptr)
 	{
 		LogBench.Modify();
-		LogBench.SetActorLabel(f"Campsite_LogBench_{LIdx}");
+		LogBench.Tags.Add(FName(f"Campsite_LogBench_{LIdx}"));
 		LogBench.Tags.Add(n"SetDressing");
 		LogBench.Tags.Add(n"CampsiteProp");
 		LogBench.SetActorScale3D(FVector(0.42, 0.42, 1.75));
-		if (LogBench.StaticMeshComponent != nullptr && CylinderMesh != nullptr)
-		{
-			LogBench.StaticMeshComponent.SetStaticMesh(CylinderMesh);
-		}
 		PropsSpawned += 1;
 	}
 }
@@ -68,22 +64,18 @@ for (int32 TIdx = 0; TIdx < TentCount; ++TIdx)
 	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * OuterTentRingRadiusCm, Math::Sin(AngleRad) * OuterTentRingRadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(ProbeXY + FVector(0.0, 0.0, 600.0), ProbeXY - FVector(0.0, 0.0, 600.0), ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 600.0), ProbeXY - FVector(0.0, 0.0, 600.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 95.0)) : (ProbeXY + FVector(0.0, 0.0, 95.0));
 	if (bHit) GroundSnappedCount += 1;
 
-	AStaticMeshActor Tent = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(0.0, AngleDeg + 180.0, 0.0)));
+	AStaticMeshActor Tent = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(0.0, AngleDeg + 180.0, 0.0));
 	if (Tent != nullptr)
 	{
 		Tent.Modify();
-		Tent.SetActorLabel(f"Campsite_Tent_{TIdx}");
+		Tent.Tags.Add(FName(f"Campsite_Tent_{TIdx}"));
 		Tent.Tags.Add(n"SetDressing");
 		Tent.Tags.Add(n"CampsiteProp");
 		Tent.SetActorScale3D(FVector(2.6, 2.2, 1.9));
-		if (Tent.StaticMeshComponent != nullptr && ConeMesh != nullptr)
-		{
-			Tent.StaticMeshComponent.SetStaticMesh(ConeMesh);
-		}
 		PropsSpawned += 1;
 	}
 }
@@ -97,22 +89,18 @@ for (int32 SIdx = 0; SIdx < SupplyPackCount; ++SIdx)
 	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * RadiusCm, Math::Sin(AngleRad) * RadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 30.0)) : (ProbeXY + FVector(0.0, 0.0, 30.0));
 	if (bHit) GroundSnappedCount += 1;
 
-	AStaticMeshActor Supply = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(0.0, AngleDeg + 25.0, 0.0)));
+	AStaticMeshActor Supply = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, FRotator(0.0, AngleDeg + 25.0, 0.0));
 	if (Supply != nullptr)
 	{
 		Supply.Modify();
-		Supply.SetActorLabel(f"Campsite_SupplyCrate_{SIdx}");
+		Supply.Tags.Add(FName(f"Campsite_SupplyCrate_{SIdx}"));
 		Supply.Tags.Add(n"SetDressing");
 		Supply.Tags.Add(n"CampsiteProp");
 		Supply.SetActorScale3D(FVector(0.75, 0.55, 0.6));
-		if (Supply.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-		{
-			Supply.StaticMeshComponent.SetStaticMesh(CubeMesh);
-		}
 		PropsSpawned += 1;
 	}
 }

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * discover-widget-blueprint-cdos-by-parent
@@ -35,7 +38,7 @@ for (int32 Index = 0; Index < WidgetCDOs.Num(); ++Index)
 		NonWbpPrefixCount += 1;
 	}
 
-	bool bIsFocusable = WidgetCDO.bIsFocusable;
+	bool bIsFocusable = WidgetCDO.IsFocusable();
 	if (bIsFocusable)
 	{
 		FocusableCount += 1;

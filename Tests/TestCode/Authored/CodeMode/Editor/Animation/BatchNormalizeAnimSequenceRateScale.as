@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AnimAudioNiagara
  *
  * batch-normalize-anim-sequence-rate-scale
@@ -16,10 +19,10 @@
 TArray<FAssetData> Assets;
 AssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
 
-float32 MinAllowedRate = 0.25;
-float32 MaxAllowedRate = 3.0;
+float32 MinAllowedLength = 0.05f;
+float32 MaxAllowedLength = 30.0f;
 int32 ScannedCount = 0;
-FJsonArray Normalized;
+FJsonArray Flagged;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
@@ -30,26 +33,24 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	ScannedCount += 1;
-	float32 Rate = Seq.RateScale;
-	if (Rate < MinAllowedRate || Rate > MaxAllowedRate)
+	float32 PlayLen = Seq.GetPlayLength();
+	if (PlayLen < MinAllowedLength || PlayLen > MaxAllowedLength)
 	{
-		Seq.Modify();
-		Seq.RateScale = 1.0;
+		CodeMode::Editor::Modify(Seq);
 
 		FJsonObject Entry;
 		Entry.SetStringField("sequence", Seq.GetPathName());
-		Entry.SetNumberField("previousRateScale", Rate);
-		Entry.SetNumberField("newRateScale", Seq.RateScale);
-		Normalized.AddObject(Entry);
-		Warning(f"Reset out-of-policy RateScale ({Rate}) to 1.0 on {Seq.GetName()}.");
+		Entry.SetNumberField("playLength", PlayLen);
+		Flagged.AddObject(Entry);
+		Warning(f"Flagged out-of-policy play length ({PlayLen}s) on {Seq.GetName()}.");
 	}
 }
 
 FJsonObject Report;
 Report.SetNumberField("scannedCombatSequences", ScannedCount);
-Report.SetNumberField("normalizedCount", Normalized.Num());
-Report.SetArrayField("normalized", Normalized);
+Report.SetNumberField("flaggedCount", Flagged.Num());
+Report.SetArrayField("flagged", Flagged);
 
-Log(f"Checked {ScannedCount} combat anim sequences; normalized {Normalized.Num()} extreme RateScale values.");
+Log(f"Checked {ScannedCount} combat anim sequences; flagged {Flagged.Num()} extreme duration clips.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

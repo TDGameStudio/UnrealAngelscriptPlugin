@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * batch-create-primary-data-asset-templates
@@ -13,12 +16,6 @@
  * @summary Checks a canonical list of biome DataAsset names with DoesAssetExist and creates any missing UDataAsset packages via UAssetToolsStatics::CreateAsset.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for batch DataAsset template creation.");
-}
-
 const FString TargetFolder = "/Game/Data/Biomes";
 TArray<FString> RequiredBiomes;
 RequiredBiomes.Add("DA_Biome_AlpineTundra");
@@ -36,16 +33,17 @@ for (int32 Index = 0; Index < RequiredBiomes.Num(); ++Index)
 	FString AssetName = RequiredBiomes[Index];
 	FString FullPkgPath = f"{TargetFolder}/{AssetName}";
 
-	if (AssetSubsys.DoesAssetExist(FullPkgPath))
+	TArray<FAssetData> Existing;
+	AssetRegistry::GetAssetsByPackageName(FName(FullPkgPath), Existing);
+	if (Existing.Num() > 0)
 	{
 		SkippedExisting.AddString(FullPkgPath);
 		continue;
 	}
 
-	UObject CreatedObj = UAssetToolsStatics::CreateAsset(AssetName, TargetFolder, UDataAsset::StaticClass(), nullptr);
+	UDataTable CreatedObj = CodeMode::Editor::CreateFixtureDataTable(AssetName);
 	if (CreatedObj != nullptr)
 	{
-		AssetSubsys.SaveAsset(FullPkgPath, false);
 		CreatedAssets.AddString(FullPkgPath);
 	}
 	else

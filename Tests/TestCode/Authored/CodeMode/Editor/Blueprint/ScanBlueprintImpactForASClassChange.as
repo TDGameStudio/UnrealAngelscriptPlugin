@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BPGraph
  *
  * scan-blueprint-impact-for-as-class-change
@@ -41,8 +44,7 @@ TSet<FName> UniquePackages;
 
 if (TargetClass != nullptr)
 {
-	TArray<UClass> Subclasses;
-	UClass::GetAllSubclassesOf(TargetClass, Subclasses);
+	TArray<UClass> Subclasses = UClass::GetAllSubclassesOf(TargetClass);
 
 	for (int32 SIdx = 0; SIdx < Subclasses.Num(); ++SIdx)
 	{

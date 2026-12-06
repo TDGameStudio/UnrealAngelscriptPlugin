@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -80,7 +83,6 @@ for (int32 RIdx = 0; RIdx < RoomX.Num() - 1; ++RIdx)
 	}
 }
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 
 int32 FloorActorsSpawned = 0;
 int32 WallActorsSpawned = 0;
@@ -94,17 +96,18 @@ for (int32 Y = 0; Y < MapRows; ++Y)
 
 		if (TileType > 0)
 		{
-			AStaticMeshActor Floor = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), TilePos + FVector(0.0, 0.0, -15.0), FRotator::ZeroRotator));
+			AStaticMeshActor Floor = SpawnActor(AStaticMeshActor::StaticClass(), TilePos + FVector(0.0, 0.0, -15.0), FRotator::ZeroRotator);
 			if (Floor != nullptr)
 			{
 				Floor.Modify();
-				Floor.SetActorLabel(TileType == 1 ? f"Dungeon_RoomFloor_{X}_{Y}" : f"Dungeon_HallFloor_{X}_{Y}");
+				FString FloorTag = f"Dungeon_HallFloor_{X}_{Y}";
+				if (TileType == 1)
+				{
+					FloorTag = f"Dungeon_RoomFloor_{X}_{Y}";
+				}
+				Floor.Tags.Add(FName(FloorTag));
 				Floor.Tags.Add(n"GreyboxDungeon");
 				Floor.SetActorScale3D(FVector(TileSizeCm / 100.0, TileSizeCm / 100.0, 0.3));
-				if (Floor.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-				{
-					Floor.StaticMeshComponent.SetStaticMesh(CubeMesh);
-				}
 				FloorActorsSpawned += 1;
 			}
 		}
@@ -119,17 +122,13 @@ for (int32 Y = 0; Y < MapRows; ++Y)
 
 			if (bTouchesFloor)
 			{
-				AStaticMeshActor Wall = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), TilePos + FVector(0.0, 0.0, WallHeightCm * 0.5), FRotator::ZeroRotator));
+				AStaticMeshActor Wall = SpawnActor(AStaticMeshActor::StaticClass(), TilePos + FVector(0.0, 0.0, WallHeightCm * 0.5), FRotator::ZeroRotator);
 				if (Wall != nullptr)
 				{
 					Wall.Modify();
-					Wall.SetActorLabel(f"Dungeon_WallBlock_{X}_{Y}");
+					Wall.Tags.Add(FName(f"Dungeon_WallBlock_{X}_{Y}"));
 					Wall.Tags.Add(n"GreyboxDungeon");
 					Wall.SetActorScale3D(FVector(TileSizeCm / 100.0, TileSizeCm / 100.0, WallHeightCm / 100.0));
-					if (Wall.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-					{
-						Wall.StaticMeshComponent.SetStaticMesh(CubeMesh);
-					}
 					WallActorsSpawned += 1;
 				}
 			}

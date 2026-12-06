@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SessionScratchpad
  *
  * validate-session-schema-version-and-fallback

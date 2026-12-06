@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * mirror-selected-layout-across-x-plane
@@ -13,17 +16,12 @@
  * @summary Reflects each selected actor's X coordinate and yaw across a SymmetryPlane marker or world origin X=0.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
 TArray<AActor> PlaneMarkers;
 GetAllActorsOfClassWithTag(n"SymmetryPlane", PlaneMarkers);
 float64 PivotX = (PlaneMarkers.Num() > 0 && PlaneMarkers[0] != nullptr) ? PlaneMarkers[0].GetActorLocation().X : 0.0;
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 int32 MirroredCount = 0;
 FJsonArray MirroredEntries;
 
@@ -43,7 +41,7 @@ for (int32 Index = 0; Index < Selected.Num(); ++Index)
 	FRotator MirroredRot(Rot.Pitch, 180.0 - Rot.Yaw, -Rot.Roll);
 
 	Actor.Modify();
-	Actor.SetActorLocationAndRotation(NewLoc, MirroredRot);
+	{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); _Root.SetWorldRotation(MirroredRot, false, _Sweep, true); } }
 	MirroredCount += 1;
 
 	FJsonObject Entry;

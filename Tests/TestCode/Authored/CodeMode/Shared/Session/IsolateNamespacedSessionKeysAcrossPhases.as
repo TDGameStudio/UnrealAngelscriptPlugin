@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SessionIsolation
  *
  * isolate-namespaced-session-keys-across-phases

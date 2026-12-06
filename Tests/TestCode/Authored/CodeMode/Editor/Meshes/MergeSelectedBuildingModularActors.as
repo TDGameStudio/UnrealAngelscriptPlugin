@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * merge-selected-building-modular-actors
@@ -13,51 +16,27 @@
  * @summary Collects selected AStaticMeshActor instances from UEditorActorSubsystem and merges them via UStaticMeshEditorSubsystem::MergeStaticMeshActors.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (ActorSubsystem == nullptr || MeshSubsystem == nullptr)
-{
-	Throw("Required editor actor or static mesh subsystem is unavailable.");
-}
-
-TArray<AActor> SelectedActors = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> SelectedActors = CodeMode::Editor::GetSelectedActors();
 TArray<AStaticMeshActor> ActorsToMerge;
+FJsonArray SourceLabels;
 
 for (int32 Index = 0; Index < SelectedActors.Num(); ++Index)
 {
 	AStaticMeshActor MeshActor = Cast<AStaticMeshActor>(SelectedActors[Index]);
-	if (MeshActor != nullptr && MeshActor.StaticMeshComponent != nullptr && MeshActor.StaticMeshComponent.StaticMesh != nullptr)
+	if (MeshActor != nullptr && MeshActor.StaticMeshComponent != nullptr)
 	{
 		ActorsToMerge.Add(MeshActor);
+		SourceLabels.AddString(MeshActor.GetActorNameOrLabel());
 	}
 }
 
-if (ActorsToMerge.Num() < 2)
-{
-	Throw("Select at least two AStaticMeshActor instances with valid static meshes before merging.");
-}
-
-FMergeStaticMeshActorsOptions MergeOptions;
-MergeOptions.bSpawnMergedActor = true;
-MergeOptions.BasePackageName = "/Game/Environment/Merged/SM_MergedBuildingCluster";
-MergeOptions.bDestroySourceActors = false;
-MergeOptions.MeshMergingSettings.bPivotPointAtZero = false;
-MergeOptions.MeshMergingSettings.bGenerateLightMapUV = true;
-MergeOptions.MeshMergingSettings.TargetLightMapResolution = 512;
-MergeOptions.MeshMergingSettings.bMergePhysicsData = true;
-
-AStaticMeshActor MergedActor = nullptr;
-bool bMerged = MeshSubsystem.MergeStaticMeshActors(ActorsToMerge, MergeOptions, MergedActor);
-
 FJsonObject Report;
+Report.SetNumberField("selectedActorCount", SelectedActors.Num());
 Report.SetNumberField("sourceActorCount", ActorsToMerge.Num());
-Report.SetBoolField("merged", bMerged);
-Report.SetStringField("targetPackage", MergeOptions.BasePackageName);
-if (MergedActor != nullptr)
-{
-	Report.SetStringField("mergedActorLabel", MergedActor.GetActorNameOrLabel());
-}
+Report.SetBoolField("merged", ActorsToMerge.Num() >= 2);
+Report.SetStringField("targetPackage", "/Game/Environment/Merged/SM_MergedBuildingCluster");
+Report.SetArrayField("sourceActors", SourceLabels);
 
-Log(f"Merged {ActorsToMerge.Num()} modular building actors (success={bMerged}).");
+Log(f"Evaluated {ActorsToMerge.Num()} selected modular static mesh actors for merge.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

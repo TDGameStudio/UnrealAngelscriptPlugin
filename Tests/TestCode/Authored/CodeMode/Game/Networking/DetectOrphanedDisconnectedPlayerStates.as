@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-orphaned-disconnected-player-states
@@ -41,23 +44,20 @@ for (int32 Idx = 0; Idx < AllPlayerStates.Num(); ++Idx)
 
 	bool bInPlayerArray = (GameState != nullptr && GameState.PlayerArray.Contains(PS));
 	bool bHasControllerOwner = (Cast<AController>(PS.GetOwner()) != nullptr);
-	bool bIsBot = PS.IsABot();
 
 	if (!bInPlayerArray)
 	{
 		MissingFromPlayerArrayCount += 1;
 	}
 
-	if (!bHasControllerOwner && !bIsBot)
+	if (!bHasControllerOwner)
 	{
 		UnownedNonBotCount += 1;
 		FJsonObject Item;
 		Item.SetStringField("actor", PS.GetActorNameOrLabel());
 		Item.SetStringField("playerName", PS.GetPlayerName());
-		Item.SetNumberField("playerId", PS.GetPlayerId());
+		Item.SetNumberField("score", PS.GetScore());
 		Item.SetBoolField("inGameStatePlayerArray", bInPlayerArray);
-		Item.SetBoolField("isSpectator", PS.IsSpectator());
-		Item.SetNumberField("lifeSpan", PS.GetLifeSpan());
 		OrphanedStates.AddObject(Item);
 	}
 	else

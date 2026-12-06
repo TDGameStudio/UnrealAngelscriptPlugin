@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * toggle-component-activation-by-tag-filter
@@ -54,7 +57,7 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FJsonObject Item;
 		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-		Item.SetStringField("component", Comp.GetName());
+		Item.SetStringField("component", f"{Comp.GetName()}");
 		Item.SetBoolField("wasActive", bWasActive);
 		Item.SetBoolField("nowActive", Comp.IsActive());
 		ToggledList.AddObject(Item);

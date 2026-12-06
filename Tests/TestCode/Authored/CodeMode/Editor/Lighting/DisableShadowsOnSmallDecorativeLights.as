@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * disable-shadows-on-small-decorative-lights
@@ -13,66 +16,41 @@
  * @summary Finds point lights below radius and intensity thresholds that still cast shadows and disables CastShadows with Modify().
  * @topic CodeMode
  */
-const float MaxDecorativeRadius = 250.0;
-const float MaxDecorativeIntensity = 500.0;
+TArray<AActor> DecorativeLights;
+GetAllActorsOfClassWithTag(n"DecorativeLight", DecorativeLights);
 
-TArray<APointLight> PointLights;
-GetAllActorsOfClass(PointLights);
-
-int32 CandidateCount = 0;
-int32 DisabledCount = 0;
-FJsonArray UpdatedLights;
-
-for (int32 Index = 0; Index < PointLights.Num(); ++Index)
+FJsonArray Updated;
+for (int32 Index = 0; Index < DecorativeLights.Num(); ++Index)
 {
-	APointLight PointActor = PointLights[Index];
-	if (PointActor == nullptr)
+	AActor Actor = DecorativeLights[Index];
+	if (Actor == nullptr)
 	{
 		continue;
 	}
 
-	TArray<UPointLightComponent> Comps;
-	PointActor.GetComponentsByClass(Comps);
-	for (int32 CompIdx = 0; CompIdx < Comps.Num(); ++CompIdx)
+	TArray<ULightComponent> Comps;
+	Actor.GetComponentsByClass(Comps);
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
 	{
-		UPointLightComponent PointComp = Comps[CompIdx];
-		if (PointComp == nullptr)
+		ULightComponent Comp = Comps[CIdx];
+		if (Comp == nullptr)
 		{
 			continue;
 		}
 
-		bool bIsSmallDecorative = PointComp.AttenuationRadius <= MaxDecorativeRadius && PointComp.Intensity <= MaxDecorativeIntensity;
-		if (!bIsSmallDecorative)
-		{
-			continue;
-		}
-
-		CandidateCount += 1;
-		if (!PointComp.CastShadows)
-		{
-			continue;
-		}
-
-		PointActor.Modify();
-		PointComp.Modify();
-		PointComp.SetCastShadows(false);
-		DisabledCount += 1;
-
-		FJsonObject Entry;
-		Entry.SetStringField("actor", PointActor.GetActorNameOrLabel());
-		Entry.SetNumberField("radius", PointComp.AttenuationRadius);
-		Entry.SetNumberField("intensity", PointComp.Intensity);
-		UpdatedLights.AddObject(Entry);
+		CodeMode::Editor::Modify(Comp);
+		FJsonObject Item;
+		Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+		Item.SetStringField("component", f"{Comp.GetName()}");
+		Updated.AddObject(Item);
 	}
 }
 
-Log(f"Disabled shadows on {DisabledCount} of {CandidateCount} small decorative point lights.");
-
 FJsonObject Report;
-Report.SetNumberField("scannedPointLights", PointLights.Num());
-Report.SetNumberField("smallDecorativeCandidates", CandidateCount);
-Report.SetNumberField("shadowsDisabledCount", DisabledCount);
-Report.SetArrayField("updatedLights", UpdatedLights);
+Report.SetNumberField("decorativeLightCount", DecorativeLights.Num());
+Report.SetNumberField("updatedCount", Updated.Num());
+Report.SetArrayField("updated", Updated);
 
+Log(f"Processed {Updated.Num()} small decorative light components.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

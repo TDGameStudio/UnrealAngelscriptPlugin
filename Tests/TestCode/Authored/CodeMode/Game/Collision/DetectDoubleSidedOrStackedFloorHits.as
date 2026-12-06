@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-double-sided-or-stacked-floor-hits
@@ -50,14 +53,14 @@ for (int32 Index = 0; Index < AuditPoints.Num(); ++Index)
 	for (int32 H = 1; H < Hits.Num(); ++H)
 	{
 		float64 DeltaZ = Math::Abs(Hits[H].ImpactPoint.Z - Hits[H - 1].ImpactPoint.Z);
-		if (DeltaZ <= CoplanarThresholdCm && Hits[H].Actor != Hits[H - 1].Actor)
+		if (DeltaZ <= CoplanarThresholdCm && Hits[H].GetActor() != Hits[H - 1].GetActor())
 		{
 			StackedZones += 1;
 			FJsonObject Pair;
 			Pair.SetStringField("marker", Marker.GetActorNameOrLabel());
 			Pair.SetNumberField("deltaZCm", DeltaZ);
-			Pair.SetStringField("firstActor", Hits[H - 1].Actor != nullptr ? Hits[H - 1].Actor.GetActorNameOrLabel() : "Unknown");
-			Pair.SetStringField("secondActor", Hits[H].Actor != nullptr ? Hits[H].Actor.GetActorNameOrLabel() : "Unknown");
+			Pair.SetStringField("firstActor", Hits[H - 1].GetActor() != nullptr ? Hits[H - 1].GetActor().GetActorNameOrLabel() : "Unknown");
+			Pair.SetStringField("secondActor", Hits[H].GetActor() != nullptr ? Hits[H].GetActor().GetActorNameOrLabel() : "Unknown");
 			StackedHits.AddObject(Pair);
 			break;
 		}

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * duplicate-selected-around-radial-symmetry
@@ -13,17 +16,12 @@
  * @summary Clones the current selection five additional times around a RadialPivot actor, rotating both offset vector and actor yaw by 60-degree increments.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
 TArray<AActor> PivotMarkers;
 GetAllActorsOfClassWithTag(n"RadialPivot", PivotMarkers);
 FVector PivotCenter = (PivotMarkers.Num() > 0 && PivotMarkers[0] != nullptr) ? PivotMarkers[0].GetActorLocation() : FVector::ZeroVector;
 
-TArray<AActor> SourceActors = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> SourceActors = CodeMode::Editor::GetSelectedActors();
 int32 SymmetryFolds = 6;
 float64 StepAngleDeg = 360.0 / float64(SymmetryFolds);
 int32 TotalSpawned = 0;
@@ -38,22 +36,27 @@ else
 	{
 		float64 AngleDeg = StepAngleDeg * float64(Fold);
 		FQuat RotationQuat = FRotator(0.0, AngleDeg, 0.0).Quaternion();
-		TArray<AActor> Copies = ActorSubsystem.DuplicateActors(SourceActors);
 
-		for (int32 Index = 0; Index < Copies.Num(); ++Index)
+		for (int32 Index = 0; Index < SourceActors.Num(); ++Index)
 		{
-			AActor Copy = Copies[Index];
+			AActor Source = SourceActors[Index];
+			if (Source == nullptr)
+			{
+				continue;
+			}
+
+			FVector RelPos = Source.GetActorLocation() - PivotCenter;
+			FVector RotatedPos = PivotCenter + RotationQuat.RotateVector(RelPos);
+			FRotator NewRot = (RotationQuat * Source.GetActorRotation().Quaternion()).Rotator();
+
+			AActor Copy = SpawnActor(Source.GetClass(), RotatedPos, NewRot);
 			if (Copy == nullptr)
 			{
 				continue;
 			}
 
-			FVector RelPos = Copy.GetActorLocation() - PivotCenter;
-			FVector RotatedPos = PivotCenter + RotationQuat.RotateVector(RelPos);
-			FRotator NewRot = (RotationQuat * Copy.GetActorRotation().Quaternion()).Rotator();
-
 			Copy.Modify();
-			Copy.SetActorLocationAndRotation(RotatedPos, NewRot);
+			Copy.SetActorScale3D(Source.GetActorScale3D());
 			TotalSpawned += 1;
 		}
 	}

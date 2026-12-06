@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -22,7 +25,6 @@ float64 ElevationStepZCm = 240.0;
 float64 CatwalkWidthCm = 220.0;
 float64 CatwalkLengthCm = 540.0;
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 
 TArray<FVector> LedgeCenters;
 int32 LedgesSpawned = 0;
@@ -38,32 +40,24 @@ for (int32 Index = 0; Index < LedgeCount; ++Index)
 	FVector LedgePos(PosX, PosY, PosZ);
 	LedgeCenters.Add(LedgePos);
 
-	AStaticMeshActor Ledge = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), LedgePos, FRotator::ZeroRotator));
+	AStaticMeshActor Ledge = SpawnActor(AStaticMeshActor::StaticClass(), LedgePos, FRotator::ZeroRotator);
 	if (Ledge != nullptr)
 	{
 		Ledge.Modify();
-		Ledge.SetActorLabel(f"Canyon_CatwalkLedge_{Index}");
+		Ledge.Tags.Add(FName(f"Canyon_CatwalkLedge_{Index}"));
 		Ledge.Tags.Add(n"GreyboxCatwalk");
 		Ledge.SetActorScale3D(FVector(CatwalkLengthCm / 100.0, CatwalkWidthCm / 100.0, 0.22));
-		if (Ledge.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-		{
-			Ledge.StaticMeshComponent.SetStaticMesh(CubeMesh);
-		}
 		LedgesSpawned += 1;
 	}
 
 	// Wall anchor strut beneath each ledge
-	AStaticMeshActor Strut = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), LedgePos + FVector(0.0, SideSign * 60.0, -90.0), FRotator(0.0, 0.0, SideSign * 35.0)));
+	AStaticMeshActor Strut = SpawnActor(AStaticMeshActor::StaticClass(), LedgePos + FVector(0.0, SideSign * 60.0, -90.0), FRotator(0.0, 0.0, SideSign * 35.0));
 	if (Strut != nullptr)
 	{
 		Strut.Modify();
-		Strut.SetActorLabel(f"Canyon_CatwalkStrut_{Index}");
+		Strut.Tags.Add(FName(f"Canyon_CatwalkStrut_{Index}"));
 		Strut.Tags.Add(n"GreyboxCatwalk");
 		Strut.SetActorScale3D(FVector(0.35, 2.2, 0.35));
-		if (Strut.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-		{
-			Strut.StaticMeshComponent.SetStaticMesh(CubeMesh);
-		}
 	}
 }
 
@@ -84,17 +78,13 @@ for (int32 Index = 0; Index < LedgeCenters.Num() - 1; ++Index)
 	}
 
 	FVector Mid = (A + B) * 0.5;
-	AStaticMeshActor Bridge = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), Mid, FRotator(PitchDeg, YawDeg, 0.0)));
+	AStaticMeshActor Bridge = SpawnActor(AStaticMeshActor::StaticClass(), Mid, FRotator(PitchDeg, YawDeg, 0.0));
 	if (Bridge != nullptr)
 	{
 		Bridge.Modify();
-		Bridge.SetActorLabel(f"Canyon_CrossBridge_{Index}_To_{Index + 1}");
+		Bridge.Tags.Add(FName(f"Canyon_CrossBridge_{Index}_To_{Index + 1}"));
 		Bridge.Tags.Add(n"GreyboxCatwalk");
 		Bridge.SetActorScale3D(FVector(SpanLen / 100.0, 1.8, 0.2));
-		if (Bridge.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-		{
-			Bridge.StaticMeshComponent.SetStaticMesh(CubeMesh);
-		}
 		BridgesSpawned += 1;
 	}
 }

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BPGraph
  *
  * classify-component-origin-as-vs-bp-vs-cpp
@@ -13,8 +16,7 @@
  * @summary Classifies all UActorComponent subclasses by origin and identifies Blueprint-authored components that tick or belong to gameplay folders.
  * @topic CodeMode
  */
-TArray<UClass> ComponentClasses;
-UClass::GetAllSubclassesOf(UActorComponent::StaticClass(), ComponentClasses);
+TArray<UClass> ComponentClasses = UClass::GetAllSubclassesOf(UActorComponent::StaticClass());
 
 int32 ASComponents = 0;
 int32 BPComponents = 0;
@@ -34,17 +36,17 @@ for (int32 Index = 0; Index < ComponentClasses.Num(); ++Index)
 	{
 		ASComponents += 1;
 	}
-	else if (Cls.HasAnyClassFlags(CLASS_CompiledFromBlueprint))
+	else if (Cls.GetName().ToString().EndsWith("_C"))
 	{
 		BPComponents += 1;
-		UActorComponent CDO = Cast<UActorComponent>(Cls.GetDefaultObject(false));
-		bool bCanTick = CDO != nullptr && CDO.PrimaryComponentTick.bCanEverTick;
+		UActorComponent CDO = Cast<UActorComponent>(Cls.GetDefaultObject());
+		bool bCanTick = CDO != nullptr && CDO.IsComponentTickEnabled();
 		FString PathName = Cls.GetPathName();
 
 		if (bCanTick || PathName.StartsWith("/Game/Gameplay/"))
 		{
 			FJsonObject Candidate;
-			Candidate.SetStringField("className", Cls.GetName());
+			Candidate.SetStringField("className", Cls.GetName().ToString());
 			Candidate.SetStringField("classPath", PathName);
 			Candidate.SetBoolField("canEverTick", bCanTick);
 			MigrationCandidates.AddObject(Candidate);

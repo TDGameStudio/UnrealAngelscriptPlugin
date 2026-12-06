@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-wall-gaps-between-modular-segments
@@ -47,7 +50,7 @@ for (int32 Index = 0; Index < WallSegments.Num(); ++Index)
 	FVector Extent = Prims[0].GetBoundsExtent();
 	FRotator WallRot = Wall.GetActorRotation();
 	FVector Forward = WallRot.Vector().GetSafeNormal();
-	FVector Right = FVector::CrossProduct(FVector::UpVector, Forward).GetSafeNormal();
+	FVector Right = (FVector::UpVector).CrossProduct(Forward).GetSafeNormal();
 
 	float64 HalfWidth = Extent.Y > Extent.X ? Extent.Y : Extent.X;
 	for (int32 Side = -1; Side <= 1; Side += 2)

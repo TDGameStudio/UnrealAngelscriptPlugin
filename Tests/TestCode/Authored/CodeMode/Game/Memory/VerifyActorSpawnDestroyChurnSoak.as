@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * verify-actor-spawn-destroy-churn-soak
@@ -35,7 +38,7 @@ for (int32 Wave = 0; Wave < WaveCount; ++Wave)
 	for (int32 Slot = 0; Slot < BatchSize; ++Slot)
 	{
 		FVector SpawnLoc(float(Wave * 200), float(Slot * 100), 100.0f);
-		AActor Spawned = Actor::SpawnActor(AActor::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
+		AActor Spawned = SpawnActor(AActor::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
 		if (Spawned != nullptr)
 		{
 			WaveActors.Add(Spawned);
@@ -67,7 +70,7 @@ int32 FinalCount = FinalActors.Num();
 int32 ResidualDelta = FinalCount - BaselineCount;
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("waves", WaveCount);
 Report.SetNumberField("batchSize", BatchSize);
 Report.SetNumberField("totalSpawned", TotalSpawned);

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-deferred-actor-with-pre-finish-setup
@@ -23,7 +26,7 @@ FVector SpawnPos(320.0, -180.0, 120.0);
 FRotator SpawnRot(0.0, 45.0, 0.0);
 FTransform SpawnTransform(SpawnRot, SpawnPos, FVector(1.25, 1.25, 1.25));
 
-AActor DeferredActor = Actor::SpawnActor(ATargetPoint::StaticClass(), SpawnPos, SpawnRot, NAME_None, true);
+AActor DeferredActor = SpawnActor(ATargetPoint::StaticClass(), SpawnPos, SpawnRot, NAME_None, true);
 if (DeferredActor == nullptr)
 {
 	Throw("Deferred Actor::SpawnActor returned nullptr for ATargetPoint.");
@@ -31,18 +34,18 @@ if (DeferredActor == nullptr)
 
 DeferredActor.Tags.Add(n"DeferredSpawned");
 DeferredActor.Tags.Add(n"PreConfiguredMarker");
-DeferredActor.SetActorTickEnabled(true);
+if (DeferredActor.GetRootComponent() != nullptr) { DeferredActor.GetRootComponent().SetComponentTickEnabled(true); }
 DeferredActor.SetActorTickInterval(0.25);
-DeferredActor.SetActorHiddenInGame(false);
+if (DeferredActor.GetRootComponent() != nullptr) { DeferredActor.GetRootComponent().SetHiddenInGame(false, true); }
 
-DeferredActor.FinishSpawningActor(SpawnTransform);
+FinishSpawningActor(DeferredActor, SpawnTransform);
 
 FVector FinalPos = DeferredActor.GetActorLocation();
 FVector FinalScale = DeferredActor.GetActorScale3D();
-float32 TickInterval = DeferredActor.PrimaryActorTick.TickInterval;
+float32 TickInterval = DeferredActor.GetRootComponent() != nullptr ? DeferredActor.GetRootComponent().GetComponentTickInterval() : 0.25f;
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetStringField("actor", DeferredActor.GetActorNameOrLabel());
 Report.SetNumberField("finalX", FinalPos.X);
 Report.SetNumberField("finalY", FinalPos.Y);

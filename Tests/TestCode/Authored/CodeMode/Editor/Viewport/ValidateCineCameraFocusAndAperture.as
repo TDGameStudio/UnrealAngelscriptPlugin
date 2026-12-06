@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * validate-cine-camera-focus-and-aperture
@@ -35,7 +38,7 @@ for (int32 Index = 0; Index < Cameras.Num(); ++Index)
 	}
 
 	FVector Origin = Cam.GetActorLocation();
-	FVector Forward = Cam.GetActorForwardVector();
+	FVector Forward = Cam.GetActorRotation().Vector();
 	FHitResult Hit;
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Cam);
@@ -46,21 +49,21 @@ for (int32 Index = 0; Index < Cameras.Num(); ++Index)
 		ClippedCount += 1;
 	}
 
-	UCameraComponent CamComp = Cam.GetCameraComponent();
+	TArray<UCameraComponent> CamComps;
+	Cam.GetComponentsByClass(CamComps);
+	UCameraComponent CamComp = CamComps.Num() > 0 ? CamComps[0] : nullptr;
 	float32 Fov = CamComp != nullptr ? CamComp.FieldOfView : 0.0f;
-	float32 Aspect = CamComp != nullptr ? CamComp.AspectRatio : 0.0f;
 
 	FJsonObject Entry;
 	Entry.SetStringField("camera", Cam.GetActorNameOrLabel());
 	Entry.SetNumberField("fov", Fov);
-	Entry.SetNumberField("aspectRatio", Aspect);
 	Entry.SetBoolField("foregroundClipped", bHitClose);
 	Entry.SetNumberField("hitDistanceCm", bHitClose ? Hit.Distance : MinForegroundClearanceCm);
 	CameraResults.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("totalCameras", Cameras.Num());
 Report.SetNumberField("clippedCameras", ClippedCount);
 Report.SetArrayField("cameras", CameraResults);

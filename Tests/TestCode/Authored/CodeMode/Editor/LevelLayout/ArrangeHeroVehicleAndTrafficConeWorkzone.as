@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:PhysicsQuery
  *
@@ -22,8 +25,6 @@ FRotator VehicleRot = (Vehicles.Num() > 0 && Vehicles[0] != nullptr) ? Vehicles[
 FVector LaneForward = VehicleRot.RotateVector(FVector::ForwardVector);
 FVector LaneRight = VehicleRot.RotateVector(FVector::RightVector);
 
-UStaticMesh ConeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cone.Cone"));
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 
 int32 TaperConeCount = 6;
 int32 PerimeterConeCount = 4;
@@ -39,21 +40,17 @@ for (int32 CIdx = 0; CIdx < TaperConeCount; ++CIdx)
 	FVector ProbeXY = VehicleOrigin - (LaneForward * BackDistCm) + (LaneRight * LateralOffsetCm);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 32.0)) : (ProbeXY + FVector(0.0, 0.0, 32.0));
 
-	AStaticMeshActor Cone = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot));
+	AStaticMeshActor Cone = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot);
 	if (Cone != nullptr)
 	{
 		Cone.Modify();
-		Cone.SetActorLabel(f"Workzone_TaperCone_{CIdx}");
+		Cone.Tags.Add(FName(f"Workzone_TaperCone_{CIdx}"));
 		Cone.Tags.Add(n"SetDressing");
 		Cone.Tags.Add(n"RoadWorkzone");
 		Cone.SetActorScale3D(FVector(0.36, 0.36, 0.64));
-		if (Cone.StaticMeshComponent != nullptr && ConeMesh != nullptr)
-		{
-			Cone.StaticMeshComponent.SetStaticMesh(ConeMesh);
-		}
 		ConesSpawned += 1;
 	}
 }
@@ -65,53 +62,38 @@ for (int32 PIdx = 0; PIdx < PerimeterConeCount; ++PIdx)
 	FVector ProbeXY = VehicleOrigin + (LaneForward * AlongDist) + (LaneRight * 210.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 32.0)) : (ProbeXY + FVector(0.0, 0.0, 32.0));
 
-	AStaticMeshActor Cone = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot));
+	AStaticMeshActor Cone = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot);
 	if (Cone != nullptr)
 	{
 		Cone.Modify();
-		Cone.SetActorLabel(f"Workzone_SideCone_{PIdx}");
+		Cone.Tags.Add(FName(f"Workzone_SideCone_{PIdx}"));
 		Cone.Tags.Add(n"SetDressing");
 		Cone.Tags.Add(n"RoadWorkzone");
 		Cone.SetActorScale3D(FVector(0.36, 0.36, 0.64));
-		if (Cone.StaticMeshComponent != nullptr && ConeMesh != nullptr)
-		{
-			Cone.StaticMeshComponent.SetStaticMesh(ConeMesh);
-		}
 		ConesSpawned += 1;
 	}
 }
 
 // Striped roadblock sawhorse behind the vehicle and elevated work floodlight
 FVector SawhorsePos = VehicleOrigin - (LaneForward * 360.0) + FVector(0.0, 0.0, 48.0);
-AStaticMeshActor Sawhorse = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), SawhorsePos, VehicleRot));
+AStaticMeshActor Sawhorse = SpawnActor(AStaticMeshActor::StaticClass(), SawhorsePos, VehicleRot);
 if (Sawhorse != nullptr)
 {
 	Sawhorse.Modify();
-	Sawhorse.SetActorLabel("Workzone_WarningBarricade");
+	Sawhorse.Tags.Add(FName("Workzone_WarningBarricade"));
 	Sawhorse.Tags.Add(n"SetDressing");
 	Sawhorse.SetActorScale3D(FVector(0.25, 2.2, 0.96));
-	if (Sawhorse.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-	{
-		Sawhorse.StaticMeshComponent.SetStaticMesh(CubeMesh);
-	}
 }
 
-ASpotLight WorkFlood = Cast<ASpotLight>(Actor::SpawnActor(ASpotLight::StaticClass(), VehicleOrigin + (LaneForward * 380.0) - (LaneRight * 160.0) + FVector(0.0, 0.0, 240.0), FRotator(-32.0, VehicleRot.Yaw + 160.0, 0.0)));
+ASpotLight WorkFlood = SpawnActor(ASpotLight::StaticClass(), VehicleOrigin + (LaneForward * 380.0) - (LaneRight * 160.0) + FVector(0.0, 0.0, 240.0), FRotator(-32.0, VehicleRot.Yaw + 160.0, 0.0));
 if (WorkFlood != nullptr)
 {
 	WorkFlood.Modify();
-	WorkFlood.SetActorLabel("Workzone_FloodlightTripod");
+	WorkFlood.Tags.Add(FName("Workzone_FloodlightTripod"));
 	WorkFlood.Tags.Add(n"RoadWorkzone");
-	if (WorkFlood.SpotLightComponent != nullptr)
-	{
-		WorkFlood.SpotLightComponent.SetIntensity(8500.0);
-		WorkFlood.SpotLightComponent.SetAttenuationRadius(1400.0);
-		WorkFlood.SpotLightComponent.SetOuterConeAngle(48.0);
-		WorkFlood.SpotLightComponent.SetLightColor(FLinearColor(0.95, 0.98, 1.0, 1.0));
-	}
 }
 
 FJsonObject Report;

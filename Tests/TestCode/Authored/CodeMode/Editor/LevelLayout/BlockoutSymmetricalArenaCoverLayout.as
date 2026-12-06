@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:PhysicsQuery
  *
@@ -19,7 +22,6 @@ float64 ArenaLengthCm = 3200.0;
 float64 ArenaWidthCm = 2200.0;
 float64 EyeHeightCm = 165.0;
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 
 // Define half-arena cover layout (mirrored across X = 0 for competitive symmetry)
 TArray<FVector> HalfCoverOffsets;
@@ -45,17 +47,13 @@ HalfCoverTypes.Add("SpawnScreen");
 int32 CoverSpawned = 0;
 
 // Central objective pedestal
-AStaticMeshActor CenterObj = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), ArenaCenter + FVector(0.0, 0.0, 65.0), FRotator::ZeroRotator));
+AStaticMeshActor CenterObj = SpawnActor(AStaticMeshActor::StaticClass(), ArenaCenter + FVector(0.0, 0.0, 65.0), FRotator::ZeroRotator);
 if (CenterObj != nullptr)
 {
 	CenterObj.Modify();
-	CenterObj.SetActorLabel("Arena_CenterObjectiveCover");
+	CenterObj.Tags.Add(FName("Arena_CenterObjectiveCover"));
 	CenterObj.Tags.Add(n"ArenaCover");
 	CenterObj.SetActorScale3D(FVector(2.4, 2.4, 1.3));
-	if (CenterObj.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-	{
-		CenterObj.StaticMeshComponent.SetStaticMesh(CubeMesh);
-	}
 	CoverSpawned += 1;
 }
 
@@ -67,17 +65,13 @@ for (int32 Side = 0; Side < 2; ++Side)
 	for (int32 Idx = 0; Idx < HalfCoverOffsets.Num(); ++Idx)
 	{
 		FVector Pos = ArenaCenter + FVector(HalfCoverOffsets[Idx].X * MirrorX, HalfCoverOffsets[Idx].Y * MirrorX, HalfCoverOffsets[Idx].Z);
-		AStaticMeshActor Block = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), Pos, FRotator::ZeroRotator));
+		AStaticMeshActor Block = SpawnActor(AStaticMeshActor::StaticClass(), Pos, FRotator::ZeroRotator);
 		if (Block != nullptr)
 		{
 			Block.Modify();
-			Block.SetActorLabel(f"Arena_{TeamTag}_{HalfCoverTypes[Idx]}_{Idx}");
+			Block.Tags.Add(FName(f"Arena_{TeamTag}_{HalfCoverTypes[Idx]}_{Idx}"));
 			Block.Tags.Add(n"ArenaCover");
 			Block.SetActorScale3D(HalfCoverSizes[Idx] / 100.0);
-			if (Block.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-			{
-				Block.StaticMeshComponent.SetStaticMesh(CubeMesh);
-			}
 			CoverSpawned += 1;
 		}
 	}
@@ -98,7 +92,7 @@ for (int32 LaneIdx = 0; LaneIdx < LaneOffsetsY.Num(); ++LaneIdx)
 
 	FHitResult Hit;
 	TArray<AActor> IgnoreActors;
-	bool bBlocked = System::LineTraceSingleByChannel(StartPos, EndPos, ETraceTypeQuery::Visibility, false, IgnoreActors, EDrawDebugTrace::None, Hit, true);
+	bool bBlocked = System::LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_Visibility);
 	if (bBlocked)
 	{
 		BlockedLanes += 1;

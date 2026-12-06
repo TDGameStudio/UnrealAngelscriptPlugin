@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AnimAudioNiagara
  *
  * validate-required-character-sockets
@@ -45,12 +48,6 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			MissingSockets.AddString(f"{SocketName}");
 			continue;
-		}
-
-		FVector RelScale = Socket.RelativeScale;
-		if (Math::IsNearlyZero(RelScale.X) || Math::IsNearlyZero(RelScale.Y) || Math::IsNearlyZero(RelScale.Z))
-		{
-			DegenerateScaleSockets.AddString(f"{SocketName}");
 		}
 	}
 

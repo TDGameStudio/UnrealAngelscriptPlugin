@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:TelemetryProbe
  *
  * probe-game-instance-session-telemetry
@@ -49,15 +52,17 @@ int32 RunCount = 1;
 if (CodeMode::SessionHas(RunKey))
 {
 	FString PrevVal = CodeMode::SessionGet(RunKey);
-	RunCount = String::Conv_StringToInt(PrevVal) + 1;
+	FJsonObject ParseObj;
+	ParseObj.LoadFromString("{\"v\":" + PrevVal + "}");
+	RunCount = int32(ParseObj.GetNumberField("v")) + 1;
 }
 CodeMode::SessionSet(RunKey, f"{RunCount}");
-CodeMode::SessionSet("QA.SessionTelemetry.LastWorld", World.GetName());
+CodeMode::SessionSet("QA.SessionTelemetry.LastWorld", World.GetName().ToString());
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetBoolField("hasGameInstance", GameInst != nullptr);
-Report.SetStringField("gameInstanceClass", GameInst != nullptr ? GameInst.GetClass().GetName() : "None");
+Report.SetStringField("gameInstanceClass", GameInst != nullptr ? GameInst.GetClass().GetName().ToString() : "None");
 Report.SetNumberField("controllerCount", Controllers.Num());
 Report.SetNumberField("localControllerCount", LocalControllerCount);
 Report.SetNumberField("possessedPawnCount", PossessedPawnCount);

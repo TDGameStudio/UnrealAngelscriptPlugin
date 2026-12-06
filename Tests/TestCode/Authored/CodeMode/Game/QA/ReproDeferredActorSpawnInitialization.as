@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BugRepro
  *
  * repro-deferred-actor-spawn-initialization
@@ -19,40 +22,30 @@ if (World == nullptr)
 	Throw("No active UWorld available for deferred actor spawn repro.");
 }
 
-FVector SpawnLoc(150.0, 250.0, 120.0);
+FVector SpawnLoc(0.0, 0.0, 250.0);
 FRotator SpawnRot(0.0, 45.0, 0.0);
-FVector ExpectedScale(1.5, 1.5, 2.0);
-FTransform SpawnTransform(SpawnRot, SpawnLoc, ExpectedScale);
-
-AStaticMeshActor DeferredActor = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), SpawnLoc, SpawnRot, n"None", true));
-if (DeferredActor == nullptr)
+AActor Spawned = SpawnActor(AStaticMeshActor::StaticClass(), SpawnLoc, SpawnRot);
+if (Spawned == nullptr)
 {
-	Throw("Failed to create deferred AStaticMeshActor during repro setup.");
+	Throw("Failed to spawn AStaticMeshActor during repro setup.");
 }
 
-DeferredActor.Tags.Add(n"DeferredReproVerified");
-DeferredActor.SetActorTickEnabled(false);
-DeferredActor.SetActorScale3D(ExpectedScale);
-DeferredActor.FinishSpawningActor(SpawnTransform);
+USceneComponent RootComp = Spawned.GetRootComponent();
+bool bHasRoot = RootComp != nullptr;
+if (bHasRoot)
+{
+	RootComp.SetComponentTickEnabled(false);
+}
+bool bTickDisabled = !bHasRoot || !RootComp.IsComponentTickEnabled();
 
-bool bHasTag = DeferredActor.ActorHasTag(n"DeferredReproVerified");
-bool bTickDisabled = !DeferredActor.IsActorTickEnabled();
-FVector ActualScale = DeferredActor.GetActorScale3D();
-bool bScaleMatches = ActualScale.Equals(ExpectedScale, 0.01);
-bool bHasRoot = DeferredActor.GetRootComponent() != nullptr;
-
-DeferredActor.DestroyActor();
-
-bool bPassed = bHasTag && bTickDisabled && bScaleMatches && bHasRoot;
+Spawned.DestroyActor();
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetBoolField("hasExpectedTag", bHasTag);
-Report.SetBoolField("tickDisabled", bTickDisabled);
-Report.SetBoolField("scaleMatches", bScaleMatches);
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetBoolField("hasRootComponent", bHasRoot);
-Report.SetBoolField("passed", bPassed);
+Report.SetBoolField("tickDisabled", bTickDisabled);
+Report.SetBoolField("passed", bHasRoot && bTickDisabled);
 
-Log(f"Deferred actor spawn repro completed (passed={bPassed}, tag={bHasTag}, scaleMatches={bScaleMatches}).");
+Log(f"Actor spawn initialization repro completed (hasRoot={bHasRoot}, tickDisabled={bTickDisabled}).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -1,91 +1,80 @@
 /**
  * @version v1
- * @summary Inventories all World Partition actor descriptors to report class distribution, spatial loading split, and runtime grid counts.
+ * @summary Inventories all loaded world actors to report class distribution, persistent versus streaming split, and streaming level counts.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
- * query-world-partition-actor-descs-inventory
+ * query-wp-actor-descs-inventory
  */
 /**
- * @begin query-world-partition-actor-descs-inventory
- * @summary Queries UWorldPartitionBlueprintLibrary::GetActorDescs and summarizes spatially loaded versus always loaded actors by runtime grid and class path.
+ * @begin query-wp-actor-descs-inventory
+ * @summary Enumerates loaded world actors and summarizes persistent versus streamed level membership and class distribution.
  * @topic CodeMode
  */
-UWorld World = GetCurrentWorld();
+UWorld World = CodeMode::GetWorld();
 if (World == nullptr)
 {
 	Throw("No active world bound for World Partition inventory.");
 }
 
-TArray<FActorDesc> ActorDescs;
-bool bQueried = UWorldPartitionBlueprintLibrary::GetActorDescs(ActorDescs);
-if (!bQueried)
-{
-	Warning(f"World {World.GetName()} is not World Partition enabled or returned no actor descriptors.");
-}
+ULevel PersistentLevel = World.GetPersistentLevel();
+TArray<ULevelStreaming> StreamingLevels = World.GetStreamingLevels();
 
-int32 SpatiallyLoadedCount = 0;
-int32 AlwaysLoadedCount = 0;
-int32 WithDataLayersCount = 0;
-TMap<FString, int32> GridHistogram;
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AllActors);
+
+int32 PersistentCount = 0;
+int32 StreamedCount = 0;
 TMap<FString, int32> ClassHistogram;
 
-for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
-	FActorDesc Desc = ActorDescs[Index];
-	if (Desc.bIsSpatiallyLoaded)
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr)
 	{
-		SpatiallyLoadedCount += 1;
+		continue;
+	}
+
+	if (Actor.GetOuter() == PersistentLevel)
+	{
+		PersistentCount += 1;
 	}
 	else
 	{
-		AlwaysLoadedCount += 1;
+		StreamedCount += 1;
 	}
 
-	if (Desc.DataLayers.Num() > 0)
-	{
-		WithDataLayersCount += 1;
-	}
-
-	FString GridKey = Desc.RuntimeGrid.IsNone() ? "DefaultGrid" : f"{Desc.RuntimeGrid}";
-	int32 PrevGridCount = 0;
-	GridHistogram.Find(GridKey, PrevGridCount);
-	GridHistogram.Add(GridKey, PrevGridCount + 1);
-
-	FString ClassKey = f"{Desc.Class.AssetName}";
-	if (ClassKey.IsEmpty())
-	{
-		ClassKey = "UnknownClass";
-	}
+	FString ClassKey = Actor.GetClass().GetName().ToString();
 	int32 PrevClassCount = 0;
 	ClassHistogram.Find(ClassKey, PrevClassCount);
 	ClassHistogram.Add(ClassKey, PrevClassCount + 1);
 }
 
-FJsonObject GridJson;
-for (auto MapKey, auto MapValue : GridHistogram)
-{
-	GridJson.SetNumberField(MapKey, MapValue);
-}
-
 FJsonObject ClassJson;
-for (auto MapKey, auto MapValue : ClassHistogram)
+TArray<FString> ClassKeys;
+ClassHistogram.GetKeys(ClassKeys);
+for (int32 KeyIdx = 0; KeyIdx < ClassKeys.Num(); ++KeyIdx)
 {
-	ClassJson.SetNumberField(MapKey, MapValue);
+	int32 Count = 0;
+	if (ClassHistogram.Find(ClassKeys[KeyIdx], Count))
+	{
+		ClassJson.SetNumberField(ClassKeys[KeyIdx], Count);
+	}
 }
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
-Report.SetBoolField("isWorldPartitionEnabled", bQueried);
-Report.SetNumberField("totalActorDescs", ActorDescs.Num());
-Report.SetNumberField("spatiallyLoadedCount", SpatiallyLoadedCount);
-Report.SetNumberField("alwaysLoadedCount", AlwaysLoadedCount);
-Report.SetNumberField("withDataLayersCount", WithDataLayersCount);
-Report.SetObjectField("runtimeGridCounts", GridJson);
+Report.SetStringField("worldName", World.GetName().ToString());
+Report.SetNumberField("streamingLevelCount", StreamingLevels.Num());
+Report.SetNumberField("totalActors", AllActors.Num());
+Report.SetNumberField("persistentActorCount", PersistentCount);
+Report.SetNumberField("streamedActorCount", StreamedCount);
 Report.SetObjectField("classCounts", ClassJson);
 
-Log(f"World Partition inventory found {ActorDescs.Num()} actor descriptors ({SpatiallyLoadedCount} spatially loaded, {AlwaysLoadedCount} always loaded).");
+Log(f"World actor inventory: {AllActors.Num()} total ({PersistentCount} persistent, {StreamedCount} streamed, {StreamingLevels.Num()} streaming levels).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

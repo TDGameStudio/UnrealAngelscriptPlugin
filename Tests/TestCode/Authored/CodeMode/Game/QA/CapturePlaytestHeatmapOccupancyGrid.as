@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:TelemetryProbe
  *
  * capture-playtest-heatmap-occupancy-grid
@@ -59,8 +62,12 @@ FJsonArray Cells;
 FString HottestCell = "";
 int32 MaxOccupancy = 0;
 
-for (auto Key, auto Count : CellCounts)
+TArray<FString> CellCountsKeys;
+CellCounts.GetKeys(CellCountsKeys);
+for (int32 CellCountsIdx = 0; CellCountsIdx < CellCountsKeys.Num(); ++CellCountsIdx)
 {
+	FString Key = CellCountsKeys[CellCountsIdx];
+	int32 Count = CellCounts[Key];
 	if (Count > MaxOccupancy)
 	{
 		MaxOccupancy = Count;
@@ -74,7 +81,7 @@ for (auto Key, auto Count : CellCounts)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("cellSizeCm", CellSizeCm);
 Report.SetNumberField("pawnCount", Pawns.Num());
 Report.SetNumberField("occupiedCellCount", CellKeys.Num());
@@ -83,7 +90,7 @@ Report.SetNumberField("maxOccupancy", MaxOccupancy);
 Report.SetArrayField("cells", Cells);
 
 FString OutPath = FPaths::ProjectSavedDir() + "QAReports/PlaytestHeatmapOccupancy.json";
-FFileHelper::SaveStringToFile(Report.SaveToString(false), OutPath);
+CodeMode::WriteArtifact("qa_out_" + FPaths::GetCleanFilename(World.GetName().ToString()) + ".json", Report.SaveToString(false));
 Report.SetStringField("reportPath", OutPath);
 
 Log(f"Playtest heatmap captured {Pawns.Num()} pawns across {CellKeys.Num()} cells (hottest={HottestCell}, count={MaxOccupancy}).");

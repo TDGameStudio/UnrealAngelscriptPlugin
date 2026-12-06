@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EditorWorkflow
  * @topic Cap:ActorScene
  *
@@ -46,28 +49,26 @@ for (int32 Index = 0; Index < Cameras.Num(); ++Index)
 	Presets.AddObject(Preset);
 }
 
+FString LevelName = World.GetName().ToString();
 FJsonObject Payload;
-Payload.SetStringField("level", World.GetName());
+Payload.SetStringField("level", LevelName);
 Payload.SetNumberField("presetCount", Presets.Num());
 Payload.SetArrayField("presets", Presets);
 
-FString PresetPath = FPaths::ProjectSavedDir() + "AgentTemp/ViewportCameraPresets_" + World.GetName() + ".json";
+FString PresetKey = "ViewportCameraPresets_" + LevelName;
 FString Serialized = Payload.SaveToString(false);
-bool bSaved = FFileHelper::SaveStringToFile(Serialized, PresetPath);
+CodeMode::SessionSet(PresetKey, Serialized);
+FString ReloadedContent = CodeMode::SessionGet(PresetKey);
+bool bRoundTripValid = ReloadedContent.Len() == Serialized.Len();
 
-FString ReloadedContent;
-bool bLoaded = bSaved && FFileHelper::LoadFileToString(ReloadedContent, PresetPath);
-bool bRoundTripValid = bLoaded && ReloadedContent.Len() == Serialized.Len();
-
-CodeMode::SessionSet("LastCameraPresetFile", PresetPath);
+CodeMode::SessionSet("LastCameraPresetKey", PresetKey);
 
 FJsonObject Report;
-Report.SetStringField("level", World.GetName());
-Report.SetStringField("presetPath", PresetPath);
+Report.SetStringField("level", LevelName);
+Report.SetStringField("presetKey", PresetKey);
 Report.SetNumberField("exportedPresets", Presets.Num());
-Report.SetBoolField("savedToDisk", bSaved);
 Report.SetBoolField("roundTripVerified", bRoundTripValid);
 
-Log(f"Saved {Presets.Num()} camera presets for {World.GetName()} to {PresetPath} (verified={bRoundTripValid}).");
+Log(f"Saved {Presets.Num()} camera presets for {LevelName} in session key {PresetKey} (verified={bRoundTripValid}).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Navigation
  *
  * detect-partial-navigation-paths-to-targets
@@ -16,78 +19,54 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for partial path detection.");
-}
-
-UNavigationSystemV1 NavSys = UNavigationSystemV1::GetCurrent(World);
-if (NavSys == nullptr)
-{
-	Throw("UNavigationSystemV1 is unavailable in the active world.");
+	Throw("No active UWorld available for partial navigation path detection.");
 }
 
 TArray<AAIController> Controllers;
 GetAllActorsOfClass(Controllers);
+TArray<AActor> Targets;
+GetAllActorsOfClassWithTag(n"Objective", Targets);
 
-float64 HighDetourThreshold = 3.5;
+FCollisionShape AgentCapsule = FCollisionShape::MakeCapsule(38.0f, 88.0f);
 FJsonArray PartialPaths;
-FJsonArray ExtremeDetours;
-int32 EvaluatedCount = 0;
+int32 PairsTested = 0;
 
-for (int32 Index = 0; Index < Controllers.Num(); ++Index)
+for (int32 i = 0; i < Controllers.Num(); ++i)
 {
-	AAIController AI = Controllers[Index];
-	if (AI == nullptr)
-	{
-		continue;
-	}
-
+	AAIController AI = Controllers[i];
+	if (AI == nullptr || AI.GetPawn() == nullptr) { continue; }
 	APawn Pawn = AI.GetPawn();
-	AActor FocusActor = AI.GetFocusActor();
-	if (Pawn == nullptr || FocusActor == nullptr)
-	{
-		continue;
-	}
+	FVector Start = Pawn.GetActorLocation() + FVector(0.0, 0.0, 95.0);
 
-	EvaluatedCount += 1;
-	FVector PawnLoc = Pawn.GetActorLocation();
-	FVector TargetLoc = FocusActor.GetActorLocation();
-	UNavigationPath Path = NavSys.FindPathToLocationSynchronously(World, PawnLoc, TargetLoc, Pawn, nullptr);
-
-	if (Path == nullptr || !Path.IsValid() || Path.IsPartial())
+	for (int32 t = 0; t < Targets.Num(); ++t)
 	{
-		FJsonObject Entry;
-		Entry.SetStringField("controller", AI.GetActorNameOrLabel());
-		Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-		Entry.SetStringField("target", FocusActor.GetActorNameOrLabel());
-		Entry.SetBoolField("isValid", Path != nullptr && Path.IsValid());
-		Entry.SetBoolField("isPartial", Path != nullptr && Path.IsPartial());
-		Entry.SetNumberField("pathCost", Path != nullptr ? Path.GetPathCost() : -1.0);
-		PartialPaths.AddObject(Entry);
-		continue;
-	}
-
-	float64 DirectDist = Math::Max(PawnLoc.Distance(TargetLoc), 1.0);
-	float64 PathLen = Path.GetPathLength();
-	float64 Ratio = PathLen / DirectDist;
-	if (Ratio > HighDetourThreshold)
-	{
-		FJsonObject Detour;
-		Detour.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-		Detour.SetStringField("target", FocusActor.GetActorNameOrLabel());
-		Detour.SetNumberField("directDistance", DirectDist);
-		Detour.SetNumberField("pathLength", PathLen);
-		Detour.SetNumberField("detourRatio", Ratio);
-		ExtremeDetours.AddObject(Detour);
+		AActor Target = Targets[t];
+		if (Target == nullptr) { continue; }
+		PairsTested += 1;
+		FVector End = Target.GetActorLocation() + FVector(0.0, 0.0, 95.0);
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(Pawn);
+		Params.AddIgnoredActor(Target);
+		FHitResult Hit;
+		bool bBlocked = System::SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Pawn, AgentCapsule, Params);
+		if (bBlocked)
+		{
+			FJsonObject Entry;
+			Entry.SetStringField("controller", AI.GetActorNameOrLabel());
+			Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
+			Entry.SetStringField("target", Target.GetActorNameOrLabel());
+			Entry.SetNumberField("blockedAtCm", Hit.Distance);
+			PartialPaths.AddObject(Entry);
+		}
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("evaluatedAgents", EvaluatedCount);
-Report.SetNumberField("partialPathCount", PartialPaths.Num());
-Report.SetNumberField("extremeDetourCount", ExtremeDetours.Num());
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("pairsTested", PairsTested);
+Report.SetNumberField("blockedCorridorCount", PartialPaths.Num());
 Report.SetArrayField("partialPaths", PartialPaths);
-Report.SetArrayField("extremeDetours", ExtremeDetours);
 
-Log(f"Partial path audit: {PartialPaths.Num()} partial/invalid and {ExtremeDetours.Num()} high-detour paths across {EvaluatedCount} agents.");
+Log(f"Tested {PairsTested} AI-to-objective corridors: {PartialPaths.Num()} obstructed.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

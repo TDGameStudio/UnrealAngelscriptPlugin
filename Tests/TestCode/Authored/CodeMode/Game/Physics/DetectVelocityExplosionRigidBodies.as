@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PhysicsRuntime
  *
  * detect-velocity-explosion-rigid-bodies
@@ -51,7 +54,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		SimulatingCount++;
 		FVector LinVel = Prim.GetPhysicsLinearVelocity();
-		FVector AngVel = Prim.GetPhysicsAngularVelocityInRadians();
+		FVector AngVel = Prim.GetPhysicsAngularVelocityInDegrees();
 		float64 LinSpeed = LinVel.Size();
 		float64 AngSpeed = AngVel.Size();
 

@@ -4,7 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
- * @topic Cap:TexturePixelAudit
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:TexturePixelInspect
  * @topic Cap:ClangAutoBind
  *
  * detect-all-black-or-corrupted-asset-thumbnails

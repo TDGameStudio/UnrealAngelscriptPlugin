@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-static-mesh-grid-with-editor-statics
@@ -32,7 +35,7 @@ for (int32 Row = 0; Row < Rows; ++Row)
 	for (int32 Col = 0; Col < Columns; ++Col)
 	{
 		FVector Location = Origin + FVector(Row * SpacingCm, Col * SpacingCm, 0.0);
-		AStaticMeshActor MeshActor = UEditorStatics::SpawnStaticMeshActorDirect(Location, FRotator::ZeroRotator);
+		AStaticMeshActor MeshActor = Cast<AStaticMeshActor>(SpawnActor(AStaticMeshActor::StaticClass(), Location, FRotator::ZeroRotator));
 		if (MeshActor == nullptr)
 		{
 			Warning(f"Failed to spawn static mesh actor at row {Row}, column {Col}.");
@@ -57,7 +60,7 @@ for (int32 Row = 0; Row < Rows; ++Row)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetNumberField("rows", Rows);
 Report.SetNumberField("columns", Columns);
 Report.SetNumberField("spacingCm", SpacingCm);

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-and-destroy-stress-cycle-leak-check
@@ -31,7 +34,7 @@ TArray<AActor> BatchActors;
 for (int32 Index = 0; Index < CycleTargetCount; ++Index)
 {
 	FVector Pos(float64(Index) * 50.0, 0.0, 200.0);
-	AActor Temp = Actor::SpawnActor(ATargetPoint::StaticClass(), Pos, FRotator::ZeroRotator);
+	AActor Temp = SpawnActor(ATargetPoint::StaticClass(), Pos, FRotator::ZeroRotator);
 	if (Temp != nullptr)
 	{
 		Temp.Tags.Add(n"LifecycleLeakCheck");
@@ -57,14 +60,14 @@ int32 ActiveRemaining = 0;
 for (int32 Index = 0; Index < RemainingTagged.Num(); ++Index)
 {
 	AActor Candidate = RemainingTagged[Index];
-	if (Candidate != nullptr && !Candidate.IsActorBeingDestroyed())
+	if (Candidate != nullptr && (Candidate.GetRootComponent() == nullptr || !Candidate.GetRootComponent().IsBeingDestroyed()))
 	{
 		ActiveRemaining += 1;
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetNumberField("actorCountBefore", CountBefore);
 Report.SetNumberField("spawnedTotal", SpawnedTotal);
 Report.SetNumberField("destroyedTotal", DestroyedTotal);

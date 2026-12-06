@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SessionScratchpad
  *
  * track-multi-turn-session-step-history-and-reset
@@ -14,12 +17,26 @@
  * @topic CodeMode
  */
 int32 MaxTurns = 5;
-int32 PriorTurns = CodeMode::SessionHas("turn_counter") ? String::Conv_StringToInt(CodeMode::SessionGet("turn_counter")) : 0;
+int32 PriorTurns = 0;
+if (CodeMode::SessionHas("turn_counter"))
+{
+	FJsonObject TurnObj;
+	TurnObj.LoadFromString("{\"v\":" + CodeMode::SessionGet("turn_counter") + "}");
+	PriorTurns = int32(TurnObj.GetNumberField("v"));
+}
 int32 CurrentTurn = PriorTurns + 1;
 
-FString PriorHistory = CodeMode::SessionHas("step_history") ? CodeMode::SessionGet("step_history") : "";
+FString PriorHistory = "";
+if (CodeMode::SessionHas("step_history"))
+{
+	PriorHistory = CodeMode::SessionGet("step_history");
+}
 FString StepEntry = f"turn_{CurrentTurn}";
-FString UpdatedHistory = PriorHistory.IsEmpty() ? StepEntry : f"{PriorHistory};{StepEntry}";
+FString UpdatedHistory = StepEntry;
+if (!PriorHistory.IsEmpty())
+{
+	UpdatedHistory = f"{PriorHistory};{StepEntry}";
+}
 
 bool bCleared = false;
 if (CurrentTurn >= MaxTurns)

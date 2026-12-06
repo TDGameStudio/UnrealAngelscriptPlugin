@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * find-orphaned-unreferenced-sound-waves
@@ -26,7 +29,7 @@ int32 TotalSoundWaves = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	if (Assets[Index].AssetClassPath.AssetName != n"SoundWave")
+	if (!Assets[Index].AssetClassPath.ToString().EndsWith(".SoundWave"))
 	{
 		continue;
 	}

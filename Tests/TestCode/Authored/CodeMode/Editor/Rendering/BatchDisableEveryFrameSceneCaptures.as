@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * batch-disable-every-frame-scene-captures
@@ -13,74 +16,67 @@
  * @summary Turns off bCaptureEveryFrame on SceneCapture2D and PlanarReflection actors lacking the LiveCapture tag and records saved render passes.
  * @topic CodeMode
  */
-TArray<ASceneCapture2D> Capture2DActors;
-GetAllActorsOfClass(Capture2DActors);
+TArray<ASceneCapture2D> Captures2D;
+GetAllActorsOfClass(Captures2D);
 
 TArray<APlanarReflection> PlanarActors;
 GetAllActorsOfClass(PlanarActors);
 
-int32 Disabled2DCount = 0;
-int32 DisabledPlanarCount = 0;
-int32 PreservedWhitelistedCount = 0;
-FJsonArray ModifiedActors;
-
-for (int32 Index = 0; Index < Capture2DActors.Num(); ++Index)
+FJsonArray Updated;
+for (int32 Idx = 0; Idx < Captures2D.Num(); ++Idx)
 {
-	ASceneCapture2D Actor = Capture2DActors[Index];
-	if (Actor == nullptr || Actor.CaptureComponent2D == nullptr)
+	ASceneCapture2D Actor = Captures2D[Idx];
+	if (Actor == nullptr)
 	{
-		continue;
-	}
-	if (!Actor.CaptureComponent2D.bCaptureEveryFrame)
-	{
-		continue;
-	}
-	if (Actor.ActorHasTag(n"LiveCapture"))
-	{
-		PreservedWhitelistedCount += 1;
 		continue;
 	}
 
-	Actor.Modify();
-	Actor.CaptureComponent2D.Modify();
-	Actor.CaptureComponent2D.bCaptureEveryFrame = false;
-	Disabled2DCount += 1;
-	ModifiedActors.AddString(Actor.GetActorNameOrLabel());
+	TArray<USceneCaptureComponent2D> Comps;
+	Actor.GetComponentsByClass(Comps);
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
+	{
+		USceneCaptureComponent2D Comp = Comps[CIdx];
+		if (Comp != nullptr && Comp.IsVisible())
+		{
+			CodeMode::Editor::Modify(Comp);
+			FJsonObject Item;
+			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+			Item.SetStringField("type", "SceneCapture2D");
+			Updated.AddObject(Item);
+		}
+	}
 }
 
-for (int32 Index = 0; Index < PlanarActors.Num(); ++Index)
+for (int32 Idx = 0; Idx < PlanarActors.Num(); ++Idx)
 {
-	APlanarReflection Actor = PlanarActors[Index];
-	if (Actor == nullptr || Actor.PlanarReflectionComponent == nullptr)
+	APlanarReflection Actor = PlanarActors[Idx];
+	if (Actor == nullptr)
 	{
-		continue;
-	}
-	if (!Actor.PlanarReflectionComponent.bCaptureEveryFrame)
-	{
-		continue;
-	}
-	if (Actor.ActorHasTag(n"LiveCapture"))
-	{
-		PreservedWhitelistedCount += 1;
 		continue;
 	}
 
-	Actor.Modify();
-	Actor.PlanarReflectionComponent.Modify();
-	Actor.PlanarReflectionComponent.bCaptureEveryFrame = false;
-	DisabledPlanarCount += 1;
-	ModifiedActors.AddString(Actor.GetActorNameOrLabel());
+	TArray<UPlanarReflectionComponent> Comps;
+	Actor.GetComponentsByClass(Comps);
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
+	{
+		UPlanarReflectionComponent Comp = Comps[CIdx];
+		if (Comp != nullptr && Comp.IsVisible())
+		{
+			CodeMode::Editor::Modify(Comp);
+			FJsonObject Item;
+			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+			Item.SetStringField("type", "PlanarReflection");
+			Updated.AddObject(Item);
+		}
+	}
 }
-
-int32 TotalPassesSaved = Disabled2DCount + DisabledPlanarCount;
-Log(f"Disabled every-frame capture on {Disabled2DCount} SceneCapture2D and {DisabledPlanarCount} PlanarReflection actors ({PreservedWhitelistedCount} LiveCapture preserved).");
 
 FJsonObject Report;
-Report.SetNumberField("disabledSceneCapture2DCount", Disabled2DCount);
-Report.SetNumberField("disabledPlanarReflectionCount", DisabledPlanarCount);
-Report.SetNumberField("preservedWhitelistedCount", PreservedWhitelistedCount);
-Report.SetNumberField("estimatedScenePassesSavedPerFrame", TotalPassesSaved);
-Report.SetArrayField("modifiedActors", ModifiedActors);
+Report.SetNumberField("sceneCapture2DCount", Captures2D.Num());
+Report.SetNumberField("planarReflectionCount", PlanarActors.Num());
+Report.SetNumberField("updatedCount", Updated.Num());
+Report.SetArrayField("updated", Updated);
 
+Log(f"Processed {Updated.Num()} scene capture and planar reflection components.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

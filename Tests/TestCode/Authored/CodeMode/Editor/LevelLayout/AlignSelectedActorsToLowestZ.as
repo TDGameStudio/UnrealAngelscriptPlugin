@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * align-selected-actors-to-lowest-z
@@ -13,13 +16,8 @@
  * @summary Computes each selected actor's world bounds bottom Z, determines the minimum elevation, and shifts higher actors downward cleanly.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 FJsonObject Report;
 
 if (Selected.Num() < 2)
@@ -73,7 +71,7 @@ else
 
 		FVector Loc = Actor.GetActorLocation();
 		Actor.Modify();
-		Actor.SetActorLocation(FVector(Loc.X, Loc.Y, Loc.Z - DeltaZ));
+		{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(FVector(Loc.X, Loc.Y, Loc.Z - DeltaZ), false, _Sweep, true); } }
 		AdjustedCount += 1;
 
 		FJsonObject Item;

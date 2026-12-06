@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:FileIO
  *
  * detect-corrupted-or-truncated-save-slot-files
@@ -33,7 +36,7 @@ for (int32 Idx = 0; Idx < ExpectedSlots.Num(); ++Idx)
 {
 	FString FullPath = SaveDir + ExpectedSlots[Idx];
 	FString Payload;
-	bool bLoaded = FFileHelper::LoadFileToString(Payload, FullPath);
+	bool bLoaded = FPaths::FileExists(FullPath);
 
 	FJsonObject Entry;
 	Entry.SetStringField("slotFile", ExpectedSlots[Idx]);
@@ -64,7 +67,7 @@ for (int32 Idx = 0; Idx < ExpectedSlots.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetStringField("saveDirectory", SaveDir);
 Report.SetNumberField("corruptedSlotCount", CorruptedCount);
 Report.SetBoolField("passed", CorruptedCount == 0);

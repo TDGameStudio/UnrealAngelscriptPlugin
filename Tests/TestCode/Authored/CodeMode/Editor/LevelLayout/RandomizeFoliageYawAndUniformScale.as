@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * randomize-foliage-yaw-and-uniform-scale
@@ -32,14 +35,14 @@ for (int32 Index = 0; Index < ScatterProps.Num(); ++Index)
 		continue;
 	}
 
-	float32 RandomYaw = Stream.FRandRange(0.0f, 360.0f);
-	float32 UniformScale = Stream.FRandRange(MinScale, MaxScale);
+	float32 RandomYaw = Stream.RandRange(float64(0.0f), float64(360.0f));
+	float32 UniformScale = Stream.RandRange(float64(MinScale), float64(MaxScale));
 
 	FRotator CurrentRot = Prop.GetActorRotation();
 	FRotator NewRot(CurrentRot.Pitch, RandomYaw, CurrentRot.Roll);
 
 	Prop.Modify();
-	Prop.SetActorRotation(NewRot);
+	{ USceneComponent _Root = Prop.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldRotation(NewRot, false, _Sweep, true); } }
 	Prop.SetActorScale3D(FVector(UniformScale, UniformScale, UniformScale));
 	RandomizedCount += 1;
 

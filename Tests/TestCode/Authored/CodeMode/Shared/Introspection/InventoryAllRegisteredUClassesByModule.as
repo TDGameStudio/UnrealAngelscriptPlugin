@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EngineIntrospection
  *
  * inventory-all-registered-uclasses-by-module
@@ -59,8 +62,12 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 }
 
 FJsonArray TopPackages;
-for (auto PkgName, auto ClsCount : PackageCounts)
+TArray<FString> PackageCounts_Keys;
+PackageCounts.GetKeys(PackageCounts_Keys);
+for (int32 PackageCounts_Idx = 0; PackageCounts_Idx < PackageCounts_Keys.Num(); ++PackageCounts_Idx)
 {
+	FString PkgName = PackageCounts_Keys[PackageCounts_Idx];
+	int32 ClsCount = PackageCounts[PkgName];
 	if (ClsCount >= 25 && TopPackages.Num() < 100)
 	{
 		FJsonObject Bucket;

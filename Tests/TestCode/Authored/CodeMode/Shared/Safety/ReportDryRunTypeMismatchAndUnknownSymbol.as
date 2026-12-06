@@ -5,6 +5,9 @@
  * @topic CodeModeBind
  * @topic CodeModeNegative
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:CompileFailed
  * @topic Cap:DryRunDiagnostics
  *
  * report-dry-run-type-mismatch-and-unknown-symbol

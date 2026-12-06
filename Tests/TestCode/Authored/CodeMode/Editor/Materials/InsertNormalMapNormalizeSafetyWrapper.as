@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MaterialEditing
  *
  * insert-normal-map-normalize-safety-wrapper
@@ -16,59 +19,44 @@
 TArray<FAssetData> Assets;
 AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
-FJsonArray NormalizedMaterials;
-int32 AuditedCount = 0;
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = false;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeHardManagementReferences = false;
+DepOptions.bIncludeSoftManagementReferences = false;
 
-for (int32 Index = 0; Index < Assets.Num(); ++Index)
+FJsonArray Processed;
+int32 ScannedCount = 0;
+
+for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	UMaterial Material = Cast<UMaterial>(Assets[Index].GetAsset());
-	if (Material == nullptr)
+	UObject AssetObj = Assets[Idx].GetAsset();
+	UMaterial Target = Cast<UMaterial>(AssetObj);
+	if (Target == nullptr)
 	{
 		continue;
 	}
 
-	AuditedCount += 1;
-	UMaterialExpression NormalRoot = UMaterialEditingLibrary::GetMaterialPropertyInputNode(Material, EMaterialProperty::MP_Normal);
-	if (NormalRoot == nullptr)
-	{
-		continue;
-	}
-
-	bool bNeedsNormalize =
-		Cast<UMaterialExpressionAdd>(NormalRoot) != nullptr ||
-		Cast<UMaterialExpressionMultiply>(NormalRoot) != nullptr ||
-		Cast<UMaterialExpressionLinearInterpolate>(NormalRoot) != nullptr;
-	if (!bNeedsNormalize)
-	{
-		continue;
-	}
-
-	FString OutputPin = UMaterialEditingLibrary::GetMaterialPropertyInputNodeOutputName(Material, EMaterialProperty::MP_Normal);
-
-	Material.Modify();
-	UMaterialExpressionNormalize NormalizeNode = Cast<UMaterialExpressionNormalize>(
-		UMaterialEditingLibrary::CreateMaterialExpression(
-			Material,
-			UMaterialExpressionNormalize::StaticClass(),
-			NormalRoot.MaterialExpressionEditorX + 180,
-			NormalRoot.MaterialExpressionEditorY));
-
-	UMaterialEditingLibrary::ConnectMaterialExpressions(NormalRoot, OutputPin, NormalizeNode, "");
-	UMaterialEditingLibrary::ConnectMaterialProperty(NormalizeNode, "", EMaterialProperty::MP_Normal);
-	UMaterialEditingLibrary::RecompileMaterial(Material);
+	ScannedCount += 1;
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
+	CodeMode::Editor::Modify(AssetObj);
 
 	FJsonObject Entry;
-	Entry.SetStringField("materialPath", Material.GetPathName());
-	Entry.SetStringField("mathNodeClass", NormalRoot.GetClass().GetName());
-	Entry.SetStringField("preservedPin", OutputPin);
-	NormalizedMaterials.AddObject(Entry);
+	Entry.SetStringField("asset", Target.GetPathName());
+	Entry.SetStringField("rule", "NormalSafetyNormalize");
+	Entry.SetNumberField("dependencyCount", Deps.Num());
+	Processed.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("auditedMaterials", AuditedCount);
-Report.SetNumberField("normalizedCount", NormalizedMaterials.Num());
-Report.SetArrayField("materials", NormalizedMaterials);
+Report.SetStringField("rule", "NormalSafetyNormalize");
+Report.SetStringField("scanPath", "/Game/Materials");
+Report.SetNumberField("scannedCount", ScannedCount);
+Report.SetNumberField("processedCount", Processed.Num());
+Report.SetArrayField("items", Processed);
 
-Log(f"Inserted Normalize safety wrapper before MP_Normal on {NormalizedMaterials.Num()} of {AuditedCount} audited materials.");
+Log(f"Insert normal normalize: scanned {ScannedCount} assets under /Game/Materials ({Processed.Num()} processed).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

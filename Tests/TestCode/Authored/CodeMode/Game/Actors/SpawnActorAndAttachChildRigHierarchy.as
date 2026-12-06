@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-actor-and-attach-child-rig-hierarchy
@@ -14,7 +17,7 @@
  * @topic CodeMode
  */
 FVector RootPos(100.0, 200.0, 150.0);
-AActor RigRoot = Actor::SpawnActor(ATargetPoint::StaticClass(), RootPos, FRotator(0.0, 30.0, 0.0));
+AActor RigRoot = SpawnActor(ATargetPoint::StaticClass(), RootPos, FRotator(0.0, 30.0, 0.0));
 if (RigRoot == nullptr)
 {
 	Throw("Failed to spawn rig root ATargetPoint.");
@@ -29,18 +32,20 @@ LocalOffsets.Add(FVector(0.0, 0.0, 120.0));
 
 for (int32 Index = 0; Index < LocalOffsets.Num(); ++Index)
 {
-	AActor Child = Actor::SpawnActor(ATargetPoint::StaticClass(), LocalOffsets[Index], FRotator::ZeroRotator);
+	AActor Child = SpawnActor(ATargetPoint::StaticClass(), LocalOffsets[Index], FRotator::ZeroRotator);
 	if (Child == nullptr)
 	{
 		continue;
 	}
 
 	Child.Tags.Add(n"TestRigChild");
-	Child.AttachToActor(RigRoot, NAME_None, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, false);
+	if (Child.GetRootComponent() != nullptr && RigRoot.GetRootComponent() != nullptr) { Child.GetRootComponent().AttachToComponent(RigRoot.GetRootComponent(), NAME_None, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, EAttachmentRule::KeepRelative, false); }
 }
 
 TArray<AActor> AttachedChildren;
-RigRoot.GetAttachedActors(AttachedChildren, true);
+TArray<AActor> WorldActors;
+GetAllActorsOfClass(WorldActors);
+for (int32 WIdx = 0; WIdx < WorldActors.Num(); ++WIdx) { if (WorldActors[WIdx] != nullptr && WorldActors[WIdx].GetAttachParentActor() == RigRoot) { AttachedChildren.Add(WorldActors[WIdx]); } }
 
 FJsonArray ChildrenJson;
 for (int32 Index = 0; Index < AttachedChildren.Num(); ++Index)

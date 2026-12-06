@@ -4,12 +4,15 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:RuntimeDeepDebug
  *
- * sweep-async-tick-dispatch-cvar-benchmark
+ * sweep-async-tick-dispatch-c-var-benchmark
  */
 /**
- * @begin sweep-async-tick-dispatch-cvar-benchmark
+ * @begin sweep-async-tick-dispatch-c-var-benchmark
  * @summary Toggles tick.AllowAsyncTickDispatch and tick.AllowAsyncTickCleanup while comparing GameThreadMs from PerfDebug::GetFrameTimings.
  * @topic CodeMode
  */

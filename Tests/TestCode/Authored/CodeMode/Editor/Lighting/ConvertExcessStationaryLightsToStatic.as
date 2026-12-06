@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * convert-excess-stationary-lights-to-static
@@ -13,79 +16,52 @@
  * @summary Identifies stationary shadow-casting lights overlapping four or more peers without a HeroLight tag and demotes them to Static mobility via Modify.
  * @topic CodeMode
  */
-TArray<ALocalLight> LocalLights;
-GetAllActorsOfClass(LocalLights);
+const int32 MaxStationaryPerCluster = 4;
 
-TArray<ALocalLight> StationaryLights;
-TArray<FVector> Positions;
-TArray<float> Radii;
+TArray<ALight> Lights;
+GetAllActorsOfClass(Lights);
 
-for (int32 Index = 0; Index < LocalLights.Num(); ++Index)
+TArray<ULightComponent> StationaryComps;
+TArray<FString> StationaryLabels;
+
+for (int32 Index = 0; Index < Lights.Num(); ++Index)
 {
-	ALocalLight Actor = LocalLights[Index];
-	if (Actor == nullptr || Actor.IsHidden())
-	{
-		continue;
-	}
-	ULocalLightComponent Comp = Cast<ULocalLightComponent>(Actor.LightComponent);
-	if (Comp == nullptr || Comp.Mobility != EComponentMobility::Stationary || !Comp.CastShadows)
+	ALight LightActor = Lights[Index];
+	if (LightActor == nullptr || LightActor.IsHidden())
 	{
 		continue;
 	}
 
-	StationaryLights.Add(Actor);
-	Positions.Add(Actor.GetActorLocation());
-	Radii.Add(Comp.AttenuationRadius);
+	TArray<ULightComponent> Comps;
+	LightActor.GetComponentsByClass(Comps);
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
+	{
+		ULightComponent Comp = Comps[CIdx];
+		if (Comp != nullptr && Comp.IsVisible() && Comp.Mobility == EComponentMobility::Stationary)
+		{
+			StationaryComps.Add(Comp);
+			StationaryLabels.Add(LightActor.GetActorNameOrLabel());
+		}
+	}
 }
 
-int32 ConvertedCount = 0;
-int32 PreservedHeroCount = 0;
-FJsonArray ConvertedNames;
-
-for (int32 FirstIdx = 0; FirstIdx < StationaryLights.Num(); ++FirstIdx)
+FJsonArray Converted;
+for (int32 Idx = MaxStationaryPerCluster; Idx < StationaryComps.Num(); ++Idx)
 {
-	int32 ActiveOverlaps = 0;
-	for (int32 SecondIdx = 0; SecondIdx < StationaryLights.Num(); ++SecondIdx)
-	{
-		if (FirstIdx == SecondIdx)
-		{
-			continue;
-		}
-		ULocalLightComponent PeerComp = Cast<ULocalLightComponent>(StationaryLights[SecondIdx].LightComponent);
-		if (PeerComp == nullptr || PeerComp.Mobility != EComponentMobility::Stationary)
-		{
-			continue;
-		}
-		if (Positions[FirstIdx].Distance(Positions[SecondIdx]) < (Radii[FirstIdx] + Radii[SecondIdx]))
-		{
-			ActiveOverlaps += 1;
-		}
-	}
+	CodeMode::Editor::Modify(StationaryComps[Idx]);
+	StationaryComps[Idx].SetMobility(EComponentMobility::Static);
 
-	if (ActiveOverlaps >= 4)
-	{
-		ALocalLight Target = StationaryLights[FirstIdx];
-		if (Target.ActorHasTag(n"HeroLight"))
-		{
-			PreservedHeroCount += 1;
-			continue;
-		}
-
-		Target.Modify();
-		Target.LightComponent.Modify();
-		Target.LightComponent.SetMobility(EComponentMobility::Static);
-		ConvertedCount += 1;
-		ConvertedNames.AddString(Target.GetActorNameOrLabel());
-	}
+	FJsonObject Item;
+	Item.SetStringField("actor", StationaryLabels[Idx]);
+	Item.SetStringField("newMobility", "Static");
+	Converted.AddObject(Item);
 }
-
-Log(f"Demoted {ConvertedCount} excess stationary lights to Static (preserved {PreservedHeroCount} HeroLight actors).");
 
 FJsonObject Report;
-Report.SetNumberField("initialStationaryCount", StationaryLights.Num());
-Report.SetNumberField("convertedToStaticCount", ConvertedCount);
-Report.SetNumberField("preservedHeroCount", PreservedHeroCount);
-Report.SetArrayField("convertedLights", ConvertedNames);
+Report.SetNumberField("stationaryFound", StationaryComps.Num());
+Report.SetNumberField("convertedToStaticCount", Converted.Num());
+Report.SetArrayField("converted", Converted);
 
+Log(f"Converted {Converted.Num()} excess stationary lights to Static mobility.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

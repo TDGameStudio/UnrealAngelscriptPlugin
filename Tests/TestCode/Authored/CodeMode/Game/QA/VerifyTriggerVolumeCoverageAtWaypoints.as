@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PlaytestPatrol
  *
  * verify-trigger-volume-coverage-at-waypoints
@@ -31,7 +34,9 @@ for (int32 Idx = 0; Idx < Triggers.Num(); ++Idx)
 		continue;
 	}
 
-	UShapeComponent Shape = Trigger.CollisionComponent;
+	TArray<UShapeComponent> Shapes;
+	Trigger.GetComponentsByClass(Shapes);
+	UShapeComponent Shape = Shapes.Num() > 0 ? Shapes[0] : nullptr;
 	if (Shape == nullptr || !Shape.GetGenerateOverlapEvents() || Shape.GetCollisionEnabled() == ECollisionEnabled::NoCollision)
 	{
 		FJsonObject Bad;
@@ -86,7 +91,7 @@ for (int32 Idx = 0; Idx < ProgressionPois.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("triggerCount", Triggers.Num());
 Report.SetNumberField("misconfiguredTriggerCount", MisconfiguredTriggers.Num());
 Report.SetNumberField("progressionPoiCount", ProgressionPois.Num());

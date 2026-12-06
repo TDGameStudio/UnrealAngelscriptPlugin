@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EditorActor
  *
  * synchronize-and-filter-editor-actor-selection
@@ -13,13 +16,7 @@
  * @summary Reads UEditorActorSubsystem selected level actors, filters for movable AStaticMeshActor instances, and reapplies the filtered selection.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
-
-TArray<AActor> InitialSelection = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> InitialSelection = CodeMode::Editor::GetSelectedActors();
 TArray<AActor> FilteredActors;
 FJsonArray RetainedLabels;
 FJsonArray ExcludedLabels;
@@ -45,7 +42,7 @@ for (int32 Idx = 0; Idx < InitialSelection.Num(); ++Idx)
 	}
 }
 
-ActorSubsystem.SetSelectedLevelActors(FilteredActors);
+CodeMode::Editor::SetSelectedActors(FilteredActors);
 
 FJsonObject Report;
 Report.SetNumberField("initialSelectedCount", InitialSelection.Num());

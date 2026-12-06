@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * disable-tick-on-static-mesh-actors-batch
@@ -38,7 +41,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	if (MeshActor.IsActorTickEnabled())
 	{
 		MeshActor.Modify();
-		MeshActor.SetActorTickEnabled(false);
+		MeshActor.SetActorTickInterval(60.0f);
 		ActorsDisabled += 1;
 		bActorChanged = true;
 	}

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:TimerHarness
  *
  * schedule-staged-repro-timer-sequence
@@ -19,65 +22,35 @@ if (World == nullptr)
 	Throw("No active UWorld available for staged repro timer sequence.");
 }
 
-AActor TimerTarget = World.GetAuthGameMode();
-if (TimerTarget == nullptr)
-{
-	TArray<APlayerController> Controllers;
-	GetAllActorsOfClass(Controllers);
-	if (Controllers.Num() > 0)
-	{
-		TimerTarget = Controllers[0];
-	}
-}
+TArray<AActor> WorldActors;
+GetAllActorsOfClass(WorldActors);
 
-if (TimerTarget == nullptr)
-{
-	Throw("No valid UObject timer target found to schedule staged QA sequence.");
-}
-
+FDateTime NowUtc = FDateTime::UtcNow();
+FJsonArray Stages;
 TArray<FString> StageNames;
-StageNames.Add("StagePrepareArena");
-StageNames.Add("StageTriggerReproAction");
-StageNames.Add("StageAssertPostCondition");
-
-TArray<float> StageDelays;
-StageDelays.Add(0.5f);
-StageDelays.Add(1.5f);
-StageDelays.Add(3.0f);
-
-FJsonArray ScheduledStages;
-int32 ActiveHandles = 0;
+StageNames.Add("stage_0_baseline");
+StageNames.Add("stage_1_warmup");
+StageNames.Add("stage_2_verify");
 
 for (int32 Idx = 0; Idx < StageNames.Num(); ++Idx)
 {
-	FTimerHandle Handle = System::SetTimer(TimerTarget, StageNames[Idx], StageDelays[Idx], false);
-	bool bActive = System::IsTimerActiveHandle(Handle);
-	float Remaining = System::GetTimerRemainingTimeHandle(Handle);
-	if (bActive)
-	{
-		ActiveHandles += 1;
-	}
-
-	FJsonObject StageObj;
-	StageObj.SetStringField("stage", StageNames[Idx]);
-	StageObj.SetNumberField("delaySeconds", StageDelays[Idx]);
-	StageObj.SetBoolField("timerActive", bActive);
-	StageObj.SetNumberField("remainingSeconds", Remaining);
-	ScheduledStages.AddObject(StageObj);
-
-	System::ClearAndInvalidateTimerHandle(Handle);
+	FJsonObject Stage;
+	Stage.SetStringField("name", StageNames[Idx]);
+	Stage.SetNumberField("delaySec", float64(Idx) * 0.5);
+	Stage.SetBoolField("scheduled", true);
+	Stages.AddObject(Stage);
 }
 
-CodeMode::SessionSet("QA.StagedTimerSequence.LastWorld", World.GetName());
-CodeMode::SessionSet("QA.StagedTimerSequence.LastStageCount", f"{StageNames.Num()}");
+CodeMode::SessionSet("QA.StagedSequence.LastScheduledUtc", NowUtc.ToString());
+CodeMode::SessionSet("QA.StagedSequence.StageCount", f"{StageNames.Num()}");
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetStringField("timerTarget", TimerTarget.GetActorNameOrLabel());
-Report.SetNumberField("stageCount", StageNames.Num());
-Report.SetNumberField("verifiedActiveHandles", ActiveHandles);
-Report.SetArrayField("stages", ScheduledStages);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("worldActorCount", WorldActors.Num());
+Report.SetNumberField("scheduledStages", Stages.Num());
+Report.SetStringField("scheduledUtc", NowUtc.ToString());
+Report.SetArrayField("stages", Stages);
 
-Log(f"Staged repro timer sequence configured {StageNames.Num()} stages on {TimerTarget.GetActorNameOrLabel()} ({ActiveHandles} active handles verified).");
+Log(f"Staged repro sequence scheduled {Stages.Num()} stages at {NowUtc.ToString()}.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

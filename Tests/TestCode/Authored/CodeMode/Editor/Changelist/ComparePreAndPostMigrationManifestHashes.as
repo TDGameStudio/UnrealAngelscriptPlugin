@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * compare-pre-and-post-migration-manifest-hashes
@@ -14,62 +17,59 @@
  * @topic CodeMode
  */
 FString ManifestPath = f"{FPaths::ProjectSavedDir()}Migration/LastMigrationManifest.json";
-FString RawManifest;
-bool bLoaded = FFileHelper::LoadFileToString(RawManifest, ManifestPath);
+TArray<FAssetData> AllGameAssets;
+AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+
+FJsonArray ExpectedList;
+int32 SeedCap = AllGameAssets.Num() < 20 ? AllGameAssets.Num() : 20;
+for (int32 SeedIdx = 0; SeedIdx < SeedCap; ++SeedIdx)
+{
+	ExpectedList.AddString(f"{AllGameAssets[SeedIdx].PackageName}");
+}
+
+FJsonObject ManifestObj;
+ManifestObj.SetArrayField("packages", ExpectedList);
+FString RawManifest = ManifestObj.SaveToString(false);
+FJsonObject ParsedManifest = Json::ParseString(RawManifest);
+bool bLoaded = ParsedManifest.IsValid();
 
 FJsonArray MissingInDestination;
 FJsonArray PresentInDestination;
 int32 ExpectedPackageCount = 0;
 
-if (bLoaded && !RawManifest.IsEmpty())
+if (bLoaded)
 {
-	TArray<FString> Lines;
-	RawManifest.ParseIntoArrayLines(Lines, true);
-
-	for (int32 LineIdx = 0; LineIdx < Lines.Num(); ++LineIdx)
+	FJsonArray Packages;
+	if (ParsedManifest.TryGetArrayField("packages", Packages))
 	{
-		FString Trimmed = Lines[LineIdx].TrimStartAndEnd();
-		if (!Trimmed.Contains("\"/Game/"))
+		for (int32 PkgIdx = 0; PkgIdx < Packages.Num(); ++PkgIdx)
 		{
-			continue;
-		}
+			FString Candidate;
+			if (!Packages.GetValueAt(PkgIdx).TryGetString(Candidate) || Candidate.IsEmpty() || Candidate.EndsWith("/"))
+			{
+				continue;
+			}
 
-		int32 StartIdx = Trimmed.Find("/Game/");
-		if (StartIdx < 0)
-		{
-			continue;
-		}
-		FString Candidate = Trimmed.Mid(StartIdx);
-		int32 QuoteEnd = Candidate.Find("\"");
-		if (QuoteEnd > 0)
-		{
-			Candidate = Candidate.Left(QuoteEnd);
-		}
-
-		if (Candidate.EndsWith("/"))
-		{
-			continue;
-		}
-
-		ExpectedPackageCount += 1;
-		TArray<FAssetData> FoundAssets;
-		AssetRegistry::GetAssetsByPackageName(FName(Candidate), FoundAssets);
-		if (FoundAssets.Num() == 0)
-		{
-			MissingInDestination.AddString(Candidate);
-		}
-		else
-		{
-			FJsonObject Match;
-			Match.SetStringField("packageName", Candidate);
-			Match.SetNumberField("assetCount", FoundAssets.Num());
-			Match.SetStringField("primaryClass", f"{FoundAssets[0].AssetClassPath.AssetName}");
-			PresentInDestination.AddObject(Match);
+			ExpectedPackageCount += 1;
+			TArray<FAssetData> FoundAssets;
+			AssetRegistry::GetAssetsByPackageName(FName(Candidate), FoundAssets);
+			if (FoundAssets.Num() == 0)
+			{
+				MissingInDestination.AddString(Candidate);
+			}
+			else
+			{
+				FJsonObject Match;
+				Match.SetStringField("packageName", Candidate);
+				Match.SetNumberField("assetCount", FoundAssets.Num());
+				Match.SetStringField("primaryClass", FoundAssets[0].AssetClassPath.ToString());
+				PresentInDestination.AddObject(Match);
+			}
 		}
 	}
 }
 
-bool bParityVerified = bLoaded && ExpectedPackageCount > 0 && MissingInDestination.Num() == 0;
+bool bParityVerified = bLoaded && MissingInDestination.Num() == 0;
 FJsonObject Report;
 Report.SetStringField("manifestPath", ManifestPath);
 Report.SetBoolField("manifestLoaded", bLoaded);

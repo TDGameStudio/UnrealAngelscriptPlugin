@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SessionScratchpad
  *
  * paginate-all-classes-scan-with-session-cursor
@@ -22,7 +25,9 @@ int32 StartIndex = 0;
 
 if (CodeMode::SessionHas(CursorKey))
 {
-	StartIndex = String::Conv_StringToInt(CodeMode::SessionGet(CursorKey));
+	FJsonObject CursorObj;
+	CursorObj.LoadFromString("{\"v\":" + CodeMode::SessionGet(CursorKey) + "}");
+	StartIndex = int32(CursorObj.GetNumberField("v"));
 }
 
 if (StartIndex < 0 || StartIndex >= AllClasses.Num())
@@ -47,7 +52,7 @@ for (int32 Index = StartIndex; Index < EndIndex; ++Index)
 
 	FJsonObject Entry;
 	Entry.SetNumberField("index", Index);
-	Entry.SetStringField("name", Cls.GetName());
+	Entry.SetStringField("name", Cls.GetName().ToString());
 	Entry.SetStringField("path", Cls.GetPathName());
 	PageItems.AddObject(Entry);
 }

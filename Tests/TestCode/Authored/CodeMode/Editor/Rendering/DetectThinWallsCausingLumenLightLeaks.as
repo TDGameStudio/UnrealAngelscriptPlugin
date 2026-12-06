@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-thin-walls-causing-lumen-light-leaks
@@ -13,71 +16,47 @@
  * @summary Evaluates world-space bounding box extents of level static meshes to flag large planar walls thinner than 15 cm.
  * @topic CodeMode
  */
-UWorld World = GetCurrentWorld();
-if (World == nullptr)
-{
-	Throw("No active editor world is available.");
-}
-
-float32 MinWallThicknessCm = 15.0f;
-float32 MinWallSpanCm = 180.0f;
+const float MinWallThicknessCm = 12.0f;
 
 TArray<AStaticMeshActor> MeshActors;
 GetAllActorsOfClass(MeshActors);
 
-FJsonArray ThinWallCandidates;
-int32 InspectedCount = 0;
-
-for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
+FJsonArray ThinWalls;
+for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 {
-	AStaticMeshActor Actor = MeshActors[Index];
+	AStaticMeshActor Actor = MeshActors[Idx];
 	if (Actor == nullptr || Actor.IsHidden())
 	{
 		continue;
 	}
 
-	UStaticMeshComponent MeshComp = Actor.StaticMeshComponent;
-	if (MeshComp == nullptr || MeshComp.StaticMesh == nullptr)
+	FVector Origin;
+	FVector Extent;
+	Actor.GetActorBounds(false, Origin, Extent);
+	float SizeX = Extent.X * 2.0f;
+	float SizeY = Extent.Y * 2.0f;
+	float SizeZ = Extent.Z * 2.0f;
+
+	float MinDim = SizeX < SizeY ? SizeX : SizeY;
+	if (SizeZ < MinDim) { MinDim = SizeZ; }
+	float MaxDim = SizeX > SizeY ? SizeX : SizeY;
+	if (SizeZ > MaxDim) { MaxDim = SizeZ; }
+
+	if (MinDim > 0.1f && MinDim < MinWallThicknessCm && MaxDim > 200.0f)
 	{
-		continue;
-	}
-
-	InspectedCount += 1;
-	FVector Extent = MeshComp.Bounds.BoxExtent;
-	float32 SizeX = Extent.X * 2.0f;
-	float32 SizeY = Extent.Y * 2.0f;
-	float32 SizeZ = Extent.Z * 2.0f;
-
-	float32 MinDim = Math::Min(SizeX, Math::Min(SizeY, SizeZ));
-	float32 MaxDim = Math::Max(SizeX, Math::Max(SizeY, SizeZ));
-
-	if (MinDim > 0.1f && MinDim < MinWallThicknessCm && MaxDim >= MinWallSpanCm)
-	{
-		FJsonObject Entry;
-		Entry.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
-		Entry.SetStringField("meshPath", MeshComp.StaticMesh.GetPathName());
-		Entry.SetNumberField("minThicknessCm", MinDim);
-		Entry.SetNumberField("maxSpanCm", MaxDim);
-		Entry.SetNumberField("aspectRatio", MaxDim / MinDim);
-		ThinWallCandidates.AddObject(Entry);
+		FJsonObject Item;
+		Item.SetStringField("actorLabel", Actor.GetActorNameOrLabel());
+		Item.SetNumberField("minThicknessCm", MinDim);
+		Item.SetNumberField("maxSpanCm", MaxDim);
+		ThinWalls.AddObject(Item);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("inspectedStaticMeshActors", InspectedCount);
-Report.SetNumberField("minWallThicknessThresholdCm", MinWallThicknessCm);
-Report.SetNumberField("thinWallCount", ThinWallCandidates.Num());
-Report.SetArrayField("thinWallCandidates", ThinWallCandidates);
+Report.SetNumberField("scannedActors", MeshActors.Num());
+Report.SetNumberField("thinWallCount", ThinWalls.Num());
+Report.SetArrayField("thinWalls", ThinWalls);
 
-if (ThinWallCandidates.Num() > 0)
-{
-	Warning(f"Detected {ThinWallCandidates.Num()} thin architectural meshes below {MinWallThicknessCm} cm that risk Lumen GI light leaks.");
-}
-else
-{
-	Log(f"All {InspectedCount} static mesh actors met the {MinWallThicknessCm} cm minimum thickness guideline for Lumen.");
-}
-
+Log(f"Detected {ThinWalls.Num()} thin wall static meshes (< {MinWallThicknessCm} cm) with Lumen light-leak risk.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

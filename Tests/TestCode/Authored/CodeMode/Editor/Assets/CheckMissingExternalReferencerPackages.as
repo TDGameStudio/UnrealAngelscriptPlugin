@@ -1,0 +1,75 @@
+/**
+ * @version v1
+ * @summary Verify that every /Game package dependency referenced by level assets still resolves to a valid package in AssetRegistry.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:AssetRegistry
+ *
+ * check-missing-external-referencer-packages
+ */
+/**
+ * @begin check-missing-external-referencer-packages
+ * @summary Traverse dependencies of /Game/Maps assets and report any /Game dependency package that returns no AssetData.
+ * @topic CodeMode
+ */
+TArray<FAssetData> LevelAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Maps", LevelAssets, true, true);
+
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = true;
+
+FJsonArray BrokenLinks;
+TSet<FName> CheckedDeps;
+TSet<FName> MissingDeps;
+
+for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
+{
+	FAssetData LevelAsset = LevelAssets[Index];
+	TArray<FName> Dependencies;
+	AssetRegistry::GetDependencies(LevelAsset.PackageName, DepOptions, Dependencies);
+
+	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
+	{
+		FName DepPkg = Dependencies[DepIdx];
+		FString DepStr = f"{DepPkg}";
+		if (!DepStr.StartsWith("/Game/"))
+		{
+			continue;
+		}
+
+		if (!CheckedDeps.Contains(DepPkg))
+		{
+			CheckedDeps.Add(DepPkg);
+			TArray<FAssetData> Resolved;
+			AssetRegistry::GetAssetsByPackageName(DepPkg, Resolved, false);
+			if (Resolved.Num() == 0)
+			{
+				MissingDeps.Add(DepPkg);
+			}
+		}
+
+		if (MissingDeps.Contains(DepPkg))
+		{
+			FJsonObject Entry;
+			Entry.SetStringField("sourcePackage", f"{LevelAsset.PackageName}");
+			Entry.SetStringField("missingDependency", DepStr);
+			BrokenLinks.AddObject(Entry);
+			Warning(f"Missing dependency {DepStr} referenced by {LevelAsset.PackageName}.");
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetNumberField("scannedLevelAssets", LevelAssets.Num());
+Report.SetNumberField("uniqueDependenciesChecked", CheckedDeps.Num());
+Report.SetNumberField("brokenLinkCount", BrokenLinks.Num());
+Report.SetArrayField("brokenLinks", BrokenLinks);
+
+Log(f"Checked {CheckedDeps.Num()} unique dependencies across {LevelAssets.Num()} map assets; found {BrokenLinks.Num()} broken links.");
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

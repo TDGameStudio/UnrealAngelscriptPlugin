@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Profiling
  *
  * monitor-frame-delta-hitch-watchdog
@@ -26,13 +29,17 @@ float32 SevereHitchThresholdMs = 50.0f;
 float32 PrevPeakMs = 0.0f;
 if (CodeMode::SessionHas("HitchWatchdog.PeakMs"))
 {
-	PrevPeakMs = String::Conv_StringToFloat(CodeMode::SessionGet("HitchWatchdog.PeakMs"));
+	FJsonObject PeakObj;
+	PeakObj.LoadFromString("{\"v\":" + CodeMode::SessionGet("HitchWatchdog.PeakMs") + "}");
+	PrevPeakMs = float32(PeakObj.GetNumberField("v"));
 }
 
 int32 HitchCount = 0;
 if (CodeMode::SessionHas("HitchWatchdog.HitchCount"))
 {
-	HitchCount = String::Conv_StringToInt(CodeMode::SessionGet("HitchWatchdog.HitchCount"));
+	FJsonObject HitchObj;
+	HitchObj.LoadFromString("{\"v\":" + CodeMode::SessionGet("HitchWatchdog.HitchCount") + "}");
+	HitchCount = int32(HitchObj.GetNumberField("v"));
 }
 
 bool bIsSoftHitch = DeltaMs >= SoftHitchThresholdMs;
@@ -58,7 +65,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("worldTimeSeconds", World.GetTimeSeconds());
 Report.SetNumberField("currentDeltaMs", DeltaMs);
 Report.SetNumberField("sessionPeakDeltaMs", NewPeakMs);

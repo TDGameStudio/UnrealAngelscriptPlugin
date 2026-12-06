@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ContainerBoundary
  *
  * aggregate-empty-container-edge-case-metrics
@@ -27,8 +30,12 @@ for (float32 Sample : EmptyFrameTimes)
 
 int32 MapIterations = 0;
 int32 MapTotal = 0;
-for (auto Key, auto Value : EmptyCategoryCounts)
+TArray<FName> EmptyCategoryCounts_Keys;
+EmptyCategoryCounts.GetKeys(EmptyCategoryCounts_Keys);
+for (int32 EmptyCategoryCounts_Idx = 0; EmptyCategoryCounts_Idx < EmptyCategoryCounts_Keys.Num(); ++EmptyCategoryCounts_Idx)
 {
+	FName Key = EmptyCategoryCounts_Keys[EmptyCategoryCounts_Idx];
+	int32 Value = EmptyCategoryCounts[Key];
 	MapTotal += Value;
 	MapIterations += 1;
 }

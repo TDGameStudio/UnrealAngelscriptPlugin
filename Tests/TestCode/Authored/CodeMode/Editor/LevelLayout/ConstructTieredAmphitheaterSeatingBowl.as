@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -22,21 +25,15 @@ float64 TierRiseCm = 48.0;
 int32 ArcSegmentsPerTier = 12;
 float64 TotalSweepDeg = 180.0;
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
-UStaticMesh CylinderMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cylinder.Cylinder"));
 
 // Central semicircular stage floor
-AStaticMeshActor Stage = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), StageCenter + FVector(0.0, 0.0, 20.0), FRotator::ZeroRotator));
+AStaticMeshActor Stage = SpawnActor(AStaticMeshActor::StaticClass(), StageCenter + FVector(0.0, 0.0, 20.0), FRotator::ZeroRotator);
 if (Stage != nullptr)
 {
 	Stage.Modify();
-	Stage.SetActorLabel("Amphitheater_StageFloor");
+	Stage.Tags.Add(FName("Amphitheater_StageFloor"));
 	Stage.Tags.Add(n"GreyboxAmphitheater");
 	Stage.SetActorScale3D(FVector(8.0, 8.0, 0.4));
-	if (Stage.StaticMeshComponent != nullptr && CylinderMesh != nullptr)
-	{
-		Stage.StaticMeshComponent.SetStaticMesh(CylinderMesh);
-	}
 }
 
 int32 BenchSegmentsSpawned = 0;
@@ -71,17 +68,13 @@ for (int32 TierIdx = 0; TierIdx < TierCount; ++TierIdx)
 		FVector SegPos = StageCenter + FVector(Math::Cos(AngleRad) * RadiusCm, Math::Sin(AngleRad) * RadiusCm, TierZ - (TierRiseCm * 0.5));
 		FRotator SegRot(0.0, AngleDeg + 90.0, 0.0);
 
-		AStaticMeshActor Bench = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), SegPos, SegRot));
+		AStaticMeshActor Bench = SpawnActor(AStaticMeshActor::StaticClass(), SegPos, SegRot);
 		if (Bench != nullptr)
 		{
 			Bench.Modify();
-			Bench.SetActorLabel(f"Amphitheater_T{TierIdx}_Seg{SegIdx}");
+			Bench.Tags.Add(FName(f"Amphitheater_T{TierIdx}_Seg{SegIdx}"));
 			Bench.Tags.Add(n"GreyboxAmphitheater");
 			Bench.SetActorScale3D(FVector(ChordLenCm / 100.0, TierDepthCm / 100.0, TierRiseCm / 100.0));
-			if (Bench.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-			{
-				Bench.StaticMeshComponent.SetStaticMesh(CubeMesh);
-			}
 			BenchSegmentsSpawned += 1;
 		}
 	}

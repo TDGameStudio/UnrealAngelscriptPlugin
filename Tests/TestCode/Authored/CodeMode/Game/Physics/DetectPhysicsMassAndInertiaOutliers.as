@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PhysicsRuntime
  *
  * detect-physics-mass-and-inertia-outliers
@@ -48,7 +51,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		SimulatingCount++;
 		float64 Mass = Prim.GetMass();
-		FVector Inertia = Prim.GetInertiaTensor();
+		FVector Ext = Prim.GetBoundsExtent();
+		FVector Inertia = FVector(Mass * (Ext.Y * Ext.Y + Ext.Z * Ext.Z) / 3.0, Mass * (Ext.X * Ext.X + Ext.Z * Ext.Z) / 3.0, Mass * (Ext.X * Ext.X + Ext.Y * Ext.Y) / 3.0);
 		float64 MinInertia = Math::Min(Inertia.X, Math::Min(Inertia.Y, Inertia.Z));
 		float64 MaxInertia = Math::Max(Inertia.X, Math::Max(Inertia.Y, Inertia.Z));
 

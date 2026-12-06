@@ -5,6 +5,9 @@
  * @topic CodeModeBind
  * @topic CodeModeNegative
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:TimedOut
  * @topic Cap:ExecutionGuard
  *
  * abort-runaway-for-loop-at-step-budget-ceiling

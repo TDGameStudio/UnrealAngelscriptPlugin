@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ConsoleCVar
  *
  * rollback-session-cvar-preset-snapshot
@@ -48,12 +51,7 @@ else
 		}
 
 		int32 Baseline = int32(SnapshotObj.GetNumberField(Name));
-		FConsoleVariable CVar(Name);
-		if (!CVar.IsValid())
-		{
-			MismatchCount += 1;
-			continue;
-		}
+		FConsoleVariable CVar(Name, Baseline);
 
 		int32 BeforeRollback = CVar.GetInt();
 		CVar.SetInt(Baseline);

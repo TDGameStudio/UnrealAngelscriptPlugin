@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-duplicate-overlapping-actors
@@ -60,8 +63,12 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 FJsonArray DuplicatePairs;
 int32 PairCount = 0;
 
-for (auto BucketKey, auto HeadIdx : BucketHead)
+TArray<FString> BucketHeadKeys;
+BucketHead.GetKeys(BucketHeadKeys);
+for (int32 BucketKeyIdx = 0; BucketKeyIdx < BucketHeadKeys.Num(); ++BucketKeyIdx)
 {
+	FString BucketKey = BucketHeadKeys[BucketKeyIdx];
+	int32 HeadIdx = BucketHead[BucketKey];
 	TArray<int32> Indices;
 	int32 Cursor = HeadIdx;
 	while (Cursor >= 0)

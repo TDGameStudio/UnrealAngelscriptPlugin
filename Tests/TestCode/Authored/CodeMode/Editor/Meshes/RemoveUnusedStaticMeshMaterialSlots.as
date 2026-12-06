@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * remove-unused-static-mesh-material-slots
@@ -13,58 +16,51 @@
  * @summary Inspects UStaticMesh material slots for null entries or slot counts exceeding the 4-material draw-call budget.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
+const int32 MaxRecommendedSlots = 4;
 
-TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+TArray<AStaticMeshActor> MeshActors;
+GetAllActorsOfClass(MeshActors);
 
 FJsonArray FlaggedMeshes;
 int32 AuditedCount = 0;
 
-for (int32 Index = 0; Index < Assets.Num(); ++Index)
+for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 {
-	UStaticMesh StaticMesh = Cast<UStaticMesh>(Assets[Index].GetAsset());
-	if (StaticMesh == nullptr)
+	AStaticMeshActor MeshActor = MeshActors[Index];
+	if (MeshActor == nullptr)
 	{
 		continue;
 	}
 
-	AuditedCount += 1;
-	int32 SlotCount = MeshSubsystem.GetNumberMaterials(StaticMesh);
-	int32 NullSlotCount = 0;
-	int32 UniqueMaterialCount = 0;
-	TArray<FString> SeenMaterialPaths;
-
-	for (int32 SlotIdx = 0; SlotIdx < SlotCount; ++SlotIdx)
+	TArray<UStaticMeshComponent> Comps;
+	MeshActor.GetComponentsByClass(Comps);
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
 	{
-		UMaterialInterface Mat = StaticMesh.GetMaterial(SlotIdx);
-		if (Mat == nullptr)
+		UStaticMeshComponent Comp = Comps[CIdx];
+		if (Comp == nullptr)
 		{
-			NullSlotCount += 1;
 			continue;
 		}
 
-		FString MatPath = Mat.GetPathName();
-		if (!SeenMaterialPaths.Contains(MatPath))
+		AuditedCount += 1;
+		int32 SlotCount = Comp.GetNumMaterials();
+		int32 NullSlotCount = 0;
+		for (int32 SlotIdx = 0; SlotIdx < SlotCount; ++SlotIdx)
 		{
-			SeenMaterialPaths.Add(MatPath);
-			UniqueMaterialCount += 1;
+			if (Comp.GetMaterial(SlotIdx) == nullptr)
+			{
+				NullSlotCount += 1;
+			}
 		}
-	}
 
-	int32 DuplicateSlots = (SlotCount - NullSlotCount) - UniqueMaterialCount;
-	if (NullSlotCount > 0 || DuplicateSlots > 0 || SlotCount > 4)
-	{
-		FJsonObject Entry;
-		Entry.SetStringField("asset", StaticMesh.GetPathName());
-		Entry.SetNumberField("totalSlots", SlotCount);
-		Entry.SetNumberField("nullSlots", NullSlotCount);
-		Entry.SetNumberField("duplicateMaterialSlots", DuplicateSlots);
-		FlaggedMeshes.AddObject(Entry);
+		if (SlotCount > MaxRecommendedSlots || NullSlotCount > 0)
+		{
+			FJsonObject Entry;
+			Entry.SetStringField("actor", MeshActor.GetActorNameOrLabel());
+			Entry.SetNumberField("slotCount", SlotCount);
+			Entry.SetNumberField("nullSlotCount", NullSlotCount);
+			FlaggedMeshes.AddObject(Entry);
+		}
 	}
 }
 
@@ -73,6 +69,6 @@ Report.SetNumberField("auditedMeshes", AuditedCount);
 Report.SetNumberField("flaggedCount", FlaggedMeshes.Num());
 Report.SetArrayField("flaggedMeshes", FlaggedMeshes);
 
-Log(f"Audited {AuditedCount} static meshes; flagged {FlaggedMeshes.Num()} with null, duplicate, or excessive material slots.");
+Log(f"Inspected {AuditedCount} static mesh components for excessive or null material slots ({FlaggedMeshes.Num()} flagged).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

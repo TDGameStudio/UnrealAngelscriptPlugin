@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ContainerBoundary
  *
  * summarize-large-tmap-metrics-with-flat-arrays
@@ -25,8 +28,12 @@ TArray<FName> FlatKeys;
 TArray<int32> FlatValues;
 int64 TotalKB = 0;
 
-for (auto Key, auto Value : ModuleMemoryKB)
+TArray<FName> ModuleMemoryKB_Keys;
+ModuleMemoryKB.GetKeys(ModuleMemoryKB_Keys);
+for (int32 ModuleMemoryKB_Idx = 0; ModuleMemoryKB_Idx < ModuleMemoryKB_Keys.Num(); ++ModuleMemoryKB_Idx)
 {
+	FName Key = ModuleMemoryKB_Keys[ModuleMemoryKB_Idx];
+	int32 Value = ModuleMemoryKB[Key];
 	FlatKeys.Add(Key);
 	FlatValues.Add(Value);
 	TotalKB += Value;

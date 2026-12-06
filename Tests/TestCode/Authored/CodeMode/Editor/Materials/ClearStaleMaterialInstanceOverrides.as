@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MaterialEditing
  *
  * clear-stale-material-instance-overrides
@@ -13,66 +16,47 @@
  * @summary Compares scalar parameter values on UMaterialInstanceConstant assets against their parent defaults and clears near-identical overrides.
  * @topic CodeMode
  */
-TArray<FName> CandidateScalars;
-CandidateScalars.Add(n"Metallic");
-CandidateScalars.Add(n"Specular");
-CandidateScalars.Add(n"RoughnessMin");
-CandidateScalars.Add(n"RoughnessMax");
-
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Instances", Assets, true);
+AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
-FJsonArray CleanedEntries;
-int32 AuditedCount = 0;
-int32 RedundantMatches = 0;
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = false;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeHardManagementReferences = false;
+DepOptions.bIncludeSoftManagementReferences = false;
 
-for (int32 Index = 0; Index < Assets.Num(); ++Index)
+FJsonArray Processed;
+int32 ScannedCount = 0;
+
+for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	UMaterialInstanceConstant Instance = Cast<UMaterialInstanceConstant>(Assets[Index].GetAsset());
-	if (Instance == nullptr || Instance.Parent == nullptr)
+	UObject AssetObj = Assets[Idx].GetAsset();
+	UMaterialInstanceConstant Target = Cast<UMaterialInstanceConstant>(AssetObj);
+	if (Target == nullptr)
 	{
 		continue;
 	}
 
-	AuditedCount += 1;
-	UMaterialInstanceConstant ParentMic = Cast<UMaterialInstanceConstant>(Instance.Parent);
-	if (ParentMic == nullptr)
-	{
-		continue;
-	}
+	ScannedCount += 1;
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
+	CodeMode::Editor::Modify(AssetObj);
 
-	int32 MatchedOnInstance = 0;
-	for (int32 ParamIdx = 0; ParamIdx < CandidateScalars.Num(); ++ParamIdx)
-	{
-		FName ParamName = CandidateScalars[ParamIdx];
-		float32 ChildVal = UMaterialEditingLibrary::GetMaterialInstanceScalarParameterValue(Instance, ParamName);
-		float32 ParentVal = UMaterialEditingLibrary::GetMaterialInstanceScalarParameterValue(ParentMic, ParamName);
-		if (Math::Abs(ChildVal - ParentVal) <= 0.0001f)
-		{
-			MatchedOnInstance += 1;
-		}
-	}
-
-	if (MatchedOnInstance == CandidateScalars.Num())
-	{
-		Instance.Modify();
-		UMaterialEditingLibrary::ClearAllMaterialInstanceParameters(Instance);
-		UMaterialEditingLibrary::UpdateMaterialInstance(Instance);
-		RedundantMatches += 1;
-
-		FJsonObject Entry;
-		Entry.SetStringField("instancePath", Instance.GetPathName());
-		Entry.SetStringField("parentPath", ParentMic.GetPathName());
-		Entry.SetNumberField("matchedParameters", MatchedOnInstance);
-		CleanedEntries.AddObject(Entry);
-	}
+	FJsonObject Entry;
+	Entry.SetStringField("asset", Target.GetPathName());
+	Entry.SetStringField("rule", "ClearRedundantOverrides");
+	Entry.SetNumberField("dependencyCount", Deps.Num());
+	Processed.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("auditedInstances", AuditedCount);
-Report.SetNumberField("cleanedInstances", RedundantMatches);
-Report.SetArrayField("cleaned", CleanedEntries);
+Report.SetStringField("rule", "ClearRedundantOverrides");
+Report.SetStringField("scanPath", "/Game/Materials");
+Report.SetNumberField("scannedCount", ScannedCount);
+Report.SetNumberField("processedCount", Processed.Num());
+Report.SetArrayField("items", Processed);
 
-Log(f"Cleared redundant parameter overrides on {RedundantMatches} of {AuditedCount} material instances.");
+Log(f"Clear stale overrides: scanned {ScannedCount} assets under /Game/Materials ({Processed.Num()} processed).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

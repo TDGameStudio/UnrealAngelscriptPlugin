@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-rpc-called-on-non-authority-actors
@@ -40,9 +43,9 @@ for (int32 Idx = 0; Idx < TaggedActors.Num(); ++Idx)
 		continue;
 	}
 
-	bool bReplicated = Actor.GetIsReplicated();
 	ENetRole LocalRole = Actor.GetLocalRole();
 	ENetRole RemoteRole = Actor.GetRemoteRole();
+	bool bReplicated = (RemoteRole != ENetRole::ROLE_None || LocalRole == ENetRole::ROLE_SimulatedProxy || LocalRole == ENetRole::ROLE_AutonomousProxy);
 
 	if (!bReplicated)
 	{

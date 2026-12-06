@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * validate-post-migration-asset-load-integrity
@@ -59,7 +62,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 	{
 		FJsonObject Fail;
 		Fail.SetStringField("packageName", f"{PkgName}");
-		Fail.SetStringField("assetClass", f"{Asset.AssetClassPath.AssetName}");
+		Fail.SetStringField("assetClass", Asset.AssetClassPath.ToString());
 		Fail.SetStringField("reason", "GetAssetReturnedNull");
 		LoadFailures.AddObject(Fail);
 	}

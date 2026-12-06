@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ProjectileMovement
  *
  * validate-projectile-homing-targets
@@ -39,40 +42,46 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	for (int32 CompIdx = 0; CompIdx < ProjComps.Num(); ++CompIdx)
 	{
 		UProjectileMovementComponent Proj = ProjComps[CompIdx];
-		if (Proj == nullptr || !Proj.bIsHomingProjectile)
+		if (Proj == nullptr)
+		{
+			continue;
+		}
+
+		const USceneComponent TargetComp = Proj.GetHomingTargetComponent();
+		if (TargetComp == nullptr)
 		{
 			continue;
 		}
 
 		HomingProjectileCount += 1;
-		USceneComponent TargetComp = Proj.HomingTargetComponent;
-		bool bMissingTarget = (TargetComp == nullptr);
-		bool bZeroAccel = (Proj.HomingAccelerationMagnitude <= 0.0f);
+		bool bZeroSpeed = (Proj.InitialSpeed <= 0.0f && Proj.MaxSpeed <= 0.0f);
 		bool bTargetHidden = false;
+		bool bMissingOwner = false;
 		float32 DistanceToTarget = 0.0f;
 
-		if (TargetComp != nullptr)
+		AActor TargetOwner = TargetComp.GetOwner();
+		if (TargetOwner == nullptr)
 		{
-			AActor TargetOwner = TargetComp.GetOwner();
-			if (TargetOwner != nullptr)
-			{
-				bTargetHidden = TargetOwner.IsHidden();
-				DistanceToTarget = Actor.GetActorLocation().Distance(TargetOwner.GetActorLocation());
-			}
+			bMissingOwner = true;
+		}
+		else
+		{
+			bTargetHidden = TargetOwner.IsHidden();
+			DistanceToTarget = float32(Actor.GetActorLocation().Distance(TargetOwner.GetActorLocation()));
 		}
 
 		bool bOutOfRange = DistanceToTarget > MaxHomingRangeCm;
-		if (bMissingTarget || bZeroAccel || bTargetHidden || bOutOfRange)
+		if (bMissingOwner || bZeroSpeed || bTargetHidden || bOutOfRange)
 		{
 			FJsonObject Item;
 			Item.SetStringField("projectileActor", Actor.GetActorNameOrLabel());
-			Item.SetBoolField("missingTarget", bMissingTarget);
-			Item.SetBoolField("zeroAcceleration", bZeroAccel);
+			Item.SetBoolField("missingTargetOwner", bMissingOwner);
+			Item.SetBoolField("zeroSpeedConfig", bZeroSpeed);
 			Item.SetBoolField("targetHidden", bTargetHidden);
 			Item.SetNumberField("distanceToTargetCm", DistanceToTarget);
-			Item.SetNumberField("homingAcceleration", Proj.HomingAccelerationMagnitude);
+			Item.SetNumberField("initialSpeed", Proj.InitialSpeed);
 			InvalidHomingTargets.AddObject(Item);
-			Warning(f"Homing projectile {Actor.GetActorNameOrLabel()} has invalid target state (missing={bMissingTarget}, dist={DistanceToTarget}).");
+			Warning(f"Homing projectile {Actor.GetActorNameOrLabel()} has invalid target state (missingOwner={bMissingOwner}, dist={DistanceToTarget}).");
 		}
 	}
 }

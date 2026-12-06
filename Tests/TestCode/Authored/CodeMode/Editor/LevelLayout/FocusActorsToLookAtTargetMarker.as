@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * focus-actors-to-look-at-target-marker
@@ -53,7 +56,7 @@ else
 		LookRot.Roll = 0.0;
 
 		Actor.Modify();
-		Actor.SetActorRotation(LookRot);
+		{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldRotation(LookRot, false, _Sweep, true); } }
 		AimedCount += 1;
 
 		FJsonObject Entry;

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * compute-map-cook-closure-footprint
@@ -59,8 +62,13 @@ for (FName Pkg : Closure)
 }
 
 FJsonObject DomainBreakdown;
-for (auto MapKey, auto MapValue : DomainBuckets)
+TArray<FString> DomainBuckets_Keys;
+DomainBuckets.GetKeys(DomainBuckets_Keys);
+for (int32 DomainBuckets_Idx = 0; DomainBuckets_Idx < DomainBuckets_Keys.Num(); ++DomainBuckets_Idx)
 {
+	FString MapKey = DomainBuckets_Keys[DomainBuckets_Idx];
+	int32 MapValue = 0;
+	DomainBuckets.Find(MapKey, MapValue);
 	DomainBreakdown.SetNumberField(MapKey, MapValue);
 }
 

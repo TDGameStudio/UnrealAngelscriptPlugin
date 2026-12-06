@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * validate-rpc-owner-chain-readiness
@@ -31,7 +34,7 @@ FJsonArray UnownedOwnerRelevantActors;
 for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
 	AActor Actor = AllActors[Index];
-	if (Actor == nullptr || !Actor.GetIsReplicated())
+	if (Actor == nullptr || Actor.GetRemoteRole() == ENetRole::ROLE_None)
 	{
 		continue;
 	}
@@ -81,12 +84,12 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	else
 	{
 		MissingOwnerCount += 1;
-		if (Actor.bOnlyRelevantToOwner || Actor.ActorHasTag(n"RequiresRpcOwner"))
+		if (Actor.ActorHasTag(n"RequiresRpcOwner"))
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
 			Item.SetStringField("class", Actor.GetClass().GetName().ToString());
-			Item.SetBoolField("onlyRelevantToOwner", Actor.bOnlyRelevantToOwner);
+			Item.SetBoolField("requiresRpcOwnerTag", true);
 			Item.SetNumberField("traversedDepth", Depth);
 			UnownedOwnerRelevantActors.AddObject(Item);
 		}

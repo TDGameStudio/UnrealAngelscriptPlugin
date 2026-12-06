@@ -5,6 +5,9 @@
  * @topic CodeModeBind
  * @topic CodeModeNegative
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:CompileFailed
  * @topic Cap:TypeDeclarationGuard
  *
  * reject-transient-script-funcdef-callback

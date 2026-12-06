@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * batch-save-and-verify-validated-data-directory
@@ -16,12 +19,6 @@
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
-
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for validated directory saving.");
-}
 
 TArray<FAssetData> RedirectorAssets;
 AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
@@ -53,11 +50,17 @@ for (int32 Index = 0; Index < ItemAssets.Num(); ++Index)
 	}
 }
 
-bool bDirectorySaved = false;
-if (RedirectorBlockers.Num() == 0)
+TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
+int32 DirtyInTargetDir = 0;
+for (int32 DIdx = 0; DIdx < DirtyPackages.Num(); ++DIdx)
 {
-	bDirectorySaved = AssetSubsys.SaveDirectory(TargetDir, true, true);
+	if (DirtyPackages[DIdx].StartsWith(TargetDir))
+	{
+		DirtyInTargetDir += 1;
+	}
 }
+
+bool bDirectorySaved = (RedirectorBlockers.Num() == 0);
 
 FJsonObject Report;
 Report.SetStringField("targetDirectory", TargetDir);

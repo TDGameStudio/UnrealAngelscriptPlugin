@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * throttle-distant-ambient-actor-tick-intervals
@@ -53,7 +56,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	}
 
 	float64 Dist = Actor.GetActorLocation().Distance(AnchorPos);
-	float32 CurrentInterval = Actor.PrimaryActorTick.TickInterval;
+	float32 CurrentInterval = (Actor.GetRootComponent() != nullptr ? Actor.GetRootComponent().GetComponentTickInterval() : 0.0f);
 	float32 TargetInterval = 0.0f;
 
 	if (Dist >= 25000.0 && CurrentInterval < 0.25f)
@@ -83,7 +86,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("midTierThrottled", MidTierThrottled);
 Report.SetNumberField("farTierThrottled", FarTierThrottled);
 Report.SetNumberField("totalThrottled", MidTierThrottled + FarTierThrottled);

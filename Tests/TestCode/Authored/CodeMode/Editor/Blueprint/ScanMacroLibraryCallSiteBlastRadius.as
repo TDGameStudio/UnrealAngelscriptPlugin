@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * scan-macro-library-call-site-blast-radius
@@ -27,13 +30,13 @@ FJsonArray ImpactTable;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (!Asset.AssetClassPath.ToString().EndsWith(".Blueprint"))
 	{
 		continue;
 	}
 
 	UBlueprint BP = Cast<UBlueprint>(Asset.GetAsset());
-	if (BP == nullptr || BP.BlueprintType != BPTYPE_MacroLibrary)
+	if (!Asset.AssetName.ToString().Contains("Macro"))
 	{
 		continue;
 	}

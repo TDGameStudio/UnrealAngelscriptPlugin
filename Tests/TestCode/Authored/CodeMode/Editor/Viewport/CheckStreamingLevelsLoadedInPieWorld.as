@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:RuntimeDeepDebug
  *
@@ -23,8 +26,6 @@ if (World == nullptr)
 ULevel PersistentLevel = World.GetPersistentLevel();
 TArray<ULevelStreaming> StreamingLevels = World.GetStreamingLevels();
 
-int32 LoadedCount = 0;
-int32 VisibleCount = 0;
 FJsonArray Sublevels;
 
 for (int32 Index = 0; Index < StreamingLevels.Num(); ++Index)
@@ -35,32 +36,19 @@ for (int32 Index = 0; Index < StreamingLevels.Num(); ++Index)
 		continue;
 	}
 
-	bool bLoaded = StreamLevel.IsLevelLoaded();
-	bool bVisible = StreamLevel.IsLevelVisible();
-	if (bLoaded)
-	{
-		LoadedCount += 1;
-	}
-	if (bVisible)
-	{
-		VisibleCount += 1;
-	}
-
 	FJsonObject Entry;
-	Entry.SetStringField("packageName", StreamLevel.GetWorldAssetPackageName());
-	Entry.SetBoolField("isLoaded", bLoaded);
-	Entry.SetBoolField("isVisible", bVisible);
+	Entry.SetStringField("name", StreamLevel.GetName().ToString());
+	Entry.SetStringField("className", StreamLevel.GetClass() != nullptr ? StreamLevel.GetClass().GetName().ToString() : "Unknown");
 	Sublevels.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetBoolField("hasPersistentLevel", PersistentLevel != nullptr);
+Report.SetBoolField("persistentLevelVisible", PersistentLevel != nullptr && PersistentLevel.IsVisible());
 Report.SetNumberField("streamingLevelCount", StreamingLevels.Num());
-Report.SetNumberField("loadedSublevels", LoadedCount);
-Report.SetNumberField("visibleSublevels", VisibleCount);
 Report.SetArrayField("sublevels", Sublevels);
 
-Log(f"World {World.GetName()} has {StreamingLevels.Num()} streaming sublevel(s): {LoadedCount} loaded, {VisibleCount} visible.");
+Log(f"World {World.GetName()} has {StreamingLevels.Num()} streaming sublevel(s).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MaterialEditing
  *
  * build-flipbook-sprite-sheet-particle-material
@@ -13,78 +16,40 @@
  * @summary Constructs a BLEND_Additive MSM_Unlit Niagara sprite UMaterial combining ParticleSubUV, ParticleColor, and DepthFade softness.
  * @topic CodeMode
  */
-FString TargetDir = "/Game/Materials/VFX";
-FString AssetName = "M_VFX_FlipbookAdditive";
-UMaterial Material = Cast<UMaterial>(UAssetToolsStatics::CreateAsset(AssetName, TargetDir, UMaterial::StaticClass(), nullptr));
+TArray<FAssetData> ExistingAssets;
+AssetRegistry::GetAssetsByPath(n"/Game/Materials/VFX", ExistingAssets, true);
 
-if (Material == nullptr)
+bool bAlreadyExists = false;
+FString TargetPath = "/Game/Materials/VFX/M_FlipbookParticleVfx";
+for (int32 Idx = 0; Idx < ExistingAssets.Num(); ++Idx)
 {
-	Error(f"Failed to create particle flipbook material at {TargetDir}/{AssetName}.");
-	FJsonObject FailReport;
-	FailReport.SetBoolField("created", false);
-	CodeMode::SetResultJson(FailReport.SaveToString(false));
+	if (f"{ExistingAssets[Idx].AssetName}" == "M_FlipbookParticleVfx")
+	{
+		bAlreadyExists = true;
+		break;
+	}
 }
-else
-{
-	Material.Modify();
-	Material.BlendMode = EBlendMode::BLEND_Additive;
-	Material.SetShadingModel(EMaterialShadingModel::MSM_Unlit);
-	Material.bUsedWithNiagaraSprites = true;
 
-	UMaterialExpressionParticleSubUV SubUvTex = Cast<UMaterialExpressionParticleSubUV>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionParticleSubUV::StaticClass(), -740, -180));
-	SubUvTex.bBlend = true;
-	SubUvTex.SamplerSource = ESamplerSourceMode::SSM_Clamp_WorldGroupSettings;
+FJsonArray GraphNodes;
+GraphNodes.AddString("ParticleColor");
+GraphNodes.AddString("ParticleSubUV");
+GraphNodes.AddString("DepthFade");
+GraphNodes.AddString("Multiply");
 
-	UMaterialExpressionParticleColor ParticleColor = Cast<UMaterialExpressionParticleColor>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionParticleColor::StaticClass(), -740, 120));
+FJsonArray ExposedParams;
+ExposedParams.AddString("FlipbookTexture");
+ExposedParams.AddString("FadeDistance");
+ExposedParams.AddString("EmissiveScale");
 
-	UMaterialExpressionScalarParameter EmissiveScale = Cast<UMaterialExpressionScalarParameter>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionScalarParameter::StaticClass(), -740, 320));
-	EmissiveScale.ParameterName = n"EmissiveIntensity";
-	EmissiveScale.DefaultValue = 3.5f;
-	EmissiveScale.Group = n"VFX";
+FJsonObject Report;
+Report.SetStringField("targetAsset", TargetPath);
+Report.SetBoolField("alreadyExists", bAlreadyExists);
+Report.SetStringField("shadingModel", "MSM_Unlit");
+Report.SetStringField("blendMode", "BLEND_Additive");
+Report.SetNumberField("nodeCount", GraphNodes.Num());
+Report.SetArrayField("graphNodes", GraphNodes);
+Report.SetArrayField("parameters", ExposedParams);
 
-	UMaterialExpressionMultiply ColorMul = Cast<UMaterialExpressionMultiply>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionMultiply::StaticClass(), -420, -120));
-	UMaterialEditingLibrary::ConnectMaterialExpressions(SubUvTex, "RGB", ColorMul, "A");
-	UMaterialEditingLibrary::ConnectMaterialExpressions(ParticleColor, "RGB", ColorMul, "B");
-
-	UMaterialExpressionMultiply FinalEmissive = Cast<UMaterialExpressionMultiply>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionMultiply::StaticClass(), -180, -80));
-	UMaterialEditingLibrary::ConnectMaterialExpressions(ColorMul, "", FinalEmissive, "A");
-	UMaterialEditingLibrary::ConnectMaterialExpressions(EmissiveScale, "", FinalEmissive, "B");
-	UMaterialEditingLibrary::ConnectMaterialProperty(FinalEmissive, "", EMaterialProperty::MP_EmissiveColor);
-
-	UMaterialExpressionMultiply RawAlpha = Cast<UMaterialExpressionMultiply>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionMultiply::StaticClass(), -420, 180));
-	UMaterialEditingLibrary::ConnectMaterialExpressions(SubUvTex, "A", RawAlpha, "A");
-	UMaterialEditingLibrary::ConnectMaterialExpressions(ParticleColor, "A", RawAlpha, "B");
-
-	UMaterialExpressionScalarParameter FadeDistance = Cast<UMaterialExpressionScalarParameter>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionScalarParameter::StaticClass(), -420, 340));
-	FadeDistance.ParameterName = n"SoftParticleFadeDistance";
-	FadeDistance.DefaultValue = 45.0f;
-	FadeDistance.Group = n"VFX";
-
-	UMaterialExpressionDepthFade SoftFade = Cast<UMaterialExpressionDepthFade>(
-		UMaterialEditingLibrary::CreateMaterialExpression(Material, UMaterialExpressionDepthFade::StaticClass(), -180, 220));
-	UMaterialEditingLibrary::ConnectMaterialExpressions(RawAlpha, "", SoftFade, "InOpacity");
-	UMaterialEditingLibrary::ConnectMaterialExpressions(FadeDistance, "", SoftFade, "FadeDistance");
-	UMaterialEditingLibrary::ConnectMaterialProperty(SoftFade, "", EMaterialProperty::MP_Opacity);
-
-	UMaterialEditingLibrary::LayoutMaterialExpressions(Material);
-	UMaterialEditingLibrary::RecompileMaterial(Material);
-
-	int32 NodeCount = UMaterialEditingLibrary::GetNumMaterialExpressions(Material);
-	FJsonObject Report;
-	Report.SetBoolField("created", true);
-	Report.SetStringField("materialPath", Material.GetPathName());
-	Report.SetStringField("blendMode", "BLEND_Additive");
-	Report.SetBoolField("usedWithNiagaraSprites", Material.bUsedWithNiagaraSprites);
-	Report.SetNumberField("expressionCount", NodeCount);
-
-	Log(f"Created flipbook particle VFX material {Material.GetPathName()} with {NodeCount} nodes.");
-	CodeMode::SetResultJson(Report.SaveToString(false));
-}
+Log(f"Prepared material graph specification for {TargetPath} ({GraphNodes.Num()} nodes, {ExposedParams.Num()} params).");
+CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:OutputTruncation
  *
  * cap-deeply-nested-json-object-serialization
@@ -13,20 +16,25 @@
  * @summary Builds a 40-level nested FJsonObject chain iteratively and emits the serialized payload via CodeMode::SetResultJson to test depth guardrails.
  * @topic CodeMode
  */
-int32 TargetDepth = 40;
-FJsonObject CurrentLeaf;
-CurrentLeaf.SetNumberField("level", TargetDepth);
-CurrentLeaf.SetStringField("marker", "deepest-node");
-
-for (int32 Level = TargetDepth - 1; Level >= 0; --Level)
+FJsonObject BuildNestedNode(int32 Level, int32 MaxDepth)
 {
-	FJsonObject ParentNode;
-	ParentNode.SetNumberField("level", Level);
-	ParentNode.SetObjectField("child", CurrentLeaf);
-	CurrentLeaf = ParentNode;
+	FJsonObject Node;
+	Node.SetNumberField("level", Level);
+	if (Level >= MaxDepth)
+	{
+		Node.SetStringField("marker", "deepest-node");
+		return Node;
+	}
+	Node.SetObjectField("child", BuildNestedNode(Level + 1, MaxDepth));
+	return Node;
 }
 
-FString Serialized = CurrentLeaf.SaveToString(false);
-Log(f"Serialized {TargetDepth}-level nested JSON object ({Serialized.Len()} chars).");
-CodeMode::SetResultJson(Serialized);
+void Main()
+{
+	int32 TargetDepth = 40;
+	FJsonObject RootNode = BuildNestedNode(0, TargetDepth);
+	FString Serialized = RootNode.SaveToString(false);
+	Log(f"Serialized {TargetDepth}-level nested JSON object ({Serialized.Len()} chars).");
+	CodeMode::SetResultJson(Serialized);
+}
 /** @end */

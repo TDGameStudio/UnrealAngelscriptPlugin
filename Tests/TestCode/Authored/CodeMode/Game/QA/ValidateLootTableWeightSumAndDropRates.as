@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:DataTables
  *
  * validate-loot-table-weight-sum-and-drop-rates
@@ -78,7 +81,7 @@ for (int32 TIdx = 0; TIdx < LootTablePaths.Num(); ++TIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("tablesChecked", LootTablePaths.Num());
 Report.SetNumberField("issueCount", IssueCount);
 Report.SetBoolField("passed", IssueCount == 0);

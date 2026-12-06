@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * expand-derived-class-hierarchy-registry
@@ -27,7 +30,7 @@ FJsonArray BlueprintComponents;
 
 for (FTopLevelAssetPath ClassPath : DerivedClasses)
 {
-	FString PathStr = f"{ClassPath}";
+	FString PathStr = ClassPath.ToString();
 	if (PathStr.StartsWith("/Script/"))
 	{
 		NativeComponents.AddString(PathStr);

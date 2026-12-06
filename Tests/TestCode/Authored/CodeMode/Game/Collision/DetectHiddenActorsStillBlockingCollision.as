@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-hidden-actors-still-blocking-collision
@@ -51,7 +54,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			InvisibleColliderCount += 1;
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Item.SetStringField("component", Prim.GetName());
+			Item.SetStringField("component", Prim.GetName().ToString());
 			Item.SetStringField("profile", Prim.GetCollisionProfileName().ToString());
 			Item.SetBoolField("hasPhysics", Mode == ECollisionEnabled::PhysicsOnly || Mode == ECollisionEnabled::QueryAndPhysics);
 			InvisibleWalls.AddObject(Item);

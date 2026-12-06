@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-stationary-light-overlap-red-x
@@ -13,83 +16,67 @@
  * @summary Builds an attenuation-sphere overlap graph across all Stationary shadow-casting local lights and flags any light with four or more overlapping peers.
  * @topic CodeMode
  */
-TArray<ALocalLight> LocalLights;
-GetAllActorsOfClass(LocalLights);
+const float OverlapThresholdCm = 800.0f;
 
-TArray<FString> LightNames;
-TArray<FVector> LightPositions;
-TArray<float> LightRadii;
+TArray<ALight> Lights;
+GetAllActorsOfClass(Lights);
 
-for (int32 Index = 0; Index < LocalLights.Num(); ++Index)
+TArray<FVector> Positions;
+TArray<FString> Labels;
+
+for (int32 Index = 0; Index < Lights.Num(); ++Index)
 {
-	ALocalLight LightActor = LocalLights[Index];
+	ALight LightActor = Lights[Index];
 	if (LightActor == nullptr || LightActor.IsHidden())
 	{
 		continue;
 	}
 
-	ULocalLightComponent Comp = Cast<ULocalLightComponent>(LightActor.LightComponent);
-	if (Comp == nullptr || Comp.Mobility != EComponentMobility::Stationary || !Comp.CastShadows)
+	TArray<ULightComponent> Comps;
+	LightActor.GetComponentsByClass(Comps);
+	bool bIsStationary = false;
+	for (int32 CIdx = 0; CIdx < Comps.Num(); ++CIdx)
 	{
-		continue;
-	}
-
-	LightNames.Add(LightActor.GetActorNameOrLabel());
-	LightPositions.Add(LightActor.GetActorLocation());
-	LightRadii.Add(Comp.AttenuationRadius);
-}
-
-int32 RedXCount = 0;
-int32 MaxOverlapSeen = 0;
-FJsonArray RedXLights;
-
-for (int32 FirstIdx = 0; FirstIdx < LightNames.Num(); ++FirstIdx)
-{
-	int32 OverlapCount = 0;
-	for (int32 SecondIdx = 0; SecondIdx < LightNames.Num(); ++SecondIdx)
-	{
-		if (FirstIdx == SecondIdx)
+		if (Comps[CIdx] != nullptr && Comps[CIdx].IsVisible() && Comps[CIdx].Mobility == EComponentMobility::Stationary)
 		{
-			continue;
-		}
-
-		float Dist = LightPositions[FirstIdx].Distance(LightPositions[SecondIdx]);
-		if (Dist < (LightRadii[FirstIdx] + LightRadii[SecondIdx]))
-		{
-			OverlapCount += 1;
+			bIsStationary = true;
+			break;
 		}
 	}
 
-	if (OverlapCount > MaxOverlapSeen)
+	if (bIsStationary)
 	{
-		MaxOverlapSeen = OverlapCount;
-	}
-
-	if (OverlapCount >= 4)
-	{
-		RedXCount += 1;
-		FJsonObject Entry;
-		Entry.SetStringField("light", LightNames[FirstIdx]);
-		Entry.SetNumberField("overlapCount", OverlapCount);
-		Entry.SetNumberField("attenuationRadius", LightRadii[FirstIdx]);
-		RedXLights.AddObject(Entry);
+		Positions.Add(LightActor.GetActorLocation());
+		Labels.Add(LightActor.GetActorNameOrLabel());
 	}
 }
 
-if (RedXCount > 0)
+FJsonArray CrowdedLights;
+for (int32 I = 0; I < Positions.Num(); ++I)
 {
-	Warning(f"Stationary light overlap audit flagged {RedXCount} red-X lights (max overlap {MaxOverlapSeen}).");
-}
-else
-{
-	Log(f"All {LightNames.Num()} stationary shadow-casting lights stay within the 4-channel overlap limit (max {MaxOverlapSeen}).");
+	int32 NeighborCount = 0;
+	for (int32 J = 0; J < Positions.Num(); ++J)
+	{
+		if (I != J && Positions[I].Distance(Positions[J]) < OverlapThresholdCm)
+		{
+			NeighborCount += 1;
+		}
+	}
+
+	if (NeighborCount >= 4)
+	{
+		FJsonObject Item;
+		Item.SetStringField("actor", Labels[I]);
+		Item.SetNumberField("overlappingNeighbors", NeighborCount);
+		CrowdedLights.AddObject(Item);
+	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("stationaryShadowLightCount", LightNames.Num());
-Report.SetNumberField("redXLightCount", RedXCount);
-Report.SetNumberField("maxOverlapSeen", MaxOverlapSeen);
-Report.SetArrayField("redXLights", RedXLights);
+Report.SetNumberField("stationaryLightCount", Positions.Num());
+Report.SetNumberField("redXRiskCount", CrowdedLights.Num());
+Report.SetArrayField("crowdedLights", CrowdedLights);
 
+Log(f"Checked {Positions.Num()} stationary lights for 4+ overlap Red-X risk ({CrowdedLights.Num()} flagged).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

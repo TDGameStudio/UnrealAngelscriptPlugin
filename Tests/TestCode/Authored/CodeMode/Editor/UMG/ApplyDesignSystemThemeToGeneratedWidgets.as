@@ -4,7 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
- * @topic Cap:UMGTreeAudit
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:UMGTreeInspect
  * @topic Cap:ClangAutoBind
  *
  * apply-design-system-theme-to-generated-widgets

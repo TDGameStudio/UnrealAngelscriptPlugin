@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SoakStress
  *
  * stress-dynamic-material-instance-churn
@@ -82,7 +85,7 @@ for (int32 ActorIdx = 0; ActorIdx < Targets.Num(); ++ActorIdx)
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Target.GetActorNameOrLabel());
-		Entry.SetStringField("component", Prim.GetName());
+		Entry.SetStringField("component", Prim.GetName().ToString());
 		Entry.SetNumberField("iterations", IterationsPerComponent);
 		Entry.SetNumberField("nullFailures", LocalFailures);
 		ComponentResults.AddObject(Entry);
@@ -90,7 +93,7 @@ for (int32 ActorIdx = 0; ActorIdx < Targets.Num(); ++ActorIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("targetActorCount", Targets.Num());
 Report.SetNumberField("createdDynamicInstances", CreatedInstances);
 Report.SetNumberField("nullFailures", NullFailures);

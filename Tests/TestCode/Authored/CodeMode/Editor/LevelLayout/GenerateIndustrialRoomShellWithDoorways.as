@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -22,7 +25,6 @@ float64 WallThicknessCm = 30.0;
 float64 DoorWidthCm = 220.0;
 float64 DoorHeightCm = 260.0;
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 TArray<FVector> Centers;
 TArray<FVector> SizesCm;
 TArray<FString> Labels;
@@ -74,22 +76,16 @@ int32 SpawnedCount = 0;
 FJsonArray PartsJson;
 for (int32 Index = 0; Index < Centers.Num(); ++Index)
 {
-	AStaticMeshActor Part = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), Centers[Index], FRotator::ZeroRotator));
+	AStaticMeshActor Part = SpawnActor(AStaticMeshActor::StaticClass(), Centers[Index], FRotator::ZeroRotator);
 	if (Part == nullptr)
 	{
 		continue;
 	}
 
 	Part.Modify();
-	Part.SetActorLabel(Labels[Index]);
+	Part.Tags.Add(FName(Labels[Index]));
 	Part.Tags.Add(n"GreyboxShell");
 	Part.SetActorScale3D(SizesCm[Index] / 100.0);
-
-	UStaticMeshComponent MeshComp = Part.StaticMeshComponent;
-	if (MeshComp != nullptr && CubeMesh != nullptr)
-	{
-		MeshComp.SetStaticMesh(CubeMesh);
-	}
 
 	FJsonObject Item;
 	Item.SetStringField("label", Labels[Index]);

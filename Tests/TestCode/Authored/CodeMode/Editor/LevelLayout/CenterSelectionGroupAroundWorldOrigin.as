@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * center-selection-group-around-world-origin
@@ -13,13 +16,8 @@
  * @summary Calculates the average world position of all selected actors and shifts every member by the negated centroid while preserving relative layout.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 FJsonObject Report;
 
 if (Selected.Num() == 0)
@@ -55,7 +53,7 @@ else
 
 		FVector CenteredPos = Actor.GetActorLocation() - Centroid;
 		Actor.Modify();
-		Actor.SetActorLocation(CenteredPos);
+		{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(CenteredPos, false, _Sweep, true); } }
 		MovedCount += 1;
 	}
 

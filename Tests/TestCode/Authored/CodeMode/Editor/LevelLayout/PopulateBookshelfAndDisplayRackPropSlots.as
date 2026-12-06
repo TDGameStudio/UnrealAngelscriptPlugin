@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -17,8 +20,6 @@
 TArray<AActor> Bookshelves;
 GetAllActorsOfClassWithTag(n"BookshelfUnit", Bookshelves);
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
-UStaticMesh CylinderMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cylinder.Cylinder"));
 
 int32 ShelfTiersPerUnit = 4;
 int32 UnitsPopulated = 0;
@@ -66,18 +67,14 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 				FVector LocalPos(CursorX + (WidthCm * 0.5), 0.0, (ShelfZ - Origin.Z) + (HeightCm * 0.5));
 				FVector WorldPos = Origin + UnitRot.RotateVector(LocalPos);
 
-				AStaticMeshActor Ornament = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), WorldPos, UnitRot));
+				AStaticMeshActor Ornament = SpawnActor(AStaticMeshActor::StaticClass(), WorldPos, UnitRot);
 				if (Ornament != nullptr)
 				{
 					Ornament.Modify();
-					Ornament.SetActorLabel(f"Shelf_{UIdx}_T{Tier}_Ornament_{SlotIdx}");
+					Ornament.Tags.Add(FName(f"Shelf_{UIdx}_T{Tier}_Ornament_{SlotIdx}"));
 					Ornament.Tags.Add(n"SetDressing");
 					Ornament.Tags.Add(n"ShelfProp");
 					Ornament.SetActorScale3D(FVector(WidthCm / 100.0, 0.14, HeightCm / 100.0));
-					if (Ornament.StaticMeshComponent != nullptr && CylinderMesh != nullptr)
-					{
-						Ornament.StaticMeshComponent.SetStaticMesh(CylinderMesh);
-					}
 					OrnamentsPlaced += 1;
 				}
 				CursorX += WidthCm + 6.0;
@@ -90,18 +87,14 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 				FVector LocalPos(CursorX + (ClusterWidthCm * 0.5), 0.0, (ShelfZ - Origin.Z) + (BookHeightCm * 0.5));
 				FVector WorldPos = Origin + UnitRot.RotateVector(LocalPos);
 
-				AStaticMeshActor BookRow = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), WorldPos, UnitRot + FRotator(0.0, 0.0, LeanRoll)));
+				AStaticMeshActor BookRow = SpawnActor(AStaticMeshActor::StaticClass(), WorldPos, UnitRot + FRotator(0.0, 0.0, LeanRoll));
 				if (BookRow != nullptr)
 				{
 					BookRow.Modify();
-					BookRow.SetActorLabel(f"Shelf_{UIdx}_T{Tier}_BookCluster_{SlotIdx}");
+					BookRow.Tags.Add(FName(f"Shelf_{UIdx}_T{Tier}_BookCluster_{SlotIdx}"));
 					BookRow.Tags.Add(n"SetDressing");
 					BookRow.Tags.Add(n"ShelfProp");
 					BookRow.SetActorScale3D(FVector(ClusterWidthCm / 100.0, 0.22, BookHeightCm / 100.0));
-					if (BookRow.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-					{
-						BookRow.StaticMeshComponent.SetStaticMesh(CubeMesh);
-					}
 					BookClustersPlaced += 1;
 				}
 				CursorX += ClusterWidthCm + 3.0;

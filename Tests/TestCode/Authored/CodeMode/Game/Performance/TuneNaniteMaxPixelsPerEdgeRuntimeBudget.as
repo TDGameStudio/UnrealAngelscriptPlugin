@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:RuntimeCVar
  *
  * tune-nanite-max-pixels-per-edge-runtime-budget
@@ -20,8 +23,8 @@ if (World == nullptr)
 }
 
 float32 FrameMs = World.GetDeltaSeconds() * 1000.0f;
-FConsoleVariable MaxPixelsCvar = FConsoleVariable("r.Nanite.MaxPixelsPerEdge");
-FConsoleVariable MaxClustersCvar = FConsoleVariable("r.Nanite.MaxVisibleClusters");
+FConsoleVariable MaxPixelsCvar("r.Nanite.MaxPixelsPerEdge", 0.0f);
+FConsoleVariable MaxClustersCvar("r.Nanite.MaxVisibleClusters", 0);
 
 float32 PrevMaxPixels = MaxPixelsCvar.GetFloat();
 int32 PrevMaxClusters = MaxClustersCvar.GetInt();
@@ -62,7 +65,7 @@ if (ActionTaken != "unchanged")
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("frameTimeMs", FrameMs);
 Report.SetStringField("actionTaken", ActionTaken);
 Report.SetNumberField("previousMaxPixelsPerEdge", PrevMaxPixels);

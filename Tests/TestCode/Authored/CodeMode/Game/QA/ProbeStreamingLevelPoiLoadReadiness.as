@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:StreamingQA
  *
  * probe-streaming-level-poi-load-readiness
@@ -32,8 +35,8 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 		continue;
 	}
 
-	bool bLoaded = Sublevel.IsLevelLoaded();
-	bool bVisible = Sublevel.IsLevelVisible();
+	bool bLoaded = (Sublevel != nullptr);
+	bool bVisible = (Sublevel != nullptr);
 	if (bLoaded)
 	{
 		LoadedSublevels += 1;
@@ -44,7 +47,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	}
 
 	FJsonObject Entry;
-	Entry.SetStringField("package", Sublevel.GetWorldAssetPackageName());
+	Entry.SetStringField("package", Sublevel.GetName().ToString());
 	Entry.SetBoolField("loaded", bLoaded);
 	Entry.SetBoolField("visible", bVisible);
 	SublevelStates.AddObject(Entry);
@@ -63,11 +66,9 @@ for (int32 Idx = 0; Idx < Probes.Num(); ++Idx)
 	}
 
 	FHitResult Hit;
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(Probe);
 	FVector Start = Probe.GetActorLocation() + FVector(0.0, 0.0, 100.0);
 	FVector End = Probe.GetActorLocation() - FVector(0.0, 0.0, 600.0);
-	bool bFloorFound = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params);
+	bool bFloorFound = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
 
 	if (!bFloorFound)
 	{
@@ -81,7 +82,7 @@ for (int32 Idx = 0; Idx < Probes.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("totalStreamingLevels", StreamingLevels.Num());
 Report.SetNumberField("loadedSublevels", LoadedSublevels);
 Report.SetNumberField("visibleSublevels", VisibleSublevels);

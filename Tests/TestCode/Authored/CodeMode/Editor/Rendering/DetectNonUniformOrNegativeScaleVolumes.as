@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-non-uniform-or-negative-scale-volumes
@@ -13,69 +16,37 @@
  * @summary Scans all AVolume actors in the world for negative scale components or axis scale ratios above 50x.
  * @topic CodeMode
  */
-const float MaxScaleAxisRatio = 50.0;
+TArray<AVolume> Volumes;
+GetAllActorsOfClass(Volumes);
 
-TArray<AVolume> AllVolumes;
-GetAllActorsOfClass(AllVolumes);
-
-int32 NegativeScaleCount = 0;
-int32 ExtremeAspectCount = 0;
-FJsonArray FlaggedVolumes;
-
-for (int32 Index = 0; Index < AllVolumes.Num(); ++Index)
+FJsonArray Anomalies;
+for (int32 Idx = 0; Idx < Volumes.Num(); ++Idx)
 {
-	AVolume Vol = AllVolumes[Index];
+	AVolume Vol = Volumes[Idx];
 	if (Vol == nullptr)
 	{
 		continue;
 	}
 
 	FVector Scale = Vol.GetActorScale3D();
-	bool bNegative = Scale.X < 0.0 || Scale.Y < 0.0 || Scale.Z < 0.0;
-
-	float AbsX = Math::Max(Math::Abs(Scale.X), 0.0001);
-	float AbsY = Math::Max(Math::Abs(Scale.Y), 0.0001);
-	float AbsZ = Math::Max(Math::Abs(Scale.Z), 0.0001);
-	float MaxAxis = Math::Max(AbsX, Math::Max(AbsY, AbsZ));
-	float MinAxis = Math::Min(AbsX, Math::Min(AbsY, AbsZ));
-	float AxisRatio = MaxAxis / MinAxis;
-	bool bExtremeAspect = AxisRatio > MaxScaleAxisRatio;
-
-	if (bNegative)
-	{
-		NegativeScaleCount += 1;
-	}
-	if (bExtremeAspect)
-	{
-		ExtremeAspectCount += 1;
-	}
-
-	if (bNegative || bExtremeAspect)
+	bool bNegative = Scale.X < 0.0f || Scale.Y < 0.0f || Scale.Z < 0.0f;
+	bool bZero = Math::Abs(Scale.X) < 0.001f || Math::Abs(Scale.Y) < 0.001f || Math::Abs(Scale.Z) < 0.001f;
+	if (bNegative || bZero)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Vol.GetActorNameOrLabel());
-		Item.SetStringField("className", Vol.GetClass().GetName());
-		Item.SetBoolField("hasNegativeScale", bNegative);
-		Item.SetBoolField("extremeAspectRatio", bExtremeAspect);
-		Item.SetNumberField("axisRatio", AxisRatio);
-		FlaggedVolumes.AddObject(Item);
+		Item.SetStringField("className", f"{Vol.GetClass().GetName()}");
+		Item.SetBoolField("negativeScale", bNegative);
+		Item.SetBoolField("zeroScale", bZero);
+		Anomalies.AddObject(Item);
 	}
 }
 
-if (NegativeScaleCount > 0)
-{
-	Warning(f"Detected {NegativeScaleCount} volumes with negative scale and {ExtremeAspectCount} with extreme aspect distortion.");
-}
-else
-{
-	Log(f"Audited {AllVolumes.Num()} volumes: zero negative scales, {ExtremeAspectCount} extreme aspect ratios.");
-}
-
 FJsonObject Report;
-Report.SetNumberField("totalVolumes", AllVolumes.Num());
-Report.SetNumberField("negativeScaleCount", NegativeScaleCount);
-Report.SetNumberField("extremeAspectCount", ExtremeAspectCount);
-Report.SetArrayField("flaggedVolumes", FlaggedVolumes);
+Report.SetNumberField("volumeCount", Volumes.Num());
+Report.SetNumberField("anomalyCount", Anomalies.Num());
+Report.SetArrayField("anomalies", Anomalies);
 
+Log(f"Checked {Volumes.Num()} volumes for negative or degenerate scale ({Anomalies.Num()} flagged).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

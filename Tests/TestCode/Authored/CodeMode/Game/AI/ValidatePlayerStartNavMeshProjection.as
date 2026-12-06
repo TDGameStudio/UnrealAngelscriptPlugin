@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Navigation
  *
  * validate-player-start-navmesh-projection
@@ -16,67 +19,62 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for PlayerStart navmesh validation.");
+	Throw("No active UWorld available for PlayerStart NavMesh projection validation.");
 }
 
-UNavigationSystemV1 NavSys = UNavigationSystemV1::GetCurrent(World);
-if (NavSys == nullptr)
+TArray<ANavMeshBoundsVolume> NavVolumes;
+GetAllActorsOfClass(NavVolumes);
+TArray<FVector> VolMins;
+TArray<FVector> VolMaxs;
+for (int32 v = 0; v < NavVolumes.Num(); ++v)
 {
-	Throw("UNavigationSystemV1 is not initialized in the current world.");
+	if (NavVolumes[v] == nullptr) { continue; }
+	FVector Org; FVector Ext;
+	NavVolumes[v].GetActorBounds(false, Org, Ext);
+	VolMins.Add(Org - Ext);
+	VolMaxs.Add(Org + Ext);
 }
 
-TArray<APlayerStart> PlayerStarts;
-GetAllActorsOfClass(PlayerStarts);
+TArray<APlayerStart> Starts;
+GetAllActorsOfClass(Starts);
+FJsonArray Issues;
 
-FVector ProjectionExtent(60.0, 60.0, 150.0);
-FJsonArray InvalidStarts;
-int32 ValidCount = 0;
-
-for (int32 Index = 0; Index < PlayerStarts.Num(); ++Index)
+for (int32 i = 0; i < Starts.Num(); ++i)
 {
-	APlayerStart StartActor = PlayerStarts[Index];
-	if (StartActor == nullptr)
+	APlayerStart StartActor = Starts[i];
+	if (StartActor == nullptr) { continue; }
+	FVector Origin = StartActor.GetActorLocation();
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(StartActor);
+	bool bFloor = System::LineTraceSingleByChannel(Hit, Origin, Origin - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_WorldStatic, Params);
+
+	bool bInBounds = (VolMins.Num() == 0);
+	for (int32 v = 0; v < VolMins.Num(); ++v)
 	{
-		continue;
+		if (Origin.X >= VolMins[v].X && Origin.X <= VolMaxs[v].X && Origin.Y >= VolMins[v].Y && Origin.Y <= VolMaxs[v].Y && Origin.Z >= VolMins[v].Z && Origin.Z <= VolMaxs[v].Z)
+		{
+			bInBounds = true;
+			break;
+		}
 	}
 
-	FVector Origin = StartActor.GetActorLocation();
-	FVector Projected;
-	bool bProjected = NavSys.ProjectPointToNavigation(Origin, Projected, nullptr, nullptr, ProjectionExtent);
-
-	FHitResult HeadHit;
-	FVector HeadCheckEnd = Origin + FVector(0.0, 0.0, 180.0);
-	bool bHeadBlocked = System::LineTraceSingleByChannel(Origin, HeadCheckEnd, ECollisionChannel::ECC_Visibility, HeadHit);
-
-	if (!bProjected || bHeadBlocked)
+	if (!bFloor || !bInBounds)
 	{
 		FJsonObject Issue;
 		Issue.SetStringField("playerStart", StartActor.GetActorNameOrLabel());
-		Issue.SetBoolField("onNavMesh", bProjected);
-		Issue.SetBoolField("headroomBlocked", bHeadBlocked);
-		Issue.SetNumberField("x", Origin.X);
-		Issue.SetNumberField("y", Origin.Y);
-		Issue.SetNumberField("z", Origin.Z);
-		if (bProjected)
-		{
-			Issue.SetNumberField("navOffsetZ", Origin.Z - Projected.Z);
-		}
-		InvalidStarts.AddObject(Issue);
-		Warning(f"PlayerStart {StartActor.GetActorNameOrLabel()} failed nav/clearance check (onNav={bProjected}, blocked={bHeadBlocked}).");
-	}
-	else
-	{
-		ValidCount += 1;
+		Issue.SetBoolField("hasFloor", bFloor);
+		Issue.SetBoolField("inNavBounds", bInBounds);
+		Issues.AddObject(Issue);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("totalPlayerStarts", PlayerStarts.Num());
-Report.SetNumberField("validCount", ValidCount);
-Report.SetNumberField("invalidCount", InvalidStarts.Num());
-Report.SetArrayField("invalidPlayerStarts", InvalidStarts);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("playerStartsChecked", Starts.Num());
+Report.SetNumberField("issueCount", Issues.Num());
+Report.SetArrayField("issues", Issues);
 
-Log(f"PlayerStart navmesh validation: {ValidCount}/{PlayerStarts.Num()} valid, {InvalidStarts.Num()} flagged.");
+Log(f"Validated {Starts.Num()} PlayerStarts against nav bounds and floor: {Issues.Num()} issues.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

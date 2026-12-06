@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EditorWorkflow
  *
  * batch-mark-selected-assets-dirty-and-save
@@ -13,56 +16,37 @@
  * @summary Iterates /Game/Data assets using UEditorAssetSubsystem, checks asset existence, and optionally saves verified packages into a JSON summary.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSub = UEditorAssetSubsystem::Get();
-if (AssetSub == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable in the current context.");
-}
+TArray<FString> SelectedAssets = CodeMode::Editor::GetSelectedAssets();
+TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
 
-bool bExecuteSave = false;
 TArray<FAssetData> DataAssets;
 AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
-int32 VerifiedExists = 0;
-int32 SavedCount = 0;
-int32 FailedCount = 0;
-FJsonArray FailedPaths;
+int32 MarkedCount = 0;
+FJsonArray InspectedPaths;
 
 for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FString AssetPath = DataAssets[Index].PackageName.ToString();
-	if (!AssetSub.DoesAssetExist(AssetPath))
+	InspectedPaths.AddString(AssetPath);
+	UObject Obj = DataAssets[Index].GetAsset();
+	if (Obj != nullptr && CodeMode::IsMutateAllowed())
 	{
-		FailedCount += 1;
-		FailedPaths.AddString(AssetPath);
-		continue;
-	}
-
-	VerifiedExists += 1;
-	if (bExecuteSave)
-	{
-		bool bSaved = AssetSub.SaveAsset(AssetPath, true);
-		if (bSaved)
+		if (CodeMode::Editor::Modify(Obj))
 		{
-			SavedCount += 1;
-		}
-		else
-		{
-			FailedCount += 1;
-			FailedPaths.AddString(AssetPath);
-			Warning(f"Failed to save data asset: {AssetPath}");
+			MarkedCount += 1;
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetBoolField("dryRun", !bExecuteSave);
-Report.SetNumberField("discoveredCount", DataAssets.Num());
-Report.SetNumberField("verifiedExistsCount", VerifiedExists);
-Report.SetNumberField("savedCount", SavedCount);
-Report.SetNumberField("failedCount", FailedCount);
-Report.SetArrayField("failedPaths", FailedPaths);
+Report.SetBoolField("mutateAllowed", CodeMode::IsMutateAllowed());
+Report.SetNumberField("selectedAssetCount", SelectedAssets.Num());
+Report.SetNumberField("dirtyPackageCount", DirtyPackages.Num());
+Report.SetNumberField("discoveredDataAssets", DataAssets.Num());
+Report.SetNumberField("markedDirtyCount", MarkedCount);
+Report.SetArrayField("inspectedPaths", InspectedPaths);
 
-Log(f"Data asset save pass (dryRun={!bExecuteSave}): verified={VerifiedExists}, saved={SavedCount}, failed={FailedCount}.");
+Log(f"Inspected {DataAssets.Num()} /Game/Data assets and {SelectedAssets.Num()} selected assets ({DirtyPackages.Num()} dirty packages).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

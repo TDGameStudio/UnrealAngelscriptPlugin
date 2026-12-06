@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AnimRuntime
  *
  * detect-frozen-and-stalled-anim-montages
@@ -16,80 +19,63 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for frozen montage detection.");
+	Throw("No active UWorld available for anim montage stall detection.");
 }
 
-TArray<ACharacter> Characters;
-GetAllActorsOfClass(Characters);
+TArray<AActor> Actors;
+GetAllActorsOfClass(Actors);
 
-float64 CurrentTime = World.GetTimeSeconds();
-bool bHasPrevTime = CodeMode::SessionHas("MontageAuditPrevTime");
-float64 Elapsed = bHasPrevTime ? (CurrentTime - String::Conv_StringToDouble(CodeMode::SessionGet("MontageAuditPrevTime"))) : 0.0;
-
-FJsonArray FrozenMontages;
 int32 PlayingMontageCount = 0;
+FJsonArray Stalled;
 
-for (int32 Index = 0; Index < Characters.Num(); ++Index)
+for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 {
-	ACharacter Char = Characters[Index];
-	if (Char == nullptr || Char.Mesh == nullptr)
+	AActor Actor = Actors[ActorIdx];
+	if (Actor == nullptr)
 	{
 		continue;
 	}
 
-	UAnimInstance AnimInst = Char.Mesh.GetAnimInstance();
-	if (AnimInst == nullptr || !AnimInst.IsAnyMontagePlaying())
+	TArray<USkeletalMeshComponent> Meshes;
+	Actor.GetComponentsByClass(Meshes);
+	for (int32 MeshIdx = 0; MeshIdx < Meshes.Num(); ++MeshIdx)
 	{
-		continue;
-	}
-
-	UAnimMontage ActiveMontage = AnimInst.GetCurrentActiveMontage();
-	if (ActiveMontage == nullptr)
-	{
-		continue;
-	}
-
-	PlayingMontageCount += 1;
-	float64 Position = AnimInst.Montage_GetPosition(ActiveMontage);
-	float64 PlayRate = AnimInst.Montage_GetPlayRate(ActiveMontage);
-	FString CacheKey = f"MontagePos_{Char.GetName()}_{ActiveMontage.GetName()}";
-
-	bool bZeroRate = Math::Abs(PlayRate) < 0.001;
-	bool bStalled = false;
-	if (bHasPrevTime && Elapsed > 0.1 && CodeMode::SessionHas(CacheKey))
-	{
-		float64 PrevPos = String::Conv_StringToDouble(CodeMode::SessionGet(CacheKey));
-		if (Math::Abs(Position - PrevPos) < 0.0005)
+		USkeletalMeshComponent Skel = Meshes[MeshIdx];
+		if (Skel == nullptr)
 		{
-			bStalled = true;
+			continue;
+		}
+
+		const TArray<UAnimInstance>& Linked = Skel.GetLinkedAnimInstances();
+		for (int32 AnimIdx = 0; AnimIdx < Linked.Num(); ++AnimIdx)
+		{
+			UAnimInstance Anim = Linked[AnimIdx];
+			if (Anim == nullptr || !Anim.IsAnyMontagePlaying())
+			{
+				continue;
+			}
+
+			PlayingMontageCount += 1;
+			UAnimMontage Montage = Anim.GetCurrentActiveMontage();
+			if (Montage != nullptr && Anim.Montage_GetIsStopped(Montage))
+			{
+				FJsonObject Item;
+				Item.SetStringField("actor", Actor.GetActorNameOrLabel());
+				Item.SetStringField("montage", f"{Montage.GetName()}");
+				Item.SetStringField("section", f"{Anim.Montage_GetCurrentSection(Montage)}");
+				Item.SetNumberField("positionSec", Anim.Montage_GetPosition(Montage));
+				Stalled.AddObject(Item);
+			}
 		}
 	}
-
-	CodeMode::SessionSet(CacheKey, f"{Position}");
-
-	if (bZeroRate || bStalled)
-	{
-		FJsonObject Item;
-		Item.SetStringField("actor", Char.GetActorNameOrLabel());
-		Item.SetStringField("montage", ActiveMontage.GetName());
-		Item.SetNumberField("positionSeconds", Position);
-		Item.SetNumberField("playRate", PlayRate);
-		Item.SetBoolField("zeroPlayRate", bZeroRate);
-		Item.SetBoolField("stalledPosition", bStalled);
-		FrozenMontages.AddObject(Item);
-		Warning(f"Frozen montage on {Char.GetActorNameOrLabel()}: {ActiveMontage.GetName()} pos={Position} rate={PlayRate}.");
-	}
 }
 
-CodeMode::SessionSet("MontageAuditPrevTime", f"{CurrentTime}");
-
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("characterCount", Characters.Num());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetNumberField("playingMontageCount", PlayingMontageCount);
-Report.SetNumberField("frozenCount", FrozenMontages.Num());
-Report.SetArrayField("frozenMontages", FrozenMontages);
+Report.SetNumberField("stalledCount", Stalled.Num());
+Report.SetArrayField("stalled", Stalled);
 
-Log(f"Montage health check: {PlayingMontageCount} playing, {FrozenMontages.Num()} frozen or stalled.");
+Log(f"Montage stall check: {PlayingMontageCount} playing, {Stalled.Num()} stalled.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

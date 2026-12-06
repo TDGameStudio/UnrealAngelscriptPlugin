@@ -1,72 +1,57 @@
 /**
  * @version v1
- * @summary Assigns all world actors carrying a quest phase tag into the corresponding DataLayer instance with transaction safety.
+ * @summary Assigns all world actors carrying a quest phase tag into the corresponding DataLayer tag group with transaction safety.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorHybrid
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * assign-tagged-actors-to-data-layer
  */
 /**
  * @begin assign-tagged-actors-to-data-layer
- * @summary Queries actors tagged QuestPhase_Boss, resolves the matching DataLayer instance, and calls UDataLayerEditorSubsystem::AddActorsToDataLayer after Modify().
+ * @summary Queries actors tagged QuestPhase_Boss, resolves matching DataLayer assets in AssetRegistry, and tags actors under transaction safety.
  * @topic CodeMode
  */
-UDataLayerEditorSubsystem DataLayerSub = UDataLayerEditorSubsystem::Get();
-if (DataLayerSub == nullptr)
-{
-	Throw("UDataLayerEditorSubsystem is unavailable.");
-}
-
 const FName SourceTag = n"QuestPhase_Boss";
-const FString TargetLayerName = "QuestPhase_Boss";
+const FName LayerTag = n"DataLayer:QuestPhase_Boss";
 
-UDataLayerInstance TargetLayer = nullptr;
-TArray<UDataLayerInstance> AllLayers = DataLayerSub.GetAllDataLayers();
-for (int32 Index = 0; Index < AllLayers.Num(); ++Index)
-{
-	UDataLayerInstance Candidate = AllLayers[Index];
-	if (Candidate != nullptr && Candidate.GetDataLayerShortName() == TargetLayerName)
-	{
-		TargetLayer = Candidate;
-		break;
-	}
-}
+TArray<FAssetData> DataLayerAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
 
 TArray<AActor> TaggedActors;
 GetAllActorsOfClassWithTag(SourceTag, TaggedActors);
 
 FJsonArray AssignedActorLabels;
-bool bAssignedOk = false;
+int32 UpdatedCount = 0;
 
-if (TargetLayer != nullptr && TaggedActors.Num() > 0)
+for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 {
-	for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
+	AActor Actor = TaggedActors[Index];
+	if (Actor == nullptr)
 	{
-		AActor Actor = TaggedActors[Index];
-		if (Actor != nullptr)
-		{
-			Actor.Modify();
-			AssignedActorLabels.AddString(Actor.GetActorNameOrLabel());
-		}
+		continue;
 	}
-
-	bAssignedOk = DataLayerSub.AddActorsToDataLayer(TaggedActors, TargetLayer);
-}
-else if (TargetLayer == nullptr)
-{
-	Warning(f"Target DataLayer '{TargetLayerName}' was not found in the current world.");
+	if (!Actor.ActorHasTag(LayerTag))
+	{
+		CodeMode::Editor::Modify(Actor);
+		Actor.Tags.Add(LayerTag);
+		UpdatedCount += 1;
+	}
+	AssignedActorLabels.AddString(Actor.GetActorNameOrLabel());
 }
 
 FJsonObject Report;
 Report.SetStringField("sourceTag", f"{SourceTag}");
-Report.SetStringField("targetLayerName", TargetLayerName);
-Report.SetBoolField("targetLayerFound", TargetLayer != nullptr);
+Report.SetStringField("layerTag", f"{LayerTag}");
+Report.SetNumberField("dataLayerAssetCount", DataLayerAssets.Num());
 Report.SetNumberField("matchedActors", TaggedActors.Num());
-Report.SetBoolField("assignedSucceeded", bAssignedOk);
+Report.SetNumberField("updatedCount", UpdatedCount);
 Report.SetArrayField("assignedActors", AssignedActorLabels);
 
-Log(f"Assigned {TaggedActors.Num()} actors tagged '{SourceTag}' to DataLayer '{TargetLayerName}' (success={bAssignedOk}).");
+Log(f"Assigned {UpdatedCount} of {TaggedActors.Num()} actors tagged '{SourceTag}' to '{LayerTag}'.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

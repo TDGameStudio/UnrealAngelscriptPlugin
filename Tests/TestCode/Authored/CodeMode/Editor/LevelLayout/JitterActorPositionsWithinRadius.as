@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * jitter-actor-positions-within-radius
@@ -31,15 +34,15 @@ for (int32 Index = 0; Index < ClutterProps.Num(); ++Index)
 		continue;
 	}
 
-	float64 AngleRad = Stream.FRandRange(0.0f, 6.2831853f);
-	float64 Radius = Math::Sqrt(Stream.FRand()) * MaxRadiusCm;
+	float64 AngleRad = Stream.RandRange(float64(0.0f), float64(6.2831853f));
+	float64 Radius = Math::Sqrt(Stream.GetFraction()) * MaxRadiusCm;
 	FVector Offset(Math::Cos(AngleRad) * Radius, Math::Sin(AngleRad) * Radius, 0.0);
 
 	FVector OldLoc = Prop.GetActorLocation();
 	FVector NewLoc = OldLoc + Offset;
 
 	Prop.Modify();
-	Prop.SetActorLocation(NewLoc);
+	{ USceneComponent _Root = Prop.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); } }
 	JitteredCount += 1;
 	TotalDisplacementCm += Radius;
 }

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SoakStress
  *
  * run-projectile-burst-pooling-soak
@@ -50,8 +53,8 @@ for (int32 MuzzleIdx = 0; MuzzleIdx < Muzzles.Num(); ++MuzzleIdx)
 	}
 
 	FVector Origin = Muzzle.GetActorLocation() + FVector(0.0, 0.0, 50.0);
-	FVector Forward = Muzzle.GetActorForwardVector();
-	FVector Right = Muzzle.GetActorRightVector();
+	FVector Forward = Muzzle.GetActorRotation().Vector();
+	FVector Right = FVector(0.0, 1.0, 0.0);
 
 	TArray<AActor> TempMarkers;
 	int32 BurstHits = 0;
@@ -63,16 +66,14 @@ for (int32 MuzzleIdx = 0; MuzzleIdx < Muzzles.Num(); ++MuzzleIdx)
 		FVector End = Origin + Dir * MaxRangeCm;
 
 		FHitResult Hit;
-		FCollisionQueryParams Params;
-		Params.AddIgnoredActor(Muzzle);
-		bool bHit = System::LineTraceSingleByChannel(Hit, Origin, End, ECollisionChannel::ECC_Visibility, Params);
+		bool bHit = System::LineTraceSingleByChannel(Hit, Origin, End, ECollisionChannel::ECC_Visibility);
 		TotalShots += 1;
 
 		if (bHit)
 		{
 			BurstHits += 1;
 			TotalHits += 1;
-			AActor Marker = Actor::SpawnActor(ATargetPoint::StaticClass(), Hit.ImpactPoint, FRotator::ZeroRotator);
+			AActor Marker = SpawnActor(ATargetPoint::StaticClass(), Hit.ImpactPoint, FRotator::ZeroRotator);
 			if (Marker != nullptr)
 			{
 				TempMarkers.Add(Marker);
@@ -94,7 +95,7 @@ for (int32 MuzzleIdx = 0; MuzzleIdx < Muzzles.Num(); ++MuzzleIdx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("muzzleCount", Muzzles.Num());
 Report.SetNumberField("totalShots", TotalShots);
 Report.SetNumberField("totalHits", TotalHits);

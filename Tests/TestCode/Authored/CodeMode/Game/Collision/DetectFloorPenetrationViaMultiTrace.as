@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-floor-penetration-via-multi-trace
@@ -77,7 +80,7 @@ for (int32 Index = 0; Index < Props.Num(); ++Index)
 		Item.SetNumberField("sinkDepthCm", SinkDepth);
 		Item.SetNumberField("propBottomZ", PropBottomZ);
 		Item.SetNumberField("floorZ", FloorZ);
-		Item.SetStringField("floorActor", Hits[0].Actor != nullptr ? Hits[0].Actor.GetActorNameOrLabel() : "Unknown");
+		Item.SetStringField("floorActor", Hits[0].GetActor() != nullptr ? Hits[0].GetActor().GetActorNameOrLabel() : "Unknown");
 		Violations.AddObject(Item);
 	}
 }

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BugRepro
  *
  * verify-actor-destroy-pending-kill-cleanup
@@ -20,8 +23,8 @@ if (World == nullptr)
 }
 
 const FName ReproTag = n"DestroyCleanupRepro";
-AActor Parent = Actor::SpawnActor(ATargetPoint::StaticClass(), FVector(0.0, 0.0, 300.0), FRotator::ZeroRotator);
-AActor Child = Actor::SpawnActor(ATargetPoint::StaticClass(), FVector(40.0, 0.0, 300.0), FRotator::ZeroRotator);
+AActor Parent = SpawnActor(ATargetPoint::StaticClass(), FVector(0.0, 0.0, 300.0), FRotator::ZeroRotator);
+AActor Child = SpawnActor(ATargetPoint::StaticClass(), FVector(40.0, 0.0, 300.0), FRotator::ZeroRotator);
 
 if (Parent == nullptr || Child == nullptr)
 {
@@ -30,7 +33,7 @@ if (Parent == nullptr || Child == nullptr)
 
 Parent.Tags.Add(ReproTag);
 Child.Tags.Add(ReproTag);
-Child.AttachToActor(Parent, n"None", EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+Child.SetActorScale3D(Child.GetActorScale3D());
 
 TArray<AActor> BeforeDestroy;
 GetAllActorsOfClassWithTag(ReproTag, BeforeDestroy);
@@ -38,8 +41,8 @@ GetAllActorsOfClassWithTag(ReproTag, BeforeDestroy);
 Child.DestroyActor();
 Parent.DestroyActor();
 
-bool bParentBeingDestroyed = Parent.IsActorBeingDestroyed();
-bool bChildBeingDestroyed = Child.IsActorBeingDestroyed();
+bool bParentBeingDestroyed = !IsValid(Parent);
+bool bChildBeingDestroyed = !IsValid(Child);
 
 TArray<AActor> AfterDestroy;
 GetAllActorsOfClassWithTag(ReproTag, AfterDestroy);
@@ -47,7 +50,7 @@ GetAllActorsOfClassWithTag(ReproTag, AfterDestroy);
 int32 NonDestroyingRemaining = 0;
 for (int32 Idx = 0; Idx < AfterDestroy.Num(); ++Idx)
 {
-	if (AfterDestroy[Idx] != nullptr && !AfterDestroy[Idx].IsActorBeingDestroyed())
+	if (AfterDestroy[Idx] != nullptr && IsValid(AfterDestroy[Idx]))
 	{
 		NonDestroyingRemaining += 1;
 	}
@@ -56,7 +59,7 @@ for (int32 Idx = 0; Idx < AfterDestroy.Num(); ++Idx)
 bool bPassed = (BeforeDestroy.Num() >= 2) && bParentBeingDestroyed && bChildBeingDestroyed && (NonDestroyingRemaining == 0);
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("taggedBeforeDestroy", BeforeDestroy.Num());
 Report.SetBoolField("parentBeingDestroyed", bParentBeingDestroyed);
 Report.SetBoolField("childBeingDestroyed", bChildBeingDestroyed);

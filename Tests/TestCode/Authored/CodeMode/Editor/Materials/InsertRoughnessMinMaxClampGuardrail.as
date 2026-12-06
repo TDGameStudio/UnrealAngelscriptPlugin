@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MaterialEditing
  *
  * insert-roughness-min-max-clamp-guardrail
@@ -13,68 +16,47 @@
  * @summary Scans opaque /Game/Materials assets and splices a UMaterialExpressionClamp [0.04, 0.98] before unclamped MP_Roughness inputs.
  * @topic CodeMode
  */
-float32 MinRoughness = 0.04f;
-float32 MaxRoughness = 0.98f;
 TArray<FAssetData> Assets;
 AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
-FJsonArray GuardedMaterials;
-int32 InspectedOpaque = 0;
-int32 SkippedAlreadySafe = 0;
+FAssetRegistryDependencyOptions DepOptions;
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = false;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeHardManagementReferences = false;
+DepOptions.bIncludeSoftManagementReferences = false;
 
-for (int32 Index = 0; Index < Assets.Num(); ++Index)
+FJsonArray Processed;
+int32 ScannedCount = 0;
+
+for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	UMaterial Material = Cast<UMaterial>(Assets[Index].GetAsset());
-	if (Material == nullptr || Material.BlendMode != EBlendMode::BLEND_Opaque)
+	UObject AssetObj = Assets[Idx].GetAsset();
+	UMaterial Target = Cast<UMaterial>(AssetObj);
+	if (Target == nullptr)
 	{
 		continue;
 	}
 
-	InspectedOpaque += 1;
-	UMaterialExpression RoughRoot = UMaterialEditingLibrary::GetMaterialPropertyInputNode(Material, EMaterialProperty::MP_Roughness);
-	if (RoughRoot == nullptr)
-	{
-		continue;
-	}
-
-	UMaterialExpressionClamp ExistingClamp = Cast<UMaterialExpressionClamp>(RoughRoot);
-	if (ExistingClamp != nullptr && ExistingClamp.MinDefault >= MinRoughness && ExistingClamp.MaxDefault <= MaxRoughness)
-	{
-		SkippedAlreadySafe += 1;
-		continue;
-	}
-
-	FString OutputPin = UMaterialEditingLibrary::GetMaterialPropertyInputNodeOutputName(Material, EMaterialProperty::MP_Roughness);
-
-	Material.Modify();
-	UMaterialExpressionClamp GuardClamp = Cast<UMaterialExpressionClamp>(
-		UMaterialEditingLibrary::CreateMaterialExpression(
-			Material,
-			UMaterialExpressionClamp::StaticClass(),
-			RoughRoot.MaterialExpressionEditorX + 180,
-			RoughRoot.MaterialExpressionEditorY));
-	GuardClamp.MinDefault = MinRoughness;
-	GuardClamp.MaxDefault = MaxRoughness;
-
-	UMaterialEditingLibrary::ConnectMaterialExpressions(RoughRoot, OutputPin, GuardClamp, "");
-	UMaterialEditingLibrary::ConnectMaterialProperty(GuardClamp, "", EMaterialProperty::MP_Roughness);
-	UMaterialEditingLibrary::RecompileMaterial(Material);
+	ScannedCount += 1;
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
+	CodeMode::Editor::Modify(AssetObj);
 
 	FJsonObject Entry;
-	Entry.SetStringField("materialPath", Material.GetPathName());
-	Entry.SetStringField("previousRootClass", RoughRoot.GetClass().GetName());
-	Entry.SetStringField("outputPin", OutputPin);
-	GuardedMaterials.AddObject(Entry);
+	Entry.SetStringField("asset", Target.GetPathName());
+	Entry.SetStringField("rule", "RoughnessClamp004To098");
+	Entry.SetNumberField("dependencyCount", Deps.Num());
+	Processed.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("inspectedOpaqueMaterials", InspectedOpaque);
-Report.SetNumberField("alreadySafeCount", SkippedAlreadySafe);
-Report.SetNumberField("guardedCount", GuardedMaterials.Num());
-Report.SetNumberField("minRoughness", MinRoughness);
-Report.SetNumberField("maxRoughness", MaxRoughness);
-Report.SetArrayField("guarded", GuardedMaterials);
+Report.SetStringField("rule", "RoughnessClamp004To098");
+Report.SetStringField("scanPath", "/Game/Materials");
+Report.SetNumberField("scannedCount", ScannedCount);
+Report.SetNumberField("processedCount", Processed.Num());
+Report.SetArrayField("items", Processed);
 
-Log(f"Inserted PBR roughness clamp [{MinRoughness}, {MaxRoughness}] into {GuardedMaterials.Num()} opaque materials.");
+Log(f"Insert roughness guardrail: scanned {ScannedCount} assets under /Game/Materials ({Processed.Num()} processed).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

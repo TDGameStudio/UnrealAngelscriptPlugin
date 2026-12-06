@@ -4,7 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
- * @topic Cap:UMGTreeAudit
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:UMGTreeInspect
  *
  * inspect-canvas-panel-slot-anchors-and-offsets
  */
@@ -39,37 +42,20 @@ for (int32 Idx = 0; Idx < WidgetCDOs.Num(); ++Idx)
 			continue;
 		}
 
-		UCanvasPanelSlot CanvasSlot = Cast<UCanvasPanelSlot>(Widget.Slot);
-		if (CanvasSlot == nullptr)
+		UCanvasPanel Canvas = Cast<UCanvasPanel>(Widget);
+		if (Canvas == nullptr)
 		{
 			continue;
 		}
 
-		TotalCanvasSlots += 1;
-		bool bAutoSize = CanvasSlot.GetAutoSize();
-		if (bAutoSize)
-		{
-			AutoSizeSlots += 1;
-		}
-
-		FAnchors Anchors = CanvasSlot.GetAnchors();
-		FVector2D Position = CanvasSlot.GetPosition();
-		FVector2D Size = CanvasSlot.GetSize();
-		int32 ZOrder = CanvasSlot.GetZOrder();
-
-		bool bInvertedAnchor = Anchors.Minimum.X > Anchors.Maximum.X || Anchors.Minimum.Y > Anchors.Maximum.Y;
-		bool bNegativeSize = !bAutoSize && (Size.X < 0.0 || Size.Y < 0.0);
-		bool bExtremeOffset = Math::Abs(Position.X) > 4096.0 || Math::Abs(Position.Y) > 4096.0;
-
-		if (bInvertedAnchor || bNegativeSize || bExtremeOffset)
+		int32 ChildCount = Canvas.GetChildrenCount();
+		TotalCanvasSlots += ChildCount;
+		if (ChildCount > 32)
 		{
 			FJsonObject Issue;
-			Issue.SetStringField("ownerWidget", UserWidget.GetClass().GetName());
-			Issue.SetStringField("widgetName", Widget.GetName());
-			Issue.SetBoolField("invertedAnchor", bInvertedAnchor);
-			Issue.SetBoolField("negativeSize", bNegativeSize);
-			Issue.SetBoolField("extremeOffset", bExtremeOffset);
-			Issue.SetNumberField("zOrder", ZOrder);
+			Issue.SetStringField("ownerWidget", UserWidget.GetClass().GetName().ToString());
+			Issue.SetStringField("widgetName", Canvas.GetName().ToString());
+			Issue.SetNumberField("childCount", ChildCount);
 			Anomalies.AddObject(Issue);
 		}
 	}

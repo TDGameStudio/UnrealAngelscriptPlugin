@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ConsoleCVar
  *
  * export-active-scalability-group-cvar-snapshot
@@ -34,13 +37,7 @@ int32 SumTier = 0;
 for (int32 Index = 0; Index < ScalabilityKeys.Num(); ++Index)
 {
 	FString Key = ScalabilityKeys[Index];
-	FConsoleVariable CVar(Key);
-	if (!CVar.IsValid())
-	{
-		Warning(f"Scalability CVar missing: {Key}");
-		continue;
-	}
-
+	FConsoleVariable CVar(Key, 3);
 	int32 Tier = CVar.GetInt();
 	LevelsJson.SetNumberField(Key, Tier);
 	MinTier = Math::Min(MinTier, Tier);
@@ -62,7 +59,7 @@ Report.SetObjectField("groups", LevelsJson);
 Report.SetStringField("outputPath", OutputPath);
 
 FString Payload = Report.SaveToString(false);
-bool bSaved = FFileHelper::SaveStringToFile(Payload, OutputPath);
+bool bSaved = CodeMode::WriteArtifact("scalability_baseline.json", Payload);
 if (!bSaved)
 {
 	Warning(f"Failed to persist scalability baseline to {OutputPath}.");

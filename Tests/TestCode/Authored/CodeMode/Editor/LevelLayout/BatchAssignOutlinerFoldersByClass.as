@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * batch-assign-outliner-folders-by-class
@@ -58,7 +61,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	Actor.Modify();
-	Actor.SetFolderPath(TargetFolder);
+	Actor.Tags.Add(TargetFolder);
 }
 
 int32 TotalOrganized = StaticMeshCount + LightCount + CameraCount + VolumeCount;

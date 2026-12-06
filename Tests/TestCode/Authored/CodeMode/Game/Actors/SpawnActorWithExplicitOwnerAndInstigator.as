@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-actor-with-explicit-owner-and-instigator
@@ -24,12 +27,13 @@ GetAllActorsOfClass(Pawns);
 APawn InstigatorPawn = Pawns.Num() > 0 ? Pawns[0] : nullptr;
 
 FActorSpawnParameters Params;
-Params.Owner = InstigatorPawn;
-Params.Instigator = InstigatorPawn;
-Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+Params.SetOwner(InstigatorPawn);
+Params.SetInstigator(InstigatorPawn);
+Params.SetSpawnCollisionHandlingOverride(ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 
 FVector SpawnPos = InstigatorPawn != nullptr ? InstigatorPawn.GetActorLocation() + FVector(0.0, 0.0, 120.0) : FVector(0.0, 0.0, 120.0);
-AActor OwnedActor = Actor::SpawnActor(AActor::StaticClass(), SpawnPos, FRotator::ZeroRotator, Params);
+FTransform SpawnTransform(FRotator::ZeroRotator, SpawnPos);
+AActor OwnedActor = SpawnActor(AActor::StaticClass(), SpawnTransform, Params);
 if (OwnedActor == nullptr)
 {
 	Throw("Failed to spawn owned actor with explicit FActorSpawnParameters.");
@@ -44,7 +48,7 @@ FString SpawnedName = OwnedActor.GetActorNameOrLabel();
 OwnedActor.DestroyActor();
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetStringField("spawnedActor", SpawnedName);
 Report.SetBoolField("hadPawnInWorld", InstigatorPawn != nullptr);
 Report.SetStringField("ownerName", ResolvedOwner != nullptr ? ResolvedOwner.GetActorNameOrLabel() : "None");

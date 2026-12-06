@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snap-rotations-to-right-angle-increments
@@ -46,7 +49,7 @@ for (int32 Index = 0; Index < ModularWalls.Num(); ++Index)
 	}
 
 	Wall.Modify();
-	Wall.SetActorRotation(SnappedRot);
+	{ USceneComponent _Root = Wall.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldRotation(SnappedRot, false, _Sweep, true); } }
 	QuantizedCount += 1;
 	TotalCorrectionDeg += AngularError;
 

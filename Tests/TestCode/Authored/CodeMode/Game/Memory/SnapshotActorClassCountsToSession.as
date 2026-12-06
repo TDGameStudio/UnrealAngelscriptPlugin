@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snapshot-actor-class-counts-to-session
@@ -33,7 +36,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 		continue;
 	}
 
-	FString ClassName = Current.GetClass().GetName();
+	FString ClassName = Current.GetClass().GetName().ToString();
 	if (ClassCounts.Contains(ClassName))
 	{
 		ClassCounts[ClassName] = ClassCounts[ClassName] + 1;
@@ -50,8 +53,12 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 
 FString SerializedClasses;
 FJsonArray ClassEntries;
-for (auto Key, auto Value : ClassCounts)
+TArray<FString> ClassCountsKeys;
+ClassCounts.GetKeys(ClassCountsKeys);
+for (int32 ClassCountsIdx = 0; ClassCountsIdx < ClassCountsKeys.Num(); ++ClassCountsIdx)
 {
+	FString Key = ClassCountsKeys[ClassCountsIdx];
+	int32 Value = ClassCounts[Key];
 	if (!SerializedClasses.IsEmpty())
 	{
 		SerializedClasses += ";";
@@ -64,13 +71,13 @@ for (auto Key, auto Value : ClassCounts)
 	ClassEntries.AddObject(Entry);
 }
 
-CodeMode::SessionSet("LeakBaseline.World", World.GetName());
+CodeMode::SessionSet("LeakBaseline.World", World.GetName().ToString());
 CodeMode::SessionSet("LeakBaseline.TotalActors", f"{Actors.Num()}");
 CodeMode::SessionSet("LeakBaseline.TotalComponents", f"{TotalComponents}");
 CodeMode::SessionSet("LeakBaseline.ClassMap", SerializedClasses);
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("totalActors", Actors.Num());
 Report.SetNumberField("totalComponents", TotalComponents);
 Report.SetNumberField("uniqueClasses", ClassCounts.Num());

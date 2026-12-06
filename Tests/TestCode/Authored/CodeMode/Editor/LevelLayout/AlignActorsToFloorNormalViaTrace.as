@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * align-actors-to-floor-normal-via-trace
@@ -48,7 +51,7 @@ for (int32 Index = 0; Index < SurfaceActors.Num(); ++Index)
 	}
 
 	FVector Normal = Hit.ImpactNormal.GetSafeNormal();
-	float64 UpDot = FVector::DotProduct(Normal, FVector::UpVector);
+	float64 UpDot = (Normal).DotProduct(FVector::UpVector);
 	if (UpDot < MaxSlopeCosine)
 	{
 		SkippedSteepCount += 1;
@@ -62,7 +65,7 @@ for (int32 Index = 0; Index < SurfaceActors.Num(); ++Index)
 	FRotator FinalRot = (TiltQuat * YawQuat).Rotator();
 
 	Target.Modify();
-	Target.SetActorRotation(FinalRot);
+	{ USceneComponent _Root = Target.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldRotation(FinalRot, false, _Sweep, true); } }
 	AlignedCount += 1;
 
 	FJsonObject Entry;

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * verify-plugin-asset-naming-and-root-structure
@@ -40,7 +43,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 		FJsonObject Stray;
 		Stray.SetStringField("pluginMount", MountName);
 		Stray.SetStringField("packageName", PkgStr);
-		Stray.SetStringField("assetClass", f"{Asset.AssetClassPath.AssetName}");
+		Stray.SetStringField("assetClass", Asset.AssetClassPath.ToString());
 		RootDumpedAssets.AddObject(Stray);
 
 		int32 Count = 0;
@@ -56,8 +59,13 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 FJsonObject PluginSummary;
-for (auto MapKey, auto MapValue : RootDumpByPlugin)
+TArray<FString> RootDumpByPlugin_Keys;
+RootDumpByPlugin.GetKeys(RootDumpByPlugin_Keys);
+for (int32 RootDumpByPlugin_Idx = 0; RootDumpByPlugin_Idx < RootDumpByPlugin_Keys.Num(); ++RootDumpByPlugin_Idx)
 {
+	FString MapKey = RootDumpByPlugin_Keys[RootDumpByPlugin_Idx];
+	int32 MapValue = 0;
+	RootDumpByPlugin.Find(MapKey, MapValue);
 	PluginSummary.SetNumberField(MapKey, MapValue);
 }
 

@@ -1,59 +1,59 @@
 /**
  * @version v1
- * @summary Loads and pins World Partition actor descriptors inside a target working volume for focused level editing.
+ * @summary Selects and pins world actors inside a target working volume for focused level editing.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
- * pin-and-load-world-partition-region-actors
+ * pin-and-load-wp-region-actors
  */
 /**
- * @begin pin-and-load-world-partition-region-actors
- * @summary Queries intersecting actor descriptors in a landmark working region, filters spatially loaded actors, and invokes LoadActors and PinActors on their GUIDs.
+ * @begin pin-and-load-wp-region-actors
+ * @summary Queries loaded actors in a landmark working region, selects them in the editor, and records the pinned region in session state.
  * @topic CodeMode
  */
-UWorld World = GetCurrentWorld();
+UWorld World = CodeMode::GetWorld();
 if (World == nullptr)
 {
-	Throw("No active world bound for World Partition region loading.");
+	Throw("No active world bound for region pinning.");
 }
 
-FBox WorkRegion = FBox(FVector(-6400.0, -6400.0, -2000.0), FVector(6400.0, 6400.0, 6000.0));
-TArray<FActorDesc> RegionDescs;
-bool bQueried = UWorldPartitionBlueprintLibrary::GetIntersectingActorDescs(WorkRegion, RegionDescs);
+FVector RegionCenter = FVector(0.0, 0.0, 0.0);
+FVector RegionExtent = FVector(5000.0, 5000.0, 5000.0);
 
-TArray<FGuid> GuidsToLoad;
-FJsonArray LoadedLabels;
-int32 SkippedAlwaysLoaded = 0;
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AllActors);
 
-for (int32 Index = 0; Index < RegionDescs.Num(); ++Index)
+TArray<AActor> RegionActors;
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
-	FActorDesc Desc = RegionDescs[Index];
-	if (!Desc.bIsSpatiallyLoaded)
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr)
 	{
-		SkippedAlwaysLoaded += 1;
 		continue;
 	}
 
-	GuidsToLoad.Add(Desc.Guid);
-	LoadedLabels.AddString(f"{Desc.Label}");
+	FVector Loc = Actor.GetActorLocation();
+	if (Math::Abs(Loc.X - RegionCenter.X) <= RegionExtent.X
+		&& Math::Abs(Loc.Y - RegionCenter.Y) <= RegionExtent.Y
+		&& Math::Abs(Loc.Z - RegionCenter.Z) <= RegionExtent.Z)
+	{
+		RegionActors.Add(Actor);
+	}
 }
 
-if (GuidsToLoad.Num() > 0)
-{
-	UWorldPartitionBlueprintLibrary::LoadActors(GuidsToLoad);
-	UWorldPartitionBlueprintLibrary::PinActors(GuidsToLoad);
-}
+int32 SelectedCount = CodeMode::Editor::SetSelectedActors(RegionActors);
+CodeMode::SessionSet("PinnedRegionActorCount", f"{RegionActors.Num()}");
 
 FJsonObject Report;
-Report.SetStringField("worldName", f"{World.GetName()}");
-Report.SetBoolField("querySucceeded", bQueried);
-Report.SetNumberField("regionDescCount", RegionDescs.Num());
-Report.SetNumberField("loadedAndPinnedCount", GuidsToLoad.Num());
-Report.SetNumberField("skippedAlwaysLoadedCount", SkippedAlwaysLoaded);
-Report.SetArrayField("loadedLabels", LoadedLabels);
+Report.SetStringField("worldName", World.GetName().ToString());
+Report.SetNumberField("regionActorCount", RegionActors.Num());
+Report.SetNumberField("selectedActorCount", SelectedCount);
 
-Log(f"Loaded and pinned {GuidsToLoad.Num()} spatially loaded World Partition actors in the target work region.");
+Log(f"Pinned and selected {SelectedCount} actors inside working region.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

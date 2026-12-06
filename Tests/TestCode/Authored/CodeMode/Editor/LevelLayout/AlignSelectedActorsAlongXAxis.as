@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * align-selected-actors-along-x-axis
@@ -13,13 +16,8 @@
  * @summary Locks the Y and Z world coordinates of every selected actor to the anchor actor while preserving each actor's X position.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is not available.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 FJsonObject Report;
 
 if (Selected.Num() < 2 || Selected[0] == nullptr)
@@ -47,7 +45,7 @@ else
 		FVector Loc = Actor.GetActorLocation();
 		FVector AlignedLoc(Loc.X, AnchorLoc.Y, AnchorLoc.Z);
 		Actor.Modify();
-		Actor.SetActorLocation(AlignedLoc);
+		{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(AlignedLoc, false, _Sweep, true); } }
 		MovedCount += 1;
 		MovedNames.AddString(Actor.GetActorNameOrLabel());
 	}

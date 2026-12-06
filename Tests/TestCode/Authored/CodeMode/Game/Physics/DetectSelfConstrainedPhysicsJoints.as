@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PhysicsRuntime
  *
  * detect-self-constrained-physics-joints
@@ -45,13 +48,15 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		}
 
 		AuditedConstraints++;
-		AActor TargetA = Joint.ConstraintActor1 != nullptr ? Joint.ConstraintActor1 : Actor;
-		AActor TargetB = Joint.ConstraintActor2 != nullptr ? Joint.ConstraintActor2 : Actor;
-		FName CompA = Joint.ComponentName1.ComponentName;
-		FName CompB = Joint.ComponentName2.ComponentName;
-
-		bool bSameActor = TargetA == TargetB;
-		bool bSameComp = CompA != NAME_None && CompA == CompB;
+		UPrimitiveComponent Prim1 = nullptr;
+		UPrimitiveComponent Prim2 = nullptr;
+		FName CompA = NAME_None;
+		FName CompB = NAME_None;
+		Joint.GetConstrainedComponents(Prim1, CompA, Prim2, CompB);
+		AActor TargetA = (Prim1 != nullptr && Prim1.GetOwner() != nullptr) ? Prim1.GetOwner() : Actor;
+		AActor TargetB = (Prim2 != nullptr && Prim2.GetOwner() != nullptr) ? Prim2.GetOwner() : Actor;
+		bool bSameActor = (Prim1 != nullptr && Prim2 != nullptr && TargetA == TargetB);
+		bool bSameComp = (Prim1 != nullptr && Prim1 == Prim2 && CompA == CompB);
 		if (bSameActor && bSameComp)
 		{
 			SelfConstrainedCount++;

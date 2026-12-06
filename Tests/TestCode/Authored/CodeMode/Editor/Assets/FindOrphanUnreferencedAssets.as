@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * find-orphan-unreferenced-assets
@@ -34,7 +37,10 @@ int32 ReferencedCount = 0;
 for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
 {
 	FAssetData Asset = CandidateAssets[Index];
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassPathStr = Asset.AssetClassPath.ToString();
+	int32 DotIdx = ClassPathStr.Find(".", ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+	FString ClassName = ClassPathStr;
+	if (DotIdx >= 0) { ClassName = ClassPathStr.Mid(DotIdx + 1); }
 	if (ClassName == "World" || ClassName == "PrimaryDataAsset")
 	{
 		SkippedRootClasses += 1;

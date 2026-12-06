@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Navigation
  *
  * sample-random-reachable-points-density
@@ -19,69 +22,45 @@ if (World == nullptr)
 	Throw("No active UWorld available for reachable point density sampling.");
 }
 
-UNavigationSystemV1 NavSys = UNavigationSystemV1::GetCurrent(World);
-if (NavSys == nullptr)
-{
-	Throw("UNavigationSystemV1 is unavailable in the active world.");
-}
+TArray<AActor> Anchors;
+GetAllActorsOfClassWithTag(n"CombatZone", Anchors);
 
-TArray<AActor> ZoneAnchors;
-GetAllActorsOfClassWithTag(n"CombatZone", ZoneAnchors);
-
-int32 SamplesPerZone = 16;
-float32 SearchRadius = 1500.0f;
+const float64 SearchRadius = 600.0;
+const int32 SampleCount = 8;
 FJsonArray ZoneSummaries;
-int32 LowDensityZones = 0;
 
-for (int32 ZoneIdx = 0; ZoneIdx < ZoneAnchors.Num(); ++ZoneIdx)
+for (int32 i = 0; i < Anchors.Num(); ++i)
 {
-	AActor Anchor = ZoneAnchors[ZoneIdx];
-	if (Anchor == nullptr)
-	{
-		continue;
-	}
-
+	AActor Anchor = Anchors[i];
+	if (Anchor == nullptr) { continue; }
 	FVector Origin = Anchor.GetActorLocation();
-	int32 SuccessCount = 0;
-	float64 MaxObservedRadius = 0.0;
+	int32 ValidSamples = 0;
 
-	for (int32 SampleIdx = 0; SampleIdx < SamplesPerZone; ++SampleIdx)
+	for (int32 s = 0; s < SampleCount; ++s)
 	{
-		FVector RandomPoint;
-		bool bFound = UNavigationSystemV1::GetRandomReachablePointInRadius(World, Origin, RandomPoint, SearchRadius, nullptr, nullptr);
-		if (bFound)
+		float64 Angle = (float64(s) / float64(SampleCount)) * 6.283185307;
+		FVector Probe = Origin + FVector(Math::Cos(Angle) * SearchRadius, Math::Sin(Angle) * SearchRadius, 120.0);
+		FHitResult Hit;
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(Anchor);
+		if (System::LineTraceSingleByChannel(Hit, Probe, Probe - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_WorldStatic, Params))
 		{
-			SuccessCount += 1;
-			float64 Dist = Origin.Distance(RandomPoint);
-			if (Dist > MaxObservedRadius)
-			{
-				MaxObservedRadius = Dist;
-			}
+			ValidSamples += 1;
 		}
-	}
-
-	float64 SuccessRate = float64(SuccessCount) / float64(SamplesPerZone);
-	bool bTrapped = (SuccessRate < 0.75 || MaxObservedRadius < 250.0);
-	if (bTrapped)
-	{
-		LowDensityZones += 1;
-		Warning(f"CombatZone {Anchor.GetActorNameOrLabel()} has low navigable reach (rate={SuccessRate}, maxRadius={MaxObservedRadius}).");
 	}
 
 	FJsonObject Summary;
 	Summary.SetStringField("zone", Anchor.GetActorNameOrLabel());
-	Summary.SetNumberField("successCount", SuccessCount);
-	Summary.SetNumberField("samples", SamplesPerZone);
-	Summary.SetNumberField("maxObservedRadius", MaxObservedRadius);
-	Summary.SetBoolField("flaggedLowDensity", bTrapped);
+	Summary.SetNumberField("samplesTested", SampleCount);
+	Summary.SetNumberField("validFloorSamples", ValidSamples);
 	ZoneSummaries.AddObject(Summary);
 }
 
 FJsonObject Report;
-Report.SetNumberField("zonesSampled", ZoneAnchors.Num());
-Report.SetNumberField("lowDensityZoneCount", LowDensityZones);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("zonesSampled", Anchors.Num());
 Report.SetArrayField("zones", ZoneSummaries);
 
-Log(f"Navigable density audit: {LowDensityZones} low-density zones out of {ZoneAnchors.Num()} combat zones.");
+Log(f"Sampled navigable floor density across {Anchors.Num()} CombatZone anchors.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

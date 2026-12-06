@@ -4,13 +4,16 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:RuntimeDeepDebug
  *
- * detect-uobject-leak-across-repro-cycles
+ * detect-u-object-leak-across-repro-cycles
  */
 /**
- * @begin detect-uobject-leak-across-repro-cycles
+ * @begin detect-u-object-leak-across-repro-cycles
  * @summary Diffs UObject class histograms before and after spawning and destroying temporary repro actors and forcing garbage collection to catch leaks.
  * @topic CodeMode
  */

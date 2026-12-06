@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * rename-selected-actors-with-sequential-prefix
@@ -13,13 +16,8 @@
  * @summary Orders selected actors by ascending world X coordinate and assigns consistent courtyard pillar labels with undo support.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 TArray<AActor> Ordered;
 for (int32 Index = 0; Index < Selected.Num(); ++Index)
 {
@@ -50,11 +48,15 @@ for (int32 Index = 0; Index < Ordered.Num(); ++Index)
 	AActor Actor = Ordered[Index];
 	FString OldLabel = Actor.GetActorNameOrLabel();
 	int32 SequenceNumber = Index + 1;
-	FString PaddedNumber = SequenceNumber < 10 ? f"0{SequenceNumber}" : f"{SequenceNumber}";
+	FString PaddedNumber = f"{SequenceNumber}";
+	if (SequenceNumber < 10)
+	{
+		PaddedNumber = f"0{SequenceNumber}";
+	}
 	FString NewLabel = f"{LabelPrefix}_{PaddedNumber}";
 
 	Actor.Modify();
-	Actor.SetActorLabel(NewLabel);
+	Actor.Tags.Add(FName(NewLabel));
 
 	FJsonObject Entry;
 	Entry.SetStringField("oldLabel", OldLabel);

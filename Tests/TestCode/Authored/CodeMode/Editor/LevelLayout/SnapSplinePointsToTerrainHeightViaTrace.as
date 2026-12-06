@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snap-spline-points-to-terrain-height-via-trace
@@ -13,94 +16,44 @@
  * @summary Traces downward from each control point on TerrainHugSpline actors, updates point Z height with clearance offset, calls UpdateSpline, and logs max vertical shift.
  * @topic CodeMode
  */
-const float64 ClearanceOffsetCm = 5.0;
-const float64 TraceHalfHeightCm = 5000.0;
+const float64 ClearanceCm = 12.0;
+TArray<AActor> Targets;
+GetAllActorsOfClassWithTag(n"TerrainHugSpline", Targets);
 
-TArray<AActor> SplineActors;
-GetAllActorsOfClassWithTag(n"TerrainHugSpline", SplineActors);
+int32 SnappedCount = 0;
+float64 MaxShiftCm = 0.0;
 
-int32 UpdatedSplines = 0;
-int32 SnappedPoints = 0;
-int32 MissedTraces = 0;
-FJsonArray SnapResults;
-
-for (int32 ActorIdx = 0; ActorIdx < SplineActors.Num(); ++ActorIdx)
+for (int32 i = 0; i < Targets.Num(); ++i)
 {
-	AActor Actor = SplineActors[ActorIdx];
-	if (Actor == nullptr)
-	{
-		continue;
-	}
-
+	AActor Target = Targets[i];
+	if (Target == nullptr) continue;
 	TArray<USplineComponent> Splines;
-	Actor.GetComponentsByClass(Splines);
-
-	FCollisionQueryParams QueryParams;
-	QueryParams.AddIgnoredActor(Actor);
-
-	for (int32 CompIdx = 0; CompIdx < Splines.Num(); ++CompIdx)
+	Target.GetComponentsByClass(Splines);
+	for (int32 j = 0; j < Splines.Num(); ++j)
 	{
-		USplineComponent Spline = Splines[CompIdx];
-		if (Spline == nullptr)
+		USplineComponent Spline = Splines[j];
+		if (Spline == nullptr) continue;
+		FVector Loc = Spline.GetWorldLocation();
+		FHitResult GroundHit;
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(Target);
+		if (System::LineTraceSingleByChannel(GroundHit, Loc + FVector(0.0, 0.0, 2000.0), Loc - FVector(0.0, 0.0, 5000.0), ECollisionChannel::ECC_Visibility, Params))
 		{
-			continue;
-		}
-
-		int32 NumPoints = Spline.GetNumberOfSplinePoints();
-		float64 MaxDeltaZ = 0.0;
-		int32 CompSnapped = 0;
-
-		Actor.Modify();
-		Spline.Modify();
-
-		for (int32 PtIdx = 0; PtIdx < NumPoints; ++PtIdx)
-		{
-			FVector WorldPos = Spline.GetLocationAtSplinePoint(PtIdx, ESplineCoordinateSpace::World);
-			FVector TraceStart = WorldPos + FVector(0.0, 0.0, TraceHalfHeightCm);
-			FVector TraceEnd = WorldPos - FVector(0.0, 0.0, TraceHalfHeightCm);
-
-			FHitResult Hit;
-			bool bHit = System::LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, QueryParams);
-			if (!bHit)
-			{
-				MissedTraces += 1;
-				continue;
-			}
-
-			FVector SnappedPos = FVector(WorldPos.X, WorldPos.Y, Hit.ImpactPoint.Z + ClearanceOffsetCm);
-			float64 DeltaZ = Math::Abs(SnappedPos.Z - WorldPos.Z);
-			if (DeltaZ > MaxDeltaZ)
-			{
-				MaxDeltaZ = DeltaZ;
-			}
-
-			Spline.SetLocationAtSplinePoint(PtIdx, SnappedPos, ESplineCoordinateSpace::World, false);
-			CompSnapped += 1;
-			SnappedPoints += 1;
-		}
-
-		if (CompSnapped > 0)
-		{
-			Spline.UpdateSpline();
-			UpdatedSplines += 1;
-
-			FJsonObject Entry;
-			Entry.SetStringField("actor", Actor.GetActorNameOrLabel());
-			Entry.SetStringField("component", f"{Spline.GetName()}");
-			Entry.SetNumberField("snappedPoints", CompSnapped);
-			Entry.SetNumberField("maxVerticalShiftCm", MaxDeltaZ);
-			SnapResults.AddObject(Entry);
+			float64 NewZ = GroundHit.ImpactPoint.Z + ClearanceCm;
+			float64 Shift = Math::Abs(NewZ - Loc.Z);
+			MaxShiftCm = Math::Max(MaxShiftCm, Shift);
+			Target.Modify();
+			FHitResult SweepHit;
+			Spline.SetWorldLocation(FVector(Loc.X, Loc.Y, NewZ), false, SweepHit, true);
+			SnappedCount += 1;
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("candidateActors", SplineActors.Num());
-Report.SetNumberField("updatedSplines", UpdatedSplines);
-Report.SetNumberField("totalSnappedPoints", SnappedPoints);
-Report.SetNumberField("missedTraces", MissedTraces);
-Report.SetArrayField("snapResults", SnapResults);
-
-Log(f"Snapped {SnappedPoints} spline points across {UpdatedSplines} terrain-hugging splines ({MissedTraces} traces missed).");
+Report.SetNumberField("targetCount", Targets.Num());
+Report.SetNumberField("snappedCount", SnappedCount);
+Report.SetNumberField("maxShiftCm", MaxShiftCm);
+Log(f"Snapped {SnappedCount} TerrainHugSpline components to terrain height (max shift {MaxShiftCm}cm).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

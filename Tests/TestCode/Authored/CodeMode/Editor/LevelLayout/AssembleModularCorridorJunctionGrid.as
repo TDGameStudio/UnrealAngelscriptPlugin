@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  * @topic Cap:EditorLevelEditing
  *
@@ -28,7 +31,6 @@ Cells.Add(0); Cells.Add(0); Cells.Add(1); Cells.Add(1); Cells.Add(1);
 Cells.Add(0); Cells.Add(1); Cells.Add(1); Cells.Add(0); Cells.Add(1);
 Cells.Add(0); Cells.Add(1); Cells.Add(0); Cells.Add(0); Cells.Add(1);
 
-UStaticMesh CubeMesh = Cast<UStaticMesh>(LoadObject(nullptr, "/Engine/BasicShapes/Cube.Cube"));
 
 int32 StraightCount = 0;
 int32 LTurnCount = 0;
@@ -84,30 +86,22 @@ for (int32 Row = 0; Row < GridHeight; ++Row)
 		FVector CellCenter(float64(Col) * CellSizeCm, float64(Row) * CellSizeCm, 0.0);
 
 		// Spawn floor and ceiling tiles for this corridor cell
-		AStaticMeshActor FloorTile = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + FVector(0.0, 0.0, -10.0), FRotator::ZeroRotator));
+		AStaticMeshActor FloorTile = SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + FVector(0.0, 0.0, -10.0), FRotator::ZeroRotator);
 		if (FloorTile != nullptr)
 		{
 			FloorTile.Modify();
-			FloorTile.SetActorLabel(f"Corridor_{Col}_{Row}_{JunctionType}_Floor");
+			FloorTile.Tags.Add(FName(f"Corridor_{Col}_{Row}_{JunctionType}_Floor"));
 			FloorTile.Tags.Add(n"GreyboxCorridor");
 			FloorTile.SetActorScale3D(FVector(CellSizeCm / 100.0, CellSizeCm / 100.0, 0.2));
-			if (FloorTile.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-			{
-				FloorTile.StaticMeshComponent.SetStaticMesh(CubeMesh);
-			}
 		}
 
-		AStaticMeshActor CeilTile = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + FVector(0.0, 0.0, CorridorHeightCm + 10.0), FRotator::ZeroRotator));
+		AStaticMeshActor CeilTile = SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + FVector(0.0, 0.0, CorridorHeightCm + 10.0), FRotator::ZeroRotator);
 		if (CeilTile != nullptr)
 		{
 			CeilTile.Modify();
-			CeilTile.SetActorLabel(f"Corridor_{Col}_{Row}_{JunctionType}_Ceiling");
+			CeilTile.Tags.Add(FName(f"Corridor_{Col}_{Row}_{JunctionType}_Ceiling"));
 			CeilTile.Tags.Add(n"GreyboxCorridor");
 			CeilTile.SetActorScale3D(FVector(CellSizeCm / 100.0, CellSizeCm / 100.0, 0.2));
-			if (CeilTile.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-			{
-				CeilTile.StaticMeshComponent.SetStaticMesh(CubeMesh);
-			}
 		}
 
 		// Spawn walls on closed cardinal sides
@@ -135,17 +129,13 @@ for (int32 Row = 0; Row < GridHeight; ++Row)
 			{
 				continue;
 			}
-			AStaticMeshActor Wall = Cast<AStaticMeshActor>(Actor::SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + EdgeOffsets[DirIdx], FRotator::ZeroRotator));
+			AStaticMeshActor Wall = SpawnActor(AStaticMeshActor::StaticClass(), CellCenter + EdgeOffsets[DirIdx], FRotator::ZeroRotator);
 			if (Wall != nullptr)
 			{
 				Wall.Modify();
-				Wall.SetActorLabel(f"Corridor_{Col}_{Row}_Wall_{DirIdx}");
+				Wall.Tags.Add(FName(f"Corridor_{Col}_{Row}_Wall_{DirIdx}"));
 				Wall.Tags.Add(n"GreyboxCorridor");
 				Wall.SetActorScale3D(EdgeScales[DirIdx]);
-				if (Wall.StaticMeshComponent != nullptr && CubeMesh != nullptr)
-				{
-					Wall.StaticMeshComponent.SetStaticMesh(CubeMesh);
-				}
 				SpawnedWallSegments += 1;
 			}
 		}

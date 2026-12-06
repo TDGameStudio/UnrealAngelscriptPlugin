@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:RuntimeCVar
  *
  * scale-lumen-reflections-quality-by-frame-time
@@ -20,9 +23,9 @@ if (World == nullptr)
 }
 
 float32 FrameMs = World.GetDeltaSeconds() * 1000.0f;
-FConsoleVariable ReflDownsample = FConsoleVariable("r.Lumen.Reflections.DownsampleFactor");
-FConsoleVariable ReflMaxRough = FConsoleVariable("r.Lumen.Reflections.MaxRoughnessToTrace");
-FConsoleVariable GatherDownsample = FConsoleVariable("r.Lumen.ScreenProbeGather.DownsampleFactor");
+FConsoleVariable ReflDownsample("r.Lumen.Reflections.DownsampleFactor", 0);
+FConsoleVariable ReflMaxRough("r.Lumen.Reflections.MaxRoughnessToTrace", 0.0f);
+FConsoleVariable GatherDownsample("r.Lumen.ScreenProbeGather.DownsampleFactor", 0);
 
 int32 OldReflDown = ReflDownsample.GetInt();
 float32 OldMaxRough = ReflMaxRough.GetFloat();
@@ -60,7 +63,7 @@ ReflMaxRough.SetFloat(NewMaxRough);
 GatherDownsample.SetInt(NewGatherDown);
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("frameTimeMs", FrameMs);
 Report.SetStringField("selectedQualityTier", Tier);
 Report.SetNumberField("reflectionsDownsampleOld", OldReflDown);

@@ -4,8 +4,11 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
- * @topic Cap:TexturePixelAudit
+ * @topic Cap:TexturePixelInspect
  *
  * detect-solid-white-alpha-channels
  */

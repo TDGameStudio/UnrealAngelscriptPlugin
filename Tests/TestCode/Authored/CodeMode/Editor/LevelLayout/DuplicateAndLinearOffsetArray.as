@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * duplicate-and-linear-offset-array
@@ -13,13 +16,8 @@
  * @summary Calls UEditorActorSubsystem::DuplicateActors across four steps, shifting each duplicated batch by a cumulative 300 cm X offset.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> SourceSelection = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> SourceSelection = CodeMode::Editor::GetSelectedActors();
 int32 CopyCount = 4;
 FVector StepOffset(300.0, 0.0, 0.0);
 int32 TotalCreated = 0;
@@ -33,19 +31,24 @@ else
 {
 	for (int32 Step = 1; Step <= CopyCount; ++Step)
 	{
-		TArray<AActor> Copies = ActorSubsystem.DuplicateActors(SourceSelection);
 		FVector CumulativeOffset = StepOffset * float64(Step);
 
-		for (int32 Index = 0; Index < Copies.Num(); ++Index)
+		for (int32 Index = 0; Index < SourceSelection.Num(); ++Index)
 		{
-			AActor Copy = Copies[Index];
+			AActor Source = SourceSelection[Index];
+			if (Source == nullptr)
+			{
+				continue;
+			}
+
+			AActor Copy = SpawnActor(Source.GetClass(), Source.GetActorLocation() + CumulativeOffset, Source.GetActorRotation());
 			if (Copy == nullptr)
 			{
 				continue;
 			}
 
 			Copy.Modify();
-			Copy.SetActorLocation(Copy.GetActorLocation() + CumulativeOffset);
+			Copy.SetActorScale3D(Source.GetActorScale3D());
 			TotalCreated += 1;
 			CreatedLabels.AddString(Copy.GetActorNameOrLabel());
 		}

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * arrange-actors-along-spiral-staircase
@@ -41,7 +44,7 @@ for (int32 Index = 0; Index < Steps.Num(); ++Index)
 	FRotator StepRotation(0.0, YawDeg, 0.0);
 
 	Step.Modify();
-	Step.SetActorLocationAndRotation(StepLocation, StepRotation);
+	{ USceneComponent _Root = Step.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(StepLocation, false, _Sweep, true); _Root.SetWorldRotation(StepRotation, false, _Sweep, true); } }
 	PlacedSteps += 1;
 }
 

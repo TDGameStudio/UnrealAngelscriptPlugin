@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * zero-out-pitch-and-roll-rotations
@@ -36,7 +39,7 @@ for (int32 Index = 0; Index < UprightProps.Num(); ++Index)
 
 	FRotator CleanRot(0.0, Rot.Yaw, 0.0);
 	Prop.Modify();
-	Prop.SetActorRotation(CleanRot);
+	{ USceneComponent _Root = Prop.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldRotation(CleanRot, false, _Sweep, true); } }
 	LeveledCount += 1;
 
 	FJsonObject Entry;

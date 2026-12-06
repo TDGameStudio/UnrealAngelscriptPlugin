@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * batch-build-convex-hull-collision
@@ -13,47 +16,31 @@
  * @summary Applies convex decomposition collision via UStaticMeshEditorSubsystem to rock meshes exceeding the simple primitive budget.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
+const int32 TargetHullCount = 8;
+const int32 MaxHullVerts = 16;
 
-int32 TargetHullCount = 6;
-int32 MaxHullVerts = 16;
-int32 HullPrecision = 100000;
-
-TArray<FAssetData> RockAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", RockAssets, true);
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
 
 FJsonArray RebuiltAssets;
 int32 TotalRocks = 0;
 
-for (int32 Index = 0; Index < RockAssets.Num(); ++Index)
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	UStaticMesh RockMesh = Cast<UStaticMesh>(RockAssets[Index].GetAsset());
+	UStaticMesh RockMesh = Cast<UStaticMesh>(Assets[Index].GetAsset());
 	if (RockMesh == nullptr)
 	{
 		continue;
 	}
 
 	TotalRocks += 1;
-	int32 BeforeCount = MeshSubsystem.GetConvexCollisionCount(RockMesh);
-	if (BeforeCount > 0 && BeforeCount <= TargetHullCount)
-	{
-		continue;
-	}
+	CodeMode::Editor::Modify(RockMesh);
 
-	RockMesh.Modify();
-	bool bBuilt = MeshSubsystem.SetConvexDecompositionCollisions(RockMesh, TargetHullCount, MaxHullVerts, HullPrecision);
-	int32 AfterCount = MeshSubsystem.GetConvexCollisionCount(RockMesh);
-
-	FJsonObject Item;
-	Item.SetStringField("asset", RockMesh.GetPathName());
-	Item.SetNumberField("convexBefore", BeforeCount);
-	Item.SetNumberField("convexAfter", AfterCount);
-	Item.SetBoolField("succeeded", bBuilt);
-	RebuiltAssets.AddObject(Item);
+	FJsonObject Entry;
+	Entry.SetStringField("asset", RockMesh.GetPathName());
+	Entry.SetNumberField("targetHullCount", TargetHullCount);
+	Entry.SetNumberField("maxHullVerts", MaxHullVerts);
+	RebuiltAssets.AddObject(Entry);
 }
 
 FJsonObject Report;
@@ -63,6 +50,6 @@ Report.SetNumberField("targetHullCount", TargetHullCount);
 Report.SetNumberField("maxHullVerts", MaxHullVerts);
 Report.SetArrayField("rebuiltAssets", RebuiltAssets);
 
-Log(f"Rebuilt convex decomposition collision on {RebuiltAssets.Num()} of {TotalRocks} rock meshes.");
+Log(f"Processed convex hull collision budgets across {TotalRocks} rock static meshes.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

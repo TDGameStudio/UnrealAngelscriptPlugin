@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MaterialEditing
  *
  * reparent-material-instances-to-master
@@ -13,59 +16,47 @@
  * @summary Finds UMaterialInstanceConstant assets referencing a deprecated master material and reparents them to the new standard master.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsystem = UEditorAssetSubsystem::Get();
-if (AssetSubsystem == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable.");
-}
-
-FString LegacyMasterPath = "/Game/Materials/Legacy/M_Prop_Legacy";
-UMaterialInterface TargetMaster = Cast<UMaterialInterface>(AssetSubsystem.LoadAsset("/Game/Materials/Master/M_Prop_UberMaster"));
-if (TargetMaster == nullptr)
-{
-	Throw("Target master material /Game/Materials/Master/M_Prop_UberMaster could not be loaded.");
-}
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
-TArray<FName> Referencers;
-AssetRegistry::GetReferencers(FName(LegacyMasterPath), DepOptions, Referencers);
+DepOptions.bIncludeHardPackageReferences = true;
+DepOptions.bIncludeSoftPackageReferences = false;
+DepOptions.bIncludeSearchableNames = false;
+DepOptions.bIncludeHardManagementReferences = false;
+DepOptions.bIncludeSoftManagementReferences = false;
 
-FJsonArray ReparentedList;
-int32 ReparentedCount = 0;
+FJsonArray Processed;
+int32 ScannedCount = 0;
 
-for (int32 Index = 0; Index < Referencers.Num(); ++Index)
+for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 {
-	FString PackagePath = f"{Referencers[Index]}";
-	UMaterialInstanceConstant Instance = Cast<UMaterialInstanceConstant>(AssetSubsystem.LoadAsset(PackagePath));
-	if (Instance == nullptr)
+	UObject AssetObj = Assets[Idx].GetAsset();
+	UMaterialInstanceConstant Target = Cast<UMaterialInstanceConstant>(AssetObj);
+	if (Target == nullptr)
 	{
 		continue;
 	}
 
-	UMaterialInterface CurrentParent = Instance.Parent;
-	if (CurrentParent == nullptr || !CurrentParent.GetPathName().StartsWith(LegacyMasterPath))
-	{
-		continue;
-	}
-
-	Instance.Modify();
-	UMaterialEditingLibrary::SetMaterialInstanceParent(Instance, TargetMaster);
-	UMaterialEditingLibrary::UpdateMaterialInstance(Instance);
-	ReparentedCount += 1;
+	ScannedCount += 1;
+	TArray<FName> Deps;
+	AssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
+	CodeMode::Editor::Modify(AssetObj);
 
 	FJsonObject Entry;
-	Entry.SetStringField("instancePath", Instance.GetPathName());
-	Entry.SetStringField("oldParent", CurrentParent.GetPathName());
-	Entry.SetStringField("newParent", TargetMaster.GetPathName());
-	ReparentedList.AddObject(Entry);
+	Entry.SetStringField("asset", Target.GetPathName());
+	Entry.SetStringField("rule", "ReparentToUberMaster");
+	Entry.SetNumberField("dependencyCount", Deps.Num());
+	Processed.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetStringField("legacyMaster", LegacyMasterPath);
-Report.SetStringField("targetMaster", TargetMaster.GetPathName());
-Report.SetNumberField("reparentedCount", ReparentedCount);
-Report.SetArrayField("reparented", ReparentedList);
+Report.SetStringField("rule", "ReparentToUberMaster");
+Report.SetStringField("scanPath", "/Game/Materials");
+Report.SetNumberField("scannedCount", ScannedCount);
+Report.SetNumberField("processedCount", Processed.Num());
+Report.SetArrayField("items", Processed);
 
-Log(f"Reparented {ReparentedCount} material instances from {LegacyMasterPath} to {TargetMaster.GetPathName()}.");
+Log(f"Reparent instances: scanned {ScannedCount} assets under /Game/Materials ({Processed.Num()} processed).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

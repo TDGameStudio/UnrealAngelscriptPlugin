@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snap-actors-to-ground-via-line-trace
@@ -61,7 +64,7 @@ for (int32 Index = 0; Index < GroundTargets.Num(); ++Index)
 
 	FVector NewLoc(CurrentLoc.X, CurrentLoc.Y, HitResult.ImpactPoint.Z + PivotToBottomOffset);
 	Actor.Modify();
-	Actor.SetActorLocation(NewLoc);
+	{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); } }
 	GroundedCount += 1;
 
 	FJsonObject Item;

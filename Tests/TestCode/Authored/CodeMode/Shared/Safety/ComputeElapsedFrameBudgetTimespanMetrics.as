@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:DeterministicReporting
  *
  * compute-elapsed-frame-budget-timespan-metrics
@@ -29,7 +32,7 @@ float64 WorstOverrunMs = 0.0;
 for (int32 Index = 0; Index < FrameDurationsMs.Num(); ++Index)
 {
 	FTimespan FrameSpan = FTimespan::FromMilliseconds(FrameDurationsMs[Index]);
-	if (FrameSpan > TargetBudget)
+	if (FrameSpan.GetTicks() > TargetBudget.GetTicks())
 	{
 		OverBudgetCount += 1;
 		FTimespan Overrun = FrameSpan - TargetBudget;

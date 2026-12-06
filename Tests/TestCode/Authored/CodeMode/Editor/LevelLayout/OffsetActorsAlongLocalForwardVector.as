@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * offset-actors-along-local-forward-vector
@@ -13,13 +16,8 @@
  * @summary Computes each selected actor's local GetActorForwardVector() and translates it forward by 50 cm while preserving rotation.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 float64 ForwardDistanceCm = 50.0;
 int32 MovedCount = 0;
 FJsonArray MovedEntries;
@@ -32,12 +30,12 @@ for (int32 Index = 0; Index < Selected.Num(); ++Index)
 		continue;
 	}
 
-	FVector ForwardDir = Actor.GetActorForwardVector().GetSafeNormal();
+	FVector ForwardDir = Actor.GetActorRotation().Vector().GetSafeNormal();
 	FVector OldLoc = Actor.GetActorLocation();
 	FVector NewLoc = OldLoc + (ForwardDir * ForwardDistanceCm);
 
 	Actor.Modify();
-	Actor.SetActorLocation(NewLoc);
+	{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); } }
 	MovedCount += 1;
 
 	FJsonObject Entry;

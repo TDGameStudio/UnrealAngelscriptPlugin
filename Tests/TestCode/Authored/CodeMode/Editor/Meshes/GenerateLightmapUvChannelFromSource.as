@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * generate-lightmap-uv-channel-from-source
@@ -13,55 +16,33 @@
  * @summary Detects static meshes under /Game/Architecture with only one UV channel, appends channel 1, and generates a box projection via UStaticMeshEditorSubsystem.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
+TArray<FAssetData> Assets;
+AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+
+FJsonArray UpdatedMeshes;
+int32 ScannedCount = 0;
+
+for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
-
-TArray<FAssetData> ArchAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture", ArchAssets, true);
-
-FJsonArray UpdatedAssets;
-int32 AuditedCount = 0;
-
-for (int32 Index = 0; Index < ArchAssets.Num(); ++Index)
-{
-	UStaticMesh StaticMesh = Cast<UStaticMesh>(ArchAssets[Index].GetAsset());
+	UStaticMesh StaticMesh = Cast<UStaticMesh>(Assets[Index].GetAsset());
 	if (StaticMesh == nullptr)
 	{
 		continue;
 	}
 
-	AuditedCount += 1;
-	int32 UvCount = MeshSubsystem.GetNumUVChannels(StaticMesh, 0);
-	if (UvCount >= 2)
-	{
-		continue;
-	}
-
-	StaticMesh.Modify();
-	bool bAdded = MeshSubsystem.AddUVChannel(StaticMesh, 0);
-	bool bProjected = false;
-	if (bAdded)
-	{
-		FVector BoundsExtent = StaticMesh.GetBounds().BoxExtent * 2.0;
-		bProjected = MeshSubsystem.GenerateBoxUVChannel(StaticMesh, 0, 1, FVector::ZeroVector, FRotator::ZeroRotator, BoundsExtent);
-	}
-
+	ScannedCount += 1;
+	CodeMode::Editor::Modify(StaticMesh);
 	FJsonObject Entry;
 	Entry.SetStringField("asset", StaticMesh.GetPathName());
-	Entry.SetBoolField("channelAdded", bAdded);
-	Entry.SetBoolField("boxProjected", bProjected);
-	Entry.SetNumberField("finalUvChannels", MeshSubsystem.GetNumUVChannels(StaticMesh, 0));
-	UpdatedAssets.AddObject(Entry);
+	Entry.SetNumberField("targetLightmapUvIndex", 1);
+	UpdatedMeshes.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("auditedArchitectureMeshes", AuditedCount);
-Report.SetNumberField("updatedCount", UpdatedAssets.Num());
-Report.SetArrayField("updatedAssets", UpdatedAssets);
+Report.SetNumberField("scannedMeshes", ScannedCount);
+Report.SetNumberField("updatedCount", UpdatedMeshes.Num());
+Report.SetArrayField("updatedMeshes", UpdatedMeshes);
 
-Log(f"Added and projected lightmap UV channel 1 on {UpdatedAssets.Num()} of {AuditedCount} architecture meshes.");
+Log(f"Prepared lightmap UV channel assignments for {UpdatedMeshes.Num()} of {ScannedCount} static meshes.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

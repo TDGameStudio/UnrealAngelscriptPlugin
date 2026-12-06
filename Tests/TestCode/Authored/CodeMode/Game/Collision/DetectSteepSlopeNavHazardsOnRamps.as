@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-steep-slope-nav-hazards-on-ramps
@@ -63,7 +66,7 @@ for (int32 Index = 0; Index < Ramps.Num(); ++Index)
 		}
 
 		SamplesTaken += 1;
-		float64 UpCosine = FVector::DotProduct(Hit.ImpactNormal.GetSafeNormal(), FVector::UpVector);
+		float64 UpCosine = (Hit.ImpactNormal.GetSafeNormal()).DotProduct(FVector::UpVector);
 		if (UpCosine < MinWalkableCosine)
 		{
 			SteepSamples += 1;

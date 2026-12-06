@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * discover-blueprint-cdos-by-actor-parent
@@ -28,7 +31,7 @@ for (int32 Index = 0; Index < PawnCDOs.Num(); ++Index)
 		continue;
 	}
 
-	bool bStartTick = PawnCDO.PrimaryActorTick.bStartWithTickEnabled;
+	bool bStartTick = PawnCDO.IsActorTickEnabled();
 	bool bReplicates = PawnCDO.GetIsReplicated();
 	if (bStartTick)
 	{
@@ -43,7 +46,7 @@ for (int32 Index = 0; Index < PawnCDOs.Num(); ++Index)
 	Item.SetStringField("classPath", PawnCDO.GetClass().GetPathName());
 	Item.SetBoolField("startWithTickEnabled", bStartTick);
 	Item.SetBoolField("replicates", bReplicates);
-	Item.SetNumberField("netUpdateFrequency", PawnCDO.GetNetUpdateFrequency());
+	Item.SetStringField("className", PawnCDO.GetClass().GetName().ToString());
 	AuditedPawns.AddObject(Item);
 }
 

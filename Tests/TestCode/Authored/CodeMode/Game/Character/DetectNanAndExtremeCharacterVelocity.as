@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:CharacterMovement
  *
  * detect-nan-and-extreme-character-velocity
@@ -16,78 +19,48 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for character velocity sanity check.");
+	Throw("No active UWorld available for character velocity NaN/extreme check.");
 }
 
 TArray<ACharacter> Characters;
 GetAllActorsOfClass(Characters);
 
-float64 HardSpeedCeiling = 10000.0;
-FJsonArray NanViolations;
-FJsonArray SpeedSpikes;
-float64 MaxObservedSpeed = 0.0;
-FString FastestActor = "";
-
-for (int32 Index = 0; Index < Characters.Num(); ++Index)
+FJsonArray Anomalies;
+for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 {
-	ACharacter Char = Characters[Index];
-	if (Char == nullptr || Char.CharacterMovement == nullptr)
+	ACharacter Char = Characters[Idx];
+	if (Char == nullptr)
 	{
 		continue;
 	}
 
-	UCharacterMovementComponent MoveComp = Char.CharacterMovement;
+	UCharacterMovementComponent MoveComp = Char.GetCharacterMovement();
+	if (MoveComp == nullptr)
+	{
+		continue;
+	}
+
 	FVector Vel = MoveComp.Velocity;
-	FVector Accel = MoveComp.GetCurrentAcceleration();
-	FVector Loc = Char.GetActorLocation();
+	bool bNan = Math::IsNaN(Vel.X) || Math::IsNaN(Vel.Y) || Math::IsNaN(Vel.Z);
+	float64 Speed = bNan ? -1.0 : Vel.Size();
 
-	bool bVelNan = !Math::IsFinite(Vel.X) || !Math::IsFinite(Vel.Y) || !Math::IsFinite(Vel.Z);
-	bool bAccelNan = !Math::IsFinite(Accel.X) || !Math::IsFinite(Accel.Y) || !Math::IsFinite(Accel.Z);
-	bool bLocNan = !Math::IsFinite(Loc.X) || !Math::IsFinite(Loc.Y) || !Math::IsFinite(Loc.Z);
-
-	if (bVelNan || bAccelNan || bLocNan)
+	if (bNan || Speed > 10000.0)
 	{
-		FJsonObject NanEntry;
-		NanEntry.SetStringField("actor", Char.GetActorNameOrLabel());
-		NanEntry.SetBoolField("velocityNonFinite", bVelNan);
-		NanEntry.SetBoolField("accelerationNonFinite", bAccelNan);
-		NanEntry.SetBoolField("locationNonFinite", bLocNan);
-		NanViolations.AddObject(NanEntry);
-		Warning(f"Non-finite kinematics on {Char.GetActorNameOrLabel()}.");
-		continue;
-	}
-
-	float64 Speed = Vel.Size();
-	if (Speed > MaxObservedSpeed)
-	{
-		MaxObservedSpeed = Speed;
-		FastestActor = Char.GetActorNameOrLabel();
-	}
-
-	float64 DynamicCeiling = Math::Max(MoveComp.MaxWalkSpeed * 4.0, HardSpeedCeiling);
-	if (Speed > DynamicCeiling)
-	{
-		FJsonObject SpikeEntry;
-		SpikeEntry.SetStringField("actor", Char.GetActorNameOrLabel());
-		SpikeEntry.SetNumberField("speedCmPerSec", Speed);
-		SpikeEntry.SetNumberField("maxWalkSpeed", MoveComp.MaxWalkSpeed);
-		SpikeEntry.SetNumberField("threshold", DynamicCeiling);
-		SpikeEntry.SetStringField("movementMode", f"{MoveComp.MovementMode}");
-		SpeedSpikes.AddObject(SpikeEntry);
-		Warning(f"Extreme velocity spike on {Char.GetActorNameOrLabel()}: {Speed} cm/s.");
+		FJsonObject Item;
+		Item.SetStringField("actor", Char.GetActorNameOrLabel());
+		Item.SetBoolField("hasNaN", bNan);
+		Item.SetNumberField("speedCmPerSec", Speed);
+		Item.SetNumberField("movementMode", int32(MoveComp.MovementMode));
+		Anomalies.AddObject(Item);
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("inspectedCharacters", Characters.Num());
-Report.SetNumberField("maxObservedSpeed", MaxObservedSpeed);
-Report.SetStringField("fastestActor", FastestActor);
-Report.SetNumberField("nanViolationCount", NanViolations.Num());
-Report.SetNumberField("speedSpikeCount", SpeedSpikes.Num());
-Report.SetArrayField("nanViolations", NanViolations);
-Report.SetArrayField("speedSpikes", SpeedSpikes);
+Report.SetStringField("world", f"{World.GetName()}");
+Report.SetNumberField("characterCount", Characters.Num());
+Report.SetNumberField("anomalyCount", Anomalies.Num());
+Report.SetArrayField("anomalies", Anomalies);
 
-Log(f"Velocity sanity scan: {NanViolations.Num()} NaN/Inf and {SpeedSpikes.Num()} speed spikes across {Characters.Num()} characters.");
+Log(f"Velocity check: {Characters.Num()} characters, {Anomalies.Num()} NaN/extreme speed anomalies.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

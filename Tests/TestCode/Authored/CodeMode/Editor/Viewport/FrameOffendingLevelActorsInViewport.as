@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EditorWorkflow
  * @topic Cap:ActorScene
  *
@@ -18,12 +21,6 @@ UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
 	Throw("No active world available for offending actor framing.");
-}
-
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable outside an editor session.");
 }
 
 TArray<AActor> AllActors;
@@ -71,7 +68,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("scannedActors", AllActors.Num());
 Report.SetNumberField("offenderCount", Offenders.Num());
 Report.SetArrayField("offenders", Offenders);
@@ -80,7 +77,7 @@ if (WorstOffender != nullptr)
 {
 	TArray<AActor> ToSelect;
 	ToSelect.Add(WorstOffender);
-	ActorSubsystem.SetSelectedLevelActors(ToSelect);
+	CodeMode::Editor::SetSelectedActors(ToSelect);
 
 	FVector TargetLocation = WorstOffender.GetActorLocation();
 	FVector FramingCameraPos = TargetLocation + FVector(-450.0, -450.0, 320.0);

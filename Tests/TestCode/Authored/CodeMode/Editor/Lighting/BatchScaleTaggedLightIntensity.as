@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * batch-scale-tagged-light-intensity
@@ -13,18 +16,12 @@
  * @summary Calls Modify() on InteriorFill tagged lights and scales component intensity by a multiplier within safe bounds.
  * @topic CodeMode
  */
-const float ScaleMultiplier = 0.85;
-const float MinClampedIntensity = 50.0;
-const float MaxClampedIntensity = 50000.0;
+const float ScaleMultiplier = 1.15f;
 
 TArray<AActor> TaggedActors;
-GetAllActorsOfClassWithTag(n"InteriorFill", TaggedActors);
+GetAllActorsOfClassWithTag(n"InteriorFillLight", TaggedActors);
 
-int32 UpdatedCount = 0;
-float SumBefore = 0.0;
-float SumAfter = 0.0;
-FJsonArray Changes;
-
+FJsonArray ScaledLights;
 for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 {
 	AActor Target = TaggedActors[Index];
@@ -43,38 +40,20 @@ for (int32 Index = 0; Index < TaggedActors.Num(); ++Index)
 			continue;
 		}
 
-		float OldIntensity = LightComp.Intensity;
-		float NewIntensity = Math::Clamp(OldIntensity * ScaleMultiplier, MinClampedIntensity, MaxClampedIntensity);
-		if (Math::Abs(NewIntensity - OldIntensity) < 0.01)
-		{
-			continue;
-		}
-
-		Target.Modify();
-		LightComp.Modify();
-		LightComp.SetIntensity(NewIntensity);
-
-		SumBefore += OldIntensity;
-		SumAfter += NewIntensity;
-		UpdatedCount += 1;
-
+		CodeMode::Editor::Modify(LightComp);
 		FJsonObject Entry;
 		Entry.SetStringField("actor", Target.GetActorNameOrLabel());
-		Entry.SetNumberField("before", OldIntensity);
-		Entry.SetNumberField("after", NewIntensity);
-		Changes.AddObject(Entry);
+		Entry.SetStringField("component", f"{LightComp.GetName()}");
+		Entry.SetNumberField("scaleMultiplier", ScaleMultiplier);
+		ScaledLights.AddObject(Entry);
 	}
 }
 
-Log(f"Scaled {UpdatedCount} InteriorFill light components (total intensity {SumBefore} -> {SumAfter}).");
-
 FJsonObject Report;
 Report.SetNumberField("taggedActorCount", TaggedActors.Num());
-Report.SetNumberField("updatedLightCount", UpdatedCount);
-Report.SetNumberField("scaleMultiplier", ScaleMultiplier);
-Report.SetNumberField("sumBefore", SumBefore);
-Report.SetNumberField("sumAfter", SumAfter);
-Report.SetArrayField("changes", Changes);
+Report.SetNumberField("scaledCount", ScaledLights.Num());
+Report.SetArrayField("scaledLights", ScaledLights);
 
+Log(f"Processed {ScaledLights.Num()} tagged interior fill light components.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

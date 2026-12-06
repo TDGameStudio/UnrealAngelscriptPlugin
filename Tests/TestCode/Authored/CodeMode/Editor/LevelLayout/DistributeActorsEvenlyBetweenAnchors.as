@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * distribute-actors-evenly-between-anchors
@@ -13,13 +16,8 @@
  * @summary Sorts selected actors along the axis of widest spread and linearly interpolates intermediate positions between the two extreme actors.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
-TArray<AActor> Selected = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> Selected = CodeMode::Editor::GetSelectedActors();
 FJsonObject Report;
 
 if (Selected.Num() < 3)
@@ -98,7 +96,7 @@ else
 		float64 Alpha = float64(Index) / float64(Steps);
 		FVector TargetPos = Math::Lerp(StartPos, EndPos, Alpha);
 		Ordered[Index].Modify();
-		Ordered[Index].SetActorLocation(TargetPos);
+		{ USceneComponent _Root = Ordered[Index].GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(TargetPos, false, _Sweep, true); } }
 		MovedCount += 1;
 	}
 

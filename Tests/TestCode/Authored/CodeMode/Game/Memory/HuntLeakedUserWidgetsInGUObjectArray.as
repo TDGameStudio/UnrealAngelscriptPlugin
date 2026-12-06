@@ -4,13 +4,16 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ClangAutoBind
  * @topic Cap:RuntimeDeepDebug
  *
- * hunt-leaked-user-widgets-in-guobjectarray
+ * hunt-leaked-user-widgets-in-gu-object-array
  */
 /**
- * @begin hunt-leaked-user-widgets-in-guobjectarray
+ * @begin hunt-leaked-user-widgets-in-gu-object-array
  * @summary Scans GUObjectArray for live UUserWidget objects not in any viewport, groups them by widget class, and reports suspected UI leaks.
  * @topic CodeMode
  */

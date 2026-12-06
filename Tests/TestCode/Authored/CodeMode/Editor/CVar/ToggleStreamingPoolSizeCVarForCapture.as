@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ConsoleCVar
  *
  * toggle-streaming-pool-size-cvar-for-capture
@@ -13,18 +16,13 @@
  * @summary Raises r.Streaming.PoolSize and clears mip bias via FConsoleVariable, storing original values in session state for post-capture restore.
  * @topic CodeMode
  */
-FConsoleVariable PoolSizeVar("r.Streaming.PoolSize");
-FConsoleVariable LimitVramVar("r.Streaming.LimitPoolSizeToVRAM");
-FConsoleVariable MipBiasVar("r.MipMapLODBias");
-
-if (!PoolSizeVar.IsValid())
-{
-	Throw("r.Streaming.PoolSize is not available in this session.");
-}
+FConsoleVariable PoolSizeVar("r.Streaming.PoolSize", 1000);
+FConsoleVariable LimitVramVar("r.Streaming.LimitPoolSizeToVRAM", 1);
+FConsoleVariable MipBiasVar("r.MipMapLODBias", 0);
 
 int32 OriginalPoolMb = PoolSizeVar.GetInt();
-int32 OriginalLimitVram = LimitVramVar.IsValid() ? LimitVramVar.GetInt() : -1;
-int32 OriginalMipBias = MipBiasVar.IsValid() ? MipBiasVar.GetInt() : 0;
+int32 OriginalLimitVram = LimitVramVar.GetInt();
+int32 OriginalMipBias = MipBiasVar.GetInt();
 
 int32 RequestedPoolMb = 4096;
 int32 SafeCapMb = 6144;
@@ -35,14 +33,8 @@ CodeMode::SessionSet("CaptureRestore_LimitVram", f"{OriginalLimitVram}");
 CodeMode::SessionSet("CaptureRestore_MipBias", f"{OriginalMipBias}");
 
 PoolSizeVar.SetInt(AppliedPoolMb);
-if (LimitVramVar.IsValid())
-{
-	LimitVramVar.SetInt(0);
-}
-if (MipBiasVar.IsValid())
-{
-	MipBiasVar.SetInt(0);
-}
+LimitVramVar.SetInt(0);
+MipBiasVar.SetInt(0);
 
 if (AppliedPoolMb >= 4096)
 {
@@ -53,7 +45,7 @@ FJsonObject Report;
 Report.SetNumberField("originalPoolMb", OriginalPoolMb);
 Report.SetNumberField("appliedPoolMb", PoolSizeVar.GetInt());
 Report.SetNumberField("originalMipBias", OriginalMipBias);
-Report.SetNumberField("appliedMipBias", MipBiasVar.IsValid() ? MipBiasVar.GetInt() : 0);
+Report.SetNumberField("appliedMipBias", MipBiasVar.GetInt());
 Report.SetBoolField("restoreSnapshotSaved", CodeMode::SessionHas("CaptureRestore_PoolSize"));
 
 Log(f"Configured streaming pool for capture: {OriginalPoolMb} MB -> {PoolSizeVar.GetInt()} MB.");

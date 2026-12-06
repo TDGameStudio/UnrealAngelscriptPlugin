@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:DataTables
  *
  * check-quest-reward-table-item-references
@@ -57,7 +60,7 @@ if (RewardTable != nullptr && ItemTable != nullptr)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetBoolField("rewardTableLoaded", RewardTable != nullptr);
 Report.SetBoolField("itemTableLoaded", ItemTable != nullptr);
 Report.SetNumberField("rewardRowCount", RewardRowCount);

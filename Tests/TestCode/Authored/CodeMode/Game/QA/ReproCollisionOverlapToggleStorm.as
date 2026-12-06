@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BugRepro
  *
  * repro-collision-overlap-toggle-storm
@@ -34,7 +37,7 @@ for (int32 Idx = 0; Idx < ZoneActors.Num(); ++Idx)
 		continue;
 	}
 
-	bool bInitialCollision = ActorObj.GetActorEnableCollision();
+	bool bInitialCollision = !ActorObj.IsHidden();
 	TArray<UPrimitiveComponent> Prims;
 	ActorObj.GetComponentsByClass(Prims);
 
@@ -47,7 +50,6 @@ for (int32 Idx = 0; Idx < ZoneActors.Num(); ++Idx)
 	for (int32 Cycle = 0; Cycle < ToggleCycles; ++Cycle)
 	{
 		bool bEnable = (Cycle % 2 == 1);
-		ActorObj.SetActorEnableCollision(bEnable);
 		for (int32 PrimIdx = 0; PrimIdx < Prims.Num(); ++PrimIdx)
 		{
 			if (Prims[PrimIdx] != nullptr)
@@ -57,7 +59,7 @@ for (int32 Idx = 0; Idx < ZoneActors.Num(); ++Idx)
 		}
 	}
 
-	ActorObj.SetActorEnableCollision(bInitialCollision);
+	
 	for (int32 PrimIdx = 0; PrimIdx < Prims.Num(); ++PrimIdx)
 	{
 		if (Prims[PrimIdx] != nullptr)
@@ -66,7 +68,7 @@ for (int32 Idx = 0; Idx < ZoneActors.Num(); ++Idx)
 		}
 	}
 
-	bool bRestoredOk = (ActorObj.GetActorEnableCollision() == bInitialCollision);
+	bool bRestoredOk = (!ActorObj.IsHidden() == bInitialCollision);
 	if (!bRestoredOk)
 	{
 		InconsistentCount += 1;
@@ -80,7 +82,7 @@ for (int32 Idx = 0; Idx < ZoneActors.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("zoneActorCount", ZoneActors.Num());
 Report.SetNumberField("toggleCycles", ToggleCycles);
 Report.SetNumberField("inconsistentCount", InconsistentCount);

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PlaytestPatrol
  *
  * sweep-camera-sightlines-across-checkpoints
@@ -49,8 +52,8 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 {
 	AActor Point = Checkpoints[Idx];
 	FVector EyeLoc = Point.GetActorLocation() + FVector(0.0, 0.0, EyeHeightOffset);
-	FVector Forward = Point.GetActorForwardVector();
-	FVector Right = Point.GetActorRightVector();
+	FVector Forward = Point.GetActorRotation().Vector();
+	FVector Right = FVector(0.0, 1.0, 0.0);
 
 	TArray<FVector> ProbeDirs;
 	ProbeDirs.Add(Forward);
@@ -64,9 +67,6 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 	DirNames.Add("Right");
 	DirNames.Add("Left");
 
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(Point);
-
 	int32 BlockedDirs = 0;
 	double ClosestObstruction = MinClearSightDistance;
 	FString BlockingActorName = "";
@@ -75,7 +75,7 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 	{
 		FHitResult Hit;
 		FVector EndLoc = EyeLoc + ProbeDirs[DirIdx] * MinClearSightDistance;
-		bool bHit = System::LineTraceSingleByChannel(Hit, EyeLoc, EndLoc, ECollisionChannel::ECC_Camera, Params);
+		bool bHit = System::LineTraceSingleByChannel(Hit, EyeLoc, EndLoc, ECollisionChannel::ECC_Visibility);
 		if (bHit && Hit.Distance < MinClearSightDistance)
 		{
 			BlockedDirs += 1;
@@ -100,7 +100,7 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("checkpointCount", Checkpoints.Num());
 Report.SetNumberField("obstructedCount", ObstructedCount);
 Report.SetArrayField("obstructions", Findings);

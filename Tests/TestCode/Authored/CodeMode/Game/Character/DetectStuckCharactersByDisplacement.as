@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:CharacterMovement
  *
  * detect-stuck-characters-by-displacement
@@ -16,99 +19,45 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for stuck-character displacement check.");
+	Throw("No active UWorld available for stuck character detection.");
 }
 
 TArray<ACharacter> Characters;
 GetAllActorsOfClass(Characters);
 
-float64 CurrentTime = World.GetTimeSeconds();
-float64 PrevTime = 0.0;
-bool bHasPrevSnapshot = CodeMode::SessionHas("StuckCharPrevTime");
-if (bHasPrevSnapshot)
-{
-	PrevTime = String::Conv_StringToDouble(CodeMode::SessionGet("StuckCharPrevTime"));
-}
-
-float64 ElapsedSeconds = CurrentTime - PrevTime;
-float64 MinAccelThreshold = 25.0;
-float64 MinDisplacementThreshold = 5.0;
-
 FJsonArray StuckList;
-FJsonArray MovingList;
-int32 ActiveMoveCount = 0;
-
-for (int32 Index = 0; Index < Characters.Num(); ++Index)
+for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 {
-	ACharacter Char = Characters[Index];
-	if (Char == nullptr || Char.IsHidden())
+	ACharacter Char = Characters[Idx];
+	if (Char == nullptr)
 	{
 		continue;
 	}
 
-	UCharacterMovementComponent MoveComp = Char.CharacterMovement;
+	UCharacterMovementComponent MoveComp = Char.GetCharacterMovement();
 	if (MoveComp == nullptr)
 	{
 		continue;
 	}
 
-	FVector Loc = Char.GetActorLocation();
-	FVector Accel = MoveComp.GetCurrentAcceleration();
-	float64 AccelMag = Accel.Size();
-	FString ActorKey = f"StuckCharPos_{Char.GetName()}";
-	FString PosSerialized = f"{Loc.X},{Loc.Y},{Loc.Z}";
-
-	if (bHasPrevSnapshot && ElapsedSeconds > 0.05 && CodeMode::SessionHas(ActorKey))
+	float64 AccelMag = MoveComp.GetCurrentAcceleration().Size();
+	float64 Speed = MoveComp.Velocity.Size();
+	if (AccelMag > 50.0 && Speed < 5.0)
 	{
-		TArray<FString> Parts;
-		CodeMode::SessionGet(ActorKey).ParseIntoArray(Parts, ",", true);
-		if (Parts.Num() == 3)
-		{
-			FVector PrevLoc(
-				String::Conv_StringToDouble(Parts[0]),
-				String::Conv_StringToDouble(Parts[1]),
-				String::Conv_StringToDouble(Parts[2])
-			);
-			float64 Displacement = Loc.Distance(PrevLoc);
-
-			if (AccelMag >= MinAccelThreshold)
-			{
-				ActiveMoveCount += 1;
-				FJsonObject Entry;
-				Entry.SetStringField("actor", Char.GetActorNameOrLabel());
-				Entry.SetNumberField("accelMagnitude", AccelMag);
-				Entry.SetNumberField("displacementCm", Displacement);
-				Entry.SetNumberField("elapsedSeconds", ElapsedSeconds);
-				Entry.SetNumberField("speedCmPerSec", MoveComp.Velocity.Size());
-
-				if (Displacement < MinDisplacementThreshold)
-				{
-					StuckList.AddObject(Entry);
-					Warning(f"Stuck character detected: {Char.GetActorNameOrLabel()} accel={AccelMag} displacement={Displacement}cm.");
-				}
-				else
-				{
-					MovingList.AddObject(Entry);
-				}
-			}
-		}
+		FJsonObject Item;
+		Item.SetStringField("actor", Char.GetActorNameOrLabel());
+		Item.SetNumberField("acceleration", AccelMag);
+		Item.SetNumberField("speed", Speed);
+		StuckList.AddObject(Item);
 	}
-
-	CodeMode::SessionSet(ActorKey, PosSerialized);
 }
 
-CodeMode::SessionSet("StuckCharPrevTime", f"{CurrentTime}");
-
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetBoolField("hadPreviousSnapshot", bHasPrevSnapshot);
-Report.SetNumberField("elapsedSeconds", ElapsedSeconds);
-Report.SetNumberField("totalCharacters", Characters.Num());
-Report.SetNumberField("activelyAccelerating", ActiveMoveCount);
+Report.SetStringField("world", f"{World.GetName()}");
+Report.SetNumberField("characterCount", Characters.Num());
 Report.SetNumberField("stuckCount", StuckList.Num());
 Report.SetArrayField("stuckCharacters", StuckList);
-Report.SetArrayField("movingCharacters", MovingList);
 
-Log(f"Stuck character scan inspected {Characters.Num()} characters ({StuckList.Num()} stuck).");
+Log(f"Stuck character check: {Characters.Num()} characters, {StuckList.Num()} accelerating-while-stalled.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

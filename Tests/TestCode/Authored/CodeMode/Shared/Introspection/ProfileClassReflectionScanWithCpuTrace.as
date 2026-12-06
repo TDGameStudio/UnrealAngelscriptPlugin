@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:DiagnosticsAndLogging
  *
  * profile-class-reflection-scan-with-cpu-trace
@@ -19,7 +22,7 @@ FString DeepestClassName = "";
 TMap<int32, int32> DepthHistogram;
 
 {
-	FCpuProfilerTraceScoped ScopedTrace("CodeMode.ProfileClassReflectionScan");
+	FCpuProfilerTraceScoped ScopedTrace(n"CodeMode.ProfileClassReflectionScan");
 	UClass::GetAllClasses(AllClasses);
 
 	for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
@@ -41,7 +44,7 @@ TMap<int32, int32> DepthHistogram;
 		if (Depth > MaxDepth)
 		{
 			MaxDepth = Depth;
-			DeepestClassName = Cls.GetName();
+			DeepestClassName = Cls.GetName().ToString();
 		}
 
 		int32 Prior = 0;
@@ -54,8 +57,12 @@ TMap<int32, int32> DepthHistogram;
 }
 
 FJsonArray HistogramRows;
-for (auto DepthVal, auto ClassCount : DepthHistogram)
+TArray<int32> DepthHistogram_Keys;
+DepthHistogram.GetKeys(DepthHistogram_Keys);
+for (int32 DepthHistogram_Idx = 0; DepthHistogram_Idx < DepthHistogram_Keys.Num(); ++DepthHistogram_Idx)
 {
+	int32 DepthVal = DepthHistogram_Keys[DepthHistogram_Idx];
+	int32 ClassCount = DepthHistogram[DepthVal];
 	FJsonObject Row;
 	Row.SetNumberField("depth", DepthVal);
 	Row.SetNumberField("classCount", ClassCount);

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:BPGraph
  *
  * classify-actor-origin-as-vs-bp-vs-cpp
@@ -13,8 +16,7 @@
  * @summary Categorizes AActor subclasses into AngelScript, Blueprint, or C++ origins and reports per-module counts.
  * @topic CodeMode
  */
-TArray<UClass> ActorClasses;
-UClass::GetAllSubclassesOf(AActor::StaticClass(), ActorClasses);
+TArray<UClass> ActorClasses = UClass::GetAllSubclassesOf(AActor::StaticClass());
 
 int32 AngelScriptCount = 0;
 int32 BlueprintCount = 0;
@@ -32,7 +34,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 	}
 
 	FString ModuleName = Cls.GetScriptModuleName();
-	FString SourcePath = Cls.GetClassSourceFilePath();
+	FString SourcePath = Cls.GetSourceFilePath();
 
 	if (!ModuleName.IsEmpty())
 	{
@@ -42,12 +44,12 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 		ModuleCounts.Add(ModuleName, Count + 1);
 
 		FJsonObject Entry;
-		Entry.SetStringField("className", Cls.GetName());
+		Entry.SetStringField("className", Cls.GetName().ToString());
 		Entry.SetStringField("moduleName", ModuleName);
 		Entry.SetStringField("sourceFile", SourcePath);
 		AngelScriptActors.AddObject(Entry);
 	}
-	else if (Cls.HasAnyClassFlags(CLASS_CompiledFromBlueprint))
+	else if (Cls.GetName().ToString().EndsWith("_C"))
 	{
 		BlueprintCount += 1;
 	}
@@ -58,8 +60,13 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 }
 
 FJsonObject ModuleSummary;
-for (auto MapKey, auto MapValue : ModuleCounts)
+TArray<FString> ModuleCounts_Keys;
+ModuleCounts.GetKeys(ModuleCounts_Keys);
+for (int32 ModuleCounts_Idx = 0; ModuleCounts_Idx < ModuleCounts_Keys.Num(); ++ModuleCounts_Idx)
 {
+	FString MapKey = ModuleCounts_Keys[ModuleCounts_Idx];
+	int32 MapValue = 0;
+	ModuleCounts.Find(MapKey, MapValue);
 	ModuleSummary.SetNumberField(MapKey, MapValue);
 }
 

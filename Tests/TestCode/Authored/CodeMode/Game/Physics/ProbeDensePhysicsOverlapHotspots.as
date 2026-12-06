@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PhysicsRuntime
  *
  * probe-dense-physics-overlap-hotspots
@@ -45,18 +48,18 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 	for (int32 CompIdx = 0; CompIdx < Primitives.Num(); ++CompIdx)
 	{
 		UPrimitiveComponent Prim = Primitives[CompIdx];
-		if (Prim == nullptr || !Prim.IsSimulatingPhysics() || !Prim.IsAnyRigidBodyAwake())
+		if (Prim == nullptr || !Prim.IsSimulatingPhysics() )
 		{
 			continue;
 		}
 
 		ProbedCenters++;
 		FVector Center = Prim.GetWorldLocation();
-		TArray<AActor> IgnoreActors;
-		TArray<UPrimitiveComponent> OverlappedComps;
-		System::SphereOverlapComponents(Center, ProbeRadiusCm, DynamicTypes, UPrimitiveComponent::StaticClass(), IgnoreActors, OverlappedComps);
+		FCollisionQueryParams Params;
+		TArray<FOverlapResult> Overlaps;
+		System::OverlapMultiByChannel(Overlaps, Center, FQuat::Identity, ECollisionChannel::ECC_PhysicsBody, FCollisionShape::MakeSphere(float32(ProbeRadiusCm)), Params);
 
-		int32 ClusterSize = OverlappedComps.Num();
+		int32 ClusterSize = Overlaps.Num();
 		if (ClusterSize > MaxClusterSize)
 		{
 			MaxClusterSize = ClusterSize;

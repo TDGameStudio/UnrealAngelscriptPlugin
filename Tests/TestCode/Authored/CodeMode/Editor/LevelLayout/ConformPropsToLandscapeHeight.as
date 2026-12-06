@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * conform-props-to-landscape-height
@@ -30,27 +33,30 @@ if (Landscapes.Num() == 0)
 }
 else
 {
-	ALandscapeProxy PrimaryLandscape = Landscapes[0];
 	for (int32 Index = 0; Index < TerrainProps.Num(); ++Index)
 	{
 		AActor Prop = TerrainProps[Index];
-		if (Prop == nullptr || PrimaryLandscape == nullptr)
+		if (Prop == nullptr)
 		{
 			continue;
 		}
 
 		FVector Location = Prop.GetActorLocation();
-		TOptional<float32> SampledHeight = PrimaryLandscape.GetHeightAtLocation(Location);
-		if (!SampledHeight.IsSet())
+		FHitResult GroundHit;
+		FCollisionQueryParams TraceParams;
+		TraceParams.AddIgnoredActor(Prop);
+		FVector TraceStart = FVector(Location.X, Location.Y, Location.Z + 2000.0);
+		FVector TraceEnd = FVector(Location.X, Location.Y, Location.Z - 5000.0);
+		if (!System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
 		{
 			OutOfBoundsCount += 1;
 			continue;
 		}
 
-		float64 TargetZ = SampledHeight.GetValue() - EmbedDepthCm;
+		float64 TargetZ = GroundHit.ImpactPoint.Z - EmbedDepthCm;
 		FVector AdjustedLocation(Location.X, Location.Y, TargetZ);
 		Prop.Modify();
-		Prop.SetActorLocation(AdjustedLocation);
+		{ USceneComponent _Root = Prop.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(AdjustedLocation, false, _Sweep, true); } }
 		ConformedCount += 1;
 
 		FJsonObject Entry;

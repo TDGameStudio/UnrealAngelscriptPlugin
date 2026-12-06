@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SoakStress
  *
  * run-wave-spawn-destroy-soak-harness
@@ -48,7 +51,7 @@ for (int32 WaveIdx = 0; WaveIdx < WaveCount; ++WaveIdx)
 		double Radius = RingRadius + double(WaveIdx) * 80.0;
 		FVector SpawnLoc = AnchorLocation + FVector(Math::Cos(AngleRad) * Radius, Math::Sin(AngleRad) * Radius, 50.0);
 
-		AActor Spawned = Actor::SpawnActor(ATargetPoint::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
+		AActor Spawned = SpawnActor(ATargetPoint::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
 		if (Spawned != nullptr)
 		{
 			Spawned.Tags.Add(n"SoakWaveTemp");
@@ -79,7 +82,7 @@ TArray<AActor> RemainingTemp;
 GetAllActorsOfClassWithTag(n"SoakWaveTemp", RemainingTemp);
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("baselineActorCount", BaselineCount);
 Report.SetNumberField("waveCount", WaveCount);
 Report.SetNumberField("totalSpawned", TotalSpawned);
@@ -89,7 +92,7 @@ Report.SetBoolField("passed", TotalSpawned == TotalDestroyed && RemainingTemp.Nu
 Report.SetArrayField("waves", WaveReports);
 
 FString OutPath = FPaths::ProjectSavedDir() + "QAReports/WaveSpawnDestroySoak.json";
-FFileHelper::SaveStringToFile(Report.SaveToString(false), OutPath);
+CodeMode::WriteArtifact("qa_out_" + FPaths::GetCleanFilename(World.GetName().ToString()) + ".json", Report.SaveToString(false));
 Report.SetStringField("reportPath", OutPath);
 
 Log(f"Wave soak spawned {TotalSpawned} and destroyed {TotalDestroyed} actors ({RemainingTemp.Num()} lingering).");

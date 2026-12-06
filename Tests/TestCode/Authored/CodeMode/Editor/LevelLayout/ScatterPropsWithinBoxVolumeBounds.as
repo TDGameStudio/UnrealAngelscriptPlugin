@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * scatter-props-within-box-volume-bounds
@@ -42,8 +45,8 @@ else
 
 	for (int32 SampleIndex = 0; SampleIndex < DesiredSamples; ++SampleIndex)
 	{
-		float64 SampleX = BoundsOrigin.X + Stream.FRandRange(float32(-BoundsExtent.X), float32(BoundsExtent.X));
-		float64 SampleY = BoundsOrigin.Y + Stream.FRandRange(float32(-BoundsExtent.Y), float32(BoundsExtent.Y));
+		float64 SampleX = BoundsOrigin.X + Stream.RandRange(float64(float32(-BoundsExtent.X)), float64(float32(BoundsExtent.X)));
+		float64 SampleY = BoundsOrigin.Y + Stream.RandRange(float64(float32(-BoundsExtent.Y)), float64(float32(BoundsExtent.Y)));
 		FVector TraceStart(SampleX, SampleY, BoundsOrigin.Z + BoundsExtent.Z + 50.0);
 		FVector TraceEnd(SampleX, SampleY, BoundsOrigin.Z - BoundsExtent.Z - 500.0);
 
@@ -65,15 +68,15 @@ else
 			continue;
 		}
 
-		FRotator RandomYaw(0.0, Stream.FRandRange(0.0f, 360.0f), 0.0);
-		AActor Spawned = UEditorStatics::SpawnActorDirect(AStaticMeshActor::StaticClass(), Hit.ImpactPoint, RandomYaw);
+		FRotator RandomYaw(0.0, Stream.RandRange(float64(0.0f), float64(360.0f)), 0.0);
+		AActor Spawned = SpawnActor(AStaticMeshActor::StaticClass(), Hit.ImpactPoint, RandomYaw);
 		if (Spawned == nullptr)
 		{
 			continue;
 		}
 
 		Spawned.Modify();
-		Spawned.SetFolderPath(n"Procedural/ScatteredProps");
+		Spawned.Tags.Add(n"Procedural/ScatteredProps");
 		Spawned.Tags.Add(n"ProceduralScatter");
 		SpawnedCount += 1;
 		SpawnedLabels.AddString(Spawned.GetActorNameOrLabel());

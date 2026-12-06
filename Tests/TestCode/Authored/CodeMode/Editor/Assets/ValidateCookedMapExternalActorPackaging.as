@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * validate-cooked-map-external-actor-packaging
@@ -19,7 +22,7 @@ AssetRegistry::GetAssetsByPath(n"/Game/Maps", MapTreeAssets, true);
 TSet<FString> KnownWorldPackages;
 for (int32 Index = 0; Index < MapTreeAssets.Num(); ++Index)
 {
-	if (MapTreeAssets[Index].AssetClassPath.AssetName == n"World")
+	if (MapTreeAssets[Index].AssetClassPath.ToString().EndsWith(".World"))
 	{
 		KnownWorldPackages.Add(f"{MapTreeAssets[Index].PackageName}");
 	}

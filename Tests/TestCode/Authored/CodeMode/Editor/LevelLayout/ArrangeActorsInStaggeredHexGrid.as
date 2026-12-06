@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * arrange-actors-in-staggered-hex-grid
@@ -43,7 +46,7 @@ for (int32 Index = 0; Index < HexTiles.Num(); ++Index)
 	);
 
 	Tile.Modify();
-	Tile.SetActorLocation(TilePos);
+	{ USceneComponent _Root = Tile.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(TilePos, false, _Sweep, true); } }
 	ArrangedCount += 1;
 	if (Row > MaxRowUsed)
 	{

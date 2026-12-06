@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Profiling
  *
  * capture-scoped-cpu-profiler-actor-scan
@@ -27,17 +30,17 @@ int32 PhysicsSimulatedCount = 0;
 int32 OverlapEnabledCount = 0;
 
 {
-	FCpuProfilerTraceScoped RootScope("CodeMode_RuntimeActorAndPrimitiveCensus");
+	FCpuProfilerTraceScoped RootScope(n"CodeMode_RuntimeActorAndPrimitiveCensus");
 
 	TArray<AActor> Actors;
 	{
-		FCpuProfilerTraceScoped EnumScope("CodeMode_EnumerateAllActors");
+		FCpuProfilerTraceScoped EnumScope(n"CodeMode_EnumerateAllActors");
 		GetAllActorsOfClass(Actors);
 		ScannedActors = Actors.Num();
 	}
 
 	{
-		FCpuProfilerTraceScoped PrimScope("CodeMode_InspectPrimitiveComponents");
+		FCpuProfilerTraceScoped PrimScope(n"CodeMode_InspectPrimitiveComponents");
 		for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		{
 			AActor Actor = Actors[ActorIdx];
@@ -72,7 +75,7 @@ int32 OverlapEnabledCount = 0;
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("worldTimeSeconds", StartWorldTime);
 Report.SetNumberField("frameDeltaMs", CurrentDeltaSec * 1000.0f);
 Report.SetNumberField("scannedActors", ScannedActors);

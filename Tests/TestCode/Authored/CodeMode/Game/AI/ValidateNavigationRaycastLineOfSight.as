@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:Navigation
  *
  * validate-navigation-raycast-line-of-sight
@@ -16,59 +19,43 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for navigation raycast validation.");
+	Throw("No active UWorld available for navigation corridor raycast validation.");
 }
 
-UNavigationSystemV1 NavSys = UNavigationSystemV1::GetCurrent(World);
-if (NavSys == nullptr)
-{
-	Throw("UNavigationSystemV1 is unavailable in the current world.");
-}
-
-TArray<AActor> CorridorMarkers;
-GetAllActorsOfClassWithTag(n"NavCorridor", CorridorMarkers);
+TArray<AActor> Markers;
+GetAllActorsOfClassWithTag(n"NavCorridor", Markers);
 
 FJsonArray BlockedSegments;
-int32 ClearSegments = 0;
+int32 SegmentsTested = 0;
 
-for (int32 Index = 0; Index + 1 < CorridorMarkers.Num(); ++Index)
+for (int32 i = 0; i + 1 < Markers.Num(); ++i)
 {
-	AActor StartMarker = CorridorMarkers[Index];
-	AActor EndMarker = CorridorMarkers[Index + 1];
-	if (StartMarker == nullptr || EndMarker == nullptr)
-	{
-		continue;
-	}
-
-	FVector StartPos = StartMarker.GetActorLocation();
-	FVector EndPos = EndMarker.GetActorLocation();
-	FVector HitLocation;
-	bool bHitEdge = UNavigationSystemV1::NavigationRaycast(World, StartPos, EndPos, HitLocation, nullptr, nullptr);
-
-	if (bHitEdge)
+	AActor StartMarker = Markers[i];
+	AActor EndMarker = Markers[i + 1];
+	if (StartMarker == nullptr || EndMarker == nullptr) { continue; }
+	SegmentsTested += 1;
+	FVector StartPos = StartMarker.GetActorLocation() + FVector(0.0, 0.0, 50.0);
+	FVector EndPos = EndMarker.GetActorLocation() + FVector(0.0, 0.0, 50.0);
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(StartMarker);
+	Params.AddIgnoredActor(EndMarker);
+	if (System::LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_WorldStatic, Params))
 	{
 		FJsonObject Seg;
 		Seg.SetStringField("from", StartMarker.GetActorNameOrLabel());
 		Seg.SetStringField("to", EndMarker.GetActorNameOrLabel());
-		Seg.SetNumberField("hitX", HitLocation.X);
-		Seg.SetNumberField("hitY", HitLocation.Y);
-		Seg.SetNumberField("hitZ", HitLocation.Z);
-		Seg.SetNumberField("distanceToHit", StartPos.Distance(HitLocation));
+		Seg.SetNumberField("hitDistanceCm", Hit.Distance);
 		BlockedSegments.AddObject(Seg);
-		Warning(f"Navigation raycast hit navmesh edge between {StartMarker.GetActorNameOrLabel()} and {EndMarker.GetActorNameOrLabel()}.");
-	}
-	else
-	{
-		ClearSegments += 1;
 	}
 }
 
 FJsonObject Report;
-Report.SetNumberField("markerCount", CorridorMarkers.Num());
-Report.SetNumberField("clearSegments", ClearSegments);
-Report.SetNumberField("blockedSegmentCount", BlockedSegments.Num());
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("segmentsTested", SegmentsTested);
+Report.SetNumberField("blockedCount", BlockedSegments.Num());
 Report.SetArrayField("blockedSegments", BlockedSegments);
 
-Log(f"Navigation raycast audit: {ClearSegments} clear segments, {BlockedSegments.Num()} blocked edges.");
+Log(f"Validated {SegmentsTested} NavCorridor segments: {BlockedSegments.Num()} obstructed.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

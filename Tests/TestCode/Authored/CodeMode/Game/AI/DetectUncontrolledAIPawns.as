@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AIController
  *
  * detect-uncontrolled-ai-pawns
@@ -51,8 +54,8 @@ for (int32 Index = 0; Index < Pawns.Num(); ++Index)
 	FVector Pos = Pawn.GetActorLocation();
 	FJsonObject Entry;
 	Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-	Entry.SetStringField("class", Pawn.GetClass().GetName());
-	Entry.SetStringField("controllerClass", Controller != nullptr ? Controller.GetClass().GetName() : "None");
+	Entry.SetStringField("class", Pawn.GetClass().GetName().ToString());
+	Entry.SetStringField("controllerClass", Controller != nullptr ? Controller.GetClass().GetName().ToString() : "None");
 	Entry.SetNumberField("x", Pos.X);
 	Entry.SetNumberField("y", Pos.Y);
 	Entry.SetNumberField("z", Pos.Z);

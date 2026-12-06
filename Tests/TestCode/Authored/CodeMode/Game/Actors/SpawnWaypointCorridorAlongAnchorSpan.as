@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-waypoint-corridor-along-anchor-span
@@ -31,7 +34,7 @@ if (StartAnchors.Num() == 0 || EndAnchors.Num() == 0)
 
 FVector StartPos = StartAnchors[0].GetActorLocation();
 FVector EndPos = EndAnchors[0].GetActorLocation();
-float64 TotalDistance = FVector::Dist(StartPos, EndPos);
+float64 TotalDistance = (StartPos).Distance(EndPos);
 int32 SegmentCount = Math::Clamp(int32(TotalDistance / 400.0), 2, 24);
 FRotator CorridorHeading = (EndPos - StartPos).Rotation();
 
@@ -40,7 +43,7 @@ for (int32 Step = 1; Step < SegmentCount; ++Step)
 {
 	float64 Alpha = float64(Step) / float64(SegmentCount);
 	FVector WaypointPos = Math::Lerp(StartPos, EndPos, Alpha);
-	AActor Point = UEditorStatics::SpawnActorDirect(ATargetPoint::StaticClass(), WaypointPos, CorridorHeading);
+	AActor Point = SpawnActor(ATargetPoint::StaticClass(), WaypointPos, CorridorHeading);
 	if (Point == nullptr)
 	{
 		continue;

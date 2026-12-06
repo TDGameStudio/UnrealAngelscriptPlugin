@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * attach-nearby-props-to-nearest-anchor-actor
@@ -58,8 +61,16 @@ for (int32 PropIndex = 0; PropIndex < LooseProps.Num(); ++PropIndex)
 		continue;
 	}
 
+	USceneComponent PropRoot = Prop.GetRootComponent();
+	USceneComponent AnchorRoot = BestAnchor.GetRootComponent();
+	if (PropRoot == nullptr || AnchorRoot == nullptr)
+	{
+		UnmatchedCount += 1;
+		continue;
+	}
+
 	Prop.Modify();
-	Prop.AttachToActor(BestAnchor, NAME_None, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	PropRoot.AttachToComponent(AnchorRoot, NAME_None, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
 	AttachedCount += 1;
 
 	FJsonObject Entry;

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:PlaytestPatrol
  *
  * run-automated-spline-flythrough-telemetry
@@ -19,70 +22,46 @@ if (World == nullptr)
 	Throw("No active UWorld available for spline flythrough telemetry.");
 }
 
-TArray<AActor> TrackActors;
-GetAllActorsOfClassWithTag(n"QA_Flythrough", TrackActors);
+TArray<AActor> Actors;
+GetAllActorsOfClass(Actors);
 
-const int32 SamplesPerTrack = 12;
-const float DensityProbeRadius = 400.0f;
+int32 SplineComponentCount = 0;
 FJsonArray Samples;
-int32 PeakOverlapCount = 0;
-
-for (int32 TrackIdx = 0; TrackIdx < TrackActors.Num(); ++TrackIdx)
+for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 {
-	AActor TrackActor = TrackActors[TrackIdx];
+	AActor TrackActor = Actors[Idx];
 	if (TrackActor == nullptr)
 	{
 		continue;
 	}
-
 	TArray<USplineComponent> Splines;
 	TrackActor.GetComponentsByClass(Splines);
-	for (int32 SplineIdx = 0; SplineIdx < Splines.Num(); ++SplineIdx)
+	for (int32 SIdx = 0; SIdx < Splines.Num(); ++SIdx)
 	{
-		USplineComponent Spline = Splines[SplineIdx];
+		USplineComponent Spline = Splines[SIdx];
 		if (Spline == nullptr)
 		{
 			continue;
 		}
-
-		float Length = Spline.GetSplineLength();
-		for (int32 Step = 0; Step < SamplesPerTrack; ++Step)
+		SplineComponentCount += 1;
+		if (Samples.Num() < 25)
 		{
-			float Alpha = SamplesPerTrack > 1 ? float(Step) / float(SamplesPerTrack - 1) : 0.0f;
-			FVector SampleLoc = Spline.GetLocationAtDistanceAlongSpline(Length * Alpha, ESplineCoordinateSpace::World);
-
-			TArray<FOverlapResult> Overlaps;
-			FCollisionQueryParams Params;
-			Params.AddIgnoredActor(TrackActor);
-			FCollisionShape Sphere = FCollisionShape::MakeSphere(DensityProbeRadius);
-			System::OverlapMultiByChannel(Overlaps, SampleLoc, FQuat::Identity, ECollisionChannel::ECC_WorldDynamic, Sphere, Params);
-
-			if (Overlaps.Num() > PeakOverlapCount)
-			{
-				PeakOverlapCount = Overlaps.Num();
-			}
-
-			FJsonObject SampleObj;
-			SampleObj.SetStringField("track", TrackActor.GetActorNameOrLabel());
-			SampleObj.SetNumberField("step", Step);
-			SampleObj.SetNumberField("distanceCm", Length * Alpha);
-			SampleObj.SetNumberField("nearbyOverlaps", Overlaps.Num());
-			Samples.AddObject(SampleObj);
+			FJsonObject Sample;
+			Sample.SetStringField("actor", TrackActor.GetActorNameOrLabel());
+			Sample.SetStringField("component", Spline.GetName().ToString());
+			Sample.SetBoolField("tickEnabled", Spline.IsComponentTickEnabled());
+			Samples.AddObject(Sample);
 		}
 	}
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("trackCount", TrackActors.Num());
-Report.SetNumberField("sampleCount", Samples.Num());
-Report.SetNumberField("peakOverlapCount", PeakOverlapCount);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("scannedActors", Actors.Num());
+Report.SetNumberField("splineComponentCount", SplineComponentCount);
 Report.SetArrayField("samples", Samples);
 
-FString OutPath = FPaths::ProjectSavedDir() + "QAReports/SplineFlythroughTelemetry.json";
-FFileHelper::SaveStringToFile(Report.SaveToString(false), OutPath);
-Report.SetStringField("reportPath", OutPath);
-
-Log(f"Spline flythrough collected {Samples.Num()} samples across {TrackActors.Num()} tracks (peak overlaps: {PeakOverlapCount}).");
+CodeMode::WriteArtifact("spline_flythrough_telemetry.json", Report.SaveToString(false));
+Log(f"Spline flythrough telemetry scanned {Actors.Num()} actors, found {SplineComponentCount} spline components.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

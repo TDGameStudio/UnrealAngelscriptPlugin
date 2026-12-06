@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * resolve-overlapping-actor-footprints
@@ -65,9 +68,9 @@ for (int32 Pass = 0; Pass < MaxPasses; ++Pass)
 			float64 HalfPush = (MinAllowed - DistXY) * 0.5;
 
 			ActorA.Modify();
-			ActorA.SetActorLocation(ActorA.GetActorLocation() - (PushDir * HalfPush));
+			{ USceneComponent _Root = ActorA.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(ActorA.GetActorLocation() - (PushDir * HalfPush), false, _Sweep, true); } }
 			ActorB.Modify();
-			ActorB.SetActorLocation(ActorB.GetActorLocation() + (PushDir * HalfPush));
+			{ USceneComponent _Root = ActorB.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(ActorB.GetActorLocation() + (PushDir * HalfPush), false, _Sweep, true); } }
 
 			TotalNudges += 1;
 			bAnyOverlap = true;

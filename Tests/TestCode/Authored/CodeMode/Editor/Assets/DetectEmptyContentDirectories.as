@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * detect-empty-content-directories
@@ -13,12 +16,6 @@
  * @summary Inspect standard /Game content subfolders and report existing directories that recursively contain zero assets.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSub = UEditorAssetSubsystem::Get();
-if (AssetSub == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable in the current editor context.");
-}
-
 TArray<FString> CandidateFolders;
 CandidateFolders.Add("/Game/Art");
 CandidateFolders.Add("/Game/Audio");
@@ -40,7 +37,9 @@ FJsonArray PopulatedFolders;
 for (int32 Index = 0; Index < CandidateFolders.Num(); ++Index)
 {
 	FString Folder = CandidateFolders[Index];
-	if (!AssetSub.DoesDirectoryExist(Folder))
+	FString RelSubpath = Folder.RightChop(6);
+	FString DiskDir = f"{FPaths::ProjectContentDir()}{RelSubpath}";
+	if (!FPaths::DirectoryExists(DiskDir))
 	{
 		MissingFolders.AddString(Folder);
 		continue;

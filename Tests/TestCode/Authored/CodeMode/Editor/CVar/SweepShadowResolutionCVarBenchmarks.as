@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ConsoleCVar
  *
  * sweep-shadow-resolution-cvar-benchmarks
@@ -19,12 +22,8 @@ if (World == nullptr)
 	Throw("An active world is required to run the shadow CVar sweep.");
 }
 
-FConsoleVariable ShadowResVar("r.Shadow.MaxResolution");
-FConsoleVariable CascadeVar("r.Shadow.CSM.MaxCascades");
-if (!ShadowResVar.IsValid() || !CascadeVar.IsValid())
-{
-	Throw("Required shadow console variables are unavailable in this build.");
-}
+FConsoleVariable ShadowResVar("r.Shadow.MaxResolution", 1024);
+FConsoleVariable CascadeVar("r.Shadow.CSM.MaxCascades", 4);
 
 int32 OriginalRes = ShadowResVar.GetInt();
 int32 OriginalCascades = CascadeVar.GetInt();
@@ -68,7 +67,7 @@ ShadowResVar.SetInt(OriginalRes);
 CascadeVar.SetInt(OriginalCascades);
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", World.GetName().ToString());
 Report.SetNumberField("baselineDeltaMs", BaselineDeltaMs);
 Report.SetNumberField("restoredResolution", ShadowResVar.GetInt());
 Report.SetNumberField("restoredCascades", CascadeVar.GetInt());

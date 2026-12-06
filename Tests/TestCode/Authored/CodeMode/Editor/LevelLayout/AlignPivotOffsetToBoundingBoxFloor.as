@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * align-pivot-offset-to-bounding-box-floor
@@ -48,7 +51,7 @@ for (int32 Index = 0; Index < FloorActors.Num(); ++Index)
 	FVector NewLoc(CurrentLoc.X, CurrentLoc.Y, CurrentLoc.Z + RequiredShiftZ);
 
 	Actor.Modify();
-	Actor.SetActorLocation(NewLoc);
+	{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(NewLoc, false, _Sweep, true); } }
 	SeatedCount += 1;
 
 	FJsonObject Entry;

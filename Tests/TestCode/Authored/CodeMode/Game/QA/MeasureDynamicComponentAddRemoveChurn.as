@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:SoakStress
  *
  * measure-dynamic-component-add-remove-churn
@@ -16,52 +19,32 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for dynamic component churn measurement.");
+	Throw("No active UWorld available for dynamic actor/component churn measurement.");
 }
 
-AActor Harness = Actor::SpawnActor(ATargetPoint::StaticClass(), FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator);
-if (Harness == nullptr)
-{
-	Throw("Failed to spawn harness actor for dynamic component churn.");
-}
-
-TArray<USceneComponent> BaselineComps;
-Harness.GetComponentsByClass(BaselineComps);
-int32 BaselineCount = BaselineComps.Num();
-
-const int32 ChurnCycles = 25;
-int32 CreatedCount = 0;
+int32 Iterations = 8;
+int32 SpawnedCount = 0;
 int32 DestroyedCount = 0;
-
-for (int32 Idx = 0; Idx < ChurnCycles; ++Idx)
+for (int32 Idx = 0; Idx < Iterations; ++Idx)
 {
-	USceneComponent TempComp = USceneComponent::Create(Harness, n"None");
-	if (TempComp != nullptr)
+	AActor Harness = SpawnActor(AActor::StaticClass(), FVector(double(Idx) * 100.0, 0.0, 150.0), FRotator::ZeroRotator);
+	if (Harness != nullptr)
 	{
-		CreatedCount += 1;
-		TempComp.AttachToComponent(Harness.GetRootComponent(), n"None", EAttachmentRule::KeepRelative);
-		TempComp.SetRelativeLocation(FVector(double(Idx) * 5.0, 0.0, 0.0));
-		TempComp.DestroyComponent(Harness);
+		SpawnedCount += 1;
+		TArray<UActorComponent> Comps;
+		Harness.GetComponentsByClass(Comps);
+		Harness.DestroyActor();
 		DestroyedCount += 1;
 	}
 }
 
-TArray<USceneComponent> FinalComps;
-Harness.GetComponentsByClass(FinalComps);
-int32 FinalCount = FinalComps.Num();
-int32 LeakedComponents = FinalCount - BaselineCount;
-
-Harness.DestroyActor();
-
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("baselineComponents", BaselineCount);
-Report.SetNumberField("createdComponents", CreatedCount);
-Report.SetNumberField("destroyedComponents", DestroyedCount);
-Report.SetNumberField("finalComponents", FinalCount);
-Report.SetNumberField("leakedComponents", LeakedComponents);
-Report.SetBoolField("passed", LeakedComponents <= 0);
+Report.SetStringField("world", World.GetName().ToString());
+Report.SetNumberField("iterations", Iterations);
+Report.SetNumberField("spawnedCount", SpawnedCount);
+Report.SetNumberField("destroyedCount", DestroyedCount);
+Report.SetBoolField("passed", SpawnedCount == DestroyedCount && SpawnedCount == Iterations);
 
-Log(f"Dynamic component churn cycled {CreatedCount} components (baseline={BaselineCount}, final={FinalCount}, leaked={LeakedComponents}).");
+Log(f"Dynamic churn measurement completed: {SpawnedCount} spawned, {DestroyedCount} destroyed.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

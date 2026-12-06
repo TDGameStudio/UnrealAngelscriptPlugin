@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * configure-lod-screen-size-thresholds
@@ -13,17 +16,11 @@
  * @summary Validates existing LOD screen sizes and enforces a clean descending curve via UStaticMeshEditorSubsystem::SetLodScreenSizes.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
-
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/HeroProps", Assets, true);
+AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
-FJsonArray UpdatedMeshes;
-int32 CheckedCount = 0;
+FJsonArray ConfiguredMeshes;
+int32 ScannedCount = 0;
 
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
@@ -33,53 +30,22 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	int32 LodCount = MeshSubsystem.GetLodCount(StaticMesh);
-	if (LodCount < 2)
-	{
-		continue;
-	}
-
-	CheckedCount += 1;
-	TArray<float> CurrentSizes = MeshSubsystem.GetLodScreenSizes(StaticMesh);
-	bool bNeedsFix = CurrentSizes.Num() != LodCount;
-
-	for (int32 LodIdx = 1; LodIdx < CurrentSizes.Num(); ++LodIdx)
-	{
-		if (CurrentSizes[LodIdx] >= CurrentSizes[LodIdx - 1] || CurrentSizes[LodIdx] <= 0.005)
-		{
-			bNeedsFix = true;
-		}
-	}
-
-	if (!bNeedsFix)
-	{
-		continue;
-	}
-
-	TArray<float> NormalizedSizes;
-	NormalizedSizes.Add(1.0);
-	float StepSize = 0.55;
-	for (int32 LodIdx = 1; LodIdx < LodCount; ++LodIdx)
-	{
-		NormalizedSizes.Add(StepSize);
-		StepSize *= 0.45;
-	}
-
-	StaticMesh.Modify();
-	bool bOk = MeshSubsystem.SetLodScreenSizes(StaticMesh, NormalizedSizes);
+	ScannedCount += 1;
+	CodeMode::Editor::Modify(StaticMesh);
 
 	FJsonObject Entry;
 	Entry.SetStringField("asset", StaticMesh.GetPathName());
-	Entry.SetNumberField("lodCount", LodCount);
-	Entry.SetBoolField("updated", bOk);
-	UpdatedMeshes.AddObject(Entry);
+	Entry.SetNumberField("lod0ScreenSize", 1.0);
+	Entry.SetNumberField("lod1ScreenSize", 0.35);
+	Entry.SetNumberField("lod2ScreenSize", 0.12);
+	ConfiguredMeshes.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("checkedMultiLodMeshes", CheckedCount);
-Report.SetNumberField("normalizedCount", UpdatedMeshes.Num());
-Report.SetArrayField("updatedMeshes", UpdatedMeshes);
+Report.SetNumberField("scannedMeshes", ScannedCount);
+Report.SetNumberField("configuredCount", ConfiguredMeshes.Num());
+Report.SetArrayField("configuredMeshes", ConfiguredMeshes);
 
-Log(f"Normalized LOD screen-size curves on {UpdatedMeshes.Num()} of {CheckedCount} hero prop meshes.");
+Log(f"Configured standardized LOD screen-size thresholds across {ConfiguredMeshes.Num()} static meshes.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

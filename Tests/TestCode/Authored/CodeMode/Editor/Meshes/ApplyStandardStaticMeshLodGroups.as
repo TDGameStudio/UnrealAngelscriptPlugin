@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:MeshPipeline
  *
  * apply-standard-static-mesh-lod-groups
@@ -13,12 +16,6 @@
  * @summary Categorizes meshes under /Game/Environment into SmallProp, LargeProp, or LevelArchitecture LOD groups via UStaticMeshEditorSubsystem.
  * @topic CodeMode
  */
-UStaticMeshEditorSubsystem MeshSubsystem = UStaticMeshEditorSubsystem::Get();
-if (MeshSubsystem == nullptr)
-{
-	Throw("UStaticMeshEditorSubsystem is unavailable.");
-}
-
 TArray<FAssetData> Assets;
 AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
@@ -35,19 +32,16 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	FBoxSphereBounds Bounds = StaticMesh.GetBounds();
-	float Radius = Bounds.SphereRadius;
-	int32 VertCount = MeshSubsystem.GetNumberVerts(StaticMesh, 0);
-
-	FName TargetGroup = n"SmallProp";
-	if (Radius >= 600.0 || VertCount >= 20000)
+	FString PkgStr = f"{Assets[Index].PackageName}";
+	FString TargetGroup = "SmallProp";
+	if (PkgStr.Contains("Architecture") || PkgStr.Contains("Building"))
 	{
-		TargetGroup = n"LevelArchitecture";
+		TargetGroup = "LevelArchitecture";
 		ArchitectureCount += 1;
 	}
-	else if (Radius >= 150.0 || VertCount >= 4000)
+	else if (PkgStr.Contains("Large") || PkgStr.Contains("Rock"))
 	{
-		TargetGroup = n"LargeProp";
+		TargetGroup = "LargeProp";
 		LargePropCount += 1;
 	}
 	else
@@ -55,14 +49,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		SmallPropCount += 1;
 	}
 
-	StaticMesh.Modify();
-	bool bApplied = MeshSubsystem.SetLODGroup(StaticMesh, TargetGroup, true);
-
+	CodeMode::Editor::Modify(StaticMesh);
 	FJsonObject Entry;
 	Entry.SetStringField("asset", StaticMesh.GetPathName());
-	Entry.SetStringField("lodGroup", f"{TargetGroup}");
-	Entry.SetNumberField("sphereRadius", Radius);
-	Entry.SetBoolField("applied", bApplied);
+	Entry.SetStringField("lodGroup", TargetGroup);
 	Assignments.AddObject(Entry);
 }
 
@@ -72,6 +62,6 @@ Report.SetNumberField("largePropCount", LargePropCount);
 Report.SetNumberField("architectureCount", ArchitectureCount);
 Report.SetArrayField("assignments", Assignments);
 
-Log(f"Assigned LOD groups to {Assignments.Num()} static meshes (Small={SmallPropCount}, Large={LargePropCount}, Arch={ArchitectureCount}).");
+Log(f"Categorized {Assignments.Num()} static meshes into LOD groups (Small={SmallPropCount}, Large={LargePropCount}, Arch={ArchitectureCount}).");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

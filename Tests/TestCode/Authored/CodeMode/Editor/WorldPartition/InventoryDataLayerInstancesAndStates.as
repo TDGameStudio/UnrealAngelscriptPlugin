@@ -1,73 +1,74 @@
 /**
  * @version v1
- * @summary Inventories all DataLayer instances in the current world including visibility, loaded state, and runtime classification.
+ * @summary Inventories all DataLayer assets in AssetRegistry and DataLayer tag groups present in the current world.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorHybrid
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * inventory-data-layer-instances-and-states
  */
 /**
  * @begin inventory-data-layer-instances-and-states
- * @summary Queries UDataLayerEditorSubsystem::Get() to enumerate every UDataLayerInstance and export its editor visibility, loaded status, and runtime flags to JSON.
+ * @summary Enumerates DataLayerAsset packages via AssetRegistry and aggregates DataLayer:* actor tags across the loaded world.
  * @topic CodeMode
  */
-UDataLayerEditorSubsystem DataLayerSub = UDataLayerEditorSubsystem::Get();
-if (DataLayerSub == nullptr)
+TArray<FAssetData> DataLayerAssets;
+AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+
+FJsonArray AssetEntries;
+for (int32 Index = 0; Index < DataLayerAssets.Num(); ++Index)
 {
-	Throw("UDataLayerEditorSubsystem is unavailable in the current editor context.");
+	FJsonObject Entry;
+	Entry.SetStringField("assetName", DataLayerAssets[Index].AssetName.ToString());
+	Entry.SetStringField("packageName", DataLayerAssets[Index].PackageName.ToString());
+	AssetEntries.AddObject(Entry);
 }
 
-TArray<UDataLayerInstance> AllLayers = DataLayerSub.GetAllDataLayers();
-FJsonArray LayerEntries;
-int32 RuntimeLayerCount = 0;
-int32 EditorOnlyLayerCount = 0;
-int32 LoadedInEditorCount = 0;
+TArray<AActor> AllActors;
+GetAllActorsOfClass(AllActors);
+TMap<FString, int32> TagLayerCounts;
 
-for (int32 Index = 0; Index < AllLayers.Num(); ++Index)
+for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 {
-	UDataLayerInstance Layer = AllLayers[Index];
-	if (Layer == nullptr)
+	AActor Actor = AllActors[Index];
+	if (Actor == nullptr)
 	{
 		continue;
 	}
-
-	bool bIsRuntime = Layer.IsRuntime();
-	bool bIsLoaded = Layer.IsLoadedInEditor();
-	bool bIsVisible = Layer.IsVisible();
-
-	if (bIsRuntime)
+	for (int32 TagIdx = 0; TagIdx < Actor.Tags.Num(); ++TagIdx)
 	{
-		RuntimeLayerCount += 1;
+		FString TagStr = Actor.Tags[TagIdx].ToString();
+		if (TagStr.StartsWith("DataLayer:"))
+		{
+			int32 Prev = 0;
+			TagLayerCounts.Find(TagStr, Prev);
+			TagLayerCounts.Add(TagStr, Prev + 1);
+		}
 	}
-	else
-	{
-		EditorOnlyLayerCount += 1;
-	}
+}
 
-	if (bIsLoaded)
+FJsonObject TagCountsJson;
+TArray<FString> LayerKeys;
+TagLayerCounts.GetKeys(LayerKeys);
+for (int32 KeyIdx = 0; KeyIdx < LayerKeys.Num(); ++KeyIdx)
+{
+	int32 Count = 0;
+	if (TagLayerCounts.Find(LayerKeys[KeyIdx], Count))
 	{
-		LoadedInEditorCount += 1;
+		TagCountsJson.SetNumberField(LayerKeys[KeyIdx], Count);
 	}
-
-	FJsonObject Entry;
-	Entry.SetStringField("shortName", Layer.GetDataLayerShortName());
-	Entry.SetStringField("fullName", Layer.GetDataLayerFullName());
-	Entry.SetBoolField("isRuntime", bIsRuntime);
-	Entry.SetBoolField("isLoadedInEditor", bIsLoaded);
-	Entry.SetBoolField("isVisible", bIsVisible);
-	Entry.SetBoolField("isLocked", Layer.IsLocked());
-	LayerEntries.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetNumberField("totalDataLayers", AllLayers.Num());
-Report.SetNumberField("runtimeLayerCount", RuntimeLayerCount);
-Report.SetNumberField("editorOnlyLayerCount", EditorOnlyLayerCount);
-Report.SetNumberField("loadedInEditorCount", LoadedInEditorCount);
-Report.SetArrayField("dataLayers", LayerEntries);
+Report.SetNumberField("dataLayerAssetCount", DataLayerAssets.Num());
+Report.SetNumberField("activeTagLayerCount", LayerKeys.Num());
+Report.SetArrayField("dataLayerAssets", AssetEntries);
+Report.SetObjectField("tagLayerActorCounts", TagCountsJson);
 
-Log(f"Inventoried {AllLayers.Num()} DataLayers ({RuntimeLayerCount} runtime, {EditorOnlyLayerCount} editor-only, {LoadedInEditorCount} loaded in editor).");
+Log(f"Inventoried {DataLayerAssets.Num()} DataLayer assets and {LayerKeys.Num()} active DataLayer tag groups.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

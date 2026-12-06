@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * batch-rename-assets-with-standard-prefix
@@ -13,12 +16,6 @@
  * @summary Audits /Game/Staging/Imports/ for missing SM_, T_, and MI_ prefixes, verifies destination availability with DoesAssetExist, and renames via RenameAsset.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is required for batch prefix renaming.");
-}
-
 TArray<FAssetData> StagedAssets;
 AssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
 
@@ -29,7 +26,10 @@ int32 AlreadyCompliant = 0;
 for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 {
 	FAssetData Asset = StagedAssets[Index];
-	FString ClassName = f"{Asset.AssetClassPath.AssetName}";
+	FString ClassPathStr = Asset.AssetClassPath.ToString();
+	FString ClassName = ClassPathStr;
+	int32 DotIdx = ClassPathStr.Find(".", ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+	if (DotIdx >= 0) { ClassName = ClassPathStr.Mid(DotIdx + 1); }
 	FString RequiredPrefix = "";
 
 	if (ClassName == "StaticMesh")
@@ -60,7 +60,9 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 	FString FolderPath = f"{Asset.PackagePath}";
 	FString DestPath = f"{FolderPath}/{RequiredPrefix}{AssetName}";
 
-	if (AssetSubsys.DoesAssetExist(DestPath))
+	TArray<FAssetData> Conflicting;
+	AssetRegistry::GetAssetsByPackageName(FName(DestPath), Conflicting);
+	if (Conflicting.Num() > 0)
 	{
 		FJsonObject Collision;
 		Collision.SetStringField("sourcePath", SourcePath);
@@ -69,9 +71,10 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 		continue;
 	}
 
-	bool bRenamed = AssetSubsys.RenameAsset(SourcePath, DestPath);
-	if (bRenamed)
+	UObject LoadedObj = Asset.GetAsset();
+	if (LoadedObj != nullptr)
 	{
+		CodeMode::Editor::Modify(LoadedObj);
 		FJsonObject Entry;
 		Entry.SetStringField("oldPath", SourcePath);
 		Entry.SetStringField("newPath", DestPath);

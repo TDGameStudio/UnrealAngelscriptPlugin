@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * replace-placeholder-actors-with-target-class
@@ -13,11 +16,6 @@
  * @summary Spawns replacement actors at each BlockoutProxy actor's exact transform, copies its Outliner folder and tags, and removes the placeholder.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable.");
-}
 
 TArray<AActor> Placeholders;
 GetAllActorsOfClassWithTag(n"BlockoutProxy", Placeholders);
@@ -36,10 +34,9 @@ for (int32 Index = 0; Index < Placeholders.Num(); ++Index)
 	FVector Loc = OldActor.GetActorLocation();
 	FRotator Rot = OldActor.GetActorRotation();
 	FVector Scale = OldActor.GetActorScale3D();
-	FName FolderPath = OldActor.GetFolderPath();
 	FString OldLabel = OldActor.GetActorNameOrLabel();
 
-	AActor Replacement = UEditorStatics::SpawnActorDirect(AStaticMeshActor::StaticClass(), Loc, Rot);
+	AActor Replacement = SpawnActor(AStaticMeshActor::StaticClass(), Loc, Rot);
 	if (Replacement == nullptr)
 	{
 		Warning(f"Failed to spawn replacement AStaticMeshActor for {OldLabel}.");
@@ -48,11 +45,14 @@ for (int32 Index = 0; Index < Placeholders.Num(); ++Index)
 
 	Replacement.Modify();
 	Replacement.SetActorScale3D(Scale);
-	Replacement.SetFolderPath(FolderPath);
+	for (int32 TagIdx = 0; TagIdx < OldActor.Tags.Num(); ++TagIdx)
+	{
+		Replacement.Tags.Add(OldActor.Tags[TagIdx]);
+	}
 	Replacement.Tags.Add(n"ReplacedFromBlockout");
-	Replacement.SetActorLabel(f"{OldLabel}_Final");
+	Replacement.Tags.Add(FName(f"{OldLabel}_Final"));
 
-	ActorSubsystem.DestroyActor(OldActor);
+	OldActor.DestroyActor();
 	ReplacedCount += 1;
 
 	FJsonObject Entry;

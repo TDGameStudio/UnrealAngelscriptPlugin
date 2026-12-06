@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * spawn-calibration-color-checker-wall
@@ -31,7 +34,7 @@ for (int32 Row = 0; Row < RowCount; ++Row)
 	for (int32 Col = 0; Col < ColCount; ++Col)
 	{
 		FVector SwatchPos = WallOrigin + FVector(0.0, Col * CellSpacingCm, Row * CellSpacingCm);
-		AStaticMeshActor Swatch = UEditorStatics::SpawnStaticMeshActorDirect(SwatchPos, FacingRot);
+		AStaticMeshActor Swatch = Cast<AStaticMeshActor>(SpawnActor(AStaticMeshActor::StaticClass(), SwatchPos, FacingRot));
 		if (Swatch == nullptr)
 		{
 			continue;
@@ -50,7 +53,7 @@ for (int32 Row = 0; Row < RowCount; ++Row)
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
+Report.SetStringField("world", f"{World.GetName()}");
 Report.SetNumberField("rows", RowCount);
 Report.SetNumberField("columns", ColCount);
 Report.SetNumberField("swatchCount", Swatches.Num());

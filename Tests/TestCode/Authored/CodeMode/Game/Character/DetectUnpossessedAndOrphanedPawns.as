@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:GameplayFramework
  *
  * detect-unpossessed-and-orphaned-pawns
@@ -16,55 +19,38 @@
 UWorld World = GetCurrentWorld();
 if (World == nullptr)
 {
-	Throw("No active UWorld available for unpossessed pawn scan.");
+	Throw("No active UWorld available for unpossessed pawn detection.");
 }
 
 TArray<APawn> Pawns;
 GetAllActorsOfClass(Pawns);
 
-FJsonArray UnpossessedList;
-int32 PossessedCount = 0;
-int32 TickingOrphanCount = 0;
-
-for (int32 Index = 0; Index < Pawns.Num(); ++Index)
+FJsonArray Orphaned;
+for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 {
-	APawn Pawn = Pawns[Index];
+	APawn Pawn = Pawns[Idx];
 	if (Pawn == nullptr)
 	{
 		continue;
 	}
 
-	AController Ctrl = Pawn.GetController();
-	if (Ctrl != nullptr)
+	if (Pawn.GetController() == nullptr)
 	{
-		PossessedCount += 1;
-		continue;
+		FJsonObject Item;
+		Item.SetStringField("pawn", Pawn.GetActorNameOrLabel());
+		Item.SetStringField("class", f"{Pawn.GetClass().GetName()}");
+		Item.SetBoolField("isHidden", Pawn.IsHidden());
+		Item.SetBoolField("isTicking", Pawn.IsActorTickEnabled());
+		Orphaned.AddObject(Item);
 	}
-
-	bool bTicking = Pawn.IsActorTickEnabled();
-	if (bTicking)
-	{
-		TickingOrphanCount += 1;
-	}
-
-	FJsonObject Entry;
-	Entry.SetStringField("pawn", Pawn.GetActorNameOrLabel());
-	Entry.SetStringField("class", Pawn.GetClass().GetName());
-	Entry.SetBoolField("isHidden", Pawn.IsHidden());
-	Entry.SetBoolField("tickEnabled", bTicking);
-	Entry.SetBoolField("hasPlayerState", Pawn.PlayerState != nullptr);
-	Entry.SetNumberField("speedCmPerSec", Pawn.GetVelocity().Size());
-	UnpossessedList.AddObject(Entry);
 }
 
 FJsonObject Report;
-Report.SetStringField("world", World.GetName());
-Report.SetNumberField("totalPawns", Pawns.Num());
-Report.SetNumberField("possessedCount", PossessedCount);
-Report.SetNumberField("unpossessedCount", UnpossessedList.Num());
-Report.SetNumberField("tickingOrphanCount", TickingOrphanCount);
-Report.SetArrayField("unpossessedPawns", UnpossessedList);
+Report.SetStringField("world", f"{World.GetName()}");
+Report.SetNumberField("pawnCount", Pawns.Num());
+Report.SetNumberField("orphanedCount", Orphaned.Num());
+Report.SetArrayField("orphanedPawns", Orphaned);
 
-Log(f"Pawn possession scan: {PossessedCount} possessed, {UnpossessedList.Num()} unpossessed ({TickingOrphanCount} ticking).");
+Log(f"Unpossessed pawn check: {Pawns.Num()} pawns, {Orphaned.Num()} unpossessed.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

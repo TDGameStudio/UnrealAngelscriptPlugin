@@ -4,12 +4,15 @@
  * @topic CodeMode
  * @topic CodeModeGame
  * @topic Status:PendingBind
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:RuntimeDeepDebug
  *
- * sweep-shadow-quality-cvar-ab-test
+ * sweep-shadow-quality-c-var-ab-test
  */
 /**
- * @begin sweep-shadow-quality-cvar-ab-test
+ * @begin sweep-shadow-quality-c-var-ab-test
  * @summary Samples PerfDebug::GetFrameTimings across baseline and low sg.ShadowQuality levels, restores the original value, and emits timing deltas.
  * @topic CodeMode
  */

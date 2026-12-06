@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:RuntimeGameWorld
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * detect-floating-props-above-terrain
@@ -72,7 +75,7 @@ for (int32 Index = 0; Index < GroundProps.Num(); ++Index)
 			FJsonObject Item;
 			Item.SetStringField("prop", Prop.GetActorNameOrLabel());
 			Item.SetNumberField("airGapCm", Gap);
-			Item.SetStringField("groundActor", Hit.Actor != nullptr ? Hit.Actor.GetActorNameOrLabel() : "Unknown");
+			Item.SetStringField("groundActor", Hit.GetActor() != nullptr ? Hit.GetActor().GetActorNameOrLabel() : "Unknown");
 			FloatingProps.AddObject(Item);
 		}
 	}

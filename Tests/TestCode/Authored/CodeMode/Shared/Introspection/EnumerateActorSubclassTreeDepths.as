@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:EngineIntrospection
  *
  * enumerate-actor-subclass-tree-depths
@@ -13,8 +16,17 @@
  * @summary Walks GetSuperClass chains from every AActor subclass back to AActor to build a depth histogram and identify the deepest actor classes.
  * @topic CodeMode
  */
+TArray<UClass> AllRegistered_ActorClasses;
+UClass::GetAllClasses(AllRegistered_ActorClasses);
 TArray<UClass> ActorClasses;
-UClass::GetAllSubclassesOf(AActor::StaticClass(), ActorClasses);
+for (int32 SubIdx = 0; SubIdx < AllRegistered_ActorClasses.Num(); ++SubIdx)
+{
+	UClass Candidate = AllRegistered_ActorClasses[SubIdx];
+	if (Candidate != nullptr && Candidate.IsChildOf(AActor::StaticClass()))
+	{
+		ActorClasses.Add(Candidate);
+	}
+}
 
 TMap<int32, int32> DepthHistogram;
 int32 MaxDepth = 0;
@@ -43,13 +55,13 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 	if (Depth > MaxDepth)
 	{
 		MaxDepth = Depth;
-		DeepestClassName = Cls.GetName();
+		DeepestClassName = Cls.GetName().ToString();
 	}
 
 	if (Depth >= 6 && DeepestClasses.Num() < 30)
 	{
 		FJsonObject Item;
-		Item.SetStringField("className", Cls.GetName());
+		Item.SetStringField("className", Cls.GetName().ToString());
 		Item.SetStringField("pathName", Cls.GetPathName());
 		Item.SetNumberField("depth", Depth);
 		DeepestClasses.AddObject(Item);
@@ -57,8 +69,12 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 }
 
 FJsonArray DepthBuckets;
-for (auto DepthLevel, auto ClassCount : DepthHistogram)
+TArray<int32> DepthHistogram_Keys;
+DepthHistogram.GetKeys(DepthHistogram_Keys);
+for (int32 DepthHistogram_Idx = 0; DepthHistogram_Idx < DepthHistogram_Keys.Num(); ++DepthHistogram_Idx)
 {
+	int32 DepthLevel = DepthHistogram_Keys[DepthHistogram_Idx];
+	int32 ClassCount = DepthHistogram[DepthLevel];
 	FJsonObject Bucket;
 	Bucket.SetNumberField("depth", DepthLevel);
 	Bucket.SetNumberField("classCount", ClassCount);

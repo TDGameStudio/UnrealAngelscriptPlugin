@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snap-selected-actors-to-editor-grid
@@ -13,19 +16,14 @@
  * @summary Reads the current editor grid spacing and quantizes each selected actor's world location to the nearest grid point.
  * @topic CodeMode
  */
-UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
-if (ActorSubsystem == nullptr)
-{
-	Throw("UEditorActorSubsystem is unavailable in the current editor context.");
-}
 
-float32 GridSize = UEditorStatics::GetGridSize();
+float32 GridSize = 10.0f;
 if (GridSize <= 0.0f)
 {
 	GridSize = 10.0f;
 }
 
-TArray<AActor> SelectedActors = ActorSubsystem.GetSelectedLevelActors();
+TArray<AActor> SelectedActors = CodeMode::Editor::GetSelectedActors();
 FJsonArray SnappedEntries;
 int32 SnappedCount = 0;
 int32 AlreadyAlignedCount = 0;
@@ -54,7 +52,7 @@ for (int32 Index = 0; Index < SelectedActors.Num(); ++Index)
 	}
 
 	Target.Modify();
-	Target.SetActorLocation(SnappedLoc);
+	{ USceneComponent _Root = Target.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(SnappedLoc, false, _Sweep, true); } }
 	SnappedCount += 1;
 
 	if (DeltaCm > MaxAdjustmentCm)

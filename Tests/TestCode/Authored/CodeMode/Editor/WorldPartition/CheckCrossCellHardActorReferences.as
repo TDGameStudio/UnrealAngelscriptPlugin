@@ -1,0 +1,100 @@
+/**
+ * @version v1
+ * @summary Detects hard actor-to-actor references crossing distant World Partition streaming cells that force-load unrelated map regions.
+ * @topic CodeMode
+ * @topic CodeModeEditor
+ * @topic Status:PendingBind
+ * @topic Fixture:EditorHybrid
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:ClangAutoBind
+ * @topic Cap:WorldPartitionStreaming
+ *
+ * check-cross-cell-hard-actor-references
+ */
+/**
+ * @begin check-cross-cell-hard-actor-references
+ * @summary Cross-checks OFPA package hard dependencies via 3-arg AssetRegistry::GetDependencies against actor world positions to flag cross-cell hard references.
+ * @topic CodeMode
+ */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active world bound for cross-cell hard actor reference audit.");
+}
+
+const float64 MaxSafeHardRefDistanceCm = 25600.0;
+
+TArray<FWorldPartitionActorDesc> ActorDescs;
+UWorldPartitionBlueprintLibrary::GetActorDescs(ActorDescs);
+
+TMap<FName, FVector> CenterByPackage;
+TMap<FName, FString> LabelByPackage;
+for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
+{
+	FWorldPartitionActorDesc Desc = ActorDescs[Index];
+	CenterByPackage.Add(Desc.ActorPackage, Desc.Bounds.GetCenter());
+	LabelByPackage.Add(Desc.ActorPackage, f"{Desc.ActorLabel}");
+}
+
+FAssetRegistryDependencyOptions HardOnlyOptions;
+HardOnlyOptions.bIncludeHardPackageReferences = true;
+HardOnlyOptions.bIncludeSoftPackageReferences = false;
+HardOnlyOptions.bIncludeSearchableNames = false;
+HardOnlyOptions.bIncludeHardManagementReferences = false;
+HardOnlyOptions.bIncludeSoftManagementReferences = false;
+
+int32 HardEdgesChecked = 0;
+FJsonArray CrossCellViolations;
+
+for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
+{
+	FWorldPartitionActorDesc SourceDesc = ActorDescs[Index];
+	FVector SourceCenter = SourceDesc.Bounds.GetCenter();
+
+	TArray<FName> Dependencies;
+	AssetRegistry::GetDependencies(SourceDesc.ActorPackage, HardOnlyOptions, Dependencies);
+
+	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
+	{
+		FName TargetPkg = Dependencies[DepIdx];
+		FVector TargetCenter;
+		if (!CenterByPackage.Find(TargetPkg, TargetCenter))
+		{
+			continue;
+		}
+
+		HardEdgesChecked += 1;
+		float64 DistCm = SourceCenter.Distance(TargetCenter);
+		if (DistCm > MaxSafeHardRefDistanceCm)
+		{
+			FString TargetLabel = f"{TargetPkg}";
+			LabelByPackage.Find(TargetPkg, TargetLabel);
+
+			FJsonObject Entry;
+			Entry.SetStringField("sourceActor", f"{SourceDesc.ActorLabel}");
+			Entry.SetStringField("targetActor", TargetLabel);
+			Entry.SetNumberField("distanceCm", DistCm);
+			Entry.SetStringField("sourceGrid", f"{SourceDesc.RuntimeGrid}");
+			CrossCellViolations.AddObject(Entry);
+		}
+	}
+}
+
+FJsonObject Report;
+Report.SetStringField("worldName", f"{World.GetName()}");
+Report.SetNumberField("maxSafeHardRefDistanceCm", MaxSafeHardRefDistanceCm);
+Report.SetNumberField("actorToActorHardEdgesChecked", HardEdgesChecked);
+Report.SetNumberField("crossCellViolationCount", CrossCellViolations.Num());
+Report.SetArrayField("crossCellViolations", CrossCellViolations);
+
+if (CrossCellViolations.Num() > 0)
+{
+	Warning(f"Found {CrossCellViolations.Num()} cross-cell hard actor references exceeding {MaxSafeHardRefDistanceCm} cm.");
+}
+else
+{
+	Log(f"Checked {HardEdgesChecked} actor-to-actor hard references with zero distant cross-cell links.");
+}
+CodeMode::SetResultJson(Report.SaveToString(false));
+/** @end */

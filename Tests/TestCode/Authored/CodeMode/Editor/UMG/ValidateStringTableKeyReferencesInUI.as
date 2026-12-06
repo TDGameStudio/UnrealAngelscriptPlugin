@@ -4,7 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
- * @topic Cap:UMGTreeAudit
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
+ * @topic Cap:UMGTreeInspect
  * @topic Cap:ClangAutoBind
  *
  * validate-string-table-key-references-in-ui

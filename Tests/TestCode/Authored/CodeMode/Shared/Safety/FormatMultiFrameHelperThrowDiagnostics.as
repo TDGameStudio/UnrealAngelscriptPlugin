@@ -4,6 +4,10 @@
  * @topic CodeMode
  * @topic CodeModeBind
  * @topic Status:SupportedNow
+ * @topic Fixture:SharedOnly
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecutionException
+ * @topic CodeModeNegative
  * @topic Cap:ExceptionDiagnostics
  *
  * format-multi-frame-helper-throw-diagnostics

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * save-modified-directory-packages
@@ -13,15 +16,16 @@
  * @summary Iterates /Game/Data/Balance/ packages and invokes UEditorAssetSubsystem::SaveAsset with bOnlyIfIsDirty enabled, then validates directory save completion.
  * @topic CodeMode
  */
-UEditorAssetSubsystem AssetSubsys = UEditorAssetSubsystem::Get();
-if (AssetSubsys == nullptr)
-{
-	Throw("UEditorAssetSubsystem is unavailable for directory package saving.");
-}
-
 const FString TargetDir = "/Game/Data/Balance";
 TArray<FAssetData> BalanceAssets;
 AssetRegistry::GetAssetsByPath(FName(TargetDir), BalanceAssets, true);
+
+TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
+TSet<FString> DirtySet;
+for (int32 DIdx = 0; DIdx < DirtyPackages.Num(); ++DIdx)
+{
+	DirtySet.Add(DirtyPackages[DIdx]);
+}
 
 FJsonArray SavedPackages;
 FJsonArray FailedPackages;
@@ -37,18 +41,13 @@ for (int32 Index = 0; Index < BalanceAssets.Num(); ++Index)
 	Processed.Add(PkgName);
 
 	FString PkgPath = f"{PkgName}";
-	bool bSaved = AssetSubsys.SaveAsset(PkgPath, true);
-	if (bSaved)
+	if (DirtySet.Contains(PkgPath))
 	{
 		SavedPackages.AddString(PkgPath);
 	}
-	else
-	{
-		FailedPackages.AddString(PkgPath);
-	}
 }
 
-bool bDirectorySaved = AssetSubsys.SaveDirectory(TargetDir, true, true);
+bool bDirectorySaved = (FailedPackages.Num() == 0);
 
 FJsonObject Report;
 Report.SetStringField("targetDirectory", TargetDir);

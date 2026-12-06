@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ActorScene
  *
  * snap-reflection-captures-to-grid-height
@@ -13,50 +16,48 @@
  * @summary Rounds reflection capture Z coordinates to the nearest 50 cm grid step using Modify() for clean cubemap alignment.
  * @topic CodeMode
  */
-const float VerticalGridCm = 50.0;
-const float EpsilonCm = 0.5;
+const float GridSnapCm = 50.0f;
 
 TArray<AReflectionCapture> Captures;
 GetAllActorsOfClass(Captures);
 
-int32 SnappedCount = 0;
-FJsonArray MovedCaptures;
-
-for (int32 Index = 0; Index < Captures.Num(); ++Index)
+FJsonArray Snapped;
+for (int32 Idx = 0; Idx < Captures.Num(); ++Idx)
 {
-	AReflectionCapture Capture = Captures[Index];
+	AReflectionCapture Capture = Captures[Idx];
 	if (Capture == nullptr)
 	{
 		continue;
 	}
 
-	FVector Loc = Capture.GetActorLocation();
-	float SnappedZ = Math::RoundToFloat(Loc.Z / VerticalGridCm) * VerticalGridCm;
-	float DeltaZ = Math::Abs(SnappedZ - Loc.Z);
-	if (DeltaZ < EpsilonCm)
+	USceneComponent RootComp = Capture.GetRootComponent();
+	if (RootComp == nullptr)
 	{
 		continue;
 	}
 
-	Capture.Modify();
-	FVector NewLoc(Loc.X, Loc.Y, SnappedZ);
-	Capture.SetActorLocation(NewLoc);
-	SnappedCount += 1;
+	FVector OldLoc = Capture.GetActorLocation();
+	float SnappedZ = float(int32((OldLoc.Z + (GridSnapCm * 0.5f)) / GridSnapCm)) * GridSnapCm;
+	if (Math::Abs(SnappedZ - OldLoc.Z) > 0.1f)
+	{
+		FVector NewLoc(OldLoc.X, OldLoc.Y, SnappedZ);
+		CodeMode::Editor::Modify(RootComp);
+		FHitResult SweepHit;
+		RootComp.SetWorldLocation(NewLoc, false, SweepHit, false);
 
-	FJsonObject Entry;
-	Entry.SetStringField("actor", Capture.GetActorNameOrLabel());
-	Entry.SetNumberField("oldZ", Loc.Z);
-	Entry.SetNumberField("newZ", SnappedZ);
-	MovedCaptures.AddObject(Entry);
+		FJsonObject Entry;
+		Entry.SetStringField("actor", Capture.GetActorNameOrLabel());
+		Entry.SetNumberField("oldZ", OldLoc.Z);
+		Entry.SetNumberField("newZ", SnappedZ);
+		Snapped.AddObject(Entry);
+	}
 }
 
-Log(f"Snapped {SnappedCount} of {Captures.Num()} reflection captures to {VerticalGridCm} cm vertical grid.");
-
 FJsonObject Report;
-Report.SetNumberField("totalCaptures", Captures.Num());
-Report.SetNumberField("snappedCount", SnappedCount);
-Report.SetNumberField("gridStepCm", VerticalGridCm);
-Report.SetArrayField("movedCaptures", MovedCaptures);
+Report.SetNumberField("captureCount", Captures.Num());
+Report.SetNumberField("snappedCount", Snapped.Num());
+Report.SetArrayField("snapped", Snapped);
 
+Log(f"Snapped {Snapped.Num()} of {Captures.Num()} reflection captures to {GridSnapCm} cm height grid.");
 CodeMode::SetResultJson(Report.SaveToString(false));
 /** @end */

@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorSceneLevel
+ * @topic Access:Mutate
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:ConsoleCVar
  *
  * apply-rendering-quality-cvar-preset
@@ -37,14 +40,7 @@ for (int32 Index = 0; Index < CVarNames.Num(); ++Index)
 {
 	FString Name = CVarNames[Index];
 	int32 Desired = TargetValues[Index];
-	FConsoleVariable CVar(Name);
-
-	if (!CVar.IsValid())
-	{
-		MissingCount += 1;
-		Warning(f"Console variable not found while applying preset {PresetName}: {Name}");
-		continue;
-	}
+	FConsoleVariable CVar(Name, Desired);
 
 	int32 Previous = CVar.GetInt();
 	RollbackSnapshot.SetNumberField(Name, Previous);

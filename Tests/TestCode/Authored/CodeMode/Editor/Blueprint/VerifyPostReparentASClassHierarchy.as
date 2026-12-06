@@ -4,6 +4,9 @@
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
+ * @topic Fixture:EditorAssetSandbox
+ * @topic Access:ReadOnly
+ * @topic ExpectedOutcome:ExecPassed
  * @topic Cap:AssetRegistry
  *
  * verify-post-reparent-as-class-hierarchy
@@ -24,30 +27,38 @@ FJsonArray LegacyHoldouts;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
-	if (Asset.AssetClassPath.AssetName != n"Blueprint")
+	if (!Asset.AssetClassPath.ToString().EndsWith(".Blueprint"))
 	{
 		continue;
 	}
 
-	UBlueprint BP = Cast<UBlueprint>(Asset.GetAsset());
-	if (BP == nullptr || BP.GeneratedClass == nullptr || BP.ParentClass == nullptr)
+	FTopLevelAssetPath GenClassPath;
+	if (!AssetRegistry::GetGeneratedClassName(Asset, GenClassPath) || !GenClassPath.IsValid())
 	{
 		MissingCDOOrClassCount += 1;
 		continue;
 	}
 
-	UObject CDO = BP.GeneratedClass.GetDefaultObject(false);
+	UClass GenClass = UClass::FindClass(GenClassPath.ToString());
+	if (GenClass == nullptr || GenClass.GetSuperClass() == nullptr)
+	{
+		MissingCDOOrClassCount += 1;
+		continue;
+	}
+
+	UObject CDO = GenClass.GetDefaultObject();
 	if (CDO == nullptr)
 	{
 		MissingCDOOrClassCount += 1;
 		continue;
 	}
 
+	UClass ParentCls = GenClass.GetSuperClass();
 	bool bHasASAncestor = false;
-	UClass WalkClass = BP.ParentClass;
+	UClass WalkClass = ParentCls;
 	while (WalkClass != nullptr)
 	{
-		if (WalkClass.GetPathName().StartsWith("/Script/AngelscriptCode."))
+		if (WalkClass.GetPathName().StartsWith("/Script/AngelscriptCode.") || !WalkClass.GetScriptModuleName().IsEmpty())
 		{
 			bHasASAncestor = true;
 			break;
@@ -64,7 +75,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		StillLegacyNativeCount += 1;
 		FJsonObject Holdout;
 		Holdout.SetStringField("blueprint", Asset.PackageName.ToString());
-		Holdout.SetStringField("currentParent", BP.ParentClass.GetPathName());
+		Holdout.SetStringField("currentParent", ParentCls.GetPathName());
 		LegacyHoldouts.AddObject(Holdout);
 	}
 }
