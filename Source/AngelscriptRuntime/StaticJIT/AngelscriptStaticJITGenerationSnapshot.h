@@ -17,7 +17,6 @@ class asIScriptFunction;
 class asIScriptModule;
 class asIASTSnapshot;
 class asITypeInfo;
-struct FAngelscriptCacheCleanModuleArtifacts;
 struct FAngelscriptEngine;
 struct FAngelscriptModuleDesc;
 
@@ -453,7 +452,6 @@ struct FAngelscriptStaticJITGenerationSnapshot
 ANGELSCRIPTRUNTIME_API bool BuildAngelscriptStaticJITGenerationSnapshot(
 	FAngelscriptEngine& Engine,
 	TConstArrayView<TSharedRef<FAngelscriptModuleDesc>> Modules,
-	TConstArrayView<FAngelscriptCacheCleanModuleArtifacts> Artifacts,
 	const FAngelscriptArtifactProfileKey& ArtifactProfile,
 	TSharedPtr<const FAngelscriptStaticJITGenerationSnapshot,
 		ESPMode::ThreadSafe>& OutSnapshot,

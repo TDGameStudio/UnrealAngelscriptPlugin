@@ -194,8 +194,6 @@ public:
 		}
 		FAngelscriptEngineConfig Config = FAngelscriptEngineConfig::FromCurrentProcess();
 		Config.bSkipInitialCompile = true;
-		Config.bOverrideCacheV2Enablement = true;
-		Config.bEnableCacheV2 = false;
 		GBoundEngine = FAngelscriptEngine::Create(Config, FAngelscriptEngineDependencies::CreateDefault());
 	}
 
@@ -325,7 +323,6 @@ public:
 		ASSERT_THAT(IsNotNull(GBoundEngine.Get(), *FString::Printf(
 			TEXT("InitializeWithoutInitialCompile should publish a local engine: %s"),
 			*GBindPrepareDiagnostic)));
-		ASSERT_THAT(IsFalse(GBoundEngine->IsCacheV2Enabled(), TEXT("Temp oracle forces Cache V2 off")));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
 			FAngelscriptBind::GetProcessHostCollection();
 		ASSERT_THAT(IsNotNull(Host, TEXT("process host collection should exist after inject-only BindScriptTypes")));

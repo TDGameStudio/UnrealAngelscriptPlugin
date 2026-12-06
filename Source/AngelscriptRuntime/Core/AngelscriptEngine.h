@@ -7,7 +7,7 @@
 #include "UObject/WeakObjectPtr.h"
 #include "UObject/CoreNetTypes.h"
 #include "ClassGenerator/AngelscriptAdditionalCompileChecks.h"
-#include "Cache/AngelscriptRuntimeReload.h"
+#include "Core/AngelscriptRuntimeReload.h"
 
 #include "AngelscriptSource.h"
 #include "AngelscriptSourceProvider.h"
@@ -67,15 +67,10 @@ struct FAngelscriptEngineLifetimeToken;
 struct FAngelscriptEngineContextStack;
 struct FAngelscriptEngineScope;
 struct FAngelscriptFunctionRouteState;
-class FAngelscriptCacheService;
 class FAngelscriptJITCoordinator;
 class FAngelscriptJITLibraryRouter;
-class IAngelscriptCacheRestoreFaultInjector;
-struct FAngelscriptCacheCompileCaptureContext;
-class FAngelscriptCacheCompileReuseContext;
 struct FAngelscriptFunctionRoute;
 struct FAngelscriptFunctionRouteSnapshot;
-struct FAngelscriptCachePackPolicy;
 struct FAngelscriptStableFunctionKey;
 struct FAngelscriptFunctionArtifactIdentity;
 struct FAngelscriptStaticJITGenerationSnapshot;
@@ -263,63 +258,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineConfig
 	UPROPERTY()
 	bool bIsUnattended = false;
 
-	// Host/test override for the Cache V2 base root. Production command lines use
-	// -as-cache-root; an empty value selects Saved/Angelscript/CacheV2.
-	UPROPERTY()
-	FString CacheV2RootOverride;
-
-	// Host/test override for the pointer-free process session report. Production
-	// command lines use -as-cache-report=<absolute-json-path>; an empty value
-	// disables automatic report emission.
-	UPROPERTY()
-	FString CacheV2ReportPathOverride;
-
-	// Explicit package-smoke lifecycle hook parsed from
-	// -as-cache-exit-after-startup. Shipping compiles out ExecCmds, so the
-	// acceptance harness requests a normal Engine shutdown after successful
-	// startup and lets the production shutdown path flush/report the Cache.
-	UPROPERTY()
-	bool bExitAfterStartupForCacheSmoke = false;
-
-	// Explicit diagnostic opt-in parsed from -as-cache-trace. Unlike the console
-	// command, this is applied while the Engine is constructed so startup
-	// selection and exact restore decisions are retained in the bounded journal.
-	UPROPERTY()
-	bool bForceEnableCacheV2DecisionTrace = false;
-
-	// Optional -as-cache-trace-capacity override. Zero keeps the configured
-	// UAngelscriptCacheSettings capacity; the service owns the final 1..65536
-	// clamp and bounded-eviction policy.
-	UPROPERTY()
-	uint32 CacheV2DecisionTraceCapacityOverride = 0;
-
-	// Optional benchmark/host overrides. Zero retains the project setting. These
-	// affect only physical writer preparation and never Compatibility/Profile or
-	// stable semantic identity.
-	UPROPERTY()
-	uint32 CacheV2PackTargetMiBOverride = 0;
-
-	UPROPERTY()
-	uint32 CacheV2PreparationWorkerCountOverride = 0;
-
-	UPROPERTY()
-	bool bForceSerialCacheV2Preparation = false;
-
-	// Explicit host/test override for the project Cache V2 enablement setting.
-	// Production leaves this false and resolves UAngelscriptCacheSettings once
-	// when the Engine is constructed.
-	UPROPERTY()
-	bool bOverrideCacheV2Enablement = false;
-
-	UPROPERTY()
-	bool bEnableCacheV2 = false;
-
-	// Test/commandlet isolation switch. Product enablement remains owned by
-	// UAngelscriptCacheSettings rather than this per-Engine construction input.
-	UPROPERTY()
-	bool bDisableCacheV2Persistence = false;
-
-	// Explicit host/test override. Production resolves the project setting.
+	// Explicit host/test override.
 	UPROPERTY()
 	bool bOverridePackagedRuntimeReloadMode = false;
 
@@ -332,13 +271,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineConfig
 
 	static FAngelscriptEngineConfig FromCurrentProcess();
 };
-
-ANGELSCRIPTRUNTIME_API FAngelscriptCachePackPolicy
-ResolveAngelscriptCacheWriterPolicy(
-	const FAngelscriptEngineConfig& Config,
-	uint32 ConfiguredPackTargetMiB,
-	bool bConfiguredParallelPreparation,
-	uint32 ConfiguredPreparationWorkerCount);
 
 enum class EAngelscriptStartupCompileFailureResponse : uint8
 {
@@ -353,15 +285,9 @@ ResolveAngelscriptStartupCompileFailureResponse(
 	const FAngelscriptEngineConfig& Config,
 	bool bInteractiveRetryAvailable);
 
-ANGELSCRIPTRUNTIME_API bool ShouldRequestAngelscriptCachePackageSmokeExit(
-	const FAngelscriptEngineConfig& Config,
-	bool bInitialCompileSucceeded);
-
 struct FAngelscriptStartupCompileFailureExitRequest
 {
 	bool bForce = true;
-	bool bBeginCacheShutdownBeforeDiagnosticReport = true;
-	bool bWriteRequestedDiagnosticReportBeforeExit = true;
 	uint8 Status = 3;
 };
 
@@ -396,12 +322,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngineDependencies
 	// Tests may replace it to observe the request without terminating their host.
 	TFunction<void(const FAngelscriptStartupCompileFailureExitRequest&)>
 		HandleStartupCompileFailureExit;
-
-#if WITH_ANGELSCRIPT_UNITTESTS
-	// Per-Engine, caller-owned exact-restore fault seam. Production dependencies
-	// leave this null; it is never copied into persisted or diagnostic state.
-	IAngelscriptCacheRestoreFaultInjector* CacheRestoreFaultInjector = nullptr;
-#endif
 
 	static FAngelscriptEngineDependencies CreateDefault();
 };
@@ -718,9 +638,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 		ECompileType CompileType,
 		const TArray<TSharedRef<struct FAngelscriptModuleDesc>>& Modules,
 		TArray<TSharedRef<struct FAngelscriptModuleDesc>>& OutCompiledModules,
-		FAngelscriptCompileOptions CompileOptions = {},
-		const FAngelscriptCacheCompileCaptureContext* CacheCaptureContext = nullptr,
-		FAngelscriptCacheCompileReuseContext* CacheReuseContext = nullptr);
+		FAngelscriptCompileOptions CompileOptions = {});
 	void CompileModule_Types_Stage1(
 		ECompileType CompileType,
 		TSharedRef<struct FAngelscriptModuleDesc> Module,
@@ -739,12 +657,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	/** Consume the most recent completed request exactly once. */
 	bool ConsumePackagedRuntimeReloadResult(
 		FAngelscriptRuntimeReloadResult& OutResult);
-
-	/** Recompile selected live modules through the authoritative forced-clean
-	 *  hot-reload transaction. Empty selection means all active modules. */
-	bool ForceCleanCacheModules(
-		TConstArrayView<FString> CanonicalModuleNames,
-		ECompileResult& OutCompileResult);
 
 	/* Verify Unreal Property specifiers in a module. */
 	bool VerifyPropertySpecifiers(const TArray<TSharedRef<struct FAngelscriptModuleDesc>>& Modules);
@@ -926,18 +838,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	 */
 	bool RefreshFunctionRouteSnapshotAfterStaticJITChange(
 		bool bValidatedProviderStateWasAppliedAtSafePoint);
-
-	/** The sole Cache V2 lifecycle/mutation owner for this Engine. */
-	FAngelscriptCacheService* GetCacheService() const
-	{
-		return CacheService.Get();
-	}
-
-	/** Frozen per-Engine Cache V2 enablement resolved at construction. */
-	bool IsCacheV2Enabled() const
-	{
-		return bCacheV2Enabled;
-	}
 
 	// Captured diagnostic messages during compilation
 	struct FDiagnostic
@@ -1161,8 +1061,6 @@ private:
 	TUniquePtr<FAngelscriptNativeFormState> NativeFormState;
 #endif
 	TUniquePtr<FAngelscriptFunctionRouteState> FunctionRouteState;
-	TUniquePtr<FAngelscriptCacheService> CacheService;
-	bool bCacheV2Enabled = false;
 	TArray<FName> StaticNames;
 	TMap<FName, int32> StaticNamesByIndex;
 
@@ -1193,10 +1091,8 @@ private:
 	friend struct FAngelscriptSubsystemOwnershipTestAccess;
 	friend struct FAngelscriptTickBehaviorTestAccess;
 	friend struct FAngelscriptHotReloadTestAccess;
-	friend struct FAngelscriptCacheChangedModuleTestAccess;
 	friend struct FAngelscriptEngineScope;
 	friend struct FAngelscriptGameThreadScopeWorldContext;
-	friend class FAngelscriptCacheModuleRestorer;
 	friend class FAngelscriptJITLibraryRouter;
 	friend struct FAngelscriptTestEngineScopeAccess;
 	friend struct FStaticJITDiagnostics;
@@ -1398,12 +1294,6 @@ public:
 	}
 
 #if WITH_ANGELSCRIPT_UNITTESTS
-	IAngelscriptCacheRestoreFaultInjector*
-	GetCacheRestoreFaultInjectorForTests() const
-	{
-		return Dependencies.CacheRestoreFaultInjector;
-	}
-
 	static int32 GetStaticJITGenerationEngineCreateCountForTests();
 	static int32 GetStaticJITGenerationEngineLiveCountForTests();
 	static int32 GetStaticJITGenerationEnginePeakLiveCountForTests();
@@ -1411,7 +1301,6 @@ public:
 #endif
 
 private:
-	void WriteRequestedCacheV2ProcessReport() const;
 	void InstallJITCoordinator();
 	void UninstallJITCoordinator();
 	FDelegateHandle JITCVarListenerHandle;
@@ -1422,7 +1311,6 @@ private:
 		ESPMode::ThreadSafe> StaticJITGenerationSnapshot;
 	uint32 StaticJITGenerationCompilePassCount = 0;
 #endif
-	bool bCacheV2ShutdownFlushAttempted = false;
 
 	// Hook delegate fields. Field order/grouping kept identical to the
 	// previous hooks container for git-blame and diff

@@ -1,6 +1,6 @@
 #include "StaticJIT/StaticJITDiagnostics.h"
 
-#include "Cache/AngelscriptCacheEnvironment.h"
+#include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITGeneration.h"
 #include "StaticJIT/AngelscriptJITLibraryMatcher.h"

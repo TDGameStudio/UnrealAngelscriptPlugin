@@ -11,7 +11,6 @@ namespace UnrealBuildTool.Rules
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			bUseUnity = true;
 			PrivateDefinitions.Add("AS_ENABLE_EDITOR_JITTED_CODE=1");
-			bool bCompileLegacyTests = AngelscriptBuildSettings.ShouldCompileUnitTests(Target, this);
 			bool bCompileReplacementTests = AngelscriptBuildSettings.ShouldCompileTests(Target, this);
 
 			PublicIncludePaths.Add(ModuleDirectory);
@@ -28,54 +27,6 @@ namespace UnrealBuildTool.Rules
 				"AngelscriptRuntime",
 				"AngelscriptTestCode",
 			});
-
-			if (bCompileLegacyTests)
-			{
-				ForceIncludeFiles.Add(Path.Combine(ModuleDirectory, "Legacy", "AngelscriptCQTest.h"));
-
-				// Retained only beside the quarantined source as reconstruction context.
-				// The default hard gate is false and .ubtignore markers keep the legacy
-				// corpus outside active UBT/UHT discovery.
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Core"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Debugger"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Dump"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "AngelScriptSDK"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Preprocessor"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Generator"));
-				PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "Legacy", "Shared"));
-
-				PublicDependencyModuleNames.AddRange(new string[]
-				{
-					"GameplayTags",
-					"Json",
-					"JsonUtilities",
-					"PropertyBindingUtils",
-				});
-
-				PrivateDependencyModuleNames.AddRange(new string[]
-				{
-					"AIModule",
-					"EnhancedInput",
-					"InputCore",
-					"Slate",
-					"SlateCore",
-					"UMG",
-				});
-
-				if (Target.bBuildEditor)
-				{
-					PrivateDependencyModuleNames.AddRange(new string[]
-					{
-						"BlueprintGraph",
-						"CQTest",
-						"LevelEditor",
-						"Networking",
-						"Sockets",
-						"UnrealEd",
-						"AngelscriptEditor",
-					});
-				}
-			}
 
 			if (bCompileReplacementTests)
 			{

@@ -26,16 +26,7 @@
 #include "ClassGenerator/AngelscriptReloadObjectState.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/ASStruct.h"
-#include "Cache/AngelscriptCacheDiagnostics.h"
-#include "Cache/AngelscriptCacheCompileReuse.h"
-#include "Cache/AngelscriptCacheCleanCapture.h"
-#include "Cache/AngelscriptCacheEnvironment.h"
-#include "Cache/AngelscriptCacheExactStartup.h"
 #include "Artifacts/AngelscriptFunctionRoute.h"
-#include "Cache/AngelscriptCacheEnvironmentProfile.h"
-#include "Cache/AngelscriptCacheManifestPack.h"
-#include "Cache/AngelscriptCacheService.h"
-#include "Cache/AngelscriptCacheSettings.h"
 #include "Debugging/AngelscriptDebugServer.h"
 #include "Compilation/AngelscriptCompilationContext.h"
 #include "Compilation/AngelscriptCompilationEvents.h"
@@ -139,29 +130,6 @@
 DEFINE_LOG_CATEGORY(Angelscript);
 
 static FName NAME_ReplicatedUsing("ReplicatedUsing");
-
-namespace AngelscriptEngineStaticJITIdentity_Private
-{
-	static bool HasInstalledProviderEntries()
-	{
-		const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
-			ESPMode::ThreadSafe> Providers =
-			FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
-		if (!Providers.IsValid())
-		{
-			return false;
-		}
-		for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
-			ESPMode::ThreadSafe>& Provider : Providers->Providers)
-		{
-			if (Provider.IsValid() && !Provider->Entries.IsEmpty())
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-}
 
 namespace AngelscriptEngineBuilderJoin_Private
 {
@@ -1961,35 +1929,6 @@ void FAngelscriptEngineScope::Reset()
 	bChangedWorldContext = false;
 }
 
-FAngelscriptCachePackPolicy ResolveAngelscriptCacheWriterPolicy(
-	const FAngelscriptEngineConfig& Config,
-	const uint32 ConfiguredPackTargetMiB,
-	const bool bConfiguredParallelPreparation,
-	const uint32 ConfiguredPreparationWorkerCount)
-{
-	FAngelscriptCachePackPolicy Policy;
-	const uint32 TargetMiB = FMath::Clamp<uint32>(
-		Config.CacheV2PackTargetMiBOverride > 0
-			? Config.CacheV2PackTargetMiBOverride
-			: ConfiguredPackTargetMiB,
-		1, 256);
-	Policy.TargetRawBytesPerPack =
-		static_cast<uint64>(TargetMiB) * 1024 * 1024;
-	const bool bUseParallel = bConfiguredParallelPreparation
-		&& !Config.bForceSerialCacheV2Preparation;
-	Policy.ExecutionMode = bUseParallel
-		? EAngelscriptCachePreparationExecutionMode::BoundedParallel
-		: EAngelscriptCachePreparationExecutionMode::ForcedSerial;
-	Policy.MaxWorkerCount = bUseParallel
-		? FMath::Clamp<uint32>(
-			Config.CacheV2PreparationWorkerCountOverride > 0
-				? Config.CacheV2PreparationWorkerCountOverride
-				: ConfiguredPreparationWorkerCount,
-			1, 64)
-		: 1;
-	return Policy;
-}
-
 FAngelscriptEngineConfig FAngelscriptEngineConfig::FromCurrentProcess()
 {
 	FAngelscriptEngineConfig Config;
@@ -2051,28 +1990,6 @@ FAngelscriptEngineConfig FAngelscriptEngineConfig::FromCurrentProcess()
 	Config.bExitOnError = FParse::Param(FCommandLine::Get(), TEXT("as-exit-on-error"));
 	Config.bDumpDocumentation = FParse::Param(FCommandLine::Get(), TEXT("dump-as-doc"));
 	FParse::Value(FCommandLine::Get(), TEXT("-asdebugport="), Config.DebugServerPort);
-	FParse::Value(
-		FCommandLine::Get(),
-		TEXT("-as-cache-report="),
-		Config.CacheV2ReportPathOverride);
-	Config.bExitAfterStartupForCacheSmoke =
-		FParse::Param(FCommandLine::Get(), TEXT("as-cache-exit-after-startup"));
-	Config.bForceEnableCacheV2DecisionTrace =
-		FParse::Param(FCommandLine::Get(), TEXT("as-cache-trace"));
-	FParse::Value(
-		FCommandLine::Get(),
-		TEXT("-as-cache-trace-capacity="),
-		Config.CacheV2DecisionTraceCapacityOverride);
-	FParse::Value(
-		FCommandLine::Get(),
-		TEXT("-as-cache-pack-target-mib="),
-		Config.CacheV2PackTargetMiBOverride);
-	FParse::Value(
-		FCommandLine::Get(),
-		TEXT("-as-cache-preparation-workers="),
-		Config.CacheV2PreparationWorkerCountOverride);
-	Config.bForceSerialCacheV2Preparation = FParse::Param(
-		FCommandLine::Get(), TEXT("as-cache-force-serial-preparation"));
 #if WITH_EDITOR
 	Config.bIsEditor = GIsEditor;
 #else
@@ -2099,13 +2016,6 @@ ResolveAngelscriptStartupCompileFailureResponse(
 	return EAngelscriptStartupCompileFailureResponse::InteractiveRetry;
 }
 
-bool ShouldRequestAngelscriptCachePackageSmokeExit(
-	const FAngelscriptEngineConfig& Config,
-	bool bInitialCompileSucceeded)
-{
-	return Config.bExitAfterStartupForCacheSmoke && bInitialCompileSucceeded;
-}
-
 FAngelscriptStartupCompileFailureExitRequest
 ResolveAngelscriptStartupCompileFailureExitRequest(
 	const FAngelscriptEngineConfig& Config)
@@ -2113,8 +2023,6 @@ ResolveAngelscriptStartupCompileFailureExitRequest(
 	(void)Config;
 	FAngelscriptStartupCompileFailureExitRequest Request;
 	Request.bForce = true;
-	Request.bBeginCacheShutdownBeforeDiagnosticReport = true;
-	Request.bWriteRequestedDiagnosticReportBeforeExit = true;
 	Request.Status = 3;
 	return Request;
 }
@@ -2187,50 +2095,7 @@ FAngelscriptEngine::FAngelscriptEngine(const FAngelscriptEngineConfig& InConfig,
 	, RuntimeConfig(InConfig)
 	, Dependencies(InDependencies)
 {
-	CacheService = MakeUnique<FAngelscriptCacheService>();
-	const UAngelscriptCacheSettings* CacheSettings =
-		GetDefault<UAngelscriptCacheSettings>();
-	bCacheV2Enabled = RuntimeConfig.bOverrideCacheV2Enablement
-		? RuntimeConfig.bEnableCacheV2
-		: CacheSettings != nullptr && CacheSettings->bEnableCacheV2;
-	bool bEnableDecisionTrace =
-		RuntimeConfig.bForceEnableCacheV2DecisionTrace;
-	uint32 DecisionTraceCapacity =
-		RuntimeConfig.CacheV2DecisionTraceCapacityOverride > 0
-		? RuntimeConfig.CacheV2DecisionTraceCapacityOverride
-		: 1024;
-	if (CacheSettings != nullptr)
-	{
-		bEnableDecisionTrace = bEnableDecisionTrace
-			|| CacheSettings->bEnableDecisionTrace;
-		if (RuntimeConfig.CacheV2DecisionTraceCapacityOverride == 0)
-		{
-			DecisionTraceCapacity = CacheSettings->DecisionTraceCapacity;
-		}
-	}
-	CacheService->ConfigureDecisionTrace(
-		bEnableDecisionTrace, DecisionTraceCapacity);
-	CacheService->ConfigureWriterPolicy(ResolveAngelscriptCacheWriterPolicy(
-		RuntimeConfig,
-		CacheSettings != nullptr ? CacheSettings->PackTargetMiB : 64,
-		CacheSettings == nullptr || CacheSettings->bEnableParallelPreparation,
-		CacheSettings != nullptr
-			? CacheSettings->MaxPreparationWorkerCount
-			: 4));
-
-	if (CacheSettings != nullptr)
-	{
-		PackagedRuntimeReloadMode =
-			RuntimeConfig.bOverridePackagedRuntimeReloadMode
-			? RuntimeConfig.PackagedRuntimeReloadMode
-			: CacheSettings->PackagedRuntimeReloadMode;
-		PackagedRuntimeReloadScanIntervalSeconds = FMath::Max(
-			0.1f,
-			RuntimeConfig.bOverridePackagedRuntimeReloadMode
-			? RuntimeConfig.PackagedRuntimeReloadScanIntervalSeconds
-			: CacheSettings->RuntimeReloadScanIntervalSeconds);
-	}
-	else if (RuntimeConfig.bOverridePackagedRuntimeReloadMode)
+	if (RuntimeConfig.bOverridePackagedRuntimeReloadMode)
 	{
 		PackagedRuntimeReloadMode = RuntimeConfig.PackagedRuntimeReloadMode;
 		PackagedRuntimeReloadScanIntervalSeconds = FMath::Max(
@@ -2945,61 +2810,11 @@ bool FAngelscriptEngine::CompileRuntimeModules(
 	// Reuse the existing ClassGen handoff on the already compiled module shells.
 	// The Builder join skips these shells; no legacy Engine initialization runs.
 	const auto BuilderDiagnostics = Diagnostics;
-	TOptional<FAngelscriptCacheCompileCaptureContext> CacheCaptureContext;
-	const bool bStaticJITGeneration =
-		GetPurpose() == EAngelscriptEnginePurpose::StaticJITGeneration;
-	const bool bNeedsProviderIdentityCapture =
-		!bStaticJITGeneration
-		&& AngelscriptEngineStaticJITIdentity_Private::HasInstalledProviderEntries();
-	if ((bStaticJITGeneration || bNeedsProviderIdentityCapture) && !Modules.IsEmpty())
-	{
-		const FAngelscriptPreprocessorContext PreprocessorContext =
-			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		const bool bSkipDevelopmentScripts = !ShouldUseEditorScripts();
-		IAngelscriptSourceProvider* ActiveSourceProvider =
-			Dependencies.SourceProvider.IsValid()
-				? Dependencies.SourceProvider.Get()
-				: StartupRequest.SourceProvider.Get();
-		TArray<FAngelscriptSourceRoot> CaptureRoots = GetEffectiveScriptRootDescriptors();
-		if (CaptureRoots.IsEmpty() && !StartupRequest.SourceRoots.IsEmpty())
-		{
-			CaptureRoots.Reserve(StartupRequest.SourceRoots.Num());
-			for (const FString& RootPath : StartupRequest.SourceRoots)
-			{
-				CaptureRoots.Add(FAngelscriptSourceRoot::FromGameRoot(RootPath));
-			}
-		}
-		if (ActiveSourceProvider != nullptr && (!CaptureRoots.IsEmpty() || !StartupRequest.InMemorySources.IsEmpty()))
-		{
-			FAngelscriptCacheCompileCaptureContext PreparedContext;
-			const FAngelscriptCacheCompileCapturePreparationResult Preparation =
-				PrepareAngelscriptCacheCompileCaptureContext(
-					*this,
-					PreprocessorContext,
-					*ActiveSourceProvider,
-					CaptureRoots,
-					bSkipDevelopmentScripts,
-					bSkipDevelopmentScripts,
-					PreparedContext);
-			if (Preparation.IsSuccess())
-			{
-				CacheCaptureContext.Emplace(MoveTemp(PreparedContext));
-			}
-			else
-			{
-				UE_LOG(Angelscript, Warning,
-					TEXT("[StaticJIT] Runtime compile fact preparation failed: Error=%u Detail=%s"),
-					static_cast<uint32>(Preparation.Error),
-					*Preparation.Detail);
-			}
-		}
-	}
 	const ECompileResult Result = CompileModules(
 		ECompileType::Initial,
 		Modules,
 		Published,
-		{},
-		CacheCaptureContext.IsSet() ? &CacheCaptureContext.GetValue() : nullptr);
+		{});
 	// ClassGen's compile entry resets diagnostics; retain successful Builder warnings.
 	for (const auto& File : BuilderDiagnostics)
 	{
@@ -3999,8 +3814,6 @@ bool FAngelscriptEngine::InitializeWithoutInitialCompile()
 #endif
 
 	bReadyForPublication = true;
-	check(CacheService.IsValid());
-	CacheService->TransitionToRuntimeGameThread();
 	if (RuntimeConfig.Purpose != EAngelscriptEnginePurpose::StaticJITGeneration)
 	{
 		FAngelscriptEngineExtensionRegistry::Get().AttachEngine(*this);
@@ -4412,32 +4225,6 @@ void FAngelscriptEngine::EnsureScriptTestHotReloadRunnerForTesting()
 }
 #endif
 
-void FAngelscriptEngine::WriteRequestedCacheV2ProcessReport() const
-{
-	if (Engine == nullptr
-		|| RuntimeConfig.CacheV2ReportPathOverride.IsEmpty())
-	{
-		return;
-	}
-
-	const FAngelscriptCacheReportWriteResult Report =
-		WriteAngelscriptCacheDiagnosticJsonReport(
-			this, RuntimeConfig.CacheV2ReportPathOverride);
-	if (Report.IsSuccess())
-	{
-		UE_LOG(Angelscript, Display,
-			TEXT("[CacheV2][ProcessReport] %s"),
-			*Report.Detail);
-	}
-	else
-	{
-		UE_LOG(Angelscript, Error,
-			TEXT("[CacheV2][ProcessReport] Error=%u Detail=%s"),
-			static_cast<uint32>(Report.Error),
-			*Report.Detail);
-	}
-}
-
 void FAngelscriptEngine::Shutdown()
 {
 	if (bRuntimeContext)
@@ -4466,76 +4253,6 @@ void FAngelscriptEngine::Shutdown()
 		CompletedPackagedRuntimeReloadResult.Emplace(MoveTemp(Cancelled));
 	}
 
-	if (CacheService.IsValid())
-	{
-		if (!bCacheV2ShutdownFlushAttempted)
-		{
-			bCacheV2ShutdownFlushAttempted = true;
-			const UAngelscriptCacheSettings* CacheSettings =
-				GetDefault<UAngelscriptCacheSettings>();
-			if (bHadInitializedEngine
-				&& IsCacheV2Enabled()
-				&& CacheSettings != nullptr
-				&& !RuntimeConfig.bDisableCacheV2Persistence)
-			{
-				FString RequestedBaseRoot;
-				const FAngelscriptCacheStoreResult RootSelection =
-					ResolveAngelscriptCacheRequestedBaseRootForEngine(
-						*this, RequestedBaseRoot);
-				if (RootSelection.IsSuccess())
-				{
-					const FAngelscriptCacheLifecycleFlushResult Flush =
-						CacheService->BeginEngineShutdownAndFlushToStore(
-							RequestedBaseRoot,
-							CacheSettings->ShutdownFlushTimeoutSeconds);
-					if (Flush.IsSuccess())
-					{
-						UE_LOG(Angelscript, Display,
-							TEXT("[CacheV2] Engine shutdown flush: Error=%u CurrentCommit=%u PendingCommit=%u Detail=%s"),
-							static_cast<uint32>(Flush.Error),
-							static_cast<uint32>(
-								Flush.Current.Publication.CommitState),
-							static_cast<uint32>(
-								Flush.PendingColdStart.Publication.CommitState),
-							*Flush.Detail);
-					}
-					else
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[CacheV2] Engine shutdown flush: Error=%u CurrentCommit=%u PendingCommit=%u Detail=%s"),
-							static_cast<uint32>(Flush.Error),
-							static_cast<uint32>(
-								Flush.Current.Publication.CommitState),
-							static_cast<uint32>(
-								Flush.PendingColdStart.Publication.CommitState),
-							*Flush.Detail);
-					}
-				}
-				else
-				{
-					CacheService->BeginEngineShutdown();
-					UE_LOG(Angelscript, Warning,
-						TEXT("[CacheV2] Engine shutdown cache root selection failed: Error=%u Stage=%u PathCategory=%u"),
-						static_cast<uint32>(RootSelection.Error),
-						static_cast<uint32>(RootSelection.Stage),
-						static_cast<uint32>(RootSelection.PathCategory));
-				}
-			}
-			else
-			{
-				CacheService->BeginEngineShutdown();
-			}
-
-			if (bHadInitializedEngine)
-			{
-				WriteRequestedCacheV2ProcessReport();
-			}
-		}
-		else
-		{
-			CacheService->BeginEngineShutdown();
-		}
-	}
 	const bool bShouldReleaseOwnedEngine = Engine != nullptr;
 
 	UE_LOG(Angelscript, Verbose, TEXT("[EngineLifecycle] Shutdown engine=%p hadEngine=%s willRelease=%s"),
@@ -4767,7 +4484,7 @@ void FAngelscriptEngine::Shutdown()
 
 		if (!bStaticJITGeneration)
 		{
-			extern TMap<UClass*, TMap<FString, UFunction*>>
+			extern TMap<TObjectKey<UClass>, TMap<FString, TWeakObjectPtr<UFunction>>>
 				GBlueprintEventsByScriptName;
 			GBlueprintEventsByScriptName.Empty();
 
@@ -4801,7 +4518,6 @@ void FAngelscriptEngine::Shutdown()
 	AngelscriptPackage = nullptr;
 	LifetimeToken.Reset();
 	WorldContextObject = nullptr;
-	CacheService.Reset();
 }
 
 FInterfaceMethodSignature* FAngelscriptEngine::RegisterInterfaceMethodSignature(FName FunctionName)
@@ -5257,24 +4973,12 @@ bool FAngelscriptEngine::IsCollectingStaticJITCompatibilityBinds()
 
 void FAngelscriptEngine::PostInitialize_GameThread()
 {
-	check(CacheService.IsValid());
-	CacheService->TransitionToRuntimeGameThread();
 	if (RuntimeConfig.Purpose == EAngelscriptEnginePurpose::StaticJITGeneration)
 	{
 		return;
 	}
 	PrimePackagedRuntimeReloadState();
 	GetOnInitialCompileFinished().Broadcast();
-
-	if (ShouldRequestAngelscriptCachePackageSmokeExit(
-		RuntimeConfig, bDidInitialCompileSucceed))
-	{
-		UE_LOG(Angelscript, Display,
-			TEXT("[CacheV2][PackageSmoke] Startup completed; requesting normal Engine shutdown so production Cache flush/report can run."));
-		FPlatformMisc::RequestExit(
-			false,
-			TEXT("AngelScript Cache package smoke startup completed."));
-	}
 }
 
 void FAngelscriptEngine::StartHotReloadThread()
@@ -5806,283 +5510,6 @@ void FAngelscriptEngine::ReplaceScriptAssetContent(FString AssetName, TArray<FSt
 #endif
 }
 
-namespace AngelscriptEngineExactStartup_Private
-{
-	enum class EAttemptResult : uint8
-	{
-		Miss = 0,
-		Restored = 1,
-		FatalPartialRestore = 2,
-	};
-
-	static void RecordSelection(
-		FAngelscriptEngine& Engine,
-		const EAngelscriptCacheDecisionOutcome Outcome,
-		const EAngelscriptCacheDecisionReasonDomain ReasonDomain,
-		const uint32 ReasonCode,
-		const FAngelscriptArtifactProfileKey& Profile,
-		const FAngelscriptHash256* GenerationId,
-		const uint64 ElapsedMicroseconds)
-	{
-		FAngelscriptCacheService* Service = Engine.GetCacheService();
-		if (Service == nullptr)
-		{
-			return;
-		}
-		FAngelscriptCacheDecisionEvent Event;
-		Event.Stage = EAngelscriptCacheDecisionStage::StartupSelection;
-		Event.Outcome = Outcome;
-		Event.ReasonDomain = ReasonDomain;
-		Event.ReasonCode = ReasonCode;
-		Event.Profile = Profile;
-		if (GenerationId != nullptr)
-		{
-			Event.ExpectedCoordinate = *GenerationId;
-		}
-		Event.ElapsedMicroseconds = ElapsedMicroseconds;
-		Service->RecordDecisionEvent(MoveTemp(Event));
-	}
-
-	static EAttemptResult TryRestore(
-		FAngelscriptEngine& Engine,
-		const FAngelscriptPreprocessorContext& PreprocessorContext,
-		const TConstArrayView<FAngelscriptSourceRoot> ScriptRoots,
-		const bool bSkipDevelopmentScripts,
-		const bool bSkipEditorScripts,
-		TUniquePtr<FAngelscriptCacheCompileReuseContext>& OutReuseContext)
-	{
-		OutReuseContext.Reset();
-		const UAngelscriptCacheSettings* Settings =
-			GetDefault<UAngelscriptCacheSettings>();
-		if (!Engine.IsCacheV2Enabled() || Settings == nullptr
-			|| Engine.GetRuntimeConfig().bDisableCacheV2Persistence)
-		{
-			return EAttemptResult::Miss;
-		}
-
-		const double StartedSeconds = FPlatformTime::Seconds();
-		FAngelscriptCacheEnvironmentProfile Environment;
-		const FAngelscriptCacheEnvironmentProfileResult EnvironmentResult =
-			BuildAngelscriptCacheEnvironmentProfile(
-				Engine, PreprocessorContext, ScriptRoots, Environment);
-		if (!EnvironmentResult.IsSuccess())
-		{
-			RecordSelection(
-				Engine,
-				EAngelscriptCacheDecisionOutcome::Rejected,
-				EAngelscriptCacheDecisionReasonDomain::Validation,
-				static_cast<uint32>(EnvironmentResult.Error),
-				{}, nullptr,
-				static_cast<uint64>((FPlatformTime::Seconds()
-					- StartedSeconds) * 1000000.0));
-			return EAttemptResult::Miss;
-		}
-
-		IAngelscriptSourceProvider* SourceProvider = Engine.GetSourceProvider();
-		if (SourceProvider == nullptr)
-		{
-			RecordSelection(
-				Engine,
-				EAngelscriptCacheDecisionOutcome::Rejected,
-				EAngelscriptCacheDecisionReasonDomain::Validation,
-				static_cast<uint32>(
-					EAngelscriptCacheSourceDiscoveryError::InvalidRequest),
-				Environment.CaptureOptions.Profile,
-				nullptr,
-				static_cast<uint64>((FPlatformTime::Seconds()
-					- StartedSeconds) * 1000000.0));
-			return EAttemptResult::Miss;
-		}
-		FAngelscriptCacheProductionSourceDiscoveryResult Discovery;
-		const FAngelscriptCacheSourceDiscoveryStatus DiscoveryStatus =
-			FAngelscriptCacheSourceDiscovery::DiscoverProductionSources(
-				*SourceProvider,
-				ScriptRoots,
-				bSkipDevelopmentScripts,
-				bSkipEditorScripts,
-				Environment.DiscoveryConfig,
-				{},
-				Discovery);
-		if (!DiscoveryStatus.IsSuccess())
-		{
-			RecordSelection(
-				Engine,
-				EAngelscriptCacheDecisionOutcome::Rejected,
-				EAngelscriptCacheDecisionReasonDomain::Validation,
-				static_cast<uint32>(DiscoveryStatus.Error),
-				Environment.CaptureOptions.Profile,
-				nullptr,
-				static_cast<uint64>((FPlatformTime::Seconds()
-					- StartedSeconds) * 1000000.0));
-			return EAttemptResult::Miss;
-		}
-
-		FString RequestedBaseRoot;
-		const FAngelscriptCacheStoreResult RootResult =
-			ResolveAngelscriptCacheRequestedBaseRootForEngine(
-				Engine, RequestedBaseRoot);
-		TUniquePtr<IAngelscriptCacheAtomicFileOps> FileOps =
-			CreateAngelscriptCacheAtomicFileOps();
-		TUniquePtr<IAngelscriptCacheNamespaceLockOps> LockOps =
-			CreateAngelscriptCacheNamespaceLockOps();
-		FAngelscriptCacheStorePaths Paths;
-		FAngelscriptCacheStoreResult PathsResult;
-		if (RootResult.IsSuccess() && FileOps.IsValid()
-			&& LockOps.IsValid())
-		{
-			PathsResult = BuildAngelscriptCacheStorePaths(
-				RequestedBaseRoot,
-				Environment.CaptureOptions.Compatibility,
-				Environment.CaptureOptions.Context,
-				*FileOps,
-				Paths);
-		}
-		else
-		{
-			PathsResult = RootResult.IsSuccess()
-				? FAngelscriptCacheStoreResult::Failure(
-					EAngelscriptCacheStoreError::UnsupportedPlatformAtomicity,
-					EAngelscriptCacheStoreStage::RootValidation)
-				: RootResult;
-		}
-		if (!PathsResult.IsSuccess())
-		{
-			RecordSelection(
-				Engine,
-				EAngelscriptCacheDecisionOutcome::Rejected,
-				EAngelscriptCacheDecisionReasonDomain::Store,
-				static_cast<uint32>(PathsResult.Error),
-				Environment.CaptureOptions.Profile,
-				nullptr,
-				static_cast<uint64>((FPlatformTime::Seconds()
-					- StartedSeconds) * 1000000.0));
-			return EAttemptResult::Miss;
-		}
-
-		FAngelscriptCacheReadSelection Selection;
-		Selection.Compatibility = Environment.CaptureOptions.Compatibility;
-		Selection.Context = Environment.CaptureOptions.Context;
-		Selection.Profile = Environment.CaptureOptions.Profile;
-		Selection.bRequireSourceSnapshotMatch = false;
-		Selection.bAllowPendingColdStart = false;
-		FAngelscriptUnrealZlibCacheStorageCodec Codec;
-		TUniquePtr<FAngelscriptCacheReadSession> Session;
-		const FAngelscriptCacheStoreResult Open =
-			OpenBestAngelscriptCacheReadSession(
-				Paths,
-				Selection,
-				{},
-				FPlatformTime::Seconds()
-					+ FMath::Max(0.1, static_cast<double>(
-						Settings->ShutdownFlushTimeoutSeconds)),
-				[]() { return false; },
-				Codec,
-				*LockOps,
-				*FileOps,
-				Session);
-		if (!Open.IsSuccess() || !Session.IsValid())
-		{
-			RecordSelection(
-				Engine,
-				Open.IsSuccess()
-					? EAngelscriptCacheDecisionOutcome::Miss
-					: EAngelscriptCacheDecisionOutcome::Rejected,
-				EAngelscriptCacheDecisionReasonDomain::Store,
-				static_cast<uint32>(Open.Error),
-				Environment.CaptureOptions.Profile,
-				nullptr,
-				static_cast<uint64>((FPlatformTime::Seconds()
-					- StartedSeconds) * 1000000.0));
-			return EAttemptResult::Miss;
-		}
-
-		const FAngelscriptHash256 GenerationId = Session->GetGenerationId();
-		RecordSelection(
-			Engine,
-			EAngelscriptCacheDecisionOutcome::Reused,
-			EAngelscriptCacheDecisionReasonDomain::Store,
-			static_cast<uint32>(EAngelscriptCacheStoreError::None),
-			Environment.CaptureOptions.Profile,
-			&GenerationId,
-			static_cast<uint64>((FPlatformTime::Seconds()
-				- StartedSeconds) * 1000000.0));
-
-		const double RestoreStartedSeconds = FPlatformTime::Seconds();
-		const FAngelscriptCacheExactStartupResult Restore =
-			RestoreAngelscriptCacheExactStartup(
-				Engine,
-				Session->GetGeneration(),
-				Environment.CaptureOptions.Profile,
-				Discovery,
-				{},
-				{},
-				&GenerationId
-#if WITH_ANGELSCRIPT_UNITTESTS
-				, Engine.GetCacheRestoreFaultInjectorForTests()
-#endif
-				);
-		FAngelscriptCacheDecisionEvent RestoreEvent;
-		RestoreEvent.Stage = EAngelscriptCacheDecisionStage::StartupRestore;
-		RestoreEvent.Outcome = Restore.IsRestored()
-			? EAngelscriptCacheDecisionOutcome::Restored
-			: Restore.Disposition ==
-				EAngelscriptCacheExactStartupDisposition::Miss
-					? EAngelscriptCacheDecisionOutcome::Miss
-					: EAngelscriptCacheDecisionOutcome::Rejected;
-		RestoreEvent.ReasonDomain =
-			EAngelscriptCacheDecisionReasonDomain::ExactStartup;
-		RestoreEvent.ReasonCode = static_cast<uint32>(Restore.Reason);
-		RestoreEvent.Validation = Restore.Validation;
-		RestoreEvent.Detail = Restore.Detail;
-		RestoreEvent.Profile = Environment.CaptureOptions.Profile;
-		RestoreEvent.SourceSnapshot =
-			Session->GetGeneration().Manifest.SourceSnapshot;
-		RestoreEvent.ExpectedCoordinate = GenerationId;
-		RestoreEvent.PrimaryCount = Restore.RestoredModuleCount;
-		RestoreEvent.SecondaryCount = Restore.RestoredFunctionCount;
-		RestoreEvent.ElapsedMicroseconds = static_cast<uint64>(
-			(FPlatformTime::Seconds() - RestoreStartedSeconds) * 1000000.0);
-		for (const FAngelscriptCacheModuleSnapshotLink& Link
-			: Session->GetGeneration().Manifest.ModuleSnapshots)
-		{
-			RestoreEvent.ModuleKeys.Add(Link.ModuleKey);
-		}
-		if (FAngelscriptCacheService* Service = Engine.GetCacheService())
-		{
-			Service->RecordDecisionEvent(MoveTemp(RestoreEvent));
-		}
-
-		if (Restore.IsRestored())
-		{
-			UE_LOG(Angelscript, Display,
-				TEXT("[CacheV2][ExactStartup] Restored Generation=%s Modules=%u Functions=%u Detail=%s"),
-				*GenerationId.ToHexString(),
-				Restore.RestoredModuleCount,
-				Restore.RestoredFunctionCount,
-				*Restore.Detail);
-			return EAttemptResult::Restored;
-		}
-
-		UE_LOG(Angelscript, Verbose,
-			TEXT("[CacheV2][ExactStartup] Candidate miss Generation=%s Disposition=%u Reason=%u Restored=%u Detail=%s"),
-			*GenerationId.ToHexString(),
-			static_cast<uint32>(Restore.Disposition),
-			static_cast<uint32>(Restore.Reason),
-			Restore.RestoredModuleCount,
-			*Restore.Detail);
-		if (Restore.Disposition
-				== EAngelscriptCacheExactStartupDisposition::Miss
-			&& Restore.RestoredModuleCount == 0)
-		{
-			OutReuseContext = FAngelscriptCacheCompileReuseContext::Create(
-				MoveTemp(Session), GenerationId, Environment.CaptureOptions);
-		}
-		return Restore.RestoredModuleCount == 0
-			? EAttemptResult::Miss
-			: EAttemptResult::FatalPartialRestore;
-	}
-}
-
 void FAngelscriptEngine::InitialCompile()
 {
 	AS_PERF_SCOPE_COMPILE_INITIAL();
@@ -6106,159 +5533,58 @@ void FAngelscriptEngine::InitialCompile()
 	TArray<TSharedRef<FAngelscriptModuleDesc>> ModulesToCompile;
 	TArray<FFilenamePair> Filenames;
 	TArray<FAngelscriptSource> Sources;
-	TOptional<FAngelscriptCacheCompileCaptureContext> CacheCaptureContext;
-	TUniquePtr<FAngelscriptCacheCompileReuseContext> CacheReuseContext;
-	bool bRestoredExactStartup = false;
 
 	ResetDiagnostics();
-	if (CacheService.IsValid())
+
+	// Make sure we scan all plugins for script roots as well.
+	AllScriptRoots = DiscoverScriptRootDescriptors();
+	AllRootPaths.Reset(AllScriptRoots.Num());
+	for (const FAngelscriptSourceRoot& ScriptRoot : AllScriptRoots)
 	{
-		CacheService->ClearFunctionReuseSummary();
+		AllRootPaths.Add(ScriptRoot.AbsolutePath);
+	}
+	for (const FString& Path : AllRootPaths)
+	{
+		UE_LOG(Angelscript, Display, TEXT("Angelscript root path: %s"), *Path);
+	}
+	const FAngelscriptPreprocessorContext PreprocessorContext =
+		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+
+	// Use preprocessor to read authoritative script files.
+	FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
+	Preprocessor.SetSourceProvider(Dependencies.SourceProvider.Get());
+
+	{
+		FAngelscriptScopeTimer Timer(TEXT("load script files from disk"));
+
+		/* Add all files from the script root recursively.*/
+		FindAllScriptSources(Sources);
+
+		for (const FAngelscriptSource& Source : Sources)
+		{
+			Filenames.Add(FFilenamePair{
+				Source.AbsoluteFilename,
+				Source.RelativeFilename,
+				Source.VirtualPath.ToString()
+			});
+			Preprocessor.AddSource(Source);
+		}
 	}
 
-	// Make sure we scan all plugins for script roots as well. Cache V2 either
-	// restores a validated generation through its own coordinator or compiles these
-	// authoritative sources; the legacy archive is never a module source.
-		AllScriptRoots = DiscoverScriptRootDescriptors();
-		AllRootPaths.Reset(AllScriptRoots.Num());
-		for (const FAngelscriptSourceRoot& ScriptRoot : AllScriptRoots)
-		{
-			AllRootPaths.Add(ScriptRoot.AbsolutePath);
-		}
-		for (const FString& Path : AllRootPaths)
-		{
-			UE_LOG(Angelscript, Display, TEXT("Angelscript root path: %s"), *Path);
-		}
-		const FAngelscriptPreprocessorContext PreprocessorContext =
-			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		const bool bSkipDevelopmentScripts = !ShouldUseEditorScripts();
-		const AngelscriptEngineExactStartup_Private::EAttemptResult
-			ExactStartup = bStaticJITGeneration
-			? AngelscriptEngineExactStartup_Private::EAttemptResult::Miss
-			: AngelscriptEngineExactStartup_Private::TryRestore(
-				*this,
-				PreprocessorContext,
-				GetEffectiveScriptRootDescriptors(),
-				bSkipDevelopmentScripts,
-				bSkipDevelopmentScripts,
-				CacheReuseContext);
-		bRestoredExactStartup = ExactStartup ==
-			AngelscriptEngineExactStartup_Private::EAttemptResult::Restored;
-		if (ExactStartup == AngelscriptEngineExactStartup_Private::
-			EAttemptResult::FatalPartialRestore)
-		{
-			bSuccess = false;
-			UE_LOG(Angelscript, Error,
-				TEXT("[CacheV2][ExactStartup] A candidate partially mutated the fresh Engine; refusing unsafe compile fallback"));
-		}
-		else if (!bRestoredExactStartup)
-		{
-			// Use preprocessor to read authoritative script files on a safe miss.
-			FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
-			Preprocessor.SetSourceProvider(Dependencies.SourceProvider.Get());
+	bSuccess = Preprocessor.Preprocess();
+	ModulesToCompile = Preprocessor.GetModulesToCompile();
 
-			{
-				FAngelscriptScopeTimer Timer(TEXT("load script files from disk"));
-
-				/* Add all files from the script root recursively.*/
-				FindAllScriptSources(Sources);
-
-				for (const FAngelscriptSource& Source : Sources)
-				{
-					Filenames.Add(FFilenamePair{
-						Source.AbsoluteFilename,
-						Source.RelativeFilename,
-						Source.VirtualPath.ToString()
-					});
-					Preprocessor.AddSource(Source);
-				}
-			}
-
-			bSuccess = Preprocessor.Preprocess();
-			ModulesToCompile = Preprocessor.GetModulesToCompile();
-			const bool bNeedsProviderIdentityCapture =
-				!bStaticJITGeneration
-				&& !IsCacheV2Enabled()
-				&& AngelscriptEngineStaticJITIdentity_Private::
-					HasInstalledProviderEntries();
-			// StaticJIT generation owns an authoritative source compile even when
-			// Cache V2 is disabled. Runtime Provider adoption likewise needs the
-			// current source identities for Provider-backed modules without entering
-			// the Cache mutation/publication/persistence lifecycle. Both consumers
-			// reuse the pointer-free clean compile-fact preparation transport, but
-			// neither is gated by the Cache product switch.
-			if (bSuccess && !ModulesToCompile.IsEmpty()
-				&& (bStaticJITGeneration || IsCacheV2Enabled()
-					|| bNeedsProviderIdentityCapture))
-			{
-				FAngelscriptCacheCompileCaptureContext PreparedContext;
-				const FAngelscriptCacheCompileCapturePreparationResult Preparation =
-					PrepareAngelscriptCacheCompileCaptureContext(
-						*this,
-						PreprocessorContext,
-						*Dependencies.SourceProvider,
-						GetEffectiveScriptRootDescriptors(),
-						bSkipDevelopmentScripts,
-						bSkipDevelopmentScripts,
-						PreparedContext);
-				if (Preparation.IsSuccess())
-				{
-					CacheCaptureContext.Emplace(MoveTemp(PreparedContext));
-				}
-				else
-				{
-					if (bStaticJITGeneration)
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[StaticJITGeneration] Initial compile fact preparation failed: Error=%u Environment=%u Discovery=%u Validation=%u Detail=%s"),
-							static_cast<uint32>(Preparation.Error),
-							static_cast<uint32>(Preparation.EnvironmentError),
-							static_cast<uint32>(Preparation.SourceDiscoveryError),
-							static_cast<uint32>(Preparation.Validation.Error),
-							*Preparation.Detail);
-					}
-					else if (IsCacheV2Enabled())
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[CacheV2] Initial compile capture preparation skipped: Error=%u Environment=%u Discovery=%u Validation=%u Detail=%s"),
-							static_cast<uint32>(Preparation.Error),
-							static_cast<uint32>(Preparation.EnvironmentError),
-							static_cast<uint32>(Preparation.SourceDiscoveryError),
-							static_cast<uint32>(Preparation.Validation.Error),
-							*Preparation.Detail);
-					}
-					else
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[StaticJIT] Initial source identity preparation skipped: Error=%u Environment=%u Discovery=%u Validation=%u Detail=%s"),
-							static_cast<uint32>(Preparation.Error),
-							static_cast<uint32>(Preparation.EnvironmentError),
-							static_cast<uint32>(Preparation.SourceDiscoveryError),
-							static_cast<uint32>(Preparation.Validation.Error),
-							*Preparation.Detail);
-					}
-				}
-			}
-		}
-
-	if (bSuccess && !bRestoredExactStartup)
+	if (bSuccess)
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> CompiledModules;
 		ECompileResult Result = CompileModules(
 			ECompileType::Initial,
 			ModulesToCompile,
 			CompiledModules,
-			{},
-			CacheCaptureContext.IsSet() ? &CacheCaptureContext.GetValue() : nullptr,
-			CacheReuseContext.Get());
+			{});
 		if (Result == ECompileResult::Error)
 		{
 			bSuccess = false;
-		}
-		if (CacheReuseContext.IsValid() && CacheService.IsValid())
-		{
-			CacheService->PublishFunctionReuseSummary(
-				CacheReuseContext->CaptureSummary());
 		}
 	}
 	else if (!bSuccess)
@@ -6310,15 +5636,6 @@ void FAngelscriptEngine::InitialCompile()
 	{
 		const FAngelscriptStartupCompileFailureExitRequest ExitRequest =
 			ResolveAngelscriptStartupCompileFailureExitRequest(RuntimeConfig);
-		if (ExitRequest.bBeginCacheShutdownBeforeDiagnosticReport
-			&& CacheService.IsValid())
-		{
-			CacheService->BeginEngineShutdown();
-		}
-		if (ExitRequest.bWriteRequestedDiagnosticReportBeforeExit)
-		{
-			WriteRequestedCacheV2ProcessReport();
-		}
 		UE_LOG(Angelscript, Error,
 			TEXT("[StartupCompileFailure] Cannot run after startup compile failure. Requesting %s exit with status %u (commandlet=%s exitOnError=%s unattended=%s interactiveRetryAvailable=%s)."),
 			ExitRequest.bForce ? TEXT("immediate") : TEXT("graceful"),
@@ -6827,57 +6144,12 @@ bool FAngelscriptEngine::PerformHotReload(
 	CompileOptions.CachePolicy =
 		EAngelscriptCompileCachePolicy::ForceClean;
 	CompileOptions.bRejectStructuralChanges = bRejectStructuralChanges;
-	TOptional<FAngelscriptCacheCompileCaptureContext> CacheCaptureContext;
-	const bool bNeedsProviderIdentityCapture =
-		!IsCacheV2Enabled()
-		&& AngelscriptEngineStaticJITIdentity_Private::
-			HasInstalledProviderEntries();
-	if (!ModulesToCompile.IsEmpty()
-		&& (IsCacheV2Enabled() || bNeedsProviderIdentityCapture))
-	{
-		FAngelscriptCacheCompileCaptureContext PreparedContext;
-		const bool bSkipDevelopmentScripts = !ShouldUseEditorScripts();
-		const FAngelscriptCacheCompileCapturePreparationResult Preparation =
-			PrepareAngelscriptCacheCompileCaptureContext(
-				*this,
-				PreprocessorContext,
-				*Dependencies.SourceProvider,
-				GetEffectiveScriptRootDescriptors(),
-				bSkipDevelopmentScripts,
-				bSkipDevelopmentScripts,
-				PreparedContext);
-		if (Preparation.IsSuccess())
-		{
-			CacheCaptureContext.Emplace(MoveTemp(PreparedContext));
-		}
-		else if (IsCacheV2Enabled())
-		{
-			UE_LOG(Angelscript, Warning,
-				TEXT("[CacheV2] Hot reload capture preparation skipped: Error=%u Environment=%u Discovery=%u Validation=%u Detail=%s"),
-				static_cast<uint32>(Preparation.Error),
-				static_cast<uint32>(Preparation.EnvironmentError),
-				static_cast<uint32>(Preparation.SourceDiscoveryError),
-				static_cast<uint32>(Preparation.Validation.Error),
-				*Preparation.Detail);
-		}
-		else
-		{
-			UE_LOG(Angelscript, Warning,
-				TEXT("[StaticJIT] Hot reload source identity preparation skipped: Error=%u Environment=%u Discovery=%u Validation=%u Detail=%s"),
-				static_cast<uint32>(Preparation.Error),
-				static_cast<uint32>(Preparation.EnvironmentError),
-				static_cast<uint32>(Preparation.SourceDiscoveryError),
-				static_cast<uint32>(Preparation.Validation.Error),
-				*Preparation.Detail);
-		}
-	}
 	ECompileResult Result =
 		CompileModules(
 			CompileType,
 			ModulesToCompile,
 			CompiledModules,
-			CompileOptions,
-			CacheCaptureContext.IsSet() ? &CacheCaptureContext.GetValue() : nullptr);
+			CompileOptions);
 	if (OutCompileResult != nullptr)
 	{
 		*OutCompileResult = Result;
@@ -7036,69 +6308,6 @@ void FAngelscriptEngine::CheckForHotReload(ECompileType CompileType)
 	ProcessQueuedHotReload(CompileType, nullptr, nullptr);
 }
 
-bool FAngelscriptEngine::ForceCleanCacheModules(
-	const TConstArrayView<FString> CanonicalModuleNames,
-	ECompileResult& OutCompileResult)
-{
-	OutCompileResult = ECompileResult::Error;
-#if !AS_CAN_HOTRELOAD
-	return false;
-#else
-	if (bIsHotReloading)
-	{
-		return false;
-	}
-
-	TArray<TSharedRef<FAngelscriptModuleDesc>> SelectedModules;
-	if (CanonicalModuleNames.IsEmpty())
-	{
-		SelectedModules = GetActiveModules();
-	}
-	else
-	{
-		for (const FString& ModuleName : CanonicalModuleNames)
-		{
-			const TSharedPtr<FAngelscriptModuleDesc> Module =
-				GetModuleByModuleName(ModuleName);
-			if (Module.IsValid())
-			{
-				SelectedModules.AddUnique(Module.ToSharedRef());
-			}
-		}
-	}
-	SelectedModules.Sort([](
-		const TSharedRef<FAngelscriptModuleDesc>& Left,
-		const TSharedRef<FAngelscriptModuleDesc>& Right)
-	{
-		return Left->ModuleName < Right->ModuleName;
-	});
-
-	TArray<FFilenamePair> Files;
-	for (const TSharedRef<FAngelscriptModuleDesc>& Module : SelectedModules)
-	{
-		for (const FAngelscriptModuleDesc::FCodeSection& Section : Module->Code)
-		{
-			Files.AddUnique(FFilenamePair{
-				Section.AbsoluteFilename,
-				Section.RelativeFilename,
-				Section.VirtualPath});
-		}
-	}
-	if (Files.IsEmpty())
-	{
-		return false;
-	}
-	for (const FFilenamePair& File : Files)
-	{
-		FileChangesDetectedForReload.AddUnique(File);
-	}
-	return ProcessQueuedHotReload(
-		ECompileType::FullReload,
-		&OutCompileResult,
-		nullptr);
-#endif
-}
-
 void FAngelscriptEngine::PushHotReloadApplicationFreeze()
 {
 	++HotReloadApplicationFreezeCount;
@@ -7219,10 +6428,7 @@ FAngelscriptEngine::RequestPackagedRuntimeReload()
 		return EAngelscriptRuntimeReloadRequestStatus::Disabled;
 	}
 
-	if (Engine == nullptr
-		|| (CacheService.IsValid()
-			&& CacheService->GetMutationPhase() ==
-				EAngelscriptCacheMutationPhase::ShuttingDown))
+	if (Engine == nullptr)
 	{
 		return EAngelscriptRuntimeReloadRequestStatus::ShuttingDown;
 	}
@@ -7339,7 +6545,6 @@ void FAngelscriptEngine::TickPackagedRuntimeReload()
 	bPackagedRuntimeReloadQueued = false;
 	NextPackagedRuntimeReloadScan =
 		CurrentTime + PackagedRuntimeReloadScanIntervalSeconds;
-	const double ReloadStartTime = FPlatformTime::Seconds();
 	CheckForFileChanges();
 
 	ECompileResult CompileResult = ECompileResult::Error;
@@ -7395,98 +6600,6 @@ void FAngelscriptEngine::TickPackagedRuntimeReload()
 	{
 		Result.Outcome = EAngelscriptRuntimeReloadOutcome::CompileFailed;
 		Result.Diagnostics = TEXT("Compilation failed; the last good active generation was retained.");
-	}
-
-	TSharedPtr<const FAngelscriptCacheSuccessfulPublicationDto,
-		ESPMode::ThreadSafe> CoordinatePublication;
-	TSharedPtr<const FAngelscriptCacheSuccessfulPublicationDto,
-		ESPMode::ThreadSafe> IdentityPublication;
-	if (CacheService.IsValid())
-	{
-		const FAngelscriptCacheLifecyclePublications Publications =
-			CacheService->GetLifecyclePublications();
-		if (Result.Outcome ==
-			EAngelscriptRuntimeReloadOutcome::AppliedCodeOnly)
-		{
-			CoordinatePublication = Publications.Current;
-		}
-		else if (Result.Outcome ==
-			EAngelscriptRuntimeReloadOutcome::RequiresRestart)
-		{
-			CoordinatePublication = Publications.PendingColdStart;
-		}
-		IdentityPublication = CoordinatePublication.IsValid()
-			? CoordinatePublication
-			: Publications.Current;
-	}
-
-	if (IdentityPublication.IsValid())
-	{
-		for (const FAngelscriptCacheCleanModuleArtifacts& Module :
-			IdentityPublication->Modules)
-		{
-			if (Result.ChangedModuleNames.Contains(
-				Module.CanonicalModuleName))
-			{
-				Result.ChangedModuleKeys.AddUnique(
-					Module.ModuleKey.Hash.ToHexString());
-			}
-		}
-		Result.ChangedModuleKeys.Sort();
-	}
-
-	if (CacheService.IsValid())
-	{
-		FAngelscriptCacheDecisionEvent Event;
-		Event.Stage = EAngelscriptCacheDecisionStage::RuntimeReload;
-		Event.ReasonDomain =
-			EAngelscriptCacheDecisionReasonDomain::RuntimeReload;
-		Event.ReasonCode = static_cast<uint32>(Result.Outcome);
-		switch (Result.Outcome)
-		{
-		case EAngelscriptRuntimeReloadOutcome::AppliedCodeOnly:
-		case EAngelscriptRuntimeReloadOutcome::NoChanges:
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::Completed;
-			break;
-		case EAngelscriptRuntimeReloadOutcome::RequiresRestart:
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::Deferred;
-			break;
-		case EAngelscriptRuntimeReloadOutcome::CompileFailed:
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::Rejected;
-			break;
-		case EAngelscriptRuntimeReloadOutcome::Cancelled:
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::RolledBack;
-			break;
-		default:
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::Invalid;
-			break;
-		}
-		if (IdentityPublication.IsValid())
-		{
-			for (const FAngelscriptCacheCleanModuleArtifacts& Module :
-				IdentityPublication->Modules)
-			{
-				if (Result.ChangedModuleNames.Contains(
-					Module.CanonicalModuleName))
-				{
-					Event.ModuleKeys.AddUnique(Module.ModuleKey);
-				}
-			}
-		}
-		if (CoordinatePublication.IsValid())
-		{
-			Event.TransactionOrdinal =
-				CoordinatePublication->TransactionOrdinal;
-			Event.Profile = CoordinatePublication->Profile;
-			Event.SourceSnapshot = CoordinatePublication->SourceSnapshot;
-			Event.CurrentCoordinate = CoordinatePublication->SourceSnapshot;
-		}
-		Event.PrimaryCount = Result.ChangedModuleNames.Num();
-		Event.SecondaryCount = Result.RecompiledModuleCount;
-		Event.ElapsedMicroseconds = static_cast<uint64>(FMath::Max(
-			0.0,
-			(FPlatformTime::Seconds() - ReloadStartTime) * 1000000.0));
-		CacheService->RecordDecisionEvent(MoveTemp(Event));
 	}
 
 	UE_LOG(Angelscript, Display,
@@ -7984,99 +7097,22 @@ TSharedPtr<struct FAngelscriptModuleDesc> FAngelscriptEngine::GetModuleByFilenam
 	return TSharedPtr<struct FAngelscriptModuleDesc>();
 }
 
-namespace AngelscriptEngineCacheCapture_Private
-{
-	static TOptional<FAngelscriptStableModuleKey> FindModuleKey(
-		const FAngelscriptModuleDesc& Module,
-		const FAngelscriptCachedSourceIndex& SourceIndex)
-	{
-		TOptional<FAngelscriptStableModuleKey> Result;
-		for (const FAngelscriptModuleDesc::FCodeSection& Section : Module.Code)
-		{
-			for (const FAngelscriptCachedSourceFile& SourceFile
-				: SourceIndex.Files)
-			{
-				const FAngelscriptCachedSourceMount* SourceMount = nullptr;
-				for (const FAngelscriptCachedSourceMount& CandidateMount
-					: SourceIndex.Mounts)
-				{
-					if (CandidateMount.MountKey.Hash
-						== SourceFile.MountKey.Hash)
-					{
-						SourceMount = &CandidateMount;
-						break;
-					}
-				}
-				if (SourceMount == nullptr)
-				{
-					continue;
-				}
-
-				FString ExpectedVirtualPath = SourceMount->LogicalMount;
-				if (!ExpectedVirtualPath.EndsWith(TEXT("/")))
-				{
-					ExpectedVirtualPath += TEXT("/");
-				}
-				ExpectedVirtualPath += SourceFile.RelativeLogicalPath;
-				if (!ExpectedVirtualPath.Equals(
-					Section.VirtualPath, ESearchCase::CaseSensitive))
-				{
-					continue;
-				}
-
-				if (Result.IsSet()
-					&& Result.GetValue() != SourceFile.ModuleKey)
-				{
-					return {};
-				}
-				Result = SourceFile.ModuleKey;
-				break;
-			}
-		}
-		return Result;
-	}
-}
-
 ECompileResult FAngelscriptEngine::CompileModules(
 	ECompileType CompileType,
 	const TArray<TSharedRef<struct FAngelscriptModuleDesc>>& InModules,
 	TArray<TSharedRef<FAngelscriptModuleDesc>>& OutCompiledModules,
-	FAngelscriptCompileOptions CompileOptions,
-	const FAngelscriptCacheCompileCaptureContext* CacheCaptureContext,
-	FAngelscriptCacheCompileReuseContext* CacheReuseContext)
+	FAngelscriptCompileOptions CompileOptions)
 {
 	AS_PERF_SCOPE_COMPILE_MODULES();
 	LLM_SCOPE_BYTAG(Angelscript);
 	const bool bStaticJITGeneration = RuntimeConfig.Purpose
 		== EAngelscriptEnginePurpose::StaticJITGeneration;
-	const bool bProviderIdentityOnlyCapture =
-		!bStaticJITGeneration
-		&& CacheCaptureContext != nullptr
-		&& !IsCacheV2Enabled()
-		&& AngelscriptEngineStaticJITIdentity_Private::
-			HasInstalledProviderEntries();
 #if AS_CAN_GENERATE_JIT
 	if (bStaticJITGeneration)
 	{
 		++StaticJITGenerationCompilePassCount;
 	}
 #endif
-	FAngelscriptCacheMutationGuard CacheMutationGuard;
-	if (!bStaticJITGeneration
-		&& CacheCaptureContext != nullptr
-		&& IsCacheV2Enabled()
-		&& CacheService.IsValid())
-	{
-		CacheMutationGuard = CacheService->EnterMutation(
-			CompileType == ECompileType::Initial
-				? EAngelscriptCacheMutationKind::InitialCompile
-				: EAngelscriptCacheMutationKind::RuntimeReload);
-		if (!CacheMutationGuard.IsEntered())
-		{
-			UE_LOG(Angelscript, Warning,
-				TEXT("[CacheV2] Compile capture skipped because the per-Engine mutation gate was unavailable"));
-		}
-	}
 	if (CompileOptions.IsForcedClean())
 	{
 		for (const TSharedRef<FAngelscriptModuleDesc>& Module : InModules)
@@ -9069,82 +8105,6 @@ ECompileResult FAngelscriptEngine::CompileModules(
 				}
 			}
 
-			if (CacheReuseContext != nullptr
-				&& CacheReuseContext->IsValid()
-				&& CacheCaptureContext != nullptr
-				&& !CompileOptions.IsForcedClean())
-			{
-				TArray<TSharedRef<FAngelscriptModuleDesc>> CachePrepareModules;
-				TArray<FAngelscriptStableModuleKey> CachePrepareModuleKeys;
-				for (const TSharedRef<FAngelscriptModuleDesc>& Module
-					: CompiledModules)
-				{
-					if (Module->bCompileError || Module->bLoadedPrecompiledCode
-						|| Module->ScriptModule == nullptr
-						|| Module->ScriptModule->builder == nullptr)
-					{
-						continue;
-					}
-					const TOptional<FAngelscriptStableModuleKey> ModuleKey =
-						AngelscriptEngineCacheCapture_Private::FindModuleKey(
-							*Module,
-							CacheCaptureContext->AuthoritativeSourceIndex);
-					if (!ModuleKey.IsSet())
-					{
-						continue;
-					}
-					CachePrepareModules.Add(Module);
-					CachePrepareModuleKeys.Add(ModuleKey.GetValue());
-				}
-				TArray<FAngelscriptStableModuleKey> OrderedCacheModuleKeys;
-				FString CacheOrderFailure;
-				if (!CacheReuseContext->TryBuildDependencyOrderedModuleKeys(
-						CachePrepareModuleKeys, OrderedCacheModuleKeys,
-						CacheOrderFailure))
-				{
-					UE_LOG(Angelscript, Warning,
-						TEXT("[CacheV2][FunctionReuse] %s; candidates will fail closed in compiler order"),
-						*CacheOrderFailure);
-					OrderedCacheModuleKeys = CachePrepareModuleKeys;
-				}
-
-				for (const FAngelscriptStableModuleKey& OrderedModuleKey
-					: OrderedCacheModuleKeys)
-				{
-					const int32 ModuleIndex =
-						CachePrepareModuleKeys.IndexOfByKey(OrderedModuleKey);
-					if (!CachePrepareModules.IsValidIndex(ModuleIndex))
-					{
-						continue;
-					}
-					const TSharedRef<FAngelscriptModuleDesc>& Module =
-						CachePrepareModules[ModuleIndex];
-					const FAngelscriptCacheCompileReusePrepareResult Prepare =
-						CacheReuseContext->PrepareModule(
-							Module,
-							OrderedModuleKey,
-							CacheCaptureContext->AuthoritativeSourceIndex.
-								SourceSnapshot,
-							CacheService.Get());
-					if (Prepare.IsSuccess())
-					{
-						UE_LOG(Angelscript, Verbose,
-							TEXT("[CacheV2][FunctionReuse] %s"),
-							*Prepare.Detail);
-					}
-					else if (Prepare.Error
-						!= EAngelscriptCacheCompileReusePrepareError::
-							CandidateModuleMissing)
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[CacheV2][FunctionReuse] Module=%s Error=%u Detail=%s"),
-							*Module->ModuleName,
-							static_cast<uint32>(Prepare.Error),
-							*Prepare.Detail);
-					}
-				}
-			}
-
 			for (auto Module : CompiledModules)
 			{
 				asCModule* ScriptModule = Module->ScriptModule;
@@ -9537,455 +8497,52 @@ ECompileResult FAngelscriptEngine::CompileModules(
 	TArray<FAngelscriptFunctionArtifactReferenceSet>
 		ValidatedCompileFunctionReferenceSets;
 
-	// Freeze only after the final ClassGenerator/reinstancing decision, while
-	// every compiled candidate still owns its complete VM state. This is a
-	// fail-soft observer: no capture failure changes the established compile,
-	// activation or last-good behavior.
-	if (CacheCaptureContext != nullptr
-		&& (bStaticJITGeneration || bProviderIdentityOnlyCapture
-			|| CacheMutationGuard.IsEntered())
-		&& !bHadCompileErrors)
+#if AS_CAN_GENERATE_JIT
+	if (bStaticJITGeneration && !bHadCompileErrors && bShouldSwapInModules)
 	{
-		const bool bPendingColdStart =
-			CompileType == ECompileType::SoftReloadOnly
-			&& (!bWasFullyHandled || bFullReloadRequired);
-		const bool bCanFreezeCurrent = bShouldSwapInModules;
-		const bool bCanFreezePending = bPendingColdStart
-			&& (bShouldSwapInModules || bFullReloadRequired);
-		if (bCanFreezeCurrent || bCanFreezePending)
+		TMap<FString, TSharedRef<FAngelscriptModuleDesc>> CandidateByName;
+		for (const TSharedRef<FAngelscriptModuleDesc>& Active :
+			GetActiveModules())
 		{
-			TMap<FString, TSharedRef<FAngelscriptModuleDesc>> CandidateByName;
-			for (const TSharedRef<FAngelscriptModuleDesc>& Active :
-				GetActiveModules())
-			{
-				CandidateByName.Add(Active->ModuleName, Active);
-			}
-			if (!bShouldSwapInModules)
-			{
-				for (const TSharedRef<FAngelscriptModuleDesc>& Candidate :
-					CompiledModules)
-				{
-					CandidateByName.Add(Candidate->ModuleName, Candidate);
-				}
-			}
+			CandidateByName.Add(Active->ModuleName, Active);
+		}
+		TArray<TSharedRef<FAngelscriptModuleDesc>> CaptureModules;
+		CandidateByName.GenerateValueArray(CaptureModules);
+		CaptureModules.Sort([](
+			const TSharedRef<FAngelscriptModuleDesc>& Left,
+			const TSharedRef<FAngelscriptModuleDesc>& Right)
+		{
+			return FAngelscriptArtifactCanonicalWriter::
+				CompareCanonicalUtf8Strings(
+					Left->ModuleName, Right->ModuleName) < 0;
+		});
 
-			TArray<TSharedRef<FAngelscriptModuleDesc>> CaptureModules;
-			CandidateByName.GenerateValueArray(CaptureModules);
-			CaptureModules.Sort([](
-				const TSharedRef<FAngelscriptModuleDesc>& Left,
-				const TSharedRef<FAngelscriptModuleDesc>& Right)
-			{
-				return FAngelscriptArtifactCanonicalWriter::
-					CompareCanonicalUtf8Strings(
-						Left->ModuleName, Right->ModuleName) < 0;
-			});
-
-			FAngelscriptCacheSuccessfulPublicationInput PublicationInput;
-			PublicationInput.Kind = CompileType == ECompileType::Initial
-				? EAngelscriptCacheSuccessfulCompileKind::Initial
-				: CompileType == ECompileType::FullReload
-					? EAngelscriptCacheSuccessfulCompileKind::FullReload
-					: EAngelscriptCacheSuccessfulCompileKind::SoftReload;
-			PublicationInput.Disposition = bPendingColdStart
-				? EAngelscriptCachePublicationDisposition::PendingColdStart
-				: EAngelscriptCachePublicationDisposition::Current;
-			PublicationInput.Compatibility = CacheCaptureContext->
-				Environment.CaptureOptions.Compatibility;
-			PublicationInput.Context = CacheCaptureContext->
-				Environment.CaptureOptions.Context;
-			PublicationInput.Profile = CacheCaptureContext->
-				Environment.CaptureOptions.Profile;
-
-			int32 SkippedCaptureCount = 0;
-			int32 ProviderIdentityCapturedModuleCount = 0;
-			uint32 GraphCarriedDependencyFunctionCount = 0;
-			const double CaptureBatchStartedSeconds =
-				FPlatformTime::Seconds();
-			FAngelscriptCacheCrossModuleFunctionAuthority
-				CrossModuleFunctionAuthority;
-			const FAngelscriptCacheCleanCaptureResult CrossModuleAuthorityResult =
-				BuildAngelscriptCacheCrossModuleFunctionAuthority(
-					CaptureModules,
-					CacheCaptureContext->Environment.CaptureOptions,
-					CrossModuleFunctionAuthority);
-			const double CrossModuleAuthorityFinishedSeconds =
-				FPlatformTime::Seconds();
-			const FAngelscriptCacheCrossModuleFunctionAuthority*
-				CrossModuleFunctions = CrossModuleAuthorityResult.IsSuccess()
-					? &CrossModuleFunctionAuthority
-					: nullptr;
-			if (!CrossModuleAuthorityResult.IsSuccess())
-			{
-				// The successful compile remains authoritative. Cross-module
-				// capture is an observer and therefore fails soft; affected
-				// modules will reject their own capture below instead of
-				// publishing a generation with unresolved foreign pointers.
-				const TCHAR* const CaptureOwner = bStaticJITGeneration
-					? TEXT("StaticJITGeneration")
-					: bProviderIdentityOnlyCapture
-						? TEXT("StaticJIT") : TEXT("CacheV2");
-				UE_LOG(Angelscript, Warning,
-					TEXT("[%s] Cross-module function authority preparation failed: Error=%u Detail=%s"),
-					CaptureOwner,
-					static_cast<uint32>(CrossModuleAuthorityResult.Error),
-					*CrossModuleAuthorityResult.Detail);
-			}
-			TArray<FString> ModuleCaptureTimings;
-			// One immutable-on-first-use view of the registered Engine surface is
-			// shared by the complete compile transaction. Modules with no external
-			// dependencies never pay to build it, while dependency-heavy modules do
-			// not repeat the same global UClass/type/property/function scan.
-			FAngelscriptCacheEngineEnvironmentResolver
-				CaptureEnvironmentSymbols(*ScriptEngine);
-			TArray<FAngelscriptHash256> ProviderBackedModuleKeys;
-			if (!bStaticJITGeneration)
-			{
-				const TSharedPtr<const FAngelscriptJITLibraryRegistrySnapshot,
-					ESPMode::ThreadSafe> ProviderSnapshot =
-					FAngelscriptJITLibraryRegistry::Get().GetSnapshot();
-				if (ProviderSnapshot.IsValid())
-				{
-					for (const TSharedPtr<const FAngelscriptJITLibraryCatalog,
-						ESPMode::ThreadSafe>& Provider
-						: ProviderSnapshot->Providers)
-					{
-						if (!Provider.IsValid())
-						{
-							continue;
-						}
-						for (const FAngelscriptJITLibraryCatalogEntry& Entry
-							: Provider->Entries)
-						{
-							if (!Entry.ModuleKey.Hash.IsZero())
-							{
-								ProviderBackedModuleKeys.AddUnique(
-									Entry.ModuleKey.Hash);
-							}
-						}
-					}
-				}
-			}
-			for (const TSharedRef<FAngelscriptModuleDesc>& Candidate :
-				CaptureModules)
-			{
-				const double ModuleCaptureStartedSeconds =
-					FPlatformTime::Seconds();
-				if (bProviderIdentityOnlyCapture)
-				{
-					const TOptional<FAngelscriptStableModuleKey> ModuleKey =
-						AngelscriptEngineCacheCapture_Private::FindModuleKey(
-							*Candidate,
-							CacheCaptureContext->AuthoritativeSourceIndex);
-					if (!ModuleKey.IsSet()
-						|| !ProviderBackedModuleKeys.Contains(ModuleKey->Hash))
-					{
-						continue;
-					}
-
-					FAngelscriptCacheCleanModuleArtifacts IdentityOnlyArtifacts;
-					const FAngelscriptCacheCleanCaptureResult IdentityOnlyResult =
-						CaptureAngelscriptCurrentModuleFunctionFacts(
-							Candidate,
-							CacheCaptureContext->Environment.CaptureOptions,
-							CacheCaptureContext->AuthoritativeSourceIndex,
-							CrossModuleFunctions,
-							IdentityOnlyArtifacts,
-							&CaptureEnvironmentSymbols);
-					ModuleCaptureTimings.Add(FString::Printf(
-						TEXT("%s=%.3f"),
-						*Candidate->ModuleName,
-						(FPlatformTime::Seconds()
-							- ModuleCaptureStartedSeconds) * 1000.0));
-					if (!IdentityOnlyResult.IsSuccess())
-					{
-						++SkippedCaptureCount;
-						UE_LOG(Angelscript, Warning,
-							TEXT("[StaticJIT] Provider source identity capture skipped module: Module=%s ModuleKey=%s Error=%u Detail=%s"),
-							*Candidate->ModuleName,
-							*ModuleKey->Hash.ToHexString(),
-							static_cast<uint32>(IdentityOnlyResult.Error),
-							*IdentityOnlyResult.Detail);
-						continue;
-					}
-
-					++ProviderIdentityCapturedModuleCount;
-					GraphCarriedDependencyFunctionCount +=
-						IdentityOnlyResult.GraphCarriedDependencyFunctionCount;
-					ValidatedCompileFunctionIdentities.Append(
-						IdentityOnlyArtifacts.ValidatedFunctionArtifactIdentities);
-					ValidatedCompileFunctionReferenceSets.Append(
-						IdentityOnlyArtifacts.ValidatedFunctionArtifactReferenceSets);
-					UE_LOG(Angelscript, Verbose,
-						TEXT("[StaticJIT] Captured Cache-independent Provider source identities: Module=%s ModuleKey=%s Functions=%d"),
-						*Candidate->ModuleName,
-						*ModuleKey->Hash.ToHexString(),
-						IdentityOnlyArtifacts.
-							ValidatedFunctionArtifactIdentities.Num());
-					continue;
-				}
-
-				FAngelscriptCacheCleanModuleArtifacts Artifacts;
-				const FAngelscriptCacheCleanCaptureResult CaptureResult =
-					bStaticJITGeneration
-						? CaptureAngelscriptCurrentModuleFunctionFacts(
-							Candidate,
-							CacheCaptureContext->Environment.CaptureOptions,
-							CacheCaptureContext->AuthoritativeSourceIndex,
-							CrossModuleFunctions,
-							Artifacts,
-							&CaptureEnvironmentSymbols)
-						: CaptureAngelscriptCleanCompiledModule(
-							Candidate,
-							CacheCaptureContext->Environment.CaptureOptions,
-							CacheCaptureContext->AuthoritativeSourceIndex,
-							CacheReuseContext,
-							CrossModuleFunctions,
-							Artifacts,
-							&CaptureEnvironmentSymbols);
-				ModuleCaptureTimings.Add(FString::Printf(
-					TEXT("%s=%.3f"),
-					*Candidate->ModuleName,
-					(FPlatformTime::Seconds()
-						- ModuleCaptureStartedSeconds) * 1000.0));
-				if (!CaptureResult.IsSuccess())
-				{
-					++SkippedCaptureCount;
-					if (bStaticJITGeneration)
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[StaticJITGeneration] Function fact capture skipped module: Module=%s Error=%u Detail=%s"),
-							*Candidate->ModuleName,
-							static_cast<uint32>(CaptureResult.Error),
-							*CaptureResult.Detail);
-						continue;
-					}
-					FAngelscriptCacheDecisionEvent Decision;
-					Decision.Stage = CompileType == ECompileType::Initial
-						? EAngelscriptCacheDecisionStage::SuccessfulPublication
-						: EAngelscriptCacheDecisionStage::RuntimeReload;
-					Decision.Outcome = CaptureResult.Error
-						== EAngelscriptCacheCleanCaptureError::NotCacheable
-						? EAngelscriptCacheDecisionOutcome::NotCacheable
-						: EAngelscriptCacheDecisionOutcome::Rejected;
-					Decision.ReasonDomain =
-						EAngelscriptCacheDecisionReasonDomain::CleanCapture;
-					Decision.ReasonCode =
-						static_cast<uint32>(CaptureResult.Error);
-					Decision.Profile = CacheCaptureContext->
-						Environment.CaptureOptions.Profile;
-					Decision.SourceSnapshot = CacheCaptureContext->
-						AuthoritativeSourceIndex.SourceSnapshot;
-					Decision.PrimaryCount = CaptureResult.ValidatedGraphRecordCount;
-					Decision.Detail = CaptureResult.Detail;
-					const TOptional<FAngelscriptStableModuleKey> ModuleKey =
-						AngelscriptEngineCacheCapture_Private::FindModuleKey(
-							*Candidate,
-							CacheCaptureContext->AuthoritativeSourceIndex);
-					if (ModuleKey.IsSet()
-						&& ProviderBackedModuleKeys.Contains(ModuleKey->Hash))
-					{
-						// A Provider-backed module may be ineligible for the
-						// restorable Cache graph while its current compiled functions
-						// still have complete stable facts. Capture only that requested
-						// module's immutable identities. They never enter
-						// PublicationInput, so Cache eligibility and lifecycle remain
-						// fail-closed and unrelated scripts are not re-serialized.
-						FAngelscriptCacheCleanModuleArtifacts IdentityOnlyArtifacts;
-						const FAngelscriptCacheCleanCaptureResult IdentityOnlyResult =
-							CaptureAngelscriptCurrentModuleFunctionFacts(
-								Candidate,
-								CacheCaptureContext->Environment.CaptureOptions,
-								CacheCaptureContext->AuthoritativeSourceIndex,
-								CrossModuleFunctions,
-								IdentityOnlyArtifacts,
-								&CaptureEnvironmentSymbols);
-						if (IdentityOnlyResult.IsSuccess())
-						{
-							ValidatedCompileFunctionIdentities.Append(
-								IdentityOnlyArtifacts.
-									ValidatedFunctionArtifactIdentities);
-							ValidatedCompileFunctionReferenceSets.Append(
-								IdentityOnlyArtifacts.
-									ValidatedFunctionArtifactReferenceSets);
-							UE_LOG(Angelscript, Verbose,
-								TEXT("[StaticJIT] Captured Provider-requested identity-only fallback: Module=%s Functions=%d"),
-								*Candidate->ModuleName,
-								IdentityOnlyArtifacts.
-									ValidatedFunctionArtifactIdentities.Num());
-						}
-						else
-						{
-							UE_LOG(Angelscript, Verbose,
-								TEXT("[StaticJIT] Provider-requested identity-only fallback skipped module: Module=%s Error=%u Detail=%s"),
-								*Candidate->ModuleName,
-								static_cast<uint32>(IdentityOnlyResult.Error),
-								*IdentityOnlyResult.Detail);
-						}
-					}
-					if (ModuleKey.IsSet())
-					{
-						Decision.ModuleKeys.Add(ModuleKey.GetValue());
-					}
-					CacheService->RecordDecisionEvent(MoveTemp(Decision));
-					const FString ModuleKeyText = ModuleKey.IsSet()
-						? ModuleKey->Hash.ToHexString() : TEXT("unknown");
-					if (CaptureResult.Error
-						== EAngelscriptCacheCleanCaptureError::NotCacheable)
-					{
-						UE_LOG(Angelscript, Verbose,
-							TEXT("[CacheV2] Compile capture skipped module: Module=%s ModuleKey=%s Error=%u GraphRecords=%u CapturedSoFar=%d SkippedSoFar=%d Detail=%s"),
-							*Candidate->ModuleName, *ModuleKeyText,
-							static_cast<uint32>(CaptureResult.Error),
-							CaptureResult.ValidatedGraphRecordCount,
-							PublicationInput.Modules.Num(),
-							SkippedCaptureCount,
-							*CaptureResult.Detail);
-					}
-					else
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[CacheV2] Compile capture rejected module: Module=%s ModuleKey=%s Error=%u GraphRecords=%u CapturedSoFar=%d SkippedSoFar=%d Detail=%s"),
-							*Candidate->ModuleName, *ModuleKeyText,
-							static_cast<uint32>(CaptureResult.Error),
-							CaptureResult.ValidatedGraphRecordCount,
-							PublicationInput.Modules.Num(),
-							SkippedCaptureCount,
-							*CaptureResult.Detail);
-					}
-					continue;
-				}
-				GraphCarriedDependencyFunctionCount +=
-					CaptureResult.GraphCarriedDependencyFunctionCount;
-				PublicationInput.Modules.Add(MoveTemp(Artifacts));
-			}
-
-			if (bStaticJITGeneration)
-			{
-				UE_LOG(Angelscript, Display,
-					TEXT("[StaticJITGeneration] Function fact batch: Candidates=%d Captured=%d Skipped=%d"),
-					CaptureModules.Num(), PublicationInput.Modules.Num(),
-					SkippedCaptureCount);
-				UE_LOG(Angelscript, Display,
-					TEXT("[StaticJITGeneration] Snapshot input timings_ms=[authority=%.3f,function_facts=%.3f,total=%.3f] environment_index=[builds=%u,symbols=%d] modules=[%s]"),
-					(CrossModuleAuthorityFinishedSeconds
-						- CaptureBatchStartedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CrossModuleAuthorityFinishedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CaptureBatchStartedSeconds) * 1000.0,
-					CaptureEnvironmentSymbols.
-						GetSymbolIndexBuildCountForDiagnostics(),
-					CaptureEnvironmentSymbols.
-						GetIndexedSymbolCountForDiagnostics(),
-					*FString::Join(
-						ModuleCaptureTimings, TEXT(",")));
-			}
-			else if (bProviderIdentityOnlyCapture)
-			{
-				UE_LOG(Angelscript, Display,
-					TEXT("[StaticJIT] Provider source identity batch: SourceModules=%d ProviderModuleKeys=%d Captured=%d Skipped=%d Functions=%d ReferenceSets=%d GraphCarriedDependencyFunctions=%u timings_ms=[authority=%.3f,function_facts=%.3f,total=%.3f] environment_index=[builds=%u,symbols=%d] modules=[%s]"),
-					CaptureModules.Num(),
-					ProviderBackedModuleKeys.Num(),
-					ProviderIdentityCapturedModuleCount,
-					SkippedCaptureCount,
-					ValidatedCompileFunctionIdentities.Num(),
-					ValidatedCompileFunctionReferenceSets.Num(),
-					GraphCarriedDependencyFunctionCount,
-					(CrossModuleAuthorityFinishedSeconds
-						- CaptureBatchStartedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CrossModuleAuthorityFinishedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CaptureBatchStartedSeconds) * 1000.0,
-					CaptureEnvironmentSymbols.
-						GetSymbolIndexBuildCountForDiagnostics(),
-					CaptureEnvironmentSymbols.
-						GetIndexedSymbolCountForDiagnostics(),
-					*FString::Join(ModuleCaptureTimings, TEXT(",")));
-			}
-			else
-			{
-				UE_LOG(Angelscript, Display,
-					TEXT("[CacheV2] Compile capture batch: Candidates=%d Captured=%d Skipped=%d GraphCarriedDependencyFunctions=%u timings_ms=[authority=%.3f,module_artifacts=%.3f,total=%.3f] environment_index=[builds=%u,symbols=%d] modules=[%s]"),
-					CaptureModules.Num(), PublicationInput.Modules.Num(),
-					SkippedCaptureCount,
-					GraphCarriedDependencyFunctionCount,
-					(CrossModuleAuthorityFinishedSeconds
-						- CaptureBatchStartedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CrossModuleAuthorityFinishedSeconds) * 1000.0,
-					(FPlatformTime::Seconds()
-						- CaptureBatchStartedSeconds) * 1000.0,
-					CaptureEnvironmentSymbols.
-						GetSymbolIndexBuildCountForDiagnostics(),
-					CaptureEnvironmentSymbols.
-						GetIndexedSymbolCountForDiagnostics(),
-					*FString::Join(ModuleCaptureTimings, TEXT(",")));
-			}
-			if (!PublicationInput.Modules.IsEmpty())
-			{
-				for (const FAngelscriptCacheCleanModuleArtifacts& Module
-					: PublicationInput.Modules)
-				{
-					ValidatedCompileFunctionIdentities.Append(
-						Module.ValidatedFunctionArtifactIdentities);
-					ValidatedCompileFunctionReferenceSets.Append(
-						Module.ValidatedFunctionArtifactReferenceSets);
-				}
-			}
-			if (bStaticJITGeneration)
-			{
-				FString SnapshotError;
-				if (!BuildAngelscriptStaticJITGenerationSnapshot(
-					*this,
-					CaptureModules,
-					PublicationInput.Modules,
-					PublicationInput.Profile,
-					StaticJITGenerationSnapshot,
-					&SnapshotError))
-				{
-					bShouldSwapInModules = false;
-					bHadCompileErrors = true;
-					UE_LOG(Angelscript, Error,
-						TEXT("[StaticJITGeneration] Snapshot freeze failed: %s"),
-						*SnapshotError);
-				}
-				else
-				{
-					UE_LOG(Angelscript, Display,
-						TEXT("[StaticJITGeneration] Frozen Modules=%d Functions=%d Types=%d Globals=%d Descriptors=%d"),
-						StaticJITGenerationSnapshot->Modules.Num(),
-						StaticJITGenerationSnapshot->Functions.Num(),
-						StaticJITGenerationSnapshot->Types.Num(),
-						StaticJITGenerationSnapshot->Globals.Num(),
-						StaticJITGenerationSnapshot->Descriptors.Num());
-				}
-			}
-			else if (!PublicationInput.Modules.IsEmpty())
-			{
-					const FAngelscriptCacheFreezePublicationResult Freeze =
-						CacheService->FreezeSuccessfulCompileArtifacts(
-							CacheMutationGuard.GetToken(),
-							MoveTemp(PublicationInput));
-					if (Freeze.IsSuccess())
-					{
-						UE_LOG(Angelscript, Display,
-							TEXT("[CacheV2] Published compile transaction: Tx=%llu Kind=%u Disposition=%u Modules=%d SourceSnapshot=%s"),
-							Freeze.Publication->TransactionOrdinal,
-							static_cast<uint32>(Freeze.Publication->Kind),
-							static_cast<uint32>(Freeze.Publication->Disposition),
-							Freeze.Publication->Modules.Num(),
-							*Freeze.Publication->SourceSnapshot.ToHexString());
-					}
-					else
-					{
-						UE_LOG(Angelscript, Warning,
-							TEXT("[CacheV2] Compile capture freeze rejected: Error=%u"),
-							static_cast<uint32>(Freeze.Error));
-					}
-			}
+		FString SnapshotError;
+		if (!BuildAngelscriptStaticJITGenerationSnapshot(
+			*this,
+			CaptureModules,
+			FAngelscriptArtifactProfileKey{},
+			StaticJITGenerationSnapshot,
+			&SnapshotError))
+		{
+			bShouldSwapInModules = false;
+			bHadCompileErrors = true;
+			UE_LOG(Angelscript, Error,
+				TEXT("[StaticJITGeneration] Snapshot freeze failed: %s"),
+				*SnapshotError);
+		}
+		else
+		{
+			UE_LOG(Angelscript, Display,
+				TEXT("[StaticJITGeneration] Frozen Modules=%d Functions=%d Types=%d Globals=%d Descriptors=%d"),
+				StaticJITGenerationSnapshot->Modules.Num(),
+				StaticJITGenerationSnapshot->Functions.Num(),
+				StaticJITGenerationSnapshot->Types.Num(),
+				StaticJITGenerationSnapshot->Globals.Num(),
+				StaticJITGenerationSnapshot->Descriptors.Num());
 		}
 	}
+#endif
 
 	if (bShouldSwapInModules)
 	{

@@ -1,4 +1,4 @@
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSource.h"

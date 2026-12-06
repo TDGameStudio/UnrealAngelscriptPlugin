@@ -3,8 +3,8 @@
 #if AS_CAN_GENERATE_JIT
 
 #include "AngelscriptEngine.h"
-#include "Cache/AngelscriptCacheEnvironment.h"
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 #include "Hash/Blake3.h"
 #include "Misc/ScopeLock.h"
 
@@ -225,13 +225,11 @@ bool ValidateAngelscriptStaticJITInstalledNativeCallDispatch(
 bool BuildAngelscriptStaticJITGenerationSnapshot(
 	FAngelscriptEngine& Engine,
 	TConstArrayView<TSharedRef<FAngelscriptModuleDesc>> Modules,
-	TConstArrayView<FAngelscriptCacheCleanModuleArtifacts> Artifacts,
 	const FAngelscriptArtifactProfileKey& ArtifactProfile,
 	TSharedPtr<const FAngelscriptStaticJITGenerationSnapshot,
 		ESPMode::ThreadSafe>& OutSnapshot,
 	FString* OutError)
 {
-	(void)Artifacts;
 	OutSnapshot.Reset();
 
 	const bool bRequireCanonicalAST =

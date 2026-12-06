@@ -1,7 +1,7 @@
 #include "RuntimeJIT/AngelscriptRuntimeJITSnapshot.h"
 
-#include "Cache/AngelscriptCacheEnvironment.h"
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 #include "Core/AngelscriptEngine.h"
 #include "Core/AngelscriptSettings.h"
 #include "RuntimeJIT/AngelscriptRuntimeJITHelpers.h"

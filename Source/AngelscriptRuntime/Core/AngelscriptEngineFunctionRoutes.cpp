@@ -1,7 +1,5 @@
 #include "AngelscriptEngine.h"
-#include "Cache/AngelscriptCacheDecisionTrace.h"
-#include "Cache/AngelscriptCacheService.h"
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 #include "Core/Artifacts/AngelscriptArtifactIdentity.h"
 #include "Core/Artifacts/AngelscriptFunctionRoute.h"
 
@@ -141,19 +139,6 @@ bool FAngelscriptEngine::RefreshFunctionRouteSnapshotAfterStaticJITChange(
 		return false;
 	}
 
-	if (CacheService.IsValid())
-	{
-		FAngelscriptCacheMutationGuard RouteRefresh = CacheService->EnterMutation(
-			EAngelscriptCacheMutationKind::RouteRefresh);
-		if (!RouteRefresh.IsEntered())
-		{
-			return false;
-		}
-		RebuildFunctionRouteSnapshot();
-		return true;
-	}
-
-	// Runtime JIT operates cleanly without CacheV2 enabled.
 	RebuildFunctionRouteSnapshot();
 	return true;
 }
@@ -620,31 +605,6 @@ void FAngelscriptEngine::RebuildFunctionRouteSnapshot(
 	}
 
 	FunctionRouteState->Snapshot = Published;
-	if (CacheService.IsValid())
-	{
-		for (const FAngelscriptFunctionRoute& Route
-			: Published->FunctionRoutes)
-		{
-			FAngelscriptCacheDecisionEvent Event;
-			Event.TransactionOrdinal = Published->Generation.Value;
-			Event.Stage = EAngelscriptCacheDecisionStage::StableRoute;
-			Event.Outcome = EAngelscriptCacheDecisionOutcome::Published;
-			Event.ReasonDomain =
-				EAngelscriptCacheDecisionReasonDomain::StableRoute;
-			Event.ReasonCode =
-				static_cast<uint32>(Route.SelectedExecutionRoute);
-			Event.ModuleKeys.Add(Route.ModuleKey);
-			Event.FunctionKey = Route.Identity.FunctionKey;
-			if (Route.bHasVerifiedArtifactIdentity)
-			{
-				Event.CurrentCoordinate = Route.Identity.Content.Execution;
-				Event.Profile = Route.Identity.Profile;
-			}
-			Event.PrimaryCount = 1;
-			Event.SecondaryCount = Route.bHasVerifiedArtifactIdentity ? 1 : 0;
-			CacheService->RecordDecisionEvent(MoveTemp(Event));
-		}
-	}
 	UE_LOG(Angelscript, Verbose,
 		TEXT("[CacheV2][StableRoute] Published Engine=%p Revision=%llu Routes=%d VM=%u Native=%u"),
 		this,

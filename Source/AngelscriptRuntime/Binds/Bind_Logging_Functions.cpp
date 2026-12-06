@@ -7,16 +7,6 @@
 
 #include "AngelscriptEngine.h"
 
-#include <atomic>
-
-#if WITH_ANGELSCRIPT_UNITTESTS
-namespace
-{
-	std::atomic<int32> GStaticJITPrintCallCountForTesting{0};
-	std::atomic<int32> GStaticJITRuntimeThunkProbeCountForTesting{0};
-}
-#endif
-
 void FAngelscriptLoggingBinds::Log(const FString& Text)
 {
 	UE_LOG(Angelscript, Log, TEXT("%s"), *Text);
@@ -180,10 +170,6 @@ void AngelscriptStaticJITNativeCallables::Print(
 	const float Duration,
 	const FLinearColor Color)
 {
-#if WITH_ANGELSCRIPT_UNITTESTS
-	GStaticJITPrintCallCountForTesting.fetch_add(
-		1, std::memory_order_release);
-#endif
 	UKismetSystemLibrary::PrintString(
 		FAngelscriptEngine::TryGetCurrentWorldContextObject(),
 		Text,

@@ -69,19 +69,10 @@ namespace AngelscriptEditor::StaticJIT
 				TEXT("Project Script root does not exist: %s."), *ScriptRoot));
 		}
 
-		const FString TemporaryCacheRoot = FPaths::Combine(
-			ProjectDirectory,
-			TEXT("Saved/Angelscript"),
-			TEXT("JITGeneration"),
-			TEXT("Scratch"),
-			FAngelscriptJITTargetProfiles::ToString(Request.TargetProfile),
-			FGuid::NewGuid().ToString(EGuidFormats::Digits));
 		TUniquePtr<FAngelscriptEngine> Engine;
 		ON_SCOPE_EXIT
 		{
 			Engine.Reset();
-			IFileManager::Get().DeleteDirectory(
-				*TemporaryCacheRoot, false, true);
 		};
 
 		FAngelscriptEngineConfig Config;
@@ -119,8 +110,6 @@ namespace AngelscriptEditor::StaticJIT
 		Config.bTargetEditorOnlyData = Traits->bEditorOnlyData;
 		Config.bTargetRelease = Traits->bRelease;
 		Config.bTargetTest = Traits->bTest;
-		Config.bDisableCacheV2Persistence = true;
-		Config.CacheV2RootOverride = TemporaryCacheRoot;
 		Config.InitialASTRetentionPolicy = Request.ASTRetentionPolicy;
 
 		FAngelscriptEngineDependencies Dependencies =

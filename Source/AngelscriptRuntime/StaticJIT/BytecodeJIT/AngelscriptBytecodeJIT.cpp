@@ -7,10 +7,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
-#include "Cache/AngelscriptCacheService.h"
-#include "Cache/AngelscriptCacheEnvironment.h"
-#include "Cache/AngelscriptCacheEnvironmentProfile.h"
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 #include "StaticJIT/PrecompiledData.h"
 #include "StaticJIT/AngelscriptJITBindingContext.h"
@@ -4242,13 +4240,27 @@ namespace
 	}
 }
 
+struct FStaticJITGenerationModuleArtifacts
+{
+	FAngelscriptStableModuleKey ModuleKey;
+	FString CanonicalModuleName;
+	TArray<FAngelscriptFunctionArtifactIdentity> ValidatedFunctionArtifactIdentities;
+	TArray<FAngelscriptFunctionArtifactReferenceSet> ValidatedFunctionArtifactReferenceSets;
+};
+
+struct FStaticJITGenerationPublicationAdapter
+{
+	FAngelscriptArtifactProfileKey Profile;
+	TArray<FStaticJITGenerationModuleArtifacts> Modules;
+};
+
 static bool GenerateStaticJITProviderBackendOutputImpl(
 	TConstArrayView<asIScriptModule*> Modules,
 	const FAngelscriptJITLibraryGenerationSettings& Settings,
 	FAngelscriptStaticJITBackendOutput& OutOutput,
 	FString* OutError,
 	const FAngelscriptFunctionRouteSnapshot* OverrideRouteSnapshot,
-	const FAngelscriptCacheSuccessfulPublicationDto* OverridePublication,
+	const FStaticJITGenerationPublicationAdapter* OverridePublication,
 	TConstArrayView<asITypeInfo*> TargetMaterializedScriptTypes = {},
 	TConstArrayView<asIScriptFunction*> SuppressedParmsEntryFunctions = {},
 	TConstArrayView<FAngelscriptStaticJITCompiledFunctionView>
@@ -4320,7 +4332,7 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	FAngelscriptStaticJITBackendOutput& OutOutput,
 	FString* OutError,
 	const FAngelscriptFunctionRouteSnapshot* OverrideRouteSnapshot,
-	const FAngelscriptCacheSuccessfulPublicationDto* OverridePublication,
+	const FStaticJITGenerationPublicationAdapter* OverridePublication,
 	const TConstArrayView<asITypeInfo*> TargetMaterializedScriptTypes,
 	const TConstArrayView<asIScriptFunction*> SuppressedParmsEntryFunctions,
 	const TConstArrayView<FAngelscriptStaticJITCompiledFunctionView>
@@ -4531,15 +4543,8 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 			< Right.Route->Identity.FunctionKey.Hash;
 	});
 
-	FAngelscriptCacheService* const CacheService =
-		RuntimeEngine->GetCacheService();
-	const FAngelscriptCacheLifecyclePublications Publications =
-		CacheService != nullptr
-			? CacheService->GetLifecyclePublications()
-			: FAngelscriptCacheLifecyclePublications{};
-	const FAngelscriptCacheSuccessfulPublicationDto* const CurrentPublication =
-		OverridePublication != nullptr
-		? OverridePublication : Publications.Current.Get();
+	const FStaticJITGenerationPublicationAdapter* const CurrentPublication =
+		OverridePublication;
 	if (CurrentPublication == nullptr)
 	{
 		return Fail(TEXT("StaticJIT Provider generation failed: the current verified artifact publication is unavailable."));
@@ -4549,17 +4554,17 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	{
 		return Fail(TEXT("StaticJIT Provider generation failed: the current artifact publication uses a different profile."));
 	}
-	TMap<FAngelscriptStableModuleKey, const FAngelscriptCacheCleanModuleArtifacts*> PublishedModuleByKey;
+	TMap<FAngelscriptStableModuleKey, const FStaticJITGenerationModuleArtifacts*> PublishedModuleByKey;
 	PublishedModuleByKey.Reserve(CurrentPublication->Modules.Num());
-	for (const FAngelscriptCacheCleanModuleArtifacts& Candidate : CurrentPublication->Modules)
+	for (const FStaticJITGenerationModuleArtifacts& Candidate : CurrentPublication->Modules)
 	{
 		PublishedModuleByKey.Add(Candidate.ModuleKey, &Candidate);
 	}
 	for (const FFunctionAndRoute& FunctionAndRoute : OrderedFunctions)
 	{
-		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+		const FStaticJITGenerationModuleArtifacts* const* PublishedModulePtr =
 			PublishedModuleByKey.Find(FunctionAndRoute.Route->ModuleKey);
-		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
+		const FStaticJITGenerationModuleArtifacts* const PublishedModule =
 			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		const FAngelscriptFunctionArtifactReferenceSet* const ReferenceSet =
 			PublishedModule != nullptr
@@ -4719,9 +4724,9 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 	AddedRequestModuleKeys.Reserve(PublishedModuleByKey.Num());
 	for (const FFunctionAndRoute& FunctionAndRoute : OrderedFunctions)
 	{
-		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+		const FStaticJITGenerationModuleArtifacts* const* PublishedModulePtr =
 			PublishedModuleByKey.Find(FunctionAndRoute.Route->ModuleKey);
-		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
+		const FStaticJITGenerationModuleArtifacts* const PublishedModule =
 			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		if (PublishedModule == nullptr
 			|| PublishedModule->CanonicalModuleName.IsEmpty())
@@ -4951,9 +4956,9 @@ static bool GenerateStaticJITProviderBackendOutputImpl(
 		Function.ParmsEntrySymbol = GeneratedCode.bHasParmsEntry
 			? GeneratedCode.FunctionSymbolName + TEXT("_ParmsEntry") : FString();
 		Function.RawEntryDeclaration = GeneratedCode.FunctionDeclaration;
-		const FAngelscriptCacheCleanModuleArtifacts* const* PublishedModulePtr =
+		const FStaticJITGenerationModuleArtifacts* const* PublishedModulePtr =
 			PublishedModuleByKey.Find(Function.ModuleKey);
-		const FAngelscriptCacheCleanModuleArtifacts* const PublishedModule =
+		const FStaticJITGenerationModuleArtifacts* const PublishedModule =
 			PublishedModulePtr != nullptr ? *PublishedModulePtr : nullptr;
 		if (PublishedModule == nullptr)
 		{
@@ -5104,16 +5109,12 @@ namespace AngelscriptBytecodeStaticBackend_Private
 	static bool BuildGenerationSnapshotAdapters(
 		const FAngelscriptStaticJITBackendRequest& Request,
 		FAngelscriptFunctionRouteSnapshot& OutRoutes,
-		FAngelscriptCacheSuccessfulPublicationDto& OutPublication,
+		FStaticJITGenerationPublicationAdapter& OutPublication,
 		FString* OutError)
 	{
 		OutRoutes = {};
 		OutRoutes.Generation.Value = 1;
 		OutPublication = {};
-		OutPublication.Kind =
-			EAngelscriptCacheSuccessfulCompileKind::Initial;
-		OutPublication.Disposition =
-			EAngelscriptCachePublicationDisposition::Current;
 		OutPublication.Profile = Request.CompiledSourceGraph.Settings.
 			ArtifactProfile;
 
@@ -5157,7 +5158,7 @@ namespace AngelscriptBytecodeStaticBackend_Private
 			Route.NumericFunctionId = Function.EngineLocalFunction->GetId();
 			Route.bHasVerifiedArtifactIdentity = true;
 
-			FAngelscriptCacheCleanModuleArtifacts* Module =
+			FStaticJITGenerationModuleArtifacts* Module =
 				OutPublication.Modules.FindByPredicate(
 					[&Function](const auto& Candidate)
 					{
@@ -5222,7 +5223,7 @@ namespace AngelscriptBytecodeStaticBackend_Private
 			if (!Request.CompiledSourceGraph.Functions.IsEmpty())
 			{
 				FAngelscriptFunctionRouteSnapshot Routes;
-				FAngelscriptCacheSuccessfulPublicationDto Publication;
+				FStaticJITGenerationPublicationAdapter Publication;
 				TArray<asITypeInfo*> TargetMaterializedScriptTypes;
 				TArray<asIScriptFunction*>
 					SuppressedParmsEntryFunctions;
@@ -5632,226 +5633,6 @@ bool GenerateStaticJITProviderArtifacts(
 		GetAngelscriptStaticJITBackendRegistry());
 	return Generator.Generate(BackendRequest, OutOutput, OutError);
 }
-
-#if AS_WITH_STATIC_JIT_DIAGNOSTICS && AS_CAN_GENERATE_JIT
-bool GenerateStaticJITSourceTextForDiagnostics(
-	asIScriptModule* Module,
-	FString& OutSourceText,
-	const bool bEmitDebugMetadata,
-	FString* OutError)
-{
-	OutSourceText.Reset();
-	auto Fail = [OutError](const FString& Message)
-	{
-		if (OutError != nullptr)
-		{
-			*OutError = Message;
-		}
-		return false;
-	};
-
-	asCModule* const ScriptModule = reinterpret_cast<asCModule*>(Module);
-	if (ScriptModule == nullptr)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: module was null."));
-	}
-
-	asCScriptEngine* const ScriptEngine =
-		reinterpret_cast<asCScriptEngine*>(ScriptModule->GetEngine());
-	FAngelscriptEngine* const RuntimeEngine =
-		FAngelscriptEngine::TryGetByScriptEngine(ScriptEngine);
-	if (ScriptEngine == nullptr || RuntimeEngine == nullptr)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: module has no Runtime Engine owner."));
-	}
-
-	const TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
-		ESPMode::ThreadSafe> Routes =
-		RuntimeEngine->GetFunctionRouteSnapshot();
-	if (!Routes.IsValid())
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: current function routes are unavailable."));
-	}
-
-	const TSharedPtr<FAngelscriptModuleDesc> ModuleDesc =
-		RuntimeEngine->GetModuleByModuleName(
-			ANSI_TO_TCHAR(ScriptModule->GetName()));
-	if (!ModuleDesc.IsValid() || ModuleDesc->ScriptModule != ScriptModule)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: module has no current Runtime descriptor."));
-	}
-
-	FAngelscriptCacheService* const CacheService =
-		RuntimeEngine->GetCacheService();
-	const FAngelscriptCacheLifecyclePublications Publications =
-		CacheService != nullptr
-		? CacheService->GetLifecyclePublications()
-		: FAngelscriptCacheLifecyclePublications{};
-	FAngelscriptCacheCleanCaptureOptions CaptureOptions;
-	if (Publications.Current.IsValid())
-	{
-		CaptureOptions.Compatibility = Publications.Current->Compatibility;
-		CaptureOptions.Context = Publications.Current->Context;
-		CaptureOptions.Profile = Publications.Current->Profile;
-	}
-	else
-	{
-		FAngelscriptCacheEnvironmentProfile DiagnosticProfile;
-		const FAngelscriptPreprocessorContext PreprocessorContext =
-			FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		const TArray<FAngelscriptSourceRoot> DiagnosticRoots{
-			FAngelscriptSourceRoot::FromGameRoot(
-				FPaths::Combine(FPaths::ProjectSavedDir(),
-					TEXT("StaticJITDiagnostics")))
-		};
-		const FAngelscriptCacheEnvironmentProfileResult ProfileResult =
-			BuildAngelscriptCacheEnvironmentProfile(
-				*RuntimeEngine, PreprocessorContext, DiagnosticRoots,
-				DiagnosticProfile);
-		if (!ProfileResult.IsSuccess())
-		{
-			return Fail(FString::Printf(TEXT(
-				"GenerateStaticJITSourceTextForDiagnostics failed to build the current Engine profile: %s"),
-				*ProfileResult.Detail));
-		}
-		CaptureOptions = MoveTemp(DiagnosticProfile.CaptureOptions);
-	}
-	FAngelscriptCacheCleanModuleArtifacts DiagnosticArtifacts;
-	const FAngelscriptCacheCleanCaptureResult CaptureResult =
-		CaptureAngelscriptCurrentModuleFunctionArtifactsForDiagnostics(
-			ModuleDesc.ToSharedRef(), CaptureOptions, DiagnosticArtifacts);
-	if (!CaptureResult.IsSuccess())
-	{
-		return Fail(FString::Printf(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed to validate current module artifacts: %s"),
-			*CaptureResult.Detail));
-	}
-
-	FAngelscriptFunctionRouteSnapshot DiagnosticRoutes;
-	DiagnosticRoutes.Generation = Routes->Generation;
-	for (const FAngelscriptFunctionRoute& CurrentRoute
-		: Routes->FunctionRoutes)
-	{
-		if (CurrentRoute.Function == nullptr
-			|| static_cast<asCScriptFunction*>(CurrentRoute.Function)->module != Module)
-		{
-			continue;
-		}
-		const FAngelscriptFunctionArtifactIdentity* const Identity =
-			DiagnosticArtifacts.ValidatedFunctionArtifactIdentities.
-				FindByPredicate(
-					[&CurrentRoute](
-						const FAngelscriptFunctionArtifactIdentity& Candidate)
-					{
-						return Candidate.FunctionKey
-							== CurrentRoute.Identity.FunctionKey;
-					});
-		if (Identity == nullptr)
-		{
-			continue;
-		}
-		FAngelscriptFunctionRoute Route = CurrentRoute;
-		Route.ModuleKey = DiagnosticArtifacts.ModuleKey;
-		Route.Identity = *Identity;
-		Route.bHasVerifiedArtifactIdentity = true;
-		DiagnosticRoutes.FunctionRoutes.Add(MoveTemp(Route));
-	}
-	const FAngelscriptFunctionRoute* const IdentityRoute =
-		DiagnosticRoutes.FunctionRoutes.IsEmpty()
-		? nullptr : &DiagnosticRoutes.FunctionRoutes[0];
-	if (IdentityRoute == nullptr)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: validated artifacts did not match a current module function."));
-	}
-
-	FAngelscriptCacheSuccessfulPublicationDto DiagnosticPublication;
-	DiagnosticPublication.Compatibility = CaptureOptions.Compatibility;
-	DiagnosticPublication.Context = CaptureOptions.Context;
-	DiagnosticPublication.Profile = CaptureOptions.Profile;
-	DiagnosticPublication.Modules.Add(MoveTemp(DiagnosticArtifacts));
-
-	FAngelscriptJITLibraryGenerationSettings Settings;
-	Settings.TargetProfile =
-		FAngelscriptJITLibraryRouter::ResolveTargetProfile(
-			RuntimeEngine->GetRuntimeConfig());
-	Settings.ProviderId.Hash = IdentityRoute->ModuleKey.Hash;
-	Settings.ProviderName = TEXT("StaticJIT Diagnostics");
-	Settings.OwnerModuleName = TEXT("AngelscriptRuntime");
-	Settings.ArtifactProfile = IdentityRoute->Identity.Profile;
-	Settings.NativeEnvironmentFingerprint =
-		FAngelscriptJITTargetProfiles::
-			BuildCurrentNativeEnvironmentFingerprint(Settings.TargetProfile);
-	Settings.bEmitDebugMetadata = bEmitDebugMetadata;
-
-	FAngelscriptStaticJITBackendOutput BackendOutput;
-	if (!GenerateStaticJITProviderBackendOutputImpl(
-		MakeArrayView(&Module, 1), Settings, BackendOutput, OutError,
-		&DiagnosticRoutes, &DiagnosticPublication))
-	{
-		return false;
-	}
-	FAngelscriptStaticJITCompiledSourceGraph Graph;
-	Graph.Settings = Settings;
-	Graph.Modules = MakeArrayView(&Module, 1);
-	const FAngelscriptStableModuleKey EmitModuleKeys[] = {
-		IdentityRoute->ModuleKey};
-	const FAngelscriptStaticJITBackendRequest BackendRequest{
-		FAngelscriptStaticJITBackendId::Bytecode(), Graph, EmitModuleKeys};
-	FAngelscriptStaticJITGeneratorOutput GeneratorOutput;
-	GeneratorOutput.Functions = BackendOutput.Functions;
-	if (!FAngelscriptStaticJITGenerator::PackageBackendResults(
-		BackendRequest,
-		BackendOutput.Modules,
-		GeneratorOutput.Functions,
-		MoveTemp(BackendOutput.ModuleSourcePreamble),
-		MoveTemp(BackendOutput.ModuleSourceFooter),
-		MoveTemp(BackendOutput.ProviderSourcePreamble),
-		GeneratorOutput,
-		OutError))
-	{
-		return false;
-	}
-	const FAngelscriptJITGenerationOutput& Output =
-		GeneratorOutput.ProviderOutput;
-
-	const FAngelscriptJITGeneratedModule* const GeneratedModule =
-		Output.Modules.FindByPredicate(
-			[&IdentityRoute](
-				const FAngelscriptJITGeneratedModule& Candidate)
-			{
-				return Candidate.ModuleKey == IdentityRoute->ModuleKey;
-			});
-	if (GeneratedModule == nullptr)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: current Provider output omitted the requested AS module."));
-	}
-
-	const FAngelscriptJITGeneratedFile* const GeneratedSource =
-		Output.Files.FindByPredicate(
-			[GeneratedModule](
-				const FAngelscriptJITGeneratedFile& Candidate)
-			{
-				return Candidate.Kind
-						== EAngelscriptJITGeneratedFileKind::ModuleSource
-					&& Candidate.RelativePath
-						== GeneratedModule->SourceRelativePath;
-			});
-	if (GeneratedSource == nullptr)
-	{
-		return Fail(TEXT(
-			"GenerateStaticJITSourceTextForDiagnostics failed: current Provider module source was missing."));
-	}
-
-	OutSourceText = GeneratedSource->Content;
-	return true;
-}
-#endif
 
 void FAngelscriptBytecodeJIT::SanitizeSymbolName(FString& InOutSymbol)
 {

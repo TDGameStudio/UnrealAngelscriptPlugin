@@ -2,9 +2,8 @@
 
 #include "AngelscriptEngine.h"
 #include "Hash/Blake3.h"
-#include "Cache/AngelscriptCacheEnvironment.h"
-#include "Cache/AngelscriptCacheService.h"
-#include "Cache/AngelscriptCacheStableSymbolIdentity.h"
+#include "Core/Artifacts/AngelscriptEnvironmentIdentity.h"
+#include "Core/Artifacts/AngelscriptStableSymbolIdentity.h"
 #include "StaticJIT/AngelscriptStaticJITGenerationSnapshot.h"
 
 #include "StartAngelscriptHeaders.h"
@@ -421,11 +420,6 @@ FAngelscriptJITSymbolBinder::Build(
 		return Result;
 	}
 
-	FAngelscriptCacheService* const CacheService = Engine.GetCacheService();
-	const FAngelscriptCacheLifecyclePublications Publications =
-		CacheService != nullptr
-			? CacheService->GetLifecyclePublications()
-			: FAngelscriptCacheLifecyclePublications();
 	const TSharedPtr<const FAngelscriptFunctionRouteSnapshot,
 		ESPMode::ThreadSafe> Routes = Engine.GetFunctionRouteSnapshot();
 	const TSharedPtr<const FAngelscriptStaticJITGenerationSnapshot,
@@ -453,14 +447,14 @@ FAngelscriptJITSymbolBinder::Build(
 						&& (Ref.Kind == EAngelscriptArtifactReferenceKind::ScriptType
 							|| Ref.Kind == EAngelscriptArtifactReferenceKind::ScriptFunction));
 			});
-	if (!Publications.Current.IsValid() && !bHasTransientReferenceAuthority
+	if (!bHasTransientReferenceAuthority
 		&& !bHasGenerationReferenceAuthority && !bOnlyEnvironmentOrGlobalOrString)
 	{
 		Result.Code =
 			EAngelscriptJITCurrentEngineReferenceBuildCode::
 				MissingCurrentPublication;
 		Result.Detail = TEXT(
-			"StaticJIT reference resolution requires the current validated Cache V2 publication.");
+			"StaticJIT reference resolution requires verified current artifact references.");
 		return Result;
 	}
 
@@ -482,27 +476,8 @@ FAngelscriptJITSymbolBinder::Build(
 	}
 
 	// ABI authority for script-owned symbols is the current validated semantic
-	// publication, not the ABI claimed by a loaded Provider.
+	// authority, not the ABI claimed by a loaded Provider.
 	TArray<FAngelscriptArtifactReference> CurrentReferences;
-	if (Publications.Current.IsValid())
-	{
-		for (const FAngelscriptCacheCleanModuleArtifacts& Module
-			: Publications.Current->Modules)
-		{
-			for (const FAngelscriptFunctionArtifactReferenceSet& ReferenceSet
-				: Module.ValidatedFunctionArtifactReferenceSets)
-			{
-				for (const FAngelscriptArtifactReference& Reference
-					: ReferenceSet.RequiredReferences)
-				{
-					if (RequestedKeys.Contains(Reference.StableKey))
-					{
-						CurrentReferences.AddUnique(Reference);
-					}
-				}
-			}
-		}
-	}
 	if (Routes.IsValid())
 	{
 		for (const FAngelscriptFunctionArtifactReferenceSet& ReferenceSet

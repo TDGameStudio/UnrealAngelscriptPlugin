@@ -420,7 +420,6 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsNotNull(Subsystem));
 		ASSERT_THAT(IsTrue(Subsystem->GetEngine() == UAngelscriptSubsystem::GetPrimaryEngine()));
 		ASSERT_THAT(IsFalse(Subsystem->IsAllowedToTick()));
-		ASSERT_THAT(IsNull(B->GetCacheService()));
 		ASSERT_THAT(IsNull(B->JITCoordinator));
 		ASSERT_THAT(IsFalse(B->bHotReloadThreadStarted));
 		ASSERT_THAT(IsNull(B->GetSourceProvider()));

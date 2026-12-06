@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Tickable.h"
-#include "Cache/AngelscriptRuntimeReload.h"
+#include "Core/AngelscriptRuntimeReload.h"
 #include "Core/AngelscriptAsyncReloadCoordinator.h"
 #include "Core/AngelscriptEngine.h"
 #include "Subsystems/EngineSubsystem.h"

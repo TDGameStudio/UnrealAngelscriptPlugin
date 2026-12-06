@@ -66,7 +66,6 @@ TEST_CLASS_WITH_FLAGS(DiskStartup, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(IsNull(FAngelscriptEngine::TryGetCurrentEngine()));
 		auto* Context = FAngelscriptEngine::TryGetByScriptEngine(Runtime.GetScriptEngine());
 		ASSERT_THAT(IsNotNull(Context));
-		ASSERT_THAT(IsNull(Context->GetCacheService()));
 		ASSERT_THAT(IsNull(Context->JITCoordinator));
 		ASSERT_THAT(IsFalse(Context->bHotReloadThreadStarted));
 		ASSERT_THAT(IsFalse(Context->HasDebugServerForTesting()));
