@@ -9,7 +9,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAnimInstance(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Animation = Binds.ExistingClassForTarget("UAnimInstance");
         Animation.Method("APawn TryGetPawnOwner() const", METHOD_TRIVIAL(UAnimInstance, TryGetPawnOwner));
         Animation.Method("USkeletalMeshComponent GetOwningComponent() const", METHOD_TRIVIAL(UAnimInstance, GetOwningComponent));

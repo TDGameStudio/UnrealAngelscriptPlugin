@@ -29,18 +29,6 @@ public:
 		return Component->GetRelativeScale3D();
 	}
 
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "SetRelativeRotation", NotAngelscriptProperty))
-	static void SetRelativeRotationQuat(USceneComponent* Component, const FQuat& NewRotation)
-	{
-		Component->SetRelativeRotation(NewRotation);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "SetRelativeLocationAndRotation"))
-	static void SetRelativeLocationAndRotationQuat(USceneComponent* Component, const FVector& NewLocation, const FQuat& NewRotation)
-	{
-		Component->SetRelativeLocationAndRotation(NewLocation, NewRotation);
-	}
-
 	UFUNCTION(BlueprintCallable)
 	static FQuat GetSocketQuaternion(USceneComponent* Component, const FName& SocketName)
 	{
@@ -63,36 +51,6 @@ public:
 	static int32 GetNumChildrenComponents(const USceneComponent* Component)
 	{
 		return Component->GetNumChildrenComponents();
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "AddRelativeRotation"))
-	static void AddRelativeRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation)
-	{
-		Component->AddRelativeRotation(DeltaRotation);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "AddLocalRotation"))
-	static void AddLocalRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation)
-	{
-		Component->AddLocalRotation(DeltaRotation);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "SetWorldRotation", NotAngelscriptProperty))
-	static void SetWorldRotationQuat(USceneComponent* Component, const FQuat& NewRotation)
-	{
-		Component->SetWorldRotation(NewRotation);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "SetWorldLocationAndRotation"))
-	static void SetWorldLocationAndRotationQuat(USceneComponent* Component, const FVector& NewLocation, const FQuat& NewRotation)
-	{
-		Component->SetWorldLocationAndRotation(NewLocation, NewRotation);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "AddWorldRotation"))
-	static void AddWorldRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation)
-	{
-		Component->AddWorldRotation(DeltaRotation);
 	}
 
 	UFUNCTION(BlueprintCallable)
@@ -121,20 +79,6 @@ public:
 	static bool IsAttachedTo(const USceneComponent* Component, const USceneComponent* CheckComponent)
 	{
 		return Component->IsAttachedTo(CheckComponent);
-	}
-
-	UFUNCTION(BlueprintCallable, Meta = (ScriptName = "IsAttachedTo", ScriptTrivial))
-	static bool IsAttachedTo_Actor(const USceneComponent* Component, const AActor* CheckActor)
-	{
-		const USceneComponent* CheckComp = Component;
-		while(CheckComp != nullptr)
-		{
-			if (CheckComp->GetOwner() == CheckActor)
-				return true;
-			CheckComp = CheckComp->GetAttachParent();
-		}
-
-		return false;
 	}
 
 	UFUNCTION(BlueprintCallable)

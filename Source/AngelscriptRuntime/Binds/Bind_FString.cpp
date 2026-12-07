@@ -480,7 +480,7 @@ static void BindFStringCore(FAngelscriptBinds& Binds)
 
 	// Conversion
 	FString_.Method("bool ToBool() const", METHOD_TRIVIAL(FString, ToBool));
-	if (!Binds.IsHostTarget())
+	if (!Binds.IsSharedDefinitions())
 	{
 		FString_.Method("FString ToDisplayName(bool bIsBool = false) const", &FAngelscriptFStringBinds::ToDisplayName);
 	}
@@ -1445,7 +1445,7 @@ static void BindFStringArrayParsing(FAngelscriptBinds& Binds)
 
 static void BindFStringConversion(FAngelscriptBinds& Binds)
 {
-	if (Binds.IsHostTarget())
+	if (Binds.IsSharedDefinitions())
 	{
 		BindPrimitiveStringConversion<int8>(Binds, TEXT("int8"));
 		BindPrimitiveStringConversion<int16>(Binds, TEXT("int16"));
@@ -1571,7 +1571,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_TypeDeclarations(
 	[](FAngelscriptBinds& Binds)
 	{
 		// FString core methods must carry their enum dependencies in every Host subset.
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto SearchCase = Binds.EnumForTarget("ESearchCase");
 			SearchCase["CaseSensitive"] = ESearchCase::CaseSensitive;
@@ -1590,7 +1590,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_TypeInfrastructure(
 	{
 		auto FString_ = Binds.ExistingClassForTarget("FString");
 		Binds.RegisterTypeForTarget(MakeShared<FStringType>());
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsRecording() || Binds.IsSharedDefinitions()) return;
 		TGetStaticTypeInfo<FString>::SetForEngine(&Binds.GetTargetScriptEngine(), FString_.GetTypeInfo());
 		Binds.GetTargetScriptEngine().RegisterStringFactory("FString", FStringType().GetStringFactory());
 	});
@@ -1616,7 +1616,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostToStringContributions(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 
 		for (const FToStringType& Contribution : Binds.GetTargetToStringList())
 		{
@@ -1645,7 +1645,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FString_HostStaticAndParsing(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 
 		BindFStringStaticFunctions(Binds);
 		BindFStringArrayParsing(Binds);

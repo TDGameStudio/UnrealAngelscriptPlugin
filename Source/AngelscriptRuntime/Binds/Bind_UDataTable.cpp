@@ -131,7 +131,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable_Host(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		BindDataTableMethods(Binds);
 
 		auto RowHandle = Binds.ExistingClassForTarget("FDataTableRowHandle");
@@ -151,7 +151,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UDataTable(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) BindDataTableMethods(Binds);
+		if (!Binds.IsSharedDefinitions()) BindDataTableMethods(Binds);
 	});
 
 namespace UE::Angelscript::Private { int32 LinkRuntimeBind_Binds_Bind_UDataTable() { return 1; } }

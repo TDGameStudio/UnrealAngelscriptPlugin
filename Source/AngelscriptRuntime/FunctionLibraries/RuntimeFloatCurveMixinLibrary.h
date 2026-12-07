@@ -39,24 +39,6 @@ public:
 		Target.GetRichCurveConst()->GetValueRange(MinValue, MaxValue);
 	}
 
-	UFUNCTION(BlueprintCallable, Category = "Math|Curves", Meta = (ScriptName = "GetTimeRange"))
-    static void GetTimeRange_Double(const FRuntimeFloatCurve& Target, double& MinTime, double& MaxTime)
-	{
-		float MinTimeFlt, MaxTimeFlt;
-		Target.GetRichCurveConst()->GetTimeRange(MinTimeFlt, MaxTimeFlt);
-		MinTime = MinTimeFlt;
-		MaxTime = MaxTimeFlt;
-	}
-
-	UFUNCTION(BlueprintCallable, Category = "Math|Curves", Meta = (ScriptName = "GetValueRange"))
-    static void GetValueRange_Double(const FRuntimeFloatCurve& Target, double& MinValue, double& MaxValue)
-	{
-		float MinValueFlt, MaxValueFlt;
-		Target.GetRichCurveConst()->GetValueRange(MinValueFlt, MaxValueFlt);
-		MinValue = MinValueFlt;
-		MaxValue = MaxValueFlt;
-	}
-
 	UFUNCTION(BlueprintCallable, Category = "Math|Curves")
     static int32 GetNumKeys(const FRuntimeFloatCurve& Target)
 	{

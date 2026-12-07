@@ -1018,7 +1018,7 @@ void FAngelscriptClassGenerator::Analyze(FModuleData& ModuleData, FClassData& Cl
 						if (bShouldUseScriptName)
 						{
 							FAngelscriptEngine::Get().ScriptCompileError(ModuleData.NewModule, FunctionDesc->LineNumber, FString::Printf(
-								TEXT("Use name `%s` instead to override C++ event %s in parent class %s, as it has a ScriptName or stripped prefix."),
+								TEXT("Use name `%s` instead to override C++ event %s in parent class %s, as it has a stripped prefix."),
 								*ScriptName, *NonEvent->GetName(), *NonEvent->GetOwnerClass()->GetName()));
 							ClassData.ReloadReq = EReloadRequirement::Error;
 						}

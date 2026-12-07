@@ -25,7 +25,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor_DynamicEventTypes(
     TEXT("AActor.DynamicEventTypes"), EAngelscriptBindPhase::TypeDeclarations,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         FActorHitEventHost::Declare(Binds,TEXT("FActorHitSignature"),TEXT("OnActorHit"));
         FActorBeginOverlapEventHost::Declare(Binds,TEXT("FActorBeginOverlapSignature"),TEXT("OnActorBeginOverlap"));
         FActorEndOverlapEventHost::Declare(Binds,TEXT("FActorEndOverlapSignature"),TEXT("OnActorEndOverlap"));
@@ -35,7 +35,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor_DynamicEvents(
     TEXT("AActor.DynamicEvents"), EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         FActorHitEventHost::Bind(Binds,TEXT("FActorHitSignature"));
         FActorBeginOverlapEventHost::Bind(Binds,TEXT("FActorBeginOverlapSignature"));
         FActorEndOverlapEventHost::Bind(Binds,TEXT("FActorEndOverlapSignature"));
@@ -159,7 +159,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		auto AActorType = Binds.ExistingClassForTarget("AActor");
 
 		// Reflected UFunctions are not yet imported into the immutable host graph.
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			// Borrow the real embedded tick function. Its native struct provider owns
 			// construction/destruction and deliberately supplies no copy operations.
@@ -221,6 +221,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor(
 		AActorType.Method("bool IsHidden() const", METHOD_TRIVIAL(AActor, IsHidden));
 		AActorType.Method("FVector GetActorLocation() const", METHOD_TRIVIAL(AActor, GetActorLocation));
 		AActorType.Method("FRotator GetActorRotation() const", METHOD_TRIVIAL(AActor, GetActorRotation));
+		AActorType.Method("void SetActorRelativeRotation(const FQuat& NewRelativeRotation)", &FAngelscriptActorBinds::SetActorRelativeRotationQuat)
+			.PropertyAccessor(false);
+		AActorType.Method("void SetActorRotation(const FQuat& NewRotation)", &FAngelscriptActorBinds::SetActorRotationQuat)
+			.PropertyAccessor(false);
+		AActorType.Method(
+			"void SetActorLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation, bool bTeleport = false)",
+			&FAngelscriptActorBinds::SetActorLocationAndRotationQuat);
+		AActorType.Method("void AddActorLocalRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorLocalRotationQuat)
+			.PropertyAccessor(false);
+		AActorType.Method("void AddActorWorldRotation(const FQuat& DeltaRotation)", &FAngelscriptActorBinds::AddActorWorldRotationQuat);
 		AActorType.Method("void SetActorScale3D(FVector NewScale3D)", METHOD_TRIVIAL(AActor, SetActorScale3D));
 		AActorType.Method("void SetActorTickInterval(float32 TickInterval)", METHOD_TRIVIAL(AActor, SetActorTickInterval));
 		AActorType.Method("FString GetActorNameOrLabel() const", METHOD_TRIVIAL(AActor, GetActorNameOrLabel));
@@ -289,7 +299,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AActor_NativeProperties(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		// Specialize the native FName array after its element bindings are complete.
 		Binds.ExistingClassForTarget("AActor").Property("TArray<FName> Tags", &AActor::Tags);
 		Binds.ExistingClassForTarget("AActor").Property("float32 NetPriority", &AActor::NetPriority);
@@ -300,7 +310,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Actors(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-        if (Binds.IsHostTarget())
+        if (Binds.IsSharedDefinitions())
         {
             for (const TObjectPtr<UClass>& ClassPtr : Binds.GetTargetBindState().UObjectTypeSnapshot)
             {

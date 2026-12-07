@@ -7,7 +7,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCanvasPanel_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UCanvasPanel");
         Control.Method("UCanvasPanelSlot AddChildToCanvas(UWidget Content)", METHOD_TRIVIAL(UCanvasPanel, AddChildToCanvas));
     });

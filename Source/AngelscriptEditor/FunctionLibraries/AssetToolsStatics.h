@@ -8,8 +8,8 @@
 #include "AssetToolsStatics.generated.h"
 
 /**
- * Creates an AssetTools:: namespace in script with static functions that
- * aren't exposed to Blueprint, and therefore not bound by Angelscript.
+ * Exposes static asset-tools helpers under UAssetToolsStatics:: that
+ * are not otherwise exposed to Blueprint
  */
 UCLASS()
 class UAssetToolsStatics : public UObject

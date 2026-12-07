@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FButtonStyle_HostResources(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Style = Binds.ExistingClassForTarget("FButtonStyle");
         Style.Property("FSlateBrush Normal", &FButtonStyle::Normal);
         Style.Property("FSlateBrush Hovered", &FButtonStyle::Hovered);

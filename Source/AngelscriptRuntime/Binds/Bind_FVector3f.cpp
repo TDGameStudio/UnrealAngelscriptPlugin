@@ -368,6 +368,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector3f(
 
 		FVector3f_.Method("FVector3f MirrorByVector(const FVector3f& MirrorNormal) const", METHOD_TRIVIAL(FVector3f, MirrorByVector));
 		FVector3f_.Method("FVector3f VectorPlaneProject(const FVector3f& PlaneNormal) const", FUNC_TRIVIAL(FVector3f::VectorPlaneProject));
+		FVector3f_.Method(
+			"FVector3f PointPlaneProject(const FVector3f& PlaneBase, const FVector3f& PlaneNormal) const",
+			FUNCPR_TRIVIAL(FVector3f, FVector3f::PointPlaneProject, (const FVector3f&, const FVector3f&, const FVector3f&)));
 
 		FVector3f_.Method("FVector3f RotateAngleAxis(float32 AngleDeg, const FVector3f& Axis) const", METHOD_TRIVIAL(FVector3f, RotateAngleAxis));
 

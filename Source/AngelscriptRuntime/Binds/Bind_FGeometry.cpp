@@ -36,7 +36,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FGeometry(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("FGeometry").Method("FVector2D GetLocalSize() const", &FAngelscriptFGeometryBinds::GetLocalSize);
 			return;

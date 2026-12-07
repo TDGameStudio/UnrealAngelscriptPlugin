@@ -44,7 +44,7 @@ namespace UE::Angelscript::Private
 			FString& OutDiagnostic,
 			int32 WriteWorkerCountOverride = 0,
 			bool bIsolatedTypeContext = false);
-		const asCDefinitions* GetHostDefinitions() const;
+		const asCDefinitions* GetSharedDefinitions() const;
 		const TSet<TTuple<FName, FName>>& GetHostSkipFunctionNames() const { return HostBindState.SkipBindNames; }
 		const TSet<FName>& GetHostSkipClasses() const { return HostBindState.SkipBindClasses; }
 		const TMap<UClass*, TMap<FString, FAngelscriptFunctionBinding>>& GetHostClassFunctionBindings() const { return HostBindState.ClassFunctionBindings; }

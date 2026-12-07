@@ -23,7 +23,7 @@ using FComponentEndOverlapEventHost = AngelscriptNativeSparseDelegateBinds::TEve
 AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent_DynamicEventTypes(
     TEXT("UPrimitiveComponent.DynamicEventTypes"), EAngelscriptBindPhase::TypeDeclarations, [](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FComponentHitEventHost::Declare(Binds,TEXT("FComponentHitSignature"),TEXT("OnComponentHit"));
         FComponentBeginOverlapEventHost::Declare(Binds,TEXT("FComponentBeginOverlapSignature"),TEXT("OnComponentBeginOverlap"));
         FComponentEndOverlapEventHost::Declare(Binds,TEXT("FComponentEndOverlapSignature"),TEXT("OnComponentEndOverlap"));
@@ -55,7 +55,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPrimitiveComponent(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-        if (Binds.IsHostTarget())
+        if (Binds.IsSharedDefinitions())
         {
             auto Component=Binds.ReferenceClassForTarget("UPrimitiveComponent",UPrimitiveComponent::StaticClass());
             Component.Method("int32 GetNumMaterials() const", METHOD_TRIVIAL(UPrimitiveComponent, GetNumMaterials));

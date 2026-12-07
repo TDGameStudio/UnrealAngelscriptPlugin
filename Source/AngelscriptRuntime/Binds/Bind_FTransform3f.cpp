@@ -173,7 +173,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FTransform3fType>());
-		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FTransform3f"), &FAngelscriptFTransform3fBinds::AppendToString);
+		if (!Binds.IsSharedDefinitions()) FToStringHelper::Register(Binds, TEXT("FTransform3f"), &FAngelscriptFTransform3fBinds::AppendToString);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FTransform3f(

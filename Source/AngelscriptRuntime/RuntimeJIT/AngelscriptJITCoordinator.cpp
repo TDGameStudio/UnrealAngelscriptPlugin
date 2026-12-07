@@ -17,6 +17,10 @@
 #include "StaticJIT/AngelscriptJITBindingContext.h"
 #include "StaticJIT/AngelscriptJITImmutableArtifactSet.h"
 
+#include "StartAngelscriptHeaders.h"
+#include "as_scriptfunction.h"
+#include "EndAngelscriptHeaders.h"
+
 namespace
 {
 	FThreadSafeCounter64 GNextJITCoordinatorEngineNamespace;

@@ -264,7 +264,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("TOptional<T>").SetNativeTemplateFactoryForTarget(
 				&UE::Angelscript::Private::BindNativeOptionalInstance, &UE::Angelscript::Private::DescribeNativeOptionalInstance);
@@ -342,7 +342,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TOptional_TypeInfrastructure(
 	{
 		auto OptionalType = MakeShared<FAngelscriptOptionalType>();
 		Binds.RegisterTypeForTarget(OptionalType);
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsRecording() || Binds.IsSharedDefinitions()) return;
 
 		FAngelscriptTypeDatabase* TargetTypeDatabase = &Binds.GetTargetTypeDatabase();
 		Binds.RegisterTypeFinderForTarget([OptionalType, TargetTypeDatabase](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool

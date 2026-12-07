@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateColor_HostStyle(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         Binds.ExistingClassForTarget("FSlateColor").ImplicitConstructor(
             "void f(EStyleColor InColorTableId)",
             &FAngelscriptUUserWidgetBinds::ConstructSlateColorStyle).NoDiscard();

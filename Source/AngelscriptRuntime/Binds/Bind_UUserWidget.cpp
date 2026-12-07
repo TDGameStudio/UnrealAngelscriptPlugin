@@ -66,7 +66,7 @@
  * | void FPaintContext.DrawText(const FSlateFontInfo& Font, const FString& Text,               | Draws text with the supplied font at a local paint position.                                                         |
  * |     const FVector2D& Position, const FLinearColor& Color);                                 |                                                                                                                      |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
- * | UUserWidget WidgetBlueprint::CreateWidget(                                                 | Creates a user widget typed to WidgetClass for OwningPlayer in the current world.                                    |
+ * | UUserWidget UWidgetBlueprintStatics::CreateWidget(                                         | Creates a user widget typed to WidgetClass for OwningPlayer in the current world.                                    |
  * |     const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer);          |                                                                                                                      |
  * +--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------+
  * | FSlateColor Color(const FLinearColor& InColor);                                            | Implicitly constructs a fixed Slate color from a linear color.                                                       |
@@ -92,7 +92,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto UserWidget = Binds.ExistingClassForTarget("UUserWidget");
 			UserWidget.Method("UWidget GetRootWidget() const", &FAngelscriptUUserWidgetBinds::GetRootWidget);
@@ -105,19 +105,12 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 			UserWidget.Method("void AddToViewport(int32 ZOrder = 0)", METHOD_TRIVIAL(UUserWidget, AddToViewport));
 			UserWidget.Method("void RemoveFromViewport()", METHOD_TRIVIAL(UUserWidget, RemoveFromViewport));
 			{
-				FAngelscriptBinds::FNamespace WidgetBlueprintNamespace(Binds, "WidgetBlueprint");
+				FAngelscriptBinds::FNamespace WidgetBlueprintStaticsNamespace(Binds, "UWidgetBlueprintStatics");
 				Binds.BindGlobalFunctionForTarget(
 					"UUserWidget CreateWidget(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)",
-					&FAngelscriptUUserWidgetBinds::CreateWidget).WorldContext();
-				Binds.BindGlobalFunctionForTarget(
-					"void SetInputMode_UIOnlyEx(APlayerController PlayerController,UWidget InWidgetToFocus=nullptr,EMouseLockMode InMouseLockMode=EMouseLockMode::DoNotLock,bool bFlushInput=false)",
-					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx));
-				Binds.BindGlobalFunctionForTarget(
-					"void SetInputMode_GameAndUIEx(APlayerController PlayerController,UWidget InWidgetToFocus=nullptr,EMouseLockMode InMouseLockMode=EMouseLockMode::DoNotLock,bool bHideCursorDuringCapture=true,bool bFlushInput=false)",
-					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx));
-				Binds.BindGlobalFunctionForTarget(
-					"void SetInputMode_GameOnly(APlayerController PlayerController,bool bFlushInput=false)",
-					FUNC_TRIVIAL(UWidgetBlueprintLibrary::SetInputMode_GameOnly));
+					&FAngelscriptUUserWidgetBinds::CreateWidget)
+					.WorldContext()
+					.DeterminesOutputType(0);
 			}
 			Binds.ExistingClassForTarget("FSlateColor").ImplicitConstructor(
 				"void f(const FLinearColor& InColor)",
@@ -172,14 +165,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget(
 		PaintContext.Method(
 			"void DrawText(const FSlateFontInfo& Font, const FString& Text, const FVector2D& Position, const FLinearColor& Color)",
 			&FAngelscriptUUserWidgetBinds::DrawTextFont);
-
-		{
-			FAngelscriptBinds::FNamespace WidgetBlueprintNamespace(Binds, "WidgetBlueprint");
-			Binds.BindGlobalFunctionForTarget(
-				"UUserWidget CreateWidget(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)",
-				&FAngelscriptUUserWidgetBinds::CreateWidget)
-				.WorldContext();
-		}
 
 		auto SlateColor = Binds.ExistingClassForTarget("FSlateColor");
 		SlateColor.ImplicitConstructor(

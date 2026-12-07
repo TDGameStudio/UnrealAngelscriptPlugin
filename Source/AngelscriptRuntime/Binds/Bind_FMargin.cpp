@@ -54,7 +54,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FMargin(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto Margin = Binds.ExistingClassForTarget("FMargin");
 			Margin.Constructor(

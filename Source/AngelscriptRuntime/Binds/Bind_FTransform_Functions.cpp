@@ -64,3 +64,18 @@ void FAngelscriptFTransformBinds::AppendToString(void* Address, FString& OutStri
 {
 	OutString += static_cast<FTransform*>(Address)->ToString();
 }
+
+FRotator FAngelscriptFTransformBinds::TransformRotationRotator(const FTransform& Transform, const FRotator& R)
+{
+	return Transform.TransformRotation(R.Quaternion()).Rotator();
+}
+
+FRotator FAngelscriptFTransformBinds::InverseTransformRotationRotator(const FTransform& Transform, const FRotator& R)
+{
+	return Transform.InverseTransformRotation(R.Quaternion()).Rotator();
+}
+
+void FAngelscriptFTransformBinds::SetRotationRotator(FTransform& Transform, const FRotator& NewRotation)
+{
+	Transform.SetRotation(NewRotation.Quaternion());
+}

@@ -15,7 +15,7 @@
 #include "as_scriptfunction.h"
 #include "EndAngelscriptHeaders.h"
 
-static const FName NAME_Signature_ScriptName("ScriptName");
+static const FName NAME_Signature_AngelscriptStaticNamespace("AngelscriptStaticNamespace");
 static const FName NAME_Signature_WorldContext("WorldContext");
 static const FName NAME_Signature_DeterminesOutputType("DeterminesOutputType");
 static const FName NAME_Signature_ScriptGlobalScope("ScriptGlobalScope");
@@ -79,79 +79,60 @@ struct FAngelscriptFunctionSignature
 	// Available in all build configurations. The dynamic class generator resolves
 	// Blueprint-event script names at runtime (including in packaged / non-editor
 	// builds via GetBlueprintEventByScriptName), so these helpers must not be
-	// editor-only. Only the metadata lookup below is editor-only and is guarded.
-	static FString GetPrimaryScriptName(const FString& InScriptName)
-	{
-		FString PrimaryName;
-		if (InScriptName.Split(TEXT(";"), &PrimaryName, nullptr))
-		{
-			return PrimaryName;
-		}
-
-		return InScriptName;
-	}
-
+	// editor-only.
 	static FString GetScriptNameForFunction(UFunction* InFunction)
 	{
 		// Determine the actual name of the function to bind
 		FString OutScriptName = InFunction->GetName();
 
-#if WITH_EDITORONLY_DATA
-		if (InFunction->HasMetaData(NAME_Signature_ScriptName))
+		bool bChangedName = false;
+		bChangedName |= OutScriptName.RemoveFromStart(TEXT("K2_"));
+		bChangedName |= OutScriptName.RemoveFromStart(TEXT("BP_"));
+		bChangedName |= OutScriptName.RemoveFromStart(TEXT("AS_"));
+
+		if (InFunction->HasAnyFunctionFlags(FUNC_BlueprintEvent))
 		{
-			OutScriptName = GetPrimaryScriptName(InFunction->GetMetaData(NAME_Signature_ScriptName));
+			bChangedName |= OutScriptName.RemoveFromStart(TEXT("Received_"));
+			bChangedName |= OutScriptName.RemoveFromStart(TEXT("Receive"));
 		}
-		else
-#endif
+
+		if (bChangedName)
 		{
-			bool bChangedName = false;
-			bChangedName |= OutScriptName.RemoveFromStart(TEXT("K2_"));
-			bChangedName |= OutScriptName.RemoveFromStart(TEXT("BP_"));
-			bChangedName |= OutScriptName.RemoveFromStart(TEXT("AS_"));
+			// If another function already exists with this name, don't bind it without the prefix.
+			// Opt 3: when Phase 2 TLS cache is active, consult it first (O(1)) instead of FindFunctionByName.
+			UClass* OwningClass = CastChecked<UClass>(InFunction->GetOuter());
+			bool bConflict = false;
 
-			if (InFunction->HasAnyFunctionFlags(FUNC_BlueprintEvent))
+			bool bCacheExists = false;
+			if (AngelscriptBindCaches_TryHasFunctionName(OwningClass, FName(*OutScriptName), bCacheExists))
 			{
-				bChangedName |= OutScriptName.RemoveFromStart(TEXT("Received_"));
-				bChangedName |= OutScriptName.RemoveFromStart(TEXT("Receive"));
-			}
-
-			if (bChangedName)
-			{
-				// If another function already exists with this name, don't bind it without the prefix.
-				// Opt 3: when Phase 2 TLS cache is active, consult it first (O(1)) instead of FindFunctionByName.
-				UClass* OwningClass = CastChecked<UClass>(InFunction->GetOuter());
-				bool bConflict = false;
-
-				bool bCacheExists = false;
-				if (AngelscriptBindCaches_TryHasFunctionName(OwningClass, FName(*OutScriptName), bCacheExists))
+				if (bCacheExists)
 				{
-					if (bCacheExists)
+					// Cache only records existence; we still need the function pointer to
+					// determine whether the conflict is a Blueprint-exposed function.
+					if (UFunction* ExistingFunction = OwningClass->FindFunctionByName(*OutScriptName))
 					{
-						// Cache only records existence; we still need the function pointer to
-						// determine whether the conflict is a Blueprint-exposed function.
-						if (UFunction* ExistingFunction = OwningClass->FindFunctionByName(*OutScriptName))
+						if (ExistingFunction != InFunction && ExistingFunction->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_BlueprintEvent))
 						{
-							if (ExistingFunction != InFunction && ExistingFunction->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_BlueprintEvent))
-							{
-								bConflict = true;
-							}
+							bConflict = true;
 						}
 					}
 				}
-				else if (UFunction* ExistingFunction = OwningClass->FindFunctionByName(*OutScriptName))
+			}
+			else if (UFunction* ExistingFunction = OwningClass->FindFunctionByName(*OutScriptName))
+			{
+				if (ExistingFunction != InFunction && ExistingFunction->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_BlueprintEvent))
 				{
-					if (ExistingFunction != InFunction && ExistingFunction->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_BlueprintEvent))
-					{
-						bConflict = true;
-					}
-				}
-
-				if (bConflict)
-				{
-					OutScriptName = InFunction->GetName();
+					bConflict = true;
 				}
 			}
+
+			if (bConflict)
+			{
+				OutScriptName = InFunction->GetName();
+			}
 		}
+
 		return OutScriptName;
 	}
 
@@ -185,9 +166,12 @@ struct FAngelscriptFunctionSignature
 		{
 			if (UClass* OuterClass = InFunction->GetOuterUClass())
 			{
-				if (OuterClass->HasMetaData(NAME_Signature_ScriptName))
+				if (const FString* StaticNamespace = OuterClass->FindMetaData(NAME_Signature_AngelscriptStaticNamespace))
 				{
-					return GetPrimaryScriptName(OuterClass->GetMetaData(NAME_Signature_ScriptName));
+					if (!StaticNamespace->IsEmpty())
+					{
+						return *StaticNamespace;
+					}
 				}
 			}
 		}
@@ -337,12 +321,12 @@ struct FAngelscriptFunctionSignature
 			bGlobalScope = HasFuncMeta(NAME_Signature_ScriptGlobalScope);
 
 			// If our class is marked as a script mixin, bind matching receivers as
-			// members. A class-level ScriptName is an explicit namespace for static
+			// members. A class-level AngelscriptStaticNamespace is an explicit namespace for static
 			// factory helpers that share the class with receiver-style functions.
 			bool bFoundMixin = false;
 			bool bMixinReceiverValidationFailed = false;
 			const FString& MixinClasses = GetClassMetaRef(NAME_Signature_ScriptMixin);
-			const bool bHasExplicitStaticNamespace = !GetClassMetaRef(NAME_Signature_ScriptName).IsEmpty();
+			const bool bHasExplicitStaticNamespace = !GetClassMetaRef(NAME_Signature_AngelscriptStaticNamespace).IsEmpty();
 
 			// UE 5.7+: function-level ScriptMethod metadata is no longer propagated to class-level
 			// ScriptMixin by UHT. When the class has no ScriptMixin but the function itself carries
@@ -412,7 +396,7 @@ struct FAngelscriptFunctionSignature
 					}
 				}
 
-				// A class ScriptName explicitly supplies the namespace for static factory
+				// A class AngelscriptStaticNamespace explicitly supplies the namespace for static factory
 				// helpers. Every other mixin declaration requires a compatible receiver;
 				// silently turning it into a library namespace would change the API shape.
 				bMixinReceiverValidationFailed = !bFoundMixin

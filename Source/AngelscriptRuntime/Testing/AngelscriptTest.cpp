@@ -300,7 +300,7 @@ namespace
 {
 	void BindAngelscriptTest(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			return;
 		}

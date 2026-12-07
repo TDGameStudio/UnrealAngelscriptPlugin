@@ -130,7 +130,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent(
 			&FAngelscriptUActorComponentBinds::MarkRenderStateDirty);
 		ComponentType.Method("bool HasBegunPlay() const", METHOD_TRIVIAL(UActorComponent, HasBegunPlay));
 		ComponentType.Method("AActor GetOwner() const", &FAngelscriptUActorComponentBinds::GetOwner);
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			ComponentType.Method("bool IsComponentTickEnabled() const", METHOD_TRIVIAL(UActorComponent, IsComponentTickEnabled));
 			ComponentType.Method("bool IsActive() const", METHOD_TRIVIAL(UActorComponent, IsActive));
@@ -202,7 +202,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UActorComponent_NativeProperties(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		Binds.ExistingClassForTarget("UActorComponent").Property("TArray<FName> ComponentTags", &UActorComponent::ComponentTags);
 	});
 
@@ -211,7 +211,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Components(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-        if (Binds.IsHostTarget())
+        if (Binds.IsSharedDefinitions())
         {
             for (const TObjectPtr<UClass>& ClassPtr : Binds.GetTargetBindState().UObjectTypeSnapshot)
             {

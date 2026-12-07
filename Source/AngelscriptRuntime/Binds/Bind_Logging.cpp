@@ -197,7 +197,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			.WorldContext();
 		// Current-context diagnostics share the frozen Host. JIT descriptors and
 		// the remaining debug-draw binding keep their separate integration boundary.
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 
 #if AS_CAN_GENERATE_JIT
 		FAngelscriptStaticJITNativeCallDescriptor PrintDescriptor;

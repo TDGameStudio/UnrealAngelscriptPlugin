@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USizeBox_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("USizeBox");
         Control.Method("void SetWidthOverride(float32 InWidthOverride)", METHOD_TRIVIAL(USizeBox, SetWidthOverride));
         Control.Method("void SetHeightOverride(float32 InHeightOverride)", METHOD_TRIVIAL(USizeBox, SetHeightOverride));

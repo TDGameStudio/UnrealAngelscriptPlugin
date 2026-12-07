@@ -104,7 +104,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptIsolatedHostSnapshot
 	FAngelscriptIsolatedHostSnapshot(const FAngelscriptIsolatedHostSnapshot&) = delete;
 	FAngelscriptIsolatedHostSnapshot& operator=(const FAngelscriptIsolatedHostSnapshot&) = delete;
 
-	const asCDefinitions* GetHostDefinitions() const;
+	const asCDefinitions* GetSharedDefinitions() const;
 	const UE::Angelscript::Private::FAngelscriptBindCollection* GetCollection() const;
 
 	TUniquePtr<UE::Angelscript::Private::FAngelscriptBindCollection> Collection;
@@ -146,12 +146,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBind
 		FString& OutDiagnostic);
 	static TArray<FAngelscriptBindMetadata> GetRegisteredBindMetadata();
 	static const UE::Angelscript::Private::FAngelscriptBindCollection& GetRegisteredCollection();
-	static bool EnsureProcessHostCollection(FString& OutDiagnostic);
-	static const UE::Angelscript::Private::FAngelscriptBindCollection* GetProcessHostCollection();
+	static bool EnsureSharedDefinitionsCollection(FString& OutDiagnostic);
+	static const UE::Angelscript::Private::FAngelscriptBindCollection* GetSharedDefinitionsCollection();
 	/**
 	 * Build a fresh, self-contained frozen Host Bind snapshot using an isolated
 	 * FAngelscriptBindCollection and asCTypeContext without mutating or reading
-	 * the process-wide GProcessHostCollection singleton.
+	 * the process-wide GSharedDefinitionsCollection singleton.
 	 */
 	static TUniquePtr<FAngelscriptIsolatedHostSnapshot> BuildIsolatedHostSnapshot(
 		const FAngelscriptHostBindOptions& Options,
@@ -425,7 +425,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	explicit FAngelscriptBinds(asCDefinitions& InHostDefinitions, FAngelscriptBindState& InHostBindState);
 	explicit FAngelscriptBinds(FAngelscriptTypeBindInfoStore& InStore, bool bInDeclarationOnly = false)
 		: RecordingStore(&InStore), bDeclarationOnly(bInDeclarationOnly) {}
-	bool IsHostTarget() const { return HostDefinitions != nullptr; }
+	bool IsSharedDefinitions() const { return HostDefinitions != nullptr; }
+	const asCDefinitions* GetActiveSharedDefinitions() const { return HostDefinitions; }
 	bool IsRecording() const { return RecordingStore != nullptr; }
 	bool IsDeclarationOnly() const { return bDeclarationOnly; }
 	FAngelscriptTypeBindInfoStore* GetRecordingStore() const { return RecordingStore; }
@@ -686,6 +687,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptBinds
 	{
 		return BindProperty(Signature, Offset, BindParams);
 	}
+
+	bool TryBindSharedProperty(FBindString Signature, size_t Offset, const FAngelscriptType::FBindParams* BindParams = nullptr, uint8 NativeStorageByteSize = 0);
 
 	template<typename Value, typename... Args>
 	inline FAngelscriptBoundFunction Factory(FBindString Signature, Value(CDECL *Fun)(Args...), void* UserData = nullptr)

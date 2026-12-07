@@ -6,11 +6,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UMaterialInstanceDynamic(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Material = Binds.ExistingClassForTarget("UMaterialInstanceDynamic");
         Material.Method("void SetScalarParameterValue(FName ParameterName, float32 Value)", METHOD_TRIVIAL(UMaterialInstanceDynamic, SetScalarParameterValue));
         Material.Method("void SetVectorParameterValue(FName ParameterName, FLinearColor Value)", METHODPR_TRIVIAL(void, UMaterialInstanceDynamic, SetVectorParameterValue, (FName, FLinearColor)));
-        // Preserve the script names published by UE's ScriptName metadata.
+        // Preserve the K2_-stripped method names exposed by reflection.
         Material.Method("float32 GetScalarParameterValue(FName ParameterName)", METHOD_TRIVIAL(UMaterialInstanceDynamic, K2_GetScalarParameterValue));
         Material.Method("FLinearColor GetVectorParameterValue(FName ParameterName)", METHOD_TRIVIAL(UMaterialInstanceDynamic, K2_GetVectorParameterValue));
     });

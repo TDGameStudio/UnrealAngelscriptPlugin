@@ -1,100 +1,6 @@
 #include "Bind_FMath.h"
 
 #include "AngelscriptEngine.h"
-#include "Kismet/KismetMathLibrary.h"
-
-float FAngelscriptFMathBinds::FloatSpringInterp(
-	float Current,
-	float Target,
-	FFloatSpringState& SpringState,
-	float Stiffness,
-	float CriticalDampingFactor,
-	float DeltaTime,
-	float Mass,
-	float TargetVelocityAmount)
-{
-	return UKismetMathLibrary::FloatSpringInterp(
-		Current,
-		Target,
-		SpringState,
-		Stiffness,
-		CriticalDampingFactor,
-		DeltaTime,
-		Mass,
-		TargetVelocityAmount);
-}
-
-FVector FAngelscriptFMathBinds::VectorSpringInterp(
-	FVector Current,
-	FVector Target,
-	FVectorSpringState& SpringState,
-	float Stiffness,
-	float CriticalDampingFactor,
-	float DeltaTime,
-	float Mass,
-	float TargetVelocityAmount)
-{
-	return UKismetMathLibrary::VectorSpringInterp(
-		Current,
-		Target,
-		SpringState,
-		Stiffness,
-		CriticalDampingFactor,
-		DeltaTime,
-		Mass,
-		TargetVelocityAmount);
-}
-
-FQuat FAngelscriptFMathBinds::QuaternionSpringInterp(
-	FQuat Current,
-	FQuat Target,
-	FQuaternionSpringState& SpringState,
-	float Stiffness,
-	float CriticalDampingFactor,
-	float DeltaTime,
-	float Mass,
-	float TargetVelocityAmount)
-{
-	return UKismetMathLibrary::QuaternionSpringInterp(
-		Current,
-		Target,
-		SpringState,
-		Stiffness,
-		CriticalDampingFactor,
-		DeltaTime,
-		Mass,
-		TargetVelocityAmount);
-}
-
-bool FAngelscriptFMathBinds::IsPointInBox(const FVector& Point, const FVector& BoxOrigin, const FVector& BoxExtent)
-{
-	return UKismetMathLibrary::IsPointInBox(Point, BoxOrigin, BoxExtent);
-}
-
-bool FAngelscriptFMathBinds::IsPointInBoxWithTransform(
-	const FVector& Point,
-	const FTransform& BoxWorldTransform,
-	const FVector& BoxExtent)
-{
-	return UKismetMathLibrary::IsPointInBoxWithTransform(Point, BoxWorldTransform, BoxExtent);
-}
-
-void FAngelscriptFMathBinds::FindNearestPointsOnLineSegments(
-	FVector Segment1Start,
-	FVector Segment1End,
-	FVector Segment2Start,
-	FVector Segment2End,
-	FVector& Segment1Point,
-	FVector& Segment2Point)
-{
-	UKismetMathLibrary::FindNearestPointsOnLineSegments(
-		Segment1Start,
-		Segment1End,
-		Segment2Start,
-		Segment2End,
-		Segment1Point,
-		Segment2Point);
-}
 
 int32 FAngelscriptFMathBinds::IntegerDivisionTruncInt32(int32 Value, int32 DivideBy)
 {
@@ -148,4 +54,135 @@ uint64 FAngelscriptFMathBinds::IntegerDivisionTruncUInt64(uint64 Value, uint64 D
 	}
 
 	return Value / DivideBy;
+}
+
+void FAngelscriptFMathBinds::SinCosFloat(float& ScalarSin, float& ScalarCos, float Value)
+{
+	FMath::SinCos(&ScalarSin, &ScalarCos, Value);
+}
+
+void FAngelscriptFMathBinds::SinCosDouble(double& ScalarSin, double& ScalarCos, double Value)
+{
+	FMath::SinCos(&ScalarSin, &ScalarCos, Value);
+}
+
+float FAngelscriptFMathBinds::ModfFloat(float InValue, float& OutIntPart)
+{
+	return FMath::Modf(InValue, &OutIntPart);
+}
+
+double FAngelscriptFMathBinds::ModfDouble(double InValue, double& OutIntPart)
+{
+	return FMath::Modf(InValue, &OutIntPart);
+}
+
+double FAngelscriptFMathBinds::WrapDouble(double X, double Min, double Max)
+{
+	// Avoid FMath::Wrap while-loops which can be slow on large values.
+	const double Range = FMath::Abs(Max - Min);
+	if (X < Min)
+	{
+		if (Range < UE_DOUBLE_SMALL_NUMBER)
+		{
+			return Min;
+		}
+
+		const double Remainder = FMath::Fmod(Min - X, Range);
+		return Remainder == 0.0 ? Min : Max - Remainder;
+	}
+	else if (X > Max)
+	{
+		if (Range < UE_DOUBLE_SMALL_NUMBER)
+		{
+			return Max;
+		}
+
+		const double Remainder = FMath::Fmod(X - Max, Range);
+		return Remainder == 0.0 ? Max : Min + Remainder;
+	}
+	else
+	{
+		return X;
+	}
+}
+
+float FAngelscriptFMathBinds::WrapFloat(float X, float Min, float Max)
+{
+	// Avoid FMath::Wrap while-loops which can be slow on large values.
+	const float Range = FMath::Abs(Max - Min);
+	if (X < Min)
+	{
+		if (Range < UE_DOUBLE_SMALL_NUMBER)
+		{
+			return Min;
+		}
+
+		const float Remainder = FMath::Fmod(Min - X, Range);
+		return Remainder == 0.f ? Min : Max - Remainder;
+	}
+	else if (X > Max)
+	{
+		if (Range < UE_DOUBLE_SMALL_NUMBER)
+		{
+			return Max;
+		}
+
+		const float Remainder = FMath::Fmod(X - Max, Range);
+		return Remainder == 0.f ? Max : Min + Remainder;
+	}
+	else
+	{
+		return X;
+	}
+}
+
+int32 FAngelscriptFMathBinds::WrapInt(int32 X, int32 Min, int32 Max)
+{
+	// Avoid FMath::Wrap while-loops which can be slow on large values.
+	const int32 Range = FMath::Abs(Max - Min);
+	if (X < Min)
+	{
+		if (Range == 0)
+		{
+			return Min;
+		}
+
+		const int32 Remainder = (Min - X) % Range;
+		return Remainder == 0 ? Min : Max - Remainder;
+	}
+	else if (X > Max)
+	{
+		if (Range == 0)
+		{
+			return Max;
+		}
+
+		const int32 Remainder = (X - Max) % Range;
+		return Remainder == 0 ? Max : Min + Remainder;
+	}
+	else
+	{
+		return X;
+	}
+}
+
+uint32 FAngelscriptFMathBinds::WrapIndexUInt(uint32 Value, uint32 Min, uint32 Max)
+{
+	if (Min == Max)
+	{
+		return Min;
+	}
+	else if (Min > Max)
+	{
+		Swap(Min, Max);
+	}
+
+	const int64 WideMin = static_cast<int64>(Min);
+	const int64 Range = static_cast<int64>(Max) - WideMin;
+	int64 ModValue = (static_cast<int64>(Value) - WideMin) % Range;
+	if (ModValue < 0)
+	{
+		ModValue += Range;
+	}
+	return static_cast<uint32>(WideMin + ModValue);
 }

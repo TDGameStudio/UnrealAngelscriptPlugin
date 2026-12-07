@@ -8,7 +8,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UWidget_State(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Widget = Binds.ExistingClassForTarget("UWidget");
         Widget.Method("ESlateVisibility GetVisibility() const", METHOD_TRIVIAL(UWidget, GetVisibility));
         Widget.Method("void SetVisibility(ESlateVisibility InVisibility)", METHOD_TRIVIAL(UWidget, SetVisibility));

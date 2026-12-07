@@ -8,7 +8,7 @@ using FOnFloatValueChangedEventHost = AngelscriptNativeMulticastDelegateBinds::T
 AS_FORCE_LINK const FAngelscriptBind Bind_USlider_DynamicEventTypes(
     TEXT("USlider.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FOnFloatValueChangedEventHost::Declare(Binds,TEXT("FOnFloatValueChangedEvent"),TEXT("OnValueChanged"),TEXT("Components/Slider.h"));
     });
 
@@ -17,7 +17,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USlider_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("USlider");
         Control.Method("void SetMinValue(float32 InValue)", METHOD_TRIVIAL(USlider, SetMinValue));
         Control.Method("void SetMaxValue(float32 InValue)", METHOD_TRIVIAL(USlider, SetMaxValue));

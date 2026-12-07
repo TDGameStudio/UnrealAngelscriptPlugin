@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UTextLayoutWidget_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UTextLayoutWidget");
         Control.Method("void SetJustification(ETextJustify InJustification)", METHOD_TRIVIAL(UTextLayoutWidget, SetJustification));
     });

@@ -716,9 +716,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Delegate_Declarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		FAngelscriptScopeTimer Timer(TEXT("delegate declarations"));
-		if (Binds.IsDeclarationOnly() || Binds.IsHostTarget())
+		if (Binds.IsDeclarationOnly() || Binds.IsSharedDefinitions())
 		{
 			Binds.ValueClassForTarget<FScriptDelegate>("_FScriptDelegate", {});
 			Binds.ValueClassForTarget<FMulticastScriptDelegate>("_FMulticastScriptDelegate", {});
@@ -806,9 +806,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Delegates(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		FAngelscriptScopeTimer Timer(TEXT("delegate bindings"));
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			return;
 		}

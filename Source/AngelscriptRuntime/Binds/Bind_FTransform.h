@@ -40,4 +40,7 @@ struct FAngelscriptFTransformBinds
 		const FVector& Translation);
 	static void ConstructFromTransform3f(FTransform* Address, const FTransform3f& Transform);
 	static void AppendToString(void* Address, FString& OutString);
+	static FRotator TransformRotationRotator(const FTransform& Transform, const FRotator& R);
+	static FRotator InverseTransformRotationRotator(const FTransform& Transform, const FRotator& R);
+	static void SetRotationRotator(FTransform& Transform, const FRotator& NewRotation);
 };

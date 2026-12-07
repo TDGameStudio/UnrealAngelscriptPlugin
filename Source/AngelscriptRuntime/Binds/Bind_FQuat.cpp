@@ -320,7 +320,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat(
 		FQuat_.Method("FRotator Rotator() const", METHOD_TRIVIAL(FQuat, Rotator));
 		FQuat_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FQuat, InitFromString));
 
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "FQuat");
 			Binds.BindGlobalFunctionForTarget("FQuat MakeFromX(const FVector& XAxis)", &UAngelscriptFQuatLibrary::MakeFromX);

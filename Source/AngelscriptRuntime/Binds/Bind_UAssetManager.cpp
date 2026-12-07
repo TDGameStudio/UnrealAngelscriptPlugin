@@ -88,20 +88,11 @@ namespace
 	}
 }
 
-AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager_HostPrimaryAssetValues(
-	TEXT("UAssetManager.HostPrimaryAssetValues"),
+AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
+	TEXT("UAssetManager.Functions"),
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) BindPrimaryAssetValues(Binds);
-	});
-
-AS_FORCE_LINK const FAngelscriptBind Bind_UAssetManager(
-	TEXT("UAssetManager.Functions"),
-	EAngelscriptBindPhase::ExplicitBindings,
-	[](FAngelscriptBinds& Binds)
-	{
-		if (Binds.IsHostTarget()) return;
 		BindPrimaryAssetValues(Binds);
 		auto UAssetManager_ = Binds.ExistingClassForTarget("UAssetManager");
 		UAssetManager_.Method("FPrimaryAssetId GetPrimaryAssetIdForPath(const FSoftObjectPath& ObjectPath) const", METHODPR_TRIVIAL(FPrimaryAssetId, UAssetManager, GetPrimaryAssetIdForPath, (const FSoftObjectPath&) const));

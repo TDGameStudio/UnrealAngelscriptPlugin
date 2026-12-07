@@ -5,7 +5,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPhysicalMaterial_NativeProperties(
     TEXT("UPhysicalMaterial.NativeProperties"), EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Material = Binds.ExistingClassForTarget("UPhysicalMaterial");
         Material.Property("const float32 Friction", &UPhysicalMaterial::Friction);
         Material.Property("const float32 Restitution", &UPhysicalMaterial::Restitution);

@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USpringArmComponent_NativeProperties(
     TEXT("USpringArmComponent.NativeProperties"), EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         auto Component=Binds.ReferenceClassForTarget("USpringArmComponent",USpringArmComponent::StaticClass());
         Component.Property("float32 TargetArmLength",&USpringArmComponent::TargetArmLength);
         Component.Property("float32 CameraLagSpeed",&USpringArmComponent::CameraLagSpeed);

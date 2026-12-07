@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/ScopedMovementUpdate.h"
 
+class AActor;
 class UClass;
 class USceneComponent;
 
@@ -41,6 +42,14 @@ struct FAngelscriptUSceneComponentBinds
 	static FTransform GetComponentTransform(USceneComponent* Component);
 	static void SetRelativeLocation(USceneComponent* Component, const FVector& NewLocation);
 	static void SetRelativeRotation(USceneComponent* Component, const FRotator& NewRotation);
+	static void SetRelativeRotationQuat(USceneComponent* Component, const FQuat& NewRotation);
+	static void SetRelativeLocationAndRotationQuat(USceneComponent* Component, const FVector& NewLocation, const FQuat& NewRotation);
+	static void AddRelativeRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation);
+	static void AddLocalRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation);
+	static void SetWorldRotationQuat(USceneComponent* Component, const FQuat& NewRotation);
+	static void SetWorldLocationAndRotationQuat(USceneComponent* Component, const FVector& NewLocation, const FQuat& NewRotation);
+	static void AddWorldRotationQuat(USceneComponent* Component, const FQuat& DeltaRotation);
+	static bool IsAttachedToActor(const USceneComponent* Component, const AActor* CheckActor);
 	static void SetComponentVelocity(USceneComponent* Component, const FVector& Velocity);
 
 	static void ConstructScopedMovementUpdate(

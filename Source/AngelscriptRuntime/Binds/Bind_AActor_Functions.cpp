@@ -621,3 +621,32 @@ void FAngelscriptActorBinds::GetAllActorsOfClassWithTag(
 			OutActors);
 	}
 }
+
+void FAngelscriptActorBinds::SetActorRelativeRotationQuat(AActor* Actor, const FQuat& NewRelativeRotation)
+{
+	Actor->SetActorRelativeRotation(NewRelativeRotation);
+}
+
+void FAngelscriptActorBinds::SetActorRotationQuat(AActor* Actor, const FQuat& NewRotation)
+{
+	Actor->SetActorRotation(NewRotation);
+}
+
+void FAngelscriptActorBinds::SetActorLocationAndRotationQuat(
+	AActor* Actor,
+	const FVector& NewLocation,
+	const FQuat& NewRotation,
+	bool bTeleport)
+{
+	Actor->SetActorLocationAndRotation(NewLocation, NewRotation, false, nullptr, TeleportFlagToEnum(bTeleport));
+}
+
+void FAngelscriptActorBinds::AddActorLocalRotationQuat(AActor* Actor, const FQuat& DeltaRotation)
+{
+	Actor->AddActorLocalRotation(DeltaRotation);
+}
+
+void FAngelscriptActorBinds::AddActorWorldRotationQuat(AActor* Actor, const FQuat& DeltaRotation)
+{
+	Actor->AddActorWorldRotation(DeltaRotation);
+}

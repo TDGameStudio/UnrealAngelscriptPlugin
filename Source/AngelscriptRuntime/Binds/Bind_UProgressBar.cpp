@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UProgressBar_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UProgressBar");
         Control.Method("void SetPercent(float32 InPercent)", METHOD_TRIVIAL(UProgressBar, SetPercent));
         Control.Method("void SetFillColorAndOpacity(FLinearColor InColor)", METHOD_TRIVIAL(UProgressBar, SetFillColorAndOpacity));

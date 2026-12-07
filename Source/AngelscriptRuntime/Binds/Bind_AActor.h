@@ -69,4 +69,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptActorBinds
 	static void GetAllActorsOfClass(TArray<AActor*>& OutActors, int TypeId);
 	static void GetAllActorsOfClassWithExplicitClass(UClass* ActorClass, TArray<AActor*>& OutActors, int TypeId);
 	static void GetAllActorsOfClassWithTag(FName Tag, TArray<AActor*>& OutActors, int TypeId);
+
+	static void SetActorRelativeRotationQuat(AActor* Actor, const FQuat& NewRelativeRotation);
+	static void SetActorRotationQuat(AActor* Actor, const FQuat& NewRotation);
+	static void SetActorLocationAndRotationQuat(
+		AActor* Actor,
+		const FVector& NewLocation,
+		const FQuat& NewRotation,
+		bool bTeleport);
+	static void AddActorLocalRotationQuat(AActor* Actor, const FQuat& DeltaRotation);
+	static void AddActorWorldRotationQuat(AActor* Actor, const FQuat& DeltaRotation);
 };

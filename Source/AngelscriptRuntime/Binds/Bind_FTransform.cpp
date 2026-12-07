@@ -168,7 +168,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FTransformType>());
-		if (!Binds.IsHostTarget()) FToStringHelper::Register(Binds, TEXT("FTransform"), &FAngelscriptFTransformBinds::AppendToString);
+		if (!Binds.IsSharedDefinitions()) FToStringHelper::Register(Binds, TEXT("FTransform"), &FAngelscriptFTransformBinds::AppendToString);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
@@ -255,7 +255,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 
 		FTransform_.Method("void Blend(const FTransform& Atom1, const FTransform& Atom2, float32 Alpha)", METHODPR_TRIVIAL(void, FTransform, Blend, (const FTransform&,const FTransform&,float)));
 		FTransform_.Method("FQuat TransformRotation(const FQuat& Q) const", METHOD_TRIVIAL(FTransform, TransformRotation));
+		FTransform_.Method("FRotator TransformRotation(const FRotator& R) const", FUNC_TRIVIAL(FAngelscriptFTransformBinds::TransformRotationRotator));
 		FTransform_.Method("FQuat InverseTransformRotation(const FQuat& Q) const", METHOD_TRIVIAL(FTransform, InverseTransformRotation));
+		FTransform_.Method("FRotator InverseTransformRotation(const FRotator& R) const", FUNC_TRIVIAL(FAngelscriptFTransformBinds::InverseTransformRotationRotator));
 		FTransform_.Method("FVector TransformPositionNoScale(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformPositionNoScale));
 		FTransform_.Method("FVector TransformVectorNoScale(const FVector& V) const", METHOD_TRIVIAL(FTransform, TransformVectorNoScale));
 		FTransform_.Method("FVector InverseTransformPositionNoScale(const FVector& V) const", METHOD_TRIVIAL(FTransform, InverseTransformPositionNoScale));
@@ -338,13 +340,13 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FTransform(
 	    ));
 
 	FTransform_.Method("void SetRotation(const FQuat& NewRotation)", METHOD_TRIVIAL(FTransform, SetRotation));
+	FTransform_.Method("void SetRotation(const FRotator& NewRotation)", FUNC_TRIVIAL(FAngelscriptFTransformBinds::SetRotationRotator));
 
 	FTransform_.Method("void SetScale3D(const FVector& NewScale3D)", METHOD_TRIVIAL(FTransform, SetScale3D));
 	FTransform_.Method("bool InitFromString(const FString& SourceString)", METHOD_TRIVIAL(FTransform, InitFromString));
 
-	if (Binds.IsHostTarget())
+	if (Binds.IsSharedDefinitions())
 	{
-		FTransform_.Method("void SetRotation(const FRotator& NewRotation)", &UAngelscriptFTransformLibrary::SetRotationRotator);
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FTransform");
 		Binds.BindGlobalFunctionForTarget("FTransform GetDelta(const FTransform& OriginTransform, const FTransform& TargetTransform) no_discard", &UAngelscriptFTransformStaticLibrary::GetDelta);
 		Binds.BindGlobalFunctionForTarget("FTransform ApplyDelta(const FTransform& OriginTransform, const FTransform& DeltaTransform) no_discard", &UAngelscriptFTransformStaticLibrary::ApplyDelta);

@@ -4,7 +4,7 @@
 AS_FORCE_LINK const FAngelscriptBind Bind_UListView_Items(
     TEXT("UListView.Items"),EAngelscriptBindPhase::ExplicitBindings,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         auto View=Binds.ExistingClassForTarget("UListView");
         View.Method("void SetListItems(const TArray<UObject>& Items)",[](UListView* Self,const TArray<UObject*>& Items){Self->SetListItems(Items);});
         View.Method("int32 GetNumItems() const",METHOD_TRIVIAL(UListView,GetNumItems));

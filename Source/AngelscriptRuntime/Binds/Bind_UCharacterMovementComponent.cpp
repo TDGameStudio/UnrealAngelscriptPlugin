@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCharacterMovementComponent_NativeProp
     TEXT("UCharacterMovementComponent.NativeProperties"), EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         auto Component=Binds.ReferenceClassForTarget("UCharacterMovementComponent",UCharacterMovementComponent::StaticClass());
         Component.Property("float32 MaxWalkSpeed",&UCharacterMovementComponent::MaxWalkSpeed);
         Component.Property("float32 JumpZVelocity",&UCharacterMovementComponent::JumpZVelocity);

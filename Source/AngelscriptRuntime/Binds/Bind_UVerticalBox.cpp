@@ -7,7 +7,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UVerticalBox_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UVerticalBox");
         Control.Method("UVerticalBoxSlot AddChildToVerticalBox(UWidget Content)", METHOD_TRIVIAL(UVerticalBox, AddChildToVerticalBox));
     });

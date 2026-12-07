@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateFontInfo_HostFields(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Font = Binds.ExistingClassForTarget("FSlateFontInfo");
         Font.Property("UObject FontObject", &FSlateFontInfo::FontObject);
         Font.Property("UObject FontMaterial", &FSlateFontInfo::FontMaterial);

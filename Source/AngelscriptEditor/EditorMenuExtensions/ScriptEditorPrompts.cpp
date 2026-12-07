@@ -399,7 +399,7 @@ namespace
 {
 	void BindScriptEditorPrompts(FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			return;
 		}

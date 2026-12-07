@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UOverlaySlot_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UOverlaySlot");
         Control.Method("void SetPadding(FMargin InPadding)", METHOD_TRIVIAL(UOverlaySlot, SetPadding));
         Control.Method("void SetHorizontalAlignment(EHorizontalAlignment InHorizontalAlignment)", METHOD_TRIVIAL(UOverlaySlot, SetHorizontalAlignment));

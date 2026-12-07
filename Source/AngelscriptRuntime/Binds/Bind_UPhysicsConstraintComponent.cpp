@@ -5,7 +5,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UPhysicsConstraintComponent_NativeMeth
     TEXT("UPhysicsConstraintComponent.NativeMethods"), EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Constraint=Binds.ExistingClassForTarget("UPhysicsConstraintComponent");
         Constraint.Method("void SetConstrainedComponents(UPrimitiveComponent Component1, FName BoneName1, UPrimitiveComponent Component2, FName BoneName2)",METHOD_TRIVIAL(UPhysicsConstraintComponent,SetConstrainedComponents));
         Constraint.Method("void GetConstrainedComponents(UPrimitiveComponent&out OutComponent1, FName&out OutBoneName1, UPrimitiveComponent&out OutComponent2, FName&out OutBoneName2)",METHOD_TRIVIAL(UPhysicsConstraintComponent,GetConstrainedComponents));

@@ -162,7 +162,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2D(
 			Binds.BindGlobalVariableForTarget("const FVector2D UnitVector", &FVector2D::UnitVector);
 		}
 
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FVector2D_.Constructor("void f()", &FAngelscriptFVector2DBinds::ConstructZero).NoDiscard();
 			FVector2D_.Constructor("void f(float64 X, float64 Y)", &FAngelscriptFVector2DBinds::Construct, "FVector2D", true).NoDiscard();

@@ -35,7 +35,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue_Type(
 	[](FAngelscriptBinds& Binds)
 	{
 		FBindFlags Flags;
-		Flags.bPOD = !Binds.IsHostTarget();
+		Flags.bPOD = !Binds.IsSharedDefinitions();
 		Binds.ValueClassForTarget<FFormatArgumentValue>("FFormatArgumentValue", Flags);
 	});
 
@@ -54,7 +54,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue(
 	{
 		auto Value = Binds.ExistingClassForTarget("FFormatArgumentValue");
 
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			// Text arguments own an FText payload, including when copied into native containers.
 			Value.Constructor("void f(const FFormatArgumentValue& Other)",
@@ -118,7 +118,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFormatArgumentValue(
 			true)
 			.NoDiscard();
 		constexpr const ANSICHAR* GenderConstructor = "void f(ETextGender Value)";
-		if (!Binds.IsHostTarget() || Binds.CanResolveHostFunctionSignature(GenderConstructor))
+		if (!Binds.IsSharedDefinitions() || Binds.CanResolveHostFunctionSignature(GenderConstructor))
 		{
 			Value.Constructor(GenderConstructor, &FAngelscriptFFormatArgumentValueBinds::ConstructGender,
 				"FFormatArgumentValue", true).NoDiscard();

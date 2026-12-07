@@ -24,15 +24,6 @@ enum class EAngelscriptPropertyBlueprintSpecifier : uint8
 };
 
 UENUM()
-enum class EAngelscriptMathNamespace : uint8
-{
-	// Use the Math:: namespace for math functions in angelscript
-	Math UMETA(DisplayName = "Math::"),
-	// Use the FMath:: namespace for math functions in angelscript
-	FMath UMETA(DisplayName = "FMath::"),
-};
-
-UENUM()
 enum class EAngelscriptStaticClassMode : uint8
 {
 	Allowed,
@@ -65,10 +56,6 @@ public:
 	/* Emit warnings when import statements are used while automatic imports are turned on. */
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Backwards Compatibility", Meta = (EditCondition = "bAutomaticImports", EditConditionHides, ConfigRestartRequired = true))
 	bool bWarnOnManualImportStatements = true;
-
-	/* Namespace to use for math library functions in angelscript */
-	UPROPERTY(Config, EditDefaultsOnly, Category = "Backwards Compatibility", Meta = (ConfigRestartRequired = true))
-	EAngelscriptMathNamespace MathNamespace = EAngelscriptMathNamespace::Math;
 
 	/* Whether UFUNCTION()s should be BlueprintCallable by default without explicit BlueprintCallable specifier. */
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript", Meta = (ConfigRestartRequired = true))

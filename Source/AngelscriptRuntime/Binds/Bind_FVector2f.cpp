@@ -142,7 +142,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f_Infrastructure(
 	{
 		auto Vector2fType = MakeShared<FVector2fType>();
 		Binds.RegisterTypeForTarget(Vector2fType);
-		if (!Binds.IsHostTarget() && !Binds.IsRecording())
+		if (!Binds.IsSharedDefinitions() && !Binds.IsRecording())
 		{
 			Binds.RegisterTypeFinderForTarget([Vector2fType](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool
 			{
@@ -167,7 +167,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector2f(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto Vector = Binds.ExistingClassForTarget("FVector2f");
 			Vector.Constructor("void f()", &FAngelscriptFVector2fBinds::ConstructZero).NoDiscard();

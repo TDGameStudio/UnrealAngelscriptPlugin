@@ -30,60 +30,60 @@
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | Path = AssetPath;                                                                                    | Assigns a parsed string path.                                                                                    |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::IsLoadingAssets();                                                               | Reports whether initial asset discovery is active.                                                               |
+ * | bool IAssetRegistry::IsLoadingAssets();                                                              | Reports whether initial asset discovery is active.                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::HasAssets(const FName PackagePath, const bool bRecursive = false);               | Reports whether a package path contains assets.                                                                  |
+ * | bool IAssetRegistry::HasAssets(const FName PackagePath, const bool bRecursive = false);              | Reports whether a package path contains assets.                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAssetsByPackageName(FName PackageName,                                        | Finds assets in a package.                                                                                       |
+ * | bool IAssetRegistry::GetAssetsByPackageName(FName PackageName,                                       | Finds assets in a package.                                                                                       |
  * |     TArray<FAssetData>& OutAssetData,                                                                | @param OutAssetData Receives matching assets.                                                                    |
  * |     bool bIncludeOnlyOnDiskAssets = false);                                                          |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAssetsByPath(FName PackagePath,                                               | Finds assets below a package path.                                                                               |
+ * | bool IAssetRegistry::GetAssetsByPath(FName PackagePath,                                              | Finds assets below a package path.                                                                               |
  * |     TArray<FAssetData>& OutAssetData,                                                                | @param OutAssetData Receives matching assets.                                                                    |
  * |     bool bRecursive = false,                                                                         |                                                                                                                  |
  * |     bool bIncludeOnlyOnDiskAssets = false);                                                          |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAssetsByClass(const FTopLevelAssetPath& ClassPath,                            | Finds assets by class.                                                                                           |
+ * | bool IAssetRegistry::GetAssetsByClass(const FTopLevelAssetPath& ClassPath,                           | Finds assets by class.                                                                                           |
  * |     TArray<FAssetData>& OutAssetData,                                                                | @param OutAssetData Receives matching assets.                                                                    |
  * |     bool bSearchSubClasses = false);                                                                 |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void AssetRegistry::GetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets);         | Finds Blueprint CDOs derived from a class.                                                                       |
+ * | void IAssetRegistry::GetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets);        | Finds Blueprint CDOs derived from a class.                                                                       |
  * |                                                                                                      | @param OutAssets Receives matching CDOs.                                                                         |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets);   | Editor-only widget Blueprint variant.                                                                            |
+ * | void IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UClass Class, TArray<UObject>& OutAssets);  | Editor-only widget Blueprint variant.                                                                            |
  * |                                                                                                      | @param OutAssets Receives matching CDOs.                                                                         |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAssetsByTags(const TArray<FName>& AssetTags,                                  | Finds assets containing requested tags.                                                                          |
+ * | bool IAssetRegistry::GetAssetsByTags(const TArray<FName>& AssetTags,                                 | Finds assets containing requested tags.                                                                          |
  * |     TArray<FAssetData>& OutAssetData);                                                               | @param OutAssetData Receives matching assets.                                                                    |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | FAssetData AssetRegistry::GetAssetByObjectPath(const FSoftObjectPath& ObjectPath,                    | Returns asset data for an object path.                                                                           |
+ * | FAssetData IAssetRegistry::GetAssetByObjectPath(const FSoftObjectPath& ObjectPath,                   | Returns asset data for an object path.                                                                           |
  * |     bool bIncludeOnlyOnDiskAssets = false);                                                          |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAllAssets(TArray<FAssetData>& OutAssetData,                                   | Returns every known asset.                                                                                       |
+ * | bool IAssetRegistry::GetAllAssets(TArray<FAssetData>& OutAssetData,                                  | Returns every known asset.                                                                                       |
  * |     bool bIncludeOnlyOnDiskAssets = false);                                                          | @param OutAssetData Receives asset data.                                                                         |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetAssets(const FARFilter& Filter,                                               | Runs an asset-registry filter.                                                                                   |
+ * | bool IAssetRegistry::GetAssets(const FARFilter& Filter,                                              | Runs an asset-registry filter.                                                                                   |
  * |     TArray<FAssetData>& OutAssetData,                                                                | @param OutAssetData Receives matching assets.                                                                    |
  * |     bool bSkipARFilteredAssets = true);                                                              |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetDependencies(FName PackageName,                                               | Finds package dependencies.                                                                                      |
+ * | bool IAssetRegistry::GetDependencies(FName PackageName,                                              | Finds package dependencies.                                                                                      |
  * |     const FAssetRegistryDependencyOptions& DependencyOptions,                                        | @param OutDependencies Receives dependency package names.                                                        |
  * |     TArray<FName>& OutDependencies);                                                                 |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetReferencers(FName PackageName,                                                | Finds package referencers.                                                                                       |
+ * | bool IAssetRegistry::GetReferencers(FName PackageName,                                               | Finds package referencers.                                                                                       |
  * |     const FAssetRegistryDependencyOptions& ReferenceOptions,                                         | @param OutReferencers Receives referencing package names.                                                        |
  * |     TArray<FName>& OutReferencers);                                                                  |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void AssetRegistry::GetDerivedClassNames(const TArray<FTopLevelAssetPath>& ClassNames,               | Expands derived class paths.                                                                                     |
+ * | void IAssetRegistry::GetDerivedClassNames(const TArray<FTopLevelAssetPath>& ClassNames,              | Expands derived class paths.                                                                                     |
  * |     const TSet<FTopLevelAssetPath>& ExcludedClassNames,                                              | @param OutDerivedClassNames Receives derived classes.                                                            |
  * |     TSet<FTopLevelAssetPath>&OutDerivedClassNames);                                                  |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | bool AssetRegistry::GetGeneratedClassName(const FAssetData& AssetData,                               | Reads a Blueprint generated-class path.                                                                          |
+ * | bool IAssetRegistry::GetGeneratedClassName(const FAssetData& AssetData,                              | Reads a Blueprint generated-class path.                                                                          |
  * |     FTopLevelAssetPath& OutGeneratedClassName);                                                      | @param OutGeneratedClassName Receives the generated class path.                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void AssetRegistry::AssetCreated(UObject NewAsset);                                                  | Notifies the registry that an asset was created.                                                                 |
+ * | void IAssetRegistry::AssetCreated(UObject NewAsset);                                                 | Notifies the registry that an asset was created.                                                                 |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
- * | void AssetRegistry::LoadAllBlueprintsUnderPath(FName PathToLoadFrom,                                 | Loads Blueprint assets below a path, optionally filtered by filename regex.                                      |
+ * | void IAssetRegistry::LoadAllBlueprintsUnderPath(FName PathToLoadFrom,                                | Loads Blueprint assets below a path, optionally filtered by filename regex.                                      |
  * |     FString OptionalFileIncludeRegex = "");                                                          |                                                                                                                  |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | FString Text = f"{Path}";                                                                            | Formats the top-level asset path through the shared formatter contribution.                                      |
@@ -105,7 +105,7 @@ namespace
 {
 	void BindAssetRegistryNamespaceFunctions(FAngelscriptBinds& Binds)
 	{
-		FAngelscriptBinds::FNamespace Namespace(Binds, "AssetRegistry");
+		FAngelscriptBinds::FNamespace Namespace(Binds, "IAssetRegistry");
 		Binds.BindGlobalFunctionForTarget("bool IsLoadingAssets()", &FAngelscriptAssetRegistryBinds::IsLoadingAssets);
 		Binds.BindGlobalFunctionForTarget(
 			"bool HasAssets(const FName PackagePath, const bool bRecursive = false)",
@@ -192,7 +192,7 @@ namespace
 		Path.Method("uint GetHash() const", &FAngelscriptAssetRegistryBinds::GetTopLevelAssetPathHash);
 		Path.Method("FTopLevelAssetPath& opAssign(const FString& AssetPath)",
 			&FAngelscriptAssetRegistryBinds::AssignTopLevelAssetPath);
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Path.Method("FString ToString() const", &TopLevelAssetPathToString);
 		}
@@ -205,7 +205,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry_HostQueries(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		auto AssetData = Binds.ExistingClassForTarget("FAssetData");
 		BindAssetDataPaths(AssetData);
 		AssetData.Method("UObject GetAsset() const", &GetAssetDataAsset);
@@ -237,7 +237,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetRegistry(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		auto AssetDataType = Binds.ExistingClassForTarget("FAssetData");
 		BindAssetDataPaths(AssetDataType);
 		BindTopLevelAssetPath(Binds);

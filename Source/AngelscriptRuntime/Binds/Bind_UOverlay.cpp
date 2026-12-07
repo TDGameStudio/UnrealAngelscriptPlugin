@@ -7,7 +7,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UOverlay_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UOverlay");
         Control.Method("UOverlaySlot AddChildToOverlay(UWidget Content)", METHOD_TRIVIAL(UOverlay, AddChildToOverlay));
     });

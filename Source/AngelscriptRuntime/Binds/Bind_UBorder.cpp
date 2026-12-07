@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UBorder_State(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Border = Binds.ExistingClassForTarget("UBorder");
         Border.Method("void SetBrush(const FSlateBrush& InBrush)", METHOD_TRIVIAL(UBorder, SetBrush));
         Border.Method("void SetBrushColor(FLinearColor InBrushColor)", METHOD_TRIVIAL(UBorder, SetBrushColor));

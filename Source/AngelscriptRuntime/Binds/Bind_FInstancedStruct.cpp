@@ -51,7 +51,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInstancedStruct(
 			.Method("bool IsValid() const", METHOD_TRIVIAL(FInstancedStruct, IsValid))
 			.Documentation(TEXT("Returns True if the struct is valid."));
 
-		if (Binds.IsHostTarget()) return;
 		auto FAngelscriptAnyStructParameter_ = Binds.ExistingClassForTarget("FAngelscriptAnyStructParameter");
 		FAngelscriptAnyStructParameter_
 			.ImplicitConstructor(

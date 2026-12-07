@@ -144,7 +144,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator3f(
 			"FRotator3f",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
 
 		FRotator3f_.Property("float32 Pitch", &FRotator3f::Pitch);
 		FRotator3f_.Property("float32 Yaw", &FRotator3f::Yaw);

@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FFontOutlineSettings_HostFields(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Font = Binds.ExistingClassForTarget("FFontOutlineSettings");
         Font.Property("int32 OutlineSize", &FFontOutlineSettings::OutlineSize);
         Font.Property("bool bMiteredCorners", &FFontOutlineSettings::bMiteredCorners);

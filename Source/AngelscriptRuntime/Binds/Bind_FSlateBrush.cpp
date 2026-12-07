@@ -10,7 +10,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FSlateBrush_HostResources(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Brush = Binds.ExistingClassForTarget("FSlateBrush");
         Brush.Property("FVector2f ImageSize", static_cast<size_t>(STRUCT_OFFSET(FSlateBrush, ImageSize)));
         Brush.Property("ESlateBrushDrawType DrawAs", &FSlateBrush::DrawAs);

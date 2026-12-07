@@ -134,6 +134,74 @@ void FAngelscriptUSceneComponentBinds::SetRelativeRotation(
 	Component->UpdateComponentToWorld();
 }
 
+void FAngelscriptUSceneComponentBinds::SetRelativeRotationQuat(
+	USceneComponent* Component,
+	const FQuat& NewRotation)
+{
+	Component->SetRelativeRotation(NewRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::SetRelativeLocationAndRotationQuat(
+	USceneComponent* Component,
+	const FVector& NewLocation,
+	const FQuat& NewRotation)
+{
+	Component->SetRelativeLocationAndRotation(NewLocation, NewRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::AddRelativeRotationQuat(
+	USceneComponent* Component,
+	const FQuat& DeltaRotation)
+{
+	Component->AddRelativeRotation(DeltaRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::AddLocalRotationQuat(
+	USceneComponent* Component,
+	const FQuat& DeltaRotation)
+{
+	Component->AddLocalRotation(DeltaRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::SetWorldRotationQuat(
+	USceneComponent* Component,
+	const FQuat& NewRotation)
+{
+	Component->SetWorldRotation(NewRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::SetWorldLocationAndRotationQuat(
+	USceneComponent* Component,
+	const FVector& NewLocation,
+	const FQuat& NewRotation)
+{
+	Component->SetWorldLocationAndRotation(NewLocation, NewRotation);
+}
+
+void FAngelscriptUSceneComponentBinds::AddWorldRotationQuat(
+	USceneComponent* Component,
+	const FQuat& DeltaRotation)
+{
+	Component->AddWorldRotation(DeltaRotation);
+}
+
+bool FAngelscriptUSceneComponentBinds::IsAttachedToActor(
+	const USceneComponent* Component,
+	const AActor* CheckActor)
+{
+	const USceneComponent* CheckComp = Component;
+	while (CheckComp != nullptr)
+	{
+		if (CheckComp->GetOwner() == CheckActor)
+		{
+			return true;
+		}
+		CheckComp = CheckComp->GetAttachParent();
+	}
+
+	return false;
+}
+
 void FAngelscriptUSceneComponentBinds::SetComponentVelocity(
 	USceneComponent* Component,
 	const FVector& Velocity)

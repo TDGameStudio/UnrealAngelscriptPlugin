@@ -1132,7 +1132,7 @@ namespace AngelscriptEngineBuilderJoin_Private
 		}
 
 		FString HostDiagnostic;
-		if (!FAngelscriptBind::EnsureProcessHostCollection(HostDiagnostic))
+		if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(HostDiagnostic))
 		{
 			OutError = HostDiagnostic.IsEmpty()
 				? TEXT("Process host capture failed.")
@@ -1140,8 +1140,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 			return false;
 		}
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
-		const asCDefinitions* Graph = Host ? Host->GetHostDefinitions() : nullptr;
+			FAngelscriptBind::GetSharedDefinitionsCollection();
+		const asCDefinitions* Graph = Host ? Host->GetSharedDefinitions() : nullptr;
 		if (!Graph || Graph->GetState() != asEDefinitionState::Frozen)
 		{
 			OutError = TEXT("HostProcess graph is not frozen.");
@@ -2430,13 +2430,13 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(FAngelscrip
 		return {};
 	}
 
-	if (!FAngelscriptBind::EnsureProcessHostCollection(Diagnostic.Message))
+	if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic.Message))
 	{
 		return {};
 	}
 
 	const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-		FAngelscriptBind::GetProcessHostCollection();
+		FAngelscriptBind::GetSharedDefinitionsCollection();
 	if (!Host)
 	{
 		Diagnostic.Message = TEXT("Process host collection is unavailable after capture.");
@@ -2452,7 +2452,7 @@ TUniquePtr<FAngelscriptEngine> FAngelscriptEngine::CreateForBindings(
 {
 	Diagnostic = {};
 	Diagnostic.Stage = EAngelscriptBindingStage::Engine;
-	const asCDefinitions* Graph = Collection.GetHostDefinitions();
+	const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 	if (!Graph || Graph->GetState() != asEDefinitionState::Frozen)
 	{
 		Diagnostic.Message = TEXT("CreateForBindings requires a frozen HostProcess collection.");
@@ -3028,13 +3028,13 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 	LastModuleCacheStats = FModuleCacheStats{};
 
 	FString HostDiagnostic;
-	if (!FAngelscriptBind::EnsureProcessHostCollection(HostDiagnostic))
+	if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(HostDiagnostic))
 	{
 		OutDiagnostic = HostDiagnostic.IsEmpty() ? TEXT("Process host capture failed.") : HostDiagnostic;
 		return false;
 	}
-	const UE::Angelscript::Private::FAngelscriptBindCollection* Host = FAngelscriptBind::GetProcessHostCollection();
-	const asCDefinitions* HostGraph = Host ? Host->GetHostDefinitions() : nullptr;
+	const UE::Angelscript::Private::FAngelscriptBindCollection* Host = FAngelscriptBind::GetSharedDefinitionsCollection();
+	const asCDefinitions* HostGraph = Host ? Host->GetSharedDefinitions() : nullptr;
 	if (!HostGraph || HostGraph->GetState() != asEDefinitionState::Frozen)
 	{
 		OutDiagnostic = TEXT("HostProcess graph is not frozen.");
@@ -3690,6 +3690,7 @@ void FAngelscriptEngine::RetireRuntimeContext()
 	ActiveDelegatesByName.Reset();
 	ActiveModules.Reset();
 	ModulesByScriptModule.Reset();
+	TransientSnippetModules.Reset();
 	RuntimeGlobalReferences.Reset();
 	AngelscriptPackage = nullptr;
 	Engine->SetUserData(nullptr, GetAngelscriptRuntimeEngineOwnerUserDataType());
@@ -4187,6 +4188,7 @@ bool FAngelscriptEngine::DiscardModule(const TCHAR* ModuleName)
 	}
 
 	const FString InternalModuleName = MakeModuleName(ModuleName);
+	const bool bIsTransientSnippet = TransientSnippetModules.Remove(InternalModuleName) > 0;
 	TSharedPtr<FAngelscriptModuleDesc> ModuleToDiscard = GetModule(ModuleName);
 	asCModule* ScriptModuleToDiscard = ModuleToDiscard.IsValid() && ModuleToDiscard->ScriptModule != nullptr
 		? static_cast<asCModule*>(ModuleToDiscard->ScriptModule)
@@ -4197,8 +4199,22 @@ bool FAngelscriptEngine::DiscardModule(const TCHAR* ModuleName)
 		return false;
 	}
 
+	asCDefinitions* TransientDefinitions = bIsTransientSnippet && ModuleToDiscard.IsValid()
+		? AngelscriptEngineBuilderJoin_Private::ScriptSetFromHost(*ModuleToDiscard)
+		: nullptr;
+
 	ScriptModuleToDiscard->RemoveTypesAndGlobalsFromEngineAvailability();
+	if (TransientDefinitions != nullptr)
+	{
+		TArray<asCDefinitions*> RetiredSets;
+		RetiredSets.Add(TransientDefinitions);
+		Engine->RetireDefinitionSets(RetiredSets);
+	}
 	ScriptModuleToDiscard->Discard();
+	if (bIsTransientSnippet)
+	{
+		Engine->DeleteDiscardedModules();
+	}
 
 	if (ModuleToDiscard.IsValid())
 	{
@@ -4288,10 +4304,13 @@ bool FAngelscriptEngine::DiscardModule(const TCHAR* ModuleName)
 
 	//[UE++]: Remove module record from ActiveModules so GetModuleByModuleName returns null after discard
 	ActiveModules.Remove(InternalModuleName);
-	RebuildFunctionRouteSnapshot();
-	if (JITCoordinator != nullptr)
+	if (!bIsTransientSnippet)
 	{
-		JITCoordinator->ProcessRuntimeSafePoint(*this);
+		RebuildFunctionRouteSnapshot();
+		if (JITCoordinator != nullptr)
+		{
+			JITCoordinator->ProcessRuntimeSafePoint(*this);
+		}
 	}
 	//[UE--]
 	return true;
@@ -4595,6 +4614,7 @@ void FAngelscriptEngine::Shutdown()
 
 	ActiveModules.Empty();
 	ModulesByScriptModule.Empty();
+	TransientSnippetModules.Empty();
 	AllRootPaths.Empty();
 	QueuedFullReloadFiles.Empty();
 	PreviouslyFailedReloadFiles.Empty();
@@ -5379,15 +5399,15 @@ bool FAngelscriptEngine::BindScriptTypes()
 		return false;
 	}
 #endif
-	if (!FAngelscriptBind::EnsureProcessHostCollection(HostDiagnostic))
+	if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(HostDiagnostic))
 	{
 		UE_LOG(Angelscript, Error, TEXT("Process host capture failed: %s"), *HostDiagnostic);
 		return false;
 	}
 
 	const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-		FAngelscriptBind::GetProcessHostCollection();
-	const asCDefinitions* Graph = Host ? Host->GetHostDefinitions() : nullptr;
+		FAngelscriptBind::GetSharedDefinitionsCollection();
+	const asCDefinitions* Graph = Host ? Host->GetSharedDefinitions() : nullptr;
 	if (!Graph || Graph->GetState() != asEDefinitionState::Frozen)
 	{
 		UE_LOG(Angelscript, Error, TEXT("Process host capture failed: host graph is not frozen."));
@@ -7192,6 +7212,166 @@ TSharedPtr<struct FAngelscriptModuleDesc> FAngelscriptEngine::GetModuleByFilenam
 	}
 
 	return TSharedPtr<struct FAngelscriptModuleDesc>();
+}
+
+bool FAngelscriptEngine::CompileTransientSnippetModule(
+	const TSharedRef<FAngelscriptModuleDesc>& Module,
+	FString& OutError)
+{
+	OutError.Reset();
+	LLM_SCOPE_BYTAG(Angelscript);
+
+	if (Engine == nullptr)
+	{
+		OutError = TEXT("Angelscript engine is not initialized.");
+		return false;
+	}
+
+	if (Module->ModuleName.IsEmpty())
+	{
+		OutError = TEXT("Transient snippet module requires a non-empty ModuleName.");
+		return false;
+	}
+
+	if (!Module->Classes.IsEmpty() || !Module->Enums.IsEmpty() || !Module->Delegates.IsEmpty())
+	{
+		OutError = TEXT("Transient snippet fast path does not allow UE type declarations.");
+		return false;
+	}
+
+	FMemMark MemoryMark(FMemStack::Get());
+
+	for (const FAngelscriptModuleDesc::FCodeSection& Section : Module->Code)
+	{
+		const FString DiagKey = !Section.AbsoluteFilename.IsEmpty()
+			? Section.AbsoluteFilename
+			: Section.VirtualPath;
+		FDiagnostics& Diag = Diagnostics.FindOrAdd(DiagKey);
+		Diag.Diagnostics.Reset();
+		Diag.Filename = DiagKey;
+		Diag.bHasEmittedAny = false;
+		Diag.bIsCompiling = true;
+	}
+
+	FString HostDiagnostic;
+	if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(HostDiagnostic))
+	{
+		OutError = HostDiagnostic.IsEmpty()
+			? TEXT("Process host capture failed.")
+			: HostDiagnostic;
+		Module->bCompileError = true;
+		ScriptCompileError(Module, 1, OutError);
+		return false;
+	}
+
+	const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
+		FAngelscriptBind::GetSharedDefinitionsCollection();
+	const asCDefinitions* Graph = Host != nullptr ? Host->GetSharedDefinitions() : nullptr;
+	if (Graph == nullptr || Graph->GetState() != asEDefinitionState::Frozen)
+	{
+		OutError = TEXT("HostProcess graph is not frozen.");
+		Module->bCompileError = true;
+		ScriptCompileError(Module, 1, OutError);
+		return false;
+	}
+
+	if (FAngelscriptTypeDatabase* TypeDb = GetTypeDatabase())
+	{
+		if (!TypeDb->TypesByAngelscriptName.Contains(TEXT("int")))
+		{
+			FAngelscriptType::Register(*TypeDb, MakeShared<FIntType>());
+		}
+	}
+
+	asCScriptEngine* ScriptEngine = static_cast<asCScriptEngine*>(Engine);
+
+	TSet<FString> ExcludeModuleNames;
+	ExcludeModuleNames.Add(Module->ModuleName);
+	TArray<asCDefinitions*> AttachedScriptSets;
+	AngelscriptEngineBuilderJoin_Private::CollectPublishedScriptSets(
+		ScriptEngine,
+		ExcludeModuleNames,
+		AttachedScriptSets);
+
+	const TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext =
+		AngelscriptEngineBuilderJoin_Private::GetOrCreateEngineTypeContext(Graph, *ScriptEngine);
+	const bool bIncludeJITInstructions =
+		ScriptEngine->GetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS) != 0;
+
+	ScriptEngine->BeginTemplateInstanceBuildTracking();
+	ScriptEngine->deferValidationOfTemplateTypes = true;
+	ScriptEngine->deferCalculatingTemplateSize = true;
+	ScriptEngine->RequestBuild();
+	ScriptEngine->PrepareEngine();
+
+	ON_SCOPE_EXIT
+	{
+		ScriptEngine->deferValidationOfTemplateTypes = false;
+		ScriptEngine->deferCalculatingTemplateSize = false;
+		ScriptEngine->BuildCompleted();
+		ScriptEngine->EndTemplateInstanceBuildTracking();
+		bIgnoreCompileErrorDiagnostics = false;
+	};
+
+	AngelscriptEngineBuilderJoin_Private::FBuiltModuleCandidate Candidate;
+	AngelscriptEngineBuilderJoin_Private::BuildModuleCandidateThroughBuilder(
+		*Module,
+		Graph,
+		TypeContext,
+		AttachedScriptSets,
+		/*InnerWorkerCount=*/ 1,
+		bIncludeJITInstructions,
+		Candidate);
+
+	asCDefinitions* CompiledDefinitions = nullptr;
+	FString CommitError;
+	const bool bCommitted = AngelscriptEngineBuilderJoin_Private::CommitBuiltModuleCandidate(
+		*ScriptEngine,
+		*Module,
+		Candidate,
+		/*bReplaceExisting=*/ false,
+		TempNameIndex,
+		CommitError,
+		CompiledDefinitions,
+		{});
+
+	if (!bCommitted || Module->ScriptModule == nullptr)
+	{
+		OutError = CommitError.IsEmpty()
+			? TEXT("Transient snippet compilation failed.")
+			: CommitError;
+		Module->bCompileError = true;
+		Module->ScriptModule = nullptr;
+
+		bool bHasLocatedError = false;
+		for (const FAngelscriptModuleDesc::FCodeSection& Section : Module->Code)
+		{
+			const FString DiagKey = !Section.AbsoluteFilename.IsEmpty()
+				? Section.AbsoluteFilename
+				: Section.VirtualPath;
+			if (const FDiagnostics* FoundDiag = Diagnostics.Find(DiagKey))
+			{
+				bHasLocatedError |= FoundDiag->Diagnostics.ContainsByPredicate([](const FDiagnostic& Diagnostic)
+				{
+					return Diagnostic.bIsError && Diagnostic.Row > 0;
+				});
+			}
+		}
+
+		if (!bHasLocatedError)
+		{
+			ScriptCompileError(Module, 1, OutError);
+		}
+		return false;
+	}
+
+	const FString InternalModuleName = MakeModuleName(Module->ModuleName);
+	Module->ScriptModule->SetName(TCHAR_TO_ANSI(*InternalModuleName));
+	ActiveModules.Add(InternalModuleName, Module);
+	ModulesByScriptModule.Add(Module->ScriptModule, Module);
+	TransientSnippetModules.Add(InternalModuleName);
+
+	return true;
 }
 
 ECompileResult FAngelscriptEngine::CompileModules(

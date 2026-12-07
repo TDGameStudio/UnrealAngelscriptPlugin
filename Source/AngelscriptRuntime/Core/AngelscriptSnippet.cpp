@@ -608,6 +608,58 @@ namespace AngelscriptSnippet_Private
 		return bModified;
 	}
 
+	static TArray<FString> CodeModeReflectionListPropertyNamesImpl(UObject* Object)
+	{
+		TArray<FString> OutNames;
+		if (Object == nullptr || Object->GetClass() == nullptr)
+		{
+			return OutNames;
+		}
+		for (TFieldIterator<FProperty> It(Object->GetClass()); It; ++It)
+		{
+			if (const FProperty* Prop = *It)
+			{
+				OutNames.Add(Prop->GetName());
+			}
+		}
+		return OutNames;
+	}
+
+	static FString CodeModeReflectionGetPropertyTextImpl(UObject* Object, const FString& PropertyName)
+	{
+		if (Object == nullptr || Object->GetClass() == nullptr || PropertyName.IsEmpty())
+		{
+			return FString();
+		}
+		FProperty* Prop = Object->GetClass()->FindPropertyByName(FName(*PropertyName));
+		if (Prop == nullptr)
+		{
+			return FString();
+		}
+		FString OutValue;
+		Prop->ExportTextItem_Direct(OutValue, Prop->ContainerPtrToValuePtr<void>(Object), nullptr, Object, PPF_None);
+		return OutValue;
+	}
+
+	static bool CodeModeReflectionSetPropertyTextImpl(UObject* Object, const FString& PropertyName, const FString& TextValue)
+	{
+		if (!CodeModeIsMutateAllowedImpl())
+		{
+			return false;
+		}
+		if (Object == nullptr || Object->GetClass() == nullptr || PropertyName.IsEmpty())
+		{
+			return false;
+		}
+		FProperty* Prop = Object->GetClass()->FindPropertyByName(FName(*PropertyName));
+		if (Prop == nullptr)
+		{
+			return false;
+		}
+		const TCHAR* ParseResult = Prop->ImportText_Direct(*TextValue, Prop->ContainerPtrToValuePtr<void>(Object), Object, PPF_None);
+		return ParseResult != nullptr;
+	}
+
 	static const FAngelscriptBind GCodeModeNamespaceBind(
 		TEXT("CodeMode.Namespace"),
 		EAngelscriptBindPhase::PostReflectionBindings,
@@ -650,6 +702,12 @@ namespace AngelscriptSnippet_Private
 				Binds.BindGlobalFunctionForTarget("void Clear()", FUNC(CodeModeSessionClearImpl));
 				Binds.BindGlobalFunctionForTarget("TArray<FString> ListKeys()", FUNC(CodeModeSessionListKeysImpl));
 				Binds.BindGlobalFunctionForTarget("FString GetStatsJson()", FUNC(CodeModeSessionGetStatsJsonImpl));
+			}
+			{
+				FAngelscriptBinds::FNamespace Ns(Binds, "CodeMode::Reflection");
+				Binds.BindGlobalFunctionForTarget("TArray<FString> ListPropertyNames(UObject Object)", FUNC(CodeModeReflectionListPropertyNamesImpl));
+				Binds.BindGlobalFunctionForTarget("FString GetPropertyText(UObject Object, const FString& PropertyName)", FUNC(CodeModeReflectionGetPropertyTextImpl));
+				Binds.BindGlobalFunctionForTarget("bool SetPropertyText(UObject Object, const FString& PropertyName, const FString& TextValue)", FUNC(CodeModeReflectionSetPropertyTextImpl));
 			}
 		});
 
@@ -941,11 +999,11 @@ namespace AngelscriptSnippet_Private
 			{
 				continue;
 			}
-			const FString ModName = UTF8_TO_TCHAR(Mod->GetName());
-			if (ModName.Contains(TEXT("CodeModeLib.")))
+			if (FCStringAnsi::Strstr(Mod->GetName(), "CodeModeLib.") == nullptr)
 			{
-				LibModuleNames.AddUnique(ModName);
+				continue;
 			}
+			LibModuleNames.AddUnique(UTF8_TO_TCHAR(Mod->GetName()));
 		}
 		LibModuleNames.Sort();
 		FString Header;
@@ -1582,10 +1640,20 @@ FAngelscriptSnippetResult FAngelscriptSnippetRunner::Execute(FAngelscriptEngine&
 		}
 
 		const double CompileStart = FPlatformTime::Seconds();
-		TArray<TSharedRef<FAngelscriptModuleDesc>> CompiledModules;
-		const ECompileResult CompileResult = Engine.CompileModules(ECompileType::SoftReloadOnly, ModulesToCompile, CompiledModules);
+		bool bCompileSucceeded = false;
+		if (Request.bDisallowTypeDeclarations && ModulesToCompile.Num() == 1)
+		{
+			FString FastPathError;
+			bCompileSucceeded = Engine.CompileTransientSnippetModule(ModulesToCompile[0], FastPathError);
+		}
+		else
+		{
+			TArray<TSharedRef<FAngelscriptModuleDesc>> CompiledModules;
+			const ECompileResult CompileResult = Engine.CompileModules(ECompileType::SoftReloadOnly, ModulesToCompile, CompiledModules);
+			bCompileSucceeded = (CompileResult == ECompileResult::FullyHandled || CompileResult == ECompileResult::PartiallyHandled);
+		}
 		Result.CompileMs = FMath::Max(0.0, (FPlatformTime::Seconds() - CompileStart) * 1000.0);
-		if (CompileResult != ECompileResult::FullyHandled && CompileResult != ECompileResult::PartiallyHandled)
+		if (!bCompileSucceeded)
 		{
 			Result.ResultCode = EAngelscriptSnippetResultCode::CompileFailed;
 			Result.ErrorMessage = TEXT("Snippet compilation failed.");

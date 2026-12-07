@@ -50,7 +50,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FStringTableRegistry_Types(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Policy_ = Binds.EnumForTarget("EStringTableLoadingPolicy");
 		Policy_["Find"] = EStringTableLoadingPolicy::Find;
 		Policy_["FindOrLoad"] = EStringTableLoadingPolicy::FindOrLoad;
@@ -66,7 +65,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FStringTableRegistry(
 			"void LOCTABLE_NEW(const FName TableId, const FString& Namespace)",
 			&FAngelscriptFStringTableRegistryBinds::NewTable)
 			.NoDiscard();
-		if (!Binds.IsHostTarget())
+		if (!Binds.IsSharedDefinitions())
 		{
 			Binds.BindGlobalFunctionForTarget(
 				"void LOCTABLE_FROMFILE_ENGINE(const FName TableId, const FString& Namespace, const FString& FilePath)",

@@ -7,7 +7,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AGameStateBase_NativeProperties(
     EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         // Specialize the native object array after its element bindings are complete.
         // BlueprintReadOnly preserves native ownership of the player list.
         Binds.ExistingClassForTarget("AGameStateBase").Property(

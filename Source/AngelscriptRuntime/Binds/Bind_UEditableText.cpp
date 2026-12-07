@@ -9,7 +9,7 @@ using FOnEditableTextCommittedEvent__EditableTextHost = AngelscriptNativeMultica
 AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_DynamicEventTypes(
     TEXT("UEditableText.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FOnEditableTextChangedEvent__EditableTextHost::Declare(Binds,TEXT("FOnEditableTextChangedEvent__EditableText"),TEXT("OnTextChanged"),TEXT("Components/EditableText.h"));
         FOnEditableTextCommittedEvent__EditableTextHost::Declare(Binds,TEXT("FOnEditableTextCommittedEvent__EditableText"),TEXT("OnTextCommitted"),TEXT("Components/EditableText.h"));
     });
@@ -19,7 +19,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UEditableText_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UEditableText");
         Control.Method("void SetText(FText InText)", METHOD_TRIVIAL(UEditableText, SetText));
         Control.Method("FText GetText() const", METHOD_TRIVIAL(UEditableText, GetText));

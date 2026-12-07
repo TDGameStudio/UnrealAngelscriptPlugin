@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCameraComponent_NativeProperties(
     TEXT("UCameraComponent.NativeProperties"), EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         auto Component=Binds.ReferenceClassForTarget("UCameraComponent",UCameraComponent::StaticClass());
         Component.Property("float32 FieldOfView",&UCameraComponent::FieldOfView);
     });

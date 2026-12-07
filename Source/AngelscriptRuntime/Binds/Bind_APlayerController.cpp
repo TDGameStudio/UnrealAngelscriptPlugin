@@ -76,7 +76,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerController(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto APlayerController_ = Binds.ExistingClassForTarget("APlayerController");
 			APlayerController_.Method("ULocalPlayer GetLocalPlayer() const", METHOD_TRIVIAL(APlayerController, GetLocalPlayer));
@@ -98,7 +98,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APawn(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto APawn_ = Binds.ExistingClassForTarget("APawn");
 			APawn_.Method("AController GetController() const", &FAngelscriptAPlayerControllerBinds::GetController);

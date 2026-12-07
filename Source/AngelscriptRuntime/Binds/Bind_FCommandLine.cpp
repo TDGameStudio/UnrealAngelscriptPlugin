@@ -22,10 +22,9 @@ struct FAngelscriptFCommandLineBinds
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FCommandLine(
 	TEXT("FCommandLine"),
-	EAngelscriptBindPhase::ExplicitBindings,
+	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FAngelscriptBinds::FNamespace Namespace(Binds, "FCommandLine");
 		Binds.BindGlobalFunctionForTarget("FString Get()", &FAngelscriptFCommandLineBinds::Get);
 		Binds.BindGlobalFunctionForTarget(

@@ -45,7 +45,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			auto SceneComponent = Binds.ReferenceClassForTarget("USceneComponent", USceneComponent::StaticClass());
 			SceneComponent.Method("int32 GetNumChildrenComponents() const", METHOD_TRIVIAL(USceneComponent, GetNumChildrenComponents));
@@ -74,7 +74,16 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 			SceneComponent.Method("bool AttachToComponent(USceneComponent Parent, FName SocketName, EAttachmentRule LocationRule, EAttachmentRule RotationRule, EAttachmentRule ScaleRule, bool bWeldSimulatedBodies = true)", METHOD_TRIVIAL(USceneComponent, K2_AttachToComponent));
 			SceneComponent.Method("void DetachFromComponent(EDetachmentRule LocationRule = EDetachmentRule::KeepRelative, EDetachmentRule RotationRule = EDetachmentRule::KeepRelative, EDetachmentRule ScaleRule = EDetachmentRule::KeepRelative, bool bCallModify = true)", METHOD_TRIVIAL(USceneComponent, K2_DetachFromComponent));
 			SceneComponent.Method("bool IsAttachedTo(const USceneComponent CheckComponent) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo));
-			SceneComponent.Method("bool IsAttachedTo(const AActor CheckActor) const", FUNC_TRIVIAL(UAngelscriptComponentLibrary::IsAttachedTo_Actor));
+			SceneComponent.Method("bool IsAttachedTo(const AActor CheckActor) const", FUNC_TRIVIAL(FAngelscriptUSceneComponentBinds::IsAttachedToActor));
+			SceneComponent.Method("void SetRelativeRotation(const FQuat& NewRotation)", &FAngelscriptUSceneComponentBinds::SetRelativeRotationQuat)
+				.PropertyAccessor(false);
+			SceneComponent.Method("void SetRelativeLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation)", &FAngelscriptUSceneComponentBinds::SetRelativeLocationAndRotationQuat);
+			SceneComponent.Method("void AddRelativeRotation(const FQuat& DeltaRotation)", &FAngelscriptUSceneComponentBinds::AddRelativeRotationQuat);
+			SceneComponent.Method("void AddLocalRotation(const FQuat& DeltaRotation)", &FAngelscriptUSceneComponentBinds::AddLocalRotationQuat);
+			SceneComponent.Method("void SetWorldRotation(const FQuat& NewRotation)", &FAngelscriptUSceneComponentBinds::SetWorldRotationQuat)
+				.PropertyAccessor(false);
+			SceneComponent.Method("void SetWorldLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation)", &FAngelscriptUSceneComponentBinds::SetWorldLocationAndRotationQuat);
+			SceneComponent.Method("void AddWorldRotation(const FQuat& DeltaRotation)", &FAngelscriptUSceneComponentBinds::AddWorldRotationQuat);
 			SceneComponent.Method("void SetMobility(EComponentMobility InMobility)", METHOD_TRIVIAL(USceneComponent, SetMobility));
 			return;
 		}
@@ -96,6 +105,32 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent(
 		USceneComponent_.Method(
 			"void SetRelativeRotation(const FRotator& NewRotation)",
 			&FAngelscriptUSceneComponentBinds::SetRelativeRotation);
+		USceneComponent_.Method(
+			"void SetRelativeRotation(const FQuat& NewRotation)",
+			&FAngelscriptUSceneComponentBinds::SetRelativeRotationQuat)
+			.PropertyAccessor(false);
+		USceneComponent_.Method(
+			"void SetRelativeLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation)",
+			&FAngelscriptUSceneComponentBinds::SetRelativeLocationAndRotationQuat);
+		USceneComponent_.Method(
+			"void AddRelativeRotation(const FQuat& DeltaRotation)",
+			&FAngelscriptUSceneComponentBinds::AddRelativeRotationQuat);
+		USceneComponent_.Method(
+			"void AddLocalRotation(const FQuat& DeltaRotation)",
+			&FAngelscriptUSceneComponentBinds::AddLocalRotationQuat);
+		USceneComponent_.Method(
+			"void SetWorldRotation(const FQuat& NewRotation)",
+			&FAngelscriptUSceneComponentBinds::SetWorldRotationQuat)
+			.PropertyAccessor(false);
+		USceneComponent_.Method(
+			"void SetWorldLocationAndRotation(const FVector& NewLocation, const FQuat& NewRotation)",
+			&FAngelscriptUSceneComponentBinds::SetWorldLocationAndRotationQuat);
+		USceneComponent_.Method(
+			"void AddWorldRotation(const FQuat& DeltaRotation)",
+			&FAngelscriptUSceneComponentBinds::AddWorldRotationQuat);
+		USceneComponent_.Method(
+			"bool IsAttachedTo(const AActor CheckActor) const",
+			FUNC_TRIVIAL(FAngelscriptUSceneComponentBinds::IsAttachedToActor));
 		USceneComponent_.Method(
 			"void SetComponentVelocity(const FVector& Velocity)",
 			&FAngelscriptUSceneComponentBinds::SetComponentVelocity);
@@ -124,7 +159,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_USceneComponent_NativeProperties(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		const auto* RelativeLocation = FindFProperty<FStructProperty>(USceneComponent::StaticClass(), TEXT("RelativeLocation"));
 		check(RelativeLocation != nullptr);
 		Binds.ExistingClassForTarget("USceneComponent").Property("const FVector RelativeLocation", static_cast<size_t>(RelativeLocation->GetOffset_ForInternal()));

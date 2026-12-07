@@ -639,6 +639,13 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 		const TArray<TSharedRef<struct FAngelscriptModuleDesc>>& Modules,
 		TArray<TSharedRef<struct FAngelscriptModuleDesc>>& OutCompiledModules,
 		FAngelscriptCompileOptions CompileOptions = {});
+	/**
+	 * Lightweight compile and publish fast path for a single transient snippet module
+	 * with no UE type declarations (UCLASS/USTRUCT/UENUM/delegate).
+	 */
+	bool CompileTransientSnippetModule(
+		const TSharedRef<struct FAngelscriptModuleDesc>& Module,
+		FString& OutError);
 	void CompileModule_Types_Stage1(
 		ECompileType CompileType,
 		TSharedRef<struct FAngelscriptModuleDesc> Module,
@@ -883,6 +890,7 @@ private:
 	/* Internal state of active modules. */
 	TMap<FString, TSharedRef<struct FAngelscriptModuleDesc>> ActiveModules;
 	TMap<asIScriptModule*, TSharedPtr<struct FAngelscriptModuleDesc>> ModulesByScriptModule;
+	TSet<FString> TransientSnippetModules;
 
 #if AS_CAN_HOTRELOAD
 	TMap<FStringView, TPair<TSharedPtr<struct FAngelscriptModuleDesc>, TSharedPtr<struct FAngelscriptClassDesc>>> ActiveClassesByName;
@@ -1237,7 +1245,6 @@ public:
 	}
 	void SetUseEditorScriptsForTesting(bool bEnabled);
 	void SetAutomaticImportMethodForTesting(bool bEnabled);
-	void SetBlueprintLibraryNamespaceSettingsForTesting(bool bUseScriptName, TArray<FString> PrefixesToStrip, TArray<FString> SuffixesToStrip);
 #endif
 
 	static const FName& GetStaticName(int32 Index);

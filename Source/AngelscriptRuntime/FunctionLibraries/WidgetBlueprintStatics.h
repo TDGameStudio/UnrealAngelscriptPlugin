@@ -5,9 +5,8 @@
 #include "WidgetBlueprintStatics.generated.h"
 
 /**
- * Expands the WidgetBlueprint:: namespace in script with static
- * functions that are handled by custom nodes in blueprint, and
- * aren't automatically bound as a result.
+ * Exposes static widget creation helpers under UWidgetBlueprintStatics::
+ * for functions handled by custom Blueprint nodes
  */
 UCLASS()
 class UWidgetBlueprintStatics : public UObject

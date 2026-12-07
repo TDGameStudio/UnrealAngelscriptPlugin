@@ -11,7 +11,7 @@ using FWidgetAnimationEventHost=AngelscriptNativeSingleCastDelegateBinds::TEvent
 AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget_AnimationEventType(
     TEXT("UUserWidget.AnimationEventType"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         UFunction* Function=UUserWidget::StaticClass()->FindFunctionByName(TEXT("BindToAnimationStarted"));
         const auto* Delegate=FindFProperty<FDelegateProperty>(Function,TEXT("Delegate"));
         check(Delegate&&Delegate->SignatureFunction);
@@ -22,7 +22,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget_AnimationEventType(
 AS_FORCE_LINK const FAngelscriptBind Bind_UUserWidget_Animation(
     TEXT("UUserWidget.Animation"),EAngelscriptBindPhase::ExplicitBindings,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FWidgetAnimationEventHost::Bind(Binds,TEXT("FWidgetAnimationDynamicEvent"));
         auto Handle=Binds.ExistingClassForTarget("FWidgetAnimationHandle");
         Handle.Method("bool IsValid() const",METHOD_TRIVIAL(FWidgetAnimationHandle,IsValid));

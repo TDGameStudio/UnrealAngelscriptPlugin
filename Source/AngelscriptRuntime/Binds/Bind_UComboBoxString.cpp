@@ -8,7 +8,7 @@ using FOnSelectionChangedEvent__ComboBoxStringHost = AngelscriptNativeMulticastD
 AS_FORCE_LINK const FAngelscriptBind Bind_UComboBoxString_DynamicEventTypes(
     TEXT("UComboBoxString.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FOnSelectionChangedEvent__ComboBoxStringHost::Declare(Binds,TEXT("FOnSelectionChangedEvent__ComboBoxString"),TEXT("OnSelectionChanged"),TEXT("Components/ComboBoxString.h"));
     });
 
@@ -17,7 +17,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UComboBoxString_Options(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Combo = Binds.ExistingClassForTarget("UComboBoxString");
         Combo.Method("void AddOption(const FString& Option)", METHOD_TRIVIAL(UComboBoxString, AddOption));
         Combo.Method("bool RemoveOption(const FString& Option)", METHOD_TRIVIAL(UComboBoxString, RemoveOption));

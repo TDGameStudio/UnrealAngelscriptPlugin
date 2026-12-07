@@ -33,6 +33,7 @@
 #include "Engine/SimpleConstructionScript.h"
 
 #include "Helper_ToString.h"
+#include "Helper_SharedReflectionProperties.h"
 
 #if WITH_EDITOR
 #include "UObject/MetaData.h"
@@ -182,6 +183,7 @@ namespace
         {
             // These foundational types are also required when they have no Blueprint surface.
             State.UObjectTypeSnapshot = {UObject::StaticClass(), UClass::StaticClass(), UPackage::StaticClass(),
+                UEnum::StaticClass(), UScriptStruct::StaticClass(), UFunction::StaticClass(),
                 AActor::StaticClass(), UActorComponent::StaticClass(), USceneComponent::StaticClass(),
                 UWorld::StaticClass(), ULevel::StaticClass(), UGameInstance::StaticClass(), APawn::StaticClass(),
                 AController::StaticClass(), APlayerController::StaticClass(), UInputComponent::StaticClass(),
@@ -208,7 +210,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeDeclarations(
     EAngelscriptBindPhase::TypeDeclarations,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         const auto& Classes = CaptureHostObjectClasses(Binds);
         for (const TObjectPtr<UClass>& Class : Classes)
         {
@@ -244,7 +246,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_NativeStaticClasses(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         for (const TObjectPtr<UClass>& Class : CaptureHostObjectClasses(Binds))
         {
             const FString TypeName = FAngelscriptType::GetBoundClassName(Class.Get());
@@ -322,12 +324,63 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Base(
 			.NativeUObjectCast(TEXT("?"), false);
 	});
 
+AS_FORCE_LINK const FAngelscriptBind Bind_UObject_SharedReflectionProperties(
+	TEXT("UObject.SharedReflectionProperties"),
+	EAngelscriptBindPhase::Finalization,
+	[](FAngelscriptBinds& Binds)
+	{
+		if (!Binds.IsSharedDefinitions()) return;
+		const asCDefinitions* Defs = Binds.GetActiveSharedDefinitions();
+		if (!Defs) return;
+
+		TArray<UClass*> OrderedClasses;
+		const auto& Captured = CaptureHostObjectClasses(Binds);
+		OrderedClasses.Reserve(Captured.Num());
+		for (const TObjectPtr<UClass>& ClassPtr : Captured)
+		{
+			if (UClass* Class = ClassPtr.Get())
+			{
+				if (!Class->HasAnyClassFlags(CLASS_Interface))
+				{
+					OrderedClasses.Add(Class);
+				}
+			}
+		}
+
+		auto GetDepth = [](const UClass* Class) -> int32
+		{
+			int32 Depth = 0;
+			for (const UClass* Cur = Class ? Class->GetSuperClass() : nullptr; Cur != nullptr; Cur = Cur->GetSuperClass())
+			{
+				++Depth;
+			}
+			return Depth;
+		};
+
+		OrderedClasses.Sort([&GetDepth](const UClass& Left, const UClass& Right)
+		{
+			const int32 LeftDepth = GetDepth(&Left);
+			const int32 RightDepth = GetDepth(&Right);
+			if (LeftDepth != RightDepth)
+			{
+				return LeftDepth < RightDepth;
+			}
+			return Left.GetPathName() < Right.GetPathName();
+		});
+
+		for (UClass* Class : OrderedClasses)
+		{
+			const FString TypeName = FAngelscriptType::GetBoundClassName(Class);
+			auto ClassBinds = Binds.ExistingClassForTarget(TypeName);
+			UE::Angelscript::SharedReflection::BindReflectedPropertiesForSharedDefinitions(ClassBinds, Class, *Defs);
+		}
+	});
+
 AS_FORCE_LINK const FAngelscriptBind Bind_UObject_ToStringContribution(
 	TEXT("UObject.ToStringContribution"),
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("UObject"), &FAngelscriptUObjectBinds::AppendToString,
 			/*bImplicitConversion = */false, /*bIsHandleType = */true);
 	});
@@ -369,7 +422,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UFunction_Base(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto UFunction_ = Binds.ExistingClassForTarget("UFunction");
 		UFunction_.Method("FString GetSourceFilePath() const", &FAngelscriptUObjectBinds::GetFunctionSourceFilePath);
 		UFunction_.Method("int GetSourceLineNumber() const", &FAngelscriptUObjectBinds::GetFunctionSourceLineNumber);
@@ -457,7 +509,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UObject_Operations(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.BindGlobalFunctionForTarget("UPackage GetTransientPackage()", FUNC_TRIVIAL(GetTransientPackage));
 			Binds.BindGlobalFunctionForTarget("UClass FindClass(const FString& Name)", &FAngelscriptUObjectBinds::FindClassByScriptName);

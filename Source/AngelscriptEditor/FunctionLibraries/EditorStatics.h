@@ -13,8 +13,8 @@
 
 
 /**
- * Creates an Editor:: namespace in script with static functions that
- * aren't exposed to Blueprint, and therefore not bound by Angelscript.
+ * Exposes static editor helpers under UEditorStatics:: that
+ * are not otherwise exposed to Blueprint
  */
 UCLASS()
 class UEditorStatics : public UObject

@@ -661,7 +661,7 @@ namespace
 		EAngelscriptBindPhase::GeneratedBindings,
 		[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			RecordExistingNativeModuleFunctionBindings(Binds);

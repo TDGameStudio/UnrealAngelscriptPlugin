@@ -9,7 +9,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UShapeComponent_NativeDimensions(
     TEXT("UShapeComponent.NativeDimensions"), EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         auto Box=Binds.ReferenceClassForTarget("UBoxComponent",UBoxComponent::StaticClass());
         Box.Method("void SetBoxExtent(FVector InBoxExtent, bool bUpdateOverlaps = true)",METHOD_TRIVIAL(UBoxComponent,SetBoxExtent));
         Box.Method("FVector GetUnscaledBoxExtent() const",METHOD_TRIVIAL(UBoxComponent,GetUnscaledBoxExtent));

@@ -50,7 +50,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Subsystems(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			{
 				FAngelscriptBinds::FNamespace Namespace(Binds, "USubsystemLibrary");

@@ -39,7 +39,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_NativeInterfaceMethods(
     TEXT("UObject.NativeInterfaceMethods"), EAngelscriptBindPhase::ReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         FAngelscriptBindState& State = Binds.GetTargetBindState();
         TArray<UObject*> Interfaces;
         for (UClass* Class : State.UObjectTypeSnapshot)

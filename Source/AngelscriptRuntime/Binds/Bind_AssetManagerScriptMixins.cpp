@@ -23,7 +23,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		// Detached reflection records these UFUNCTION wrappers and their dispatch.
 		// The legacy function-map overrides apply only to direct Engine registration.
 		if (Binds.IsRecording())
@@ -52,7 +52,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetManagerScriptMixins_Host(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 
 		auto AssetManager = Binds.ExistingClassForTarget("UAssetManager");
 		AssetManager.Method("bool GetPrimaryAssetData(const FPrimaryAssetId& PrimaryAssetId, FAssetData&out AssetData)",

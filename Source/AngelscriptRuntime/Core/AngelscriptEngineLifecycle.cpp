@@ -346,14 +346,14 @@ void FAngelscriptEngine::PrepareHost()
 	}
 #endif
 
-	if (!FAngelscriptBind::EnsureProcessHostCollection(StartupDiagnostic))
+	if (!FAngelscriptBind::EnsureSharedDefinitionsCollection(StartupDiagnostic))
 	{
 		FailStartup(StartupDiagnostic);
 		return;
 	}
 
-	const auto* Host = FAngelscriptBind::GetProcessHostCollection();
-	const asCDefinitions* Definitions = Host ? Host->GetHostDefinitions() : nullptr;
+	const auto* Host = FAngelscriptBind::GetSharedDefinitionsCollection();
+	const asCDefinitions* Definitions = Host ? Host->GetSharedDefinitions() : nullptr;
 	if (!Definitions || Definitions->GetState() != asEDefinitionState::Frozen)
 	{
 		FailStartup(TEXT("Runtime startup requires frozen Host definitions."));

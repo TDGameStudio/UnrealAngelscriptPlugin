@@ -31,7 +31,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputSettings(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FAngelscriptBinds::FNamespace Namespace(Binds, "UInputSettings");
 			Binds.BindGlobalFunctionForTarget("UInputSettings GetInputSettings()", &UInputSettings::GetInputSettings);
@@ -41,7 +41,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputSettings(
 		UInputSettings_.Method("FName GetUniqueActionName(const FName BaseActionMappingName)", METHODPR_TRIVIAL(FName, UInputSettings, GetUniqueActionName, (const FName)));
 		UInputSettings_.Method("FName GetUniqueAxisName(const FName BaseAxisMappingName)", METHODPR_TRIVIAL(FName, UInputSettings, GetUniqueAxisName, (const FName)));
 
-		if (!Binds.IsHostTarget())
+		if (!Binds.IsSharedDefinitions())
 		{
 			UInputSettings_.Method("const TArray<FInputActionKeyMapping>& GetActionMappings() const", METHODPR_TRIVIAL(const TArray<FInputActionKeyMapping>&, UInputSettings, GetActionMappings, ()));
 			UInputSettings_.Method("const TArray<FInputAxisKeyMapping>& GetAxisMappings() const", METHODPR_TRIVIAL(const TArray<FInputAxisKeyMapping>&, UInputSettings, GetAxisMappings, ()));
@@ -61,7 +61,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputSettings_HostArrays(
 	TEXT("UInputSettings.HostArrays"), EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		auto Settings = Binds.ExistingClassForTarget("UInputSettings");
 		Settings.Method("const TArray<FInputActionKeyMapping>& GetActionMappings() const", METHODPR_TRIVIAL(const TArray<FInputActionKeyMapping>&, UInputSettings, GetActionMappings, ()));
 		Settings.Method("const TArray<FInputAxisKeyMapping>& GetAxisMappings() const", METHODPR_TRIVIAL(const TArray<FInputAxisKeyMapping>&, UInputSettings, GetAxisMappings, ()));

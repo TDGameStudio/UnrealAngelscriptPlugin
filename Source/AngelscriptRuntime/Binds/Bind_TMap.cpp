@@ -505,7 +505,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_TypeDeclarations(
 		FBindFlags IteratorFlags;
 		IteratorFlags.bTemplate = true;
 		IteratorFlags.TemplateType = "<K,V>";
-        if(Binds.IsHostTarget())
+        if(Binds.IsSharedDefinitions())
         {
             using UE::Angelscript::Private::FNativeMapIterator;
             static_assert(sizeof(FNativeMapIterator)==sizeof(FMapIterator));
@@ -525,7 +525,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-        if (Binds.IsHostTarget())
+        if (Binds.IsSharedDefinitions())
         {
             Binds.ExistingClassForTarget("TMap<K,V>").SetNativeTemplateFactoryForTarget(
                 &UE::Angelscript::Private::BindNativeMapInstance, &UE::Angelscript::Private::DescribeNativeMapInstance);
@@ -692,7 +692,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TMap_TypeInfrastructure(
 		Binds.RegisterTypeForTarget(MapType);
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptMapIteratorType>());
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptMapConstIteratorType>());
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsRecording() || Binds.IsSharedDefinitions()) return;
 
 		FAngelscriptTypeDatabase* TargetTypeDatabase = &Binds.GetTargetTypeDatabase();
 		Binds.RegisterTypeFinderForTarget([MapType, TargetTypeDatabase](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool

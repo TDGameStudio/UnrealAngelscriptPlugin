@@ -3,7 +3,7 @@
 #include "AngelscriptEngine.h"
 #include "AngelscriptScriptLibrary.generated.h"
 
-UCLASS(Meta = (ScriptName = "Script"))
+UCLASS()
 class UAngelscriptScriptLibrary : public UObject
 {
 	GENERATED_BODY()

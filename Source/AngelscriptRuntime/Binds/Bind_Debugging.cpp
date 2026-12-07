@@ -43,7 +43,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget())
+		if (!Binds.IsSharedDefinitions())
 		{
 #if WITH_EDITOR
 			if (!Binds.IsRecording())
@@ -80,7 +80,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Debugging(
 			&FAngelscriptDebuggingBinds::CheckWithMessage)
 			.CompileOutAsCheck();
 
-		if (!Binds.IsHostTarget())
+		if (!Binds.IsSharedDefinitions())
 			Binds.BindGlobalFunctionForTarget("void throw(const FString& Message)", &FAngelscriptDebuggingBinds::Throw);
 	});
 

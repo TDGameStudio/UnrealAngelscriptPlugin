@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_APlayerState(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto PlayerState = Binds.ExistingClassForTarget("APlayerState");
         PlayerState.Method("FString GetPlayerName() const", METHOD_TRIVIAL(APlayerState, GetPlayerName));
         PlayerState.Method("float32 GetScore() const", METHOD_TRIVIAL(APlayerState, GetScore));

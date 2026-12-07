@@ -9,6 +9,7 @@
 #include "Curves/CurveLinearColor.h"
 #include "Engine/LevelStreaming.h"
 #include "FunctionLibraries/GameplayLibrary.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
 #include "Slate/WidgetTransform.h"
 #include "UObject/EnumProperty.h"
 #include "UObject/Package.h"
@@ -162,16 +163,6 @@ namespace
 		}
 		return false;
 	}
-	FString GetPrimaryScriptNameMeta(const FString& Raw)
-	{
-		FString Primary = Raw;
-		int32 Semi = INDEX_NONE;
-		if (Primary.FindChar(TEXT(';'), Semi))
-		{
-			Primary = Primary.Left(Semi);
-		}
-		return Primary.TrimStartAndEnd();
-	}
 
 	FString DescribeHostPropertyType(FProperty* Property)
 	{
@@ -318,7 +309,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_GameplaySaveLoadDelegateTypes(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 {
-	if (!Binds.IsHostTarget()) return;
+	if (!Binds.IsSharedDefinitions()) return;
 	Binds.ValueClassForTarget<FAsyncSaveGameToSlotDynamicDelegate>("FAsyncSaveGameToSlotDynamicDelegate", {});
 	Binds.ValueClassForTarget<FAsyncLoadGameFromSlotDynamicDelegate>("FAsyncLoadGameFromSlotDynamicDelegate", {});
 });
@@ -328,49 +319,124 @@ AS_FORCE_LINK const FAngelscriptBind Bind_GameplaySaveLoadDelegateOperations(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 {
-	if (!Binds.IsHostTarget()) return;
+	if (!Binds.IsSharedDefinitions()) return;
 	BindGameplayDelegate<FAsyncSaveGameToSlotDynamicDelegate>(Binds, TEXT("FAsyncSaveGameToSlotDynamicDelegate"));
 	BindGameplayDelegate<FAsyncLoadGameFromSlotDynamicDelegate>(Binds, TEXT("FAsyncLoadGameFromSlotDynamicDelegate"));
 });
 
-#if WITH_METADATA
 AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 	TEXT("FunctionLibraries.HostReflection"),
 	EAngelscriptBindPhase::Finalization,
 	[](FAngelscriptBinds& Binds)
 {
-	if (!Binds.IsHostTarget()) return;
+	if (!Binds.IsSharedDefinitions()) return;
 
+#if WITH_METADATA
 	static const FName NAME_ModuleRelativePath(TEXT("ModuleRelativePath"));
 	static const FName NAME_NotInAngelscript(TEXT("NotInAngelscript"));
 	static const FName NAME_ScriptCallable(TEXT("ScriptCallable"));
 	static const FName NAME_ScriptMixin(TEXT("ScriptMixin"));
-	static const FName NAME_ScriptName(TEXT("ScriptName"));
+	static const FName NAME_AngelscriptStaticNamespace(TEXT("AngelscriptStaticNamespace"));
 	static const FName NAME_WorldContext(TEXT("WorldContext"));
 	static const FName NAME_DeterminesOutputType(TEXT("DeterminesOutputType"));
 	static const FName NAME_NotAngelscriptProperty(TEXT("NotAngelscriptProperty"));
 	static const FName NAME_CustomThunk(TEXT("CustomThunk"));
+#endif
+
+	auto IsValidFunctionIdentifier = [](const FString& Name) -> bool
+	{
+		if (Name.IsEmpty()) return false;
+		const TCHAR First = Name[0];
+		if (!((First >= TEXT('A') && First <= TEXT('Z'))
+			|| (First >= TEXT('a') && First <= TEXT('z'))
+			|| First == TEXT('_')))
+		{
+			return false;
+		}
+		for (int32 Idx = 1; Idx < Name.Len(); ++Idx)
+		{
+			const TCHAR Ch = Name[Idx];
+			if (!((Ch >= TEXT('A') && Ch <= TEXT('Z'))
+				|| (Ch >= TEXT('a') && Ch <= TEXT('z'))
+				|| (Ch >= TEXT('0') && Ch <= TEXT('9'))
+				|| Ch == TEXT('_')))
+			{
+				return false;
+			}
+		}
+		return true;
+	};
+
+	static const TMap<FString, FString> PluginStaticNamespaces = {
+		{ TEXT("AngelscriptMathLibrary"), TEXT("FMath") },
+		{ TEXT("AngelscriptFRotatorLibrary"), TEXT("FRotator") },
+		{ TEXT("AngelscriptFRotator3fLibrary"), TEXT("FRotator3f") },
+		{ TEXT("AngelscriptFQuatLibrary"), TEXT("FQuat") },
+		{ TEXT("AngelscriptFQuat4fLibrary"), TEXT("FQuat4f") },
+		{ TEXT("AngelscriptFTransformLibrary"), TEXT("FTransform") },
+		{ TEXT("AngelscriptFTransform3fLibrary"), TEXT("FTransform3f") },
+	};
+
+	static const TMap<FString, FString> PluginMixinTargets = {
+		{ TEXT("AngelscriptFVectorMixinLibrary"), TEXT("FVector") },
+		{ TEXT("AngelscriptFVector3fMixinLibrary"), TEXT("FVector3f") },
+		{ TEXT("AngelscriptFRotatorMixinLibrary"), TEXT("FRotator") },
+		{ TEXT("AngelscriptFRotator3fMixinLibrary"), TEXT("FRotator3f") },
+		{ TEXT("AngelscriptFQuatMixinLibrary"), TEXT("FQuat") },
+		{ TEXT("AngelscriptFQuat4fMixinLibrary"), TEXT("FQuat4f") },
+		{ TEXT("AngelscriptFTransformMixinLibrary"), TEXT("FTransform") },
+		{ TEXT("AngelscriptFTransform3fMixinLibrary"), TEXT("FTransform3f") },
+		{ TEXT("RuntimeFloatCurveMixinLibrary"), TEXT("FRuntimeFloatCurve") },
+		{ TEXT("RuntimeCurveLinearColorMixinLibrary"), TEXT("FRuntimeCurveLinearColor") },
+		{ TEXT("AngelscriptFrameTimeMixinLibrary"), TEXT("FFrameTime") },
+		{ TEXT("AngelscriptLevelStreamingLibrary"), TEXT("ULevelStreaming") },
+		{ TEXT("AngelscriptActorLibrary"), TEXT("AActor") },
+		{ TEXT("AngelscriptComponentLibrary"), TEXT("USceneComponent") },
+	};
 
 	TArray<UClass*> TargetClasses;
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
 		UClass* Class = *It;
-		if (!Class) continue;
+		if (!Class || !Class->HasAnyClassFlags(CLASS_Native)) continue;
+		if (Class->HasAnyClassFlags(CLASS_Deprecated | CLASS_NewerVersionExists)) continue;
+#if !WITH_EDITOR
+		if (Class->GetOutermost()->HasAnyPackageFlags(PKG_EditorOnly | PKG_UncookedOnly)) continue;
+#endif
 		if (Class == USceneComponent::StaticClass())
 		{
 			TargetClasses.Add(Class);
 			continue;
 		}
-		if (Class->GetOutermost()->GetName() != TEXT("/Script/AngelscriptRuntime")) continue;
-		// Explicitly bound by dedicated Host providers with full default-arg/const parity.
-		if (Class->GetName() == TEXT("AssetManagerMixinLibrary")
-			|| Class->GetName() == TEXT("InputComponentScriptMixinLibrary"))
+		if (Class->GetOutermost()->GetName() == TEXT("/Script/AngelscriptRuntime"))
 		{
+			// Explicitly bound by dedicated Host providers with full default-arg/const parity.
+			if (Class->GetName() == TEXT("AssetManagerMixinLibrary")
+				|| Class->GetName() == TEXT("InputComponentScriptMixinLibrary"))
+			{
+				continue;
+			}
+#if WITH_METADATA
+			FString RelPath = Class->GetMetaData(NAME_ModuleRelativePath);
+			RelPath.ReplaceInline(TEXT("\\"), TEXT("/"));
+			if (RelPath.StartsWith(TEXT("FunctionLibraries/")))
+			{
+				TargetClasses.Add(Class);
+				continue;
+			}
+#endif
+			if (Class->IsChildOf(UBlueprintFunctionLibrary::StaticClass())
+				|| PluginStaticNamespaces.Contains(Class->GetName())
+				|| PluginMixinTargets.Contains(Class->GetName())
+				|| Class->GetName().EndsWith(TEXT("Library"))
+				|| Class->GetName().EndsWith(TEXT("Statics")))
+			{
+				TargetClasses.Add(Class);
+			}
 			continue;
 		}
-		FString RelPath = Class->GetMetaData(NAME_ModuleRelativePath);
-		RelPath.ReplaceInline(TEXT("\\"), TEXT("/"));
-		if (RelPath.StartsWith(TEXT("FunctionLibraries/")))
+		if (Class->IsChildOf(UBlueprintFunctionLibrary::StaticClass())
+			&& Class != UBlueprintFunctionLibrary::StaticClass())
 		{
 			TargetClasses.Add(Class);
 		}
@@ -409,18 +475,47 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 		}
 	}
 
+	static const TSet<FName> SystemTimerFunctionsOwnedByBindSystemTimers = {
+		TEXT("K2_SetTimer"), TEXT("K2_IsTimerPausedHandle"), TEXT("K2_PauseTimerHandle"),
+		TEXT("K2_UnPauseTimerHandle"), TEXT("K2_ClearAndInvalidateTimerHandle"),
+		TEXT("K2_IsValidTimerHandle"), TEXT("K2_IsTimerActiveHandle"), TEXT("K2_TimerExistsHandle"),
+		TEXT("K2_GetTimerElapsedTimeHandle"), TEXT("K2_GetTimerRemainingTimeHandle"),
+	};
+
 	for (UClass* Class : TargetClasses)
 	{
 		const bool bIsSceneComponent = (Class == USceneComponent::StaticClass());
-		const FString ClassMixinMeta = Class->GetMetaData(NAME_ScriptMixin);
+		const bool bIsKismetSystemLibrary = (Class->GetName() == TEXT("KismetSystemLibrary"));
+		const bool bIsPluginRuntimeClass = (Class->GetOutermost()->GetName() == TEXT("/Script/AngelscriptRuntime"));
+		FString ClassMixinMeta;
+#if WITH_METADATA
+		ClassMixinMeta = Class->GetMetaData(NAME_ScriptMixin);
+#endif
+		if (ClassMixinMeta.IsEmpty())
+		{
+			if (const FString* FallbackMixin = PluginMixinTargets.Find(Class->GetName()))
+			{
+				ClassMixinMeta = *FallbackMixin;
+			}
+		}
 		TArray<FString> MixinTargets;
 		if (!ClassMixinMeta.IsEmpty())
 		{
 			ClassMixinMeta.ParseIntoArrayWS(MixinTargets);
 		}
-		const FString ClassScriptNameMeta = GetPrimaryScriptNameMeta(Class->GetMetaData(NAME_ScriptName));
-		const FString StaticNamespace = !ClassScriptNameMeta.IsEmpty()
-			? ClassScriptNameMeta
+		FString ClassStaticNamespaceMeta;
+#if WITH_METADATA
+		ClassStaticNamespaceMeta = Class->GetMetaData(NAME_AngelscriptStaticNamespace).TrimStartAndEnd();
+#endif
+		if (ClassStaticNamespaceMeta.IsEmpty())
+		{
+			if (const FString* FallbackNs = PluginStaticNamespaces.Find(Class->GetName()))
+			{
+				ClassStaticNamespaceMeta = *FallbackNs;
+			}
+		}
+		const FString StaticNamespace = !ClassStaticNamespaceMeta.IsEmpty()
+			? ClassStaticNamespaceMeta
 			: FAngelscriptType::GetBoundClassName(Class);
 
 		for (TFieldIterator<UFunction> FnIt(Class, EFieldIteratorFlags::ExcludeSuper); FnIt; ++FnIt)
@@ -428,24 +523,31 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 			UFunction* Function = *FnIt;
 			if (!Function || Function->GetOuter() != Class) continue;
 			if (bIsSceneComponent && !SceneComponentTransformFunctions.Contains(Function->GetFName())) continue;
+			if (bIsKismetSystemLibrary && SystemTimerFunctionsOwnedByBindSystemTimers.Contains(Function->GetFName())) continue;
+#if !WITH_EDITOR
+			if (Function->HasAnyFunctionFlags(FUNC_EditorOnly)) continue;
+#endif
+#if WITH_METADATA
 			if (Function->HasMetaData(NAME_NotInAngelscript) || Function->HasMetaData(NAME_CustomThunk)) continue;
+#endif
 			const bool bCallable = Function->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure)
-				|| Function->HasMetaData(NAME_ScriptCallable);
+#if WITH_METADATA
+				|| Function->HasMetaData(NAME_ScriptCallable)
+#else
+				|| (bIsPluginRuntimeClass && Function->HasAnyFunctionFlags(FUNC_Native))
+#endif
+				;
 			if (!bCallable) continue;
+			if (!bIsSceneComponent && !bIsPluginRuntimeClass && !Function->HasAnyFunctionFlags(FUNC_Static)) continue;
 
-			FString ScriptName = Function->GetMetaData(NAME_ScriptName);
-			if (!ScriptName.IsEmpty())
+			FString BoundFunctionName = Function->GetName();
+			BoundFunctionName.RemoveFromStart(TEXT("K2_"));
+			BoundFunctionName.RemoveFromStart(TEXT("BP_"));
+			BoundFunctionName.RemoveFromStart(TEXT("AS_"));
+			if (!IsValidFunctionIdentifier(BoundFunctionName))
 			{
-				ScriptName = GetPrimaryScriptNameMeta(ScriptName);
+				continue;
 			}
-			else
-			{
-				ScriptName = Function->GetName();
-				ScriptName.RemoveFromStart(TEXT("K2_"));
-				ScriptName.RemoveFromStart(TEXT("BP_"));
-				ScriptName.RemoveFromStart(TEXT("AS_"));
-			}
-			if (ScriptName.IsEmpty() || ScriptName == TEXT("-")) continue;
 
 			const bool bStaticInUnreal = Function->HasAnyFunctionFlags(FUNC_Static);
 			FProperty* ReturnProp = nullptr;
@@ -476,12 +578,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 			FString ReturnDecl = ReturnProp ? DescribeHostPropertyType(ReturnProp) : TEXT("void");
 			if (ReturnDecl.IsEmpty()) continue;
 
-			const FString WorldContextName = Function->GetMetaData(NAME_WorldContext);
-			const FString DeterminesOutputName = Function->GetMetaData(NAME_DeterminesOutputType);
+			FString WorldContextName;
+			FString DeterminesOutputName;
+#if WITH_METADATA
+			WorldContextName = Function->GetMetaData(NAME_WorldContext);
+			DeterminesOutputName = Function->GetMetaData(NAME_DeterminesOutputType);
+#endif
 			int32 WorldContextArgIndex = -1;
 			int32 DeterminesOutputArgIndex = -1;
 
 			TArray<FString> ParamDecls;
+			TArray<FString> ParamDefaults;
 			TArray<FString> ParamDeclsNoNames;
 			bool bAllValid = true;
 			for (int32 i = ParamStartIndex; i < Params.Num(); ++i)
@@ -523,25 +630,99 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 				}
 				ParamDeclsNoNames.Add(TypeWithMod);
 				ParamDecls.Add(FString::Printf(TEXT("%s %s"), *TypeWithMod, *P->GetName()));
+
+				FString DefaultSuffix;
+#if WITH_METADATA
+				if (!bIsOut)
+				{
+					const FName DefaultKey(*FString::Printf(TEXT("CPP_Default_%s"), *P->GetName()));
+					if (const FString* RawDefault = Function->FindMetaData(DefaultKey))
+					{
+						FString Val = RawDefault->TrimStartAndEnd();
+						if (CastField<FBoolProperty>(P))
+						{
+							if (Val.Equals(TEXT("true"), ESearchCase::IgnoreCase) || Val == TEXT("1")) DefaultSuffix = TEXT(" = true");
+							else if (Val.Equals(TEXT("false"), ESearchCase::IgnoreCase) || Val == TEXT("0")) DefaultSuffix = TEXT(" = false");
+						}
+						else if (CastField<FIntProperty>(P) || CastField<FUInt32Property>(P) || CastField<FInt64Property>(P) || CastField<FByteProperty>(P) || CastField<FFloatProperty>(P) || CastField<FDoubleProperty>(P))
+						{
+							if (!Val.IsEmpty() && (FChar::IsDigit(Val[0]) || Val[0] == TEXT('-') || Val[0] == TEXT('.')))
+							{
+								DefaultSuffix = FString::Printf(TEXT(" = %s"), *Val);
+							}
+						}
+						else if (CastField<FStrProperty>(P))
+						{
+							FString Escaped = Val.Replace(TEXT("\\"), TEXT("\\\\")).Replace(TEXT("\""), TEXT("\\\""));
+							DefaultSuffix = FString::Printf(TEXT(" = \"%s\""), *Escaped);
+						}
+						else if (CastField<FNameProperty>(P) && (Val.IsEmpty() || Val == TEXT("None")))
+						{
+							DefaultSuffix = TEXT(" = NAME_None");
+						}
+						else if (CastField<FObjectProperty>(P) && (Val.IsEmpty() || Val == TEXT("nullptr") || Val == TEXT("NULL") || Val == TEXT("0")))
+						{
+							DefaultSuffix = TEXT(" = nullptr");
+						}
+					}
+				}
+#endif
+				ParamDefaults.Add(MoveTemp(DefaultSuffix));
 			}
 			if (!bAllValid) continue;
 
+			// Only emit contiguous trailing default arguments (AngelScript/C++ require no non-default param after a default param).
+			TArray<FString> ParamDeclsWithDefaults = ParamDecls;
+			bool bAnyDefault = false;
+			for (int32 i = ParamDecls.Num() - 1; i >= 0; --i)
+			{
+				if (ParamDefaults[i].IsEmpty())
+				{
+					break;
+				}
+				ParamDeclsWithDefaults[i] += ParamDefaults[i];
+				bAnyDefault = true;
+			}
+
 			FString Decl = FString::Printf(TEXT("%s %s(%s)%s"),
 				*ReturnDecl,
-				*ScriptName,
+				*BoundFunctionName,
 				*FString::Join(ParamDecls, TEXT(", ")),
 				bMethodConst ? TEXT(" const") : TEXT(""));
 			FString DeclNoNames = FString::Printf(TEXT("%s %s(%s)%s"),
 				*ReturnDecl,
-				*ScriptName,
+				*BoundFunctionName,
 				*FString::Join(ParamDeclsNoNames, TEXT(", ")),
 				bMethodConst ? TEXT(" const") : TEXT(""));
 
-			if (!Binds.CanResolveHostFunctionSignature(TCHAR_TO_UTF8(*Decl))) continue;
+			if (bAnyDefault)
+			{
+				FString DeclWithDefaults = FString::Printf(TEXT("%s %s(%s)%s"),
+					*ReturnDecl,
+					*BoundFunctionName,
+					*FString::Join(ParamDeclsWithDefaults, TEXT(", ")),
+					bMethodConst ? TEXT(" const") : TEXT(""));
+				if (Binds.CanResolveHostFunctionSignature(TCHAR_TO_UTF8(*DeclWithDefaults)))
+				{
+					Decl = MoveTemp(DeclWithDefaults);
+				}
+				else if (!Binds.CanResolveHostFunctionSignature(TCHAR_TO_UTF8(*Decl)))
+				{
+					continue;
+				}
+			}
+			else if (!Binds.CanResolveHostFunctionSignature(TCHAR_TO_UTF8(*Decl)))
+			{
+				continue;
+			}
+
+			const FString CanonDecl = CanonicalizeFunctionDeclaration(TCHAR_TO_UTF8(*DeclNoNames), true);
+			const FString DedupKey = TargetTypeName + TEXT("::") + CanonDecl;
 
 			FAngelscriptBoundFunction Bound;
 			if (bBindAsMethod)
 			{
+				if (BoundMethodKeys.Contains(DedupKey)) continue;
 				auto TargetClassBind = Binds.ExistingClassForTarget(TCHAR_TO_UTF8(*TargetTypeName));
 				asITypeInfo* TargetTypeInfo = TargetClassBind.GetTypeInfo();
 				if (!TargetTypeInfo
@@ -557,15 +738,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 					asCALL_GENERIC,
 					ASAutoCaller::FunctionCaller::Make(),
 					Function);
+				BoundMethodKeys.Add(DedupKey);
 			}
 			else
 			{
+				if (BoundGlobalKeys.Contains(DedupKey)) continue;
 				FAngelscriptBinds::FNamespace Ns(Binds, TCHAR_TO_UTF8(*TargetTypeName));
 				if (Binds.HasHostGlobalFunctionSignature(TCHAR_TO_UTF8(*Decl))) continue;
 				Bound = Binds.BindGlobalGenericFunctionForTarget(
 					TCHAR_TO_UTF8(*Decl),
 					&CallHostReflectedFunctionLibrary,
 					Function);
+				BoundGlobalKeys.Add(DedupKey);
 			}
 
 			if (WorldContextArgIndex >= 0)
@@ -583,7 +767,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 		}
 	}
 });
-#endif
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 	TEXT("FunctionLibraryMixins.PostReflection"),
@@ -592,7 +775,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 {
 	auto HasMethodAlready = [&](const char* ClassName, asITypeInfo* TypeInfo, const char* Decl) -> bool
 	{
-		return Binds.IsHostTarget()
+		return Binds.IsSharedDefinitions()
 			? Binds.HasHostMethodSignature(ClassName, Decl)
 			: HasExactMethod(TypeInfo, Decl);
 	};
@@ -653,6 +836,32 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 				URuntimeFloatCurveMixinLibrary::GetTimeRange(*Target, MinTime, MaxTime);
 			});
 	}
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetTimeRange(float64&out MinTime, float64&out MaxTime) const"))
+	{
+		RuntimeFloatCurve_.Method(
+			"void GetTimeRange(float64&out MinTime, float64&out MaxTime) const",
+			[](const FRuntimeFloatCurve* Target, double& MinTime, double& MaxTime)
+			{
+				float MinTimeFlt = 0.0f;
+				float MaxTimeFlt = 0.0f;
+				Target->GetRichCurveConst()->GetTimeRange(MinTimeFlt, MaxTimeFlt);
+				MinTime = MinTimeFlt;
+				MaxTime = MaxTimeFlt;
+			});
+	}
+	if (!HasMethodAlready("FRuntimeFloatCurve", RuntimeFloatCurveType, "void GetValueRange(float64&out MinValue, float64&out MaxValue) const"))
+	{
+		RuntimeFloatCurve_.Method(
+			"void GetValueRange(float64&out MinValue, float64&out MaxValue) const",
+			[](const FRuntimeFloatCurve* Target, double& MinValue, double& MaxValue)
+			{
+				float MinValueFlt = 0.0f;
+				float MaxValueFlt = 0.0f;
+				Target->GetRichCurveConst()->GetValueRange(MinValueFlt, MaxValueFlt);
+				MinValue = MinValueFlt;
+				MaxValue = MaxValueFlt;
+			});
+	}
 
 	auto QualifiedFrameTime_ = Binds.ExistingClassForTarget("FQualifiedFrameTime");
 	if (QualifiedFrameTime_.GetTypeInfo() != nullptr
@@ -695,7 +904,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FunctionLibraryMixins(
 			});
 	}
 
-	if (Binds.IsHostTarget())
+	if (Binds.IsSharedDefinitions())
 	{
 		auto WidgetTransform_ = Binds.ExistingClassForTarget("FWidgetTransform");
 		if (WidgetTransform_.GetTypeInfo() != nullptr)

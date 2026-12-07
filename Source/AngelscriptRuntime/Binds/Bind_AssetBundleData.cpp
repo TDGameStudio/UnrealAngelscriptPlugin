@@ -60,28 +60,43 @@ AS_FORCE_LINK const FAngelscriptBind Bind_AssetBundleData_Type(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FBindFlags Flags;
-		Binds.ValueClassForTarget<FAssetBundleEntry>("FAssetBundleEntry", Flags);
-		Binds.ValueClassForTarget<FAssetBundleData>("FAssetBundleData", Flags);
+		if (!Binds.IsSharedDefinitions() || Binds.GetActiveSharedDefinitions()->FindType("FAssetBundleEntry") == nullptr)
+		{
+			Binds.ValueClassForTarget<FAssetBundleEntry>("FAssetBundleEntry", Flags);
+		}
+		if (!Binds.IsSharedDefinitions() || Binds.GetActiveSharedDefinitions()->FindType("FAssetBundleData") == nullptr)
+		{
+			Binds.ValueClassForTarget<FAssetBundleData>("FAssetBundleData", Flags);
+		}
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_AssetBundleData(
 	TEXT("AssetBundleData"),
-	EAngelscriptBindPhase::ExplicitBindings,
+	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		auto Entry = Binds.ExistingClassForTarget("FAssetBundleEntry");
-		Entry.Constructor("void f()", &FAngelscriptAssetBundleDataBinds::ConstructEntryDefault, "FAssetBundleEntry", true);
+		if (!Binds.IsSharedDefinitions())
+		{
+			Entry.Constructor("void f()", &FAngelscriptAssetBundleDataBinds::ConstructEntryDefault, "FAssetBundleEntry", true);
+			Entry.Property("FName BundleName", &FAssetBundleEntry::BundleName);
+			Entry.Property("TArray<FTopLevelAssetPath> AssetPaths", &FAssetBundleEntry::AssetPaths);
+		}
+		else
+		{
+			Entry.TryBindSharedProperty("FName BundleName", offsetof(FAssetBundleEntry, BundleName));
+			Entry.TryBindSharedProperty("TArray<FTopLevelAssetPath> AssetPaths", offsetof(FAssetBundleEntry, AssetPaths));
+		}
 		Entry.Constructor("void f(FName BundleName)", &FAngelscriptAssetBundleDataBinds::ConstructEntry, "FAssetBundleEntry", true);
-		Entry.Property("FName BundleName", &FAssetBundleEntry::BundleName);
-		Entry.Property("TArray<FTopLevelAssetPath> AssetPaths", &FAssetBundleEntry::AssetPaths);
 		Entry.Method("bool IsValid() const", METHOD_TRIVIAL(FAssetBundleEntry, IsValid));
 		Entry.Method("bool opEquals(const FAssetBundleEntry& Other) const", METHODPR_TRIVIAL(bool, FAssetBundleEntry, operator==, (const FAssetBundleEntry&) const));
 
 		auto Data = Binds.ExistingClassForTarget("FAssetBundleData");
-		Data.Constructor("void f()", &FAngelscriptAssetBundleDataBinds::ConstructData, "FAssetBundleData", true);
+		if (!Binds.IsSharedDefinitions())
+		{
+			Data.Constructor("void f()", &FAngelscriptAssetBundleDataBinds::ConstructData, "FAssetBundleData", true);
+		}
 		Data.Method("int32 GetNumBundles() const", &FAngelscriptAssetBundleDataBinds::GetNumBundles);
 		Data.Method("void AddBundleAsset(FName BundleName, const FTopLevelAssetPath& AssetPath)", METHOD_TRIVIAL(FAssetBundleData, AddBundleAsset));
 		Data.Method("void AddBundleAssets(FName BundleName, const TArray<FTopLevelAssetPath>& AssetPaths)", METHOD_TRIVIAL(FAssetBundleData, AddBundleAssets));

@@ -219,7 +219,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FQuat4f(
 			"FQuat4f",
 			true)
 			.NoDiscard();
-		if (Binds.IsHostTarget()) return;
 
 		FQuat4f_.Method(
 			"FQuat4f& opAssign(const FQuat4f& Other)",

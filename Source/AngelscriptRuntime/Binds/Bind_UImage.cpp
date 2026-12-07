@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UImage_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UImage");
         Control.Method("void SetBrushFromTexture(UTexture2D Texture, bool bMatchSize = false)", METHOD_TRIVIAL(UImage, SetBrushFromTexture));
         Control.Method("void SetBrushFromMaterial(UMaterialInterface Material)", METHOD_TRIVIAL(UImage, SetBrushFromMaterial));

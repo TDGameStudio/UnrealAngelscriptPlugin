@@ -8,6 +8,7 @@
 #include "AngelscriptType.h"
 
 #include "Helper_PropertyBind.h"
+#include "Helper_SharedReflectionProperties.h"
 #include "Helper_StructType.h"
 #include "AngelscriptDocs.h"
 
@@ -48,7 +49,7 @@
  * |                                                                                                      | @param Other Struct value to copy.                                                                               |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  * | <PropertyType> Value.<ScriptPropertyName>;                                                           | Exposes each eligible reflected property with its bind-database declaration or resolved AngelScript type.        |
- * |                                                                                                      | ScriptName metadata can rename the member; read/write policy, deprecation metadata, editor-only filtering, and   |
+ * |                                                                                                      | Read/write policy, deprecation metadata, editor-only filtering, and                                            |
  * |                                                                                                      | the reflected offset remain authoritative.                                                                       |
  * +------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
  */
@@ -182,12 +183,18 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_HostTypeDeclarations(
     TEXT("UStruct.HostTypeDeclarations"), EAngelscriptBindPhase::TypeDeclarations,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
+        const asCDefinitions* Defs = Binds.GetActiveSharedDefinitions();
         for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(Binds))
         {
+            const FString TypeName = Struct->GetStructCPPName();
+            if (Defs != nullptr && Defs->FindType(TCHAR_TO_UTF8(*TypeName)) != nullptr)
+            {
+                continue;
+            }
             FBindFlags Flags;
             if (Struct->StructFlags & STRUCT_IsPlainOldData) Flags.ExtraFlags |= asOBJ_POD;
-            DeclareStructType(Binds, Struct->GetStructCPPName(), Struct, Flags);
+            DeclareStructType(Binds, TypeName, Struct, Flags);
         }
     });
 
@@ -195,12 +202,27 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_HostBehaviors(
     TEXT("UStruct.HostBehaviors"), EAngelscriptBindPhase::ReflectionBindings,
     [](FAngelscriptBinds& TargetBinds)
     {
-        if (!TargetBinds.IsHostTarget()) return;
+        if (!TargetBinds.IsSharedDefinitions()) return;
         for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(TargetBinds))
         {
             const FString Name = Struct->GetStructCPPName();
             auto Binds = TargetBinds.ExistingClassForTarget(Name);
             BindStructBehaviors(Binds, Name, Struct);
+        }
+    });
+
+AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_SharedReflectionProperties(
+    TEXT("UStruct.SharedReflectionProperties"), EAngelscriptBindPhase::Finalization,
+    [](FAngelscriptBinds& TargetBinds)
+    {
+        if (!TargetBinds.IsSharedDefinitions()) return;
+        const asCDefinitions* Defs = TargetBinds.GetActiveSharedDefinitions();
+        if (!Defs) return;
+        for (const TObjectPtr<UScriptStruct>& Struct : GetOrCaptureHostStructTypes(TargetBinds))
+        {
+            const FString Name = Struct->GetStructCPPName();
+            auto Binds = TargetBinds.ExistingClassForTarget(Name);
+            UE::Angelscript::SharedReflection::BindReflectedPropertiesForSharedDefinitions(Binds, Struct.Get(), *Defs);
         }
     });
 
@@ -289,7 +311,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -318,7 +340,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_TypeInfrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		for (FAngelscriptStructBind& DBBind : Binds.GetTargetBindDatabase().Structs)
 		{
 			if (DBBind.ResolvedStruct != nullptr)
@@ -333,7 +355,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_ReflectionBindings(
 	EAngelscriptBindPhase::ReflectionBindings,
 	[](FAngelscriptBinds& TargetBinds)
 	{
-		if (TargetBinds.IsHostTarget()) return;
+		if (TargetBinds.IsSharedDefinitions()) return;
 		FAngelscriptTypeDatabase& TargetTypeDatabase = TargetBinds.GetTargetTypeDatabase();
 		for (FAngelscriptStructBind& DBBind : TargetBinds.GetTargetBindDatabase().Structs)
 		{
@@ -541,7 +563,6 @@ static const TArray<TObjectPtr<UScriptStruct>>& GetOrCaptureUStructTypes(FAngels
 
 
 
-static const FName NAME_Property_Struct_ScriptName("ScriptName");
 static const FName NAME_Property_Struct_DeprecatedProperty("DeprecatedProperty");
 static const FName NAME_Property_Struct_DeprecationMessage("DeprecationMessage");
 
@@ -551,7 +572,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_TypeDeclarations(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -577,7 +598,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_TypeInfrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording()) return;
 		for (const TObjectPtr<UScriptStruct>& StructPtr : GetOrCaptureUStructTypes(Binds))
 		{
@@ -593,7 +614,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_ReflectionBindings(
 	EAngelscriptBindPhase::ReflectionBindings,
 	[](FAngelscriptBinds& TargetBinds)
 	{
-		if (TargetBinds.IsHostTarget()) return;
+		if (TargetBinds.IsSharedDefinitions()) return;
 		if (TargetBinds.IsRecording()) return;
 		FAngelscriptTypeDatabase& TargetTypeDatabase = TargetBinds.GetTargetTypeDatabase();
 		FAngelscriptBindDatabase& TargetBindDatabase = TargetBinds.GetTargetBindDatabase();
@@ -649,12 +670,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UStruct_ReflectionBindings(
 
 				// Don't bind properties that have a Get or Set accessor bound already
 				FString PropertyName = Property->GetName();
-
-	#if WITH_EDITOR
-				const FString& ScriptName = Property->GetMetaData(NAME_Property_Struct_ScriptName);
-				if (ScriptName.Len() != 0)
-					PropertyName = ScriptName;
-	#endif
 
 				if (Usage.Type->BindProperty(Usage, Params, Property))
 				{

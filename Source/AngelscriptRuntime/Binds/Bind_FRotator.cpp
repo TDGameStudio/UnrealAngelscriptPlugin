@@ -204,7 +204,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 			Binds.BindGlobalFunctionForTarget("float64 NormalizeAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::NormalizeAxis)).NoDiscard();
 			Binds.BindGlobalFunctionForTarget("float64 ClampAxis(float64 Angle)", FUNC_TRIVIAL(FRotator::ClampAxis)).NoDiscard();
 			Binds.BindGlobalFunctionForTarget("FRotator MakeFromEuler(const FVector& Euler)", FUNCPR_TRIVIAL(FRotator, FRotator::MakeFromEuler, (const FVector&))).NoDiscard();
-			if (Binds.IsHostTarget())
+			if (Binds.IsSharedDefinitions())
 			{
 				Binds.BindGlobalFunctionForTarget("FRotator GetDelta(const FRotator& OriginRotation, const FRotator& TargetRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::GetDelta);
 				Binds.BindGlobalFunctionForTarget("FRotator ApplyDelta(const FRotator& OriginRotation, const FRotator& DeltaRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::ApplyDelta);
@@ -212,7 +212,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FRotator(
 				Binds.BindGlobalFunctionForTarget("FRotator ApplyRelative(const FRotator& ParentWorldRotation, const FRotator& ChildRelativeRotation) no_discard", &UAngelscriptFRotatorStaticLibrary::ApplyRelative);
 			}
 		}
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FRotator_.Method("FRotator Compose(const FRotator& Other) const", &UAngelscriptFRotatorLibrary::Compose);
 			FRotator_.Method("float64 AngularDistance(const FRotator& Other) const", &UAngelscriptFRotatorLibrary::AngularDistance);

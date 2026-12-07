@@ -111,7 +111,7 @@ namespace
 			.PureConstant(RawValue);
 
 #if WITH_EDITOR
-		if (!Binds.IsRecording() && !Binds.IsHostTarget() && BoundConstant.IsValid() && Documentation != nullptr)
+		if (!Binds.IsRecording() && !Binds.IsSharedDefinitions() && BoundConstant.IsValid() && Documentation != nullptr)
 		{
 			FAngelscriptDocs::AddDocumentationForGlobalVariable(
 				Binds.GetTargetEngine(),
@@ -130,7 +130,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes_TypeInfrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.RegisterTypeForTarget(MakeShared<FIntType>());
 			Binds.RegisterTypeForTarget(MakeShared<FUIntType>());
@@ -197,7 +197,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes_ToStringContribution(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		FToStringHelper::Register(Binds, TEXT("int8"), [](void* Ptr, FString& Str)
 		{
 			FToStringHelper::AppendPrimitive(*static_cast<int8*>(Ptr), Str);
@@ -280,9 +280,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_PrimitiveTypes(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		const UAngelscriptSettings* ConfigSettings = (Binds.IsRecording() || Binds.IsHostTarget())
+		const UAngelscriptSettings* ConfigSettings = (Binds.IsRecording() || Binds.IsSharedDefinitions())
 			? nullptr : Binds.GetTargetEngine().ConfigSettings;
-		const bool bDeprecateDoubleType = Binds.IsHostTarget() ? false : Binds.IsRecording()
+		const bool bDeprecateDoubleType = Binds.IsSharedDefinitions() ? false : Binds.IsRecording()
 			? Binds.GetRecordingStore()->GetPolicy().bDeprecateDoubleType : ConfigSettings->bDeprecateDoubleType;
 		const bool bScriptFloatIsFloat64 = Binds.IsScriptFloat64ForTarget();
 

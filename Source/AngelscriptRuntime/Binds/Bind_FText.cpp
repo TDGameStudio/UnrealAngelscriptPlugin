@@ -127,7 +127,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Type(
 		IdenticalMode["DeepCompare"] = ETextIdenticalModeFlags::DeepCompare;
 		IdenticalMode["LexicalCompareInvariants"] = ETextIdenticalModeFlags::LexicalCompareInvariants;
 
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ValueClassForTarget<FText>("FText", FBindFlags());
 			return;
@@ -148,9 +148,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_Infrastructure(
 	[](FAngelscriptBinds& Binds)
 	{
 		Binds.RegisterTypeForTarget(MakeShared<FTextType>());
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		auto Text = Binds.ExistingClassForTarget("FText");
-		if (!Binds.IsRecording() && !Binds.IsHostTarget())
+		if (!Binds.IsRecording() && !Binds.IsSharedDefinitions())
 		{
 			TGetStaticTypeInfo<FText>::SetForEngine(Binds.GetTargetEngine().GetScriptEngine(), Text.GetTypeInfo());
 		}
@@ -176,7 +176,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText_HostFormatFunctions(
 	EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) BindFTextFormatFunctions(Binds);
+		if (Binds.IsSharedDefinitions()) BindFTextFormatFunctions(Binds);
 	});
 
 AS_FORCE_LINK const FAngelscriptBind Bind_FText(
@@ -195,7 +195,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FText(
 			Binds.BindGlobalFunctionForTarget("FText FromString(const FString& Val) no_discard", FUNCPR_TRIVIAL(FText, FText::FromString, (const FString&)));
 			Binds.BindGlobalFunctionForTarget("FText AsCultureInvariant(const FString& Val) no_discard", &FAngelscriptFTextBinds::AsCultureInvariant);
 		}
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Text.Constructor("void f()", &FAngelscriptFTextBinds::ConstructDefault, "FText", true);
 			Text.Constructor("void f(const FText& Other)", &FAngelscriptFTextBinds::ConstructCopy, "FText", true);

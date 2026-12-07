@@ -73,7 +73,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputBindingHandle_Types(
 		Binds.ValueClassForTarget<FEnhancedInputActionEventBinding>("FEnhancedInputActionEventBinding", Flags);
 		Binds.ValueClassForTarget<FEnhancedInputActionValueBinding>("FEnhancedInputActionValueBinding", Flags);
 		Binds.ValueClassForTarget<FInputDebugKeyBinding>("FInputDebugKeyBinding", Flags);
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			UEnhancedInputComponent::StaticClass();
 			FEnhancedActionDelegateHost::Declare(Binds, TEXT("FEnhancedInputActionHandlerDynamicSignature"),
@@ -95,7 +95,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FInputBindingHandle(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FEnhancedActionDelegateHost::Bind(Binds, TEXT("FEnhancedInputActionHandlerDynamicSignature"));
 			FInputDebugDelegateHost::Bind(Binds, TEXT("FInputDebugKeyHandlerDynamicSignature"));

@@ -20,7 +20,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputComponentHostDelegates(
 	TEXT("InputComponentScriptMixins.HostDelegates"), EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		FInputActionDelegateHost::Declare(Binds, TEXT("FInputActionHandlerDynamicSignature"),
 			InputMixinDelegateSignature(TEXT("BindAction")), TEXT("Components/InputComponent.h"));
 		FInputAxisDelegateHost::Declare(Binds, TEXT("FInputAxisHandlerDynamicSignature"),
@@ -49,7 +49,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputComponentScriptMixins(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FInputActionDelegateHost::Bind(Binds, TEXT("FInputActionHandlerDynamicSignature"));
 			FInputAxisDelegateHost::Bind(Binds, TEXT("FInputAxisHandlerDynamicSignature"));
@@ -125,7 +125,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_InputComponentHostArrays(
 	TEXT("InputComponentScriptMixins.HostArrays"), EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		// Native array specialization requires the reflected elements' copy behavior.
 		auto Player = Binds.ExistingClassForTarget("UPlayerInput");
 		Player.Method("const TArray<FInputActionKeyMapping>& GetKeysForAction(const FName ActionName)", &UPlayerInputScriptMixinLibrary::GetKeysForAction);

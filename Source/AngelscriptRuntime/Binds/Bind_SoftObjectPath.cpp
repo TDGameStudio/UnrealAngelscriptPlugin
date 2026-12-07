@@ -83,7 +83,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftObjectPath(
 	{
 		auto SoftObjectPath_ = Binds.ExistingClassForTarget("FSoftObjectPath");
 		SoftObjectPath_.Constructor("void f(const FString& Path)", &FAngelscriptSoftObjectPathBinds::ConstructObjectPathFromString);
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			SoftObjectPath_.Method("FString ToString() const", &FAngelscriptSoftObjectPathBinds::ObjectPathToString);
 		}
@@ -104,7 +104,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftObjectPath(
 
 		auto SoftClassPath_ = Binds.ExistingClassForTarget("FSoftClassPath");
 		SoftClassPath_.Constructor("void f(const FString& Path)", &FAngelscriptSoftObjectPathBinds::ConstructClassPathFromString);
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			SoftClassPath_.Method("FString ToString() const", &FAngelscriptSoftObjectPathBinds::ClassPathToString);
 		}
@@ -128,7 +128,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftObjectPath_ToStringContributions(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FToStringHelper::Register(Binds, TEXT("FSoftObjectPath"), &FAngelscriptSoftObjectPathBinds::AppendObjectPathToString);
 		FToStringHelper::Register(Binds, TEXT("FSoftClassPath"), &FAngelscriptSoftObjectPathBinds::AppendClassPathToString);
 	});

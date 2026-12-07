@@ -384,7 +384,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 		FVector_.Method("float64& opIndex(int32 Index)", &IndexVector);
 		FVector_.Method("float64 opIndex(int32 Index) const", &IndexConstVector);
 		// Reuse the owning native mixin library; Host has no legacy auto-mixin pass.
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			FVector_.Method("float64 AngularDistance(const FVector& Other) const", FUNC_TRIVIAL(UAngelscriptFVectorMixinLibrary::AngularDistance));
 			FVector_.Method("FVector ConstrainToDirection(const FVector& Direction) const", FUNC_TRIVIAL(UAngelscriptFVectorMixinLibrary::ConstrainToDirection));
@@ -472,6 +472,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FVector(
 
 		FVector_.Method("FVector MirrorByVector(const FVector& MirrorNormal) const", METHOD_TRIVIAL(FVector, MirrorByVector));
 		FVector_.Method("FVector VectorPlaneProject(const FVector& PlaneNormal) const", FUNC_TRIVIAL(FVector::VectorPlaneProject));
+		FVector_.Method(
+			"FVector PointPlaneProject(const FVector& PlaneBase, const FVector& PlaneNormal) const",
+			FUNCPR_TRIVIAL(FVector, FVector::PointPlaneProject, (const FVector&, const FVector&, const FVector&)));
 
 
 		FVector_.Method("FVector GetSafeNormal2D(float64 Tolerance = SMALL_NUMBER, const FVector& ResultIfZero = FVector::ZeroVector) const", METHOD_TRIVIAL(FVector, GetSafeNormal2D));

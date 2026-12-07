@@ -54,7 +54,7 @@ int32 UAngelscriptCodeModeCommandlet::Main(const FString& Params)
 		OwnedEngine->Start(StartupReq);
 		if (!OwnedEngine->IsReady())
 		{
-			UE_LOG(LogAngelscriptCodeModeCommandlet, Error, TEXT("Failed to start local Angelscript engine for Code Mode commandlet."));
+			UE_LOG(LogAngelscriptCodeModeCommandlet, Error, TEXT("Failed to start local Angelscript engine for Code Mode commandlet: %s"), *OwnedEngine->GetDiagnostic());
 			IFileManager::Get().DeleteDirectory(*TempSeedRoot, false, true);
 			return 1;
 		}

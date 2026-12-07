@@ -77,7 +77,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FName_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		Binds.RegisterTypeForTarget(MakeShared<FNameType>());
 		FToStringHelper::Register(Binds, TEXT("FName"), &FAngelscriptFNameBinds::AppendToString, true);
 	});
@@ -125,7 +125,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_FName(
 
 
 		auto FString_ = Binds.ExistingClassForTarget("FString");
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			// The new Host uses typed native callers; these paths do not borrow
 			// the legacy ToString registry or require an ambient Engine.

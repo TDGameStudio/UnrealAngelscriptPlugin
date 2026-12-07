@@ -9,7 +9,7 @@
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  * | AngelScript usage signature                                                              | Purpose / parameter notes                                                                                          |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
- * | const FName CollisionProfile::<ProfileIdentifier>;                                       | Names one configured collision profile; invalid identifier characters become underscores.                          |
+ * | const FName UCollisionProfile::<ProfileIdentifier>;                                      | Names one configured collision profile; invalid identifier characters become underscores.                          |
  * +------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------+
  */
 
@@ -40,7 +40,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_CollisionProfile(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		FAngelscriptBinds::FNamespace Namespace(Binds, "CollisionProfile");
+		FAngelscriptBinds::FNamespace Namespace(Binds, "UCollisionProfile");
 
 		TArray<TSharedPtr<FName>> CollisionProfiles;
 		UCollisionProfile::GetProfileNames(CollisionProfiles);

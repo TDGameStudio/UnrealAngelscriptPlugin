@@ -61,7 +61,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UProjectileMovementComponent_NativePro
     EAngelscriptBindPhase::PostReflectionBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Component = Binds.ExistingClassForTarget("UProjectileMovementComponent");
         Component.Property("float32 InitialSpeed", &UProjectileMovementComponent::InitialSpeed);
         Component.Property("float32 MaxSpeed", &UProjectileMovementComponent::MaxSpeed);

@@ -269,7 +269,7 @@ namespace UE::Angelscript::Private
 	void FAngelscriptBindCollection::CaptureHostInspection()
 	{
 		HostInspection.Reset();
-		const asCDefinitions* Graph = GetHostDefinitions();
+		const asCDefinitions* Graph = GetSharedDefinitions();
 		if (!Graph) return;
 		for (asCTypeInfo* Type : Graph->GetTypes())
 		{
@@ -419,7 +419,7 @@ namespace UE::Angelscript::Private
 		return true;
 	}
 
-	const asCDefinitions* FAngelscriptBindCollection::GetHostDefinitions() const
+	const asCDefinitions* FAngelscriptBindCollection::GetSharedDefinitions() const
 	{
 		return FrozenHost ? FrozenHost.Get() : BuildingHost.Get();
 	}
@@ -590,30 +590,30 @@ const UE::Angelscript::Private::FAngelscriptBindCollection& FAngelscriptBind::Ge
 	return GetRegisteredBindCollection();
 }
 
-static TUniquePtr<UE::Angelscript::Private::FAngelscriptBindCollection> GProcessHostCollection;
+static TUniquePtr<UE::Angelscript::Private::FAngelscriptBindCollection> GSharedDefinitionsCollection;
 static int32 GProcessHostCaptureCount = 0;
 
-bool FAngelscriptBind::EnsureProcessHostCollection(FString& OutDiagnostic)
+bool FAngelscriptBind::EnsureSharedDefinitionsCollection(FString& OutDiagnostic)
 {
-	if (GProcessHostCollection && GProcessHostCollection->GetHostDefinitions()
-		&& GProcessHostCollection->GetHostDefinitions()->GetState() == asEDefinitionState::Frozen)
+	if (GSharedDefinitionsCollection && GSharedDefinitionsCollection->GetSharedDefinitions()
+		&& GSharedDefinitionsCollection->GetSharedDefinitions()->GetState() == asEDefinitionState::Frozen)
 	{
 		OutDiagnostic.Reset();
 		return true;
 	}
-	GProcessHostCollection = MakeUnique<UE::Angelscript::Private::FAngelscriptBindCollection>();
+	GSharedDefinitionsCollection = MakeUnique<UE::Angelscript::Private::FAngelscriptBindCollection>();
 	for (const FAngelscriptBindRecord& Record : GetRegisteredBindCollection().GetRecords())
 	{
-		if (!GProcessHostCollection->Append(Record, OutDiagnostic))
+		if (!GSharedDefinitionsCollection->Append(Record, OutDiagnostic))
 		{
-			GProcessHostCollection.Reset();
+			GSharedDefinitionsCollection.Reset();
 			return false;
 		}
 	}
-	if (!GProcessHostCollection->Finalize(OutDiagnostic)
-		|| !GProcessHostCollection->ExecuteToHost(OutDiagnostic))
+	if (!GSharedDefinitionsCollection->Finalize(OutDiagnostic)
+		|| !GSharedDefinitionsCollection->ExecuteToHost(OutDiagnostic))
 	{
-		GProcessHostCollection.Reset();
+		GSharedDefinitionsCollection.Reset();
 		return false;
 	}
 	++GProcessHostCaptureCount;
@@ -621,17 +621,17 @@ bool FAngelscriptBind::EnsureProcessHostCollection(FString& OutDiagnostic)
 	return true;
 }
 
-const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptBind::GetProcessHostCollection()
+const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptBind::GetSharedDefinitionsCollection()
 {
-	return GProcessHostCollection.Get();
+	return GSharedDefinitionsCollection.Get();
 }
 
 FAngelscriptIsolatedHostSnapshot::FAngelscriptIsolatedHostSnapshot() = default;
 FAngelscriptIsolatedHostSnapshot::~FAngelscriptIsolatedHostSnapshot() = default;
 
-const asCDefinitions* FAngelscriptIsolatedHostSnapshot::GetHostDefinitions() const
+const asCDefinitions* FAngelscriptIsolatedHostSnapshot::GetSharedDefinitions() const
 {
-	return Collection ? Collection->GetHostDefinitions() : nullptr;
+	return Collection ? Collection->GetSharedDefinitions() : nullptr;
 }
 
 const UE::Angelscript::Private::FAngelscriptBindCollection* FAngelscriptIsolatedHostSnapshot::GetCollection() const
@@ -878,7 +878,7 @@ static void ExecuteDirectBindArchitectureProbe(FAngelscriptBinds& Binds)
 		Binds.AddDirectBindArchitectureProbeEffect();
 		return;
 	}
-	if (Binds.IsHostTarget())
+	if (Binds.IsSharedDefinitions())
 	{
 		return;
 	}
@@ -2443,7 +2443,7 @@ TArray<FToStringType>& FAngelscriptBinds::GetTargetToStringList() const
 void FAngelscriptBinds::AddToStringEffect(const FString& TypeName,
 	void (*ToString)(void*, FString&), const bool bImplicitConversion, const bool bIsHandleType) const
 {
-	if (IsHostTarget())
+	if (IsSharedDefinitions())
 	{
 		auto* Type = HostDefinitions->FindType(TCHAR_TO_UTF8(*TypeName));
 		if (CastToObjectType(Type))
@@ -2525,7 +2525,7 @@ FBlueprintEventSignatureRegistry& FAngelscriptBinds::GetTargetBlueprintEventSign
 
 void FAngelscriptBinds::RegisterTypeForTarget(TSharedRef<FAngelscriptType> Type) const
 {
-	if (IsHostTarget())
+	if (IsSharedDefinitions())
 	{
 		check(HostBindState);
 		HostBindState->HostTypeAdapters.FindOrAdd(Type->GetAngelscriptTypeName(), Type);
@@ -2580,7 +2580,7 @@ void FAngelscriptBinds::RegisterTypeFinderForTarget(FAngelscriptType::FTypeFinde
 {
 	// Property finders belong to a mutable legacy TypeDatabase. Detached snapshots
 	// retain the adapter identity recorded by RegisterTypeForTarget instead.
-	if (IsRecording() || IsHostTarget()) return;
+	if (IsRecording() || IsSharedDefinitions()) return;
 	FAngelscriptType::RegisterTypeFinder(GetTargetTypeDatabase(), MoveTemp(Finder));
 }
 
@@ -3565,6 +3565,54 @@ FAngelscriptBoundProperty FAngelscriptBinds::BindProperty(FBindString Signature,
 	return FAngelscriptBoundProperty(&Manager, PropertyId, false);
 }
 
+bool FAngelscriptBinds::TryBindSharedProperty(FBindString Signature, size_t Offset, const FAngelscriptType::FBindParams* BindParams, uint8 NativeStorageByteSize)
+{
+	if (!HostDefinitions || !IsHostExplicitAuthoringEnabled() || HasRegistrationFailure())
+	{
+		return false;
+	}
+	asCObjectType* Type = ScriptType
+		? CastToObjectType(static_cast<asCTypeInfo*>(ScriptType))
+		: CastToObjectType(HostDefinitions->FindType(ClassName.ToCString()));
+	if (!Type)
+	{
+		return false;
+	}
+	const char* Cursor = Signature.ToCString();
+	asCDataType PropertyType;
+	if (!ParseHostDataType(*HostDefinitions, Cursor, PropertyType))
+	{
+		return false;
+	}
+	SkipHostSpaces(Cursor);
+	const asCString Name = TakeHostToken(Cursor);
+	if (Name.GetLength() == 0)
+	{
+		return false;
+	}
+	asSNativePropertyAddress Address;
+	Address.Mode = asENativeAddressMode::Direct;
+	Address.Offset = static_cast<int>(Offset);
+	Address.StorageByteSize = NativeStorageByteSize;
+	Address.AllowPrimitiveOverlap = false;
+	asCObjectProperty* Property = nullptr;
+	if (HostDefinitions->DefineNativeProperty(*Type, Name.AddressOf(), PropertyType, Address, Property)
+		!= asEDefinitionResult::Succeeded || !Property)
+	{
+		return false;
+	}
+	if (BindParams)
+	{
+		asSNativePropertyFacts Facts;
+		Facts.Readable = BindParams->bCanRead;
+		Facts.Writeable = BindParams->bCanWrite;
+		Facts.Editable = BindParams->bCanEdit;
+		Facts.Protected = BindParams->bProtected;
+		HostDefinitions->SetNativePropertyFacts(*Type, *Property, Facts);
+	}
+	return true;
+}
+
 FAngelscriptBoundProperty FAngelscriptBinds::BindOwnedHostGlobalVariable(FBindString Signature, const void* Address,
 	TSharedPtr<void, ESPMode::ThreadSafe> Storage)
 {
@@ -3868,7 +3916,7 @@ FAngelscriptBoundFunction FAngelscriptBinds::BindGlobalGenericFunctionForTarget(
 	void* UserData)
 {
 	if (IsRecording()) return RecordCallable(Signature, asFUNCTION(Function), ASAutoCaller::FunctionCaller::Make(), asCALL_GENERIC, UserData, asBEHAVE_MAX, nullptr, true);
-	if (IsHostTarget())
+	if (IsSharedDefinitions())
 	{
 		return BindGlobalFunctionDirectForTarget(Signature, asFUNCTION(Function), asCALL_GENERIC,
 			ASAutoCaller::FunctionCaller::Make(), UserData);
@@ -3902,7 +3950,7 @@ FAngelscriptBinds::FEnumBind::FEnumBind(FAngelscriptBinds& InTargetBinds, FBindS
 		RecordingType = TargetBinds->RecordClass(MoveTemp(Declaration)).RecordingType;
 		return;
 	}
-	if (TargetBinds->IsHostTarget())
+	if (TargetBinds->IsSharedDefinitions())
 	{
 		asCDefinitions* Graph = TargetBinds->HostDefinitions;
 		if (Graph->FindType(Name.ToCString()))
@@ -3958,7 +4006,7 @@ asIScriptEngine& FAngelscriptBinds::FEnumBind::ResolveScriptEngine() const
 asITypeInfo* FAngelscriptBinds::FEnumBind::GetTypeInfo()
 {
 	if (TargetBinds->IsRecording()) return nullptr;
-	if (TargetBinds->IsHostTarget())
+	if (TargetBinds->IsSharedDefinitions())
 	{
 		return TargetBinds->HostDefinitions->FindType(EnumName.ToCString());
 	}
@@ -3992,7 +4040,7 @@ void FAngelscriptBinds::FEnumBind::FEnumElement::operator=(int32 Value)
 		Store.RecordMember(Bind->RecordingType, Member, Handle, Diagnostic);
 		return;
 	}
-	if (Bind->TargetBinds->IsHostTarget())
+	if (Bind->TargetBinds->IsSharedDefinitions())
 	{
 		asCEnumType* Enum = CastToEnumType(static_cast<asCTypeInfo*>(Bind->GetTypeInfo()));
 		if (!Enum)
@@ -4091,7 +4139,7 @@ FAngelscriptBinds::FNamespace::FNamespace(FAngelscriptBinds& InBinds, FBindStrin
 		RecordingStore->SetNamespace(Name.ToFString());
 		return;
 	}
-	if (InBinds.IsHostTarget())
+	if (InBinds.IsSharedDefinitions())
 	{
 		HostDefinitions = InBinds.HostDefinitions;
 		HostNamespace = &InBinds.HostNamespace;
@@ -4126,6 +4174,18 @@ FAngelscriptBinds::FNamespace::~FNamespace()
 asITypeInfo* FAngelscriptBinds::GetTypeInfo()
 {
 	if (IsRecording()) return nullptr;
+	if (HostDefinitions != nullptr)
+	{
+		if (HasRegistrationFailure())
+		{
+			return nullptr;
+		}
+		if (ScriptType == nullptr && !ClassName.IsEmpty())
+		{
+			ScriptType = HostDefinitions->FindType(ClassName.ToCString());
+		}
+		return ScriptType;
+	}
 	if (TargetEngine != nullptr && HasRegistrationFailure())
 	{
 		return nullptr;

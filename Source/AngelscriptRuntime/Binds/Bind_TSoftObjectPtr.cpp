@@ -188,7 +188,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftLoadDelegateTypes(
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		Binds.ValueClassForTarget<FOnSoftObjectLoaded>("FOnSoftObjectLoaded", {});
 		Binds.ValueClassForTarget<FOnSoftClassLoaded>("FOnSoftClassLoaded", {});
 	});
@@ -198,7 +198,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_SoftLoadDelegateOperations(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		BindSoftLoadDelegate<FOnSoftObjectLoaded>(Binds, TEXT("FOnSoftObjectLoaded"));
 		BindSoftLoadDelegate<FOnSoftClassLoaded>(Binds, TEXT("FOnSoftClassLoaded"));
 	});
@@ -224,7 +224,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_TypeInfrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("TSoftObjectPtr<T>").SetNativeTemplateFactoryForTarget(
 				&UE::Angelscript::Private::BindNativeSoftReferenceInstance, &UE::Angelscript::Private::DescribeNativeSoftReferenceInstance);
@@ -284,7 +284,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSoftObjectPtr_Functions(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		auto TSoftObjectPtr_ = Binds.ExistingClassForTarget("TSoftObjectPtr<T>");
 		BindSoftPtrBaseMethods(TSoftObjectPtr_);
 

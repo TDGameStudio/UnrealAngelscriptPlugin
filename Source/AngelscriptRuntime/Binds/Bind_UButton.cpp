@@ -11,7 +11,7 @@ using FOnButtonHoverEventHost = AngelscriptNativeMulticastDelegateBinds::TEvent<
 AS_FORCE_LINK const FAngelscriptBind Bind_UButton_DynamicEventTypes(
     TEXT("UButton.DynamicEventTypes"),EAngelscriptBindPhase::TypeDeclarations,[](FAngelscriptBinds& Binds)
     {
-        if(!Binds.IsHostTarget())return;
+        if(!Binds.IsSharedDefinitions())return;
         FOnButtonClickedEventHost::Declare(Binds,TEXT("FOnButtonClickedEvent"),TEXT("OnClicked"),TEXT("Components/Button.h"));
         FOnButtonPressedEventHost::Declare(Binds,TEXT("FOnButtonPressedEvent"),TEXT("OnPressed"),TEXT("Components/Button.h"));
         FOnButtonReleasedEventHost::Declare(Binds,TEXT("FOnButtonReleasedEvent"),TEXT("OnReleased"),TEXT("Components/Button.h"));
@@ -23,7 +23,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UButton_CommonControls(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UButton");
         Control.Method("void SetColorAndOpacity(FLinearColor InColorAndOpacity)", METHOD_TRIVIAL(UButton, SetColorAndOpacity));
         Control.Method("void SetBackgroundColor(FLinearColor InBackgroundColor)", METHOD_TRIVIAL(UButton, SetBackgroundColor));

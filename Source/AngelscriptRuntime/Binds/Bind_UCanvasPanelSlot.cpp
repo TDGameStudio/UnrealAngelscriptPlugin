@@ -6,7 +6,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UCanvasPanelSlot_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UCanvasPanelSlot");
         Control.Method("void SetPosition(FVector2D InPosition)", METHOD_TRIVIAL(UCanvasPanelSlot, SetPosition));
         Control.Method("void SetSize(FVector2D InSize)", METHOD_TRIVIAL(UCanvasPanelSlot, SetSize));

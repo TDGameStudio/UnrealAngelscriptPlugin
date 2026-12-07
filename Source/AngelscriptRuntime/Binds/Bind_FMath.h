@@ -2,40 +2,8 @@
 
 #include "CoreMinimal.h"
 
-struct FFloatSpringState;
-struct FQuaternionSpringState;
-struct FVectorSpringState;
-
 struct FAngelscriptFMathBinds
 {
-	static float FloatSpringInterp(
-		float Current,
-		float Target,
-		FFloatSpringState& SpringState,
-		float Stiffness,
-		float CriticalDampingFactor,
-		float DeltaTime,
-		float Mass,
-		float TargetVelocityAmount);
-	static FVector VectorSpringInterp(
-		FVector Current,
-		FVector Target,
-		FVectorSpringState& SpringState,
-		float Stiffness,
-		float CriticalDampingFactor,
-		float DeltaTime,
-		float Mass,
-		float TargetVelocityAmount);
-	static FQuat QuaternionSpringInterp(
-		FQuat Current,
-		FQuat Target,
-		FQuaternionSpringState& SpringState,
-		float Stiffness,
-		float CriticalDampingFactor,
-		float DeltaTime,
-		float Mass,
-		float TargetVelocityAmount);
-
 	template<typename TValue, typename TAlpha>
 	static TValue EaseIn(const TValue& A, const TValue& B, TAlpha Alpha, TAlpha Exp)
 	{
@@ -108,17 +76,17 @@ struct FAngelscriptFMathBinds
 		return FMath::InterpCircularInOut<TValue>(A, B, Alpha);
 	}
 
-	static bool IsPointInBox(const FVector& Point, const FVector& BoxOrigin, const FVector& BoxExtent);
-	static bool IsPointInBoxWithTransform(const FVector& Point, const FTransform& BoxWorldTransform, const FVector& BoxExtent);
-	static void FindNearestPointsOnLineSegments(
-		FVector Segment1Start,
-		FVector Segment1End,
-		FVector Segment2Start,
-		FVector Segment2End,
-		FVector& Segment1Point,
-		FVector& Segment2Point);
 	static int32 IntegerDivisionTruncInt32(int32 Value, int32 DivideBy);
 	static int64 IntegerDivisionTruncInt64(int64 Value, int64 DivideBy);
 	static uint32 IntegerDivisionTruncUInt32(uint32 Value, uint32 DivideBy);
 	static uint64 IntegerDivisionTruncUInt64(uint64 Value, uint64 DivideBy);
+
+	static void SinCosFloat(float& ScalarSin, float& ScalarCos, float Value);
+	static void SinCosDouble(double& ScalarSin, double& ScalarCos, double Value);
+	static float ModfFloat(float InValue, float& OutIntPart);
+	static double ModfDouble(double InValue, double& OutIntPart);
+	static double WrapDouble(double X, double Min, double Max);
+	static float WrapFloat(float X, float Min, float Max);
+	static int32 WrapInt(int32 X, int32 Min, int32 Max);
+	static uint32 WrapIndexUInt(uint32 Value, uint32 Min, uint32 Max);
 };

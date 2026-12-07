@@ -71,18 +71,20 @@ AS_FORCE_LINK const FAngelscriptBind Bind_CoreGlobals(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
 		FAngelscriptBoundFunction IsRunningCommandletFunction =
 			Binds.BindGlobalFunctionForTarget(
 				"bool IsRunningCommandlet() no_discard",
 				&IsRunningCommandlet)
 			.NativeFunction("IsRunningCommandlet", true);
 #if AS_CAN_GENERATE_JIT
-		AttachReviewedHeaderInlineScalarCall(
-			IsRunningCommandletFunction,
-			TEXT("IsRunningCommandlet"),
-			TEXT("CoreGlobals.h"),
-			TEXT("Core"));
+		if (!Binds.IsSharedDefinitions())
+		{
+			AttachReviewedHeaderInlineScalarCall(
+				IsRunningCommandletFunction,
+				TEXT("IsRunningCommandlet"),
+				TEXT("CoreGlobals.h"),
+				TEXT("Core"));
+		}
 #endif
 		Binds.BindGlobalFunctionForTarget("bool IsRunningCookCommandlet() no_discard", &IsRunningCookCommandlet)
 			.NativeFunction("IsRunningCookCommandlet", true);

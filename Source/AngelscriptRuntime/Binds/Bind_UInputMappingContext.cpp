@@ -11,7 +11,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UInputTriggerChordAction_HostProperty(
 	TEXT("UInputTriggerChordAction.ChordAction"), EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		auto Trigger = Binds.ExistingClassForTarget("UInputTriggerChordAction");
 		Trigger.Property("TObjectPtr<const UInputAction> ChordAction", &UInputTriggerChordAction::ChordAction);
 	});

@@ -5,29 +5,17 @@
 
 // Math mirrors Hazelight's FunctionLibrary layout:
 // - ScriptMixin libraries expose receiver-style helpers, e.g. `Vector.Size2D(Up)`.
-// - Classes with both ScriptMixin and ScriptName keep factory helpers static when
+// - Classes with both ScriptMixin and AngelscriptStaticNamespace keep factory helpers static when
 //   their first parameter is not the receiver type, e.g. `FQuat::MakeFromX(Axis)`.
 // - Relationship helpers whose first parameter should remain ordinary data live in
 //   the Static libraries at the end of this file, e.g. `FQuat::GetDelta(A, B)`.
 
-UCLASS(Meta = (ScriptName = "Math"))
+UCLASS(Meta = (AngelscriptStaticNamespace = "FMath"))
 class UAngelscriptMathLibrary : public UObject
 {
 	GENERATED_BODY()
 
 public:
-	
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "SinCos"))
-	static void SinCos_32(float& ScalarSin, float& ScalarCos, float Value)
-	{
-		FMath::SinCos(&ScalarSin, &ScalarCos, Value);
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "SinCos"))
-	static void SinCos_64(double& ScalarSin, double& ScalarCos, double Value)
-	{
-		FMath::SinCos(&ScalarSin, &ScalarCos, Value);
-	}
 
 	// Lerp between two rotators along the shortest path between them. Uses a quaternion slerp internally. 
 	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptNoDiscard))
@@ -89,159 +77,12 @@ public:
 		return FMath::LineBoxIntersection(Box, Start, End, End - Start);
 	}
 
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "Modf", ScriptNoDiscard))
-	static float Modf_32(float InValue, float& OutIntPart)
-	{
-		return FMath::Modf(InValue, &OutIntPart);
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "Modf", ScriptNoDiscard))
-	static double Modf_64(double InValue, double& OutIntPart)
-	{
-		return FMath::Modf(InValue, &OutIntPart);
-	}
-
-	/**
-	 * Wraps X to be between Min and Max, inclusive.
-	 * When X can wrap to both Min and Max, it will wrap to Min if it lies below the range and wrap to Max if it is above the range. 
-	 **/
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "Wrap", ScriptNoDiscard))
-	static double WrapDouble(double X, double Min, double Max)
-	{
-		// This is not implemented with FMath::Wrap, because that uses while loops for some reason,
-		// and can be slow on large numbers.
-		double Range = FMath::Abs(Max - Min);
-		if (X < Min)
-		{
-			if (Range < UE_DOUBLE_SMALL_NUMBER)
-				return Min;
-
-			double Remainder = FMath::Fmod(Min - X, Range);
-
-			// Need to special case remainder 0, because unreal Wrap returns Min in that case, not Max,
-			// and we want to be compatible
-			if (Remainder == 0.0)
-				return Min;
-			else
-				return Max - Remainder;
-		}
-		else if (X > Max)
-		{
-			if (Range < UE_DOUBLE_SMALL_NUMBER)
-				return Max;
-
-			double Remainder = FMath::Fmod(X - Max, Range);
-
-			// Need to special case remainder 0, because unreal Wrap returns Max in that case, not Min
-			// and we want to be compatible
-			if (Remainder == 0.0)
-				return Max;
-			else
-				return Min + Remainder;
-		}
-		else
-		{
-			return X;
-		}
-	}
-
-	/**
-	 * Wraps X to be between Min and Max, inclusive.
-	 * When X can wrap to both Min and Max, it will wrap to Min if it lies below the range and wrap to Max if it is above the range. 
-	 **/
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "Wrap", ScriptNoDiscard))
-	static float WrapFloat(float X, float Min, float Max)
-	{
-		// This is not implemented with FMath::Wrap, because that uses while loops for some reason,
-		// and can be slow on large numbers.
-		float Range = FMath::Abs(Max - Min);
-		if (X < Min)
-		{
-			if (Range < UE_DOUBLE_SMALL_NUMBER)
-				return Min;
-
-			float Remainder = FMath::Fmod(Min - X, Range);
-
-			// Need to special case remainder 0, because unreal Wrap returns Min in that case, not Max,
-			// and we want to be compatible
-			if (Remainder == 0.f)
-				return Min;
-			else
-				return Max - Remainder;
-		}
-		else if (X > Max)
-		{
-			if (Range < UE_DOUBLE_SMALL_NUMBER)
-				return Max;
-
-			float Remainder = FMath::Fmod(X - Max, Range);
-
-			// Need to special case remainder 0, because unreal Wrap returns Max in that case, not Min
-			// and we want to be compatible
-			if (Remainder == 0.f)
-				return Max;
-			else
-				return Min + Remainder;
-		}
-		else
-		{
-			return X;
-		}
-	}
-
-	/**
-	 * Wraps X to be between Min and Max, inclusive.
-	 * When X can wrap to both Min and Max, it will wrap to Min if it lies below the range and wrap to Max if it is above the range. 
-	 **/
-	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptName = "Wrap", ScriptNoDiscard, DeprecatedFunction, DeprecationMessage = "Wrapping integers is inclusive, and returns unintuitive values. Use Math::WrapIndex for the natural behavior."))
-	static int32 WrapInt(int32 X, int32 Min, int32 Max)
-	{
-		// This is not implemented with FMath::Wrap, because that uses while loops for some reason,
-		// and can be slow on large numbers.
-		int32 Range = FMath::Abs(Max - Min);
-		if (X < Min)
-		{
-			if (Range == 0)
-				return Min;
-
-			int32 Remainder = (Min - X) % Range;
-
-			// Need to special case remainder 0, because unreal Wrap returns Min in that case, not Max,
-			// and we want to be compatible
-			if (Remainder == 0)
-				return Min;
-			else
-				return Max - Remainder;
-		}
-		else if (X > Max)
-		{
-			if (Range == 0)
-				return Max;
-
-			int32 Remainder = (X - Max) % Range;
-
-			// Need to special case remainder 0, because unreal Wrap returns Max in that case, not Min
-			// and we want to be compatible
-			if (Remainder == 0)
-				return Max;
-			else
-				return Min + Remainder;
-		}
-		else
-		{
-			return X;
-		}
-	}
-
-	// WrapUInt(uint32) remains intentionally unexposed here; scripts should prefer WrapIndex
-	// for unsigned index wrapping and Wrap(int32) for legacy inclusive integer wrapping.
-
 	/**
 	 * Wrap the index so it is always [>= Min, < Max)
 	 * Values lower than Min are wrapped below Max.
 	 * Values Max or higher are wrapped to Min.
 	 *
-	 * This differs from Math::Wrap() in that the Max boundary is exclusive,
+	 * This differs from FMath::Wrap() in that the Max boundary is exclusive,
 	 * rather than inclusive.
 	 */
 	UFUNCTION(Meta = (ScriptCallable, ScriptTrivial, ScriptNoDiscard))	
@@ -260,32 +101,6 @@ public:
 			ModValue += Range;
 		}
 		return static_cast<int32>(WideMin + ModValue);
-	}
-
-	/**
-	 * Wrap the index so it is always [>= Min, < Max)
-	 * Values lower than Min are wrapped below Max.
-	 * Values Max or higher are wrapped to Min.
-	 *
-	 * This differs from Math::Wrap() in that the Max boundary is exclusive,
-	 * rather than inclusive.
-	 */
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "WrapIndex"))
-	static uint32 WrapIndexUInt(uint32 Value, uint32 Min, uint32 Max)
-	{
-		if (Min == Max)
-			return Min;
-		else if (Min > Max)
-			Swap(Min, Max);
-
-		const int64 WideMin = static_cast<int64>(Min);
-		const int64 Range = static_cast<int64>(Max) - WideMin;
-		int64 ModValue = (static_cast<int64>(Value) - WideMin) % Range;
-		if (ModValue < 0)
-		{
-			ModValue += Range;
-		}
-		return static_cast<uint32>(WideMin + ModValue);
 	}
 };
 
@@ -306,12 +121,6 @@ public:
 	static double SizeSquared2D(const FVector& Vector, const FVector& UpDirection)
 	{
 		return FVector::VectorPlaneProject(Vector, UpDirection).SizeSquared();
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "PointPlaneProject"))
-	static FVector PointPlaneProjectForVector(const FVector& Vector, const FVector& PlaneBase, const FVector& PlaneNormal)
-	{
-		return FVector::PointPlaneProject(Vector, PlaneBase, PlaneNormal);
 	}
 
 	UFUNCTION(Meta = (ScriptCallable))
@@ -401,12 +210,6 @@ public:
 		return FVector3f::VectorPlaneProject(Vector, UpDirection).SizeSquared();
 	}
 
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "PointPlaneProject"))
-	static FVector3f PointPlaneProjectForVector3f(const FVector3f& Vector, const FVector3f& PlaneBase, const FVector3f& PlaneNormal)
-	{
-		return FVector3f::PointPlaneProject(Vector, PlaneBase, PlaneNormal);
-	}
-
 	UFUNCTION(Meta = (ScriptCallable))
 	static float Dist2D(const FVector3f& Vector, const FVector3f& Other, const FVector3f& UpDirection)
 	{
@@ -463,7 +266,7 @@ public:
 	}
 };
 
-UCLASS(Meta = (ScriptMixin = "FRotator", ScriptName = "FRotator"))
+UCLASS(Meta = (ScriptMixin = "FRotator", AngelscriptStaticNamespace = "FRotator"))
 class UAngelscriptFRotatorLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -512,7 +315,7 @@ public:
 
 };
 
-UCLASS(Meta = (ScriptMixin = "FRotator3f", ScriptName = "FRotator3f"))
+UCLASS(Meta = (ScriptMixin = "FRotator3f", AngelscriptStaticNamespace = "FRotator3f"))
 class UAngelscriptFRotator3fLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -561,7 +364,7 @@ public:
 
 };
 
-UCLASS(Meta = (ScriptMixin = "FQuat", ScriptName = "FQuat"))
+UCLASS(Meta = (ScriptMixin = "FQuat", AngelscriptStaticNamespace = "FQuat"))
 class UAngelscriptFQuatLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -630,7 +433,7 @@ public:
 
 };
 
-UCLASS(Meta = (ScriptMixin = "FQuat4f", ScriptName = "FQuat4f"))
+UCLASS(Meta = (ScriptMixin = "FQuat4f", AngelscriptStaticNamespace = "FQuat4f"))
 class UAngelscriptFQuat4fLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -698,7 +501,7 @@ public:
 	}
 };
 
-UCLASS(Meta = (ScriptMixin = "FTransform", ScriptName = "FTransform"))
+UCLASS(Meta = (ScriptMixin = "FTransform", AngelscriptStaticNamespace = "FTransform"))
 class UAngelscriptFTransformLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -715,24 +518,6 @@ public:
 	static void BlendWith(FTransform& Transform, const FTransform& OtherAtom, double Alpha)
 	{
 		return Transform.BlendWith(OtherAtom, (float)Alpha);
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "TransformRotation"))
-	static FRotator TransformRotationRotator(const FTransform& Transform, const FRotator& R)
-	{
-		return Transform.TransformRotation(R.Quaternion()).Rotator();
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "InverseTransformRotation"))
-	static FRotator InverseTransformRotationRotator(const FTransform& Transform, const FRotator& R)
-	{
-		return Transform.InverseTransformRotation(R.Quaternion()).Rotator();
-	}
-
-	UFUNCTION(Meta = (ScriptCallable, ScriptName = "SetRotation"))
-	static void SetRotationRotator(FTransform& Transform, const FRotator& NewRotation)
-	{
-		Transform.SetRotation(NewRotation.Quaternion());
 	}
 
 	UFUNCTION(Meta = (ScriptCallable))
@@ -773,7 +558,7 @@ public:
 
 };
 
-UCLASS(Meta = (ScriptMixin = "FTransform3f", ScriptName = "FTransform3f"))
+UCLASS(Meta = (ScriptMixin = "FTransform3f", AngelscriptStaticNamespace = "FTransform3f"))
 class UAngelscriptFTransform3fLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -835,7 +620,7 @@ public:
 	}
 };
 
-UCLASS(Meta = (ScriptName = "FQuat"))
+UCLASS(Meta = (AngelscriptStaticNamespace = "FQuat"))
 class UAngelscriptFQuatStaticLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -949,7 +734,7 @@ public:
 	}
 };
 
-UCLASS(Meta = (ScriptName = "FRotator"))
+UCLASS(Meta = (AngelscriptStaticNamespace = "FRotator"))
 class UAngelscriptFRotatorStaticLibrary : public UObject
 {
 	GENERATED_BODY()
@@ -1024,7 +809,7 @@ public:
 	}
 };
 
-UCLASS(Meta = (ScriptName = "FTransform"))
+UCLASS(Meta = (AngelscriptStaticNamespace = "FTransform"))
 class UAngelscriptFTransformStaticLibrary : public UObject
 {
 	GENERATED_BODY()

@@ -10,7 +10,6 @@ namespace AngelscriptClassGeneratorNames
 	inline const FName NAME_ExposeOnSpawn(TEXT("ExposeOnSpawn"));
 	inline const FName NAME_EditFixedSize(TEXT("EditFixedSize"));
 	inline const FName NAME_DisplayName(TEXT("DisplayName"));
-	inline const FName NAME_Evt_ScriptName(TEXT("ScriptName"));
 	inline const FName NAME_AllowPrivateAccess(TEXT("AllowPrivateAccess"));
 	inline const FName NAME_Meta_EditorOnly(TEXT("EditorOnly"));
 

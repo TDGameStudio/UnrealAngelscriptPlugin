@@ -8,7 +8,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UAudioComponent(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Audio = Binds.ReferenceClassForTarget("UAudioComponent", UAudioComponent::StaticClass());
         Audio.Method("void SetVolumeMultiplier(float32 NewVolumeMultiplier)", METHOD_TRIVIAL(UAudioComponent, SetVolumeMultiplier));
         Audio.Method("void SetPitchMultiplier(float32 NewPitchMultiplier)", METHOD_TRIVIAL(UAudioComponent, SetPitchMultiplier));

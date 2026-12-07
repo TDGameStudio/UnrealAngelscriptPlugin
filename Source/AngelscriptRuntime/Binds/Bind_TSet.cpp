@@ -337,7 +337,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_TypeDeclarations(
 		FBindFlags IteratorFlags;
 		IteratorFlags.bTemplate = true;
 		IteratorFlags.TemplateType = "<T>";
-        if(Binds.IsHostTarget())
+        if(Binds.IsSharedDefinitions())
         {
             using UE::Angelscript::Private::FNativeSetIterator;
             static_assert(sizeof(FNativeSetIterator)==sizeof(FSetIterator));
@@ -357,7 +357,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-        if (Binds.IsHostTarget())
+        if (Binds.IsSharedDefinitions())
         {
             Binds.ExistingClassForTarget("TSet<T>").SetNativeTemplateFactoryForTarget(
                 &UE::Angelscript::Private::BindNativeSetInstance, &UE::Angelscript::Private::DescribeNativeSetInstance);
@@ -472,7 +472,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSet_TypeInfrastructure(
 		Binds.RegisterTypeForTarget(SetType);
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptSetIteratorType>());
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptSetConstIteratorType>());
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsRecording() || Binds.IsSharedDefinitions()) return;
 
 		FAngelscriptTypeDatabase* TargetTypeDatabase = &Binds.GetTargetTypeDatabase();
 		Binds.RegisterTypeFinderForTarget([SetType, TargetTypeDatabase](FProperty* Property, FAngelscriptTypeUsage& Usage) -> bool

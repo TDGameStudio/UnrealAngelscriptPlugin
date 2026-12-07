@@ -1142,7 +1142,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			// Both the initial int specialization and later instances use one native surface.
 			Binds.SpecializeTemplateForTarget("TArray", "int");
@@ -1356,7 +1356,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TArray_TypeInfrastructure(
 		Binds.RegisterTypeForTarget(ArrayType);
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptArrayIteratorType>());
 		Binds.RegisterTypeForTarget(MakeShared<FAngelscriptArrayConstIteratorType>());
-		if (Binds.IsRecording() || Binds.IsHostTarget()) return;
+		if (Binds.IsRecording() || Binds.IsSharedDefinitions()) return;
 
 		Binds.GetTargetTypeDatabase().ArrayTemplateTypeInfo = Binds.GetTargetScriptEngine().GetTypeInfoByName("TArray");
 		Binds.GetTargetScriptEngine().RegisterDefaultArrayType("TArray<T>");

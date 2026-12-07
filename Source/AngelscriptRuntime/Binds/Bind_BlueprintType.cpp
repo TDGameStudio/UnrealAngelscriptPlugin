@@ -1086,7 +1086,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 	EAngelscriptBindPhase::ReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -1383,7 +1383,6 @@ static bool ShouldBindEngineTypeForTarget(FAngelscriptEngine& Engine, UClass* Cl
 /*
  * Binds everything that was declared as a blueprint accessible UPROPERTY()
  */
-static const FName NAME_Property_ScriptName("ScriptName");
 static const FName NAME_Property_DeprecatedProperty("DeprecatedProperty");
 static const FName NAME_Property_DeprecationMessage("DeprecationMessage");
 
@@ -1420,10 +1419,6 @@ void BindProperties(FAngelscriptBinds Binds, TSharedRef<FAngelscriptType> Type, 
 		FString PropertyName = GetBlueprintAccessorPropertyName(Property);
 
 #if WITH_EDITOR
-		const FString& ScriptName = Property->GetMetaData(NAME_Property_ScriptName);
-		if (ScriptName.Len() != 0)
-			PropertyName = FAngelscriptFunctionSignature::GetPrimaryScriptName(ScriptName);
-
 		const FString& Tooltip = Property->GetMetaData(NAME_Func_Tooltip);
 		if (Tooltip.Len() != 0)
 		{
@@ -1510,7 +1505,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 	EAngelscriptBindPhase::ReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -1524,7 +1519,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReflectionBindings(
 			}
 			return;
 		}
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			return;
 		}
@@ -2701,7 +2696,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReferenceClassDeclaratio
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -2740,7 +2735,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_StaticClasses(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		for (FAngelscriptClassBind& DBBind : Binds.GetTargetBindDatabase().Classes)
 		{
 			if (DBBind.ResolvedClass != nullptr)
@@ -2783,7 +2778,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReferenceClassDeclaratio
 	EAngelscriptBindPhase::TypeDeclarations,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		if (Binds.IsRecording())
 		{
 			FString Diagnostic;
@@ -2791,7 +2786,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_ReferenceClassDeclaratio
 				Binds.GetRecordingStore()->ReportFailure(Diagnostic);
 			return;
 		}
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			return;
 		}
@@ -2818,11 +2813,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_StaticClasses(
 	EAngelscriptBindPhase::ExplicitBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		// Detached reflected identities are directly usable as class values. The
 		// compatibility StaticClass surface remains a legacy Engine setting.
 		if (Binds.IsRecording()) return;
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		for (const TObjectPtr<UClass>& ClassPtr : GetOrCaptureBlueprintTypeClasses(Binds))
 		{
 			UClass* Class = ClassPtr.Get();
@@ -2843,7 +2838,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TObjectPtr_TypeDeclarations(
 	{
 		FBindFlags Flags;
 		Flags.bTemplate = true;
-		Flags.bPOD = Binds.IsHostTarget();
+		Flags.bPOD = Binds.IsSharedDefinitions();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2859,7 +2854,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_TypeDeclarations(
 	{
 		FBindFlags Flags;
 		Flags.bTemplate = true;
-		Flags.bPOD = Binds.IsHostTarget();
+		Flags.bPOD = Binds.IsSharedDefinitions();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2875,7 +2870,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_TypeDeclarations(
 	{
 		FBindFlags Flags;
 		Flags.bTemplate = true;
-		Flags.bPOD = Binds.IsHostTarget();
+		Flags.bPOD = Binds.IsSharedDefinitions();
 		Flags.TemplateType = "<T>";
 		Flags.ExtraFlags = asOBJ_TEMPLATE_SUBTYPE_COVARIANT;
 
@@ -2889,7 +2884,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TObjectPtr_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("TObjectPtr<T>").SetNativeTemplateFactoryForTarget(
 				&UE::Angelscript::Private::BindNativeObjectPointerInstance,
@@ -2937,7 +2932,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TSubclassOf_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("TSubclassOf<T>").SetNativeTemplateFactoryForTarget(
 				&UE::Angelscript::Private::BindNativeSubclassInstance, &UE::Angelscript::Private::DescribeNativeSubclassInstance);
@@ -3003,7 +2998,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_TWeakObjectPtr_MethodSurface(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget())
+		if (Binds.IsSharedDefinitions())
 		{
 			Binds.ExistingClassForTarget("TWeakObjectPtr<T>").SetNativeTemplateFactoryForTarget(
 				&UE::Angelscript::Private::BindNativeWeakReferenceInstance, &UE::Angelscript::Private::DescribeNativeWeakReferenceInstance);
@@ -3064,11 +3059,11 @@ AS_FORCE_LINK const FAngelscriptBind Bind_BlueprintType_Infrastructure(
 	EAngelscriptBindPhase::TypeInfrastructure,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		// Reflected records already retain their native class adapters. The work
 		// below only populates the mutable legacy TypeDatabase.
 		if (Binds.IsRecording()) return;
-		if (Binds.IsHostTarget()) return;
+		if (Binds.IsSharedDefinitions()) return;
 		RegisterBlueprintTypeReferenceClasses(Binds);
 
 		// Register the type used by TSubclassOf.

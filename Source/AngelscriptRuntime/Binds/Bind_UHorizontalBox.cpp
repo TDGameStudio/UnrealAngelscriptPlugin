@@ -7,7 +7,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_UHorizontalBox_Layout(
     EAngelscriptBindPhase::ExplicitBindings,
     [](FAngelscriptBinds& Binds)
     {
-        if (!Binds.IsHostTarget()) return;
+        if (!Binds.IsSharedDefinitions()) return;
         auto Control = Binds.ExistingClassForTarget("UHorizontalBox");
         Control.Method("UHorizontalBoxSlot AddChildToHorizontalBox(UWidget Content)", METHOD_TRIVIAL(UHorizontalBox, AddChildToHorizontalBox));
     });
