@@ -62,6 +62,7 @@ class asCBuilderState
 		TUniquePtr<asCDiagnosticsEngine> OwnedDiagnostics;
 		asCDiagnosticsEngine& Diagnostics;
 		const asSBuilderOptions Options;
+		TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> ActiveSharedSymbolIndex;
 		asCPreprocessorConfiguration Configuration;
 		asCPreprocessor Preprocessor;
 		asCIdentifierTable Identifiers;
@@ -695,18 +696,87 @@ TArray<uint32> asCBuilder::DebugGetWorkThreadIds() const
 }
 #endif
 
+namespace
+{
+	asEBuilderStage NextBuilderStage(asEBuilderStage Current, bool bTwoPhaseDeclarationFirst)
+	{
+		if (!bTwoPhaseDeclarationFirst)
+		{
+			return Current < asEBuilderStage::ByteCodeEmitted
+				? static_cast<asEBuilderStage>(uint8(Current) + 1)
+				: asEBuilderStage::Failed;
+		}
+		switch (Current)
+		{
+		case asEBuilderStage::SourceReady: return asEBuilderStage::Lexed;
+		case asEBuilderStage::Lexed: return asEBuilderStage::Preprocessed;
+		case asEBuilderStage::Preprocessed: return asEBuilderStage::DeclarationsCollected;
+		case asEBuilderStage::DeclarationsCollected: return asEBuilderStage::DeclarationsResolved;
+		case asEBuilderStage::DeclarationsResolved: return asEBuilderStage::DefinitionsBuilt;
+		case asEBuilderStage::DefinitionsBuilt: return asEBuilderStage::LayoutsFinalized;
+		case asEBuilderStage::LayoutsFinalized: return asEBuilderStage::DefinitionsFrozen;
+		case asEBuilderStage::DefinitionsFrozen: return asEBuilderStage::BodiesAnalyzed;
+		case asEBuilderStage::BodiesAnalyzed: return asEBuilderStage::ASTVerified;
+		case asEBuilderStage::ASTVerified: return asEBuilderStage::ByteCodeEmitted;
+		default: return asEBuilderStage::Failed;
+		}
+	}
+
+	int32 BuilderStageOrder(asEBuilderStage Stage, bool bTwoPhaseDeclarationFirst)
+	{
+		if (!bTwoPhaseDeclarationFirst)
+		{
+			return int32(Stage);
+		}
+		switch (Stage)
+		{
+		case asEBuilderStage::SourceReady: return 0;
+		case asEBuilderStage::Lexed: return 1;
+		case asEBuilderStage::Preprocessed: return 2;
+		case asEBuilderStage::DeclarationsCollected: return 3;
+		case asEBuilderStage::DeclarationsResolved: return 4;
+		case asEBuilderStage::DefinitionsBuilt: return 5;
+		case asEBuilderStage::LayoutsFinalized: return 6;
+		case asEBuilderStage::DefinitionsFrozen: return 7;
+		case asEBuilderStage::BodiesAnalyzed: return 8;
+		case asEBuilderStage::ASTVerified: return 9;
+		case asEBuilderStage::ByteCodeEmitted: return 10;
+		default: return 11;
+		}
+	}
+}
+
+bool asCBuilder::RefreshSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot)
+{
+	if (!frontendState || !Snapshot.IsValid()) return false;
+	frontendState->ActiveSharedSymbolIndex = Snapshot;
+	if (frontendState->Session)
+	{
+		return frontendState->Session->RefreshSharedSymbolIndex(MoveTemp(Snapshot));
+	}
+	return true;
+}
+
 bool asCBuilder::RunThrough(asEBuilderStage Target)
 {
 	if (!frontendState || !frontendState->PublishAdmission()) return false;
-	if (GetStage() == asEBuilderStage::Failed || Target >= asEBuilderStage::Failed || Target < GetStage()) return false;
-	while (GetStage() < Target) if (!RunStage(static_cast<asEBuilderStage>(uint8(GetStage()) + 1))) return false;
+	const bool bTwoPhase = frontendState->Options.bTwoPhaseDeclarationFirst;
+	if (GetStage() == asEBuilderStage::Failed || Target >= asEBuilderStage::Failed) return false;
+	const int32 TargetOrder = BuilderStageOrder(Target, bTwoPhase);
+	if (TargetOrder < BuilderStageOrder(GetStage(), bTwoPhase)) return false;
+	while (GetStage() != Target)
+	{
+		const asEBuilderStage Next = NextBuilderStage(GetStage(), bTwoPhase);
+		if (Next == asEBuilderStage::Failed || !RunStage(Next)) return false;
+	}
 	return true;
 }
 
 bool asCBuilder::RunStage(asEBuilderStage Target)
 {
 	if (!frontendState || !frontendState->PublishAdmission()) return false;
-	if (Target >= asEBuilderStage::Failed || uint8(Target) != uint8(GetStage()) + 1) return false;
+	const bool bTwoPhase = frontendState->Options.bTwoPhaseDeclarationFirst;
+	if (Target >= asEBuilderStage::Failed || Target != NextBuilderStage(GetStage(), bTwoPhase)) return false;
 	asCBuilderState& State = *frontendState;
 	bool Success = true;
 	FString Text, Error, ASTJson;
@@ -733,10 +803,13 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 		State.Session = MakeUnique<asCCompilationSession>(State.Sources, State.Diagnostics, State.Options.StableScope,
 			State.Options.TypeContext.IsValid() ? State.Options.TypeContext.ToSharedRef() : MakeShared<asCTypeContext, ESPMode::ThreadSafe>(),
             State.Options.ReadOnlyValueParameters);
+		State.Session->SetTwoPhaseDeclarationFirst(State.Options.bTwoPhaseDeclarationFirst);
 		{
-			if (State.Options.SharedSymbolIndex.IsValid())
+			const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& EffectiveIndex =
+				State.ActiveSharedSymbolIndex.IsValid() ? State.ActiveSharedSymbolIndex : State.Options.SharedSymbolIndex;
+			if (EffectiveIndex.IsValid())
 			{
-				Success &= State.Session->AttachSharedSymbolIndex(State.Options.SharedSymbolIndex);
+				Success &= State.Session->AttachSharedSymbolIndex(EffectiveIndex);
 				if (!Success && Error.IsEmpty()) Error = TEXT("shared-symbol-index-rejected");
 			}
 			if (Success && !State.Options.Dependencies.IsEmpty())
@@ -746,7 +819,7 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 				{
 					for (asCDefinitions* Set : External)
 					{
-						if (State.Options.SharedSymbolIndex.IsValid() && State.Options.SharedSymbolIndex->ContainsDefinitions(Set))
+						if (EffectiveIndex.IsValid() && EffectiveIndex->ContainsDefinitions(Set))
 						{
 							continue;
 						}

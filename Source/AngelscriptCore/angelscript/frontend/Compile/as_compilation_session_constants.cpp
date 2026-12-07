@@ -10,7 +10,7 @@ bool asCCompilationSession::ResolveConstantDeclarations()
 		TArray<asCEnumConstantDecl*> Constants;
 		for (asCASTNode* Node : Context.GetNodes())
 			if (auto* Constant = dyn_cast<asCEnumConstantDecl>(Node)) Constants.Add(Constant);
-		if (Constants.IsEmpty()) return true;
+		if (Constants.IsEmpty() && !bTwoPhaseDeclarationFirst) return true;
 		bool Valid = true;
 		auto Error = [&](asCEnumConstantDecl& Constant, const TCHAR* Message, const asCExpr* Failure = nullptr)
 		{
@@ -23,6 +23,61 @@ bool asCCompilationSession::ResolveConstantDeclarations()
 			asSTypeSyntax Syntax; Syntax.NameParts.Add(Name); Syntax.Range = Scope.GetSourceRange();
 			return ResolveTypeSyntax(Syntax, Scope).GetType();
 		};
+		if (bTwoPhaseDeclarationFirst)
+		{
+			TArray<asCVarDecl*> GlobalConsts;
+			for (asCASTNode* Node : Context.GetNodes())
+			{
+				auto* Variable = dyn_cast<asCVarDecl>(Node);
+				if (!Variable || Variable->IsInvalid() || Variable->GetInitializer() || !Variable->HasDeferredInitializer()) continue;
+				const asCDecl* Owner = Variable->GetDeclContext() ? Variable->GetDeclContext()->GetOwnerDecl() : nullptr;
+				if (Owner && !isa<asCTranslationUnitDecl>(Owner) && !isa<asCNamespaceDecl>(Owner)) continue;
+				const asCQualType QType = Variable->GetResolvedQualType();
+				if (!QType.IsValid() || !QType.IsConst()) continue;
+				const auto* Builtin = dyn_cast<asCBuiltinType>(QType.GetType());
+				if (!Builtin) continue;
+				const asEPrimitiveType Prim = Builtin->GetPrimitive();
+				if (Prim == asEPrimitiveType::Bool
+					|| Prim == asEPrimitiveType::Int8 || Prim == asEPrimitiveType::Int16
+					|| Prim == asEPrimitiveType::Int32 || Prim == asEPrimitiveType::Int64
+					|| Prim == asEPrimitiveType::UInt8 || Prim == asEPrimitiveType::UInt16
+					|| Prim == asEPrimitiveType::UInt32 || Prim == asEPrimitiveType::UInt64)
+				{
+					GlobalConsts.Add(Variable);
+				}
+			}
+			GlobalConsts.Sort([](const asCVarDecl& Left, const asCVarDecl& Right)
+			{
+				return Left.GetSemanticKey() < Right.GetSemanticKey();
+			});
+			for (asCVarDecl* Variable : GlobalConsts)
+			{
+				if (Variable->GetInitializer()) continue;
+				asCSema ConstSema(Context, Diagnostics, StableScope);
+				ConstSema.SetReferenceTypeRelationLookup([this](const asSStableKey& From, const asSStableKey& To) { return GetReferenceTypeRelation(From, To); });
+				ConstSema.SetNativeTemplateInstanceEnsurer([this](const asCGenericType& Generic) { return EnsureNativeTemplateInstance(Generic); });
+				ConstSema.SetExternalMemberCallableLookup([this](const asSStableKey& Owner, const FString& Name) { return FindExternalMemberCallables(Owner, Name); });
+				ConstSema.BeginInitializer(*Variable,
+					[this, Variable](const FString& Name) { return LookupInBodyScope(Name, *Variable); },
+					[&LookupTypeName, Variable](const FString& Name) { return LookupTypeName(Name, *Variable); },
+					[this, Variable](const asSTypeSyntax& Syntax) { return ResolveTypeSyntax(Syntax, *Variable); },
+					[this](const asSStableKey& Key) { return FindNominalDeclaration(Key); },
+					[this](const asCSourceRange& Range) { return GetRetainedBodyInput(Range); },
+					[this](asCQualType Type, asSListInitialization& Out) { return ResolveListInitializer(Type, Out); },
+					[this](const FString& Name) { return FindExternalCallables(Name); },
+					[this](const asSStableKey& Owner, const FString& Name) { return FindExternalProperty(Owner, Name); },
+					[this, Variable](const FString& Name) { return FindExternalGlobal(Name, *Variable); });
+				asCParser Parser(ConstSema);
+				const bool Parsed = Parser.ParseInitializer(GetRetainedBodyInput(Variable->GetDeferredInitializerRange()), *Variable);
+				const bool Analyzed = ConstSema.EndInitializer();
+				if (!Parsed || !Analyzed)
+				{
+					Valid = false;
+					StableDiagnostics.Add(Variable->GetSemanticKey() + TEXT(":initializer-analysis-failed"));
+				}
+			}
+			if (Constants.IsEmpty()) return Valid;
+		}
 		for (asCEnumConstantDecl* Constant : Constants)
 		{
 			if (!Constant->HasDeferredInitializer() || Constant->GetInitializer() || Constant->IsInvalid()) continue;

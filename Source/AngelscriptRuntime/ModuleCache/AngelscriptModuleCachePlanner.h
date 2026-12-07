@@ -133,5 +133,21 @@ namespace UE::Angelscript::ModuleCache
 			const TMap<FString, const asCDefinitions*>& AllScriptDefsByModuleName,
 			const TMap<FString, FModuleCacheHeader>& UpstreamHeadersByModuleName,
 			FModuleCacheArtifact& OutArtifact);
+
+		/**
+		 * Build only an in-memory FModuleCacheHeader (interface hash, exported symbol contracts,
+		 * resolved dependencies, symbol requirements, referenced names) without serializing
+		 * ModuleDesc/Definitions/ByteCode payloads. Used by FAngelscriptModuleDependencyIndex
+		 * regardless of whether disk ModuleCache is enabled.
+		 */
+		static bool BuildModuleHeader(
+			const FCompatFingerprint& Compat,
+			const FModuleSourceGroup& SourceGroup,
+			const FAngelscriptModuleDesc& ModuleDesc,
+			const asCDefinitions& Definitions,
+			TConstArrayView<asSByteCodeRequirement> ByteCodeRequirements,
+			const TMap<FString, const asCDefinitions*>& AllScriptDefsByModuleName,
+			const TMap<FString, FModuleCacheHeader>& UpstreamHeadersByModuleName,
+			FModuleCacheHeader& OutHeader);
 	};
 }

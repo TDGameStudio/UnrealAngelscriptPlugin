@@ -80,12 +80,61 @@ bool asCCompilationSession::AttachSharedSymbolIndex(TSharedPtr<const asCSharedSy
 	return true;
 }
 
+bool asCCompilationSession::RefreshSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot)
+{
+	if (!Snapshot.IsValid()) return false;
+	if (Phase != asECompilationPhase::Collecting
+		&& Phase != asECompilationPhase::DeclarationsCollected
+		&& Phase != asECompilationPhase::DeclarationsResolved)
+	{
+		return false;
+	}
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	if (SharedSymbolIndex.Get() == Snapshot.Get()) return true;
+
+	auto& ActiveRegistry = Context.GetTypeContext()->GetIdentityRegistry();
+	if (const asCTypeContext* IndexContext = Snapshot->GetTypeContext();
+		IndexContext && IndexContext != &Context.GetTypeContext().Get())
+	{
+		if (!ActiveRegistry.IsBasedOn(IndexContext->GetIdentityRegistry()))
+		{
+			return false;
+		}
+		if (const auto& ScriptLayer = Snapshot->GetScriptLayer(); ScriptLayer.IsValid())
+		{
+			for (asCDefinitions* CodecSet : ScriptLayer->CodecRestoredSets)
+			{
+				if (CodecSet && CodecSet->IsRestoredFromVerifiedCodec())
+				{
+					asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(*CodecSet, ActiveRegistry);
+				}
+			}
+		}
+	}
+
+	SharedSymbolIndex = MoveTemp(Snapshot);
+	// Clear lazily materialized lookup caches (keeping ExternalCallableStorage alive so no prior views dangle).
+	for (const FString& Name : MaterializedSharedCallableNames)
+	{
+		ExternalCallables.Remove(Name);
+	}
+	MaterializedSharedCallableNames.Reset();
+	DeclaredNativeTemplateInstances.Reset();
+	ExternalProperties.Reset();
+	for (asCDefinitions* HostSet : SharedSymbolIndex->GetHostSets())
+	{
+		RecordReferencedExternalDefinitionUnlocked(HostSet);
+	}
+	return true;
+}
+
 asCTypeInfo* asCCompilationSession::FindExternalTypeInfo(const asSStableKey& Key) const
 {
 	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
 	if (SharedSymbolIndex.IsValid())
 	{
-		if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key))
+		if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key);
+			Entry && Entry->Set != FrozenDefinitions)
 		{
 			RecordReferencedExternalDefinitionUnlocked(Entry->Set);
 			return Entry->TypeInfo;
@@ -149,6 +198,19 @@ bool asCCompilationSession::RetainNativeTemplateDependencies(asCDefinitions& Def
 	return true;
 }
 
+bool asCCompilationSession::AdoptBodyNativeTemplateDependencies(asCDefinitions& Definitions) const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	for (const auto& Graph : GeneratedExternalDefinitions)
+	{
+		if (Definitions.AdoptBodyNativeTemplateDependency(Graph) != asEDefinitionResult::Succeeded)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& Generic)
 {
 	if (Phase == asECompilationPhase::BodiesAnalyzed || Phase == asECompilationPhase::ASTVerified || Phase == asECompilationPhase::Failed) return true;
@@ -159,7 +221,8 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
 		if (SharedSymbolIndex.IsValid())
 		{
-			if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key))
+			if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key);
+				Entry && Entry->Set != FrozenDefinitions)
 			{
 				RecordReferencedExternalDefinitionUnlocked(Entry->Set);
 				return Entry->TypeInfo;
@@ -177,6 +240,33 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 		return nullptr;
 	};
 	if (Find(Generic.GetStableIdentity())) return true;
+	// If already materialized inside our own Phase 1B FrozenDefinitions, describe its methods
+	// locally for Sema (bytecode emitter already sees it in FrozenDefinitions).
+	if (FrozenDefinitions && FrozenDefinitions->FindType(Generic.GetStableIdentity()))
+	{
+		asCObjectType* TemplateObj = CastToObjectType(Find(Nominal->GetDeclarationIdentity()));
+		if (TemplateObj && TemplateObj->GetDefinitions()->HasNativeTemplateFactory(*TemplateObj))
+		{
+			std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+			if (!DeclaredNativeTemplateInstances.Contains(Generic.GetStableIdentity()))
+			{
+				TArray<asSExternalCallable> Declarations;
+				if (!TemplateObj->GetDefinitions()->DescribeNativeTemplate(Context, *TemplateObj, Generic, Declarations)) return false;
+				TMap<FString, TArray<asSExternalCallable>> Grouped;
+				for (auto& Declaration : Declarations) Grouped.FindOrAdd(Declaration.QualifiedName).Add(MoveTemp(Declaration));
+				for (auto& Pair : Grouped)
+				{
+					TArray<asSExternalCallable> Combined;
+					if (const auto* Existing = ExternalCallables.Find(Pair.Key)) Combined.Append(**Existing);
+					Combined.Append(MoveTemp(Pair.Value));
+					auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
+					ExternalCallables.Add(Pair.Key, Storage); ExternalCallableStorage.Add(MoveTemp(Storage));
+				}
+				DeclaredNativeTemplateInstances.Add(Generic.GetStableIdentity());
+			}
+		}
+		return true;
+	}
 	asCObjectType* Template = CastToObjectType(Find(Nominal->GetDeclarationIdentity()));
 	if (!Template || !Template->GetDefinitions()->HasNativeTemplateFactory(*Template)) return true;
 	TArray<asCDataType> Arguments;
@@ -208,6 +298,12 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 			const auto* Decl = dyn_cast<asCNominalType>(Argument.GetType());
 			const asSStableKey Key = Decl ? Decl->GetDeclarationIdentity() : Argument.GetType()->GetStableIdentity();
 			asCTypeInfo* Info = Find(Key);
+			// In two-phase declaration-first mode, body-only templates referencing a local
+			// script type can materialize directly against our already-frozen Phase 1B definitions.
+			if (!Info && FrozenDefinitions)
+			{
+				Info = FrozenDefinitions->FindType(Key);
+			}
 			// Current-source records acquire metadata later, at the definition barrier.
 			if (!Info)
 			{
@@ -267,6 +363,10 @@ asCType* asCCompilationSession::FindExternalType(const FString& Name) const
 		if (SharedSymbolIndex.IsValid())
 		{
 			SharedEntry = SharedSymbolIndex->FindType(Name);
+			if (SharedEntry && SharedEntry->Set == FrozenDefinitions)
+			{
+				SharedEntry = nullptr;
+			}
 		}
 		else if (FrozenHostLayer.IsValid())
 		{
@@ -299,7 +399,8 @@ asCObjectType* asCCompilationSession::FindExternalObjectUnlocked(const asSStable
 		if (asCObjectType* Found = ExternalObjects.FindRef(Key)) return Found;
 		if (SharedSymbolIndex.IsValid())
 		{
-			if (const asSSharedObjectEntry* Entry = SharedSymbolIndex->FindObject(Key))
+			if (const asSSharedObjectEntry* Entry = SharedSymbolIndex->FindObject(Key);
+				Entry && Entry->Set != FrozenDefinitions)
 			{
 				RecordReferencedExternalDefinitionUnlocked(Entry->Set);
 				return Entry->Object;
@@ -529,6 +630,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			if (!Entries) return;
 			for (const asSSharedCallableEntry& Entry : *Entries)
 			{
+				if (Entry.Set == FrozenDefinitions) continue;
 				asCFunctionType* Signature = FrozenCallableSignature(Context, *Entry.Function);
 				if (!Signature) continue;
 				if (SharedSymbolIndex.IsValid())
@@ -673,21 +775,34 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			const TArray<asSSharedGlobalEntry>* ScriptFound = SharedSymbolIndex.IsValid()
 				? SharedSymbolIndex->FindScriptGlobals(Qualified)
 				: nullptr;
-			if (Found || HostFound || ScriptFound)
+			TArray<asSSharedGlobalEntry> FilteredScriptGlobals;
+			if (ScriptFound)
+			{
+				for (const asSSharedGlobalEntry& E : *ScriptFound)
+				{
+					if (E.Set != FrozenDefinitions)
+					{
+						FilteredScriptGlobals.Add(E);
+					}
+				}
+			}
+			const TArray<asSSharedGlobalEntry>* EffectiveScriptFound =
+				FilteredScriptGlobals.IsEmpty() ? nullptr : &FilteredScriptGlobals;
+			if (Found || HostFound || EffectiveScriptFound)
 			{
 				if (SharedSymbolIndex.IsValid())
 				{
 					if (HostFound) for (const asSSharedGlobalEntry& E : *HostFound) RecordReferencedExternalDefinitionUnlocked(E.Set);
-					if (ScriptFound) for (const asSSharedGlobalEntry& E : *ScriptFound) RecordReferencedExternalDefinitionUnlocked(E.Set);
+					if (EffectiveScriptFound) for (const asSSharedGlobalEntry& E : *EffectiveScriptFound) RecordReferencedExternalDefinitionUnlocked(E.Set);
 				}
 				const int32 Total = (Found ? Found->Num() : 0)
 					+ (HostFound ? HostFound->Num() : 0)
-					+ (ScriptFound ? ScriptFound->Num() : 0);
+					+ (EffectiveScriptFound ? EffectiveScriptFound->Num() : 0);
 				const asCGlobalProperty* Single = nullptr;
 				if (Total == 1 && !ConstantVal.IsSet())
 				{
 					if (Found && !Found->IsEmpty()) Single = (*Found)[0];
-					else if (ScriptFound && !ScriptFound->IsEmpty()) Single = (*ScriptFound)[0].Global;
+					else if (EffectiveScriptFound && !EffectiveScriptFound->IsEmpty()) Single = (*EffectiveScriptFound)[0].Global;
 					else if (HostFound && !HostFound->IsEmpty()) Single = (*HostFound)[0].Global;
 				}
 				return {Single, Total != 1 || ConstantVal.IsSet()};
@@ -768,6 +883,10 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			const asSSharedPropertyEntry* SharedEntry = SharedSymbolIndex.IsValid()
 				? SharedSymbolIndex->FindProperty(Object->GetStableKey(), Name)
 				: nullptr;
+			if (SharedEntry && SharedEntry->Set == FrozenDefinitions)
+			{
+				SharedEntry = nullptr;
+			}
 			if (!SharedEntry && FrozenHostLayer.IsValid())
 			{
 				if (const auto* HostProperties = FrozenHostLayer->Properties.Find(Object->GetStableKey()))

@@ -1471,6 +1471,17 @@ asEDefinitionResult asCDefinitions::RetainNativeResource(TSharedPtr<void, ESPMod
 	return asEDefinitionResult::Succeeded;
 }
 
+asEDefinitionResult asCDefinitions::AdoptBodyNativeTemplateDependency(asCDefinitionGraphLease Lease)
+{
+	std::lock_guard<std::mutex> Lock(MutationMutex);
+	if (GetState() != asEDefinitionState::Building && GetState() != asEDefinitionState::Frozen) return asEDefinitionResult::InvalidState;
+	asCDefinitions* Raw = Lease.Get();
+	if (!Raw) return asEDefinitionResult::InvalidArgument;
+	NativeResources.Add(MakeShared<asCDefinitionGraphLease, ESPMode::ThreadSafe>(MoveTemp(Lease)));
+	BodyNativeTemplateDependencies.AddUnique(Raw);
+	return asEDefinitionResult::Succeeded;
+}
+
 asEDefinitionResult asCDefinitions::MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
 	TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out,
 	TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> CompilationContext) const

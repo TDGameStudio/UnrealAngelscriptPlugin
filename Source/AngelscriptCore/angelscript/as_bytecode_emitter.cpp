@@ -249,6 +249,13 @@ asSByteCodeEmissionResult asEmitByteCodeImage(
 	}
 	TArray<const asCDefinitions*> TypeSets;
 	TypeSets.Add(FrozenDefinitions);
+	for (asCDefinitions* SessionDep : Session->GetExternalDefinitionDependencies())
+	{
+		if (SessionDep && !TypeSets.Contains(SessionDep))
+		{
+			TypeSets.Add(SessionDep);
+		}
+	}
 	for (int32 SetIndex = 0; SetIndex < TypeSets.Num(); ++SetIndex)
 	{
 		const asCDefinitions* TypeSet = TypeSets[SetIndex];
@@ -513,7 +520,12 @@ asSByteCodeEmissionResult asCByteCodeEmitter::Emit(asCBuilder& Builder)
 		Image);
 	if (Result.EmissionStatus != asEByteCodeEmissionStatus::Succeeded) return Result;
 	asCDefinitions* Set = Builder.GetDefinitions();
-	if (!Set || !Image) return Result;
+	if (!Set) return Result;
+	if (const asCCompilationSession* Session = Builder.GetCompilationSession())
+	{
+		Session->AdoptBodyNativeTemplateDependencies(*Set);
+	}
+	if (!Image) return Result;
 	if (Builder.ShouldOptimizeByteCode())
 	{
 		const asEByteCodeVerifyStatus OptVerifyStatus = asCByteCodeOptimizer::Optimize(

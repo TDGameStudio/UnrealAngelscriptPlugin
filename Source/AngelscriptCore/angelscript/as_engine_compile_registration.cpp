@@ -59,19 +59,91 @@ asERegistrationResult asCEngineCompileRegistration::Register(TArray<TUniquePtr<a
 
 asERegistrationResult asCEngineCompileRegistration::Register(
 	TArray<TUniquePtr<asCDefinitions>> Sets,
-	const asCCompileOutput& Output)
+	const asCCompileOutput& Output,
+	TArray<asSDeferredByteCodeLink>* OutDeferredByteCodes)
 {
 	const asERegistrationResult Validated = ValidateCompileOutputModuleNames(Engine, Output);
 	if (Validated != asERegistrationResult::Succeeded) return Validated;
-	const asERegistrationResult Installed = Register(MoveTemp(Sets));
+	const TMap<const asCTypeInfo*, int> TypeIds;
+	const TMap<const asCScriptFunction*, int> FunctionIds;
+	const asERegistrationResult Installed = Register(MoveTemp(Sets), TypeIds, FunctionIds, OutDeferredByteCodes);
 	if (Installed != asERegistrationResult::Succeeded) return Installed;
 	return AttachCompileOutputModules(Engine, Output);
+}
+
+asERegistrationResult asCEngineCompileRegistration::LinkDeferredByteCode(
+	asCScriptEngine& Engine,
+	asSDeferredByteCodeLink&& Deferred)
+{
+	if (Deferred.ByteCode)
+	{
+		asCExecutableSnapshot* Snapshot = nullptr;
+		const asEByteCodeLinkStatus Linked = asLinkByteCodeImage(Engine, *Deferred.ByteCode, Snapshot);
+		if (Linked != asEByteCodeLinkStatus::Succeeded)
+		{
+			const asSByteCodeVerifyFault Fault = asCByteCodeVerifier::VerifyWithFault(*Deferred.ByteCode);
+			FString Message = FString::Printf(TEXT("Bytecode link failed (status=%d, verification=%d, instruction=%d, operand=%d)."),
+				int32(Linked), int32(Fault.Status), Fault.InstructionIndex, Fault.OperandIndex);
+			for (const asSByteCodeFunctionBody& Body : Deferred.ByteCode->GetFunctions())
+			{
+				if (Body.FunctionKey != Fault.FunctionKey || !Body.Instructions.IsValidIndex(Fault.InstructionIndex)) continue;
+				for (const asCScriptFunction* Function : Deferred.Functions)
+					if (Function && Function->GetStableKey() == Body.FunctionKey)
+						Message += FString::Printf(TEXT("\nFunction: %s"), UTF8_TO_TCHAR(Function->GetName()));
+				for (int32 InstructionIndex = FMath::Max(0, Fault.InstructionIndex - 8); InstructionIndex <= Fault.InstructionIndex; ++InstructionIndex)
+				{
+					const asSByteCodeInstruction& Instruction = Body.Instructions[InstructionIndex];
+					const char* OpcodeName = Instruction.Opcode < asBC_MAXBYTECODE ? asBCInfo[Instruction.Opcode].name : "unknown";
+					Message += FString::Printf(TEXT("\n  %d: %s"), InstructionIndex, UTF8_TO_TCHAR(OpcodeName));
+					for (const asSByteCodeOperand& Operand : Instruction.Operands)
+					{
+						if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot && Deferred.ByteCode->Requirements.IsValidIndex(Operand.Slot))
+							Message += TEXT(" ") + Deferred.ByteCode->Requirements[Operand.Slot].Name;
+						else Message += FString::Printf(TEXT(" [%d]=%lld"), int32(Operand.Kind), static_cast<long long>(Operand.Immediate));
+					}
+				}
+				break;
+			}
+			Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Message));
+			return asERegistrationResult::InvalidLayout;
+		}
+		if (Snapshot) Snapshot->Release();
+	}
+	for (asCScriptFunction* Function : Deferred.Functions)
+	{
+		if (!Function || Function->funcType != asFUNC_SCRIPT) continue;
+		asCExecutableFunction* Executable = Engine.FindPublishedExecutable(Function->GetStableKey());
+		if (!Executable || !Executable->scriptData) continue;
+		Function->AllocateScriptFunctionData();
+		Function->scriptData->byteCode = Executable->scriptData->byteCode;
+		Function->scriptData->lineNumbers = Executable->scriptData->lineNumbers;
+		Function->scriptData->scriptSectionIdx = Executable->scriptData->scriptSectionIdx;
+		Function->scriptData->IndirectCallSignatures = Executable->IndirectCallSignatures;
+		Function->scriptData->stackNeeded = Executable->scriptData->stackNeeded;
+		Function->scriptData->variableSpace = Executable->scriptData->variableSpace;
+		for (asUINT LocalIndex = 0; LocalIndex < Function->scriptData->variables.GetLength(); ++LocalIndex)
+			asDELETE(Function->scriptData->variables[LocalIndex], asSScriptVariable);
+		Function->scriptData->variables.SetLength(0);
+		for (asUINT LocalIndex = 0; LocalIndex < Executable->scriptData->variables.GetLength(); ++LocalIndex)
+		{
+			auto* Variable = asNEW(asSScriptVariable)(*Executable->scriptData->variables[LocalIndex]);
+			if (!Variable) return asERegistrationResult::InvalidState;
+			Function->scriptData->variables.PushLast(Variable);
+		}
+		Function->scriptData->objVariablePos = Executable->scriptData->objVariablePos;
+		Function->scriptData->objVariableTypes = Executable->scriptData->objVariableTypes;
+		Function->scriptData->objVariableInfo = Executable->scriptData->objVariableInfo;
+		Function->scriptData->objVariablesOnHeap = Executable->scriptData->objVariablesOnHeap;
+		Function->JITCompile();
+	}
+	return asERegistrationResult::Succeeded;
 }
 
 asERegistrationResult asCEngineCompileRegistration::Register(
 	TArray<TUniquePtr<asCDefinitions>> Sets,
 	const TMap<const asCTypeInfo*, int>& PublishedTypeIds,
-	const TMap<const asCScriptFunction*, int>& PublishedFunctionIds)
+	const TMap<const asCScriptFunction*, int>& PublishedFunctionIds,
+	TArray<asSDeferredByteCodeLink>* OutDeferredByteCodes)
 {
 	if (Sets.IsEmpty()) return asERegistrationResult::InvalidArgument;
 	TSet<FString> SubmittedNames;
@@ -108,6 +180,8 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 			const auto Admitted = Engine.InjectDefinitions(*Dependency);
 			if (Admitted != asERegistrationResult::Succeeded && Admitted != asERegistrationResult::AlreadyRegistered) return Admitted;
 		}
+		TArray<asCDefinitions*> BodyNativeDeps;
+		BodyNativeDeps.Append(Set->GetBodyNativeTemplateDependencies().GetData(), Set->GetBodyNativeTemplateDependencies().Num());
 		TArray<asCScriptFunction*> Functions;
 		for (asCScriptFunction* Function : Set->GetFunctions()) Functions.Add(Function);
 		TMap<asSStableKey, std::shared_ptr<void>> SuppliedStorage;
@@ -121,67 +195,24 @@ asERegistrationResult asCEngineCompileRegistration::Register(
 		const asERegistrationResult Installed = Engine.RegisterExternalDefinitions(MoveTemp(Set),
 			LastSet ? PublishedTypeIds : EmptyTypeIds, LastSet ? PublishedFunctionIds : EmptyFunctionIds, SuppliedStorage);
 		if (Installed != asERegistrationResult::Succeeded) return Installed;
-		if (ByteCode)
+		for (asCDefinitions* Dependency : BodyNativeDeps)
 		{
-			asCExecutableSnapshot* Snapshot = nullptr;
-			const asEByteCodeLinkStatus Linked = asLinkByteCodeImage(Engine, *ByteCode, Snapshot);
-			if (Linked != asEByteCodeLinkStatus::Succeeded)
-			{
-				const asSByteCodeVerifyFault Fault = asCByteCodeVerifier::VerifyWithFault(*ByteCode);
-				FString Message = FString::Printf(TEXT("Bytecode link failed (status=%d, verification=%d, instruction=%d, operand=%d)."),
-					int32(Linked), int32(Fault.Status), Fault.InstructionIndex, Fault.OperandIndex);
-				for (const asSByteCodeFunctionBody& Body : ByteCode->GetFunctions())
-				{
-					if (Body.FunctionKey != Fault.FunctionKey || !Body.Instructions.IsValidIndex(Fault.InstructionIndex)) continue;
-					for (const asCScriptFunction* Function : Functions)
-						if (Function && Function->GetStableKey() == Body.FunctionKey)
-							Message += FString::Printf(TEXT("\nFunction: %s"), UTF8_TO_TCHAR(Function->GetName()));
-					for (int32 InstructionIndex = FMath::Max(0, Fault.InstructionIndex - 8); InstructionIndex <= Fault.InstructionIndex; ++InstructionIndex)
-					{
-						const asSByteCodeInstruction& Instruction = Body.Instructions[InstructionIndex];
-						const char* OpcodeName = Instruction.Opcode < asBC_MAXBYTECODE ? asBCInfo[Instruction.Opcode].name : "unknown";
-						Message += FString::Printf(TEXT("\n  %d: %s"), InstructionIndex, UTF8_TO_TCHAR(OpcodeName));
-						for (const asSByteCodeOperand& Operand : Instruction.Operands)
-						{
-							if (Operand.Kind == asEByteCodeOperandKind::FunctionSlot && ByteCode->Requirements.IsValidIndex(Operand.Slot))
-								Message += TEXT(" ") + ByteCode->Requirements[Operand.Slot].Name;
-							else Message += FString::Printf(TEXT(" [%d]=%lld"), int32(Operand.Kind), static_cast<long long>(Operand.Immediate));
-						}
-					}
-					break;
-				}
-				Engine.WriteMessage("bytecode-link", 0, 0, asMSGTYPE_ERROR, TCHAR_TO_UTF8(*Message));
-				return asERegistrationResult::InvalidLayout;
-			}
-			if (Snapshot) Snapshot->Release();
+			if (!Dependency) continue;
+			const auto Admitted = Engine.InjectDefinitions(*Dependency);
+			if (Admitted != asERegistrationResult::Succeeded && Admitted != asERegistrationResult::AlreadyRegistered) return Admitted;
 		}
-		for (asCScriptFunction* Function : Functions)
+		asSDeferredByteCodeLink DeferredLink{ MoveTemp(ByteCode), MoveTemp(Functions) };
+		if (OutDeferredByteCodes)
 		{
-			if (!Function || Function->funcType != asFUNC_SCRIPT) continue;
-			asCExecutableFunction* Executable = Engine.FindPublishedExecutable(Function->GetStableKey());
-			if (!Executable || !Executable->scriptData) continue;
-			Function->AllocateScriptFunctionData();
-			Function->scriptData->byteCode = Executable->scriptData->byteCode;
-			// The compatibility bytecode copy needs its matching source locations.
-			Function->scriptData->lineNumbers = Executable->scriptData->lineNumbers;
-			Function->scriptData->scriptSectionIdx = Executable->scriptData->scriptSectionIdx;
-            Function->scriptData->IndirectCallSignatures = Executable->IndirectCallSignatures;
-			Function->scriptData->stackNeeded = Executable->scriptData->stackNeeded;
-			Function->scriptData->variableSpace = Executable->scriptData->variableSpace;
-            for (asUINT LocalIndex = 0; LocalIndex < Function->scriptData->variables.GetLength(); ++LocalIndex)
-                asDELETE(Function->scriptData->variables[LocalIndex], asSScriptVariable);
-            Function->scriptData->variables.SetLength(0);
-            for (asUINT LocalIndex = 0; LocalIndex < Executable->scriptData->variables.GetLength(); ++LocalIndex)
-            {
-                auto* Variable = asNEW(asSScriptVariable)(*Executable->scriptData->variables[LocalIndex]);
-                if (!Variable) return asERegistrationResult::InvalidState;
-                Function->scriptData->variables.PushLast(Variable);
-            }
-			Function->scriptData->objVariablePos = Executable->scriptData->objVariablePos;
-			Function->scriptData->objVariableTypes = Executable->scriptData->objVariableTypes;
-			Function->scriptData->objVariableInfo = Executable->scriptData->objVariableInfo;
-			Function->scriptData->objVariablesOnHeap = Executable->scriptData->objVariablesOnHeap;
-			Function->JITCompile();
+			OutDeferredByteCodes->Add(MoveTemp(DeferredLink));
+		}
+		else
+		{
+			const asERegistrationResult Linked = LinkDeferredByteCode(Engine, MoveTemp(DeferredLink));
+			if (Linked != asERegistrationResult::Succeeded)
+			{
+				return Linked;
+			}
 		}
 	}
 	return asERegistrationResult::Succeeded;

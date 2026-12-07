@@ -114,18 +114,27 @@ namespace
 			Result.Status = Status;
 			Result.Diagnostics.Add({Node ? Node->GetSourceRange() : asCSourceRange{}, FString(Message)});
 		};
-		if (!Session.IsPublishable() || !Session.IsASTVerified())
+		const bool bDeclarationFirst = Session.IsTwoPhaseDeclarationFirst() && Session.GetPhase() == asECompilationPhase::DeclarationsResolved;
+		if (!Session.IsPublishable() || (!Session.IsASTVerified() && !bDeclarationFirst))
 		{
-			Fail(asEDefinitionConsumerStatus::InvalidPhase, nullptr, TEXT("Definitions require the successful AST verification barrier."));
+			Fail(asEDefinitionConsumerStatus::InvalidPhase, nullptr, TEXT("Definitions require the successful declaration resolution or AST verification barrier."));
 			return Result;
 		}
 		const auto& AST = Session.GetASTContext();
 		const auto* TranslationUnit = Session.GetTranslationUnit();
-		asSASTVerificationResult Verification;
-		if (!TranslationUnit || !asCASTVerifier::Verify(AST, TranslationUnit, Verification))
+		if (!TranslationUnit)
 		{
-			Fail(asEDefinitionConsumerStatus::InvalidAST, TranslationUnit, TEXT("The verified declaration graph is no longer valid."));
+			Fail(asEDefinitionConsumerStatus::InvalidAST, nullptr, TEXT("The declaration graph is missing a translation unit."));
 			return Result;
+		}
+		if (Session.IsASTVerified())
+		{
+			asSASTVerificationResult Verification;
+			if (!asCASTVerifier::Verify(AST, TranslationUnit, Verification))
+			{
+				Fail(asEDefinitionConsumerStatus::InvalidAST, TranslationUnit, TEXT("The verified declaration graph is no longer valid."));
+				return Result;
+			}
 		}
 		const auto& TypeContext = AST.GetTypeContext();
 		const auto& Settings = TypeContext->GetOptions();
@@ -376,7 +385,7 @@ namespace
 					{
 						Status = Set->CreateScriptGlobalProperty(Variable->GetStableIdentity(), TypeKey, TCHAR_TO_UTF8(*Variable->GetName()),
 							TCHAR_TO_UTF8(*NamespaceOf(*Decl)), Type, Global);
-						if (Status == asEDefinitionResult::Succeeded && Variable->GetInitializer())
+						if (Status == asEDefinitionResult::Succeeded && (Variable->GetInitializer() || Variable->HasDeferredInitializer()))
 						{
 							asSFunctionIdentityDescriptor Identity;
 							Identity.StableScope = TEXT("global-initializer:") + Variable->GetStableIdentity().ToHexString();
@@ -446,7 +455,7 @@ namespace
 					const auto Mode = Signature->GetParameterPassingModes()[Index];
 					Parameter.Flags = Mode == asEParameterPassingMode::In ? asTM_INREF : Mode == asEParameterPassingMode::Out ? asTM_OUTREF :
 						Mode == asEParameterPassingMode::InOut ? asTM_INOUTREF : asTM_NONE;
-					if (FunctionDecl && Parameters[Index]->GetInitializer())
+					if (FunctionDecl && (Parameters[Index]->GetInitializer() || Parameters[Index]->HasDeferredInitializer()))
 					{
 						asCSourceManager Sources(AST.GetSources());
 						TConstArrayView<uint8> Bytes;
@@ -521,30 +530,35 @@ namespace
         }
 		// Body-only generic values have no module/member declaration to force their
 		// native specialization. Materialize every typed body use before freezing
-		// the definition image used by bytecode emission.
-		bool ValidBodyTypes = true;
-		const auto VisitStatus = asCASTVisitor::Walk(TranslationUnit, [&](const asCASTNode& Node)
+		// the definition image used by bytecode emission (in single-phase mode; in
+		// declaration-first mode, body-only templates are materialized during
+		// BodiesAnalyzed and adopted onto the frozen definitions before emission).
+		if (Session.AreBodiesAnalyzed())
 		{
-			if (!ValidBodyTypes) return;
-			TArray<asSASTSemanticTypeReference> References;
-			if (!asCASTVisitor::CollectSemanticTypeReferences(Node, References)) { ValidBodyTypes = false; return; }
-			for (const auto& Reference : References)
+			bool ValidBodyTypes = true;
+			const auto VisitStatus = asCASTVisitor::Walk(TranslationUnit, [&](const asCASTNode& Node)
 			{
-				if (!Reference.Type.IsValid() || !isa<asCGenericType>(Reference.Type.GetType())) continue;
-				asCDataType Type;
-				if (!ResolveType(Reference.Type, Type)) { ValidBodyTypes = false; return; }
+				if (!ValidBodyTypes) return;
+				TArray<asSASTSemanticTypeReference> References;
+				if (!asCASTVisitor::CollectSemanticTypeReferences(Node, References)) { ValidBodyTypes = false; return; }
+				for (const auto& Reference : References)
+				{
+					if (!Reference.Type.IsValid() || !isa<asCGenericType>(Reference.Type.GetType())) continue;
+					asCDataType Type;
+					if (!ResolveType(Reference.Type, Type)) { ValidBodyTypes = false; return; }
+				}
+			});
+			if (!ValidBodyTypes || VisitStatus != asEASTVisitStatus::Succeeded)
+			{
+				Fail(asEDefinitionConsumerStatus::InvalidDefinition, TranslationUnit, TEXT("A body-only native template use cannot form a detached semantic definition."));
+				return Result;
 			}
-		});
-		if (!ValidBodyTypes || VisitStatus != asEASTVisitStatus::Succeeded)
-		{
-			Fail(asEDefinitionConsumerStatus::InvalidDefinition, TranslationUnit, TEXT("A body-only native template use cannot form a detached semantic definition."));
-			return Result;
+			if(Set->FinalizeNativeTemplateInstances()!=asEDefinitionResult::Succeeded)
+			{
+				Fail(asEDefinitionConsumerStatus::InvalidDefinition,TranslationUnit,TEXT("Source-value native template specializations could not be completed."));
+				return Result;
+			}
 		}
-        if(Set->FinalizeNativeTemplateInstances()!=asEDefinitionResult::Succeeded)
-        {
-            Fail(asEDefinitionConsumerStatus::InvalidDefinition,TranslationUnit,TEXT("Source-value native template specializations could not be completed."));
-            return Result;
-        }
 		// Determine GC participation from the completed private type graph. Empty
 		// classes keep immediate scope destruction; owned members and inline values
 		// propagate the need for tracing before definitions are frozen/published.

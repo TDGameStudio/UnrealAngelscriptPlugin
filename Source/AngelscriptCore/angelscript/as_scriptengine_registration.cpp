@@ -95,6 +95,8 @@ struct asSDefinitionReplacement
 		std::shared_ptr<void> Copy;
 	};
 	TArray<FBackup> Backups;
+	TMap<asSStableKey, int> ReplacedTypeIds;
+	TMap<asSStableKey, int> ReplacedFunctionIds;
 
 	explicit asSDefinitionReplacement(asCScriptEngine& InEngine) : Engine(InEngine)
 	{
@@ -914,6 +916,15 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 				const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(Id) + 1;
 				if (Sequence > NextType) NextType = Sequence;
 			}
+			else if (definitionReplacement
+				&& !Type->GetStableKey().IsZero()
+				&& definitionReplacement->ReplacedTypeIds.Contains(Type->GetStableKey())
+				&& !TypesById.Contains(definitionReplacement->ReplacedTypeIds[Type->GetStableKey()]))
+			{
+				Id = definitionReplacement->ReplacedTypeIds[Type->GetStableKey()];
+				const int Sequence = asCTypeIdAllocator::TypeSequenceFromTypeId(Id) + 1;
+				if (Sequence > NextType) NextType = Sequence;
+			}
 			else
 			{
 				Id = asCTypeIdAllocator::EncodeObjectTypeId(NextReservedType++, Type->flags);
@@ -936,6 +947,15 @@ asERegistrationResult asCScriptEngine::RegisterExternalDefinitions(
 			{
 				Id = *Published;
 				if (Id <= 0 || FunctionsById.Contains(Id)) return asERegistrationResult::InvalidIdentity;
+				if (Id + 1 > NextFunction && Id != MAX_int32) NextFunction = Id + 1;
+			}
+			else if (definitionReplacement
+				&& !Function->IsMetadataCallableSignature()
+				&& !Function->GetStableKey().IsZero()
+				&& definitionReplacement->ReplacedFunctionIds.Contains(Function->GetStableKey())
+				&& !FunctionsById.Contains(definitionReplacement->ReplacedFunctionIds[Function->GetStableKey()]))
+			{
+				Id = definitionReplacement->ReplacedFunctionIds[Function->GetStableKey()];
 				if (Id + 1 > NextFunction && Id != MAX_int32) NextFunction = Id + 1;
 			}
 			else
@@ -1093,6 +1113,10 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				if (typesByName.FindRef(Name) == Type) typesByName.Remove(Name);
 				if (const int* Id = Set->BoundTypeIds.Find(Type); Id && typesById.FindRef(*Id) == Type)
 				{
+					if (definitionReplacement && !Type->GetStableKey().IsZero())
+					{
+						definitionReplacement->ReplacedTypeIds.Add(Type->GetStableKey(), *Id);
+					}
 					typesById.Remove(*Id);
 				}
 			}
@@ -1109,6 +1133,10 @@ void asCScriptEngine::UnpublishDefinitionSets(TConstArrayView<asCDefinitions*> S
 				}
 				if (const int* Id = Set->BoundFunctionIds.Find(Function); Id && functionsById.FindRef(*Id) == Function)
 				{
+					if (definitionReplacement && !Function->IsMetadataCallableSignature() && !Function->GetStableKey().IsZero())
+					{
+						definitionReplacement->ReplacedFunctionIds.Add(Function->GetStableKey(), *Id);
+					}
 					functionsById.Remove(*Id);
 				}
 			}

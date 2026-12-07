@@ -33,6 +33,7 @@ public:
 		TConstArrayView<asIBuilderCallbacks*> Callbacks = {});
 	bool RunStage(asEBuilderStage Stage);
 	bool RunThrough(asEBuilderStage Stage = asEBuilderStage::ByteCodeEmitted);
+	bool RefreshSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot);
 	asEBuilderStage GetStage() const;
 	const asSBuilderStageResult* GetStageResult(asEBuilderStage Stage) const;
 	const asCSourceManager* GetSourceManager() const;

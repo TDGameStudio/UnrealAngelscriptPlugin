@@ -16,6 +16,7 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
+#include "ModuleCache/AngelscriptModuleCachePlanner.h"
 #include "Runtime/AngelscriptRuntimeReloadService.h"
 #include "RuntimeJIT/AngelscriptJITCoordinator.h"
 #include "Templates/UnrealTemplate.h"
@@ -26,6 +27,7 @@
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 #include "StartAngelscriptHeaders.h"
+#include "as_bytecode_image.h"
 #include "as_definitions.h"
 #include "as_property.h"
 #include "as_scriptengine.h"
@@ -255,6 +257,9 @@ void FAngelscriptEngine::ReleaseManagedEngineResources()
 	OnEnumCreated.Clear();
 	OnFullReload.Clear();
 	OnPostReload.Clear();
+	ModuleDependencyIndex.Reset();
+	PendingDependencyRequirements.Reset();
+	LastHotReloadCompiledModuleNames.Reset();
 	bIsInitialCompileFinished = false;
 	bReadyForPublication = false;
 }
@@ -530,6 +535,7 @@ void FAngelscriptEngine::LoadInitialSources()
 				return false;
 			}
 
+			UpdateModuleDependencyIndex(Modules, {}, &Sources, &SourceHashes);
 			PublishedModuleCount = Modules.Num();
 			EngineState = EAngelscriptEngineState::Ready;
 			return true;
@@ -714,40 +720,177 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	FAngelscriptEngineScope Scope(*this);
 	Diagnostics.Reset();
 
-	FAngelscriptPreprocessor Preprocessor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
-	Preprocessor.SetSourceProvider(&Provider);
-	for (const FAngelscriptSource& Source : Sources)
+	using namespace UE::Angelscript::ModuleCache;
+	const TMap<FString, FModuleSourceGroup> CurrentGroups =
+		FModuleCachePlanner::GroupSourcesByModule(Sources, Hashes);
+
+	const auto CurrentActiveModules = GetActiveModules();
+	TMap<FString, TSharedRef<FAngelscriptModuleDesc>> ActiveByName;
+	ActiveByName.Reserve(CurrentActiveModules.Num());
+	for (const TSharedRef<FAngelscriptModuleDesc>& ActiveMod : CurrentActiveModules)
 	{
-		Preprocessor.AddSource(Source);
+		ActiveByName.Add(ActiveMod->ModuleName, ActiveMod);
 	}
 
 	TArray<FString> RemovedModules;
+	TSet<FString> RemovedModuleSet;
+	for (const auto& Module : CurrentActiveModules)
+	{
+		bool bAnySourcePresent = false;
+		for (const auto& Section : Module->Code)
+		{
+			bAnySourcePresent |= Hashes.Contains(
+				AngelscriptEngineLifecycle_Private::RuntimeSourceKey(Section.AbsoluteFilename, Section.VirtualPath));
+		}
+		if (!bAnySourcePresent)
+		{
+			RemovedModules.Add(Module->ModuleName);
+			RemovedModuleSet.Add(Module->ModuleName);
+		}
+	}
+
+	TSet<FString> AddedModules;
+	TSet<FString> DirectChangedModules;
+	for (const TPair<FString, FModuleSourceGroup>& GroupPair : CurrentGroups)
+	{
+		const FString& ModName = GroupPair.Key;
+		const TSharedRef<FAngelscriptModuleDesc>* ExistingMod = ActiveByName.Find(ModName);
+		if (!ExistingMod)
+		{
+			AddedModules.Add(ModName);
+			DirectChangedModules.Add(ModName);
+			continue;
+		}
+		bool bChanged = (*ExistingMod)->Code.Num() != GroupPair.Value.SourceIndices.Num();
+		if (!bChanged)
+		{
+			for (int32 SrcIdx : GroupPair.Value.SourceIndices)
+			{
+				const FAngelscriptSource& Src = Sources[SrcIdx];
+				const FString Key = AngelscriptEngineLifecycle_Private::RuntimeSourceKey(Src.AbsoluteFilename, Src.VirtualPath.ToString());
+				const FAngelscriptHash256* NewHash = Hashes.Find(Key);
+				const FAngelscriptHash256* OldHash = ManagedLifecycle->PublishedSourceHashes.Find(Key);
+				if (!NewHash || !OldHash || !(*NewHash == *OldHash))
+				{
+					bChanged = true;
+					break;
+				}
+			}
+		}
+		if (bChanged)
+		{
+			DirectChangedModules.Add(ModName);
+		}
+	}
+
+	// Adding/removing files needs the editor's complete structural transaction.
+	// Keep every active module available until that transaction is permitted.
+	const bool bSameModuleSet = RemovedModules.IsEmpty() && AddedModules.IsEmpty();
+	if (!bSameModuleSet && Mode == EAngelscriptSourceReloadMode::Compatible)
+	{
+		StartupDiagnostic = TEXT("Source file additions or removals require an editor structural reload.");
+		return EAngelscriptSourceReloadResult::RequiresStructuralReload;
+	}
+
+	bool bUseIncrementalDependencyReload = !ModuleDependencyIndex.IsEmpty();
+	if (bUseIncrementalDependencyReload)
+	{
+		for (const auto& ActiveMod : CurrentActiveModules)
+		{
+			if (!DirectChangedModules.Contains(ActiveMod->ModuleName)
+				&& !RemovedModuleSet.Contains(ActiveMod->ModuleName)
+				&& ModuleDependencyIndex.FindHeader(ActiveMod->ModuleName) == nullptr)
+			{
+				bUseIncrementalDependencyReload = false;
+				break;
+			}
+		}
+	}
+
+	TSet<FString> InitialReloadModuleNames;
+	if (bUseIncrementalDependencyReload)
+	{
+		InitialReloadModuleNames = DirectChangedModules;
+		if (!RemovedModules.IsEmpty())
+		{
+			TSet<FString> DeletedTopLevelNames;
+			for (const FString& Removed : RemovedModules)
+			{
+				if (const FModuleCacheHeader* OldHeader = ModuleDependencyIndex.FindHeader(Removed))
+				{
+					const TArray<FString> EmptyNew;
+					DeletedTopLevelNames.Append(
+						FModuleCachePlanner::ComputeDeltaTopLevelNames(OldHeader->TopLevelSymbolNames, EmptyNew));
+				}
+				if (const TSet<FString>* Consumers = ModuleDependencyIndex.FindDirectConsumers(Removed))
+				{
+					for (const FString& Consumer : *Consumers)
+					{
+						if (!RemovedModuleSet.Contains(Consumer))
+						{
+							InitialReloadModuleNames.Add(Consumer);
+						}
+					}
+				}
+			}
+			if (!DeletedTopLevelNames.IsEmpty())
+			{
+				for (const TPair<FString, FModuleCacheHeader>& Pair : ModuleDependencyIndex.GetAllHeaders())
+				{
+					if (!RemovedModuleSet.Contains(Pair.Key)
+						&& !InitialReloadModuleNames.Contains(Pair.Key)
+						&& FModuleCachePlanner::HasNameShadowingRisk(Pair.Value, DeletedTopLevelNames))
+					{
+						InitialReloadModuleNames.Add(Pair.Key);
+					}
+				}
+			}
+		}
+	}
+
+	const FAngelscriptPreprocessorContext PreprocessorContext =
+		FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
+	FAngelscriptPreprocessor Preprocessor(PreprocessorContext);
+	Preprocessor.SetSourceProvider(&Provider);
+	if (bUseIncrementalDependencyReload)
+	{
+		for (const FString& ModName : InitialReloadModuleNames)
+		{
+			if (const FModuleSourceGroup* Group = CurrentGroups.Find(ModName))
+			{
+				for (int32 SrcIdx : Group->SourceIndices)
+				{
+					Preprocessor.AddSource(Sources[SrcIdx]);
+				}
+			}
+		}
+	}
+	else
+	{
+		for (const FAngelscriptSource& Source : Sources)
+		{
+			Preprocessor.AddSource(Source);
+		}
+	}
+
 	if (Mode == EAngelscriptSourceReloadMode::Structural)
 	{
 		// Compile deleted files as empty candidates first, so dependent modules
 		// are checked before retiring their old types and execution routes.
-		for (const auto& Module : GetActiveModules())
+		for (const FString& RemovedName : RemovedModules)
 		{
-			bool bAnySourcePresent = false;
-			for (const auto& Section : Module->Code)
+			if (const TSharedRef<FAngelscriptModuleDesc>* ModulePtr = ActiveByName.Find(RemovedName))
 			{
-				bAnySourcePresent |= Hashes.Contains(
-					AngelscriptEngineLifecycle_Private::RuntimeSourceKey(Section.AbsoluteFilename, Section.VirtualPath));
-			}
-			if (bAnySourcePresent)
-			{
-				continue;
-			}
-			RemovedModules.Add(Module->ModuleName);
-			for (const auto& Section : Module->Code)
-			{
-				FAngelscriptSource Deleted = FAngelscriptSource::FromGameFile(Section.RelativeFilename, Section.AbsoluteFilename);
-				Deleted.ModuleName = Module->ModuleName;
-				if (!Section.VirtualPath.IsEmpty())
+				for (const auto& Section : (*ModulePtr)->Code)
 				{
-					FAngelscriptVirtualPath::TryParse(Section.VirtualPath, Deleted.VirtualPath);
+					FAngelscriptSource Deleted = FAngelscriptSource::FromGameFile(Section.RelativeFilename, Section.AbsoluteFilename);
+					Deleted.ModuleName = (*ModulePtr)->ModuleName;
+					if (!Section.VirtualPath.IsEmpty())
+					{
+						FAngelscriptVirtualPath::TryParse(Section.VirtualPath, Deleted.VirtualPath);
+					}
+					Preprocessor.AddSource(Deleted, false, true);
 				}
-				Preprocessor.AddSource(Deleted, false, true);
 			}
 		}
 	}
@@ -759,23 +902,6 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	}
 
 	auto Modules = Preprocessor.GetModulesToCompile();
-	const auto CurrentActiveModules = GetActiveModules();
-
-	// Adding/removing files needs the editor's complete structural transaction.
-	// Keep every active module available until that transaction is permitted.
-	bool bSameModuleSet = Modules.Num() == CurrentActiveModules.Num();
-	for (const auto& Module : Modules)
-	{
-		if (!GetModuleByModuleName(Module->ModuleName).IsValid())
-		{
-			bSameModuleSet = false;
-		}
-	}
-	if (!bSameModuleSet && Mode == EAngelscriptSourceReloadMode::Compatible)
-	{
-		StartupDiagnostic = TEXT("Source file additions or removals require an editor structural reload.");
-		return EAngelscriptSourceReloadResult::RequiresStructuralReload;
-	}
 
 	TUniquePtr<IAngelscriptRuntimeReloadSession> EditorReload;
 	if (Mode == EAngelscriptSourceReloadMode::Structural)
@@ -801,6 +927,34 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 
 	FAngelscriptCompileOptions Options;
 	Options.bRejectStructuralChanges = Mode == EAngelscriptSourceReloadMode::Compatible;
+	Options.RemovedModuleNames = RemovedModuleSet;
+	if (bUseIncrementalDependencyReload)
+	{
+		Options.ExpandDependentModules =
+			[&Provider, &Sources, &CurrentGroups, PreprocessorContext](
+				const TSet<FString>& ModuleNames,
+				TArray<TSharedRef<FAngelscriptModuleDesc>>& OutModules) -> bool
+			{
+				FAngelscriptPreprocessor DepPreprocessor(PreprocessorContext);
+				DepPreprocessor.SetSourceProvider(&Provider);
+				for (const FString& ModName : ModuleNames)
+				{
+					if (const FModuleSourceGroup* Group = CurrentGroups.Find(ModName))
+					{
+						for (int32 SrcIdx : Group->SourceIndices)
+						{
+							DepPreprocessor.AddSource(Sources[SrcIdx]);
+						}
+					}
+				}
+				if (!DepPreprocessor.Preprocess())
+				{
+					return false;
+				}
+				OutModules = DepPreprocessor.GetModulesToCompile();
+				return true;
+			};
+	}
 	TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
 	TGuardValue<bool> HotReloadGuard(bIsHotReloading, true);
 	PendingReloadCacheCaptures.Reset();
@@ -827,6 +981,7 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	{
 		DiscardModule(*Module);
 	}
+	UpdateModuleDependencyIndex(Compiled, RemovedModules, &Sources, &Hashes);
 	PersistReloadedModulesToCache(Sources, Hashes, Compiled, RemovedModules);
 	ManagedLifecycle->PublishedSourceHashes = MoveTemp(Hashes);
 	DiscoveredSourceCount = Sources.Num();

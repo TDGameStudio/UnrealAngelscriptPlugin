@@ -32,6 +32,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		bool CollectSource(asCPreprocessor& Preprocessor, const asSDirectiveProcessResult& Input, FString LogicalSourceKey);
 		bool AddExternalDefinitions(asCDefinitions* Set);
 		bool AttachSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot);
+		bool RefreshSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot);
 		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& GetSharedSymbolIndex() const { return SharedSymbolIndex; }
 		asCTypeInfo* FindExternalTypeInfo(const asSStableKey& Key) const;
 		TArray<asCDefinitions*> GetExternalDefinitionDependencies() const;
@@ -39,6 +40,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		int32 GetMaterializedExternalCallableNameCount() const;
 		int32 GetReferencedExternalDefinitionCount() const;
 		bool RetainNativeTemplateDependencies(asCDefinitions& Definitions) const;
+		bool AdoptBodyNativeTemplateDependencies(asCDefinitions& Definitions) const;
 		asCQualType ResolveTypeSyntax(const asSTypeSyntax& Syntax, const asCDecl& Scope);
 		bool ResolveListInitializer(asCQualType Type, asSListInitialization& Out);
 		asCRecordDecl* FindRecordDeclaration(const asSStableKey& Identity) const;
@@ -78,6 +80,8 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		asCDiagnosticsEngine& GetDiagnosticsEngine() const { return Diagnostics; }
 		const asCDefinitions* GetFrozenDefinitions() const { return FrozenDefinitions; }
 		void BindFrozenDefinitions(const asCDefinitions* Set);
+		void SetTwoPhaseDeclarationFirst(bool bEnabled) { bTwoPhaseDeclarationFirst = bEnabled; }
+		bool IsTwoPhaseDeclarationFirst() const { return bTwoPhaseDeclarationFirst; }
 
 	private:
 		bool ImportExternalDefinitions(asCDefinitions* Set);
@@ -141,6 +145,7 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		FString VerificationError;
 		asSBodyAnalysisStatistics BodyStatistics;
 		const asCDefinitions* FrozenDefinitions = nullptr;
+		bool bTwoPhaseDeclarationFirst = false;
 	};
 
 END_AS_NAMESPACE

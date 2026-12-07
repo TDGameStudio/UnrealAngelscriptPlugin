@@ -593,6 +593,217 @@ namespace UE::Angelscript::ModuleCache
 			OutArtifact);
 	}
 
+	namespace
+	{
+		void PopulateModuleHeaderFromExportSummary(
+			const FCompatFingerprint& Compat,
+			const FModuleSourceGroup& SourceGroup,
+			const FAngelscriptModuleDesc& ModuleDesc,
+			const asCDefinitions& Definitions,
+			AS_NAMESPACE_QUALIFIER asSDefinitionsExportSummary&& ExportSummary,
+			TConstArrayView<asSByteCodeRequirement> ByteCodeRequirements,
+			const TMap<FString, const asCDefinitions*>& AllScriptDefsByModuleName,
+			const TMap<FString, FModuleCacheHeader>& UpstreamHeadersByModuleName,
+			FModuleCacheHeader& Header)
+		{
+			// Build reverse lookup maps for script dependency attribution.
+			TMap<const asCDefinitions*, FString> DefsToModuleName;
+			TMap<AS_NAMESPACE_QUALIFIER asSStableKey, FString> KeyToProviderModule;
+			for (const TPair<FString, const asCDefinitions*>& Pair : AllScriptDefsByModuleName)
+			{
+				if (!Pair.Value || Pair.Value == &Definitions)
+				{
+					continue;
+				}
+				DefsToModuleName.Add(Pair.Value, Pair.Key);
+				if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(Pair.Key))
+				{
+					for (const auto& SymPair : UpHeader->ExportedSymbolContracts)
+					{
+						KeyToProviderModule.Add(SymPair.Key, Pair.Key);
+					}
+				}
+				else
+				{
+					for (asCTypeInfo* Type : Pair.Value->GetTypes())
+					{
+						if (Type && !Type->GetStableKey().IsZero())
+						{
+							KeyToProviderModule.Add(Type->GetStableKey(), Pair.Key);
+						}
+					}
+					for (asCScriptFunction* Fn : Pair.Value->GetFunctions())
+					{
+						if (Fn && !Fn->GetStableKey().IsZero())
+						{
+							KeyToProviderModule.Add(Fn->GetStableKey(), Pair.Key);
+						}
+					}
+					for (asCGlobalProperty* Global : Pair.Value->GetGlobals())
+					{
+						if (Global && !Global->GetStableKey().IsZero())
+						{
+							KeyToProviderModule.Add(Global->GetStableKey(), Pair.Key);
+						}
+					}
+				}
+			}
+
+			// Collect real resolved dependencies, consumed symbol requirements, and referenced symbol names.
+			TSet<FString> ReferencedModules;
+			TMap<AS_NAMESPACE_QUALIFIER asSStableKey, FString> ConsumedSymbolProviders;
+			TSet<FString> ReferencedNames;
+
+			// From Definitions external type references (base classes, interfaces, properties, template subtypes, function signatures, globals).
+			for (asCTypeInfo* Type : Definitions.GetTypes())
+			{
+				if (const asCObjectType* Obj = CastToObjectType(Type))
+				{
+					CollectTypeReference(Obj->derivedFrom, Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+					for (asUINT i = 0; i < Obj->interfaces.GetLength(); ++i)
+					{
+						CollectTypeReference(Obj->interfaces[i], Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+					}
+					for (asUINT i = 0; i < Obj->properties.GetLength(); ++i)
+					{
+						if (Obj->properties[i])
+						{
+							CollectTypeReference(Obj->properties[i]->type.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+						}
+					}
+					for (asUINT i = 0; i < Obj->templateSubTypes.GetLength(); ++i)
+					{
+						CollectTypeReference(Obj->templateSubTypes[i].GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+					}
+				}
+			}
+			for (const asCScriptFunction* Fn : Definitions.GetFunctions())
+			{
+				if (!Fn) continue;
+				CollectTypeReference(Fn->returnType.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+				for (asUINT i = 0; i < Fn->parameterTypes.GetLength(); ++i)
+				{
+					CollectTypeReference(Fn->parameterTypes[i].GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+				}
+			}
+			for (const asCGlobalProperty* Global : Definitions.GetGlobals())
+			{
+				if (!Global) continue;
+				CollectTypeReference(Global->type.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
+			}
+
+			// From ByteCodeImage::Requirements (every external type/function/global/property referenced by bytecode).
+			for (const AS_NAMESPACE_QUALIFIER asSByteCodeRequirement& Req : ByteCodeRequirements)
+			{
+				if (Req.Role == AS_NAMESPACE_QUALIFIER asEByteCodeRequirementRole::String)
+				{
+					continue;
+				}
+				if (!Req.Name.IsEmpty())
+				{
+					AddNameVariants(ReferencedNames, Req.Name);
+				}
+				auto AttributeKey = [&](const AS_NAMESPACE_QUALIFIER asSStableKey& Key)
+				{
+					if (Key.IsZero()) return;
+					if (const FString* Provider = KeyToProviderModule.Find(Key))
+					{
+						ReferencedModules.Add(*Provider);
+						ConsumedSymbolProviders.Add(Key, *Provider);
+					}
+				};
+				AttributeKey(Req.Key);
+				AttributeKey(Req.OwnerKey);
+				for (const AS_NAMESPACE_QUALIFIER asSStableKey& RefKey : Req.ReferencedKeys)
+				{
+					AttributeKey(RefKey);
+				}
+			}
+
+			// Populate FModuleCacheHeader deterministically.
+			Header = FModuleCacheHeader();
+			Header.FormatVersion = CurrentFormatVersion;
+			Header.Compression = ECompressionKind::None;
+			Header.Compat = Compat;
+			Header.ModuleName = SourceGroup.ModuleName;
+			Header.SourceFileHashes = SourceGroup.SourceFileHashes;
+			Header.ExportedInterfaceHash = ExportSummary.InterfaceHash;
+			Header.TopLevelSymbolNames = MoveTemp(ExportSummary.TopLevelSymbolNames);
+			Header.ExportedSymbolContracts = MoveTemp(ExportSummary.SymbolContractDigests);
+			Header.ExplicitImportedModules = ModuleDesc.ImportedModules;
+			Header.ExplicitImportedModules.Sort();
+
+			Header.ReferencedSymbolNames = ReferencedNames.Array();
+			Header.ReferencedSymbolNames.Sort();
+
+			TArray<FString> SortedDepModules = ReferencedModules.Array();
+			SortedDepModules.Sort();
+			Header.ResolvedDependencies.Reserve(SortedDepModules.Num());
+			for (const FString& DepMod : SortedDepModules)
+			{
+				FModuleDependencyRef Ref;
+				Ref.ModuleName = DepMod;
+				if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(DepMod))
+				{
+					Ref.ExportedInterfaceHash = UpHeader->ExportedInterfaceHash;
+				}
+				Header.ResolvedDependencies.Add(MoveTemp(Ref));
+			}
+
+			Header.SymbolRequirements.Reserve(ConsumedSymbolProviders.Num());
+			for (const TPair<AS_NAMESPACE_QUALIFIER asSStableKey, FString>& Pair : ConsumedSymbolProviders)
+			{
+				FSymbolRequirementRef ReqRef;
+				ReqRef.ProviderModuleName = Pair.Value;
+				ReqRef.SymbolKey = Pair.Key;
+				if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(Pair.Value))
+				{
+					if (const AS_NAMESPACE_QUALIFIER asSFingerprintDigest* Digest = UpHeader->ExportedSymbolContracts.Find(Pair.Key))
+					{
+						ReqRef.ContractDigest = *Digest;
+					}
+				}
+				Header.SymbolRequirements.Add(MoveTemp(ReqRef));
+			}
+			Header.SymbolRequirements.Sort([](const FSymbolRequirementRef& A, const FSymbolRequirementRef& B)
+			{
+				const int32 ModCmp = A.ProviderModuleName.Compare(B.ProviderModuleName, ESearchCase::CaseSensitive);
+				if (ModCmp != 0) return ModCmp < 0;
+				return FMemory::Memcmp(A.SymbolKey.GetBytes().GetData(), B.SymbolKey.GetBytes().GetData(),
+					AS_NAMESPACE_QUALIFIER asSStableKey::ByteCount) < 0;
+			});
+		}
+	}
+
+	bool FModuleCachePlanner::BuildModuleHeader(
+		const FCompatFingerprint& Compat,
+		const FModuleSourceGroup& SourceGroup,
+		const FAngelscriptModuleDesc& ModuleDesc,
+		const asCDefinitions& Definitions,
+		TConstArrayView<asSByteCodeRequirement> ByteCodeRequirements,
+		const TMap<FString, const asCDefinitions*>& AllScriptDefsByModuleName,
+		const TMap<FString, FModuleCacheHeader>& UpstreamHeadersByModuleName,
+		FModuleCacheHeader& OutHeader)
+	{
+		AS_NAMESPACE_QUALIFIER asSDefinitionsExportSummary ExportSummary;
+		if (AS_NAMESPACE_QUALIFIER asCDefinitionsCodec::ComputeExportSummary(Definitions, ExportSummary)
+			!= AS_NAMESPACE_QUALIFIER asEDefinitionsCodecStatus::Succeeded)
+		{
+			return false;
+		}
+		PopulateModuleHeaderFromExportSummary(
+			Compat,
+			SourceGroup,
+			ModuleDesc,
+			Definitions,
+			MoveTemp(ExportSummary),
+			ByteCodeRequirements,
+			AllScriptDefsByModuleName,
+			UpstreamHeadersByModuleName,
+			OutHeader);
+		return true;
+	}
+
 	bool FModuleCachePlanner::BuildModuleCacheArtifactFromCapturedByteCode(
 		const FCompatFingerprint& Compat,
 		const FModuleSourceGroup& SourceGroup,
@@ -619,172 +830,17 @@ namespace UE::Angelscript::ModuleCache
 		}
 		OutArtifact.ByteCodeImageBytes = MoveTemp(CapturedByteCodeBytes);
 
-		// 2. Build reverse lookup maps for script dependency attribution.
-		TMap<const asCDefinitions*, FString> DefsToModuleName;
-		TMap<AS_NAMESPACE_QUALIFIER asSStableKey, FString> KeyToProviderModule;
-		for (const TPair<FString, const asCDefinitions*>& Pair : AllScriptDefsByModuleName)
-		{
-			if (!Pair.Value || Pair.Value == &Definitions)
-			{
-				continue;
-			}
-			DefsToModuleName.Add(Pair.Value, Pair.Key);
-			if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(Pair.Key))
-			{
-				for (const auto& SymPair : UpHeader->ExportedSymbolContracts)
-				{
-					KeyToProviderModule.Add(SymPair.Key, Pair.Key);
-				}
-			}
-			else
-			{
-				for (asCTypeInfo* Type : Pair.Value->GetTypes())
-				{
-					if (Type && !Type->GetStableKey().IsZero())
-					{
-						KeyToProviderModule.Add(Type->GetStableKey(), Pair.Key);
-					}
-				}
-				for (asCScriptFunction* Fn : Pair.Value->GetFunctions())
-				{
-					if (Fn && !Fn->GetStableKey().IsZero())
-					{
-						KeyToProviderModule.Add(Fn->GetStableKey(), Pair.Key);
-					}
-				}
-				for (asCGlobalProperty* Global : Pair.Value->GetGlobals())
-				{
-					if (Global && !Global->GetStableKey().IsZero())
-					{
-						KeyToProviderModule.Add(Global->GetStableKey(), Pair.Key);
-					}
-				}
-			}
-		}
-
-		// 3. Collect real resolved dependencies, consumed symbol requirements, and referenced symbol names.
-		TSet<FString> ReferencedModules;
-		TMap<AS_NAMESPACE_QUALIFIER asSStableKey, FString> ConsumedSymbolProviders;
-		TSet<FString> ReferencedNames;
-
-		// 3a. From Definitions external type references (base classes, interfaces, properties, template subtypes, function signatures, globals).
-		for (asCTypeInfo* Type : Definitions.GetTypes())
-		{
-			if (const asCObjectType* Obj = CastToObjectType(Type))
-			{
-				CollectTypeReference(Obj->derivedFrom, Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-				for (asUINT i = 0; i < Obj->interfaces.GetLength(); ++i)
-				{
-					CollectTypeReference(Obj->interfaces[i], Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-				}
-				for (asUINT i = 0; i < Obj->properties.GetLength(); ++i)
-				{
-					if (Obj->properties[i])
-					{
-						CollectTypeReference(Obj->properties[i]->type.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-					}
-				}
-				for (asUINT i = 0; i < Obj->templateSubTypes.GetLength(); ++i)
-				{
-					CollectTypeReference(Obj->templateSubTypes[i].GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-				}
-			}
-		}
-		for (const asCScriptFunction* Fn : Definitions.GetFunctions())
-		{
-			if (!Fn) continue;
-			CollectTypeReference(Fn->returnType.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-			for (asUINT i = 0; i < Fn->parameterTypes.GetLength(); ++i)
-			{
-				CollectTypeReference(Fn->parameterTypes[i].GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-			}
-		}
-		for (const asCGlobalProperty* Global : Definitions.GetGlobals())
-		{
-			if (!Global) continue;
-			CollectTypeReference(Global->type.GetTypeInfo(), Definitions, DefsToModuleName, ReferencedModules, ConsumedSymbolProviders, ReferencedNames);
-		}
-
-		// 3b. From ByteCodeImage::Requirements (every external type/function/global/property referenced by bytecode).
-		for (const AS_NAMESPACE_QUALIFIER asSByteCodeRequirement& Req : ByteCodeRequirements)
-		{
-			if (Req.Role == AS_NAMESPACE_QUALIFIER asEByteCodeRequirementRole::String)
-			{
-				continue;
-			}
-			if (!Req.Name.IsEmpty())
-			{
-				AddNameVariants(ReferencedNames, Req.Name);
-			}
-			auto AttributeKey = [&](const AS_NAMESPACE_QUALIFIER asSStableKey& Key)
-			{
-				if (Key.IsZero()) return;
-				if (const FString* Provider = KeyToProviderModule.Find(Key))
-				{
-					ReferencedModules.Add(*Provider);
-					ConsumedSymbolProviders.Add(Key, *Provider);
-				}
-			};
-			AttributeKey(Req.Key);
-			AttributeKey(Req.OwnerKey);
-			for (const AS_NAMESPACE_QUALIFIER asSStableKey& RefKey : Req.ReferencedKeys)
-			{
-				AttributeKey(RefKey);
-			}
-		}
-
-		// 4. Populate FModuleCacheHeader deterministically.
-		FModuleCacheHeader& Header = OutArtifact.Header;
-		Header.FormatVersion = CurrentFormatVersion;
-		Header.Compression = ECompressionKind::None;
-		Header.Compat = Compat;
-		Header.ModuleName = SourceGroup.ModuleName;
-		Header.SourceFileHashes = SourceGroup.SourceFileHashes;
-		Header.ExportedInterfaceHash = ExportSummary.InterfaceHash;
-		Header.TopLevelSymbolNames = MoveTemp(ExportSummary.TopLevelSymbolNames);
-		Header.ExportedSymbolContracts = MoveTemp(ExportSummary.SymbolContractDigests);
-		Header.ExplicitImportedModules = ModuleDesc.ImportedModules;
-		Header.ExplicitImportedModules.Sort();
-
-		Header.ReferencedSymbolNames = ReferencedNames.Array();
-		Header.ReferencedSymbolNames.Sort();
-
-		TArray<FString> SortedDepModules = ReferencedModules.Array();
-		SortedDepModules.Sort();
-		Header.ResolvedDependencies.Reserve(SortedDepModules.Num());
-		for (const FString& DepMod : SortedDepModules)
-		{
-			FModuleDependencyRef Ref;
-			Ref.ModuleName = DepMod;
-			if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(DepMod))
-			{
-				Ref.ExportedInterfaceHash = UpHeader->ExportedInterfaceHash;
-			}
-			Header.ResolvedDependencies.Add(MoveTemp(Ref));
-		}
-
-		Header.SymbolRequirements.Reserve(ConsumedSymbolProviders.Num());
-		for (const TPair<AS_NAMESPACE_QUALIFIER asSStableKey, FString>& Pair : ConsumedSymbolProviders)
-		{
-			FSymbolRequirementRef ReqRef;
-			ReqRef.ProviderModuleName = Pair.Value;
-			ReqRef.SymbolKey = Pair.Key;
-			if (const FModuleCacheHeader* UpHeader = UpstreamHeadersByModuleName.Find(Pair.Value))
-			{
-				if (const AS_NAMESPACE_QUALIFIER asSFingerprintDigest* Digest = UpHeader->ExportedSymbolContracts.Find(Pair.Key))
-				{
-					ReqRef.ContractDigest = *Digest;
-				}
-			}
-			Header.SymbolRequirements.Add(MoveTemp(ReqRef));
-		}
-		Header.SymbolRequirements.Sort([](const FSymbolRequirementRef& A, const FSymbolRequirementRef& B)
-		{
-			const int32 ModCmp = A.ProviderModuleName.Compare(B.ProviderModuleName, ESearchCase::CaseSensitive);
-			if (ModCmp != 0) return ModCmp < 0;
-			return FMemory::Memcmp(A.SymbolKey.GetBytes().GetData(), B.SymbolKey.GetBytes().GetData(),
-				AS_NAMESPACE_QUALIFIER asSStableKey::ByteCount) < 0;
-		});
+		// 2. Populate header from the same export summary.
+		PopulateModuleHeaderFromExportSummary(
+			Compat,
+			SourceGroup,
+			ModuleDesc,
+			Definitions,
+			MoveTemp(ExportSummary),
+			ByteCodeRequirements,
+			AllScriptDefsByModuleName,
+			UpstreamHeadersByModuleName,
+			OutArtifact.Header);
 
 		return true;
 	}

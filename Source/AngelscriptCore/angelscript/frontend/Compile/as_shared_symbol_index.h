@@ -142,11 +142,12 @@ public:
 	/**
 	 * Validate and incrementally index a frozen script asCDefinitions* (plus its transitive closure).
 	 * Returns false on invalid/unfrozen definitions, incompatible identity context, or duplicate type name.
+	 * Optional ExcludedSets skips old definitions currently being replaced during HotReload.
 	 */
-	bool AppendDefinitions(asCDefinitions* Set);
+	bool AppendDefinitions(asCDefinitions* Set, const TSet<const asCDefinitions*>* ExcludedSets = nullptr);
 
 	/** Append a batch of frozen script definitions. */
-	bool AppendDefinitionsBatch(TConstArrayView<asCDefinitions*> Sets);
+	bool AppendDefinitionsBatch(TConstArrayView<asCDefinitions*> Sets, const TSet<const asCDefinitions*>* ExcludedSets = nullptr);
 
 	/**
 	 * Produce an immutable snapshot safe for lock-free concurrent reads across parallel workers.

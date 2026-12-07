@@ -254,6 +254,8 @@ public:
 		const asCGenericType& Generic, TArray<asSExternalCallable>& Out) const;
 	bool HasNativeTemplateFactory(const asCObjectType& Template) const;
 	asEDefinitionResult RetainNativeResource(TSharedPtr<void, ESPMode::ThreadSafe> Resource);
+	asEDefinitionResult AdoptBodyNativeTemplateDependency(asCDefinitionGraphLease Lease);
+	TConstArrayView<asCDefinitions*> GetBodyNativeTemplateDependencies() const { return BodyNativeTemplateDependencies; }
 	asEDefinitionResult MaterializeNativeTemplate(asCObjectType& Template, const asSStableKey& TypeUseKey,
 		TConstArrayView<asCDataType> Arguments, asCDefinitionGraphLease& Out,
 		TSharedPtr<const asCTypeContext, ESPMode::ThreadSafe> CompilationContext = nullptr) const;
@@ -371,6 +373,7 @@ private:
     };
     TArray<asSDeferredNativeTemplate> DeferredNativeTemplates;
 	TArray<TSharedPtr<void, ESPMode::ThreadSafe>> NativeResources;
+	TArray<asCDefinitions*> BodyNativeTemplateDependencies;
 	struct asSNativeTemplateInstanceCache
 	{
 		asSStableKey Key;

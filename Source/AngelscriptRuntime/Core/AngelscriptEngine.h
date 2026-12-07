@@ -13,6 +13,7 @@
 #include "AngelscriptSourceProvider.h"
 #include "AngelscriptType.h"
 #include "AngelscriptDescriptors.h"
+#include "Core/AngelscriptModuleDependencyIndex.h"
 #include "ModuleCache/AngelscriptModuleCacheTypes.h"
 #include "AngelscriptMemoryTags.h"
 #include "RuntimeJIT/AngelscriptJITConfiguration.h"
@@ -353,6 +354,14 @@ struct FAngelscriptCompileOptions
 	// old Unreal class layout. Reject even "suggested" full reloads before swap.
 	bool bRejectStructuralChanges = false;
 
+	// Optional callback invoked during incremental HotReload when symbol-level
+	// early cutoff detects affected consumer modules that must be preprocessed
+	// and compiled in the same atomic reload transaction.
+	TFunction<bool(const TSet<FString>& ModuleNames, TArray<TSharedRef<struct FAngelscriptModuleDesc>>& OutModules)> ExpandDependentModules;
+
+	// Optional set of module names being deleted in this reload transaction.
+	TSet<FString> RemovedModuleNames;
+
 	bool IsForcedClean() const
 	{
 		return CachePolicy == EAngelscriptCompileCachePolicy::ForceClean;
@@ -557,6 +566,10 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 
 	FOnAngelscriptEnumCreated& GetOnEnumCreated() { return OnEnumCreated; }
 	const FOnAngelscriptEnumCreated& GetOnEnumCreated() const { return OnEnumCreated; }
+
+	const FAngelscriptModuleDependencyIndex& GetModuleDependencyIndex() const { return ModuleDependencyIndex; }
+	int32 GetLastHotReloadCompiledModuleCount() const { return LastHotReloadCompiledModuleNames.Num(); }
+	const TArray<FString>& GetLastHotReloadCompiledModuleNames() const { return LastHotReloadCompiledModuleNames; }
 
 	FOnAngelscriptEnumChanged& GetOnEnumChanged() { return OnEnumChanged; }
 	const FOnAngelscriptEnumChanged& GetOnEnumChanged() const { return OnEnumChanged; }
@@ -1019,11 +1032,22 @@ private:
 	UE::Angelscript::ModuleCache::FModuleCacheStats LastModuleCacheStats;
 	UE::Angelscript::ModuleCache::FCompatFingerprint ActiveModuleCacheCompat;
 	TMap<FString, UE::Angelscript::ModuleCache::FModuleCacheHeader> ActiveModuleCacheHeaders;
+	FAngelscriptModuleDependencyIndex ModuleDependencyIndex;
+	struct FPendingDependencyRequirements;
+	TMap<FString, TSharedPtr<FPendingDependencyRequirements>> PendingDependencyRequirements;
+	TArray<FString> LastHotReloadCompiledModuleNames;
 	bool bCaptureModuleCacheArtifactsDuringReload = false;
 	struct FReloadCapturedModuleArtifact;
 	TMap<FString, TSharedPtr<FReloadCapturedModuleArtifact>> PendingReloadCacheCaptures;
 	TArray<TFuture<void>> PendingModuleCacheTasks;
 	void FlushPendingModuleCacheTasks();
+	void UpdateModuleDependencyIndex(
+		const TArray<TSharedRef<FAngelscriptModuleDesc>>& CompiledModules,
+		const TArray<FString>& RemovedModules,
+		const TArray<FAngelscriptSource>* Sources = nullptr,
+		const TMap<FString, FAngelscriptHash256>* SourceHashes = nullptr);
+	void PopulateModuleDependencyIndexFromCacheHeaders(
+		const TMap<FString, UE::Angelscript::ModuleCache::FModuleCacheHeader>& HeadersByName);
 	void PersistReloadedModulesToCache(
 		const TArray<FAngelscriptSource>& Sources,
 		const TMap<FString, FAngelscriptHash256>& SourceHashes,

@@ -497,9 +497,10 @@ bool asCSharedSymbolIndex::IndexDefinitionsIntoLayer(
 		bAllowTransportOnlyHostSkip);
 }
 
-bool asCSharedSymbolIndex::AppendDefinitions(asCDefinitions* Set)
+bool asCSharedSymbolIndex::AppendDefinitions(asCDefinitions* Set, const TSet<const asCDefinitions*>* ExcludedSets)
 {
 	if (!Set) return false;
+	if (ExcludedSets && ExcludedSets->Contains(Set)) return true;
 	if (HostLayer.IsValid() && HostLayer->SetLookup.Contains(Set)) return true;
 	if (ScriptLayer.IsValid() && ScriptLayer->SetLookup.Contains(Set)) return true;
 
@@ -507,6 +508,7 @@ bool asCSharedSymbolIndex::AppendDefinitions(asCDefinitions* Set)
 	TSet<const asCDefinitions*> Visited;
 	TFunction<bool(asCDefinitions*)> Visit = [&](asCDefinitions* Item) -> bool
 	{
+		if (ExcludedSets && ExcludedSets->Contains(Item)) return true;
 		if (!Item || !Item->IsFrozen() || !Item->GetIdentityContext()
 			|| (!Item->IsRestoredFromVerifiedCodec()
 				&& !TypeContext->GetIdentityRegistry().IsBasedOn(Item->GetIdentityContext()->GetIdentityRegistry())))
@@ -540,11 +542,11 @@ bool asCSharedSymbolIndex::AppendDefinitions(asCDefinitions* Set)
 	return true;
 }
 
-bool asCSharedSymbolIndex::AppendDefinitionsBatch(TConstArrayView<asCDefinitions*> Sets)
+bool asCSharedSymbolIndex::AppendDefinitionsBatch(TConstArrayView<asCDefinitions*> Sets, const TSet<const asCDefinitions*>* ExcludedSets)
 {
 	for (asCDefinitions* Set : Sets)
 	{
-		if (!AppendDefinitions(Set))
+		if (!AppendDefinitions(Set, ExcludedSets))
 		{
 			return false;
 		}

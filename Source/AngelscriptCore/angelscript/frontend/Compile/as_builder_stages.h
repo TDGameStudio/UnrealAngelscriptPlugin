@@ -41,6 +41,10 @@ class asCBuilderState;
 		bool bOptimizeByteCode = false;
 		// Emit asBC_JitEntry at each script function entry so JIT compilers receive OnFunctionReady/OnJITEntry.
 		bool bIncludeJITInstructions = false;
+		// Two-phase declaration-first stage order:
+		// DeclarationsResolved -> DefinitionsBuilt -> LayoutsFinalized -> DefinitionsFrozen
+		// -> BodiesAnalyzed -> ASTVerified -> ByteCodeEmitted.
+		bool bTwoPhaseDeclarationFirst = false;
 	};
 
 	// An immutable observation of a completed attempt, not another AST or an
