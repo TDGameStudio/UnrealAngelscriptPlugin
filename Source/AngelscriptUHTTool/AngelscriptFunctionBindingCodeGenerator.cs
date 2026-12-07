@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using EpicGames.Core;
 using EpicGames.UHT.Tables;
 using EpicGames.UHT.Types;
@@ -450,13 +451,8 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		BindingSettings bindingSettings = ReadBindingSettings(factory, runtimeBuildCsPath);
 		HashSet<string> configuredModules = bindingSettings.Settings.NativeBindingTableModules;
 
-		string? clangBindExe = projectDir != null
-			? Path.Combine(projectDir.FullName, "Binaries", "Win64", "AngelscriptClangBindTool.exe")
-			: null;
+		string clangBindExe = Path.Combine(pluginRoot.FullName, "Tools", "ClangBindTool", "Win64", "AngelscriptClangBindTool.exe");
 		string? excludeFile = Path.Combine(pluginRoot.FullName, "Config", "NativeBindingExcludes.txt");
-		string? resourceDir = pluginsDir != null
-			? Path.Combine(pluginsDir.FullName, "UnrealLLVM", "Saved", "LLVMBuild", "23.1.7", "install-md", "lib", "clang", "23")
-			: null;
 		string? cacheRoot = projectDir != null
 			? Path.Combine(projectDir.FullName, "Intermediate", "AngelscriptNativeBindingCache")
 			: null;
@@ -464,9 +460,8 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			? Path.Combine(cacheRoot, "Tables")
 			: Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
 		string fallbackTablesDir = Path.Combine(pluginRoot.FullName, "Generated", "NativeBindingTables");
-		bool canAutoInvoke = !string.IsNullOrEmpty(clangBindExe) && File.Exists(clangBindExe)
+		bool canAutoInvoke = File.Exists(clangBindExe)
 			&& !string.IsNullOrEmpty(engineDir)
-			&& !string.IsNullOrEmpty(resourceDir) && Directory.Exists(resourceDir)
 			&& !string.IsNullOrEmpty(cacheRoot);
 
 		int injectedCount = 0;
@@ -485,9 +480,8 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 				Directory.CreateDirectory(tablesDir);
 				TryAutoRefreshNativeBindingTable(
 					module,
-					clangBindExe!,
+					clangBindExe,
 					engineDir!,
-					resourceDir!,
 					excludeFile,
 					cacheRoot!,
 					tablesDir,
@@ -526,7 +520,6 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		UhtModule module,
 		string clangBindExe,
 		string engineDir,
-		string resourceDir,
 		string? excludeFile,
 		string cacheRoot,
 		string tablesDir,
@@ -623,7 +616,6 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			"--rsp", rspPath,
 			"--definitions", defsPath,
 			"--base-dir", engineSourceDir,
-			"--resource-dir", resourceDir,
 			"--filter-header", filterToken,
 			"--uobject-methods-only",
 			"--cache-file", blake3CachePath,
@@ -643,6 +635,14 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 			RedirectStandardError = true,
 			CreateNoWindow = true,
 		};
+		string engineBinWin64 = Path.Combine(engineDir, "Binaries", "Win64");
+		if (Directory.Exists(engineBinWin64))
+		{
+			string existingPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+			psi.Environment["PATH"] = string.IsNullOrEmpty(existingPath)
+				? engineBinWin64
+				: $"{engineBinWin64};{existingPath}";
+		}
 		foreach (string a in args)
 		{
 			psi.ArgumentList.Add(a);
@@ -652,8 +652,9 @@ internal static partial class AngelscriptFunctionBindingCodeGenerator
 		{
 			return;
 		}
+		Task<string> stderrTask = Task.Run(() => proc.StandardError.ReadToEnd());
 		proc.StandardOutput.ReadToEnd();
-		proc.StandardError.ReadToEnd();
+		stderrTask.GetAwaiter().GetResult();
 		proc.WaitForExit();
 		if (proc.ExitCode == 0 && File.Exists(expectedOutFile))
 		{

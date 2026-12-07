@@ -2,3 +2,6 @@
 # deliberately reject CRLF, so Windows core.autocrlf must not rewrite them.
 Standalone/Tests/Fixtures/OfflineContract/**/*.json text eol=lf
 Standalone/Tests/Fixtures/OfflineContract/**/*.jsonl text eol=lf
+
+# Standalone bundled AngelscriptClangBindTool executable (tracked via Git LFS)
+Tools/ClangBindTool/**/*.exe filter=lfs diff=lfs merge=lfs -text

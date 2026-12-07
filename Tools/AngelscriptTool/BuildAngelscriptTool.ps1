@@ -2,7 +2,7 @@
 param(
 	[ValidateSet("Development", "Shipping", "DebugGame")]
 	[string]$Configuration = "Development",
-	[ValidateSet("All", "CLI", "DLL", "ClangBind")]
+	[ValidateSet("All", "CLI", "DLL")]
 	[string]$Target = "All",
 	[string]$EngineRoot = "",
 	[string]$ProjectFile = ""
@@ -41,7 +41,6 @@ if (-not (Test-Path $Ubt))
 $TargetsToBuild = @()
 if ($Target -eq "All" -or $Target -eq "CLI") { $TargetsToBuild += "AngelscriptCLI" }
 if ($Target -eq "All" -or $Target -eq "DLL") { $TargetsToBuild += "AngelscriptTool" }
-if ($Target -eq "ClangBind") { $TargetsToBuild += "AngelscriptClangBindTool" }
 
 # UBT scans <Project>/Intermediate/Source for project-scoped .Target.cs files, while plugin
 # modules under <Plugin>/Source/** (.Build.cs) are discovered automatically. Stage the plugin's
