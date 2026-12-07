@@ -89,8 +89,28 @@ bool FAngelscriptOffThreadPreprocessorTest::RunTest(const FString& Parameters)
 		{
 			return false;
 		}
+		if (Preprocessor.DidLastPreprocessUseParallel())
+		{
+			return false;
+		}
 		const auto Modules = Preprocessor.GetModulesToCompile();
-		return Modules.Num() == 1 && Modules[0]->Classes.Num() == 1 && CapturedDiagnostics.IsEmpty();
+		if (Modules.Num() != 1 || Modules[0]->Classes.Num() != 1 || !CapturedDiagnostics.IsEmpty())
+		{
+			return false;
+		}
+
+		// Per-call ForceSingleThreaded override must keep >= 4 files serial without mutating CVars.
+		FAngelscriptPreprocessorContext SingleCtx = Context;
+		SingleCtx.ThreadingOptions = FAngelscriptThreadingOptions::ForceSingleThreaded();
+		FAngelscriptPreprocessor SingleBatch(SingleCtx);
+		for (int32 i = 0; i < 4; ++i)
+		{
+			FAngelscriptSource S = FAngelscriptSource::FromMemorySource(
+				FString::Printf(TEXT("/Angelscript/Memory/OffThread/OffSingle_%d.as"), i),
+				FString::Printf(TEXT("int OffSingleFn_%d() { return %d; }\n"), i, i));
+			SingleBatch.AddSource(S);
+		}
+		return SingleBatch.Preprocess() && !SingleBatch.DidLastPreprocessUseParallel();
 	});
 
 	TestTrue(TEXT("Preprocessor succeeded on ThreadPool worker without TLS FAngelscriptEngine::Get()"), Future.Get());

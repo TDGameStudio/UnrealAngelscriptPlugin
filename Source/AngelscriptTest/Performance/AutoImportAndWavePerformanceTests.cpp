@@ -10,6 +10,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
+#include "ModuleCache/AngelscriptModuleCacheStore.h"
+#include "ModuleCache/AngelscriptModuleCacheWriter.h"
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
 
 namespace AngelscriptAutoImportPerf_Private
@@ -552,6 +554,309 @@ bool FAngelscriptPreprocessorThroughputPerformanceTest::RunTest(const FString& P
 	AddInfo(FString::Printf(TEXT("[PERF][Preprocessor] 200 files: median=%.2fms (%.1f files/sec) artifact=%s"),
 		MedianMs, FilesPerSec, *PlanArtifact));
 	TestTrue(TEXT("Preprocessor throughput metrics artifact written"), IFileManager::Get().FileExists(*PlanArtifact));
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptPreprocessorParallelThroughputPerformanceTest,
+	"Angelscript.UnitTest.Performance.PreprocessorThroughputParallelComparison",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptPreprocessorParallelThroughputPerformanceTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptPerformanceTestUtils;
+	using namespace AngelscriptAutoImportPerf_Private;
+
+	const TArray<int32> Counts = { 200, 500 };
+	TArray<FAngelscriptPerformanceMetric> Metrics;
+	TArray<FString> Notes;
+
+	FAngelscriptThreadingOptions ParallelOpt;
+	ParallelOpt.bEnableThreading = true;
+	ParallelOpt.bParallelPreprocess = true;
+
+	for (const int32 FileCount : Counts)
+	{
+		TArray<TPair<FString, FString>> SourceSpecs;
+		SourceSpecs.Reserve(FileCount);
+		for (int32 i = 0; i < FileCount; ++i)
+		{
+			const FString Code = FString::Printf(TEXT(
+				"UCLASS()\n"
+				"class UParPerfCls_%04d : UObject\n"
+				"{\n"
+				"\tUPROPERTY()\n"
+				"\tint Value_%04d = %d;\n\n"
+				"\tUFUNCTION(BlueprintEvent)\n"
+				"\tint OnEval_%04d(int X) { return X + Value_%04d; }\n\n"
+				"\tUFUNCTION()\n"
+				"\tint Compute(const TArray<int>& Nums)\n"
+				"\t{\n"
+				"\t\tint Acc = 0;\n"
+				"\t\tfor (int N : Nums) { Acc += N; }\n"
+				"\t\tFName Tag = n\"PerfTag_%04d\";\n"
+				"\t\tFString Msg = f\"Acc={Acc}\";\n"
+				"\t\treturn Acc + Value_%04d;\n"
+				"\t}\n"
+				"}\n"),
+				i, i, i, i, i, i, i);
+			SourceSpecs.Emplace(FString::Printf(TEXT("/Angelscript/Memory/ParPerf/ParPerf_%04d.as"), i), Code);
+		}
+
+		auto MeasureMode = [&](const FAngelscriptThreadingOptions& Opt, TArray<double>& OutSamples, uint64& OutCombinedHash) -> bool
+		{
+			constexpr int32 Iterations = 3;
+			OutCombinedHash = 0;
+			for (int32 Iter = 0; Iter < Iterations; ++Iter)
+			{
+				TMap<FName, int32> NameMap;
+				FAngelscriptPreprocessorContext Ctx;
+				Ctx.bDefaultFunctionBlueprintCallable = true;
+				Ctx.bScriptFloatIsFloat64 = true;
+				Ctx.ThreadingOptions = Opt;
+				Ctx.ClassLookup = [](const FString&, TSharedPtr<FAngelscriptModuleDesc>*) { return TSharedPtr<FAngelscriptClassDesc>(); };
+				Ctx.StaticNameInterner = [&NameMap](const FName& Name) -> int32
+				{
+					if (const int32* Found = NameMap.Find(Name)) return *Found;
+					const int32 Idx = NameMap.Num();
+					NameMap.Add(Name, Idx);
+					return Idx;
+				};
+
+				FAngelscriptPreprocessor Preprocessor(Ctx);
+				for (const TPair<FString, FString>& Spec : SourceSpecs)
+				{
+					Preprocessor.AddSource(FAngelscriptSource::FromMemorySource(Spec.Key, Spec.Value), false);
+				}
+
+				const double T0 = FPlatformTime::Seconds();
+				const bool bOk = Preprocessor.Preprocess();
+				const double ElapsedMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+				if (!TestTrue(FString::Printf(TEXT("Preprocess %d files succeeded"), FileCount), bOk))
+				{
+					return false;
+				}
+				OutSamples.Add(ElapsedMs);
+				if (Iter == 0)
+				{
+					for (const TSharedRef<FAngelscriptModuleDesc>& Mod : Preprocessor.GetModulesToCompile())
+					{
+						OutCombinedHash ^= Mod->CodeHash;
+					}
+				}
+			}
+			return true;
+		};
+
+		TArray<double> SerialSamples, ParallelSamples;
+		uint64 SerialHash = 0, ParallelHash = 0;
+		if (!MeasureMode(FAngelscriptThreadingOptions::ForceSingleThreaded(), SerialSamples, SerialHash)
+			|| !MeasureMode(ParallelOpt, ParallelSamples, ParallelHash))
+		{
+			return false;
+		}
+		TestEqual(FString::Printf(TEXT("%d files combined CodeHash matches serial vs parallel"), FileCount), ParallelHash, SerialHash);
+
+		const double SerialMed = ComputeMedian(SerialSamples);
+		const double ParallelMed = ComputeMedian(ParallelSamples);
+		const double Speedup = ParallelMed > 0.0 ? (SerialMed / ParallelMed) : 0.0;
+		const double SerialFps = SerialMed > 0.0 ? (FileCount / (SerialMed / 1000.0)) : 0.0;
+		const double ParallelFps = ParallelMed > 0.0 ? (FileCount / (ParallelMed / 1000.0)) : 0.0;
+
+		Metrics.Add({FString::Printf(TEXT("preprocess_%d_serial_ms"), FileCount), SerialSamples, SerialMed, TEXT("ms"), TEXT("FAngelscriptPreprocessor::Preprocess(serial)")});
+		Metrics.Add({FString::Printf(TEXT("preprocess_%d_parallel_ms"), FileCount), ParallelSamples, ParallelMed, TEXT("ms"), TEXT("FAngelscriptPreprocessor::Preprocess(parallel)")});
+		Metrics.Add({FString::Printf(TEXT("preprocess_%d_speedup"), FileCount), {Speedup}, Speedup, TEXT("ratio"), TEXT("Serial/Parallel")});
+		Notes.Add(FString::Printf(TEXT("%d files: serial=%.2fms (%.0f files/s) parallel=%.2fms (%.0f files/s) speedup=%.2fx"),
+			FileCount, SerialMed, SerialFps, ParallelMed, ParallelFps, Speedup));
+	}
+
+	const FString ArtifactPath = WritePerformanceMetricsArtifact(
+		TEXT("parallel-unreal-preprocessor-throughput"),
+		TEXT("Angelscript.UnitTest.Performance"),
+		Metrics,
+		Notes);
+	const FString PlanPerfDir = FPaths::ConvertRelativePathToFull(
+		FPaths::Combine(FPaths::ProjectDir(), TEXT(".."), TEXT("Saved"), TEXT("AgentTemp"), TEXT("parallel-unreal-preprocessor")));
+	IFileManager::Get().MakeDirectory(*PlanPerfDir, true);
+	const FString PlanArtifact = FPaths::Combine(PlanPerfDir, TEXT("perf-preprocess-200-500.json"));
+	IFileManager::Get().Copy(*PlanArtifact, *ArtifactPath);
+
+	for (const FString& Note : Notes)
+	{
+		AddInfo(TEXT("[PERF][ParallelPreprocess] ") + Note);
+	}
+	TestTrue(TEXT("Parallel preprocessor benchmark artifact written"), IFileManager::Get().FileExists(*PlanArtifact));
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAsyncModuleCachePersistencePerformanceTest,
+	"Angelscript.UnitTest.Performance.AsyncModuleCachePersistenceLatency",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAsyncModuleCachePersistencePerformanceTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptPerformanceTestUtils;
+	using namespace AngelscriptAutoImportPerf_Private;
+	using namespace UE::Angelscript::ModuleCache;
+
+	const FCompatFingerprint Compat = FModuleCacheStore::ComputeCompatFingerprint({});
+
+	auto MakeRealisticArtifacts = [](int32 Count, uint8 RevByte) -> TArray<FModuleCacheArtifact>
+	{
+		TArray<FModuleCacheArtifact> Out;
+		Out.Reserve(Count);
+		for (int32 i = 0; i < Count; ++i)
+		{
+			FModuleCacheArtifact Art;
+			Art.Header.ModuleName = FString::Printf(TEXT("AsyncBenchMod_%04d"), i);
+			Art.ModuleDescBytes.SetNumZeroed(1024);
+			Art.DefinitionsBytes.SetNumZeroed(4096);
+			Art.ByteCodeImageBytes.SetNumZeroed(8192);
+			Art.ModuleDescBytes[0] = RevByte;
+			Art.DefinitionsBytes[0] = static_cast<uint8>(i & 0xFF);
+			Art.ByteCodeImageBytes[0] = RevByte;
+			Out.Add(MoveTemp(Art));
+		}
+		return Out;
+	};
+
+	const TArray<int32> ModuleCounts = { 100, 250, 500 };
+	TArray<FAngelscriptPerformanceMetric> Metrics;
+	TArray<FString> Notes;
+
+	// 1. Cold-start persistence main-thread latency: 100 / 250 / 500 modules (sync CommitOverlayBatch vs async Enqueue)
+	for (const int32 TotalModules : ModuleCounts)
+	{
+		TArray<double> SyncSamples, AsyncSamples;
+		constexpr int32 Iterations = 5;
+		for (int32 Iter = 0; Iter < Iterations; ++Iter)
+		{
+			const FString SyncOverlay = CreateTempDir(*FString::Printf(TEXT("perf-cache-sync-%d-%d"), TotalModules, Iter));
+			const FString AsyncOverlay = CreateTempDir(*FString::Printf(TEXT("perf-cache-async-%d-%d"), TotalModules, Iter));
+			ON_SCOPE_EXIT
+			{
+				IFileManager::Get().DeleteDirectory(*SyncOverlay, false, true);
+				IFileManager::Get().DeleteDirectory(*AsyncOverlay, false, true);
+			};
+
+			FModuleCacheStoreConfig SyncCfg{ SyncOverlay, FString(), Compat, true };
+			FModuleCacheStoreConfig AsyncCfg{ AsyncOverlay, FString(), Compat, true };
+
+			TSharedRef<FAsyncModuleCacheWriter, ESPMode::ThreadSafe> SyncWriter = MakeShared<FAsyncModuleCacheWriter, ESPMode::ThreadSafe>();
+			FModuleCacheWriteBatch SyncBatch;
+			SyncBatch.StoreConfig = SyncCfg;
+			SyncBatch.UpdatedArtifacts = MakeRealisticArtifacts(TotalModules, 0x11);
+			const double S0 = FPlatformTime::Seconds();
+			SyncWriter->Enqueue(MoveTemp(SyncBatch), /*bSynchronous=*/ true);
+			SyncSamples.Add((FPlatformTime::Seconds() - S0) * 1000.0);
+
+			TSharedRef<FAsyncModuleCacheWriter, ESPMode::ThreadSafe> AsyncWriter = MakeShared<FAsyncModuleCacheWriter, ESPMode::ThreadSafe>();
+			FModuleCacheWriteBatch AsyncBatch;
+			AsyncBatch.StoreConfig = AsyncCfg;
+			AsyncBatch.UpdatedArtifacts = MakeRealisticArtifacts(TotalModules, 0x22);
+			const double A0 = FPlatformTime::Seconds();
+			AsyncWriter->Enqueue(MoveTemp(AsyncBatch), /*bSynchronous=*/ false);
+			AsyncSamples.Add((FPlatformTime::Seconds() - A0) * 1000.0);
+			AsyncWriter->Flush();
+
+			// Verify disk consistency on the last iteration
+			if (Iter == Iterations - 1)
+			{
+				FModuleCacheStore Reader(AsyncCfg);
+				FModuleCacheArtifact CheckArt;
+				TestTrue(TEXT("Async cold-start artifact readable after Flush"), Reader.ReadArtifact(TEXT("AsyncBenchMod_0000"), CheckArt));
+				TestTrue(TEXT("Async cold-start artifact tag matches"), !CheckArt.ModuleDescBytes.IsEmpty() && CheckArt.ModuleDescBytes[0] == 0x22);
+			}
+		}
+
+		const double SyncMed = ComputeMedian(SyncSamples);
+		const double AsyncMed = ComputeMedian(AsyncSamples);
+		const double Speedup = AsyncMed > 0.0 ? (SyncMed / AsyncMed) : 0.0;
+		TestTrue(FString::Printf(TEXT("Cold %d modules async main-thread enqueue (%.3fms) < sync write (%.3fms)"), TotalModules, AsyncMed, SyncMed), AsyncMed < SyncMed);
+
+		Metrics.Add({FString::Printf(TEXT("cold_%d_persist_sync_ms"), TotalModules), SyncSamples, SyncMed, TEXT("ms"), TEXT("FAsyncModuleCacheWriter::Enqueue(sync)")});
+		Metrics.Add({FString::Printf(TEXT("cold_%d_persist_async_ms"), TotalModules), AsyncSamples, AsyncMed, TEXT("ms"), TEXT("FAsyncModuleCacheWriter::Enqueue(async)")});
+		Metrics.Add({FString::Printf(TEXT("cold_%d_persist_speedup"), TotalModules), {Speedup}, Speedup, TEXT("ratio"), TEXT("Sync/Async")});
+		Notes.Add(FString::Printf(TEXT("cold %d modules main-thread persist: sync=%.3fms async=%.3fms speedup=%.1fx"), TotalModules, SyncMed, AsyncMed, Speedup));
+	}
+
+	// 2. Single-file (1 mod) and multi-file (20 mods) HotReload main-thread persistence latency on a 500-module overlay
+	for (const int32 ReloadCount : TArray<int32>{ 1, 20 })
+	{
+		const FString SyncOverlay = CreateTempDir(*FString::Printf(TEXT("perf-hr-sync-%d"), ReloadCount));
+		const FString AsyncOverlay = CreateTempDir(*FString::Printf(TEXT("perf-hr-async-%d"), ReloadCount));
+		ON_SCOPE_EXIT
+		{
+			IFileManager::Get().DeleteDirectory(*SyncOverlay, false, true);
+			IFileManager::Get().DeleteDirectory(*AsyncOverlay, false, true);
+		};
+
+		FModuleCacheStoreConfig SyncCfg{ SyncOverlay, FString(), Compat, true };
+		FModuleCacheStoreConfig AsyncCfg{ AsyncOverlay, FString(), Compat, true };
+
+		// Seed 500-module overlay packs first
+		FModuleCacheStore(SyncCfg).CommitOverlayBatch(MakeRealisticArtifacts(500, 0x01), {});
+		FModuleCacheStore(AsyncCfg).CommitOverlayBatch(MakeRealisticArtifacts(500, 0x01), {});
+
+		TSharedRef<FAsyncModuleCacheWriter, ESPMode::ThreadSafe> SyncWriter = MakeShared<FAsyncModuleCacheWriter, ESPMode::ThreadSafe>();
+		TSharedRef<FAsyncModuleCacheWriter, ESPMode::ThreadSafe> AsyncWriter = MakeShared<FAsyncModuleCacheWriter, ESPMode::ThreadSafe>();
+
+		TArray<double> SyncSamples, AsyncSamples;
+		constexpr int32 Iterations = 5;
+		for (int32 Iter = 0; Iter < Iterations; ++Iter)
+		{
+			const uint8 Rev = static_cast<uint8>(0x30 + Iter);
+			FModuleCacheWriteBatch SyncBatch;
+			SyncBatch.StoreConfig = SyncCfg;
+			SyncBatch.UpdatedArtifacts = MakeRealisticArtifacts(ReloadCount, Rev);
+			const double S0 = FPlatformTime::Seconds();
+			SyncWriter->Enqueue(MoveTemp(SyncBatch), /*bSynchronous=*/ true);
+			SyncSamples.Add((FPlatformTime::Seconds() - S0) * 1000.0);
+
+			FModuleCacheWriteBatch AsyncBatch;
+			AsyncBatch.StoreConfig = AsyncCfg;
+			AsyncBatch.UpdatedArtifacts = MakeRealisticArtifacts(ReloadCount, Rev);
+			const double A0 = FPlatformTime::Seconds();
+			AsyncWriter->Enqueue(MoveTemp(AsyncBatch), /*bSynchronous=*/ false);
+			AsyncSamples.Add((FPlatformTime::Seconds() - A0) * 1000.0);
+			AsyncWriter->Flush();
+		}
+
+		// Verify post-flush disk consistency reflects the final revision
+		FModuleCacheStore Reader(AsyncCfg);
+		FModuleCacheArtifact LastArt;
+		const FString CheckName = FString::Printf(TEXT("AsyncBenchMod_%04d"), ReloadCount - 1);
+		TestTrue(TEXT("HotReload artifact readable after Flush"), Reader.ReadArtifact(CheckName, LastArt));
+		TestEqual(TEXT("HotReload artifact reflects final revision"), int32(LastArt.ModuleDescBytes.IsEmpty() ? 0 : LastArt.ModuleDescBytes[0]), int32(0x30 + Iterations - 1));
+
+		const double SyncMed = ComputeMedian(SyncSamples);
+		const double AsyncMed = ComputeMedian(AsyncSamples);
+		const double Speedup = AsyncMed > 0.0 ? (SyncMed / AsyncMed) : 0.0;
+		TestTrue(FString::Printf(TEXT("HotReload %d-file async enqueue (%.3fms) < sync commit (%.3fms)"), ReloadCount, AsyncMed, SyncMed), AsyncMed < SyncMed);
+
+		Metrics.Add({FString::Printf(TEXT("hotreload_%dmod_sync_ms"), ReloadCount), SyncSamples, SyncMed, TEXT("ms"), TEXT("FAsyncModuleCacheWriter::Enqueue(sync)")});
+		Metrics.Add({FString::Printf(TEXT("hotreload_%dmod_async_ms"), ReloadCount), AsyncSamples, AsyncMed, TEXT("ms"), TEXT("FAsyncModuleCacheWriter::Enqueue(async)")});
+		Metrics.Add({FString::Printf(TEXT("hotreload_%dmod_speedup"), ReloadCount), {Speedup}, Speedup, TEXT("ratio"), TEXT("Sync/Async")});
+		Notes.Add(FString::Printf(TEXT("hotreload %d file(s) on 500-mod overlay: sync=%.3fms async=%.3fms speedup=%.1fx"), ReloadCount, SyncMed, AsyncMed, Speedup));
+	}
+
+	const FString ArtifactPath = WritePerformanceMetricsArtifact(
+		TEXT("async-module-cache-persistence"),
+		TEXT("Angelscript.UnitTest.Performance"),
+		Metrics,
+		Notes);
+	const FString PlanPerfDir = FPaths::ConvertRelativePathToFull(
+		FPaths::Combine(FPaths::ProjectDir(), TEXT(".."), TEXT("Saved"), TEXT("AgentTemp"), TEXT("async-module-cache-persistence")));
+	IFileManager::Get().MakeDirectory(*PlanPerfDir, true);
+	const FString PlanArtifact = FPaths::Combine(PlanPerfDir, TEXT("perf-async-cache-persistence.json"));
+	IFileManager::Get().Copy(*PlanArtifact, *ArtifactPath);
+
+	for (const FString& Note : Notes)
+	{
+		AddInfo(TEXT("[PERF][AsyncCache] ") + Note);
+	}
+	TestTrue(TEXT("Async cache persistence benchmark artifact written"), IFileManager::Get().FileExists(*PlanArtifact));
 	return !HasAnyErrors();
 }
 #endif

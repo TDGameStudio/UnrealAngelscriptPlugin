@@ -425,4 +425,133 @@ bool FAngelscriptMTExecutionPerformanceTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Metrics artifact written"), IFileManager::Get().FileExists(*ArtifactPath));
 	return !HasAnyErrors();
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptModuleCacheStatFastPathWarm500BenchmarkTest,
+	"Angelscript.UnitTest.Performance.ModuleCacheStatFastPathWarm500",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptModuleCacheStatFastPathWarm500BenchmarkTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptPerformanceTestUtils;
+	using namespace UE::Angelscript::ModuleCache;
+
+	struct FCountingBenchProvider final : IAngelscriptSourceProvider
+	{
+		FAngelscriptDiskSourceProvider Inner;
+		std::atomic<int32> BodyReads{ 0 };
+		virtual void FindSources(const TArray<FAngelscriptSourceRoot>& R, bool bDev, bool bEd, TArray<FAngelscriptSource>& Out) override { Inner.FindSources(R, bDev, bEd, Out); }
+		virtual bool LoadSourceText(const FAngelscriptSource& S, FString& Out) override { BodyReads.fetch_add(1); return Inner.LoadSourceText(S, Out); }
+		virtual bool LoadSourceBytes(const FAngelscriptSource& S, TArray<uint8>& Out) override { BodyReads.fetch_add(1); return Inner.LoadSourceBytes(S, Out); }
+		virtual bool LoadSourceUtf8(const FAngelscriptSource& S, FUtf8String& Out) override { BodyReads.fetch_add(1); return Inner.LoadSourceUtf8(S, Out); }
+		virtual bool QuerySourceState(const FAngelscriptSource& S, FAngelscriptSourceState& Out) override { return Inner.QuerySourceState(S, Out); }
+		virtual bool QuerySourceDescriptor(const FAngelscriptSource& S, FAngelscriptSourceProviderDescriptor& Out) override { return Inner.QuerySourceDescriptor(S, Out); }
+		virtual bool QuerySourceFileStat(const FAngelscriptSource& S, int64& Sz, int64& Mt) override { return Inner.QuerySourceFileStat(S, Sz, Mt); }
+	};
+
+	constexpr int32 ModuleCount = 500;
+	const FString RunId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	const FString SrcRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/module-cache-stat-fast-path/bench500-src") / RunId);
+	const FString CacheRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AgentTemp/module-cache-stat-fast-path/bench500-cache") / RunId);
+	IFileManager::Get().MakeDirectory(*SrcRoot, true);
+	IFileManager::Get().MakeDirectory(*CacheRoot, true);
+	ON_SCOPE_EXIT
+	{
+		IFileManager::Get().DeleteDirectory(*SrcRoot, false, true);
+		IFileManager::Get().DeleteDirectory(*CacheRoot, false, true);
+	};
+
+	const FDateTime SafeOldTime = FDateTime::UtcNow() - FTimespan::FromSeconds(60);
+	for (int32 i = 0; i < ModuleCount; ++i)
+	{
+		const FString FilePath = SrcRoot / FString::Printf(TEXT("StatBench_%03d.as"), i);
+		const FString Code = FString::Printf(
+			TEXT("// StatFastPath 500-file benchmark module %d\n")
+			TEXT("namespace StatBench_%03d { int Compute(int x) { return x * 3 + %d; } }\n"),
+			i, i, i);
+		FFileHelper::SaveStringToFile(Code, *FilePath);
+		IFileManager::Get().SetTimeStamp(*FilePath, SafeOldTime);
+	}
+
+	TSharedRef<FCountingBenchProvider> Provider = MakeShared<FCountingBenchProvider>();
+	auto MakeReq = [&](const TCHAR* Tag, bool bStrict)
+	{
+		FAngelscriptEngineStartupRequest Req;
+		Req.bHostModulesReady = true;
+		Req.bEngineInitialized = true;
+		Req.bEnableModuleCache = true;
+		Req.CacheOverlayRootOverride = CacheRoot;
+		Req.bAllowCacheWrites = true;
+		Req.bSynchronousCacheWrite = true;
+		Req.bStrictCacheSourceHash = bStrict;
+		Req.SourceProvider = Provider;
+		Req.SourceRoots.Add(SrcRoot);
+		Req.ScriptPackageName = FString::Printf(TEXT("/Script/%s_%s"), Tag, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
+		return Req;
+	};
+
+	// Cold start to populate 500-module v2 cache
+	{
+		FAngelscriptEngine Cold;
+		Cold.Start(MakeReq(TEXT("ASStatBenchCold"), false));
+		ON_SCOPE_EXIT { Cold.Stop(); };
+		if (!TestTrue(TEXT("Bench500 cold ready"), Cold.IsReady())) return false;
+	}
+
+	constexpr int32 Iterations = 3;
+	TArray<double> StrictSourceHashMs;
+	TArray<double> FastSourceHashMs;
+	int32 FastBodyReads = -1;
+	int32 StrictBodyReads = -1;
+
+	for (int32 Iter = 0; Iter < Iterations; ++Iter)
+	{
+		Provider->BodyReads.store(0);
+		{
+			FAngelscriptEngine StrictEng;
+			StrictEng.Start(MakeReq(TEXT("ASStatBenchStrict"), true));
+			ON_SCOPE_EXIT { StrictEng.Stop(); };
+			if (!TestTrue(TEXT("Bench500 strict warm ready"), StrictEng.IsReady())) return false;
+			const FModuleCacheStats& S = StrictEng.GetLastModuleCacheStats();
+			TestEqual(TEXT("Strict StatFastPathFiles == 0"), S.StatFastPathFiles, 0);
+			TestEqual(TEXT("Strict HashedFallbackFiles == 500"), S.HashedFallbackFiles, ModuleCount);
+			StrictSourceHashMs.Add(S.SourceHashMs);
+			StrictBodyReads = Provider->BodyReads.load();
+		}
+
+		Provider->BodyReads.store(0);
+		{
+			FAngelscriptEngine FastEng;
+			FastEng.Start(MakeReq(TEXT("ASStatBenchFast"), false));
+			ON_SCOPE_EXIT { FastEng.Stop(); };
+			if (!TestTrue(TEXT("Bench500 fast warm ready"), FastEng.IsReady())) return false;
+			const FModuleCacheStats& S = FastEng.GetLastModuleCacheStats();
+			TestEqual(TEXT("Fast StatFastPathFiles == 500"), S.StatFastPathFiles, ModuleCount);
+			TestEqual(TEXT("Fast HashedFallbackFiles == 0"), S.HashedFallbackFiles, 0);
+			TestEqual(TEXT("Fast TotalHits == 500"), S.TotalHits(), ModuleCount);
+			FastSourceHashMs.Add(S.SourceHashMs);
+			FastBodyReads = Provider->BodyReads.load();
+		}
+	}
+
+	TestEqual(TEXT("Stat fast-path performs zero file-body reads"), FastBodyReads, 0);
+	TestEqual(TEXT("Strict mode reads all 500 file bodies"), StrictBodyReads, ModuleCount);
+
+	const double MedianStrictMs = ComputeMedian(StrictSourceHashMs);
+	const double MedianFastMs = ComputeMedian(FastSourceHashMs);
+	const double Speedup = MedianFastMs > 0.0 ? (MedianStrictMs / MedianFastMs) : 0.0;
+
+	const FString ReportJson = FString::Printf(
+		TEXT("{\n  \"moduleCount\": %d,\n  \"iterations\": %d,\n  \"strictMedianSourceHashMs\": %.3f,\n  \"statFastPathMedianSourceHashMs\": %.3f,\n  \"speedup\": %.2f,\n  \"strictBodyReads\": %d,\n  \"statFastPathBodyReads\": %d\n}\n"),
+		ModuleCount, Iterations, MedianStrictMs, MedianFastMs, Speedup, StrictBodyReads, FastBodyReads);
+	const FString ReportPath = FPaths::ConvertRelativePathToFull(
+		FPaths::ProjectSavedDir() / TEXT("AgentTemp/module-cache-stat-fast-path/perf-stat-fast-path-500.json"));
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(ReportPath), true);
+	TestTrue(TEXT("Save 500-file Stat fast-path benchmark report"), FFileHelper::SaveStringToFile(ReportJson, *ReportPath));
+
+	AddInfo(FString::Printf(
+		TEXT("[PERF][StatFastPath500] Strict=%.3fms (reads=%d) Fast=%.3fms (reads=%d) Speedup=%.2fx"),
+		MedianStrictMs, StrictBodyReads, MedianFastMs, FastBodyReads, Speedup));
+	return !HasAnyErrors();
+}
 #endif
