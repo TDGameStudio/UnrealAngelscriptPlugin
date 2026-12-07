@@ -38,6 +38,16 @@ FAngelscriptHash256 BuildAngelscriptSourceTextHash(const FStringView SourceText)
 	return Writer.FinalizeHash();
 }
 
+FAngelscriptHash256 BuildAngelscriptSourceTextHashUtf8(const FUtf8StringView SourceTextUtf8)
+{
+	FAngelscriptArtifactCanonicalWriter Writer(
+		TEXT("angelscript-compiled-source-text-v1"));
+	Writer.WriteBytes(TConstArrayView<uint8>(
+		reinterpret_cast<const uint8*>(SourceTextUtf8.GetData()),
+		SourceTextUtf8.Len()));
+	return Writer.FinalizeHash();
+}
+
 bool IAngelscriptSourceProvider::LoadSourceBytes(
 	const FAngelscriptSource& Source,
 	TArray<uint8>& OutSourceBytes)
@@ -70,6 +80,16 @@ bool IAngelscriptSourceProvider::QuerySourceDescriptor(
 	FAngelscriptSourceProviderDescriptor& OutDescriptor)
 {
 	OutDescriptor = {};
+	return false;
+}
+
+bool IAngelscriptSourceProvider::QuerySourceFileStat(
+	const FAngelscriptSource& Source,
+	int64& OutFileSizeBytes,
+	int64& OutMTimeTicks)
+{
+	OutFileSizeBytes = -1;
+	OutMTimeTicks = 0;
 	return false;
 }
 
@@ -152,6 +172,24 @@ void FAngelscriptDiskSourceProvider::FindSources(
 	}
 }
 
+bool IAngelscriptSourceProvider::LoadSourceUtf8(
+	const FAngelscriptSource& Source,
+	FUtf8String& OutSourceUtf8)
+{
+	if (Source.bHasSourceText)
+	{
+		OutSourceUtf8 = Source.GetSourceText();
+		return true;
+	}
+	TArray<uint8> Bytes;
+	if (!LoadSourceBytes(Source, Bytes))
+	{
+		return false;
+	}
+	OutSourceUtf8 = FAngelscriptSource::DecodeBytesToUtf8(Bytes);
+	return true;
+}
+
 bool FAngelscriptDiskSourceProvider::LoadSourceText(const FAngelscriptSource& Source, FString& OutSourceText)
 {
 	if (Source.bHasSourceText)
@@ -186,6 +224,24 @@ bool FAngelscriptDiskSourceProvider::LoadSourceBytes(
 		OutSourceBytes, *Source.AbsoluteFilename);
 }
 
+bool FAngelscriptDiskSourceProvider::LoadSourceUtf8(
+	const FAngelscriptSource& Source,
+	FUtf8String& OutSourceUtf8)
+{
+	if (Source.bHasSourceText)
+	{
+		OutSourceUtf8 = Source.GetSourceText();
+		return true;
+	}
+	TArray<uint8> RawBytes;
+	if (!LoadSourceBytes(Source, RawBytes))
+	{
+		return false;
+	}
+	OutSourceUtf8 = FAngelscriptSource::DecodeBytesToUtf8(RawBytes);
+	return true;
+}
+
 bool FAngelscriptDiskSourceProvider::QuerySourceDescriptor(
 	const FAngelscriptSource& Source,
 	FAngelscriptSourceProviderDescriptor& OutDescriptor)
@@ -208,6 +264,27 @@ bool FAngelscriptDiskSourceProvider::QuerySourceDescriptor(
 	return true;
 }
 
+bool FAngelscriptDiskSourceProvider::QuerySourceFileStat(
+	const FAngelscriptSource& Source,
+	int64& OutFileSizeBytes,
+	int64& OutMTimeTicks)
+{
+	OutFileSizeBytes = -1;
+	OutMTimeTicks = 0;
+	if (Source.bHasSourceText || Source.AbsoluteFilename.IsEmpty())
+	{
+		return false;
+	}
+	const FFileStatData Stat = IFileManager::Get().GetStatData(*Source.AbsoluteFilename);
+	if (!Stat.bIsValid || Stat.bIsDirectory || Stat.FileSize < 0)
+	{
+		return false;
+	}
+	OutFileSizeBytes = Stat.FileSize;
+	OutMTimeTicks = Stat.ModificationTime.GetTicks();
+	return true;
+}
+
 bool FAngelscriptDiskSourceProvider::QuerySourceState(const FAngelscriptSource& Source, FAngelscriptSourceState& OutState)
 {
 	if (Source.AbsoluteFilename.IsEmpty() || !IFileManager::Get().FileExists(*Source.AbsoluteFilename))
@@ -219,14 +296,14 @@ bool FAngelscriptDiskSourceProvider::QuerySourceState(const FAngelscriptSource& 
 	OutState.ContentHash = 0;
 	OutState.bHasContentHash = false;
 
-	FString SourceText;
-	if (!LoadSourceText(Source, SourceText))
+	FUtf8String SourceUtf8;
+	if (!LoadSourceUtf8(Source, SourceUtf8))
 	{
 		return false;
 	}
 
-	OutState.ContentHash = SourceText.Len() > 0
-		? static_cast<uint64>(XXH64(*SourceText, SourceText.Len() * sizeof(TCHAR), 0))
+	OutState.ContentHash = SourceUtf8.Len() > 0
+		? static_cast<uint64>(XXH64(SourceUtf8.GetCharArray().GetData(), SourceUtf8.Len() * sizeof(UTF8CHAR), 0))
 		: 0;
 	OutState.bHasContentHash = true;
 	return true;
@@ -262,15 +339,12 @@ void FAngelscriptInMemorySourceProvider::FindSources(
 		{
 			continue;
 		}
-		FUTF8ToTCHAR Utf8Conv(
-			reinterpret_cast<const ANSICHAR*>(Mem.SourceBytes.GetData()),
-			Mem.SourceBytes.Num());
-		const FString SourceText(Utf8Conv.Length(), Utf8Conv.Get());
+		FUtf8String SourceUtf8 = FAngelscriptSource::DecodeBytesToUtf8(Mem.SourceBytes);
 
 		if (TrimmedPath.StartsWith(TEXT("/Angelscript/Memory/"), ESearchCase::CaseSensitive))
 		{
 			FAngelscriptSource MemSource;
-			if (FAngelscriptSource::TryFromMemorySource(TrimmedPath, SourceText, MemSource))
+			if (FAngelscriptSource::TryFromMemorySourceUtf8(TrimmedPath, MoveTemp(SourceUtf8), MemSource))
 			{
 				OutSources.Add(MoveTemp(MemSource));
 			}
@@ -284,7 +358,7 @@ void FAngelscriptInMemorySourceProvider::FindSources(
 				RelativePath.RightChopInline(GamePrefix.Len());
 			}
 			FAngelscriptSource GameMemSource = FAngelscriptSource::FromGameFile(RelativePath, RelativePath);
-			GameMemSource.SourceText = FUtf8String(SourceText);
+			GameMemSource.SourceText = MoveTemp(SourceUtf8);
 			GameMemSource.bHasSourceText = true;
 			OutSources.Add(MoveTemp(GameMemSource));
 		}
@@ -301,6 +375,18 @@ bool FAngelscriptInMemorySourceProvider::LoadSourceText(
 		return true;
 	}
 	return BaseProvider.IsValid() ? BaseProvider->LoadSourceText(Source, OutSourceText) : false;
+}
+
+bool FAngelscriptInMemorySourceProvider::LoadSourceUtf8(
+	const FAngelscriptSource& Source,
+	FUtf8String& OutSourceUtf8)
+{
+	if (Source.bHasSourceText)
+	{
+		OutSourceUtf8 = Source.GetSourceText();
+		return true;
+	}
+	return BaseProvider.IsValid() ? BaseProvider->LoadSourceUtf8(Source, OutSourceUtf8) : false;
 }
 
 bool FAngelscriptInMemorySourceProvider::LoadSourceBytes(
@@ -347,4 +433,20 @@ bool FAngelscriptInMemorySourceProvider::QuerySourceDescriptor(
 		return true;
 	}
 	return BaseProvider.IsValid() ? BaseProvider->QuerySourceDescriptor(Source, OutDescriptor) : false;
+}
+
+bool FAngelscriptInMemorySourceProvider::QuerySourceFileStat(
+	const FAngelscriptSource& Source,
+	int64& OutFileSizeBytes,
+	int64& OutMTimeTicks)
+{
+	OutFileSizeBytes = -1;
+	OutMTimeTicks = 0;
+	if (Source.bHasSourceText || Source.SourceKind == EAngelscriptSourceKind::Memory)
+	{
+		return false;
+	}
+	return BaseProvider.IsValid()
+		? BaseProvider->QuerySourceFileStat(Source, OutFileSizeBytes, OutMTimeTicks)
+		: false;
 }

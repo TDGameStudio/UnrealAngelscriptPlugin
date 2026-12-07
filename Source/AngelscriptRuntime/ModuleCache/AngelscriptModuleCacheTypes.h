@@ -8,7 +8,7 @@
 namespace UE::Angelscript::ModuleCache
 {
 	static constexpr uint32 CurrentFormatVersion = 2;
-	static constexpr uint32 CurrentIndexVersion = 1;
+	static constexpr uint32 CurrentIndexVersion = 2;
 
 	enum class ECompressionKind : uint8
 	{
@@ -35,6 +35,8 @@ namespace UE::Angelscript::ModuleCache
 	{
 		FString RelativePath;
 		FAngelscriptHash256 ContentHash;
+		int64 FileSizeBytes = -1;
+		int64 MTimeTicks = 0;
 	};
 
 	struct FModuleDependencyRef
@@ -85,6 +87,9 @@ namespace UE::Angelscript::ModuleCache
 		int32 CompiledModules = 0;
 		int32 FallbackModules = 0;
 		int32 WrittenModules = 0;
+		int32 StatFastPathFiles = 0;
+		int32 HashedFallbackFiles = 0;
+		bool bStrictHashMode = false;
 		double SourceHashMs = 0.0;
 		double DecodeVerifyMs = 0.0;
 		double CompileMs = 0.0;

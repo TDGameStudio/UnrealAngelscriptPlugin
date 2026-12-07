@@ -1,4 +1,5 @@
 #include "frontend/Unreal/AngelscriptUnrealPreprocessor.h"
+#include "Async/ParallelFor.h"
 #include "frontend/Unreal/AngelscriptUnrealDirectivePass.h"
 #include "frontend/Unreal/AngelscriptUnrealSugarLowering.h"
 
@@ -62,6 +63,41 @@ namespace AngelscriptPreprocessor_Private
 		return File.RelativeFilename;
 	}
 
+	static uint32 CountUtf8BytesForTCharRange(const TCHAR* Data, int32 Start, int32 Length)
+	{
+		uint32 ByteCount = 0;
+		const int32 End = Start + Length;
+		for (int32 Index = Start; Index < End; ++Index)
+		{
+			const uint32 CodeUnit = static_cast<uint32>(Data[Index]);
+			if (CodeUnit <= 0x7Fu)
+			{
+				ByteCount += 1;
+			}
+			else if (CodeUnit <= 0x7FFu)
+			{
+				ByteCount += 2;
+			}
+			else if (CodeUnit >= 0xD800u && CodeUnit <= 0xDBFFu
+				&& (Index + 1) < End)
+			{
+				const uint32 Low = static_cast<uint32>(Data[Index + 1]);
+				if (Low >= 0xDC00u && Low <= 0xDFFFu)
+				{
+					ByteCount += 4;
+					++Index;
+					continue;
+				}
+				ByteCount += 3;
+			}
+			else
+			{
+				ByteCount += 3;
+			}
+		}
+		return ByteCount;
+	}
+
 	FAngelscriptSourceProvenanceAnchor MakeAuthoredAnchor(
 		const FAngelscriptPreprocessor::FFile& File,
 		const int32 SourceOffset,
@@ -76,27 +112,53 @@ namespace AngelscriptPreprocessor_Private
 		}
 
 		Anchor.Section = SourceSectionName(File);
-		const FString Prefix = File.RawCode.Left(SourceOffset);
-		const FString SourceSlice = File.RawCode.Mid(SourceOffset, SourceLength);
-		const FTCHARToUTF8 PrefixUtf8(*Prefix);
-		const FTCHARToUTF8 SliceUtf8(*SourceSlice);
-		Anchor.SourceOffset = uint32(PrefixUtf8.Length());
-		Anchor.SourceLength = uint32(SliceUtf8.Length());
+		const TCHAR* RawData = File.RawCode.GetCharArray().GetData();
 
+		uint32 PrefixUtf8Bytes = 0;
 		Anchor.Row = 1;
 		Anchor.Column = 1;
 		for (int32 Index = 0; Index < SourceOffset; ++Index)
 		{
-			if (File.RawCode[Index] == TEXT('\n'))
+			const uint32 CodeUnit = static_cast<uint32>(RawData[Index]);
+			if (CodeUnit == static_cast<uint32>(TEXT('\n')))
 			{
 				++Anchor.Row;
 				Anchor.Column = 1;
+				PrefixUtf8Bytes += 1;
 			}
 			else
 			{
 				++Anchor.Column;
+				if (CodeUnit <= 0x7Fu)
+				{
+					PrefixUtf8Bytes += 1;
+				}
+				else if (CodeUnit <= 0x7FFu)
+				{
+					PrefixUtf8Bytes += 2;
+				}
+				else if (CodeUnit >= 0xD800u && CodeUnit <= 0xDBFFu
+					&& (Index + 1) < SourceOffset)
+				{
+					const uint32 Low = static_cast<uint32>(RawData[Index + 1]);
+					if (Low >= 0xDC00u && Low <= 0xDFFFu)
+					{
+						PrefixUtf8Bytes += 4;
+						++Anchor.Column;
+						++Index;
+						continue;
+					}
+					PrefixUtf8Bytes += 3;
+				}
+				else
+				{
+					PrefixUtf8Bytes += 3;
+				}
 			}
 		}
+
+		Anchor.SourceOffset = PrefixUtf8Bytes;
+		Anchor.SourceLength = CountUtf8BytesForTCharRange(RawData, SourceOffset, SourceLength);
 		return Anchor;
 	}
 
@@ -400,6 +462,13 @@ FAngelscriptPreprocessor::FAngelscriptPreprocessor(const FAngelscriptPreprocesso
 	ClassLookup = InContext.ClassLookup;
 	DiagnosticSink = InContext.DiagnosticSink;
 	StaticNameInterner = InContext.StaticNameInterner;
+	ThreadingOptions = InContext.ThreadingOptions;
+}
+
+bool FAngelscriptPreprocessor::ShouldUseParallelPreprocess() const
+{
+	return Files.Num() >= MinParallelPreprocessFiles
+		&& FAngelscriptThreadingPolicy::ShouldParallelPreprocess(ThreadingOptions.GetPtrOrNull());
 }
 
 TArray<TSharedRef<FAngelscriptModuleDesc>> FAngelscriptPreprocessor::GetModulesToCompile()
@@ -433,6 +502,17 @@ FAngelscriptPreprocessorSummary FAngelscriptPreprocessor::GetSummary() const
 		FileSummary.DelegateCount = File.Delegates.Num();
 		FileSummary.GeneratedCodeSectionCount = File.GeneratedCode.Num();
 		FileSummary.ProcessedCodeCharacterCount = File.ProcessedCode.Len();
+		if (FileSummary.ProcessedCodeCharacterCount == 0 && File.Module.IsValid() && !File.Module->Code.IsEmpty())
+		{
+			for (const FAngelscriptModuleDesc::FCodeSection& Section : File.Module->Code)
+			{
+				if (Section.VirtualPath == File.VirtualPath && Section.RelativeFilename == File.RelativeFilename)
+				{
+					FileSummary.ProcessedCodeCharacterCount = Section.Code.Len();
+					break;
+				}
+			}
+		}
 
 		for (const FGeneratedCode& GeneratedCode : File.GeneratedCode)
 		{
@@ -554,11 +634,14 @@ void FAngelscriptPreprocessor::AddSource(const FAngelscriptSource& Source, bool 
 
 	if (bTreatAsDeleted)
 	{
-		File.RawCode = TEXT("");
+		File.RawCode.Reset();
+		File.RawCodeUtf8.Reset();
+		File.bHasRawCodeUtf8 = true;
 	}
 	else if (Source.bHasSourceText)
 	{
-		File.RawCode = FString(Source.GetSourceText());
+		File.RawCodeUtf8 = Source.GetSourceText();
+		File.bHasRawCodeUtf8 = true;
 	}
 	else if (bLoadAsynchronous)
 	{
@@ -579,7 +662,7 @@ void FAngelscriptPreprocessor::AddSource(const FAngelscriptSource& Source, bool 
 		int32 Tries = 0;
 		for (; Tries < 6; ++Tries)
 		{
-			if (EffectiveSourceProvider->LoadSourceText(Source, File.RawCode))
+			if (EffectiveSourceProvider->LoadSourceUtf8(Source, File.RawCodeUtf8))
 			{
 				bLoaded = true;
 				break;
@@ -594,8 +677,12 @@ void FAngelscriptPreprocessor::AddSource(const FAngelscriptSource& Source, bool 
 		}
 
 		if (!bLoaded)
+		{
+			File.RawCodeUtf8.Reset();
 			UE_LOG(Angelscript, Warning, TEXT("Unable to open script file %s after several retries. Treating file as deleted."), *File.AbsoluteFilename);
 		}
+		File.bHasRawCodeUtf8 = true;
+	}
 
 }
 
@@ -611,7 +698,8 @@ void FAngelscriptPreprocessor::PerformAsynchronousLoads()
 		File.AsyncReadHandle = AsyncReadHandle;
 		if (AsyncReadHandle == nullptr)
 		{
-			File.RawCode = TEXT("");
+			File.RawCodeUtf8.Reset();
+			File.bHasRawCodeUtf8 = true;
 			FPlatformMisc::MemoryBarrier();
 			File.bLoadAsynchronous = false;
 			continue;
@@ -621,7 +709,8 @@ void FAngelscriptPreprocessor::PerformAsynchronousLoads()
 		{
 			if (bCancelled || Request == nullptr || Request->GetSizeResults() <= 0)
 			{
-				File.RawCode = TEXT("");
+				File.RawCodeUtf8.Reset();
+				File.bHasRawCodeUtf8 = true;
 
 				FPlatformMisc::MemoryBarrier();
 				File.bLoadAsynchronous = false;
@@ -636,18 +725,20 @@ void FAngelscriptPreprocessor::PerformAsynchronousLoads()
 						uint8* Buffer = Request->GetReadResults();
 						if (Buffer != nullptr)
 						{
-							FFileHelper::BufferToString(File.RawCode, Buffer, AsyncFileSize);
+							File.RawCodeUtf8 = FAngelscriptSource::DecodeBytesToUtf8(
+								TConstArrayView<uint8>(Buffer, static_cast<int32>(AsyncFileSize)));
 							FMemory::Free(Buffer);
 						}
 						else
 						{
-							File.RawCode = TEXT("");
+							File.RawCodeUtf8.Reset();
 						}
 					}
 					else
 					{
-						File.RawCode = TEXT("");
+						File.RawCodeUtf8.Reset();
 					}
+					File.bHasRawCodeUtf8 = true;
 
 					FPlatformMisc::MemoryBarrier();
 					File.bLoadAsynchronous = false;
@@ -660,7 +751,8 @@ void FAngelscriptPreprocessor::PerformAsynchronousLoads()
 				);
 				if (File.AsyncReadRequest == nullptr)
 				{
-					File.RawCode = TEXT("");
+					File.RawCodeUtf8.Reset();
+					File.bHasRawCodeUtf8 = true;
 					FPlatformMisc::MemoryBarrier();
 					File.bLoadAsynchronous = false;
 				}
@@ -670,7 +762,8 @@ void FAngelscriptPreprocessor::PerformAsynchronousLoads()
 		File.AsyncSizeRequest = AsyncReadHandle->SizeRequest(&SizeCallback);
 		if (File.AsyncSizeRequest == nullptr)
 		{
-			File.RawCode = TEXT("");
+			File.RawCodeUtf8.Reset();
+			File.bHasRawCodeUtf8 = true;
 			FPlatformMisc::MemoryBarrier();
 			File.bLoadAsynchronous = false;
 		}
@@ -724,34 +817,78 @@ bool FAngelscriptPreprocessor::Preprocess()
 	// Do asynchronous loads if we queued them
 	if (bLoadingAnyFilesAsynchronous)
 		PerformAsynchronousLoads();
-	for (FFile& File : Files)
+
+	const bool bUseParallel = ShouldUseParallelPreprocess();
+	bLastPreprocessUsedParallel = bUseParallel;
+
+	auto RunPerFileStage = [this, bUseParallel](auto&& Fn)
 	{
-		File.SourceTextHash = BuildAngelscriptSourceTextHash(File.RawCode);
-	}
+		bDeferDiagnosticsAndStaticNames = true;
+		ON_SCOPE_EXIT { bDeferDiagnosticsAndStaticNames = false; };
+		if (bUseParallel)
+		{
+			ParallelFor(Files.Num(), [this, &Fn](int32 FileIndex)
+			{
+				Fn(Files[FileIndex]);
+			});
+		}
+		else
+		{
+			for (int32 FileIndex = 0; FileIndex < Files.Num(); ++FileIndex)
+			{
+				Fn(Files[FileIndex]);
+			}
+		}
+	};
 
-	// First step, parse into chunks
-	for (FFile& File : Files)
+	// Stage 1 (Parallel): SourceTextHash + ParseIntoChunks
+	RunPerFileStage([this](FFile& File)
+	{
+		File.SourceTextHash = File.bHasRawCodeUtf8
+			? BuildAngelscriptSourceTextHashUtf8(FUtf8StringView(File.RawCodeUtf8))
+			: BuildAngelscriptSourceTextHash(File.RawCode);
 		ParseIntoChunks(File);
+	});
 
-	// Early out if there were errors during chunk parsing
+	// Sync 1 (Serial): Deterministic static-name interning + FileIndex-ordered diagnostic flush
+	ResolveDeferredStaticNames();
+	FlushPendingDiagnostics();
 	if (bHasError)
 		return false;
 
-	// Record which classes are created by the angelscript code
-	for (FFile& File : Files)
+	// Stage 2a (Parallel): Per-file DetectClasses + DetectEnum extraction
+	RunPerFileStage([this](FFile& File)
+	{
 		DetectClasses(File);
+	});
 
-	// Early out if there were errors during detection
+	// Sync 2 (Serial): Cross-file duplicate class check, PreprocessingClasses registration, StaticClassHelper generation
+	for (FFile& File : Files)
+		FinalizeDetectedClasses(File);
+	FlushPendingDiagnostics();
 	if (bHasError)
 		return false;
 
-	// Analyze the classes in the files
+	// Stage 3 (Serial): Cross-file inheritance & struct analysis
 	for (FFile& File : Files)
 		AnalyzeClasses(File);
 
-	// Process found macros in the chunks
-	for (FFile& File : Files)
+	// Stage 4 (Parallel): Per-file macro lowering
+	RunPerFileStage([this](FFile& File)
+	{
 		ProcessMacros(File);
+	});
+
+	// Sync 3 (Serial): Register deferred StaticsClass, intern deferred static names, flush diagnostics, run hooks
+	for (FFile& File : Files)
+	{
+		if (File.StaticsClass.IsValid())
+		{
+			PreprocessingClasses.Add(File.StaticsClass->ClassName, File.StaticsClass);
+		}
+	}
+	ResolveDeferredStaticNames();
+	FlushPendingDiagnostics();
 
 	CurrentSummaryStage = EAngelscriptPreprocessorSummaryStage::ProcessChunks;
 	AngelscriptPreprocessor_Private::BroadcastPreprocessorCompilationEvent(
@@ -760,30 +897,29 @@ bool FAngelscriptPreprocessor::Preprocess()
 		*this);
 	OnProcessChunks.Broadcast(*this);
 
-	// Process any class default statements
-	for (FFile& File : Files)
+	// Stage 5a (Parallel): Process any class default statements
+	RunPerFileStage([this](FFile& File)
 	{
-		for(FChunk& Chunk : File.ChunkedCode)
+		for (FChunk& Chunk : File.ChunkedCode)
 		{
 			ProcessDefaults(File, Chunk);
 		}
-	}
+	});
+	FlushPendingDiagnostics();
 
 	// Fail closed after macro/default processing so callers don't receive
 	// partially generated code sections for invalid reflected declarations.
 	if (bHasError)
 		return false;
-	
-	// Condense the chunks back into final processed code
-	for (FFile& File : Files)
-		CondenseFromChunks(File);
 
-	// Run post-processing steps
-	for (FFile& File : Files)
+	// Stage 5b (Parallel): CondenseFromChunks + PostProcessRangeBasedFor + RejectRetiredLiteralAssets
+	RunPerFileStage([this](FFile& File)
 	{
+		CondenseFromChunks(File);
 		PostProcessRangeBasedFor(File);
 		RejectRetiredLiteralAssets(File);
-	}
+	});
+	FlushPendingDiagnostics();
 
 	if (bHasError)
 		return false;
@@ -793,19 +929,22 @@ bool FAngelscriptPreprocessor::Preprocess()
 		EAngelscriptCompilationEventType::PreprocessPostProcessCode,
 		TEXT("Preprocess.PostProcessCode"),
 		*this);
-	TArray<FString, TInlineAllocator<8>> ProcessedCodeBeforeHook;
-	ProcessedCodeBeforeHook.Reserve(Files.Num());
-	for (const FFile& File : Files)
+	if (OnPostProcessCode.IsBound())
 	{
-		ProcessedCodeBeforeHook.Add(File.ProcessedCode);
-	}
-	OnPostProcessCode.Broadcast(*this);
-	for (int32 FileIndex = 0; FileIndex < Files.Num(); ++FileIndex)
-	{
-		AngelscriptPreprocessor_Private::RemapProvenanceAfterProcessedCodeRewrite(
-			Files[FileIndex].ProcessedSourceProvenance,
-			ProcessedCodeBeforeHook[FileIndex],
-			Files[FileIndex].ProcessedCode);
+		TArray<FString, TInlineAllocator<8>> ProcessedCodeBeforeHook;
+		ProcessedCodeBeforeHook.Reserve(Files.Num());
+		for (const FFile& File : Files)
+		{
+			ProcessedCodeBeforeHook.Add(File.ProcessedCode);
+		}
+		OnPostProcessCode.Broadcast(*this);
+		for (int32 FileIndex = 0; FileIndex < Files.Num(); ++FileIndex)
+		{
+			AngelscriptPreprocessor_Private::RemapProvenanceAfterProcessedCodeRewrite(
+				Files[FileIndex].ProcessedSourceProvenance,
+				ProcessedCodeBeforeHook[FileIndex],
+				Files[FileIndex].ProcessedCode);
+		}
 	}
 
 	// Add the processed code into the module
@@ -815,8 +954,6 @@ bool FAngelscriptPreprocessor::Preprocess()
 		Section.VirtualPath = File.VirtualPath;
 		Section.RelativeFilename = File.RelativeFilename;
 		Section.AbsoluteFilename = File.AbsoluteFilename;
-		Section.Code = File.ProcessedCode;
-		Section.SourceProvenance = File.ProcessedSourceProvenance;
 		Section.SourceTextHash = File.SourceTextHash;
 		Section.CodeHash = 0;
 
@@ -825,6 +962,31 @@ bool FAngelscriptPreprocessor::Preprocess()
 			Section.CodeHash = XXH64(&File.ProcessedCode[0], File.ProcessedCode.Len() * sizeof(TCHAR), 0);
 			File.Module->CodeHash ^= Section.CodeHash;
 		}
+
+		// Pre-build owned UTF-8 source once so single-section Builder handoff is zero-copy.
+		FUtf8String ProcessedUtf8;
+		if (File.ProcessedCode.Len() > 0)
+		{
+			const FTCHARToUTF8 Converted(*File.ProcessedCode, File.ProcessedCode.Len());
+			const bool bNeedsTrailingNewline = Converted.Length() > 0
+				&& Converted.Get()[Converted.Length() - 1] != '\n';
+			ProcessedUtf8.Reserve(Converted.Length() + (bNeedsTrailingNewline ? 1 : 0));
+			if (Converted.Length() > 0)
+			{
+				ProcessedUtf8.AppendChars(
+					reinterpret_cast<const UTF8CHAR*>(Converted.Get()),
+					Converted.Length());
+			}
+			if (bNeedsTrailingNewline)
+			{
+				ProcessedUtf8.AppendChar(UTF8CHAR('\n'));
+			}
+		}
+		Section.PrebuiltUtf8Source = MakeShared<FAngelscriptSource, ESPMode::ThreadSafe>(
+			File.Module->ModuleName,
+			MoveTemp(ProcessedUtf8));
+		Section.Code = MoveTemp(File.ProcessedCode);
+		Section.SourceProvenance = MoveTemp(File.ProcessedSourceProvenance);
 
 		File.Module->Code.Emplace(MoveTemp(Section));
 	}
@@ -835,24 +997,29 @@ bool FAngelscriptPreprocessor::Preprocess()
 
 void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 {
-	const UE::Angelscript::Frontend::FAngelscriptUnrealDirectivePassResult DirectiveResult =
-		UE::Angelscript::Frontend::RunUnrealDirectivePass(
+	UE::Angelscript::Frontend::FAngelscriptUnrealDirectivePassResult DirectiveResult = File.bHasRawCodeUtf8
+		? UE::Angelscript::Frontend::RunUnrealDirectivePassUtf8(
+			MoveTemp(File.RawCodeUtf8),
+			AngelscriptPreprocessor_Private::SourceSectionName(File),
+			PreprocessorFlags)
+		: UE::Angelscript::Frontend::RunUnrealDirectivePass(
 			File.RawCode,
 			AngelscriptPreprocessor_Private::SourceSectionName(File),
 			PreprocessorFlags);
+	File.bHasRawCodeUtf8 = false;
 	for (const UE::Angelscript::Frontend::FAngelscriptUnrealDirectiveDiagnostic& Diag : DirectiveResult.Diagnostics)
 	{
 		if (Diag.bIsError)
 		{
 			LineError(File, Diag.LineNumber, Diag.Message);
-			bHasError = true;
+			RecordFileError(File);
 		}
 		else
 		{
 			LineWarning(File, Diag.LineNumber, Diag.Message);
 		}
 	}
-	File.RawCode = DirectiveResult.ActiveCode;
+	File.RawCode = MoveTemp(DirectiveResult.ActiveCode);
 #if WITH_EDITOR
 	for (const UE::Angelscript::Frontend::FAngelscriptUnrealUsageRestriction& R : DirectiveResult.UsageRestrictions)
 	{
@@ -1258,7 +1425,7 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 						if (bDisallowedCond)
 						{
 							LineError(File, LineNumber, TEXT("Cannot put a UPROPERTY or UFUNCTION inside preprocessor conditions other than EDITOR or flags declared in configuration."));
-							bHasError = true;
+							RecordFileError(File);
 						}
 						if (bMacroEditorOnly)
 						{
@@ -1362,7 +1529,7 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 					|| File.RawCode[NamespaceTokenPos] != '{')
 				{
 					LineError(File, LineNumber, TEXT("Invalid namespace declaration, expected '{' after namespace name."));
-					bHasError = true;
+					RecordFileError(File);
 				}
 				else
 				{
@@ -1550,8 +1717,13 @@ void FAngelscriptPreprocessor::ProcessReplacements(FFile& File, FChunk& Chunk)
 
 	Chunk.Replacements.Sort();
 
+	int32 NewCodeSize = Chunk.Content.Len();
+	for (const FStreamReplace& Repl : Chunk.Replacements)
+	{
+		NewCodeSize += Repl.Replacement.Len() - (Repl.EndPos - Repl.StartPos);
+	}
 	FString NewCode;
-	NewCode.Reset(Chunk.Content.Len());
+	NewCode.Reset(FMath::Max(0, NewCodeSize));
 
 	for (auto& Def : Chunk.Defaults)
 		Def.NewStartPos = Def.StartPos;
@@ -1584,13 +1756,19 @@ void FAngelscriptPreprocessor::ProcessReplacements(FFile& File, FChunk& Chunk)
 
 void FAngelscriptPreprocessor::CondenseFromChunks(FFile& File)
 {
-	// Pre-allocate string size for all chunks first
+	// Pre-allocate string size for all chunks including exact replacement length deltas
 	int32 CodeSize = 0;
-	for (auto& Chunk : File.ChunkedCode)
+	for (const auto& Chunk : File.ChunkedCode)
+	{
 		CodeSize += Chunk.Content.Len();
+		for (const FStreamReplace& Repl : Chunk.Replacements)
+		{
+			CodeSize += Repl.Replacement.Len() - (Repl.EndPos - Repl.StartPos);
+		}
+	}
 	for (const FGeneratedCode& Generated : File.GeneratedCode)
 		CodeSize += Generated.Code.Len() + 2;
-	File.ProcessedCode.Reset(CodeSize);
+	File.ProcessedCode.Reset(FMath::Max(0, CodeSize));
 	File.ProcessedSourceProvenance.Reset();
 
 	// Concat all chunks into final code
@@ -1633,7 +1811,7 @@ void FAngelscriptPreprocessor::RejectRetiredLiteralAssets(FFile& File)
 			File,
 			Line,
 			TEXT("Literal asset syntax ('asset <Name> of <Class>') has been retired; use UDataAsset assets instead."));
-		bHasError = true;
+		RecordFileError(File);
 	}
 }
 
@@ -1862,6 +2040,91 @@ int32 FAngelscriptPreprocessor::InternStaticName(const FName& Name) const
 	return FAngelscriptEngine::GetOrAddStaticName(Name);
 }
 
+void FAngelscriptPreprocessor::RecordFileError(FFile& File)
+{
+	if (bDeferDiagnosticsAndStaticNames)
+	{
+		File.bHasError = true;
+	}
+	else
+	{
+		bHasError = true;
+	}
+}
+
+void FAngelscriptPreprocessor::RecordFileDiagnostic(FFile& File, const FAngelscriptEngine::FDiagnostic& Diagnostic)
+{
+	if (bDeferDiagnosticsAndStaticNames)
+	{
+		if (Diagnostic.bIsError)
+		{
+			File.bHasError = true;
+		}
+		File.PendingDiagnostics.Add(FPendingDiagnostic{ File.AbsoluteFilename, Diagnostic });
+		return;
+	}
+	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+}
+
+void FAngelscriptPreprocessor::FlushPendingDiagnostics()
+{
+	for (FFile& File : Files)
+	{
+		for (const FPendingDiagnostic& Pending : File.PendingDiagnostics)
+		{
+			EmitDiagnostic(Pending.Filename, Pending.Diagnostic);
+		}
+		File.PendingDiagnostics.Reset();
+		if (File.bHasError)
+		{
+			bHasError = true;
+		}
+	}
+}
+
+void FAngelscriptPreprocessor::ResolveDeferredStaticNames()
+{
+	for (FFile& File : Files)
+	{
+		if (File.DeferredStaticNames.IsEmpty())
+		{
+			continue;
+		}
+		TArray<TPair<FString, FString>> ResolvedPairs;
+		ResolvedPairs.Reserve(File.DeferredStaticNames.Num());
+		for (const FDeferredStaticName& Deferred : File.DeferredStaticNames)
+		{
+			const int32 Index = InternStaticName(Deferred.Name);
+			const FString EscapedCanonicalName =
+				Deferred.Name.ToString().ReplaceCharWithEscapedChar();
+			ResolvedPairs.Emplace(
+				Deferred.Placeholder,
+				FString::Printf(TEXT("__STATIC_NAME(%d, \"%s\")"), Index, *EscapedCanonicalName));
+		}
+		for (FChunk& Chunk : File.ChunkedCode)
+		{
+			for (FStreamReplace& Repl : Chunk.Replacements)
+			{
+				if (Repl.Replacement.Contains(TEXT("__AS_DEFERRED_STATIC_NAME_")))
+				{
+					for (const TPair<FString, FString>& Pair : ResolvedPairs)
+					{
+						Repl.Replacement.ReplaceInline(*Pair.Key, *Pair.Value, ESearchCase::CaseSensitive);
+					}
+				}
+			}
+			if (Chunk.Content.Contains(TEXT("__AS_DEFERRED_STATIC_NAME_")))
+			{
+				for (const TPair<FString, FString>& Pair : ResolvedPairs)
+				{
+					Chunk.Content.ReplaceInline(*Pair.Key, *Pair.Value, ESearchCase::CaseSensitive);
+				}
+			}
+		}
+		File.DeferredStaticNames.Reset();
+	}
+}
+
 void FAngelscriptPreprocessor::FileWideError(FFile& File, const FString& Message)
 {
 	FAngelscriptEngine::FDiagnostic Diagnostic;
@@ -1871,7 +2134,7 @@ void FAngelscriptPreprocessor::FileWideError(FFile& File, const FString& Message
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::FileWideWarning(FFile& File, const FString& Message)
@@ -1883,7 +2146,7 @@ void FAngelscriptPreprocessor::FileWideWarning(FFile& File, const FString& Messa
 	Diagnostic.bIsError = false;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::LineError(FFile& File, int32 Line, const FString& Message)
@@ -1895,7 +2158,7 @@ void FAngelscriptPreprocessor::LineError(FFile& File, int32 Line, const FString&
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::LineWarning(FFile& File, int32 Line, const FString& Message)
@@ -1907,7 +2170,7 @@ void FAngelscriptPreprocessor::LineWarning(FFile& File, int32 Line, const FStrin
 	Diagnostic.bIsError = false;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::ChunkError(FFile& File, FChunk& Chunk, const FString& Message)
@@ -1919,7 +2182,7 @@ void FAngelscriptPreprocessor::ChunkError(FFile& File, FChunk& Chunk, const FStr
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::MacroError(FFile& File, FMacro& Macro, const FString& Message)
@@ -1931,7 +2194,7 @@ void FAngelscriptPreprocessor::MacroError(FFile& File, FMacro& Macro, const FStr
 	Diagnostic.bIsError = true;
 	Diagnostic.bIsInfo = false;
 
-	EmitDiagnostic(File.AbsoluteFilename, Diagnostic);
+	RecordFileDiagnostic(File, Diagnostic);
 }
 
 void FAngelscriptPreprocessor::StripCommentsFromLine(FString& Line)

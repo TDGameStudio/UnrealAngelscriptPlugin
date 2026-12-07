@@ -61,10 +61,11 @@ namespace UE::Angelscript::ModuleCache
 	class ANGELSCRIPTRUNTIME_API FModuleCachePlanner
 	{
 	public:
-		/** Group discovered sources by ModuleName with deterministic relative-path ordering and SHA-256 hashes. */
+		/** Group discovered sources by ModuleName with deterministic relative-path ordering, SHA-256 hashes, and optional file stat metadata. */
 		static TMap<FString, FModuleSourceGroup> GroupSourcesByModule(
 			const TArray<FAngelscriptSource>& Sources,
-			const TMap<FString, FAngelscriptHash256>& SourceHashes);
+			const TMap<FString, FAngelscriptHash256>& SourceHashes,
+			const TMap<FString, TPair<int64, int64>>* SourceFileStats = nullptr);
 
 		/** Compare current module's source file list and SHA-256 hashes against a cached header. */
 		static bool DoesSourceMatchHeader(

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/Utf8String.h"
 #include "Core/AngelscriptDescriptors.h"
 
 namespace UE::Angelscript::Frontend
@@ -61,10 +62,15 @@ namespace UE::Angelscript::Frontend
 	};
 
 	/**
-	 * Runs AngelscriptCore's asCTokenizer + asCPreprocessor (asCDirectiveTree) over RawCode.
-	 * Blanks directive lines and inactive conditional branches while preserving exact line numbers,
-	 * extracts #restrict usage policies, tracks #if EDITOR / EDITORONLY_DATA blocks, and collects diagnostics.
+	 * Runs AngelscriptCore's asCTokenizer + asCPreprocessor (asCDirectiveTree) directly over UTF-8 bytes.
+	 * Avoids UTF-16 -> UTF-8 round-trip transcoding; fast-paths files with no '#' directive byte.
 	 */
+	ANGELSCRIPTRUNTIME_API FAngelscriptUnrealDirectivePassResult RunUnrealDirectivePassUtf8(
+		FUtf8String&& RawCodeUtf8,
+		const FString& LogicalSourceKey,
+		const TMap<FString, bool>& PreprocessorFlags);
+
+	/** Compatibility overload accepting UTF-16 FString. */
 	ANGELSCRIPTRUNTIME_API FAngelscriptUnrealDirectivePassResult RunUnrealDirectivePass(
 		const FString& RawCode,
 		const FString& LogicalSourceKey,

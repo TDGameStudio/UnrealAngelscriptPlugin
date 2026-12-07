@@ -60,6 +60,16 @@ namespace UE::Angelscript::ModuleCache
 		/** Returns whether module caching is globally enabled (checks -NoAngelscriptCache and as.Cache.Enabled CVar) */
 		static bool IsCacheEnabledByGlobalConfig();
 
+		/**
+		 * Returns whether strict full-SHA-256 verification is required instead of the (FileSize, MTime) Stat fast-path.
+		 * Always true in Shipping, Cook/Commandlet, or when -AngelscriptStrictCacheHash is set;
+		 * otherwise honors ExplicitOverride if set, else as.Cache.StrictSourceHash CVar.
+		 */
+		static bool IsStrictSourceHashMode(TOptional<bool> ExplicitOverride = TOptional<bool>());
+
+		/** Serialize/deserialize a single FModuleCacheHeader (exposed for round-trip unit testing). */
+		static bool SerializeHeader(FArchive& Ar, FModuleCacheHeader& Header);
+
 		/** Compute Clang-style Strict Context Hash covering ABI, codecs, options, macros, and Host bindings */
 		static FCompatFingerprint ComputeCompatFingerprint(const FCompatFingerprintInput& Input);
 
@@ -150,6 +160,7 @@ namespace UE::Angelscript::ModuleCache
 		bool EnsureOverlayTocLocked() const;
 		bool EnsureCookedTocLocked() const;
 
+		static FCriticalSection& GetOverlayCommitLock();
 		static bool AtomicWriteFile(const FString& TargetPath, TConstArrayView<uint8> Bytes);
 		static void BuildPackHeaderBytes(const FCompatFingerprint& Compat, TArray<uint8>& OutBytes);
 		static void BuildTocAndFooterBytes(const FModulePackToc& Toc, uint64 TocOffset, TArray<uint8>& OutBytes);

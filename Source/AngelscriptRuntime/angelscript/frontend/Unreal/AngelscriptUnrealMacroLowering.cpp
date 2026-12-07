@@ -51,31 +51,27 @@ namespace AngelscriptPreprocessor_Private
 
 static FString GetReturnInit(const FString& ReturnType, bool bScriptFloatIsFloat64)
 {
-	static bool bHaveInitMap = false;
-	static TMap<FString, FString> InitMap;
-
-	if (!bHaveInitMap)
-	{
-		InitMap.Add(TEXT("bool"), TEXT(" = false"));
-		InitMap.Add(TEXT("int"), TEXT(" = 0"));
-		InitMap.Add(TEXT("int16"), TEXT(" = 0"));
-		InitMap.Add(TEXT("int32"), TEXT(" = 0"));
-		InitMap.Add(TEXT("int64"), TEXT(" = 0"));
-		InitMap.Add(TEXT("int8"), TEXT(" = 0"));
-		InitMap.Add(TEXT("uint"), TEXT(" = 0"));
-		InitMap.Add(TEXT("uint16"), TEXT(" = 0"));
-		InitMap.Add(TEXT("uint32"), TEXT(" = 0"));
-		InitMap.Add(TEXT("uint64"), TEXT(" = 0"));
-		InitMap.Add(TEXT("float32"), TEXT(" = 0.f"));
-		InitMap.Add(TEXT("float64"), TEXT(" = 0.0"));
-		InitMap.Add(TEXT("double"), TEXT(" = 0.0"));
-		bHaveInitMap = true;
-	}
+	// C++11 thread-safe magic static: initialized once and read-only thereafter.
+	static const TMap<FString, FString> InitMap = {
+		{ TEXT("bool"), TEXT(" = false") },
+		{ TEXT("int"), TEXT(" = 0") },
+		{ TEXT("int16"), TEXT(" = 0") },
+		{ TEXT("int32"), TEXT(" = 0") },
+		{ TEXT("int64"), TEXT(" = 0") },
+		{ TEXT("int8"), TEXT(" = 0") },
+		{ TEXT("uint"), TEXT(" = 0") },
+		{ TEXT("uint16"), TEXT(" = 0") },
+		{ TEXT("uint32"), TEXT(" = 0") },
+		{ TEXT("uint64"), TEXT(" = 0") },
+		{ TEXT("float32"), TEXT(" = 0.f") },
+		{ TEXT("float64"), TEXT(" = 0.0") },
+		{ TEXT("double"), TEXT(" = 0.0") },
+	};
 
 	if (ReturnType == TEXT("float"))
 		return bScriptFloatIsFloat64 ? TEXT(" = 0.0") : TEXT(" = 0.f");
 
-	FString* ReturnInit = InitMap.Find(ReturnType);
+	const FString* ReturnInit = InitMap.Find(ReturnType);
 	if (ReturnInit != nullptr)
 		return *ReturnInit;
 	return TEXT("");
@@ -310,6 +306,23 @@ void FAngelscriptPreprocessor::DetectClasses(FFile& File, FChunk& Chunk)
 	}
 
 	Chunk.ClassDesc = ClassDesc;
+}
+
+void FAngelscriptPreprocessor::FinalizeDetectedClasses(FFile& File)
+{
+	for (FChunk& Chunk : File.ChunkedCode)
+	{
+		if ((Chunk.Type == EChunkType::Class || Chunk.Type == EChunkType::Struct) && Chunk.ClassDesc.IsValid())
+		{
+			FinalizeDetectedClass(File, Chunk);
+		}
+	}
+}
+
+void FAngelscriptPreprocessor::FinalizeDetectedClass(FFile& File, FChunk& Chunk)
+{
+	TSharedRef<FAngelscriptClassDesc> ClassDesc = Chunk.ClassDesc.ToSharedRef();
+	const FString& ClassName = ClassDesc->ClassName;
 	File.Module->Classes.Add(ClassDesc);
 
 	// Make sure that a class with this name is valid to add
@@ -324,7 +337,7 @@ void FAngelscriptPreprocessor::DetectClasses(FFile& File, FChunk& Chunk)
 		{
 			ChunkError(File, Chunk, FString::Printf(TEXT("Cannot declare class %s in module %s. A class with this name already exists in module %s."),
 				*ClassName, *File.Module->ModuleName, *ExistingModuleName));
-			bHasError = true;
+			RecordFileError(File);
 
 			File.Module->Classes.RemoveAll(
 				[&ClassDesc](const TSharedRef<FAngelscriptClassDesc>& OtherClassDesc)
@@ -443,7 +456,10 @@ TSharedPtr<FAngelscriptClassDesc> FAngelscriptPreprocessor::GetOrCreateStaticsCl
 	ClassDesc->Meta.Add(TEXT("DisplayName"), FPaths::GetBaseFilename(File.RelativeFilename));
 
 	File.Module->Classes.Add(ClassDesc);
-	PreprocessingClasses.Add(ClassDesc->ClassName, ClassDesc);
+	if (!bDeferDiagnosticsAndStaticNames)
+	{
+		PreprocessingClasses.Add(ClassDesc->ClassName, ClassDesc);
+	}
 
 	File.StaticsClass = ClassDesc;
 	return ClassDesc;
@@ -753,7 +769,7 @@ void FAngelscriptPreprocessor::ProcessMacros(FFile& File)
             if (!RemovedAccessor.IsNone())
             {
                 MacroError(File, Macro, FString::Printf(TEXT("AS-authored %s is unsupported (blueprint-accessor-metadata-removed). Use an ordinary UPROPERTY and explicit UFUNCTION methods."), *RemovedAccessor.ToString()));
-                bHasError = true;
+                RecordFileError(File);
                 continue;
             }
 			if (Macro.Type == EMacroType::Function)
@@ -901,7 +917,7 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 	if (ClassDesc->bIsStruct)
 	{
 		MacroError(File, Macro, FString::Printf(TEXT("Error parsing script struct %s. Structs may not have any UFUNCTION()s."), *ClassDesc->ClassName));
-		bHasError = true;
+		RecordFileError(File);
 	}
 
 	FunctionDesc->bBlueprintCallable = bDefaultFunctionBlueprintCallable;
@@ -942,14 +958,14 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 			if (FunctionDesc->bIsStatic)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("Global UFUNCTION() %s may not be marked BlueprintEvent."), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
 			if (FunctionDesc->bBlueprintOverride)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("UFUNCTION() %s cannot be both BlueprintEvent and BlueprintOverride."), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
@@ -975,14 +991,14 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 			if (FunctionDesc->bBlueprintOverride)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("UFUNCTION() %s cannot both be BlueprintOverride and have network specifiers"), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
 			if (FunctionDesc->bIsStatic)
 			{
 				MacroError(File, Macro, TEXT("Static UFUNCTION()s cannot use network specifiers"));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
@@ -1003,7 +1019,7 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 				if (!Specs.FindByPredicate([](FSpecifier& CurSpec) -> bool { return CurSpec.Name == PP_NAME_WithValidation; }))
 				{
 					MacroError(File, Macro, FString::Printf(TEXT("UFUNCTION() %s is marked as Server but does not have the WithValidation property specified!"), *FunctionDesc->FunctionName));
-					bHasError = true;
+					RecordFileError(File);
 					continue;
 				}
 			}
@@ -1031,7 +1047,7 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 			else
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("UFUNCTION() %s has the WithValidation property without the Server or Client property!"), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 		}
@@ -1056,14 +1072,14 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 			if (FunctionDesc->bIsStatic)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("Global UFUNCTION() %s may not be BlueprintOverride."), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
 			if (FunctionDesc->bBlueprintEvent)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("UFUNCTION() %s cannot be both BlueprintEvent and BlueprintOverride."), *FunctionDesc->FunctionName));
-				bHasError = true;
+				RecordFileError(File);
 				continue;
 			}
 
@@ -1116,7 +1132,7 @@ void FAngelscriptPreprocessor::ProcessFunctionMacro(FFile& File, FChunk& Chunk, 
 		{
 			MacroError(File, Macro, FString::Printf(TEXT("Unknown function specifier %s on method %s::%s."),
 				*Spec.Name.ToString(), *ClassDesc->ClassName, *FunctionDesc->ScriptFunctionName));
-			bHasError = true;
+			RecordFileError(File);
 		}
 	}
 
@@ -1450,6 +1466,12 @@ FString FAngelscriptPreprocessor::MakeIdentifier(const FString& Str)
 FString FAngelscriptPreprocessor::GenerateStaticName(FFile& File, const FString& InName)
 {
 	FName Name = FName(*InName);
+	if (bDeferDiagnosticsAndStaticNames)
+	{
+		const FString Placeholder = FString::Printf(TEXT("__AS_DEFERRED_STATIC_NAME_%d__"), File.DeferredStaticNames.Num());
+		File.DeferredStaticNames.Add(FDeferredStaticName{ Placeholder, Name });
+		return Placeholder;
+	}
 	const int32 Index = InternStaticName(Name);
 	const FString EscapedCanonicalName =
 		Name.ToString().ReplaceCharWithEscapedChar();
@@ -1754,7 +1776,7 @@ void FAngelscriptPreprocessor::ProcessClassMacro(FFile& File, FChunk& Chunk, FMa
 		{
 			MacroError(File, Macro, FString::Printf(TEXT("Unknown class specifier %s on class %s."),
 				*Spec.Name.ToString(), *ClassDesc->ClassName));
-			bHasError = true;
+			RecordFileError(File);
 		}
 	}
 
@@ -1980,7 +2002,7 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("Unknown ReplicationCondition %s on property %s::%s."),
 					*Spec.Value, *ClassDesc->ClassName, *PropDesc->PropertyName));
-				bHasError = true;
+				RecordFileError(File);
 			}
 		}
 		else if (Spec.Name == PP_NAME_ReplicatedUsing)
@@ -1995,7 +2017,7 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("No function specified for ReplicatedUsing on property %s::%s."),
 					*ClassDesc->ClassName, *PropDesc->PropertyName));
-				bHasError = true;
+				RecordFileError(File);
 			}
 		}
 		else if (Spec.Name == PP_NAME_NotReplicated)
@@ -2003,7 +2025,7 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 			if (Chunk.Type != EChunkType::Struct)
 			{
 				MacroError(File, Macro, FString::Printf(TEXT("The %s specifier is only allowed structs."), *PP_NAME_NotReplicated.ToString()));
-				bHasError = true;
+				RecordFileError(File);
 			}
 			else
 			{
@@ -2119,7 +2141,7 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 		{
 			MacroError(File, Macro, FString::Printf(TEXT("Unknown property specifier %s on property %s::%s."),
 				*Spec.Name.ToString(), *ClassDesc->ClassName, *PropDesc->PropertyName));
-			bHasError = true;
+			RecordFileError(File);
 		}
 	}
 
@@ -2130,7 +2152,7 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 	if (bHadShowOnActor && !PropDesc->bInstancedReference && !PropDesc->bPersistentInstance)
 	{
 		MacroError(File, Macro, TEXT("ShowOnActor can only be used on default components in actors"));
-		bHasError = true;
+		RecordFileError(File);
 	}
 
 	if (!bIsDefaultComponent)
@@ -2138,12 +2160,12 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 		if (bHadAttachment)
 		{
 			MacroError(File, Macro, TEXT("Attachments can only be specified on DefaultComponents"));
-			bHasError = true;
+			RecordFileError(File);
 		}
 		if (bHadRootComponent)
 		{
 			MacroError(File, Macro, TEXT("RootComponent can only be specified on DefaultComponents"));
-			bHasError = true;
+			RecordFileError(File);
 		}
 	}
 	else
@@ -2151,11 +2173,11 @@ void FAngelscriptPreprocessor::ProcessPropertyMacro(FFile& File, FChunk& Chunk, 
 		if (bIsOverrideComponent)
 		{
 			MacroError(File, Macro, TEXT("OverrideComponent and DefaultComponent should not be used simultaneously"));
-			bHasError = true;
+			RecordFileError(File);
 		}
 	}
 
-	if (!bHasError)
+	if (!File.bHasError && !bHasError)
 	{
 		ClassDesc->Properties.Add(PropDesc);
 	}
@@ -2212,7 +2234,7 @@ void FAngelscriptPreprocessor::DetectEnum(FFile& File, FChunk& Chunk)
             if (!RemovedAccessor.IsNone())
             {
                 MacroError(File, Macro, FString::Printf(TEXT("AS-authored %s is unsupported (blueprint-accessor-metadata-removed). Use an ordinary UPROPERTY and explicit UFUNCTION methods."), *RemovedAccessor.ToString()));
-                bHasError = true;
+                RecordFileError(File);
                 continue;
             }
         }
@@ -2257,7 +2279,7 @@ void FAngelscriptPreprocessor::DetectEnum(FFile& File, FChunk& Chunk)
 				{
 					MacroError(File, Macro, FString::Printf(TEXT("Unknown enum specifier %s on enum %s."),
 						*Spec.Name.ToString(), *EnumDesc->EnumName));
-					bHasError = true;
+					RecordFileError(File);
 				}
 			}
 

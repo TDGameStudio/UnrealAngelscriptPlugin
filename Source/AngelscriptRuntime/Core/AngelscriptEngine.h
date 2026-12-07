@@ -43,6 +43,12 @@ ANGELSCRIPTRUNTIME_API DECLARE_LOG_CATEGORY_EXTERN(Angelscript, Log, All);
 
 class asIScriptEngine;
 class asIScriptContext;
+namespace UE::Angelscript::ModuleCache
+{
+	class FAsyncModuleCacheWriter;
+	struct FModuleCacheIndex;
+	struct FModuleCacheStoreConfig;
+}
 class asIScriptModule;
 class asIScriptFunction;
 class asIScriptObject;
@@ -429,6 +435,8 @@ struct FAngelscriptEngineStartupRequest
 	bool bAllowCacheWrites = true;
 	/** When true, flush cache writes synchronously before Start()/ReloadSources() returns (useful for deterministic tests). */
 	bool bSynchronousCacheWrite = false;
+	/** Optional override for strict full-SHA-256 cache verification (unset = global config + as.Cache.StrictSourceHash). */
+	TOptional<bool> bStrictCacheSourceHash;
 	/** Optional override for the debug server listen port (unset = RuntimeConfig.DebugServerPort; <= 0 disables). */
 	TOptional<int32> DebugServerPort;
 };
@@ -460,8 +468,12 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	const TArray<FString>& GetSourceRoots() const { return StartupRequest.SourceRoots; }
 	const UE::Angelscript::ModuleCache::FModuleCacheStats& GetLastModuleCacheStats() const { return LastModuleCacheStats; }
 	bool ResolveModuleCacheEnabled() const;
-	/** Export active cached module artifacts + ModuleIndex.bin into a read-only cooked cache directory (e.g. Content/ScriptCache). */
+	/** Export active cached module artifacts into a read-only cooked ModuleCache.aspack directory (e.g. Content/ScriptCache). */
 	bool ExportCookedModuleCache(const FString& TargetCookedRoot, FString& OutError) const;
+	/** Wait until all asynchronous ModuleCache.aspack persistence batches have completed on disk. */
+	void FlushPendingCacheWrites() const;
+	/** Returns true while asynchronous ModuleCache.aspack persistence work is queued or in flight. */
+	bool HasPendingCacheWrites() const;
 
 	EAngelscriptEngineState GetState() const { return EngineState; }
 	EAngelscriptEngineState GetStartupFailureStage() const { return StartupFailureStage; }
@@ -1039,8 +1051,9 @@ private:
 	bool bCaptureModuleCacheArtifactsDuringReload = false;
 	struct FReloadCapturedModuleArtifact;
 	TMap<FString, TSharedPtr<FReloadCapturedModuleArtifact>> PendingReloadCacheCaptures;
-	TArray<TFuture<void>> PendingModuleCacheTasks;
-	void FlushPendingModuleCacheTasks();
+	mutable TSharedPtr<UE::Angelscript::ModuleCache::FAsyncModuleCacheWriter, ESPMode::ThreadSafe> AsyncModuleCacheWriter;
+	UE::Angelscript::ModuleCache::FAsyncModuleCacheWriter& GetOrCreateAsyncModuleCacheWriter() const;
+	void FlushPendingModuleCacheTasks() const;
 	void UpdateModuleDependencyIndex(
 		const TArray<TSharedRef<FAngelscriptModuleDesc>>& CompiledModules,
 		const TArray<FString>& RemovedModules,
@@ -1059,9 +1072,15 @@ private:
 	void FailStartup(FString Message);
 	void ReleaseManagedEngineResources();
 	bool CompileRuntimeModules(const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules, const FString& PackageName, TFunctionRef<void()> OnPublishing, FString& OutDiagnostic);
+	bool BuildRuntimeModuleCacheStoreConfig(
+		UE::Angelscript::ModuleCache::FModuleCacheStoreConfig& OutConfig,
+		FString& OutDiagnostic) const;
 	bool CompileRuntimeModulesFromCacheAndSources(
 		const TArray<FAngelscriptSource>& Sources,
 		const TMap<FString, FAngelscriptHash256>& SourceHashes,
+		const TMap<FString, TPair<int64, int64>>& SourceFileStats,
+		const UE::Angelscript::ModuleCache::FModuleCacheIndex* PreloadedIndex,
+		const UE::Angelscript::ModuleCache::FModuleCacheStoreConfig* PrebuiltStoreConfig,
 		IAngelscriptSourceProvider& Provider,
 		const FString& PackageName,
 		TFunctionRef<void()> OnPublishing,

@@ -336,6 +336,8 @@ struct FAngelscriptModuleDesc
 		FString RelativeFilename;
 		FString AbsoluteFilename;
 		FString Code;
+		/** Prebuilt immutable UTF-8 source handed zero-copy to asCBuilder for single-section modules. */
+		TSharedPtr<const struct FAngelscriptSource, ESPMode::ThreadSafe> PrebuiltUtf8Source;
 		int64 CodeHash = 0;
 		FAngelscriptHash256 SourceTextHash;
 		TArray<FAngelscriptProcessedSourceProvenanceRange> SourceProvenance;

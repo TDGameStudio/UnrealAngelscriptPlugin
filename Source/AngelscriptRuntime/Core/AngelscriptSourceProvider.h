@@ -11,6 +11,10 @@ class IFileManager;
 ANGELSCRIPTRUNTIME_API FAngelscriptHash256 BuildAngelscriptSourceTextHash(
 	FStringView SourceText);
 
+/** Strong identity of UTF-8 source text matching BuildAngelscriptSourceTextHash without UTF-16 conversion. */
+ANGELSCRIPTRUNTIME_API FAngelscriptHash256 BuildAngelscriptSourceTextHashUtf8(
+	FUtf8StringView SourceTextUtf8);
+
 struct ANGELSCRIPTRUNTIME_API FAngelscriptSourceState
 {
 	FDateTime Timestamp;
@@ -70,10 +74,24 @@ struct ANGELSCRIPTRUNTIME_API IAngelscriptSourceProvider
 		const FAngelscriptSource& Source,
 		TArray<uint8>& OutSourceBytes);
 
+	/** Load normalized UTF-8 source directly (avoids UTF-8 -> UTF-16 -> UTF-8 round-trips). */
+	virtual bool LoadSourceUtf8(
+		const FAngelscriptSource& Source,
+		FUtf8String& OutSourceUtf8);
+
 	/** Return stable source-scoped provenance, or false when unavailable. */
 	virtual bool QuerySourceDescriptor(
 		const FAngelscriptSource& Source,
 		FAngelscriptSourceProviderDescriptor& OutDescriptor);
+
+	/**
+	 * Lightweight single-syscall file stat query (size in bytes + UTC modification ticks).
+	 * Returns false for in-memory/virtual sources or providers without disk stat metadata.
+	 */
+	virtual bool QuerySourceFileStat(
+		const FAngelscriptSource& Source,
+		int64& OutFileSizeBytes,
+		int64& OutMTimeTicks);
 };
 
 struct ANGELSCRIPTRUNTIME_API FAngelscriptInMemorySource
@@ -101,9 +119,16 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptDiskSourceProvider final : IAngelscrip
 	virtual bool LoadSourceBytes(
 		const FAngelscriptSource& Source,
 		TArray<uint8>& OutSourceBytes) override;
+	virtual bool LoadSourceUtf8(
+		const FAngelscriptSource& Source,
+		FUtf8String& OutSourceUtf8) override;
 	virtual bool QuerySourceDescriptor(
 		const FAngelscriptSource& Source,
 		FAngelscriptSourceProviderDescriptor& OutDescriptor) override;
+	virtual bool QuerySourceFileStat(
+		const FAngelscriptSource& Source,
+		int64& OutFileSizeBytes,
+		int64& OutMTimeTicks) override;
 
 private:
 	static void FindScriptFiles(
@@ -134,9 +159,16 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptInMemorySourceProvider final : IAngels
 	virtual bool LoadSourceBytes(
 		const FAngelscriptSource& Source,
 		TArray<uint8>& OutSourceBytes) override;
+	virtual bool LoadSourceUtf8(
+		const FAngelscriptSource& Source,
+		FUtf8String& OutSourceUtf8) override;
 	virtual bool QuerySourceDescriptor(
 		const FAngelscriptSource& Source,
 		FAngelscriptSourceProviderDescriptor& OutDescriptor) override;
+	virtual bool QuerySourceFileStat(
+		const FAngelscriptSource& Source,
+		int64& OutFileSizeBytes,
+		int64& OutMTimeTicks) override;
 
 private:
 	TArray<FAngelscriptInMemorySource> MemorySources;

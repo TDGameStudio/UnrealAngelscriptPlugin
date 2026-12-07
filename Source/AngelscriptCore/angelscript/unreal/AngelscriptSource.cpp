@@ -1,4 +1,5 @@
 #include "unreal/AngelscriptSource.h"
+#include "Misc/FileHelper.h"
 
 namespace AngelscriptSource_Private
 {
@@ -369,4 +370,74 @@ bool FAngelscriptSource::TryFromMemorySource(
 	OutSource.bHasSourceText = true;
 	AngelscriptSource_Private::AssignHostLogicalPath(OutSource);
 	return true;
+}
+
+FAngelscriptSource FAngelscriptSource::FromMemorySourceUtf8(const FString& InVirtualPath, FUtf8String&& InSourceUtf8)
+{
+	FAngelscriptSource Source;
+	TryFromMemorySourceUtf8(InVirtualPath, MoveTemp(InSourceUtf8), Source);
+	return Source;
+}
+
+bool FAngelscriptSource::TryFromMemorySourceUtf8(
+	const FString& InVirtualPath,
+	FUtf8String&& InSourceUtf8,
+	FAngelscriptSource& OutSource,
+	FString* OutError)
+{
+	OutSource = FAngelscriptSource();
+	if (!FAngelscriptVirtualPath::TryParse(InVirtualPath, OutSource.VirtualPath, OutError))
+	{
+		return false;
+	}
+
+	if (OutSource.VirtualPath.GetSourceKind() != EAngelscriptSourceKind::Memory)
+	{
+		OutSource = FAngelscriptSource();
+		AngelscriptSource_Private::SetError(OutError, TEXT("Memory-backed script sources must use /Angelscript/Memory virtual paths."));
+		return false;
+	}
+
+	OutSource.ModuleName = OutSource.VirtualPath.ToModuleName();
+	OutSource.RelativeFilename = OutSource.VirtualPath.GetRelativePath();
+	OutSource.SourceKind = OutSource.VirtualPath.GetSourceKind();
+	OutSource.SourceText = MoveTemp(InSourceUtf8);
+	OutSource.bHasSourceText = true;
+	AngelscriptSource_Private::AssignHostLogicalPath(OutSource);
+	return true;
+}
+
+FUtf8String FAngelscriptSource::DecodeBytesToUtf8(TConstArrayView<uint8> Bytes)
+{
+	if (Bytes.IsEmpty())
+	{
+		return FUtf8String();
+	}
+
+	const uint8* Data = Bytes.GetData();
+	const int32 Num = Bytes.Num();
+
+	// UTF-8 BOM (EF BB BF): strip BOM without any UTF-16 transcoding.
+	if (Num >= 3 && Data[0] == 0xEF && Data[1] == 0xBB && Data[2] == 0xBF)
+	{
+		if (Num == 3)
+		{
+			return FUtf8String();
+		}
+		return FUtf8String::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(Data + 3), Num - 3);
+	}
+
+	// UTF-16 LE BOM (FF FE) or UTF-16 BE BOM (FE FF): decode cleanly to UTF-8.
+	if (Num >= 2 && ((Data[0] == 0xFF && Data[1] == 0xFE) || (Data[0] == 0xFE && Data[1] == 0xFF)))
+	{
+		FString Decoded;
+		FFileHelper::BufferToString(Decoded, Data, Num);
+		const FTCHARToUTF8 Converted(*Decoded, Decoded.Len());
+		return Converted.Length() > 0
+			? FUtf8String::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(Converted.Get()), Converted.Length())
+			: FUtf8String();
+	}
+
+	// Standard UTF-8 / ASCII fast path: zero UTF-16 round-trip.
+	return FUtf8String::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(Data), Num);
 }

@@ -43,11 +43,10 @@ namespace AngelscriptEngineLifecycle_Private
 
 	// Freeze the exact authoritative text used by hashing and preprocessing. A save
 	// during compilation is observed by the next request, never silently lost.
-	bool ReadRuntimeSources(
+	bool DiscoverRuntimeSources(
 		const TArray<FString>& Inputs,
 		IAngelscriptSourceProvider& Provider,
 		TArray<FAngelscriptSource>& Sources,
-		TMap<FString, FAngelscriptHash256>& Hashes,
 		FString& OutDiagnostic)
 	{
 		TArray<FAngelscriptSourceRoot> Roots;
@@ -67,34 +66,109 @@ namespace AngelscriptEngineLifecycle_Private
 		{
 			return A.Path < B.Path;
 		});
+		return true;
+	}
 
+	bool ResolveRuntimeSourceHashes(
+		TArray<FAngelscriptSource>& Sources,
+		IAngelscriptSourceProvider& Provider,
+		const UE::Angelscript::ModuleCache::FModuleCacheIndex* CachedIndex,
+		const bool bStrictHashMode,
+		TMap<FString, FAngelscriptHash256>& OutHashes,
+		TMap<FString, TPair<int64, int64>>& OutFileStats,
+		int32& OutStatFastPathFiles,
+		int32& OutHashedFallbackFiles,
+		FString& OutDiagnostic)
+	{
+		using namespace UE::Angelscript::ModuleCache;
+
+		OutStatFastPathFiles = 0;
+		OutHashedFallbackFiles = 0;
 		const int32 SourceCount = Sources.Num();
 		if (SourceCount == 0)
 		{
 			return true;
 		}
 
-		TArray<FString> LoadedTexts;
-		LoadedTexts.SetNum(SourceCount);
+		// Build (ModuleName + '\n' + RelativePath) -> cached entry lookup when Stat fast-path is eligible.
+		TMap<FString, const FSourceFileHashEntry*> CachedEntryLookup;
+		if (CachedIndex != nullptr && !bStrictHashMode)
+		{
+			CachedEntryLookup.Reserve(SourceCount);
+			for (const TPair<FString, FModuleCacheHeader>& ModPair : CachedIndex->Modules)
+			{
+				for (const FSourceFileHashEntry& Entry : ModPair.Value.SourceFileHashes)
+				{
+					CachedEntryLookup.Add(ModPair.Key + TEXT("\n") + Entry.RelativePath, &Entry);
+				}
+			}
+		}
+
+		const int64 NowUtcTicks = FDateTime::UtcNow().GetTicks();
+		static constexpr int64 RacyMTimeGuardTicks = 2 * ETimespan::TicksPerSecond;
+
+		TArray<FUtf8String> LoadedUtf8;
+		LoadedUtf8.SetNum(SourceCount);
 		TArray<FAngelscriptHash256> ComputedHashes;
 		ComputedHashes.SetNum(SourceCount);
+		TArray<TPair<int64, int64>> QueriedStats;
+		QueriedStats.Init(TPair<int64, int64>(-1, 0), SourceCount);
+		TArray<bool> HasStat;
+		HasStat.Init(false, SourceCount);
+		TArray<bool> UsedStatFastPath;
+		UsedStatFastPath.Init(false, SourceCount);
 		TArray<bool> LoadSucceeded;
 		LoadSucceeded.Init(false, SourceCount);
 
 		auto ProcessOne = [&](int32 Index)
 		{
 			const FAngelscriptSource& Source = Sources[Index];
-			FString Text;
+			int64 FileSizeBytes = -1;
+			int64 MTimeTicks = 0;
+			const bool bGotStat = Provider.QuerySourceFileStat(Source, FileSizeBytes, MTimeTicks);
+			if (bGotStat)
+			{
+				QueriedStats[Index] = TPair<int64, int64>(FileSizeBytes, MTimeTicks);
+				HasStat[Index] = true;
+			}
+
+			if (CachedIndex != nullptr && !bStrictHashMode && bGotStat && !Source.bHasSourceText)
+			{
+				const FString ModuleName = !Source.ModuleName.IsEmpty()
+					? Source.ModuleName
+					: Source.VirtualPath.ToModuleName();
+				const FString RelPath = !Source.RelativeFilename.IsEmpty() ? Source.RelativeFilename : Source.Path;
+				if (const FSourceFileHashEntry* const* FoundEntryPtr = CachedEntryLookup.Find(ModuleName + TEXT("\n") + RelPath))
+				{
+					const FSourceFileHashEntry* CachedEntry = *FoundEntryPtr;
+					const bool bStatMatches = CachedEntry != nullptr
+						&& CachedEntry->FileSizeBytes >= 0
+						&& CachedEntry->FileSizeBytes == FileSizeBytes
+						&& CachedEntry->MTimeTicks > 0
+						&& CachedEntry->MTimeTicks == MTimeTicks;
+					const bool bNotFuture = MTimeTicks <= NowUtcTicks;
+					const bool bOutsideRacyWindow = bNotFuture && (NowUtcTicks - MTimeTicks) >= RacyMTimeGuardTicks;
+					if (bStatMatches && bOutsideRacyWindow)
+					{
+						ComputedHashes[Index] = CachedEntry->ContentHash;
+						UsedStatFastPath[Index] = true;
+						LoadSucceeded[Index] = true;
+						return;
+					}
+				}
+			}
+
+			FUtf8String TextUtf8;
 			if (Source.bHasSourceText)
 			{
-				Text = FString(Source.GetSourceText());
+				TextUtf8 = Source.GetSourceText();
 			}
-			else if (!Provider.LoadSourceText(Source, Text))
+			else if (!Provider.LoadSourceUtf8(Source, TextUtf8))
 			{
 				return;
 			}
-			ComputedHashes[Index] = BuildAngelscriptSourceTextHash(Text);
-			LoadedTexts[Index] = MoveTemp(Text);
+			ComputedHashes[Index] = BuildAngelscriptSourceTextHashUtf8(FUtf8StringView(TextUtf8));
+			LoadedUtf8[Index] = MoveTemp(TextUtf8);
 			LoadSucceeded[Index] = true;
 		};
 
@@ -114,17 +188,61 @@ namespace AngelscriptEngineLifecycle_Private
 		for (int32 i = 0; i < SourceCount; ++i)
 		{
 			FAngelscriptSource& Source = Sources[i];
+			const FString Key = RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString());
 			if (!LoadSucceeded[i])
 			{
-				OutDiagnostic = TEXT("Could not read Runtime source: ")
-					+ RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString());
+				OutDiagnostic = TEXT("Could not read Runtime source: ") + Key;
 				return false;
 			}
-			Hashes.Add(
-				RuntimeSourceKey(Source.AbsoluteFilename, Source.VirtualPath.ToString()),
-				ComputedHashes[i]);
-			Source.SourceText = FUtf8String(LoadedTexts[i]);
-			Source.bHasSourceText = true;
+			OutHashes.Add(Key, ComputedHashes[i]);
+			if (HasStat[i])
+			{
+				OutFileStats.Add(Key, QueriedStats[i]);
+			}
+			if (UsedStatFastPath[i])
+			{
+				++OutStatFastPathFiles;
+			}
+			else
+			{
+				++OutHashedFallbackFiles;
+				if (!Source.bHasSourceText)
+				{
+					Source.SourceText = MoveTemp(LoadedUtf8[i]);
+					Source.bHasSourceText = true;
+				}
+			}
+		}
+		return true;
+	}
+
+	bool ReadRuntimeSources(
+		const TArray<FString>& Inputs,
+		IAngelscriptSourceProvider& Provider,
+		TArray<FAngelscriptSource>& Sources,
+		TMap<FString, FAngelscriptHash256>& Hashes,
+		FString& OutDiagnostic,
+		TMap<FString, TPair<int64, int64>>* OutFileStats = nullptr)
+	{
+		if (!DiscoverRuntimeSources(Inputs, Provider, Sources, OutDiagnostic))
+		{
+			return false;
+		}
+		TMap<FString, TPair<int64, int64>> LocalStats;
+		int32 FastCount = 0;
+		int32 FallbackCount = 0;
+		if (!ResolveRuntimeSourceHashes(
+			Sources,
+			Provider,
+			/*CachedIndex=*/ nullptr,
+			/*bStrictHashMode=*/ true,
+			Hashes,
+			OutFileStats != nullptr ? *OutFileStats : LocalStats,
+			FastCount,
+			FallbackCount,
+			OutDiagnostic))
+		{
+			return false;
 		}
 		return true;
 	}
@@ -277,6 +395,8 @@ void FAngelscriptEngine::Start(const FAngelscriptEngineStartupRequest& Request)
 		}
 		return;
 	}
+
+	FlushPendingCacheWrites();
 
 	StartupDiagnostic.Reset();
 	StartupFailureStage = EAngelscriptEngineState::Stopped;
@@ -438,19 +558,15 @@ void FAngelscriptEngine::LoadInitialSources()
 
 	IAngelscriptSourceProvider& Provider = *ManagedLifecycle->SourceProvider;
 	TArray<FAngelscriptSource> Sources;
-	TMap<FString, FAngelscriptHash256> SourceHashes;
-	const double SourceHashStart = FPlatformTime::Seconds();
-	if (!AngelscriptEngineLifecycle_Private::ReadRuntimeSources(
+	if (!AngelscriptEngineLifecycle_Private::DiscoverRuntimeSources(
 		StartupRequest.SourceRoots,
 		Provider,
 		Sources,
-		SourceHashes,
 		StartupDiagnostic))
 	{
 		FailStartup(StartupDiagnostic);
 		return;
 	}
-	const double SourceHashElapsedMs = (FPlatformTime::Seconds() - SourceHashStart) * 1000.0;
 
 	DiscoveredSourceCount = Sources.Num();
 	if (Sources.IsEmpty())
@@ -478,6 +594,44 @@ void FAngelscriptEngine::LoadInitialSources()
 #endif
 
 	const bool bUseModuleCache = ResolveModuleCacheEnabled();
+	const bool bStrictHashMode = UE::Angelscript::ModuleCache::FModuleCacheStore::IsStrictSourceHashMode(
+		StartupRequest.bStrictCacheSourceHash);
+
+	TOptional<UE::Angelscript::ModuleCache::FModuleCacheStoreConfig> PrebuiltStoreConfig;
+	TOptional<UE::Angelscript::ModuleCache::FModuleCacheIndex> PreloadedIndex;
+	if (bUseModuleCache)
+	{
+		UE::Angelscript::ModuleCache::FModuleCacheStoreConfig LocalConfig;
+		FString ConfigDiag;
+		if (BuildRuntimeModuleCacheStoreConfig(LocalConfig, ConfigDiag))
+		{
+			UE::Angelscript::ModuleCache::FModuleCacheStore Store(LocalConfig);
+			PreloadedIndex.Emplace(Store.LoadMergedIndex());
+			PrebuiltStoreConfig.Emplace(MoveTemp(LocalConfig));
+		}
+	}
+
+	TMap<FString, FAngelscriptHash256> SourceHashes;
+	TMap<FString, TPair<int64, int64>> SourceFileStats;
+	int32 StatFastPathFiles = 0;
+	int32 HashedFallbackFiles = 0;
+	const double SourceHashStart = FPlatformTime::Seconds();
+	if (!AngelscriptEngineLifecycle_Private::ResolveRuntimeSourceHashes(
+		Sources,
+		Provider,
+		PreloadedIndex.GetPtrOrNull(),
+		bStrictHashMode,
+		SourceHashes,
+		SourceFileStats,
+		StatFastPathFiles,
+		HashedFallbackFiles,
+		StartupDiagnostic))
+	{
+		FailStartup(StartupDiagnostic);
+		return;
+	}
+	const double SourceHashElapsedMs = (FPlatformTime::Seconds() - SourceHashStart) * 1000.0;
+
 	bool bPublished = false;
 	{
 		FAngelscriptEngineScope Scope(*this);
@@ -490,6 +644,9 @@ void FAngelscriptEngine::LoadInitialSources()
 				const bool bOk = CompileRuntimeModulesFromCacheAndSources(
 					Sources,
 					SourceHashes,
+					SourceFileStats,
+					PreloadedIndex.GetPtrOrNull(),
+					PrebuiltStoreConfig.GetPtrOrNull(),
 					Provider,
 					StartupRequest.ScriptPackageName,
 					[this]()
@@ -499,6 +656,9 @@ void FAngelscriptEngine::LoadInitialSources()
 					StartupDiagnostic,
 					CachedPublishedCount);
 				LastModuleCacheStats.SourceHashMs = SourceHashElapsedMs;
+				LastModuleCacheStats.StatFastPathFiles = StatFastPathFiles;
+				LastModuleCacheStats.HashedFallbackFiles = HashedFallbackFiles;
+				LastModuleCacheStats.bStrictHashMode = bStrictHashMode;
 				if (bOk)
 				{
 					PublishedModuleCount = CachedPublishedCount;
@@ -594,6 +754,7 @@ void FAngelscriptEngine::NotifyEngineInitialized()
 void FAngelscriptEngine::NotifyEngineShutdown()
 {
 	bEngineInitialized = false;
+	FlushPendingCacheWrites();
 }
 
 void FAngelscriptEngine::Stop()
@@ -607,7 +768,7 @@ void FAngelscriptEngine::Stop()
 	EngineState = EAngelscriptEngineState::Stopping;
 	bEngineInitialized = false;
 	PublishedModuleCount = 0;
-	FlushPendingModuleCacheTasks();
+	FlushPendingCacheWrites();
 	Stopping.Broadcast();
 
 	UPackage* StoppedPackage = GetPackageInstance();
@@ -701,12 +862,14 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 	IAngelscriptSourceProvider& Provider = *ManagedLifecycle->SourceProvider;
 	TArray<FAngelscriptSource> Sources;
 	TMap<FString, FAngelscriptHash256> Hashes;
+	TMap<FString, TPair<int64, int64>> ReloadFileStats;
 	if (!AngelscriptEngineLifecycle_Private::ReadRuntimeSources(
 		StartupRequest.SourceRoots,
 		Provider,
 		Sources,
 		Hashes,
-		StartupDiagnostic))
+		StartupDiagnostic,
+		&ReloadFileStats))
 	{
 		return EAngelscriptSourceReloadResult::Failed;
 	}
@@ -722,7 +885,7 @@ EAngelscriptSourceReloadResult FAngelscriptEngine::ReloadSources(EAngelscriptSou
 
 	using namespace UE::Angelscript::ModuleCache;
 	const TMap<FString, FModuleSourceGroup> CurrentGroups =
-		FModuleCachePlanner::GroupSourcesByModule(Sources, Hashes);
+		FModuleCachePlanner::GroupSourcesByModule(Sources, Hashes, &ReloadFileStats);
 
 	const auto CurrentActiveModules = GetActiveModules();
 	TMap<FString, TSharedRef<FAngelscriptModuleDesc>> ActiveByName;

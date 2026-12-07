@@ -78,4 +78,8 @@ struct ANGELSCRIPTCORE_API FAngelscriptSource
 	static FAngelscriptSource FromPluginFile(const FString& PluginName, const FString& RelativeFilename, const FString& AbsoluteFilename);
 	static FAngelscriptSource FromMemorySource(const FString& VirtualPath, const FString& SourceText);
 	static bool TryFromMemorySource(const FString& VirtualPath, const FString& SourceText, FAngelscriptSource& OutSource, FString* OutError = nullptr);
+	static FAngelscriptSource FromMemorySourceUtf8(const FString& VirtualPath, FUtf8String&& SourceUtf8);
+	static bool TryFromMemorySourceUtf8(const FString& VirtualPath, FUtf8String&& SourceUtf8, FAngelscriptSource& OutSource, FString* OutError = nullptr);
+	/** Decode raw file/memory bytes into normalized UTF-8 (strips UTF-8 BOM, converts UTF-16 LE/BE BOM cleanly). */
+	static FUtf8String DecodeBytesToUtf8(TConstArrayView<uint8> Bytes);
 };

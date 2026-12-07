@@ -12,70 +12,53 @@ namespace UE::Angelscript::Frontend
 {
 	namespace
 	{
-		TArray<int32> BuildUtf8ByteToTCharMap(const FString& Text, TArray<uint8>& OutUtf8Bytes)
+		void BlankUtf8RangePreservingNewlines(TArray<uint8>& Bytes, int32 StartByte, int32 EndByte)
 		{
-			const FTCHARToUTF8 Converted(*Text, Text.Len());
-			OutUtf8Bytes.SetNumUninitialized(Converted.Length());
-			if (Converted.Length() > 0)
+			const int32 ClampedStart = FMath::Clamp(StartByte, 0, Bytes.Num());
+			const int32 ClampedEnd = FMath::Clamp(EndByte, ClampedStart, Bytes.Num());
+			for (int32 i = ClampedStart; i < ClampedEnd; ++i)
 			{
-				FMemory::Memcpy(OutUtf8Bytes.GetData(), Converted.Get(), Converted.Length());
+				if (Bytes[i] != '\n' && Bytes[i] != '\r')
+				{
+					Bytes[i] = ' ';
+				}
 			}
+		}
 
-			TArray<int32> ByteToTChar;
-			ByteToTChar.SetNumUninitialized(OutUtf8Bytes.Num() + 1);
-
-			int32 ByteIdx = 0;
-			const int32 CharCount = Text.Len();
-			for (int32 CharIdx = 0; CharIdx < CharCount; ++CharIdx)
+		int32 CountUtf16CodeUnitsInUtf8Slice(const uint8* Data, int32 ByteLen)
+		{
+			int32 CodeUnits = 0;
+			int32 i = 0;
+			while (i < ByteLen)
 			{
-				const uint32 CodeUnit = static_cast<uint32>(Text[CharIdx]);
-				int32 Utf8Len = 1;
-				if (CodeUnit < 0x80u)
+				const uint8 Lead = Data[i];
+				if (Lead < 0x80u)
 				{
-					Utf8Len = 1;
+					++CodeUnits;
+					i += 1;
 				}
-				else if (CodeUnit < 0x800u)
+				else if ((Lead & 0xE0u) == 0xC0u)
 				{
-					Utf8Len = 2;
+					++CodeUnits;
+					i += 2;
 				}
-				else if (CodeUnit >= 0xD800u && CodeUnit <= 0xDBFFu && CharIdx + 1 < CharCount)
+				else if ((Lead & 0xF0u) == 0xE0u)
 				{
-					// Surrogate pair encodes as 4 UTF-8 bytes across 2 UTF-16 code units.
-					for (int32 k = 0; k < 4 && ByteIdx < OutUtf8Bytes.Num(); ++k)
-					{
-						ByteToTChar[ByteIdx++] = CharIdx;
-					}
-					++CharIdx;
-					continue;
+					++CodeUnits;
+					i += 3;
+				}
+				else if ((Lead & 0xF8u) == 0xF0u)
+				{
+					CodeUnits += 2; // UTF-16 surrogate pair
+					i += 4;
 				}
 				else
 				{
-					Utf8Len = 3;
-				}
-
-				for (int32 k = 0; k < Utf8Len && ByteIdx < OutUtf8Bytes.Num(); ++k)
-				{
-					ByteToTChar[ByteIdx++] = CharIdx;
+					++CodeUnits;
+					i += 1;
 				}
 			}
-			while (ByteIdx <= OutUtf8Bytes.Num())
-			{
-				ByteToTChar[ByteIdx++] = CharCount;
-			}
-			return ByteToTChar;
-		}
-
-		void BlankRangePreservingNewlines(FString& Text, int32 StartTChar, int32 EndTChar)
-		{
-			const int32 ClampedStart = FMath::Clamp(StartTChar, 0, Text.Len());
-			const int32 ClampedEnd = FMath::Clamp(EndTChar, ClampedStart, Text.Len());
-			for (int32 i = ClampedStart; i < ClampedEnd; ++i)
-			{
-				if (Text[i] != TEXT('\n') && Text[i] != TEXT('\r'))
-				{
-					Text[i] = TEXT(' ');
-				}
-			}
+			return CodeUnits;
 		}
 
 		bool IsEditorOnlyConditionText(const FString& ConditionText)
@@ -122,29 +105,40 @@ namespace UE::Angelscript::Frontend
 		}
 	}
 
-	FAngelscriptUnrealDirectivePassResult RunUnrealDirectivePass(
-		const FString& RawCode,
+	FAngelscriptUnrealDirectivePassResult RunUnrealDirectivePassUtf8(
+		FUtf8String&& RawCodeUtf8,
 		const FString& LogicalSourceKey,
 		const TMap<FString, bool>& PreprocessorFlags)
 	{
 		FAngelscriptUnrealDirectivePassResult Result;
-		Result.ActiveCode = RawCode;
-		if (RawCode.IsEmpty())
+		if (RawCodeUtf8.IsEmpty())
 		{
 			return Result;
 		}
 
-		TArray<uint8> Utf8Bytes;
-		const TArray<int32> ByteToTChar = BuildUtf8ByteToTCharMap(RawCode, Utf8Bytes);
+		const int32 ByteLen = RawCodeUtf8.Len();
+		const uint8* RawPtr = reinterpret_cast<const uint8*>(RawCodeUtf8.GetCharArray().GetData());
+
+		// Fast path: if no '#' byte exists anywhere in the file, skip tokenizer + directive tree completely.
+		bool bHasHashByte = false;
+		for (int32 i = 0; i < ByteLen; ++i)
+		{
+			if (RawPtr[i] == '#')
+			{
+				bHasHashByte = true;
+				break;
+			}
+		}
+		if (!bHasHashByte)
+		{
+			FUTF8ToTCHAR Conv(reinterpret_cast<const ANSICHAR*>(RawPtr), ByteLen);
+			Result.ActiveCode = FString::ConstructFromPtrSize(Conv.Get(), Conv.Length());
+			return Result;
+		}
 
 		const FString SafeKey = LogicalSourceKey.IsEmpty() ? TEXT("/Angelscript/Memory/DirectivePass/Source.as") : LogicalSourceKey;
-		FUtf8String Utf8Text;
-		if (Utf8Bytes.Num() > 0)
-		{
-			Utf8Text = FUtf8String::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(Utf8Bytes.GetData()), Utf8Bytes.Num());
-		}
 		const TSharedRef<FAngelscriptSource, ESPMode::ThreadSafe> SourceObj =
-			MakeShared<FAngelscriptSource, ESPMode::ThreadSafe>(SafeKey, MoveTemp(Utf8Text));
+			MakeShared<FAngelscriptSource, ESPMode::ThreadSafe>(SafeKey, MoveTemp(RawCodeUtf8));
 		TArray<TSharedRef<const FAngelscriptSource, ESPMode::ThreadSafe>> SourceList;
 		SourceList.Add(SourceObj);
 
@@ -215,29 +209,43 @@ namespace UE::Angelscript::Frontend
 			}
 		}
 
-		const auto ByteOffsetToTChar = [&ByteToTChar](asUINT Offset) -> int32
+		// Blank directive lines and inactive conditional ranges directly on UTF-8 bytes.
+		TArray<uint8> ActiveUtf8Bytes;
+		ActiveUtf8Bytes.SetNumUninitialized(ManagedBytes.Num());
+		if (ManagedBytes.Num() > 0)
 		{
-			const int32 Clamped = FMath::Clamp(static_cast<int32>(Offset), 0, ByteToTChar.Num() - 1);
-			return ByteToTChar[Clamped];
-		};
+			FMemory::Memcpy(ActiveUtf8Bytes.GetData(), ManagedBytes.GetData(), ManagedBytes.Num());
+		}
 
 		// 1. Blank all directive lines (#if, #ifdef, #ifndef, #elif, #else, #endif, #restrict, #include).
 		for (const asSDirectiveRecord& Dir : Preprocessed.DirectiveTree.GetDirectiveRecords())
 		{
-			BlankRangePreservingNewlines(
-				Result.ActiveCode,
-				ByteOffsetToTChar(Dir.DirectiveRange.Begin.ByteOffset),
-				ByteOffsetToTChar(Dir.DirectiveRange.End.ByteOffset));
+			BlankUtf8RangePreservingNewlines(
+				ActiveUtf8Bytes,
+				static_cast<int32>(Dir.DirectiveRange.Begin.ByteOffset),
+				static_cast<int32>(Dir.DirectiveRange.End.ByteOffset));
 		}
 
 		// 2. Blank all skipped (inactive) conditional ranges while preserving newlines.
 		for (const asSSkippedSourceRange& Skipped : Preprocessed.DirectiveTree.GetSkippedRanges())
 		{
-			BlankRangePreservingNewlines(
-				Result.ActiveCode,
-				ByteOffsetToTChar(Skipped.Range.Begin.ByteOffset),
-				ByteOffsetToTChar(Skipped.Range.End.ByteOffset));
+			BlankUtf8RangePreservingNewlines(
+				ActiveUtf8Bytes,
+				static_cast<int32>(Skipped.Range.Begin.ByteOffset),
+				static_cast<int32>(Skipped.Range.End.ByteOffset));
 		}
+
+		if (ActiveUtf8Bytes.Num() > 0)
+		{
+			FUTF8ToTCHAR ActiveConv(reinterpret_cast<const ANSICHAR*>(ActiveUtf8Bytes.GetData()), ActiveUtf8Bytes.Num());
+			Result.ActiveCode = FString::ConstructFromPtrSize(ActiveConv.Get(), ActiveConv.Length());
+		}
+
+		const auto ByteOffsetToTChar = [&ActiveUtf8Bytes](asUINT Offset) -> int32
+		{
+			const int32 Clamped = FMath::Clamp(static_cast<int32>(Offset), 0, ActiveUtf8Bytes.Num());
+			return CountUtf16CodeUnitsInUtf8Slice(ActiveUtf8Bytes.GetData(), Clamped);
+		};
 
 		// 3. Project active #restrict usage directives.
 		for (const asSRestrictionDirective& Restriction : Preprocessed.DirectiveTree.GetRestrictions())
@@ -320,5 +328,21 @@ namespace UE::Angelscript::Frontend
 		}
 
 		return Result;
+	}
+
+	FAngelscriptUnrealDirectivePassResult RunUnrealDirectivePass(
+		const FString& RawCode,
+		const FString& LogicalSourceKey,
+		const TMap<FString, bool>& PreprocessorFlags)
+	{
+		if (RawCode.IsEmpty())
+		{
+			return FAngelscriptUnrealDirectivePassResult();
+		}
+		const FTCHARToUTF8 Converted(*RawCode, RawCode.Len());
+		FUtf8String Utf8 = Converted.Length() > 0
+			? FUtf8String::ConstructFromPtrSize(reinterpret_cast<const UTF8CHAR*>(Converted.Get()), Converted.Length())
+			: FUtf8String();
+		return RunUnrealDirectivePassUtf8(MoveTemp(Utf8), LogicalSourceKey, PreprocessorFlags);
 	}
 }

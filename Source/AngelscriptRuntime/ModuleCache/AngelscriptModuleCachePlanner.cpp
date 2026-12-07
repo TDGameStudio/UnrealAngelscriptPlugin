@@ -111,7 +111,8 @@ namespace UE::Angelscript::ModuleCache
 
 	TMap<FString, FModuleSourceGroup> FModuleCachePlanner::GroupSourcesByModule(
 		const TArray<FAngelscriptSource>& Sources,
-		const TMap<FString, FAngelscriptHash256>& SourceHashes)
+		const TMap<FString, FAngelscriptHash256>& SourceHashes,
+		const TMap<FString, TPair<int64, int64>>* SourceFileStats)
 	{
 		TMap<FString, FModuleSourceGroup> Groups;
 		for (int32 SrcIdx = 0; SrcIdx < Sources.Num(); ++SrcIdx)
@@ -132,6 +133,14 @@ namespace UE::Angelscript::ModuleCache
 			if (const FAngelscriptHash256* FoundHash = SourceHashes.Find(HashKey))
 			{
 				Entry.ContentHash = *FoundHash;
+			}
+			if (SourceFileStats != nullptr)
+			{
+				if (const TPair<int64, int64>* FoundStat = SourceFileStats->Find(HashKey))
+				{
+					Entry.FileSizeBytes = FoundStat->Key;
+					Entry.MTimeTicks = FoundStat->Value;
+				}
 			}
 			Group.SourceFileHashes.Add(MoveTemp(Entry));
 		}

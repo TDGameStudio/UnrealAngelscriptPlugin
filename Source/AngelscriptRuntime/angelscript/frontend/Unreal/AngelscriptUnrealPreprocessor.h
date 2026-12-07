@@ -6,6 +6,7 @@
 #include "AngelscriptSource.h"
 #include "AngelscriptSourceProvider.h"
 #include "AngelscriptSettings.h"
+#include "Core/AngelscriptThreadingPolicy.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnAngelscriptPreprocessHook, struct FAngelscriptPreprocessor&);
 
@@ -25,6 +26,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessorContext
 	TFunction<TSharedPtr<FAngelscriptClassDesc>(const FString&, TSharedPtr<FAngelscriptModuleDesc>*)> ClassLookup;
 	TFunction<void(const FString&, const FAngelscriptEngine::FDiagnostic&)> DiagnosticSink;
 	TFunction<int32(const FName&)> StaticNameInterner;
+	TOptional<FAngelscriptThreadingOptions> ThreadingOptions;
 
 	static FAngelscriptPreprocessorContext CreateFromCurrentEngineContext();
 	static FAngelscriptPreprocessorContext CreateFromEngine(FAngelscriptEngine& InEngine);
@@ -216,6 +218,18 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 		FAngelscriptSourceProvenanceAnchor AuthoredAnchor;
 	};
 
+	struct FPendingDiagnostic
+	{
+		FString Filename;
+		FAngelscriptEngine::FDiagnostic Diagnostic;
+	};
+
+	struct FDeferredStaticName
+	{
+		FString Placeholder;
+		FName Name;
+	};
+
 	struct FFile
 	{
 		// Final data structure after preprocessing is done
@@ -231,6 +245,9 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 
 		// Raw code read directly from the module file
 		FString RawCode;
+		// UTF-8 raw code loaded directly from disk/memory before directive pass
+		FUtf8String RawCodeUtf8;
+		bool bHasRawCodeUtf8 = false;
 		// Frozen before ParseIntoChunks mutates RawCode for macros.
 		FAngelscriptHash256 SourceTextHash;
 
@@ -251,6 +268,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 		// Delegate declarations
 		TArray<FDelegateDesc> Delegates;
 
+		// Per-file buffered diagnostics, error state, and deferred static names for parallel stages
+		TArray<FPendingDiagnostic> PendingDiagnostics;
+		TArray<FDeferredStaticName> DeferredStaticNames;
+		bool bHasError = false;
+
 		// Any asynchronous load we're doing on the file contents
 		volatile bool bLoadAsynchronous = false;
 		class IAsyncReadFileHandle* AsyncReadHandle = nullptr;
@@ -261,7 +283,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	bool bIsPreprocessed = false;
 	bool bHasError = false;
 	bool bLoadingAnyFilesAsynchronous = false;
+	bool bDeferDiagnosticsAndStaticNames = false;
+	bool bLastPreprocessUsedParallel = false;
+	TOptional<FAngelscriptThreadingOptions> ThreadingOptions;
+	static constexpr int32 MinParallelPreprocessFiles = 4;
 	EAngelscriptPreprocessorSummaryStage CurrentSummaryStage = EAngelscriptPreprocessorSummaryStage::Unknown;
+
+	bool ShouldUseParallelPreprocess() const;
+	bool DidLastPreprocessUseParallel() const { return bLastPreprocessUsedParallel; }
 
 	void PerformAsynchronousLoads();
 
@@ -292,6 +321,8 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 
 	void DetectClasses(FFile& File);
 	void DetectClasses(FFile& File, FChunk& Chunk);
+	void FinalizeDetectedClasses(FFile& File);
+	void FinalizeDetectedClass(FFile& File, FChunk& Chunk);
 	void DetectEnum(FFile& File, FChunk& Chunk);
 
 	void ReplaceWithBlank(FChunk& Chunk, int32 StartPos, int32 EndPos);
@@ -334,6 +365,11 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	void EmitDiagnostic(const FString& Filename, const FAngelscriptEngine::FDiagnostic& Diagnostic);
 	TSharedPtr<FAngelscriptClassDesc> LookupExistingClass(const FString& ClassName, TSharedPtr<FAngelscriptModuleDesc>* OutModule = nullptr) const;
 	int32 InternStaticName(const FName& Name) const;
+
+	void RecordFileError(FFile& File);
+	void RecordFileDiagnostic(FFile& File, const FAngelscriptEngine::FDiagnostic& Diagnostic);
+	void FlushPendingDiagnostics();
+	void ResolveDeferredStaticNames();
 
 	void FileWideError(FFile& File, const FString& Message);
 	void FileWideWarning(FFile& File, const FString& Message);

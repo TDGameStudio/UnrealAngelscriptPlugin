@@ -25,6 +25,12 @@ static TAutoConsoleVariable<int32> CVarAngelscriptCacheEnabled(
 	TEXT("Enable AngelScript module-level compilation cache (1 = enabled, 0 = disabled). Overridden by -NoAngelscriptCache."),
 	ECVF_Default);
 
+static TAutoConsoleVariable<int32> CVarAngelscriptCacheStrictSourceHash(
+	TEXT("as.Cache.StrictSourceHash"),
+	0,
+	TEXT("Force full disk read + SHA-256 verification for ModuleCache instead of (FileSize, MTime) Stat fast-path (1 = strict, 0 = fast-path)."),
+	ECVF_Default);
+
 static FAutoConsoleCommand CmdAngelscriptCacheClear(
 	TEXT("as.Cache.Clear"),
 	TEXT("Clear the local AngelScript module compilation cache directory (Saved/AngelscriptCache)."),
@@ -113,6 +119,8 @@ namespace UE::Angelscript::ModuleCache
 			{
 				Ar << H.SourceFileHashes[i].RelativePath;
 				Ar << H.SourceFileHashes[i].ContentHash.Value;
+				Ar << H.SourceFileHashes[i].FileSizeBytes;
+				Ar << H.SourceFileHashes[i].MTimeTicks;
 			}
 
 			SerializeDigest(Ar, H.ExportedInterfaceHash);
@@ -200,6 +208,33 @@ namespace UE::Angelscript::ModuleCache
 			return false;
 		}
 		return CVarAngelscriptCacheEnabled.GetValueOnAnyThread() != 0;
+	}
+
+	bool FModuleCacheStore::IsStrictSourceHashMode(TOptional<bool> ExplicitOverride)
+	{
+#if UE_BUILD_SHIPPING
+		return true;
+#else
+		if (IsRunningCommandlet() || IsRunningCookCommandlet())
+		{
+			return true;
+		}
+		if (FParse::Param(FCommandLine::Get(), TEXT("AngelscriptStrictCacheHash")))
+		{
+			return true;
+		}
+		if (ExplicitOverride.IsSet())
+		{
+			return *ExplicitOverride;
+		}
+		return CVarAngelscriptCacheStrictSourceHash.GetValueOnAnyThread() != 0;
+#endif
+	}
+
+	bool FModuleCacheStore::SerializeHeader(FArchive& Ar, FModuleCacheHeader& Header)
+	{
+		ModuleCacheStore_Private::SerializeHeaderFields(Ar, Header);
+		return !Ar.IsError();
 	}
 
 	FCompatFingerprint FModuleCacheStore::ComputeCompatFingerprint(const FCompatFingerprintInput& Input)
@@ -971,6 +1006,12 @@ namespace UE::Angelscript::ModuleCache
 		return false;
 	}
 
+	FCriticalSection& FModuleCacheStore::GetOverlayCommitLock()
+	{
+		static FCriticalSection GOverlayCommitLock;
+		return GOverlayCommitLock;
+	}
+
 	bool FModuleCacheStore::CommitOverlayBatch(
 		TConstArrayView<FModuleCacheArtifact> UpdatedArtifacts,
 		TConstArrayView<FString> DeletedModules,
@@ -990,9 +1031,8 @@ namespace UE::Angelscript::ModuleCache
 			return true;
 		}
 
-		// Serialize concurrent startup/hot-reload overlay commits to prevent pack TOC/payload corruption
-		static FCriticalSection GOverlayCommitLock;
-		FScopeLock OverlayCommitScope(&GOverlayCommitLock);
+		// Serialize concurrent startup/hot-reload overlay commits and cache clears to prevent pack TOC/payload corruption
+		FScopeLock OverlayCommitScope(&GetOverlayCommitLock());
 
 		// Read current overlay TOC (if an existing valid pack exists)
 		FModulePackToc ExistingToc;
@@ -1168,6 +1208,7 @@ namespace UE::Angelscript::ModuleCache
 
 	void FModuleCacheStore::ClearOverlayRoot(const FString& OverlayRoot)
 	{
+		FScopeLock OverlayCommitScope(&GetOverlayCommitLock());
 		if (!OverlayRoot.IsEmpty() && IFileManager::Get().DirectoryExists(*OverlayRoot))
 		{
 			IFileManager::Get().DeleteDirectory(*OverlayRoot, false, true);
