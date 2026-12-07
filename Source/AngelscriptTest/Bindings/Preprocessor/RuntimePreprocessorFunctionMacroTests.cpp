@@ -12,7 +12,6 @@ PreprocessorTestHelpers::FResult RunPreprocess(FAngelscriptEngine& Engine, const
 {
     PreprocessorTestHelpers::FResult Result;
     Engine.ResetDiagnostics();
-    TGuardValue<bool> Imports(Engine.bUseAutomaticImportMethod, false);
     FAngelscriptPreprocessor Processor(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
     Processor.AddFile(File.RelativePath, File.AbsolutePath);
     Result.bSuccess = Processor.Preprocess(); Result.Modules = Processor.GetModulesToCompile();

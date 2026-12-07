@@ -177,8 +177,6 @@ namespace AngelscriptEditor::StaticJIT
 				Writer.WriteString(FlagName);
 				Writer.WriteBool(Context.PreprocessorFlags.FindChecked(FlagName));
 			}
-			Writer.WriteBool(Context.bUseAutomaticImportMethod);
-			Writer.WriteBool(Context.bWarnOnManualImportStatements);
 			Writer.WriteBool(Context.bDefaultFunctionBlueprintCallable);
 			Writer.WriteUInt8(static_cast<uint8>(Context.DefaultPropertyEditSpecifier));
 			Writer.WriteUInt8(static_cast<uint8>(

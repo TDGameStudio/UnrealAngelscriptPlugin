@@ -313,7 +313,6 @@ private:
 		const TArray<TSharedRef<FAngelscriptModuleDesc>>& ModulesToCompile)
 	{
 		TArray<TSharedRef<FAngelscriptModuleDesc>> CompiledModules;
-		TGuardValue<bool> AutomaticImportGuard(Engine.bUseAutomaticImportMethod, false);
 		FScopedAutomaticImportsOverride AutomaticImportsOverride(Engine.GetScriptEngine());
 		FAngelscriptEngineScope EngineScope(Engine);
 		return Engine.CompileModules(ECompileType::FullReload, ModulesToCompile, CompiledModules);

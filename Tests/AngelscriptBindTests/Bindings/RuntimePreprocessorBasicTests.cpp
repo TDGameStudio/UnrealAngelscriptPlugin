@@ -124,8 +124,9 @@ int UseShared()
 			*TestRunner, Result, TEXT("Tests.Preprocessor.UsesImport"));
 		if (ImportingModule != nullptr)
 		{
-			AssertModuleImports(*TestRunner, *ImportingModule, TEXT("Tests.Preprocessor.Shared"));
-			AssertModuleCodeNotContains(*TestRunner, Result, *ImportingModule,
+			ASSERT_THAT(AreEqual(0, ImportingModule->ImportedModules.Num(),
+				TEXT("Preprocessor no longer extracts manual import declarations")));
+			AssertModuleCodeContains(*TestRunner, Result, *ImportingModule,
 				TEXT("import Tests.Preprocessor.Shared;"));
 		}
 
@@ -256,9 +257,6 @@ int Entry()
 )"));
 
 		// First: normal preprocess with one file
-		TOptional<TGuardValue<bool>> ImportGuard;
-		ImportGuard.Emplace(Engine.bUseAutomaticImportMethod, false);
-
 		FAngelscriptPreprocessor Preprocessor;
 		Preprocessor.AddFile(FirstFile.RelativePath, FirstFile.AbsolutePath);
 

@@ -274,7 +274,6 @@ namespace AngelscriptGameTests_Game_RuntimeMultiGenerationReloadAndGCTests
 			*HelperPath)));
 		ASSERT_THAT(IsTrue(FFileHelper::SaveStringToFile(
 			TEXT(
-				"import DamageFormula;\n"
 				"class ACombatReloadActor : AActor\n"
 				"{\n"
 				"    UPROPERTY() int BasePower = 20;\n"

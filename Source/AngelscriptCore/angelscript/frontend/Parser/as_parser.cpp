@@ -975,7 +975,13 @@ FString asCParser::Text(int32 Index) const
 		bool bImport = false;
 		if (Text(Cursor) == TEXT("import"))
 		{
-			for (int32 I = Cursor + 1; I < Tokens.Num() && Tokens[I].Kind != asETokenKind::Semicolon && Tokens[I].Kind != asETokenKind::LeftBrace; ++I)
+			if (Tokens.IsValidIndex(Cursor + 2)
+				&& Tokens[Cursor + 1].Kind == asETokenKind::Identifier
+				&& Tokens[Cursor + 2].Kind == asETokenKind::Dot)
+			{
+				bImport = true;
+			}
+			for (int32 I = Cursor + 1; !bImport && I < Tokens.Num() && Tokens[I].Kind != asETokenKind::Semicolon && Tokens[I].Kind != asETokenKind::LeftBrace; ++I)
 			{
 				if (Tokens[I].Kind == asETokenKind::Identifier && Text(I) == TEXT("from")
 					&& Tokens.IsValidIndex(I + 1) && Tokens[I + 1].Kind == asETokenKind::StringLiteral) { bImport = true; break; }

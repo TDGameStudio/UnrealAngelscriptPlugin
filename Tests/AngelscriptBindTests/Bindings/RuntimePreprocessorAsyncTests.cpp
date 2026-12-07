@@ -48,7 +48,6 @@ void VerifyAsyncProgramRuntime(FRuntimeLiteralFixture& Fixture, const FFixtureFi
     Processor.AddFile(Provider.RelativePath, Provider.AbsolutePath);
     Processor.AddFile(Consumer.RelativePath, Consumer.AbsolutePath);
     if (!Fixture.Test.TestTrue(TEXT("Original padded program preprocesses for Runtime"), Processor.Preprocess())) return;
-    TGuardValue<bool> Imports(Fixture.bUseAutomaticImportMethod, false);
     TArray<TSharedRef<FAngelscriptModuleDesc>> Modules;
     const ECompileResult Result = Fixture.CompileModules(ECompileType::SoftReloadOnly, Processor.GetModulesToCompile(), Modules);
     if (!Fixture.Test.TestTrue(TEXT("Original padded program reaches Runtime Ready"), Fixture.CompiledOwner && Fixture.CompiledOwner->IsReady()) || !Fixture.Test.TestTrue(TEXT("Original padded program compile succeeds"), Result != ECompileResult::Error)) return;
@@ -73,7 +72,6 @@ struct FConstantProgram
         if (!Test.TestTrue(TEXT("Constant-control source root exists"), IFileManager::Get().MakeDirectory(*Root, true))) return false;
         for (const auto& File : Files)
             if (!Test.TestTrue(TEXT("Constant-control source reaches real disk"), FFileHelper::SaveStringToFile(File.Value, *(Root / File.Key)))) return false;
-        TGuardValue<bool> Imports(GetMutableDefault<UAngelscriptSettings>()->bAutomaticImports, false);
         FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASConstantControl_") + Id;
         Runtime.Start(Request);
@@ -417,7 +415,6 @@ int ProvideValue()
 		const FString ConsumerRelativePath = TEXT("Tests/Preprocessor/AsyncLoad/Consumer.as");
 		const FString ConsumerContents =
 			FString(TEXT(R"(
-import Tests.Preprocessor.AsyncLoad.Provider;
 class AAsyncLoadMacroActor : AActor
 {
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -432,8 +429,6 @@ int UseProvider()
 
 		FFixtureFile ProviderFile(ProviderRelativePath, ProviderContents);
 		FFixtureFile ConsumerFile(ConsumerRelativePath, ConsumerContents);
-
-		TGuardValue<bool> AutomaticImportGuard(Engine.bUseAutomaticImportMethod, false);
 
 		// Lambda to preprocess with a given async flag
 		auto DoPreprocess = [&](
@@ -521,8 +516,6 @@ int UseProvider()
 			0ll,
 			IFileManager::Get().FileSize(*ZeroByteFile.AbsolutePath),
 			TEXT("Async zero-byte preprocessor fixture should stay at file size 0")));
-
-		TGuardValue<bool> AutomaticImportGuard(Engine.bUseAutomaticImportMethod, false);
 
 		// Lambda to preprocess a single file with a given async flag and capture a snapshot
 		auto DoPreprocessForSnapshot = [&](
@@ -614,7 +607,6 @@ int UseProvider()
 
 		const FString RelativeScriptPath = TEXT("Tests/Preprocessor/DeletedFile/TreatAsDeletedProducesEmptyModule.as");
 		FFixtureFile DeletedFile(RelativeScriptPath, TEXT(R"(
-import Tests.Preprocessor.DeletedFile.MissingProvider;
 UCLASS()
 class UDeletedFileProbe : UObject
 {
@@ -752,7 +744,7 @@ class UDeletedFileProbe : UObject
         for (const FCase& Case : Cases)
         {
             FConstantProgram Program;
-            const FString Consumer = FString::Printf(TEXT("import Provider; UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = %s; } int Entry(){return %s;}"), Case.Expression, Case.Expression);
+            const FString Consumer = FString::Printf(TEXT("UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = %s; } int Entry(){return %s;}"), Case.Expression, Case.Expression);
             const bool Ready = Program.Start(*TestRunner, {{TEXT("Provider.as"), Case.Declaration}, {TEXT("Consumer.as"), Consumer}});
             Good &= TestRunner->TestTrue(TEXT("Imported readonly typed program reaches Runtime Ready"), Ready);
             if (Ready) { Good &= Program.ExecuteEntry(*TestRunner, Case.Expected); Good &= Program.VerifyCdo(*TestRunner, Case.Expected); }
@@ -765,8 +757,8 @@ class UDeletedFileProbe : UObject
         FConstantProgram Program;
         const bool Ready = Program.Start(*TestRunner, {
             {TEXT("Provider.as"), TEXT("const int Base = 6;")},
-            {TEXT("Middle.as"), TEXT("import Provider; const int Multiplier = Base * 2;")},
-            {TEXT("Consumer.as"), TEXT("import Middle; UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Multiplier; } int Entry(){return Multiplier * 3;}")},
+            {TEXT("Middle.as"), TEXT("const int Multiplier = Base * 2;")},
+            {TEXT("Consumer.as"), TEXT("UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Multiplier; } int Entry(){return Multiplier * 3;}")},
         });
         if (!TestRunner->TestTrue(TEXT("Imported constant chain reaches Runtime Ready"), Ready)) return;
         const bool Good = Program.ExecuteEntry(*TestRunner, 36) & Program.VerifyCdo(*TestRunner, 12);
@@ -778,12 +770,12 @@ class UDeletedFileProbe : UObject
         FConstantProgram Program;
         const bool Ready = Program.Start(*TestRunner, {
             {TEXT("Provider.as"), TEXT("const int Number = 41;")},
-            {TEXT("Consumer.as"), TEXT("import Provider; UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Number; } int Read(const int&in Input){return Input + 1;} int Entry(){return Read(Number);}")},
+            {TEXT("Consumer.as"), TEXT("UCLASS() class UConstantCarrier : UObject { UPROPERTY() int Stored = Number; } int Read(const int&in Input){return Input + 1;} int Entry(){return Read(Number);}")},
         });
         if (!TestRunner->TestTrue(TEXT("Imported constant reference reaches Runtime Ready"), Ready)) return;
         bool Good = Program.ExecuteEntry(*TestRunner, 42) & Program.VerifyCdo(*TestRunner, 41);
         FConstantProgram Rejected;
-        const bool BadReady = Rejected.Start(*TestRunner, {{TEXT("Provider.as"), TEXT("const int Number = 41;")}, {TEXT("Consumer.as"), TEXT("import Provider; int Entry(){Number = 42; return Number;}")}});
+        const bool BadReady = Rejected.Start(*TestRunner, {{TEXT("Provider.as"), TEXT("const int Number = 41;")}, {TEXT("Consumer.as"), TEXT("int Entry(){Number = 42; return Number;}")}});
         Good &= TestRunner->TestFalse(TEXT("Imported readonly constant cannot be assigned"), BadReady);
         Good &= TestRunner->TestTrue(TEXT("Readonly write keeps semantic diagnostic"), Rejected.Runtime.GetDiagnostic().Contains(TEXT("assignment-requires-modifiable-lvalue")));
         Good &= TestRunner->TestEqual(TEXT("Rejected readonly write publishes no modules"), Rejected.Runtime.GetPublishedModuleCount(), 0);

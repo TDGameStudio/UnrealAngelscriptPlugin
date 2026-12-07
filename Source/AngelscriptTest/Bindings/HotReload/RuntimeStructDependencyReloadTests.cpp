@@ -139,8 +139,6 @@ public:
 			)AS");
 
 		const FString ConsumerV1Source = ASTEST_AS(R"AS(
-			import HotReload.Dependency.HotReloadDependencyProvider;
-
 			UCLASS()
 			class UHotReloadDependencyConsumer : UObject
 			{
@@ -198,8 +196,6 @@ public:
 		ASSERT_THAT(IsNotNull(FindFProperty<FIntProperty>(StructDescAfterReload->Struct, TEXT("Bonus")), TEXT("Provider struct reload should expose the new Bonus field")));
 
 		const FString ConsumerV2Source = ASTEST_AS(R"AS(
-			import HotReload.Dependency.HotReloadDependencyProvider;
-
 			UCLASS()
 			class UHotReloadDependencyConsumer : UObject
 			{

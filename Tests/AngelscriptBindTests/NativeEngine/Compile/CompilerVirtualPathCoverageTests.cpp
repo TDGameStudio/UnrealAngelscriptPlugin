@@ -15,7 +15,7 @@ namespace CompilerVirtualPathCoveragePrivate
 static bool CompilePreparedModules(FAngelscriptEngine* Engine,ECompileType Type,const TArray<TSharedRef<FAngelscriptModuleDesc>>& Modules,ECompileResult& Result,int32& Count,bool)
 {
     if(!Engine)return false;TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;
-    TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);auto* SDK=Engine->GetScriptEngine();const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);
+    auto* SDK=Engine->GetScriptEngine();const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);
     SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
     Result=Engine->CompileModules(Type,Modules,Compiled);Count=Compiled.Num();return Result==ECompileResult::FullyHandled||Result==ECompileResult::PartiallyHandled;
 }

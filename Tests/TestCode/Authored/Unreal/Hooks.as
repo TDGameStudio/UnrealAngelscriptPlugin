@@ -16,11 +16,9 @@
  */
 /**
  * @begin async-load-consumer-actor
- * @summary The consumer half of the async-load comparison: an actor that imports the async provider and initialises a property from the imported multiplier. The same module must preprocess identically whether loaded synchronously.
+ * @summary The consumer half of the async-load comparison: an actor that references the async provider and initialises a property from the provider multiplier. The same module must preprocess identically whether loaded synchronously.
  * @topic Hooks
  */
-import Tests.Preprocessor.AsyncLoad.Provider;
-
 class AAsyncLoadMacroActor : AActor
 {
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)

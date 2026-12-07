@@ -39,7 +39,6 @@ FPreprocessSession RunPreprocessSession(FAngelscriptEngine& Engine, const TArray
 FResult RunPreprocess(FAngelscriptEngine& Engine, const FFixtureFile& File)
 {
     auto Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-    Context.bUseAutomaticImportMethod = false;
     return RunPreprocessSession(Engine, {File}, Context).Result;
 }
 
@@ -140,8 +139,6 @@ class USummaryShared : UObject
 			{
 				TEXT("Tests/Preprocessor/Summary/Consumer.as"),
 				TEXT(R"(
-import Tests.Preprocessor.Summary.Shared;
-
 UCLASS()
 class USummaryConsumer : UObject
 {
@@ -155,7 +152,6 @@ class USummaryConsumer : UObject
 		TArray<FFixtureFile> Files = WriteFixtures(MakeArrayView(FixtureData));
 
 		FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
-		Context.bUseAutomaticImportMethod = false;
 		FPreprocessSession Session = RunPreprocessSession(Engine, Files, Context);
 
 		AssertPreprocessSucceeded(*TestRunner, Session.Result);
@@ -165,7 +161,7 @@ class USummaryConsumer : UObject
 		ASSERT_THAT(IsTrue(Summary.bSucceeded, TEXT("Summary should report success")));
 		ASSERT_THAT(AreEqual(2, Summary.FileCount, TEXT("Summary should report two files")));
 		ASSERT_THAT(AreEqual(2, Summary.ModuleCount, TEXT("Summary should report two modules")));
-		ASSERT_THAT(AreEqual(1, Summary.ImportCount, TEXT("Summary should report one explicit import")));
+		ASSERT_THAT(AreEqual(0, Summary.ImportCount, TEXT("Summary should report zero manual imports")));
 		ASSERT_THAT(AreEqual(2, Summary.ClassCount, TEXT("Summary should report two classes")));
 		ASSERT_THAT(AreEqual(1, Summary.FunctionCount, TEXT("Summary should report one function")));
 		ASSERT_THAT(AreEqual(2, Summary.PropertyCount, TEXT("Summary should report two properties")));
@@ -204,8 +200,8 @@ class USummaryConsumer : UObject
 
 		if (this->Assert.IsNotNull(ConsumerFile, TEXT("Summary should include a consumer file summary")))
 		{
-			ASSERT_THAT(AreEqual(1, ConsumerFile->ImportCount, TEXT("Consumer file should report one import")));
-			ASSERT_THAT(IsTrue(ConsumerFile->ImportedModuleNames.Contains(TEXT("Tests.Preprocessor.Summary.Shared")), TEXT("Consumer file should report its imported module")));
+			ASSERT_THAT(AreEqual(0, ConsumerFile->ImportCount, TEXT("Consumer file should report zero manual imports")));
+			ASSERT_THAT(IsTrue(ConsumerFile->ImportedModuleNames.IsEmpty(), TEXT("Consumer file should report no manual imported modules")));
 			ASSERT_THAT(AreEqual(1, ConsumerFile->ClassCount, TEXT("Consumer file should report one class")));
 		}
 

@@ -55,7 +55,7 @@ namespace UE::Angelscript::SharedReflection
 			TEXT("int"), TEXT("int8"), TEXT("int16"), TEXT("int32"), TEXT("int64"),
 			TEXT("uint"), TEXT("uint8"), TEXT("uint16"), TEXT("uint32"), TEXT("uint64"),
 			TEXT("float"), TEXT("float32"), TEXT("float64"), TEXT("double"), TEXT("auto"),
-			TEXT("this"), TEXT("super"), TEXT("mixin"), TEXT("interface"), TEXT("import"),
+			TEXT("this"), TEXT("super"), TEXT("mixin"), TEXT("interface"),
 			TEXT("from"), TEXT("override"), TEXT("final"), TEXT("private"), TEXT("protected"),
 			TEXT("public"), TEXT("shared"), TEXT("external"), TEXT("funcdef"), TEXT("typedef"),
 			TEXT("is"), TEXT("not"), TEXT("and"), TEXT("or"), TEXT("xor"),

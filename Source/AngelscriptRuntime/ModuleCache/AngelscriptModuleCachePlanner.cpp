@@ -244,8 +244,7 @@ namespace UE::Angelscript::ModuleCache
 
 	FStaticCachePlan FModuleCachePlanner::PlanStatic(
 		const TMap<FString, FModuleSourceGroup>& CurrentModules,
-		const FModuleCacheIndex& CachedIndex,
-		const bool bAutomaticImports)
+		const FModuleCacheIndex& CachedIndex)
 	{
 		FStaticCachePlan Plan;
 
@@ -406,7 +405,7 @@ namespace UE::Angelscript::ModuleCache
 				}
 
 				if (bDependsOnDeleted
-					|| (bAutomaticImports && HasNameShadowingRisk(*CachedHeader, Plan.DeletedTopLevelNames)))
+					|| HasNameShadowingRisk(*CachedHeader, Plan.DeletedTopLevelNames))
 				{
 					Plan.DirectMissModules.Add(ModuleName);
 					AffectedOrMiss.Add(ModuleName);
@@ -430,8 +429,7 @@ namespace UE::Angelscript::ModuleCache
 		const FModuleCacheHeader& ConsumerHeader,
 		const TMap<FString, FModuleCacheHeader>& RecompiledHeaders,
 		const TSet<FString>& DeletedModules,
-		const TSet<FString>& AccumulatedDeltaTopLevelNames,
-		const bool bAutomaticImports)
+		const TSet<FString>& AccumulatedDeltaTopLevelNames)
 	{
 		// 1. Deleted dependency check.
 		for (const FModuleDependencyRef& Dep : ConsumerHeader.ResolvedDependencies)
@@ -449,8 +447,8 @@ namespace UE::Angelscript::ModuleCache
 			}
 		}
 
-		// 2. Negative-dependency guard under bAutomaticImports = true.
-		if (bAutomaticImports && HasNameShadowingRisk(ConsumerHeader, AccumulatedDeltaTopLevelNames))
+		// 2. Negative-dependency guard for automatic cross-module visibility.
+		if (HasNameShadowingRisk(ConsumerHeader, AccumulatedDeltaTopLevelNames))
 		{
 			return false;
 		}

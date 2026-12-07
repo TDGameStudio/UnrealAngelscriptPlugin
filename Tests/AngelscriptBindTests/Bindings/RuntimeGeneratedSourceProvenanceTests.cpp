@@ -10,7 +10,6 @@ FPreprocessSession RunPreprocessSession(FAngelscriptEngine& Engine, const Prepro
 {
     FPreprocessSession Session;
     Engine.ResetDiagnostics();
-    TGuardValue<bool> Imports(Engine.bUseAutomaticImportMethod, false);
     Session.Preprocessor = MakeUnique<FAngelscriptPreprocessor>(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext());
     Session.Preprocessor->AddFile(File.RelativePath, File.AbsolutePath);
     Session.Result.bSuccess = Session.Preprocessor->Preprocess();

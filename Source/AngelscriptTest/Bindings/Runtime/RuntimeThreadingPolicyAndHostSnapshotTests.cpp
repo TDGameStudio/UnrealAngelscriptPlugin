@@ -63,7 +63,6 @@ bool FAngelscriptOffThreadPreprocessorTest::RunTest(const FString& Parameters)
 		}
 
 		FAngelscriptPreprocessorContext Context;
-		Context.bUseAutomaticImportMethod = true;
 		TArray<FString> CapturedDiagnostics;
 		FCriticalSection DiagLock;
 		Context.ClassLookup = [](const FString&, TSharedPtr<FAngelscriptModuleDesc>*)

@@ -163,4 +163,361 @@ bool FAngelscriptMultithreadedWaveCompileParityTest::RunTest(const FString& Para
 
 	return !HasAnyErrors();
 }
+
+namespace AngelscriptAutomaticImportsTest_Private
+{
+	struct FScopedScriptDir
+	{
+		FString Root;
+
+		explicit FScopedScriptDir(const TCHAR* Prefix)
+		{
+			const FString Id = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+			Root = FPaths::ConvertRelativePathToFull(
+				FPaths::ProjectSavedDir() / TEXT("AgentTemp/ue-integration/auto-imports") / FString::Printf(TEXT("%s_%s"), Prefix, *Id));
+			IFileManager::Get().MakeDirectory(*Root, true);
+		}
+
+		~FScopedScriptDir()
+		{
+			if (!Root.IsEmpty())
+			{
+				IFileManager::Get().DeleteDirectory(*Root, false, true);
+			}
+		}
+
+		bool WriteFile(const TCHAR* RelativePath, const TCHAR* Content) const
+		{
+			const FString FullPath = Root / RelativePath;
+			IFileManager::Get().MakeDirectory(*FPaths::GetPath(FullPath), true);
+			return FFileHelper::SaveStringToFile(FString(Content), *FullPath);
+		}
+
+		FAngelscriptEngineStartupRequest MakeRequest(const TCHAR* PackagePrefix) const
+		{
+			FAngelscriptEngineStartupRequest Request;
+			Request.bHostModulesReady = true;
+			Request.bEngineInitialized = true;
+			Request.bEnableModuleCache = false;
+			Request.SourceRoots.Add(Root);
+			Request.ScriptPackageName = FString::Printf(
+				TEXT("/Script/%s_%s"), PackagePrefix, *FGuid::NewGuid().ToString(EGuidFormats::Digits));
+			return Request;
+		}
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsRejectSyntaxTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.ImportSyntaxRejected",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsRejectSyntaxTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	// Case 1: Module-level "import Foo.Bar;"
+	{
+		FScopedScriptDir Dir(TEXT("RejectModuleImport"));
+		TestTrue(TEXT("Write Provider.as"), Dir.WriteFile(TEXT("Foo/Bar.as"), TEXT("int BarValue() { return 7; }\n")));
+		TestTrue(TEXT("Write Consumer.as"), Dir.WriteFile(TEXT("Consumer.as"), TEXT("import Foo.Bar;\nint Entry() { return BarValue(); }\n")));
+
+		FAngelscriptEngine Engine;
+		Engine.Start(Dir.MakeRequest(TEXT("ASRejectModImport")));
+		ON_SCOPE_EXIT { Engine.Stop(); };
+
+		TestFalse(TEXT("'import Foo.Bar;' must fail compilation"), Engine.IsReady());
+		TestEqual(TEXT("'import Foo.Bar;' leaves engine Failed"), Engine.GetState(), EAngelscriptEngineState::Failed);
+		TestEqual(TEXT("'import Foo.Bar;' publishes 0 modules"), Engine.GetPublishedModuleCount(), 0);
+		TestTrue(
+			FString::Printf(TEXT("'import Foo.Bar;' emits import-syntax-removed diagnostic (got: %s)"), *Engine.GetDiagnostic()),
+			Engine.GetDiagnostic().Contains(TEXT("import-syntax-removed")));
+	}
+
+	// Case 2: Legacy function "import void Foo() from \"Bar\";"
+	{
+		FScopedScriptDir Dir(TEXT("RejectFromImport"));
+		TestTrue(TEXT("Write Bar.as"), Dir.WriteFile(TEXT("Bar.as"), TEXT("void Foo() {}\n")));
+		TestTrue(TEXT("Write Consumer.as"), Dir.WriteFile(TEXT("Consumer.as"), TEXT("import void Foo() from \"Bar\";\nint Entry() { return 1; }\n")));
+
+		FAngelscriptEngine Engine;
+		Engine.Start(Dir.MakeRequest(TEXT("ASRejectFromImport")));
+		ON_SCOPE_EXIT { Engine.Stop(); };
+
+		TestFalse(TEXT("'import void Foo() from \"Bar\";' must fail compilation"), Engine.IsReady());
+		TestEqual(TEXT("'import void Foo() from \"Bar\";' leaves engine Failed"), Engine.GetState(), EAngelscriptEngineState::Failed);
+		TestEqual(TEXT("'import void Foo() from \"Bar\";' publishes 0 modules"), Engine.GetPublishedModuleCount(), 0);
+		TestTrue(
+			FString::Printf(TEXT("'import void Foo() from \"Bar\";' emits import-syntax-removed diagnostic (got: %s)"), *Engine.GetDiagnostic()),
+			Engine.GetDiagnostic().Contains(TEXT("import-syntax-removed")));
+	}
+
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsIdentifierLiberatedTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.ImportIdentifierLiberated",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsIdentifierLiberatedTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	FScopedScriptDir Dir(TEXT("ImportIdent"));
+	TestTrue(TEXT("Write ImportIdent.as"), Dir.WriteFile(TEXT("ImportIdent.as"), TEXT(
+		"USTRUCT()\n"
+		"struct FImportFieldStruct\n"
+		"{\n"
+		"\tUPROPERTY()\n"
+		"\tint import = 10;\n"
+		"}\n\n"
+		"UCLASS()\n"
+		"class UImportIdentActor : UObject\n"
+		"{\n"
+		"\tUPROPERTY()\n"
+		"\tint import = 20;\n\n"
+		"\tint AddParam(int import) const\n"
+		"\t{\n"
+		"\t\tint localCopy = import;\n"
+		"\t\treturn localCopy + this.import;\n"
+		"\t}\n\n"
+		"\tUFUNCTION()\n"
+		"\tint Run() const\n"
+		"\t{\n"
+		"\t\tint import = 5;\n"
+		"\t\tFImportFieldStruct Payload;\n"
+		"\t\treturn AddParam(import) + Payload.import;\n"
+		"\t}\n"
+		"}\n")));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Dir.MakeRequest(TEXT("ASImportIdent")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	if (!TestTrue(FString::Printf(TEXT("'import' as identifier should compile cleanly: %s"), *Engine.GetDiagnostic()), Engine.IsReady()))
+	{
+		return false;
+	}
+
+	UClass* ActorClass = Engine.FindScriptClass(TEXT("UImportIdentActor"));
+	if (!TestNotNull(TEXT("UImportIdentActor published"), ActorClass))
+	{
+		return false;
+	}
+
+	const int32 Result = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(ActorClass, TEXT("Run"));
+	TestEqual(TEXT("Run() using 'import' as local/param/UPROPERTY/struct field returns (5+20)+10 = 35"), Result, 35);
+
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsReverseAlphabeticalTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.ReverseAlphabeticalSiblingReferences",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsReverseAlphabeticalTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	FScopedScriptDir Dir(TEXT("ReverseAlpha"));
+	TestTrue(TEXT("Write Z_Provider.as"), Dir.WriteFile(TEXT("Z_Provider.as"), TEXT(
+		"const int GProviderMultiplier = 3;\n\n"
+		"UENUM()\n"
+		"enum EProviderMode\n"
+		"{\n"
+		"\tNone = 0,\n"
+		"\tBoost = 4\n"
+		"}\n\n"
+		"USTRUCT()\n"
+		"struct FProviderPayload\n"
+		"{\n"
+		"\tUPROPERTY()\n"
+		"\tint ExtraBonus = 0;\n"
+		"}\n\n"
+		"int ProviderBaseValue()\n"
+		"{\n"
+		"\treturn 10;\n"
+		"}\n")));
+
+	TestTrue(TEXT("Write A_Consumer.as"), Dir.WriteFile(TEXT("A_Consumer.as"), TEXT(
+		"UCLASS()\n"
+		"class UReverseAlphaConsumer : UObject\n"
+		"{\n"
+		"\tUPROPERTY()\n"
+		"\tFProviderPayload Payload;\n\n"
+		"\tUFUNCTION()\n"
+		"\tint Evaluate() const\n"
+		"\t{\n"
+		"\t\tEProviderMode Mode = EProviderMode::Boost;\n"
+		"\t\tint ModeBonus = (Mode == EProviderMode::Boost) ? 4 : 0;\n"
+		"\t\treturn ProviderBaseValue() * GProviderMultiplier + ModeBonus + Payload.ExtraBonus;\n"
+		"\t}\n"
+		"}\n")));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Dir.MakeRequest(TEXT("ASRevAlpha")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	if (!TestTrue(FString::Printf(TEXT("Reverse-alphabetical sibling references should compile cleanly: %s"), *Engine.GetDiagnostic()), Engine.IsReady()))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Both Z_Provider and A_Consumer published"), Engine.GetPublishedModuleCount(), 2);
+
+	UClass* ConsumerClass = Engine.FindScriptClass(TEXT("UReverseAlphaConsumer"));
+	if (!TestNotNull(TEXT("UReverseAlphaConsumer published"), ConsumerClass))
+	{
+		return false;
+	}
+	const int32 Result = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(ConsumerClass, TEXT("Evaluate"));
+	TestEqual(TEXT("Evaluate() returns 10 * 3 + 4 = 34"), Result, 34);
+
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsDistinctNamespacesTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.DistinctNamespacesSameSymbolName",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsDistinctNamespacesTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	FScopedScriptDir Dir(TEXT("DistinctNS"));
+	TestTrue(TEXT("Write AlphaMod.as"), Dir.WriteFile(TEXT("AlphaMod.as"), TEXT(
+		"namespace Alpha\n"
+		"{\n"
+		"\tint Helper() { return 11; }\n"
+		"}\n")));
+	TestTrue(TEXT("Write BetaMod.as"), Dir.WriteFile(TEXT("BetaMod.as"), TEXT(
+		"namespace Beta\n"
+		"{\n"
+		"\tint Helper() { return 22; }\n"
+		"}\n")));
+	TestTrue(TEXT("Write ConsumerMod.as"), Dir.WriteFile(TEXT("ConsumerMod.as"), TEXT(
+		"UCLASS()\n"
+		"class UNamespaceConsumer : UObject\n"
+		"{\n"
+		"\tUFUNCTION()\n"
+		"\tint Sum() const\n"
+		"\t{\n"
+		"\t\treturn Alpha::Helper() + Beta::Helper();\n"
+		"\t}\n"
+		"}\n")));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Dir.MakeRequest(TEXT("ASDistinctNS")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	if (!TestTrue(FString::Printf(TEXT("Distinct namespaces with same symbol name should compile cleanly: %s"), *Engine.GetDiagnostic()), Engine.IsReady()))
+	{
+		return false;
+	}
+	TestEqual(TEXT("All 3 modules published"), Engine.GetPublishedModuleCount(), 3);
+
+	UClass* ConsumerClass = Engine.FindScriptClass(TEXT("UNamespaceConsumer"));
+	if (!TestNotNull(TEXT("UNamespaceConsumer published"), ConsumerClass))
+	{
+		return false;
+	}
+	const int32 Result = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(ConsumerClass, TEXT("Sum"));
+	TestEqual(TEXT("Alpha::Helper() + Beta::Helper() == 33"), Result, 33);
+
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsStringCommentImmunityTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.StringAndBlockCommentPseudoSymbolImmunity",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsStringCommentImmunityTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	// A_Provider sorts before B_Consumer and mentions ConsumerFunc inside a string literal
+	// and a block comment. Dependency scanning must ignore string literals and block comments
+	// so A_Provider is not falsely ordered after B_Consumer.
+	FScopedScriptDir Dir(TEXT("StringCommentImmunity"));
+	TestTrue(TEXT("Write A_Provider.as"), Dir.WriteFile(TEXT("A_Provider.as"), TEXT(
+		"/* Pseudo-reference in block comment: ConsumerFunc */\n"
+		"int ProviderFunc()\n"
+		"{\n"
+		"\tFString Label = \"ConsumerFunc\";\n"
+		"\treturn Label.Len() > 0 ? 17 : 0;\n"
+		"}\n")));
+	TestTrue(TEXT("Write B_Consumer.as"), Dir.WriteFile(TEXT("B_Consumer.as"), TEXT(
+		"int ConsumerFunc()\n"
+		"{\n"
+		"\treturn ProviderFunc() + 5;\n"
+		"}\n\n"
+		"UCLASS()\n"
+		"class UStringCommentConsumer : UObject\n"
+		"{\n"
+		"\tUFUNCTION()\n"
+		"\tint Run() const\n"
+		"\t{\n"
+		"\t\treturn ConsumerFunc();\n"
+		"\t}\n"
+		"}\n")));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Dir.MakeRequest(TEXT("ASStrComment")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	if (!TestTrue(FString::Printf(TEXT("String/block-comment pseudo-symbols must not invert wave ordering: %s"), *Engine.GetDiagnostic()), Engine.IsReady()))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Both modules published"), Engine.GetPublishedModuleCount(), 2);
+
+	UClass* ConsumerClass = Engine.FindScriptClass(TEXT("UStringCommentConsumer"));
+	if (!TestNotNull(TEXT("UStringCommentConsumer published"), ConsumerClass))
+	{
+		return false;
+	}
+	const int32 Result = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(ConsumerClass, TEXT("Run"));
+	TestEqual(TEXT("Run() returns 17 + 5 = 22"), Result, 22);
+
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptAutomaticImportsMutualReferenceBaselineTest,
+	"Angelscript.UnitTest.Runtime.AutomaticImports.MutualCrossModuleReferenceBaseline",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptAutomaticImportsMutualReferenceBaselineTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	// Current wave-by-wave compilation baseline: mutual A <-> B cross-module free-function calls
+	// cannot both be satisfied by prior waves. The dependency planner breaks the cycle via CanReach
+	// without hanging or crashing, and startup fails cleanly with diagnostics and 0 published modules.
+	FScopedScriptDir Dir(TEXT("MutualRef"));
+	TestTrue(TEXT("Write MutualA.as"), Dir.WriteFile(TEXT("MutualA.as"), TEXT(
+		"int MutualFuncA(int N)\n"
+		"{\n"
+		"\treturn N <= 0 ? 0 : MutualFuncB(N - 1) + 1;\n"
+		"}\n")));
+	TestTrue(TEXT("Write MutualB.as"), Dir.WriteFile(TEXT("MutualB.as"), TEXT(
+		"int MutualFuncB(int N)\n"
+		"{\n"
+		"\treturn N <= 0 ? 0 : MutualFuncA(N - 1) + 2;\n"
+		"}\n")));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(Dir.MakeRequest(TEXT("ASMutualRef")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	TestFalse(TEXT("Mutual A <-> B free-function cycle fails cleanly under wave-by-wave baseline"), Engine.IsReady());
+	TestEqual(TEXT("Mutual A <-> B failure leaves engine in Failed state"), Engine.GetState(), EAngelscriptEngineState::Failed);
+	TestEqual(TEXT("Mutual A <-> B failure publishes 0 modules"), Engine.GetPublishedModuleCount(), 0);
+	TestFalse(TEXT("Mutual A <-> B failure emits a diagnostic"), Engine.GetDiagnostic().IsEmpty());
+
+	return !HasAnyErrors();
+}
 #endif

@@ -1205,11 +1205,10 @@ namespace AngelscriptEngineBuilderJoin_Private
 			}
 		}
 
-		// Under bAutomaticImports = true, modules may reference types/enums/functions declared
-		// in sibling modules without explicit `import` statements. Infer non-cyclic dependency
-		// edges from unique top-level declarations so Kahn waves compile providers before consumers.
-		const UAngelscriptSettings* WaveSettings = GetDefault<UAngelscriptSettings>();
-		if ((!WaveSettings || WaveSettings->bAutomaticImports) && Pending.Num() > 1)
+		// Modules may reference types/enums/functions declared in sibling modules
+		// without explicit `import` statements. Infer non-cyclic dependency edges
+		// from unique top-level declarations so Kahn waves compile providers before consumers.
+		if (Pending.Num() > 1)
 		{
 			TMap<FString, int32> TopSymbolOwners;
 			auto RegisterTopSymbol = [&](const FString& Sym, int32 OwnerIdx)
@@ -1241,12 +1240,27 @@ namespace AngelscriptEngineBuilderJoin_Private
 				{
 					RegisterTopSymbol(Del->DelegateName, Index);
 				}
-				// Scan top-level (brace depth 0) function declarations: `<ident>(`
+				// Scan top-level (brace depth 0) function and global variable/const declarations
 				for (const FAngelscriptModuleDesc::FCodeSection& Sec : Pending[Index]->Code)
 				{
 					const FString& Text = Sec.Code;
 					int32 BraceDepth = 0;
+					int32 ParenDepth = 0;
+					bool bSeenAssignInStmt = false;
+					FString PrevIdent;
 					FString LastIdent;
+					auto IsIgnoredTopKeyword = [](const FString& Ident) -> bool
+					{
+						return Ident.IsEmpty()
+							|| Ident == TEXT("if") || Ident == TEXT("for") || Ident == TEXT("while")
+							|| Ident == TEXT("switch") || Ident == TEXT("return") || Ident == TEXT("default")
+							|| Ident == TEXT("true") || Ident == TEXT("false") || Ident == TEXT("nullptr")
+							|| Ident == TEXT("namespace")
+							|| Ident == TEXT("UCLASS") || Ident == TEXT("USTRUCT")
+							|| Ident == TEXT("UENUM") || Ident == TEXT("UFUNCTION")
+							|| Ident == TEXT("UPROPERTY") || Ident == TEXT("UMETA")
+							|| Ident == TEXT("event") || Ident == TEXT("delegate");
+					};
 					for (int32 p = 0; p < Text.Len(); ++p)
 					{
 						const TCHAR Ch = Text[p];
@@ -1255,31 +1269,87 @@ namespace AngelscriptEngineBuilderJoin_Private
 							while (p < Text.Len() && Text[p] != TEXT('\n')) ++p;
 							continue;
 						}
-						if (Ch == TEXT('{')) { ++BraceDepth; LastIdent.Reset(); continue; }
-						if (Ch == TEXT('}')) { BraceDepth = FMath::Max(0, BraceDepth - 1); LastIdent.Reset(); continue; }
+						if (Ch == TEXT('/') && p + 1 < Text.Len() && Text[p + 1] == TEXT('*'))
+						{
+							p += 2;
+							while (p + 1 < Text.Len() && !(Text[p] == TEXT('*') && Text[p + 1] == TEXT('/'))) ++p;
+							if (p + 1 < Text.Len()) ++p;
+							continue;
+						}
+						if (Ch == TEXT('"') || Ch == TEXT('\''))
+						{
+							const TCHAR Quote = Ch;
+							++p;
+							while (p < Text.Len() && Text[p] != Quote)
+							{
+								if (Text[p] == TEXT('\\') && p + 1 < Text.Len()) ++p;
+								++p;
+							}
+							continue;
+						}
+						if (Ch == TEXT('{'))
+						{
+							if (BraceDepth == 0 && ParenDepth == 0 && PrevIdent == TEXT("namespace") && !IsIgnoredTopKeyword(LastIdent))
+							{
+								RegisterTopSymbol(LastIdent, Index);
+							}
+							++BraceDepth;
+							PrevIdent.Reset();
+							LastIdent.Reset();
+							bSeenAssignInStmt = false;
+							continue;
+						}
+						if (Ch == TEXT('}')) { BraceDepth = FMath::Max(0, BraceDepth - 1); PrevIdent.Reset(); LastIdent.Reset(); bSeenAssignInStmt = false; continue; }
 						if (BraceDepth != 0) continue;
+						if (Ch == TEXT('('))
+						{
+							if (ParenDepth == 0 && !bSeenAssignInStmt && !IsIgnoredTopKeyword(LastIdent))
+							{
+								RegisterTopSymbol(LastIdent, Index);
+							}
+							++ParenDepth;
+							PrevIdent.Reset();
+							LastIdent.Reset();
+							continue;
+						}
+						if (Ch == TEXT(')'))
+						{
+							ParenDepth = FMath::Max(0, ParenDepth - 1);
+							PrevIdent.Reset();
+							LastIdent.Reset();
+							continue;
+						}
+						if (ParenDepth != 0) continue;
 						if (IsIdentStart(Ch))
 						{
 							int32 Start = p;
 							while (p + 1 < Text.Len() && IsIdentChar(Text[p + 1])) ++p;
+							PrevIdent = MoveTemp(LastIdent);
 							LastIdent = Text.Mid(Start, p - Start + 1);
 						}
-						else if (Ch == TEXT('('))
+						else if (Ch == TEXT('=') && !(p + 1 < Text.Len() && Text[p + 1] == TEXT('=')))
 						{
-							if (!LastIdent.IsEmpty()
-								&& LastIdent != TEXT("if") && LastIdent != TEXT("for") && LastIdent != TEXT("while")
-								&& LastIdent != TEXT("switch") && LastIdent != TEXT("return")
-								&& LastIdent != TEXT("UCLASS") && LastIdent != TEXT("USTRUCT")
-								&& LastIdent != TEXT("UENUM") && LastIdent != TEXT("UFUNCTION")
-								&& LastIdent != TEXT("UPROPERTY") && LastIdent != TEXT("UMETA")
-								&& LastIdent != TEXT("event") && LastIdent != TEXT("delegate"))
+							if (!bSeenAssignInStmt && !IsIgnoredTopKeyword(LastIdent))
 							{
 								RegisterTopSymbol(LastIdent, Index);
 							}
+							bSeenAssignInStmt = true;
+							PrevIdent.Reset();
+							LastIdent.Reset();
+						}
+						else if (Ch == TEXT(';'))
+						{
+							if (!bSeenAssignInStmt && !IsIgnoredTopKeyword(LastIdent))
+							{
+								RegisterTopSymbol(LastIdent, Index);
+							}
+							bSeenAssignInStmt = false;
+							PrevIdent.Reset();
 							LastIdent.Reset();
 						}
 						else if (!FChar::IsWhitespace(Ch))
 						{
+							PrevIdent.Reset();
 							LastIdent.Reset();
 						}
 					}
@@ -1317,6 +1387,24 @@ namespace AngelscriptEngineBuilderJoin_Private
 						if (Ch == TEXT('/') && p + 1 < Text.Len() && Text[p + 1] == TEXT('/'))
 						{
 							while (p < Text.Len() && Text[p] != TEXT('\n')) ++p;
+							continue;
+						}
+						if (Ch == TEXT('/') && p + 1 < Text.Len() && Text[p + 1] == TEXT('*'))
+						{
+							p += 2;
+							while (p + 1 < Text.Len() && !(Text[p] == TEXT('*') && Text[p + 1] == TEXT('/'))) ++p;
+							if (p + 1 < Text.Len()) ++p;
+							continue;
+						}
+						if (Ch == TEXT('"') || Ch == TEXT('\''))
+						{
+							const TCHAR Quote = Ch;
+							++p;
+							while (p < Text.Len() && Text[p] != Quote)
+							{
+								if (Text[p] == TEXT('\\') && p + 1 < Text.Len()) ++p;
+								++p;
+							}
 							continue;
 						}
 						if (IsIdentStart(Ch))
@@ -2333,16 +2421,6 @@ bool FAngelscriptEngine::ShouldUseEditorScriptsForCurrentContext()
 	return false;
 }
 
-bool FAngelscriptEngine::ShouldUseAutomaticImportMethodForCurrentContext()
-{
-	if (FAngelscriptEngine* CurrentEngine = TryGetCurrentEngine())
-	{
-		return CurrentEngine->ShouldUseAutomaticImportMethod();
-	}
-
-	return false;
-}
-
 bool FAngelscriptEngine::IsScriptDevelopmentModeForCurrentContext()
 {
 	if (FAngelscriptEngine* Eng = TryGetCurrentEngine()) return Eng->bScriptDevelopmentMode;
@@ -2800,7 +2878,6 @@ bool FAngelscriptEngine::InitializeRuntimeSubsystems(FString& OutDiagnostic)
 	RuntimeConfig.bRunningCommandlet = IsRunningCommandlet();
 	bForcePreprocessEditorCode = RuntimeConfig.bForcePreprocessEditorCode;
 	bUseEditorScripts = WITH_EDITOR && ((GIsEditor && !IsRunningCommandlet()) || RuntimeConfig.bForcePreprocessEditorCode);
-	bUseAutomaticImportMethod = ConfigSettings->bAutomaticImports;
 	TypeDatabase = MakeUnique<FAngelscriptTypeDatabase>();
 	BindState = MakeUnique<FAngelscriptBindState>();
 	ToStringList = MakeUnique<TArray<FToStringType>>();
@@ -3042,12 +3119,10 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 	}
 
 	const UAngelscriptSettings* Settings = GetDefault<UAngelscriptSettings>();
-	const bool bAutomaticImports = Settings ? Settings->bAutomaticImports : true;
 	const bool bOptimizeByteCode = Settings ? Settings->bOptimizeByteCode : false;
 
 	FCompatFingerprintInput CompatInput;
 	CompatInput.HostDefinitions = HostGraph;
-	CompatInput.bAutomaticImports = bAutomaticImports;
 	CompatInput.bOptimizeByteCode = bOptimizeByteCode;
 	CompatInput.bFloatIsFloat64 = HostGraph->GetOptions().FloatIsFloat64;
 	CompatInput.bExpandDefaultArrayToTemplate = HostGraph->GetOptions().ExpandDefaultArrayToTemplate;
@@ -3085,7 +3160,7 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 	const TMap<FString, FModuleSourceGroup> CurrentGroups = FModuleCachePlanner::GroupSourcesByModule(Sources, SourceHashes);
 	LastModuleCacheStats.TotalModules = CurrentGroups.Num();
 
-	FStaticCachePlan Plan = FModuleCachePlanner::PlanStatic(CurrentGroups, CachedIndex, bAutomaticImports);
+	FStaticCachePlan Plan = FModuleCachePlanner::PlanStatic(CurrentGroups, CachedIndex);
 
 	// 1. Pre-decode and verify all candidate hit modules in parallel (disk read + DescCodec + ByteCodeCodec + Verifier).
 	TArray<FString> CandidateHitNames;
@@ -3142,8 +3217,7 @@ bool FAngelscriptEngine::CompileRuntimeModulesFromCacheAndSources(
 					PreDecoded->Artifact.Header,
 					RecompiledHeadersByName,
 					Plan.DeletedModules,
-					AccumulatedDeltaTopLevelNames,
-					bAutomaticImports);
+					AccumulatedDeltaTopLevelNames);
 
 			if (bEligibleHit)
 			{
@@ -3811,10 +3885,7 @@ bool FAngelscriptEngine::InitializeWithoutInitialCompile()
 	Engine->SetEngineProperty(asEP_WARN_ON_FLOAT_CONSTANTS_FOR_DOUBLES, ConfigSettings->bWarnOnFloatConstantsForDoubleValues ? 1 : 0);
 	Engine->SetEngineProperty(asEP_WARN_INTEGER_DIVISION, ConfigSettings->bWarnIntegerDivision ? 1 : 0);
 
-	if (ShouldUseAutomaticImportMethod())
-	{
-		Engine->SetEngineProperty(asEP_AUTOMATIC_IMPORTS, 1);
-	}
+	Engine->SetEngineProperty(asEP_AUTOMATIC_IMPORTS, 1);
 
 	// Editor-hosted generation must configure target-dependent bytecode
 	// properties exactly as the requested packaged target would. Shipping/Test
@@ -4057,11 +4128,6 @@ FAngelscriptBindDatabase& FAngelscriptEngine::GetBindDatabaseForTesting() const
 void FAngelscriptEngine::SetUseEditorScriptsForTesting(bool bEnabled)
 {
 	bUseEditorScripts = bEnabled;
-}
-
-void FAngelscriptEngine::SetAutomaticImportMethodForTesting(bool bEnabled)
-{
-	bUseAutomaticImportMethod = bEnabled;
 }
 #endif
 
@@ -4686,7 +4752,6 @@ void FAngelscriptEngine::PreInitialize_GameThread()
 	}
 
 	ConfigSettings = GetMutableDefault<UAngelscriptSettings>();
-	bUseAutomaticImportMethod = ConfigSettings->bAutomaticImports;
 
 #if WITH_EDITOR && ENGINE_MAJOR_VERSION >= 5
 	// In editor, we need to be able to resolve object pointers to make
@@ -4907,8 +4972,7 @@ bool FAngelscriptEngine::Initialize_AnyThread()
 	Engine->SetEngineProperty(asEP_WARN_ON_FLOAT_CONSTANTS_FOR_DOUBLES, ConfigSettings->bWarnOnFloatConstantsForDoubleValues ? 1 : 0);
 	Engine->SetEngineProperty(asEP_WARN_INTEGER_DIVISION, ConfigSettings->bWarnIntegerDivision ? 1 : 0);
 
-	if (ShouldUseAutomaticImportMethod())
-		Engine->SetEngineProperty(asEP_AUTOMATIC_IMPORTS, 1);
+	Engine->SetEngineProperty(asEP_AUTOMATIC_IMPORTS, 1);
 
 #if UE_BUILD_SHIPPING || UE_BUILD_TEST
 	const bool bBuildWithoutLineCues = true;
@@ -6045,7 +6109,7 @@ bool FAngelscriptEngine::PerformHotReload(
 	TSet<FFilenamePair> FilesToHotReload;
 	if (FileList.Num() > 0)
 	{
-		if (GAngelscriptRecompileAvoidance && ShouldUseAutomaticImportMethod())
+		if (GAngelscriptRecompileAvoidance)
 		{
 			// When using recompile avoidance, dependency handling is done by the compile step,
 			// so we don't track it here, we only reload actually changed files.
@@ -6073,7 +6137,6 @@ bool FAngelscriptEngine::PerformHotReload(
 					ScriptModuleToModule.Add((asCModule*)ModulePtr->ScriptModule, ModulePtr);
 			}
 
-			if (ShouldUseAutomaticImportMethod())
 			{
 				// We will need to progressively mark all modules that depend on one of the files that should be reloaded
 				TSet<asCModule*> MarkedModules;
@@ -6132,74 +6195,6 @@ bool FAngelscriptEngine::PerformHotReload(
 					{
 						for (const auto& Section : (*ModulePtr)->Code)
 							FilesToHotReload.Add(FFilenamePair{ Section.AbsoluteFilename, Section.RelativeFilename, Section.VirtualPath });
-					}
-				}
-			}
-			else
-			{
-				// Book-keeping over the modules which have been visited when
-				// traversing the module dependencies.
-				TSet<FAngelscriptModuleDesc*> VisitedModules;
-				VisitedModules.Reserve(ActiveModules.Num());
-
-				// A job stack of modules which should be visited
-				TArray<FAngelscriptModuleDesc*> ModuleJobs;
-				ModuleJobs.Reserve(ActiveModules.Num());
-
-				// Push the modules for all changed files on the module job stack
-				for (auto& File : FileList)
-				{
-					FilesToHotReload.Add(File);
-					if (auto ModulePtr = RelativeFileToModule.Find(File.RelativePath))
-					{
-						ModuleJobs.AddUnique(*ModulePtr);
-						VisitedModules.Add(*ModulePtr);
-					}
-				}
-
-
-				// Build a reverse dependency map for module->dependent modules (non-recursive)
-				TMap<FAngelscriptModuleDesc*, TArray<FAngelscriptModuleDesc*>> ReverseDeps;
-				if (ModuleJobs.Num() > 0)
-				{
-					ReverseDeps.Reserve(ActiveModules.Num());
-					for (auto& Module : ActiveModules)
-					{
-						auto ModulePtr = &(Module.Value.Get());
-						for (const FString& ImportedModule : Module.Value->ImportedModules)
-						{
-							auto ImportedModuleDesc = GetModuleByModuleName(ImportedModule);
-							if (ImportedModuleDesc.IsValid())
-							{
-								auto ImportedModulePtr = &(ImportedModuleDesc.ToSharedRef().Get());
-								ReverseDeps.FindOrAdd(ImportedModulePtr).Add(ModulePtr);
-							}
-						}
-					}
-				}
-
-
-				// Add all files associated with the visited modules and recurse through
-				// the dependent modules.
-				while (ModuleJobs.Num() > 0)
-				{
-					auto ModulePtr = ModuleJobs.Pop(EAllowShrinking::No);
-
-					for (const auto& Section : ModulePtr->Code)
-					{
-						FilesToHotReload.Add(FFilenamePair{ Section.AbsoluteFilename, Section.RelativeFilename, Section.VirtualPath });
-					}
-
-					if (auto DependentModulesPtr = ReverseDeps.Find(ModulePtr))
-					{
-						for (auto ModuleDepPtr : *DependentModulesPtr)
-						{
-							if (!VisitedModules.Contains(ModuleDepPtr))
-							{
-								VisitedModules.Add(ModuleDepPtr);
-								ModuleJobs.Push(ModuleDepPtr);
-							}
-						}
 					}
 				}
 			}
@@ -7490,7 +7485,7 @@ ECompileResult FAngelscriptEngine::CompileModules(
 	};
 
 	const bool bUseRecompileAvoidance = (GAngelscriptRecompileAvoidance != 0)
-		&& bIsInitialCompileFinished && ShouldUseAutomaticImportMethod();
+		&& bIsInitialCompileFinished;
 
 	auto* ScriptEngine = (asCScriptEngine*)Engine;
 
@@ -7695,51 +7690,12 @@ ECompileResult FAngelscriptEngine::CompileModules(
 						ProgressUpdatesDone += 1;
 					}
 
-					// Find all modules, either old or currently compiling, that we should import.
-					bool bImportErrors = false;
 					TArray<TSharedRef<FAngelscriptModuleDesc>> ImportedModules;
-
-					if (!ShouldUseAutomaticImportMethod())
-					{
-						for (FString& ImportName : Module->ImportedModules)
-						{
-							TSharedPtr<FAngelscriptModuleDesc> FoundModule;
-							auto* CompilingModule = CompilingModulesByName.Find(ImportName);
-							if (CompilingModule != nullptr)
-								FoundModule = *CompilingModule;
-							if (!FoundModule.IsValid())
-							{
-								FoundModule = GetModuleByModuleName(ImportName);
-							}
-
-							if (FoundModule.IsValid())
-							{
-								ImportedModules.Add(FoundModule.ToSharedRef());
-							}
-							else
-							{
-								ScriptCompileError(Module, 1, FString::Printf(
-									TEXT("Could not compile module %s: could not find module %s to import."),
-									*Module->ModuleName, *ImportName));
-								bImportErrors = true;
-							}
-						}
-					}
-
-					if (bImportErrors)
-					{
-						// Don't even try to compile if we couldn't import everything
-						Module->bCompileError = true;
-						bHadCompileErrors = true;
-					}
-					else
-					{
-						CompileModule_Types_Stage1(
-							CompileType,
-							Module,
-							ImportedModules,
-							CompileOptions);
-					}
+					CompileModule_Types_Stage1(
+						CompileType,
+						Module,
+						ImportedModules,
+						CompileOptions);
 
 					AngelscriptEngineCompilationEvents_Private::BroadcastModuleEvent(
 						EAngelscriptCompilationEventType::CompileModuleAssembly,
@@ -8509,15 +8465,6 @@ ECompileResult FAngelscriptEngine::CompileModules(
 	ScriptEngine->BuildCompleted();
 	bIgnoreCompileErrorDiagnostics = false;
 
-	// Check if any function imports would error out later
-	if (!ShouldUseAutomaticImportMethod())
-	{
-		if (!CheckFunctionImportsForNewModules(CompiledModules))
-		{
-			bHadCompileErrors = true;
-		}
-	}
-
 	// Decide whether to swap in the new modules or not
 	bool bShouldSwapInModules = true;
 	bool bFullReloadRequired = false;
@@ -8908,15 +8855,6 @@ ECompileResult FAngelscriptEngine::CompileModules(
 				RebuiltRouteModules,
 				ArtifactInvalidatedRouteModules,
 				ValidatedCompileFunctionReferenceSets);
-		}
-
-		// We changed some modules, so we should re-resolve all declared imports in all modules
-		//  Technically we could store dependencies for these as well and only re-resolve as needed,
-		//  but it's not expensive at all so not worth doing.
-		if (!ShouldUseAutomaticImportMethod())
-		{
-			FAngelscriptScopeTimer PostTimer(TEXT("resolve declared imports"));
-			ResolveAllDeclaredImports();
 		}
 	}
 	else

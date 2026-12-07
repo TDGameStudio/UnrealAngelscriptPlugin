@@ -32,7 +32,6 @@ struct FBindFixture_RuntimePreprocessorContextTests_PreprocessorContext_0 : ::An
 
 		FAngelscriptPreprocessorContext Context = FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext();
 		Context.PreprocessorFlags.Add(TEXT("CONTEXT_ENABLED"), true);
-		Context.bUseAutomaticImportMethod = false;
 		Context.bDefaultFunctionBlueprintCallable = false;
 		Context.DefaultPropertyEditSpecifier = EAngelscriptPropertyEditSpecifier::EditDefaultsOnly;
 		Context.DefaultPropertyBlueprintSpecifier = EAngelscriptPropertyBlueprintSpecifier::BlueprintReadOnly;

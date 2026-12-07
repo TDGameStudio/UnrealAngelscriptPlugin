@@ -73,7 +73,6 @@ int SharedValue()
 )"));
 
 		FFixtureFile ImportingFile(TEXT("Tests\\Preprocessor\\PathNormalization\\WinUse.as"), TEXT(R"(
-import Tests.Preprocessor.PathNormalization.WinShared;
 int UseShared()
 {
     return SharedValue();
@@ -119,15 +118,9 @@ int UseShared()
 		if (ImportingModule != nullptr)
 		{
 			ASSERT_THAT(AreEqual(
-				1,
+				0,
 				ImportingModule->ImportedModules.Num(),
-				TEXT("Normalized importer module should record exactly one imported module")));
-			ASSERT_THAT(IsTrue(
-				ImportingModule->ImportedModules.Contains(TEXT("Tests.Preprocessor.PathNormalization.WinShared")),
-				TEXT("Normalized importer module should reference the dotted provider module name")));
-			ASSERT_THAT(IsFalse(
-				ImportingModule->ImportedModules.Contains(TEXT("Tests\\Preprocessor\\PathNormalization\\WinShared")),
-				TEXT("Normalized importer module should not record backslash-based import names")));
+				TEXT("Automatic cross-module visibility records no manual imports")));
 		}
 
         VerifyOriginalWindowsModulesExecute(Engine, Files);

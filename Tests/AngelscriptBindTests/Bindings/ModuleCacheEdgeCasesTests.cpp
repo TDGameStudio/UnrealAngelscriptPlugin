@@ -292,10 +292,8 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("ModA.as"), TEXT(
 			"int FuncA(int X) { return X + 1; }\n"))));
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("ModB.as"), TEXT(
-			"import ModA;\n"
 			"int FuncB(int X) { return FuncA(X) * 2; }\n"))));
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("ModC.as"), TEXT(
-			"import ModB;\n"
 			"class UChainC : UObject { UFUNCTION() int Run() { return FuncB(10); } }\n"))));
 
 		// Run 1: Cold compile all 3
@@ -327,7 +325,6 @@ namespace AngelscriptBindTests_Bindings_ModuleCacheEdgeCasesTests
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("ModA.as"), TEXT(
 			"int FuncA(int X, int Bonus) { return X + Bonus; }\n"))));
 		ASSERT_THAT(IsTrue(Fx.WriteScript(TEXT("ModB.as"), TEXT(
-			"import ModA;\n"
 			"int FuncB(int X) { return FuncA(X, 7) * 2; }\n"))));
 		{
 			FAngelscriptEngine Engine3;

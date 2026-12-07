@@ -547,7 +547,7 @@ struct FAngelscriptFindAssets : FDebugMessage
 
 struct FAngelscriptDebugDatabaseSettings : FDebugMessage
 {
-	bool bAutomaticImports = false;
+	bool bAutomaticImports = true;
 	bool bFloatIsFloat64 = false;
 	bool bReservedLegacySlot = false;
 	bool bDeprecateStaticClass = false;

@@ -400,7 +400,6 @@ FAngelscriptStateSnapshot FAngelscriptStateSnapshotBuilder::Capture(FAngelscript
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bTestErrors"), Engine.bTestErrors, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bIsHotReloading"), Engine.bIsHotReloading, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bUseEditorScripts"), Engine.bUseEditorScripts, EngineSource);
-	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bUseAutomaticImportMethod"), Engine.bUseAutomaticImportMethod, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("StaticJITCompatibility"), TEXT("bCollectStaticJITCompatibilityBinds"), Engine.bCollectStaticJITCompatibilityBinds, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bScriptDevelopmentMode"), Engine.bScriptDevelopmentMode, EngineSource);
 	AddBoolRow(Snapshot, TEXT("EngineMember"), TEXT("Mode"), TEXT("bHotReloadThreadStarted"), Engine.bHotReloadThreadStarted, EngineSource);

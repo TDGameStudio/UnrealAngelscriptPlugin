@@ -26,7 +26,6 @@ struct FReloadOwner
     {
         if (!WriteProvider(TEXT("const int Multiplier = 3;\n"))) return false;
         const FString Consumer = TEXT(R"AS(
-import Provider;
 UCLASS()
 class UGlobalOnlyReloadConsumer : UObject
 {
@@ -37,7 +36,6 @@ class UGlobalOnlyReloadConsumer : UObject
         if (!Test.TestTrue(TEXT("Global-only Consumer reaches disk"), FFileHelper::SaveStringToFile(Consumer, *(Root / TEXT("Consumer.as"))))) return false;
         FAngelscriptEngineStartupRequest Request{true, true}; Request.SourceRoots.Add(Root);
         Request.ScriptPackageName = TEXT("/Script/ASGlobalOnlyReload_") + Id;
-        TGuardValue<bool> Imports(GetMutableDefault<UAngelscriptSettings>()->bAutomaticImports, false);
         Runtime.Start(Request);
         if (!Runtime.IsReady()) Test.AddInfo(TEXT("GlobalOnlyReloadStartupDiagnostic ") + Runtime.GetDiagnostic());
         if (!Test.TestTrue(TEXT("Global-only initial program reaches Runtime Ready"), Runtime.IsReady())) return false;

@@ -2012,7 +2012,6 @@ void FAngelscriptDebugServer::SendDebugDatabase(FSocket* Client)
 	auto* ScriptEngine = GetEngine().Engine;
 
 	FAngelscriptDebugDatabaseSettings DebugSettings;
-	DebugSettings.bAutomaticImports = GetEngine().ShouldUseAutomaticImportMethod();
 	DebugSettings.bFloatIsFloat64 = GetDefault<UAngelscriptSettings>()->bScriptFloatIsFloat64;
 	DebugSettings.bDeprecateStaticClass = GetDefault<UAngelscriptSettings>()->StaticClassDeprecation == EAngelscriptStaticClassMode::Deprecated;
 	DebugSettings.bDisallowStaticClass = GetDefault<UAngelscriptSettings>()->StaticClassDeprecation == EAngelscriptStaticClassMode::Disallowed;

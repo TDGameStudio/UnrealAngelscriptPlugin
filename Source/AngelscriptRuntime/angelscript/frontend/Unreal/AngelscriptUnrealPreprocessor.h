@@ -13,8 +13,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessorContext
 {
 	TMap<FString, bool> PreprocessorFlags;
 
-	bool bUseAutomaticImportMethod = false;
-	bool bWarnOnManualImportStatements = true;
 	bool bDefaultFunctionBlueprintCallable = true;
 	EAngelscriptPropertyEditSpecifier DefaultPropertyEditSpecifier = EAngelscriptPropertyEditSpecifier::EditAnywhere;
 	EAngelscriptPropertyEditSpecifier DefaultPropertyEditSpecifierForStructs = EAngelscriptPropertyEditSpecifier::EditAnywhere;
@@ -198,15 +196,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 		int32 ChunkEndPos = -1;
 	};
 
-	struct FImport
-	{
-		FString ModuleName;
-		int32 ChunkIndex;
-		int32 StartPosInChunk;
-		int32 EndPosInChunk;
-		int32 FileLineNumber = -1;
-	};
-
 	struct FDelegateDesc
 	{
 		bool bIsMulticast;
@@ -242,7 +231,7 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 
 		// Raw code read directly from the module file
 		FString RawCode;
-		// Frozen before ParseIntoChunks mutates RawCode for imports/macros.
+		// Frozen before ParseIntoChunks mutates RawCode for macros.
 		FAngelscriptHash256 SourceTextHash;
 
 		// Chunked representation of raw code
@@ -259,29 +248,14 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 		TArray<FAngelscriptProcessedSourceProvenanceRange>
 			ProcessedSourceProvenance;
 
-		// Imported modulse
-		TArray<FImport> Imports;
-
 		// Delegate declarations
 		TArray<FDelegateDesc> Delegates;
-
-		// Whether imports have been resolved for this module
-		bool bImportsResolved = false;
-
-		// Whether we're currently in the process of resolving imports
-		bool bIsResolvingImports = false;
 
 		// Any asynchronous load we're doing on the file contents
 		volatile bool bLoadAsynchronous = false;
 		class IAsyncReadFileHandle* AsyncReadHandle = nullptr;
 		class IAsyncReadRequest* AsyncSizeRequest = nullptr;
 		class IAsyncReadRequest* AsyncReadRequest = nullptr;
-	};
-
-	struct FImportChain
-	{
-		FFile* File;
-		FImportChain* Previous;
 	};
 
 	bool bIsPreprocessed = false;
@@ -295,8 +269,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	EAngelscriptPropertyEditSpecifier DefaultPropertyEditSpecifier;
 	EAngelscriptPropertyEditSpecifier DefaultPropertyEditSpecifierForStructs;
 	EAngelscriptPropertyBlueprintSpecifier DefaultPropertyBlueprintSpecifier;
-	bool bUseAutomaticImportMethod;
-	bool bWarnOnManualImportStatements;
 	EAngelscriptStaticClassMode StaticClassDeprecation;
 	bool bScriptFloatIsFloat64;
 
@@ -338,7 +310,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptPreprocessor
 	void ProcessClassMacro(FFile& File, FChunk& Chunk, FMacro& Macro);
 
 	void ProcessDefaults(FFile& File, FChunk& Chunk);
-	void ProcessImports(FFile& File, TArray<FFile>& OutSortedFiles, FImportChain* Chain);
 
 	FString GenerateStaticName(FFile& File, const FString& Name);
 	FString GenerateFormatString(FFile& File, const FString& FormatStr);

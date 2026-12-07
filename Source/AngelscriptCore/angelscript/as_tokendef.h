@@ -134,7 +134,6 @@ enum eTokenType
 	ttWhile,               // while
 	ttBool,                // bool
 	ttCallableType,             // funcdef
-	ttImport,              // import
 	ttInt,                 // int
 	ttInt8,                // int8
 	ttInt16,               // int16
@@ -274,7 +273,6 @@ sTokenWord const tokenWords[] =
 	asTokenDef("foreach"   , ttForeach),
 	//asTokenDef("funcdef"   , ttFuncDef),
 	asTokenDef("if"        , ttIf),
-	asTokenDef("import"    , ttImport),
 	asTokenDef("in"        , ttIn),
 	asTokenDef("inout"     , ttInOut),
 	asTokenDef("int"       , ttInt),

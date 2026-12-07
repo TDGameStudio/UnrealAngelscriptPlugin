@@ -49,14 +49,6 @@ public:
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript", Meta = (ConfigRestartRequired = true))
 	TArray<FString> PreprocessorFlags;
 
-	/* Whether to use the new automatic import system (explicit import statements no longer used) */
-	UPROPERTY(Config, EditDefaultsOnly, Category = "Backwards Compatibility", Meta = (ConfigRestartRequired = true))
-	bool bAutomaticImports = true;
-
-	/* Emit warnings when import statements are used while automatic imports are turned on. */
-	UPROPERTY(Config, EditDefaultsOnly, Category = "Backwards Compatibility", Meta = (EditCondition = "bAutomaticImports", EditConditionHides, ConfigRestartRequired = true))
-	bool bWarnOnManualImportStatements = true;
-
 	/* Whether UFUNCTION()s should be BlueprintCallable by default without explicit BlueprintCallable specifier. */
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Angelscript", Meta = (ConfigRestartRequired = true))
 	bool bDefaultFunctionBlueprintCallable = true;

@@ -501,7 +501,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	static UObject* TryGetCurrentWorldContextObject();
 	static UObject* GetAmbientWorldContext();
 	static bool ShouldUseEditorScriptsForCurrentContext();
-	static bool ShouldUseAutomaticImportMethodForCurrentContext();
 
 	// True once an owned AngelScript engine has been released during process exit.
 	// After this point the UObject system may still purge script-backed structs whose
@@ -580,7 +579,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	int32 HotReloadApplicationFreezeCount = 0;
 	bool bForcePreprocessEditorCode = false;
 	bool bUseEditorScripts = false;
-	bool bUseAutomaticImportMethod = false;
 	bool bCollectStaticJITCompatibilityBinds = false;
 	bool bOverrideTargetPreprocessorFlags = false;
 	bool bTargetEditor = false;
@@ -742,7 +740,6 @@ struct ANGELSCRIPTRUNTIME_API FAngelscriptEngine
 	UObject* GetCurrentWorldContextObject() const { return WorldContextObject; }
 	void SetCurrentWorldContextObject(UObject* NewWorldContext) { WorldContextObject = NewWorldContext; }
 	bool ShouldUseEditorScripts() const { return bUseEditorScripts; }
-	bool ShouldUseAutomaticImportMethod() const { return bUseAutomaticImportMethod; }
 
 	/* Checks if the character is a valid alphanumeric character or an underscore. */
 	FORCEINLINE static bool IsValidIdentifierCharacter(TCHAR Character)
@@ -1244,7 +1241,6 @@ public:
 		return bHotReloadThreadStarted;
 	}
 	void SetUseEditorScriptsForTesting(bool bEnabled);
-	void SetAutomaticImportMethodForTesting(bool bEnabled);
 #endif
 
 	static const FName& GetStaticName(int32 Index);

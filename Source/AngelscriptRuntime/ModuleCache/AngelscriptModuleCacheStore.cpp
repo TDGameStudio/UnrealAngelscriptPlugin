@@ -221,10 +221,8 @@ namespace UE::Angelscript::ModuleCache
 #if WITH_EDITOR
 		Flags |= 1 << 0;
 #endif
-		if (Input.bAutomaticImports)
-		{
-			Flags |= 1 << 1;
-		}
+		// Automatic cross-module visibility is always active (preserve historical flag bit 1).
+		Flags |= 1 << 1;
 		if (Input.bOptimizeByteCode)
 		{
 			Flags |= 1 << 2;

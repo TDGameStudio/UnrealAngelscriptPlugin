@@ -26,7 +26,7 @@ static bool CompileModuleWithSummary(FAngelscriptEngine* Engine,ECompileType Typ
     const auto Hook=FAngelscriptPreprocessor::OnPostProcessCode.AddLambda([&](FAngelscriptPreprocessor& Processor)
     {for(const auto& File:Processor.GetSummary().Files)if(File.ModuleName==ModuleName.ToString())++TargetPreprocessCalls;});
     ON_SCOPE_EXIT{FAngelscriptPreprocessor::OnPostProcessCode.Remove(Hook);};
-    TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);auto* SDK=Engine->GetScriptEngine();
+    auto* SDK=Engine->GetScriptEngine();
     const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
     ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
     TArray<TSharedRef<FAngelscriptModuleDesc>> Compiled;

@@ -84,8 +84,7 @@ namespace UE::Angelscript::ModuleCache
 		/** Compute static initial hit/miss classification and topological waves from cached index + current sources. */
 		static FStaticCachePlan PlanStatic(
 			const TMap<FString, FModuleSourceGroup>& CurrentModules,
-			const FModuleCacheIndex& CachedIndex,
-			bool bAutomaticImports);
+			const FModuleCacheIndex& CachedIndex);
 
 		/**
 		 * Evaluate fine-grained early cutoff for a cached candidate module once its upstream waves have resolved.
@@ -95,8 +94,7 @@ namespace UE::Angelscript::ModuleCache
 			const FModuleCacheHeader& ConsumerHeader,
 			const TMap<FString, FModuleCacheHeader>& RecompiledHeaders,
 			const TSet<FString>& DeletedModules,
-			const TSet<FString>& AccumulatedDeltaTopLevelNames,
-			bool bAutomaticImports);
+			const TSet<FString>& AccumulatedDeltaTopLevelNames);
 
 		/**
 		 * Parallel read + FModuleDescCodec::Decode + asCByteCodeImageCodec::Decode + asCByteCodeVerifier::Verify

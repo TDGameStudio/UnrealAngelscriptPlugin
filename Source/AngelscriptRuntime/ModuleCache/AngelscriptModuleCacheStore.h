@@ -11,7 +11,6 @@ namespace UE::Angelscript::ModuleCache
 	struct ANGELSCRIPTRUNTIME_API FCompatFingerprintInput
 	{
 		const asCDefinitions* HostDefinitions = nullptr;
-		bool bAutomaticImports = true;
 		bool bOptimizeByteCode = false;
 		bool bFloatIsFloat64 = true;
 		bool bExpandDefaultArrayToTemplate = true;

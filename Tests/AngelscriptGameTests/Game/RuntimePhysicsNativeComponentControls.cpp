@@ -123,7 +123,6 @@ class UPhysicsNativeStorageProbe : UObject
         auto* Type=static_cast<asCObjectType*>(SDK->GetTypeInfoByName("UPhysicalMaterial"));
         ASSERT_THAT(IsNotNull(Type));if(!Type)return;
         const auto Previous=SDK->GetEngineProperty(asEP_AUTOMATIC_IMPORTS);SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,0);
-        TGuardValue<bool> Imports(Engine->bUseAutomaticImportMethod,false);
         ON_SCOPE_EXIT{SDK->SetEngineProperty(asEP_AUTOMATIC_IMPORTS,Previous);};
         for(const auto* Name:{"Friction","Restitution","Density"})
         {

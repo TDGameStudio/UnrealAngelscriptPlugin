@@ -94,7 +94,7 @@ namespace PreprocessorTestHelpers
     struct FSession { FResult Result; };
     FSession RunPreprocessSession(FAngelscriptEngine& Engine, const FFixtureFile& File)
     {
-        Engine.ResetDiagnostics(); TGuardValue<bool> AutomaticImports(Engine.bUseAutomaticImportMethod, false);
+        Engine.ResetDiagnostics(); 
         FAngelscriptPreprocessor P(FAngelscriptPreprocessorContext::CreateFromCurrentEngineContext()); P.AddFile(File.RelativePath, File.AbsolutePath);
         FSession S; S.Result.bSuccess = P.Preprocess(); S.Result.Modules = P.GetModulesToCompile();
         if (const auto* Diagnostics = Engine.Diagnostics.Find(File.AbsolutePath)) S.Result.AllDiagnostics = Diagnostics->Diagnostics;

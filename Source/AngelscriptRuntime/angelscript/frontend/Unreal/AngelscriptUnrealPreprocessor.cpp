@@ -281,14 +281,12 @@ FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromEngin
 	const UAngelscriptSettings* AngelscriptSettings = InEngine.ConfigSettings != nullptr
 		? InEngine.ConfigSettings
 		: GetDefault<UAngelscriptSettings>();
-	Context.bUseAutomaticImportMethod = InEngine.ShouldUseAutomaticImportMethod();
 
 	for (const FString& Flag : AngelscriptSettings->PreprocessorFlags)
 	{
 		Context.PreprocessorFlags.Add(Flag, true);
 	}
 
-	Context.bWarnOnManualImportStatements = AngelscriptSettings->bWarnOnManualImportStatements;
 	Context.bDefaultFunctionBlueprintCallable = AngelscriptSettings->bDefaultFunctionBlueprintCallable;
 	Context.DefaultPropertyEditSpecifier = AngelscriptSettings->DefaultPropertyEditSpecifier;
 	Context.DefaultPropertyEditSpecifierForStructs = AngelscriptSettings->DefaultPropertyEditSpecifierForStructs;
@@ -336,11 +334,6 @@ FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromCurre
 		{
 			AngelscriptSettings = CurrentEngine->ConfigSettings;
 		}
-		Context.bUseAutomaticImportMethod = CurrentEngine->ShouldUseAutomaticImportMethod();
-	}
-	else
-	{
-		Context.bUseAutomaticImportMethod = FAngelscriptEngine::ShouldUseAutomaticImportMethodForCurrentContext();
 	}
 
 	for (auto& Flag : AngelscriptSettings->PreprocessorFlags)
@@ -348,7 +341,6 @@ FAngelscriptPreprocessorContext FAngelscriptPreprocessorContext::CreateFromCurre
 		Context.PreprocessorFlags.Add(Flag, true);
 	}
 
-	Context.bWarnOnManualImportStatements = AngelscriptSettings->bWarnOnManualImportStatements;
 	Context.bDefaultFunctionBlueprintCallable = AngelscriptSettings->bDefaultFunctionBlueprintCallable;
 	Context.DefaultPropertyEditSpecifier = AngelscriptSettings->DefaultPropertyEditSpecifier;
 	Context.DefaultPropertyEditSpecifierForStructs = AngelscriptSettings->DefaultPropertyEditSpecifierForStructs;
@@ -398,8 +390,6 @@ FAngelscriptPreprocessor::FAngelscriptPreprocessor()
 FAngelscriptPreprocessor::FAngelscriptPreprocessor(const FAngelscriptPreprocessorContext& InContext)
 {
 	PreprocessorFlags = InContext.PreprocessorFlags;
-	bUseAutomaticImportMethod = InContext.bUseAutomaticImportMethod;
-	bWarnOnManualImportStatements = InContext.bWarnOnManualImportStatements;
 	bDefaultFunctionBlueprintCallable = InContext.bDefaultFunctionBlueprintCallable;
 	DefaultPropertyEditSpecifier = InContext.DefaultPropertyEditSpecifier;
 	DefaultPropertyEditSpecifierForStructs = InContext.DefaultPropertyEditSpecifierForStructs;
@@ -439,7 +429,7 @@ FAngelscriptPreprocessorSummary FAngelscriptPreprocessor::GetSummary() const
 		FileSummary.AbsoluteFilename = File.AbsoluteFilename;
 		FileSummary.RawCodeCharacterCount = File.RawCode.Len();
 		FileSummary.ChunkCount = File.ChunkedCode.Num();
-		FileSummary.ImportCount = File.Imports.Num();
+		FileSummary.ImportCount = 0;
 		FileSummary.DelegateCount = File.Delegates.Num();
 		FileSummary.GeneratedCodeSectionCount = File.GeneratedCode.Num();
 		FileSummary.ProcessedCodeCharacterCount = File.ProcessedCode.Len();
@@ -743,24 +733,7 @@ bool FAngelscriptPreprocessor::Preprocess()
 	for (FFile& File : Files)
 		ParseIntoChunks(File);
 
-	if (!bUseAutomaticImportMethod)
-	{
-		// Put the files in the correct order to satisfy explicit imports
-		TArray<FFile> SortedFiles;
-		for (FFile& File : Files)
-			ProcessImports(File, SortedFiles, nullptr);
-		Files = SortedFiles;
-	}
-	else
-	{
-		// Automatic imports should not change file ordering, but explicit import statements
-		// still need to contribute compatibility metadata, stripping, and warnings.
-		TArray<FFile> CompatibilityPassScratch;
-		for (FFile& File : Files)
-			ProcessImports(File, CompatibilityPassScratch, nullptr);
-	}
-
-	// Early out if there were errors during importing
+	// Early out if there were errors during chunk parsing
 	if (bHasError)
 		return false;
 
@@ -858,67 +831,6 @@ bool FAngelscriptPreprocessor::Preprocess()
 
 	CurrentSummaryStage = EAngelscriptPreprocessorSummaryStage::Completed;
 	return !bHasError;
-}
-
-void FAngelscriptPreprocessor::ProcessImports(FFile& File, TArray<FFile>& OutSortedFiles, FImportChain* PrevChain)
-{
-	if (File.bImportsResolved)
-		return;
-
-	// If there is a circular import loop, we should show a nice message
-	if (File.bIsResolvingImports)
-	{
-		FileWideError(File, FString::Printf(TEXT("Detected circular import of module %s. Import chain:"), *File.Module->ModuleName));
-		while (PrevChain != nullptr)
-		{
-			FileWideError(File, FString::Printf(TEXT("   => %s"), *PrevChain->File->Module->ModuleName));
-			PrevChain = PrevChain->Previous;
-		}
-		bHasError = true;
-		return;
-	}
-	
-	FImportChain Chain;
-	Chain.File = &File;
-	Chain.Previous = PrevChain;
-
-	File.bIsResolvingImports = true;
-
-	for (FImport& ImportDesc : File.Imports)
-	{
-		// Check if we're currently preprocessing the file that contains this module or not
-		FFile* ProcessingModule = nullptr;
-		for (FFile& OtherFile : Files)
-		{
-			if (OtherFile.Module->ModuleName == ImportDesc.ModuleName)
-			{
-				ProcessingModule = &OtherFile;
-				break;
-			}
-		}
-
-		if (ProcessingModule != nullptr)
-		{
-			// Need to make sure the module we're importing is resolved first
-			ProcessImports(*ProcessingModule, OutSortedFiles, &Chain);
-		}
-
-		File.Module->ImportedModules.AddUnique(ImportDesc.ModuleName);
-		ReplaceWithBlank(File.ChunkedCode[ImportDesc.ChunkIndex], ImportDesc.StartPosInChunk, ImportDesc.EndPosInChunk+1);
-
-		if (bUseAutomaticImportMethod)
-		{
-			if (bWarnOnManualImportStatements)
-			{
-				LineWarning(File, ImportDesc.FileLineNumber, TEXT("Automatic imports are active, import statements will be ignored."));
-			}
-		}
-	}
-
-	File.bImportsResolved = true;
-
-	// All our imports have been addded to the list now, so we should add ourselves
-	OutSortedFiles.Add(File);
 }
 
 void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
@@ -1231,73 +1143,6 @@ void FAngelscriptPreprocessor::ParseIntoChunks(FFile& File)
 				ChunkType = EChunkType::Struct;
 				ChunkLine = LineNumber;
 				ClassExitScope = ScopeCount;
-			}
-		break;
-		case 'i':
-			if ((RawSize - ChunkEnd) >= 7
-				&& FCString::Strncmp(&File.RawCode[ChunkEnd], TEXT("import"), 6) == 0
-				&& IsWhitespace(File.RawCode[ChunkEnd+6])
-				&& IsTopLevelScope()
-				&& !bInString
-				&& !bInComment
-				&& IsStartOfIdentifier())
-			{
-				auto IsModuleIdentifierChar = [](TCHAR Char) -> bool
-				{
-					return (Char >= 'a' && Char <= 'z')
-						|| (Char >= 'A' && Char <= 'Z')
-						|| (Char >= '0' && Char <= '9')
-						|| Char == '_'
-						|| Char == '.';
-				};
-
-				int32 ModuleStart = ChunkEnd + 7;
-				while (ModuleStart < File.RawCode.Len() && IsWhitespace(File.RawCode[ModuleStart]))
-					ModuleStart += 1;
-
-				int32 ModuleEnd = ModuleStart;
-				while (ModuleEnd < File.RawCode.Len() && IsModuleIdentifierChar(File.RawCode[ModuleEnd]))
-					ModuleEnd += 1;
-
-				int32 ImportLineEnd = ChunkEnd;
-				while (ImportLineEnd < File.RawCode.Len()
-					&& File.RawCode[ImportLineEnd] != '\n'
-					&& File.RawCode[ImportLineEnd] != '\r')
-				{
-					ImportLineEnd += 1;
-				}
-
-				const int32 SemicolonPos = ModuleEnd > ModuleStart
-					? FindSemicolonDirectlyAfter(File.RawCode, ModuleEnd - 1)
-					: -1;
-				const FString ImportLine = File.RawCode.Mid(ChunkEnd, ImportLineEnd - ChunkEnd);
-				const bool bLooksLikeDeclaredFunctionImport = SemicolonPos == -1
-					&& ImportLine.Contains(TEXT("("))
-					&& ImportLine.Contains(TEXT("from"))
-					&& ImportLine.Contains(TEXT("\""));
-				if (SemicolonPos != -1)
-				{
-					FImport ImportDesc;
-					ImportDesc.StartPosInChunk = ChunkEnd - ChunkStart;
-					ImportDesc.EndPosInChunk = SemicolonPos - ChunkStart;
-					ImportDesc.ChunkIndex = File.ChunkedCode.Num();
-					ImportDesc.ModuleName = File.RawCode.Mid(ModuleStart, ModuleEnd-ModuleStart).TrimStartAndEnd();
-					ImportDesc.FileLineNumber = LineNumber;
-					File.Imports.Add(ImportDesc);
-				}
-				else if (!bLooksLikeDeclaredFunctionImport)
-				{
-					LineError(File, LineNumber, TEXT("Import statement is missing terminating ';'."));
-					bHasError = true;
-
-					for (int32 ImportLinePos = ChunkEnd; ImportLinePos < ImportLineEnd; ++ImportLinePos)
-					{
-						if (!IsWhitespace(File.RawCode[ImportLinePos]))
-						{
-							File.RawCode[ImportLinePos] = ' ';
-						}
-					}
-				}
 			}
 		break;
 		case 'U':
