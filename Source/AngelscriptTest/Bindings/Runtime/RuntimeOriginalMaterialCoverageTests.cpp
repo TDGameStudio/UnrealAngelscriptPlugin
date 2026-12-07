@@ -5,7 +5,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
-#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "AngelscriptType.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/Pawn.h"

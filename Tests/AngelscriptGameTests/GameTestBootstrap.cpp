@@ -11,6 +11,8 @@
 #include "Internationalization/Internationalization.h"
 #include "Misc/AssertionMacros.h"
 #include "Misc/Paths.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeUhtCoverageTestTypes.h"
 
 extern CORE_API const TCHAR* GForeignEngineDir;
 extern ENGINE_API void InitializeRenderingCVarsCaching();
@@ -77,6 +79,10 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	AngelscriptBindTests::EnsureHeadlessGameEngine();
 	InitializeRenderingCVarsCaching();
 	RegisterAngelscriptRuntimeBinds();
+	// Ensure shared UHT test types from AngelscriptTestTypes are constructed before SharedDefinitions freezes.
+	UAngelscriptNativeParentInterface::StaticClass();
+	UAngelscriptUhtCoverageTestObject::StaticClass();
+	UAngelscriptUhtCoverageTestLibrary::StaticClass();
 	// Keep isolated low-level unit tests independent of cross-run disk cache unless a test explicitly opts in.
 	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
 

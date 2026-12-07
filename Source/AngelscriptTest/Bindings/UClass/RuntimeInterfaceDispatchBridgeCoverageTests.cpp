@@ -2,7 +2,7 @@
 #include "Core/AngelscriptBinds.h"
 #include "Core/AngelscriptEngine.h"
 #include "RuntimePreprocessorTestUtils.h"
-#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
 #include "Components/ActorTestSpawner.h"
 #include "GameFramework/Actor.h"

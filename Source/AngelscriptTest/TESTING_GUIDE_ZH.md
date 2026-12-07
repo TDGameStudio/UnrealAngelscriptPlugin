@@ -133,3 +133,5 @@ Source/AngelscriptTest/
 - **命名规范**：禁止新引入 `NewVersion` 路径或测试身份；`NativeEngine` 命名遵循 `Angelscript.UnitTest.NativeEngine.<Layer>.<Class>.<Method>`。
 - **Editor 测例（CQTest）**：在 `FAngelscriptEngine`（`bRuntimeContext == true`）下，应直接断言 `Engine.Diagnostics` / `Summary.Diagnostics` 结构化诊断，不依赖 `AddExpectedError` 匹配 `UE_LOG`。
 - **先红后绿与语料同步**：任何行为修复必须保留修复前失败证明与修复后通过证明；修改 `Tests/TestCode/` 后必须通过 `codegen.py check` 与相关分层回归。
+
+- **UHT 测试类型单所有权（`Source/AngelscriptTestTypes/`）**：禁止在 `Source/AngelscriptTest/` 与 `Tests/Angelscript{Bind,Game}Tests/` 之间复制 UHT 测试类型头文件（`UCLASS`/`USTRUCT`/`UENUM`/`UINTERFACE`）。仅单层使用的 UHT 夹具留在所属测试层；跨层共享的 UHT 夹具统一放入 `Source/AngelscriptTestTypes/`（在 `Angelscript.uplugin` 中以 `"Type": "DeveloperTool"` 注册，仅依赖 `Core`/`CoreUObject`/`Engine`，零 Shipping 污染且无 `AngelscriptRuntime` 反向依赖），并由 `Tests/Tools/TestCodeGen/tests/test_uht_test_header_dedup.py` 自动化门禁守卫。

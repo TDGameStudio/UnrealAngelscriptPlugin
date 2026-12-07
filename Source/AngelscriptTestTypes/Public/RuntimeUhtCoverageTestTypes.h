@@ -7,7 +7,7 @@
 #include "RuntimeUhtCoverageTestTypes.generated.h"
 
 UCLASS()
-class ANGELSCRIPTTEST_API UAngelscriptUhtCoverageTestObject : public UObject
+class ANGELSCRIPTTESTTYPES_API UAngelscriptUhtCoverageTestObject : public UObject
 {
 	GENERATED_BODY()
 
@@ -17,7 +17,7 @@ public:
 };
 
 UCLASS()
-class ANGELSCRIPTTEST_API UAngelscriptUhtCoverageTestLibrary : public UBlueprintFunctionLibrary
+class ANGELSCRIPTTESTTYPES_API UAngelscriptUhtCoverageTestLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
 

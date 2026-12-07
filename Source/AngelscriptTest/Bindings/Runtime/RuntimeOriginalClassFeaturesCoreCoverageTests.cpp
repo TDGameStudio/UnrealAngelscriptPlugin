@@ -1817,7 +1817,7 @@ public:
 #include "as_objecttype.h"
 #include "EndAngelscriptHeaders.h"
 #include "Core/AngelscriptType.h"
-#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "RuntimeScriptClassCoverageUtils.h"
 #include "RuntimeBoundValueTestInvokers.h"
 #include "RuntimeTestPropertyPaths.h"

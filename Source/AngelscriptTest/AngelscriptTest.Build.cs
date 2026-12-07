@@ -26,6 +26,7 @@ namespace UnrealBuildTool.Rules
 				"AngelscriptCore",
 				"AngelscriptRuntime",
 				"AngelscriptTestCode",
+				"AngelscriptTestTypes",
 			});
 
 			if (bCompileReplacementTests)

@@ -1,6 +1,6 @@
 #include "BindTestHarness.h"
 #include "Game/HeadlessGameWorld.h"
-#include "Game/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "Bindings/RuntimePreprocessorTestUtils.h"
 #include "Bindings/RuntimeTestPropertyPaths.h"
 #include "GameFramework/Actor.h"
@@ -26,6 +26,15 @@ struct FBindFixture_RuntimeUClassInterfaceMembersCoverageTests_UClassInterfaceMe
         FCompileObservation Observation;
         const FName ActualModuleName(*FPaths::GetBaseFilename(Filename));
         const bool bCompiled = Runtime.Compile(ActualModuleName, Filename, ScriptSource, Observation);
+        if (!bCompiled)
+        {
+            FString DiagText;
+            for (const FCompileDiagnosticObservation& D : Observation.Diagnostics)
+            {
+                DiagText += FString::Printf(TEXT("[%s] "), *D.Message);
+            }
+            Test.AddError(FString::Printf(TEXT("CompileUClassPropertyFixture diagnostics: %s"), *DiagText));
+        }
         return Test.TestTrue(*FString::Printf(TEXT("UCLASS coverage module '%s' should compile"), *OriginalModuleName.ToString()), bCompiled);
     }
 

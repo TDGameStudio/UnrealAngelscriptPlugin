@@ -37,6 +37,11 @@
 			"LoadingPhase": "PreDefault"
 		},
 		{
+			"Name": "AngelscriptTestTypes",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "PreDefault"
+		},
+		{
 			"Name": "AngelscriptTest",
 			"Type": "Editor",
 			"LoadingPhase": "PostDefault"

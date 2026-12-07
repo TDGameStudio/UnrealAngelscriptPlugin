@@ -3,7 +3,7 @@
 #include "Core/AngelscriptType.h"
 #include "ClassGenerator/ASClass.h"
 #include "ClassGenerator/AngelscriptClassGenerator.h"
-#include "Framework/RuntimeReloadNativeInterfaceTestTypes.h"
+#include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "Framework/RuntimeInterfaceListSecondaryTestTypes.h"
 #include "RuntimePreprocessorTestUtils.h"
 #if WITH_EDITOR && WITH_ANGELSCRIPT_TESTS && WITH_DEV_AUTOMATION_TESTS

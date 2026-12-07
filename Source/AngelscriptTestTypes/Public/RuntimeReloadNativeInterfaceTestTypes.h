@@ -4,14 +4,14 @@
 #include "UObject/Interface.h"
 #include "RuntimeReloadNativeInterfaceTestTypes.generated.h"
 
-// Original parent declaration retained from Legacy/Shared; the legacy corpus stays dormant.
+// Shared native parent interface fixture used by both Editor (AngelscriptTest) and Game (AngelscriptGameTests) tiers.
 UINTERFACE(BlueprintType)
-class UAngelscriptNativeParentInterface : public UInterface
+class ANGELSCRIPTTESTTYPES_API UAngelscriptNativeParentInterface : public UInterface
 {
 	GENERATED_BODY()
 };
 
-class IAngelscriptNativeParentInterface
+class ANGELSCRIPTTESTTYPES_API IAngelscriptNativeParentInterface
 {
 	GENERATED_BODY()
 
