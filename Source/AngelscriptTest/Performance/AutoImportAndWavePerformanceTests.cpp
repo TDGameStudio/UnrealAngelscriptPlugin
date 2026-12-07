@@ -189,6 +189,95 @@ bool FAngelscriptAutoImportScalabilityPerformanceTest::RunTest(const FString& Pa
 		Notes);
 	const FString PlanArtifact = CopyArtifactToPlanPerfDir(ArtifactPath, TEXT("perf-auto-import-scalability.json"));
 	TestTrue(TEXT("Scalability metrics artifact written"), IFileManager::Get().FileExists(*PlanArtifact));
+
+	const FString UnifiedDir = FPaths::ConvertRelativePathToFull(
+		FPaths::Combine(FPaths::ProjectDir(), TEXT(".."), TEXT("Saved"), TEXT("AgentTemp"), TEXT("unified-dep-graph")));
+	IFileManager::Get().MakeDirectory(*UnifiedDir, true);
+	IFileManager::Get().Copy(*(UnifiedDir / TEXT("perf-twophase-scale-100-250-500.json")), *ArtifactPath, true, true);
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptUnifiedGraph500ModuleHotReloadPerformanceTest,
+	"Angelscript.UnitTest.Performance.UnifiedGraph500ModuleSingleFileHotReload",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptUnifiedGraph500ModuleHotReloadPerformanceTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptPerformanceTestUtils;
+	using namespace AngelscriptAutoImportPerf_Private;
+
+	constexpr int32 TotalModules = 500;
+	const FString Root = CreateCrossModuleScalabilitySet(TotalModules);
+	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*Root, false, true); };
+
+	FAngelscriptEngine Engine;
+	FAngelscriptEngineStartupRequest Request;
+	Request.bHostModulesReady = true;
+	Request.bEngineInitialized = true;
+	Request.bEnableModuleCache = false;
+	Request.SourceRoots.Add(Root);
+	Request.ScriptPackageName = TEXT("/Script/ASPerfHR500_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+
+	const double ColdStartT0 = FPlatformTime::Seconds();
+	Engine.Start(Request);
+	const double ColdCompileMs = (FPlatformTime::Seconds() - ColdStartT0) * 1000.0;
+	ON_SCOPE_EXIT { Engine.Stop(); };
+
+	if (!TestTrue(FString::Printf(TEXT("500-module cold compile ready: %s"), *Engine.GetDiagnostic()),
+		Engine.IsReady() && Engine.GetPublishedModuleCount() == TotalModules))
+	{
+		return false;
+	}
+	TestEqual(TEXT("In-memory ModuleDependencyIndex has 500 modules"), Engine.GetModuleDependencyIndex().Num(), TotalModules);
+
+	TArray<double> ReloadSamplesMs;
+	constexpr int32 Iterations = 5;
+	for (int32 Iter = 0; Iter < Iterations; ++Iter)
+	{
+		const FString EditedCode = FString::Printf(
+			TEXT("enum EScaleProvKind_000 { KindA = 0, KindB = 1 }\n"
+			     "struct FScaleProvData_000 { int Value = 0; }\n"
+			     "int ScaleProvCompute_000(int X) { return X + %d; }\n"),
+			100 + Iter);
+		TestTrue(TEXT("Write edited Z_ScaleProv_000.as"),
+			FFileHelper::SaveStringToFile(EditedCode, *(Root / TEXT("Z_ScaleProv_000.as"))));
+
+		const double T0 = FPlatformTime::Seconds();
+		const EAngelscriptSourceReloadResult Res = Engine.ReloadSources(EAngelscriptSourceReloadMode::Compatible);
+		const double ElapsedMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+
+		if (!TestEqual(TEXT("500-module single-file HotReload applied"), Res, EAngelscriptSourceReloadResult::Applied))
+		{
+			return false;
+		}
+		TestEqual(TEXT("500-module single-file body-only HotReload recompiled exactly 1 module"),
+			Engine.GetLastHotReloadCompiledModuleCount(), 1);
+		ReloadSamplesMs.Add(ElapsedMs);
+	}
+
+	const double MedianReloadMs = ComputeMedian(ReloadSamplesMs);
+	TArray<FAngelscriptPerformanceMetric> Metrics;
+	Metrics.Add({ TEXT("cold_compile_500_modules"), { ColdCompileMs }, ColdCompileMs, TEXT("ms"), TEXT("FAngelscriptEngine::Start") });
+	Metrics.Add({ TEXT("single_file_hotreload_500_modules"), ReloadSamplesMs, MedianReloadMs, TEXT("ms"), TEXT("FAngelscriptEngine::ReloadSources") });
+
+	TArray<FString> Notes;
+	Notes.Add(FString::Printf(TEXT("500 modules cold=%.2fms, single-file body-only HotReload median=%.2fms (recompiled=1/500)"),
+		ColdCompileMs, MedianReloadMs));
+	AddInfo(FString::Printf(TEXT("[PERF][UnifiedGraphHR500] cold=%.2fms hotreload_median=%.2fms (recompiled=1/500)"),
+		ColdCompileMs, MedianReloadMs));
+
+	const FString ArtifactPath = WritePerformanceMetricsArtifact(
+		TEXT("unified-graph-500-hotreload"),
+		TEXT("Angelscript.UnitTest.Performance"),
+		Metrics,
+		Notes);
+	const FString UnifiedDir = FPaths::ConvertRelativePathToFull(
+		FPaths::Combine(FPaths::ProjectDir(), TEXT(".."), TEXT("Saved"), TEXT("AgentTemp"), TEXT("unified-dep-graph")));
+	IFileManager::Get().MakeDirectory(*UnifiedDir, true);
+	const FString TargetArtifact = UnifiedDir / TEXT("perf-hotreload-500.json");
+	IFileManager::Get().Copy(*TargetArtifact, *ArtifactPath, true, true);
+	TestTrue(TEXT("500-module HotReload perf artifact written"), IFileManager::Get().FileExists(*TargetArtifact));
 	return !HasAnyErrors();
 }
 

@@ -494,29 +494,91 @@ bool FAngelscriptAutomaticImportsMutualReferenceBaselineTest::RunTest(const FStr
 {
 	using namespace AngelscriptAutomaticImportsTest_Private;
 
-	// Current wave-by-wave compilation baseline: mutual A <-> B cross-module free-function calls
-	// cannot both be satisfied by prior waves. The dependency planner breaks the cycle via CanReach
-	// without hanging or crashing, and startup fails cleanly with diagnostics and 0 published modules.
+	// Two-phase declaration-first compilation supports mutual A <-> B cross-module function & method
+	// calls (including a class holding a cross-module handle field whose target class calls back into A).
 	FScopedScriptDir Dir(TEXT("MutualRef"));
 	TestTrue(TEXT("Write MutualA.as"), Dir.WriteFile(TEXT("MutualA.as"), TEXT(
 		"int MutualFuncA(int N)\n"
 		"{\n"
 		"\treturn N <= 0 ? 0 : MutualFuncB(N - 1) + 1;\n"
+		"}\n\n"
+		"UCLASS()\n"
+		"class UMutualCallerA : UObject\n"
+		"{\n"
+		"\tUMutualPeerB Peer;\n\n"
+		"\tUFUNCTION()\n"
+		"\tint RunMutual()\n"
+		"\t{\n"
+		"\t\tUMutualPeerB LocalPeer = Cast<UMutualPeerB>(NewObject(this, UMutualPeerB::StaticClass()));\n"
+		"\t\treturn MutualFuncA(4) + LocalPeer.CallBackToA();\n"
+		"\t}\n"
 		"}\n")));
 	TestTrue(TEXT("Write MutualB.as"), Dir.WriteFile(TEXT("MutualB.as"), TEXT(
 		"int MutualFuncB(int N)\n"
 		"{\n"
 		"\treturn N <= 0 ? 0 : MutualFuncA(N - 1) + 2;\n"
+		"}\n\n"
+		"UCLASS()\n"
+		"class UMutualPeerB : UObject\n"
+		"{\n"
+		"\tint CallBackToA() const { return MutualFuncA(2); }\n"
 		"}\n")));
 
-	FAngelscriptEngine Engine;
-	Engine.Start(Dir.MakeRequest(TEXT("ASMutualRef")));
-	ON_SCOPE_EXIT { Engine.Stop(); };
+	IConsoleVariable* WorkerCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.Compiler.WorkerCount"));
+	const int32 SavedWorkers = WorkerCVar ? WorkerCVar->GetInt() : 1;
+	ON_SCOPE_EXIT { if (WorkerCVar) WorkerCVar->Set(SavedWorkers, ECVF_SetByCode); };
 
-	TestFalse(TEXT("Mutual A <-> B free-function cycle fails cleanly under wave-by-wave baseline"), Engine.IsReady());
-	TestEqual(TEXT("Mutual A <-> B failure leaves engine in Failed state"), Engine.GetState(), EAngelscriptEngineState::Failed);
-	TestEqual(TEXT("Mutual A <-> B failure publishes 0 modules"), Engine.GetPublishedModuleCount(), 0);
-	TestFalse(TEXT("Mutual A <-> B failure emits a diagnostic"), Engine.GetDiagnostic().IsEmpty());
+	for (const int32 Workers : { 1, 4 })
+	{
+		if (WorkerCVar) WorkerCVar->Set(Workers, ECVF_SetByCode);
+		FAngelscriptEngine Engine;
+		Engine.Start(Dir.MakeRequest(*FString::Printf(TEXT("ASMutualRefW%d"), Workers)));
+		ON_SCOPE_EXIT { Engine.Stop(); };
+
+		if (!TestTrue(FString::Printf(TEXT("Mutual A <-> B compiles cleanly under %d worker(s): %s"), Workers, *Engine.GetDiagnostic()), Engine.IsReady()))
+		{
+			return false;
+		}
+		TestEqual(TEXT("Mutual A <-> B publishes both modules"), Engine.GetPublishedModuleCount(), 2);
+		UClass* CallerClass = Engine.FindScriptClass(TEXT("UMutualCallerA"));
+		if (!TestNotNull(TEXT("UMutualCallerA published"), CallerClass))
+		{
+			return false;
+		}
+		// MutualFuncA(4) == 6, LocalPeer.CallBackToA() == MutualFuncA(2) == 3 -> total == 9
+		const int32 Result = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(CallerClass, TEXT("RunMutual"));
+		TestEqual(FString::Printf(TEXT("MutualFuncA(4) + Peer.CallBackToA() == 9 under %d worker(s)"), Workers), Result, 9);
+	}
+
+	// True cyclic inheritance MUST still be rejected cleanly with a diagnostic.
+	{
+		FScopedScriptDir CycInhDir(TEXT("CyclicInherit"));
+		TestTrue(TEXT("Write CycA.as"), CycInhDir.WriteFile(TEXT("CycA.as"), TEXT("class FCycA : FCycB { int X = 1; }\n")));
+		TestTrue(TEXT("Write CycB.as"), CycInhDir.WriteFile(TEXT("CycB.as"), TEXT("class FCycB : FCycA { int Y = 2; }\n")));
+
+		FAngelscriptEngine CycEngine;
+		CycEngine.Start(CycInhDir.MakeRequest(TEXT("ASCycInh")));
+		ON_SCOPE_EXIT { CycEngine.Stop(); };
+
+		TestFalse(TEXT("Cyclic inheritance must fail compilation"), CycEngine.IsReady());
+		TestEqual(TEXT("Cyclic inheritance leaves engine Failed"), CycEngine.GetState(), EAngelscriptEngineState::Failed);
+		TestFalse(TEXT("Cyclic inheritance emits a diagnostic"), CycEngine.GetDiagnostic().IsEmpty());
+	}
+
+	// True cyclic by-value struct embedding MUST still be rejected cleanly with a diagnostic.
+	{
+		FScopedScriptDir CycValDir(TEXT("CyclicValue"));
+		TestTrue(TEXT("Write ValA.as"), CycValDir.WriteFile(TEXT("ValA.as"), TEXT("struct FValA { FValB B; }\n")));
+		TestTrue(TEXT("Write ValB.as"), CycValDir.WriteFile(TEXT("ValB.as"), TEXT("struct FValB { FValA A; }\n")));
+
+		FAngelscriptEngine ValEngine;
+		ValEngine.Start(CycValDir.MakeRequest(TEXT("ASCycVal")));
+		ON_SCOPE_EXIT { ValEngine.Stop(); };
+
+		TestFalse(TEXT("Cyclic by-value struct embedding must fail compilation"), ValEngine.IsReady());
+		TestEqual(TEXT("Cyclic by-value struct embedding leaves engine Failed"), ValEngine.GetState(), EAngelscriptEngineState::Failed);
+		TestFalse(TEXT("Cyclic by-value struct embedding emits a diagnostic"), ValEngine.GetDiagnostic().IsEmpty());
+	}
 
 	return !HasAnyErrors();
 }
