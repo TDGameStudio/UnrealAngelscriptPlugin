@@ -44,7 +44,7 @@ for (int32 CtrlIdx = 0; CtrlIdx < Controllers.Num(); ++CtrlIdx)
 	for (int32 BlendIdx = 0; BlendIdx < Blends.Num(); ++BlendIdx)
 	{
 		FCameraPostProcessBlendSnapshot Snap = Blends[BlendIdx];
-		bool bExtremeExposure = Snap.bOverrideAutoExposureBias && Math::Abs(Snap.AutoExposureBias) > 4.0;
+		bool bExtremeExposure = Snap.bOverrideAutoExposureBias && FMath::Abs(Snap.AutoExposureBias) > 4.0;
 		bool bHeavyVignette = Snap.bOverrideVignetteIntensity && Snap.VignetteIntensity > 0.85;
 		bool bStrongBloom = Snap.bOverrideBloomIntensity && Snap.BloomIntensity > 3.0;
 

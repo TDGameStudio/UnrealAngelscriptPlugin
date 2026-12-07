@@ -3,7 +3,7 @@
  * @summary Audits sky light actors for duplicate active instances, real-time capture overhead, and lower hemisphere settings.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -42,9 +42,9 @@ for (int32 Index = 0; Index < SkyLights.Num(); ++Index)
 		}
 
 		ActiveSkyLights += 1;
-		FString RealTimeCapture = Reflection::GetEditorPropertyText(SkyComp, "bRealTimeCapture");
-		FString SourceType = Reflection::GetEditorPropertyText(SkyComp, "SourceType");
-		FString LowerSolid = Reflection::GetEditorPropertyText(SkyComp, "bLowerHemisphereIsBlack");
+		FString RealTimeCapture = CodeMode::Reflection::GetPropertyText(SkyComp, "bRealTimeCapture");
+		FString SourceType = CodeMode::Reflection::GetPropertyText(SkyComp, "SourceType");
+		FString LowerSolid = CodeMode::Reflection::GetPropertyText(SkyComp, "bLowerHemisphereIsBlack");
 
 		if (RealTimeCapture == "True")
 		{

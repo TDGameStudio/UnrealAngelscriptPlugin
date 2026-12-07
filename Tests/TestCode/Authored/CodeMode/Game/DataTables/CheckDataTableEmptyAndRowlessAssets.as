@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
 
 FJsonArray EmptyTables;
 FJsonArray LargeTables;

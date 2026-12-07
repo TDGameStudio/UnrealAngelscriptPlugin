@@ -21,7 +21,7 @@ const FString TargetFolder = "/Game/Biomes/Volcanic";
 const FString TargetToken = "Volcanic";
 
 TArray<FAssetData> TemplateAssets;
-AssetRegistry::GetAssetsByPath(FName(SourceFolder), TemplateAssets, true);
+IAssetRegistry::GetAssetsByPath(FName(SourceFolder), TemplateAssets, true);
 
 FJsonArray CreatedAssets;
 FJsonArray SkippedExisting;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < TemplateAssets.Num(); ++Index)
 
 	FString DestPkg = f"{TargetFolder}/{DestName}";
 	TArray<FAssetData> Existing;
-	AssetRegistry::GetAssetsByPackageName(FName(DestPkg), Existing);
+	IAssetRegistry::GetAssetsByPackageName(FName(DestPkg), Existing);
 	if (Existing.Num() > 0)
 	{
 		SkippedExisting.AddString(DestPkg);

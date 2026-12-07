@@ -20,7 +20,7 @@
 const float64 MinLoadingToCellRatio = 1.5;
 
 TArray<FAssetData> HlodAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
 
 FJsonArray RatioViolations;
 int32 SpatiallyLoadedLayers = 0;

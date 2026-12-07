@@ -32,7 +32,7 @@ if (ActiveViewport == nullptr)
 FVector CameraLoc = ActiveViewport.GetViewLocation();
 TArray<FOverlapResult> Overlaps;
 FCollisionQueryParams QueryParams;
-bool bOverlapped = System::OverlapMultiByChannel(Overlaps, CameraLoc, FQuat::Identity, ECollisionChannel::ECC_WorldStatic, FCollisionShape::MakeSphere(12.0f), QueryParams);
+bool bOverlapped = World.OverlapMultiByChannel(Overlaps, CameraLoc, FQuat::Identity, ECollisionChannel::ECC_WorldStatic, FCollisionShape::MakeSphere(12.0f), QueryParams);
 
 FJsonArray OverlappingActors;
 for (int32 Index = 0; Index < Overlaps.Num(); ++Index)
@@ -56,7 +56,7 @@ int32 EnclosedDirections = 0;
 for (int32 DirIdx = 0; DirIdx < ProbeDirs.Num(); ++DirIdx)
 {
 	FHitResult Hit;
-	if (System::LineTraceSingleByChannel(Hit, CameraLoc, CameraLoc + ProbeDirs[DirIdx] * 150.0, ECollisionChannel::ECC_Visibility, QueryParams))
+	if (World.LineTraceSingleByChannel(Hit, CameraLoc, CameraLoc + ProbeDirs[DirIdx] * 150.0, ECollisionChannel::ECC_Visibility, QueryParams))
 	{
 		EnclosedDirections += 1;
 	}

@@ -21,7 +21,7 @@ int32 MaxAllowedDepth = 8;
 int32 MaxAllowedNodes = 120;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray OverBudgetTrees;
 int32 ScannedTrees = 0;

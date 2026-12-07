@@ -227,6 +227,7 @@ FString Main()
 	FString ChecksPath = CodeMode::Json::GetString(InputRaw, "checksPath", "checks/checks_" + ShardId + ".jsonl");
 	bool bBaseline = CodeMode::Json::GetBool(InputRaw, "baseline", false);
 	bool bWithScreenshots = CodeMode::Json::GetBool(InputRaw, "withScreenshots", false);
+	bool bReuseFixture = CodeMode::Json::GetBool(InputRaw, "reuseFixture", true);
 	FString SmokeCrashFile = CodeMode::Json::GetString(InputRaw, "smokeCrashFile", "");
 	FString SmokeHangFile = CodeMode::Json::GetString(InputRaw, "smokeHangFile", "");
 
@@ -249,6 +250,9 @@ FString Main()
 	int32 ProcessedCount = 0;
 	int32 PassedCount = 0;
 	int32 FailedCount = 0;
+	FString ActiveProfile = "";
+	bool bActiveEnvDirty = true;
+	int32 ScenariosSinceGc = 0;
 
 	for (int32 FileIdx = 0; FileIdx < Files.Num(); ++FileIdx)
 	{
@@ -282,7 +286,29 @@ FString Main()
 			+ CodeMode::Json::FieldStr("status", Status)
 			+ "}");
 
-		SetupFixtureProfile(Tier, Profile);
+		bool bCanReuseFixture = bReuseFixture
+			&& !bMutate
+			&& !bIsNegative
+			&& !bActiveEnvDirty
+			&& !ActiveProfile.IsEmpty()
+			&& ActiveProfile.Equals(Profile, ESearchCase::IgnoreCase);
+		if (bCanReuseFixture)
+		{
+			CodeMode::Session::Clear();
+		}
+		else
+		{
+			if (!ActiveProfile.IsEmpty())
+			{
+				TeardownFixtureProfile(Tier, ActiveProfile);
+				ActiveProfile = "";
+				bActiveEnvDirty = true;
+				ScenariosSinceGc = 0;
+			}
+			SetupFixtureProfile(Tier, Profile);
+			ActiveProfile = Profile;
+			bActiveEnvDirty = false;
+		}
 
 		int32 UndoBefore = 0;
 		FString PreSnapJson = "";
@@ -300,7 +326,8 @@ FString Main()
 			+ CodeMode::Json::FieldStr("event", "fixture_ready") + ","
 			+ CodeMode::Json::FieldStr("shardId", ShardId) + ","
 			+ CodeMode::Json::FieldStr("file", FileRelPath) + ","
-			+ CodeMode::Json::FieldStr("profile", Profile)
+			+ CodeMode::Json::FieldStr("profile", Profile) + ","
+			+ CodeMode::Json::FieldBool("reused", bCanReuseFixture)
 			+ "}");
 
 		// 3. scenario_start
@@ -454,9 +481,13 @@ FString Main()
 #endif
 		}
 
-		// Save snapshot artifact for failures and Mutate runs
+		// Save snapshot artifact for runtime failures and executed Mutate runs
+		// (skip CompileFailed / PreprocessFailed since the script never touched the world)
+		bool bCompileOrPreprocessOnly = bUseCompileOnly
+			|| ResultCode.Equals("CompileFailed", ESearchCase::IgnoreCase)
+			|| ResultCode.Equals("PreprocessFailed", ESearchCase::IgnoreCase);
 		FString SnapshotRelPath = "";
-		if (!bScenarioPassed || bMutate)
+		if ((!bScenarioPassed || bMutate) && !bCompileOrPreprocessOnly)
 		{
 			FString EffectivePost = PostSnapJson.IsEmpty() ? BuildCompactWorldSnapshot() : PostSnapJson;
 			FString SnapArtifact = "{"
@@ -565,13 +596,39 @@ FString Main()
 			CodeMode::AppendJsonlCheckpoint(ChecksPath, CheckRec);
 		}
 
-		// 8. Teardown fixture & emit teardown_end
-		TeardownFixtureProfile(Tier, Profile);
+		// 8. Smart teardown & emit teardown_end
+		CodeMode::Session::Clear();
+		bool bNeedsFullTeardown = !bReuseFixture
+			|| (!bCompileOrPreprocessOnly && (bMutate || bIsNegative || !bScenarioPassed));
+		if (bNeedsFullTeardown)
+		{
+			TeardownFixtureProfile(Tier, Profile);
+			ActiveProfile = "";
+			bActiveEnvDirty = true;
+			ScenariosSinceGc = 0;
+		}
+		else
+		{
+			ScenariosSinceGc += 1;
+			if (ScenariosSinceGc >= 40)
+			{
+				CodeMode::CollectGarbage();
+				ScenariosSinceGc = 0;
+			}
+		}
 		EmitCheckpoint(CheckpointPath, "{"
 			+ CodeMode::Json::FieldStr("event", "teardown_end") + ","
 			+ CodeMode::Json::FieldStr("shardId", ShardId) + ","
 			+ CodeMode::Json::FieldStr("file", FileRelPath)
 			+ "}");
+	}
+
+	// Ensure every shard ends with zero dirty packages and clean GC
+	if (!ActiveProfile.IsEmpty())
+	{
+		TeardownFixtureProfile(Tier, ActiveProfile);
+		ActiveProfile = "";
+		bActiveEnvDirty = true;
 	}
 
 	// Emit shard_complete sentinel

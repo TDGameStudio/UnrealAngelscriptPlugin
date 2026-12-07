@@ -88,8 +88,8 @@ for (int32 Step = 0; Step < MaxSteps; ++Step)
 
 	float64 LeftMean = LeftCount > 0 ? (LeftSum / float64(LeftCount)) : 0.01;
 	float64 RightMean = RightCount > 0 ? (RightSum / float64(RightCount)) : 0.01;
-	float64 KeyLuma = Math::Max(LeftMean, RightMean);
-	float64 ShadowLuma = Math::Max(0.01, Math::Min(LeftMean, RightMean));
+	float64 KeyLuma = FMath::Max(LeftMean, RightMean);
+	float64 ShadowLuma = FMath::Max(0.01, FMath::Min(LeftMean, RightMean));
 	float64 MeasuredRatio = KeyLuma / ShadowLuma;
 	FinalRatio = MeasuredRatio;
 	StepsRun += 1;
@@ -100,15 +100,15 @@ for (int32 Step = 0; Step < MaxSteps; ++Step)
 	StepObj.SetNumberField("measuredContrastRatio", MeasuredRatio);
 	StepHistory.AddObject(StepObj);
 
-	if (Math::Abs(MeasuredRatio - TargetContrastRatio) <= RatioTolerance)
+	if (FMath::Abs(MeasuredRatio - TargetContrastRatio) <= RatioTolerance)
 	{
 		bBalanced = true;
 		break;
 	}
 
 	// Adjust fill light intensity inversely to contrast ratio error
-	float64 ScaleFactor = Math::Clamp(MeasuredRatio / TargetContrastRatio, 0.55, 1.65);
-	CurrentFillIntensity = Math::Clamp(CurrentFillIntensity * ScaleFactor, 150.0, 25000.0);
+	float64 ScaleFactor = FMath::Clamp(MeasuredRatio / TargetContrastRatio, 0.55, 1.65);
+	CurrentFillIntensity = FMath::Clamp(CurrentFillIntensity * ScaleFactor, 150.0, 25000.0);
 
 	if (FillLightActor != nullptr && FillLightActor.RectLightComponent != nullptr)
 	{

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataflowAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/DataflowEngine", n"Dataflow"), DataflowAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/DataflowEngine", n"Dataflow"), DataflowAssets);
 
 FJsonArray BrokenGraphs;
 int32 AuditedGraphs = 0;

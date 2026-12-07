@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Elevators.Num(); ++Index)
 	Params.AddIgnoredActor(Elevator);
 
 	TArray<FHitResult> Hits;
-	bool bHit = System::SweepMultiByChannel(
+	bool bHit = World.SweepMultiByChannel(
 		Hits,
 		Origin,
 		Origin + FVector(0.0, 0.0, TravelHeightCm),

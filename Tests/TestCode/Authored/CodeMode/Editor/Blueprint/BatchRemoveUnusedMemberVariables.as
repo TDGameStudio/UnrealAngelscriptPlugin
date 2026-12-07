@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	bool bHasExternalReferencers = Referencers.Num() > 0;
 
 	TArray<FString> UnusedVarNames;

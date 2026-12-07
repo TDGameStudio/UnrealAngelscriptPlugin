@@ -35,7 +35,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		continue;
 	}
 	TArray<FAssetData> PkgAssets;
-	AssetRegistry::GetAssetsByPackageName(FName(LongPkg), PkgAssets);
+	IAssetRegistry::GetAssetsByPackageName(FName(LongPkg), PkgAssets);
 	AssetsToValidate.Append(PkgAssets);
 }
 

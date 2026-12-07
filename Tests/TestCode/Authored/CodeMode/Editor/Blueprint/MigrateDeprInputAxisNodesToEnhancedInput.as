@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 TMap<FString, FString> LegacyActionToAssetPath;
 LegacyActionToAssetPath.Add("Jump", "/Game/Input/Actions/IA_Jump.IA_Jump");

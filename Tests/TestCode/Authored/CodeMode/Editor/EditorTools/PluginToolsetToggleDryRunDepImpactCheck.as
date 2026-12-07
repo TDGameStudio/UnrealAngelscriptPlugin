@@ -24,7 +24,7 @@ PluginManager::GetDependentPlugins(CandidatePlugin, DependentPlugins);
 
 FName PluginMountPath = FName(f"/{CandidatePlugin}");
 TArray<FAssetData> PluginAssets;
-AssetRegistry::GetAssetsByPath(PluginMountPath, PluginAssets, true);
+IAssetRegistry::GetAssetsByPath(PluginMountPath, PluginAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -34,7 +34,7 @@ FJsonArray GameReferencers;
 for (int32 i = 0; i < PluginAssets.Num() && GameReferencers.Num() < 50; ++i)
 {
 	TArray<FName> Refs;
-	AssetRegistry::GetReferencers(PluginAssets[i].PackageName, RefOptions, Refs);
+	IAssetRegistry::GetReferencers(PluginAssets[i].PackageName, RefOptions, Refs);
 	for (int32 r = 0; r < Refs.Num(); ++r)
 	{
 		FString RefStr = Refs[r].ToString();

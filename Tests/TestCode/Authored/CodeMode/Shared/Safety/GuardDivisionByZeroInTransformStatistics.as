@@ -30,7 +30,7 @@ FJsonArray ExtentSummaries;
 for (int32 Index = 0; Index < SampleExtents.Num(); ++Index)
 {
 	FVector Extent = SampleExtents[Index];
-	float64 Volume = Math::Abs(Extent.X * Extent.Y * Extent.Z);
+	float64 Volume = FMath::Abs(Extent.X * Extent.Y * Extent.Z);
 	FJsonObject Entry;
 	Entry.SetNumberField("index", Index);
 
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < SampleExtents.Num(); ++Index)
 	else
 	{
 		ValidVolumeCount += 1;
-		float64 SurfaceArea = 2.0 * (Math::Abs(Extent.X * Extent.Y) + Math::Abs(Extent.Y * Extent.Z) + Math::Abs(Extent.Z * Extent.X));
+		float64 SurfaceArea = 2.0 * (FMath::Abs(Extent.X * Extent.Y) + FMath::Abs(Extent.Y * Extent.Z) + FMath::Abs(Extent.Z * Extent.X));
 		Entry.SetBoolField("degenerate", false);
 		Entry.SetNumberField("densityRatio", SurfaceArea / Volume);
 	}

@@ -135,8 +135,8 @@ bool FAngelscriptIsolatedHostSnapshotTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	const asCDefinitions* SingleDefs = SingleSnapshot->GetHostDefinitions();
-	const asCDefinitions* MultiDefs = MultiSnapshot->GetHostDefinitions();
+	const asCDefinitions* SingleDefs = SingleSnapshot->GetSharedDefinitions();
+	const asCDefinitions* MultiDefs = MultiSnapshot->GetSharedDefinitions();
 	if (!TestNotNull(TEXT("Single definitions present"), SingleDefs)
 		|| !TestNotNull(TEXT("Multi definitions present"), MultiDefs))
 	{

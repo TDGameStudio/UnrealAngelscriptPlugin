@@ -49,10 +49,10 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		CheckedMeshes += 1;
 		FVector Loc = Skel.GetWorldLocation();
 		FVector Scale = Skel.GetComponentTransform().GetScale3D();
-		bool bNan = Math::IsNaN(Loc.X) || Math::IsNaN(Loc.Y) || Math::IsNaN(Loc.Z)
-			|| Math::IsNaN(Scale.X) || Math::IsNaN(Scale.Y) || Math::IsNaN(Scale.Z);
-		bool bExtremeScale = Math::Abs(Scale.X) > 20.0 || Math::Abs(Scale.Y) > 20.0 || Math::Abs(Scale.Z) > 20.0
-			|| Math::Abs(Scale.X) < 0.01 || Math::Abs(Scale.Y) < 0.01 || Math::Abs(Scale.Z) < 0.01;
+		bool bNan = FMath::IsNaN(Loc.X) || FMath::IsNaN(Loc.Y) || FMath::IsNaN(Loc.Z)
+			|| FMath::IsNaN(Scale.X) || FMath::IsNaN(Scale.Y) || FMath::IsNaN(Scale.Z);
+		bool bExtremeScale = FMath::Abs(Scale.X) > 20.0 || FMath::Abs(Scale.Y) > 20.0 || FMath::Abs(Scale.Z) > 20.0
+			|| FMath::Abs(Scale.X) < 0.01 || FMath::Abs(Scale.Y) < 0.01 || FMath::Abs(Scale.Z) < 0.01;
 
 		if (bNan || bExtremeScale)
 		{

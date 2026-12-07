@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LocTables;
-AssetRegistry::GetAssetsByPath(n"/Game/Localization", LocTables, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Localization", LocTables, true);
 
 FJsonArray MalformedRows;
 int32 AuditedTables = 0;

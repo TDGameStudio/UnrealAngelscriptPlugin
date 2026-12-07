@@ -745,12 +745,12 @@ class UFunctionalWeaponData : UDataAsset
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(BaseDamage, 10.0))
+		if (!FMath::IsNearlyEqual(BaseDamage, 10.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(FireRate, 0.5))
+		if (!FMath::IsNearlyEqual(FireRate, 0.5))
 		{
 			return false;
 		}

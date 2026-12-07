@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharacterAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
 
 const int32 MaxBoneBudget = 120;
 const int32 MaxMorphBudget = 40;
@@ -37,8 +37,8 @@ for (int32 Index = 0; Index < CharacterAssets.Num(); ++Index)
 
 	FString BoneStr;
 	FString MorphStr;
-	AssetRegistry::GetAssetTagValue(Asset, n"Bones", BoneStr);
-	AssetRegistry::GetAssetTagValue(Asset, n"MorphTargets", MorphStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"Bones", BoneStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"MorphTargets", MorphStr);
 
 	int32 BoneCount = String::Conv_StringToInt(BoneStr);
 	int32 MorphCount = String::Conv_StringToInt(MorphStr);

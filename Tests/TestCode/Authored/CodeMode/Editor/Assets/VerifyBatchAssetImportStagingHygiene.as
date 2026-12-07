@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StagedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
 
 const int64 MaxStagedBytes = 32 * 1024 * 1024;
 int32 ImportableMediaCount = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 
 	ImportableMediaCount += 1;
 	FString ImportDataTag;
-	bool bHasImportData = AssetRegistry::GetAssetTagValue(Asset, n"AssetImportData", ImportDataTag) && !ImportDataTag.IsEmpty();
+	bool bHasImportData = IAssetRegistry::GetAssetTagValue(Asset, n"AssetImportData", ImportDataTag) && !ImportDataTag.IsEmpty();
 	if (!bHasImportData)
 	{
 		FJsonObject Missing;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 		MissingImportSource.AddObject(Missing);
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes > MaxStagedBytes)
 	{
 		FJsonObject Heavy;

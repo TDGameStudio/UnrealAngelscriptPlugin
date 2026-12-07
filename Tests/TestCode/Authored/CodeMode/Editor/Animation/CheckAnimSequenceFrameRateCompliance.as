@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
 
 int32 ScannedSequences = 0;
 TMap<FString, int32> RateHistogram;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Core/Macros", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Core/Macros", Assets, true);
 
 int32 WildcardBlockerMacros = 0;
 int32 MultiExecBlockerMacros = 0;

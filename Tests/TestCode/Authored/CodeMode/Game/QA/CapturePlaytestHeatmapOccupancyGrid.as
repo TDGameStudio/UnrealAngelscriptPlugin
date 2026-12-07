@@ -40,8 +40,8 @@ for (int32 Idx = 0; Idx < Pawns.Num(); ++Idx)
 	}
 
 	FVector Loc = Pawn.GetActorLocation();
-	int32 CellX = Math::FloorToInt(Loc.X / CellSizeCm);
-	int32 CellY = Math::FloorToInt(Loc.Y / CellSizeCm);
+	int32 CellX = FMath::FloorToInt(Loc.X / CellSizeCm);
+	int32 CellY = FMath::FloorToInt(Loc.Y / CellSizeCm);
 	FString Key = f"{CellX}:{CellY}";
 
 	int32 CurrentCount = 0;

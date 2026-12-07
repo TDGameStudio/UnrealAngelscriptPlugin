@@ -19,7 +19,7 @@
  */
 int32 MaxCombinedSamples = 64;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/MRQPresets", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/MRQPresets", Assets, true);
 
 FJsonArray PresetFindings;
 int32 ScannedPresets = 0;

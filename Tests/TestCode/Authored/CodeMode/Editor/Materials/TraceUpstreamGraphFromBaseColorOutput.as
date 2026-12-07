@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Materials.Num(); ++Idx)
 
 	AuditedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Materials[Idx].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Materials[Idx].PackageName, DepOptions, Deps);
 
 	int32 TextureDeps = 0;
 	int32 FunctionDeps = 0;

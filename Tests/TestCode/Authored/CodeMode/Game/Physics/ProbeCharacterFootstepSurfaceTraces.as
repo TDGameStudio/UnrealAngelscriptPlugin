@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	Params.AddIgnoredActor(CharActor);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
+	bool bHit = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
 
 	FJsonObject Entry;
 	Entry.SetStringField("character", CharActor.GetActorNameOrLabel());

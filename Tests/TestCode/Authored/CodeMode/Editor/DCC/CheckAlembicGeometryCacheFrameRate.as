@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CacheAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX/Alembic", CacheAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX/Alembic", CacheAssets, true);
 
 const float32 MaxDurationSeconds = 15.0f;
 int32 CachesChecked = 0;
@@ -48,9 +48,9 @@ for (int32 Index = 0; Index < CacheAssets.Num(); ++Index)
 	float32 DurationSec = 0.0f;
 	GeometryCacheAudit::GetTimingInfo(CacheObj, Fps, StartFrame, EndFrame, DurationSec);
 
-	bool bStandardFps = Math::Abs(Fps - 24.0f) < 0.05f
-		|| Math::Abs(Fps - 30.0f) < 0.05f
-		|| Math::Abs(Fps - 60.0f) < 0.05f;
+	bool bStandardFps = FMath::Abs(Fps - 24.0f) < 0.05f
+		|| FMath::Abs(Fps - 30.0f) < 0.05f
+		|| FMath::Abs(Fps - 60.0f) < 0.05f;
 	bool bOverDuration = DurationSec > MaxDurationSeconds;
 	bool bBadStart = StartFrame != 0;
 

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
 
 FJsonArray DeadIslands;
 int32 AuditedBlueprints = 0;

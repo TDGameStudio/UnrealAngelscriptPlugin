@@ -21,7 +21,7 @@ const int32 TargetTriangleBudget = 6000;
 const float64 MaxAllowedDeviationCm = 1.25;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", MeshAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;

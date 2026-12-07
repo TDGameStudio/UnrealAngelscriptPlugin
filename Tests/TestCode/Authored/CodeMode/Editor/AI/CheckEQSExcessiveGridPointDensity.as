@@ -21,7 +21,7 @@ int32 MaxEstimatedItemsPerOption = 400;
 float32 MinAllowedGridSpacingCm = 40.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray OverBudgetOptions;
 int32 ScannedQueries = 0;

@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 		continue;
 	}
 
-	FString GroupIdText = Reflection::GetEditorPropertyText(MeshComp, "RayTracingGroupId");
+	FString GroupIdText = CodeMode::Reflection::GetPropertyText(MeshComp, "RayTracingGroupId");
 	if (GroupIdText.IsEmpty() || GroupIdText == "-1")
 	{
 		UnassignedGroupCount += 1;
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 		}
 	}
 
-	FString RtMinLodText = Reflection::GetEditorPropertyText(MeshComp.StaticMesh, "RayTracingMinLOD");
+	FString RtMinLodText = CodeMode::Reflection::GetPropertyText(MeshComp.StaticMesh, "RayTracingMinLOD");
 	if (RtMinLodText == "0" && MeshComp.StaticMesh.GetNumLODs() >= 3)
 	{
 		FJsonObject Entry;

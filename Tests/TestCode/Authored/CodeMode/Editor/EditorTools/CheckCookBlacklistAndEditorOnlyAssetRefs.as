@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 i = 0; i < GameAssets.Num(); ++i)
 
 	EditorUtilityCount += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(GameAssets[i].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(GameAssets[i].PackageName, RefOptions, Referencers);
 
 	for (int32 r = 0; r < Referencers.Num(); ++r)
 	{

@@ -38,7 +38,7 @@ for (int32 Idx = 0; Idx < Captures.Num(); ++Idx)
 
 	FVector OldLoc = Capture.GetActorLocation();
 	float SnappedZ = float(int32((OldLoc.Z + (GridSnapCm * 0.5f)) / GridSnapCm)) * GridSnapCm;
-	if (Math::Abs(SnappedZ - OldLoc.Z) > 0.1f)
+	if (FMath::Abs(SnappedZ - OldLoc.Z) > 0.1f)
 	{
 		FVector NewLoc(OldLoc.X, OldLoc.Y, SnappedZ);
 		CodeMode::Editor::Modify(RootComp);

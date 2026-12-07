@@ -40,7 +40,7 @@ for (int32 i = 0; i + 1 < Markers.Num(); ++i)
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(StartMarker);
 	Params.AddIgnoredActor(EndMarker);
-	if (System::LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_WorldStatic, Params))
+	if (World.LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_WorldStatic, Params))
 	{
 		FJsonObject Seg;
 		Seg.SetStringField("from", StartMarker.GetActorNameOrLabel());

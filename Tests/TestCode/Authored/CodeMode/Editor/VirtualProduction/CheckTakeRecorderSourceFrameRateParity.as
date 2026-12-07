@@ -21,7 +21,7 @@ float32 TargetCinematicFps = 24.0f;
 float32 FpsTolerance = 0.05f;
 
 TArray<FAssetData> TakePresetAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/TakesCore", n"TakePreset"), TakePresetAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/TakesCore", n"TakePreset"), TakePresetAssets);
 
 FJsonArray RateMismatches;
 int32 InspectedPresets = 0;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < TakePresetAssets.Num(); ++Index)
 	bool bLockFrameRate = MediaAudit::IsTakePresetFrameRateLocked(Preset);
 	int32 EnabledSourceCount = MediaAudit::GetTakePresetEnabledSourceCount(Preset);
 
-	if (Math::Abs(MetaFps - TargetCinematicFps) > FpsTolerance || !bLockFrameRate || EnabledSourceCount == 0)
+	if (FMath::Abs(MetaFps - TargetCinematicFps) > FpsTolerance || !bLockFrameRate || EnabledSourceCount == 0)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("presetPath", Preset.GetPathName());

@@ -21,7 +21,7 @@ RefOpts.bIncludeHardPackageReferences = true;
 RefOpts.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> QueuedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/RetirementQueue", QueuedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/RetirementQueue", QueuedAssets, true);
 
 FJsonArray SafeToDelete;
 FJsonArray BlockedAssets;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < QueuedAssets.Num(); ++Index)
 
 	FString PkgPath = f"{PkgName}";
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PkgName, RefOpts, Referencers);
+	IAssetRegistry::GetReferencers(PkgName, RefOpts, Referencers);
 
 	FJsonArray ExternalRefs;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

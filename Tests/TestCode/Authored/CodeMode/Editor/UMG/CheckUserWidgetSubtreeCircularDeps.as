@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 FJsonObject Report;
 FJsonArray MutualCycles;
@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	FName PackageName = Assets[Idx].PackageName;
 	FAssetRegistryDependencyOptions DepOptions;
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(PackageName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(PackageName, DepOptions, DirectDeps);
 
 	TArray<UWidget> AllWidgets;
 	Tree.GetAllWidgets(AllWidgets);
@@ -60,7 +60,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 		NestedUserWidgets += 1;
 		FName NestedPkg = Nested.GetClass().GetOutermost().GetFName();
 		TArray<FName> NestedDeps;
-		AssetRegistry::GetDependencies(NestedPkg, DepOptions, NestedDeps);
+		IAssetRegistry::GetDependencies(NestedPkg, DepOptions, NestedDeps);
 
 		if (NestedDeps.Contains(PackageName))
 		{

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BindingAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomBindingAsset"), BindingAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomBindingAsset"), BindingAssets);
 
 FJsonArray BrokenBindings;
 int32 InspectedBindings = 0;

@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Scan all /Game packages via AssetRegistry::GetPackageDiskSize to flag oversized .uasset/.umap files exceeding 50 MB and tally bytes by class.
+ * @summary Scan all /Game packages via IAssetRegistry::GetPackageDiskSize to flag oversized .uasset/.umap files exceeding 50 MB and tally bytes by class.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
 
 const int64 OversizedThresholdBytes = 50 * 1024 * 1024;
 TMap<FString, int64> BytesByClass;
@@ -27,7 +27,7 @@ int64 TotalScannedBytes = 0;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllAssets[Index];
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;

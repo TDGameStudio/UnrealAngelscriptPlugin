@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataLayerAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
 
 FJsonArray AssetEntries;
 for (int32 Index = 0; Index < DataLayerAssets.Num(); ++Index)

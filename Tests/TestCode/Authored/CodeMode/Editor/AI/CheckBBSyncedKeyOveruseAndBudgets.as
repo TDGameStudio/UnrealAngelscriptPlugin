@@ -20,7 +20,7 @@
 int32 MaxSyncedKeysPerAsset = 2;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray FlaggedAssets;
 int32 ScannedBlackboards = 0;

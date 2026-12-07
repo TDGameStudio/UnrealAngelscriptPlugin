@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MenuAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", MenuAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", MenuAssets, true);
 
 FJsonArray NavigationGaps;
 int32 FocusableControlsAudited = 0;

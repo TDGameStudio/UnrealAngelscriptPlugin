@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-actor-blueprint-cdo-tick-defaults
- * @summary Enumerates Actor Blueprint CDOs via AssetRegistry::GetBlueprintCDOsByParentClass and flags actors with bStartWithTickEnabled and zero TickInterval.
+ * @summary Enumerates Actor Blueprint CDOs via IAssetRegistry::GetBlueprintCDOsByParentClass and flags actors with bStartWithTickEnabled and zero TickInterval.
  * @topic CodeMode
  */
 TArray<UObject> BlueprintCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
 
 FJsonArray UnthrottledTickActors;
 int32 AuditedCDOs = 0;

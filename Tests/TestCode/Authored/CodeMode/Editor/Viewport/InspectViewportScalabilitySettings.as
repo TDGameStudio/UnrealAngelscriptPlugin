@@ -30,7 +30,7 @@ int32 GiQuality = GiVar.GetInt();
 int32 ReflectionQuality = ReflectionVar.GetInt();
 int32 PostProcessQuality = PostProcessVar.GetInt();
 
-bool bNonNativeResolution = ScreenPercentage > 0.0f && Math::Abs(ScreenPercentage - 100.0f) > 0.5f;
+bool bNonNativeResolution = ScreenPercentage > 0.0f && FMath::Abs(ScreenPercentage - 100.0f) > 0.5f;
 bool bMixedTiers = (ViewDistanceQuality != ShadowQuality) || (ShadowQuality != GiQuality) || (GiQuality != ReflectionQuality);
 
 FJsonObject Report;

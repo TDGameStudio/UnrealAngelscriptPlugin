@@ -141,8 +141,8 @@ TEST_CLASS_WITH_FLAGS(HostObjects, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(HostObjectsAppend(Collection, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* Parent = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("P"));
-		asCObjectType* Child = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("C"));
+		asCObjectType* Parent = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("P"));
+		asCObjectType* Child = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("C"));
 		ASSERT_THAT(IsNotNull(Parent));
 		ASSERT_THAT(IsNotNull(Child));
 		ASSERT_THAT(IsTrue(Child->derivedFrom == Parent));
@@ -229,7 +229,7 @@ TEST_CLASS_WITH_FLAGS(HostObjects, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(HostObjectsAppend(Healthy, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* Child = static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("C"));
+		asCObjectType* Child = static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("C"));
 		ASSERT_THAT(AreEqual(1, HostObjectsCountProperty(Child, "X")));
 		UE::Angelscript::Private::FAngelscriptBindCollection Failed;
 		ASSERT_THAT(IsTrue(Failed.Append(HostObjectsMakeRecord(TEXT("HostObjects.Missing"), EAngelscriptBindPhase::ExplicitBindings, &HostObjectsRegisterMissing, 30), Diagnostic)));

@@ -642,12 +642,12 @@ class ACoverageMathVector4IntStructActor : AActor
 	UFUNCTION()
 	bool Vector4IntStructNominalDefaults()
 	{
-		if (!Math::IsNearlyEqual(Vector4Value.X, 1.0))
+		if (!FMath::IsNearlyEqual(Vector4Value.X, 1.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(Vector4Value.W, 4.0))
+		if (!FMath::IsNearlyEqual(Vector4Value.W, 4.0))
 		{
 			return false;
 		}

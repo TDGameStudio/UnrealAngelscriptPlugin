@@ -21,7 +21,7 @@ int32 VertexInstructionBudget = 160;
 int32 MaxInterpolatorScalars = 16;
 
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Materials, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Materials, true);
 
 FJsonArray Offenders;
 int32 WpoMaterialCount = 0;

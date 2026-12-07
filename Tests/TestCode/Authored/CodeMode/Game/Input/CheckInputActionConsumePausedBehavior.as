@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ActionAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputAction"), ActionAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputAction"), ActionAssets);
 
 FJsonArray PauseFlagAnomalies;
 FJsonArray NonConsumingCombatActions;

@@ -79,7 +79,7 @@ for (int32 SegIdx = 0; SegIdx < BridgePlankSegments; ++SegIdx)
 	float64 Z0 = TowerDeckHeightCm - (4.0 * MaxSagCm * T0 * (1.0 - T0));
 	float64 Z1 = TowerDeckHeightCm - (4.0 * MaxSagCm * T1 * (1.0 - T1));
 	float64 ZMid = (Z0 + Z1) * 0.5;
-	float64 PitchDeg = Math::RadiansToDegrees(Math::Atan2(Z1 - Z0, SegmentLenCm));
+	float64 PitchDeg = FMath::RadiansToDegrees(FMath::Atan2(Z1 - Z0, SegmentLenCm));
 	float64 SegX = StartX + (TMid * TotalSpanCm);
 
 	AStaticMeshActor Plank = SpawnActor(AStaticMeshActor::StaticClass(), FVector(SegX, 0.0, ZMid), FRotator(PitchDeg, 0.0, 0.0));

@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Discover all Blueprint CDOs derived from APawn via AssetRegistry::GetBlueprintCDOsByParentClass and audit default tick and replication settings.
+ * @summary Discover all Blueprint CDOs derived from APawn via IAssetRegistry::GetBlueprintCDOsByParentClass and audit default tick and replication settings.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> PawnCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
 
 FJsonArray AuditedPawns;
 int32 TickingByDefaultCount = 0;

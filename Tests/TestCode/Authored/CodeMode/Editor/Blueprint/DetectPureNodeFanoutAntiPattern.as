@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
 
 const int32 FanoutThreshold = 3;
 FJsonArray FanoutFindings;

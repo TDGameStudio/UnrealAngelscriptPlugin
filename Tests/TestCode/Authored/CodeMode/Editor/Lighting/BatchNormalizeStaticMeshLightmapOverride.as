@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 	int32 CurrentRes = Reflection::GetEditorPropertyInt(Comp, "OverriddenLightMapRes");
 	FVector Extent = Comp.GetBoundsExtent();
-	float MaxDimCm = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z)) * 2.0f;
+	float MaxDimCm = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z)) * 2.0f;
 
 	int32 TargetCap = 64;
 	if (MaxDimCm > 1600.0f)

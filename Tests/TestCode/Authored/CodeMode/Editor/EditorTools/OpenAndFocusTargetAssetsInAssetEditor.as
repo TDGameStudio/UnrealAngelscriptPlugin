@@ -24,7 +24,7 @@ if (AssetEditorSub == nullptr)
 }
 
 TArray<FAssetData> FoundAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", FoundAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", FoundAssets, true);
 
 TArray<UObject> AssetsToOpen;
 FJsonArray OpenedPaths;

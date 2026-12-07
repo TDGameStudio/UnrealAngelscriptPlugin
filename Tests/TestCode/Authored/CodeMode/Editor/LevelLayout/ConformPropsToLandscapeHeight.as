@@ -16,6 +16,12 @@
  * @summary Queries ALandscapeProxy::GetHeightAtLocation for each TerrainProp actor and embeds it slightly into the terrain to prevent floating edges.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<ALandscapeProxy> Landscapes;
 GetAllActorsOfClass(Landscapes);
 
@@ -47,7 +53,7 @@ else
 		TraceParams.AddIgnoredActor(Prop);
 		FVector TraceStart = FVector(Location.X, Location.Y, Location.Z + 2000.0);
 		FVector TraceEnd = FVector(Location.X, Location.Y, Location.Z - 5000.0);
-		if (!System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
+		if (!World.LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
 		{
 			OutOfBoundsCount += 1;
 			continue;

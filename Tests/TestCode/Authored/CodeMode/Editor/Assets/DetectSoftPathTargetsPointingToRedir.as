@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
 
 TSet<FString> RedirectorPackages;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
@@ -26,7 +26,7 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 }
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 FJsonArray StaleSoftLinks;
 int32 SoftLinksChecked = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString SoftPathsRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}

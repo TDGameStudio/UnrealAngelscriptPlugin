@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Weather", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Weather", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Weather/M_GlobalWeatherDriver";

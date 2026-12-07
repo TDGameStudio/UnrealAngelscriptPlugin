@@ -71,7 +71,7 @@ for (int32 Idx = 0; Idx < EdgeProbes.Num(); ++Idx)
 	FVector Start = Probe.GetActorLocation();
 	FVector End(Start.X, Start.Y, KillZ - 100.0);
 	FHitResult Hit;
-	bool bHitGeometry = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
+	bool bHitGeometry = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
 
 	if (!bHitGeometry && (Start.Z - KillZ) > 50000.0)
 	{

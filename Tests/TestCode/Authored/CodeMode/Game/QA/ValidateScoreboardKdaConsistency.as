@@ -39,9 +39,9 @@ for (int32 Idx = 0; Idx < PlayerStates.Num(); ++Idx)
 		continue;
 	}
 
-	int32 Kills = String::Conv_StringToInt(Reflection::GetEditorPropertyText(PS, n"Kills"));
-	int32 Deaths = String::Conv_StringToInt(Reflection::GetEditorPropertyText(PS, n"Deaths"));
-	int32 Assists = String::Conv_StringToInt(Reflection::GetEditorPropertyText(PS, n"Assists"));
+	int32 Kills = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Kills"));
+	int32 Deaths = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Deaths"));
+	int32 Assists = String::Conv_StringToInt(CodeMode::Reflection::GetPropertyText(PS, n"Assists"));
 
 	SumKills += Kills;
 	SumDeaths += Deaths;

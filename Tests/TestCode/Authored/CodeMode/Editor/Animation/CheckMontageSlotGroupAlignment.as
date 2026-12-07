@@ -3,7 +3,7 @@
  * @summary Verifies AnimMontage slot tracks belong to registered skeleton slot groups and flags cross-group conflicts.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Violations;

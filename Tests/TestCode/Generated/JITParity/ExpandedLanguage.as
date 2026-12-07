@@ -1,16 +1,16 @@
 /**
  * @version v1
- * @summary [Generated/JITParity] StaticJIT D10: Float specials (NaN/Inf/-0.0), Math::Pow/trig, deep nested exception unwinding.
+ * @summary [Generated/JITParity] StaticJIT D10: Float specials (NaN/Inf/-0.0), FMath::Pow/trig, deep nested exception unwinding.
  * @topic Generated
  * @topic JITParity
  * @topic StaticJIT
  * @topic GeneratedJITParity
  *
- * ExpandedLanguage // StaticJIT D10: Float specials (NaN/Inf/-0.0), Math::Pow/trig, deep nested exception unwinding.
+ * ExpandedLanguage // StaticJIT D10: Float specials (NaN/Inf/-0.0), FMath::Pow/trig, deep nested exception unwinding.
  */
 /**
  * @begin ExpandedLanguage
- * @summary StaticJIT D10: Float specials (NaN/Inf/-0.0), Math::Pow/trig, deep nested exception unwinding.
+ * @summary StaticJIT D10: Float specials (NaN/Inf/-0.0), FMath::Pow/trig, deep nested exception unwinding.
  * @topic Generated
  * @topic JITParity
  * @topic StaticJIT
@@ -37,10 +37,10 @@ int32 D10_FloatSpecials(float32 Zero)
 
 int32 D10_PowerAndMath(float32 Base, float32 Exp)
 {
-	float32 P = Math::Pow(Base, Exp);
-	int32 Fl = Math::FloorToInt(P);
-	int32 Ce = Math::CeilToInt(P);
-	int32 Cl = Math::Clamp(Fl, 0, 1000);
+	float32 P = FMath::Pow(Base, Exp);
+	int32 Fl = FMath::FloorToInt(P);
+	int32 Ce = FMath::CeilToInt(P);
+	int32 Cl = FMath::Clamp(Fl, 0, 1000);
 	return Fl + Ce + Cl;
 }
 

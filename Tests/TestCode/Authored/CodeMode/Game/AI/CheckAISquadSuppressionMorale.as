@@ -43,7 +43,7 @@ for (int32 i = 0; i < Agents.Num(); ++i)
 		FleeingCount += 1;
 	}
 
-	bool bOutOfBoundsRatio = (!Math::IsFinite(Agent.SuppressionRatio) || Agent.SuppressionRatio < 0.0f || Agent.SuppressionRatio > 1.01f);
+	bool bOutOfBoundsRatio = (!FMath::IsFinite(Agent.SuppressionRatio) || Agent.SuppressionRatio < 0.0f || Agent.SuppressionRatio > 1.01f);
 	bool bFleeingWhileCharging = ((Agent.MoraleStateName == "Fleeing" || Agent.MoraleStateName == "Broken") && Agent.bIsExecutingAggressiveAttackTask);
 	bool bPinnedWithoutCoverOrDecay = (Agent.SuppressionRatio >= 0.99f && Agent.TimeSinceLastIncomingFireSec > 12.0f);
 

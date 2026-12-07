@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 		continue;
 	}
 
-	FString SettingsText = Reflection::GetEditorPropertyText(Vol, "Settings");
+	FString SettingsText = CodeMode::Reflection::GetPropertyText(Vol, "Settings");
 	bool bOverridesExposure = SettingsText.Contains("bOverride_AutoExposureBias=True") || SettingsText.Contains("bOverride_AutoExposureMethod=True");
 	bool bOverridesExposureRange = SettingsText.Contains("bOverride_AutoExposureMinBrightness=True") || SettingsText.Contains("bOverride_AutoExposureMaxBrightness=True");
 	bool bOverridesBloom = SettingsText.Contains("bOverride_BloomIntensity=True") || SettingsText.Contains("bOverride_BloomThreshold=True");

@@ -27,7 +27,7 @@ Filter.ClassPaths.Add(BpClassPath);
 Filter.ClassPaths.Add(WbpClassPath);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssets(Filter, Assets, true);
+IAssetRegistry::GetAssets(Filter, Assets, true);
 
 FJsonArray BadBlueprints;
 FJsonArray BadWidgets;

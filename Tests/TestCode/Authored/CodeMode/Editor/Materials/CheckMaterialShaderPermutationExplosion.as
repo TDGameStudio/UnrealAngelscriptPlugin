@@ -19,7 +19,7 @@
  */
 int32 MaxEstimatedPermutations = 512;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray ExplodingMaterials;
 int32 InspectedCount = 0;

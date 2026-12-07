@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Screens", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Screens", Assets, true);
 
 int32 CommittedAssets = 0;
 int32 SkippedReadOnly = 0;

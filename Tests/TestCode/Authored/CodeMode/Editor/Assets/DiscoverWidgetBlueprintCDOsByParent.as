@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Discover all WidgetBlueprint CDOs derived from UUserWidget via AssetRegistry::GetWidgetBlueprintCDOsByParentClass and audit naming and focusability defaults.
+ * @summary Discover all WidgetBlueprint CDOs derived from UUserWidget via IAssetRegistry::GetWidgetBlueprintCDOsByParentClass and audit naming and focusability defaults.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> WidgetCDOs;
-AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
+IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
 
 FJsonArray WidgetSummaries;
 int32 FocusableCount = 0;

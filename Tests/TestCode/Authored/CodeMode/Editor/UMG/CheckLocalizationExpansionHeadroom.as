@@ -21,7 +21,7 @@ const float32 ExpansionFactor = 1.40f;
 const float32 AvgGlyphWidthRatio = 0.58f;
 
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray OverflowRisks;
 int32 FixedContainersChecked = 0;

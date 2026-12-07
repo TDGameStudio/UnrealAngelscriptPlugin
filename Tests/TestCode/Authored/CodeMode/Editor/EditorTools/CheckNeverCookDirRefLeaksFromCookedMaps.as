@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
 
 TArray<FString> ForbiddenPrefixes;
 ForbiddenPrefixes.Add("/Game/Developers/");
@@ -41,7 +41,7 @@ for (int32 i = 0; i < MapAssets.Num(); ++i)
 
 	MapsScanned += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(MapAssets[i].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(MapAssets[i].PackageName, DepOptions, Deps);
 
 	for (int32 d = 0; d < Deps.Num(); ++d)
 	{

@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		}
 
 		InteractorCount++;
-		bool bGravityOverridden = Math::Abs(State.GravityScale - 1.0f) > 0.05f;
+		bool bGravityOverridden = FMath::Abs(State.GravityScale - 1.0f) > 0.05f;
 		bool bAnimDriveStuck = State.AnimDriveStiffness > 0.9f;
 		bool bVelocityScaleZero = State.LinearVelocityScale.SizeSquared() <= 0.0001f;
 

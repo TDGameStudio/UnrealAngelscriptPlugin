@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AudioAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
 
 const int32 MobileSfxMaxSampleRateHz = 24000;
 const float32 StreamingDurationThresholdSec = 8.0f;

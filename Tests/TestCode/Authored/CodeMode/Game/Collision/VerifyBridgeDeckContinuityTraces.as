@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < Bridges.Num(); ++Index)
 			TotalGridProbes += 1;
 			FCollisionQueryParams Params;
 			FHitResult Hit;
-			bool bHit = System::LineTraceSingleByChannel(
+			bool bHit = World.LineTraceSingleByChannel(
 				Hit,
 				FVector(ProbeXY.X, ProbeXY.Y, TopZ),
 				FVector(ProbeXY.X, ProbeXY.Y, BottomZ),

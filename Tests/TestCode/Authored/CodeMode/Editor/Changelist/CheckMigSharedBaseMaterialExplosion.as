@@ -20,7 +20,7 @@ FString MigrationPrefix = "/Game/Props/HeroProps";
 int32 HighFanoutThreshold = 15;
 
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(FName(MigrationPrefix), RootAssets, true);
+IAssetRegistry::GetAssetsByPath(FName(MigrationPrefix), RootAssets, true);
 
 FAssetRegistryDependencyOptions HardOpts;
 HardOpts.bIncludeHardPackageReferences = true;
@@ -53,7 +53,7 @@ while (Cursor < Frontier.Num())
 	Cursor += 1;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Current, HardOpts, Deps);
+	IAssetRegistry::GetDependencies(Current, HardOpts, Deps);
 	int32 ExternalDirectDeps = 0;
 
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)

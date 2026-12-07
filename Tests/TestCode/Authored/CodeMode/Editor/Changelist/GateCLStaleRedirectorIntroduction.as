@@ -41,7 +41,7 @@ for (int32 Idx = 0; Idx < ChangelistFiles.Num(); ++Idx)
 
 	ScannedPackages += 1;
 	TArray<FAssetData> AssetsInPkg;
-	AssetRegistry::GetAssetsByPackageName(FName(PackagePath), AssetsInPkg);
+	IAssetRegistry::GetAssetsByPackageName(FName(PackagePath), AssetsInPkg);
 
 	for (int32 AssetIdx = 0; AssetIdx < AssetsInPkg.Num(); ++AssetIdx)
 	{
@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < ChangelistFiles.Num(); ++Idx)
 		}
 
 		TArray<FName> Referencers;
-		AssetRegistry::GetReferencers(Item.PackageName, RefOptions, Referencers);
+		IAssetRegistry::GetReferencers(Item.PackageName, RefOptions, Referencers);
 		if (Referencers.Num() == 0)
 		{
 			ZeroRefRedirectors += 1;

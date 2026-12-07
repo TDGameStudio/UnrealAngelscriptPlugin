@@ -21,7 +21,7 @@ int32 MaxGpuAllocationBudget = 100000;
 int32 MaxGpuSpawnPerFrameBudget = 20000;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray OverBudgetEmitters;
 int32 TotalGpuEmitters = 0;

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/SciFi", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/SciFi", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/SciFi/M_SciFiPulsingPanel";

@@ -48,7 +48,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	FVector BoxExtent;
 	Actor.GetActorBounds(false, Origin, BoxExtent);
 
-	float64 MaxAxisExtent = Math::Max(BoxExtent.X, Math::Max(BoxExtent.Y, BoxExtent.Z));
+	float64 MaxAxisExtent = FMath::Max(BoxExtent.X, FMath::Max(BoxExtent.Y, BoxExtent.Z));
 	if (MaxAxisExtent > LargestExtent)
 	{
 		LargestExtent = MaxAxisExtent;

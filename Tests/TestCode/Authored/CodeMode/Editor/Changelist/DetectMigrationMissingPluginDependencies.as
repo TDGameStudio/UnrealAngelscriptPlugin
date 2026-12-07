@@ -25,7 +25,7 @@ TargetProjectPlugins.Add("ControlRig");
 TargetProjectPlugins.Add("CommonUI");
 
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
+IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
 FAssetRegistryDependencyOptions DepOpts;
 DepOpts.bIncludeHardPackageReferences = true;
@@ -55,7 +55,7 @@ while (Cursor < Queue.Num())
 	Cursor += 1;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Current, DepOpts, Deps);
+	IAssetRegistry::GetDependencies(Current, DepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

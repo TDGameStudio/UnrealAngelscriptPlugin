@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < RvtVolumes.Num(); ++Index)
 	}
 
 	FRotator Rot = Volume.GetActorRotation();
-	if (Math::Abs(Rot.Pitch) > 0.1f || Math::Abs(Rot.Roll) > 0.1f)
+	if (FMath::Abs(Rot.Pitch) > 0.1f || FMath::Abs(Rot.Roll) > 0.1f)
 	{
 		FJsonObject Entry;
 		Entry.SetStringField("actorLabel", Volume.GetActorNameOrLabel());
@@ -85,7 +85,7 @@ for (int32 LIdx = 0; LIdx < LandscapeProxies.Num(); ++LIdx)
 		FVector VolExtent;
 		Volume.GetActorBounds(false, VolOrigin, VolExtent);
 		FVector Delta = ProxyLoc - VolOrigin;
-		if (Math::Abs(Delta.X) <= VolExtent.X && Math::Abs(Delta.Y) <= VolExtent.Y)
+		if (FMath::Abs(Delta.X) <= VolExtent.X && FMath::Abs(Delta.Y) <= VolExtent.Y)
 		{
 			bCovered = true;
 			break;

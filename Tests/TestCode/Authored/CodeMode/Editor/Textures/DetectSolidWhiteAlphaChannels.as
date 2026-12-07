@@ -19,7 +19,7 @@
  */
 bool bAutoFixCompressionNoAlpha = false;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
 
 FJsonArray OpaqueAlphaOffenders;
 int32 InspectedCount = 0;

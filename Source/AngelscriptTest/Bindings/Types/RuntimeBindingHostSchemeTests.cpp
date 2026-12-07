@@ -103,11 +103,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(FAngelscriptBind::FinalizeRegisteredBinds(Diagnostic), *Diagnostic));
 
 		ASSERT_THAT(IsTrue(
-			FAngelscriptBind::EnsureProcessHostCollection(Diagnostic),
+			FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic),
 			Diagnostic.IsEmpty() ? TEXT("<empty host capture diagnostic>") : *Diagnostic));
 
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
 		const TConstArrayView<FAngelscriptBindRecord> HostRecords = Host->GetRecords();
 		const TConstArrayView<FAngelscriptBindRecord> RegisteredRecords =
@@ -131,7 +131,7 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("FString.TypeInfrastructure"))));
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("BlueprintType.ReflectionBindings"))));
-		const asCDefinitions* Graph = Collection.GetHostDefinitions();
+		const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsTrue(Graph->GetState() == asEDefinitionState::Frozen));
 	}
@@ -152,7 +152,7 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("Pair"))));
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("PairSum"))));
-		const asCDefinitions* Graph = Collection.GetHostDefinitions();
+		const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsNotNull(Graph->FindType("Pair")));
 		asCScriptFunction* Sum = nullptr;
@@ -183,7 +183,7 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsFalse(Collection.ExecuteToHost(Diagnostic)));
 
 		ASSERT_THAT(IsFalse(Diagnostic.IsEmpty()));
-		const asCDefinitions* Graph = Collection.GetHostDefinitions();
+		const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 		ASSERT_THAT(IsTrue(Graph == nullptr || Graph->GetState() != asEDefinitionState::Frozen));
 	}
 
@@ -200,9 +200,9 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(Owner->BindScriptTypes(), TEXT("inject-only BindScriptTypes should succeed")));
 
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsTrue(Graph->GetState() == asEDefinitionState::Frozen));
 		ASSERT_THAT(IsNull(Owner->GetBindingInstallation()));
@@ -213,11 +213,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(NoArgCreateForBindingsInjectsCollection)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		asCTypeInfo* HostString = Graph->FindType("FString");
 		ASSERT_THAT(IsNotNull(HostString));
@@ -237,11 +237,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(NoArgCreateForBindingsHasNoInstallation)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		asCTypeInfo* HostString = Host->GetHostDefinitions()->FindType("FString");
+		asCTypeInfo* HostString = Host->GetSharedDefinitions()->FindType("FString");
 		ASSERT_THAT(IsNotNull(HostString));
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
 		TUniquePtr<FAngelscriptEngine> Owner = FAngelscriptEngine::CreateForBindings(BindingDiagnostic);
@@ -282,9 +282,9 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(CaptureFailureFailsBindScriptTypes)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
 
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
@@ -314,11 +314,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(InjectedScriptCompilesHostTypes)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsTrue(Graph->GetState() == asEDefinitionState::Frozen));
 
@@ -393,11 +393,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(TwoEnginesShareHostPointers)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsTrue(Graph->GetState() == asEDefinitionState::Frozen));
 
@@ -437,9 +437,9 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(FrozenHostRejectsLaterMember)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
 
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
@@ -472,11 +472,11 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 	TEST_METHOD(FailedPhasePublishesNoGraph)
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Healthy =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Healthy));
-		const asCDefinitions* HealthyGraph = Healthy->GetHostDefinitions();
+		const asCDefinitions* HealthyGraph = Healthy->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(HealthyGraph));
 		asCTypeInfo* HealthyString = HealthyGraph->FindType("FString");
 		ASSERT_THAT(IsNotNull(HealthyString));
@@ -493,10 +493,10 @@ TEST_CLASS_WITH_FLAGS(HostScheme, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(Replacement.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsFalse(Replacement.ExecuteToHost(Diagnostic)));
 		ASSERT_THAT(IsFalse(Diagnostic.IsEmpty()));
-		const asCDefinitions* ReplacementGraph = Replacement.GetHostDefinitions();
+		const asCDefinitions* ReplacementGraph = Replacement.GetSharedDefinitions();
 		ASSERT_THAT(IsTrue(ReplacementGraph == nullptr || ReplacementGraph->GetState() != asEDefinitionState::Frozen));
-		ASSERT_THAT(IsTrue(FAngelscriptBind::GetProcessHostCollection() == Healthy));
-		ASSERT_THAT(IsTrue(Healthy->GetHostDefinitions() == HealthyGraph));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::GetSharedDefinitionsCollection() == Healthy));
+		ASSERT_THAT(IsTrue(Healthy->GetSharedDefinitions() == HealthyGraph));
 		ASSERT_THAT(IsTrue(HealthyGraph->FindType("FString") == HealthyString));
 		ASSERT_THAT(AreEqual(CaptureCount, FAngelscriptBind::GetProcessHostCaptureCountForTesting()));
 	}

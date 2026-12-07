@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Generated", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Generated", Assets, true);
 
 int32 ScannedCount = 0;
 int32 NormalizedCount = 0;
@@ -66,8 +66,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		for (int32 SIdx = 0; SIdx < CutSections.Num(); ++SIdx)
 		{
 			TRange<FFrameNumber> SecRange = CutSections[SIdx].GetRange();
-			MinTick = Math::Min(MinTick, SecRange.GetLowerBoundValue().GetValue());
-			MaxTick = Math::Max(MaxTick, SecRange.GetUpperBoundValue().GetValue());
+			MinTick = FMath::Min(MinTick, SecRange.GetLowerBoundValue().GetValue());
+			MaxTick = FMath::Max(MaxTick, SecRange.GetUpperBoundValue().GetValue());
 		}
 
 		if (MaxTick > MinTick)

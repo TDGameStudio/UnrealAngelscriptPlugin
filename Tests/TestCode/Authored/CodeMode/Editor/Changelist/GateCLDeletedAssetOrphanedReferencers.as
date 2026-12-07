@@ -14,7 +14,7 @@
  */
 /**
  * @begin gate-cl-deleted-asset-orphaned-referencers
- * @summary Collects files marked for delete in the active changelist and queries 3-arg AssetRegistry::GetReferencers to catch dangling consumers.
+ * @summary Collects files marked for delete in the active changelist and queries 3-arg IAssetRegistry::GetReferencers to catch dangling consumers.
  * @topic CodeMode
  */
 TArray<FString> ChangelistFiles;
@@ -50,7 +50,7 @@ int32 TotalOrphanEdges = 0;
 for (FString DeletedPkg : DeletedPackages)
 {
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(FName(DeletedPkg), RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(FName(DeletedPkg), RefOptions, Referencers);
 
 	FJsonArray SurvivingRefs;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

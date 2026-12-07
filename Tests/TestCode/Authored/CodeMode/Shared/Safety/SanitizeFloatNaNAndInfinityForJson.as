@@ -16,9 +16,9 @@
  * @summary Generates NaN, +Inf, -Inf, and finite samples, detects non-finite floats, and serializes clean fallback tags into FJsonObject.
  * @topic CodeMode
  */
-float64 PosInf = Math::Exp(1000.0);
-float64 NegInf = -Math::Exp(1000.0);
-float64 QuietNaN = Math::Sqrt(-1.0);
+float64 PosInf = FMath::Exp(1000.0);
+float64 NegInf = -FMath::Exp(1000.0);
+float64 QuietNaN = FMath::Sqrt(-1.0);
 
 TArray<FString> Labels;
 Labels.Add("finiteNormal");
@@ -43,14 +43,14 @@ for (int32 Index = 0; Index < Samples.Num(); ++Index)
 	FJsonObject Entry;
 	Entry.SetStringField("name", Labels[Index]);
 
-	if (Math::IsNaN(Value))
+	if (FMath::IsNaN(Value))
 	{
 		NaNCount += 1;
 		Entry.SetBoolField("isFinite", false);
 		Entry.SetStringField("sanitizedState", "NaN");
 		Entry.SetNumberField("safeNumericValue", 0.0);
 	}
-	else if (!Math::IsFinite(Value))
+	else if (!FMath::IsFinite(Value))
 	{
 		InfCount += 1;
 		Entry.SetBoolField("isFinite", false);

@@ -42,8 +42,8 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 
 	SpatialActorsCount += 1;
 	FVector Center = Desc.Bounds.GetCenter();
-	int32 CellX = Math::FloorToInt(Center.X / GridCellSizeCm);
-	int32 CellY = Math::FloorToInt(Center.Y / GridCellSizeCm);
+	int32 CellX = FMath::FloorToInt(Center.X / GridCellSizeCm);
+	int32 CellY = FMath::FloorToInt(Center.Y / GridCellSizeCm);
 	FString CellKey = f"{Desc.RuntimeGrid}_{CellX}_{CellY}";
 
 	int32 CurrentCount = 0;

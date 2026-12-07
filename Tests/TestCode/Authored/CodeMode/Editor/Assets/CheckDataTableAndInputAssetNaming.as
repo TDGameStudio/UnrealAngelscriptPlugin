@@ -31,7 +31,7 @@ Filter.ClassPaths.Add(InputMappingPath);
 Filter.ClassPaths.Add(DataAssetPath);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssets(Filter, Assets, true);
+IAssetRegistry::GetAssets(Filter, Assets, true);
 
 FJsonArray Violations;
 int32 PassedCount = 0;

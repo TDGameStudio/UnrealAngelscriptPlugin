@@ -21,7 +21,7 @@ float32 MinBudgetIntervalSec = 0.10f;
 float32 JitterRequiredThresholdSec = 0.25f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Violations;
 int32 ScannedTrees = 0;

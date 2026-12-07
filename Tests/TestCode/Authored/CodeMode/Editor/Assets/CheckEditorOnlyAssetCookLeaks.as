@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAllAssets(AllAssets);
+IAssetRegistry::GetAllAssets(AllAssets);
 
 TMap<FName, FString> ClassByPackage;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 TArray<FAssetData> ShippingMaps;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", ShippingMaps, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", ShippingMaps, true);
 
 TArray<FName> Queue;
 TSet<FName> Visited;
@@ -51,7 +51,7 @@ while (QueueHead < Queue.Num())
 	QueueHead += 1;
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(CurrentPkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(CurrentPkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FName DepPkg = DirectDeps[DepIdx];

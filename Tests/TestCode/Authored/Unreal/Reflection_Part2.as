@@ -326,7 +326,7 @@ class ACoverageFloatContainerActor : AActor
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(FloatArray[0], 1.1, 0.001))
+		if (!FMath::IsNearlyEqual(FloatArray[0], 1.1, 0.001))
 		{
 			return false;
 		}
@@ -336,7 +336,7 @@ class ACoverageFloatContainerActor : AActor
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleArray[0], 4.4, 0.001);
+		return FMath::IsNearlyEqual(DoubleArray[0], 4.4, 0.001);
 	}
 }
 /** @end */
@@ -366,12 +366,12 @@ class ACoverageFloatBoundaryActor : AActor
 	UFUNCTION()
 	bool FloatBoundaryDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(FloatValue, 0.0))
+		if (!FMath::IsNearlyEqual(FloatValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, 0.0);
+		return FMath::IsNearlyEqual(DoubleValue, 0.0);
 	}
 
 	/**
@@ -438,12 +438,12 @@ class ACoverageFloatDefaultsActor : AActor
 	UFUNCTION()
 	bool FloatDefaultsUninitializedZero()
 	{
-		if (!Math::IsNearlyEqual(FloatValue, 0.0))
+		if (!FMath::IsNearlyEqual(FloatValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, 0.0);
+		return FMath::IsNearlyEqual(DoubleValue, 0.0);
 	}
 
 	/**
@@ -458,12 +458,12 @@ class ACoverageFloatDefaultsActor : AActor
 	UFUNCTION()
 	bool FloatDefaultsInitializedBoundary()
 	{
-		if (!Math::IsNearlyEqual(InitializedFloat, 1.25))
+		if (!FMath::IsNearlyEqual(InitializedFloat, 1.25))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(InitializedDouble, 2.5);
+		return FMath::IsNearlyEqual(InitializedDouble, 2.5);
 	}
 }
 /** @end */
@@ -493,32 +493,32 @@ class ACoverageFloatSpecialActor : AActor
 	UFUNCTION()
 	bool FloatSpecialDefaultFiniteEmpty()
 	{
-		if (!Math::IsFinite(FloatValue))
+		if (!FMath::IsFinite(FloatValue))
 		{
 			return false;
 		}
 
-		if (!Math::IsFinite(DoubleValue))
+		if (!FMath::IsFinite(DoubleValue))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(FloatValue, 0.0))
+		if (!FMath::IsNearlyEqual(FloatValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(DoubleValue, 0.0))
+		if (!FMath::IsNearlyEqual(DoubleValue, 0.0))
 		{
 			return false;
 		}
 
-		if (Math::IsNaN(FloatValue))
+		if (FMath::IsNaN(FloatValue))
 		{
 			return false;
 		}
 
-		return !Math::IsNaN(DoubleValue);
+		return !FMath::IsNaN(DoubleValue);
 	}
 }
 /** @end */
@@ -548,12 +548,12 @@ class ACoverageFloatWriteActor : AActor
 	UFUNCTION()
 	bool FloatWriteDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(FloatValue, 0.0))
+		if (!FMath::IsNearlyEqual(FloatValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, 0.0);
+		return FMath::IsNearlyEqual(DoubleValue, 0.0);
 	}
 
 	/**
@@ -571,12 +571,12 @@ class ACoverageFloatWriteActor : AActor
 		FloatValue = 3.14159f;
 		DoubleValue = 1.4142135623730951;
 
-		if (!Math::IsNearlyEqual(FloatValue, 3.14159, 0.00001))
+		if (!FMath::IsNearlyEqual(FloatValue, 3.14159, 0.00001))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(DoubleValue, 1.4142135623730951, 0.00001))
+		if (!FMath::IsNearlyEqual(DoubleValue, 1.4142135623730951, 0.00001))
 		{
 			return false;
 		}
@@ -584,12 +584,12 @@ class ACoverageFloatWriteActor : AActor
 		FloatValue = -2.71828f;
 		DoubleValue = -1.7320508075688772;
 
-		if (!Math::IsNearlyEqual(FloatValue, -2.71828, 0.00001))
+		if (!FMath::IsNearlyEqual(FloatValue, -2.71828, 0.00001))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, -1.7320508075688772, 0.00001);
+		return FMath::IsNearlyEqual(DoubleValue, -1.7320508075688772, 0.00001);
 	}
 }
 /** @end */
@@ -665,12 +665,12 @@ class ACoverageFloatScriptMutationActor : AActor
 	UFUNCTION()
 	bool FloatMutationDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(FloatValue, 1.5))
+		if (!FMath::IsNearlyEqual(FloatValue, 1.5))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, 2.25);
+		return FMath::IsNearlyEqual(DoubleValue, 2.25);
 	}
 
 	/**
@@ -688,22 +688,22 @@ class ACoverageFloatScriptMutationActor : AActor
 		float AddedF = AddToFloat(0.25f);
 		double AddedD = AddToDouble(0.125);
 
-		if (!Math::IsNearlyEqual(AddedF, 12.75, 0.001))
+		if (!FMath::IsNearlyEqual(AddedF, 12.75, 0.001))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(FloatValue, 12.75, 0.001))
+		if (!FMath::IsNearlyEqual(FloatValue, 12.75, 0.001))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(AddedD, 42.875, 0.0001))
+		if (!FMath::IsNearlyEqual(AddedD, 42.875, 0.0001))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(DoubleValue, 42.875, 0.0001);
+		return FMath::IsNearlyEqual(DoubleValue, 42.875, 0.0001);
 	}
 
 	/**
@@ -722,12 +722,12 @@ class ACoverageFloatScriptMutationActor : AActor
 		float AddedF = AddToFloat(0.0f);
 		double AddedD = AddToDouble(0.0);
 
-		if (!Math::IsNearlyEqual(AddedF, 12.5, 0.001))
+		if (!FMath::IsNearlyEqual(AddedF, 12.5, 0.001))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(AddedD, 42.75, 0.001);
+		return FMath::IsNearlyEqual(AddedD, 42.75, 0.001);
 	}
 }
 /** @end */
@@ -789,22 +789,22 @@ class ACoverageFloatReplicationActor : AActor
 	UFUNCTION()
 	bool FloatReplicationDefaultValues()
 	{
-		if (!Math::IsNearlyEqual(ReplicatedFloat, 1.25))
+		if (!FMath::IsNearlyEqual(ReplicatedFloat, 1.25))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(ReplicatedDouble, 2.5))
+		if (!FMath::IsNearlyEqual(ReplicatedDouble, 2.5))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(RepNotifyFloat, 3.75))
+		if (!FMath::IsNearlyEqual(RepNotifyFloat, 3.75))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(PreciseValue, 4.5);
+		return FMath::IsNearlyEqual(PreciseValue, 4.5);
 	}
 
 	/**
@@ -822,12 +822,12 @@ class ACoverageFloatReplicationActor : AActor
 		ReplicatedFloat = 0.0f;
 		ReplicatedDouble = 0.0;
 
-		if (!Math::IsNearlyEqual(ReplicatedFloat, 0.0))
+		if (!FMath::IsNearlyEqual(ReplicatedFloat, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(ReplicatedDouble, 0.0);
+		return FMath::IsNearlyEqual(ReplicatedDouble, 0.0);
 	}
 }
 /** @end */
@@ -1035,7 +1035,7 @@ class ACoverageFQuatContainerActor : AActor
 			return false;
 		}
 
-		if (Math::Abs(QuatArray[1].Z) <= 0.5)
+		if (FMath::Abs(QuatArray[1].Z) <= 0.5)
 		{
 			return false;
 		}
@@ -1076,22 +1076,22 @@ class ACoverageFQuatDefaultsActor : AActor
 	UFUNCTION()
 	bool FQuatDefaultsIdentity()
 	{
-		if (!Math::IsNearlyEqual(IdentityQuat.X, 0.0))
+		if (!FMath::IsNearlyEqual(IdentityQuat.X, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(IdentityQuat.Y, 0.0))
+		if (!FMath::IsNearlyEqual(IdentityQuat.Y, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(IdentityQuat.Z, 0.0))
+		if (!FMath::IsNearlyEqual(IdentityQuat.Z, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(IdentityQuat.W, 1.0);
+		return FMath::IsNearlyEqual(IdentityQuat.W, 1.0);
 	}
 
 	/**
@@ -1106,12 +1106,12 @@ class ACoverageFQuatDefaultsActor : AActor
 	UFUNCTION()
 	bool FQuatDefaultsNoDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(NoDefaultQuat.X, 0.0))
+		if (!FMath::IsNearlyEqual(NoDefaultQuat.X, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(NoDefaultQuat.W, 1.0);
+		return FMath::IsNearlyEqual(NoDefaultQuat.W, 1.0);
 	}
 }
 /** @end */
@@ -1138,22 +1138,22 @@ class ACoverageFQuatWriteActor : AActor
 	UFUNCTION()
 	bool FQuatWriteDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(QuatValue.X, 0.0))
+		if (!FMath::IsNearlyEqual(QuatValue.X, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(QuatValue.Y, 0.0))
+		if (!FMath::IsNearlyEqual(QuatValue.Y, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(QuatValue.Z, 0.0))
+		if (!FMath::IsNearlyEqual(QuatValue.Z, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(QuatValue.W, 1.0);
+		return FMath::IsNearlyEqual(QuatValue.W, 1.0);
 	}
 
 	/**
@@ -1173,22 +1173,22 @@ class ACoverageFQuatWriteActor : AActor
 		QuatValue.Z = 0.3;
 		QuatValue.W = 0.9;
 
-		if (!Math::IsNearlyEqual(QuatValue.X, 0.1))
+		if (!FMath::IsNearlyEqual(QuatValue.X, 0.1))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(QuatValue.Y, 0.2))
+		if (!FMath::IsNearlyEqual(QuatValue.Y, 0.2))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(QuatValue.Z, 0.3))
+		if (!FMath::IsNearlyEqual(QuatValue.Z, 0.3))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(QuatValue.W, 0.9);
+		return FMath::IsNearlyEqual(QuatValue.W, 0.9);
 	}
 }
 /** @end */

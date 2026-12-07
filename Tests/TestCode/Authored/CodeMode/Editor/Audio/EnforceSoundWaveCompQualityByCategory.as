@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray UpdatedWaves;
 int32 ScannedCount = 0;

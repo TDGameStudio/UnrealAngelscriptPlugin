@@ -22,7 +22,7 @@ FString TargetProperty = CodeMode::SessionHas("RenameTargetProperty")
 	: "MaxStamina";
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray GraphReferences;
 FJsonArray CDOOverrideReferences;

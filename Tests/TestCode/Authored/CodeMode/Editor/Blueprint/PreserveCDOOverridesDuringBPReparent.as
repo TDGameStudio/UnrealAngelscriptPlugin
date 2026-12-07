@@ -57,10 +57,10 @@ if (BP != nullptr && BP.GeneratedClass != nullptr && NewParentClass != nullptr)
 		{
 			FString PropName = CapturedNames[CIdx];
 			FString PropVal = CapturedValues[CIdx];
-			if (Reflection::SetEditorPropertyText(PostCDO, PropName, PropVal))
+			if (CodeMode::Reflection::SetPropertyText(PostCDO, PropName, PropVal))
 			{
 				FString VerifyVal;
-				Reflection::GetEditorPropertyText(PostCDO, PropName, VerifyVal);
+				CodeMode::Reflection::GetPropertyText(PostCDO, PropName, VerifyVal);
 				FJsonObject Item;
 				Item.SetStringField("property", PropName);
 				Item.SetBoolField("parityMatched", VerifyVal == PropVal);

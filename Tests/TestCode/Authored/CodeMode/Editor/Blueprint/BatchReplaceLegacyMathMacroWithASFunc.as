@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Combat", Assets, true);
 
 UClass MathLibClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.CombatMathLibrary");
 UFunction SignedAngleFn = MathLibClass != nullptr ? MathLibClass.FindFunctionByName(n"ComputeSignedYawAngleDeg") : nullptr;

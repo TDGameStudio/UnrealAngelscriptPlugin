@@ -20,7 +20,7 @@
 int32 MinDnaFormatGeneration = 2;
 
 TArray<FAssetData> DnaAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
 
 FJsonArray InvalidDnaAssets;
 int32 InspectedCount = 0;

@@ -21,7 +21,7 @@ const float64 MaxSourceToRuntimeRatio = 16.0;
 const int64 MinSourceAuditBytes = 4 * 1024 * 1024;
 
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 FJsonArray BloatedTextures;
 int64 TotalSourceBytes = 0;

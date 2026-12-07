@@ -22,7 +22,7 @@ UTexture FallbackNormal = Cast<UTexture>(UEditorAssetSubsystem::Get().LoadAsset(
 UTexture FallbackLinear = Cast<UTexture>(UEditorAssetSubsystem::Get().LoadAsset("/Engine/EngineResources/WhiteSquareTexture"));
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FJsonArray FixedEntries;
 int32 AuditedMaterials = 0;

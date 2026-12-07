@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapTreeAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps", MapTreeAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapTreeAssets, true);
 
 TSet<FString> KnownWorldPackages;
 for (int32 Index = 0; Index < MapTreeAssets.Num(); ++Index)

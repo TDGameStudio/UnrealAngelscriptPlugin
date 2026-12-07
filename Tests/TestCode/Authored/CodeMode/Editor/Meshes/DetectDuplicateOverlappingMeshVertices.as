@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -48,9 +48,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (FVertexID VertId : MeshDesc.Vertices().GetElementIDs())
 	{
 		FVector3f P = Positions[VertId];
-		int32 Qx = Math::RoundToInt(P.X * 10.0);
-		int32 Qy = Math::RoundToInt(P.Y * 10.0);
-		int32 Qz = Math::RoundToInt(P.Z * 10.0);
+		int32 Qx = FMath::RoundToInt(P.X * 10.0);
+		int32 Qy = FMath::RoundToInt(P.Y * 10.0);
+		int32 Qz = FMath::RoundToInt(P.Z * 10.0);
 		FString Key = f"{Qx}_{Qy}_{Qz}";
 
 		if (UniqueBuckets.Contains(Key))

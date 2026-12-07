@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
 
 FJsonArray GeneratedMeshes;
 int32 CandidateCount = 0;

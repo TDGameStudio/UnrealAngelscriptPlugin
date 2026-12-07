@@ -3,7 +3,7 @@
  * @summary Audits exponential height fog actors for duplicate instances and volumetric fog cost parameters.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -42,10 +42,10 @@ for (int32 Index = 0; Index < FogActors.Num(); ++Index)
 		}
 
 		ActiveFogCount += 1;
-		FString FogDensity = Reflection::GetEditorPropertyText(FogComp, "FogDensity");
-		FString StartDistance = Reflection::GetEditorPropertyText(FogComp, "StartDistance");
-		FString VolumetricEnabled = Reflection::GetEditorPropertyText(FogComp, "bEnableVolumetricFog");
-		FString ExtinctionScale = Reflection::GetEditorPropertyText(FogComp, "VolumetricFogExtinctionScale");
+		FString FogDensity = CodeMode::Reflection::GetPropertyText(FogComp, "FogDensity");
+		FString StartDistance = CodeMode::Reflection::GetPropertyText(FogComp, "StartDistance");
+		FString VolumetricEnabled = CodeMode::Reflection::GetPropertyText(FogComp, "bEnableVolumetricFog");
+		FString ExtinctionScale = CodeMode::Reflection::GetPropertyText(FogComp, "VolumetricFogExtinctionScale");
 
 		if (VolumetricEnabled == "True")
 		{

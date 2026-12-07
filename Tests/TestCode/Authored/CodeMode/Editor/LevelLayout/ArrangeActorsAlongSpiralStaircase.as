@@ -34,11 +34,11 @@ for (int32 Index = 0; Index < Steps.Num(); ++Index)
 	}
 
 	float64 YawDeg = float64(Index) * DegreesPerStep;
-	float64 AngleRad = Math::DegreesToRadians(YawDeg);
+	float64 AngleRad = FMath::DegreesToRadians(YawDeg);
 
 	FVector StepLocation(
-		SpiralBase.X + Math::Cos(AngleRad) * RadiusCm,
-		SpiralBase.Y + Math::Sin(AngleRad) * RadiusCm,
+		SpiralBase.X + FMath::Cos(AngleRad) * RadiusCm,
+		SpiralBase.Y + FMath::Sin(AngleRad) * RadiusCm,
 		SpiralBase.Z + (float64(Index) * RiserHeightCm)
 	);
 	FRotator StepRotation(0.0, YawDeg, 0.0);

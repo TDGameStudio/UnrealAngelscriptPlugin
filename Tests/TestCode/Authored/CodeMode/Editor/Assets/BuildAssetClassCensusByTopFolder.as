@@ -13,11 +13,11 @@
  */
 /**
  * @begin build-asset-class-census-by-top-folder
- * @summary Scan /Game via AssetRegistry::GetAssetsByPath and tally asset counts by top-level folder and by AssetClassPath.
+ * @summary Scan /Game via IAssetRegistry::GetAssetsByPath and tally asset counts by top-level folder and by AssetClassPath.
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
 
 TMap<FString, int32> CountsByFolder;
 TMap<FString, int32> CountsByClass;

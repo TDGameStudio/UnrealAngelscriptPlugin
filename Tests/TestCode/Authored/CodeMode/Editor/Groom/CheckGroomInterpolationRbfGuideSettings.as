@@ -20,7 +20,7 @@
 int32 MaxGuideWeightsPerStrand = 3;
 
 TArray<FAssetData> GroomAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
 
 FJsonArray InterpolationFindings;
 int32 InspectedGroups = 0;

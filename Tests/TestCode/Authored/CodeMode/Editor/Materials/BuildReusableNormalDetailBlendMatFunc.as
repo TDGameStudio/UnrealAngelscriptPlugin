@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Functions", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Functions", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Functions/MF_BlendDetailNormal";

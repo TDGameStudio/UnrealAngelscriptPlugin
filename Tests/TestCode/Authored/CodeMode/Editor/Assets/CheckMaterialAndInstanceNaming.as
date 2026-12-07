@@ -30,7 +30,7 @@ Filter.ClassPaths.Add(FunctionPath);
 Filter.ClassPaths.Add(ParamCollectionPath);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssets(Filter, Assets, true);
+IAssetRegistry::GetAssets(Filter, Assets, true);
 
 FJsonArray Violations;
 int32 CompliantCount = 0;

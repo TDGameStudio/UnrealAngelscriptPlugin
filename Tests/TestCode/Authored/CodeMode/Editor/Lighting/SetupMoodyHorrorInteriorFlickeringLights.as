@@ -85,7 +85,7 @@ for (int32 LIdx = 0; LIdx < LightPositions.Num(); ++LIdx)
 		Spot.SpotLightComponent.SetOuterConeAngle(42.0);
 		// Pale sickly green-cyan fluorescent hue
 		Spot.SpotLightComponent.SetLightColor(FLinearColor(0.68, 0.94, 0.78, 1.0));
-		Reflection::SetEditorPropertyText(Spot.SpotLightComponent, "VolumetricScatteringIntensity", "1.8");
+		CodeMode::Reflection::SetPropertyText(Spot.SpotLightComponent, "VolumetricScatteringIntensity", "1.8");
 	}
 
 	FJsonObject Entry;
@@ -104,12 +104,12 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	APostProcessVolume PPV = PPVolumes[PIdx];
 	if (PPV == nullptr) continue;
 	PPV.Modify();
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_VignetteIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.VignetteIntensity", "0.78");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_FilmGrainIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.FilmGrainIntensity", "0.35");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureBias", "-1.15");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_VignetteIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.VignetteIntensity", "0.78");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_FilmGrainIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.FilmGrainIntensity", "0.35");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.AutoExposureBias", "-1.15");
 }
 
 FJsonObject Report;

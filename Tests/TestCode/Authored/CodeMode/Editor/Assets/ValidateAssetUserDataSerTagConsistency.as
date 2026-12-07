@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 FJsonArray MissingRegistryTags;
 int32 AssetsWithUserData = 0;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	AssetsWithUserData += 1;
 
 	FString TagValue;
-	bool bHasUserDataTag = AssetRegistry::GetAssetTagValue(AssetData, n"AssetUserDataClasses", TagValue) && !TagValue.IsEmpty();
+	bool bHasUserDataTag = IAssetRegistry::GetAssetTagValue(AssetData, n"AssetUserDataClasses", TagValue) && !TagValue.IsEmpty();
 
 	FJsonArray AttachedClassNames;
 	for (int32 u = 0; u < UserDataList.Num(); ++u)

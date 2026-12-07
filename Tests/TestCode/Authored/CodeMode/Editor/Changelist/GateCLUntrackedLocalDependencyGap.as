@@ -46,7 +46,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	AuditedSources += 1;
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(FName(SourcePkg), DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(FName(SourcePkg), DepOptions, DirectDeps);
 
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{

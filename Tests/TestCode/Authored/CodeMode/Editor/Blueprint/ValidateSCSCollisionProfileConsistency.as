@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", BlueprintAssets, true);
 
 FJsonArray NonStandardProfiles;
 int32 AuditedTemplates = 0;

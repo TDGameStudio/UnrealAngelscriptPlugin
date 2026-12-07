@@ -13,7 +13,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ReplacementNativeStringDefaults(
 	TEXT("AngelscriptTest.NativeStringDefaults"), EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		FAngelscriptBinds::FNamespace Namespace(Binds, "CoverageNativeDefaults");
 		Binds.BindGlobalFunctionForTarget(
 			"int MutableValue(FString Value = \"default\\n\\\"\\\\\\u5C3E\\u5DF4\")",

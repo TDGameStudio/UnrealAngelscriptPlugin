@@ -29,7 +29,7 @@ Filter.ClassPaths.Add(NiagaraEmitterPath);
 Filter.ClassPaths.Add(LevelSequencePath);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssets(Filter, Assets, true);
+IAssetRegistry::GetAssets(Filter, Assets, true);
 
 FJsonArray Violations;
 int32 CompliantCount = 0;

@@ -16,6 +16,12 @@
  * @summary Reads the world bounds of a ScatterZone actor, generates seeded candidate coordinates, traces downward for ground, and spawns actors on valid hits.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> ScatterZones;
 GetAllActorsOfClassWithTag(n"ScatterZone", ScatterZones);
 
@@ -54,7 +60,7 @@ else
 		QueryParams.AddIgnoredActor(Zone);
 
 		FHitResult Hit;
-		bool bHit = System::LineTraceSingleByChannel(
+		bool bHit = World.LineTraceSingleByChannel(
 			Hit,
 			TraceStart,
 			TraceEnd,

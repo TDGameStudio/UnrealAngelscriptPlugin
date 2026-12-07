@@ -689,7 +689,7 @@ int PlainClassMemberValueRaisesBoundary()
  */
 bool DotProductNominal()
 {
-	return Math::IsNearlyEqual(DotProduct(), 0.0);
+	return FMath::IsNearlyEqual(DotProduct(), 0.0);
 }
 /** @end */
 /**
@@ -730,7 +730,7 @@ bool NormalizeMutates()
  */
 bool GetXNominal()
 {
-	return Math::IsNearlyEqual(GetX(), 10.0);
+	return FMath::IsNearlyEqual(GetX(), 10.0);
 }
 /** @end */
 /**
@@ -1312,7 +1312,7 @@ namespace FVectorTest
 	UFUNCTION()
 	bool AcceptTwoVectorsNominal()
 	{
-		return Math::IsNearlyEqual(AcceptTwoVectors(FVector(0, 0, 0), FVector(3, 4, 0)), 5.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptTwoVectors(FVector(0, 0, 0), FVector(3, 4, 0)), 5.0, 0.001);
 	}
 
 	/**

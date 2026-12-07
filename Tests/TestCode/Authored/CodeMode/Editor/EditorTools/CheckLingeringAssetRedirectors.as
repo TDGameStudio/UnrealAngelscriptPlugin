@@ -18,7 +18,7 @@
  */
 TArray<FAssetData> RedirectorAssets;
 FTopLevelAssetPath RedirectorClassPath(n"/Script/CoreUObject", n"ObjectRedirector");
-AssetRegistry::GetAssetsByClass(RedirectorClassPath, RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(RedirectorClassPath, RedirectorAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -38,7 +38,7 @@ for (int32 i = 0; i < RedirectorAssets.Num(); ++i)
 
 	GameRedirectorCount += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(RedirectorAssets[i].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(RedirectorAssets[i].PackageName, RefOptions, Referencers);
 
 	FJsonObject Entry;
 	Entry.SetStringField("package", PkgStr);

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray MixIssues;
 int32 ScannedMixes = 0;

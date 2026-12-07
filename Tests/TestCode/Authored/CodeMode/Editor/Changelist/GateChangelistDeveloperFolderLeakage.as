@@ -50,7 +50,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	AuditedProdPackages += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(FName(LongPkg), AllRefOptions, Deps);
+	IAssetRegistry::GetDependencies(FName(LongPkg), AllRefOptions, Deps);
 
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{

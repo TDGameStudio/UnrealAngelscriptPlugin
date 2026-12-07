@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true, true);
 
 FJsonArray UntrackedAssets;
 FJsonArray ConflictedAssets;

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 FJsonArray UpdatedMeshes;
 int32 ScannedCount = 0;

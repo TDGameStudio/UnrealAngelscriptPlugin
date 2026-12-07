@@ -53,7 +53,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					ParameterHandle = System::SetTimer(this, n"ParameterCallback", 0.1f, false, 42, "payload");
+					ParameterHandle = UKismetSystemLibrary::SetTimer(this, "ParameterCallback", 0.1f, false, 42, "payload");
 				}
 			}
 			)AS");
@@ -63,7 +63,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_WithParametersUnsupported"),
 			*ScriptSource,
-			TEXT("System::SetTimer by function name should reject callbacks that require parameters"),
+			TEXT("UKismetSystemLibrary::SetTimer by function name should reject callbacks that require parameters"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 
@@ -84,7 +84,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				void BeginPlay()
 				{
 					int CapturedValue = 42;
-					LambdaHandle = System::SetTimer(FTimerDelegate(this, function()
+					LambdaHandle = UKismetSystemLibrary::SetTimer(FTimerDelegate(this, function()
 					{
 						LambdaCapturedValue = CapturedValue;
 					}), 0.1f, false);
@@ -97,7 +97,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_DelegateLambdaUnsupported"),
 			*ScriptSource,
-			TEXT("System::SetTimer currently exposes function-name timers, not FTimerDelegate lambda overloads"),
+			TEXT("UKismetSystemLibrary::SetTimer currently exposes function-name timers, not FTimerDelegate lambda overloads"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 
@@ -119,7 +119,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					FirstDelayHandle = System::SetTimer(this, n"FirstDelayCallback", 1.0f, true, 2.0f);
+					FirstDelayHandle = UKismetSystemLibrary::SetTimer(this, "FirstDelayCallback", 1.0f, true, 2.0f);
 				}
 			}
 			)AS");
@@ -129,7 +129,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_FirstDelayUnsupported"),
 			*ScriptSource,
-			TEXT("System::SetTimer should reject the native first-delay overload until that overload is bound"),
+			TEXT("UKismetSystemLibrary::SetTimer should reject passing float as the bMaxOncePerFrame bool parameter"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 
@@ -137,7 +137,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 
-		// SystemLibrary::Delay is a latent UFUNCTION whose bound signature requires an
+		// UKismetSystemLibrary::Delay is a latent UFUNCTION whose bound signature requires an
 		// FLatentActionInfo argument: void Delay(float32 Duration, FLatentActionInfo LatentInfo).
 		// AngelScript on this fork has no latent-action infrastructure to synthesize that info,
 		// so calling Delay with only a duration cannot resolve. Captured as a compile boundary
@@ -149,7 +149,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					SystemLibrary::Delay(0.5f);
+					UKismetSystemLibrary::Delay(0.5f);
 				}
 			}
 			)AS");
@@ -159,7 +159,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_SystemDelay"),
 			*ScriptSource,
-			TEXT("SystemLibrary::Delay is latent and requires FLatentActionInfo; it cannot be called with only a duration"),
+			TEXT("UKismetSystemLibrary::Delay is latent and requires FLatentActionInfo; it cannot be called with only a duration"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 
@@ -183,7 +183,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 					FString LocalMessage = "Hello from lambda";
 
 					// Lambda timer with captured variables
-					System::SetTimer(FTimerDelegate(this, function()
+					UKismetSystemLibrary::SetTimer(FTimerDelegate(this, function()
 					{
 						Print("Lambda timer callback executed");
 						Print("Captured LocalValue: " + LocalValue);
@@ -194,12 +194,12 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 					int Value1 = 100;
 					int Value2 = 200;
 
-					LambdaHandle1 = System::SetTimer(FTimerDelegate(this, function()
+					LambdaHandle1 = UKismetSystemLibrary::SetTimer(FTimerDelegate(this, function()
 					{
 						Print("Lambda1 with captured value: " + Value1);
 					}), 0.2f, false);
 
-					LambdaHandle2 = System::SetTimer(FTimerDelegate(this, function()
+					LambdaHandle2 = UKismetSystemLibrary::SetTimer(FTimerDelegate(this, function()
 					{
 						Print("Lambda2 with captured value: " + Value2);
 					}), 0.3f, false);
@@ -212,7 +212,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_LambdaCaptureUnsupported"),
 			*ScriptSource,
-			TEXT("captured lambda timer delegates should remain an explicit unsupported System::SetTimer boundary"),
+			TEXT("captured lambda timer delegates should remain an explicit unsupported UKismetSystemLibrary::SetTimer boundary"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 
@@ -241,13 +241,13 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					LambdaHandle = System::SetTimer(FTimerDelegate(this, function()
+					LambdaHandle = UKismetSystemLibrary::SetTimer(FTimerDelegate(this, function()
 					{
 						LambdaCallCount++;
 						LambdaObservedValue = SeedValue + 1;
 					}), 0.05f, false);
 
-					bLambdaHandleActiveAfterSet = SystemLibrary::IsTimerActiveHandle(LambdaHandle);
+					bLambdaHandleActiveAfterSet = UKismetSystemLibrary::IsTimerActiveHandle(LambdaHandle);
 				}
 			}
 			)AS");
@@ -291,7 +291,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 	{
 		FRuntimeLiteralFixture Runtime(*TestRunner);
 
-		// Same latent boundary as SystemDelay: a single-duration SystemLibrary::Delay call does
+		// Same latent boundary as SystemDelay: a single-duration UKismetSystemLibrary::Delay call does
 		// not resolve because the bound latent signature requires FLatentActionInfo. Headless
 		// coverage records this as a compile boundary rather than faking latent completion.
 		const FString ScriptSource = TEXT(R"AS(
@@ -301,7 +301,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 				UFUNCTION(BlueprintOverride)
 				void BeginPlay()
 				{
-					SystemLibrary::Delay(0.25f);
+					UKismetSystemLibrary::Delay(0.25f);
 				}
 			}
 			)AS");
@@ -311,7 +311,7 @@ struct FBindFixture_RuntimeTimerBoundariesCoverageTests_TimerBoundariesCoverage_
 			Runtime,
 			TEXT("ASCoverageTimer_SystemDelayBoundary"),
 			*ScriptSource,
-			TEXT("SystemLibrary::Delay latent overload requires FLatentActionInfo and cannot complete synchronously in headless coverage"),
+			TEXT("UKismetSystemLibrary::Delay latent overload requires FLatentActionInfo and cannot complete synchronously in headless coverage"),
 			MakeArrayView(ExpectedDiagnostics))));
 	}
 };

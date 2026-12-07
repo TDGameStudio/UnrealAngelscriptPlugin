@@ -21,7 +21,7 @@ int32 MaxSlabCountBudget = 2;
 int32 MaxBytesPerPixelBudget = 64;
 
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray OverBudgetSubstrate;
 int32 SubstrateMaterialCount = 0;

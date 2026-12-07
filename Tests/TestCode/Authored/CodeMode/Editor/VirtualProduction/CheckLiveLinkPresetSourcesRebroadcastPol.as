@@ -20,7 +20,7 @@
 int32 MaxSafeBufferFrames = 15;
 
 TArray<FAssetData> PresetAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LiveLinkInterface", n"LiveLinkPreset"), PresetAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LiveLinkInterface", n"LiveLinkPreset"), PresetAssets);
 
 FJsonArray PresetViolations;
 int32 InspectedPresets = 0;

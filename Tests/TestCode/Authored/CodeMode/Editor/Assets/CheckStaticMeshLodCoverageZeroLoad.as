@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllStaticMeshes;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), AllStaticMeshes);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), AllStaticMeshes);
 
 const int32 DenseTriThreshold = 10000;
 int32 GameMeshesChecked = 0;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < AllStaticMeshes.Num(); ++Index)
 
 	FString TriStr;
 	FString LodStr;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriStr) || !AssetRegistry::GetAssetTagValue(Asset, n"LODs", LodStr))
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriStr) || !IAssetRegistry::GetAssetTagValue(Asset, n"LODs", LodStr))
 	{
 		continue;
 	}

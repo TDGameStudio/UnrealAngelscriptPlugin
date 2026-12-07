@@ -20,7 +20,7 @@
 const int32 MaxRecommendedNameCount = 4096;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray OversizedPackages;

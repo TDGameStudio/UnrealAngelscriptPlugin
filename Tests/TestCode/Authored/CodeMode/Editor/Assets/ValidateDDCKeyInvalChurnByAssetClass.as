@@ -38,7 +38,7 @@ if (bHasBaseline && !RawBaseline.IsEmpty())
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TMap<FString, int32> ChangedByClass;
 TMap<FString, int32> TotalByClass;

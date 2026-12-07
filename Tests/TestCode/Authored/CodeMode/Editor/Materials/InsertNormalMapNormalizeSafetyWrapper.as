@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -40,7 +40,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 
 	ScannedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Assets[Idx].PackageName, DepOptions, Deps);
 	CodeMode::Editor::Modify(AssetObj);
 
 	FJsonObject Entry;

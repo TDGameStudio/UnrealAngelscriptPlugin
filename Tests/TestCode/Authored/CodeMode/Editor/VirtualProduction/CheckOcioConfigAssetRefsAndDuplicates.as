@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> OcioAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < OcioAssets.Num(); ++Index)
 
 	ProjectConfigCount += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(OcioAssets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(OcioAssets[Index].PackageName, RefOptions, Referencers);
 	if (Referencers.Num() == 0)
 	{
 		UnreferencedConfigCount += 1;

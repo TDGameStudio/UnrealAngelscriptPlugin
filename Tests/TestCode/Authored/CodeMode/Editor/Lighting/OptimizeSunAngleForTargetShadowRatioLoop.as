@@ -68,7 +68,7 @@ for (int32 CIdx = 0; CIdx < CandPitches.Num(); ++CIdx)
 	float64 ClipFrac = Total > 0 ? (float64(ClippedPixels) / float64(Total)) : 0.0;
 
 	// Penalize deviation from target shadow fraction and any blown highlights
-	float64 Score = Math::Abs(ShadowFrac - TargetShadowFraction) + (ClipFrac * 3.0);
+	float64 Score = FMath::Abs(ShadowFrac - TargetShadowFraction) + (ClipFrac * 3.0);
 	if (bReadOk && Score < BestScore)
 	{
 		BestScore = Score;

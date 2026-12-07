@@ -71,7 +71,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 				continue;
 			}
 
-			float64 DeltaCm = Math::Abs(WorldPos.Z - float64(TerrainHeight.GetValue()));
+			float64 DeltaCm = FMath::Abs(WorldPos.Z - float64(TerrainHeight.GetValue()));
 			if (DeltaCm > WorstSegmentDelta)
 			{
 				WorstSegmentDelta = DeltaCm;

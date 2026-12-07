@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", Assets, true);
 
 FJsonArray ShiftedSequences;
 int32 ScannedSequences = 0;

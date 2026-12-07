@@ -44,8 +44,8 @@ for (int32 ActorIndex = 0; ActorIndex < AllActors.Num(); ++ActorIndex)
 
 		FVector Scale = Comp.GetComponentTransform().GetScale3D();
 		bool bNegative = (Scale.X < 0.0 || Scale.Y < 0.0 || Scale.Z < 0.0);
-		bool bNearZero = (Math::Abs(Scale.X) < 0.001 || Math::Abs(Scale.Y) < 0.001 || Math::Abs(Scale.Z) < 0.001);
-		bool bNonUniform = (Math::Abs(Scale.X - Scale.Y) > 0.01 || Math::Abs(Scale.Y - Scale.Z) > 0.01 || Math::Abs(Scale.X - Scale.Z) > 0.01);
+		bool bNearZero = (FMath::Abs(Scale.X) < 0.001 || FMath::Abs(Scale.Y) < 0.001 || FMath::Abs(Scale.Z) < 0.001);
+		bool bNonUniform = (FMath::Abs(Scale.X - Scale.Y) > 0.01 || FMath::Abs(Scale.Y - Scale.Z) > 0.01 || FMath::Abs(Scale.X - Scale.Z) > 0.01);
 
 		if (!bNegative && !bNearZero && !bNonUniform)
 		{

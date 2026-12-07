@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Stairs.Num(); ++Index)
 
 		FCollisionQueryParams Params;
 		FHitResult Hit;
-		if (!System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
+		if (!World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
 		{
 			bHasPrev = false;
 			continue;
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < Stairs.Num(); ++Index)
 
 		if (bHasPrev)
 		{
-			float64 DeltaZ = Math::Abs(Hit.ImpactPoint.Z - PrevZ);
+			float64 DeltaZ = FMath::Abs(Hit.ImpactPoint.Z - PrevZ);
 			if (DeltaZ > TallestRiserCm)
 			{
 				TallestRiserCm = DeltaZ;

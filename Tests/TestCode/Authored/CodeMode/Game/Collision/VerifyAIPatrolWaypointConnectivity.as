@@ -51,7 +51,7 @@ for (int32 Index = 0; Index + 1 < Waypoints.Num(); ++Index)
 	Params.AddIgnoredActor(ToNode);
 
 	FHitResult Hit;
-	bool bBlocked = System::SweepSingleByChannel(
+	bool bBlocked = World.SweepSingleByChannel(
 		Hit,
 		Start,
 		End,

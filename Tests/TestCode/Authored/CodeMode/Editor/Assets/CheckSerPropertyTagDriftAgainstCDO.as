@@ -20,7 +20,7 @@
 const int32 RedundantPropThreshold = 20;
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 FJsonArray RedundantAssets;
 int32 AuditedAssets = 0;
@@ -51,8 +51,8 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 		FName PropName = SerializedTagNames[t];
 		FString AssetVal;
 		FString DefaultVal;
-		bool bGotAsset = Reflection::GetEditorPropertyText(AssetObj, PropName, AssetVal);
-		bool bGotDefault = Reflection::GetEditorPropertyText(Archetype, PropName, DefaultVal);
+		bool bGotAsset = CodeMode::Reflection::GetPropertyText(AssetObj, PropName, AssetVal);
+		bool bGotDefault = CodeMode::Reflection::GetPropertyText(Archetype, PropName, DefaultVal);
 
 		if (bGotAsset && bGotDefault && AssetVal.Equals(DefaultVal, ESearchCase::CaseSensitive))
 		{

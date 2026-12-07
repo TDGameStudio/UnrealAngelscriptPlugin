@@ -20,10 +20,10 @@
 
 bool ObserveEaseInNominal()
 {
-	float64 Start = Math::EaseIn(0.0, 10.0, 0.0, 2.0);
-	float64 Mid = Math::EaseIn(0.0, 10.0, 0.5, 2.0);
-	float64 End = Math::EaseIn(0.0, 10.0, 1.0, 2.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Math::IsNearlyEqual(Mid, 2.5) && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::EaseIn(0.0, 10.0, 0.0, 2.0);
+	float64 Mid = FMath::EaseIn(0.0, 10.0, 0.5, 2.0);
+	float64 End = FMath::EaseIn(0.0, 10.0, 1.0, 2.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && FMath::IsNearlyEqual(Mid, 2.5) && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -40,10 +40,10 @@ bool ObserveEaseInNominal()
  */
 bool ObserveEaseOutNominal()
 {
-	float64 Start = Math::EaseOut(0.0, 10.0, 0.0, 2.0);
-	float64 Mid = Math::EaseOut(0.0, 10.0, 0.5, 2.0);
-	float64 End = Math::EaseOut(0.0, 10.0, 1.0, 2.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Math::IsNearlyEqual(Mid, 7.5) && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::EaseOut(0.0, 10.0, 0.0, 2.0);
+	float64 Mid = FMath::EaseOut(0.0, 10.0, 0.5, 2.0);
+	float64 End = FMath::EaseOut(0.0, 10.0, 1.0, 2.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && FMath::IsNearlyEqual(Mid, 7.5) && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -60,10 +60,10 @@ bool ObserveEaseOutNominal()
  */
 bool ObserveEaseInOutNominal()
 {
-	float64 Start = Math::EaseInOut(0.0, 10.0, 0.0, 2.0);
-	float64 Mid = Math::EaseInOut(0.0, 10.0, 0.5, 2.0);
-	float64 End = Math::EaseInOut(0.0, 10.0, 1.0, 2.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Math::IsNearlyEqual(Mid, 5.0) && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::EaseInOut(0.0, 10.0, 0.0, 2.0);
+	float64 Mid = FMath::EaseInOut(0.0, 10.0, 0.5, 2.0);
+	float64 End = FMath::EaseInOut(0.0, 10.0, 1.0, 2.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && FMath::IsNearlyEqual(Mid, 5.0) && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -80,10 +80,10 @@ bool ObserveEaseInOutNominal()
  */
 bool ObserveSinusoidalInNominal()
 {
-	float64 Start = Math::SinusoidalIn(0.0, 10.0, 0.0);
-	float64 Mid = Math::SinusoidalIn(0.0, 10.0, 0.5);
-	float64 End = Math::SinusoidalIn(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::SinusoidalIn(0.0, 10.0, 0.0);
+	float64 Mid = FMath::SinusoidalIn(0.0, 10.0, 0.5);
+	float64 End = FMath::SinusoidalIn(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -100,10 +100,10 @@ bool ObserveSinusoidalInNominal()
  */
 bool ObserveSinusoidalOutNominal()
 {
-	float64 Start = Math::SinusoidalOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::SinusoidalOut(0.0, 10.0, 0.5);
-	float64 End = Math::SinusoidalOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::SinusoidalOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::SinusoidalOut(0.0, 10.0, 0.5);
+	float64 End = FMath::SinusoidalOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -120,10 +120,10 @@ bool ObserveSinusoidalOutNominal()
  */
 bool ObserveSinusoidalInOutNominal()
 {
-	float64 Start = Math::SinusoidalInOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::SinusoidalInOut(0.0, 10.0, 0.5);
-	float64 End = Math::SinusoidalInOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Math::IsNearlyEqual(Mid, 5.0, KINDA_SMALL_NUMBER) && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::SinusoidalInOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::SinusoidalInOut(0.0, 10.0, 0.5);
+	float64 End = FMath::SinusoidalInOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && FMath::IsNearlyEqual(Mid, 5.0, KINDA_SMALL_NUMBER) && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -140,10 +140,10 @@ bool ObserveSinusoidalInOutNominal()
  */
 bool ObserveExpoInNominal()
 {
-	float64 Start = Math::ExpoIn(0.0, 10.0, 0.0);
-	float64 Mid = Math::ExpoIn(0.0, 10.0, 0.5);
-	float64 End = Math::ExpoIn(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::ExpoIn(0.0, 10.0, 0.0);
+	float64 Mid = FMath::ExpoIn(0.0, 10.0, 0.5);
+	float64 End = FMath::ExpoIn(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -160,10 +160,10 @@ bool ObserveExpoInNominal()
  */
 bool ObserveExpoOutNominal()
 {
-	float64 Start = Math::ExpoOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::ExpoOut(0.0, 10.0, 0.5);
-	float64 End = Math::ExpoOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::ExpoOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::ExpoOut(0.0, 10.0, 0.5);
+	float64 End = FMath::ExpoOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -180,10 +180,10 @@ bool ObserveExpoOutNominal()
  */
 bool ObserveExpoInOutNominal()
 {
-	float64 Start = Math::ExpoInOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::ExpoInOut(0.0, 10.0, 0.5);
-	float64 End = Math::ExpoInOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::ExpoInOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::ExpoInOut(0.0, 10.0, 0.5);
+	float64 End = FMath::ExpoInOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -200,10 +200,10 @@ bool ObserveExpoInOutNominal()
  */
 bool ObserveCircularInNominal()
 {
-	float64 Start = Math::CircularIn(0.0, 10.0, 0.0);
-	float64 Mid = Math::CircularIn(0.0, 10.0, 0.5);
-	float64 End = Math::CircularIn(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::CircularIn(0.0, 10.0, 0.0);
+	float64 Mid = FMath::CircularIn(0.0, 10.0, 0.5);
+	float64 End = FMath::CircularIn(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -220,10 +220,10 @@ bool ObserveCircularInNominal()
  */
 bool ObserveCircularOutNominal()
 {
-	float64 Start = Math::CircularOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::CircularOut(0.0, 10.0, 0.5);
-	float64 End = Math::CircularOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::CircularOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::CircularOut(0.0, 10.0, 0.5);
+	float64 End = FMath::CircularOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -240,10 +240,10 @@ bool ObserveCircularOutNominal()
  */
 bool ObserveCircularInOutNominal()
 {
-	float64 Start = Math::CircularInOut(0.0, 10.0, 0.0);
-	float64 Mid = Math::CircularInOut(0.0, 10.0, 0.5);
-	float64 End = Math::CircularInOut(0.0, 10.0, 1.0);
-	return Math::IsNearlyEqual(Start, 0.0) && Math::IsNearlyEqual(Mid, 5.0, KINDA_SMALL_NUMBER) && Math::IsNearlyEqual(End, 10.0);
+	float64 Start = FMath::CircularInOut(0.0, 10.0, 0.0);
+	float64 Mid = FMath::CircularInOut(0.0, 10.0, 0.5);
+	float64 End = FMath::CircularInOut(0.0, 10.0, 1.0);
+	return FMath::IsNearlyEqual(Start, 0.0) && FMath::IsNearlyEqual(Mid, 5.0, KINDA_SMALL_NUMBER) && FMath::IsNearlyEqual(End, 10.0);
 }
 /** @end */
 /**
@@ -266,10 +266,10 @@ bool ObserveEaseInNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	float32 Start = Math::EaseIn(A, B, Zero, Exp);
-	float32 Mid = Math::EaseIn(A, B, Half, Exp);
-	float32 End = Math::EaseIn(A, B, One, Exp);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Math::IsNearlyEqual(Mid, float32(2.5)) && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::EaseIn(A, B, Zero, Exp);
+	float32 Mid = FMath::EaseIn(A, B, Half, Exp);
+	float32 End = FMath::EaseIn(A, B, One, Exp);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && FMath::IsNearlyEqual(Mid, float32(2.5)) && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -292,10 +292,10 @@ bool ObserveEaseOutNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	float32 Start = Math::EaseOut(A, B, Zero, Exp);
-	float32 Mid = Math::EaseOut(A, B, Half, Exp);
-	float32 End = Math::EaseOut(A, B, One, Exp);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Math::IsNearlyEqual(Mid, float32(7.5)) && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::EaseOut(A, B, Zero, Exp);
+	float32 Mid = FMath::EaseOut(A, B, Half, Exp);
+	float32 End = FMath::EaseOut(A, B, One, Exp);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && FMath::IsNearlyEqual(Mid, float32(7.5)) && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -318,10 +318,10 @@ bool ObserveEaseInOutNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	float32 Start = Math::EaseInOut(A, B, Zero, Exp);
-	float32 Mid = Math::EaseInOut(A, B, Half, Exp);
-	float32 End = Math::EaseInOut(A, B, One, Exp);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Math::IsNearlyEqual(Mid, float32(5.0)) && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::EaseInOut(A, B, Zero, Exp);
+	float32 Mid = FMath::EaseInOut(A, B, Half, Exp);
+	float32 End = FMath::EaseInOut(A, B, One, Exp);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && FMath::IsNearlyEqual(Mid, float32(5.0)) && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -343,10 +343,10 @@ bool ObserveSinusoidalInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::SinusoidalIn(A, B, Zero);
-	float32 Mid = Math::SinusoidalIn(A, B, Half);
-	float32 End = Math::SinusoidalIn(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::SinusoidalIn(A, B, Zero);
+	float32 Mid = FMath::SinusoidalIn(A, B, Half);
+	float32 End = FMath::SinusoidalIn(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -368,10 +368,10 @@ bool ObserveSinusoidalOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::SinusoidalOut(A, B, Zero);
-	float32 Mid = Math::SinusoidalOut(A, B, Half);
-	float32 End = Math::SinusoidalOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::SinusoidalOut(A, B, Zero);
+	float32 Mid = FMath::SinusoidalOut(A, B, Half);
+	float32 End = FMath::SinusoidalOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -393,10 +393,10 @@ bool ObserveSinusoidalInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::SinusoidalInOut(A, B, Zero);
-	float32 Mid = Math::SinusoidalInOut(A, B, Half);
-	float32 End = Math::SinusoidalInOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Math::IsNearlyEqual(Mid, float32(5.0), float32(KINDA_SMALL_NUMBER)) && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::SinusoidalInOut(A, B, Zero);
+	float32 Mid = FMath::SinusoidalInOut(A, B, Half);
+	float32 End = FMath::SinusoidalInOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && FMath::IsNearlyEqual(Mid, float32(5.0), float32(KINDA_SMALL_NUMBER)) && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -418,10 +418,10 @@ bool ObserveExpoInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::ExpoIn(A, B, Zero);
-	float32 Mid = Math::ExpoIn(A, B, Half);
-	float32 End = Math::ExpoIn(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::ExpoIn(A, B, Zero);
+	float32 Mid = FMath::ExpoIn(A, B, Half);
+	float32 End = FMath::ExpoIn(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -443,10 +443,10 @@ bool ObserveExpoOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::ExpoOut(A, B, Zero);
-	float32 Mid = Math::ExpoOut(A, B, Half);
-	float32 End = Math::ExpoOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::ExpoOut(A, B, Zero);
+	float32 Mid = FMath::ExpoOut(A, B, Half);
+	float32 End = FMath::ExpoOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -468,10 +468,10 @@ bool ObserveExpoInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::ExpoInOut(A, B, Zero);
-	float32 Mid = Math::ExpoInOut(A, B, Half);
-	float32 End = Math::ExpoInOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::ExpoInOut(A, B, Zero);
+	float32 Mid = FMath::ExpoInOut(A, B, Half);
+	float32 End = FMath::ExpoInOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -493,10 +493,10 @@ bool ObserveCircularInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::CircularIn(A, B, Zero);
-	float32 Mid = Math::CircularIn(A, B, Half);
-	float32 End = Math::CircularIn(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::CircularIn(A, B, Zero);
+	float32 Mid = FMath::CircularIn(A, B, Half);
+	float32 End = FMath::CircularIn(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -518,10 +518,10 @@ bool ObserveCircularOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::CircularOut(A, B, Zero);
-	float32 Mid = Math::CircularOut(A, B, Half);
-	float32 End = Math::CircularOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::CircularOut(A, B, Zero);
+	float32 Mid = FMath::CircularOut(A, B, Half);
+	float32 End = FMath::CircularOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && Mid > 0.0 && Mid < 10.0 && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -543,10 +543,10 @@ bool ObserveCircularInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	float32 Start = Math::CircularInOut(A, B, Zero);
-	float32 Mid = Math::CircularInOut(A, B, Half);
-	float32 End = Math::CircularInOut(A, B, One);
-	return Math::IsNearlyEqual(Start, float32(0.0)) && Math::IsNearlyEqual(Mid, float32(5.0), float32(KINDA_SMALL_NUMBER)) && Math::IsNearlyEqual(End, float32(10.0));
+	float32 Start = FMath::CircularInOut(A, B, Zero);
+	float32 Mid = FMath::CircularInOut(A, B, Half);
+	float32 End = FMath::CircularInOut(A, B, One);
+	return FMath::IsNearlyEqual(Start, float32(0.0)) && FMath::IsNearlyEqual(Mid, float32(5.0), float32(KINDA_SMALL_NUMBER)) && FMath::IsNearlyEqual(End, float32(10.0));
 }
 /** @end */
 /**
@@ -569,10 +569,10 @@ bool ObserveEaseInNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	FVector Start = Math::EaseIn(A, B, Zero, Exp);
-	FVector Mid = Math::EaseIn(A, B, Half, Exp);
-	FVector End = Math::EaseIn(A, B, One, Exp);
-	return Start.Equals(A) && Math::IsNearlyEqual(Mid.X, 2.5) && End.Equals(B);
+	FVector Start = FMath::EaseIn(A, B, Zero, Exp);
+	FVector Mid = FMath::EaseIn(A, B, Half, Exp);
+	FVector End = FMath::EaseIn(A, B, One, Exp);
+	return Start.Equals(A) && FMath::IsNearlyEqual(Mid.X, 2.5) && End.Equals(B);
 }
 /** @end */
 /**
@@ -595,10 +595,10 @@ bool ObserveEaseOutNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	FVector Start = Math::EaseOut(A, B, Zero, Exp);
-	FVector Mid = Math::EaseOut(A, B, Half, Exp);
-	FVector End = Math::EaseOut(A, B, One, Exp);
-	return Start.Equals(A) && Math::IsNearlyEqual(Mid.X, 7.5) && End.Equals(B);
+	FVector Start = FMath::EaseOut(A, B, Zero, Exp);
+	FVector Mid = FMath::EaseOut(A, B, Half, Exp);
+	FVector End = FMath::EaseOut(A, B, One, Exp);
+	return Start.Equals(A) && FMath::IsNearlyEqual(Mid.X, 7.5) && End.Equals(B);
 }
 /** @end */
 /**
@@ -621,10 +621,10 @@ bool ObserveEaseInOutNominal()
 	float32 Half = 0.5;
 	float32 One = 1.0;
 	float32 Exp = 2.0;
-	FVector Start = Math::EaseInOut(A, B, Zero, Exp);
-	FVector Mid = Math::EaseInOut(A, B, Half, Exp);
-	FVector End = Math::EaseInOut(A, B, One, Exp);
-	return Start.Equals(A) && Math::IsNearlyEqual(Mid.X, 5.0) && End.Equals(B);
+	FVector Start = FMath::EaseInOut(A, B, Zero, Exp);
+	FVector Mid = FMath::EaseInOut(A, B, Half, Exp);
+	FVector End = FMath::EaseInOut(A, B, One, Exp);
+	return Start.Equals(A) && FMath::IsNearlyEqual(Mid.X, 5.0) && End.Equals(B);
 }
 /** @end */
 /**
@@ -646,9 +646,9 @@ bool ObserveSinusoidalInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::SinusoidalIn(A, B, Zero);
-	FVector Mid = Math::SinusoidalIn(A, B, Half);
-	FVector End = Math::SinusoidalIn(A, B, One);
+	FVector Start = FMath::SinusoidalIn(A, B, Zero);
+	FVector Mid = FMath::SinusoidalIn(A, B, Half);
+	FVector End = FMath::SinusoidalIn(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -671,9 +671,9 @@ bool ObserveSinusoidalOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::SinusoidalOut(A, B, Zero);
-	FVector Mid = Math::SinusoidalOut(A, B, Half);
-	FVector End = Math::SinusoidalOut(A, B, One);
+	FVector Start = FMath::SinusoidalOut(A, B, Zero);
+	FVector Mid = FMath::SinusoidalOut(A, B, Half);
+	FVector End = FMath::SinusoidalOut(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -696,10 +696,10 @@ bool ObserveSinusoidalInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::SinusoidalInOut(A, B, Zero);
-	FVector Mid = Math::SinusoidalInOut(A, B, Half);
-	FVector End = Math::SinusoidalInOut(A, B, One);
-	return Start.Equals(A) && Math::IsNearlyEqual(Mid.X, 5.0, KINDA_SMALL_NUMBER) && End.Equals(B);
+	FVector Start = FMath::SinusoidalInOut(A, B, Zero);
+	FVector Mid = FMath::SinusoidalInOut(A, B, Half);
+	FVector End = FMath::SinusoidalInOut(A, B, One);
+	return Start.Equals(A) && FMath::IsNearlyEqual(Mid.X, 5.0, KINDA_SMALL_NUMBER) && End.Equals(B);
 }
 /** @end */
 /**
@@ -721,9 +721,9 @@ bool ObserveExpoInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::ExpoIn(A, B, Zero);
-	FVector Mid = Math::ExpoIn(A, B, Half);
-	FVector End = Math::ExpoIn(A, B, One);
+	FVector Start = FMath::ExpoIn(A, B, Zero);
+	FVector Mid = FMath::ExpoIn(A, B, Half);
+	FVector End = FMath::ExpoIn(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -746,7 +746,7 @@ bool ObserveExpoInNominal()
 // is 0.5 and 15 is unclamped 1.5. 7/3 truncates to 2; -7/3 truncates toward
 // zero to -2.
 // Boundary/ownership: DivideBy must be nonzero; zero throws. Overflow of
-// MIN integer is also rejected. Call Math::, never FMath::.
+// MIN integer is also rejected. Call FMath::, never FMath::.
 bool ObserveExpoOutNominal()
 {
 	FVector A(0.0, 0.0, 0.0);
@@ -754,9 +754,9 @@ bool ObserveExpoOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::ExpoOut(A, B, Zero);
-	FVector Mid = Math::ExpoOut(A, B, Half);
-	FVector End = Math::ExpoOut(A, B, One);
+	FVector Start = FMath::ExpoOut(A, B, Zero);
+	FVector Mid = FMath::ExpoOut(A, B, Half);
+	FVector End = FMath::ExpoOut(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -781,9 +781,9 @@ bool ObserveExpoInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::ExpoInOut(A, B, Zero);
-	FVector Mid = Math::ExpoInOut(A, B, Half);
-	FVector End = Math::ExpoInOut(A, B, One);
+	FVector Start = FMath::ExpoInOut(A, B, Zero);
+	FVector Mid = FMath::ExpoInOut(A, B, Half);
+	FVector End = FMath::ExpoInOut(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -808,9 +808,9 @@ bool ObserveCircularInNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::CircularIn(A, B, Zero);
-	FVector Mid = Math::CircularIn(A, B, Half);
-	FVector End = Math::CircularIn(A, B, One);
+	FVector Start = FMath::CircularIn(A, B, Zero);
+	FVector Mid = FMath::CircularIn(A, B, Half);
+	FVector End = FMath::CircularIn(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -835,9 +835,9 @@ bool ObserveCircularOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::CircularOut(A, B, Zero);
-	FVector Mid = Math::CircularOut(A, B, Half);
-	FVector End = Math::CircularOut(A, B, One);
+	FVector Start = FMath::CircularOut(A, B, Zero);
+	FVector Mid = FMath::CircularOut(A, B, Half);
+	FVector End = FMath::CircularOut(A, B, One);
 	return Start.Equals(A) && Mid.X > 0.0 && Mid.X < 10.0 && End.Equals(B);
 }
 /** @end */
@@ -862,10 +862,10 @@ bool ObserveCircularInOutNominal()
 	float32 Zero = 0.0;
 	float32 Half = 0.5;
 	float32 One = 1.0;
-	FVector Start = Math::CircularInOut(A, B, Zero);
-	FVector Mid = Math::CircularInOut(A, B, Half);
-	FVector End = Math::CircularInOut(A, B, One);
-	return Start.Equals(A) && Math::IsNearlyEqual(Mid.X, 5.0, KINDA_SMALL_NUMBER) && End.Equals(B);
+	FVector Start = FMath::CircularInOut(A, B, Zero);
+	FVector Mid = FMath::CircularInOut(A, B, Half);
+	FVector End = FMath::CircularInOut(A, B, One);
+	return Start.Equals(A) && FMath::IsNearlyEqual(Mid.X, 5.0, KINDA_SMALL_NUMBER) && End.Equals(B);
 }
 /** @end */
 /**
@@ -884,11 +884,11 @@ bool ObserveCircularInOutNominal()
 
 bool ObserveNormalizeToRangeNominal()
 {
-	float64 Mid = Math::NormalizeToRange(5.0, 0.0, 10.0);
-	float64 Low = Math::NormalizeToRange(0.0, 0.0, 10.0);
-	float64 High = Math::NormalizeToRange(15.0, 0.0, 10.0);
-	float64 Degenerate = Math::NormalizeToRange(5.0, 3.0, 3.0);
-	return Math::IsNearlyEqual(Mid, 0.5) && Math::IsNearlyEqual(Low, 0.0) && Math::IsNearlyEqual(High, 1.5) && Math::IsFinite(Degenerate);
+	float64 Mid = UKismetMathLibrary::NormalizeToRange(5.0, 0.0, 10.0);
+	float64 Low = UKismetMathLibrary::NormalizeToRange(0.0, 0.0, 10.0);
+	float64 High = UKismetMathLibrary::NormalizeToRange(15.0, 0.0, 10.0);
+	float64 Degenerate = UKismetMathLibrary::NormalizeToRange(5.0, 3.0, 3.0);
+	return FMath::IsNearlyEqual(Mid, 0.5) && FMath::IsNearlyEqual(Low, 0.0) && FMath::IsNearlyEqual(High, 1.5) && FMath::IsFinite(Degenerate);
 }
 /** @end */
 /**
@@ -907,13 +907,13 @@ bool ObserveNormalizeToRangeNominal()
 
 bool ObserveIntegerDivisionTruncNominal()
 {
-	int32 Pos32 = Math::IntegerDivisionTrunc(7, 3);
-	int32 Neg32 = Math::IntegerDivisionTrunc(-7, 3);
-	int32 Exact32 = Math::IntegerDivisionTrunc(9, 3);
-	int64 Pos64 = Math::IntegerDivisionTrunc(int64(7), int64(3));
-	int64 Neg64 = Math::IntegerDivisionTrunc(int64(-7), int64(3));
-	uint32 PosU32 = Math::IntegerDivisionTrunc(uint32(10), uint32(3));
-	uint64 PosU64 = Math::IntegerDivisionTrunc(uint64(10), uint64(3));
+	int32 Pos32 = FMath::IntegerDivisionTrunc(7, 3);
+	int32 Neg32 = FMath::IntegerDivisionTrunc(-7, 3);
+	int32 Exact32 = FMath::IntegerDivisionTrunc(9, 3);
+	int64 Pos64 = FMath::IntegerDivisionTrunc(int64(7), int64(3));
+	int64 Neg64 = FMath::IntegerDivisionTrunc(int64(-7), int64(3));
+	uint32 PosU32 = FMath::IntegerDivisionTrunc(uint32(10), uint32(3));
+	uint64 PosU64 = FMath::IntegerDivisionTrunc(uint64(10), uint64(3));
 	return Pos32 == 2 && Neg32 == -2 && Exact32 == 3 && Pos64 == 2 && Neg64 == int64(-2) && PosU32 == 3 && PosU64 == uint64(3);
 }
 /** @end */
@@ -935,13 +935,13 @@ bool ObserveIntegerDivisionTruncNominal()
 // Expected observations: Reflection X is -1. Equal pairs are true; 1 vs 2 is
 // false. Zero is nearly zero; 1 is not. 8 and 1 are powers of two; 7 and 0
 // are not. 0-to-90 delta is 90 degrees.
-// Boundary/ownership: Call Math::, never FMath::. ErrorTolerance defaults to
+// Boundary/ownership: Call FMath::, never FMath::. ErrorTolerance defaults to
 // SMALL_NUMBER. Zero SurfaceNormal is a degenerate reflection.
 bool ObserveGetReflectionVectorNominal()
 {
 	FVector Direction(1.0, 0.0, 0.0);
 	FVector SurfaceNormal(-1.0, 0.0, 0.0);
-	FVector Reflected = Math::GetReflectionVector(Direction, SurfaceNormal);
+	FVector Reflected = FMath::GetReflectionVector(Direction, SurfaceNormal);
 	return Reflected.X == -1.0 && Reflected.Y == 0.0 && Reflected.Z == 0.0;
 }
 /** @end */
@@ -963,19 +963,19 @@ bool ObserveIsNearlyEqualNominal()
 {
 	float64 Left64 = 1.0;
 	float64 Right64 = 1.0;
-	bool bEqual64Default = Math::IsNearlyEqual(Left64, Right64);
-	bool bEqual64Explicit = Math::IsNearlyEqual(Left64, Right64, SMALL_NUMBER);
-	bool bUnequal64 = Math::IsNearlyEqual(Left64, 2.0);
+	bool bEqual64Default = FMath::IsNearlyEqual(Left64, Right64);
+	bool bEqual64Explicit = FMath::IsNearlyEqual(Left64, Right64, SMALL_NUMBER);
+	bool bUnequal64 = FMath::IsNearlyEqual(Left64, 2.0);
 	float64 Near64 = 1.0 + SMALL_NUMBER * 0.5;
-	bool bTolerant64 = Math::IsNearlyEqual(Left64, Near64);
+	bool bTolerant64 = FMath::IsNearlyEqual(Left64, Near64);
 
 	float32 Left32 = 1.0;
 	float32 Right32 = 1.0;
 	float32 Two32 = 2.0;
 	float32 Tolerance32 = float32(SMALL_NUMBER);
-	bool bEqual32Default = Math::IsNearlyEqual(Left32, Right32);
-	bool bEqual32Explicit = Math::IsNearlyEqual(Left32, Right32, Tolerance32);
-	bool bUnequal32 = Math::IsNearlyEqual(Left32, Two32);
+	bool bEqual32Default = FMath::IsNearlyEqual(Left32, Right32);
+	bool bEqual32Explicit = FMath::IsNearlyEqual(Left32, Right32, Tolerance32);
+	bool bUnequal32 = FMath::IsNearlyEqual(Left32, Two32);
 	return bEqual64Default && bEqual64Explicit && !bUnequal64 && bTolerant64 && bEqual32Default && bEqual32Explicit && !bUnequal32;
 }
 /** @end */
@@ -996,18 +996,18 @@ bool ObserveIsNearlyEqualNominal()
 bool ObserveIsNearlyZeroNominal()
 {
 	float64 Zero64 = 0.0;
-	bool bZero64Default = Math::IsNearlyZero(Zero64);
-	bool bZero64Explicit = Math::IsNearlyZero(Zero64, SMALL_NUMBER);
-	bool bOne64 = Math::IsNearlyZero(1.0);
+	bool bZero64Default = FMath::IsNearlyZero(Zero64);
+	bool bZero64Explicit = FMath::IsNearlyZero(Zero64, SMALL_NUMBER);
+	bool bOne64 = FMath::IsNearlyZero(1.0);
 	float64 Tiny64 = SMALL_NUMBER * 0.5;
-	bool bTiny64 = Math::IsNearlyZero(Tiny64);
+	bool bTiny64 = FMath::IsNearlyZero(Tiny64);
 
 	float32 Zero32 = 0.0;
 	float32 One32 = 1.0;
 	float32 Tolerance32 = float32(SMALL_NUMBER);
-	bool bZero32Default = Math::IsNearlyZero(Zero32);
-	bool bZero32Explicit = Math::IsNearlyZero(Zero32, Tolerance32);
-	bool bOne32 = Math::IsNearlyZero(One32);
+	bool bZero32Default = FMath::IsNearlyZero(Zero32);
+	bool bZero32Explicit = FMath::IsNearlyZero(Zero32, Tolerance32);
+	bool bOne32 = FMath::IsNearlyZero(One32);
 	return bZero64Default && bZero64Explicit && !bOne64 && bTiny64 && bZero32Default && bZero32Explicit && !bOne32;
 }
 /** @end */
@@ -1027,11 +1027,11 @@ bool ObserveIsNearlyZeroNominal()
 
 bool ObserveIsPowerOfTwoNominal()
 {
-	bool bEight = Math::IsPowerOfTwo(8);
-	bool bSeven = Math::IsPowerOfTwo(7);
-	bool bZero = Math::IsPowerOfTwo(0);
-	bool bOne = Math::IsPowerOfTwo(1);
-	bool bNegative = Math::IsPowerOfTwo(-8);
+	bool bEight = FMath::IsPowerOfTwo(8);
+	bool bSeven = FMath::IsPowerOfTwo(7);
+	bool bZero = FMath::IsPowerOfTwo(0);
+	bool bOne = FMath::IsPowerOfTwo(1);
+	bool bNegative = FMath::IsPowerOfTwo(-8);
 	return bEight && !bSeven && !bZero && bOne && !bNegative;
 }
 /** @end */
@@ -1051,17 +1051,17 @@ bool ObserveIsPowerOfTwoNominal()
 
 bool ObserveFindDeltaAngleDegreesNominal()
 {
-	float64 Delta90_64 = Math::FindDeltaAngleDegrees(0.0, 90.0);
-	float64 DeltaWrap64 = Math::FindDeltaAngleDegrees(10.0, 350.0);
-	bool bDegrees64 = Math::IsNearlyEqual(Delta90_64, 90.0) && Math::IsNearlyEqual(DeltaWrap64, -20.0);
+	float64 Delta90_64 = FMath::FindDeltaAngleDegrees(0.0, 90.0);
+	float64 DeltaWrap64 = FMath::FindDeltaAngleDegrees(10.0, 350.0);
+	bool bDegrees64 = FMath::IsNearlyEqual(Delta90_64, 90.0) && FMath::IsNearlyEqual(DeltaWrap64, -20.0);
 
 	float32 Start32 = 0.0;
 	float32 Target32 = 90.0;
-	float32 Delta90_32 = Math::FindDeltaAngleDegrees(Start32, Target32);
+	float32 Delta90_32 = FMath::FindDeltaAngleDegrees(Start32, Target32);
 	float32 WrapStart32 = 10.0;
 	float32 WrapTarget32 = 350.0;
-	float32 DeltaWrap32 = Math::FindDeltaAngleDegrees(WrapStart32, WrapTarget32);
-	bool bDegrees32 = Math::IsNearlyEqual(Delta90_32, float32(90.0)) && Math::IsNearlyEqual(DeltaWrap32, float32(-20.0));
+	float32 DeltaWrap32 = FMath::FindDeltaAngleDegrees(WrapStart32, WrapTarget32);
+	bool bDegrees32 = FMath::IsNearlyEqual(Delta90_32, float32(90.0)) && FMath::IsNearlyEqual(DeltaWrap32, float32(-20.0));
 	return bDegrees64 && bDegrees32;
 }
 /** @end */
@@ -1081,13 +1081,13 @@ bool ObserveFindDeltaAngleDegreesNominal()
 
 bool ObserveFindDeltaAngleRadiansNominal()
 {
-	float64 DeltaHalfPi64 = Math::FindDeltaAngleRadians(0.0, HALF_PI);
-	bool bRadians64 = Math::IsNearlyEqual(DeltaHalfPi64, HALF_PI);
+	float64 DeltaHalfPi64 = FMath::FindDeltaAngleRadians(0.0, HALF_PI);
+	bool bRadians64 = FMath::IsNearlyEqual(DeltaHalfPi64, HALF_PI);
 
 	float32 Zero32 = 0.0;
 	float32 HalfPi32 = float32(HALF_PI);
-	float32 DeltaHalfPi32 = Math::FindDeltaAngleRadians(Zero32, HalfPi32);
-	bool bRadians32 = Math::IsNearlyEqual(DeltaHalfPi32, HalfPi32);
+	float32 DeltaHalfPi32 = FMath::FindDeltaAngleRadians(Zero32, HalfPi32);
+	bool bRadians32 = FMath::IsNearlyEqual(DeltaHalfPi32, HalfPi32);
 	return bRadians64 && bRadians32;
 }
 /** @end */
@@ -1107,25 +1107,25 @@ bool ObserveIsWithinNominal()
 {
 	float64 Min64 = 0.0;
 	float64 Max64 = 10.0;
-	bool bInside64 = Math::IsWithin(5.0, Min64, Max64);
-	bool bLower64 = Math::IsWithin(0.0, Min64, Max64);
-	bool bUpper64 = Math::IsWithin(10.0, Min64, Max64);
-	bool bBelow64 = Math::IsWithin(-1.0, Min64, Max64);
+	bool bInside64 = FMath::IsWithin(5.0, Min64, Max64);
+	bool bLower64 = FMath::IsWithin(0.0, Min64, Max64);
+	bool bUpper64 = FMath::IsWithin(10.0, Min64, Max64);
+	bool bBelow64 = FMath::IsWithin(-1.0, Min64, Max64);
 
 	float32 Min32 = 0.0;
 	float32 Max32 = 10.0;
 	float32 Five32 = 5.0;
 	float32 Ten32 = 10.0;
 	float32 Zero32 = 0.0;
-	bool bInside32 = Math::IsWithin(Five32, Min32, Max32);
-	bool bUpper32 = Math::IsWithin(Ten32, Min32, Max32);
-	bool bLower32 = Math::IsWithin(Zero32, Min32, Max32);
+	bool bInside32 = FMath::IsWithin(Five32, Min32, Max32);
+	bool bUpper32 = FMath::IsWithin(Ten32, Min32, Max32);
+	bool bLower32 = FMath::IsWithin(Zero32, Min32, Max32);
 
 	int32 MinI = 0;
 	int32 MaxI = 10;
-	bool bInsideI = Math::IsWithin(5, MinI, MaxI);
-	bool bUpperI = Math::IsWithin(10, MinI, MaxI);
-	bool bLowerI = Math::IsWithin(0, MinI, MaxI);
+	bool bInsideI = FMath::IsWithin(5, MinI, MaxI);
+	bool bUpperI = FMath::IsWithin(10, MinI, MaxI);
+	bool bLowerI = FMath::IsWithin(0, MinI, MaxI);
 	return bInside64 && bLower64 && !bUpper64 && !bBelow64 && bInside32 && !bUpper32 && bLower32 && bInsideI && !bUpperI && bLowerI;
 }
 /** @end */
@@ -1145,25 +1145,25 @@ bool ObserveIsWithinInclusiveNominal()
 {
 	float64 Min64 = 0.0;
 	float64 Max64 = 10.0;
-	bool bInside64 = Math::IsWithinInclusive(5.0, Min64, Max64);
-	bool bLower64 = Math::IsWithinInclusive(0.0, Min64, Max64);
-	bool bUpper64 = Math::IsWithinInclusive(10.0, Min64, Max64);
-	bool bBelow64 = Math::IsWithinInclusive(-1.0, Min64, Max64);
+	bool bInside64 = FMath::IsWithinInclusive(5.0, Min64, Max64);
+	bool bLower64 = FMath::IsWithinInclusive(0.0, Min64, Max64);
+	bool bUpper64 = FMath::IsWithinInclusive(10.0, Min64, Max64);
+	bool bBelow64 = FMath::IsWithinInclusive(-1.0, Min64, Max64);
 
 	float32 Min32 = 0.0;
 	float32 Max32 = 10.0;
 	float32 Five32 = 5.0;
 	float32 Ten32 = 10.0;
 	float32 Zero32 = 0.0;
-	bool bInside32 = Math::IsWithinInclusive(Five32, Min32, Max32);
-	bool bUpper32 = Math::IsWithinInclusive(Ten32, Min32, Max32);
-	bool bLower32 = Math::IsWithinInclusive(Zero32, Min32, Max32);
+	bool bInside32 = FMath::IsWithinInclusive(Five32, Min32, Max32);
+	bool bUpper32 = FMath::IsWithinInclusive(Ten32, Min32, Max32);
+	bool bLower32 = FMath::IsWithinInclusive(Zero32, Min32, Max32);
 
 	int32 MinI = 0;
 	int32 MaxI = 10;
-	bool bInsideI = Math::IsWithinInclusive(5, MinI, MaxI);
-	bool bUpperI = Math::IsWithinInclusive(10, MinI, MaxI);
-	bool bLowerI = Math::IsWithinInclusive(0, MinI, MaxI);
+	bool bInsideI = FMath::IsWithinInclusive(5, MinI, MaxI);
+	bool bUpperI = FMath::IsWithinInclusive(10, MinI, MaxI);
+	bool bLowerI = FMath::IsWithinInclusive(0, MinI, MaxI);
 	return bInside64 && bLower64 && bUpper64 && !bBelow64 && bInside32 && bUpper32 && bLower32 && bInsideI && bUpperI && bLowerI;
 }
 /** @end */
@@ -1184,17 +1184,17 @@ bool ObserveIsNaNNominal()
 	float64 Nan64 = 0.0 / 0.0;
 	float64 One64 = 1.0;
 	float64 Inf64 = 1.0 / 0.0;
-	bool bNan64 = Math::IsNaN(Nan64);
-	bool bOne64 = Math::IsNaN(One64);
-	bool bInf64 = Math::IsNaN(Inf64);
+	bool bNan64 = FMath::IsNaN(Nan64);
+	bool bOne64 = FMath::IsNaN(One64);
+	bool bInf64 = FMath::IsNaN(Inf64);
 
 	float32 Zero32 = 0.0;
 	float32 Nan32 = Zero32 / Zero32;
 	float32 One32 = 1.0;
 	float32 Inf32 = One32 / Zero32;
-	bool bNan32 = Math::IsNaN(Nan32);
-	bool bOne32 = Math::IsNaN(One32);
-	bool bInf32 = Math::IsNaN(Inf32);
+	bool bNan32 = FMath::IsNaN(Nan32);
+	bool bOne32 = FMath::IsNaN(One32);
+	bool bInf32 = FMath::IsNaN(Inf32);
 	return bNan64 && !bOne64 && !bInf64 && bNan32 && !bOne32 && !bInf32;
 }
 /** @end */
@@ -1215,17 +1215,17 @@ bool ObserveIsFiniteNominal()
 	float64 Nan64 = 0.0 / 0.0;
 	float64 One64 = 1.0;
 	float64 Inf64 = 1.0 / 0.0;
-	bool bNan64 = Math::IsFinite(Nan64);
-	bool bOne64 = Math::IsFinite(One64);
-	bool bInf64 = Math::IsFinite(Inf64);
+	bool bNan64 = FMath::IsFinite(Nan64);
+	bool bOne64 = FMath::IsFinite(One64);
+	bool bInf64 = FMath::IsFinite(Inf64);
 
 	float32 Zero32 = 0.0;
 	float32 Nan32 = Zero32 / Zero32;
 	float32 One32 = 1.0;
 	float32 Inf32 = One32 / Zero32;
-	bool bNan32 = Math::IsFinite(Nan32);
-	bool bOne32 = Math::IsFinite(One32);
-	bool bInf32 = Math::IsFinite(Inf32);
+	bool bNan32 = FMath::IsFinite(Nan32);
+	bool bOne32 = FMath::IsFinite(One32);
+	bool bInf32 = FMath::IsFinite(Inf32);
 	return !bNan64 && bOne64 && !bInf64 && !bNan32 && bOne32 && !bInf32;
 }
 /** @end */
@@ -1243,13 +1243,13 @@ bool ObserveIsFiniteNominal()
  */
 bool ObserveMinNominal()
 {
-	float64 Min64 = Math::Min(3.0, -1.0);
-	float64 Equal64 = Math::Min(4.0, 4.0);
+	float64 Min64 = FMath::Min(3.0, -1.0);
+	float64 Equal64 = FMath::Min(4.0, 4.0);
 	float32 Three32 = 3.0;
 	float32 Neg32 = -1.0;
-	float32 Min32 = Math::Min(Three32, Neg32);
-	int32 MinI = Math::Min(int32(3), int32(-1));
-	uint32 MinU = Math::Min(uint32(3), uint32(1));
+	float32 Min32 = FMath::Min(Three32, Neg32);
+	int32 MinI = FMath::Min(int32(3), int32(-1));
+	uint32 MinU = FMath::Min(uint32(3), uint32(1));
 	return Min64 == -1.0 && Equal64 == 4.0 && Min32 == -1.0 && MinI == -1 && MinU == 1;
 }
 /** @end */
@@ -1267,12 +1267,12 @@ bool ObserveMinNominal()
  */
 bool ObserveMax3Nominal()
 {
-	float64 Max3_64 = Math::Max3(1.0, 5.0, 3.0);
-	float64 Max3First64 = Math::Max3(9.0, 1.0, 2.0);
+	float64 Max3_64 = FMath::Max3(1.0, 5.0, 3.0);
+	float64 Max3First64 = FMath::Max3(9.0, 1.0, 2.0);
 	float32 A32 = 1.0;
 	float32 B32 = 5.0;
 	float32 C32 = 3.0;
-	float32 Max3_32 = Math::Max3(A32, B32, C32);
+	float32 Max3_32 = FMath::Max3(A32, B32, C32);
 	return Max3_64 == 5.0 && Max3First64 == 9.0 && Max3_32 == 5.0;
 }
 /** @end */
@@ -1290,13 +1290,13 @@ bool ObserveMax3Nominal()
  */
 bool ObserveMaxNominal()
 {
-	float64 Max64 = Math::Max(3.0, -1.0);
-	float64 Equal64 = Math::Max(4.0, 4.0);
+	float64 Max64 = FMath::Max(3.0, -1.0);
+	float64 Equal64 = FMath::Max(4.0, 4.0);
 	float32 Three32 = 3.0;
 	float32 Neg32 = -1.0;
-	float32 Max32 = Math::Max(Three32, Neg32);
-	int32 MaxI = Math::Max(int32(3), int32(-1));
-	uint32 MaxU = Math::Max(uint32(3), uint32(1));
+	float32 Max32 = FMath::Max(Three32, Neg32);
+	int32 MaxI = FMath::Max(int32(3), int32(-1));
+	uint32 MaxU = FMath::Max(uint32(3), uint32(1));
 	return Max64 == 3.0 && Equal64 == 4.0 && Max32 == 3.0 && MaxI == 3 && MaxU == 3;
 }
 /** @end */
@@ -1316,16 +1316,16 @@ bool ObserveGetMappedRangeValueClampedNominal()
 {
 	FVector2D Input64(0.0, 10.0);
 	FVector2D Output64(0.0, 100.0);
-	float64 Mid64 = Math::GetMappedRangeValueClamped(Input64, Output64, 5.0);
-	float64 High64 = Math::GetMappedRangeValueClamped(Input64, Output64, 15.0);
-	float64 Low64 = Math::GetMappedRangeValueClamped(Input64, Output64, -5.0);
+	float64 Mid64 = FMath::GetMappedRangeValueClamped(Input64, Output64, 5.0);
+	float64 High64 = FMath::GetMappedRangeValueClamped(Input64, Output64, 15.0);
+	float64 Low64 = FMath::GetMappedRangeValueClamped(Input64, Output64, -5.0);
 
 	FVector2f Input32(0.0, 10.0);
 	FVector2f Output32(0.0, 100.0);
 	float32 Five32 = 5.0;
 	float32 Fifteen32 = 15.0;
-	float32 Mid32 = Math::GetMappedRangeValueClamped(Input32, Output32, Five32);
-	float32 High32 = Math::GetMappedRangeValueClamped(Input32, Output32, Fifteen32);
+	float32 Mid32 = FMath::GetMappedRangeValueClamped(Input32, Output32, Five32);
+	float32 High32 = FMath::GetMappedRangeValueClamped(Input32, Output32, Fifteen32);
 	return Mid64 == 50.0 && High64 == 100.0 && Low64 == 0.0 && Mid32 == 50.0 && High32 == 100.0;
 }
 /** @end */
@@ -1345,16 +1345,16 @@ bool ObserveGetMappedRangeValueUnclampedNominal()
 {
 	FVector2D Input64(0.0, 10.0);
 	FVector2D Output64(0.0, 100.0);
-	float64 Mid64 = Math::GetMappedRangeValueUnclamped(Input64, Output64, 5.0);
-	float64 High64 = Math::GetMappedRangeValueUnclamped(Input64, Output64, 15.0);
-	float64 Low64 = Math::GetMappedRangeValueUnclamped(Input64, Output64, -5.0);
+	float64 Mid64 = FMath::GetMappedRangeValueUnclamped(Input64, Output64, 5.0);
+	float64 High64 = FMath::GetMappedRangeValueUnclamped(Input64, Output64, 15.0);
+	float64 Low64 = FMath::GetMappedRangeValueUnclamped(Input64, Output64, -5.0);
 
 	FVector2f Input32(0.0, 10.0);
 	FVector2f Output32(0.0, 100.0);
 	float32 Five32 = 5.0;
 	float32 Fifteen32 = 15.0;
-	float32 Mid32 = Math::GetMappedRangeValueUnclamped(Input32, Output32, Five32);
-	float32 High32 = Math::GetMappedRangeValueUnclamped(Input32, Output32, Fifteen32);
+	float32 Mid32 = FMath::GetMappedRangeValueUnclamped(Input32, Output32, Five32);
+	float32 High32 = FMath::GetMappedRangeValueUnclamped(Input32, Output32, Fifteen32);
 	return Mid64 == 50.0 && High64 == 150.0 && Low64 == -50.0 && Mid32 == 50.0 && High32 == 150.0;
 }
 /** @end */
@@ -1374,9 +1374,9 @@ bool ObserveIsPointInBoxNominal()
 {
 	FVector Origin;
 	FVector Extent(1.0, 1.0, 1.0);
-	bool bInside = Math::IsPointInBox(FVector(0.0, 0.0, 0.0), Origin, Extent);
-	bool bOnFace = Math::IsPointInBox(FVector(1.0, 0.0, 0.0), Origin, Extent);
-	bool bOutside = Math::IsPointInBox(FVector(2.0, 0.0, 0.0), Origin, Extent);
+	bool bInside = UKismetMathLibrary::IsPointInBox(FVector(0.0, 0.0, 0.0), Origin, Extent);
+	bool bOnFace = UKismetMathLibrary::IsPointInBox(FVector(1.0, 0.0, 0.0), Origin, Extent);
+	bool bOutside = UKismetMathLibrary::IsPointInBox(FVector(2.0, 0.0, 0.0), Origin, Extent);
 	return bInside && bOnFace && !bOutside;
 }
 /** @end */
@@ -1396,9 +1396,9 @@ bool ObserveIsPointInBoxWithTransformNominal()
 {
 	FTransform BoxWorldTransform = FTransform::Identity;
 	FVector BoxExtent(1.0, 1.0, 1.0);
-	bool bInside = Math::IsPointInBoxWithTransform(FVector(0.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
-	bool bOnFace = Math::IsPointInBoxWithTransform(FVector(1.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
-	bool bOutside = Math::IsPointInBoxWithTransform(FVector(2.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
+	bool bInside = UKismetMathLibrary::IsPointInBoxWithTransform(FVector(0.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
+	bool bOnFace = UKismetMathLibrary::IsPointInBoxWithTransform(FVector(1.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
+	bool bOutside = UKismetMathLibrary::IsPointInBoxWithTransform(FVector(2.0, 0.0, 0.0), BoxWorldTransform, BoxExtent);
 	return bInside && bOnFace && !bOutside;
 }
 /** @end */
@@ -1418,7 +1418,7 @@ bool ObserveFindNearestPointsOnLineSegmentsNominal()
 {
 	FVector Segment1Point;
 	FVector Segment2Point;
-	Math::FindNearestPointsOnLineSegments(
+	UKismetMathLibrary::FindNearestPointsOnLineSegments(
 		FVector(0.0, 0.0, 0.0),
 		FVector(10.0, 0.0, 0.0),
 		FVector(5.0, 5.0, 0.0),

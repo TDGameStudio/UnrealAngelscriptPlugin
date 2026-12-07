@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	TraceParams.AddIgnoredActor(Actor);
 	FVector TraceStart = FVector(Origin.X, Origin.Y, Origin.Z + Extent.Z + 500.0);
 	FVector TraceEnd = FVector(Origin.X, Origin.Y, ClusterBottomZ - 5000.0);
-	if (System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
+	if (World.LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
 	{
 		InspectedClusters += 1;
 		float64 GapCm = ClusterBottomZ - GroundHit.ImpactPoint.Z;

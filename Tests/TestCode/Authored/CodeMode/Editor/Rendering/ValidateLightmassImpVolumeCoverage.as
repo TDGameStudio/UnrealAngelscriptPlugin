@@ -56,9 +56,9 @@ for (int32 LightIdx = 0; LightIdx < AllLights.Num(); ++LightIdx)
 	for (int32 VolIdx = 0; VolIdx < VolOrigins.Num(); ++VolIdx)
 	{
 		FVector Delta = Pos - VolOrigins[VolIdx];
-		if (Math::Abs(Delta.X) <= VolExtents[VolIdx].X &&
-			Math::Abs(Delta.Y) <= VolExtents[VolIdx].Y &&
-			Math::Abs(Delta.Z) <= VolExtents[VolIdx].Z)
+		if (FMath::Abs(Delta.X) <= VolExtents[VolIdx].X &&
+			FMath::Abs(Delta.Y) <= VolExtents[VolIdx].Y &&
+			FMath::Abs(Delta.Z) <= VolExtents[VolIdx].Z)
 		{
 			bInsideAny = true;
 			break;

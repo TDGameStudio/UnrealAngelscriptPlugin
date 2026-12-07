@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RenderTargets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureRenderTarget2D"), RenderTargets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureRenderTarget2D"), RenderTargets);
 
 TArray<FAssetData> CubeMaps;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureCube"), CubeMaps);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"TextureCube"), CubeMaps);
 
 FJsonArray Offenders;
 int64 TotalBytes = 0;

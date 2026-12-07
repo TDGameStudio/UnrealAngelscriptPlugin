@@ -19,7 +19,7 @@
  */
 float32 MaxViolationRatio = 0.10f;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
 
 FJsonArray OutOfRangeAlbedos;
 int32 AuditedAlbedos = 0;

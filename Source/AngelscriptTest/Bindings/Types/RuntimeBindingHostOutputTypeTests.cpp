@@ -44,7 +44,7 @@ TEST_CLASS_WITH_FLAGS(HostOutputType, "Angelscript.UnitTest.Bindings",
 		const bool bReady = Collection.ExecuteToHost(Diagnostic);
 		ASSERT_THAT(IsTrue(bReady, *Diagnostic)); if (!bReady) return;
 		int32 Matched = 0;
-		for (asCScriptFunction* Function : Collection.GetHostDefinitions()->GetFunctions())
+		for (asCScriptFunction* Function : Collection.GetSharedDefinitions()->GetFunctions())
 		{
 			if (Function->name != "GlobalOutputMetadata" && Function->name != "MethodOutputMetadata" && Function->name != "ExternalOutputMetadata") continue;
 			++Matched;

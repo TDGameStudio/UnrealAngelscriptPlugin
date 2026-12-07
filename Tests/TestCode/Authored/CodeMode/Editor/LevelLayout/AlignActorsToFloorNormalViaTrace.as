@@ -16,6 +16,12 @@
  * @summary Traces downward beneath SurfaceAligned actors and computes a quaternion alignment from world up to the hit normal.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> SurfaceActors;
 GetAllActorsOfClassWithTag(n"SurfaceAligned", SurfaceActors);
 
@@ -37,7 +43,7 @@ for (int32 Index = 0; Index < SurfaceActors.Num(); ++Index)
 	Params.AddIgnoredActor(Target);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		Hit,
 		Origin + FVector(0.0, 0.0, 100.0),
 		Origin - FVector(0.0, 0.0, 2000.0),

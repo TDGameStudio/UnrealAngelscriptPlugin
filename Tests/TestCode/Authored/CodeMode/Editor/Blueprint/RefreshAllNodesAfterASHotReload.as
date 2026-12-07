@@ -21,7 +21,7 @@ FString ReloadedModule = CodeMode::SessionHas("ReloadedASModule")
 	: "Gameplay.Weapons";
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray RefreshedResults;
 int32 RefreshedCount = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 UClass CommonTextClass = FindObject<UClass>(nullptr, "/Script/CommonUI.CommonTextBlock");
 UClass HeadingStyleClass = FindObject<UClass>(nullptr, "/Game/UI/Styles/TextStyle_Heading.TextStyle_Heading_C");

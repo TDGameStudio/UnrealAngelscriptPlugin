@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
 
 FJsonArray HeavyCasts;
 int32 AuditedBlueprints = 0;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		}
 
 		TArray<FName> TargetDeps;
-		AssetRegistry::GetDependencies(FName(Node.CastTargetPackage), DepOptions, TargetDeps);
+		IAssetRegistry::GetDependencies(FName(Node.CastTargetPackage), DepOptions, TargetDeps);
 		if (TargetDeps.Num() < HeavyDependencyThreshold)
 		{
 			continue;

@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data/Tables", TableAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data/Tables", TableAssets, true);
 
 int32 TablesAudited = 0;
 int32 SoftPathsChecked = 0;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < TableAssets.Num(); ++Index)
 
 	TablesAudited += 1;
 	FString SoftPathsRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}

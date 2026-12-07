@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MediaTexAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaTexture"), MediaTexAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaTexture"), MediaTexAssets);
 
 FJsonArray TextureFindings;
 int32 InspectedTextures = 0;

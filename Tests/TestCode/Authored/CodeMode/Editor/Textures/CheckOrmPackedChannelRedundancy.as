@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
 
 FJsonArray RedundantOrms;
 int32 AuditedOrmCount = 0;

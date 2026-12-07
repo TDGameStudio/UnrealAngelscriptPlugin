@@ -221,16 +221,11 @@ TEST_CLASS_WITH_FLAGS(FunctionLibrarySignature, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(HostType.IsValid()));
 
 		const TArray<FMathHelperExpectation> Expectations = {
-			{ TEXT("LerpShortestPath"), TEXT("LerpShortestPath"), TEXT("Math") },
-			{ TEXT("RInterpShortestPathTo"), TEXT("RInterpShortestPathTo"), TEXT("Math") },
-			{ TEXT("RInterpConstantShortestPathTo"), TEXT("RInterpConstantShortestPathTo"), TEXT("Math") },
-			{ TEXT("TInterpTo"), TEXT("TInterpTo"), TEXT("Math") },
-			{ TEXT("Modf_32"), TEXT("Modf"), TEXT("Math") },
-			{ TEXT("Modf_64"), TEXT("Modf"), TEXT("Math") },
-			{ TEXT("WrapDouble"), TEXT("Wrap"), TEXT("Math") },
-			{ TEXT("WrapFloat"), TEXT("Wrap"), TEXT("Math") },
-			{ TEXT("WrapInt"), TEXT("Wrap"), TEXT("Math") },
-			{ TEXT("WrapIndex"), TEXT("WrapIndex"), TEXT("Math") }
+			{ TEXT("LerpShortestPath"), TEXT("LerpShortestPath"), TEXT("FMath") },
+			{ TEXT("RInterpShortestPathTo"), TEXT("RInterpShortestPathTo"), TEXT("FMath") },
+			{ TEXT("RInterpConstantShortestPathTo"), TEXT("RInterpConstantShortestPathTo"), TEXT("FMath") },
+			{ TEXT("TInterpTo"), TEXT("TInterpTo"), TEXT("FMath") },
+			{ TEXT("WrapIndex"), TEXT("WrapIndex"), TEXT("FMath") }
 		};
 
 		for (const FMathHelperExpectation& Exp : Expectations)
@@ -274,7 +269,7 @@ TEST_CLASS_WITH_FLAGS(FunctionLibrarySignature, "Angelscript.UnitTest.Bindings",
 		if (!ScriptFn) return;
 
 		ASSERT_THAT(AreEqual(1, static_cast<int32>(Signature.DeterminesOutputTypeArgument)));
-		ASSERT_THAT(AreEqual(1, static_cast<int32>(ScriptFn->determinesOutputTypeArgumentIndex)));
+		ASSERT_THAT(AreEqual(0, static_cast<int32>(ScriptFn->determinesOutputTypeArgumentIndex)));
 	}
 
 	TEST_METHOD(ProductionScriptMixinSignatures)

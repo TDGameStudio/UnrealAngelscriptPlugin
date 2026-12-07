@@ -50,7 +50,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		AuditedFields++;
 		FVector Extent = FieldComp.GetBoundsExtent();
-		float32 MaxAxis = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+		float32 MaxAxis = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 		FVector Scale = Actor.GetActorScale3D();
 		bool bZeroScale = Scale.X <= 0.001f || Scale.Y <= 0.001f || Scale.Z <= 0.001f;
 

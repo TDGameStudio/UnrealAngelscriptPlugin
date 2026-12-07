@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
 
 TMap<FString, FString> FirstSeenPathByName;
 TMap<FString, int32> CountByName;

@@ -42,8 +42,8 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 
 	FVector Loc = MeshActor.GetActorLocation();
-	float64 RemX = Math::Abs(Math::Fmod(Loc.X, EffectiveGrid));
-	float64 RemY = Math::Abs(Math::Fmod(Loc.Y, EffectiveGrid));
+	float64 RemX = FMath::Abs(FMath::Fmod(Loc.X, EffectiveGrid));
+	float64 RemY = FMath::Abs(FMath::Fmod(Loc.Y, EffectiveGrid));
 	bool bAlignedX = RemX < SnapTolerance || (EffectiveGrid - RemX) < SnapTolerance;
 	bool bAlignedY = RemY < SnapTolerance || (EffectiveGrid - RemY) < SnapTolerance;
 	if (!bAlignedX || !bAlignedY)

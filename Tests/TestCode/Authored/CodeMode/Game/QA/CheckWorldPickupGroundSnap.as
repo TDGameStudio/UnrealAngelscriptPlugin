@@ -40,7 +40,7 @@ for (int32 Idx = 0; Idx < Pickups.Num(); ++Idx)
 	FVector Origin = Pickup.GetActorLocation();
 	FVector DownEnd = Origin - FVector(0.0, 0.0, TraceDepth);
 	FHitResult Hit;
-	bool bHitFloor = System::LineTraceSingleByChannel(Hit, Origin, DownEnd, ECollisionChannel::ECC_Visibility);
+	bool bHitFloor = World.LineTraceSingleByChannel(Hit, Origin, DownEnd, ECollisionChannel::ECC_Visibility);
 	if (!bHitFloor)
 	{
 		FJsonObject Item;

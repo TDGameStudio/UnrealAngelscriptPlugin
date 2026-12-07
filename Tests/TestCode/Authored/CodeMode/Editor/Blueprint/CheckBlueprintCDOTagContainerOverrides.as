@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> PawnCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
 
 FJsonArray MissingTags;
 int32 AuditedEnemies = 0;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < PawnCDOs.Num(); ++Index)
 
 	AuditedEnemies += 1;
 	FString TagText;
-	bool bFoundProp = Reflection::GetEditorPropertyText(CDO, n"DefaultGameplayTags", TagText);
+	bool bFoundProp = CodeMode::Reflection::GetPropertyText(CDO, n"DefaultGameplayTags", TagText);
 	bool bHasFactionTag = bFoundProp && TagText.Contains("Faction.");
 	bool bHasArchetypeTag = bFoundProp && TagText.Contains("Archetype.");
 

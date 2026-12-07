@@ -16,6 +16,12 @@
  * @summary Traces downward from each SnapToGround actor and offsets its pivot so the actor's bounding box bottom rests flush on the floor.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> GroundTargets;
 GetAllActorsOfClassWithTag(n"SnapToGround", GroundTargets);
 
@@ -47,7 +53,7 @@ for (int32 Index = 0; Index < GroundTargets.Num(); ++Index)
 	QueryParams.bTraceComplex = true;
 
 	FHitResult HitResult;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		HitResult,
 		TraceStart,
 		TraceEnd,

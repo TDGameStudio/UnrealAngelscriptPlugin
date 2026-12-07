@@ -22,7 +22,7 @@ Filter.PackagePaths.Add(n"/Game/Art");
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Texture2D"));
 
 TArray<FAssetData> Textures;
-AssetRegistry::GetAssets(Filter, Textures, true);
+IAssetRegistry::GetAssets(Filter, Textures, true);
 
 TArray<FString> ValidSuffixes;
 ValidSuffixes.Add("_D");

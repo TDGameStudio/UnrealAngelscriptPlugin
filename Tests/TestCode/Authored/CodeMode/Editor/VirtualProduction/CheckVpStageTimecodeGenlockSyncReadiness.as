@@ -55,7 +55,7 @@ if (CustomTimeStepClass.IsEmpty() || !bGenlockSynchronized)
 	ReadinessFindings.AddObject(Entry);
 }
 
-if (TimecodeFps > 0.0f && Math::Abs(TimecodeFps - ExpectedStageFps) > FpsTolerance)
+if (TimecodeFps > 0.0f && FMath::Abs(TimecodeFps - ExpectedStageFps) > FpsTolerance)
 {
 	FJsonObject Entry;
 	Entry.SetStringField("subsystem", "FrameRateParity");

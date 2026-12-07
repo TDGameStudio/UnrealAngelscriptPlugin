@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ClothAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
 
 FJsonArray WeightMapIssues;
 int32 AuditedClothAssets = 0;

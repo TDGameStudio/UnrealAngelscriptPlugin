@@ -59,8 +59,8 @@ FJsonArray SectorPositions;
 for (int32 Sector = 0; Sector < SectorCount; ++Sector)
 {
 	float AngleRad = (2.0f * Pi * float(Sector) / float(SectorCount)) - (Pi * 0.5f);
-	float PosX = Math::Cos(AngleRad) * WheelRadius;
-	float PosY = Math::Sin(AngleRad) * WheelRadius;
+	float PosX = FMath::Cos(AngleRad) * WheelRadius;
+	float PosY = FMath::Sin(AngleRad) * WheelRadius;
 
 	UBorder SectorBadge = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FName(f"Border_Sector_{Sector}"));
 	SectorBadge.SetBrushColor(FLinearColor(0.07f, 0.09f, 0.13f, 0.86f));

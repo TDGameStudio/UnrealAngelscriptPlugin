@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Edges.Num(); ++Index)
 		Params.AddIgnoredActor(Edge);
 
 		FHitResult Hit;
-		bool bHit = System::LineTraceSingleByChannel(
+		bool bHit = World.LineTraceSingleByChannel(
 			Hit,
 			ProbeXY + FVector(0.0, 0.0, 80.0),
 			ProbeXY - FVector(0.0, 0.0, 120.0),

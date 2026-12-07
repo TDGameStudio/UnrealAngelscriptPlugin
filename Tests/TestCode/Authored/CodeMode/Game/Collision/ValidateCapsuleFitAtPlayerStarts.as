@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < Starts.Num(); ++Index)
 	Params.AddIgnoredActor(StartActor);
 
 	FHitResult FitHit;
-	bool bInitialHit = System::SweepSingleByChannel(
+	bool bInitialHit = World.SweepSingleByChannel(
 		FitHit,
 		SpawnLoc,
 		SpawnLoc + FVector(0.0, 0.0, 1.0),
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Starts.Num(); ++Index)
 	}
 
 	FHitResult FloorHit;
-	bool bFloorFound = System::SweepSingleByChannel(
+	bool bFloorFound = World.SweepSingleByChannel(
 		FloorHit,
 		SpawnLoc,
 		SpawnLoc - FVector(0.0, 0.0, 200.0),

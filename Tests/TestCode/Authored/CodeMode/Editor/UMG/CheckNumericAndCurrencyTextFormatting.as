@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StringTables;
-AssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
 
 FJsonArray HardcodedNumerics;
 int32 EntriesScanned = 0;

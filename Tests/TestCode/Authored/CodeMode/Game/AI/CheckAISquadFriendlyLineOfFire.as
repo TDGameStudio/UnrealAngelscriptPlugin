@@ -69,7 +69,7 @@ for (int32 i = 0; i < RangedShooters.Num(); ++i)
 	Params.AddIgnoredActor(Shooter);
 
 	TracesEvaluated += 1;
-	bool bBlocked = System::LineTraceSingleByChannel(Hit, ShooterEye, TargetCenter, ECollisionChannel::ECC_Visibility, Params);
+	bool bBlocked = World.LineTraceSingleByChannel(Hit, ShooterEye, TargetCenter, ECollisionChannel::ECC_Visibility, Params);
 	if (bBlocked && Hit.GetActor() != nullptr && Hit.GetActor() != NearestTarget)
 	{
 		AActor HitActor = Hit.GetActor();

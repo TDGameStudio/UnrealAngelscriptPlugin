@@ -35,7 +35,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_ReplacementCoverageGcHelpers(
 	TEXT("AngelscriptTest.CoverageGC"), EAngelscriptBindPhase::PostReflectionBindings,
 	[](FAngelscriptBinds& Binds)
 	{
-		if (!Binds.IsHostTarget()) return;
+		if (!Binds.IsSharedDefinitions()) return;
 		FAngelscriptBinds::FNamespace Namespace(Binds, "CoverageGC");
 		Binds.BindGlobalFunctionForTarget("void CollectGarbageNow()", &CoverageGCCollectGarbageNow);
 		Binds.BindGlobalFunctionForTarget("void ForceGarbageCollectionNow()", &CoverageGCForceGarbageCollectionNow);

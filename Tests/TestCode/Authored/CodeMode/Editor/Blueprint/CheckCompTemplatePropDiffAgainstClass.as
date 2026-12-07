@@ -20,7 +20,7 @@
 const int32 HighOverrideThreshold = 15;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
 
 FJsonArray HeavyTemplates;
 int32 AuditedTemplates = 0;

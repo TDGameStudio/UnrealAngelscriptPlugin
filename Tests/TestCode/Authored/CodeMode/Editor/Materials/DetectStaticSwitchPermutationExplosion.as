@@ -19,7 +19,7 @@
  */
 int32 MaxSafeStaticSwitches = 8;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray PermutationBombs;
 int32 AuditedCount = 0;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Materials.Num(); ++Index)
 
 	if (SwitchCount > MaxSafeStaticSwitches)
 	{
-		int32 ClampedExponent = Math::Min(SwitchCount, 24);
+		int32 ClampedExponent = FMath::Min(SwitchCount, 24);
 		int32 TheoreticalPermutations = 1 << ClampedExponent;
 
 		FJsonObject Entry;

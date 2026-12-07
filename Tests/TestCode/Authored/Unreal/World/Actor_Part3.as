@@ -64,9 +64,9 @@ class ACoverageTimerDelayedSpawnActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		SpawnHandle = System::SetTimer(this, n"SpawnDelayedActor", 0.2f, false);
-		bSpawnTimerActiveAfterSetup = SystemLibrary::IsTimerActiveHandle(SpawnHandle);
-		SpawnRemainingAfterSetup = SystemLibrary::GetTimerRemainingTimeHandle(SpawnHandle);
+		SpawnHandle = UKismetSystemLibrary::SetTimer(this, n"SpawnDelayedActor", 0.2f, false);
+		bSpawnTimerActiveAfterSetup = UKismetSystemLibrary::IsTimerActiveHandle(SpawnHandle);
+		SpawnRemainingAfterSetup = UKismetSystemLibrary::GetTimerRemainingTimeHandle(SpawnHandle);
 		bSpawnRemainingWithinDelay = SpawnRemainingAfterSetup > 0.0f && SpawnRemainingAfterSetup <= 0.25f;
 	}
 

@@ -20,7 +20,7 @@
 int32 MaxRibbonTessellationFactor = 8;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray ExpensiveRenderers;
 int32 LightRendererCount = 0;

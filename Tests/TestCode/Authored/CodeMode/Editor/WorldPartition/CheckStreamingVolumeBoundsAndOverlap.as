@@ -68,9 +68,9 @@ for (int32 A = 0; A < Origins.Num(); ++A)
 {
 	for (int32 B = A + 1; B < Origins.Num(); ++B)
 	{
-		bool bOverlapX = Math::Abs(Origins[A].X - Origins[B].X) < (Extents[A].X + Extents[B].X);
-		bool bOverlapY = Math::Abs(Origins[A].Y - Origins[B].Y) < (Extents[A].Y + Extents[B].Y);
-		bool bOverlapZ = Math::Abs(Origins[A].Z - Origins[B].Z) < (Extents[A].Z + Extents[B].Z);
+		bool bOverlapX = FMath::Abs(Origins[A].X - Origins[B].X) < (Extents[A].X + Extents[B].X);
+		bool bOverlapY = FMath::Abs(Origins[A].Y - Origins[B].Y) < (Extents[A].Y + Extents[B].Y);
+		bool bOverlapZ = FMath::Abs(Origins[A].Z - Origins[B].Z) < (Extents[A].Z + Extents[B].Z);
 
 		if (bOverlapX && bOverlapY && bOverlapZ)
 		{

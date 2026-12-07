@@ -39,9 +39,9 @@ for (int32 Index = 0; Index < SelectedActors.Num(); ++Index)
 
 	FVector CurrentLoc = Target.GetActorLocation();
 	FVector SnappedLoc(
-		Math::RoundToFloat(CurrentLoc.X / GridSize) * GridSize,
-		Math::RoundToFloat(CurrentLoc.Y / GridSize) * GridSize,
-		Math::RoundToFloat(CurrentLoc.Z / GridSize) * GridSize
+		FMath::RoundToFloat(CurrentLoc.X / GridSize) * GridSize,
+		FMath::RoundToFloat(CurrentLoc.Y / GridSize) * GridSize,
+		FMath::RoundToFloat(CurrentLoc.Z / GridSize) * GridSize
 	);
 
 	float64 DeltaCm = CurrentLoc.Distance(SnappedLoc);

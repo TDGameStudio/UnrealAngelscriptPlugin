@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 	}
 
 	FRotator Rot = Cam.GetActorRotation();
-	if (Math::Abs(Rot.Roll) > 45.0)
+	if (FMath::Abs(Rot.Roll) > 45.0)
 	{
 		ExtremeRollCount += 1;
 		Warnings.AddString(f"Camera roll ({Rot.Roll} deg) exceeds 45 deg Dutch-angle limit.");

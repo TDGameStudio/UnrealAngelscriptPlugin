@@ -29,8 +29,8 @@ if (ActiveSave == nullptr)
 	Throw("Could not obtain active USaveGame instance for property audit.");
 }
 
-FString ProfileId = Reflection::GetEditorPropertyText(ActiveSave, n"ProfileId");
-FString LastMapName = Reflection::GetEditorPropertyText(ActiveSave, n"LastSavedMapName");
+FString ProfileId = CodeMode::Reflection::GetPropertyText(ActiveSave, n"ProfileId");
+FString LastMapName = CodeMode::Reflection::GetPropertyText(ActiveSave, n"LastSavedMapName");
 FString FullDump = Reflection::DumpObjectPropertiesToJson(ActiveSave);
 FString ArchetypeDiff = Reflection::DiffAgainstArchetype(ActiveSave);
 

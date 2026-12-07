@@ -21,7 +21,7 @@ FName MigrationRoot = n"/Game/Environments/ModularRuins";
 FString TargetProjectContentDir = "D:/TargetProjects/SequelGame/Content/";
 
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
+IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
 FAssetRegistryDependencyOptions DepOpts;
 DepOpts.bIncludeHardPackageReferences = true;
@@ -48,7 +48,7 @@ while (Cursor < ClosureQueue.Num())
 	Cursor += 1;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Current, DepOpts, Deps);
+	IAssetRegistry::GetDependencies(Current, DepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

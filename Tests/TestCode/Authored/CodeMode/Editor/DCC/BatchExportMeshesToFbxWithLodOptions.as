@@ -20,7 +20,7 @@
 FString ExportRootDir = f"{FPaths::ProjectSavedDir()}Exports/FBX";
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/ExportQueue", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/ExportQueue", MeshAssets, true);
 
 UFbxExportOption FbxOptions = ExportAudit::CreateDefaultFbxExportOption();
 FbxOptions.bLevelOfDetail = true;

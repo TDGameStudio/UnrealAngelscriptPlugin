@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 int32 MaxTotalCurves = 128;
 int32 ScannedCount = 0;

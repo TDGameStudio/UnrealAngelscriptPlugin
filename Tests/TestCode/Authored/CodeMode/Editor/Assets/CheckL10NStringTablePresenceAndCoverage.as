@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < RequiredTables.Num(); ++Index)
 {
 	FString TablePath = RequiredTables[Index];
 	TArray<FAssetData> FoundTables;
-	AssetRegistry::GetAssetsByPackageName(FName(TablePath), FoundTables);
+	IAssetRegistry::GetAssetsByPackageName(FName(TablePath), FoundTables);
 	if (FoundTables.Num() > 0)
 	{
 		PresentTables.AddString(TablePath);
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < RequiredTables.Num(); ++Index)
 }
 
 TArray<FAssetData> AllLocAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Localization", AllLocAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Localization", AllLocAssets, true);
 
 int32 DiscoveredStringTables = 0;
 for (int32 Index = 0; Index < AllLocAssets.Num(); ++Index)

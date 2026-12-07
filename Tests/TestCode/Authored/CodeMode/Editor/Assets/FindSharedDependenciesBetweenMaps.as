@@ -13,7 +13,7 @@
  */
 /**
  * @begin find-shared-dependencies-between-maps
- * @summary Compares transitive /Game/ dependency sets of MainMenu and GameplayArena maps using AssetRegistry::GetDependencies to measure shared memory residency.
+ * @summary Compares transitive /Game/ dependency sets of MainMenu and GameplayArena maps using IAssetRegistry::GetDependencies to measure shared memory residency.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -30,7 +30,7 @@ FirstClosure.Add(FirstMap);
 for (int32 Head = 0; Head < QueueA.Num(); ++Head)
 {
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(QueueA[Head], DepOptions, Deps);
+	IAssetRegistry::GetDependencies(QueueA[Head], DepOptions, Deps);
 	for (int32 Idx = 0; Idx < Deps.Num(); ++Idx)
 	{
 		FString DepPath = f"{Deps[Idx]}";
@@ -49,7 +49,7 @@ SecondClosure.Add(SecondMap);
 for (int32 Head = 0; Head < QueueB.Num(); ++Head)
 {
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(QueueB[Head], DepOptions, Deps);
+	IAssetRegistry::GetDependencies(QueueB[Head], DepOptions, Deps);
 	for (int32 Idx = 0; Idx < Deps.Num(); ++Idx)
 	{
 		FString DepPath = f"{Deps[Idx]}";

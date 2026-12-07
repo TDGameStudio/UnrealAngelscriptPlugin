@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Spawns.Num(); ++Index)
 	Params.AddIgnoredActor(Spawn);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		Hit,
 		Origin + FVector(0.0, 0.0, 40.0),
 		Origin - FVector(0.0, 0.0, MaxDropCm),

@@ -19,7 +19,7 @@
  */
 int32 HighDensityTriThreshold = 25000;
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray MaskedNaniteOffenders;
 int32 NaniteMeshCount = 0;

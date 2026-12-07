@@ -37,7 +37,7 @@ for (int32 DIdx = 0; DIdx < DirLights.Num(); ++DIdx)
 	{
 		Comps[0].SetIntensity(1.85);
 		Comps[0].SetLightColor(FLinearColor(0.76, 0.83, 0.90, 1.0));
-		Reflection::SetEditorPropertyText(Comps[0], "LightSourceAngle", "6.5");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "LightSourceAngle", "6.5");
 		SunAdjusted += 1;
 	}
 }
@@ -56,7 +56,7 @@ for (int32 SIdx = 0; SIdx < SkyLights.Num(); ++SIdx)
 	{
 		SkyComps[0].SetIntensity(1.65);
 		SkyComps[0].SetLightColor(FLinearColor(0.72, 0.80, 0.88, 1.0));
-		Reflection::SetEditorPropertyText(SkyComps[0], "bRealTimeCapture", "True");
+		CodeMode::Reflection::SetPropertyText(SkyComps[0], "bRealTimeCapture", "True");
 		SkyAdjusted += 1;
 	}
 }
@@ -73,10 +73,10 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 	Fog.GetComponentsByClass(FogComps);
 	if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", "0.036");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogHeightFalloff", "0.12");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.46,G=0.52,B=0.58,A=1.0)");
-		Reflection::SetEditorPropertyText(FogComps[0], "StartDistance", "350.0");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogDensity", "0.036");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogHeightFalloff", "0.12");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.46,G=0.52,B=0.58,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "StartDistance", "350.0");
 		FogAdjusted += 1;
 	}
 }
@@ -89,12 +89,12 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	APostProcessVolume PPV = PPVolumes[PIdx];
 	if (PPV == nullptr) continue;
 	PPV.Modify();
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_WhiteTemp", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.WhiteTemp", "5600.0");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_ColorSaturation", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.ColorSaturation", "(X=0.78,Y=0.80,Z=0.84,W=1.0)");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureBias", "-0.15");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_WhiteTemp", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.WhiteTemp", "5600.0");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_ColorSaturation", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.ColorSaturation", "(X=0.78,Y=0.80,Z=0.84,W=1.0)");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.AutoExposureBias", "-0.15");
 	PostAdjusted += 1;
 }
 

@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-bt-unreferenced-orphan-behavior-trees
- * @summary Queries AssetRegistry::GetReferencers for every UBehaviorTree package under /Game to detect orphan trees not referenced by any AIController, DataAsset, DataTable, or parent BehaviorTree.
+ * @summary Queries IAssetRegistry::GetReferencers for every UBehaviorTree package under /Game to detect orphan trees not referenced by any AIController, DataAsset, DataTable, or parent BehaviorTree.
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TotalTrees += 1;
 	FName PackageName = Assets[Index].PackageName;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(PackageName, RefOptions, Referencers);
 
 	int32 ExternalRefCount = 0;
 	for (int32 RIdx = 0; RIdx < Referencers.Num(); ++RIdx)

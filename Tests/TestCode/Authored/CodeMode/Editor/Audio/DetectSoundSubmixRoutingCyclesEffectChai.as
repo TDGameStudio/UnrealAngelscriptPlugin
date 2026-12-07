@@ -21,7 +21,7 @@ int32 MaxSubmixDepth = 5;
 int32 MaxEffectsPerSubmix = 4;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray SubmixIssues;
 int32 ScannedSubmixes = 0;

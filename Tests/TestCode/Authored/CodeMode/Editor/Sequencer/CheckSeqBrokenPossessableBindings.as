@@ -24,7 +24,7 @@ if (EditorWorld == nullptr)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
 
 FJsonArray BrokenSequences;
 int32 ScannedSequences = 0;

@@ -80,7 +80,7 @@ for (int32 ClientIdx = 0; ClientIdx < ClientWorlds.Num(); ++ClientIdx)
 		}
 
 		float32 DistCm = ServerPawn.GetActorLocation().Distance(ClientPawn.GetActorLocation());
-		float32 YawDelta = Math::Abs(Math::FindDeltaAngleDegrees(ServerPawn.GetActorRotation().Yaw, ClientPawn.GetActorRotation().Yaw));
+		float32 YawDelta = FMath::Abs(FMath::FindDeltaAngleDegrees(ServerPawn.GetActorRotation().Yaw, ClientPawn.GetActorRotation().Yaw));
 
 		if (DistCm > MaxDistanceObserved)
 		{

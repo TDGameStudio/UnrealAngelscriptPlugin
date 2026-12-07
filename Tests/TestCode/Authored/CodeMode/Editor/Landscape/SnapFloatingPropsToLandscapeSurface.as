@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < SnapTargets.Num(); ++Index)
 	TraceParams.AddIgnoredActor(Target);
 	FVector TraceStart = FVector(ActorLoc.X, ActorLoc.Y, ActorLoc.Z + Extent.Z + 500.0);
 	FVector TraceEnd = FVector(ActorLoc.X, ActorLoc.Y, ActorLoc.Z - 5000.0);
-	bool bFoundHeight = System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams);
+	bool bFoundHeight = World.LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams);
 	float64 TerrainZ = bFoundHeight ? GroundHit.ImpactPoint.Z : 0.0;
 
 	if (!bFoundHeight)
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < SnapTargets.Num(); ++Index)
 
 	float64 NewZ = TerrainZ + BottomOffsetZ;
 	float64 ShiftZ = NewZ - ActorLoc.Z;
-	if (Math::Abs(ShiftZ) > 0.5)
+	if (FMath::Abs(ShiftZ) > 0.5)
 	{
 		USceneComponent Root = Target.GetRootComponent();
 		if (Root == nullptr)

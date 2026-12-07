@@ -21,14 +21,14 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DlcAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
 
 TMap<FName, int32> PackageChunkMap;
 for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 {
 	FAssetData Asset = DlcAssets[Index];
 	FString ChunkTag;
-	if (AssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
+	if (IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
 	{
 		int32 ChunkId = String::Conv_StringToInt(ChunkTag);
 		if (ChunkId > 0)
@@ -45,7 +45,7 @@ for (auto MapKey, auto MapValue : PackageChunkMap)
 	int32 SourceChunk = MapValue;
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FName DepPkg = DirectDeps[DepIdx];

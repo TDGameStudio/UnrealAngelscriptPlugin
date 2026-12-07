@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Anomalies;
 int32 ScannedQueries = 0;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			float32 ClampMax = 0.0f;
 			EQSAudit::GetTestScoreClampBounds(Test, bHasClamps, ClampMin, ClampMax);
 
-			bool bZeroWeight = Math::Abs(Weight) < 0.0001f;
+			bool bZeroWeight = FMath::Abs(Weight) < 0.0001f;
 			bool bInvertedClamp = bHasClamps && (ClampMin >= ClampMax);
 
 			if (bZeroWeight || bInvertedClamp)

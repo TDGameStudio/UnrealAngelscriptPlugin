@@ -19,7 +19,7 @@
  */
 TArray<FAssetData> DataTables;
 FTopLevelAssetPath DtClass(n"/Script/Engine", n"DataTable");
-AssetRegistry::GetAssetsByClass(DtClass, DataTables);
+IAssetRegistry::GetAssetsByClass(DtClass, DataTables);
 
 FJsonArray OffendingRows;
 int32 TablesAudited = 0;

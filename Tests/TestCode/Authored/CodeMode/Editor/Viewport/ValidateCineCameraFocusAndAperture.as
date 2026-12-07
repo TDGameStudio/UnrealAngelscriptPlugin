@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < Cameras.Num(); ++Index)
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Cam);
 
-	bool bHitClose = System::LineTraceSingleByChannel(Hit, Origin, Origin + Forward * MinForegroundClearanceCm, ECollisionChannel::ECC_Visibility, Params);
+	bool bHitClose = World.LineTraceSingleByChannel(Hit, Origin, Origin + Forward * MinForegroundClearanceCm, ECollisionChannel::ECC_Visibility, Params);
 	if (bHitClose)
 	{
 		ClippedCount += 1;

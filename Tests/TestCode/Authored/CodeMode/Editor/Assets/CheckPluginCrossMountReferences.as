@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 {
 	FAssetData Asset = GameAssets[Index];
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{

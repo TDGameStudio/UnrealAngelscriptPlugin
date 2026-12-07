@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAllAssets(AllAssets);
+IAssetRegistry::GetAllAssets(AllAssets);
 
 TSet<FString> ClientOnlyClasses;
 ClientOnlyClasses.Add("SoundWave");
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 }
 
 TArray<FAssetData> ServerAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay/Server", ServerAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay/Server", ServerAssets, true);
 
 FJsonArray ServerMediaViolations;
 TSet<FName> CheckedServerPkgs;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < ServerAssets.Num(); ++Index)
 	CheckedServerPkgs.Add(ServerPkg);
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(ServerPkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(ServerPkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString MediaClass;

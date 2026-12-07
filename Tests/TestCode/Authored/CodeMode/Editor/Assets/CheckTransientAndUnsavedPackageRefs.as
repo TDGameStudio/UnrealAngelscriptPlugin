@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
 
 int32 VerifiedOnDisk = 0;
 FJsonArray MissingOrTransient;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 	}
 
 	TArray<FAssetData> OnDiskAssets;
-	AssetRegistry::GetAssetsByPackageName(Asset.PackageName, OnDiskAssets, true);
+	IAssetRegistry::GetAssetsByPackageName(Asset.PackageName, OnDiskAssets, true);
 	if (OnDiskAssets.Num() == 0)
 	{
 		FJsonObject MissingEntry;

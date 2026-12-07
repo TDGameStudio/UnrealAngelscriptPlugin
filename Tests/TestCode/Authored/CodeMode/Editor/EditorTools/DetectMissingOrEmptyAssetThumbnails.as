@@ -19,7 +19,7 @@
  */
 FName ScanFolder = n"/Game/Art/Props";
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(ScanFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(ScanFolder, Assets, true);
 
 int32 AuditedAssets = 0;
 int32 HealthyThumbnails = 0;

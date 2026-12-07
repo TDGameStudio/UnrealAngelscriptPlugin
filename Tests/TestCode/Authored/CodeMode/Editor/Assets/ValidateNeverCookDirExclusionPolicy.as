@@ -36,7 +36,7 @@ FJsonArray PolicyViolations;
 for (int32 RootIdx = 0; RootIdx < ShippingRoots.Num(); ++RootIdx)
 {
 	TArray<FAssetData> RootAssets;
-	AssetRegistry::GetAssetsByPath(ShippingRoots[RootIdx], RootAssets, true);
+	IAssetRegistry::GetAssetsByPath(ShippingRoots[RootIdx], RootAssets, true);
 
 	for (int32 Index = 0; Index < RootAssets.Num(); ++Index)
 	{
@@ -48,7 +48,7 @@ for (int32 RootIdx = 0; RootIdx < ShippingRoots.Num(); ++RootIdx)
 		AuditedPackages.Add(PkgName);
 
 		TArray<FName> DirectDeps;
-		AssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
+		IAssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
 		for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 		{
 			FString DepStr = f"{DirectDeps[DepIdx]}";

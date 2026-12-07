@@ -61,8 +61,8 @@ for (int32 Index = 0; Index < Modifiers.Num(); ++Index)
 	for (int32 BasinIdx = 0; BasinIdx < BasinOrigins.Num(); ++BasinIdx)
 	{
 		FVector Delta = ModOrigin - BasinOrigins[BasinIdx];
-		if (Math::Abs(Delta.X) <= (ModExtent.X + BasinExtents[BasinIdx].X) &&
-			Math::Abs(Delta.Y) <= (ModExtent.Y + BasinExtents[BasinIdx].Y))
+		if (FMath::Abs(Delta.X) <= (ModExtent.X + BasinExtents[BasinIdx].X) &&
+			FMath::Abs(Delta.Y) <= (ModExtent.Y + BasinExtents[BasinIdx].Y))
 		{
 			bInsideBasin = true;
 			break;

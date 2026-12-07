@@ -67,7 +67,7 @@ YawChannel.AddLinearKey(FFrameNumber(0), BaseRot.Yaw);
 YawChannel.AddLinearKey(FFrameNumber(TotalFrames * TicksPerFrame), BaseRot.Yaw + 360.0);
 
 // Spawn locked studio 85mm camera and assign CameraCut
-FVector CamPos = SubjectOrigin + FVector(-Math::Max(220.0, Radius * 3.2), 0.0, SubjectExtent.Z * 0.35);
+FVector CamPos = SubjectOrigin + FVector(-FMath::Max(220.0, Radius * 3.2), 0.0, SubjectExtent.Z * 0.35);
 FRotator CamRot = (SubjectOrigin - CamPos).Rotation();
 ACineCameraActor StudioCam = SpawnActor(ACineCameraActor::StaticClass(), CamPos, CamRot);
 StudioCam.SetActorLabel("CineCam_StudioTurntable");

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Redirectors;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"), Redirectors, false);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"), Redirectors, false);
 
 TSet<FName> RedirectorPackages;
 for (int32 Index = 0; Index < Redirectors.Num(); ++Index)
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < Redirectors.Num(); ++Index)
 {
 	FAssetData Current = Redirectors[Index];
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(Current.PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(Current.PackageName, DepOptions, Dependencies);
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"), RedirectorAssets, false);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"), RedirectorAssets, false);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 	FolderCounts.Add(TopFolder, ExistingCount + 1);
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	if (Referencers.Num() > 0)
 	{
 		FJsonObject Entry;

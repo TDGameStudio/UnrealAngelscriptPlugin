@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Environment", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Environment", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Environment/M_VertexColorThreeLayer";

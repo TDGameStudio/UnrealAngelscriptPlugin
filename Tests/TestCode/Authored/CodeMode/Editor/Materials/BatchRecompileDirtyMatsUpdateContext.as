@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
 
 TArray<UMaterialInterface> DirtyMaterials;
 int32 InspectedCount = 0;
@@ -47,7 +47,7 @@ if (DirtyMaterials.Num() > 0)
 }
 
 int32 QueuedJobsAfter = ShaderCompiler::GetQueueStats().NumRemainingJobs;
-int32 NewlyQueuedJobs = Math::Max(0, QueuedJobsAfter - QueuedJobsBefore);
+int32 NewlyQueuedJobs = FMath::Max(0, QueuedJobsAfter - QueuedJobsBefore);
 
 FJsonArray RecompiledPaths;
 for (int32 Index = 0; Index < DirtyMaterials.Num(); ++Index)

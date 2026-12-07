@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/Engine.Texture2D"), TextureAssets, false);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath("/Script/Engine.Texture2D"), TextureAssets, false);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	if (Referencers.Num() == 0)
 	{
 		UnusedTextures.AddString(Asset.GetObjectPathString());

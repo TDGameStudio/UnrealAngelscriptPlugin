@@ -29,10 +29,10 @@ FString MonitorEditorPerfStr;
 FString EnableSharedDdcNotifStr;
 FString OverrideDpiScalingStr;
 
-Reflection::GetEditorPropertyText(PerfSettings, "bThrottleCPUWhenNotForeground", ThrottleCpuStr);
-Reflection::GetEditorPropertyText(PerfSettings, "bMonitorEditorPerformance", MonitorEditorPerfStr);
-Reflection::GetEditorPropertyText(PerfSettings, "bEnableSharedDDCPerformanceNotifications", EnableSharedDdcNotifStr);
-Reflection::GetEditorPropertyText(PerfSettings, "bOverrideDPIBasedEditorViewportScaling", OverrideDpiScalingStr);
+CodeMode::Reflection::GetPropertyText(PerfSettings, "bThrottleCPUWhenNotForeground", ThrottleCpuStr);
+CodeMode::Reflection::GetPropertyText(PerfSettings, "bMonitorEditorPerformance", MonitorEditorPerfStr);
+CodeMode::Reflection::GetPropertyText(PerfSettings, "bEnableSharedDDCPerformanceNotifications", EnableSharedDdcNotifStr);
+CodeMode::Reflection::GetPropertyText(PerfSettings, "bOverrideDPIBasedEditorViewportScaling", OverrideDpiScalingStr);
 
 bool bThrottleBackgroundCpu = ThrottleCpuStr == "True";
 bool bSharedDdcNotif = EnableSharedDdcNotifStr == "True";

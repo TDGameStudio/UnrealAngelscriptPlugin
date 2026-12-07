@@ -62,9 +62,9 @@ for (int32 Index = 0; Index < DetailVolumes.Num(); ++Index)
 	for (int32 ImpIdx = 0; ImpIdx < ImpOrigins.Num(); ++ImpIdx)
 	{
 		FVector Delta = Origin - ImpOrigins[ImpIdx];
-		if (Math::Abs(Delta.X) <= ImpExtents[ImpIdx].X &&
-			Math::Abs(Delta.Y) <= ImpExtents[ImpIdx].Y &&
-			Math::Abs(Delta.Z) <= ImpExtents[ImpIdx].Z)
+		if (FMath::Abs(Delta.X) <= ImpExtents[ImpIdx].X &&
+			FMath::Abs(Delta.Y) <= ImpExtents[ImpIdx].Y &&
+			FMath::Abs(Delta.Z) <= ImpExtents[ImpIdx].Z)
 		{
 			bInsideAnyImportance = true;
 			break;

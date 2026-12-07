@@ -20,7 +20,7 @@
 int32 NonNaniteTriCeiling = 15000;
 
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray SpawnerViolations;
 int32 AuditedMeshEntries = 0;

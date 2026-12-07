@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAllAssets(AllAssets);
+IAssetRegistry::GetAllAssets(AllAssets);
 
 TSet<FName> CheckedPluginPkgs;
 TMap<FString, int32> PluginPackageCounts;
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

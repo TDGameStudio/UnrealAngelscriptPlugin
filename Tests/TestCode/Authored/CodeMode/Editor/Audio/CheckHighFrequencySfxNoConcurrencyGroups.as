@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CombatAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Combat", CombatAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Combat", CombatAssets, true);
 
 TArray<FAssetData> FoleyAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Foley", FoleyAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX/Foley", FoleyAssets, true);
 
 TArray<FAssetData> CombinedAssets;
 for (int32 i = 0; i < CombatAssets.Num(); ++i)

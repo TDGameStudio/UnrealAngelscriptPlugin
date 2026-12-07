@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
 
 FJsonArray UpdatedMaterials;
 int32 TotalParamsNormalized = 0;

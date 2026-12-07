@@ -13,7 +13,7 @@
  */
 /**
  * @begin find-orphan-unreferenced-assets
- * @summary Queries AssetRegistry::GetReferencers for art and audio packages and lists assets with zero incoming references as cleanup candidates.
+ * @summary Queries IAssetRegistry::GetReferencers for art and audio packages and lists assets with zero incoming references as cleanup candidates.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,10 +21,10 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> CandidateAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true);
 
 TArray<FAssetData> AudioAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
 for (int32 AudioIdx = 0; AudioIdx < AudioAssets.Num(); ++AudioIdx)
 {
 	CandidateAssets.Add(AudioAssets[AudioIdx]);
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
 
 	int32 ExternalRefCount = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

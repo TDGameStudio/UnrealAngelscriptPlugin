@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
 
 FJsonArray RedundantRoots;
 int32 AuditedBlueprints = 0;

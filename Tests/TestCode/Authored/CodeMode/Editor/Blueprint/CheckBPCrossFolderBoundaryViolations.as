@@ -13,7 +13,7 @@
  */
 /**
  * @begin check-bp-cross-folder-boundary-violations
- * @summary Queries AssetRegistry::GetDependencies for Blueprints under /Game/Core and flags illegal upward dependencies into /Game/Maps, /Game/Prototypes, or /Game/Developers.
+ * @summary Queries IAssetRegistry::GetDependencies for Blueprints under /Game/Core and flags illegal upward dependencies into /Game/Maps, /Game/Prototypes, or /Game/Developers.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> CoreAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Core", CoreAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Core", CoreAssets, true);
 
 FJsonArray BoundaryViolations;
 int32 AuditedCoreBlueprints = 0;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < CoreAssets.Num(); ++Index)
 
 	AuditedCoreBlueprints += 1;
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
 
 	FJsonArray ForbiddenDeps;
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)

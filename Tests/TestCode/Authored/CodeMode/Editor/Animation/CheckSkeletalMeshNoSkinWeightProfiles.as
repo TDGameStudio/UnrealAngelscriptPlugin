@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters/Heroes", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Heroes", Assets, true);
 
 int32 ScannedMeshes = 0;
 FJsonArray NonCompliant;

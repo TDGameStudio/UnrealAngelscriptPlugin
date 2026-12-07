@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray LoopRisks;
 int32 AuditedLoopNodes = 0;

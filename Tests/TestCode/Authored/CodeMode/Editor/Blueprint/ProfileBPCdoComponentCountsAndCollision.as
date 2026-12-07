@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> BlueprintCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
 
 FJsonArray FlaggedActors;
 int32 AuditedCDOs = 0;

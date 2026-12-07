@@ -19,7 +19,7 @@
  */
 TSet<FString> ReferencedKeys;
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 {
@@ -49,7 +49,7 @@ for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 }
 
 TArray<FAssetData> StringTables;
-AssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Localization", StringTables, true);
 
 FJsonArray OrphanedEntries;
 int32 TotalTableEntries = 0;

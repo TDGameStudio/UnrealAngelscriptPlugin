@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Cloth", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Cloth", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Cloth/M_ClothFuzzAnisotropic";

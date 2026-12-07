@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> PawnCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(APawn::StaticClass(), PawnCDOs);
 
 FJsonArray Anomalies;
 

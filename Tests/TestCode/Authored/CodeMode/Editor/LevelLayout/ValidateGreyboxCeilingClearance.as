@@ -17,6 +17,12 @@
  * @summary Probes tagged GreyboxCorridor and GreyboxDungeon floor slabs using upward headroom traces and capsule sweeps to flag low ceilings or blocked passages.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> FloorActors;
 GetAllActorsOfClassWithTag(n"GreyboxCorridor", FloorActors);
 TArray<AActor> DungeonActors;
@@ -49,13 +55,13 @@ for (int32 Index = 0; Index < FloorActors.Num(); ++Index)
 	FVector HeadroomEnd = SurfaceStart + FVector(0.0, 0.0, RequiredHeadroomCm);
 
 	FHitResult HeadHit;
-	bool bLowCeiling = System::LineTraceSingleByChannel(HeadHit, SurfaceStart, HeadroomEnd, ECollisionChannel::ECC_Visibility);
+	bool bLowCeiling = World.LineTraceSingleByChannel(HeadHit, SurfaceStart, HeadroomEnd, ECollisionChannel::ECC_Visibility);
 
 	// Short horizontal capsule sweep at player standing height to detect encroaching greybox walls
 	FVector CapsuleStart = Origin + FVector(-40.0, 0.0, PlayerCapsuleHalfHeightCm + 22.0);
 	FVector CapsuleEnd = Origin + FVector(40.0, 0.0, PlayerCapsuleHalfHeightCm + 22.0);
 	FHitResult SweepHit;
-	bool bCapsuleBlocked = System::LineTraceSingleByChannel(SweepHit, CapsuleStart, CapsuleEnd, ECollisionChannel::ECC_Visibility);
+	bool bCapsuleBlocked = World.LineTraceSingleByChannel(SweepHit, CapsuleStart, CapsuleEnd, ECollisionChannel::ECC_Visibility);
 
 	CheckedFloors += 1;
 

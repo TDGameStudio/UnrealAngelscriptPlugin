@@ -12,7 +12,7 @@
 bool TestTimerHandleDefaultInvalid()
 {
 	FTimerHandle Handle;
-	return !System::IsTimerActiveHandle(Handle);
+	return !UKismetSystemLibrary::IsTimerActiveHandle(Handle);
 }
 /** @end */
 /**
@@ -23,8 +23,8 @@ bool TestTimerHandleDefaultInvalid()
 bool TestTimerInactiveQueries()
 {
 	FTimerHandle Handle;
-	float32 Elapsed = System::GetTimerElapsedTimeHandle(Handle);
-	float32 Remaining = System::GetTimerRemainingTimeHandle(Handle);
+	float32 Elapsed = UKismetSystemLibrary::GetTimerElapsedTimeHandle(Handle);
+	float32 Remaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(Handle);
 	return Elapsed <= 0.0f && Remaining <= 0.0f;
 }
 /** @end */
@@ -36,8 +36,8 @@ bool TestTimerInactiveQueries()
 bool TestTimerSafeClearInvalid()
 {
 	FTimerHandle Handle;
-	System::PauseTimerHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
-	return !System::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::PauseTimerHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
+	return !UKismetSystemLibrary::IsTimerPausedHandle(Handle);
 }
 /** @end */

@@ -73,7 +73,7 @@ struct FBindFixture_RuntimeNativeBoxBoundsContractTests_NativeBoxBoundsContracts
     void FloatSphereDependencyUsesTypedDefaultsAndNativeGeometry()
     { ExpectRun(TEXT("int Run() { FSphere3f Zero; FSphere3f Sphere(FVector3f(0.0f),2.0f); FSphere3f Copy(Sphere); FSphere3f Large(FVector3f(0.0f),4.0f); FSphere3f Far(FVector3f(100.0f,0.0f,0.0f),1.0f); return Zero.W==0.0f && Zero.Center.Equals(FVector3f(0.0f),0.00001f) && Sphere.Equals(Copy) && Sphere.IsInside(Large) && !Sphere.Intersects(Far) && Sphere.GetVolume()>30.0f?1:0; }")); }
     void FloatVectorDependencyKeepsIndexReferencesAndNormalization()
-    { ExpectRun(TEXT("int Run() { FVector3f Value(3.0f,0.0f,4.0f); float32& Z=Value[2]; Z=8.0f; if(Value.Z!=8.0f) return -1; FVector3f Unit=FVector3f(3.0f,0.0f,4.0f).GetSafeNormal(); return Unit.IsNormalized() && Math::Abs(Unit.Size()-1.0f)<0.00001f && FVector3f(1.0f).AllComponentsEqual()?1:0; }")); }
+    { ExpectRun(TEXT("int Run() { FVector3f Value(3.0f,0.0f,4.0f); float32& Z=Value[2]; Z=8.0f; if(Value.Z!=8.0f) return -1; FVector3f Unit=FVector3f(3.0f,0.0f,4.0f).GetSafeNormal(); return Unit.IsNormalized() && FMath::Abs(Unit.Size()-1.0f)<0.00001f && FVector3f(1.0f).AllComponentsEqual()?1:0; }")); }
 };
 
 TEST_CASE("AngelscriptBind.Bindings.NativeBoxBoundsContracts.FloatBoxComponentsIndexAndCenterExtentOutputsUseNativeStorage", "[Bindings][NativeBoxBoundsContracts]")

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DesignAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Design", DesignAssets, true, false);
+IAssetRegistry::GetAssetsByPath(n"/Game/Design", DesignAssets, true, false);
 
 FJsonArray CheckedOutPackages;
 FJsonArray ReadOnlySkipped;

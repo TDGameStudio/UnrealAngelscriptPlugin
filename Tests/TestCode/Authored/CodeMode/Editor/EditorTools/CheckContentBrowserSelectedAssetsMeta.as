@@ -31,10 +31,10 @@ for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 
 	FAssetRegistryDependencyOptions DepOptions;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(PackageName, DepOptions, Deps);
 
 	TArray<FName> Refs;
-	AssetRegistry::GetReferencers(PackageName, DepOptions, Refs);
+	IAssetRegistry::GetReferencers(PackageName, DepOptions, Refs);
 
 	TotalDependencies += Deps.Num();
 	TotalReferencers += Refs.Num();

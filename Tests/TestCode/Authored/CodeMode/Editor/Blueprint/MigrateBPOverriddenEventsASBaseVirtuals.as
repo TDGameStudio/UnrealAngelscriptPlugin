@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
 
 TSet<FName> VirtualEventHooks;
 VirtualEventHooks.Add(n"OnInteractionStarted");

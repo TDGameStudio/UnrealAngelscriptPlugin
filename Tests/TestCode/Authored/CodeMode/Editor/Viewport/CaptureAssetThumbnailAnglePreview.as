@@ -39,7 +39,7 @@ AActor TargetActor = Selected[0];
 FVector Origin;
 FVector Extent;
 TargetActor.GetActorBounds(false, Origin, Extent);
-float64 BoundingRadius = Math::Max(Extent.Size(), 30.0);
+float64 BoundingRadius = FMath::Max(Extent.Size(), 30.0);
 
 FVector PrevLoc = ActiveViewport.GetViewLocation();
 FRotator PrevRot = ActiveViewport.GetViewRotation();
@@ -47,8 +47,8 @@ float32 PrevFov = ActiveViewport.ViewFOV;
 bool bPrevGameView = ActiveViewport.IsInGameView();
 
 const float32 ThumbnailFov = 35.0f;
-float64 HalfFovRad = Math::DegreesToRadians(ThumbnailFov * 0.5f);
-float64 Distance = (BoundingRadius / Math::Sin(HalfFovRad)) * 1.15;
+float64 HalfFovRad = FMath::DegreesToRadians(ThumbnailFov * 0.5f);
+float64 Distance = (BoundingRadius / FMath::Sin(HalfFovRad)) * 1.15;
 
 FVector CamDir = FVector(0.707, -0.707, 0.35).GetSafeNormal();
 FVector ThumbCamLoc = Origin + CamDir * Distance;

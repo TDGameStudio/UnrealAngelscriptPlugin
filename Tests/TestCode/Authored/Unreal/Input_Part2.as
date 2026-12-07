@@ -207,12 +207,12 @@ class AMouseInputPawn : APawn
 	UFUNCTION()
 	bool MouseInputDefaultEmpty()
 	{
-		if (!Math::IsNearlyEqual(MouseXValue, 0.0))
+		if (!FMath::IsNearlyEqual(MouseXValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(MouseYValue, 0.0);
+		return FMath::IsNearlyEqual(MouseYValue, 0.0);
 	}
 
 	/**
@@ -230,12 +230,12 @@ class AMouseInputPawn : APawn
 		OnMouseX(float32(0.0));
 		OnMouseY(float32(-1.0));
 
-		if (!Math::IsNearlyEqual(MouseXValue, 0.0))
+		if (!FMath::IsNearlyEqual(MouseXValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(MouseYValue, -1.0);
+		return FMath::IsNearlyEqual(MouseYValue, -1.0);
 	}
 }
 /** @end */
@@ -324,12 +324,12 @@ class ATouchStateQueryController : APlayerController
 		TouchY = -1.0f;
 		bTouchPressed = true;
 
-		if (!Math::IsNearlyEqual(TouchX, 1.0))
+		if (!FMath::IsNearlyEqual(TouchX, 1.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(TouchY, -1.0))
+		if (!FMath::IsNearlyEqual(TouchY, -1.0))
 		{
 			return false;
 		}

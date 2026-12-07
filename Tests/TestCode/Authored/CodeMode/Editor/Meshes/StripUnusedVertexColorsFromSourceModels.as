@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
 
 FJsonArray StrippedMeshes;
 int32 AuditedCount = 0;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (FVertexInstanceID InstId : MeshDesc.VertexInstances().GetElementIDs())
 	{
 		FVector4f Color = Colors[InstId];
-		if (Math::Abs(Color.X - 1.0) > 0.005 || Math::Abs(Color.Y - 1.0) > 0.005 || Math::Abs(Color.Z - 1.0) > 0.005 || Math::Abs(Color.W - 1.0) > 0.005)
+		if (FMath::Abs(Color.X - 1.0) > 0.005 || FMath::Abs(Color.Y - 1.0) > 0.005 || FMath::Abs(Color.Z - 1.0) > 0.005 || FMath::Abs(Color.W - 1.0) > 0.005)
 		{
 			bAllUniformWhite = false;
 			break;

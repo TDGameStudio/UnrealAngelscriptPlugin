@@ -23,7 +23,7 @@ RequiredSockets.Add(n"head_attach");
 RequiredSockets.Add(n"pelvis_root");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
 
 int32 ScannedCount = 0;
 FJsonArray Findings;

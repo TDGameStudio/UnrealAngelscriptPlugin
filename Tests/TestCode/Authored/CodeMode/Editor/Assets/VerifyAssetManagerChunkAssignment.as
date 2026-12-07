@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DlcAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/DLC", DlcAssets, true);
 
 TMap<int32, int32> ChunkHistogram;
 FJsonArray InvalidChunkAssets;
@@ -27,7 +27,7 @@ for (int32 Index = 0; Index < DlcAssets.Num(); ++Index)
 {
 	FAssetData Asset = DlcAssets[Index];
 	FString ChunkTag;
-	bool bHasChunkTag = AssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
+	bool bHasChunkTag = IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
 	if (!bHasChunkTag)
 	{
 		FJsonObject Missing;

@@ -44,7 +44,7 @@ for (int32 i = 0; i < Starts.Num(); ++i)
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(SourceActor);
 		Params.AddIgnoredActor(DestActor);
-		if (System::SweepSingleByChannel(Hit, StartLoc, EndLoc, FQuat::Identity, ECollisionChannel::ECC_Pawn, Capsule, Params))
+		if (World.SweepSingleByChannel(Hit, StartLoc, EndLoc, FQuat::Identity, ECollisionChannel::ECC_Pawn, Capsule, Params))
 		{
 			FJsonObject PairObj;
 			PairObj.SetStringField("from", SourceActor.GetActorNameOrLabel());

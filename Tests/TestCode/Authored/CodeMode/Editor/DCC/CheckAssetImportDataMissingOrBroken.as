@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
 
 FJsonArray BrokenSources;
 int32 AuditedAssets = 0;

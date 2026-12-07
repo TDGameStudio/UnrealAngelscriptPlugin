@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray Violations;
 int32 AuditedMaterials = 0;

@@ -56,7 +56,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			FCollisionQueryParams Params;
 			Params.AddIgnoredActor(Actor);
 
-			bool bHitGround = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
+			bool bHitGround = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
 			float64 HeightAboveGround = bHitGround ? (Start.Z - Hit.ImpactPoint.Z) : 2000.0;
 
 			if (HeightAboveGround > 50.0)

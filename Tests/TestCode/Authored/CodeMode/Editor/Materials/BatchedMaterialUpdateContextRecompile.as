@@ -21,7 +21,7 @@ FName FoliageMaterialFolder = n"/Game/Foliage/Materials";
 FName WindSwitchName = n"bEnablePivotPainterWind";
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(FoliageMaterialFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(FoliageMaterialFolder, Assets, true);
 
 FJsonArray UpdatedPaths;
 int32 BatchedCount = 0;

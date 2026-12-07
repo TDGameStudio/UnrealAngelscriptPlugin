@@ -56,9 +56,9 @@ for (int32 FirstIdx = 0; FirstIdx < FogVolumes.Num(); ++FirstIdx)
 			continue;
 		}
 		FVector Delta = Centers[FirstIdx] - Centers[SecondIdx];
-		if (Math::Abs(Delta.X) <= (Extents[FirstIdx].X + Extents[SecondIdx].X) &&
-			Math::Abs(Delta.Y) <= (Extents[FirstIdx].Y + Extents[SecondIdx].Y) &&
-			Math::Abs(Delta.Z) <= (Extents[FirstIdx].Z + Extents[SecondIdx].Z))
+		if (FMath::Abs(Delta.X) <= (Extents[FirstIdx].X + Extents[SecondIdx].X) &&
+			FMath::Abs(Delta.Y) <= (Extents[FirstIdx].Y + Extents[SecondIdx].Y) &&
+			FMath::Abs(Delta.Z) <= (Extents[FirstIdx].Z + Extents[SecondIdx].Z))
 		{
 			OverlapPeers += 1;
 		}

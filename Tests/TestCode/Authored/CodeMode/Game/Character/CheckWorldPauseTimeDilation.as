@@ -27,7 +27,7 @@ float64 TimeSec = World.GetTimeSeconds();
 float64 UnpausedSec = World.GetUnpausedTimeSeconds();
 float64 RealSec = World.GetRealTimeSeconds();
 float32 DeltaSec = World.GetDeltaSeconds();
-float64 PauseDrift = Math::Abs(UnpausedSec - TimeSec);
+float64 PauseDrift = FMath::Abs(UnpausedSec - TimeSec);
 
 FJsonObject Report;
 Report.SetStringField("world", f"{World.GetName()}");

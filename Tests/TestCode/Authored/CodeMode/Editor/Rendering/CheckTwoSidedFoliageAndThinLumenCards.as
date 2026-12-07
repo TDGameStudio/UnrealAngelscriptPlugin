@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray MissingTwoSidedSdf;
 int32 TwoSidedMeshCount = 0;

@@ -257,7 +257,7 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsNull(A->GetBindingInstallation()));
 		ASSERT_THAT(IsNull(B->GetBindingInstallation()));
 		ASSERT_THAT(IsTrue(A->Engine != B->Engine));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsNotNull(Graph->FindType("FRotator")));
 		ASSERT_THAT(IsNotNull(Graph->FindType("FQuat")));
@@ -319,11 +319,11 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("FString.ExplicitBindings"))));
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("FVector"))));
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("HostProduction.Members"))));
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		ASSERT_THAT(AreEqual(1, FAngelscriptBind::GetProcessHostCaptureCountForTesting()));
-		ASSERT_THAT(IsNotNull(FAngelscriptBind::GetProcessHostCollection()));
-		ASSERT_THAT(IsNotNull(FAngelscriptBind::GetProcessHostCollection()->GetHostDefinitions()));
+		ASSERT_THAT(IsNotNull(FAngelscriptBind::GetSharedDefinitionsCollection()));
+		ASSERT_THAT(IsNotNull(FAngelscriptBind::GetSharedDefinitionsCollection()->GetSharedDefinitions()));
 	}
 
 	TEST_METHOD(WholeSourceReconciliation)
@@ -369,7 +369,7 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 			}
 		}
 		ASSERT_THAT(IsTrue(bFoundExtension));
-		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FString"));
+		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("FString"));
 		asCScriptFunction* Tag = HostProductionFindMethod(StringType, "HostProductionTag", 0);
 		ASSERT_THAT(IsNotNull(Tag));
 		FString Text(TEXT("ok"));
@@ -396,7 +396,7 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
 		auto B = FAngelscriptEngine::CreateForBindings(Healthy, BindingDiagnostic);
 		ASSERT_THAT(IsTrue(B.IsValid(), BindingDiagnostic.Message.IsEmpty() ? TEXT("<empty create diagnostic>") : *BindingDiagnostic.Message));
-		asCObjectType* StringType = static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("FString"));
+		asCObjectType* StringType = static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("FString"));
 		asCScriptFunction* Len = HostProductionFindMethod(StringType, "Len", 0);
 		ASSERT_THAT(IsNotNull(Len));
 		FString Text(TEXT("abc"));
@@ -410,7 +410,7 @@ TEST_CLASS_WITH_FLAGS(HostProduction, "Angelscript.UnitTest.Bindings",
 		auto Broken = FAngelscriptEngine::CreateForBindings(Failed, FailedDiagnostic);
 		ASSERT_THAT(IsFalse(Broken.IsValid()));
 		ASSERT_THAT(IsFalse(FailedDiagnostic.Message.IsEmpty()));
-		ASSERT_THAT(IsNull(Failed.GetHostDefinitions()));
+		ASSERT_THAT(IsNull(Failed.GetSharedDefinitions()));
 		ASSERT_THAT(AreEqual(3, HostProductionCallLen(*Len, Text)));
 		ASSERT_THAT(AreEqual(FString(TEXT("abc")), Text));
 		ASSERT_THAT(IsTrue(HostProductionEngineType(B->Engine, "FString") == StringType));

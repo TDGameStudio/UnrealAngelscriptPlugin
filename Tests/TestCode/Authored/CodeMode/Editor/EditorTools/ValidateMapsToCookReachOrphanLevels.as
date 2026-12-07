@@ -21,7 +21,7 @@ bool bGameIniExists = FPaths::FileExists(GameIniPath);
 
 TArray<FAssetData> AllWorlds;
 FTopLevelAssetPath WorldClass(n"/Script/Engine", n"World");
-AssetRegistry::GetAssetsByClass(WorldClass, AllWorlds);
+IAssetRegistry::GetAssetsByClass(WorldClass, AllWorlds);
 
 FJsonArray TestMaps;
 FJsonArray ProductionMaps;

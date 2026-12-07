@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAllAssets(AllAssets);
+IAssetRegistry::GetAllAssets(AllAssets);
 
 int32 PluginAssetsScanned = 0;
 FJsonArray RootDumpedAssets;

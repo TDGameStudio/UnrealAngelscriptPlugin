@@ -43,9 +43,9 @@ for (int32 Idx = 0; Idx < Combatants.Num(); ++Idx)
 	double LastRawDamage = CombatDebug::GetLastRawDamageReceived(Actor);
 	double LastAppliedDamage = CombatDebug::GetLastAppliedDamage(Actor);
 
-	bool bInvalidMax = MaxHealth <= 0.0 || !Math::IsFinite(MaxHealth);
-	bool bHealthOutOfBounds = !Math::IsFinite(CurrentHealth) || CurrentHealth < 0.0 || CurrentHealth > MaxHealth + 0.01;
-	bool bNegativeDamageApplied = !Math::IsFinite(LastAppliedDamage) || LastAppliedDamage < 0.0;
+	bool bInvalidMax = MaxHealth <= 0.0 || !FMath::IsFinite(MaxHealth);
+	bool bHealthOutOfBounds = !FMath::IsFinite(CurrentHealth) || CurrentHealth < 0.0 || CurrentHealth > MaxHealth + 0.01;
+	bool bNegativeDamageApplied = !FMath::IsFinite(LastAppliedDamage) || LastAppliedDamage < 0.0;
 	bool bAppliedExceedsRaw = LastRawDamage >= 0.0 && LastAppliedDamage > LastRawDamage + 0.01;
 
 	if (bInvalidMax || bHealthOutOfBounds || bNegativeDamageApplied || bAppliedExceedsRaw)

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> StagedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Imports", StagedAssets, true);
 
 FJsonArray RenamedEntries;
 FJsonArray SkippedCollisions;
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < StagedAssets.Num(); ++Index)
 	FString DestPath = f"{FolderPath}/{RequiredPrefix}{AssetName}";
 
 	TArray<FAssetData> Conflicting;
-	AssetRegistry::GetAssetsByPackageName(FName(DestPath), Conflicting);
+	IAssetRegistry::GetAssetsByPackageName(FName(DestPath), Conflicting);
 	if (Conflicting.Num() > 0)
 	{
 		FJsonObject Collision;

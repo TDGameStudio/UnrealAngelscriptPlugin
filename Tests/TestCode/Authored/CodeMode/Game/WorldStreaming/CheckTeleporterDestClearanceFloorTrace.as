@@ -46,7 +46,7 @@ for (int32 Idx = 0; Idx < Targets.Num(); ++Idx)
 	QueryParams.AddIgnoredActor(Target);
 
 	FHitResult SweepHit;
-	bool bBlocked = System::SweepSingleByChannel(
+	bool bBlocked = World.SweepSingleByChannel(
 		SweepHit,
 		DestLoc + FVector(0.0, 0.0, PlayerHalfHeightCm),
 		DestLoc + FVector(0.0, 0.0, PlayerHalfHeightCm + 2.0),
@@ -57,7 +57,7 @@ for (int32 Idx = 0; Idx < Targets.Num(); ++Idx)
 	);
 
 	FHitResult FloorHit;
-	bool bHasFloor = System::LineTraceSingleByChannel(
+	bool bHasFloor = World.LineTraceSingleByChannel(
 		FloorHit,
 		DestLoc + FVector(0.0, 0.0, 20.0),
 		DestLoc - FVector(0.0, 0.0, MaxFloorDropCm),

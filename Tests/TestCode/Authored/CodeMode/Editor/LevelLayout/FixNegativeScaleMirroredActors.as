@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		InvertedHandednessCount += 1;
 	}
 
-	FVector PositiveScale(Math::Abs(Scale.X), Math::Abs(Scale.Y), Math::Abs(Scale.Z));
+	FVector PositiveScale(FMath::Abs(Scale.X), FMath::Abs(Scale.Y), FMath::Abs(Scale.Z));
 	Actor.Modify();
 	Actor.SetActorScale3D(PositiveScale);
 	RepairedCount += 1;

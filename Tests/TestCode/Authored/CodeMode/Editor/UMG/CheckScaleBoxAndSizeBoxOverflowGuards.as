@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray UnguardedBoxes;
 int32 ScaleBoxesChecked = 0;

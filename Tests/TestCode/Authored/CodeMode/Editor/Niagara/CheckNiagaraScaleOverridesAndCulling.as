@@ -19,7 +19,7 @@
  */
 float32 MaxAllowedCullDistance = 15000.0f;
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray UnculledSystems;
 int32 AuditedSystems = 0;

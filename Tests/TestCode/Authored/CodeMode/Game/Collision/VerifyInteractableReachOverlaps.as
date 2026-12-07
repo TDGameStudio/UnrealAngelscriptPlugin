@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Interactables.Num(); ++Index)
 	OverlapParams.AddIgnoredActor(Item);
 
 	TArray<FOverlapResult> Nearby;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Nearby,
 		ItemLoc,
 		FQuat::Identity,
@@ -75,7 +75,7 @@ for (int32 Index = 0; Index < Interactables.Num(); ++Index)
 		FCollisionQueryParams TraceParams;
 		TraceParams.AddIgnoredActor(Anchor);
 		FHitResult Hit;
-		bool bHit = System::LineTraceSingleByChannel(Hit, EyePos, ItemLoc, ECollisionChannel::ECC_Visibility, TraceParams);
+		bool bHit = World.LineTraceSingleByChannel(Hit, EyePos, ItemLoc, ECollisionChannel::ECC_Visibility, TraceParams);
 		if (!bHit || Hit.GetActor() == Item)
 		{
 			bAnyAnchorLineClear = true;

@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 	FVector Extent;
 	Vol.GetActorBounds(false, Origin, Extent);
 	float BoundsRadius = Extent.Size();
-	float TargetBlend = Math::Clamp(BoundsRadius * 0.1f, MinBlendRadius, MaxBlendRadius);
+	float TargetBlend = FMath::Clamp(BoundsRadius * 0.1f, MinBlendRadius, MaxBlendRadius);
 
 	CodeMode::Editor::Modify(Vol);
 	FJsonObject Entry;

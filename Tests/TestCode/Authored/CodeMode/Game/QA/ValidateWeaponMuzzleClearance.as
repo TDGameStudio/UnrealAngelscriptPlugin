@@ -51,7 +51,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 		WeaponsChecked += 1;
 		FVector MuzzleLocation = Weapon.GetActorLocation() + Weapon.GetActorRotation().Vector() * 45.0;
 		FHitResult Hit;
-		bool bBlocked = System::LineTraceSingleByChannel(Hit, EyeLocation, MuzzleLocation, ECollisionChannel::ECC_Visibility);
+		bool bBlocked = World.LineTraceSingleByChannel(Hit, EyeLocation, MuzzleLocation, ECollisionChannel::ECC_Visibility);
 		if (bBlocked)
 		{
 			FJsonObject Item;

@@ -13,12 +13,12 @@
  */
 /**
  * @begin compute-transitive-migration-closure-graph
- * @summary Performs iterative breadth-first traversal over 3-arg AssetRegistry::GetDependencies to enumerate every package required by a migration root.
+ * @summary Performs iterative breadth-first traversal over 3-arg IAssetRegistry::GetDependencies to enumerate every package required by a migration root.
  * @topic CodeMode
  */
 FName MigrationRoot = n"/Game/Weapons/RiflePack";
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
+IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
 FAssetRegistryDependencyOptions ClosureOptions;
 ClosureOptions.bIncludeHardPackageReferences = true;
@@ -83,7 +83,7 @@ while (Cursor < Queue.Num())
 	CountByMountRoot.Add(MountRoot, PrevMountCount + 1);
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(CurrentPkg, ClosureOptions, Deps);
+	IAssetRegistry::GetDependencies(CurrentPkg, ClosureOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

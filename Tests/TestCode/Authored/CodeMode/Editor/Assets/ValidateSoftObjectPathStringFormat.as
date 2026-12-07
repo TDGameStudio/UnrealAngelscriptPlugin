@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 int32 PathsValidated = 0;
 FJsonArray MalformedPaths;
@@ -26,7 +26,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString SoftPathsRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}

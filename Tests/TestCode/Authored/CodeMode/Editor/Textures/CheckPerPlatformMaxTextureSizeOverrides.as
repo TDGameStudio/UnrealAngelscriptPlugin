@@ -21,7 +21,7 @@ int32 MobileMaxAllowed = 1024;
 int32 ConsoleHandheldMaxAllowed = 2048;
 
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 FJsonArray UncappedTextures;
 int32 HighResCount = 0;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 		continue;
 	}
 
-	int32 ImportedMax = Math::Max(Texture.GetSizeX(), Texture.GetSizeY());
+	int32 ImportedMax = FMath::Max(Texture.GetSizeX(), Texture.GetSizeY());
 	if (ImportedMax < 4096)
 	{
 		continue;

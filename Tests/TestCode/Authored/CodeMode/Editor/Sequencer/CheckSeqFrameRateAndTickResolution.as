@@ -19,7 +19,7 @@
  */
 int32 ExpectedTickResolutionNum = 24000;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
 
 FJsonArray Mismatches;
 TMap<FString, int32> FrameRateCounts;

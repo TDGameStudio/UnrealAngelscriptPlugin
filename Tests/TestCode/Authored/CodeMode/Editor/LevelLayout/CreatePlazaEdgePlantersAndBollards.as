@@ -46,7 +46,7 @@ for (int32 Edge = 0; Edge < 4; ++Edge)
 		? ((Edge == 0 ? -1.0 : 1.0) * (PlazaExtent.Y - EdgeInsetCm))
 		: ((Edge == 2 ? -1.0 : 1.0) * (PlazaExtent.X - EdgeInsetCm));
 
-	int32 SlotCount = Math::Max(2, Math::FloorToInt((EdgeHalfLen * 2.0) / ModuleStepCm));
+	int32 SlotCount = FMath::Max(2, FMath::FloorToInt((EdgeHalfLen * 2.0) / ModuleStepCm));
 	float64 Step = (EdgeHalfLen * 2.0) / float64(SlotCount);
 
 	for (int32 SIdx = 0; SIdx <= SlotCount; ++SIdx)
@@ -54,7 +54,7 @@ for (int32 Edge = 0; Edge < 4; ++Edge)
 		float64 Along = -EdgeHalfLen + (float64(SIdx) * Step);
 
 		// Preserve central pedestrian crosswalk openings on all 4 sides
-		if (Math::Abs(Along) < CrosswalkGapHalfWidthCm)
+		if (FMath::Abs(Along) < CrosswalkGapHalfWidthCm)
 		{
 			CrosswalkGapsPreserved += 1;
 			continue;

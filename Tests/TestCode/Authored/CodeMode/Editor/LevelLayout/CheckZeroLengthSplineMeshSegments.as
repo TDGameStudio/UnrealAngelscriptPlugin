@@ -35,7 +35,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		if (Comp == nullptr) continue;
 		TotalSegments += 1;
 		FVector Scale = Comp.GetComponentTransform().GetScale3D();
-		if (Math::Abs(Scale.X) < 0.001 || Math::Abs(Scale.Y) < 0.001 || Math::Abs(Scale.Z) < 0.001)
+		if (FMath::Abs(Scale.X) < 0.001 || FMath::Abs(Scale.Y) < 0.001 || FMath::Abs(Scale.Z) < 0.001)
 		{
 			CollapsedCount += 1;
 			FJsonObject Item;

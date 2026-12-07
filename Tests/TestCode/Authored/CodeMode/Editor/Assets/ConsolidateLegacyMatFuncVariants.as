@@ -18,7 +18,7 @@
  */
 const FString CanonicalFnPath = "/Game/Materials/Functions/MF_Core_RimLight";
 TArray<FAssetData> CanonicalMatches;
-AssetRegistry::GetAssetsByPackageName(FName(CanonicalFnPath), CanonicalMatches);
+IAssetRegistry::GetAssetsByPackageName(FName(CanonicalFnPath), CanonicalMatches);
 UObject CanonicalFn = nullptr;
 if (CanonicalMatches.Num() > 0)
 {
@@ -26,7 +26,7 @@ if (CanonicalMatches.Num() > 0)
 }
 
 TArray<FAssetData> FunctionAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Functions", FunctionAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Functions", FunctionAssets, true);
 
 TArray<UObject> LegacyVariants;
 FJsonArray ConsolidatedPaths;

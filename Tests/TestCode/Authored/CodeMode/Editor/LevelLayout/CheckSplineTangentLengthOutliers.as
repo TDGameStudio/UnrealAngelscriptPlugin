@@ -41,7 +41,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());
 			Item.SetStringField("component", Spline.GetName().ToString());
-			Item.SetNumberField("scaleMax", Math::Max(Scale.X, Math::Max(Scale.Y, Scale.Z)));
+			Item.SetNumberField("scaleMax", FMath::Max(Scale.X, FMath::Max(Scale.Y, Scale.Z)));
 			Outliers.AddObject(Item);
 		}
 	}

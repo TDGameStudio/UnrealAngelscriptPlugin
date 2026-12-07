@@ -57,7 +57,7 @@ for (int32 i = 0; i < TableIds.Num(); ++i)
 		}
 
 		EvaluatedEntries++;
-		int32 ProjectedLen = Math::CeilToInt(float32(Text.Len()) * ExpansionFactor);
+		int32 ProjectedLen = FMath::CeilToInt(float32(Text.Len()) * ExpansionFactor);
 		if (ProjectedLen > Budget)
 		{
 			FJsonObject Risk;

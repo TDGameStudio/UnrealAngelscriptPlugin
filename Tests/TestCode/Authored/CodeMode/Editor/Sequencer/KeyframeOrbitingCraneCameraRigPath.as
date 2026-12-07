@@ -75,9 +75,9 @@ for (int32 Step = 0; Step <= KeySteps; ++Step)
 {
 	float Alpha = float(Step) / float(KeySteps);
 	float AngleRad = Alpha * Pi;
-	double PosX = FocalCenter.X + double(Math::Cos(AngleRad) * OrbitRadius);
-	double PosY = FocalCenter.Y + double(Math::Sin(AngleRad) * OrbitRadius);
-	double PosZ = FocalCenter.Z + double(Math::Lerp(StartZOffset, EndZOffset, Alpha));
+	double PosX = FocalCenter.X + double(FMath::Cos(AngleRad) * OrbitRadius);
+	double PosY = FocalCenter.Y + double(FMath::Sin(AngleRad) * OrbitRadius);
+	double PosZ = FocalCenter.Z + double(FMath::Lerp(StartZOffset, EndZOffset, Alpha));
 
 	FVector CamPos(PosX, PosY, PosZ);
 	FRotator LookRot = (FocalCenter - CamPos).Rotation();

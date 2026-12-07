@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < WallSegments.Num(); ++Index)
 		Params.AddIgnoredActor(Wall);
 
 		FHitResult Hit;
-		bool bSealed = System::LineTraceSingleByChannel(
+		bool bSealed = World.LineTraceSingleByChannel(
 			Hit,
 			Start,
 			End,

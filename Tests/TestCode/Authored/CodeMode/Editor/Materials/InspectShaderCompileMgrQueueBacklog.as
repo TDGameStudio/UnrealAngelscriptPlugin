@@ -20,7 +20,7 @@
 FShaderCompilerSnapshot Snapshot = ShaderCompilerDebug::CaptureQueueSnapshot();
 
 FJsonArray PendingMaterials;
-int32 MaxSamples = Math::Min(Snapshot.TopPendingMaterialNames.Num(), 20);
+int32 MaxSamples = FMath::Min(Snapshot.TopPendingMaterialNames.Num(), 20);
 for (int32 Index = 0; Index < MaxSamples; ++Index)
 {
 	FJsonObject Entry;

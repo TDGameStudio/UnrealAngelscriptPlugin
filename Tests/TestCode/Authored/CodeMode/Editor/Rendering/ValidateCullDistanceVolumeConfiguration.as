@@ -3,7 +3,7 @@
  * @summary Audits CullDistanceVolume actors for disabled states or empty CullDistances pair tables.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -31,8 +31,8 @@ for (int32 Index = 0; Index < CullVolumes.Num(); ++Index)
 		continue;
 	}
 
-	FString EnabledText = Reflection::GetEditorPropertyText(Vol, "bEnabled");
-	FString PairsText = Reflection::GetEditorPropertyText(Vol, "CullDistances");
+	FString EnabledText = CodeMode::Reflection::GetPropertyText(Vol, "bEnabled");
+	FString PairsText = CodeMode::Reflection::GetPropertyText(Vol, "CullDistances");
 
 	bool bDisabled = EnabledText == "False";
 	bool bEmptyTable = PairsText.IsEmpty() || PairsText == "()";

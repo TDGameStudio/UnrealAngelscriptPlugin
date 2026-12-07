@@ -49,7 +49,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		ProbedDestructibles++;
 		FVector Origin = Geo.GetBoundsOrigin();
-		float64 Radius = Math::Max(Geo.GetBoundsRadius(), 50.0);
+		float64 Radius = FMath::Max(Geo.GetBoundsRadius(), 50.0);
 		FVector Start = Origin - FVector(Radius + 50.0f, 0.0f, 0.0f);
 		FVector End = Origin + FVector(Radius + 50.0f, 0.0f, 0.0f);
 
@@ -57,7 +57,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		Params.bTraceComplex = false;
 
 		FHitResult Hit;
-		bool bBlocked = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
+		bool bBlocked = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, Params);
 		bool bHitSelf = bBlocked && Hit.GetComponent() == Geo;
 
 		if (bHitSelf && Actor.IsHidden())

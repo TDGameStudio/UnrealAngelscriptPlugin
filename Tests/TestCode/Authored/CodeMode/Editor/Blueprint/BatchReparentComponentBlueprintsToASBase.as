@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Components", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Components", Assets, true);
 
 UClass TargetASCompClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASGameplayComponentBase");
 FAssetRegistryDependencyOptions RefOptions;
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	TArray<FName> Refs;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Refs);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Refs);
 	for (int32 RIdx = 0; RIdx < Refs.Num(); ++RIdx)
 	{
 		ReferencersToRecompile.Add(Refs[RIdx]);
@@ -85,7 +85,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 for (FName RefPkg : ReferencersToRecompile)
 {
 	TArray<FAssetData> RefAssets;
-	AssetRegistry::GetAssetsByPackageName(RefPkg, RefAssets);
+	IAssetRegistry::GetAssetsByPackageName(RefPkg, RefAssets);
 	for (int32 AIdx = 0; AIdx < RefAssets.Num(); ++AIdx)
 	{
 		UBlueprint RefBP = Cast<UBlueprint>(RefAssets[AIdx].GetAsset());

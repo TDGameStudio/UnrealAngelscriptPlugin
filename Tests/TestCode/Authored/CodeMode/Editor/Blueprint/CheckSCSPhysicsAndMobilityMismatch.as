@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
 
 FJsonArray MobilityConflicts;
 int32 CheckedPrimitives = 0;

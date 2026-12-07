@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		}
 
 		InspectedComponents += 1;
-		FString InvalidationMode = Reflection::GetEditorPropertyText(Prim, "ShadowCacheInvalidationBehavior");
+		FString InvalidationMode = CodeMode::Reflection::GetPropertyText(Prim, "ShadowCacheInvalidationBehavior");
 		if (InvalidationMode.IsEmpty())
 		{
 			InvalidationMode = "Auto";

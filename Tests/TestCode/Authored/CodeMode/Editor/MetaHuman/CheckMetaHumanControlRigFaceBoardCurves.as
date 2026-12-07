@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RigAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", RigAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", RigAssets, true);
 
 FJsonArray UnmatchedCurvesReport;
 int32 InspectedFaceRigs = 0;

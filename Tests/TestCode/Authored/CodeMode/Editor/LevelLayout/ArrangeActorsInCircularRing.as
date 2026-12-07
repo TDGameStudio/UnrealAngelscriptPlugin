@@ -56,8 +56,8 @@ if (RingMembers.Num() > 0)
 
 		float64 AngleRad = AngleStepRad * float64(Index);
 		FVector NewLoc(
-			RingOrigin.X + Math::Cos(AngleRad) * RadiusCm,
-			RingOrigin.Y + Math::Sin(AngleRad) * RadiusCm,
+			RingOrigin.X + FMath::Cos(AngleRad) * RadiusCm,
+			RingOrigin.Y + FMath::Sin(AngleRad) * RadiusCm,
 			RingOrigin.Z
 		);
 

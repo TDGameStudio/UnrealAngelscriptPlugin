@@ -22,9 +22,9 @@ TMap<FString, FString> ManifestSourceByKey;
 bool bLoadedManifest = LocalizationAudit::LoadManifestEntries(ManifestPath, ManifestSourceByKey);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 Assets.Append(DataAssets);
 
 TSet<FName> SeenPackages;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray HotWidgets;
 int32 TotalBindings = 0;

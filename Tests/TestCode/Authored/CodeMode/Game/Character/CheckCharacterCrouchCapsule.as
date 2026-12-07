@@ -54,7 +54,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 		Issues.AddObject(Item);
 	}
 
-	if (Math::Abs(Scale.X - Scale.Y) > 0.01 || Math::Abs(Scale.X - Scale.Z) > 0.01)
+	if (FMath::Abs(Scale.X - Scale.Y) > 0.01 || FMath::Abs(Scale.X - Scale.Z) > 0.01)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Char.GetActorNameOrLabel());

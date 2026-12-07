@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < UprightProps.Num(); ++Index)
 	}
 
 	FRotator Rot = Prop.GetActorRotation();
-	if (Math::Abs(Rot.Pitch) <= TiltThresholdDeg && Math::Abs(Rot.Roll) <= TiltThresholdDeg)
+	if (FMath::Abs(Rot.Pitch) <= TiltThresholdDeg && FMath::Abs(Rot.Roll) <= TiltThresholdDeg)
 	{
 		continue;
 	}

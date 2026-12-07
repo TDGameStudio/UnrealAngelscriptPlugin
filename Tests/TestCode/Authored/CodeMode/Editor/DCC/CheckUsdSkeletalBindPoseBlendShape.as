@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SkelAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/USD/Characters", SkelAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/USD/Characters", SkelAssets, true);
 
 const int32 MaxUsdJointBudget = 256;
 const float32 RootScaleTolerance = 0.01f;
@@ -45,9 +45,9 @@ for (int32 Index = 0; Index < SkelAssets.Num(); ++Index)
 	MeshesScanned += 1;
 	int32 BoneCount = AnimAudit::GetReferenceSkeletonBoneCount(SkelMesh);
 	FVector RootBindScale = AnimAudit::GetReferenceSkeletonRootScale(SkelMesh);
-	bool bRootScaleDrift = Math::Abs(RootBindScale.X - 1.0) > RootScaleTolerance
-		|| Math::Abs(RootBindScale.Y - 1.0) > RootScaleTolerance
-		|| Math::Abs(RootBindScale.Z - 1.0) > RootScaleTolerance;
+	bool bRootScaleDrift = FMath::Abs(RootBindScale.X - 1.0) > RootScaleTolerance
+		|| FMath::Abs(RootBindScale.Y - 1.0) > RootScaleTolerance
+		|| FMath::Abs(RootBindScale.Z - 1.0) > RootScaleTolerance;
 
 	TArray<FName> EmptyMorphNames;
 	AnimAudit::FindZeroDeltaMorphTargets(SkelMesh, EmptyMorphNames);

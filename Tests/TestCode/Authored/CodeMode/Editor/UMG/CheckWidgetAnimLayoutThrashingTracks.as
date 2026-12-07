@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 FJsonObject Report;
 FJsonArray LayoutThrashingTracks;

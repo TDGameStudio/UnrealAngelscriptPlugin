@@ -22,7 +22,7 @@ int32 MaxMorphDeltaLodIndex = 2;
 float32 MinDeltaThresholdCm = 0.0005f;
 
 TArray<FAssetData> SkelMeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"SkeletalMesh"), SkelMeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"SkeletalMesh"), SkelMeshAssets);
 
 FJsonArray MorphFindings;
 int32 InspectedFaceMeshes = 0;

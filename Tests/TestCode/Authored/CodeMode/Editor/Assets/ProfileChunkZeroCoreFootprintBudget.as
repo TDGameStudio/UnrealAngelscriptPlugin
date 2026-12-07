@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 const int64 CoreBudgetBytes = 512 * 1024 * 1024;
 TSet<FName> SeenPackages;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FString ChunkTag;
-	bool bHasChunk = AssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
+	bool bHasChunk = IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty();
 	int32 ChunkId = bHasChunk ? String::Conv_StringToInt(ChunkTag) : 0;
 	if (ChunkId != 0)
 	{
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	SeenPackages.Add(Asset.PackageName);
 	ChunkZeroPackageCount += 1;
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;

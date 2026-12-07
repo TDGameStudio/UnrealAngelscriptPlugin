@@ -17,6 +17,12 @@
  * @summary Calculates combined bounds of selected actors, evaluates 8 orbital viewport camera positions, and checks occlusion to the center.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 UEditorActorSubsystem ActorSubsystem = UEditorActorSubsystem::Get();
 if (ActorSubsystem == nullptr)
 {
@@ -48,8 +54,8 @@ FJsonArray VantagePoints;
 for (int32 Step = 0; Step < NumAngles; ++Step)
 {
 	float64 AngleDeg = float64(Step) * (360.0 / float64(NumAngles));
-	float64 AngleRad = Math::DegreesToRadians(AngleDeg);
-	FVector CamPos = OrbitCenter + FVector(Math::Cos(AngleRad) * OrbitRadius, Math::Sin(AngleRad) * OrbitRadius, OrbitHeight);
+	float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
+	FVector CamPos = OrbitCenter + FVector(FMath::Cos(AngleRad) * OrbitRadius, FMath::Sin(AngleRad) * OrbitRadius, OrbitHeight);
 
 	FHitResult Hit;
 	FCollisionQueryParams Params;
@@ -61,7 +67,7 @@ for (int32 Step = 0; Step < NumAngles; ++Step)
 		}
 	}
 
-	bool bBlocked = System::LineTraceSingleByChannel(Hit, CamPos, OrbitCenter, ECollisionChannel::ECC_Visibility, Params);
+	bool bBlocked = World.LineTraceSingleByChannel(Hit, CamPos, OrbitCenter, ECollisionChannel::ECC_Visibility, Params);
 	if (!bBlocked)
 	{
 		UnobstructedCount += 1;

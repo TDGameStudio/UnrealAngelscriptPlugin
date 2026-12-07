@@ -70,7 +70,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 			IgnoreActors.Add(Proxy);
 
 			SweepsExecuted += 1;
-			bool bBlocked = System::BoxTraceSingle(
+			bool bBlocked = UKismetSystemLibrary::BoxTraceSingle(
 				Start,
 				End,
 				SweepHalfExtent,

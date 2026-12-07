@@ -50,7 +50,7 @@ FadeTrack.AddSection(FadeSection);
 FMovieSceneFloatChannel FadeChannel = FadeSection.GetChannelProxy().GetChannel<FMovieSceneFloatChannel>(0);
 FadeChannel.AddLinearKey(FFrameNumber(StartTick), 1.0f);
 FadeChannel.AddLinearKey(FFrameNumber(StartTick + FadeInTicks), 0.0f);
-FadeChannel.AddLinearKey(FFrameNumber(Math::Max(StartTick + FadeInTicks, EndTick - FadeOutTicks)), 0.0f);
+FadeChannel.AddLinearKey(FFrameNumber(FMath::Max(StartTick + FadeInTicks, EndTick - FadeOutTicks)), 0.0f);
 FadeChannel.AddLinearKey(FFrameNumber(EndTick), 1.0f);
 
 Sequence.MarkPackageDirty();

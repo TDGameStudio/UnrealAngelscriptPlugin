@@ -22,7 +22,7 @@ Filter.PackagePaths.Add(n"/Game/Characters");
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/CoreUObject.ObjectRedirector"));
 
 TArray<FAssetData> FoundRedirectors;
-AssetRegistry::GetAssets(Filter, FoundRedirectors, true);
+IAssetRegistry::GetAssets(Filter, FoundRedirectors, true);
 
 TArray<UObject> RedirectorObjects;
 FJsonArray ProcessedPaths;

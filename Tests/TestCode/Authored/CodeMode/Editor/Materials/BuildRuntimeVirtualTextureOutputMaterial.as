@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Terrain", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Terrain", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Terrain/M_TerrainRvtOutput";

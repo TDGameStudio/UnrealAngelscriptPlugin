@@ -19,7 +19,7 @@
  */
 int64 FolderBudgetBytes = 64 * 1024 * 1024;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 TMap<FString, int64> BytesByFolder;
 TMap<FString, int32> CountByFolder;

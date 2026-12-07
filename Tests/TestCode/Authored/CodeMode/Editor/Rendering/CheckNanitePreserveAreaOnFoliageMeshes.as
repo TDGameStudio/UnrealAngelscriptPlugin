@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FoliageAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Foliage", FoliageAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Foliage", FoliageAssets, true);
 
 FJsonArray MissingPreserveArea;
 int32 NaniteFoliageCount = 0;

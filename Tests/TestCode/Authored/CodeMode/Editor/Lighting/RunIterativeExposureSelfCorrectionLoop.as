@@ -28,7 +28,7 @@ float64 CurrentEvBias = 0.0;
 
 if (TargetPPV != nullptr)
 {
-	FString BiasText = Reflection::GetEditorPropertyText(TargetPPV, "Settings.AutoExposureBias");
+	FString BiasText = CodeMode::Reflection::GetPropertyText(TargetPPV, "Settings.AutoExposureBias");
 	CurrentEvBias = String::Conv_StringToDouble(BiasText);
 }
 
@@ -54,7 +54,7 @@ for (int32 Iter = 0; Iter < MaxIterations; ++Iter)
 	float64 SumLuma = 0.0;
 	for (int32 PIdx = 0; PIdx < LumaSamples.Num(); ++PIdx)
 	{
-		SumLuma += Math::Clamp(float64(LumaSamples[PIdx]), 0.0, 1.0);
+		SumLuma += FMath::Clamp(float64(LumaSamples[PIdx]), 0.0, 1.0);
 	}
 	float64 MeanLuma = SumLuma / float64(LumaSamples.Num());
 	FinalMeanLuma = MeanLuma;
@@ -67,7 +67,7 @@ for (int32 Iter = 0; Iter < MaxIterations; ++Iter)
 	StepEntry.SetNumberField("measuredMeanLuma", MeanLuma);
 	StepEntry.SetNumberField("lumaError", ErrorLuma);
 
-	if (Math::Abs(ErrorLuma) <= ConvergenceTol)
+	if (FMath::Abs(ErrorLuma) <= ConvergenceTol)
 	{
 		bConverged = true;
 		StepEntry.SetNumberField("evDeltaApplied", 0.0);
@@ -76,16 +76,16 @@ for (int32 Iter = 0; Iter < MaxIterations; ++Iter)
 	}
 
 	// Proportional EV100 step in log2 luminance space, clamped for stability
-	float64 SafeMeasured = Math::Max(0.02, MeanLuma);
-	float64 RawEvDelta = Math::Log2(TargetMeanLuma / SafeMeasured) * 0.65;
-	float64 ClampedEvDelta = Math::Clamp(RawEvDelta, -1.25, 1.25);
-	CurrentEvBias = Math::Clamp(CurrentEvBias + ClampedEvDelta, -4.0, 4.0);
+	float64 SafeMeasured = FMath::Max(0.02, MeanLuma);
+	float64 RawEvDelta = FMath::Log2(TargetMeanLuma / SafeMeasured) * 0.65;
+	float64 ClampedEvDelta = FMath::Clamp(RawEvDelta, -1.25, 1.25);
+	CurrentEvBias = FMath::Clamp(CurrentEvBias + ClampedEvDelta, -4.0, 4.0);
 
 	if (TargetPPV != nullptr)
 	{
 		TargetPPV.Modify();
-		Reflection::SetEditorPropertyText(TargetPPV, "Settings.bOverride_AutoExposureBias", "True");
-		Reflection::SetEditorPropertyText(TargetPPV, "Settings.AutoExposureBias", f"{CurrentEvBias}");
+		CodeMode::Reflection::SetPropertyText(TargetPPV, "Settings.bOverride_AutoExposureBias", "True");
+		CodeMode::Reflection::SetPropertyText(TargetPPV, "Settings.AutoExposureBias", f"{CurrentEvBias}");
 	}
 
 	StepEntry.SetNumberField("evDeltaApplied", ClampedEvDelta);

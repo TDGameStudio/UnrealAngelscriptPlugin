@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-widget-blueprint-cdo-hierarchy-baseline
- * @summary Enumerates Widget Blueprint CDOs via AssetRegistry::GetWidgetBlueprintCDOsByParentClass and reports parent class distribution.
+ * @summary Enumerates Widget Blueprint CDOs via IAssetRegistry::GetWidgetBlueprintCDOsByParentClass and reports parent class distribution.
  * @topic CodeMode
  */
 TArray<UObject> WidgetCDOs;
-AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
+IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
 
 FJsonArray DirectRawWidgets;
 TMap<FString, int32> ParentClassCounts;

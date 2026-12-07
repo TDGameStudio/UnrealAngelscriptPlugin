@@ -47,11 +47,11 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 	Fog.GetComponentsByClass(FogComps);
 	if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", "0.042");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.04,G=0.05,B=0.14,A=1.0)");
-		Reflection::SetEditorPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
-		Reflection::SetEditorPropertyText(FogComps[0], "VolumetricFogScatteringDistribution", "0.65");
-		Reflection::SetEditorPropertyText(FogComps[0], "VolumetricFogExtinctionScale", "1.45");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogDensity", "0.042");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.04,G=0.05,B=0.14,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "VolumetricFogScatteringDistribution", "0.65");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "VolumetricFogExtinctionScale", "1.45");
 	}
 }
 
@@ -102,7 +102,7 @@ for (int32 NIdx = 0; NIdx < NeonPositions.Num(); ++NIdx)
 		Neon.RectLightComponent.SetSourceHeight(85.0);
 		Neon.RectLightComponent.SetAttenuationRadius(1150.0);
 		Neon.RectLightComponent.SetLightColor(NeonColor);
-		Reflection::SetEditorPropertyText(Neon.RectLightComponent, "VolumetricScatteringIntensity", "2.4");
+		CodeMode::Reflection::SetPropertyText(Neon.RectLightComponent, "VolumetricScatteringIntensity", "2.4");
 	}
 	NeonLightsSpawned += 1;
 }
@@ -115,10 +115,10 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	APostProcessVolume PPV = PPVolumes[PIdx];
 	if (PPV == nullptr) continue;
 	PPV.Modify();
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_BloomIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.BloomIntensity", "1.45");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureBias", "-0.65");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_BloomIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.BloomIntensity", "1.45");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.AutoExposureBias", "-0.65");
 }
 
 FJsonObject Report;

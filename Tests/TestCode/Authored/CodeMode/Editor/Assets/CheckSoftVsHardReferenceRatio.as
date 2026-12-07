@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
 
 const int32 HardDepWarningThreshold = 25;
 const float64 MaxHardRatioThreshold = 0.85;
@@ -46,8 +46,8 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 
 	TArray<FName> HardDeps;
 	TArray<FName> SoftDeps;
-	AssetRegistry::GetDependencies(PkgName, HardOptions, HardDeps);
-	AssetRegistry::GetDependencies(PkgName, SoftOptions, SoftDeps);
+	IAssetRegistry::GetDependencies(PkgName, HardOptions, HardDeps);
+	IAssetRegistry::GetDependencies(PkgName, SoftOptions, SoftDeps);
 
 	TotalHardEdges += HardDeps.Num();
 	TotalSoftEdges += SoftDeps.Num();

@@ -27,7 +27,7 @@ AllowedSizes.Add(32);
 AllowedSizes.Add(48);
 
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray OffScaleItems;
 int32 TotalChecked = 0;

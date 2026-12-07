@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray Violations;
 int32 AuditedSystems = 0;

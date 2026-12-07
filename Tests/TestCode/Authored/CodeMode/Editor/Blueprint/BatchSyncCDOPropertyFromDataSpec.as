@@ -20,7 +20,7 @@ const FString TargetDormancy = "DORM_DormantAll";
 const FString TargetUpdateFreq = "10.0";
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray UpdatedAssets;
 
@@ -40,14 +40,14 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 
 	FString CurrentDormancy;
 	FString CurrentFreq;
-	Reflection::GetEditorPropertyText(ActorCDO, n"NetDormancy", CurrentDormancy);
-	Reflection::GetEditorPropertyText(ActorCDO, n"NetUpdateFrequency", CurrentFreq);
+	CodeMode::Reflection::GetPropertyText(ActorCDO, n"NetDormancy", CurrentDormancy);
+	CodeMode::Reflection::GetPropertyText(ActorCDO, n"NetUpdateFrequency", CurrentFreq);
 
 	if (CurrentDormancy != TargetDormancy || CurrentFreq != TargetUpdateFreq)
 	{
 		ActorCDO.Modify();
-		bool bDormancySet = Reflection::SetEditorPropertyText(ActorCDO, n"NetDormancy", TargetDormancy);
-		bool bFreqSet = Reflection::SetEditorPropertyText(ActorCDO, n"NetUpdateFrequency", TargetUpdateFreq);
+		bool bDormancySet = CodeMode::Reflection::SetPropertyText(ActorCDO, n"NetDormancy", TargetDormancy);
+		bool bFreqSet = CodeMode::Reflection::SetPropertyText(ActorCDO, n"NetUpdateFrequency", TargetUpdateFreq);
 
 		FJsonObject Entry;
 		Entry.SetStringField("classPath", ClassPath);

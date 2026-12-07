@@ -24,7 +24,7 @@ if (BuilderSubsystem == nullptr)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/Staging", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Staging", Assets, true);
 
 FJsonArray BuiltAssets;
 int32 ScannedWaves = 0;

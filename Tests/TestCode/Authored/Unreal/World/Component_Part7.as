@@ -48,8 +48,8 @@ class UCoverageTimerRuntimeComponent : UActorComponent
 	UFUNCTION()
 	void ConfigureComponentTimer()
 	{
-		ComponentHandle = System::SetTimer(this, n"ComponentCallback", 0.1f, true);
-		bActiveAfterSetup = SystemLibrary::IsTimerActiveHandle(ComponentHandle);
+		ComponentHandle = UKismetSystemLibrary::SetTimer(this, n"ComponentCallback", 0.1f, true);
+		bActiveAfterSetup = UKismetSystemLibrary::IsTimerActiveHandle(ComponentHandle);
 	}
 
 	/**
@@ -63,7 +63,7 @@ class UCoverageTimerRuntimeComponent : UActorComponent
 	UFUNCTION()
 	void PauseComponentTimer()
 	{
-		System::PauseTimerHandle(ComponentHandle);
+		UKismetSystemLibrary::PauseTimerHandle(ComponentHandle);
 	}
 
 	/**
@@ -77,7 +77,7 @@ class UCoverageTimerRuntimeComponent : UActorComponent
 	UFUNCTION()
 	void MarkPausedResult()
 	{
-		bPausedStoppedCallbacks = System::IsTimerPausedHandle(ComponentHandle);
+		bPausedStoppedCallbacks = UKismetSystemLibrary::IsTimerPausedHandle(ComponentHandle);
 	}
 
 	/**
@@ -91,7 +91,7 @@ class UCoverageTimerRuntimeComponent : UActorComponent
 	UFUNCTION()
 	void ClearComponentTimer()
 	{
-		System::ClearAndInvalidateTimerHandle(ComponentHandle);
+		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(ComponentHandle);
 	}
 }
 
@@ -274,8 +274,8 @@ class UCoverageTimerDestroyableComponent : UActorComponent
 	UFUNCTION()
 	void ConfigureTimer()
 	{
-		DestroyedComponentHandle = System::SetTimer(this, n"CallbackAfterDestroy", 0.1f, true);
-		bTimerActiveBeforeDestroy = SystemLibrary::IsTimerActiveHandle(DestroyedComponentHandle);
+		DestroyedComponentHandle = UKismetSystemLibrary::SetTimer(this, n"CallbackAfterDestroy", 0.1f, true);
+		bTimerActiveBeforeDestroy = UKismetSystemLibrary::IsTimerActiveHandle(DestroyedComponentHandle);
 	}
 }
 

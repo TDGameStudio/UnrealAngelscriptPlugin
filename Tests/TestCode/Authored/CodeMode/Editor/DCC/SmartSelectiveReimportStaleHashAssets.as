@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharacterAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", CharacterAssets, true);
 
 FJsonArray ReimportedList;
 int32 SkippedUpToDate = 0;

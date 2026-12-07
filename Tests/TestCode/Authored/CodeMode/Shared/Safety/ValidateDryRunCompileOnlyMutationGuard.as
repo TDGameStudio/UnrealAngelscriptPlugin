@@ -20,9 +20,9 @@ FVector SnapLocationToGrid(FVector InputLocation, float64 GridSize)
 {
 	float64 SafeGrid = GridSize > 0.0 ? GridSize : 10.0;
 	return FVector(
-		Math::RoundToDouble(InputLocation.X / SafeGrid) * SafeGrid,
-		Math::RoundToDouble(InputLocation.Y / SafeGrid) * SafeGrid,
-		Math::RoundToDouble(InputLocation.Z / SafeGrid) * SafeGrid
+		FMath::RoundToDouble(InputLocation.X / SafeGrid) * SafeGrid,
+		FMath::RoundToDouble(InputLocation.Y / SafeGrid) * SafeGrid,
+		FMath::RoundToDouble(InputLocation.Z / SafeGrid) * SafeGrid
 	);
 }
 

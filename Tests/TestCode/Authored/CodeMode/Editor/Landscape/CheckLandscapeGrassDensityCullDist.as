@@ -22,7 +22,7 @@ const int32 MaxSafeCullDistanceCm = 12000;
 const float32 ShadowDensityThreshold = 150.0f;
 
 TArray<FAssetData> GrassAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Landscape", n"LandscapeGrassType"), GrassAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Landscape", n"LandscapeGrassType"), GrassAssets);
 
 int32 VarietiesInspected = 0;
 FJsonArray Violations;

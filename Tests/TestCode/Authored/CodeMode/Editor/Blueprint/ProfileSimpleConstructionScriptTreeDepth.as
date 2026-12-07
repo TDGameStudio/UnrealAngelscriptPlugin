@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
 
 const int32 MaxRecommendedDepth = 6;
 FJsonArray DeepHierarchies;

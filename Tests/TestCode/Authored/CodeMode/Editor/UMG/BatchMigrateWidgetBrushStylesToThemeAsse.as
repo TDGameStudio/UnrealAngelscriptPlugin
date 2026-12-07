@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 TMap<FString, FString> LegacyToThemeBrushMap;
 LegacyToThemeBrushMap.Add("/Game/UI/Legacy/T_PanelFrame_Old.T_PanelFrame_Old", "/Game/UI/Theme/T_Theme_PanelFrame_9Slice.T_Theme_PanelFrame_9Slice");

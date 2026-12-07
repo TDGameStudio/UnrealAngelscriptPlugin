@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Ramps.Num(); ++Index)
 
 		FCollisionQueryParams Params;
 		FHitResult Hit;
-		if (!System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
+		if (!World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
 		{
 			continue;
 		}

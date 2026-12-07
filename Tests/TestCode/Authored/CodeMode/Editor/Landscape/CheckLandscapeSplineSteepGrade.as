@@ -67,13 +67,13 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 		for (int32 PtIdx = 1; PtIdx < Points.Num(); ++PtIdx)
 		{
 			FVector Delta = Points[PtIdx].Center - Points[PtIdx - 1].Center;
-			float64 RunXY = Math::Sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y);
+			float64 RunXY = FMath::Sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y);
 			if (RunXY < 5.0)
 			{
 				continue;
 			}
 
-			float64 GradePercent = (Math::Abs(Delta.Z) / RunXY) * 100.0;
+			float64 GradePercent = (FMath::Abs(Delta.Z) / RunXY) * 100.0;
 			if (GradePercent > SegPeakGrade)
 			{
 				SegPeakGrade = GradePercent;

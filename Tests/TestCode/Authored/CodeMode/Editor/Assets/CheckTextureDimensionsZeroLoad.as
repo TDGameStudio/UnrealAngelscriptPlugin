@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 const int32 MaxAllowedDimension = 2048;
 int32 GameTexturesScanned = 0;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	GameTexturesScanned += 1;
 
 	FString DimStr;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimStr))
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimStr))
 	{
 		continue;
 	}
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	}
 
 	FString LodGroup;
-	AssetRegistry::GetAssetTagValue(Asset, n"LODGroup", LodGroup);
+	IAssetRegistry::GetAssetTagValue(Asset, n"LODGroup", LodGroup);
 
 	bool bWidthPot = (Width & (Width - 1)) == 0;
 	bool bHeightPot = (Height & (Height - 1)) == 0;

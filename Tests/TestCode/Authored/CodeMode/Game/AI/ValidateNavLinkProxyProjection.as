@@ -47,7 +47,7 @@ for (int32 i = 0; i < Links.Num(); ++i)
 	FHitResult Hit;
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Link);
-	bool bHasFloor = System::LineTraceSingleByChannel(Hit, Loc + FVector(0.0, 0.0, 50.0), Loc - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_WorldStatic, Params);
+	bool bHasFloor = World.LineTraceSingleByChannel(Hit, Loc + FVector(0.0, 0.0, 50.0), Loc - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_WorldStatic, Params);
 
 	bool bInNavBounds = (VolMins.Num() == 0);
 	for (int32 v = 0; v < VolMins.Num(); ++v)

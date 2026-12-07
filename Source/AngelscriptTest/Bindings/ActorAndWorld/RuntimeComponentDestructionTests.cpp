@@ -426,7 +426,7 @@ TEST_CLASS_WITH_FLAGS(ComponentDestructions,"Angelscript.UnitTest.Runtime",EAuto
 		{
 			return;
 		}
-		ASSERT_THAT(AreEqual(FString(TEXT("DestroyComponent")), K2DestroyFunction->GetMetaData(TEXT("ScriptName")), TEXT("K2_DestroyComponent should advertise DestroyComponent as its script name")));
+		ASSERT_THAT(AreEqual(FName(TEXT("K2_DestroyComponent")), K2DestroyFunction->GetFName(), TEXT("UActorComponent should expose K2_DestroyComponent so K2_ prefix stripping binds DestroyComponent without reading ScriptName")));
 
 		FObjectProperty* ObjectParameter = FindFProperty<FObjectProperty>(K2DestroyFunction, TEXT("Object"));
 		ASSERT_THAT(IsNotNull(ObjectParameter, TEXT("K2_DestroyComponent should expose the Object parameter")));

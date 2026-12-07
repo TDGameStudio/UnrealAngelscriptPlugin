@@ -21,7 +21,7 @@ const int32 TargetFileVersionUE5 = EUnrealEngineObjectUE5Version::AUTOMATIC_VERS
 const int32 MinAllowedUE5Version = TargetFileVersionUE5 - 4;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 TSet<FName> SeenPackages;
 TMap<int32, int32> VersionHistogram;

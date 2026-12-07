@@ -21,7 +21,7 @@ int32 MaxAllowedDepth = 8;
 int32 MaxAllowedNodes = 24;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray OverBudgetCues;
 int32 ScannedCues = 0;

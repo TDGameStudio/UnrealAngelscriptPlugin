@@ -13,7 +13,7 @@
  */
 /**
  * @begin profile-blueprint-hard-dependency-fanout
- * @summary Queries AssetRegistry::GetDependencies for Blueprint packages under /Game and reports high fan-out dependency hubs.
+ * @summary Queries IAssetRegistry::GetDependencies for Blueprint packages under /Game and reports high fan-out dependency hubs.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
 
 const int32 FanoutLimit = 40;
 FJsonArray HubBlueprints;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 
 	AuditedBlueprints += 1;
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, Dependencies);
 
 	int32 GameDependencyCount = 0;
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)

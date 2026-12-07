@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < CliffProbes.Num(); ++Index)
 	Params.AddIgnoredActor(Probe);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		Hit,
 		DropOrigin,
 		DropEnd,

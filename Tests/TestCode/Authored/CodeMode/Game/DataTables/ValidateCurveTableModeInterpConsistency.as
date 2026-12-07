@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
 
 int32 SimpleTableCount = 0;
 int32 RichTableCount = 0;

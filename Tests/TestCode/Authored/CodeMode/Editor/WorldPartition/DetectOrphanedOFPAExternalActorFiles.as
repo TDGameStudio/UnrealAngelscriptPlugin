@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 
 FString ExternalActorsRoot = f"/Game/__ExternalActors__/{World.GetName()}";
 TArray<FAssetData> DiskAssets;
-AssetRegistry::GetAssetsByPath(FName(ExternalActorsRoot), DiskAssets, true);
+IAssetRegistry::GetAssetsByPath(FName(ExternalActorsRoot), DiskAssets, true);
 
 FJsonArray OrphanedPackages;
 int64 OrphanedDiskBytes = 0;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < DiskAssets.Num(); ++Index)
 	bool bIsReferenced = false;
 	if (!KnownActorPackages.Find(DiskPkg, bIsReferenced))
 	{
-		int64 PkgBytes = AssetRegistry::GetPackageDiskSize(DiskAssets[Index].PackageName);
+		int64 PkgBytes = IAssetRegistry::GetPackageDiskSize(DiskAssets[Index].PackageName);
 		OrphanedDiskBytes += PkgBytes;
 
 		FJsonObject Entry;

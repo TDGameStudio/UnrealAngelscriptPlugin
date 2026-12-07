@@ -19,7 +19,7 @@
  */
 int32 MaxLiveSwitchVariantsPerMaster = 16;
 TArray<FAssetData> MatInstAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
 
 TMap<FString, int32> InstanceCountByMaster;
 TMap<FString, int32> SeenSignatureKeys;

@@ -57,7 +57,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		FVector Center = Prim.GetWorldLocation();
 		FCollisionQueryParams Params;
 		TArray<FOverlapResult> Overlaps;
-		System::OverlapMultiByChannel(Overlaps, Center, FQuat::Identity, ECollisionChannel::ECC_PhysicsBody, FCollisionShape::MakeSphere(float32(ProbeRadiusCm)), Params);
+		World.OverlapMultiByChannel(Overlaps, Center, FQuat::Identity, ECollisionChannel::ECC_PhysicsBody, FCollisionShape::MakeSphere(float32(ProbeRadiusCm)), Params);
 
 		int32 ClusterSize = Overlaps.Num();
 		if (ClusterSize > MaxClusterSize)

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 const int64 AndroidBaseApkLimitBytes = 200 * 1024 * 1024;
 const int64 AndroidPadChunkLimitBytes = 512 * 1024 * 1024;
@@ -38,12 +38,12 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 
 	FString ChunkTag;
 	int32 ChunkId = 0;
-	if (AssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
+	if (IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) && !ChunkTag.IsEmpty())
 	{
 		ChunkId = String::Conv_StringToInt(ChunkTag);
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;

@@ -25,7 +25,7 @@ AllowedMarkers.Add(n"RightFootUp");
 AllowedMarkers.Add(n"PivotApex");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
 
 int32 ScannedClips = 0;
 FJsonArray Issues;
@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			OutOfRangeCount += 1;
 		}
 
-		if (MIdx > 0 && Math::IsNearlyEqual(Marker.Time, Markers[MIdx - 1].Time, 0.005))
+		if (MIdx > 0 && FMath::IsNearlyEqual(Marker.Time, Markers[MIdx - 1].Time, 0.005))
 		{
 			DuplicateTimeCount += 1;
 		}

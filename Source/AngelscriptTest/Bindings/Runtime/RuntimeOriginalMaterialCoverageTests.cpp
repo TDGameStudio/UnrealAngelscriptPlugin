@@ -1029,11 +1029,11 @@ class ACoverageMaterialActor : AActor
 			ScalarParameterReadback = DynamicMaterial.GetScalarParameterValue(n"CoverageScalar");
 			VectorParameterReadback = DynamicMaterial.GetVectorParameterValue(n"CoverageColor");
 			bParameterReadbackCallable =
-				Math::IsNearlyEqual(ScalarParameterReadback, 0.5f, 0.001f)
-				&& Math::IsNearlyEqual(VectorParameterReadback.R, 0.25f, 0.001f)
-				&& Math::IsNearlyEqual(VectorParameterReadback.G, 0.50f, 0.001f)
-				&& Math::IsNearlyEqual(VectorParameterReadback.B, 0.75f, 0.001f)
-				&& Math::IsNearlyEqual(VectorParameterReadback.A, 1.0f, 0.001f);
+				FMath::IsNearlyEqual(ScalarParameterReadback, 0.5f, 0.001f)
+				&& FMath::IsNearlyEqual(VectorParameterReadback.R, 0.25f, 0.001f)
+				&& FMath::IsNearlyEqual(VectorParameterReadback.G, 0.50f, 0.001f)
+				&& FMath::IsNearlyEqual(VectorParameterReadback.B, 0.75f, 0.001f)
+				&& FMath::IsNearlyEqual(VectorParameterReadback.A, 1.0f, 0.001f);
 		}
 	}
 }

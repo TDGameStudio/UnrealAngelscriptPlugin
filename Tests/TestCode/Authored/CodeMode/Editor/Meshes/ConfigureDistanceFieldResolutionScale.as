@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 FJsonArray TunedMeshes;
 int32 AuditedCount = 0;
@@ -34,8 +34,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	AuditedCount += 1;
 	FString AssetPath = StaticMesh.GetPathName();
 	FVector Extent = StaticMesh.GetBounds().BoxExtent;
-	float MinAxis = Math::Min(Extent.X, Math::Min(Extent.Y, Extent.Z));
-	float MaxAxis = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+	float MinAxis = FMath::Min(Extent.X, FMath::Min(Extent.Y, Extent.Z));
+	float MaxAxis = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 	bool bThinShell = MaxAxis > 100.0 && MinAxis < 12.0;
 	bool bIsFoliage = AssetPath.Contains("/Foliage/");
 
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FMeshBuildSettings& BuildSettings = StaticMesh.GetSourceModel(0).BuildSettings;
 	bool bDesiredTwoSided = bThinShell && !bIsFoliage;
 
-	if (Math::Abs(BuildSettings.DistanceFieldResolutionScale - DesiredScale) > 0.01 || BuildSettings.bGenerateDistanceFieldAsIfTwoSided != bDesiredTwoSided)
+	if (FMath::Abs(BuildSettings.DistanceFieldResolutionScale - DesiredScale) > 0.01 || BuildSettings.bGenerateDistanceFieldAsIfTwoSided != bDesiredTwoSided)
 	{
 		StaticMesh.Modify();
 		BuildSettings.DistanceFieldResolutionScale = DesiredScale;

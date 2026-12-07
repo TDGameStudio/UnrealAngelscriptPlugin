@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvTextures;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvTextures, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvTextures, true);
 
 int32 TexturesChecked = 0;
 int32 WastefulBc7Count = 0;
@@ -46,8 +46,8 @@ for (int32 Index = 0; Index < EnvTextures.Num(); ++Index)
 	int32 Height = Tex.Blueprint_GetSizeY();
 	FString CompSettings;
 	FString VtStreaming;
-	Reflection::GetEditorPropertyText(Tex, "CompressionSettings", CompSettings);
-	Reflection::GetEditorPropertyText(Tex, "VirtualTextureStreaming", VtStreaming);
+	CodeMode::Reflection::GetPropertyText(Tex, "CompressionSettings", CompSettings);
+	CodeMode::Reflection::GetPropertyText(Tex, "VirtualTextureStreaming", VtStreaming);
 
 	bool bAlphaAllWhite = false;
 	bool bIsMonochrome = false;

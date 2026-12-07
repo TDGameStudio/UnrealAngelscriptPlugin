@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray GraphHygieneReports;
 int32 TotalOrphaned = 0;

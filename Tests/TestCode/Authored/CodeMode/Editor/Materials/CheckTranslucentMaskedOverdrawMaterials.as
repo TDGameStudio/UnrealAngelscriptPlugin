@@ -19,7 +19,7 @@
  */
 int32 TranslucentInstructionLimit = 180;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray OverdrawRisks;
 int32 NonOpaqueCount = 0;

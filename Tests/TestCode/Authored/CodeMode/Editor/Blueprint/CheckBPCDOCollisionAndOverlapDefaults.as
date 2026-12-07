@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray Mismatches;
 int32 CheckedComponents = 0;

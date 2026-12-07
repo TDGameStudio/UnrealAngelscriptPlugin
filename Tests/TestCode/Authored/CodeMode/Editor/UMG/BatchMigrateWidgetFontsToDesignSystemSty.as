@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 UFont ApprovedFont = Cast<UFont>(StaticLoadObject(UFont::StaticClass(), nullptr, "/Game/UI/Fonts/Font_DesignSystemSans.Font_DesignSystemSans"));
 TArray<float32> ApprovedScaleSizes;
@@ -71,10 +71,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		}
 
 		float32 ClosestSize = ApprovedScaleSizes[0];
-		float32 MinDelta = Math::Abs(FontInfo.Size - ClosestSize);
+		float32 MinDelta = FMath::Abs(FontInfo.Size - ClosestSize);
 		for (int32 SIdx = 1; SIdx < ApprovedScaleSizes.Num(); ++SIdx)
 		{
-			float32 Delta = Math::Abs(FontInfo.Size - ApprovedScaleSizes[SIdx]);
+			float32 Delta = FMath::Abs(FontInfo.Size - ApprovedScaleSizes[SIdx]);
 			if (Delta < MinDelta)
 			{
 				MinDelta = Delta;

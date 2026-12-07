@@ -21,7 +21,7 @@ int32 MaxSpatialKeysPerAsset = 10;
 int32 MaxEstimatedBytesPerInstance = 512;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray HeavyBlackboards;
 int32 ScannedBlackboards = 0;

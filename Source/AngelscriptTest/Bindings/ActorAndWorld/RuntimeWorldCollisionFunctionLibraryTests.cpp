@@ -70,12 +70,13 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 				FCollisionObjectQueryParams ObjectQueryParams;
 				ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 
-				const bool bSweep = System::ComponentSweepMulti(
+				UWorld World = QueryComponent.GetWorld();
+				const bool bSweep = World.ComponentSweepMulti(
 					Hits, QueryComponent,
 					FVector(-200.0f, 0.0f, 0.0f), FVector(200.0f, 0.0f, 0.0f),
 					FQuat::Identity, Params);
 
-				const bool bOverlap = System::ComponentOverlapMulti(
+				const bool bOverlap = World.ComponentOverlapMulti(
 					Overlaps, QueryComponent,
 					FVector(0.0f, 150.0f, 0.0f), FQuat::Identity,
 					Params, ObjectQueryParams);
@@ -83,7 +84,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 				return bSweep && bOverlap && Hits.Num() > 0 && Overlaps.Num() > 0 ? 1 : 0;
 			}
 
-			int VerifyNullComponentQueryGuards()
+			int VerifyNullComponentQueryGuards(UWorld World)
 			{
 				TArray<FHitResult> Hits;
 				TArray<FOverlapResult> Overlaps;
@@ -91,12 +92,12 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 				FCollisionObjectQueryParams ObjectQueryParams;
 				ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 
-				const bool bSweep = System::ComponentSweepMulti(
+				const bool bSweep = World.ComponentSweepMulti(
 					Hits, nullptr,
 					FVector(-200.0f, 0.0f, 0.0f), FVector(200.0f, 0.0f, 0.0f),
 					FQuat::Identity, Params);
 
-				const bool bOverlap = System::ComponentOverlapMulti(
+				const bool bOverlap = World.ComponentOverlapMulti(
 					Overlaps, nullptr,
 					FVector(0.0f, 150.0f, 0.0f), FQuat::Identity,
 					Params, ObjectQueryParams);
@@ -143,6 +144,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 			asIScriptContext* Ctx = SE->CreateContext();
 			ON_SCOPE_EXIT { if (Ctx) Ctx->Release(); };
 			ASSERT_THAT(IsTrue(Ctx->Prepare(Fn) >= 0));
+			ASSERT_THAT(IsTrue(Ctx->SetArgObject(0, BlockingActor.GetWorld()) >= 0));
 			ASSERT_THAT(AreEqual(static_cast<int>(asEXECUTION_FINISHED), Ctx->Execute()));
 			ASSERT_THAT(AreEqual(1, static_cast<int32>(Ctx->GetReturnDWord())));
 		}
@@ -152,7 +154,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 	{
 		FAngelscriptEngine Runtime;
 		if (!StartModule(*TestRunner, Runtime, TEXT("ASWorldCollisionTraceSmoke"), TEXT(R"AS(
-			int VerifyTraceFunctionLibraryEntrypointSmoke()
+			int VerifyTraceFunctionLibraryEntrypointSmoke(UWorld World)
 			{
 				FHitResult LineHit;
 				FHitResult SweepHit;
@@ -165,14 +167,14 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 				const FCollisionShape SweepShape = FCollisionShape::MakeBox(FVector(30.0f, 30.0f, 30.0f));
 				const FCollisionShape OverlapShape = FCollisionShape::MakeBox(FVector(45.0f, 45.0f, 45.0f));
 
-				const bool bLineSingle = System::LineTraceSingleByChannel(
+				const bool bLineSingle = World.LineTraceSingleByChannel(
 					LineHit, FVector(-200.0f, 0.0f, 0.0f), FVector(200.0f, 0.0f, 0.0f), ECollisionChannel::ECC_Visibility);
-				const bool bLineMulti = System::LineTraceMultiByChannel(
+				const bool bLineMulti = World.LineTraceMultiByChannel(
 					MultiHits, FVector(-200.0f, 0.0f, 0.0f), FVector(200.0f, 0.0f, 0.0f), ECollisionChannel::ECC_Visibility);
-				const bool bSweep = System::SweepSingleByObjectType(
+				const bool bSweep = World.SweepSingleByObjectType(
 					SweepHit, FVector(-200.0f, 0.0f, 0.0f), FVector(200.0f, 0.0f, 0.0f), FQuat::Identity, ObjectQueryParams, SweepShape);
-				const bool bOverlap = System::OverlapMultiByProfile(
-					Overlaps, FVector(0.0f, 150.0f, 0.0f), FQuat::Identity, CollisionProfile::BlockAllDynamic, OverlapShape);
+				const bool bOverlap = World.OverlapMultiByProfile(
+					Overlaps, FVector(0.0f, 150.0f, 0.0f), FQuat::Identity, UCollisionProfile::BlockAllDynamic, OverlapShape);
 
 				return bLineSingle && bLineMulti && bSweep && bOverlap && MultiHits.Num() > 0 && Overlaps.Num() > 0 ? 1 : 0;
 			}
@@ -200,6 +202,7 @@ TEST_CLASS_WITH_FLAGS(WorldCollisionFunctionLibrary, "Angelscript.UnitTest.Bindi
 		asIScriptContext* Ctx = SE->CreateContext();
 		ON_SCOPE_EXIT { if (Ctx) Ctx->Release(); };
 		ASSERT_THAT(IsTrue(Ctx->Prepare(Fn) >= 0));
+		ASSERT_THAT(IsTrue(Ctx->SetArgObject(0, BlockingActor.GetWorld()) >= 0));
 		ASSERT_THAT(AreEqual(static_cast<int>(asEXECUTION_FINISHED), Ctx->Execute()));
 		ASSERT_THAT(AreEqual(1, static_cast<int32>(Ctx->GetReturnDWord())));
 	}

@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
 
 FJsonArray BrokenHandles;
 int32 ScannedTables = 0;

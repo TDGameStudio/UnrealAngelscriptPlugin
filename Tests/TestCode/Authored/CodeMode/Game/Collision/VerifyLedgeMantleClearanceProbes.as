@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Ledges.Num(); ++Index)
 	Params.AddIgnoredActor(Ledge);
 
 	FHitResult WallHit;
-	bool bFoundWall = System::LineTraceSingleByChannel(
+	bool bFoundWall = World.LineTraceSingleByChannel(
 		WallHit,
 		Base + FVector(0.0, 0.0, 60.0) - Forward * 60.0,
 		Base + FVector(0.0, 0.0, 60.0) + Forward * ForwardReach,
@@ -70,7 +70,7 @@ for (int32 Index = 0; Index < Ledges.Num(); ++Index)
 	FVector TopEnd = TopStart - FVector(0.0, 0.0, 60.0);
 
 	FHitResult LandHit;
-	bool bHitTop = System::SweepSingleByChannel(
+	bool bHitTop = World.SweepSingleByChannel(
 		LandHit,
 		TopStart,
 		TopEnd,

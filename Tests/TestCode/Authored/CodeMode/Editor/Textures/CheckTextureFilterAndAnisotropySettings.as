@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
 
 FJsonArray Violations;
 int32 AuditedCount = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 TSet<FString> ReservedASMemberNames;
 ReservedASMemberNames.Add("HealthComponent");

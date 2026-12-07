@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAllAssets(Assets);
+IAssetRegistry::GetAllAssets(Assets);
 
 FJsonArray SourceIssues;
 int32 ScannedRegistries = 0;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		ScannedSources += 1;
 		FDataRegistrySourceAuditInfo Source = Sources[SIdx];
 
-		bool bMissingBackingAsset = Source.BackingAssetPath.IsEmpty() || !AssetRegistry::GetAssetByObjectPath(Source.BackingAssetPath).IsValid();
+		bool bMissingBackingAsset = Source.BackingAssetPath.IsEmpty() || !IAssetRegistry::GetAssetByObjectPath(Source.BackingAssetPath).IsValid();
 		bool bStructMismatch = ExpectedStruct != nullptr && Source.RowStruct != nullptr && !Source.RowStruct.IsChildOf(ExpectedStruct);
 
 		if (Source.bIsNullSource || bMissingBackingAsset || bStructMismatch)

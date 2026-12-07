@@ -21,7 +21,7 @@ float32 MinLinkLengthCm = 25.0f;
 float32 MinSnapRadiusCm = 15.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedBlueprints = 0;

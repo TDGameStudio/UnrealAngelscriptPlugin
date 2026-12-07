@@ -38,8 +38,8 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	int32 CellX = Math::FloorToInt(Loc.X / CellSizeCm);
-	int32 CellY = Math::FloorToInt(Loc.Y / CellSizeCm);
+	int32 CellX = FMath::FloorToInt(Loc.X / CellSizeCm);
+	int32 CellY = FMath::FloorToInt(Loc.Y / CellSizeCm);
 	FString CellKey = f"{CellX}_{CellY}";
 
 	int32 Prev = 0;

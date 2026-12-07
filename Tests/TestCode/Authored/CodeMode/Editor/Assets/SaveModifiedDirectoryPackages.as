@@ -18,7 +18,7 @@
  */
 const FString TargetDir = "/Game/Data/Balance";
 TArray<FAssetData> BalanceAssets;
-AssetRegistry::GetAssetsByPath(FName(TargetDir), BalanceAssets, true);
+IAssetRegistry::GetAssetsByPath(FName(TargetDir), BalanceAssets, true);
 
 TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
 TSet<FString> DirtySet;

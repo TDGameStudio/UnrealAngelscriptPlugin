@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> OcioAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
 
 FJsonArray ConfigViolations;
 int32 InspectedConfigs = 0;

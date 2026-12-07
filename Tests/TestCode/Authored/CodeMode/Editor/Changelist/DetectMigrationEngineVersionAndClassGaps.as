@@ -22,7 +22,7 @@ int32 TargetEngineMinorVersion = 6;
 FString SourceGameScriptModule = "/Script/AngelscriptProject";
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(MigrationRoot, Assets, true);
+IAssetRegistry::GetAssetsByPath(MigrationRoot, Assets, true);
 
 FAssetRegistryDependencyOptions ScriptDepOpts;
 ScriptDepOpts.bIncludeHardPackageReferences = true;
@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < Assets.Num(); ++Idx)
 	}
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PkgName, ScriptDepOpts, Deps);
+	IAssetRegistry::GetDependencies(PkgName, ScriptDepOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

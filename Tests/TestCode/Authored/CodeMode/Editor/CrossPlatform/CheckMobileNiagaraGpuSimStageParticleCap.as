@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> VfxAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", VfxAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", VfxAssets, true);
 
 const int32 MobileMaxParticlesPerEmitter = 500;
 int32 SystemsChecked = 0;

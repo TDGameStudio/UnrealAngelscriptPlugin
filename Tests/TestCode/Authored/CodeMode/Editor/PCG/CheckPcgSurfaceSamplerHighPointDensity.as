@@ -20,7 +20,7 @@
 float32 MaxPointsPerSqMeter = 2.5f;
 
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray DenseSamplers;
 int32 AuditedSamplers = 0;

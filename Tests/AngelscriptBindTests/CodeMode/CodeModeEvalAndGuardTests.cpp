@@ -8,6 +8,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
+#include "Misc/OutputDevice.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 
@@ -432,6 +433,125 @@ TEST_CASE("AngelscriptBind.CodeMode.ContextTelemetryEvidenceAndAsExt", "[Binding
 	}
 }
 
+TEST_CASE("AngelscriptBind.CodeMode.TransientSnippetFastPath", "[Bindings][CodeMode]")
+{
+	using namespace CodeModeEvalAndGuardTests_Private;
+
+	struct FSoftReloadWarningSpy final : FOutputDevice
+	{
+		int32 SoftReloadWarningCount = 0;
+
+		virtual void Serialize(const TCHAR* V, ELogVerbosity::Type Verbosity, const FName& Category) override
+		{
+			if (V != nullptr && FCString::Strstr(V, TEXT("Performing a Soft Reload during PIE")) != nullptr)
+			{
+				++SoftReloadWarningCount;
+			}
+		}
+	};
+
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+	REQUIRE(CVar != nullptr);
+	const int32 PrevEnabled = CVar->GetInt();
+	CVar->Set(1);
+	ON_SCOPE_EXIT
+	{
+		CVar->Set(PrevEnabled);
+		FAngelscriptSnippetRunner::ClearAllSessions();
+	};
+
+	FScopedTempScriptRoot TempRoot;
+	const FString LibDir = FPaths::ProjectSavedDir() / TEXT("AgentTemp") / (TEXT("CodeModeFastPathLib_") + FGuid::NewGuid().ToString(EGuidFormats::Digits));
+	IFileManager::Get().MakeDirectory(*LibDir, true);
+	ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*LibDir, false, true); };
+	REQUIRE(FFileHelper::SaveStringToFile(
+		TEXT("namespace CodeMode\n{\n\tFString FastPathGreet(FString Who)\n\t{\n\t\treturn \"Fast:\" + Who;\n\t}\n}\n"),
+		*(LibDir / TEXT("FastPathHelper.as"))));
+
+	FAngelscriptEngine Engine;
+	Engine.Start(TempRoot.MakeRequest(TEXT("/Script/ASCodeModeBind_FastPath")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+	REQUIRE(Engine.IsReady());
+
+	FString LoadErr;
+	REQUIRE(FAngelscriptSnippetRunner::LoadLibraryRoot(Engine, LibDir, nullptr, &LoadErr));
+
+	FSoftReloadWarningSpy WarningSpy;
+	if (GLog != nullptr)
+	{
+		GLog->AddOutputDevice(&WarningSpy);
+	}
+	ON_SCOPE_EXIT
+	{
+		if (GLog != nullptr)
+		{
+			GLog->RemoveOutputDevice(&WarningSpy);
+		}
+	};
+
+	const FString SnippetCode = TEXT(
+		"FString Msg = CodeMode::FastPathGreet(\"Iter\");\n"
+		"CodeMode::SetResultJson(Msg);\n");
+
+	// Warm-up call
+	{
+		FAngelscriptSnippetRequest WarmReq = FAngelscriptSnippetRequest::ForCodeMode(SnippetCode);
+		const FAngelscriptSnippetResult WarmRes = FAngelscriptSnippetRunner::Execute(Engine, WarmReq);
+		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(WarmRes)));
+		REQUIRE(WarmRes.bSucceeded);
+		CHECK(WarmRes.ResultPayload == TEXT("Fast:Iter"));
+		CHECK(WarmRes.LingeringExternalRefCount == 0);
+		CHECK(Engine.GetModule(WarmRes.ModuleName) == nullptr);
+	}
+
+	// Repeated fast-path calls: verify zero lingering refs, zero PIE soft-reload warnings, and low CompileMs
+	constexpr int32 Iterations = 5;
+	double TotalCompileMs = 0.0;
+	double TotalMs = 0.0;
+	for (int32 Index = 0; Index < Iterations; ++Index)
+	{
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(SnippetCode);
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		INFO("Iteration " << Index << " | " << TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+		REQUIRE(Res.bSucceeded);
+		CHECK(Res.ResultCode == EAngelscriptSnippetResultCode::Succeeded);
+		CHECK(Res.ResultPayload == TEXT("Fast:Iter"));
+		CHECK(Res.LingeringExternalRefCount == 0);
+		CHECK(Engine.GetModule(Res.ModuleName) == nullptr);
+		TotalCompileMs += Res.CompileMs;
+		TotalMs += Res.TotalMs;
+	}
+
+	const double AvgCompileMs = TotalCompileMs / static_cast<double>(Iterations);
+	const double AvgTotalMs = TotalMs / static_cast<double>(Iterations);
+	UE_LOG(
+		Angelscript,
+		Display,
+		TEXT("[CodeModeFastPath] Repeated %d snippets: AvgCompileMs=%.3f AvgTotalMs=%.3f SoftReloadWarnings=%d"),
+		Iterations,
+		AvgCompileMs,
+		AvgTotalMs,
+		WarningSpy.SoftReloadWarningCount);
+
+	CHECK(WarningSpy.SoftReloadWarningCount == 0);
+	CHECK(AvgCompileMs < 25.0);
+
+	// Compile error through fast path preserves exact UserRow mapping
+	{
+		const FString BadCode = TEXT(
+			"int A = 1;\n"
+			"int B = 2;\n"
+			"int C = UnknownSymbol_FastPathTest;\n");
+		FAngelscriptSnippetRequest ErrReq = FAngelscriptSnippetRequest::ForCodeMode(BadCode);
+		const FAngelscriptSnippetResult ErrRes = FAngelscriptSnippetRunner::Execute(Engine, ErrReq);
+		CHECK_FALSE(ErrRes.bSucceeded);
+		CHECK(ErrRes.ResultCode == EAngelscriptSnippetResultCode::CompileFailed);
+		REQUIRE_FALSE(ErrRes.Diagnostics.IsEmpty());
+		CHECK(ErrRes.Diagnostics[0].UserRow == 3);
+		CHECK(ErrRes.LingeringExternalRefCount == 0);
+	}
+}
+
 TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
 {
 	using namespace CodeModeEvalAndGuardTests_Private;
@@ -495,4 +615,83 @@ TEST_CASE("AngelscriptBind.CodeMode.Runner", "[CodeModeRunner]")
 
 	INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
 	REQUIRE(Res.bSucceeded);
+}
+
+TEST_CASE("AngelscriptBind.CodeMode.SharedReflectionAndReflectionPrimitives", "[Bindings][CodeMode]")
+{
+	using namespace CodeModeEvalAndGuardTests_Private;
+
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.CodeMode.Enabled"));
+	REQUIRE(CVar != nullptr);
+	const int32 PrevEnabled = CVar->GetInt();
+	CVar->Set(1);
+	ON_SCOPE_EXIT
+	{
+		CVar->Set(PrevEnabled);
+		FAngelscriptSnippetRunner::ClearAllSessions();
+	};
+
+	FScopedTempScriptRoot TempRoot;
+	FAngelscriptEngine Engine;
+	Engine.Start(TempRoot.MakeRequest(TEXT("/Script/ASCodeModeBind_SharedRefl")));
+	ON_SCOPE_EXIT { Engine.Stop(); };
+	REQUIRE(Engine.IsReady());
+
+	// 1. ReadOnly: reflected USTRUCT/UCLASS properties compile & execute, ListPropertyNames/GetPropertyText work, SetPropertyText is rejected.
+	{
+		const FString ReadOnlyCode = TEXT(
+			"FHitResult Hit;\n"
+			"Hit.Time = 0.25f;\n"
+			"Hit.Distance = 42.5f;\n"
+			"AActor Actor = Cast<AActor>(NewObject(GetTransientPackage(), AActor::StaticClass()));\n"
+			"CodeMode::Assert(IsValid(Actor), \"actor_valid\");\n"
+			"float32 OrigDilation = Actor.CustomTimeDilation;\n"
+			"TArray<FString> PropNames = CodeMode::Reflection::ListPropertyNames(Actor);\n"
+			"bool bFoundDilation = false;\n"
+			"for (int32 i = 0; i < PropNames.Num(); ++i)\n"
+			"{\n"
+			"    if (PropNames[i] == \"CustomTimeDilation\") { bFoundDilation = true; break; }\n"
+			"}\n"
+			"FString DilationText = CodeMode::Reflection::GetPropertyText(Actor, \"CustomTimeDilation\");\n"
+			"bool bBlockedSet = CodeMode::Reflection::SetPropertyText(Actor, \"CustomTimeDilation\", \"2.5\");\n"
+			"CodeMode::Assert(Hit.Time > 0.2f && Hit.Distance > 42.0f, \"struct_refl_ok\");\n"
+			"CodeMode::Assert(bFoundDilation, \"list_props_ok\");\n"
+			"CodeMode::Assert(DilationText.Contains(\"1\"), \"get_prop_text_ok\");\n"
+			"CodeMode::Assert(!bBlockedSet, \"readonly_set_blocked\");\n"
+			"CodeMode::Assert(Actor.CustomTimeDilation == OrigDilation, \"readonly_unchanged\");\n"
+			"CodeMode::SetResultJson(\"readonly_ok\");\n");
+
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+			ReadOnlyCode,
+			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeAccess::ReadOnly);
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+		REQUIRE(Res.bSucceeded);
+		CHECK(Res.ResultPayload == TEXT("readonly_ok"));
+		CHECK(Res.LingeringExternalRefCount == 0);
+	}
+
+	// 2. Mutate: SetPropertyText succeeds and updates the reflected UPROPERTY value.
+	{
+		const FString MutateCode = TEXT(
+			"AActor Actor = Cast<AActor>(NewObject(GetTransientPackage(), AActor::StaticClass()));\n"
+			"CodeMode::Assert(IsValid(Actor), \"actor_valid\");\n"
+			"bool bSetOk = CodeMode::Reflection::SetPropertyText(Actor, \"CustomTimeDilation\", \"2.5\");\n"
+			"FString AfterText = CodeMode::Reflection::GetPropertyText(Actor, \"CustomTimeDilation\");\n"
+			"CodeMode::Assert(bSetOk, \"mutate_set_ok\");\n"
+			"CodeMode::Assert(Actor.CustomTimeDilation > 2.4f && Actor.CustomTimeDilation < 2.6f, \"direct_prop_updated\");\n"
+			"CodeMode::Assert(AfterText.Contains(\"2.5\"), \"text_updated\");\n"
+			"CodeMode::SetResultJson(\"mutate_ok\");\n");
+
+		FAngelscriptSnippetRequest Req = FAngelscriptSnippetRequest::ForCodeMode(
+			MutateCode,
+			EAngelscriptSnippetSourceMode::Statements,
+			EAngelscriptCodeModeAccess::Mutate);
+		const FAngelscriptSnippetResult Res = FAngelscriptSnippetRunner::Execute(Engine, Req);
+		INFO(TCHAR_TO_UTF8(*FormatDiagnostics(Res)));
+		REQUIRE(Res.bSucceeded);
+		CHECK(Res.ResultPayload == TEXT("mutate_ok"));
+		CHECK(Res.LingeringExternalRefCount == 0);
+	}
 }

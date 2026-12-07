@@ -37,7 +37,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		CheckedSegments += 1;
 		if (j > 0 && Meshes[j - 1] != nullptr)
 		{
-			float64 DeltaRoll = Math::Abs(Math::FindDeltaAngleDegrees(Meshes[j - 1].GetWorldRotation().Roll, Comp.GetWorldRotation().Roll));
+			float64 DeltaRoll = FMath::Abs(FMath::FindDeltaAngleDegrees(Meshes[j - 1].GetWorldRotation().Roll, Comp.GetWorldRotation().Roll));
 			if (DeltaRoll > MaxRollDeltaDeg)
 			{
 				TwistIssues += 1;

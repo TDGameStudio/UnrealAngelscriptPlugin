@@ -24,7 +24,7 @@ RefOptions.bIncludeHardPackageReferences = true;
 RefOptions.bIncludeSoftPackageReferences = false;
 
 TArray<FName> ConsumerPkgs;
-AssetRegistry::GetReferencers(TargetEnumPkg, RefOptions, ConsumerPkgs);
+IAssetRegistry::GetReferencers(TargetEnumPkg, RefOptions, ConsumerPkgs);
 
 int32 SwitchNodesScanned = 0;
 int32 NodesWithOrphanPins = 0;
@@ -34,7 +34,7 @@ FJsonArray Findings;
 for (int32 CIdx = 0; CIdx < ConsumerPkgs.Num(); ++CIdx)
 {
 	TArray<FAssetData> PkgAssets;
-	AssetRegistry::GetAssetsByPackageName(ConsumerPkgs[CIdx], PkgAssets);
+	IAssetRegistry::GetAssetsByPackageName(ConsumerPkgs[CIdx], PkgAssets);
 	for (int32 AIdx = 0; AIdx < PkgAssets.Num(); ++AIdx)
 	{
 		UBlueprint BP = Cast<UBlueprint>(PkgAssets[AIdx].GetAsset());

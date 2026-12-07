@@ -26,7 +26,7 @@ RefOptions.bIncludeHardPackageReferences = true;
 RefOptions.bIncludeSoftPackageReferences = false;
 
 TArray<FName> ReferencerPkgs;
-AssetRegistry::GetReferencers(TargetStructPkg, RefOptions, ReferencerPkgs);
+IAssetRegistry::GetReferencers(TargetStructPkg, RefOptions, ReferencerPkgs);
 
 int32 TablesMatched = 0;
 int32 TotalRowsImpacted = 0;
@@ -36,7 +36,7 @@ FJsonArray TableSummaries;
 for (int32 RIdx = 0; RIdx < ReferencerPkgs.Num(); ++RIdx)
 {
 	TArray<FAssetData> PkgAssets;
-	AssetRegistry::GetAssetsByPackageName(ReferencerPkgs[RIdx], PkgAssets);
+	IAssetRegistry::GetAssetsByPackageName(ReferencerPkgs[RIdx], PkgAssets);
 	for (int32 AIdx = 0; AIdx < PkgAssets.Num(); ++AIdx)
 	{
 		if (PkgAssets[AIdx].AssetClassPath.AssetName != n"DataTable")

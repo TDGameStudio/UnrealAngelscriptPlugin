@@ -51,11 +51,11 @@ for (int32 Index = 0; Index < BlockingVolumes.Num(); ++Index)
 
 	FCollisionQueryParams Params;
 	FHitResult VisHit;
-	bool bVisHit = System::LineTraceSingleByChannel(VisHit, Start, End, ECollisionChannel::ECC_Visibility, Params);
+	bool bVisHit = World.LineTraceSingleByChannel(VisHit, Start, End, ECollisionChannel::ECC_Visibility, Params);
 	bool bBlocksVis = bVisHit && VisHit.GetActor() == Volume;
 
 	FHitResult CamHit;
-	bool bCamHit = System::LineTraceSingleByChannel(CamHit, Start, End, ECollisionChannel::ECC_Camera, Params);
+	bool bCamHit = World.LineTraceSingleByChannel(CamHit, Start, End, ECollisionChannel::ECC_Camera, Params);
 	bool bBlocksCam = bCamHit && CamHit.GetActor() == Volume;
 
 	if (bBlocksVis)

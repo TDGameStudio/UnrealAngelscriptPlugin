@@ -12,7 +12,7 @@ namespace
 		TEXT("OptionalBindingsTest.NativeNullReference"), EAngelscriptBindPhase::PostReflectionBindings,
 		[](FAngelscriptBinds& Binds)
 		{
-			if (Binds.IsHostTarget())
+			if (Binds.IsSharedDefinitions())
 			{
 				Binds.BindGlobalFunctionForTarget("UObject& OptionalNullNativeRefForTesting()",
 					FUNC_TRIVIAL(GetOptionalNullNativeRefForTesting));

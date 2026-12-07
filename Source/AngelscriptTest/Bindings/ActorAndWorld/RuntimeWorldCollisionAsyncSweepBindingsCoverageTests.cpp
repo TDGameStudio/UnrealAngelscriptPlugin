@@ -191,9 +191,10 @@ public:
 					{
 						const FCollisionShape Shape = FCollisionShape::MakeBox(FVector(30.0f, 30.0f, 30.0f));
 
+						UWorld World = GetWorld();
 						FScriptTraceDelegate ChannelDelegate;
 						ChannelDelegate.BindUFunction(this, n"HandleChannelSweep");
-						ChannelHandle = System::AsyncSweepByChannel(
+						ChannelHandle = World.AsyncSweepByChannel(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
 							FVector(200.0f, 0.0f, 0.0f),
@@ -204,13 +205,13 @@ public:
 							FCollisionResponseParams::DefaultResponseParam,
 							ChannelDelegate,
 							101);
-						ChannelHandleValidInitially = System::IsTraceHandleValid(ChannelHandle, false) ? 1 : 0;
+						ChannelHandleValidInitially = World.IsTraceHandleValid(ChannelHandle, false) ? 1 : 0;
 
 						FCollisionObjectQueryParams ObjectQueryParams;
 						ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 						FScriptTraceDelegate ObjectDelegate;
 						ObjectDelegate.BindUFunction(this, n"HandleObjectSweep");
-						ObjectHandle = System::AsyncSweepByObjectType(
+						ObjectHandle = World.AsyncSweepByObjectType(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
 							FVector(200.0f, 0.0f, 0.0f),
@@ -220,21 +221,21 @@ public:
 							FCollisionQueryParams::DefaultQueryParam,
 							ObjectDelegate,
 							202);
-						ObjectHandleValidInitially = System::IsTraceHandleValid(ObjectHandle, false) ? 1 : 0;
+						ObjectHandleValidInitially = World.IsTraceHandleValid(ObjectHandle, false) ? 1 : 0;
 
 						FScriptTraceDelegate ProfileDelegate;
 						ProfileDelegate.BindUFunction(this, n"HandleProfileSweep");
-						ProfileHandle = System::AsyncSweepByProfile(
+						ProfileHandle = World.AsyncSweepByProfile(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
 							FVector(200.0f, 0.0f, 0.0f),
 							FQuat::Identity,
-							CollisionProfile::BlockAllDynamic,
+							UCollisionProfile::BlockAllDynamic,
 							Shape,
 							FCollisionQueryParams::DefaultQueryParam,
 							ProfileDelegate,
 							303);
-						ProfileHandleValidInitially = System::IsTraceHandleValid(ProfileHandle, false) ? 1 : 0;
+						ProfileHandleValidInitially = World.IsTraceHandleValid(ProfileHandle, false) ? 1 : 0;
 
 						return ChannelHandleValidInitially == 1
 							&& ObjectHandleValidInitially == 1

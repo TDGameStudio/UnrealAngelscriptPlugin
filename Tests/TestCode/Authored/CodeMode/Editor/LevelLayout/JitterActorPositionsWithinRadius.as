@@ -35,8 +35,8 @@ for (int32 Index = 0; Index < ClutterProps.Num(); ++Index)
 	}
 
 	float64 AngleRad = Stream.RandRange(float64(0.0f), float64(6.2831853f));
-	float64 Radius = Math::Sqrt(Stream.GetFraction()) * MaxRadiusCm;
-	FVector Offset(Math::Cos(AngleRad) * Radius, Math::Sin(AngleRad) * Radius, 0.0);
+	float64 Radius = FMath::Sqrt(Stream.GetFraction()) * MaxRadiusCm;
+	FVector Offset(FMath::Cos(AngleRad) * Radius, FMath::Sin(AngleRad) * Radius, 0.0);
 
 	FVector OldLoc = Prop.GetActorLocation();
 	FVector NewLoc = OldLoc + Offset;

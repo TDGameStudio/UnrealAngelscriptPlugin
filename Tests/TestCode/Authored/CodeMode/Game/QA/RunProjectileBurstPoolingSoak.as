@@ -66,7 +66,7 @@ for (int32 MuzzleIdx = 0; MuzzleIdx < Muzzles.Num(); ++MuzzleIdx)
 		FVector End = Origin + Dir * MaxRangeCm;
 
 		FHitResult Hit;
-		bool bHit = System::LineTraceSingleByChannel(Hit, Origin, End, ECollisionChannel::ECC_Visibility);
+		bool bHit = World.LineTraceSingleByChannel(Hit, Origin, End, ECollisionChannel::ECC_Visibility);
 		TotalShots += 1;
 
 		if (bHit)

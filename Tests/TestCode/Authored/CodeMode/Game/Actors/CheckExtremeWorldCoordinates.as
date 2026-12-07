@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	bool bHasNonFinite = !Math::IsFinite(Loc.X) || !Math::IsFinite(Loc.Y) || !Math::IsFinite(Loc.Z);
+	bool bHasNonFinite = !FMath::IsFinite(Loc.X) || !FMath::IsFinite(Loc.Y) || !FMath::IsFinite(Loc.Z);
 	if (bHasNonFinite)
 	{
 		NonFiniteCount += 1;

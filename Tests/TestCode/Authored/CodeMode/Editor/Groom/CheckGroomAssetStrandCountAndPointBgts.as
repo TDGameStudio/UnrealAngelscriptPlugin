@@ -22,7 +22,7 @@ int32 CrowdStrandBudget = 25000;
 int32 MaxControlPointsPerAsset = 1800000;
 
 TArray<FAssetData> GroomAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
 
 FJsonArray OverBudgetGrooms;
 int32 InspectedGrooms = 0;

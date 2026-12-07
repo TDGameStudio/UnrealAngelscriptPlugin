@@ -17,6 +17,12 @@
  * @summary Samples cliff terrain elevations at progressive horizontal offsets and spawns anchored terrace decks with skirt foundations extending into the slope.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 FVector OutpostAnchor(0.0, 0.0, 1200.0);
 int32 TerraceCount = 4;
 float64 TerraceDepthXCm = 520.0;
@@ -36,7 +42,7 @@ for (int32 TIdx = 0; TIdx < TerraceCount; ++TIdx)
 	float64 TraceBottomZ = OutpostAnchor.Z - 3500.0;
 
 	FHitResult CenterHit;
-	bool bHitCenter = System::LineTraceSingleByChannel(CenterHit, FVector(CenterX, OutpostAnchor.Y, TraceTopZ), FVector(CenterX, OutpostAnchor.Y, TraceBottomZ), ECollisionChannel::ECC_Visibility);
+	bool bHitCenter = World.LineTraceSingleByChannel(CenterHit, FVector(CenterX, OutpostAnchor.Y, TraceTopZ), FVector(CenterX, OutpostAnchor.Y, TraceBottomZ), ECollisionChannel::ECC_Visibility);
 
 	// Fallback synthetic cliff grade if no landscape exists in empty map
 	float64 DeckTopZ = bHitCenter ? (CenterHit.Location.Z + 60.0) : (OutpostAnchor.Z - float64(TIdx) * 260.0);
@@ -44,9 +50,9 @@ for (int32 TIdx = 0; TIdx < TerraceCount; ++TIdx)
 	// Probe downhill outer lip to compute required retaining wall depth
 	float64 OuterLipX = CenterX + (TerraceDepthXCm * 0.48);
 	FHitResult LipHit;
-	bool bHitLip = System::LineTraceSingleByChannel(LipHit, FVector(OuterLipX, OutpostAnchor.Y, TraceTopZ), FVector(OuterLipX, OutpostAnchor.Y, TraceBottomZ), ECollisionChannel::ECC_Visibility);
+	bool bHitLip = World.LineTraceSingleByChannel(LipHit, FVector(OuterLipX, OutpostAnchor.Y, TraceTopZ), FVector(OuterLipX, OutpostAnchor.Y, TraceBottomZ), ECollisionChannel::ECC_Visibility);
 	float64 LipGroundZ = bHitLip ? LipHit.Location.Z : (DeckTopZ - 320.0);
-	float64 FoundationHeightCm = Math::Max(160.0, (DeckTopZ - LipGroundZ) + FoundationEmbedCm);
+	float64 FoundationHeightCm = FMath::Max(160.0, (DeckTopZ - LipGroundZ) + FoundationEmbedCm);
 
 	// Spawn terrace floor deck
 	AStaticMeshActor Deck = SpawnActor(AStaticMeshActor::StaticClass(), FVector(CenterX, OutpostAnchor.Y, DeckTopZ - 18.0), FRotator::ZeroRotator);

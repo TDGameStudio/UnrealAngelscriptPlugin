@@ -49,7 +49,7 @@ for (int32 Index = 0; Index + 1 < RoadNodes.Num(); ++Index)
 	Params.AddIgnoredActor(NodeB);
 
 	FHitResult Hit;
-	bool bBlocked = System::SweepSingleByChannel(
+	bool bBlocked = World.SweepSingleByChannel(
 		Hit,
 		Start,
 		End,

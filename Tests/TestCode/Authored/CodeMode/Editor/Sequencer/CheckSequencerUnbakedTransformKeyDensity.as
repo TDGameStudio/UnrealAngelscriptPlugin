@@ -19,7 +19,7 @@
  */
 float MaxKeysPerSecond = 120.0;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
 
 FJsonArray DenseTracks;
 int32 ScannedTransformSections = 0;

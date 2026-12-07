@@ -62,9 +62,9 @@ for (int32 PawnIdx = 0; PawnIdx < Pawns.Num(); ++PawnIdx)
 			FVector Origin;
 			FVector Extent;
 			Volume.GetActorBounds(false, Origin, Extent);
-			if (Math::Abs(ProbeLoc.X - Origin.X) <= Extent.X &&
-				Math::Abs(ProbeLoc.Y - Origin.Y) <= Extent.Y &&
-				Math::Abs(ProbeLoc.Z - Origin.Z) <= Extent.Z)
+			if (FMath::Abs(ProbeLoc.X - Origin.X) <= Extent.X &&
+				FMath::Abs(ProbeLoc.Y - Origin.Y) <= Extent.Y &&
+				FMath::Abs(ProbeLoc.Z - Origin.Z) <= Extent.Z)
 			{
 				bInsideAny = true;
 				break;

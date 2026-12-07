@@ -21,7 +21,7 @@ float32 MinSlotSeparationCm = 65.0f;
 float32 MinAllowedSlotZCm = -5.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDefs = 0;

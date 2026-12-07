@@ -21,7 +21,7 @@ float32 MaxRecommendedSdfScale = 2.0f;
 float32 LargeMeshRadiusCm = 200.0f;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray OverscaledMeshes;
 FJsonArray ZeroScaleLargeMeshes;

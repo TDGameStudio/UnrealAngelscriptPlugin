@@ -13,7 +13,7 @@
  */
 /**
  * @begin compute-map-cook-closure-footprint
- * @summary Traverses AssetRegistry::GetDependencies from a target level and buckets all transitive /Game/ packages by their first subfolder under /Game/.
+ * @summary Traverses IAssetRegistry::GetDependencies from a target level and buckets all transitive /Game/ packages by their first subfolder under /Game/.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -30,7 +30,7 @@ Frontier.Add(TargetMap);
 for (int32 Cursor = 0; Cursor < Frontier.Num(); ++Cursor)
 {
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Frontier[Cursor], DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Frontier[Cursor], DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

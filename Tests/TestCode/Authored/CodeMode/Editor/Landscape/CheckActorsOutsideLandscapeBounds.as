@@ -51,10 +51,10 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 
 		FVector Origin = Comp.GetBoundsOrigin();
 		FVector Extent = Comp.GetBoundsExtent();
-		MinX = Math::Min(MinX, Origin.X - Extent.X);
-		MaxX = Math::Max(MaxX, Origin.X + Extent.X);
-		MinY = Math::Min(MinY, Origin.Y - Extent.Y);
-		MaxY = Math::Max(MaxY, Origin.Y + Extent.Y);
+		MinX = FMath::Min(MinX, Origin.X - Extent.X);
+		MaxX = FMath::Max(MaxX, Origin.X + Extent.X);
+		MinY = FMath::Min(MinY, Origin.Y - Extent.Y);
+		MaxY = FMath::Max(MaxY, Origin.Y + Extent.Y);
 		bHasTerrainBounds = true;
 	}
 }

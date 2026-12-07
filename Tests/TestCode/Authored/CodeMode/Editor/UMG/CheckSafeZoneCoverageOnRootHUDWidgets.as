@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> HudAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", HudAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", HudAssets, true);
 
 FJsonArray MissingSafeZones;
 int32 HudBlueprintsAudited = 0;

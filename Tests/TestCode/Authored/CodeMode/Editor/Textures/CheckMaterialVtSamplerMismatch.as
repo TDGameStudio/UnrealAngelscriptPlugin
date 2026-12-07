@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MatInstAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialInstanceConstant"), MatInstAssets);
 
 FJsonArray SamplerMismatches;
 int32 InspectedInstances = 0;

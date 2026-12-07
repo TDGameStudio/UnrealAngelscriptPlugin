@@ -40,8 +40,8 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 
 	WaterBodyCount += 1;
 	bool bCollisionEnabled = Reflection::GetEditorPropertyBool(Actor, "WaterBodyComponent.bGenerateOverlapEvents");
-	FString CollisionProfile = Reflection::GetEditorPropertyText(Actor, "WaterBodyComponent.CollisionProfileName");
-	FString CollisionEnabledMode = Reflection::GetEditorPropertyText(Actor, "WaterBodyComponent.BodyInstance.CollisionEnabled");
+	FString CollisionProfile = CodeMode::Reflection::GetPropertyText(Actor, "WaterBodyComponent.CollisionProfileName");
+	FString CollisionEnabledMode = CodeMode::Reflection::GetPropertyText(Actor, "WaterBodyComponent.BodyInstance.CollisionEnabled");
 
 	FJsonArray Warnings;
 	if (CollisionEnabledMode == "NoCollision")

@@ -46,10 +46,10 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 		bHasBaselineScale = true;
 	}
 
-	bool bNonUniformXY = Math::Abs(Scale.X - Scale.Y) > 0.01;
+	bool bNonUniformXY = FMath::Abs(Scale.X - Scale.Y) > 0.01;
 	bool bScaleDrift = !Scale.Equals(BaselineScale, 0.01);
 	bool bNegativeScale = Scale.X <= 0.0 || Scale.Y <= 0.0 || Scale.Z <= 0.0;
-	bool bTilted = Math::Abs(Rot.Pitch) > 0.01 || Math::Abs(Rot.Roll) > 0.01;
+	bool bTilted = FMath::Abs(Rot.Pitch) > 0.01 || FMath::Abs(Rot.Roll) > 0.01;
 
 	if (bNonUniformXY || bScaleDrift || bNegativeScale || bTilted)
 	{

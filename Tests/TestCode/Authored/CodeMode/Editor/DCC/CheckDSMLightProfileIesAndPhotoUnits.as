@@ -58,9 +58,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		FString UseIesStr;
 		FString IesTexStr;
 		FString IntensityUnitsStr;
-		Reflection::GetEditorPropertyText(LightComp, "bUseIESBrightness", UseIesStr);
-		Reflection::GetEditorPropertyText(LightComp, "IESTexture", IesTexStr);
-		Reflection::GetEditorPropertyText(LightComp, "IntensityUnits", IntensityUnitsStr);
+		CodeMode::Reflection::GetPropertyText(LightComp, "bUseIESBrightness", UseIesStr);
+		CodeMode::Reflection::GetPropertyText(LightComp, "IESTexture", IesTexStr);
+		CodeMode::Reflection::GetPropertyText(LightComp, "IntensityUnits", IntensityUnitsStr);
 
 		bool bUseIes = UseIesStr == "True";
 		bool bMissingIes = bUseIes && (IesTexStr.IsEmpty() || IesTexStr == "None");

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Architecture", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
 	bool bHasNonOpaque = false;
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{

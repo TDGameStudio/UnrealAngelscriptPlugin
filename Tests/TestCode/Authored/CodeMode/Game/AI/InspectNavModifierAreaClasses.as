@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Modifiers.Num(); ++Index)
 	FVector Origin;
 	FVector Extent;
 	ModVol.GetActorBounds(false, Origin, Extent);
-	float64 MaxDim = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+	float64 MaxDim = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 	bool bZeroExtent = (Extent.X < 1.0 || Extent.Y < 1.0 || Extent.Z < 1.0);
 	bool bOversized = (MaxDim > HugeExtentThreshold);
 	bool bHidden = ModVol.IsHidden();

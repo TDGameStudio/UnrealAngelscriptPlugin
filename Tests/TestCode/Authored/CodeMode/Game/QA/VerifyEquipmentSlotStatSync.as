@@ -67,7 +67,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	}
 
 	double LiveEquipmentArmor = GASDebug::GetAttributeBonusFromSource(CharActor, n"Combat.Armor", n"Source.Equipment");
-	bool bStatDesync = Math::Abs(LiveEquipmentArmor - ExpectedArmorBonus) > 0.1;
+	bool bStatDesync = FMath::Abs(LiveEquipmentArmor - ExpectedArmorBonus) > 0.1;
 
 	if (bDuplicateSlotItem || bStatDesync)
 	{

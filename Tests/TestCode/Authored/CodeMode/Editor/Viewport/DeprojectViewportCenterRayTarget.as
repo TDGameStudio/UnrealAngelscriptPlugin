@@ -17,6 +17,12 @@
  * @summary Converts five normalized screen coordinates on the active viewport into world-space rays via FSceneView::DeprojectFVector2D and raycasts into the scene.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 FLevelEditorViewportClient ActiveViewport = EditorViewport::GetActivePerspectiveClient();
 if (ActiveViewport == nullptr)
 {
@@ -44,7 +50,7 @@ for (int32 Index = 0; Index < SampleUVs.Num(); ++Index)
 
 	FHitResult Hit;
 	FCollisionQueryParams Params;
-	bool bHit = bDeprojected && System::LineTraceSingleByChannel(Hit, WorldOrigin, WorldOrigin + WorldDirection * TraceDistance, ECollisionChannel::ECC_Visibility, Params);
+	bool bHit = bDeprojected && World.LineTraceSingleByChannel(Hit, WorldOrigin, WorldOrigin + WorldDirection * TraceDistance, ECollisionChannel::ECC_Visibility, Params);
 	if (bHit)
 	{
 		HitCount += 1;

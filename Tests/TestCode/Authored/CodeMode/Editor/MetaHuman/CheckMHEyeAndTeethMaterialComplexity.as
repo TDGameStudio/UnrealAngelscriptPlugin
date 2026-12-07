@@ -23,7 +23,7 @@ int32 MaxTeethShaderInstructions = 190;
 int32 MaxTextureSamplers = 12;
 
 TArray<FAssetData> MetaHumanAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
 
 FJsonArray ExpensiveMaterials;
 int32 InspectedMaterials = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Abilities", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Abilities", Assets, true);
 
 UClass WaitDelayTaskClass = FindObject<UClass>(nullptr, "/Script/GameplayAbilities.AbilityTask_WaitDelay");
 UFunction FactoryFunc = WaitDelayTaskClass != nullptr ? WaitDelayTaskClass.FindFunctionByName(n"WaitDelay") : nullptr;

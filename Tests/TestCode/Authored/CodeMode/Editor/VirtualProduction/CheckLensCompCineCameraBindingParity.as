@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 	float32 LensSensorW = VpAudit::GetLensComponentSensorWidthMm(Cam);
 	float32 LensSensorH = VpAudit::GetLensComponentSensorHeightMm(Cam);
 
-	bool bSensorMismatch = bHasLensFile && (Math::Abs(CamSensorW - LensSensorW) > SensorToleranceMm || Math::Abs(CamSensorH - LensSensorH) > SensorToleranceMm);
+	bool bSensorMismatch = bHasLensFile && (FMath::Abs(CamSensorW - LensSensorW) > SensorToleranceMm || FMath::Abs(CamSensorH - LensSensorH) > SensorToleranceMm);
 	if (!bHasLensFile || !bApplyDistortion || bSensorMismatch)
 	{
 		FJsonObject Entry;

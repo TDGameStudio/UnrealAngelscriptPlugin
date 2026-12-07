@@ -20,7 +20,7 @@
 bool bDryRun = CodeMode::SessionHas("umg_apply_mutations") ? (CodeMode::SessionGet("umg_apply_mutations") != "true") : true;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
 
 FJsonObject Report;
 Report.SetBoolField("dryRun", bDryRun);

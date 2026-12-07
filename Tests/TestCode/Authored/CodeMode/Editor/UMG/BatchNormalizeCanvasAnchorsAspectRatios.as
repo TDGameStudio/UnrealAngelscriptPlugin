@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
 
 float32 RefWidth = 1920.0f;
 float32 RefHeight = 1080.0f;

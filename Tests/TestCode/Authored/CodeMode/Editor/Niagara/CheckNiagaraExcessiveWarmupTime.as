@@ -21,7 +21,7 @@ float32 MaxWarmupSeconds = 2.0f;
 int32 MaxWarmupTicks = 30;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray HeavyWarmupSystems;
 int32 AuditedSystems = 0;

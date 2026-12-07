@@ -235,18 +235,20 @@ public:
 						FTraceDatum TraceDatum;
 						FOverlapDatum OverlapDatum;
 
-						return !System::QueryTraceData(InvalidHandle, TraceDatum)
-							&& !System::QueryOverlapData(InvalidHandle, OverlapDatum)
-							&& !System::IsTraceHandleValid(InvalidHandle, false)
-							&& !System::IsTraceHandleValid(InvalidHandle, true) ? 1 : 0;
+						UWorld World = GetWorld();
+						return !World.QueryTraceData(InvalidHandle, TraceDatum)
+							&& !World.QueryOverlapData(InvalidHandle, OverlapDatum)
+							&& !World.IsTraceHandleValid(InvalidHandle, false)
+							&& !World.IsTraceHandleValid(InvalidHandle, true) ? 1 : 0;
 					}
 
 					UFUNCTION()
 					int StartAsyncQueries()
 					{
+						UWorld World = GetWorld();
 						FScriptTraceDelegate LineDelegate;
 						LineDelegate.BindUFunction(this, n"HandleLineTrace");
-						LineHandle = System::AsyncLineTraceByChannel(
+						LineHandle = World.AsyncLineTraceByChannel(
 							EAsyncTraceType::Single,
 							FVector(-200.0f, 0.0f, 0.0f),
 							FVector(200.0f, 0.0f, 0.0f),
@@ -255,12 +257,12 @@ public:
 							FCollisionResponseParams::DefaultResponseParam,
 							LineDelegate,
 							77);
-						LineHandleValidInitially = System::IsTraceHandleValid(LineHandle, false) ? 1 : 0;
+						LineHandleValidInitially = World.IsTraceHandleValid(LineHandle, false) ? 1 : 0;
 
 						FCollisionShape Shape = FCollisionShape::MakeBox(FVector(30.0f, 30.0f, 30.0f));
 						FScriptOverlapDelegate OverlapDelegate;
 						OverlapDelegate.BindUFunction(this, n"HandleOverlapTrace");
-						OverlapHandle = System::AsyncOverlapByChannel(
+						OverlapHandle = World.AsyncOverlapByChannel(
 							FVector::ZeroVector,
 							FQuat::Identity,
 							ECollisionChannel::ECC_Visibility,
@@ -269,7 +271,7 @@ public:
 							FCollisionResponseParams::DefaultResponseParam,
 							OverlapDelegate,
 							88);
-						OverlapHandleValidInitially = System::IsTraceHandleValid(OverlapHandle, true) ? 1 : 0;
+						OverlapHandleValidInitially = World.IsTraceHandleValid(OverlapHandle, true) ? 1 : 0;
 
 						return LineHandleValidInitially == 1
 							&& OverlapHandleValidInitially == 1 ? 1 : 0;

@@ -23,7 +23,7 @@ TargetPlatforms.Add("PS5");
 TargetPlatforms.Add("Android_ASTC");
 
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Textures", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Textures", TextureAssets, true);
 
 TMap<FString, int32> WarmByPlatform;
 TMap<FString, int32> ColdByPlatform;

@@ -22,7 +22,7 @@ int32 MaxLod0BlendShapes = 750;
 int32 MaxLod2Joints = 260;
 
 TArray<FAssetData> DnaAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/RigLogicModule", n"DNAAsset"), DnaAssets);
 
 FJsonArray OverBudgetRigs;
 int32 InspectedDnas = 0;

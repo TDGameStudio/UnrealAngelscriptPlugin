@@ -128,7 +128,7 @@ struct FBindFixture_RuntimeBindingHostMathTests_HostMath_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		const bool bHostReady = Collection.ExecuteToHost(Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCObjectType* VectorType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FVector"));
+		asCObjectType* VectorType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("FVector"));
 		ASSERT_THAT(IsNotNull(VectorType));
 		asCScriptFunction* CtorZero = HostMathFindConstructor(VectorType, 0);
 		asCScriptFunction* CtorXyz = HostMathFindConstructor(VectorType, 3);
@@ -167,7 +167,7 @@ struct FBindFixture_RuntimeBindingHostMathTests_HostMath_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(HostMathAppendProduction(Collection, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* VectorType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FVector"));
+		asCObjectType* VectorType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("FVector"));
 		asCScriptFunction* Add = HostMathFindNamed(VectorType, "opAdd", 1);
 		ASSERT_THAT(IsNotNull(Add));
 		FVector Left(1.0, 2.0, 3.0);
@@ -210,7 +210,7 @@ struct FBindFixture_RuntimeBindingHostMathTests_HostMath_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(HostMathAppendProduction(Healthy, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCScriptFunction* Add = HostMathFindNamed(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("FVector")), "opAdd", 1);
+		asCScriptFunction* Add = HostMathFindNamed(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("FVector")), "opAdd", 1);
 		FVector Left(1.0, 2.0, 3.0);
 		const FVector Right(4.0, 5.0, 6.0);
 		ASSERT_THAT(IsTrue(HostMathCallAdd(*Add, Left, Right).Equals(FVector(5.0, 7.0, 9.0))));
@@ -218,7 +218,7 @@ struct FBindFixture_RuntimeBindingHostMathTests_HostMath_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(Failed.Append(HostMathMakeRecord(TEXT("HostMath.Missing"), EAngelscriptBindPhase::ExplicitBindings, &HostMathRegisterMissing, 20), Diagnostic)));
 		ASSERT_THAT(IsTrue(Failed.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Failed.ExecuteToHost(Diagnostic)));
-		ASSERT_THAT(IsNull(Failed.GetHostDefinitions()));
+		ASSERT_THAT(IsNull(Failed.GetSharedDefinitions()));
 		ASSERT_THAT(IsTrue(HostMathCallAdd(*Add, Left, Right).Equals(FVector(5.0, 7.0, 9.0))));
 	}
 };

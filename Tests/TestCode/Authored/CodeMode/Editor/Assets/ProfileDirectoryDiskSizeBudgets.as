@@ -13,7 +13,7 @@
  */
 /**
  * @begin profile-directory-disk-size-budgets
- * @summary Sums AssetRegistry::GetPackageDiskSize for Characters, Environments, Cinematics, and Audio folders and compares each against its MB budget.
+ * @summary Sums IAssetRegistry::GetPackageDiskSize for Characters, Environments, Cinematics, and Audio folders and compares each against its MB budget.
  * @topic CodeMode
  */
 TArray<FName> FolderPaths;
@@ -40,7 +40,7 @@ for (int32 FolderIdx = 0; FolderIdx < FolderPaths.Num(); ++FolderIdx)
 	float64 BudgetMB = BudgetMegabytes[FolderIdx];
 
 	TArray<FAssetData> AssetsInFolder;
-	AssetRegistry::GetAssetsByPath(FolderPath, AssetsInFolder, true);
+	IAssetRegistry::GetAssetsByPath(FolderPath, AssetsInFolder, true);
 
 	TSet<FName> UniquePkgs;
 	int64 FolderBytes = 0;
@@ -53,7 +53,7 @@ for (int32 FolderIdx = 0; FolderIdx < FolderPaths.Num(); ++FolderIdx)
 		}
 		UniquePkgs.Add(PkgName);
 
-		int64 PkgBytes = AssetRegistry::GetPackageDiskSize(PkgName);
+		int64 PkgBytes = IAssetRegistry::GetPackageDiskSize(PkgName);
 		if (PkgBytes > 0)
 		{
 			FolderBytes += PkgBytes;

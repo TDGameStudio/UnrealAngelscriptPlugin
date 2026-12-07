@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FString AssetKey = f"{AssetData.AssetClassPath.AssetName}::{AssetData.AssetName}";
 
 	TArray<FName> Refs;
-	AssetRegistry::GetReferencers(AssetData.PackageName, DepOptions, Refs);
+	IAssetRegistry::GetReferencers(AssetData.PackageName, DepOptions, Refs);
 	int32 RefCount = Refs.Num();
 
 	FName ExistingPkg;

@@ -26,7 +26,7 @@ Filter.ClassPaths.Add(StaticMeshPath);
 Filter.ClassPaths.Add(TexturePath);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssets(Filter, Assets, true);
+IAssetRegistry::GetAssets(Filter, Assets, true);
 
 FJsonArray IncompleteAssets;
 int32 CompleteCount = 0;
@@ -39,8 +39,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	if (Asset.AssetClassPath == StaticMeshPath)
 	{
-		FString LodTag = AssetRegistry::GetAssetTagValue(Asset, n"LODs");
-		FString TriTag = AssetRegistry::GetAssetTagValue(Asset, n"Triangles");
+		FString LodTag = IAssetRegistry::GetAssetTagValue(Asset, n"LODs");
+		FString TriTag = IAssetRegistry::GetAssetTagValue(Asset, n"Triangles");
 		if (LodTag.IsEmpty())
 		{
 			bMissingTag = true;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 	else
 	{
-		FString DimTag = AssetRegistry::GetAssetTagValue(Asset, n"Dimensions");
+		FString DimTag = IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions");
 		if (DimTag.IsEmpty())
 		{
 			bMissingTag = true;

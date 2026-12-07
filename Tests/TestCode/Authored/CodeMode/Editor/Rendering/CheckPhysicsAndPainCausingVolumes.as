@@ -3,7 +3,7 @@
  * @summary Audits PhysicsVolume and PainCausingVolume actors for fluid friction, water volume flags, and damage tick settings.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -32,9 +32,9 @@ for (int32 Index = 0; Index < PhysicsVolumes.Num(); ++Index)
 		continue;
 	}
 
-	FString WaterFlag = Reflection::GetEditorPropertyText(Vol, "bWaterVolume");
-	FString FluidFriction = Reflection::GetEditorPropertyText(Vol, "FluidFriction");
-	FString TerminalVelocity = Reflection::GetEditorPropertyText(Vol, "TerminalVelocity");
+	FString WaterFlag = CodeMode::Reflection::GetPropertyText(Vol, "bWaterVolume");
+	FString FluidFriction = CodeMode::Reflection::GetPropertyText(Vol, "FluidFriction");
+	FString TerminalVelocity = CodeMode::Reflection::GetPropertyText(Vol, "TerminalVelocity");
 
 	if (WaterFlag == "True")
 	{
@@ -51,9 +51,9 @@ for (int32 Index = 0; Index < PhysicsVolumes.Num(); ++Index)
 	if (PainVol != nullptr)
 	{
 		PainVolumeCount += 1;
-		FString PainEnabled = Reflection::GetEditorPropertyText(PainVol, "bPainCausing");
-		FString DamagePerSec = Reflection::GetEditorPropertyText(PainVol, "DamagePerSec");
-		FString PainInterval = Reflection::GetEditorPropertyText(PainVol, "PainInterval");
+		FString PainEnabled = CodeMode::Reflection::GetPropertyText(PainVol, "bPainCausing");
+		FString DamagePerSec = CodeMode::Reflection::GetPropertyText(PainVol, "DamagePerSec");
+		FString PainInterval = CodeMode::Reflection::GetPropertyText(PainVol, "PainInterval");
 
 		bool bBadPain = PainEnabled == "True" && (DamagePerSec == "0.000000" || PainInterval == "0.000000");
 		if (bBadPain)

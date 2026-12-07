@@ -13,11 +13,11 @@
  */
 /**
  * @begin detect-circular-asset-dependencies
- * @summary Walks /Game/ package dependencies via AssetRegistry::GetDependencies and records back-edges representing circular dependency cycles.
+ * @summary Walks /Game/ package dependencies via IAssetRegistry::GetDependencies and records back-edges representing circular dependency cycles.
  * @topic CodeMode
  */
 TArray<FAssetData> ProjectAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
 
 TSet<FName> UniquePackages;
 for (int32 Index = 0; Index < ProjectAssets.Num(); ++Index)
@@ -50,7 +50,7 @@ for (FName StartPkg : UniquePackages)
 	TArray<FName> FlatDeps;
 
 	TArray<FName> StartDeps;
-	AssetRegistry::GetDependencies(StartPkg, DepOptions, StartDeps);
+	IAssetRegistry::GetDependencies(StartPkg, DepOptions, StartDeps);
 
 	int32 StartOffset = FlatDeps.Num();
 	for (int32 DepIdx = 0; DepIdx < StartDeps.Num(); ++DepIdx)
@@ -112,7 +112,7 @@ for (FName StartPkg : UniquePackages)
 		else if (NextState == 0)
 		{
 			TArray<FName> NextDeps;
-			AssetRegistry::GetDependencies(NextPkg, DepOptions, NextDeps);
+			IAssetRegistry::GetDependencies(NextPkg, DepOptions, NextDeps);
 			int32 NextOffset = FlatDeps.Num();
 			for (int32 DepIdx = 0; DepIdx < NextDeps.Num(); ++DepIdx)
 			{

@@ -35,7 +35,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	}
 
 	FRotator ActorRot = Char.GetActorRotation();
-	if (Math::Abs(ActorRot.Pitch) > 5.0 || Math::Abs(ActorRot.Roll) > 5.0)
+	if (FMath::Abs(ActorRot.Pitch) > 5.0 || FMath::Abs(ActorRot.Roll) > 5.0)
 	{
 		FJsonObject Item;
 		Item.SetStringField("actor", Char.GetActorNameOrLabel());

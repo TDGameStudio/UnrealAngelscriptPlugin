@@ -47,7 +47,7 @@ for (int32 RowIdx = 0; RowIdx < AisleRowCount; ++RowIdx)
 			// Spawn shelf tiers for this bay
 			for (int32 Tier = 0; Tier < ShelfTiers; ++Tier)
 			{
-				float64 ShelfZ = 110.0 + (float64(Tier) * ((RackHeightCm - 140.0) / float64(Math::Max(int32(1), int32(ShelfTiers - 1)))));
+				float64 ShelfZ = 110.0 + (float64(Tier) * ((RackHeightCm - 140.0) / float64(FMath::Max(int32(1), int32(ShelfTiers - 1)))));
 				FVector ShelfPos = WarehouseOrigin + FVector(BayCenterX, RowY, ShelfZ);
 				AStaticMeshActor Shelf = SpawnActor(AStaticMeshActor::StaticClass(), ShelfPos, FRotator::ZeroRotator);
 				if (Shelf != nullptr)

@@ -52,9 +52,9 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		FVector LinVel = Prim.GetPhysicsLinearVelocity();
 		FVector AngVel = Prim.GetPhysicsAngularVelocityInDegrees();
 
-		bool bBadLoc = Loc.ContainsNaN() || !Math::IsFinite(Loc.X) || !Math::IsFinite(Loc.Y) || !Math::IsFinite(Loc.Z);
-		bool bBadLin = LinVel.ContainsNaN() || !Math::IsFinite(LinVel.X) || !Math::IsFinite(LinVel.Y) || !Math::IsFinite(LinVel.Z);
-		bool bBadAng = AngVel.ContainsNaN() || !Math::IsFinite(AngVel.X) || !Math::IsFinite(AngVel.Y) || !Math::IsFinite(AngVel.Z);
+		bool bBadLoc = Loc.ContainsNaN() || !FMath::IsFinite(Loc.X) || !FMath::IsFinite(Loc.Y) || !FMath::IsFinite(Loc.Z);
+		bool bBadLin = LinVel.ContainsNaN() || !FMath::IsFinite(LinVel.X) || !FMath::IsFinite(LinVel.Y) || !FMath::IsFinite(LinVel.Z);
+		bool bBadAng = AngVel.ContainsNaN() || !FMath::IsFinite(AngVel.X) || !FMath::IsFinite(AngVel.Y) || !FMath::IsFinite(AngVel.Z);
 
 		if (bBadLoc || bBadLin || bBadAng)
 		{

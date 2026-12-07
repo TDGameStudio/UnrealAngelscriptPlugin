@@ -17,6 +17,12 @@
  * @summary Places log seating around an inner firepit ring and pitched tents plus supply crates on an outer clearance ring snapped to ground traces.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> FirepitAnchors;
 GetAllActorsOfClassWithTag(n"CampsiteFirepit", FirepitAnchors);
 FVector CampCenter = (FirepitAnchors.Num() > 0 && FirepitAnchors[0] != nullptr) ? FirepitAnchors[0].GetActorLocation() : FVector(0.0, 0.0, 0.0);
@@ -36,11 +42,11 @@ int32 GroundSnappedCount = 0;
 for (int32 LIdx = 0; LIdx < LogBenchCount; ++LIdx)
 {
 	float64 AngleDeg = (float64(LIdx) * 115.0) + 20.0;
-	float64 AngleRad = Math::DegreesToRadians(AngleDeg);
-	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * InnerLogRingRadiusCm, Math::Sin(AngleRad) * InnerLogRingRadiusCm, 0.0);
+	float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
+	FVector ProbeXY = CampCenter + FVector(FMath::Cos(AngleRad) * InnerLogRingRadiusCm, FMath::Sin(AngleRad) * InnerLogRingRadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 22.0)) : (ProbeXY + FVector(0.0, 0.0, 22.0));
 	if (bHit) GroundSnappedCount += 1;
 
@@ -60,11 +66,11 @@ for (int32 LIdx = 0; LIdx < LogBenchCount; ++LIdx)
 for (int32 TIdx = 0; TIdx < TentCount; ++TIdx)
 {
 	float64 AngleDeg = (float64(TIdx) * 110.0) - 35.0;
-	float64 AngleRad = Math::DegreesToRadians(AngleDeg);
-	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * OuterTentRingRadiusCm, Math::Sin(AngleRad) * OuterTentRingRadiusCm, 0.0);
+	float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
+	FVector ProbeXY = CampCenter + FVector(FMath::Cos(AngleRad) * OuterTentRingRadiusCm, FMath::Sin(AngleRad) * OuterTentRingRadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 600.0), ProbeXY - FVector(0.0, 0.0, 600.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 600.0), ProbeXY - FVector(0.0, 0.0, 600.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 95.0)) : (ProbeXY + FVector(0.0, 0.0, 95.0));
 	if (bHit) GroundSnappedCount += 1;
 
@@ -84,12 +90,12 @@ for (int32 TIdx = 0; TIdx < TentCount; ++TIdx)
 for (int32 SIdx = 0; SIdx < SupplyPackCount; ++SIdx)
 {
 	float64 AngleDeg = (float64(SIdx) * 85.0) + 55.0;
-	float64 AngleRad = Math::DegreesToRadians(AngleDeg);
+	float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
 	float64 RadiusCm = 410.0 + float64((SIdx % 2) * 55);
-	FVector ProbeXY = CampCenter + FVector(Math::Cos(AngleRad) * RadiusCm, Math::Sin(AngleRad) * RadiusCm, 0.0);
+	FVector ProbeXY = CampCenter + FVector(FMath::Cos(AngleRad) * RadiusCm, FMath::Sin(AngleRad) * RadiusCm, 0.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 500.0), ProbeXY - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 30.0)) : (ProbeXY + FVector(0.0, 0.0, 30.0));
 	if (bHit) GroundSnappedCount += 1;
 

@@ -21,7 +21,7 @@ int32 MaxRecommendedTileCount = 1024;
 int32 MaxRecommendedTileSize = 512;
 
 TArray<FAssetData> RvtAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"RuntimeVirtualTexture"), RvtAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"RuntimeVirtualTexture"), RvtAssets);
 
 FJsonArray OverBudgetRvts;
 int32 InspectedCount = 0;

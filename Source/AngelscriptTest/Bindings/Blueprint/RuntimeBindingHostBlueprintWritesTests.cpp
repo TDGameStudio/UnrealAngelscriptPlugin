@@ -144,7 +144,7 @@ namespace
 		{
 			return false;
 		}
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		asCObjectType* Parent = static_cast<asCObjectType*>(Graph->FindType("P"));
 		asCObjectType* Child = static_cast<asCObjectType*>(Graph->FindType("C"));
 		asCObjectType* Iface = static_cast<asCObjectType*>(Graph->FindType("HostIface"));
@@ -217,7 +217,7 @@ TEST_CLASS_WITH_FLAGS(HostBlueprintWrites, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(HostBlueprintAppend(Healthy, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* Child = static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("C"));
+		asCObjectType* Child = static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("C"));
 		ASSERT_THAT(AreEqual(1, HostBlueprintCountProperty(Child, "X")));
 		FAngelscriptBindWriteWorkers::ResetProbe();
 		FAngelscriptBindWriteWorkers::SetFailAtIndex(0);

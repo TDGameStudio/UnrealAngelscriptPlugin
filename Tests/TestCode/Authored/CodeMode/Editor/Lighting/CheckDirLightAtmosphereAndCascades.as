@@ -3,7 +3,7 @@
  * @summary Audits directional lights for competing atmosphere sun indices and excessive dynamic shadow cascade settings.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -40,10 +40,10 @@ for (int32 Index = 0; Index < DirLights.Num(); ++Index)
 			continue;
 		}
 
-		FString UsedAsSun = Reflection::GetEditorPropertyText(DirComp, "bAtmosphereSunLight");
-		FString SunIndex = Reflection::GetEditorPropertyText(DirComp, "AtmosphereSunLightIndex");
-		FString Cascades = Reflection::GetEditorPropertyText(DirComp, "DynamicShadowCascades");
-		FString ShadowDist = Reflection::GetEditorPropertyText(DirComp, "DynamicShadowDistanceMovableLight");
+		FString UsedAsSun = CodeMode::Reflection::GetPropertyText(DirComp, "bAtmosphereSunLight");
+		FString SunIndex = CodeMode::Reflection::GetPropertyText(DirComp, "AtmosphereSunLightIndex");
+		FString Cascades = CodeMode::Reflection::GetPropertyText(DirComp, "DynamicShadowCascades");
+		FString ShadowDist = CodeMode::Reflection::GetPropertyText(DirComp, "DynamicShadowDistanceMovableLight");
 
 		if (UsedAsSun == "True")
 		{

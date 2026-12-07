@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
 
 FJsonArray BrokenRefs;
 int32 ScannedTables = 0;
@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 				continue;
 			}
 
-			FAssetData TargetAsset = AssetRegistry::GetAssetByObjectPath(RefInfo.AssetPath);
+			FAssetData TargetAsset = IAssetRegistry::GetAssetByObjectPath(RefInfo.AssetPath);
 			if (!TargetAsset.IsValid())
 			{
 				FJsonObject Entry;

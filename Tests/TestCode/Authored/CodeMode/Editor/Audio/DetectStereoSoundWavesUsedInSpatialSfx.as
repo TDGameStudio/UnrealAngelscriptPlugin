@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -42,13 +42,13 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Assets[Index].PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Assets[Index].PackageName, DepOptions, Referencers);
 
 	FJsonArray SpatialCues;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
 		TArray<FAssetData> RefAssets;
-		AssetRegistry::GetAssetsByPackageName(Referencers[RefIdx], RefAssets);
+		IAssetRegistry::GetAssetsByPackageName(Referencers[RefIdx], RefAssets);
 		for (int32 AssetIdx = 0; AssetIdx < RefAssets.Num(); ++AssetIdx)
 		{
 			USoundCue Cue = Cast<USoundCue>(RefAssets[AssetIdx].GetAsset());

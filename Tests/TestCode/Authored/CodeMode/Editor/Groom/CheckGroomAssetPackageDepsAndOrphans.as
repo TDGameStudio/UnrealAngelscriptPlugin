@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GroomAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeSoftPackageReferences = true;
@@ -38,9 +38,9 @@ for (int32 Index = 0; Index < GroomAssets.Num(); ++Index)
 
 	InspectedGrooms += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(GroomAssets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(GroomAssets[Index].PackageName, RefOptions, Referencers);
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(GroomAssets[Index].PackageName, RefOptions, Dependencies);
+	IAssetRegistry::GetDependencies(GroomAssets[Index].PackageName, RefOptions, Dependencies);
 
 	TotalReferencers += Referencers.Num();
 	TotalDependencies += Dependencies.Num();

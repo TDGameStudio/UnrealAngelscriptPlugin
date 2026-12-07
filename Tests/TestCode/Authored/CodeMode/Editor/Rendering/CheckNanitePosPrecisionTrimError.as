@@ -21,7 +21,7 @@ int32 ExcessivePrecisionStep = 4;
 int32 CoarsePrecisionStep = -4;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray PrecisionAnomalies;
 int32 NaniteMeshCount = 0;

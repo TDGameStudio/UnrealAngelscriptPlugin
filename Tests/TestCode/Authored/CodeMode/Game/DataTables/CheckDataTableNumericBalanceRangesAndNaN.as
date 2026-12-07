@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
 
 FJsonArray NonFiniteFindings;
 FJsonArray NegativeBalanceFindings;
@@ -58,7 +58,7 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 			FString Field = NumericFields[n];
 			float64 Val = NumericValues[n];
 
-			if (!Math::IsFinite(Val))
+			if (!FMath::IsFinite(Val))
 			{
 				FJsonObject BadNum;
 				BadNum.SetStringField("table", TablePath);
@@ -80,7 +80,7 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 				NegativeBalanceFindings.AddObject(NegItem);
 			}
 
-			if (Math::Abs(Val) > ExtremeMagnitudeLimit)
+			if (FMath::Abs(Val) > ExtremeMagnitudeLimit)
 			{
 				FJsonObject Outlier;
 				Outlier.SetStringField("table", TablePath);

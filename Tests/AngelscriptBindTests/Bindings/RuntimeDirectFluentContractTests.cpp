@@ -66,7 +66,7 @@ namespace DirectFluentContractsPrivate
             ASSERT_THAT(IsTrue(FirstInterface->passFirstParamMetaData==asEFirstParamMetaData::ScriptFunction));ASSERT_THAT(IsTrue(OtherInterface->passFirstParamMetaData==asEFirstParamMetaData::None));
             Other.PassScriptObjectTypeAsFirstParam();ASSERT_THAT(IsTrue(OtherInterface->passFirstParamMetaData==asEFirstParamMetaData::ScriptObjectType));
             ASSERT_THAT(IsTrue(FirstInterface->passFirstParamMetaData==asEFirstParamMetaData::ScriptFunction));
-            const auto* Host=FAngelscriptBind::GetProcessHostCollection();ASSERT_THAT(IsNotNull(Host));auto* SharedType=Host->GetHostDefinitions()->FindType("FString");ASSERT_THAT(IsNotNull(SharedType));
+            const auto* Host=FAngelscriptBind::GetSharedDefinitionsCollection();ASSERT_THAT(IsNotNull(Host));auto* SharedType=Host->GetSharedDefinitions()->FindType("FString");ASSERT_THAT(IsNotNull(SharedType));
             asCScriptFunction* Shared=nullptr;for(asUINT Index=0;Index<SharedType->GetMethodCount();++Index){auto* Candidate=static_cast<asCScriptFunction*>(SharedType->GetMethodByIndex(Index));if(Candidate&&Candidate->GetProcessInterface()){Shared=Candidate;break;}}
             ASSERT_THAT(IsNotNull(Shared));const auto SharedInterface=Shared->GetProcessInterface();const auto Before=SharedInterface->passFirstParamMetaData;
             FAngelscriptBoundFunction SharedView(A,Shared->GetId());SharedView.PassScriptFunctionAsFirstParam().PassScriptObjectTypeAsFirstParam();

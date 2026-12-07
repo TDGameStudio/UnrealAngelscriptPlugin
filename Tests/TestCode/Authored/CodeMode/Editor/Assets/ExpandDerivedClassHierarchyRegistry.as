@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Expand native and Blueprint subclasses of UActorComponent via AssetRegistry::GetDerivedClassNames while excluding USceneComponent branches.
+ * @summary Expand native and Blueprint subclasses of UActorComponent via IAssetRegistry::GetDerivedClassNames while excluding USceneComponent branches.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -23,7 +23,7 @@ TSet<FTopLevelAssetPath> ExcludedClasses;
 ExcludedClasses.Add(FTopLevelAssetPath(USceneComponent::StaticClass()));
 
 TSet<FTopLevelAssetPath> DerivedClasses;
-AssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
+IAssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
 
 FJsonArray NativeComponents;
 FJsonArray BlueprintComponents;

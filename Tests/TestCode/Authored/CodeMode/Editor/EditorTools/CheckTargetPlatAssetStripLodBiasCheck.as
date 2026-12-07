@@ -19,7 +19,7 @@
  */
 TArray<FAssetData> Textures;
 FTopLevelAssetPath TexClass(n"/Script/Engine", n"Texture2D");
-AssetRegistry::GetAssetsByClass(TexClass, Textures);
+IAssetRegistry::GetAssetsByClass(TexClass, Textures);
 
 FJsonArray MissingStripOverrides;
 int32 HighResChecked = 0;

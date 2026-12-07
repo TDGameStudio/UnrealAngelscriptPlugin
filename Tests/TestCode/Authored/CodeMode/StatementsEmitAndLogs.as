@@ -17,7 +17,7 @@ Log("Starting telemetry normalization pass.");
 Warning("Clamp boundary triggered on raw sensor sample.");
 
 float64 RawTemp = 128.5;
-float64 ClampedTemp = Math::Clamp(RawTemp, -40.0, 85.0);
+float64 ClampedTemp = FMath::Clamp(RawTemp, -40.0, 85.0);
 FVector Offset(12.0, -4.5, 3.25);
 float64 Distance = Offset.Size();
 
@@ -39,7 +39,7 @@ int32 TotalMs = 0;
 int32 OverBudgetCount = 0;
 for (int32 Index = 0; Index < FrameBudgets.Num(); ++Index)
 {
-	int32 Sample = Math::Clamp(FrameBudgets[Index], 0, 100);
+	int32 Sample = FMath::Clamp(FrameBudgets[Index], 0, 100);
 	TotalMs += Sample;
 	if (Sample > 16)
 	{

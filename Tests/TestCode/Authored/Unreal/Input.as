@@ -262,22 +262,22 @@ class AAxisBindingPawn : APawn
 	UFUNCTION()
 	bool AxisBindingValuesDefaultToZero()
 	{
-		if (!Math::IsNearlyEqual(MoveForwardValue, 0.0))
+		if (!FMath::IsNearlyEqual(MoveForwardValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(MoveRightValue, 0.0))
+		if (!FMath::IsNearlyEqual(MoveRightValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(LookUpValue, 0.0))
+		if (!FMath::IsNearlyEqual(LookUpValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(TurnValue, 0.0))
+		if (!FMath::IsNearlyEqual(TurnValue, 0.0))
 		{
 			return false;
 		}
@@ -300,12 +300,12 @@ class AAxisBindingPawn : APawn
 		OnMoveForward(float32(1.0));
 		OnMoveRight(float32(-1.0));
 
-		if (!Math::IsNearlyEqual(MoveForwardValue, 1.0))
+		if (!FMath::IsNearlyEqual(MoveForwardValue, 1.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(MoveRightValue, -1.0))
+		if (!FMath::IsNearlyEqual(MoveRightValue, -1.0))
 		{
 			return false;
 		}
@@ -651,22 +651,22 @@ class AGamepadInputPawn : APawn
 	UFUNCTION()
 	bool GamepadInputStickDefaultsEmpty()
 	{
-		if (!Math::IsNearlyEqual(LeftStickXValue, 0.0))
+		if (!FMath::IsNearlyEqual(LeftStickXValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(LeftStickYValue, 0.0))
+		if (!FMath::IsNearlyEqual(LeftStickYValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(RightStickXValue, 0.0))
+		if (!FMath::IsNearlyEqual(RightStickXValue, 0.0))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(RightStickYValue, 0.0);
+		return FMath::IsNearlyEqual(RightStickYValue, 0.0);
 	}
 
 	/**
@@ -686,22 +686,22 @@ class AGamepadInputPawn : APawn
 		OnRightStickX(float32(0.5));
 		OnRightStickY(float32(-1.0));
 
-		if (!Math::IsNearlyEqual(LeftStickXValue, 0.0))
+		if (!FMath::IsNearlyEqual(LeftStickXValue, 0.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(LeftStickYValue, 1.0))
+		if (!FMath::IsNearlyEqual(LeftStickYValue, 1.0))
 		{
 			return false;
 		}
 
-		if (!Math::IsNearlyEqual(RightStickXValue, 0.5))
+		if (!FMath::IsNearlyEqual(RightStickXValue, 0.5))
 		{
 			return false;
 		}
 
-		return Math::IsNearlyEqual(RightStickYValue, -1.0);
+		return FMath::IsNearlyEqual(RightStickYValue, -1.0);
 	}
 }
 /** @end */

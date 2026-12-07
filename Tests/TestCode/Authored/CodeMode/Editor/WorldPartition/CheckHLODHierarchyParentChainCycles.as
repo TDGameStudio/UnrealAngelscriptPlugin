@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> HlodAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"HLODLayer"), HlodAssets);
 
 const int32 MaxHierarchyDepth = 4;
 FJsonArray HierarchyIssues;

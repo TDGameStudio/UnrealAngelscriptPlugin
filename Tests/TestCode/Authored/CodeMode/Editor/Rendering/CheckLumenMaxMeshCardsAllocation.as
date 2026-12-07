@@ -23,7 +23,7 @@ float32 LargeStructureRadiusCm = 600.0f;
 int32 MinCardsForLargeStructure = 12;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray OverallocatedProps;
 FJsonArray UnderallocatedStructures;

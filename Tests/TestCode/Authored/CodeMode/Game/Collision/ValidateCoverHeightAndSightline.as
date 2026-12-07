@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < CoverActors.Num(); ++Index)
 	FCollisionQueryParams Params;
 
 	FHitResult LowHit;
-	bool bBlocksCrouch = System::LineTraceSingleByChannel(
+	bool bBlocksCrouch = World.LineTraceSingleByChannel(
 		LowHit,
 		Base + FVector(0.0, 0.0, CrouchHeightCm) - Forward * TraceHalfSpanCm,
 		Base + FVector(0.0, 0.0, CrouchHeightCm) + Forward * TraceHalfSpanCm,
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < CoverActors.Num(); ++Index)
 	);
 
 	FHitResult HighHit;
-	bool bBlocksStand = System::LineTraceSingleByChannel(
+	bool bBlocksStand = World.LineTraceSingleByChannel(
 		HighHit,
 		Base + FVector(0.0, 0.0, StandFireHeightCm) - Forward * TraceHalfSpanCm,
 		Base + FVector(0.0, 0.0, StandFireHeightCm) + Forward * TraceHalfSpanCm,

@@ -51,7 +51,7 @@ FHitResult Hit;
 FCollisionQueryParams QueryParams;
 QueryParams.AddIgnoredActor(PrimaryStart);
 
-bool bHit = System::LineTraceSingleByChannel(Hit, EyeLocation, TraceEnd, ECollisionChannel::ECC_Visibility, QueryParams);
+bool bHit = World.LineTraceSingleByChannel(Hit, EyeLocation, TraceEnd, ECollisionChannel::ECC_Visibility, QueryParams);
 float64 SightlineClearanceCm = bHit ? Hit.Distance : 10000.0;
 FString BlockingActorName = (bHit && Hit.GetActor() != nullptr) ? Hit.GetActor().GetActorNameOrLabel() : "None";
 

@@ -52,7 +52,7 @@ for (int32 Idx = 0; Idx < MeshActors.Num(); ++Idx)
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Actor);
 
-	if (!System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
+	if (!World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_WorldStatic, Params))
 	{
 		continue;
 	}

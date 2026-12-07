@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 TArray<UObject> WeaponCDOs;
 for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)

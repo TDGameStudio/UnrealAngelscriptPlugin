@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MetaHumanAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", MetaHumanAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < MetaHumanAssets.Num(); ++Index)
 
 	InspectedBlueprints += 1;
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(MetaHumanAssets[Index].PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(MetaHumanAssets[Index].PackageName, DepOptions, Dependencies);
 
 	bool bHasFaceDependency = false;
 	bool bHasBodyDependency = false;

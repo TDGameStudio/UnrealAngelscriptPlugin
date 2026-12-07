@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 float ExtremeCoordLimitCm = 1000000.0;
 FJsonArray CorruptedMeshes;
@@ -50,11 +50,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	for (FVertexID VertId : MeshDesc.Vertices().GetElementIDs())
 	{
 		FVector3f Pos = Positions[VertId];
-		if (!Math::IsFinite(Pos.X) || !Math::IsFinite(Pos.Y) || !Math::IsFinite(Pos.Z))
+		if (!FMath::IsFinite(Pos.X) || !FMath::IsFinite(Pos.Y) || !FMath::IsFinite(Pos.Z))
 		{
 			NonFinitePositions += 1;
 		}
-		else if (Math::Abs(Pos.X) > ExtremeCoordLimitCm || Math::Abs(Pos.Y) > ExtremeCoordLimitCm || Math::Abs(Pos.Z) > ExtremeCoordLimitCm)
+		else if (FMath::Abs(Pos.X) > ExtremeCoordLimitCm || FMath::Abs(Pos.Y) > ExtremeCoordLimitCm || FMath::Abs(Pos.Z) > ExtremeCoordLimitCm)
 		{
 			ExtremeOutliers += 1;
 		}
@@ -66,7 +66,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		for (int32 Ch = 0; Ch < NumUvChannels; ++Ch)
 		{
 			FVector2f Uv = UVs.Get(InstId, Ch);
-			if (!Math::IsFinite(Uv.X) || !Math::IsFinite(Uv.Y))
+			if (!FMath::IsFinite(Uv.X) || !FMath::IsFinite(Uv.Y))
 			{
 				NonFiniteUvs += 1;
 			}

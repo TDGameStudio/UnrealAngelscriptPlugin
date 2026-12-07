@@ -70,8 +70,8 @@ for (int32 NavIdx = 0; NavIdx < NavVolumes.Num(); ++NavIdx)
 	for (int32 VisIdx = 0; VisIdx < VisOrigins.Num(); ++VisIdx)
 	{
 		FVector Delta = NavOrigin - VisOrigins[VisIdx];
-		if (Math::Abs(Delta.X) <= (NavExtent.X + VisExtents[VisIdx].X) &&
-			Math::Abs(Delta.Y) <= (NavExtent.Y + VisExtents[VisIdx].Y))
+		if (FMath::Abs(Delta.X) <= (NavExtent.X + VisExtents[VisIdx].X) &&
+			FMath::Abs(Delta.Y) <= (NavExtent.Y + VisExtents[VisIdx].Y))
 		{
 			bOverlapsAnyVis = true;
 			break;
@@ -88,7 +88,7 @@ for (int32 NavIdx = 0; NavIdx < NavVolumes.Num(); ++NavIdx)
 	}
 }
 
-float CellSizeM = Math::Max(0.5f, float(VisibilityCellSize) / 100.0f);
+float CellSizeM = FMath::Max(0.5f, float(VisibilityCellSize) / 100.0f);
 int32 EstimatedCells = int32(TotalVisAreaM2 / (CellSizeM * CellSizeM));
 
 if (bPrecomputeVisibility && (VisVolumes.Num() == 0 || UncoveredNavVolumes.Num() > 0))

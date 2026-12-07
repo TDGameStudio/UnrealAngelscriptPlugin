@@ -1140,7 +1140,7 @@ bool DefaultNominal()
  */
 bool DotProductOrthogonalNominal()
 {
-	return Math::IsNearlyEqual(DotProductOrthogonal(), 0.0);
+	return FMath::IsNearlyEqual(DotProductOrthogonal(), 0.0);
 }
 /** @end */
 /**
@@ -1157,7 +1157,7 @@ bool DotProductOrthogonalNominal()
  */
 bool GetXNominal()
 {
-	return Math::IsNearlyEqual(GetX(), 10.5);
+	return FMath::IsNearlyEqual(GetX(), 10.5);
 }
 /** @end */
 /**
@@ -1294,7 +1294,7 @@ namespace FVector2DTest
 	bool AcceptVectorInNominal()
 	{
 		FVector2D Input = FVector2D(3, 4);
-		return Math::IsNearlyEqual(AcceptVectorIn(Input), 5.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptVectorIn(Input), 5.0, 0.001);
 	}
 
 	/**
@@ -1310,7 +1310,7 @@ namespace FVector2DTest
 	bool AcceptVectorInDefaultEmpty()
 	{
 		FVector2D Empty = FVector2D();
-		return Math::IsNearlyEqual(AcceptVectorIn(Empty), 0.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptVectorIn(Empty), 0.0, 0.001);
 	}
 
 	/**
@@ -1332,7 +1332,7 @@ namespace FVector2DTest
 		{
 			return false;
 		}
-		return Math::IsNearlyEqual(Size, 5.0, 0.001);
+		return FMath::IsNearlyEqual(Size, 5.0, 0.001);
 	}
 }
 /** @end */
@@ -1592,7 +1592,7 @@ namespace FVector2DTest
 	UFUNCTION()
 	bool AcceptTwoVectorsNominal()
 	{
-		return Math::IsNearlyEqual(AcceptTwoVectors(FVector2D(0, 0), FVector2D(3, 4)), 5.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptTwoVectors(FVector2D(0, 0), FVector2D(3, 4)), 5.0, 0.001);
 	}
 
 	/**

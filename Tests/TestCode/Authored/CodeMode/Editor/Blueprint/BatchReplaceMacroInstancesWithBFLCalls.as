@@ -30,7 +30,7 @@ RefOptions.bIncludeHardPackageReferences = true;
 RefOptions.bIncludeSoftPackageReferences = false;
 
 TArray<FName> ConsumerPackages;
-AssetRegistry::GetReferencers(LegacyMacroLibPkg, RefOptions, ConsumerPackages);
+IAssetRegistry::GetReferencers(LegacyMacroLibPkg, RefOptions, ConsumerPackages);
 
 int32 ReplacedInstances = 0;
 int32 ModifiedBlueprints = 0;
@@ -39,7 +39,7 @@ FJsonArray ConsumerResults;
 for (int32 CIdx = 0; CIdx < ConsumerPackages.Num(); ++CIdx)
 {
 	TArray<FAssetData> PkgAssets;
-	AssetRegistry::GetAssetsByPackageName(ConsumerPackages[CIdx], PkgAssets);
+	IAssetRegistry::GetAssetsByPackageName(ConsumerPackages[CIdx], PkgAssets);
 	for (int32 AIdx = 0; AIdx < PkgAssets.Num(); ++AIdx)
 	{
 		UBlueprint BP = Cast<UBlueprint>(PkgAssets[AIdx].GetAsset());

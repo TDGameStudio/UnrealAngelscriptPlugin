@@ -29,15 +29,15 @@ class UTSSystemTimersMutationHost : UObject
 bool ObserveSetTimerNominal()
 {
 	UTSSystemTimersMutationHost Host;
-	FTimerHandle SingleShot = System::SetTimer(Host, n"NoopTimerCallback", 0.25);
-	bool bSingleShotActive = !System::IsTimerPausedHandle(SingleShot);
-	FTimerHandle Looping = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	bool bLoopingActive = !System::IsTimerPausedHandle(Looping);
-	FTimerHandle Repeated = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	bool bRepeatedActive = !System::IsTimerPausedHandle(Repeated);
-	System::ClearAndInvalidateTimerHandle(SingleShot);
-	System::ClearAndInvalidateTimerHandle(Looping);
-	System::ClearAndInvalidateTimerHandle(Repeated);
+	FTimerHandle SingleShot = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.25);
+	bool bSingleShotActive = !UKismetSystemLibrary::IsTimerPausedHandle(SingleShot);
+	FTimerHandle Looping = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	bool bLoopingActive = !UKismetSystemLibrary::IsTimerPausedHandle(Looping);
+	FTimerHandle Repeated = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	bool bRepeatedActive = !UKismetSystemLibrary::IsTimerPausedHandle(Repeated);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(SingleShot);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Looping);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Repeated);
 	return bSingleShotActive && bLoopingActive && bRepeatedActive;
 }
 /** @end */
@@ -60,14 +60,14 @@ class UTSSystemTimersMutationHost : UObject
 bool ObserveClearAndInvalidateTimerHandleNominal()
 {
 	UTSSystemTimersMutationHost Host;
-	FTimerHandle Handle = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	bool bBeforeClearPaused = System::IsTimerPausedHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
-	bool bAfterClearPaused = System::IsTimerPausedHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
-	bool bRepeatedClearPaused = System::IsTimerPausedHandle(Handle);
+	FTimerHandle Handle = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	bool bBeforeClearPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
+	bool bAfterClearPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
+	bool bRepeatedClearPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
 	FTimerHandle Empty;
-	System::ClearAndInvalidateTimerHandle(Empty);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Empty);
 	return !bBeforeClearPaused && !bAfterClearPaused && !bRepeatedClearPaused;
 }
 /** @end */
@@ -90,15 +90,15 @@ class UTSSystemTimersPauseHost : UObject
 bool ObservePauseTimerHandleNominal()
 {
 	FTimerHandle Empty;
-	System::PauseTimerHandle(Empty);
-	bool bEmptyPaused = System::IsTimerPausedHandle(Empty);
+	UKismetSystemLibrary::PauseTimerHandle(Empty);
+	bool bEmptyPaused = UKismetSystemLibrary::IsTimerPausedHandle(Empty);
 	UTSSystemTimersPauseHost Host;
-	FTimerHandle Handle = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	System::PauseTimerHandle(Handle);
-	bool bPaused = System::IsTimerPausedHandle(Handle);
-	System::PauseTimerHandle(Handle);
-	bool bRepeatedPause = System::IsTimerPausedHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
+	FTimerHandle Handle = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	UKismetSystemLibrary::PauseTimerHandle(Handle);
+	bool bPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::PauseTimerHandle(Handle);
+	bool bRepeatedPause = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
 	return !bEmptyPaused && bPaused && bRepeatedPause;
 }
 /** @end */
@@ -121,17 +121,17 @@ class UTSSystemTimersPauseHost : UObject
 bool ObserveUnPauseTimerHandleNominal()
 {
 	FTimerHandle Empty;
-	System::UnPauseTimerHandle(Empty);
-	bool bEmptyPaused = System::IsTimerPausedHandle(Empty);
+	UKismetSystemLibrary::UnPauseTimerHandle(Empty);
+	bool bEmptyPaused = UKismetSystemLibrary::IsTimerPausedHandle(Empty);
 	UTSSystemTimersPauseHost Host;
-	FTimerHandle Handle = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	System::PauseTimerHandle(Handle);
-	bool bPaused = System::IsTimerPausedHandle(Handle);
-	System::UnPauseTimerHandle(Handle);
-	bool bUnpaused = System::IsTimerPausedHandle(Handle);
-	System::UnPauseTimerHandle(Handle);
-	bool bRepeatedUnpause = System::IsTimerPausedHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
+	FTimerHandle Handle = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	UKismetSystemLibrary::PauseTimerHandle(Handle);
+	bool bPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::UnPauseTimerHandle(Handle);
+	bool bUnpaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::UnPauseTimerHandle(Handle);
+	bool bRepeatedUnpause = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
 	return !bEmptyPaused && bPaused && !bUnpaused && !bRepeatedUnpause;
 }
 /** @end */
@@ -154,16 +154,16 @@ class UTSSystemTimersQueryHost : UObject
 bool ObserveIsTimerPausedHandleNominal()
 {
 	FTimerHandle Empty;
-	bool bEmptyPaused = System::IsTimerPausedHandle(Empty);
+	bool bEmptyPaused = UKismetSystemLibrary::IsTimerPausedHandle(Empty);
 	UTSSystemTimersQueryHost Host;
-	FTimerHandle Handle = System::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
-	bool bAfterSetPaused = System::IsTimerPausedHandle(Handle);
-	System::PauseTimerHandle(Handle);
-	bool bAfterPausePaused = System::IsTimerPausedHandle(Handle);
-	System::UnPauseTimerHandle(Handle);
-	bool bAfterUnPausePaused = System::IsTimerPausedHandle(Handle);
-	System::ClearAndInvalidateTimerHandle(Handle);
-	bool bAfterClearPaused = System::IsTimerPausedHandle(Handle);
+	FTimerHandle Handle = UKismetSystemLibrary::SetTimer(Host, n"NoopTimerCallback", 0.5, true);
+	bool bAfterSetPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::PauseTimerHandle(Handle);
+	bool bAfterPausePaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::UnPauseTimerHandle(Handle);
+	bool bAfterUnPausePaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
+	UKismetSystemLibrary::ClearAndInvalidateTimerHandle(Handle);
+	bool bAfterClearPaused = UKismetSystemLibrary::IsTimerPausedHandle(Handle);
 	return !bEmptyPaused && !bAfterSetPaused && bAfterPausePaused && !bAfterUnPausePaused && !bAfterClearPaused;
 }
 /** @end */

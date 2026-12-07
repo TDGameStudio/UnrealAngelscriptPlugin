@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
 
 TSet<FName> DebugFunctionsToStrip;
 DebugFunctionsToStrip.Add(n"DrawDebugSphere");

@@ -19,7 +19,7 @@
  */
 TArray<FAssetData> NiagaraAssets;
 FTopLevelAssetPath NiagaraClass(n"/Script/Niagara", n"NiagaraSystem");
-AssetRegistry::GetAssetsByClass(NiagaraClass, NiagaraAssets);
+IAssetRegistry::GetAssetsByClass(NiagaraClass, NiagaraAssets);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 i = 0; i < NiagaraAssets.Num() && SystemsAudited < 200; ++i)
 
 	SystemsAudited += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(NiagaraAssets[i].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(NiagaraAssets[i].PackageName, DepOptions, Deps);
 
 	for (int32 d = 0; d < Deps.Num(); ++d)
 	{

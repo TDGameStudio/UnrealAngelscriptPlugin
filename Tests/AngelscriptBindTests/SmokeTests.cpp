@@ -46,7 +46,7 @@ TEST_CASE("AngelscriptBind.Smoke.ProcessHostCollectionFreezesWithAllRuntimeBinds
 {
 	const TArray<FAngelscriptBindMetadata> Metadata = FAngelscriptBind::GetRegisteredBindMetadata();
 	CHECK(Metadata.Num() >= 250);
-	REQUIRE(FAngelscriptBind::GetProcessHostCollection() != nullptr);
+	REQUIRE(FAngelscriptBind::GetSharedDefinitionsCollection() != nullptr);
 }
 
 TEST_CASE("AngelscriptBind.Smoke.UObjectAndTArrayRoundTripThroughProcessEvent", "[Smoke][CoreUObject][TArray]")

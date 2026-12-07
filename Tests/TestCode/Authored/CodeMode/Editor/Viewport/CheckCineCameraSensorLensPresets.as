@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < CineCameras.Num(); ++Index)
 		OutOfRangeFovCount += 1;
 		Warnings.AddString(f"FieldOfView ({Fov} deg) outside standard [20, 110] deg lens range.");
 	}
-	if (Math::Abs(Scale.X - 1.0) > 0.01 || Math::Abs(Scale.Y - 1.0) > 0.01 || Math::Abs(Scale.Z - 1.0) > 0.01)
+	if (FMath::Abs(Scale.X - 1.0) > 0.01 || FMath::Abs(Scale.Y - 1.0) > 0.01 || FMath::Abs(Scale.Z - 1.0) > 0.01)
 	{
 		NonUniformScaleCount += 1;
 		Warnings.AddString("Camera actor has non-unit transform scale.");

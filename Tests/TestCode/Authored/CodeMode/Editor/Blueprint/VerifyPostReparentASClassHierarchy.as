@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
 
 int32 MigratedToASCount = 0;
 int32 StillLegacyNativeCount = 0;
@@ -33,7 +33,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	FTopLevelAssetPath GenClassPath;
-	if (!AssetRegistry::GetGeneratedClassName(Asset, GenClassPath) || !GenClassPath.IsValid())
+	if (!IAssetRegistry::GetGeneratedClassName(Asset, GenClassPath) || !GenClassPath.IsValid())
 	{
 		MissingCDOOrClassCount += 1;
 		continue;

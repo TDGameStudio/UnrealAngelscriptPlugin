@@ -21,7 +21,7 @@ int32 MaxSolverSubsteps = 2;
 int32 MaxSolverIterations = 4;
 
 TArray<FAssetData> ClothAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
 
 FJsonArray OverBudgetSolvers;
 int32 AuditedAssets = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray UnboundedFindings;
 int32 AuditedGraphs = 0;

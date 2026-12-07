@@ -199,7 +199,7 @@ struct FBindFixture_RuntimeBindingHostContainersTests_HostContainers_0 : ::Angel
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		const bool bHostReady = Collection.ExecuteToHost(Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		asCObjectType* ArrayType = HostContainersIntArray(*Graph);
 		asCObjectType* MapType = static_cast<asCObjectType*>(Graph->FindType("HostMap"));
 		asCObjectType* SetType = static_cast<asCObjectType*>(Graph->FindType("HostSet"));
@@ -268,7 +268,7 @@ struct FBindFixture_RuntimeBindingHostContainersTests_HostContainers_0 : ::Angel
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		const bool bHostReady = Collection.ExecuteToHost(Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCObjectType* ArrayType = HostContainersIntArray(*const_cast<asCDefinitions*>(Collection.GetHostDefinitions()));
+		asCObjectType* ArrayType = HostContainersIntArray(*const_cast<asCDefinitions*>(Collection.GetSharedDefinitions()));
 		asCScriptFunction* ArrayAdd = HostContainersFindMethod(ArrayType, "Add");
 		asCScriptFunction* ArrayNum = HostContainersFindMethod(ArrayType, "Num");
 		asCScriptFunction* ArrayIndex = HostContainersFindMethod(ArrayType, "opIndex");
@@ -300,7 +300,7 @@ struct FBindFixture_RuntimeBindingHostContainersTests_HostContainers_0 : ::Angel
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		const bool bHostReady = Collection.ExecuteToHost(Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCObjectType* MapType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("HostStringMap"));
+		asCObjectType* MapType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("HostStringMap"));
 		asCScriptFunction* MapAdd = HostContainersFindMethod(MapType, "Add");
 		asCScriptFunction* MapFind = HostContainersFindMethod(MapType, "Find");
 		ASSERT_THAT(IsNotNull(MapAdd));
@@ -339,10 +339,10 @@ struct FBindFixture_RuntimeBindingHostContainersTests_HostContainers_0 : ::Angel
 		ASSERT_THAT(IsTrue(HostContainersAppendProduction(Collection, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("TArray")));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("TMap")));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("TSet")));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("TOptional")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("TArray")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("TMap")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("TSet")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("TOptional")));
 		const int32 Before = Collection.GetCallbackInvocationCount(TEXT("TArray.Declaration"));
 		FHostContainersEngineOwner A;
 		FHostContainersEngineOwner B;
@@ -359,10 +359,10 @@ struct FBindFixture_RuntimeBindingHostContainersTests_HostContainers_0 : ::Angel
 		ASSERT_THAT(IsTrue(HostContainersAppendProduction(Healthy, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Healthy.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCScriptFunction* SetNum = HostContainersFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostSet")), "Num");
+		asCScriptFunction* SetNum = HostContainersFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostSet")), "Num");
 		FHostContainersSet Set;
 		int32 Nine = 9;
-		asCScriptFunction* SetAdd = HostContainersFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostSet")), "Add");
+		asCScriptFunction* SetAdd = HostContainersFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostSet")), "Add");
 		void* AddArgs[2] = { &Set, &Nine };
 		HostContainersCall(*SetAdd, AddArgs, nullptr);
 		int32 Count = 0;

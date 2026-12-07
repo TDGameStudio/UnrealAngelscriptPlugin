@@ -13,7 +13,7 @@
  */
 /**
  * @begin safe-delete-unreferenced-staging-assets
- * @summary Checks AssetRegistry::GetReferencers for every asset under /Game/Staging/Deprecated/ and deletes only unreferenced packages via UEditorAssetSubsystem::DeleteAsset.
+ * @summary Checks IAssetRegistry::GetReferencers for every asset under /Game/Staging/Deprecated/ and deletes only unreferenced packages via UEditorAssetSubsystem::DeleteAsset.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DeprecatedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Staging/Deprecated", DeprecatedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Staging/Deprecated", DeprecatedAssets, true);
 
 FJsonArray DeletedPackages;
 FJsonArray BlockedByReferencers;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 	FString PkgPath = f"{PkgName}";
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
 
 	int32 ExternalRefCount = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

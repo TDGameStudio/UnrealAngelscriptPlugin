@@ -41,7 +41,7 @@ for (int32 i = 0; i < Players.Num(); ++i)
 	bool bPausedAtEnd = (Seq.bIsPaused && Seq.DurationSec > 0.0f && Seq.CurrentTimeSec >= (Seq.DurationSec - 0.05f));
 	bool bStoppedWithActiveCameraCut = (!Seq.bIsPlaying && Seq.bHasActiveCameraCutBinding);
 	bool bRestoreStateLeaked = (!Seq.bIsPlaying && Seq.bHasUnrestoredPreAnimatedState);
-	bool bStuckZeroPlayRate = (Seq.bIsPlaying && Math::Abs(Seq.PlayRate) < 0.001f);
+	bool bStuckZeroPlayRate = (Seq.bIsPlaying && FMath::Abs(Seq.PlayRate) < 0.001f);
 
 	if (bPausedAtEnd || bStoppedWithActiveCameraCut || bRestoreStateLeaked || bStuckZeroPlayRate)
 	{

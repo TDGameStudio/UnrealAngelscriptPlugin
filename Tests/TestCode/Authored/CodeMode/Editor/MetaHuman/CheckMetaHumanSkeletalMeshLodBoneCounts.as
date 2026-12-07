@@ -22,7 +22,7 @@ int32 MaxFarLodInfluences = 4;
 int32 MaxFarLodActiveBones = 95;
 
 TArray<FAssetData> SkelMeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", SkelMeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", SkelMeshAssets, true);
 
 FJsonArray BoneBudgetViolations;
 int32 InspectedMeshes = 0;

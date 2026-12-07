@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TexAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Mobile", TexAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", TexAssets, true);
 
 int32 TexturesScanned = 0;
 int32 NonPotCount = 0;
@@ -51,9 +51,9 @@ for (int32 Index = 0; Index < TexAssets.Num(); ++Index)
 	FString CompSettings;
 	FString MipGenSettings;
 	FString LodGroup;
-	Reflection::GetEditorPropertyText(Tex, "CompressionSettings", CompSettings);
-	Reflection::GetEditorPropertyText(Tex, "MipGenSettings", MipGenSettings);
-	Reflection::GetEditorPropertyText(Tex, "LODGroup", LodGroup);
+	CodeMode::Reflection::GetPropertyText(Tex, "CompressionSettings", CompSettings);
+	CodeMode::Reflection::GetPropertyText(Tex, "MipGenSettings", MipGenSettings);
+	CodeMode::Reflection::GetPropertyText(Tex, "LODGroup", LodGroup);
 
 	bool bIsUi = LodGroup.Contains("UI");
 	bool bUncompressed = CompSettings.Contains("VectorDisplacementmap") || CompSettings.Contains("HDR") || CompSettings.Contains("UserInterface2D");

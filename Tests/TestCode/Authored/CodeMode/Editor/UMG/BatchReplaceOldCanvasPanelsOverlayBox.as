@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Widgets", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Widgets", Assets, true);
 
 int32 ReplacedCanvases = 0;
 int32 ModifiedWidgetBPs = 0;

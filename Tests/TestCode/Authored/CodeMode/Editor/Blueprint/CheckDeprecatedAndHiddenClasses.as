@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < AllClasses.Num(); ++Index)
 	BasePaths.Add(FTopLevelAssetPath(Cls));
 	TSet<FTopLevelAssetPath> ExcludedPaths;
 	TSet<FTopLevelAssetPath> DerivedPaths;
-	AssetRegistry::GetDerivedClassNames(BasePaths, ExcludedPaths, DerivedPaths);
+	IAssetRegistry::GetDerivedClassNames(BasePaths, ExcludedPaths, DerivedPaths);
 
 	FJsonArray GameDescendants;
 	for (FTopLevelAssetPath Derived : DerivedPaths)

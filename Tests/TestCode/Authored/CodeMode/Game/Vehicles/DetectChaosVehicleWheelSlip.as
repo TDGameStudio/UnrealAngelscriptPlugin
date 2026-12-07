@@ -60,7 +60,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		for (int32 W = 0; W < Samples.Num(); ++W)
 		{
 			FChaosWheelDynamicsSample S = Samples[W];
-			float32 SlipMag = Math::Max(Math::Abs(S.LongitudinalSlip), Math::Abs(S.LateralSlip));
+			float32 SlipMag = FMath::Max(FMath::Abs(S.LongitudinalSlip), FMath::Abs(S.LateralSlip));
 			if (SlipMag > PeakSlip)
 			{
 				PeakSlip = SlipMag;
@@ -69,7 +69,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			{
 				SlippingWheels++;
 			}
-			if (Math::Abs(S.DriveTorque) > 50.0f && S.BrakeTorque > 50.0f)
+			if (FMath::Abs(S.DriveTorque) > 50.0f && S.BrakeTorque > 50.0f)
 			{
 				BrakeThrottleConflicts++;
 			}

@@ -20,7 +20,7 @@
 const int64 InlineBudgetBytes = 2 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray InlineBloatList;

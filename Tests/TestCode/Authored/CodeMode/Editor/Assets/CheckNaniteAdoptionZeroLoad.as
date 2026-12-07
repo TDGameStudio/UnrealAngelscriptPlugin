@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PropAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", PropAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", PropAssets, true);
 
 const int32 NonNaniteTriThreshold = 15000;
 int32 TotalStaticMeshes = 0;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < PropAssets.Num(); ++Index)
 
 	TotalStaticMeshes += 1;
 	FString NaniteTag;
-	bool bHasNaniteTag = AssetRegistry::GetAssetTagValue(Asset, n"NaniteEnabled", NaniteTag);
+	bool bHasNaniteTag = IAssetRegistry::GetAssetTagValue(Asset, n"NaniteEnabled", NaniteTag);
 	bool bIsNanite = bHasNaniteTag && (NaniteTag == "True" || NaniteTag == "true" || NaniteTag == "1");
 
 	if (bIsNanite)
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < PropAssets.Num(); ++Index)
 	}
 
 	FString TriTag;
-	if (AssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag))
+	if (IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag))
 	{
 		int32 TriCount = String::Conv_StringToInt(TriTag);
 		if (TriCount >= NonNaniteTriThreshold)

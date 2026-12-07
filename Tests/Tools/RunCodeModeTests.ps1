@@ -17,6 +17,7 @@ param(
 	[ValidateRange(1, 32)]
 	[int]$GameJobs = 8,
 	[switch]$WithScreenshots,
+	[switch]$NoReuseFixture,
 	[switch]$SmokeCrashRecovery,
 	[switch]$EnableSmokeCrashHooks,
 	[string]$ReportOut = "",
@@ -473,21 +474,88 @@ if ($TierGroups["Editor"].Count -gt 0)
 	}
 }
 
-# 4. Build shards per tier (round-robin distribution; split Bind/Game shards if JSON would exceed 24KB env limit)
+# 4. Build shards per tier (sort by FixtureProfile/Access/RelPath and use contiguous chunking
+#    to maximize ReadOnly fixture reuse; split Bind/Game shards if JSON would exceed 24KB env limit)
 function Build-TierShards([string]$TierName, [array]$Scenarios, [int]$MaxJobs)
 {
 	$Shards = [System.Collections.Generic.List[object]]::new()
 	if ($Scenarios.Count -eq 0) { return $Shards }
 
-	$NumShards = if ($SmokeCrashRecovery) { 1 } else { [Math]::Min($MaxJobs, $Scenarios.Count) }
-	$Buckets = @()
-	for ($i = 0; $i -lt $NumShards; ++$i)
+	$OrderedScenarios = if ($SmokeCrashRecovery)
 	{
-		$Buckets += ,([System.Collections.Generic.List[string]]::new())
+		@($Scenarios)
 	}
-	for ($idx = 0; $idx -lt $Scenarios.Count; ++$idx)
+	else
 	{
-		$Buckets[$idx % $NumShards].Add($Scenarios[$idx].RelPath)
+		@($Scenarios | Sort-Object -Property FixtureProfile, Access, RelPath)
+	}
+
+	$NumShards = if ($SmokeCrashRecovery) { 1 } else { [Math]::Min($MaxJobs, $OrderedScenarios.Count) }
+	$Buckets = @()
+	if ($SmokeCrashRecovery -or $NumShards -le 1)
+	{
+		$Bucket = [System.Collections.Generic.List[string]]::new()
+		foreach ($Sc in $OrderedScenarios) { $Bucket.Add($Sc.RelPath) }
+		$Buckets += ,$Bucket
+	}
+	else
+	{
+		# Weighted LPT-balanced sharding:
+		# Split scenarios into (FixtureProfile, Access, Status) micro-blocks (up to 16 ReadOnly per block,
+		# or 1 per Mutate) and assign heaviest blocks to the lightest shard, then sort each shard's
+		# scenarios by (FixtureProfile, Access, RelPath) so consecutive ReadOnly runs still reuse fixtures.
+		$ShardItems = @()
+		$ShardLoads = @()
+		for ($i = 0; $i -lt $NumShards; ++$i)
+		{
+			$ShardItems += ,([System.Collections.Generic.List[object]]::new())
+			$ShardLoads += 0.0
+		}
+
+		$Blocks = [System.Collections.Generic.List[object]]::new()
+		$Grouped = $OrderedScenarios | Group-Object -Property { "$($_.FixtureProfile)|$($_.Access)|$($_.Status)" }
+		foreach ($Grp in $Grouped)
+		{
+			$Items = @($Grp.Group | Sort-Object -Property RelPath)
+			$First = $Items[0]
+			$IsSupported = ($First.Status -eq "SupportedNow")
+			$IsMutate = ($First.Access -eq "Mutate")
+			$UnitCost = if ($IsSupported -and $IsMutate) { 12.0 } elseif ($IsSupported) { 5.0 } else { 1.0 }
+			$MaxBlock = if ($IsMutate) { 4 } else { 16 }
+			for ($Offset = 0; $Offset -lt $Items.Count; $Offset += $MaxBlock)
+			{
+				$EndIdx = [Math]::Min($Offset + $MaxBlock - 1, $Items.Count - 1)
+				$Slice = $Items[$Offset..$EndIdx]
+				$Blocks.Add([PSCustomObject]@{
+					Weight = $UnitCost * $Slice.Count
+					Items  = $Slice
+				})
+			}
+		}
+
+		foreach ($Block in ($Blocks | Sort-Object -Property Weight -Descending))
+		{
+			$BestShard = 0
+			for ($i = 1; $i -lt $NumShards; ++$i)
+			{
+				if ($ShardLoads[$i] -lt $ShardLoads[$BestShard]) { $BestShard = $i }
+			}
+			foreach ($Item in $Block.Items)
+			{
+				$ShardItems[$BestShard].Add($Item)
+			}
+			$ShardLoads[$BestShard] += $Block.Weight
+		}
+
+		for ($i = 0; $i -lt $NumShards; ++$i)
+		{
+			$Bucket = [System.Collections.Generic.List[string]]::new()
+			foreach ($Item in ($ShardItems[$i] | Sort-Object -Property FixtureProfile, Access, RelPath))
+			{
+				$Bucket.Add($Item.RelPath)
+			}
+			$Buckets += ,$Bucket
+		}
 	}
 
 	$ShardSeq = 0
@@ -617,6 +685,7 @@ function Start-WorkerAttempt($WorkerState)
 		checksPath      = $ChecksRel
 		baseline        = $Baseline.IsPresent
 		withScreenshots = $WithScreenshots.IsPresent
+		reuseFixture    = (-not $NoReuseFixture.IsPresent)
 		smokeCrashFile  = if ($EnableSmokeCrashHooks) { $SmokeCrashFile } else { "" }
 		smokeHangFile   = if ($EnableSmokeCrashHooks) { $SmokeHangFile } else { "" }
 	}
@@ -908,51 +977,67 @@ function Finalize-WorkerAttemptLogsAndTemp($WorkerState, [bool]$DeleteTempDir)
 	}
 }
 
-function Run-TierShards([string]$TierName, [array]$Scenarios, [int]$MaxJobs)
+function Run-AllTierShards([hashtable]$TierGroupsMap, [hashtable]$TierMaxJobsMap)
 {
-	if ($Scenarios.Count -eq 0) { return }
-	$Shards = Build-TierShards -TierName $TierName -Scenarios $Scenarios -MaxJobs $MaxJobs
-	Write-Host ("[RunCodeModeTests] Starting tier '{0}': {1} scenarios across {2} shard(s) (max concurrency {3})" -f `
-		$TierName, $Scenarios.Count, $Shards.Count, $MaxJobs)
+	$TierOrder = @("Shared", "Game", "Editor")
+	$TierPending = @{}
+	$TierActiveCount = @{}
 
-	$PendingQueue = [System.Collections.Generic.Queue[object]]::new()
-	foreach ($Shard in $Shards)
+	foreach ($TName in $TierOrder)
 	{
-		$PendingQueue.Enqueue([PSCustomObject]@{
-			ShardId                   = $Shard.ShardId
-			Tier                      = $TierName
-			AllFiles                  = @($Shard.Files)
-			RemainingFiles            = [System.Collections.Generic.List[string]]::new([string[]]@($Shard.Files))
-			CompletedFiles            = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-			Attempt                   = 0
-			ConsecutiveFixtureCrashes = 0
-			Process                   = $null
-			StdOutTask                = $null
-			StdErrTask                = $null
-			WorkerTempDir             = ""
-			CheckpointFull            = ""
-			ChecksFull                = ""
-			LogPath                   = ""
-			CheckpointLineCount       = 0
-			Phase                     = "Pending"
-			PhaseSinceUtc             = [DateTime]::UtcNow
-			CurrentFile               = ""
-			ShardCompleteSeen         = $false
-			ShardCompleteUtc          = $null
-			KilledAfterComplete       = $false
-		})
+		$TierPending[$TName] = [System.Collections.Generic.Queue[object]]::new()
+		$TierActiveCount[$TName] = 0
+		$Scenarios = @($TierGroupsMap[$TName])
+		if ($Scenarios.Count -eq 0) { continue }
+		$MaxJobs = [int]$TierMaxJobsMap[$TName]
+		$Shards = Build-TierShards -TierName $TName -Scenarios $Scenarios -MaxJobs $MaxJobs
+		Write-Host ("[RunCodeModeTests] Queued tier '{0}': {1} scenarios across {2} shard(s) (max concurrency {3})" -f `
+			$TName, $Scenarios.Count, $Shards.Count, $MaxJobs)
+
+		foreach ($Shard in $Shards)
+		{
+			$TierPending[$TName].Enqueue([PSCustomObject]@{
+				ShardId                   = $Shard.ShardId
+				Tier                      = $TName
+				AllFiles                  = @($Shard.Files)
+				RemainingFiles            = [System.Collections.Generic.List[string]]::new([string[]]@($Shard.Files))
+				CompletedFiles            = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+				Attempt                   = 0
+				ConsecutiveFixtureCrashes = 0
+				Process                   = $null
+				StdOutTask                = $null
+				StdErrTask                = $null
+				WorkerTempDir             = ""
+				CheckpointFull            = ""
+				ChecksFull                = ""
+				LogPath                   = ""
+				CheckpointLineCount       = 0
+				Phase                     = "Pending"
+				PhaseSinceUtc             = [DateTime]::UtcNow
+				CurrentFile               = ""
+				ShardCompleteSeen         = $false
+				ShardCompleteUtc          = $null
+				KilledAfterComplete       = $false
+			})
+		}
 	}
 
 	$ActiveWorkers = [System.Collections.Generic.List[object]]::new()
 
-	while ($PendingQueue.Count -gt 0 -or $ActiveWorkers.Count -gt 0)
+	while ($ActiveWorkers.Count -gt 0 -or $TierPending["Shared"].Count -gt 0 -or $TierPending["Game"].Count -gt 0 -or $TierPending["Editor"].Count -gt 0)
 	{
-		while ($ActiveWorkers.Count -lt $MaxJobs -and $PendingQueue.Count -gt 0)
+		foreach ($TName in $TierOrder)
 		{
-			$Next = $PendingQueue.Dequeue()
-			if ($Next.RemainingFiles.Count -eq 0) { continue }
-			Start-WorkerAttempt $Next
-			$ActiveWorkers.Add($Next)
+			$Queue = $TierPending[$TName]
+			$MaxJobs = [int]$TierMaxJobsMap[$TName]
+			while ($TierActiveCount[$TName] -lt $MaxJobs -and $Queue.Count -gt 0)
+			{
+				$Next = $Queue.Dequeue()
+				if ($Next.RemainingFiles.Count -eq 0) { continue }
+				Start-WorkerAttempt $Next
+				$ActiveWorkers.Add($Next)
+				$TierActiveCount[$TName]++
+			}
 		}
 
 		Start-Sleep -Milliseconds 250
@@ -1028,6 +1113,7 @@ function Run-TierShards([string]$TierName, [array]$Scenarios, [int]$MaxJobs)
 
 				Finalize-WorkerAttemptLogsAndTemp -WorkerState $W -DeleteTempDir $true
 				$ActiveWorkers.RemoveAt($wIdx)
+				$TierActiveCount[$W.Tier]--
 
 				if ($IsCleanComplete)
 				{
@@ -1129,18 +1215,20 @@ function Run-TierShards([string]$TierName, [array]$Scenarios, [int]$MaxJobs)
 				{
 					Write-Host ("[RunCodeModeTests] Restarting shard {0} with {1} remaining file(s) (attempt {2})." -f `
 						$W.ShardId, $W.RemainingFiles.Count, ($W.Attempt + 1))
-					$PendingQueue.Enqueue($W)
+					$TierPending[$W.Tier].Enqueue($W)
 				}
 			}
 		}
 	}
 }
 
-# 5. Execute tiers sequentially (each tier runs its own shards in parallel)
+# 5. Execute Shared, Game, and Editor tiers concurrently (respecting per-tier max concurrency)
 $TotalSw = [System.Diagnostics.Stopwatch]::StartNew()
-Run-TierShards -TierName "Shared" -Scenarios $TierGroups["Shared"] -MaxJobs $BindJobs
-Run-TierShards -TierName "Game"   -Scenarios $TierGroups["Game"]   -MaxJobs $GameJobs
-Run-TierShards -TierName "Editor" -Scenarios $TierGroups["Editor"] -MaxJobs $EditorJobs
+Run-AllTierShards -TierGroupsMap $TierGroups -TierMaxJobsMap @{
+	Shared = $BindJobs
+	Game   = $GameJobs
+	Editor = $EditorJobs
+}
 $TotalSw.Stop()
 
 # Clean up _tmp root if empty
@@ -1216,7 +1304,7 @@ $Sb = [System.Text.StringBuilder]::new()
 [void]$Sb.AppendLine("# Code Mode Verification Summary (Iteration $Iter)")
 [void]$Sb.AppendLine("")
 [void]$Sb.AppendLine("- **Generated (UTC)**: $([DateTime]::UtcNow.ToString('o'))")
-[void]$Sb.AppendLine("- **Mode**: Baseline=$($Baseline.IsPresent), StrictSupportedNow=$($StrictSupportedNow.IsPresent), WithScreenshots=$($WithScreenshots.IsPresent), SmokeCrashRecovery=$($SmokeCrashRecovery.IsPresent)")
+[void]$Sb.AppendLine("- **Mode**: Baseline=$($Baseline.IsPresent), StrictSupportedNow=$($StrictSupportedNow.IsPresent), ReuseFixture=$(-not $NoReuseFixture.IsPresent), WithScreenshots=$($WithScreenshots.IsPresent), SmokeCrashRecovery=$($SmokeCrashRecovery.IsPresent)")
 [void]$Sb.AppendLine("- **Wall Clock**: $([Math]::Round($TotalSw.Elapsed.TotalSeconds, 2))s")
 [void]$Sb.AppendLine("- **Targeted Scenarios**: $($AllResults.Count) (Passed: $($PassedResults.Count), Failed: $($FailedResults.Count))")
 [void]$Sb.AppendLine("- **SupportedNow**: $($SupportedNowPassed.Count)/$($SupportedNowAll.Count) passed ($($SupportedNowFailed.Count) failed)")
@@ -1294,6 +1382,7 @@ $ReportObj = [PSCustomObject]@{
 	tier                       = $Tier
 	baseline                   = $Baseline.IsPresent
 	strictSupportedNow         = $StrictSupportedNow.IsPresent
+	reuseFixture               = (-not $NoReuseFixture.IsPresent)
 	withScreenshots            = $WithScreenshots.IsPresent
 	total                      = $AllResults.Count
 	passed                     = $PassedResults.Count

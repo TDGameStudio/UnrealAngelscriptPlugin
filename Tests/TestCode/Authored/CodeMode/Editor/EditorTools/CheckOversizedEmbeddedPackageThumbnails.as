@@ -21,7 +21,7 @@ FName AuditRoot = n"/Game";
 int32 MaxThumbnailBytes = 131072;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(AuditRoot, Assets, true);
+IAssetRegistry::GetAssetsByPath(AuditRoot, Assets, true);
 
 TSet<FName> VisitedPackages;
 int64 TotalThumbnailBytes = 0;

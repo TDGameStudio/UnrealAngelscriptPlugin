@@ -20,7 +20,7 @@ TArray<FString> SelectedAssets = CodeMode::Editor::GetSelectedAssets();
 TArray<FString> DirtyPackages = CodeMode::Editor::GetDirtyPackageNames();
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 int32 MarkedCount = 0;
 FJsonArray InspectedPaths;

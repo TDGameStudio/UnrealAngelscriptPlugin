@@ -185,7 +185,7 @@ public:
 				{
 					return 0;
 				}
-				return Math::IsNearlyEqual(Component.GetBoundsRadius(), __EXPECTED_BOUNDS_RADIUS__, __BOUNDS_TOLERANCE__) ? 1 : 0;
+				return FMath::IsNearlyEqual(Component.GetBoundsRadius(), __EXPECTED_BOUNDS_RADIUS__, __BOUNDS_TOLERANCE__) ? 1 : 0;
 			}
 
 			int BoundsCompat_Selectable()

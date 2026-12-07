@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 int32 NormalMapsChecked = 0;
 int32 MaskMapsChecked = 0;
@@ -42,8 +42,8 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 
 	FString SrgbTag;
 	FString CompressionTag;
-	AssetRegistry::GetAssetTagValue(Asset, n"SRGB", SrgbTag);
-	AssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompressionTag);
+	IAssetRegistry::GetAssetTagValue(Asset, n"SRGB", SrgbTag);
+	IAssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompressionTag);
 
 	bool bSrgbEnabled = SrgbTag == "True" || SrgbTag == "true" || SrgbTag == "1";
 

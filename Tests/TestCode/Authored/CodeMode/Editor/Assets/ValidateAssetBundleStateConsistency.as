@@ -25,9 +25,9 @@ ApprovedBundles.Add("Cinematic");
 ApprovedBundles.Add("Audio");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 TArray<FAssetData> WeaponAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Weapons", WeaponAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Weapons", WeaponAssets, true);
 Assets.Append(WeaponAssets);
 
 int32 TaggedAssets = 0;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
 	FString BundlesRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesRaw) || BundlesRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesRaw) || BundlesRaw.IsEmpty())
 	{
 		continue;
 	}

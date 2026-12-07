@@ -17,7 +17,7 @@ TEST_CLASS_WITH_FLAGS(WidgetViewport, "Angelscript.UnitTest.Runtime",
 			)AS"), TEXT(R"AS(
 			UUserWidget CreateViaBlueprintNamespace(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)
 			{
-				return WidgetBlueprint::CreateWidget(WidgetClass, OwningPlayer);
+				return UWidgetBlueprintStatics::CreateWidget(WidgetClass, OwningPlayer);
 			}
 
 			void AddAndRemoveViaViewportMethods(UUserWidget Widget)
@@ -42,7 +42,7 @@ TEST_CLASS_WITH_FLAGS(WidgetViewport, "Angelscript.UnitTest.Runtime",
 		FViewportRuntime& Module = ModuleScope;
 		asIScriptFunction* CreateFunction = ResolveOriginal(*TestRunner, Module, TEXT("UUserWidget CreateViaBlueprintNamespace(const TSubclassOf<UUserWidget>&, APlayerController)"));
 		asIScriptFunction* ViewportFunction = ResolveOriginal(*TestRunner, Module, TEXT("void AddAndRemoveViaViewportMethods(UUserWidget)"));
-		ASSERT_THAT(IsNotNull(CreateFunction, TEXT("WidgetBlueprint::CreateWidget should compile into a callable AS helper")));
+		ASSERT_THAT(IsNotNull(CreateFunction, TEXT("UWidgetBlueprintStatics::CreateWidget should compile into a callable AS helper")));
 		ASSERT_THAT(IsNotNull(ViewportFunction, TEXT("AddToViewport/RemoveFromViewport should compile into a callable AS helper")));
 
 		ASSERT_THAT(IsTrue(UUserWidget::StaticClass()->FindFunctionByName(TEXT("AddToViewport")) != nullptr,

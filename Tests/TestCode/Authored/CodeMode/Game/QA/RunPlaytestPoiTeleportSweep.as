@@ -49,7 +49,7 @@ if (TargetActor != nullptr)
 		TargetActor.SetActorScale3D(TargetActor.GetActorScale3D());
 		TargetActor.SetActorScale3D(TargetActor.GetActorScale3D());
 		FHitResult FloorHit;
-		if (System::LineTraceSingleByChannel(FloorHit, TargetLoc + FVector(0.0, 0.0, 50.0), TargetLoc - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility))
+		if (World.LineTraceSingleByChannel(FloorHit, TargetLoc + FVector(0.0, 0.0, 50.0), TargetLoc - FVector(0.0, 0.0, 500.0), ECollisionChannel::ECC_Visibility))
 		{
 			FloorHits += 1;
 		}

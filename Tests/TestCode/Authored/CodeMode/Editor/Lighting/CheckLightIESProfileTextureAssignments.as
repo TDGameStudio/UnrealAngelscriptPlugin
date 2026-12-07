@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < LocalLights.Num(); ++Index)
 
 	TArray<FName> Dependencies;
 	FName ProfilePkgName = FName(IESProfile.GetOutermost().GetName());
-	AssetRegistry::GetDependencies(ProfilePkgName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(ProfilePkgName, DepOptions, Dependencies);
 
 	if (Multiplier <= 0.0f)
 	{

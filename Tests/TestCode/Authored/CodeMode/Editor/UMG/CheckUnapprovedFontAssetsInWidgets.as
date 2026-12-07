@@ -23,7 +23,7 @@ ApprovedFontPrefixes.Add("/Game/UI/Fonts/DisplaySerif");
 ApprovedFontPrefixes.Add("/Game/UI/Fonts/MonoNumeric");
 
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray Violations;
 int32 AuditedWidgets = 0;

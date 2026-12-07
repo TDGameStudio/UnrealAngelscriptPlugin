@@ -84,7 +84,7 @@ for (int32 Side = 0; Side < 2; ++Side)
 				{
 					DynMat.SetVectorParameterValue(n"BaseColorTint", AwningColors[ColorIdx]);
 				}
-				Reflection::SetEditorPropertyText(Awning.StaticMeshComponent, "bAffectDistanceFieldLighting", "False");
+				CodeMode::Reflection::SetPropertyText(Awning.StaticMeshComponent, "bAffectDistanceFieldLighting", "False");
 			}
 			StallsSpawned += 1;
 		}

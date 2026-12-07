@@ -42,7 +42,7 @@ for (int32 i = 0; i < CulturesToStage.Num(); ++i)
 
 TArray<FAssetData> Fonts;
 FTopLevelAssetPath FontClass(n"/Script/Engine", n"Font");
-AssetRegistry::GetAssetsByClass(FontClass, Fonts);
+IAssetRegistry::GetAssetsByClass(FontClass, Fonts);
 
 int32 CjkCapableFonts = 0;
 for (int32 f = 0; f < Fonts.Num(); ++f)

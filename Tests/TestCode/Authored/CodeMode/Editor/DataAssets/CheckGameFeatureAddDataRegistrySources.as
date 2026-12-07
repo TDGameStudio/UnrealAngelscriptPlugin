@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAllAssets(Assets);
+IAssetRegistry::GetAllAssets(Assets);
 
 FJsonArray BrokenBindings;
 int32 ScannedRegistryActions = 0;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		for (int32 BIdx = 0; BIdx < Bindings.Num(); ++BIdx)
 		{
 			FGameFeatureDataRegistryBindingInfo Binding = Bindings[BIdx];
-			FAssetData TargetAsset = AssetRegistry::GetAssetByObjectPath(Binding.TargetAssetPath);
+			FAssetData TargetAsset = IAssetRegistry::GetAssetByObjectPath(Binding.TargetAssetPath);
 
 			if (Binding.TargetAssetPath.IsEmpty() || !TargetAsset.IsValid() || Binding.bRowStructMismatch)
 			{

@@ -52,7 +52,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		AuditedPcgComps += 1;
 		FBox Bounds = Comp.GetGridBounds();
 		FVector Extent = Bounds.GetSize();
-		float32 MaxSide = Math::Max(Extent.X, Extent.Y);
+		float32 MaxSide = FMath::Max(Extent.X, Extent.Y);
 		bool bOversizedUnpartitioned = !Comp.bIsComponentPartitioned && MaxSide > MaxUnpartitionedExtentCm;
 		bool bMissingGraph = Comp.GetGraph() == nullptr;
 

@@ -19,7 +19,7 @@
  */
 int32 MaxSubSequenceDepth = 4;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedSequences = 0;

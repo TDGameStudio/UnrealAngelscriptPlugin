@@ -36,11 +36,11 @@ if (SunActor != nullptr)
 	{
 		DirComps[0].SetIntensity(8.5);
 		DirComps[0].SetLightColor(FLinearColor(1.0, 0.68, 0.36, 1.0));
-		Reflection::SetEditorPropertyText(DirComps[0], "bUseTemperature", "True");
-		Reflection::SetEditorPropertyText(DirComps[0], "Temperature", "3400.0");
-		Reflection::SetEditorPropertyText(DirComps[0], "bAtmosphereSunLight", "True");
-		Reflection::SetEditorPropertyText(DirComps[0], "bEnableLightShaftOcclusion", "True");
-		Reflection::SetEditorPropertyText(DirComps[0], "bEnableLightShaftBloom", "True");
+		CodeMode::Reflection::SetPropertyText(DirComps[0], "bUseTemperature", "True");
+		CodeMode::Reflection::SetPropertyText(DirComps[0], "Temperature", "3400.0");
+		CodeMode::Reflection::SetPropertyText(DirComps[0], "bAtmosphereSunLight", "True");
+		CodeMode::Reflection::SetPropertyText(DirComps[0], "bEnableLightShaftOcclusion", "True");
+		CodeMode::Reflection::SetPropertyText(DirComps[0], "bEnableLightShaftBloom", "True");
 		ConfiguredLights += 1;
 	}
 }
@@ -57,9 +57,9 @@ for (int32 SIdx = 0; SIdx < Skies.Num(); ++SIdx)
 	Sky.GetComponentsByClass(SkyComps);
 	if (SkyComps.Num() > 0 && SkyComps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(SkyComps[0], "MieScatteringScale", "0.0085");
-		Reflection::SetEditorPropertyText(SkyComps[0], "MieAnisotropy", "0.86");
-		Reflection::SetEditorPropertyText(SkyComps[0], "RayleighScatteringScale", "0.042");
+		CodeMode::Reflection::SetPropertyText(SkyComps[0], "MieScatteringScale", "0.0085");
+		CodeMode::Reflection::SetPropertyText(SkyComps[0], "MieAnisotropy", "0.86");
+		CodeMode::Reflection::SetPropertyText(SkyComps[0], "RayleighScatteringScale", "0.042");
 		ConfiguredSkyAtmospheres += 1;
 	}
 }
@@ -76,12 +76,12 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 	Fog.GetComponentsByClass(FogComps);
 	if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", "0.018");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogHeightFalloff", "0.18");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.85,G=0.52,B=0.28,A=1.0)");
-		Reflection::SetEditorPropertyText(FogComps[0], "DirectionalInscatteringColor", "(R=1.0,G=0.66,B=0.30,A=1.0)");
-		Reflection::SetEditorPropertyText(FogComps[0], "DirectionalInscatteringExponent", "5.5");
-		Reflection::SetEditorPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogDensity", "0.018");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogHeightFalloff", "0.18");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.85,G=0.52,B=0.28,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "DirectionalInscatteringColor", "(R=1.0,G=0.66,B=0.30,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "DirectionalInscatteringExponent", "5.5");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
 		ConfiguredFogActors += 1;
 	}
 }
@@ -94,13 +94,13 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	APostProcessVolume PPV = PPVolumes[PIdx];
 	if (PPV == nullptr) continue;
 	PPV.Modify();
-	Reflection::SetEditorPropertyText(PPV, "bUnbound", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_WhiteTemp", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.WhiteTemp", "7200.0");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_BloomIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.BloomIntensity", "0.85");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.AutoExposureBias", "0.25");
+	CodeMode::Reflection::SetPropertyText(PPV, "bUnbound", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_WhiteTemp", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.WhiteTemp", "7200.0");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_BloomIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.BloomIntensity", "0.85");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_AutoExposureBias", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.AutoExposureBias", "0.25");
 	ConfiguredPostVolumes += 1;
 }
 

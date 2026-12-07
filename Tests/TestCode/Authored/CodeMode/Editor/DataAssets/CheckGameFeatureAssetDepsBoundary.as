@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Audits base /Game assets via AssetRegistry::GetDependencies to enforce zero illegal references into /GameFeatures plugin content.
+ * @summary Audits base /Game assets via IAssetRegistry::GetDependencies to enforce zero illegal references into /GameFeatures plugin content.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BaseAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", BaseAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", BaseAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < BaseAssets.Num(); ++Index)
 	CheckedPackages.Add(PackageName);
 
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(PackageName, DepOptions, Dependencies);
 
 	for (int32 DIdx = 0; DIdx < Dependencies.Num(); ++DIdx)
 	{

@@ -18,7 +18,7 @@
  */
 FName MigratedFolder = n"/Game/Weapons/ModularPistol";
 TArray<FAssetData> MigratedAssets;
-AssetRegistry::GetAssetsByPath(MigratedFolder, MigratedAssets, true);
+IAssetRegistry::GetAssetsByPath(MigratedFolder, MigratedAssets, true);
 
 FAssetRegistryDependencyOptions HardOpts;
 HardOpts.bIncludeHardPackageReferences = true;
@@ -37,7 +37,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 	FName PkgName = Asset.PackageName;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PkgName, HardOpts, Deps);
+	IAssetRegistry::GetDependencies(PkgName, HardOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";
@@ -47,7 +47,7 @@ for (int32 Idx = 0; Idx < MigratedAssets.Num(); ++Idx)
 		}
 
 		TArray<FAssetData> TargetAssets;
-		AssetRegistry::GetAssetsByPackageName(Deps[DepIdx], TargetAssets);
+		IAssetRegistry::GetAssetsByPackageName(Deps[DepIdx], TargetAssets);
 		if (TargetAssets.Num() == 0)
 		{
 			FJsonObject Miss;

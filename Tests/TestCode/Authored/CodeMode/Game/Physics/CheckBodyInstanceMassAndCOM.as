@@ -50,7 +50,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		AuditedBodies++;
 		FBodyInstance Body = Prim.GetBodyInstance();
-		float64 BoundsRadius = Math::Max(Prim.GetBoundsRadius(), 1.0);
+		float64 BoundsRadius = FMath::Max(Prim.GetBoundsRadius(), 1.0);
 		float64 ComNudgeLen = Body.COMNudge.Size();
 		bool bComOutsideBounds = ComNudgeLen > (BoundsRadius * 1.5);
 		bool bBadInertiaScale = Body.InertiaTensorScale.X <= 0.0 || Body.InertiaTensorScale.Y <= 0.0 || Body.InertiaTensorScale.Z <= 0.0;

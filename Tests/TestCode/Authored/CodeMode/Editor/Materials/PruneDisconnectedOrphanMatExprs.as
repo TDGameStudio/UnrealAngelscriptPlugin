@@ -35,7 +35,7 @@ RootProperties.Add(EMaterialProperty::MP_PixelDepthOffset);
 RootProperties.Add(EMaterialProperty::MP_MaterialAttributes);
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FJsonArray CleanedMaterials;
 int32 TotalPrunedNodes = 0;

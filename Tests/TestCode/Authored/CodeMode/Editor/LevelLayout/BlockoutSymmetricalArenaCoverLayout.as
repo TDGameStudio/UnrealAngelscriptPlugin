@@ -17,6 +17,12 @@
  * @summary Mirrors chest-high and full-height cover blocks across an arena axis and traces eye-height sightlines between opposing team spawns.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 FVector ArenaCenter(0.0, 0.0, 0.0);
 float64 ArenaLengthCm = 3200.0;
 float64 ArenaWidthCm = 2200.0;
@@ -92,7 +98,7 @@ for (int32 LaneIdx = 0; LaneIdx < LaneOffsetsY.Num(); ++LaneIdx)
 
 	FHitResult Hit;
 	TArray<AActor> IgnoreActors;
-	bool bBlocked = System::LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_Visibility);
+	bool bBlocked = World.LineTraceSingleByChannel(Hit, StartPos, EndPos, ECollisionChannel::ECC_Visibility);
 	if (bBlocked)
 	{
 		BlockedLanes += 1;

@@ -461,7 +461,7 @@ namespace FVectorTest
 	bool AcceptVectorInNominal()
 	{
 		FVector Input = FVector(3, 4, 0);
-		return Math::IsNearlyEqual(AcceptVectorIn(Input), 5.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptVectorIn(Input), 5.0, 0.001);
 	}
 
 	/**
@@ -477,7 +477,7 @@ namespace FVectorTest
 	bool AcceptVectorInDefaultEmpty()
 	{
 		FVector Empty = FVector();
-		return Math::IsNearlyEqual(AcceptVectorIn(Empty), 0.0, 0.001);
+		return FMath::IsNearlyEqual(AcceptVectorIn(Empty), 0.0, 0.001);
 	}
 
 	/**
@@ -499,7 +499,7 @@ namespace FVectorTest
 		{
 			return false;
 		}
-		return Math::IsNearlyEqual(Size, 5.0, 0.001);
+		return FMath::IsNearlyEqual(Size, 5.0, 0.001);
 	}
 }
 /** @end */

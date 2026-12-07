@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/PostProcess", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/PostProcess", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/PostProcess/M_PostProcessSobelOutline";

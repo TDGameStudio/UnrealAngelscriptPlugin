@@ -20,7 +20,7 @@
 const float32 MaxTimeDrift = 0.01f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray MisalignedCurves;
 int32 ScannedVectorCurves = 0;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		float32 EndX = KeysX[KeysX.Num() - 1].Time;
 		float32 EndY = KeysY[KeysY.Num() - 1].Time;
 		float32 EndZ = KeysZ[KeysZ.Num() - 1].Time;
-		if (Math::Abs(EndX - EndY) > MaxTimeDrift || Math::Abs(EndY - EndZ) > MaxTimeDrift)
+		if (FMath::Abs(EndX - EndY) > MaxTimeDrift || FMath::Abs(EndY - EndZ) > MaxTimeDrift)
 		{
 			bDomainMismatch = true;
 		}

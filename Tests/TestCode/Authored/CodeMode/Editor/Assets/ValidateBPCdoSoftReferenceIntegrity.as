@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<UObject> ActorCdos;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCdos);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCdos);
 
 int32 CdosChecked = 0;
 int32 SoftPropsFound = 0;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < ActorCdos.Num(); ++Index)
 
 	CdosChecked += 1;
 	FString SoftPropText;
-	if (!Reflection::GetEditorPropertyText(Cdo, n"DefaultAssetPath", SoftPropText) || SoftPropText.IsEmpty())
+	if (!CodeMode::Reflection::GetPropertyText(Cdo, n"DefaultAssetPath", SoftPropText) || SoftPropText.IsEmpty())
 	{
 		continue;
 	}

@@ -21,7 +21,7 @@ FString SavedDir = FPaths::ProjectSavedDir();
 FString ConfigDir = FPaths::ProjectConfigDir();
 
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 int32 MapCount = 0;
 int32 TextureCount = 0;

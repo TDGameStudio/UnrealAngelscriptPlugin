@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	TraceParams.AddIgnoredActor(MeshActor);
 	FVector TraceStart = FVector(BoundsOrigin.X, BoundsOrigin.Y, BoundsOrigin.Z + BoundsExtent.Z + 500.0);
 	FVector TraceEnd = FVector(BoundsOrigin.X, BoundsOrigin.Y, BottomZ - 5000.0);
-	bool bSampled = System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams);
+	bool bSampled = World.LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams);
 	float64 GroundZ = bSampled ? GroundHit.ImpactPoint.Z : 0.0;
 
 	if (!bSampled)

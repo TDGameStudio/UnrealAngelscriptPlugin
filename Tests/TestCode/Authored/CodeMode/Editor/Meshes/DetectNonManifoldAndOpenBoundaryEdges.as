@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
 
 FJsonArray Findings;
 int32 AuditedCount = 0;

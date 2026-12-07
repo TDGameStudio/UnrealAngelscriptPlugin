@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", TextureAssets, true);
 
 FJsonArray SuspectedInversions;
 int32 AuditedNormals = 0;

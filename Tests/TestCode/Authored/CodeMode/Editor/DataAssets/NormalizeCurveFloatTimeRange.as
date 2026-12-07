@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Curves/Normalized", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Curves/Normalized", Assets, true);
 
 FJsonArray RemappedCurves;
 int32 ScannedCurves = 0;
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	if (Math::Abs(MinTime) <= 0.0001f && Math::Abs(MaxTime - 1.0f) <= 0.0001f)
+	if (FMath::Abs(MinTime) <= 0.0001f && FMath::Abs(MaxTime - 1.0f) <= 0.0001f)
 	{
 		continue;
 	}

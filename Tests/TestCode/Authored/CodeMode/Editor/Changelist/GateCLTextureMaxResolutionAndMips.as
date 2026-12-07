@@ -34,7 +34,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	}
 
 	TArray<FAssetData> Assets;
-	AssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
+	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
 		if (f"{Assets[AssetIdx].AssetClassPath.AssetName}" != "Texture2D")

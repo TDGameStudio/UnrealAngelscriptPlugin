@@ -18,10 +18,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PlayerAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlayer"), PlayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlayer"), PlayerAssets);
 
 TArray<FAssetData> PlaylistAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlaylist"), PlaylistAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"MediaPlaylist"), PlaylistAssets);
 
 FJsonArray PlayerIssues;
 int32 InspectedPlayers = 0;

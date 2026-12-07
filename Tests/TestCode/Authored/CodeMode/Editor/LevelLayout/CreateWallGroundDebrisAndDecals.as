@@ -17,6 +17,12 @@
  * @summary Samples floor strips offset inward from tagged WallPerimeterAnchor actors and spawns ground-snapped debris props and floor-projected decal actors.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> WallAnchors;
 GetAllActorsOfClassWithTag(n"WallPerimeterAnchor", WallAnchors);
 
@@ -47,7 +53,7 @@ for (int32 WIdx = 0; WIdx < WallAnchors.Num(); ++WIdx)
 		FVector ProbePos = WallPos + (RightDir * AlongOffset) + (ForwardDir * LateralJitter);
 
 		FHitResult GroundHit;
-		bool bHit = System::LineTraceSingleByChannel(GroundHit, ProbePos + FVector(0.0, 0.0, 300.0), ProbePos - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_Visibility);
+		bool bHit = World.LineTraceSingleByChannel(GroundHit, ProbePos + FVector(0.0, 0.0, 300.0), ProbePos - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_Visibility);
 		if (!bHit)
 		{
 			continue;

@@ -50,9 +50,9 @@ for (int32 InnerIdx = 0; InnerIdx < Bounded.Num(); ++InnerIdx)
 		}
 
 		FVector Delta = Origins[InnerIdx] - Origins[OuterIdx];
-		if (Math::Abs(Delta.X) + Extents[InnerIdx].X <= Extents[OuterIdx].X &&
-			Math::Abs(Delta.Y) + Extents[InnerIdx].Y <= Extents[OuterIdx].Y &&
-			Math::Abs(Delta.Z) + Extents[InnerIdx].Z <= Extents[OuterIdx].Z)
+		if (FMath::Abs(Delta.X) + Extents[InnerIdx].X <= Extents[OuterIdx].X &&
+			FMath::Abs(Delta.Y) + Extents[InnerIdx].Y <= Extents[OuterIdx].Y &&
+			FMath::Abs(Delta.Z) + Extents[InnerIdx].Z <= Extents[OuterIdx].Z)
 		{
 			FJsonObject Item;
 			Item.SetStringField("innerVolume", Bounded[InnerIdx].GetActorNameOrLabel());

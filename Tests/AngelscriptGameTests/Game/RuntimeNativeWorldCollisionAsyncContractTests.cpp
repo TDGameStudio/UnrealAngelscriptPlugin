@@ -92,13 +92,14 @@ UCLASS() class ANativeAsyncCollisionProbe:AActor
     {++DeliveredTotal;++OverlapCount;LastOverlapUser=UserData;LastOverlapHandle=Handle;SavedOverlaps=Results;}
     UFUNCTION() int Start()
     {
+        UWorld World = GetWorld();
         FScriptTraceDelegate L;L.BindUFunction(this,n"OnLine");
-        FTraceHandle LH=System::AsyncLineTraceByChannel(EAsyncTraceType::Single,FVector(-200,0,0),FVector(200,0,0),ECollisionChannel::ECC_Visibility,FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,L,uint32(0x80000001));
+        FTraceHandle LH=World.AsyncLineTraceByChannel(EAsyncTraceType::Single,FVector(-200,0,0),FVector(200,0,0),ECollisionChannel::ECC_Visibility,FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,L,uint32(0x80000001));
         SubmittedLineHandle=LH._Handle;
         FScriptOverlapDelegate O;O.BindUFunction(this,n"OnOverlap");
-        FTraceHandle OH=System::AsyncOverlapByChannel(FVector::ZeroVector,FQuat::Identity,ECollisionChannel::ECC_Visibility,FCollisionShape::MakeBox(FVector(30,30,30)),FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,O,uint32(0xf1234567));
+        FTraceHandle OH=World.AsyncOverlapByChannel(FVector::ZeroVector,FQuat::Identity,ECollisionChannel::ECC_Visibility,FCollisionShape::MakeBox(FVector(30,30,30)),FCollisionQueryParams::DefaultQueryParam,FCollisionResponseParams::DefaultResponseParam,O,uint32(0xf1234567));
         SubmittedOverlapHandle=OH._Handle;
-        return System::IsTraceHandleValid(LH,false)&&System::IsTraceHandleValid(OH,true)?1:0;
+        return World.IsTraceHandleValid(LH,false)&&World.IsTraceHandleValid(OH,true)?1:0;
     }
 }
 )AS");

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 const int32 MaxPeakVertices = 150000;
 const int64 MaxCacheDiskBytes = 64 * 1024 * 1024;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	bool bHasVaryingTopology = false;
 	GeometryCacheAudit::GetGeometryBudgetStats(CacheObj, PeakVerts, TrackCount, bHasVaryingTopology);
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes > 0)
 	{
 		TotalCacheDiskBytes += DiskBytes;

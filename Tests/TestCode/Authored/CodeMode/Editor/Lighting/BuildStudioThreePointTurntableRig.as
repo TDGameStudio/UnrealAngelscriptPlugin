@@ -56,13 +56,13 @@ FJsonArray RigSummary;
 
 for (int32 Idx = 0; Idx < LightNames.Num(); ++Idx)
 {
-	float64 AzRad = Math::DegreesToRadians(AzimuthDegs[Idx]);
-	float64 ElRad = Math::DegreesToRadians(ElevationDegs[Idx]);
-	float64 HorizDist = RigDistanceCm * Math::Cos(ElRad);
+	float64 AzRad = FMath::DegreesToRadians(AzimuthDegs[Idx]);
+	float64 ElRad = FMath::DegreesToRadians(ElevationDegs[Idx]);
+	float64 HorizDist = RigDistanceCm * FMath::Cos(ElRad);
 	FVector Offset(
-		Math::Cos(AzRad) * HorizDist,
-		Math::Sin(AzRad) * HorizDist,
-		RigDistanceCm * Math::Sin(ElRad)
+		FMath::Cos(AzRad) * HorizDist,
+		FMath::Sin(AzRad) * HorizDist,
+		RigDistanceCm * FMath::Sin(ElRad)
 	);
 	FVector LightPos = SubjectCenter + Offset;
 

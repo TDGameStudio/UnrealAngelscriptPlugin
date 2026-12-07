@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Verify that every Blueprint asset under /Game exposes a valid GeneratedClass AssetRegistry tag via AssetRegistry::GetGeneratedClassName.
+ * @summary Verify that every Blueprint asset under /Game exposes a valid GeneratedClass AssetRegistry tag via IAssetRegistry::GetGeneratedClassName.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -22,7 +22,7 @@ Filter.PackagePaths.Add(n"/Game");
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Blueprint"));
 
 TArray<FAssetData> Blueprints;
-AssetRegistry::GetAssets(Filter, Blueprints, true);
+IAssetRegistry::GetAssets(Filter, Blueprints, true);
 
 FJsonArray MissingTagAssets;
 int32 ValidTagCount = 0;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < Blueprints.Num(); ++Index)
 {
 	FAssetData Asset = Blueprints[Index];
 	FTopLevelAssetPath GeneratedClassPath;
-	bool bHasGeneratedClass = AssetRegistry::GetGeneratedClassName(Asset, GeneratedClassPath);
+	bool bHasGeneratedClass = IAssetRegistry::GetGeneratedClassName(Asset, GeneratedClassPath);
 
 	if (bHasGeneratedClass && GeneratedClassPath.IsValid())
 	{

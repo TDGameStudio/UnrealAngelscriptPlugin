@@ -35,7 +35,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 	}
 
 	FRotator ControlRot = Pc.GetControlRotation();
-	if (Math::Abs(ControlRot.Roll) > 1.0)
+	if (FMath::Abs(ControlRot.Roll) > 1.0)
 	{
 		FJsonObject Item;
 		Item.SetStringField("controller", Pc.GetActorNameOrLabel());
@@ -47,7 +47,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 	APawn Pawn = Pc.GetPawn();
 	if (Pawn != nullptr)
 	{
-		float64 YawDelta = Math::Abs(ControlRot.Yaw - Pawn.GetActorRotation().Yaw);
+		float64 YawDelta = FMath::Abs(ControlRot.Yaw - Pawn.GetActorRotation().Yaw);
 		if (YawDelta > 180.0)
 		{
 			YawDelta = 360.0 - YawDelta;

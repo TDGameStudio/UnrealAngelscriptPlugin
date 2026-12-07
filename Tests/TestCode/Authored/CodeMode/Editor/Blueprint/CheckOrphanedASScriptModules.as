@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 	QueryPaths.Add(FTopLevelAssetPath(Cls));
 	TSet<FTopLevelAssetPath> Excluded;
 	TSet<FTopLevelAssetPath> Derived;
-	AssetRegistry::GetDerivedClassNames(QueryPaths, Excluded, Derived);
+	IAssetRegistry::GetDerivedClassNames(QueryPaths, Excluded, Derived);
 
 	bool bPlacedInWorld = SpawnedClassPaths.Contains(ClassPath);
 	if (Derived.Num() == 0 && !bPlacedInWorld)

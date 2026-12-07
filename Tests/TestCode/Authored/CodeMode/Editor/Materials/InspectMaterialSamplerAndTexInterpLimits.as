@@ -21,7 +21,7 @@ int32 MaxTextureSamplers = 12;
 int32 MaxInterpolatorScalars = 24;
 
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray OverLimitMaterials;
 int32 InspectedCount = 0;

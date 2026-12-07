@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", Assets, true);
 
 TSet<FName> PropertiesToMigrateToMVVM;
 PropertiesToMigrateToMVVM.Add(n"Text");

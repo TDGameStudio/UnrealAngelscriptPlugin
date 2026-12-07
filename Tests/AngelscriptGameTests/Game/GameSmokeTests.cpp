@@ -78,7 +78,7 @@ class ASmokeGameActor : AActor
 	void BeginPlay()
 	{
 		BeginPlayCount += 1;
-		SmokeHandle = System::SetTimer(this, n"OnSmokeTimer", 0.05f, false);
+		SmokeHandle = UKismetSystemLibrary::SetTimer(this, "OnSmokeTimer", 0.05f, false);
 	}
 
 	UFUNCTION(BlueprintOverride)

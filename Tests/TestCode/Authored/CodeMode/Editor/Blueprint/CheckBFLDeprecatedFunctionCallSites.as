@@ -42,7 +42,7 @@ for (int32 CIdx = 0; CIdx < LibraryClasses.Num(); ++CIdx)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray CallSites;
 int32 ScannedBlueprints = 0;

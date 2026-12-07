@@ -42,7 +42,7 @@ int32 ActiveDynamicCount = Particles.GetActiveParticlesView().Num();
 int32 NonDisabledDynamicCount = Particles.GetNonDisabledDynamicView().Num();
 int32 KinematicCount = Particles.GetActiveKinematicParticlesView().Num();
 int32 StaticCount = Particles.GetNonDisabledStaticView().Num();
-int32 SleepingDynamicCount = Math::Max(NonDisabledDynamicCount - ActiveDynamicCount, 0);
+int32 SleepingDynamicCount = FMath::Max(NonDisabledDynamicCount - ActiveDynamicCount, 0);
 
 int32 ActiveBudget = 512;
 bool bOverBudget = ActiveDynamicCount > ActiveBudget;

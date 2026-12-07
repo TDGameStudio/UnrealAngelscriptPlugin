@@ -23,7 +23,7 @@ bool TestFrameTimeRounding()
 bool TestFrameTimeDecimal()
 {
 	FFrameTime T = FFrameTime::FromDecimal(12.5);
-	return T.FloorToFrame().Value == 12 && Math::IsNearlyEqual(T.AsDecimal(), 12.5);
+	return T.FloorToFrame().Value == 12 && FMath::IsNearlyEqual(T.AsDecimal(), 12.5);
 }
 /** @end */
 /**
@@ -35,6 +35,6 @@ bool TestFrameRateSeconds()
 {
 	FFrameRate Rate(60, 1);
 	float64 Sec = Rate.AsSeconds(FFrameTime(FFrameNumber(120)));
-	return Math::IsNearlyEqual(Sec, 2.0);
+	return FMath::IsNearlyEqual(Sec, 2.0);
 }
 /** @end */

@@ -196,7 +196,9 @@ TEST_METHOD(StaticGlobalAdvancedMetadataAndNamespaceMatrix)
 		ASSERT_THAT(IsTrue(HasAllFunctionFlags(StaticPureAlias, FUNC_Static | FUNC_BlueprintCallable | FUNC_BlueprintPure),
 			TEXT("static pure alias should be static, callable, and pure")));
 		ASSERT_THAT(AreEqual(FString(TEXT("StaticAliasName")), StaticPureAlias->GetMetaData(TEXT("ScriptName")),
-			TEXT("static pure alias ScriptName should round-trip")));
+			TEXT("static pure alias ScriptName should round-trip as opaque metadata")));
+		ASSERT_THAT(IsNull(FindFunctionForTest(StaticsClass, TEXT("StaticAliasName")),
+			TEXT("ScriptName metadata must be ignored and must not create a renamed static UFunction alias")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Coverage Return")), StaticPureAlias->GetMetaData(TEXT("ReturnDisplayName")),
 			TEXT("static pure alias ReturnDisplayName should round-trip")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Bias")), StaticPureAlias->GetMetaData(TEXT("AdvancedDisplay")),

@@ -14,11 +14,11 @@
  */
 /**
  * @begin check-bb-unused-keys-across-referencing-b-ts
- * @summary Finds all UBehaviorTree referencers for each UBlackboardData via AssetRegistry::GetReferencers and reports keys never selected by any BT node.
+ * @summary Finds all UBehaviorTree referencers for each UBlackboardData via IAssetRegistry::GetReferencers and reports keys never selected by any BT node.
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -43,14 +43,14 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedBlackboards += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Assets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Assets[Index].PackageName, RefOptions, Referencers);
 
 	TMap<FName, bool> UsedKeys;
 	int32 ReferencingBTCount = 0;
 	for (int32 RIdx = 0; RIdx < Referencers.Num(); ++RIdx)
 	{
 		TArray<FAssetData> RefAssets;
-		AssetRegistry::GetAssetsByPackageName(Referencers[RIdx], RefAssets);
+		IAssetRegistry::GetAssetsByPackageName(Referencers[RIdx], RefAssets);
 		for (int32 AIdx = 0; AIdx < RefAssets.Num(); ++AIdx)
 		{
 			if (RefAssets[AIdx].AssetClassPath.AssetName != n"BehaviorTree")

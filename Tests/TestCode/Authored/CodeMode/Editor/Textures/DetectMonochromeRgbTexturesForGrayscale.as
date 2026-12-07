@@ -21,7 +21,7 @@ float32 MonochromeCoverageThreshold = 0.995f;
 int32 MaxChannelDelta = 2;
 
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
 
 FJsonArray GrayscaleCandidates;
 int32 InspectedCount = 0;

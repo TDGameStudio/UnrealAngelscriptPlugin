@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < RequiredBiomes.Num(); ++Index)
 	FString FullPkgPath = f"{TargetFolder}/{AssetName}";
 
 	TArray<FAssetData> Existing;
-	AssetRegistry::GetAssetsByPackageName(FName(FullPkgPath), Existing);
+	IAssetRegistry::GetAssetsByPackageName(FName(FullPkgPath), Existing);
 	if (Existing.Num() > 0)
 	{
 		SkippedExisting.AddString(FullPkgPath);

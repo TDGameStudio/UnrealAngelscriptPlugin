@@ -27,7 +27,7 @@ if (ReplacementScript == nullptr)
 }
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray UpdatedSystems;
 int32 TotalReplacedNodes = 0;

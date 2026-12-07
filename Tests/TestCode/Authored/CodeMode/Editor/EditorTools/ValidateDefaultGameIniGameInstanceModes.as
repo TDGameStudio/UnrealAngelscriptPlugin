@@ -21,7 +21,7 @@ bool bIniExists = FPaths::FileExists(EngineIniPath);
 FString CurrentLevel = CodeMode::Editor::GetCurrentLevelName();
 
 TArray<FAssetData> WorldAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
 
 FJsonArray GameWorlds;
 for (int32 i = 0; i < WorldAssets.Num(); ++i)

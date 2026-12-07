@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -35,11 +35,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FVector BuildScale = StaticMesh.GetSourceModel(0).BuildSettings.BuildScale3D;
 
 	bool bHasNegative = BuildScale.X < 0.0 || BuildScale.Y < 0.0 || BuildScale.Z < 0.0;
-	float AbsX = Math::Abs(BuildScale.X);
-	float AbsY = Math::Abs(BuildScale.Y);
-	float AbsZ = Math::Abs(BuildScale.Z);
-	float MaxAxis = Math::Max(AbsX, Math::Max(AbsY, AbsZ));
-	float MinAxis = Math::Min(AbsX, Math::Min(AbsY, AbsZ));
+	float AbsX = FMath::Abs(BuildScale.X);
+	float AbsY = FMath::Abs(BuildScale.Y);
+	float AbsZ = FMath::Abs(BuildScale.Z);
+	float MaxAxis = FMath::Max(AbsX, FMath::Max(AbsY, AbsZ));
+	float MinAxis = FMath::Min(AbsX, FMath::Min(AbsY, AbsZ));
 	bool bNonUniform = MinAxis <= 0.0001 || (MaxAxis / MinAxis) > 1.05;
 	bool bExtremeScale = MaxAxis > 10.0 || MinAxis < 0.1;
 

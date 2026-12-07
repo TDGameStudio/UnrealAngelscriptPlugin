@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
 
 FJsonArray UnconfiguredAssets;
 int32 ScannedDataAssets = 0;

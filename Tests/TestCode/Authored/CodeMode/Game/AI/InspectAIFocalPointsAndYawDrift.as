@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < Controllers.Num(); ++Idx)
 	FRotator ControlRot = AI.GetControlRotation();
 	FRotator PawnRot = Pawn.GetActorRotation();
 	FRotator Delta = (ControlRot - PawnRot).GetNormalized();
-	float64 YawDrift = Math::Abs(Delta.Yaw);
+	float64 YawDrift = FMath::Abs(Delta.Yaw);
 
 	if (YawDrift > MaxYawDriftDeg)
 	{

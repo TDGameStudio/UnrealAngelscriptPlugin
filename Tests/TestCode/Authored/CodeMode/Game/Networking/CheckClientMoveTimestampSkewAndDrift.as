@@ -48,7 +48,7 @@ for (int32 DIdx = 0; DIdx < DriftStats.Num(); ++DIdx)
 		ResolutionTriggeredCount += 1;
 	}
 
-	if (Math::Abs(Stat.TimeDiscrepancySeconds) >= MaxHealthyDiscrepancySeconds || Stat.bIsResolvingTimeDiscrepancy)
+	if (FMath::Abs(Stat.TimeDiscrepancySeconds) >= MaxHealthyDiscrepancySeconds || Stat.bIsResolvingTimeDiscrepancy)
 	{
 		FJsonObject Row;
 		Row.SetStringField("player", Stat.PlayerName);

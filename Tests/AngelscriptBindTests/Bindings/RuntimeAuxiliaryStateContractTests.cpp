@@ -34,8 +34,8 @@ namespace AuxiliaryStateContractsPrivate
             FAngelscriptBinds BindsB(*B);
             auto* TypeDatabase=&BindsB.GetTargetTypeDatabase();auto* BindDatabase=&BindsB.GetTargetBindDatabase();
             auto* Formatters=&BindsB.GetTargetToStringList();auto* Interfaces=&BindsB.GetTargetBlueprintEventSignatureRegistry();
-            const auto* Host=FAngelscriptBind::GetProcessHostCollection();ASSERT_THAT(IsNotNull(Host));
-            const auto* Graph=Host->GetHostDefinitions();ASSERT_THAT(IsNotNull(Graph));
+            const auto* Host=FAngelscriptBind::GetSharedDefinitionsCollection();ASSERT_THAT(IsNotNull(Host));
+            const auto* Graph=Host->GetSharedDefinitions();ASSERT_THAT(IsNotNull(Graph));
             asITypeInfo* SharedArray=B->GetScriptEngine()->GetTypeInfoByName("TArray");
             ASSERT_THAT(IsTrue(SharedArray!=nullptr&&SharedArray==Graph->FindType("TArray")));ASSERT_THAT(IsNull(SharedArray->GetEngine()));
             const FString Name=TEXT("AuxiliarySurvivor_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
@@ -65,7 +65,7 @@ namespace AuxiliaryStateContractsPrivate
             FCurrentRuntime RuntimeC(*TestRunner);auto* C=RuntimeC.Start(TEXT("ASAuxiliaryRecreated"));ASSERT_THAT(IsNotNull(C));FAngelscriptBinds BindsC(*C);
             ASSERT_THAT(IsTrue(&BindsC.GetTargetTypeDatabase()!=TypeDatabase&&&BindsC.GetTargetBindDatabase()!=BindDatabase));
             ASSERT_THAT(IsTrue(&BindsC.GetTargetToStringList()!=Formatters&&&BindsC.GetTargetBlueprintEventSignatureRegistry()!=Interfaces));
-            ASSERT_THAT(IsTrue(C->GetScriptEngine()->GetTypeInfoByName("TArray")==SharedArray&&Host->GetHostDefinitions()==Graph));
+            ASSERT_THAT(IsTrue(C->GetScriptEngine()->GetTypeInfoByName("TArray")==SharedArray&&Host->GetSharedDefinitions()==Graph));
             ASSERT_THAT(IsFalse(Has(BindsC.GetTargetToStringList(),Name)));ASSERT_THAT(IsFalse(Has(BindsC.GetTargetToStringList(),TemporaryName)));
             ASSERT_THAT(IsFalse(Has(*Formatters,TemporaryName)));ASSERT_THAT(AreEqual(FString(TEXT("survivor:73")),InvokeSurvivor()));
             ASSERT_THAT(AreEqual(0,B->GetBindState()->DirectCallbackExecutionCountForTesting));ASSERT_THAT(AreEqual(0,C->GetBindState()->DirectCallbackExecutionCountForTesting));

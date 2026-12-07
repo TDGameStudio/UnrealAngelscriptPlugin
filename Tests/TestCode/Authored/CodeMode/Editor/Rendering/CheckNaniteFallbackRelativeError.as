@@ -21,7 +21,7 @@ float32 MaxFallbackPercent = 0.25f;
 float32 MaxRelativeError = 2.0f;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), MeshAssets);
 
 FJsonArray BloatedFallbacks;
 FJsonArray CoarseFallbacks;

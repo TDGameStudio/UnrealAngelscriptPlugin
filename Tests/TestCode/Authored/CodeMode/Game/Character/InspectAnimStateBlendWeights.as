@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 			Anomalies.AddObject(Issue);
 		}
 
-		if (!Math::IsFinite(Info.CurrentStateWeight) || Info.CurrentStateWeight < 0.0 || Info.CurrentStateWeight > 1.05)
+		if (!FMath::IsFinite(Info.CurrentStateWeight) || Info.CurrentStateWeight < 0.0 || Info.CurrentStateWeight > 1.05)
 		{
 			FJsonObject Issue;
 			Issue.SetStringField("actor", Char.GetActorNameOrLabel());

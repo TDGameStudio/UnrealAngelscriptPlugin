@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> LevelAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Levels", LevelAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Levels", LevelAssets, true);
 
 TArray<FString> ForbiddenRoots;
 ForbiddenRoots.Add("/Game/Prototype/");
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 	AuditedPackages.Add(SourcePkg);
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

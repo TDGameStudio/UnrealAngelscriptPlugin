@@ -62,7 +62,7 @@ for (int32 EIdx = 0; EIdx < Emitters.Num(); ++EIdx)
 		Params.AddIgnoredActor(Listener);
 
 		FHitResult ForwardHit;
-		bool bFwd = System::LineTraceSingleByChannel(ForwardHit, EmitLoc, ListenLoc, ECollisionChannel::ECC_WorldStatic, Params);
+		bool bFwd = World.LineTraceSingleByChannel(ForwardHit, EmitLoc, ListenLoc, ECollisionChannel::ECC_WorldStatic, Params);
 		if (!bFwd)
 		{
 			DirectPaths += 1;
@@ -70,7 +70,7 @@ for (int32 EIdx = 0; EIdx < Emitters.Num(); ++EIdx)
 		}
 
 		FHitResult ReverseHit;
-		bool bRev = System::LineTraceSingleByChannel(ReverseHit, ListenLoc, EmitLoc, ECollisionChannel::ECC_WorldStatic, Params);
+		bool bRev = World.LineTraceSingleByChannel(ReverseHit, ListenLoc, EmitLoc, ECollisionChannel::ECC_WorldStatic, Params);
 		float64 WallThickness = bRev ? (ReverseHit.ImpactPoint - ForwardHit.ImpactPoint).Size() : 0.0;
 
 		OccludedPaths += 1;

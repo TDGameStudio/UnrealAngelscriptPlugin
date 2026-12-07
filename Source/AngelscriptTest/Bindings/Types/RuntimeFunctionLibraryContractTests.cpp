@@ -414,28 +414,40 @@ TEST_CLASS_WITH_FLAGS(FunctionLibraryContract, "Angelscript.UnitTest.Bindings",
 		}
 
 		const FName UniqueWrapperNames[] = {
-			TEXT("SetRelativeRotationQuat"), TEXT("SetRelativeLocationAndRotationQuat"),
-			TEXT("AddRelativeRotationQuat"), TEXT("AddLocalRotationQuat"),
-			TEXT("SetWorldRotationQuat"), TEXT("SetWorldLocationAndRotationQuat"),
-			TEXT("AddWorldRotationQuat"), TEXT("SetComponentQuat"),
+			TEXT("SetComponentQuat"),
 			TEXT("GetComponentQuat"), TEXT("GetSocketQuaternion"),
 		};
 		for (const FName FunctionName : UniqueWrapperNames)
 		{
 			UFunction* Function = LibraryClass->FindFunctionByName(FunctionName);
 			ASSERT_THAT(IsNotNull(Function));
-			FString ScriptName = Function->GetMetaData(TEXT("ScriptName"));
-			if (ScriptName.IsEmpty()) ScriptName = Function->GetName();
-			int32 Semi = INDEX_NONE;
-			if (ScriptName.FindChar(TEXT(';'), Semi)) ScriptName = ScriptName.Left(Semi).TrimStartAndEnd();
-			const FTCHARToUTF8 ScriptNameUtf8(*ScriptName);
+			const FString BoundName = Function->GetName();
+			const FTCHARToUTF8 BoundNameUtf8(*BoundName);
 			bool bFound = false;
 			for (asUINT i = 0; i < SceneCompInfo->GetMethodCount(); ++i)
 			{
 				asIScriptFunction* Fn = SceneCompInfo->GetMethodByIndex(i);
-				if (Fn && FCStringAnsi::Strcmp(Fn->GetName(), ScriptNameUtf8.Get()) == 0) { bFound = true; break; }
+				if (Fn && FCStringAnsi::Strcmp(Fn->GetName(), BoundNameUtf8.Get()) == 0) { bFound = true; break; }
 			}
-			ASSERT_THAT(IsTrue(bFound, FString::Printf(TEXT("Unique wrapper '%s' should exist on USceneComponent"), *ScriptName)));
+			ASSERT_THAT(IsTrue(bFound, FString::Printf(TEXT("Unique wrapper '%s' should exist on USceneComponent"), *BoundName)));
+		}
+
+		const FName ManualQuatOverloadNames[] = {
+			TEXT("SetRelativeRotation"), TEXT("SetRelativeLocationAndRotation"),
+			TEXT("AddRelativeRotation"), TEXT("AddLocalRotation"),
+			TEXT("SetWorldRotation"), TEXT("SetWorldLocationAndRotation"),
+			TEXT("AddWorldRotation"),
+		};
+		for (const FName MethodName : ManualQuatOverloadNames)
+		{
+			const FTCHARToUTF8 MethodNameUtf8(*MethodName.ToString());
+			bool bFound = false;
+			for (asUINT i = 0; i < SceneCompInfo->GetMethodCount(); ++i)
+			{
+				asIScriptFunction* Fn = SceneCompInfo->GetMethodByIndex(i);
+				if (Fn && FCStringAnsi::Strcmp(Fn->GetName(), MethodNameUtf8.Get()) == 0) { bFound = true; break; }
+			}
+			ASSERT_THAT(IsTrue(bFound, FString::Printf(TEXT("Manual FQuat overload '%s' should exist on USceneComponent"), *MethodName.ToString())));
 		}
 	}
 
@@ -480,34 +492,23 @@ TEST_CLASS_WITH_FLAGS(FunctionLibraryContract, "Angelscript.UnitTest.Bindings",
 			const FString ClassMixinMeta = Class->GetMetaData(TEXT("ScriptMixin"));
 			TArray<FString> MixinTargets;
 			if (!ClassMixinMeta.IsEmpty()) ClassMixinMeta.ParseIntoArrayWS(MixinTargets);
-			FString ClassScriptName = Class->GetMetaData(TEXT("ScriptName"));
-			int32 Semi = INDEX_NONE;
-			if (ClassScriptName.FindChar(TEXT(';'), Semi)) ClassScriptName = ClassScriptName.Left(Semi).TrimStartAndEnd();
-			const FString StaticNs = !ClassScriptName.IsEmpty() ? ClassScriptName : FAngelscriptType::GetBoundClassName(Class);
+			const FString StaticNsOverride = Class->GetMetaData(TEXT("AngelscriptStaticNamespace"));
+			const FString StaticNs = !StaticNsOverride.IsEmpty() ? StaticNsOverride : FAngelscriptType::GetBoundClassName(Class);
 
 			for (UFunction* Function : GetDeclaredFunctions(Class))
 			{
 				if (!IsCallableCandidate(Function) || IsExplicitlyHidden(Function)) continue;
-				FString ScriptName = Function->GetMetaData(TEXT("ScriptName"));
-				if (!ScriptName.IsEmpty())
-				{
-					int32 FnSemi = INDEX_NONE;
-					if (ScriptName.FindChar(TEXT(';'), FnSemi)) ScriptName = ScriptName.Left(FnSemi).TrimStartAndEnd();
-				}
-				else
-				{
-					ScriptName = Function->GetName();
-					ScriptName.RemoveFromStart(TEXT("K2_"));
-					ScriptName.RemoveFromStart(TEXT("BP_"));
-					ScriptName.RemoveFromStart(TEXT("AS_"));
-				}
-				if (ScriptName.IsEmpty() || ScriptName == TEXT("-")) continue;
+				FString BoundName = Function->GetName();
+				BoundName.RemoveFromStart(TEXT("K2_"));
+				BoundName.RemoveFromStart(TEXT("BP_"));
+				BoundName.RemoveFromStart(TEXT("AS_"));
+				if (BoundName.IsEmpty() || BoundName == TEXT("-")) continue;
 
 				// Check if bound as ScriptMixin method on its target or as global in its namespace.
 				bool bFound = false;
 				if (!MixinTargets.IsEmpty())
 				{
-					const FTCHARToUTF8 ScriptNameUtf8(*ScriptName);
+					const FTCHARToUTF8 BoundNameUtf8(*BoundName);
 					for (const FString& Target : MixinTargets)
 					{
 						if (asITypeInfo* TypeInfo = ScriptEngine->GetTypeInfoByName(TCHAR_TO_UTF8(*Target)))
@@ -515,7 +516,7 @@ TEST_CLASS_WITH_FLAGS(FunctionLibraryContract, "Angelscript.UnitTest.Bindings",
 							for (asUINT i = 0; i < TypeInfo->GetMethodCount(); ++i)
 							{
 								asIScriptFunction* Method = TypeInfo->GetMethodByIndex(i);
-								if (Method && FCStringAnsi::Strcmp(Method->GetName(), ScriptNameUtf8.Get()) == 0)
+								if (Method && FCStringAnsi::Strcmp(Method->GetName(), BoundNameUtf8.Get()) == 0)
 								{
 									bFound = true;
 									break;
@@ -527,7 +528,7 @@ TEST_CLASS_WITH_FLAGS(FunctionLibraryContract, "Angelscript.UnitTest.Bindings",
 				}
 				if (!bFound)
 				{
-					const FString Key = FString::Printf(TEXT("%s::%s"), *StaticNs, *ScriptName);
+					const FString Key = FString::Printf(TEXT("%s::%s"), *StaticNs, *BoundName);
 					bFound = GlobalIndex.Contains(Key);
 				}
 				if (bFound)

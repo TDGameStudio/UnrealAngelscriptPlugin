@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -73,7 +73,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	TArray<FName> ReferencerPkgs;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, ReferencerPkgs);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, ReferencerPkgs);
 	for (int32 RIdx = 0; RIdx < ReferencerPkgs.Num(); ++RIdx)
 	{
 		TArray<FBlueprintNodeInfo> ExtNodes = BlueprintAudit::GetAllNodes(ReferencerPkgs[RIdx].ToString());

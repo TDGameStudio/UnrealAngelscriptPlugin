@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < SquadSpawns.Num(); ++Index)
 	Params.AddIgnoredActor(Spawn);
 
 	TArray<FOverlapResult> Overlaps;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Overlaps,
 		Center,
 		FQuat::Identity,

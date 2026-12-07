@@ -40,7 +40,7 @@ for (int32 Pass = 0; Pass < MaxPasses; ++Pass)
 		FVector OriginA;
 		FVector ExtentA;
 		ActorA.GetActorBounds(false, OriginA, ExtentA);
-		float64 RadiusA = Math::Max(ExtentA.X, ExtentA.Y);
+		float64 RadiusA = FMath::Max(ExtentA.X, ExtentA.Y);
 
 		for (int32 SecondIdx = FirstIdx + 1; SecondIdx < Props.Num(); ++SecondIdx)
 		{
@@ -53,7 +53,7 @@ for (int32 Pass = 0; Pass < MaxPasses; ++Pass)
 			FVector OriginB;
 			FVector ExtentB;
 			ActorB.GetActorBounds(false, OriginB, ExtentB);
-			float64 RadiusB = Math::Max(ExtentB.X, ExtentB.Y);
+			float64 RadiusB = FMath::Max(ExtentB.X, ExtentB.Y);
 
 			FVector DeltaXY(OriginB.X - OriginA.X, OriginB.Y - OriginA.Y, 0.0);
 			float64 DistXY = DeltaXY.Size();

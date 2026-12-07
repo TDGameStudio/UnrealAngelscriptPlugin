@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(Actor);
 
-		if (System::LineTraceSingleByChannel(Hit, CamLoc, TraceEnd, ECollisionChannel::ECC_Visibility, Params))
+		if (World.LineTraceSingleByChannel(Hit, CamLoc, TraceEnd, ECollisionChannel::ECC_Visibility, Params))
 		{
 			FJsonObject Item;
 			Item.SetStringField("actor", Actor.GetActorNameOrLabel());

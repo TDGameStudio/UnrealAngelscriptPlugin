@@ -18,7 +18,7 @@
  */
 UEditorAssetSubsystem AssetSub = UEditorAssetSubsystem::Get();
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray BrokenPaths;
 
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 	for (int32 PropIndex = 0; PropIndex < DiffProps.Num(); ++PropIndex)
 	{
 		FString ValueText;
-		if (!Reflection::GetEditorPropertyText(CDO, FName(DiffProps[PropIndex]), ValueText))
+		if (!CodeMode::Reflection::GetPropertyText(CDO, FName(DiffProps[PropIndex]), ValueText))
 		{
 			continue;
 		}

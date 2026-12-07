@@ -20,7 +20,7 @@ const int32 MaxSCSComponents = 40;
 const int32 MaxAttachDepth = 8;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
 
 FJsonArray BloatedPrefabs;
 

@@ -29,7 +29,7 @@ CoreRagdollBones.Add(n"upperarm_l");
 CoreRagdollBones.Add(n"upperarm_r");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters/Humanoid", Assets, true);
 
 int32 ScannedAssets = 0;
 FJsonArray NonCompliant;

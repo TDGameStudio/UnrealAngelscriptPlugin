@@ -20,7 +20,7 @@
 const int64 ThumbnailWarnBytes = 512 * 1024;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray HeavyThumbnailPackages;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	}
 
 	FPackageFileSummary Summary = Reader.GetPackageFileSummary();
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
 
 const int32 HighPolyLod0Threshold = 25000;
 int32 HighPolyMeshesChecked = 0;

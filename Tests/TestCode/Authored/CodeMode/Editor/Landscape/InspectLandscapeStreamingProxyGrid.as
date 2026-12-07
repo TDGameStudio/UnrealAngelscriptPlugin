@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < Proxies.Num(); ++Index)
 	}
 
 	FVector Scale = Proxy.GetActorScale3D();
-	bool bNonUniformXY = Math::Abs(Scale.X - Scale.Y) > 0.01;
+	bool bNonUniformXY = FMath::Abs(Scale.X - Scale.Y) > 0.01;
 	if (bNonUniformXY)
 	{
 		NonUniformScaleCount += 1;

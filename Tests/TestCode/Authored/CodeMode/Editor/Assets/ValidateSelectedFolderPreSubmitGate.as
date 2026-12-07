@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < SelectedAssets.Num(); ++Index)
 	}
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

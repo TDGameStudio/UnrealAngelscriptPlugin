@@ -49,7 +49,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 		continue;
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(FName(PackageName));
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(FName(PackageName));
 	if (DiskBytes <= 0)
 	{
 		continue;
@@ -61,7 +61,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	FString PrimaryClass = "Unknown";
 	TArray<FAssetData> Assets;
-	AssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
+	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), Assets);
 	if (Assets.Num() > 0)
 	{
 		PrimaryClass = f"{Assets[0].AssetClassPath.AssetName}";

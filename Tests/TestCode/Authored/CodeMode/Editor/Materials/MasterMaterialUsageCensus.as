@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllMaterials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), AllMaterials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), AllMaterials);
 
 FJsonArray CensusEntries;
 int32 TotalMasters = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < AllMaterials.Num(); ++Index)
 	TotalMasters += 1;
 	FAssetRegistryDependencyOptions DepOptions;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(AllMaterials[Index].PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(AllMaterials[Index].PackageName, DepOptions, Referencers);
 	int32 RefCount = Referencers.Num();
 
 	if (RefCount == 0)

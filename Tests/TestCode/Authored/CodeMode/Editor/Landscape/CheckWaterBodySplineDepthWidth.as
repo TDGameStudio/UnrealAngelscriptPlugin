@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < WaterBodies.Num(); ++Index)
 			bHasIssue = true;
 			PointWarnings.AddString(f"River point {PtIdx} has narrow or zero width ({Width} cm).");
 		}
-		if (PrevDepth > 0.0f && Math::Abs(Depth - PrevDepth) > 500.0f)
+		if (PrevDepth > 0.0f && FMath::Abs(Depth - PrevDepth) > 500.0f)
 		{
 			DepthSpikeCount += 1;
 			bHasIssue = true;

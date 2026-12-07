@@ -38,7 +38,7 @@ float32 D8_VectorMathAndTransforms(float32 X, float32 Y, float32 Z)
 	FBox Box(FVector(-10.0, -10.0, -10.0), FVector(10.0, 10.0, 10.0));
 	float32 BoxBonus = Box.IsInside(FVector(0.0, 0.0, 0.0)) ? 1.0f : 0.0f;
 
-	float32 MathPart = float32(Math::Clamp(X, -5.0f, 5.0f) + Math::Abs(Y) + Math::Sqrt(Math::Abs(Z) + 1.0f));
+	float32 MathPart = float32(FMath::Clamp(X, -5.0f, 5.0f) + FMath::Abs(Y) + FMath::Sqrt(FMath::Abs(Z) + 1.0f));
 	return float32(Sum.X + Cross.Z) + Dot + Len2D + float32(V4.W + Transformed.X) + BoxBonus + MathPart;
 }
 

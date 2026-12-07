@@ -64,7 +64,7 @@ for (int32 SpawnIdx = 0; SpawnIdx < SpawnPoints.Num(); ++SpawnIdx)
 		Params.AddIgnoredActor(Cover);
 
 		FHitResult Hit;
-		bool bBlocked = System::LineTraceSingleByChannel(
+		bool bBlocked = World.LineTraceSingleByChannel(
 			Hit,
 			SpawnEye,
 			CoverEye,

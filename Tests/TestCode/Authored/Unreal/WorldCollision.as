@@ -530,8 +530,8 @@ bool ObserveSurface022Nominal()
 bool ObserveAsyncLineTraceByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncLineTraceByChannel(EAsyncTraceType::Test, Start, End, ECollisionChannel::WorldStatic);
-	FTraceHandle Explicit = System::AsyncLineTraceByChannel(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncLineTraceByChannel(EAsyncTraceType::Test, Start, End, ECollisionChannel::WorldStatic);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncLineTraceByChannel(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -559,8 +559,8 @@ bool ObserveAsyncLineTraceByObjectTypeNominal(const FVector& Start, const FVecto
 {
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncLineTraceByObjectType(EAsyncTraceType::Multi, Start, End, ObjectQueryParams);
-	FTraceHandle Explicit = System::AsyncLineTraceByObjectType(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncLineTraceByObjectType(EAsyncTraceType::Multi, Start, End, ObjectQueryParams);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncLineTraceByObjectType(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -587,8 +587,8 @@ bool ObserveAsyncLineTraceByProfileNominal(const FVector& Start, const FVector& 
 {
 	FName ProfileName = n"BlockAll";
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncLineTraceByProfile(EAsyncTraceType::Test, Start, End, ProfileName);
-	FTraceHandle Explicit = System::AsyncLineTraceByProfile(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncLineTraceByProfile(EAsyncTraceType::Test, Start, End, ProfileName);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncLineTraceByProfile(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -615,14 +615,14 @@ bool ObserveAsyncSweepByChannelNominal(const FVector& Start, const FVector& End,
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncSweepByChannel(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncSweepByChannel(
 		EAsyncTraceType::Test,
 		Start,
 		End,
 		FQuat::Identity,
 		ECollisionChannel::WorldStatic,
 		Sphere);
-	FTraceHandle Explicit = System::AsyncSweepByChannel(
+	FTraceHandle Explicit = GetCurrentWorld().AsyncSweepByChannel(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -653,14 +653,14 @@ bool ObserveAsyncSweepByObjectTypeNominal(const FVector& Start, const FVector& E
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncSweepByObjectType(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncSweepByObjectType(
 		EAsyncTraceType::Multi,
 		Start,
 		End,
 		FQuat::Identity,
 		ObjectQueryParams,
 		Sphere);
-	FTraceHandle Explicit = System::AsyncSweepByObjectType(
+	FTraceHandle Explicit = GetCurrentWorld().AsyncSweepByObjectType(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -690,14 +690,14 @@ bool ObserveAsyncSweepByProfileNominal(const FVector& Start, const FVector& End,
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
 	FScriptTraceDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncSweepByProfile(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncSweepByProfile(
 		EAsyncTraceType::Test,
 		Start,
 		End,
 		FQuat::Identity,
 		ProfileName,
 		Sphere);
-	FTraceHandle Explicit = System::AsyncSweepByProfile(
+	FTraceHandle Explicit = GetCurrentWorld().AsyncSweepByProfile(
 		EAsyncTraceType::Single,
 		Start,
 		End,
@@ -726,8 +726,8 @@ bool ObserveAsyncOverlapByChannelNominal(const FVector& Start, const FVector& En
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FScriptOverlapDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncOverlapByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	FTraceHandle Explicit = System::AsyncOverlapByChannel(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncOverlapByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncOverlapByChannel(
 		Start,
 		FQuat::Identity,
 		ECollisionChannel::Visibility,
@@ -756,8 +756,8 @@ bool ObserveAsyncOverlapByObjectTypeNominal(const FVector& Start, const FVector&
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	FScriptOverlapDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncOverlapByObjectType(Start, FQuat::Identity, ObjectQueryParams, Sphere);
-	FTraceHandle Explicit = System::AsyncOverlapByObjectType(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncOverlapByObjectType(Start, FQuat::Identity, ObjectQueryParams, Sphere);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncOverlapByObjectType(
 		Start,
 		FQuat::Identity,
 		ObjectQueryParams,
@@ -785,8 +785,8 @@ bool ObserveAsyncOverlapByProfileNominal(const FVector& Start, const FVector& En
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
 	FScriptOverlapDelegate Delegate;
-	FTraceHandle Defaulted = System::AsyncOverlapByProfile(Start, FQuat::Identity, ProfileName, Sphere);
-	FTraceHandle Explicit = System::AsyncOverlapByProfile(
+	FTraceHandle Defaulted = GetCurrentWorld().AsyncOverlapByProfile(Start, FQuat::Identity, ProfileName, Sphere);
+	FTraceHandle Explicit = GetCurrentWorld().AsyncOverlapByProfile(
 		Start,
 		FQuat::Identity,
 		ProfileName,
@@ -862,8 +862,8 @@ bool ObserveSurface004Nominal()
  */
 bool ObserveLineTraceTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
-	bool bDefaulted = System::LineTraceTestByChannel(Start, End, ECollisionChannel::WorldStatic);
-	bool bExplicit = System::LineTraceTestByChannel(
+	bool bDefaulted = GetCurrentWorld().LineTraceTestByChannel(Start, End, ECollisionChannel::WorldStatic);
+	bool bExplicit = GetCurrentWorld().LineTraceTestByChannel(
 		Start,
 		End,
 		ECollisionChannel::Visibility,
@@ -887,8 +887,8 @@ bool ObserveLineTraceTestByChannelNominal(const FVector& Start, const FVector& E
 bool ObserveLineTraceTestByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bDefaulted = System::LineTraceTestByObjectType(Start, End, ObjectQueryParams);
-	bool bExplicit = System::LineTraceTestByObjectType(Start, End, ObjectQueryParams, FCollisionQueryParams::DefaultQueryParam);
+	bool bDefaulted = GetCurrentWorld().LineTraceTestByObjectType(Start, End, ObjectQueryParams);
+	bool bExplicit = GetCurrentWorld().LineTraceTestByObjectType(Start, End, ObjectQueryParams, FCollisionQueryParams::DefaultQueryParam);
 	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
 }
 /** @end */
@@ -907,8 +907,8 @@ bool ObserveLineTraceTestByObjectTypeNominal(const FVector& Start, const FVector
 bool ObserveLineTraceTestByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::LineTraceTestByProfile(Start, End, ProfileName);
-	bool bExplicit = System::LineTraceTestByProfile(Start, End, ProfileName, FCollisionQueryParams::DefaultQueryParam);
+	bool bDefaulted = GetCurrentWorld().LineTraceTestByProfile(Start, End, ProfileName);
+	bool bExplicit = GetCurrentWorld().LineTraceTestByProfile(Start, End, ProfileName, FCollisionQueryParams::DefaultQueryParam);
 	return bDefaulted == bExpectHit && bExplicit == bExpectHit;
 }
 /** @end */
@@ -926,9 +926,9 @@ bool ObserveLineTraceTestByProfileNominal(const FVector& Start, const FVector& E
  */
 bool ObserveLineTraceSingleByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
-	bool bHit = System::LineTraceSingleByChannel(OutHit, Start, End, ECollisionChannel::WorldStatic);
+	bool bHit = GetCurrentWorld().LineTraceSingleByChannel(OutHit, Start, End, ECollisionChannel::WorldStatic);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::LineTraceSingleByChannel(
+	bool bExplicit = GetCurrentWorld().LineTraceSingleByChannel(
 		ExplicitHit,
 		Start,
 		End,
@@ -957,9 +957,9 @@ bool ObserveLineTraceSingleByChannelNominal(const FVector& Start, const FVector&
 bool ObserveLineTraceSingleByObjectTypeNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bHit = System::LineTraceSingleByObjectType(OutHit, Start, End, ObjectQueryParams);
+	bool bHit = GetCurrentWorld().LineTraceSingleByObjectType(OutHit, Start, End, ObjectQueryParams);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::LineTraceSingleByObjectType(
+	bool bExplicit = GetCurrentWorld().LineTraceSingleByObjectType(
 		ExplicitHit,
 		Start,
 		End,
@@ -987,9 +987,9 @@ bool ObserveLineTraceSingleByObjectTypeNominal(const FVector& Start, const FVect
 bool ObserveLineTraceSingleByProfileNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
 	FName ProfileName = n"BlockAll";
-	bool bHit = System::LineTraceSingleByProfile(OutHit, Start, End, ProfileName);
+	bool bHit = GetCurrentWorld().LineTraceSingleByProfile(OutHit, Start, End, ProfileName);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::LineTraceSingleByProfile(
+	bool bExplicit = GetCurrentWorld().LineTraceSingleByProfile(
 		ExplicitHit,
 		Start,
 		End,
@@ -1017,9 +1017,9 @@ bool ObserveLineTraceSingleByProfileNominal(const FVector& Start, const FVector&
 bool ObserveLineTraceMultiByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, TArray<FHitResult>& OutHits)
 {
 	int32 Before = OutHits.Num();
-	bool bHit = System::LineTraceMultiByChannel(OutHits, Start, End, ECollisionChannel::WorldStatic);
+	bool bHit = GetCurrentWorld().LineTraceMultiByChannel(OutHits, Start, End, ECollisionChannel::WorldStatic);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::LineTraceMultiByChannel(
+	bool bExplicit = GetCurrentWorld().LineTraceMultiByChannel(
 		ExplicitHits,
 		Start,
 		End,
@@ -1049,9 +1049,9 @@ bool ObserveLineTraceMultiByObjectTypeNominal(const FVector& Start, const FVecto
 {
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::LineTraceMultiByObjectType(OutHits, Start, End, ObjectQueryParams);
+	bool bDefaulted = GetCurrentWorld().LineTraceMultiByObjectType(OutHits, Start, End, ObjectQueryParams);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::LineTraceMultiByObjectType(
+	bool bExplicit = GetCurrentWorld().LineTraceMultiByObjectType(
 		ExplicitHits,
 		Start,
 		End,
@@ -1080,9 +1080,9 @@ bool ObserveLineTraceMultiByProfileNominal(const FVector& Start, const FVector& 
 {
 	FName ProfileName = n"BlockAll";
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::LineTraceMultiByProfile(OutHits, Start, End, ProfileName);
+	bool bDefaulted = GetCurrentWorld().LineTraceMultiByProfile(OutHits, Start, End, ProfileName);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::LineTraceMultiByProfile(
+	bool bExplicit = GetCurrentWorld().LineTraceMultiByProfile(
 		ExplicitHits,
 		Start,
 		End,
@@ -1110,8 +1110,8 @@ bool ObserveLineTraceMultiByProfileNominal(const FVector& Start, const FVector& 
 bool ObserveSweepTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	bool bDefaulted = System::SweepTestByChannel(Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bExplicit = System::SweepTestByChannel(
+	bool bDefaulted = GetCurrentWorld().SweepTestByChannel(Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bExplicit = GetCurrentWorld().SweepTestByChannel(
 		Start,
 		End,
 		FQuat::Identity,
@@ -1138,8 +1138,8 @@ bool ObserveSweepTestByObjectTypeNominal(const FVector& Start, const FVector& En
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bDefaulted = System::SweepTestByObjectType(Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
-	bool bExplicit = System::SweepTestByObjectType(
+	bool bDefaulted = GetCurrentWorld().SweepTestByObjectType(Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
+	bool bExplicit = GetCurrentWorld().SweepTestByObjectType(
 		Start,
 		End,
 		FQuat::Identity,
@@ -1165,8 +1165,8 @@ bool ObserveSweepTestByProfileNominal(const FVector& Start, const FVector& End, 
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::SweepTestByProfile(Start, End, FQuat::Identity, ProfileName, Sphere);
-	bool bExplicit = System::SweepTestByProfile(
+	bool bDefaulted = GetCurrentWorld().SweepTestByProfile(Start, End, FQuat::Identity, ProfileName, Sphere);
+	bool bExplicit = GetCurrentWorld().SweepTestByProfile(
 		Start,
 		End,
 		FQuat::Identity,
@@ -1191,9 +1191,9 @@ bool ObserveSweepTestByProfileNominal(const FVector& Start, const FVector& End, 
 bool ObserveSweepSingleByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit, FHitResult& OutHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	bool bHit = System::SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bHit = GetCurrentWorld().SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::SweepSingleByChannel(
+	bool bExplicit = GetCurrentWorld().SweepSingleByChannel(
 		ExplicitHit,
 		Start,
 		End,
@@ -1225,9 +1225,9 @@ bool ObserveSweepSingleByObjectTypeNominal(const FVector& Start, const FVector& 
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bHit = System::SweepSingleByObjectType(OutHit, Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
+	bool bHit = GetCurrentWorld().SweepSingleByObjectType(OutHit, Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::SweepSingleByObjectType(
+	bool bExplicit = GetCurrentWorld().SweepSingleByObjectType(
 		ExplicitHit,
 		Start,
 		End,
@@ -1258,9 +1258,9 @@ bool ObserveSweepSingleByProfileNominal(const FVector& Start, const FVector& End
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
-	bool bHit = System::SweepSingleByProfile(OutHit, Start, End, FQuat::Identity, ProfileName, Sphere);
+	bool bHit = GetCurrentWorld().SweepSingleByProfile(OutHit, Start, End, FQuat::Identity, ProfileName, Sphere);
 	FHitResult ExplicitHit;
-	bool bExplicit = System::SweepSingleByProfile(
+	bool bExplicit = GetCurrentWorld().SweepSingleByProfile(
 		ExplicitHit,
 		Start,
 		End,
@@ -1291,9 +1291,9 @@ bool ObserveSweepMultiByChannelNominal(const FVector& Start, const FVector& End,
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	int32 Before = OutHits.Num();
-	bool bHit = System::SweepMultiByChannel(OutHits, Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bHit = GetCurrentWorld().SweepMultiByChannel(OutHits, Start, End, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::SweepMultiByChannel(
+	bool bExplicit = GetCurrentWorld().SweepMultiByChannel(
 		ExplicitHits,
 		Start,
 		End,
@@ -1326,9 +1326,9 @@ bool ObserveSweepMultiByObjectTypeNominal(const FVector& Start, const FVector& E
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	int32 Before = OutHits.Num();
-	bool bHit = System::SweepMultiByObjectType(OutHits, Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
+	bool bHit = GetCurrentWorld().SweepMultiByObjectType(OutHits, Start, End, FQuat::Identity, ObjectQueryParams, Sphere);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::SweepMultiByObjectType(
+	bool bExplicit = GetCurrentWorld().SweepMultiByObjectType(
 		ExplicitHits,
 		Start,
 		End,
@@ -1360,9 +1360,9 @@ bool ObserveSweepMultiByProfileNominal(const FVector& Start, const FVector& End,
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::SweepMultiByProfile(OutHits, Start, End, FQuat::Identity, ProfileName, Sphere);
+	bool bDefaulted = GetCurrentWorld().SweepMultiByProfile(OutHits, Start, End, FQuat::Identity, ProfileName, Sphere);
 	TArray<FHitResult> ExplicitHits;
-	bool bExplicit = System::SweepMultiByProfile(
+	bool bExplicit = GetCurrentWorld().SweepMultiByProfile(
 		ExplicitHits,
 		Start,
 		End,
@@ -1392,8 +1392,8 @@ bool ObserveSweepMultiByProfileNominal(const FVector& Start, const FVector& End,
 bool ObserveOverlapBlockingTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	bool bDefaulted = System::OverlapBlockingTestByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bExplicit = System::OverlapBlockingTestByChannel(
+	bool bDefaulted = GetCurrentWorld().OverlapBlockingTestByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bExplicit = GetCurrentWorld().OverlapBlockingTestByChannel(
 		Start,
 		FQuat::Identity,
 		ECollisionChannel::Visibility,

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MapAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps/Shipping", MapAssets, true);
 
 int32 WorldsAudited = 0;
 int32 RegisteredWorlds = 0;
@@ -34,8 +34,8 @@ for (int32 Index = 0; Index < MapAssets.Num(); ++Index)
 	WorldsAudited += 1;
 	FString PrimaryType;
 	FString PrimaryName;
-	bool bHasType = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType);
-	bool bHasName = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName);
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType);
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName);
 
 	if (!bHasType || PrimaryType != "Map" || !bHasName || PrimaryName.IsEmpty())
 	{

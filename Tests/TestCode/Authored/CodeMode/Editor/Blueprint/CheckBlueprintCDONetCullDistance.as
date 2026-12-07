@@ -20,7 +20,7 @@ const float32 MaxCullDistanceCm = 25000.0f;
 const float32 MaxCullDistSq = MaxCullDistanceCm * MaxCullDistanceCm;
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray FlaggedActors;
 int32 AlwaysRelevantCount = 0;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 		FJsonObject Entry;
 		Entry.SetStringField("classPath", ActorCDO.GetClass().GetPathName());
 		Entry.SetBoolField("alwaysRelevant", bAlwaysRelevant);
-		Entry.SetNumberField("netCullDistanceCm", Math::Sqrt(CullDistSq));
+		Entry.SetNumberField("netCullDistanceCm", FMath::Sqrt(CullDistSq));
 		FlaggedActors.AddObject(Entry);
 	}
 }

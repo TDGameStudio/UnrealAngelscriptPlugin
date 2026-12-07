@@ -45,11 +45,11 @@ for (int32 Index = 0; Index < Windows.Num(); ++Index)
 	FCollisionQueryParams Params;
 
 	FHitResult VisHit;
-	bool bVisHit = System::LineTraceSingleByChannel(VisHit, Start, End, ECollisionChannel::ECC_Visibility, Params);
+	bool bVisHit = World.LineTraceSingleByChannel(VisHit, Start, End, ECollisionChannel::ECC_Visibility, Params);
 	bool bPaneBlocksVis = bVisHit && VisHit.GetActor() == Pane;
 
 	FHitResult DynHit;
-	bool bDynHit = System::LineTraceSingleByChannel(DynHit, Start, End, ECollisionChannel::ECC_WorldDynamic, Params);
+	bool bDynHit = World.LineTraceSingleByChannel(DynHit, Start, End, ECollisionChannel::ECC_WorldDynamic, Params);
 	bool bPaneBlocksDyn = bDynHit && DynHit.GetActor() == Pane;
 
 	if (bPaneBlocksVis)

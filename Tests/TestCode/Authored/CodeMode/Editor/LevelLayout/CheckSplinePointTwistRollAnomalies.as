@@ -35,7 +35,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		USplineComponent Spline = Splines[j];
 		if (Spline == nullptr) continue;
 		SplineCount += 1;
-		float64 RollDeg = Math::Abs(Spline.GetWorldRotation().Roll);
+		float64 RollDeg = FMath::Abs(Spline.GetWorldRotation().Roll);
 		if (RollDeg > MaxRollDeg)
 		{
 			AnomalyCount += 1;

@@ -13,7 +13,7 @@
  */
 /**
  * @begin scan-blueprint-impact-for-as-class-change
- * @summary Combines UClass::GetAllSubclassesOf with AssetRegistry::GetReferencers to map direct subclasses and transitive package referencers of an AngelScript class.
+ * @summary Combines UClass::GetAllSubclassesOf with IAssetRegistry::GetReferencers to map direct subclasses and transitive package referencers of an AngelScript class.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -62,7 +62,7 @@ if (TargetClass != nullptr)
 			UniquePackages.Add(PkgName);
 
 			TArray<FName> Referencers;
-			AssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
+			IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
 			for (int32 RIdx = 0; RIdx < Referencers.Num(); ++RIdx)
 			{
 				FString RefStr = Referencers[RIdx].ToString();

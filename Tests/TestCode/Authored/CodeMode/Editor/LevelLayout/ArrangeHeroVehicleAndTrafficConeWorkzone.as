@@ -17,6 +17,12 @@
  * @summary Reads the HeroWorkVehicle transform and spawns a ground-snapped approach cone taper, barricade sign, and work floodlight aligned to the lane.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> Vehicles;
 GetAllActorsOfClassWithTag(n"HeroWorkVehicle", Vehicles);
 
@@ -40,7 +46,7 @@ for (int32 CIdx = 0; CIdx < TaperConeCount; ++CIdx)
 	FVector ProbeXY = VehicleOrigin - (LaneForward * BackDistCm) + (LaneRight * LateralOffsetCm);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 32.0)) : (ProbeXY + FVector(0.0, 0.0, 32.0));
 
 	AStaticMeshActor Cone = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot);
@@ -62,7 +68,7 @@ for (int32 PIdx = 0; PIdx < PerimeterConeCount; ++PIdx)
 	FVector ProbeXY = VehicleOrigin + (LaneForward * AlongDist) + (LaneRight * 210.0);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(Hit, ProbeXY + FVector(0.0, 0.0, 300.0), ProbeXY - FVector(0.0, 0.0, 300.0), ECollisionChannel::ECC_Visibility);
 	FVector PlacePos = bHit ? (Hit.Location + FVector(0.0, 0.0, 32.0)) : (ProbeXY + FVector(0.0, 0.0, 32.0));
 
 	AStaticMeshActor Cone = SpawnActor(AStaticMeshActor::StaticClass(), PlacePos, VehicleRot);

@@ -68,7 +68,7 @@ for (int32 Idx = 0; Idx < Probes.Num(); ++Idx)
 	FHitResult Hit;
 	FVector Start = Probe.GetActorLocation() + FVector(0.0, 0.0, 100.0);
 	FVector End = Probe.GetActorLocation() - FVector(0.0, 0.0, 600.0);
-	bool bFloorFound = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
+	bool bFloorFound = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
 
 	if (!bFloorFound)
 	{

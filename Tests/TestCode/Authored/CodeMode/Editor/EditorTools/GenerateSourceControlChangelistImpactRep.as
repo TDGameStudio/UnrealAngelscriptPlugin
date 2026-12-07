@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < ModifiedPackages.Num(); ++Index)
 
 	FAssetRegistryDependencyOptions DepOptions;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
 
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{

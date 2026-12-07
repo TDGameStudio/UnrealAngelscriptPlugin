@@ -55,7 +55,7 @@ for (int32 ActorIdx = 0; ActorIdx < SplineActors.Num(); ++ActorIdx)
 		SegmentsChecked += 1;
 		bool bPlacesInStreaming = Segment.bPlaceSplineMeshesInStreamingLevels;
 		FBox Bounds = Segment.GetBounds();
-		float64 SpanXY = Math::Max(Bounds.Max.X - Bounds.Min.X, Bounds.Max.Y - Bounds.Min.Y);
+		float64 SpanXY = FMath::Max(Bounds.Max.X - Bounds.Min.X, Bounds.Max.Y - Bounds.Min.Y);
 
 		if (!bPlacesInStreaming && SpanXY > 12800.0)
 		{

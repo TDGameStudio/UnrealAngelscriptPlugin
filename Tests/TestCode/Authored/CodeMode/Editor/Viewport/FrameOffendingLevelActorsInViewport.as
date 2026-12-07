@@ -43,14 +43,14 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	FVector Scale = Current.GetActorScale3D();
 	FVector Location = Current.GetActorLocation();
 	bool bHasNegativeScale = Scale.X < 0.0 || Scale.Y < 0.0 || Scale.Z < 0.0;
-	bool bExtremeZ = Math::Abs(Location.Z) > MaxSafeElevation;
+	bool bExtremeZ = FMath::Abs(Location.Z) > MaxSafeElevation;
 
 	if (!bHasNegativeScale && !bExtremeZ)
 	{
 		continue;
 	}
 
-	float64 Severity = bHasNegativeScale ? 100.0 : (Math::Abs(Location.Z) / MaxSafeElevation) * 50.0;
+	float64 Severity = bHasNegativeScale ? 100.0 : (FMath::Abs(Location.Z) / MaxSafeElevation) * 50.0;
 	FString Reason = bHasNegativeScale ? "NegativeScale" : "ExtremeElevation";
 
 	FJsonObject Entry;

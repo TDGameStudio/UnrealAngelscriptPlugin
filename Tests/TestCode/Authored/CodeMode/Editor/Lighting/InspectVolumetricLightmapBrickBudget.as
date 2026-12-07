@@ -45,10 +45,10 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 	TotalImportanceVolumeCm3 += (Extent.X * 2.0f) * (Extent.Y * 2.0f) * (Extent.Z * 2.0f);
 }
 
-float SafeCell = Math::Max(10.0f, DetailCellSizeCm);
+float SafeCell = FMath::Max(10.0f, DetailCellSizeCm);
 float BrickSpanCm = SafeCell * 4.0f;
 float BrickVolumeCm3 = BrickSpanCm * BrickSpanCm * BrickSpanCm;
-float EstimatedPeakBricks = TotalImportanceVolumeCm3 / Math::Max(1.0f, BrickVolumeCm3);
+float EstimatedPeakBricks = TotalImportanceVolumeCm3 / FMath::Max(1.0f, BrickVolumeCm3);
 float EstimatedSurfaceBricks = EstimatedPeakBricks * 0.15f;
 float EstimatedMemoryMb = (EstimatedSurfaceBricks * 2500.0f) / (1024.0f * 1024.0f);
 bool bAtRiskOfTruncation = EstimatedMemoryMb > MaxBrickMemoryMb;

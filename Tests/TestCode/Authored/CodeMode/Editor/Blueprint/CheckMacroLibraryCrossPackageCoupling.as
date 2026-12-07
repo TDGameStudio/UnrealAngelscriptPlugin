@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -44,10 +44,10 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	LibrariesAudited += 1;
 
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, HardDeps);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, HardDeps);
 
 	TArray<FName> Consumers;
-	AssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Consumers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Consumers);
 
 	FJsonArray HeavyDeps;
 	for (int32 DIdx = 0; DIdx < HardDeps.Num(); ++DIdx)

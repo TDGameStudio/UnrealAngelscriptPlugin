@@ -473,7 +473,7 @@ struct FBindFixture_RuntimeQuatExpressionCoverageTests_QuatExpressionCoverage_0 
 			float64 Angle = 0.0;
 			QuarterTurn.ToAxisAndAngle(Axis, Angle);
 			return Axis.Equals(FVector::UpVector, 0.001)
-				&& Math::Abs(Angle - 1.5707963267948966) < 0.001
+				&& FMath::Abs(Angle - 1.5707963267948966) < 0.001
 				&& QuarterTurn.GetForwardVector().Equals(QuarterTurn.GetAxisX(), 0.001)
 				&& QuarterTurn.Vector().Equals(QuarterTurn.GetAxisX(), 0.001);
 		}
@@ -503,7 +503,7 @@ struct FBindFixture_RuntimeQuatExpressionCoverageTests_QuatExpressionCoverage_0 
 
 			return Twist.IsNormalized()
 				&& Swing.IsNormalized()
-				&& Math::Abs(Rotation.GetTwistAngle(FVector::UpVector) - 1.5707963267948966) < 0.001
+				&& FMath::Abs(Rotation.GetTwistAngle(FVector::UpVector) - 1.5707963267948966) < 0.001
 				&& !Tangent.ContainsNaN();
 		}
 		)AS");

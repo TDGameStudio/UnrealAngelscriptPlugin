@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
 
 const int32 MaxTriangleBudget = 100000;
 int32 StaticMeshesScanned = 0;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < MeshAssets.Num(); ++Index)
 
 	StaticMeshesScanned += 1;
 	FString TriTag;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag) || TriTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag) || TriTag.IsEmpty())
 	{
 		MissingTagCount += 1;
 		continue;

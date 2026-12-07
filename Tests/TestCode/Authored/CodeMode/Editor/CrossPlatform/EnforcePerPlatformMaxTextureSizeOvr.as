@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtTextures;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", ArtTextures, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtTextures, true);
 
 const int32 MobileMaxCap = 1024;
 const int32 SwitchMaxCap = 1024;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < ArtTextures.Num(); ++Index)
 		continue;
 	}
 
-	int32 SourceMaxDim = Math::Max(Tex.Blueprint_GetSizeX(), Tex.Blueprint_GetSizeY());
+	int32 SourceMaxDim = FMath::Max(Tex.Blueprint_GetSizeX(), Tex.Blueprint_GetSizeY());
 	if (SourceMaxDim < 2048)
 	{
 		continue;

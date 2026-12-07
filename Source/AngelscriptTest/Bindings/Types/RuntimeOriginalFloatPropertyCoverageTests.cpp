@@ -4056,13 +4056,13 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		bool TestFloatNaNConstant()
 		{
 			float nanValue = NAN_flt;
-			return Math::IsNaN(nanValue);
+			return FMath::IsNaN(nanValue);
 		}
 
 		bool TestFloatNaNGeneration()
 		{
 			float nanValue = NAN_flt * 1.0f;
-			return Math::IsNaN(nanValue);
+			return FMath::IsNaN(nanValue);
 		}
 
 		bool TestFloatNaNComparison()
@@ -4074,13 +4074,13 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 
 		bool TestFloat32NaNFromSqrt()
 		{
-			float32 nanValue = Math::Sqrt(float32(-1.0f));
-			return Math::IsNaN(nanValue) && !Math::IsFinite(nanValue);
+			float32 nanValue = FMath::Sqrt(float32(-1.0f));
+			return FMath::IsNaN(nanValue) && !FMath::IsFinite(nanValue);
 		}
 
 		bool TestFloatIsFiniteRejectsNaN()
 		{
-			return !Math::IsFinite(NAN_flt);
+			return !FMath::IsFinite(NAN_flt);
 		}
 
 		float ReturnFloatNaNConstant()
@@ -4092,13 +4092,13 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		bool TestDoubleNaNConstant()
 		{
 			double nanValue = NAN_dbl;
-			return Math::IsNaN(nanValue);
+			return FMath::IsNaN(nanValue);
 		}
 
 		bool TestDoubleNaNGeneration()
 		{
 			double nanValue = NAN_dbl * 1.0;
-			return Math::IsNaN(nanValue);
+			return FMath::IsNaN(nanValue);
 		}
 
 		bool TestDoubleNaNComparison()
@@ -4110,13 +4110,13 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 
 		bool TestDoubleNaNFromSqrt()
 		{
-			double nanValue = Math::Sqrt(-1.0);
-			return Math::IsNaN(nanValue) && !Math::IsFinite(nanValue);
+			double nanValue = FMath::Sqrt(-1.0);
+			return FMath::IsNaN(nanValue) && !FMath::IsFinite(nanValue);
 		}
 
 		bool TestDoubleIsFiniteRejectsNaN()
 		{
-			return !Math::IsFinite(NAN_dbl);
+			return !FMath::IsFinite(NAN_dbl);
 		}
 
 		double ReturnDoubleNaNConstant()
@@ -4127,129 +4127,129 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		// Positive infinity generation and detection (float)
 		bool TestFloatInfGeneration()
 		{
-			float infValue = Math::Exp(1000.0f);
-			return !Math::IsFinite(infValue) && infValue > 0.0f;
+			float infValue = FMath::Exp(1000.0f);
+			return !FMath::IsFinite(infValue) && infValue > 0.0f;
 		}
 
 		bool TestFloatInfComparison()
 		{
-			float infValue = Math::Exp(1000.0f);
+			float infValue = FMath::Exp(1000.0f);
 			return infValue > 1000000.0f;
 		}
 
 		float ReturnFloatInfGenerated()
 		{
-			return Math::Exp(1000.0f);
+			return FMath::Exp(1000.0f);
 		}
 
 		// Negative infinity generation and detection (float)
 		bool TestFloatNegInfGeneration()
 		{
-			float negInfValue = -Math::Exp(1000.0f);
-			return !Math::IsFinite(negInfValue) && negInfValue < 0.0f;
+			float negInfValue = -FMath::Exp(1000.0f);
+			return !FMath::IsFinite(negInfValue) && negInfValue < 0.0f;
 		}
 
 		bool TestFloatNegInfComparison()
 		{
-			float negInfValue = -Math::Exp(1000.0f);
+			float negInfValue = -FMath::Exp(1000.0f);
 			return negInfValue < -1000000.0f;
 		}
 
 		float ReturnFloatNegInfGenerated()
 		{
-			return -Math::Exp(1000.0f);
+			return -FMath::Exp(1000.0f);
 		}
 
 		// Positive infinity generation and detection (double)
 		bool TestDoubleInfGeneration()
 		{
-			double infValue = Math::Exp(1000.0);
-			return !Math::IsFinite(infValue) && infValue > 0.0;
+			double infValue = FMath::Exp(1000.0);
+			return !FMath::IsFinite(infValue) && infValue > 0.0;
 		}
 
 		bool TestDoubleInfComparison()
 		{
-			double infValue = Math::Exp(1000.0);
+			double infValue = FMath::Exp(1000.0);
 			return infValue > 1000000.0;
 		}
 
 		double ReturnDoubleInfGenerated()
 		{
-			return Math::Exp(1000.0);
+			return FMath::Exp(1000.0);
 		}
 
 		// Negative infinity generation and detection (double)
 		bool TestDoubleNegInfGeneration()
 		{
-			double negInfValue = -Math::Exp(1000.0);
-			return !Math::IsFinite(negInfValue) && negInfValue < 0.0;
+			double negInfValue = -FMath::Exp(1000.0);
+			return !FMath::IsFinite(negInfValue) && negInfValue < 0.0;
 		}
 
 		bool TestDoubleNegInfComparison()
 		{
-			double negInfValue = -Math::Exp(1000.0);
+			double negInfValue = -FMath::Exp(1000.0);
 			return negInfValue < -1000000.0;
 		}
 
 		double ReturnDoubleNegInfGenerated()
 		{
-			return -Math::Exp(1000.0);
+			return -FMath::Exp(1000.0);
 		}
 
 		// IsFinite with normal values (float)
 		bool TestFloatIsFiniteNormal()
 		{
-			return Math::IsFinite(123.456f);
+			return FMath::IsFinite(123.456f);
 		}
 
 		// IsFinite with normal values (double)
 		bool TestDoubleIsFiniteNormal()
 		{
-			return Math::IsFinite(123.456);
+			return FMath::IsFinite(123.456);
 		}
 
-		// Precision comparison using Math::IsNearlyEqual (float)
+		// Precision comparison using FMath::IsNearlyEqual (float)
 		bool TestFloatPrecisionComparison()
 		{
 			float a = 1.0f / 3.0f;
 			float b = 0.333333f;
-			return Math::IsNearlyEqual(a, b, 0.00001f);
+			return FMath::IsNearlyEqual(a, b, 0.00001f);
 		}
 
 		bool TestFloatPrecisionComparisonFails()
 		{
 			float a = 1.0f;
 			float b = 1.1f;
-			return !Math::IsNearlyEqual(a, b, 0.01f);
+			return !FMath::IsNearlyEqual(a, b, 0.01f);
 		}
 
 		bool TestFloatEpsilonBoundary()
 		{
 			float a = 1.0f;
 			float b = a + 0.000001f;
-			return Math::IsNearlyEqual(a, b, 0.00001f) && !Math::IsNearlyEqual(a, b, 0.0000001f);
+			return FMath::IsNearlyEqual(a, b, 0.00001f) && !FMath::IsNearlyEqual(a, b, 0.0000001f);
 		}
 
-		// Precision comparison using Math::IsNearlyEqual (double)
+		// Precision comparison using FMath::IsNearlyEqual (double)
 		bool TestDoublePrecisionComparison()
 		{
 			double a = 1.0 / 3.0;
 			double b = 0.333333333333;
-			return Math::IsNearlyEqual(a, b, 0.000001);
+			return FMath::IsNearlyEqual(a, b, 0.000001);
 		}
 
 		bool TestDoublePrecisionComparisonFails()
 		{
 			double a = 1.0;
 			double b = 1.1;
-			return !Math::IsNearlyEqual(a, b, 0.01);
+			return !FMath::IsNearlyEqual(a, b, 0.01);
 		}
 
 		bool TestDoubleEpsilonBoundary()
 		{
 			double a = 1.0;
 			double b = a + 0.000000001;
-			return Math::IsNearlyEqual(a, b, 0.00000001) && !Math::IsNearlyEqual(a, b, 0.0000000001);
+			return FMath::IsNearlyEqual(a, b, 0.00000001) && !FMath::IsNearlyEqual(a, b, 0.0000000001);
 		}
 
 		// Test -0.0 vs 0.0 (float)
@@ -4263,7 +4263,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		bool TestFloatNegativeZeroSign()
 		{
 			float negativeZero = -0.0f;
-			return negativeZero == 0.0f && !Math::IsNaN(negativeZero);
+			return negativeZero == 0.0f && !FMath::IsNaN(negativeZero);
 		}
 
 		// Test -0.0 vs 0.0 (double)
@@ -4277,7 +4277,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		bool TestDoubleNegativeZeroSign()
 		{
 			double negativeZero = -0.0;
-			return negativeZero == 0.0 && !Math::IsNaN(negativeZero);
+			return negativeZero == 0.0 && !FMath::IsNaN(negativeZero);
 		}
 		)AS")));
 		ON_SCOPE_EXIT
@@ -4292,7 +4292,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloatNaNConstant()"), true, TEXT("float NaN constant via NAN_flt"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloatNaNGeneration()"), true, TEXT("float NaN generation via NAN_flt expression"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloatNaNComparison()"), true, TEXT("float NaN != NaN"));
-		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloat32NaNFromSqrt()"), true, TEXT("float32 NaN generated through Math::Sqrt"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloat32NaNFromSqrt()"), true, TEXT("float32 NaN generated through FMath::Sqrt"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestFloatIsFiniteRejectsNaN()"), true, TEXT("float IsFinite rejects NaN"));
 		ExpectGlobalReturnSatisfies<float>(Engine, Module, TEXT("float ReturnFloatNaNConstant()"),
 			[](float Result) { return std::isnan(Result); },
@@ -4302,7 +4302,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleNaNConstant()"), true, TEXT("double NaN constant via NAN_dbl"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleNaNGeneration()"), true, TEXT("double NaN generation via NAN_dbl expression"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleNaNComparison()"), true, TEXT("double NaN != NaN"));
-		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleNaNFromSqrt()"), true, TEXT("double NaN generated through Math::Sqrt"));
+		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleNaNFromSqrt()"), true, TEXT("double NaN generated through FMath::Sqrt"));
 		ExpectGlobalReturn<bool>(Engine, Module, TEXT("bool TestDoubleIsFiniteRejectsNaN()"), true, TEXT("double IsFinite rejects NaN"));
 		ExpectGlobalReturnSatisfies<double>(Engine, Module, TEXT("double ReturnDoubleNaNConstant()"),
 			[](double Result) { return std::isnan(Result); },
@@ -4367,8 +4367,8 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 		const FString NaNSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			bool TryMathNaNName()
 			{
-				float NanValue = Math::NaN;
-				return Math::IsNaN(NanValue);
+				float NanValue = FMath::NaN;
+				return FMath::IsNaN(NanValue);
 			}
 			)AS"));
 		const TArray<FString> NaNDiagnostics = { TEXT("NaN") };
@@ -4378,14 +4378,14 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 			Engine,
 			TEXT("ASCovFloatExpr_MathNaNNameUnsupported"),
 			NaNSource,
-			TEXT("Math::NaN name should remain an explicit unsupported boundary"),
+			TEXT("FMath::NaN name should remain an explicit unsupported boundary"),
 			MakeArrayView(NaNDiagnostics))));
 
 		const FString InfSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			bool TryMathInfName()
 			{
-				float InfValue = Math::Inf;
-				return !Math::IsFinite(InfValue);
+				float InfValue = FMath::Inf;
+				return !FMath::IsFinite(InfValue);
 			}
 			)AS"));
 		const TArray<FString> InfDiagnostics = { TEXT("Inf") };
@@ -4395,14 +4395,14 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 			Engine,
 			TEXT("ASCovFloatExpr_MathInfNameUnsupported"),
 			InfSource,
-			TEXT("Math::Inf name should remain an explicit unsupported boundary"),
+			TEXT("FMath::Inf name should remain an explicit unsupported boundary"),
 			MakeArrayView(InfDiagnostics))));
 
 		const FString NegInfSource = ScriptClassCoverageUtils::NormalizeInlineASSource(TEXT(R"AS(
 			bool TryNegativeMathInfName()
 			{
-				float NegInfValue = -Math::Inf;
-				return !Math::IsFinite(NegInfValue);
+				float NegInfValue = -FMath::Inf;
+				return !FMath::IsFinite(NegInfValue);
 			}
 			)AS"));
 		const TArray<FString> NegInfDiagnostics = { TEXT("Inf") };
@@ -4412,7 +4412,7 @@ TEST_CLASS_WITH_FLAGS(OriginalFloatExpressionCoverage,"Angelscript.UnitTest.Bind
 			Engine,
 			TEXT("ASCovFloatExpr_NegativeMathInfNameUnsupported"),
 			NegInfSource,
-			TEXT("-Math::Inf expression should remain an explicit unsupported boundary"),
+			TEXT("-FMath::Inf expression should remain an explicit unsupported boundary"),
 			MakeArrayView(NegInfDiagnostics))));
 	}
 };
@@ -5835,13 +5835,13 @@ TEST_CLASS_WITH_FLAGS(OriginalBoolExpressionCoverage,"Angelscript.UnitTest.Bindi
 		bool BoolToFloatPattern_T()
 		{
 			float Value = true ? 1.0f : 0.0f;
-			return Math::IsNearlyEqual(Value, 1.0f, 0.001f);
+			return FMath::IsNearlyEqual(Value, 1.0f, 0.001f);
 		}
 
 		bool BoolToFloatPattern_F()
 		{
 			float Value = false ? 1.0f : 0.0f;
-			return Math::IsNearlyEqual(Value, 0.0f, 0.001f);
+			return FMath::IsNearlyEqual(Value, 0.0f, 0.001f);
 		}
 
 		bool FloatToBoolPattern_0()
@@ -6600,13 +6600,13 @@ TEST_CLASS_WITH_FLAGS(BoolExpressionBoundaryCurrentContracts,"Angelscript.UnitTe
 		bool BoolToFloatPattern_T()
 		{
 			float Value = true ? 1.0f : 0.0f;
-			return Math::IsNearlyEqual(Value, 1.0f, 0.001f);
+			return FMath::IsNearlyEqual(Value, 1.0f, 0.001f);
 		}
 
 		bool BoolToFloatPattern_F()
 		{
 			float Value = false ? 1.0f : 0.0f;
-			return Math::IsNearlyEqual(Value, 0.0f, 0.001f);
+			return FMath::IsNearlyEqual(Value, 0.0f, 0.001f);
 		}
 
 		bool FloatToBoolPattern_0()
@@ -14897,7 +14897,7 @@ TEST_CLASS_WITH_FLAGS(OriginalErrorHandlingCoverage,"Angelscript.UnitTest.Bindin
 					return false;
 				}
 
-				OutResult = Math::IntegerDivisionTrunc(Numerator, Denominator);
+				OutResult = FMath::IntegerDivisionTrunc(Numerator, Denominator);
 				return true;
 			}
 
@@ -15130,7 +15130,7 @@ TEST_CLASS_WITH_FLAGS(OriginalErrorHandlingCoverage,"Angelscript.UnitTest.Bindin
 			{
 				int Numerator = 12;
 				int Denominator = 0;
-				int Result = Math::IntegerDivisionTrunc(Numerator, Denominator);
+				int Result = FMath::IntegerDivisionTrunc(Numerator, Denominator);
 				ThrowIf(Result != 0, "CoverageUnexpectedDivideResult");
 			}
 

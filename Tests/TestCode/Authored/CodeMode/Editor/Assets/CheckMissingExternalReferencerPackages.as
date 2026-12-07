@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LevelAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps", LevelAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps", LevelAssets, true, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -31,7 +31,7 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 {
 	FAssetData LevelAsset = LevelAssets[Index];
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(LevelAsset.PackageName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(LevelAsset.PackageName, DepOptions, Dependencies);
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{
@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < LevelAssets.Num(); ++Index)
 		{
 			CheckedDeps.Add(DepPkg);
 			TArray<FAssetData> Resolved;
-			AssetRegistry::GetAssetsByPackageName(DepPkg, Resolved, false);
+			IAssetRegistry::GetAssetsByPackageName(DepPkg, Resolved, false);
 			if (Resolved.Num() == 0)
 			{
 				MissingDeps.Add(DepPkg);

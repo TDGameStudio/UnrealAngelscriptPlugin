@@ -17,10 +17,10 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FileMediaAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
 
 TArray<FAssetData> ImgMediaAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgMediaAssets);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < FileMediaAssets.Num(); ++Index)
 
 	InspectedFileSources += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(FileMediaAssets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(FileMediaAssets[Index].PackageName, RefOptions, Referencers);
 	if (Referencers.Num() == 0)
 	{
 		FJsonObject Entry;
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < ImgMediaAssets.Num(); ++Index)
 
 	InspectedImgSources += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(ImgMediaAssets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(ImgMediaAssets[Index].PackageName, RefOptions, Referencers);
 	if (Referencers.Num() == 0)
 	{
 		FJsonObject Entry;

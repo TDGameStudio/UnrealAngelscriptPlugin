@@ -47,7 +47,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 		continue;
 	}
 
-	float64 ZScale = Math::Abs(Proxy.GetActorScale3D().Z) * HeightScaleFactor;
+	float64 ZScale = FMath::Abs(Proxy.GetActorScale3D().Z) * HeightScaleFactor;
 	FLandscapeEditDataInterface EditInterface(LandscapeInfo);
 
 	TArray<ULandscapeComponent> Components;
@@ -74,11 +74,11 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 			EditInterface.GetHeightDataFast(MinX + Quads, MinY, MinX + Quads, MinY + Quads, LeftEdge);
 			EditInterface.GetHeightDataFast(EastNeighbor.SectionBaseX, EastNeighbor.SectionBaseY, EastNeighbor.SectionBaseX, EastNeighbor.SectionBaseY + Quads, RightEdge);
 
-			int32 SampleCount = Math::Min(LeftEdge.Num(), RightEdge.Num());
+			int32 SampleCount = FMath::Min(LeftEdge.Num(), RightEdge.Num());
 			float64 MaxEdgeGap = 0.0;
 			for (int32 SampleIdx = 0; SampleIdx < SampleCount; ++SampleIdx)
 			{
-				float64 GapCm = Math::Abs(float64(LeftEdge[SampleIdx]) - float64(RightEdge[SampleIdx])) * ZScale;
+				float64 GapCm = FMath::Abs(float64(LeftEdge[SampleIdx]) - float64(RightEdge[SampleIdx])) * ZScale;
 				if (GapCm > MaxEdgeGap)
 				{
 					MaxEdgeGap = GapCm;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAllAssets(Assets);
+IAssetRegistry::GetAllAssets(Assets);
 
 FJsonArray InvalidEntries;
 int32 ScannedActions = 0;

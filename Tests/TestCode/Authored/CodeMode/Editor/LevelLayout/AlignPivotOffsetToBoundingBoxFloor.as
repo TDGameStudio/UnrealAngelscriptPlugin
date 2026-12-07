@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < FloorActors.Num(); ++Index)
 
 	float64 CurrentBottomZ = BoundsOrigin.Z - BoundsExtent.Z;
 	float64 RequiredShiftZ = TargetFloorElevationZ - CurrentBottomZ;
-	if (Math::Abs(RequiredShiftZ) <= 0.05)
+	if (FMath::Abs(RequiredShiftZ) <= 0.05)
 	{
 		continue;
 	}

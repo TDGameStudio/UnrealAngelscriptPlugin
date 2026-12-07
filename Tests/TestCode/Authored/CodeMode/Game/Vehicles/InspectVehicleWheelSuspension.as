@@ -46,9 +46,9 @@ for (int32 v = 0; v < VehicleList.Num(); ++v)
 		FChaosWheelTelemetry Wh = Wheels[w];
 		WheelsAudited += 1;
 
-		bool bNonFiniteForce = (!Math::IsFinite(Wh.SpringForce) || !Math::IsFinite(Wh.CompressionRatio));
+		bool bNonFiniteForce = (!FMath::IsFinite(Wh.SpringForce) || !FMath::IsFinite(Wh.CompressionRatio));
 		bool bBottomedOut = (Wh.CompressionRatio >= BottomedOutRatio);
-		bool bInvalidSlip = (!Math::IsFinite(Wh.SlipAngleDeg) || Math::Abs(Wh.AngularVelocityRadSec) > 500.0f);
+		bool bInvalidSlip = (!FMath::IsFinite(Wh.SlipAngleDeg) || FMath::Abs(Wh.AngularVelocityRadSec) > 500.0f);
 
 		if (bBottomedOut)
 		{

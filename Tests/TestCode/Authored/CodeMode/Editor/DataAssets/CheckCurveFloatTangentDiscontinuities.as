@@ -21,7 +21,7 @@ const float32 MaxTangentDelta = 15.0f;
 const float32 MaxAbsoluteSlope = 50.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Discontinuities;
 int32 ScannedCurves = 0;
@@ -50,9 +50,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			continue;
 		}
 
-		float32 TangentGap = Math::Abs(Key.LeaveTangent - Key.ArriveTangent);
+		float32 TangentGap = FMath::Abs(Key.LeaveTangent - Key.ArriveTangent);
 		bool bBrokenCliff = Key.TangentMode == ERichCurveTangentMode::RCTM_Break && TangentGap > MaxTangentDelta;
-		bool bExtremeSlope = Math::Abs(Key.ArriveTangent) > MaxAbsoluteSlope || Math::Abs(Key.LeaveTangent) > MaxAbsoluteSlope;
+		bool bExtremeSlope = FMath::Abs(Key.ArriveTangent) > MaxAbsoluteSlope || FMath::Abs(Key.LeaveTangent) > MaxAbsoluteSlope;
 
 		if (bBrokenCliff || bExtremeSlope)
 		{

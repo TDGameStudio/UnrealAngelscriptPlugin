@@ -103,9 +103,9 @@ for (int32 PawnIdx = 0; PawnIdx < Pawns.Num(); ++PawnIdx)
 		FVector Origin;
 		FVector Extent;
 		Volume.GetActorBounds(false, Origin, Extent);
-		if (Math::Abs(PawnLoc.X - Origin.X) <= Extent.X &&
-			Math::Abs(PawnLoc.Y - Origin.Y) <= Extent.Y &&
-			Math::Abs(PawnLoc.Z - Origin.Z) <= Extent.Z)
+		if (FMath::Abs(PawnLoc.X - Origin.X) <= Extent.X &&
+			FMath::Abs(PawnLoc.Y - Origin.Y) <= Extent.Y &&
+			FMath::Abs(PawnLoc.Z - Origin.Z) <= Extent.Z)
 		{
 			bCovered = true;
 			break;

@@ -22,7 +22,7 @@ FString DestinationContentDir = "D:/TargetProjects/CoopShooter/Content/";
 bool bAllowOverwriteExisting = false;
 
 TArray<FAssetData> CandidateAssets;
-AssetRegistry::GetAssetsByPath(SourceFolder, CandidateAssets, true);
+IAssetRegistry::GetAssetsByPath(SourceFolder, CandidateAssets, true);
 
 TArray<FName> PackagesToMigrate;
 TSet<FName> SeenPackages;

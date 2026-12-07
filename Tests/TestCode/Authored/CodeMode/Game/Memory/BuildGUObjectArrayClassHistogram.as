@@ -75,7 +75,7 @@ for (int32 i = 0; i < ClassCounts.Num(); ++i)
 }
 
 FJsonArray TopClasses;
-int32 Limit = Math::Min(ClassNames.Num(), 25);
+int32 Limit = FMath::Min(ClassNames.Num(), 25);
 for (int32 Idx = 0; Idx < Limit; ++Idx)
 {
 	FJsonObject Row;

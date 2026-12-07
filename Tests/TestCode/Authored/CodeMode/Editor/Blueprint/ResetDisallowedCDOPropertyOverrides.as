@@ -21,7 +21,7 @@ RestrictedProps.Add(n"bAlwaysRelevant");
 RestrictedProps.Add(n"InitialLifeSpan");
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray ResetLog;
 int32 ModifiedBlueprints = 0;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 		FName PropName = RestrictedProps[PropIndex];
 		FString ChildVal;
 		FString ParentVal;
-		if (!Reflection::GetEditorPropertyText(CDO, PropName, ChildVal) || !Reflection::GetEditorPropertyText(ParentCDO, PropName, ParentVal))
+		if (!CodeMode::Reflection::GetPropertyText(CDO, PropName, ChildVal) || !CodeMode::Reflection::GetPropertyText(ParentCDO, PropName, ParentVal))
 		{
 			continue;
 		}
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 		if (ChildVal != ParentVal)
 		{
 			CDO.Modify();
-			if (Reflection::SetEditorPropertyText(CDO, PropName, ParentVal))
+			if (CodeMode::Reflection::SetPropertyText(CDO, PropName, ParentVal))
 			{
 				bModifiedThisCDO = true;
 				FJsonObject Change;

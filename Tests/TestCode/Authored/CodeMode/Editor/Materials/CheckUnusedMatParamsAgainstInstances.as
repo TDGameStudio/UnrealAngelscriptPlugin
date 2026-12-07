@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-unused-mat-params-against-instances
- * @summary Queries AssetRegistry::GetReferencers for a master UMaterial and identifies declared scalar parameters never overridden by any child instance.
+ * @summary Queries IAssetRegistry::GetReferencers for a master UMaterial and identifies declared scalar parameters never overridden by any child instance.
  * @topic CodeMode
  */
 TArray<FAssetData> Masters;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Masters);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Masters);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Masters.Num(); ++Idx)
 
 	CheckedMasters += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Masters[Idx].PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Masters[Idx].PackageName, DepOptions, Referencers);
 
 	FJsonObject Entry;
 	Entry.SetStringField("masterPackage", Pkg);

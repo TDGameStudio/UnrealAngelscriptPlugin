@@ -20,7 +20,7 @@
 float32 MaxReasonableWaitSec = 60.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Anomalies;
 int32 ScannedTrees = 0;

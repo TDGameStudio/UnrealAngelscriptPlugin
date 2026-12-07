@@ -46,20 +46,20 @@ for (int32 Index = 0; Index < ClusterActors.Num(); ++Index)
 	FVector LocalMin = Origin - Extent;
 	FVector LocalMax = Origin + Extent;
 
-	MinBound.X = Math::Min(MinBound.X, LocalMin.X);
-	MinBound.Y = Math::Min(MinBound.Y, LocalMin.Y);
-	MinBound.Z = Math::Min(MinBound.Z, LocalMin.Z);
-	MaxBound.X = Math::Max(MaxBound.X, LocalMax.X);
-	MaxBound.Y = Math::Max(MaxBound.Y, LocalMax.Y);
-	MaxBound.Z = Math::Max(MaxBound.Z, LocalMax.Z);
+	MinBound.X = FMath::Min(MinBound.X, LocalMin.X);
+	MinBound.Y = FMath::Min(MinBound.Y, LocalMin.Y);
+	MinBound.Z = FMath::Min(MinBound.Z, LocalMin.Z);
+	MaxBound.X = FMath::Max(MaxBound.X, LocalMax.X);
+	MaxBound.Y = FMath::Max(MaxBound.Y, LocalMax.Y);
+	MaxBound.Z = FMath::Max(MaxBound.Z, LocalMax.Z);
 }
 
 FVector ClusterCenter = (MinBound + MaxBound) * 0.5;
 FVector ClusterExtent = (MaxBound - MinBound) * 0.5;
 FVector ScaleVector(
-	Math::Max(ClusterExtent.X / 100.0, 1.0),
-	Math::Max(ClusterExtent.Y / 100.0, 1.0),
-	Math::Max(ClusterExtent.Z / 100.0, 1.0)
+	FMath::Max(ClusterExtent.X / 100.0, 1.0),
+	FMath::Max(ClusterExtent.Y / 100.0, 1.0),
+	FMath::Max(ClusterExtent.Z / 100.0, 1.0)
 );
 
 AActor FramingAnchor = SpawnActor(ATargetPoint::StaticClass(), ClusterCenter, FRotator::ZeroRotator);

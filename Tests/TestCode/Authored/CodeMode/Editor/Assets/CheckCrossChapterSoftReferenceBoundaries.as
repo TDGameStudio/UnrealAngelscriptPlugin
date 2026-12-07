@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> ChapterAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Chapters", ChapterAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Chapters", ChapterAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray ForwardChapterViolations;
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < ChapterAssets.Num(); ++Index)
 	}
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

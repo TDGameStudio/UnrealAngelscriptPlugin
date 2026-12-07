@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> ShippingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
 
 const int64 MaxSinglePackageBytes = 64 * 1024 * 1024;
 TSet<FName> AuditedPackages;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	}
 	AuditedPackages.Add(Asset.PackageName);
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes > 0)
 	{
 		TotalShippingBytes += DiskBytes;
@@ -59,7 +59,7 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	}
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

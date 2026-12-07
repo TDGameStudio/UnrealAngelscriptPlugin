@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 		continue;
 	}
 
-	float64 TargetCullDist = Math::Max(MinCullDistanceCm, RadiusCm * DistanceMultiplier);
+	float64 TargetCullDist = FMath::Max(MinCullDistanceCm, RadiusCm * DistanceMultiplier);
 	CodeMode::Editor::Modify(MeshActor);
 	MeshActor.Tags.Add(n"SmallPropCullConfigured");
 	UpdatedCount += 1;

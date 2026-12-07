@@ -19,7 +19,7 @@
  */
 FString ProjectArtSourceRoot = f"{FPaths::ProjectDir()}ArtSource/";
 TArray<FAssetData> ArtAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", ArtAssets, true);
 
 FJsonArray UpdatedAssets;
 int32 AuditedAssets = 0;

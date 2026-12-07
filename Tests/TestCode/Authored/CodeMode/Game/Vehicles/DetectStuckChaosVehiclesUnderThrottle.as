@@ -56,7 +56,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		}
 
 		ActiveThrottledVehicles++;
-		if (Math::Abs(Motion.ForwardSpeedCmPerSec) < StuckSpeedThresholdCmPerSec)
+		if (FMath::Abs(Motion.ForwardSpeedCmPerSec) < StuckSpeedThresholdCmPerSec)
 		{
 			StuckCount++;
 			FVector Loc = Actor.GetActorLocation();

@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 FJsonArray BrokenPaths;
 int32 SoftRefsChecked = 0;
@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	TArray<FName> SoftDeps;
-	AssetRegistry::GetSoftDependencies(Asset.PackageName, SoftDeps);
+	IAssetRegistry::GetSoftDependencies(Asset.PackageName, SoftDeps);
 
 	for (int32 DepIdx = 0; DepIdx < SoftDeps.Num(); ++DepIdx)
 	{
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	}
 
 	FString IconSoftPath;
-	if (AssetRegistry::GetAssetTagValue(Asset, n"IconSoftObjectPath", IconSoftPath) && IconSoftPath.StartsWith("/Game/"))
+	if (IAssetRegistry::GetAssetTagValue(Asset, n"IconSoftObjectPath", IconSoftPath) && IconSoftPath.StartsWith("/Game/"))
 	{
 		SoftRefsChecked += 1;
 		if (!AssetSubsys.DoesAssetExist(IconSoftPath))

@@ -45,7 +45,7 @@ float64 HalfOuter = OuterSpanCm * 0.5;
 float64 WalkwayOffset = HalfOuter - (WalkwayWidthCm * 0.5);
 float64 InnerSpan = OuterSpanCm - (WalkwayWidthCm * 2.0);
 float64 PillarRingOffset = HalfOuter - WalkwayWidthCm + (PillarWidthCm * 0.5);
-int32 PillarsPerSide = Math::FloorToInt(InnerSpan / PillarSpacingCm) + 1;
+int32 PillarsPerSide = FMath::FloorToInt(InnerSpan / PillarSpacingCm) + 1;
 
 for (int32 Story = 1; Story < StoryCount; ++Story)
 {
@@ -80,7 +80,7 @@ for (int32 Story = 1; Story < StoryCount; ++Story)
 	// Colonnade pillars along North/South inner edges
 	for (int32 BayIdx = 0; BayIdx < PillarsPerSide; ++BayIdx)
 	{
-		float64 PosX = -InnerSpan * 0.5 + (float64(BayIdx) * (InnerSpan / float64(Math::Max(int32(1), int32(PillarsPerSide - 1)))));
+		float64 PosX = -InnerSpan * 0.5 + (float64(BayIdx) * (InnerSpan / float64(FMath::Max(int32(1), int32(PillarsPerSide - 1)))));
 		for (int32 Row = 0; Row < 2; ++Row)
 		{
 			float64 PosY = Row == 0 ? -PillarRingOffset : PillarRingOffset;

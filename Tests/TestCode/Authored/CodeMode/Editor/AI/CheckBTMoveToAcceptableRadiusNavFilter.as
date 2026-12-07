@@ -20,7 +20,7 @@
 float32 MinSafeAcceptableRadiusCm = 5.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedTrees = 0;

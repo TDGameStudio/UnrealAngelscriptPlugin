@@ -20,7 +20,7 @@ TArray<FString> SelectedAssetPaths = CodeMode::Editor::GetSelectedAssets();
 TArray<FAssetData> SelectedAssets;
 for (int32 SelIdx = 0; SelIdx < SelectedAssetPaths.Num(); ++SelIdx)
 {
-	FAssetData SelData = AssetRegistry::GetAssetByObjectPath(FSoftObjectPath(SelectedAssetPaths[SelIdx]));
+	FAssetData SelData = IAssetRegistry::GetAssetByObjectPath(FSoftObjectPath(SelectedAssetPaths[SelIdx]));
 	if (SelData.PackageName != NAME_None)
 	{
 		SelectedAssets.Add(SelData);

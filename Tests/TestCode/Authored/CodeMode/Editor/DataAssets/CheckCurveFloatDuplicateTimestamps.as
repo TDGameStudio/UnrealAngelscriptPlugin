@@ -20,7 +20,7 @@
 const float32 MinKeyTimeSeparation = 0.0001f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray DuplicatePairs;
 int32 ScannedCurves = 0;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TArray<FRichCurveKey> Keys = Curve.FloatCurve.GetConstRefOfKeys();
 	for (int32 KIdx = 1; KIdx < Keys.Num(); ++KIdx)
 	{
-		float32 DeltaTime = Math::Abs(Keys[KIdx].Time - Keys[KIdx - 1].Time);
+		float32 DeltaTime = FMath::Abs(Keys[KIdx].Time - Keys[KIdx - 1].Time);
 		if (DeltaTime <= MinKeyTimeSeparation)
 		{
 			FJsonObject Pair;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			Pair.SetNumberField("secondKeyIndex", KIdx);
 			Pair.SetNumberField("timestamp", Keys[KIdx].Time);
 			Pair.SetNumberField("deltaTime", DeltaTime);
-			Pair.SetNumberField("valueJump", Math::Abs(Keys[KIdx].Value - Keys[KIdx - 1].Value));
+			Pair.SetNumberField("valueJump", FMath::Abs(Keys[KIdx].Value - Keys[KIdx - 1].Value));
 			DuplicatePairs.AddObject(Pair);
 		}
 	}

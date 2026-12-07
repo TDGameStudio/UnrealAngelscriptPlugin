@@ -20,7 +20,7 @@
 const int32 MaxPreloadFanout = 128;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray FanoutHotspots;

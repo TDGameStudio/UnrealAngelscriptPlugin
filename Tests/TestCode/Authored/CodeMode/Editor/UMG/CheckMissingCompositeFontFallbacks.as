@@ -23,7 +23,7 @@ RequiredCultures.Add("zh-Hans");
 RequiredCultures.Add("ru");
 
 TArray<FAssetData> FontAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Fonts", FontAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Fonts", FontAssets, true);
 
 FJsonArray IncompleteFonts;
 int32 InspectedFonts = 0;

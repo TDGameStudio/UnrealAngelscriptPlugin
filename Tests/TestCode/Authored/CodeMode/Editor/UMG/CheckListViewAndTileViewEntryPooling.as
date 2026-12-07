@@ -19,7 +19,7 @@
  */
 const int32 MaxUnvirtualizedScrollChildren = 25;
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray ListFindings;
 int32 ListViewsAudited = 0;

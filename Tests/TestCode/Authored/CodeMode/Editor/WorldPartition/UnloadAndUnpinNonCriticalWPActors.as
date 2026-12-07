@@ -40,9 +40,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	bool bInZone = Math::Abs(Loc.X - SafeCenter.X) <= SafeExtent.X
-		&& Math::Abs(Loc.Y - SafeCenter.Y) <= SafeExtent.Y
-		&& Math::Abs(Loc.Z - SafeCenter.Z) <= SafeExtent.Z;
+	bool bInZone = FMath::Abs(Loc.X - SafeCenter.X) <= SafeExtent.X
+		&& FMath::Abs(Loc.Y - SafeCenter.Y) <= SafeExtent.Y
+		&& FMath::Abs(Loc.Z - SafeCenter.Z) <= SafeExtent.Z;
 
 	if (bInZone)
 	{

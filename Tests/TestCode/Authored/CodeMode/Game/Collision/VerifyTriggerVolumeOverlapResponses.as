@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Triggers.Num(); ++Index)
 	Params.AddIgnoredActor(Trigger);
 
 	TArray<FOverlapResult> Overlaps;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Overlaps,
 		Origin,
 		Trigger.GetActorRotation().Quaternion(),

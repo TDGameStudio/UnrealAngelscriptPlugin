@@ -70,12 +70,13 @@ TEST_CLASS_WITH_FLAGS(FunctionLibraryParity, "Angelscript.UnitTest.Bindings",
 				FHitResult Hit;
 				TArray<FHitResult> Hits;
 				TArray<FOverlapResult> Overlaps;
-				System::LineTraceTestByChannel(FVector::ZeroVector, FVector(100.0f, 0.0f, 0.0f), ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
-				System::SweepSingleByObjectType(Hit, FVector::ZeroVector, FVector(100.0f, 0.0f, 0.0f), FQuat::Identity, ObjectQueryParams, Shape, QueryParams);
-				System::OverlapMultiByProfile(Overlaps, FVector::ZeroVector, FQuat::Identity, CollisionProfile::BlockAllDynamic, Shape, QueryParams);
-				System::ComponentSweepMulti(Hits, PrimitiveComponent, FVector::ZeroVector, FVector(10.0f, 0.0f, 0.0f), FQuat::Identity, ComponentQueryParams);
-				System::ComponentOverlapMulti(Overlaps, PrimitiveComponent, FVector::ZeroVector, FQuat::Identity, ComponentQueryParams, ObjectQueryParams);
-				System::AsyncOverlapByProfile(FVector::ZeroVector, FQuat::Identity, CollisionProfile::BlockAllDynamic, Shape, QueryParams);
+				UWorld World = PrimitiveComponent.GetWorld();
+				World.LineTraceTestByChannel(FVector::ZeroVector, FVector(100.0f, 0.0f, 0.0f), ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
+				World.SweepSingleByObjectType(Hit, FVector::ZeroVector, FVector(100.0f, 0.0f, 0.0f), FQuat::Identity, ObjectQueryParams, Shape, QueryParams);
+				World.OverlapMultiByProfile(Overlaps, FVector::ZeroVector, FQuat::Identity, UCollisionProfile::BlockAllDynamic, Shape, QueryParams);
+				World.ComponentSweepMulti(Hits, PrimitiveComponent, FVector::ZeroVector, FVector(10.0f, 0.0f, 0.0f), FQuat::Identity, ComponentQueryParams);
+				World.ComponentOverlapMulti(Overlaps, PrimitiveComponent, FVector::ZeroVector, FQuat::Identity, ComponentQueryParams, ObjectQueryParams);
+				World.AsyncOverlapByProfile(FVector::ZeroVector, FQuat::Identity, UCollisionProfile::BlockAllDynamic, Shape, QueryParams);
 			}
 		)AS"));
 		ASSERT_THAT(IsTrue(Mod.IsValid()));

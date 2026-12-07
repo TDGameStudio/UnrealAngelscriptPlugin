@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
 
 const float32 MaxFallbackRelativeError = 2.0f;
 const int32 MaxFallbackTriangles = 20000;

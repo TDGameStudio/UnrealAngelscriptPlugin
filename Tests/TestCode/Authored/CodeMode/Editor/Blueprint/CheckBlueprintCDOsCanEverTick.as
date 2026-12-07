@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray Offenders;
 int32 TotalTickEnabled = 0;

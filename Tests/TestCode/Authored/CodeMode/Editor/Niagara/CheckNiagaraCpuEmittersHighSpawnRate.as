@@ -21,7 +21,7 @@ float32 MaxCpuSpawnRatePerSec = 500.0f;
 int32 MaxCpuBurstCount = 1000;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray CpuCandidates;
 int32 AuditedCpuEmitters = 0;

@@ -20,7 +20,7 @@
 float32 MaxDistanceQueryRadius = 2500.0f;
 
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray ExpensiveSpatialNodes;
 int32 AuditedSpatialNodes = 0;

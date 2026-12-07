@@ -38,7 +38,7 @@ for (int32 Idx = 0; Idx < Switches.Num(); ++Idx)
 	}
 
 	FString TargetText;
-	bool bHasProp = Reflection::GetEditorPropertyText(SwitchActor, "TargetActor", TargetText);
+	bool bHasProp = CodeMode::Reflection::GetPropertyText(SwitchActor, "TargetActor", TargetText);
 	bool bIsEmpty = !bHasProp || TargetText.IsEmpty() || TargetText == "None" || TargetText == "nullptr";
 
 	if (bIsEmpty)

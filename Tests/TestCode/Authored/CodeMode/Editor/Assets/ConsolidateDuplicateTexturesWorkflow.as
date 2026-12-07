@@ -18,7 +18,7 @@
  */
 const FString CanonicalTexturePath = "/Game/Art/Shared/T_DefaultNoise_Mask";
 TArray<FAssetData> CanonicalMatches;
-AssetRegistry::GetAssetsByPackageName(FName(CanonicalTexturePath), CanonicalMatches);
+IAssetRegistry::GetAssetsByPackageName(FName(CanonicalTexturePath), CanonicalMatches);
 UObject CanonicalObj = nullptr;
 if (CanonicalMatches.Num() > 0)
 {
@@ -26,7 +26,7 @@ if (CanonicalMatches.Num() > 0)
 }
 
 TArray<FAssetData> SharedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Shared", SharedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Shared", SharedAssets, true);
 
 TArray<UObject> DuplicatesToMerge;
 FJsonArray MergedPaths;

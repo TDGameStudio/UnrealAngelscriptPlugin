@@ -92,7 +92,7 @@ struct FBindFixture_RuntimePhysicsQueryHarnessCoverageTests_PhysicsQueryHarnessC
 					FHitResult Hit;
 					FCollisionQueryParams QueryParams(n"CoverageHitResultTrace", true, this);
 					FCollisionResponseParams ResponseParams(ECollisionResponse::ECR_Block);
-					System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
+					GetWorld().LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
 
 					// Access FHitResult fields
 					FHitResult ManualHit(this, Sphere, FVector(10, 20, 30), FVector(0, 0, 1));

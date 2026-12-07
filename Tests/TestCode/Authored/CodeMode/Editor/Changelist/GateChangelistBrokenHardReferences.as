@@ -46,7 +46,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 
 	AuditedPackages += 1;
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(FName(LongPackageName), HardOnlyOptions, HardDeps);
+	IAssetRegistry::GetDependencies(FName(LongPackageName), HardOnlyOptions, HardDeps);
 
 	for (int32 DepIdx = 0; DepIdx < HardDeps.Num(); ++DepIdx)
 	{

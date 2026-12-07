@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-bb-unreferenced-orphan-blackboards
- * @summary Queries AssetRegistry::GetReferencers for every UBlackboardData package under /Game to identify unused Blackboards not assigned to any BehaviorTree, child Blackboard, or AIController.
+ * @summary Queries IAssetRegistry::GetReferencers for every UBlackboardData package under /Game to identify unused Blackboards not assigned to any BehaviorTree, child Blackboard, or AIController.
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TotalBlackboards += 1;
 	FName PackageName = Assets[Index].PackageName;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(PackageName, RefOptions, Referencers);
 
 	int32 ExternalRefs = 0;
 	for (int32 RIdx = 0; RIdx < Referencers.Num(); ++RIdx)

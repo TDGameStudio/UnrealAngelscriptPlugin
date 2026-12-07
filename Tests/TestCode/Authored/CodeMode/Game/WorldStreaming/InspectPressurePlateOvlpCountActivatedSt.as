@@ -54,9 +54,9 @@ for (int32 PlateIdx = 0; PlateIdx < Plates.Num(); ++PlateIdx)
 			continue;
 		}
 		FVector PawnLoc = Pawn.GetActorLocation();
-		if (Math::Abs(PawnLoc.X - Origin.X) <= ExpandedExtent.X &&
-			Math::Abs(PawnLoc.Y - Origin.Y) <= ExpandedExtent.Y &&
-			Math::Abs(PawnLoc.Z - Origin.Z) <= ExpandedExtent.Z)
+		if (FMath::Abs(PawnLoc.X - Origin.X) <= ExpandedExtent.X &&
+			FMath::Abs(PawnLoc.Y - Origin.Y) <= ExpandedExtent.Y &&
+			FMath::Abs(PawnLoc.Z - Origin.Z) <= ExpandedExtent.Z)
 		{
 			OverlappingPawns += 1;
 		}

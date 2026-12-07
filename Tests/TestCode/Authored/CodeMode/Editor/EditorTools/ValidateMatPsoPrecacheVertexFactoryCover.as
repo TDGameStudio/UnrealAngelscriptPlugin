@@ -19,7 +19,7 @@
  */
 TArray<FAssetData> Materials;
 FTopLevelAssetPath MatClass(n"/Script/Engine", n"Material");
-AssetRegistry::GetAssetsByClass(MatClass, Materials);
+IAssetRegistry::GetAssetsByClass(MatClass, Materials);
 
 FJsonArray UncoveredMaterials;
 int32 AuditedCount = 0;

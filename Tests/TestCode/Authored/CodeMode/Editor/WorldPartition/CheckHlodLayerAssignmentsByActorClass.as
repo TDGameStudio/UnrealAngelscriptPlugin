@@ -50,8 +50,8 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 	FString IncludeText;
 	FString HlodLayerText;
-	Reflection::GetEditorPropertyText(ActorPath, "bIncludeInHLOD", IncludeText);
-	Reflection::GetEditorPropertyText(ActorPath, "HLODLayer", HlodLayerText);
+	CodeMode::Reflection::GetPropertyText(ActorPath, "bIncludeInHLOD", IncludeText);
+	CodeMode::Reflection::GetPropertyText(ActorPath, "HLODLayer", HlodLayerText);
 
 	bool bIncluded = (IncludeText == "True" || IncludeText == "true");
 	bool bHasLayer = !HlodLayerText.IsEmpty() && HlodLayerText != "None";

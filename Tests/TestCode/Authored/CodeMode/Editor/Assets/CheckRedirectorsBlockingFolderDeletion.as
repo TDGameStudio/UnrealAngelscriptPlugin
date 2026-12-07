@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> LegacyAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Legacy", LegacyAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Legacy", LegacyAssets, true, true);
 
 FTopLevelAssetPath RedirectorClassPath("/Script/CoreUObject.ObjectRedirector");
 TMap<FString, int32> NormalAssetCounts;

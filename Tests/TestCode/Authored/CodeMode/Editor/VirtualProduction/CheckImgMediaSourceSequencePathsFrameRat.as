@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ImgSources;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgSources);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/ImgMedia", n"ImgMediaSource"), ImgSources);
 
 FJsonArray SourceViolations;
 int32 InspectedSources = 0;

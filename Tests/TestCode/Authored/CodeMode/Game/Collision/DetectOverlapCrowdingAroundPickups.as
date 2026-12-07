@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Pickups.Num(); ++Index)
 	Params.AddIgnoredActor(Pickup);
 
 	TArray<FOverlapResult> Overlaps;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Overlaps,
 		Pickup.GetActorLocation() + FVector(0.0, 0.0, 40.0),
 		FQuat::Identity,

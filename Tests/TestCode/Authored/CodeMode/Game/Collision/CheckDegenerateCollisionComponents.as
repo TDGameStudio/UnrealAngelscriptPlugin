@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 			Item.SetStringField("component", Prim.GetName().ToString());
 			Item.SetBoolField("zeroExtentAxis", bZeroAxis);
 			Item.SetBoolField("negativeScale", bHasNegScale);
-			Item.SetNumberField("minExtent", Math::Min(Extent.X, Math::Min(Extent.Y, Extent.Z)));
+			Item.SetNumberField("minExtent", FMath::Min(Extent.X, FMath::Min(Extent.Y, Extent.Z)));
 			Findings.AddObject(Item);
 		}
 	}

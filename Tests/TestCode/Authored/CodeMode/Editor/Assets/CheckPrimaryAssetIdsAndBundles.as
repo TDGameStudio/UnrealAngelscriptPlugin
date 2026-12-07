@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 int32 AuditedCount = 0;
 int32 BundledAssetCount = 0;
@@ -42,9 +42,9 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	FString PrimaryType;
 	FString PrimaryName;
 	FString BundlesStr;
-	bool bHasType = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
-	bool bHasName = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
-	bool bHasBundles = AssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesStr) && !BundlesStr.IsEmpty();
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
+	bool bHasBundles = IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesStr) && !BundlesStr.IsEmpty();
 
 	if (!bHasType || !bHasName)
 	{
@@ -61,7 +61,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 	else
 	{
 		TArray<FName> DirectDeps;
-		AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
+		IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 		if (DirectDeps.Num() >= 10)
 		{
 			FJsonObject HeavyObj;

@@ -38,9 +38,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	if (Math::Abs(Loc.X - RegionCenter.X) <= RegionExtent.X
-		&& Math::Abs(Loc.Y - RegionCenter.Y) <= RegionExtent.Y
-		&& Math::Abs(Loc.Z - RegionCenter.Z) <= RegionExtent.Z)
+	if (FMath::Abs(Loc.X - RegionCenter.X) <= RegionExtent.X
+		&& FMath::Abs(Loc.Y - RegionCenter.Y) <= RegionExtent.Y
+		&& FMath::Abs(Loc.Z - RegionCenter.Z) <= RegionExtent.Z)
 	{
 		RegionActors.Add(Actor);
 	}

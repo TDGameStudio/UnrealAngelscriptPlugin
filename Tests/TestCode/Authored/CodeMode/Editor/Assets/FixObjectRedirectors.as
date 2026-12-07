@@ -13,11 +13,11 @@
  */
 /**
  * @begin fix-object-redirectors
- * @summary Queries ObjectRedirector assets via AssetRegistry::GetAssetsByClass, logs referencer counts, and invokes UAssetToolsStatics::FixupReferencers when enabled.
+ * @summary Queries ObjectRedirector assets via IAssetRegistry::GetAssetsByClass, logs referencer counts, and invokes UAssetToolsStatics::FixupReferencers when enabled.
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
 
 const bool bApplyFixup = true;
 const int32 MaxBatchSize = 50;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 	GameRedirectorCount += 1;
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 
 	FJsonObject Entry;
 	Entry.SetStringField("packageName", PkgPath);

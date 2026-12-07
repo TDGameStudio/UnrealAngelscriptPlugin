@@ -3,7 +3,7 @@
  * @summary Traces MetaSoundPatch dependency chains from MetaSoundSource assets to detect deep nesting or circular references.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorAssetSandbox
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -19,7 +19,7 @@
  */
 int32 MaxPatchDepth = 4;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -71,7 +71,7 @@ for (int32 SrcIdx = 0; SrcIdx < SourcePackages.Num(); ++SrcIdx)
 		}
 
 		TArray<FName> Deps;
-		AssetRegistry::GetDependencies(CurPkg, DepOptions, Deps);
+		IAssetRegistry::GetDependencies(CurPkg, DepOptions, Deps);
 		for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 		{
 			FName DepPkg = Deps[DepIdx];

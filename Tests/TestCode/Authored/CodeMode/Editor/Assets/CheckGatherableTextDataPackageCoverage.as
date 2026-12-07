@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 TArray<FAssetData> DialogueAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Dialogue", DialogueAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Dialogue", DialogueAssets, true);
 Assets.Append(DialogueAssets);
 
 TSet<FName> SeenPackages;

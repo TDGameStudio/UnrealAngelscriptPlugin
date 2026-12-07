@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> BlueprintCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), BlueprintCDOs);
 
 const float32 HighNetFreqThreshold = 60.0f;
 const float32 MaxCullDistSqThreshold = 900000000.0f;

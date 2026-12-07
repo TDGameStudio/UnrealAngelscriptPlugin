@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 		continue;
 	}
 
-	FString SettingsText = Reflection::GetEditorPropertyText(Vol, "Settings");
+	FString SettingsText = CodeMode::Reflection::GetPropertyText(Vol, "Settings");
 	bool bLumenGI = SettingsText.Contains("bOverride_LumenSceneLightingQuality=True") || SettingsText.Contains("bOverride_LumenFinalGatherQuality=True") || SettingsText.Contains("bOverride_DynamicGlobalIlluminationMethod=True");
 	bool bLumenRefl = SettingsText.Contains("bOverride_LumenReflectionQuality=True") || SettingsText.Contains("bOverride_ReflectionMethod=True");
 	bool bTranslucency = SettingsText.Contains("bOverride_TranslucencyType=True") || SettingsText.Contains("bOverride_RayTracingTranslucencyMaxRoughness=True");

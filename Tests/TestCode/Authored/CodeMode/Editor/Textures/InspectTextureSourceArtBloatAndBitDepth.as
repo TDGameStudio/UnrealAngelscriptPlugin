@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
 
 FJsonArray BloatedSources;
 int32 AuditedCount = 0;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 
 	AuditedCount += 1;
 	FTextureSourceMetadata Meta = TextureAudit::GetSourceMetadata(Texture);
-	int32 SourceMaxDim = Math::Max(Meta.SourceWidth, Meta.SourceHeight);
+	int32 SourceMaxDim = FMath::Max(Meta.SourceWidth, Meta.SourceHeight);
 	int32 EffectiveCookMax = Texture.MaxTextureSize > 0 ? Texture.MaxTextureSize : SourceMaxDim;
 
 	bool bExcessiveDownscale = Texture.MaxTextureSize > 0 && SourceMaxDim >= Texture.MaxTextureSize * 4;

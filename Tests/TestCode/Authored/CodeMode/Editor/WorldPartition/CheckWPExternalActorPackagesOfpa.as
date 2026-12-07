@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < CellSnapshots.Num(); ++Index)
 	}
 
 	FString RuntimeGridText;
-	bool bHasGrid = Reflection::GetEditorPropertyText(ActorPath, "RuntimeGrid", RuntimeGridText);
+	bool bHasGrid = CodeMode::Reflection::GetPropertyText(ActorPath, "RuntimeGrid", RuntimeGridText);
 	if (!bHasGrid || RuntimeGridText.IsEmpty() || RuntimeGridText == "None")
 	{
 		EmptyRuntimeGridActors += 1;

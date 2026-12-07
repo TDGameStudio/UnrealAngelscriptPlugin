@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArchAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture", ArchAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", ArchAssets, true);
 
 FJsonArray UpgradedMeshes;
 float LargeExtentThresholdCm = 1000.0;
@@ -32,7 +32,7 @@ for (int32 Index = 0; Index < ArchAssets.Num(); ++Index)
 	}
 
 	FVector BoxExtent = StaticMesh.GetBounds().BoxExtent;
-	float MaxExtent = Math::Max(BoxExtent.X, Math::Max(BoxExtent.Y, BoxExtent.Z));
+	float MaxExtent = FMath::Max(BoxExtent.X, FMath::Max(BoxExtent.Y, BoxExtent.Z));
 	if (MaxExtent < LargeExtentThresholdCm)
 	{
 		continue;

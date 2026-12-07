@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SceneAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Datasmith", SceneAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Datasmith", SceneAssets, true);
 
 int32 ScenesChecked = 0;
 int32 MissingSourceCount = 0;

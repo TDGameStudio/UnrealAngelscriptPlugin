@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", BlueprintAssets, true);
 
 TArray<FString> ForbiddenFunctions;
 ForbiddenFunctions.Add("PrintString");

@@ -21,7 +21,7 @@ int32 MaxNodeCountBudget = 120;
 int32 MaxNodeFanOutBudget = 12;
 
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray ComplexGraphs;
 int32 AuditedGraphs = 0;

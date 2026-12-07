@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/HeroProps", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/HeroProps", Assets, true);
 
 TArray<float> TargetPercents;
 TargetPercents.Add(1.0);

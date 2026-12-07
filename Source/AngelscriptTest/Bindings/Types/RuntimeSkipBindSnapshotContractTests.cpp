@@ -19,7 +19,7 @@ public:
     TEST_METHOD(RuntimeSkipCopiesMatchHostAndMutationsStayOwnerLocal)
     {
         FProgram A(*TestRunner,TEXT("ASSkipCopyA")),B(*TestRunner,TEXT("ASSkipCopyB"));ASSERT_THAT(IsNotNull(A.Owner));ASSERT_THAT(IsNotNull(B.Owner));if(!A.Owner || !B.Owner)return;
-        const auto* Host=FAngelscriptBind::GetProcessHostCollection();ASSERT_THAT(IsNotNull(Host));if(!Host)return;
+        const auto* Host=FAngelscriptBind::GetSharedDefinitionsCollection();ASSERT_THAT(IsNotNull(Host));if(!Host)return;
         auto* StateA=A.Owner->GetBindState();auto* StateB=B.Owner->GetBindState();ASSERT_THAT(IsNotNull(StateA));ASSERT_THAT(IsNotNull(StateB));if(!StateA || !StateB)return;
         const auto Entries=Host->GetHostSkipFunctionNames();const auto Classes=Host->GetHostSkipClasses();
         ASSERT_THAT(AreEqual(Entries.Num(),StateA->SkipBindNames.Num()));ASSERT_THAT(AreEqual(Classes.Num(),StateA->SkipBindClasses.Num()));

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
 
 int32 ScannedMontages = 0;
 FJsonArray Violations;

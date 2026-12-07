@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Collections;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialParameterCollection"), Collections);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialParameterCollection"), Collections);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 Idx = 0; Idx < Collections.Num(); ++Idx)
 
 	AuditedCount += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Collections[Idx].PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Collections[Idx].PackageName, DepOptions, Referencers);
 	if (Referencers.Num() == 0)
 	{
 		FJsonObject Item;

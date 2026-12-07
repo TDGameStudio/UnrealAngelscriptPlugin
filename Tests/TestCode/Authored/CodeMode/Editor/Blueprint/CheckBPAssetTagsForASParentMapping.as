@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray ASParentedBlueprints;
 int32 TotalBlueprintsScanned = 0;
@@ -35,8 +35,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	TotalBlueprintsScanned += 1;
 	FString ParentClassTag;
 	FString NativeParentTag;
-	AssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClassTag);
-	AssetRegistry::GetAssetTagValue(Asset, n"NativeParentClass", NativeParentTag);
+	IAssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClassTag);
+	IAssetRegistry::GetAssetTagValue(Asset, n"NativeParentClass", NativeParentTag);
 
 	bool bDirectAS = ParentClassTag.Contains("/Script/Angelscript");
 	bool bNativeAS = NativeParentTag.Contains("/Script/Angelscript");

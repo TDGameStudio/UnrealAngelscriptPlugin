@@ -19,7 +19,7 @@
  */
 int32 PixelInstructionBudget = 250;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray OverBudgetShaders;
 int32 InspectedCount = 0;

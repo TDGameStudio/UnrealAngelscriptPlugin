@@ -19,7 +19,7 @@
 const float32 MaxAllowedFrequency = 60.0f;
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray Violations;
 int32 ReplicatedCount = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedDialogue = 0;

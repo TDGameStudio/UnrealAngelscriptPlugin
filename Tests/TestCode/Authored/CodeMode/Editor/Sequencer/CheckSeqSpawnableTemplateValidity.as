@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", Assets, true);
 
 FJsonArray InvalidSpawnables;
 int32 ScannedSequences = 0;

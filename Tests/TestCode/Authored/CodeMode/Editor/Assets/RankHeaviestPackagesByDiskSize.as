@@ -13,11 +13,11 @@
  */
 /**
  * @begin rank-heaviest-packages-by-disk-size
- * @summary Queries AssetRegistry::GetPackageDiskSize across /Game/ packages to produce a top-20 heaviest file leaderboard and class byte totals.
+ * @summary Queries IAssetRegistry::GetPackageDiskSize across /Game/ packages to produce a top-20 heaviest file leaderboard and class byte totals.
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
 
 TSet<FName> SeenPackages;
 TArray<FName> PackageNames;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 	}
 	SeenPackages.Add(Asset.PackageName);
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;

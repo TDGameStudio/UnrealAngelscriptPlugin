@@ -20,7 +20,7 @@ const FName SourceTag = n"QuestPhase_Boss";
 const FName LayerTag = n"DataLayer:QuestPhase_Boss";
 
 TArray<FAssetData> DataLayerAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataLayerAsset"), DataLayerAssets);
 
 TArray<AActor> TaggedActors;
 GetAllActorsOfClassWithTag(SourceTag, TaggedActors);

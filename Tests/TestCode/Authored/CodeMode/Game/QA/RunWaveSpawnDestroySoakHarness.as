@@ -49,7 +49,7 @@ for (int32 WaveIdx = 0; WaveIdx < WaveCount; ++WaveIdx)
 	{
 		double AngleRad = (double(Slot) / double(ActorsPerWave)) * 6.28318530718;
 		double Radius = RingRadius + double(WaveIdx) * 80.0;
-		FVector SpawnLoc = AnchorLocation + FVector(Math::Cos(AngleRad) * Radius, Math::Sin(AngleRad) * Radius, 50.0);
+		FVector SpawnLoc = AnchorLocation + FVector(FMath::Cos(AngleRad) * Radius, FMath::Sin(AngleRad) * Radius, 50.0);
 
 		AActor Spawned = SpawnActor(ATargetPoint::StaticClass(), SpawnLoc, FRotator::ZeroRotator);
 		if (Spawned != nullptr)

@@ -64,7 +64,7 @@ for (int32 Idx = 0; Idx < ProgressionPois.Num(); ++Idx)
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Poi);
 	FCollisionShape Probe = FCollisionShape::MakeSphere(50.0f);
-	System::OverlapMultiByChannel(Overlaps, Poi.GetActorLocation(), FQuat::Identity, ECollisionChannel::ECC_WorldDynamic, Probe, Params);
+	World.OverlapMultiByChannel(Overlaps, Poi.GetActorLocation(), FQuat::Identity, ECollisionChannel::ECC_WorldDynamic, Probe, Params);
 
 	bool bHitTrigger = false;
 	for (int32 OvIdx = 0; OvIdx < Overlaps.Num(); ++OvIdx)

@@ -23,7 +23,7 @@ Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.Material"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.MaterialInstanceConstant"));
 
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssets(Filter, MaterialAssets, true);
+IAssetRegistry::GetAssets(Filter, MaterialAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 {
 	FAssetData Asset = MaterialAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	if (Referencers.Num() > 0)
 	{
 		continue;

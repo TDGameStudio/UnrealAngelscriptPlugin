@@ -691,17 +691,17 @@ class AFunctionalTimerActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		LoopingHandle = System::SetTimer(this, n"NoopTimerCallback", 0.5f, true);
-		bAfterSetIsPaused = System::IsTimerPausedHandle(LoopingHandle);
+		LoopingHandle = UKismetSystemLibrary::SetTimer(this, n"NoopTimerCallback", 0.5f, true);
+		bAfterSetIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 
-		System::PauseTimerHandle(LoopingHandle);
-		bAfterPauseIsPaused = System::IsTimerPausedHandle(LoopingHandle);
+		UKismetSystemLibrary::PauseTimerHandle(LoopingHandle);
+		bAfterPauseIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 
-		System::UnPauseTimerHandle(LoopingHandle);
-		bAfterUnPauseIsPaused = System::IsTimerPausedHandle(LoopingHandle);
+		UKismetSystemLibrary::UnPauseTimerHandle(LoopingHandle);
+		bAfterUnPauseIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 
-		System::ClearAndInvalidateTimerHandle(LoopingHandle);
-		bAfterClearIsPaused = System::IsTimerPausedHandle(LoopingHandle);
+		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(LoopingHandle);
+		bAfterClearIsPaused = UKismetSystemLibrary::IsTimerPausedHandle(LoopingHandle);
 	}
 
 	/**
@@ -1417,8 +1417,8 @@ class ACoverageTimerDestroyCleanupActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		DestroyCleanupHandle = System::SetTimer(this, n"CleanupCallback", 0.1f, true);
-		bTimerActiveBeforeDestroy = SystemLibrary::IsTimerActiveHandle(DestroyCleanupHandle);
+		DestroyCleanupHandle = UKismetSystemLibrary::SetTimer(this, n"CleanupCallback", 0.1f, true);
+		bTimerActiveBeforeDestroy = UKismetSystemLibrary::IsTimerActiveHandle(DestroyCleanupHandle);
 	}
 
 	/**

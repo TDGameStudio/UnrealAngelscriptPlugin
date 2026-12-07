@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < Anchors.Num(); ++Index)
 	Params.AddIgnoredActor(Anchor);
 
 	FHitResult Hit;
-	bool bBlocked = System::SweepSingleByChannel(
+	bool bBlocked = World.SweepSingleByChannel(
 		Hit,
 		Pivot,
 		DesiredCam,

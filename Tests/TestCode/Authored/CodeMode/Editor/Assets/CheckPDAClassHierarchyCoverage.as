@@ -13,14 +13,14 @@
  */
 /**
  * @begin check-pda-class-hierarchy-coverage
- * @summary Expands derived class names of PrimaryDataAsset via AssetRegistry::GetDerivedClassNames and counts registered /Game/ assets for each subclass.
+ * @summary Expands derived class names of PrimaryDataAsset via IAssetRegistry::GetDerivedClassNames and counts registered /Game/ assets for each subclass.
  * @topic CodeMode
  */
 TArray<FTopLevelAssetPath> BaseClasses;
 BaseClasses.Add(FTopLevelAssetPath(n"/Script/Engine", n"PrimaryDataAsset"));
 TSet<FTopLevelAssetPath> ExcludedClasses;
 TSet<FTopLevelAssetPath> DerivedClasses;
-AssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
+IAssetRegistry::GetDerivedClassNames(BaseClasses, ExcludedClasses, DerivedClasses);
 
 FJsonArray SubclassStats;
 int32 TotalInstances = 0;
@@ -29,7 +29,7 @@ int32 EmptySubclasses = 0;
 for (FTopLevelAssetPath ClassPath : DerivedClasses)
 {
 	TArray<FAssetData> ClassAssets;
-	AssetRegistry::GetAssetsByClass(ClassPath, ClassAssets);
+	IAssetRegistry::GetAssetsByClass(ClassPath, ClassAssets);
 
 	int32 GameCount = 0;
 	for (int32 Idx = 0; Idx < ClassAssets.Num(); ++Idx)

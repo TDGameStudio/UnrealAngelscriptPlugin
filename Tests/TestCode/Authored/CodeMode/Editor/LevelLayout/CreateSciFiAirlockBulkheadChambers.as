@@ -43,13 +43,13 @@ for (int32 Cap = 0; Cap < 2; ++Cap)
 
 // 8 perimeter facets: leave facet 0 (+X) and facet 4 (-X) open as pressurized bulkhead portals
 float64 StepDeg = 360.0 / float64(OctagonSides);
-float64 FacetWidthCm = 2.0 * ChamberRadiusCm * Math::Tan(Math::DegreesToRadians(StepDeg * 0.5));
+float64 FacetWidthCm = 2.0 * ChamberRadiusCm * FMath::Tan(FMath::DegreesToRadians(StepDeg * 0.5));
 
 for (int32 SideIdx = 0; SideIdx < OctagonSides; ++SideIdx)
 {
 	float64 AngleDeg = float64(SideIdx) * StepDeg;
-	float64 AngleRad = Math::DegreesToRadians(AngleDeg);
-	FVector Dir(Math::Cos(AngleRad), Math::Sin(AngleRad), 0.0);
+	float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
+	FVector Dir(FMath::Cos(AngleRad), FMath::Sin(AngleRad), 0.0);
 
 	if (SideIdx == 0 || SideIdx == 4)
 	{

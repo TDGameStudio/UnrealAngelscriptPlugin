@@ -45,9 +45,9 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 
 	FRotator UnitRot = Unit.GetActorRotation();
 	float64 BaseZ = Origin.Z - Extent.Z + 18.0;
-	float64 UsableHeight = Math::Max(80.0, (Extent.Z * 2.0) - 36.0);
+	float64 UsableHeight = FMath::Max(80.0, (Extent.Z * 2.0) - 36.0);
 	float64 TierStepZ = UsableHeight / float64(ShelfTiersPerUnit);
-	float64 UsableWidth = Math::Max(40.0, (Extent.X * 2.0) - 16.0);
+	float64 UsableWidth = FMath::Max(40.0, (Extent.X * 2.0) - 16.0);
 
 	for (int32 Tier = 0; Tier < ShelfTiersPerUnit; ++Tier)
 	{
@@ -82,7 +82,7 @@ for (int32 UIdx = 0; UIdx < Bookshelves.Num(); ++UIdx)
 			else
 			{
 				float64 ClusterWidthCm = 18.0 + float64((Hash % 3) * 8);
-				float64 BookHeightCm = Math::Min(TierStepZ - 6.0, 22.0 + float64(Hash % 10));
+				float64 BookHeightCm = FMath::Min(TierStepZ - 6.0, 22.0 + float64(Hash % 10));
 				float64 LeanRoll = (Hash % 7 == 0) ? 12.0 : 0.0;
 				FVector LocalPos(CursorX + (ClusterWidthCm * 0.5), 0.0, (ShelfZ - Origin.Z) + (BookHeightCm * 0.5));
 				FVector WorldPos = Origin + UnitRot.RotateVector(LocalPos);

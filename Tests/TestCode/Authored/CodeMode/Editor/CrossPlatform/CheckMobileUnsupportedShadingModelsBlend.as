@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 TArray<FAssetData> EnvAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
 for (int32 AddIdx = 0; AddIdx < EnvAssets.Num(); ++AddIdx)
 {
 	Assets.Add(EnvAssets[AddIdx]);
@@ -48,9 +48,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FString ShadingModelStr;
 	FString BlendModeStr;
 	FString MobileHighQualityBrdf;
-	Reflection::GetEditorPropertyText(Mat, "ShadingModel", ShadingModelStr);
-	Reflection::GetEditorPropertyText(Mat, "BlendMode", BlendModeStr);
-	Reflection::GetEditorPropertyText(Mat, "bMobileHighQualityBRDF", MobileHighQualityBrdf);
+	CodeMode::Reflection::GetPropertyText(Mat, "ShadingModel", ShadingModelStr);
+	CodeMode::Reflection::GetPropertyText(Mat, "BlendMode", BlendModeStr);
+	CodeMode::Reflection::GetPropertyText(Mat, "bMobileHighQualityBRDF", MobileHighQualityBrdf);
 
 	bool bUnsupportedShading = ShadingModelStr.Contains("SubsurfaceProfile")
 		|| ShadingModelStr.Contains("Hair")

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MobileAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Mobile", MobileAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", MobileAssets, true);
 
 const int32 MaxMobileTexDim = 1024;
 const int64 MaxMobileTexBytes = 2 * 1024 * 1024;
@@ -35,9 +35,9 @@ for (int32 Index = 0; Index < MobileAssets.Num(); ++Index)
 	TexturesAudited += 1;
 	FString DimTag;
 	FString CompTag;
-	AssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimTag);
-	AssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompTag);
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	IAssetRegistry::GetAssetTagValue(Asset, n"Dimensions", DimTag);
+	IAssetRegistry::GetAssetTagValue(Asset, n"CompressionSettings", CompTag);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 
 	int32 Width = 0;
 	int32 Height = 0;

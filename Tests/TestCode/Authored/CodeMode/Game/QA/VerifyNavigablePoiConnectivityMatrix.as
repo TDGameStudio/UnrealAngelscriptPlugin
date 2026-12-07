@@ -34,7 +34,7 @@ for (int32 Idx = 0; Idx + 1 < Pois.Num() && Idx < 15; ++Idx)
 	FVector Start = Pois[Idx].GetActorLocation() + FVector(0.0, 0.0, 50.0);
 	FVector End = Pois[Idx + 1].GetActorLocation() + FVector(0.0, 0.0, 50.0);
 	FHitResult Hit;
-	bool bBlocked = System::LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
+	bool bBlocked = World.LineTraceSingleByChannel(Hit, Start, End, ECollisionChannel::ECC_Visibility);
 	if (bBlocked) { BlockedLegs += 1; } else { ConnectedLegs += 1; }
 	FJsonObject Leg;
 	Leg.SetStringField("from", Pois[Idx].GetActorNameOrLabel());

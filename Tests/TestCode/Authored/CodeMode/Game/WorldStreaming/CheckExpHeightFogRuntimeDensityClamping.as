@@ -56,7 +56,7 @@ for (int32 Idx = 0; Idx < FogActors.Num(); ++Idx)
 		Issues.AddString("fog-component-ticking-every-frame");
 	}
 	FVector FogLoc = FogActor.GetActorLocation();
-	if (Math::Abs(FogLoc.Z) > 500000.0)
+	if (FMath::Abs(FogLoc.Z) > 500000.0)
 	{
 		Issues.AddString("extreme-fog-actor-altitude");
 	}

@@ -63,7 +63,7 @@ for (int32 i = 0; i < Actors.Num(); ++i)
 		FGASAttributeSnapshot Attr = Attrs[a];
 		AuditedAttributes += 1;
 
-		bool bNonFinite = (!Math::IsFinite(Attr.CurrentValue) || !Math::IsFinite(Attr.BaseValue));
+		bool bNonFinite = (!FMath::IsFinite(Attr.CurrentValue) || !FMath::IsFinite(Attr.BaseValue));
 		bool bNegativeVital = ((Attr.AttributeName == "Health" || Attr.AttributeName == "Stamina" || Attr.AttributeName == "Mana") && Attr.CurrentValue < -0.01f);
 
 		FString PairedMaxName = "Max" + Attr.AttributeName;

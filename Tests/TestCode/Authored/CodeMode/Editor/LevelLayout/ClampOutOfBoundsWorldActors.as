@@ -33,9 +33,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	bool bExceedsBounds = Math::Abs(Loc.X) > MaxSafeExtentCm
-		|| Math::Abs(Loc.Y) > MaxSafeExtentCm
-		|| Math::Abs(Loc.Z) > MaxSafeExtentCm;
+	bool bExceedsBounds = FMath::Abs(Loc.X) > MaxSafeExtentCm
+		|| FMath::Abs(Loc.Y) > MaxSafeExtentCm
+		|| FMath::Abs(Loc.Z) > MaxSafeExtentCm;
 
 	if (!bExceedsBounds)
 	{
@@ -48,9 +48,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	if (Actor.ActorHasTag(n"AutoClamp"))
 	{
 		FVector ClampedLoc(
-			Math::Clamp(Loc.X, -MaxSafeExtentCm, MaxSafeExtentCm),
-			Math::Clamp(Loc.Y, -MaxSafeExtentCm, MaxSafeExtentCm),
-			Math::Clamp(Loc.Z, -MaxSafeExtentCm, MaxSafeExtentCm)
+			FMath::Clamp(Loc.X, -MaxSafeExtentCm, MaxSafeExtentCm),
+			FMath::Clamp(Loc.Y, -MaxSafeExtentCm, MaxSafeExtentCm),
+			FMath::Clamp(Loc.Z, -MaxSafeExtentCm, MaxSafeExtentCm)
 		);
 		Actor.Modify();
 		{ USceneComponent _Root = Actor.GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(ClampedLoc, false, _Sweep, true); } }

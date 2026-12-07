@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 float32 MaxAllowedOffsetDeg = 45.0;
 int32 ScannedRetargeters = 0;
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	FJsonArray ExtremeOffsets;
 	for (auto BoneName, auto OffsetQuat : TargetPose.BoneRotationOffsets)
 	{
-		float32 AngleDeg = Math::RadiansToDegrees(OffsetQuat.GetAngle());
+		float32 AngleDeg = FMath::RadiansToDegrees(OffsetQuat.GetAngle());
 		if (AngleDeg > MaxAllowedOffsetDeg)
 		{
 			FJsonObject BoneItem;

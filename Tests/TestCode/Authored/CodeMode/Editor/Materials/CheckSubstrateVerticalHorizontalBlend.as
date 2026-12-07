@@ -19,7 +19,7 @@
  */
 int32 MaxOperatorDepthBudget = 3;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray DeepTopologyMaterials;
 int32 InspectedCount = 0;

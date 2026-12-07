@@ -64,9 +64,9 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 	Fog.GetComponentsByClass(Comps);
 	if (Comps.Num() > 0 && Comps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(Comps[0], "FogDensity", "0.022");
-		Reflection::SetEditorPropertyText(Comps[0], "FogInscatteringColor", "(R=0.14,G=0.28,B=0.48,A=1.0)");
-		Reflection::SetEditorPropertyText(Comps[0], "bEnableVolumetricFog", "True");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "FogDensity", "0.022");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "FogInscatteringColor", "(R=0.14,G=0.28,B=0.48,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "bEnableVolumetricFog", "True");
 	}
 }
 
@@ -96,7 +96,7 @@ for (int32 AIdx = 0; AIdx < AuroraPositions.Num(); ++AIdx)
 		Ribbon.RectLightComponent.SetSourceHeight(450.0);
 		Ribbon.RectLightComponent.SetAttenuationRadius(4800.0);
 		Ribbon.RectLightComponent.SetLightColor(AuroraColors[AIdx]);
-		Reflection::SetEditorPropertyText(Ribbon.RectLightComponent, "bCastShadows", "False");
+		CodeMode::Reflection::SetPropertyText(Ribbon.RectLightComponent, "bCastShadows", "False");
 	}
 	AuroraLightsSpawned += 1;
 }

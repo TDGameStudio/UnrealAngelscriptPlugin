@@ -39,8 +39,8 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	Actor.GetActorBounds(false, Origin, Extent);
 
 	bool bInverted = (Scale.X < 0.0 || Scale.Y < 0.0 || Scale.Z < 0.0);
-	bool bZeroScale = (Math::Abs(Scale.X) < 0.001 || Math::Abs(Scale.Y) < 0.001 || Math::Abs(Scale.Z) < 0.001);
-	float64 MaxAxisExtent = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+	bool bZeroScale = (FMath::Abs(Scale.X) < 0.001 || FMath::Abs(Scale.Y) < 0.001 || FMath::Abs(Scale.Z) < 0.001);
+	float64 MaxAxisExtent = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 	bool bHugeExtent = MaxAxisExtent > HugeExtentThresholdCm;
 
 	if (!bInverted && !bZeroScale && !bHugeExtent)

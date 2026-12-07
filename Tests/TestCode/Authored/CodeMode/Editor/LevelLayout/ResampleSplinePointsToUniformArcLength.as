@@ -33,8 +33,8 @@ for (int32 i = 0; i < Targets.Num(); ++i)
 		if (Spline == nullptr) continue;
 		FVector Loc = Spline.GetWorldLocation();
 		FVector Snapped(
-			Math::RoundToDouble(Loc.X / GridStepCm) * GridStepCm,
-			Math::RoundToDouble(Loc.Y / GridStepCm) * GridStepCm,
+			FMath::RoundToDouble(Loc.X / GridStepCm) * GridStepCm,
+			FMath::RoundToDouble(Loc.Y / GridStepCm) * GridStepCm,
 			Loc.Z
 		);
 		Target.Modify();

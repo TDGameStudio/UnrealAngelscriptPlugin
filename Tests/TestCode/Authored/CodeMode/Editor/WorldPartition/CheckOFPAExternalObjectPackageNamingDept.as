@@ -22,7 +22,7 @@ const int32 MaxSafePathLength = 210;
 const int64 MaxActorPackageBytes = 2 * 1024 * 1024;
 
 TArray<FAssetData> ExternalActors;
-AssetRegistry::GetAssetsByPath(n"/Game/__ExternalActors__", ExternalActors, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/__ExternalActors__", ExternalActors, true);
 
 FJsonArray PathLengthRisks;
 FJsonArray OversizedActorFiles;
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ExternalActors.Num(); ++Index)
 		PathLengthRisks.AddObject(Entry);
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(PkgName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(PkgName);
 	if (DiskBytes > MaxActorPackageBytes)
 	{
 		FJsonObject Entry;

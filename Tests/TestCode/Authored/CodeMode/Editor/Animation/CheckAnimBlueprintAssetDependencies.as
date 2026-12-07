@@ -14,11 +14,11 @@
  */
 /**
  * @begin check-anim-blueprint-asset-dependencies
- * @summary Queries 3-arg AssetRegistry::GetDependencies with hard package options on UAnimBlueprint assets to detect unintended cinematic or excessive montage hard references.
+ * @summary Queries 3-arg IAssetRegistry::GetDependencies with hard package options on UAnimBlueprint assets to detect unintended cinematic or excessive montage hard references.
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 FAssetRegistryDependencyOptions HardOptions;
 HardOptions.bIncludeHardPackageReferences = true;
@@ -40,7 +40,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedCount += 1;
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, HardOptions, HardDeps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, HardOptions, HardDeps);
 
 	int32 CinematicRefCount = 0;
 	FJsonArray SampleCinematicDeps;

@@ -29,23 +29,23 @@ int32 MinAutoSaveMinutes = 3;
 FJsonArray DriftItems;
 
 FString AutoSaveEnabledStr;
-Reflection::GetEditorPropertyText(Settings, "bAutoSaveEnable", AutoSaveEnabledStr);
+CodeMode::Reflection::GetPropertyText(Settings, "bAutoSaveEnable", AutoSaveEnabledStr);
 bool bAutoSaveEnabled = AutoSaveEnabledStr == "True";
 
 FString AutoSaveMinutesStr;
-Reflection::GetEditorPropertyText(Settings, "AutoSaveTimeMinutes", AutoSaveMinutesStr);
+CodeMode::Reflection::GetPropertyText(Settings, "AutoSaveTimeMinutes", AutoSaveMinutesStr);
 int32 AutoSaveMinutes = String::Conv_StringToInt(AutoSaveMinutesStr);
 
 FString AutoSaveMapsStr;
-Reflection::GetEditorPropertyText(Settings, "bAutoSaveMaps", AutoSaveMapsStr);
+CodeMode::Reflection::GetPropertyText(Settings, "bAutoSaveMaps", AutoSaveMapsStr);
 bool bAutoSaveMaps = AutoSaveMapsStr == "True";
 
 FString AutoSaveContentStr;
-Reflection::GetEditorPropertyText(Settings, "bAutoSaveContent", AutoSaveContentStr);
+CodeMode::Reflection::GetPropertyText(Settings, "bAutoSaveContent", AutoSaveContentStr);
 bool bAutoSaveContent = AutoSaveContentStr == "True";
 
 FString MonitorDirsStr;
-Reflection::GetEditorPropertyText(Settings, "bMonitorContentDirectories", MonitorDirsStr);
+CodeMode::Reflection::GetPropertyText(Settings, "bMonitorContentDirectories", MonitorDirsStr);
 bool bMonitorContentDirs = MonitorDirsStr == "True";
 
 if (!bAutoSaveEnabled)

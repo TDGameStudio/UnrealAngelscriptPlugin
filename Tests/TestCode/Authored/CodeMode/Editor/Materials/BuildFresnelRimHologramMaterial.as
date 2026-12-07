@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/VFX", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/VFX", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/VFX/M_FresnelRimHologram";

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MrqConfigs;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MovieRenderPipelineCore", n"MoviePipelinePrimaryConfig"), MrqConfigs);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MovieRenderPipelineCore", n"MoviePipelinePrimaryConfig"), MrqConfigs);
 
 FJsonArray MrqOcioViolations;
 int32 InspectedPresets = 0;

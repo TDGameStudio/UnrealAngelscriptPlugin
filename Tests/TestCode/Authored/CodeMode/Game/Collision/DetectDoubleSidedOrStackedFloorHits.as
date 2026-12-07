@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < AuditPoints.Num(); ++Index)
 	Params.AddIgnoredActor(Marker);
 
 	TArray<FHitResult> Hits;
-	System::LineTraceMultiByChannel(
+	World.LineTraceMultiByChannel(
 		Hits,
 		Origin + FVector(0.0, 0.0, 200.0),
 		Origin - FVector(0.0, 0.0, 400.0),
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < AuditPoints.Num(); ++Index)
 
 	for (int32 H = 1; H < Hits.Num(); ++H)
 	{
-		float64 DeltaZ = Math::Abs(Hits[H].ImpactPoint.Z - Hits[H - 1].ImpactPoint.Z);
+		float64 DeltaZ = FMath::Abs(Hits[H].ImpactPoint.Z - Hits[H - 1].ImpactPoint.Z);
 		if (DeltaZ <= CoplanarThresholdCm && Hits[H].GetActor() != Hits[H - 1].GetActor())
 		{
 			StackedZones += 1;

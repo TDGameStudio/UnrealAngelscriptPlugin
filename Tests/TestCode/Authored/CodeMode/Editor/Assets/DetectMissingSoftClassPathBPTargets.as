@@ -23,9 +23,9 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/AI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/AI", Assets, true);
 TArray<FAssetData> AbilityAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Abilities", AbilityAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Abilities", AbilityAssets, true);
 Assets.Append(AbilityAssets);
 
 int32 SoftClassPathsChecked = 0;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 {
 	FAssetData Asset = Assets[Index];
 	FString SoftClassesRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"SoftClassPaths", SoftClassesRaw) || SoftClassesRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftClassPaths", SoftClassesRaw) || SoftClassesRaw.IsEmpty())
 	{
 		continue;
 	}

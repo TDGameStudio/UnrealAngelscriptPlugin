@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Meshes;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Meshes, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Meshes, true);
 
 FJsonArray Incompatibilities;
 int32 NaniteMeshCount = 0;

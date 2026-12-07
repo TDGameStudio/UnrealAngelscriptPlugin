@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray SnapshotEntries;
 
@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 	for (int32 PropIndex = 0; PropIndex < DiffProps.Num(); ++PropIndex)
 	{
 		FString PropText;
-		if (Reflection::GetEditorPropertyText(CDO, FName(DiffProps[PropIndex]), PropText))
+		if (CodeMode::Reflection::GetPropertyText(CDO, FName(DiffProps[PropIndex]), PropText))
 		{
 			PropsObj.SetStringField(DiffProps[PropIndex], PropText);
 		}

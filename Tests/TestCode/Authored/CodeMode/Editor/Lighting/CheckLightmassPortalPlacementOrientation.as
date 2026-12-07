@@ -38,8 +38,8 @@ for (int32 Index = 0; Index < Portals.Num(); ++Index)
 	Portal.GetActorBounds(false, Origin, Extent);
 
 	bool bNegative = Scale.X < 0.0f || Scale.Y < 0.0f || Scale.Z < 0.0f;
-	bool bDegenerate = Math::Abs(Extent.X) < 1.0f || Math::Abs(Extent.Y) < 1.0f || Math::Abs(Extent.Z) < 1.0f;
-	float MaxSpanCm = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z)) * 2.0f;
+	bool bDegenerate = FMath::Abs(Extent.X) < 1.0f || FMath::Abs(Extent.Y) < 1.0f || FMath::Abs(Extent.Z) < 1.0f;
+	float MaxSpanCm = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z)) * 2.0f;
 	bool bOversized = MaxSpanCm > 2500.0f;
 
 	if (bNegative)

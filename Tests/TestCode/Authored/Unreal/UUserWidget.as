@@ -384,10 +384,10 @@ bool ObserveCreateWidgetNominal(APlayerController OwningPlayer)
 		throw("TS_UUserWidget_MutationAndLifecycle_01 setup: required OwningPlayer is null");
 	}
 	TSubclassOf<UUserWidget> ProbeClass = UTSUserWidgetMutationProbe::StaticClass();
-	UUserWidget Created = WidgetBlueprint::CreateWidget(ProbeClass, OwningPlayer);
+	UUserWidget Created = UWidgetBlueprintStatics::CreateWidget(ProbeClass, OwningPlayer);
 	TSubclassOf<UUserWidget> EmptyClass;
-	UUserWidget EmptyCreated = WidgetBlueprint::CreateWidget(EmptyClass, OwningPlayer);
-	UUserWidget BaseCreated = WidgetBlueprint::CreateWidget(UUserWidget::StaticClass(), OwningPlayer);
+	UUserWidget EmptyCreated = UWidgetBlueprintStatics::CreateWidget(EmptyClass, OwningPlayer);
+	UUserWidget BaseCreated = UWidgetBlueprintStatics::CreateWidget(UUserWidget::StaticClass(), OwningPlayer);
 	return Created != nullptr && EmptyCreated == nullptr && BaseCreated != nullptr;
 }
 /** @end */

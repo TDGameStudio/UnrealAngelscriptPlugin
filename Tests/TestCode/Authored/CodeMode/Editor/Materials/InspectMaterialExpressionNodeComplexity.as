@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Materials, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Materials, true);
 
 FJsonArray ComplexGraphs;
 int32 AuditedCount = 0;

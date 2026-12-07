@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FCustomVersionContainer CurrentVersions = FCurrentCustomVersions::GetAll();
 TMap<FString, int32> LatestByGuid;

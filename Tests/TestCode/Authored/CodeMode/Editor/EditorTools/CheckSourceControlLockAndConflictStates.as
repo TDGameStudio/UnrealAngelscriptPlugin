@@ -23,9 +23,9 @@ if (!SourceControl::IsEnabled())
 }
 
 TArray<FAssetData> MapAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Maps", MapAssets, true);
 TArray<FAssetData> CharacterAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharacterAssets, true);
 
 TArray<FString> PackagePaths;
 for (int32 Index = 0; Index < MapAssets.Num(); ++Index)

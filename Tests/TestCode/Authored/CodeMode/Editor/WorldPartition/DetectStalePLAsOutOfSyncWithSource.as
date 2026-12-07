@@ -14,7 +14,7 @@
  */
 /**
  * @begin detect-stale-packed-level-actors-out-of-sync-with-source
- * @summary Inspects APackedLevelActor actors and 3-arg AssetRegistry::GetDependencies against source level hashes to flag assemblies needing repack.
+ * @summary Inspects APackedLevelActor actors and 3-arg IAssetRegistry::GetDependencies against source level hashes to flag assemblies needing repack.
  * @topic CodeMode
  */
 TArray<APackedLevelActor> PackedActors;
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 	FName BlueprintPkg = FName(Pack.GetClass().GetOutermost().GetName());
 
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(BlueprintPkg, HardOptions, HardDeps);
+	IAssetRegistry::GetDependencies(BlueprintPkg, HardOptions, HardDeps);
 
 	if (bIsOutOfDate)
 	{

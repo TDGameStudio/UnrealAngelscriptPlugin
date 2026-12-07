@@ -33,8 +33,8 @@ for (int32 Index = 0; Index < AudioVolumes.Num(); ++Index)
 		continue;
 	}
 
-	FString ReverbSettings = Reflection::GetEditorPropertyText(Vol, "Settings");
-	FString AmbientZone = Reflection::GetEditorPropertyText(Vol, "AmbientZoneSettings");
+	FString ReverbSettings = CodeMode::Reflection::GetPropertyText(Vol, "Settings");
+	FString AmbientZone = CodeMode::Reflection::GetPropertyText(Vol, "AmbientZoneSettings");
 	bool bEnabled = Vol.bEnabled;
 
 	if (bEnabled)
@@ -62,7 +62,7 @@ for (int32 Left = 0; Left < EnabledPriorities.Num(); ++Left)
 {
 	for (int32 Right = Left + 1; Right < EnabledPriorities.Num(); ++Right)
 	{
-		if (Math::Abs(EnabledPriorities[Left] - EnabledPriorities[Right]) < 0.0001)
+		if (FMath::Abs(EnabledPriorities[Left] - EnabledPriorities[Right]) < 0.0001)
 		{
 			FJsonObject Pair;
 			Pair.SetStringField("first", EnabledLabels[Left]);

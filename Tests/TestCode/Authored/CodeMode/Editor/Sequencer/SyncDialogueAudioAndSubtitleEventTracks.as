@@ -26,7 +26,7 @@ if (Sequence == nullptr || Sequence.GetMovieScene() == nullptr)
 }
 
 TArray<FAssetData> DialogueAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue/IntroScene", DialogueAssets, false);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/Dialogue/IntroScene", DialogueAssets, false);
 
 UMovieScene MovieScene = Sequence.GetMovieScene();
 MovieScene.Modify();
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < DialogueAssets.Num(); ++Index)
 		continue;
 	}
 
-	int32 DurationTicks = Math::Max(12000, int32(Wave.GetDuration() * float(TicksPerSecond)));
+	int32 DurationTicks = FMath::Max(12000, int32(Wave.GetDuration() * float(TicksPerSecond)));
 	int32 StartTick = CursorTick;
 	int32 EndTick = StartTick + DurationTicks;
 

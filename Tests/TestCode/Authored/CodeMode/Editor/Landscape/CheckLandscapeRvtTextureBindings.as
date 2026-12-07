@@ -3,7 +3,7 @@
  * @summary Verifies that all landscape proxies in an RVT-enabled open world bind consistent Runtime Virtual Texture assets and pass types.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed

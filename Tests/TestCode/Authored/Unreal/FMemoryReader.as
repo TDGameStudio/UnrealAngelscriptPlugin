@@ -380,7 +380,7 @@ bool ObserveReadDoubleNominal()
 	TArray<uint8> Data = MakeTailProbeData();
 	FMemoryReader Reader(Data);
 	float64 Value = Reader.ReadDouble();
-	return Reader.Tell() == 8 && Reader.TotalSize() == 12 && Math::IsFinite(Value);
+	return Reader.Tell() == 8 && Reader.TotalSize() == 12 && FMath::IsFinite(Value);
 }
 /** @end */
 /**

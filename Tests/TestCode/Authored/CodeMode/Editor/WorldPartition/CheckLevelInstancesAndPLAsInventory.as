@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Scale = Actor.GetActorScale3D();
-	bool bNonUniform = Math::Abs(Scale.X - Scale.Y) > 0.01 || Math::Abs(Scale.Y - Scale.Z) > 0.01;
+	bool bNonUniform = FMath::Abs(Scale.X - Scale.Y) > 0.01 || FMath::Abs(Scale.Y - Scale.Z) > 0.01;
 
 	FJsonObject Entry;
 	Entry.SetStringField("label", Actor.GetActorNameOrLabel());

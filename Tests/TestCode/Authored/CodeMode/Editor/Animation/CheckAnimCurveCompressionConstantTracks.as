@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
 
 int32 ScannedCount = 0;
 int32 MissingCurveCompressionCount = 0;
@@ -55,7 +55,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		float32 MaxVal = 0.0;
 		Curve.FloatCurve.GetValueRange(MinVal, MaxVal);
 
-		if (Math::IsNearlyEqual(MinVal, MaxVal, 0.0001) && Math::IsNearlyZero(MinVal, 0.0001))
+		if (FMath::IsNearlyEqual(MinVal, MaxVal, 0.0001) && FMath::IsNearlyZero(MinVal, 0.0001))
 		{
 			ConstantZeroCurves.AddString(f"{Curve.GetName()}");
 		}

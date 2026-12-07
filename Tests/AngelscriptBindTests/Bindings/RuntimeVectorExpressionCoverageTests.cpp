@@ -613,7 +613,7 @@ struct FBindFixture_RuntimeVectorExpressionCoverageTests_VectorExpressionCoverag
 
 		FVector LerpVector()
 		{
-			return Math::Lerp(FVector(0, 0, 0), FVector(10, 20, 30), 0.25);
+			return FMath::Lerp(FVector(0, 0, 0), FVector(10, 20, 30), 0.25);
 		}
 
 		FVector ClampSizeVector()
@@ -650,7 +650,7 @@ struct FBindFixture_RuntimeVectorExpressionCoverageTests_VectorExpressionCoverag
 		ExpectGlobalReturn<float>(Module, TEXT("float DistSquaredMethod()"), 25.0f, TEXT("FVector.DistSquared()"));
 		ExpectGlobalReturn<FVector>(Module, TEXT("FVector ProjectOnToVector()"), FVector(3, 0, 0), TEXT("FVector.ProjectOnTo()"));
 		ExpectGlobalReturn<FVector>(Module, TEXT("FVector ProjectOnToNormalVector()"), FVector(0, 4, 0), TEXT("FVector.ProjectOnToNormal()"));
-		ExpectGlobalReturn<FVector>(Module, TEXT("FVector LerpVector()"), FVector(2.5, 5, 7.5), TEXT("Math::Lerp FVector"));
+		ExpectGlobalReturn<FVector>(Module, TEXT("FVector LerpVector()"), FVector(2.5, 5, 7.5), TEXT("FMath::Lerp FVector"));
 		ExpectGlobalReturn<FVector>(Module, TEXT("FVector ClampSizeVector()"), FVector(5, 0, 0), TEXT("FVector.GetClampedToSize()"));
 		ExpectGlobalReturn<FVector>(Module, TEXT("FVector ClampMaxSizeVector()"), FVector(0, 3, 0), TEXT("FVector.GetClampedToMaxSize()"));
 		ExpectVectorNearlyEqual(Module, TEXT("FVector RotateAroundZ()"), FVector(0, 1, 0), TEXT("FVector.RotateAngleAxis()"));

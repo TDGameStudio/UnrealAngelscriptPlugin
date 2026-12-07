@@ -662,12 +662,12 @@ TEST_CLASS_WITH_FLAGS(NativeNetworkSurfaces,"Angelscript.UnitTest.Runtime",EAuto
 			return;
 		}
 
-		ASSERT_THAT(AreEqual(FString(TEXT("OnPostLogin")),
-			PostLoginFunction->GetMetaData(TEXT("ScriptName")),
-			TEXT("K2_PostLogin should advertise OnPostLogin as its script name")));
-		ASSERT_THAT(AreEqual(FString(TEXT("OnLogout")),
-			LogoutFunction->GetMetaData(TEXT("ScriptName")),
-			TEXT("K2_OnLogout should advertise OnLogout as its script name")));
+		ASSERT_THAT(AreEqual(FName(TEXT("K2_PostLogin")),
+			PostLoginFunction->GetFName(),
+			TEXT("K2_PostLogin should bind via K2_ prefix stripping as PostLogin without reading ScriptName")));
+		ASSERT_THAT(AreEqual(FName(TEXT("K2_OnLogout")),
+			LogoutFunction->GetFName(),
+			TEXT("K2_OnLogout should bind via K2_ prefix stripping as OnLogout without reading ScriptName")));
 		ASSERT_THAT(IsTrue(PostLoginFunction->HasAnyFunctionFlags(FUNC_BlueprintEvent),
 			TEXT("OnPostLogin surface should be a BlueprintImplementableEvent")));
 		ASSERT_THAT(IsTrue(LogoutFunction->HasAnyFunctionFlags(FUNC_BlueprintEvent),
@@ -844,7 +844,7 @@ class ANativeNetworkGameModeCallbacks : AGameModeBase
     UPROPERTY() AController LastController = nullptr;
 
     UFUNCTION(BlueprintOverride)
-    void OnPostLogin(APlayerController NewPlayer)
+    void PostLogin(APlayerController NewPlayer)
     {
         LoginCalls += 1;
         LastPlayer = NewPlayer;
@@ -876,7 +876,7 @@ class ANativeNetworkGameModeCallbacks : AGameModeBase
         const int32 BeforeLogout=Logout->GetPropertyValue_InContainer(Mode);
         Mode->K2_PostLogin(Player);
         Mode->K2_OnLogout(Player);
-        bool Good=TestRunner->TestEqual(TEXT("Native K2_PostLogin reaches script OnPostLogin once"),Login->GetPropertyValue_InContainer(Mode),BeforeLogin+1);
+        bool Good=TestRunner->TestEqual(TEXT("Native K2_PostLogin reaches script PostLogin once"),Login->GetPropertyValue_InContainer(Mode),BeforeLogin+1);
         Good&=TestRunner->TestEqual(TEXT("Native K2_OnLogout reaches script OnLogout once"),Logout->GetPropertyValue_InContainer(Mode),BeforeLogout+1);
         Good&=TestRunner->TestEqual(TEXT("Script receives actual PlayerController object"),LastPlayer->GetObjectPropertyValue_InContainer(Mode),static_cast<UObject*>(Player));
         Good&=TestRunner->TestEqual(TEXT("Script receives actual Controller object"),LastController->GetObjectPropertyValue_InContainer(Mode),static_cast<UObject*>(Player));

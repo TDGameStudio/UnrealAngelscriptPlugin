@@ -1,5 +1,6 @@
 // Migrated from Legacy/FunctionLibraries/AngelscriptMathFunctionLibraryTests.cpp (all 6 methods).
 #include "BindTestHarness.h"
+#include "Binds/Bind_FMath.h"
 #include "FunctionLibraries/AngelscriptMathLibrary.h"
 #include <limits>
 
@@ -19,10 +20,10 @@ struct FMathFunctionLibraryFixture : ::AngelscriptBindTest::FBindTestFixtureBase
 
 	void WrapIndexUnsignedBoundaries()
 	{
-		ASSERT_THAT(AreEqual(uint32(5), UAngelscriptMathLibrary::WrapIndexUInt(0, 5, 10)));
-		ASSERT_THAT(AreEqual(uint32(5), UAngelscriptMathLibrary::WrapIndexUInt(UINT32_MAX, 5, 10)));
-		ASSERT_THAT(AreEqual(uint32(5), UAngelscriptMathLibrary::WrapIndexUInt(0, 10, 5)));
-		ASSERT_THAT(AreEqual(uint32(7), UAngelscriptMathLibrary::WrapIndexUInt(UINT32_MAX, 7, 7)));
+		ASSERT_THAT(AreEqual(uint32(5), FAngelscriptFMathBinds::WrapIndexUInt(0, 5, 10)));
+		ASSERT_THAT(AreEqual(uint32(5), FAngelscriptFMathBinds::WrapIndexUInt(UINT32_MAX, 5, 10)));
+		ASSERT_THAT(AreEqual(uint32(5), FAngelscriptFMathBinds::WrapIndexUInt(0, 10, 5)));
+		ASSERT_THAT(AreEqual(uint32(7), FAngelscriptFMathBinds::WrapIndexUInt(UINT32_MAX, 7, 7)));
 	}
 
 	void VectorProjectedDistanceParity()

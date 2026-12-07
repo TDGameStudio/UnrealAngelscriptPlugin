@@ -29,7 +29,7 @@ else if (WorkingColorSpace.Contains("Rec2020"))
 }
 
 TArray<FAssetData> OcioAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
 
 FJsonArray MismatchedConfigs;
 int32 InspectedConfigs = 0;

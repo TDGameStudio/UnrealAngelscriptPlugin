@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 
 	FBox Bounds = Desc.Bounds;
 	FVector Extent = Bounds.GetExtent();
-	float64 MaxExtent = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+	float64 MaxExtent = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 
 	if (MaxExtent < LandmarkExtentThresholdCm)
 	{

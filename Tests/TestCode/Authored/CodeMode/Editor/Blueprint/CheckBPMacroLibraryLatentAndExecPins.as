@@ -20,7 +20,7 @@
 const int32 MaxMacroNodeCount = 60;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray MacroIssues;
 int32 ScannedMacroLibraries = 0;

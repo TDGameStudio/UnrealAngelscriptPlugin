@@ -19,7 +19,7 @@
  */
 float32 SparseCoverageCutoff = 0.01f;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", TextureAssets, true);
 
 FJsonArray FlaggedEmissives;
 int32 AuditedEmissives = 0;
@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	AuditedEmissives += 1;
 	FTextureChannelStats Stats = TextureAudit::AnalyzeSourceChannels(Texture);
 	bool bCompletelyBlack = Stats.MaxR <= 1 && Stats.MaxG <= 1 && Stats.MaxB <= 1;
-	bool bHighResSparse = Math::Max(Texture.GetSizeX(), Texture.GetSizeY()) >= 1024 && Stats.NonBlackPixelRatio < SparseCoverageCutoff;
+	bool bHighResSparse = FMath::Max(Texture.GetSizeX(), Texture.GetSizeY()) >= 1024 && Stats.NonBlackPixelRatio < SparseCoverageCutoff;
 
 	if (bCompletelyBlack || bHighResSparse)
 	{

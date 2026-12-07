@@ -62,9 +62,9 @@ for (int32 I = 0; I < FieldOrigins.Num(); ++I)
 	{
 		FVector Delta = FieldOrigins[I] - FieldOrigins[J];
 		FVector SumExtent = FieldExtents[I] + FieldExtents[J];
-		bool bOverlapX = Math::Abs(Delta.X) <= SumExtent.X;
-		bool bOverlapY = Math::Abs(Delta.Y) <= SumExtent.Y;
-		bool bOverlapZ = Math::Abs(Delta.Z) <= SumExtent.Z;
+		bool bOverlapX = FMath::Abs(Delta.X) <= SumExtent.X;
+		bool bOverlapY = FMath::Abs(Delta.Y) <= SumExtent.Y;
+		bool bOverlapZ = FMath::Abs(Delta.Z) <= SumExtent.Z;
 
 		if (bOverlapX && bOverlapY && bOverlapZ)
 		{

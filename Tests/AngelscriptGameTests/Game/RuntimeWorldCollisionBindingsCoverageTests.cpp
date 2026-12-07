@@ -104,13 +104,14 @@ public:
 					TArray<FOverlapResult> Overlaps;
 					FCollisionShape Shape = FCollisionShape::MakeBox(FVector(30.0f, 30.0f, 30.0f));
 
-					const bool bLineTraceCalled = System::LineTraceSingleByChannel(
+					UWorld World = QueryComponent.GetWorld();
+					const bool bLineTraceCalled = World.LineTraceSingleByChannel(
 						LineHit,
 						FVector(-200.0f, 0.0f, 0.0f),
 						FVector(200.0f, 0.0f, 0.0f),
 						ECollisionChannel::ECC_Visibility);
 
-					const bool bSweepCalled = System::SweepSingleByChannel(
+					const bool bSweepCalled = World.SweepSingleByChannel(
 						SweepHit,
 						FVector(-200.0f, 0.0f, 0.0f),
 						FVector(200.0f, 0.0f, 0.0f),
@@ -118,7 +119,7 @@ public:
 						ECollisionChannel::ECC_Visibility,
 						Shape);
 
-					const bool bOverlapCalled = System::ComponentOverlapMultiByChannel(
+					const bool bOverlapCalled = World.ComponentOverlapMultiByChannel(
 						Overlaps,
 						QueryComponent,
 						FVector::ZeroVector,

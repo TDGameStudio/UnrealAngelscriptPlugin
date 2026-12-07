@@ -38,12 +38,12 @@ else
 			continue;
 		}
 		FVector Loc = Selected[Index].GetActorLocation();
-		MinBounds.X = Math::Min(MinBounds.X, Loc.X);
-		MinBounds.Y = Math::Min(MinBounds.Y, Loc.Y);
-		MinBounds.Z = Math::Min(MinBounds.Z, Loc.Z);
-		MaxBounds.X = Math::Max(MaxBounds.X, Loc.X);
-		MaxBounds.Y = Math::Max(MaxBounds.Y, Loc.Y);
-		MaxBounds.Z = Math::Max(MaxBounds.Z, Loc.Z);
+		MinBounds.X = FMath::Min(MinBounds.X, Loc.X);
+		MinBounds.Y = FMath::Min(MinBounds.Y, Loc.Y);
+		MinBounds.Z = FMath::Min(MinBounds.Z, Loc.Z);
+		MaxBounds.X = FMath::Max(MaxBounds.X, Loc.X);
+		MaxBounds.Y = FMath::Max(MaxBounds.Y, Loc.Y);
+		MaxBounds.Z = FMath::Max(MaxBounds.Z, Loc.Z);
 	}
 
 	FVector Span = MaxBounds - MinBounds;
@@ -94,7 +94,7 @@ else
 	for (int32 Index = 1; Index < Ordered.Num() - 1; ++Index)
 	{
 		float64 Alpha = float64(Index) / float64(Steps);
-		FVector TargetPos = Math::Lerp(StartPos, EndPos, Alpha);
+		FVector TargetPos = FMath::Lerp(StartPos, EndPos, Alpha);
 		Ordered[Index].Modify();
 		{ USceneComponent _Root = Ordered[Index].GetRootComponent(); if (_Root != nullptr) { FHitResult _Sweep; _Root.SetWorldLocation(TargetPos, false, _Sweep, true); } }
 		MovedCount += 1;

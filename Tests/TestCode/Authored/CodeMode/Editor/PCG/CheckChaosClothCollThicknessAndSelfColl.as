@@ -20,7 +20,7 @@
 float32 MaxSafeCollisionThicknessCm = 4.0f;
 
 TArray<FAssetData> ClothAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
 
 FJsonArray CollisionFindings;
 int32 AuditedAssets = 0;

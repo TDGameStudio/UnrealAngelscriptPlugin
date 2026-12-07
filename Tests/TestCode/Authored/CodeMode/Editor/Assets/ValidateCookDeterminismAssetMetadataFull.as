@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ShippingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Shipping", ShippingAssets, true);
 
 int32 BlueprintsChecked = 0;
 int32 MaterialInstancesChecked = 0;
@@ -33,8 +33,8 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 		BlueprintsChecked += 1;
 		FString GeneratedClass;
 		FString ParentClass;
-		bool bHasGen = AssetRegistry::GetAssetTagValue(Asset, n"GeneratedClass", GeneratedClass) && !GeneratedClass.IsEmpty();
-		bool bHasParent = AssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClass) && !ParentClass.IsEmpty();
+		bool bHasGen = IAssetRegistry::GetAssetTagValue(Asset, n"GeneratedClass", GeneratedClass) && !GeneratedClass.IsEmpty();
+		bool bHasParent = IAssetRegistry::GetAssetTagValue(Asset, n"ParentClass", ParentClass) && !ParentClass.IsEmpty();
 		if (!bHasGen || !bHasParent)
 		{
 			FJsonObject Issue;
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < ShippingAssets.Num(); ++Index)
 	{
 		MaterialInstancesChecked += 1;
 		FString ParentMat;
-		bool bHasMatParent = AssetRegistry::GetAssetTagValue(Asset, n"Parent", ParentMat) && !ParentMat.IsEmpty() && ParentMat != "None";
+		bool bHasMatParent = IAssetRegistry::GetAssetTagValue(Asset, n"Parent", ParentMat) && !ParentMat.IsEmpty() && ParentMat != "None";
 		if (!bHasMatParent)
 		{
 			FJsonObject Issue;

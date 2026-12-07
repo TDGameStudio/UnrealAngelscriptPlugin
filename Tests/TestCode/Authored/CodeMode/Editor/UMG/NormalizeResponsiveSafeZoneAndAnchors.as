@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Generated/HUD", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Generated/HUD", Assets, true);
 
 int32 ScannedBPs = 0;
 int32 SafeZonesAdded = 0;
@@ -70,21 +70,21 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FAnchors Anchors = CanvasSlot.GetAnchors();
 		FAnchors Snapped = Anchors;
 
-		if (Math::Abs(Snapped.Minimum.X - 0.0f) < 0.03f) { Snapped.Minimum.X = 0.0f; }
-		else if (Math::Abs(Snapped.Minimum.X - 0.5f) < 0.03f) { Snapped.Minimum.X = 0.5f; }
-		else if (Math::Abs(Snapped.Minimum.X - 1.0f) < 0.03f) { Snapped.Minimum.X = 1.0f; }
+		if (FMath::Abs(Snapped.Minimum.X - 0.0f) < 0.03f) { Snapped.Minimum.X = 0.0f; }
+		else if (FMath::Abs(Snapped.Minimum.X - 0.5f) < 0.03f) { Snapped.Minimum.X = 0.5f; }
+		else if (FMath::Abs(Snapped.Minimum.X - 1.0f) < 0.03f) { Snapped.Minimum.X = 1.0f; }
 
-		if (Math::Abs(Snapped.Minimum.Y - 0.0f) < 0.03f) { Snapped.Minimum.Y = 0.0f; }
-		else if (Math::Abs(Snapped.Minimum.Y - 0.5f) < 0.03f) { Snapped.Minimum.Y = 0.5f; }
-		else if (Math::Abs(Snapped.Minimum.Y - 1.0f) < 0.03f) { Snapped.Minimum.Y = 1.0f; }
+		if (FMath::Abs(Snapped.Minimum.Y - 0.0f) < 0.03f) { Snapped.Minimum.Y = 0.0f; }
+		else if (FMath::Abs(Snapped.Minimum.Y - 0.5f) < 0.03f) { Snapped.Minimum.Y = 0.5f; }
+		else if (FMath::Abs(Snapped.Minimum.Y - 1.0f) < 0.03f) { Snapped.Minimum.Y = 1.0f; }
 
-		if (Math::Abs(Snapped.Maximum.X - 0.0f) < 0.03f) { Snapped.Maximum.X = 0.0f; }
-		else if (Math::Abs(Snapped.Maximum.X - 0.5f) < 0.03f) { Snapped.Maximum.X = 0.5f; }
-		else if (Math::Abs(Snapped.Maximum.X - 1.0f) < 0.03f) { Snapped.Maximum.X = 1.0f; }
+		if (FMath::Abs(Snapped.Maximum.X - 0.0f) < 0.03f) { Snapped.Maximum.X = 0.0f; }
+		else if (FMath::Abs(Snapped.Maximum.X - 0.5f) < 0.03f) { Snapped.Maximum.X = 0.5f; }
+		else if (FMath::Abs(Snapped.Maximum.X - 1.0f) < 0.03f) { Snapped.Maximum.X = 1.0f; }
 
-		if (Math::Abs(Snapped.Maximum.Y - 0.0f) < 0.03f) { Snapped.Maximum.Y = 0.0f; }
-		else if (Math::Abs(Snapped.Maximum.Y - 0.5f) < 0.03f) { Snapped.Maximum.Y = 0.5f; }
-		else if (Math::Abs(Snapped.Maximum.Y - 1.0f) < 0.03f) { Snapped.Maximum.Y = 1.0f; }
+		if (FMath::Abs(Snapped.Maximum.Y - 0.0f) < 0.03f) { Snapped.Maximum.Y = 0.0f; }
+		else if (FMath::Abs(Snapped.Maximum.Y - 0.5f) < 0.03f) { Snapped.Maximum.Y = 0.5f; }
+		else if (FMath::Abs(Snapped.Maximum.Y - 1.0f) < 0.03f) { Snapped.Maximum.Y = 1.0f; }
 
 		if (Snapped.Minimum != Anchors.Minimum || Snapped.Maximum != Anchors.Maximum)
 		{

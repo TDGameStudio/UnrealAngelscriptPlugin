@@ -69,8 +69,8 @@ TEST_CLASS_WITH_FLAGS(LinearColorDefaults,"Angelscript.UnitTest.Runtime",EAutoma
 {
     bool FindCapturedUsage(FAngelscriptTypeUsage& Usage)
     {
-        FString Error;if(!TestRunner->TestTrue(TEXT("Host collection must be ready"),FAngelscriptBind::EnsureProcessHostCollection(Error))){TestRunner->AddError(Error);return false;}
-        const auto* Host=FAngelscriptBind::GetProcessHostCollection();if(!TestRunner->TestNotNull(TEXT("Captured Host collection"),Host))return false;
+        FString Error;if(!TestRunner->TestTrue(TEXT("Host collection must be ready"),FAngelscriptBind::EnsureSharedDefinitionsCollection(Error))){TestRunner->AddError(Error);return false;}
+        const auto* Host=FAngelscriptBind::GetSharedDefinitionsCollection();if(!TestRunner->TestNotNull(TEXT("Captured Host collection"),Host))return false;
         const auto* Type=Host->GetHostTypeAdapters().Find(TEXT("FLinearColor"));if(!TestRunner->TestNotNull(TEXT("Captured native color adapter"),Type))return false;
         Usage.Type=*Type;return true;
     }

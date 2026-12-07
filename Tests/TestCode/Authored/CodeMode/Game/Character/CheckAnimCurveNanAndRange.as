@@ -66,7 +66,7 @@ for (int32 ActorIdx = 0; ActorIdx < Actors.Num(); ++ActorIdx)
 			{
 				float32 Val = 0.0f;
 				bool bFound = Anim.GetCurveValueWithDefault(ProbeCurves[CurveIdx], 0.0f, Val);
-				if (bFound && (Math::IsNaN(Val) || Math::Abs(Val) > 10000.0f))
+				if (bFound && (FMath::IsNaN(Val) || FMath::Abs(Val) > 10000.0f))
 				{
 					FJsonObject Item;
 					Item.SetStringField("actor", Actor.GetActorNameOrLabel());

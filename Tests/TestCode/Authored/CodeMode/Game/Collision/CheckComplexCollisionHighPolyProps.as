@@ -52,16 +52,16 @@ for (int32 Index = 0; Index < HeroProps.Num(); ++Index)
 	FCollisionQueryParams SimpleParams;
 	SimpleParams.bTraceComplex = false;
 	FHitResult SimpleHit;
-	bool bSimple = System::LineTraceSingleByChannel(SimpleHit, Start, End, ECollisionChannel::ECC_Visibility, SimpleParams);
+	bool bSimple = World.LineTraceSingleByChannel(SimpleHit, Start, End, ECollisionChannel::ECC_Visibility, SimpleParams);
 
 	FCollisionQueryParams ComplexParams;
 	ComplexParams.bTraceComplex = true;
 	FHitResult ComplexHit;
-	bool bComplex = System::LineTraceSingleByChannel(ComplexHit, Start, End, ECollisionChannel::ECC_Visibility, ComplexParams);
+	bool bComplex = World.LineTraceSingleByChannel(ComplexHit, Start, End, ECollisionChannel::ECC_Visibility, ComplexParams);
 
 	if (bSimple && bComplex)
 	{
-		float64 Delta = Math::Abs(SimpleHit.Distance - ComplexHit.Distance);
+		float64 Delta = FMath::Abs(SimpleHit.Distance - ComplexHit.Distance);
 		if (Delta > MaxHullDivergenceCm)
 		{
 			DivergentProps += 1;

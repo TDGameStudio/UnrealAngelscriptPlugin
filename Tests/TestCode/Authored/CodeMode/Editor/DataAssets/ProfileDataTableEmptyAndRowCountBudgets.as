@@ -19,7 +19,7 @@
 const int32 MaxRowBudget = 2000;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray EmptyTables;
 FJsonArray OversizedTables;

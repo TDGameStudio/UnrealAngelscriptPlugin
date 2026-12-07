@@ -70,7 +70,7 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 
 		for (int32 SampleIdx = 1; SampleIdx < Heights.Num(); ++SampleIdx)
 		{
-			int32 Delta = Math::Abs(int32(Heights[SampleIdx]) - int32(Heights[SampleIdx - 1]));
+			int32 Delta = FMath::Abs(int32(Heights[SampleIdx]) - int32(Heights[SampleIdx - 1]));
 			if (Delta == 0)
 			{
 				continue;

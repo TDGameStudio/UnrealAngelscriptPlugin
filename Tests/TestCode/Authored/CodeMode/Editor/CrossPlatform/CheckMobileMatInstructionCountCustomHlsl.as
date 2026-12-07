@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MatAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", MatAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MatAssets, true);
 
 const int32 MaxMobilePixelInstructions = 180;
 int32 MaterialsChecked = 0;

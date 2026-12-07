@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> WorldAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"World"), WorldAssets);
 
 TSet<FName> WorldPackages;
 for (int32 WorldIdx = 0; WorldIdx < WorldAssets.Num(); ++WorldIdx)
@@ -30,7 +30,7 @@ for (int32 WorldIdx = 0; WorldIdx < WorldAssets.Num(); ++WorldIdx)
 }
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
 
 TSet<FName> CheckedBlueprints;
 FJsonArray IllegalMapRefs;
@@ -45,7 +45,7 @@ for (int32 BpIdx = 0; BpIdx < BlueprintAssets.Num(); ++BpIdx)
 	CheckedBlueprints.Add(BpPkg);
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(BpPkg, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(BpPkg, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FName DepPkg = Deps[DepIdx];

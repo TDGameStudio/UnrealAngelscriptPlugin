@@ -36,7 +36,7 @@ if (Characters.Num() > 0 && Characters[0] != nullptr)
 		FVector TestLoc = SavedLoc + FVector(double(Step) * 100.0, 0.0, 50.0);
 		TestChar.SetActorScale3D(TestChar.GetActorScale3D());
 		FHitResult FloorHit;
-		if (System::LineTraceSingleByChannel(FloorHit, TestLoc, TestLoc - FVector(0.0, 0.0, 350.0), ECollisionChannel::ECC_Visibility))
+		if (World.LineTraceSingleByChannel(FloorHit, TestLoc, TestLoc - FVector(0.0, 0.0, 350.0), ECollisionChannel::ECC_Visibility))
 		{
 			GroundHits += 1;
 		}
@@ -47,7 +47,7 @@ if (Characters.Num() > 0 && Characters[0] != nullptr)
 else
 {
 	FHitResult FloorHit;
-	if (System::LineTraceSingleByChannel(FloorHit, FVector(0.0, 0.0, 200.0), FVector(0.0, 0.0, -200.0), ECollisionChannel::ECC_Visibility))
+	if (World.LineTraceSingleByChannel(FloorHit, FVector(0.0, 0.0, 200.0), FVector(0.0, 0.0, -200.0), ECollisionChannel::ECC_Visibility))
 	{
 		GroundHits += 1;
 	}

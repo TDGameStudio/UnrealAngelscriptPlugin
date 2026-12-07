@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		UPrimitiveComponent Prim = PrimComps[CompIdx];
 		if (Prim != nullptr)
 		{
-			MaxRadius = Math::Max(MaxRadius, Prim.GetBoundsRadius());
+			MaxRadius = FMath::Max(MaxRadius, Prim.GetBoundsRadius());
 		}
 	}
 

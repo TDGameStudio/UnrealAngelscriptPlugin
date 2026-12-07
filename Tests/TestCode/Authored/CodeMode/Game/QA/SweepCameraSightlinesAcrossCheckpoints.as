@@ -75,7 +75,7 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 	{
 		FHitResult Hit;
 		FVector EndLoc = EyeLoc + ProbeDirs[DirIdx] * MinClearSightDistance;
-		bool bHit = System::LineTraceSingleByChannel(Hit, EyeLoc, EndLoc, ECollisionChannel::ECC_Visibility);
+		bool bHit = World.LineTraceSingleByChannel(Hit, EyeLoc, EndLoc, ECollisionChannel::ECC_Visibility);
 		if (bHit && Hit.Distance < MinClearSightDistance)
 		{
 			BlockedDirs += 1;

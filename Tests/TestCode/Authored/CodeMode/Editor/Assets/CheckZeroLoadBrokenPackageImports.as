@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 TSet<FName> KnownPackages;
 for (int32 Index = 0; Index < AllAssets.Num(); ++Index)

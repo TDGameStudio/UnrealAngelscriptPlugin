@@ -19,7 +19,7 @@
  */
 const FString ApprovedStyleRoot = "/Game/UI/Styles/CommonUI/";
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray Violations;
 int32 CommonWidgetsChecked = 0;

@@ -82,8 +82,8 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 				continue;
 			}
 
-			float64 Dot = Math::Clamp(AB.GetSafeNormal().DotProduct(BC.GetSafeNormal()), -1.0, 1.0);
-			float64 AngleRad = Math::Acos(Dot);
+			float64 Dot = FMath::Clamp(AB.GetSafeNormal().DotProduct(BC.GetSafeNormal()), -1.0, 1.0);
+			float64 AngleRad = FMath::Acos(Dot);
 			if (AngleRad > 0.01)
 			{
 				float64 AvgStep = 0.5 * (LenAB + LenBC);

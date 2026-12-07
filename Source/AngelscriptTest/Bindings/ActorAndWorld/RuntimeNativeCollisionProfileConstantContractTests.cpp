@@ -37,7 +37,7 @@ TEST_CLASS_WITH_FLAGS(NativeCollisionProfileConstantContracts,"Angelscript.UnitT
         for(const auto& Entry:NativeProfiles())
         {
             FString Literal=Entry.Value.ToString().Replace(TEXT("\\"),TEXT("\\\\")).Replace(TEXT("\""),TEXT("\\\""));
-            Source+=FString::Printf(TEXT("if(CollisionProfile::%s!=FName(\"%s\"))return -%d;"),*Entry.Key,*Literal,++Index);
+            Source+=FString::Printf(TEXT("if(UCollisionProfile::%s!=FName(\"%s\"))return -%d;"),*Entry.Key,*Literal,++Index);
         }
         return Source+TEXT("return 1;}");
     }
@@ -64,12 +64,12 @@ TEST_CLASS_WITH_FLAGS(NativeCollisionProfileConstantContracts,"Angelscript.UnitT
         Test.TestTrue(TEXT("Profile constants are borrowed from an immutable Host"),Host->GetState()==asEDefinitionState::Frozen);
         for(const auto* Global:Host->GetGlobals())
         {
-            if(!Global->nameSpace || Global->nameSpace->name!="CollisionProfile")continue;
+            if(!Global->nameSpace || Global->nameSpace->name!="UCollisionProfile")continue;
             const FString Key(UTF8_TO_TCHAR(Global->name.AddressOf()));
             const bool IsConst=Global->type.IsReadOnly();
             void* Address=Global->GetRegisteredAddress();
             const auto* Type=Global->type.GetTypeInfo();
-            Test.TestTrue(TEXT("Runtime resolves exact borrowed Host profile global"),Engine.FindGlobalProperty("CollisionProfile",Global->name.AddressOf())==Global);
+            Test.TestTrue(TEXT("Runtime resolves exact borrowed Host profile global"),Engine.FindGlobalProperty("UCollisionProfile",Global->name.AddressOf())==Global);
             Test.TestTrue(TEXT("CollisionProfile global is a configured native profile"),Native.Contains(Key));
             Test.TestFalse(TEXT("Sanitized collision profile identifiers are unique"),Addresses.Contains(Key));
             Test.TestTrue(TEXT("Published native profile global is const"),IsConst);

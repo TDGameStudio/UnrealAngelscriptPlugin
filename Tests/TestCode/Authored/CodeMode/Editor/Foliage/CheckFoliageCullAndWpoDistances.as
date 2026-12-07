@@ -41,7 +41,7 @@ for (int32 Index = 0; Index < FoliageStats.Num(); ++Index)
 	}
 
 	FString WpoDisableText;
-	Reflection::GetEditorPropertyText(AssetPath, "WorldPositionOffsetDisableDistance", WpoDisableText);
+	CodeMode::Reflection::GetPropertyText(AssetPath, "WorldPositionOffsetDisableDistance", WpoDisableText);
 	if (WpoDisableText.IsEmpty() || WpoDisableText == "0" || WpoDisableText == "0.0")
 	{
 		FJsonObject Item;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < FoliageStats.Num(); ++Index)
 	}
 
 	FString AffectDfText;
-	Reflection::GetEditorPropertyText(AssetPath, "bAffectDistanceFieldLighting", AffectDfText);
+	CodeMode::Reflection::GetPropertyText(AssetPath, "bAffectDistanceFieldLighting", AffectDfText);
 	bool bAffectsDf = (AffectDfText == "True" || AffectDfText == "true");
 	if (bAffectsDf && (TypeName.Contains("Grass") || TypeName.Contains("Bush") || TypeName.Contains("Shrub")))
 	{

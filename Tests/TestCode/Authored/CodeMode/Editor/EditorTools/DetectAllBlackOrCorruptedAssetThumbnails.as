@@ -22,7 +22,7 @@ float AllBlackLuminanceCeiling = 0.015f;
 float FlatColorVarianceCeiling = 0.0005f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(ScanFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(ScanFolder, Assets, true);
 
 int32 AnalyzedCount = 0;
 int32 AllBlackCount = 0;

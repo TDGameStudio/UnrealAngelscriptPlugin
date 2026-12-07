@@ -40,11 +40,11 @@ for (int32 DIdx = 0; DIdx < DirLights.Num(); ++DIdx)
 	{
 		Comps[0].SetIntensity(4.2);
 		Comps[0].SetLightColor(FLinearColor(0.24, 0.84, 0.88, 1.0));
-		Reflection::SetEditorPropertyText(Comps[0], "VolumetricScatteringIntensity", "3.2");
-		Reflection::SetEditorPropertyText(Comps[0], "bEnableLightShaftBloom", "True");
-		Reflection::SetEditorPropertyText(Comps[0], "LightFunctionMaterial", CausticLightFuncPath);
-		Reflection::SetEditorPropertyText(Comps[0], "LightFunctionScale", "(X=480.0,Y=480.0,Z=480.0)");
-		Reflection::SetEditorPropertyText(Comps[0], "LightFunctionFadeDistance", "8500.0");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "VolumetricScatteringIntensity", "3.2");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "bEnableLightShaftBloom", "True");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "LightFunctionMaterial", CausticLightFuncPath);
+		CodeMode::Reflection::SetPropertyText(Comps[0], "LightFunctionScale", "(X=480.0,Y=480.0,Z=480.0)");
+		CodeMode::Reflection::SetPropertyText(Comps[0], "LightFunctionFadeDistance", "8500.0");
 		CausticLightsConfigured += 1;
 	}
 }
@@ -63,14 +63,14 @@ for (int32 FIdx = 0; FIdx < FogActors.Num(); ++FIdx)
 	Fog.GetComponentsByClass(FogComps);
 	if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 	{
-		Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", "0.095");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogHeightFalloff", "0.02");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.04,G=0.28,B=0.34,A=1.0)");
-		Reflection::SetEditorPropertyText(FogComps[0], "FogMaxOpacity", "0.98");
-		Reflection::SetEditorPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
-		Reflection::SetEditorPropertyText(FogComps[0], "VolumetricFogScatteringDistribution", "0.65");
-		Reflection::SetEditorPropertyText(FogComps[0], "VolumetricFogAlbedo", "(R=48,G=190,B=210,A=255)");
-		Reflection::SetEditorPropertyText(FogComps[0], "VolumetricFogExtinctionScale", "2.4");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogDensity", "0.095");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogHeightFalloff", "0.02");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogInscatteringColor", "(R=0.04,G=0.28,B=0.34,A=1.0)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "FogMaxOpacity", "0.98");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "bEnableVolumetricFog", "True");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "VolumetricFogScatteringDistribution", "0.65");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "VolumetricFogAlbedo", "(R=48,G=190,B=210,A=255)");
+		CodeMode::Reflection::SetPropertyText(FogComps[0], "VolumetricFogExtinctionScale", "2.4");
 		VolumetricFogUpdated += 1;
 	}
 }
@@ -84,7 +84,7 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	APostProcessVolume PPV = PPVolumes[PIdx];
 	if (PPV == nullptr) continue;
 
-	FString UnboundText = Reflection::GetEditorPropertyText(PPV, "bUnbound");
+	FString UnboundText = CodeMode::Reflection::GetPropertyText(PPV, "bUnbound");
 	bool bIsSubmerged = (PPV.GetActorLocation().Z <= WaterSurfaceZ) || (UnboundText == "True");
 	if (!bIsSubmerged)
 	{
@@ -93,15 +93,15 @@ for (int32 PIdx = 0; PIdx < PPVolumes.Num(); ++PIdx)
 	}
 
 	PPV.Modify();
-	Reflection::SetEditorPropertyText(PPV, "BlendRadius", "240.0");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_SceneFringeIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.SceneFringeIntensity", "1.35");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_ColorGain", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.ColorGain", "(X=0.62,Y=0.96,Z=1.08,W=1.0)");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_VignetteIntensity", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.VignetteIntensity", "0.62");
-	Reflection::SetEditorPropertyText(PPV, "Settings.bOverride_DepthOfFieldFocalDistance", "True");
-	Reflection::SetEditorPropertyText(PPV, "Settings.DepthOfFieldFocalDistance", "950.0");
+	CodeMode::Reflection::SetPropertyText(PPV, "BlendRadius", "240.0");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_SceneFringeIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.SceneFringeIntensity", "1.35");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_ColorGain", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.ColorGain", "(X=0.62,Y=0.96,Z=1.08,W=1.0)");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_VignetteIntensity", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.VignetteIntensity", "0.62");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.bOverride_DepthOfFieldFocalDistance", "True");
+	CodeMode::Reflection::SetPropertyText(PPV, "Settings.DepthOfFieldFocalDistance", "950.0");
 	UpdatedVolumeNames.AddString(PPV.GetActorNameOrLabel());
 	SubmergedVolumesUpdated += 1;
 }

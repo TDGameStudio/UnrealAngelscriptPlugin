@@ -19,7 +19,7 @@
  */
 int64 ThresholdBytes = 16 * 1024 * 1024;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 FJsonArray Offenders;
 int64 TotalAllMipsBytes = 0;

@@ -48,7 +48,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 			continue;
 		}
 
-		int32 MatCount = Math::Max(Ism.GetNumMaterials(), 1);
+		int32 MatCount = FMath::Max(Ism.GetNumMaterials(), 1);
 		PackInstances += MatCount;
 		if (MatCount <= 1)
 		{

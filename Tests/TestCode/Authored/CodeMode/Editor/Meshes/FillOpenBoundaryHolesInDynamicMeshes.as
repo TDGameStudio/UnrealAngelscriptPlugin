@@ -20,7 +20,7 @@
 const int32 MaxRepairableLoopEdges = 64;
 
 TArray<FAssetData> AssetList;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Scanned", AssetList, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Scanned", AssetList, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;

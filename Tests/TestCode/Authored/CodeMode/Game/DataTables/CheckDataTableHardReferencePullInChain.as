@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
 
 FAssetRegistryDependencyOptions HardOnlyOptions;
 HardOnlyOptions.bIncludeSoftPackageReferences = false;
@@ -35,7 +35,7 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 {
 	FName PackageName = TableAssets[i].PackageName;
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(PackageName, HardOnlyOptions, HardDeps);
+	IAssetRegistry::GetDependencies(PackageName, HardOnlyOptions, HardDeps);
 
 	int32 ContentHardDeps = 0;
 	FJsonArray SampleDeps;

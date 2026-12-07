@@ -42,8 +42,8 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 	void HostIntegerArrayHasOneTypedAddBinding()
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
-		auto* Graph = const_cast<asCDefinitions*>(FAngelscriptBind::GetProcessHostCollection()->GetHostDefinitions());
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
+		auto* Graph = const_cast<asCDefinitions*>(FAngelscriptBind::GetSharedDefinitionsCollection()->GetSharedDefinitions());
 		auto* Template = static_cast<asCObjectType*>(Graph->FindType("TArray"));
 		ASSERT_THAT(IsNotNull(Template));
 		const asCDataType Int = Graph->Primitive(ttInt);
@@ -69,8 +69,8 @@ struct FBindFixture_RuntimeArrayInteropTests_ArrayInterop_0 : ::AngelscriptBindT
 	void HostIntegerArrayAddIsImportedAndAssessed()
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
-		auto* Graph = const_cast<asCDefinitions*>(FAngelscriptBind::GetProcessHostCollection()->GetHostDefinitions());
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
+		auto* Graph = const_cast<asCDefinitions*>(FAngelscriptBind::GetSharedDefinitionsCollection()->GetSharedDefinitions());
 		auto Context = ConstCastSharedPtr<AS_NAMESPACE_QUALIFIER asCTypeContext>(Graph->GetIdentityContext());
 		AS_NAMESPACE_QUALIFIER asCSourceManager Sources;
 		AS_NAMESPACE_QUALIFIER asCDiagnosticsEngine Diagnostics(Sources);

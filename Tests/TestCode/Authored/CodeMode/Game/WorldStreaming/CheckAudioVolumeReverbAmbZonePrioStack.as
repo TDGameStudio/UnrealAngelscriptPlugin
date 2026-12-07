@@ -56,9 +56,9 @@ for (int32 LeftIdx = 0; LeftIdx < EnabledVolumes.Num(); ++LeftIdx)
 	for (int32 RightIdx = LeftIdx + 1; RightIdx < EnabledVolumes.Num(); ++RightIdx)
 	{
 		AAudioVolume RightVol = EnabledVolumes[RightIdx];
-		bool bOverlapX = Math::Abs(Origins[LeftIdx].X - Origins[RightIdx].X) < (Extents[LeftIdx].X + Extents[RightIdx].X);
-		bool bOverlapY = Math::Abs(Origins[LeftIdx].Y - Origins[RightIdx].Y) < (Extents[LeftIdx].Y + Extents[RightIdx].Y);
-		bool bOverlapZ = Math::Abs(Origins[LeftIdx].Z - Origins[RightIdx].Z) < (Extents[LeftIdx].Z + Extents[RightIdx].Z);
+		bool bOverlapX = FMath::Abs(Origins[LeftIdx].X - Origins[RightIdx].X) < (Extents[LeftIdx].X + Extents[RightIdx].X);
+		bool bOverlapY = FMath::Abs(Origins[LeftIdx].Y - Origins[RightIdx].Y) < (Extents[LeftIdx].Y + Extents[RightIdx].Y);
+		bool bOverlapZ = FMath::Abs(Origins[LeftIdx].Z - Origins[RightIdx].Z) < (Extents[LeftIdx].Z + Extents[RightIdx].Z);
 
 		if (bOverlapX && bOverlapY && bOverlapZ)
 		{

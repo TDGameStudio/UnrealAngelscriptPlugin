@@ -43,8 +43,8 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 		continue;
 	}
 
-	float64 ScaleZ = Math::Abs(Char.GetActorScale3D().Z);
-	float64 ScaleXY = Math::Max(Math::Abs(Char.GetActorScale3D().X), Math::Abs(Char.GetActorScale3D().Y));
+	float64 ScaleZ = FMath::Abs(Char.GetActorScale3D().Z);
+	float64 ScaleXY = FMath::Max(FMath::Abs(Char.GetActorScale3D().X), FMath::Abs(Char.GetActorScale3D().Y));
 	float64 HalfHeight = float64(Capsule.GetUnscaledCapsuleHalfHeight()) * ScaleZ;
 	float64 Radius = float64(Capsule.GetUnscaledCapsuleRadius()) * ScaleXY;
 
@@ -65,7 +65,7 @@ for (int32 Index = 0; Index < Characters.Num(); ++Index)
 	FHitResult Hit;
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Char);
-	bool bHitGround = System::LineTraceSingleByChannel(Hit, Center, TraceEnd, ECollisionChannel::ECC_Visibility, Params);
+	bool bHitGround = World.LineTraceSingleByChannel(Hit, Center, TraceEnd, ECollisionChannel::ECC_Visibility, Params);
 
 	bool bIsWalking = MoveComp.IsWalking();
 	if (bIsWalking)

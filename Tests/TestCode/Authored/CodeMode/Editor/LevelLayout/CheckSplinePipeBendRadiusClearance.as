@@ -32,7 +32,7 @@ for (int32 i = 0; i < PipeActors.Num(); ++i)
 	FVector Origin;
 	FVector Extent;
 	Pipe.GetActorBounds(false, Origin, Extent);
-	float64 MinDim = Math::Min(Extent.X, Math::Min(Extent.Y, Extent.Z));
+	float64 MinDim = FMath::Min(Extent.X, FMath::Min(Extent.Y, Extent.Z));
 	if (MinDim > 0.0 && MinDim < MinClearanceCm)
 	{
 		TightBendViolations += 1;

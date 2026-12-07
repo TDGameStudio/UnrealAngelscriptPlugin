@@ -20,7 +20,7 @@
 FString BaselinePipelinePath = "/Game/Pipelines/IC_StudioPropMeshPipeline.IC_StudioPropMeshPipeline";
 
 TArray<FAssetData> ArtAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Props", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Props", ArtAssets, true);
 
 FJsonArray DriftedAssets;
 int32 AuditedInterchangeAssets = 0;

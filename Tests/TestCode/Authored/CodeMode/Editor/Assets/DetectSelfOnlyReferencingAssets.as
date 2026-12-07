@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameplayAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 {
 	FAssetData Asset = GameplayAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 
 	int32 ProdExternalRefs = 0;
 	int32 DevRefs = 0;

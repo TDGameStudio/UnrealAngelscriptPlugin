@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < GroundProps.Num(); ++Index)
 	Params.AddIgnoredActor(Prop);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		Hit,
 		BottomPoint + FVector(0.0, 0.0, 2.0),
 		BottomPoint - FVector(0.0, 0.0, TraceDepthCm),

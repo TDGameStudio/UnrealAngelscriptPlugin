@@ -51,12 +51,12 @@ for (int32 Idx = 0; Idx < Elevators.Num(); ++Idx)
 	FHitResult UpHit;
 	FVector UpStart = Origin + FVector(0.0, 0.0, Extent.Z + 5.0);
 	FVector UpEnd = UpStart + FVector(0.0, 0.0, MaxShaftProbeCm);
-	bool bHitCeiling = System::LineTraceSingleByChannel(UpHit, UpStart, UpEnd, ECollisionChannel::ECC_Visibility, QueryParams);
+	bool bHitCeiling = World.LineTraceSingleByChannel(UpHit, UpStart, UpEnd, ECollisionChannel::ECC_Visibility, QueryParams);
 
 	FHitResult DownHit;
 	FVector DownStart = Origin - FVector(0.0, 0.0, Extent.Z + 5.0);
 	FVector DownEnd = DownStart - FVector(0.0, 0.0, MaxShaftProbeCm);
-	bool bHitShaftFloor = System::LineTraceSingleByChannel(DownHit, DownStart, DownEnd, ECollisionChannel::ECC_Visibility, QueryParams);
+	bool bHitShaftFloor = World.LineTraceSingleByChannel(DownHit, DownStart, DownEnd, ECollisionChannel::ECC_Visibility, QueryParams);
 
 	FJsonArray Issues;
 	if (bHitCeiling && UpHit.Distance < MinHeadroomCm)

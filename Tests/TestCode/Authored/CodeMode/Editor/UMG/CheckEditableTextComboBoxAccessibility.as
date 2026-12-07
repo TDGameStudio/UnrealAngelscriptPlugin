@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<UObject> WidgetCDOs;
-AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
+IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
 
 FJsonObject Report;
 FJsonArray MissingHintTextBoxes;

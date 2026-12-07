@@ -56,7 +56,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 
 		FloatingCount++;
 		bool bUnderDamped = Metrics.BuoyancyDamp < 100.0f || Metrics.AngularDragCoefficient < 0.05f;
-		bool bViolentBobbing = Math::Abs(Metrics.VerticalVelocityCmPerSec) > 400.0f;
+		bool bViolentBobbing = FMath::Abs(Metrics.VerticalVelocityCmPerSec) > 400.0f;
 		bool bExtremeForceCoeff = Metrics.BuoyancyCoefficient > 2.5f;
 
 		if (bUnderDamped || bViolentBobbing || bExtremeForceCoeff)

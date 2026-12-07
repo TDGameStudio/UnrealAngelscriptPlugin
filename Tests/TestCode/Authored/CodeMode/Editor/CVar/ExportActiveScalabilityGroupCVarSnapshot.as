@@ -40,8 +40,8 @@ for (int32 Index = 0; Index < ScalabilityKeys.Num(); ++Index)
 	FConsoleVariable CVar(Key, 3);
 	int32 Tier = CVar.GetInt();
 	LevelsJson.SetNumberField(Key, Tier);
-	MinTier = Math::Min(MinTier, Tier);
-	MaxTier = Math::Max(MaxTier, Tier);
+	MinTier = FMath::Min(MinTier, Tier);
+	MaxTier = FMath::Max(MaxTier, Tier);
 	SumTier += Tier;
 	ValidCount += 1;
 }

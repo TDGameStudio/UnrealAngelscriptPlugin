@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Characters", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Characters", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Characters/M_SubsurfaceSkinWax";

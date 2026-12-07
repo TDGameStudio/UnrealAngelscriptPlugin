@@ -55,11 +55,11 @@ FJsonArray DesyncEntries;
 for (int32 DIdx = 0; DIdx < Diffs.Num(); ++DIdx)
 {
 	FGasAttributeDiff D = Diffs[DIdx];
-	if (Math::Abs(D.ServerBaseValue - D.ClientBaseValue) > AttributeTolerance)
+	if (FMath::Abs(D.ServerBaseValue - D.ClientBaseValue) > AttributeTolerance)
 	{
 		BaseValueMismatches += 1;
 	}
-	if (Math::Abs(D.ServerCurrentValue - D.ClientCurrentValue) > AttributeTolerance)
+	if (FMath::Abs(D.ServerCurrentValue - D.ClientCurrentValue) > AttributeTolerance)
 	{
 		CurrentValueMismatches += 1;
 	}

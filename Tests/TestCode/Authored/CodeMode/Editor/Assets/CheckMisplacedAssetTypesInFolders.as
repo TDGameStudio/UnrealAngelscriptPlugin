@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
 
 FTopLevelAssetPath WorldClass("/Script/Engine.World");
 FTopLevelAssetPath TextureClass("/Script/Engine.Texture2D");

@@ -19,7 +19,7 @@
 UClass TargetInterface = UGameplayTagAssetInterface::StaticClass();
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray CompliantClasses;
 FJsonArray NonCompliantClasses;

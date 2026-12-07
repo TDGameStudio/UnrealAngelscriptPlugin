@@ -65,8 +65,8 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 
 		float32 StartWidth = StartPt.Width;
 		float32 EndWidth = EndPt.Width;
-		float32 MinW = Math::Min(StartWidth, EndWidth);
-		float32 MaxW = Math::Max(StartWidth, EndWidth);
+		float32 MinW = FMath::Min(StartWidth, EndWidth);
+		float32 MaxW = FMath::Max(StartWidth, EndWidth);
 		float32 Ratio = MinW > 1.0f ? (MaxW / MinW) : 999.0f;
 
 		bool bTooNarrow = MinW < MinDrivableWidthCm;

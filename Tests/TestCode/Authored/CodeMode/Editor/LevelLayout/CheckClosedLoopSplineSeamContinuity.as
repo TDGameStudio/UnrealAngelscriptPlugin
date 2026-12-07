@@ -35,7 +35,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		if (Spline == nullptr) continue;
 		SplineCount += 1;
 		FRotator Rot = Spline.GetWorldRotation();
-		if (Math::Abs(Rot.Roll) > 15.0 || Math::Abs(Rot.Pitch) > 45.0)
+		if (FMath::Abs(Rot.Roll) > 15.0 || FMath::Abs(Rot.Pitch) > 45.0)
 		{
 			DiscontinuousCount += 1;
 			FJsonObject Item;

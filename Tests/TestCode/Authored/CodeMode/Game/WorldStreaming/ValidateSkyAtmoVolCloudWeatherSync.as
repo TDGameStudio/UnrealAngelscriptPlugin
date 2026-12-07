@@ -34,7 +34,7 @@ GetAllActorsOfClass(Clouds);
 FString ActivePreset = "Unknown";
 if (WeatherManagers.Num() > 0 && WeatherManagers[0] != nullptr)
 {
-	Reflection::GetEditorPropertyText(WeatherManagers[0], "ActiveWeatherPreset", ActivePreset);
+	CodeMode::Reflection::GetPropertyText(WeatherManagers[0], "ActiveWeatherPreset", ActivePreset);
 }
 
 int32 DesyncCount = 0;
@@ -49,7 +49,7 @@ for (int32 Idx = 0; Idx < Clouds.Num(); ++Idx)
 	}
 
 	FString LayerBottomKmText;
-	Reflection::GetEditorPropertyText(Cloud, "LayerBottomAltitude", LayerBottomKmText);
+	CodeMode::Reflection::GetPropertyText(Cloud, "LayerBottomAltitude", LayerBottomKmText);
 
 	if (ActivePreset == "Storm" && Cloud.IsHidden())
 	{

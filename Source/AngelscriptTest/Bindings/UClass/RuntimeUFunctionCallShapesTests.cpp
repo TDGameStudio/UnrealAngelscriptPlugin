@@ -384,7 +384,9 @@ TEST_CLASS_WITH_FLAGS(UFunctionCallShapes,"Angelscript.UnitTest.Runtime",EAutoma
 		ASSERT_THAT(AreEqual(FString(TEXT("Coverage|AdvancedMeta")), MetadataRichAction->GetMetaData(TEXT("Category")),
 			TEXT("advanced UFUNCTION Category metadata should be preserved")));
 		ASSERT_THAT(AreEqual(FString(TEXT("CoverageRenamedAction")), MetadataRichAction->GetMetaData(TEXT("ScriptName")),
-			TEXT("ScriptName metadata should be preserved without renaming the generated UFunction")));
+			TEXT("ScriptName metadata should be preserved as opaque metadata without renaming the generated UFunction")));
+		ASSERT_THAT(IsNull(FindFunctionForTest(ScriptClass, TEXT("CoverageRenamedAction")),
+			TEXT("ScriptName metadata must be ignored for binding and must not create a renamed UFunction alias")));
 		ASSERT_THAT(IsTrue(MetadataRichAction->HasMetaData(TEXT("DeprecatedFunction")),
 			TEXT("DeprecatedFunction metadata should be preserved")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Use ReplacementAction")), MetadataRichAction->GetMetaData(TEXT("DeprecationMessage")),

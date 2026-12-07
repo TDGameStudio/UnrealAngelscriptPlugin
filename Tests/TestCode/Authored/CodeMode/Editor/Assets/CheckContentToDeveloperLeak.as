@@ -13,7 +13,7 @@
  */
 /**
  * @begin check-content-to-developer-leak
- * @summary Scans shipping /Game/ assets via AssetRegistry::GetDependencies and flags any package referencing developer or sandbox folders.
+ * @summary Scans shipping /Game/ assets via IAssetRegistry::GetDependencies and flags any package referencing developer or sandbox folders.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray Violations;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	ProductionPackages += 1;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepPath = f"{Deps[DepIdx]}";

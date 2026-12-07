@@ -39,10 +39,10 @@ for (int32 Idx = 0; Idx < ObjectiveMarkers.Num(); ++Idx)
 
 	FVector Pos = Marker.GetActorLocation();
 	FHitResult GroundHit;
-	bool bHasGround = System::LineTraceSingleByChannel(GroundHit, Pos + FVector(0.0, 0.0, 20.0), Pos - FVector(0.0, 0.0, 1500.0), ECollisionChannel::ECC_Visibility);
+	bool bHasGround = World.LineTraceSingleByChannel(GroundHit, Pos + FVector(0.0, 0.0, 20.0), Pos - FVector(0.0, 0.0, 1500.0), ECollisionChannel::ECC_Visibility);
 
 	FHitResult HeadHit;
-	bool bLowCeiling = System::LineTraceSingleByChannel(HeadHit, Pos + FVector(0.0, 0.0, 10.0), Pos + FVector(0.0, 0.0, RequiredHeadroom), ECollisionChannel::ECC_Visibility);
+	bool bLowCeiling = World.LineTraceSingleByChannel(HeadHit, Pos + FVector(0.0, 0.0, 10.0), Pos + FVector(0.0, 0.0, RequiredHeadroom), ECollisionChannel::ECC_Visibility);
 
 	bool bTooHighAboveGround = bHasGround && GroundHit.Distance > MaxGroundGap;
 	bool bEmbeddedInSolid = bHasGround && (GroundHit.Distance <= 0.01f);

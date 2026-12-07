@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	FVector Origin;
 	FVector Extent;
 	Actor.GetActorBounds(false, Origin, Extent);
-	float64 MaxAxis = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z));
+	float64 MaxAxis = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z));
 	if (MaxAxis > MaxExtentThresholdCm)
 	{
 		FJsonObject Entry;

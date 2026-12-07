@@ -20,9 +20,9 @@
 const int64 InclusiveWarnBytes = 16 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 TArray<FAssetData> EnvAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
 Assets.Append(EnvAssets);
 
 FJsonArray HeavyAssets;

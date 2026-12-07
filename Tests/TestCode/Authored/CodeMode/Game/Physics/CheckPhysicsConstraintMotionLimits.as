@@ -60,9 +60,9 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		if (Comp1 != nullptr && Comp2 != nullptr)
 		{
 			FRotator Delta = (Comp1.GetWorldRotation() - Comp2.GetWorldRotation()).GetNormalized();
-			Swing1Deg = Math::Abs(Delta.Pitch);
-			Swing2Deg = Math::Abs(Delta.Yaw);
-			TwistDeg = Math::Abs(Delta.Roll);
+			Swing1Deg = FMath::Abs(Delta.Pitch);
+			Swing2Deg = FMath::Abs(Delta.Yaw);
+			TwistDeg = FMath::Abs(Delta.Roll);
 		}
 
 		if (Swing1Deg >= NearSingularityDeg || Swing2Deg >= NearSingularityDeg || TwistDeg >= NearSingularityDeg)

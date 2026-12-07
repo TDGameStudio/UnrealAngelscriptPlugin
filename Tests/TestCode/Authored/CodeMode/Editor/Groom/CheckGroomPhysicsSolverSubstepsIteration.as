@@ -22,7 +22,7 @@ int32 MaxSolverIterations = 8;
 float32 MaxGuideToRenderRatio = 0.20f;
 
 TArray<FAssetData> GroomAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
 
 FJsonArray ExpensivePhysicsGroups;
 int32 PhysicsEnabledGroups = 0;

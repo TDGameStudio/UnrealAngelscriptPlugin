@@ -13,7 +13,7 @@
  */
 /**
  * @begin detect-unreferenced-orphan-blueprints
- * @summary Queries AssetRegistry::GetReferencers for every Blueprint under /Game/Blueprints to identify unused orphan assets eligible for cleanup.
+ * @summary Queries IAssetRegistry::GetReferencers for every Blueprint under /Game/Blueprints to identify unused orphan assets eligible for cleanup.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Blueprints", BlueprintAssets, true);
 
 FJsonArray OrphanBlueprints;
 int32 AuditedBlueprints = 0;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 
 	AuditedBlueprints += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
 
 	int32 ExternalReferencers = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

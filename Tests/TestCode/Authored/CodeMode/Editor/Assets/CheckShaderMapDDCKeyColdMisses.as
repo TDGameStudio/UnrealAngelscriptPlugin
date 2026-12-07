@@ -20,7 +20,7 @@
 const FString TargetShaderPlatform = "PCD3D_SM6";
 
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
 
 FJsonArray ColdMaterials;
 int32 AuditedMaterials = 0;

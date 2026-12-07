@@ -1,4 +1,4 @@
-// Migrated WITH_METADATA-dependent FunctionLibrary ScriptMixin/ScriptName tests:
+// Migrated WITH_METADATA-dependent FunctionLibrary ScriptMixin tests:
 // - Curve: RuntimeCurveLinearColorAddDefaultKey, RuntimeFloatCurveInstanceSurface (2)
 // - FrameTime: AsSecondsMixinCompiles (1)
 // - Script: GlobalInitContext, GlobalInitContextHotReloadName (2)
@@ -93,15 +93,15 @@ struct FEditorRuntimeModule
 static FString BuildGlobalInitScript(int32 Version)
 {
 	FString Source = TEXT(R"AS(
-		const FString PlainNameCapture = Script::GetNameOfGlobalVariableBeingInitialized();
-		const FString PlainNamespaceCapture = Script::GetNamespaceOfGlobalVariableBeingInitialized();
-		const FString PlainModuleCapture = Script::GetModuleNameOfGlobalVariableBeingInitialized();
+		const FString PlainNameCapture = UAngelscriptScriptLibrary::GetNameOfGlobalVariableBeingInitialized();
+		const FString PlainNamespaceCapture = UAngelscriptScriptLibrary::GetNamespaceOfGlobalVariableBeingInitialized();
+		const FString PlainModuleCapture = UAngelscriptScriptLibrary::GetModuleNameOfGlobalVariableBeingInitialized();
 
 		namespace ScopedContext
 		{
-			const FString ScopedNameCapture = Script::GetNameOfGlobalVariableBeingInitialized();
-			const FString ScopedNamespaceCapture = Script::GetNamespaceOfGlobalVariableBeingInitialized();
-			const FString ScopedModuleCapture = Script::GetModuleNameOfGlobalVariableBeingInitialized();
+			const FString ScopedNameCapture = UAngelscriptScriptLibrary::GetNameOfGlobalVariableBeingInitialized();
+			const FString ScopedNamespaceCapture = UAngelscriptScriptLibrary::GetNamespaceOfGlobalVariableBeingInitialized();
+			const FString ScopedModuleCapture = UAngelscriptScriptLibrary::GetModuleNameOfGlobalVariableBeingInitialized();
 		}
 
 		FString GetPlainNameCapture() { return PlainNameCapture; }
@@ -110,9 +110,9 @@ static FString BuildGlobalInitScript(int32 Version)
 		FString GetScopedNameCapture() { return ScopedContext::ScopedNameCapture; }
 		FString GetScopedNamespaceCapture() { return ScopedContext::ScopedNamespaceCapture; }
 		FString GetScopedModuleCapture() { return ScopedContext::ScopedModuleCapture; }
-		FString GetOutsideInitName() { return Script::GetNameOfGlobalVariableBeingInitialized(); }
-		FString GetOutsideInitNamespace() { return Script::GetNamespaceOfGlobalVariableBeingInitialized(); }
-		FString GetOutsideInitModule() { return Script::GetModuleNameOfGlobalVariableBeingInitialized(); }
+		FString GetOutsideInitName() { return UAngelscriptScriptLibrary::GetNameOfGlobalVariableBeingInitialized(); }
+		FString GetOutsideInitNamespace() { return UAngelscriptScriptLibrary::GetNamespaceOfGlobalVariableBeingInitialized(); }
+		FString GetOutsideInitModule() { return UAngelscriptScriptLibrary::GetModuleNameOfGlobalVariableBeingInitialized(); }
 		int GetVersion() { return __VERSION__; }
 	)AS");
 	Source.ReplaceInline(TEXT("__VERSION__"), *FString::FromInt(Version));

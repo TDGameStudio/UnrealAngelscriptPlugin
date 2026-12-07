@@ -23,7 +23,7 @@ if (AssetSubsys == nullptr)
 }
 
 TArray<FAssetData> AllUiTextures;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", AllUiTextures, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", AllUiTextures, true);
 TSet<FString> KnownTexturePackages;
 for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 {
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < AllUiTextures.Num(); ++Index)
 
 	WidgetsChecked += 1;
 	FString SoftPathsRaw;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"SoftObjectPaths", SoftPathsRaw) || SoftPathsRaw.IsEmpty())
 	{
 		continue;
 	}

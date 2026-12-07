@@ -18,7 +18,7 @@
  */
 FString ManifestPath = f"{FPaths::ProjectSavedDir()}Migration/LastMigrationManifest.json";
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 FJsonArray ExpectedList;
 int32 SeedCap = AllGameAssets.Num() < 20 ? AllGameAssets.Num() : 20;
@@ -52,7 +52,7 @@ if (bLoaded)
 
 			ExpectedPackageCount += 1;
 			TArray<FAssetData> FoundAssets;
-			AssetRegistry::GetAssetsByPackageName(FName(Candidate), FoundAssets);
+			IAssetRegistry::GetAssetsByPackageName(FName(Candidate), FoundAssets);
 			if (FoundAssets.Num() == 0)
 			{
 				MissingInDestination.AddString(Candidate);

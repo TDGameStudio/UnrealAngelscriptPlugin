@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		FVector Origin;
 		FVector Extent;
 		Actor.GetActorBounds(false, Origin, Extent);
-		float32 ApproxRadius = float32(Math::Max(Extent.Size(), 500.0));
+		float32 ApproxRadius = float32(FMath::Max(Extent.Size(), 500.0));
 
 		MovablePositions.Add(Actor.GetActorLocation());
 		MovableRadii.Add(ApproxRadius);

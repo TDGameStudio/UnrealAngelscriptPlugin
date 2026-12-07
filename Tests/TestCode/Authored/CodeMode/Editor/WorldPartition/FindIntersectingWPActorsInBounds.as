@@ -43,9 +43,9 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	FVector Extent;
 	Actor.GetActorBounds(false, Origin, Extent);
 
-	bool bIntersects = Math::Abs(Origin.X - RegionCenter.X) <= (Extent.X + RegionExtent.X)
-		&& Math::Abs(Origin.Y - RegionCenter.Y) <= (Extent.Y + RegionExtent.Y)
-		&& Math::Abs(Origin.Z - RegionCenter.Z) <= (Extent.Z + RegionExtent.Z);
+	bool bIntersects = FMath::Abs(Origin.X - RegionCenter.X) <= (Extent.X + RegionExtent.X)
+		&& FMath::Abs(Origin.Y - RegionCenter.Y) <= (Extent.Y + RegionExtent.Y)
+		&& FMath::Abs(Origin.Z - RegionCenter.Z) <= (Extent.Z + RegionExtent.Z);
 
 	if (!bIntersects)
 	{

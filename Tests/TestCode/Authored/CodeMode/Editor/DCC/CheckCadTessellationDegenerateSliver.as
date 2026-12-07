@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CadAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/CAD/Imported", CadAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/CAD/Imported", CadAssets, true);
 
 const float32 MaxDegenerateRatio = 0.02f;
 const int32 MaxSliverTriangleCount = 250;

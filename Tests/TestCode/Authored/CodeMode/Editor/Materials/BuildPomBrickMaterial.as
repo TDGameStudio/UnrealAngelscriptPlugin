@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Architecture", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Architecture", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Architecture/M_PomBrick";

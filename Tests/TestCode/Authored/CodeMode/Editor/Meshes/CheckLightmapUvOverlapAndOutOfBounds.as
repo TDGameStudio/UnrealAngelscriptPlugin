@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -74,7 +74,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			FlippedUvTriangles += 1;
 		}
-		AccumulatedUvArea += Math::Abs(SignedDoubleArea) * 0.5;
+		AccumulatedUvArea += FMath::Abs(SignedDoubleArea) * 0.5;
 	}
 
 	bool bLikelyOverlap = AccumulatedUvArea > 1.02;

@@ -1189,7 +1189,7 @@ class UTestComponentTick : UActorComponent
 /** @end */
 /**
  * @begin timer-compile-stable-actor-and-component-call-sites
- * @summary System::SetTimer call sites on both a component and an actor, compiled and run to confirm the call shapes stay stable. The CSV NegativeDiagnostic label is a heuristic: C++ compiles these and verifies the flags by path.
+ * @summary UKismetSystemLibrary::SetTimer call sites on both a component and an actor, compiled and run to confirm the call shapes stay stable. The CSV NegativeDiagnostic label is a heuristic: C++ compiles these and verifies the flags by path.
  * @topic Component
  */
 UCLASS()
@@ -1223,15 +1223,15 @@ class UCoverageTimerComponentCallSite : UActorComponent
 	UFUNCTION()
 	bool ConfigureComponentTimer()
 	{
-		ComponentHandle = System::SetTimer(this, n"ComponentCallback", 1.0f, true);
-		bool bActive = SystemLibrary::IsTimerActiveHandle(ComponentHandle);
-		float Remaining = SystemLibrary::GetTimerRemainingTimeHandle(ComponentHandle);
-		float Elapsed = SystemLibrary::GetTimerElapsedTimeHandle(ComponentHandle);
+		ComponentHandle = UKismetSystemLibrary::SetTimer(this, n"ComponentCallback", 1.0f, true);
+		bool bActive = UKismetSystemLibrary::IsTimerActiveHandle(ComponentHandle);
+		float Remaining = UKismetSystemLibrary::GetTimerRemainingTimeHandle(ComponentHandle);
+		float Elapsed = UKismetSystemLibrary::GetTimerElapsedTimeHandle(ComponentHandle);
 
-		System::PauseTimerHandle(ComponentHandle);
-		bool bPaused = System::IsTimerPausedHandle(ComponentHandle);
-		System::UnPauseTimerHandle(ComponentHandle);
-		System::ClearAndInvalidateTimerHandle(ComponentHandle);
+		UKismetSystemLibrary::PauseTimerHandle(ComponentHandle);
+		bool bPaused = UKismetSystemLibrary::IsTimerPausedHandle(ComponentHandle);
+		UKismetSystemLibrary::UnPauseTimerHandle(ComponentHandle);
+		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(ComponentHandle);
 
 		if (!bActive)
 		{
@@ -1249,7 +1249,7 @@ class UCoverageTimerComponentCallSite : UActorComponent
 		{
 			return false;
 		}
-		return !SystemLibrary::TimerExistsHandle(ComponentHandle);
+		return !UKismetSystemLibrary::TimerExistsHandle(ComponentHandle);
 	}
 }
 
@@ -1303,15 +1303,15 @@ class ACoverageTimerCompileStableActor : AActor
 	UFUNCTION(BlueprintOverride)
 	void BeginPlay()
 	{
-		NextTickHandle = System::SetTimer(this, n"NextTickCallback", 0.0f, false);
-		bNextTickCallSiteCompiled = SystemLibrary::TimerExistsHandle(NextTickHandle) || !System::IsTimerPausedHandle(NextTickHandle);
-		System::ClearAndInvalidateTimerHandle(NextTickHandle);
+		NextTickHandle = UKismetSystemLibrary::SetTimer(this, n"NextTickCallback", 0.0f, false);
+		bNextTickCallSiteCompiled = UKismetSystemLibrary::TimerExistsHandle(NextTickHandle) || !UKismetSystemLibrary::IsTimerPausedHandle(NextTickHandle);
+		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(NextTickHandle);
 
-		FunctionNameHandle = System::SetTimer(this, n"FunctionNameCallback", 0.25f, true);
-		bFunctionNameCallSiteCompiled = SystemLibrary::IsTimerActiveHandle(FunctionNameHandle)
-			&& SystemLibrary::GetTimerRemainingTimeHandle(FunctionNameHandle) >= 0.0f
-			&& SystemLibrary::GetTimerElapsedTimeHandle(FunctionNameHandle) >= 0.0f;
-		System::ClearAndInvalidateTimerHandle(FunctionNameHandle);
+		FunctionNameHandle = UKismetSystemLibrary::SetTimer(this, n"FunctionNameCallback", 0.25f, true);
+		bFunctionNameCallSiteCompiled = UKismetSystemLibrary::IsTimerActiveHandle(FunctionNameHandle)
+			&& UKismetSystemLibrary::GetTimerRemainingTimeHandle(FunctionNameHandle) >= 0.0f
+			&& UKismetSystemLibrary::GetTimerElapsedTimeHandle(FunctionNameHandle) >= 0.0f;
+		UKismetSystemLibrary::ClearAndInvalidateTimerHandle(FunctionNameHandle);
 	}
 
 	/**

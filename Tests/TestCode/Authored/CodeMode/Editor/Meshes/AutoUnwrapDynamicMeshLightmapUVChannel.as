@@ -22,7 +22,7 @@ const int32 TargetLightmapRes = 256;
 const float64 MinUVCoverageRatio = 0.55;
 
 TArray<FAssetData> ArchAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture/Modular", ArchAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Architecture/Modular", ArchAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;

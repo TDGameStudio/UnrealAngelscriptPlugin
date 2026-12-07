@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAllAssets(Assets);
+IAssetRegistry::GetAllAssets(Assets);
 
 FJsonArray WorldIssues;
 int32 ScannedWorldActions = 0;
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		for (int32 WIdx = 0; WIdx < TargetWorldPaths.Num(); ++WIdx)
 		{
 			FString WorldPath = TargetWorldPaths[WIdx];
-			FAssetData MapAsset = AssetRegistry::GetAssetByObjectPath(WorldPath);
+			FAssetData MapAsset = IAssetRegistry::GetAssetByObjectPath(WorldPath);
 			bool bDuplicate = SeenWorlds.Contains(WorldPath);
 			SeenWorlds.Add(WorldPath);
 

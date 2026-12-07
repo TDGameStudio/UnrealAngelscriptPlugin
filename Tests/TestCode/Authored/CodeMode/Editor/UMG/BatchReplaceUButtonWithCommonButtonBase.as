@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Menus", Assets, true);
 
 UClass CommonButtonClass = FindObject<UClass>(nullptr, "/Script/CommonUI.CommonButtonBase");
 int32 ReplacedButtons = 0;

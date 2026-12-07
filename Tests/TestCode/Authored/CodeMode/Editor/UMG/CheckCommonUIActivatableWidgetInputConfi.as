@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<UObject> ActivatableCDOs;
-AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UCommonActivatableWidget::StaticClass(), ActivatableCDOs);
+IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UCommonActivatableWidget::StaticClass(), ActivatableCDOs);
 
 FJsonObject Report;
 FJsonArray FocusConfigIssues;

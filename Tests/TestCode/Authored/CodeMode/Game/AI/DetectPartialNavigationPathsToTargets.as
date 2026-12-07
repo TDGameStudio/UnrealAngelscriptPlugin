@@ -48,7 +48,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 		Params.AddIgnoredActor(Pawn);
 		Params.AddIgnoredActor(Target);
 		FHitResult Hit;
-		bool bBlocked = System::SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Pawn, AgentCapsule, Params);
+		bool bBlocked = World.SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Pawn, AgentCapsule, Params);
 		if (bBlocked)
 		{
 			FJsonObject Entry;

@@ -13,11 +13,11 @@
  */
 /**
  * @begin group-exact-asset-basename-clash-by-package
- * @summary Groups /Game/ assets by AssetName via AssetRegistry::GetAssetsByPath and reports every basename that appears in two or more distinct packages.
+ * @summary Groups /Game/ assets by AssetName via IAssetRegistry::GetAssetsByPath and reports every basename that appears in two or more distinct packages.
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 TMap<FName, int32> HeadIdxByAssetName;
 TArray<int32> NextIdxByAsset;

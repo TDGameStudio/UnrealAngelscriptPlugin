@@ -498,7 +498,7 @@ public:
 			int HasAssetsParity()
 			{
 				const bool bExpectedHasAssets = __EXPECTED_HAS_ASSETS__;
-				const bool bActualHasAssets = AssetRegistry::HasAssets(n"__ENGINE_MATERIALS_PATH__", false);
+				const bool bActualHasAssets = IAssetRegistry::HasAssets(n"__ENGINE_MATERIALS_PATH__", false);
 				return bActualHasAssets == bExpectedHasAssets ? 1 : 0;
 			}
 
@@ -510,7 +510,7 @@ public:
 				const FString ExpectedSoftObjectPathString = "__EXPECTED_SOFT_OBJECT_PATH_STRING__";
 
 				TArray<FAssetData> AssetsByPath;
-				const bool bActualGetAssetsByPath = AssetRegistry::GetAssetsByPath(n"__ENGINE_MATERIALS_PATH__", AssetsByPath, false, false);
+				const bool bActualGetAssetsByPath = IAssetRegistry::GetAssetsByPath(n"__ENGINE_MATERIALS_PATH__", AssetsByPath, false, false);
 				if (bActualGetAssetsByPath != bExpectedGetAssetsByPath)
 				{
 					return 0;
@@ -536,7 +536,7 @@ public:
 				const FString ExpectedObjectPathString = "__EXPECTED_OBJECT_PATH_STRING__";
 				const FString ExpectedSoftObjectPathString = "__EXPECTED_SOFT_OBJECT_PATH_STRING__";
 
-				FAssetData AssetByObjectPath = AssetRegistry::GetAssetByObjectPath(FSoftObjectPath(TargetObjectPath), false);
+				FAssetData AssetByObjectPath = IAssetRegistry::GetAssetByObjectPath(FSoftObjectPath(TargetObjectPath), false);
 				return AssetByObjectPath.GetObjectPathString() == ExpectedObjectPathString
 					&& AssetByObjectPath.GetSoftObjectPath().ToString() == ExpectedSoftObjectPathString ? 1 : 0;
 			}
@@ -549,7 +549,7 @@ public:
 				const FString ExpectedObjectPathString = "__EXPECTED_OBJECT_PATH_STRING__";
 
 				TArray<FAssetData> AllAssets;
-				const bool bActualGetAllAssets = AssetRegistry::GetAllAssets(AllAssets, false);
+				const bool bActualGetAllAssets = IAssetRegistry::GetAllAssets(AllAssets, false);
 				if (bActualGetAllAssets != bExpectedGetAllAssets)
 				{
 					return 0;
@@ -591,13 +591,13 @@ public:
 
 		asIScriptModule& ScriptModule = Module.GetModule();
 		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Engine, ScriptModule, TEXT("int HasAssetsParity()"),
-			TEXT("AssetRegistry::HasAssets should match the native baseline"), 1)));
+			TEXT("IAssetRegistry::HasAssets should match the native baseline"), 1)));
 		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Engine, ScriptModule, TEXT("int GetAssetsByPathParity()"),
-			TEXT("AssetRegistry::GetAssetsByPath should match the native baseline"), 1)));
+			TEXT("IAssetRegistry::GetAssetsByPath should match the native baseline"), 1)));
 		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Engine, ScriptModule, TEXT("int GetAssetByObjectPathParity()"),
-			TEXT("AssetRegistry::GetAssetByObjectPath should match the native baseline"), 1)));
+			TEXT("IAssetRegistry::GetAssetByObjectPath should match the native baseline"), 1)));
 		ASSERT_THAT(IsTrue(ExecuteAndExpectInt(*TestRunner, Engine, ScriptModule, TEXT("int GetAllAssetsParity()"),
-			TEXT("AssetRegistry::GetAllAssets should match the native baseline"), 1)));
+			TEXT("IAssetRegistry::GetAllAssets should match the native baseline"), 1)));
 	}
 
 	TEST_METHOD(SoftReferencePathConstructionAndPending)
@@ -867,7 +867,7 @@ public:
 				}
 
 				TArray<FAssetData> Assets;
-				if (!AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(UBlueprint::StaticClass()), Assets))
+				if (!IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(UBlueprint::StaticClass()), Assets))
 				{
 					return 70;
 				}
@@ -890,7 +890,7 @@ public:
 			void TriggerNullParent(TArray<UObject>& OutAssets)
 			{
 				UClass NullClass;
-				AssetRegistry::GetBlueprintCDOsByParentClass(NullClass, OutAssets);
+				IAssetRegistry::GetBlueprintCDOsByParentClass(NullClass, OutAssets);
 			}
 			)AS"));
 
@@ -911,7 +911,7 @@ public:
 			ASSERT_THAT(AreEqual(
 				NativeAssets.Num() + 1,
 				ScriptResult,
-				TEXT("FTopLevelAssetPath round-trip and AssetRegistry::GetAssetsByClass should preserve native UBlueprint asset count")));
+				TEXT("FTopLevelAssetPath round-trip and IAssetRegistry::GetAssetsByClass should preserve native UBlueprint asset count")));
 		}
 
 		// Negative path: null parent exception

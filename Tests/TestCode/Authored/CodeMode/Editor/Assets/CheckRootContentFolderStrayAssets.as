@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", RootAssets, false, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", RootAssets, false, true);
 
 FJsonArray StrayAssets;
 for (int32 Index = 0; Index < RootAssets.Num(); ++Index)

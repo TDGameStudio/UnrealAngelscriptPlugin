@@ -47,9 +47,9 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	}
 
 	FVector Loc = Actor.GetActorLocation();
-	int32 CellX = Math::FloorToInt(Loc.X / CellSize);
-	int32 CellY = Math::FloorToInt(Loc.Y / CellSize);
-	int32 CellZ = Math::FloorToInt(Loc.Z / CellSize);
+	int32 CellX = FMath::FloorToInt(Loc.X / CellSize);
+	int32 CellY = FMath::FloorToInt(Loc.Y / CellSize);
+	int32 CellZ = FMath::FloorToInt(Loc.Z / CellSize);
 	FString BucketKey = f"{Actor.GetClass().GetName()}|{CellX}|{CellY}|{CellZ}";
 
 	int32 PrevHead = -1;

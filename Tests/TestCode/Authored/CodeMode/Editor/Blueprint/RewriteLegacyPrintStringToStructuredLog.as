@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
 
 UClass LogLibClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ProjectLogLibrary");
 UFunction StructuredLogFn = LogLibClass != nullptr ? LogLibClass.FindFunctionByName(n"LogGameplayMessage") : nullptr;

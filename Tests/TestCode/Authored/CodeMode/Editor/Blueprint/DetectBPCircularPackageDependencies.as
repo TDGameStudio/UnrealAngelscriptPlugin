@@ -13,7 +13,7 @@
  */
 /**
  * @begin detect-bp-circular-package-dependencies
- * @summary Scans Blueprint package dependency edges via AssetRegistry::GetDependencies to find mutual two-package Blueprint cycles.
+ * @summary Scans Blueprint package dependency edges via IAssetRegistry::GetDependencies to find mutual two-package Blueprint cycles.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", BlueprintAssets, true);
 
 TSet<FName> BlueprintPackageSet;
 for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 
 	FName PkgA = Asset.PackageName;
 	TArray<FName> DepsA;
-	AssetRegistry::GetDependencies(PkgA, DepOptions, DepsA);
+	IAssetRegistry::GetDependencies(PkgA, DepOptions, DepsA);
 
 	for (int32 DepIdx = 0; DepIdx < DepsA.Num(); ++DepIdx)
 	{
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < BlueprintAssets.Num(); ++Index)
 		}
 
 		TArray<FName> DepsB;
-		AssetRegistry::GetDependencies(PkgB, DepOptions, DepsB);
+		IAssetRegistry::GetDependencies(PkgB, DepOptions, DepsB);
 		if (!DepsB.Contains(PkgA))
 		{
 			continue;

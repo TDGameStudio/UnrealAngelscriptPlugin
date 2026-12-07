@@ -26,7 +26,7 @@ RequiredChains.Add(n"LeftLeg");
 RequiredChains.Add(n"RightLeg");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 int32 ScannedRigs = 0;
 FJsonArray NonCompliant;

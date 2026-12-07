@@ -1011,7 +1011,7 @@ class ACoverageEventCustomGameActor : AActor
 	UFUNCTION()
 	bool CustomGameActorDefaultsToAlive()
 	{
-		if (!Math::IsNearlyEqual(Health, 100.0))
+		if (!FMath::IsNearlyEqual(Health, 100.0))
 		{
 			return false;
 		}
@@ -1057,7 +1057,7 @@ class ACoverageEventCustomGameActor : AActor
 			return false;
 		}
 
-		return Math::IsNearlyEqual(Health, 0.0);
+		return FMath::IsNearlyEqual(Health, 0.0);
 	}
 }
 /** @end */

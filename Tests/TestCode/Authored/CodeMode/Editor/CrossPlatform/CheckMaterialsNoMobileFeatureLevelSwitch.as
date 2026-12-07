@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", MaterialAssets, true);
 
 const int32 ComplexInstructionThreshold = 120;
 int32 MasterMaterialsScanned = 0;

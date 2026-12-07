@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> SequenceAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LevelSequence", n"LevelSequence"), SequenceAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/LevelSequence", n"LevelSequence"), SequenceAssets);
 
 FJsonArray BrokenSections;
 int32 InspectedSequences = 0;

@@ -21,7 +21,7 @@ const int32 MaxOuterDepth = 8;
 const int32 MaxSubobjectExports = 500;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 FJsonArray DeepGraphPackages;

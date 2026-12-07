@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Evaluates deprecated asset deletion candidates with 3-arg AssetRegistry::GetReferencers and ObjectTools governance before executing headless ForceDeleteObjects.
+ * @summary Evaluates deprecated asset deletion candidates with 3-arg IAssetRegistry::GetReferencers and ObjectTools governance before executing headless ForceDeleteObjects.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:PendingBind
@@ -20,7 +20,7 @@
 const bool bExecuteDeletion = false;
 
 TArray<FAssetData> DeprecatedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Deprecated", DeprecatedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Deprecated", DeprecatedAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeSoftPackageReferences = true;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < DeprecatedAssets.Num(); ++Index)
 {
 	FAssetData AssetData = DeprecatedAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(AssetData.PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(AssetData.PackageName, DepOptions, Referencers);
 
 	FJsonArray ExternalRefs;
 	for (int32 r = 0; r < Referencers.Num(); ++r)

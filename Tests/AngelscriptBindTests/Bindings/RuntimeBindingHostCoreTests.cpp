@@ -249,7 +249,7 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("FString.TypeDeclarations"))));
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("FString.ExplicitBindings"))));
 		ASSERT_THAT(AreEqual(1, GHostCoreCounterCallbacks));
-		const asCDefinitions* Graph = Collection.GetHostDefinitions();
+		const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		asCObjectType* StringType = static_cast<asCObjectType*>(Graph->FindType("FString"));
 		ASSERT_THAT(IsNotNull(StringType));
@@ -323,9 +323,9 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		ASSERT_THAT(AreEqual(StringDecl, Collection.GetCallbackInvocationCount(TEXT("FString.TypeDeclarations"))));
 		ASSERT_THAT(AreEqual(StringBind, Collection.GetCallbackInvocationCount(TEXT("FString.ExplicitBindings"))));
 		ASSERT_THAT(AreEqual(1, GHostCoreCounterCallbacks));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("FString")));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("FName")));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()->FindType("FText")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("FString")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("FName")));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()->FindType("FText")));
 	}
 
 	void OwnerAndFailureBoundaries()
@@ -339,7 +339,7 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		FHostCoreEngineOwner B;
 		asCDefinitionGraphLease Lease = Healthy.RetainHostGraph();
 		ASSERT_THAT(IsTrue(B.Ptr->InjectDefinitions(*Lease) == asERegistrationResult::Succeeded));
-		asCObjectType* StringType = static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("FString"));
+		asCObjectType* StringType = static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("FString"));
 		asCScriptFunction* Len = HostCoreFindMethod(StringType, "Len");
 		ASSERT_THAT(IsNotNull(Len));
 		FString Text(TEXT("abc"));
@@ -349,7 +349,7 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(Failed.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Failed.ExecuteToHost(Diagnostic)));
 		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("native target"))));
-		ASSERT_THAT(IsNull(Failed.GetHostDefinitions()));
+		ASSERT_THAT(IsNull(Failed.GetSharedDefinitions()));
 		ASSERT_THAT(AreEqual(3, HostCoreCallLen(*Len, Text)));
 		ASSERT_THAT(AreEqual(FString(TEXT("abc")), Text));
 	}
@@ -361,7 +361,7 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(HostCoreAppendProduction(Collection, Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FString"));
+		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("FString"));
 		asCScriptFunction* Append = HostCoreFindMethod(StringType, "Append");
 		ASSERT_THAT(IsNotNull(Append));
 		FString Original(TEXT("ab"));
@@ -383,7 +383,7 @@ struct FBindFixture_RuntimeBindingHostCoreTests_HostCore_0 : ::AngelscriptBindTe
 		ASSERT_THAT(IsTrue(
 			Collection.ExecuteToHost(Diagnostic),
 			Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("FString"));
+		asCObjectType* StringType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("FString"));
 		asCScriptFunction* Join = HostCoreFindMethod(StringType, "Join");
 		ASSERT_THAT(IsNotNull(Join, TEXT("host FString.Join(Other, Separator)")));
 		const FString Joined = HostCoreCallJoin(*Join, TEXT("a"), TEXT("b"), TEXT("-"));

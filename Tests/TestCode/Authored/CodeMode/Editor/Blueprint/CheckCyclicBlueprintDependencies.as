@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Detects circular hard-reference dependency cycles among project Blueprints using AssetRegistry::GetDependencies.
+ * @summary Detects circular hard-reference dependency cycles among project Blueprints using IAssetRegistry::GetDependencies.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> BlueprintPackages;
 TArray<FName> OrderedPackages;
@@ -46,7 +46,7 @@ for (int32 PIdx = 0; PIdx < OrderedPackages.Num(); ++PIdx)
 {
 	FName Pkg = OrderedPackages[PIdx];
 	TArray<FName> RawDeps;
-	AssetRegistry::GetDependencies(Pkg, DepOptions, RawDeps);
+	IAssetRegistry::GetDependencies(Pkg, DepOptions, RawDeps);
 
 	for (int32 DIdx = 0; DIdx < RawDeps.Num(); ++DIdx)
 	{

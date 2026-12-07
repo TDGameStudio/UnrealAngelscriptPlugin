@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DevAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Developers", DevAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Developers", DevAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -30,7 +30,7 @@ for (int32 Index = 0; Index < DevAssets.Num(); ++Index)
 {
 	FAssetData DevAsset = DevAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(DevAsset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(DevAsset.PackageName, RefOptions, Referencers);
 
 	bool bHasLeak = false;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

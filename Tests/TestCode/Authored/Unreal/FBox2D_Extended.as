@@ -14,7 +14,7 @@ bool TestBox2DExpandAndSize()
 	FBox2D Box(FVector2D(0.0, 0.0), FVector2D(10.0, 20.0));
 	FVector2D Size = Box.GetSize();
 	FVector2D Center = Box.GetCenter();
-	return Math::IsNearlyEqual(Size.X, 10.0) && Math::IsNearlyEqual(Size.Y, 20.0) && Center.Equals(FVector2D(5.0, 10.0));
+	return FMath::IsNearlyEqual(Size.X, 10.0) && FMath::IsNearlyEqual(Size.Y, 20.0) && Center.Equals(FVector2D(5.0, 10.0));
 }
 /** @end */
 /**
@@ -39,6 +39,6 @@ bool TestBox2DClosestPoint()
 {
 	FBox2D Box(FVector2D(0.0, 0.0), FVector2D(5.0, 5.0));
 	FVector2D Clamped = Box.GetClosestPointTo(FVector2D(9.0, -2.0));
-	return Math::IsNearlyEqual(Clamped.X, 5.0) && Math::IsNearlyEqual(Clamped.Y, 0.0);
+	return FMath::IsNearlyEqual(Clamped.X, 5.0) && FMath::IsNearlyEqual(Clamped.Y, 0.0);
 }
 /** @end */

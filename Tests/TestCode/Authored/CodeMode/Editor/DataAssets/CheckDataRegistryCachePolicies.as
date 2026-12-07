@@ -21,7 +21,7 @@ const int32 MaxRecommendedKeptItems = 4096;
 const float32 MinSafeTimerFrequency = 0.25f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAllAssets(Assets);
+IAssetRegistry::GetAllAssets(Assets);
 
 FJsonArray PolicyIssues;
 int32 ScannedRegistries = 0;

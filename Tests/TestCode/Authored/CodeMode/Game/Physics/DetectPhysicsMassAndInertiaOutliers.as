@@ -53,8 +53,8 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		float64 Mass = Prim.GetMass();
 		FVector Ext = Prim.GetBoundsExtent();
 		FVector Inertia = FVector(Mass * (Ext.Y * Ext.Y + Ext.Z * Ext.Z) / 3.0, Mass * (Ext.X * Ext.X + Ext.Z * Ext.Z) / 3.0, Mass * (Ext.X * Ext.X + Ext.Y * Ext.Y) / 3.0);
-		float64 MinInertia = Math::Min(Inertia.X, Math::Min(Inertia.Y, Inertia.Z));
-		float64 MaxInertia = Math::Max(Inertia.X, Math::Max(Inertia.Y, Inertia.Z));
+		float64 MinInertia = FMath::Min(Inertia.X, FMath::Min(Inertia.Y, Inertia.Z));
+		float64 MaxInertia = FMath::Max(Inertia.X, FMath::Max(Inertia.Y, Inertia.Z));
 
 		if (Mass < MinMass)
 		{

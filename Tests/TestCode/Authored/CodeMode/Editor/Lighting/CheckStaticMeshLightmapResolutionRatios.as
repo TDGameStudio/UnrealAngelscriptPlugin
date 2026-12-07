@@ -58,7 +58,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 
 	FVector BoundsExtent = Comp.GetBoundsExtent();
-	float ApproxSideMeters = Math::Max(0.1f, (BoundsExtent.X + BoundsExtent.Y + BoundsExtent.Z) * 2.0f / 300.0f);
+	float ApproxSideMeters = FMath::Max(0.1f, (BoundsExtent.X + BoundsExtent.Y + BoundsExtent.Z) * 2.0f / 300.0f);
 	float TexelsPerMeter = float(EffectiveRes) / ApproxSideMeters;
 
 	if (TexelsPerMeter > MaxTexelsPerMeter || TexelsPerMeter < MinTexelsPerMeter)

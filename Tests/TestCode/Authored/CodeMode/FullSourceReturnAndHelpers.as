@@ -19,7 +19,7 @@ float64 ComputeClampedRatio(float64 Numerator, float64 Denominator)
 	{
 		return 0.0;
 	}
-	return Math::Clamp(Numerator / Denominator, 0.0, 1.0);
+	return FMath::Clamp(Numerator / Denominator, 0.0, 1.0);
 }
 
 FString ClassifyLoadTier(float64 Ratio)
@@ -59,7 +59,7 @@ FTransform BuildPlacementTransform(const FVector& BaseLocation, float64 YawDegre
 
 FLinearColor BlendAccentColor(const FLinearColor& Primary, const FLinearColor& Secondary, float32 Alpha)
 {
-	float32 ClampedAlpha = Math::Clamp(Alpha, float32(0.0), float32(1.0));
+	float32 ClampedAlpha = FMath::Clamp(Alpha, float32(0.0), float32(1.0));
 	float32 InvAlpha = float32(1.0) - ClampedAlpha;
 	return FLinearColor(
 		Primary.R * InvAlpha + Secondary.R * ClampedAlpha,

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/", BlueprintAssets, true);
 
 FJsonArray Hazards;
 int32 TotalChildActorComps = 0;

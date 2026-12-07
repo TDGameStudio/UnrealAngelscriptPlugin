@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 FJsonArray CompactedMeshes;
 int32 AuditedCount = 0;

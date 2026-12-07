@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 TMap<FString, FString> KeyToSourceText;
 TMap<FString, FString> KeyToFirstOwner;

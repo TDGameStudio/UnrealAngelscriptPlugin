@@ -30,7 +30,7 @@ for (int32 Idx = 0; Idx < Volumes.Num(); ++Idx)
 
 	FVector Scale = Vol.GetActorScale3D();
 	bool bNegative = Scale.X < 0.0f || Scale.Y < 0.0f || Scale.Z < 0.0f;
-	bool bZero = Math::Abs(Scale.X) < 0.001f || Math::Abs(Scale.Y) < 0.001f || Math::Abs(Scale.Z) < 0.001f;
+	bool bZero = FMath::Abs(Scale.X) < 0.001f || FMath::Abs(Scale.Y) < 0.001f || FMath::Abs(Scale.Z) < 0.001f;
 	if (bNegative || bZero)
 	{
 		FJsonObject Item;

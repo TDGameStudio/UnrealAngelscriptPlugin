@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG/OpenWorld", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG/OpenWorld", PcgAssets, true);
 
 FJsonArray HiGenIssues;
 int32 AuditedGraphs = 0;

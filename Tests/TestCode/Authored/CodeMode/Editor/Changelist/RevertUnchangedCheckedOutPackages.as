@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
 
 TSet<FName> SeenPackages;
 TArray<FString> CheckedOutPackages;

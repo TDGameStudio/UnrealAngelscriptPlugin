@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray IncompleteAssets;
 int32 ScannedPrimaryAssets = 0;
@@ -35,11 +35,11 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	ScannedPrimaryAssets += 1;
 
 	FString DisplayNameText;
-	bool bHasDisplayNameProp = Reflection::GetEditorPropertyText(PrimaryAsset, "DisplayName", DisplayNameText);
+	bool bHasDisplayNameProp = CodeMode::Reflection::GetPropertyText(PrimaryAsset, "DisplayName", DisplayNameText);
 	bool bMissingDisplayName = bHasDisplayNameProp && DisplayNameText.TrimStartAndEnd().IsEmpty();
 
 	FString IconText;
-	bool bHasIconProp = Reflection::GetEditorPropertyText(PrimaryAsset, "Icon", IconText);
+	bool bHasIconProp = CodeMode::Reflection::GetPropertyText(PrimaryAsset, "Icon", IconText);
 	bool bMissingIcon = bHasIconProp && (IconText.IsEmpty() || IconText == "None");
 
 	if (bMissingDisplayName || bMissingIcon)

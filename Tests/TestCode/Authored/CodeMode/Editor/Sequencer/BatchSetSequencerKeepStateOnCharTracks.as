@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Transitions", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Transitions", Assets, true);
 
 FJsonArray UpdatedSequences;
 int32 ScannedSequences = 0;

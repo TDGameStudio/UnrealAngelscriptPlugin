@@ -55,9 +55,9 @@ for (int32 SafeIdx = 0; SafeIdx < SafeZones.Num(); ++SafeIdx)
 		FVector HazExtent;
 		HazVol.GetActorBounds(false, HazOrigin, HazExtent);
 
-		bool bOverlapX = Math::Abs(SafeOrigin.X - HazOrigin.X) < (SafeExtent.X + HazExtent.X);
-		bool bOverlapY = Math::Abs(SafeOrigin.Y - HazOrigin.Y) < (SafeExtent.Y + HazExtent.Y);
-		bool bOverlapZ = Math::Abs(SafeOrigin.Z - HazOrigin.Z) < (SafeExtent.Z + HazExtent.Z);
+		bool bOverlapX = FMath::Abs(SafeOrigin.X - HazOrigin.X) < (SafeExtent.X + HazExtent.X);
+		bool bOverlapY = FMath::Abs(SafeOrigin.Y - HazOrigin.Y) < (SafeExtent.Y + HazExtent.Y);
+		bool bOverlapZ = FMath::Abs(SafeOrigin.Z - HazOrigin.Z) < (SafeExtent.Z + HazExtent.Z);
 
 		if (bOverlapX && bOverlapY && bOverlapZ)
 		{

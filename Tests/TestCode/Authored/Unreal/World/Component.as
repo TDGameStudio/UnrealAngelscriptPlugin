@@ -32,7 +32,9 @@ namespace ComponentTest
 		FCollisionObjectQueryParams ObjectQueryParams;
 		ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 
-		const bool bSweep = System::ComponentSweepMulti(
+		UWorld World = QueryComponent.GetWorld();
+
+		const bool bSweep = World.ComponentSweepMulti(
 			Hits,
 			QueryComponent,
 			FVector(-200.0f, 0.0f, 0.0f),
@@ -40,7 +42,7 @@ namespace ComponentTest
 			FQuat::Identity,
 			Params);
 
-		const bool bOverlap = System::ComponentOverlapMulti(
+		const bool bOverlap = World.ComponentOverlapMulti(
 			Overlaps,
 			QueryComponent,
 			FVector(0.0f, 150.0f, 0.0f),
@@ -86,7 +88,9 @@ namespace ComponentTest
 		FCollisionObjectQueryParams ObjectQueryParams;
 		ObjectQueryParams.AddObjectTypesToQuery(ECollisionChannel::ECC_WorldDynamic);
 
-		const bool bSweep = System::ComponentSweepMulti(
+		UWorld World = GetCurrentWorld();
+
+		const bool bSweep = World.ComponentSweepMulti(
 			Hits,
 			nullptr,
 			FVector(-200.0f, 0.0f, 0.0f),
@@ -94,7 +98,7 @@ namespace ComponentTest
 			FQuat::Identity,
 			Params);
 
-		const bool bOverlap = System::ComponentOverlapMulti(
+		const bool bOverlap = World.ComponentOverlapMulti(
 			Overlaps,
 			nullptr,
 			FVector(0.0f, 150.0f, 0.0f),

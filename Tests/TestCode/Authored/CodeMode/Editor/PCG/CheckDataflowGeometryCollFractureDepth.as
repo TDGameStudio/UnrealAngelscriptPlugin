@@ -21,7 +21,7 @@ int32 MaxFracturePieces = 250;
 int32 MaxHierarchyDepth = 4;
 
 TArray<FAssetData> DestructionAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
 
 FJsonArray FlaggedCollections;
 int32 AuditedCollections = 0;

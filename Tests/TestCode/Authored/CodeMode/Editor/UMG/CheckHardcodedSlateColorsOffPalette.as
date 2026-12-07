@@ -26,7 +26,7 @@ ApprovedPalette.Add(FLinearColor(0.16f, 0.68f, 0.42f, 1.0f));
 
 const float32 ColorTolerance = 0.02f;
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray OffPalette;
 int32 AuditedColors = 0;
@@ -61,9 +61,9 @@ for (int32 i = 0; i < WidgetAssets.Num(); ++i)
 		for (int32 c = 0; c < ApprovedPalette.Num(); ++c)
 		{
 			const FLinearColor& Ref = ApprovedPalette[c];
-			if (Math::Abs(Observed.R - Ref.R) <= ColorTolerance &&
-				Math::Abs(Observed.G - Ref.G) <= ColorTolerance &&
-				Math::Abs(Observed.B - Ref.B) <= ColorTolerance)
+			if (FMath::Abs(Observed.R - Ref.R) <= ColorTolerance &&
+				FMath::Abs(Observed.G - Ref.G) <= ColorTolerance &&
+				FMath::Abs(Observed.B - Ref.B) <= ColorTolerance)
 			{
 				bMatchesPalette = true;
 				break;

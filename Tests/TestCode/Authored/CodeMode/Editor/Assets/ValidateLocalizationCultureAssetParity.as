@@ -18,7 +18,7 @@
  */
 const FString SourcePrefix = "/Game/L10N/en/";
 TArray<FAssetData> EnAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/L10N/en", EnAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/L10N/en", EnAssets, true);
 
 TArray<FString> TargetCultures;
 TargetCultures.Add("ja");
@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < EnAssets.Num(); ++Index)
 		FString Culture = TargetCultures[CultIdx];
 		FString ExpectedPkg = f"/Game/L10N/{Culture}/{RelPath}";
 		TArray<FAssetData> FoundCounterparts;
-		AssetRegistry::GetAssetsByPackageName(FName(ExpectedPkg), FoundCounterparts);
+		IAssetRegistry::GetAssetsByPackageName(FName(ExpectedPkg), FoundCounterparts);
 		if (FoundCounterparts.Num() == 0)
 		{
 			FJsonObject Missing;

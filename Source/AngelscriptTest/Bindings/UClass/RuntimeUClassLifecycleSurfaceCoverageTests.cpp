@@ -375,7 +375,7 @@ TEST_CLASS_WITH_FLAGS(UClassLifecycleSurfaceCoverage, "Angelscript.UnitTest.Runt
 			class ACoverageUClassEventGameMode : AGameModeBase
 			{
 				UFUNCTION(BlueprintOverride)
-				void OnPostLogin(APlayerController NewPlayer)
+				void PostLogin(APlayerController NewPlayer)
 				{
 				}
 
@@ -445,9 +445,9 @@ TEST_CLASS_WITH_FLAGS(UClassLifecycleSurfaceCoverage, "Angelscript.UnitTest.Runt
 		UFunction* OnStartCrouchFunction = CharacterClass->FindFunctionByName(TEXT("K2_OnStartCrouch"));
 		UFunction* OnEndCrouchFunction = CharacterClass->FindFunctionByName(TEXT("K2_OnEndCrouch"));
 		UFunction* UpdateCustomMovementFunction = CharacterClass->FindFunctionByName(TEXT("K2_UpdateCustomMovement"));
-		ASSERT_THAT(IsNotNull(OnStartCrouchFunction, TEXT("ACharacter OnStartCrouch ScriptName override should route through K2_OnStartCrouch")));
-		ASSERT_THAT(IsNotNull(OnEndCrouchFunction, TEXT("ACharacter OnEndCrouch ScriptName override should route through K2_OnEndCrouch")));
-		ASSERT_THAT(IsNotNull(UpdateCustomMovementFunction, TEXT("ACharacter UpdateCustomMovement ScriptName override should route through K2_UpdateCustomMovement")));
+		ASSERT_THAT(IsNotNull(OnStartCrouchFunction, TEXT("ACharacter OnStartCrouch K2_ prefix override should route through K2_OnStartCrouch")));
+		ASSERT_THAT(IsNotNull(OnEndCrouchFunction, TEXT("ACharacter OnEndCrouch K2_ prefix override should route through K2_OnEndCrouch")));
+		ASSERT_THAT(IsNotNull(UpdateCustomMovementFunction, TEXT("ACharacter UpdateCustomMovement K2_ prefix override should route through K2_UpdateCustomMovement")));
 		if (OnStartCrouchFunction == nullptr || OnEndCrouchFunction == nullptr || UpdateCustomMovementFunction == nullptr)
 		{
 			return;
@@ -482,11 +482,11 @@ TEST_CLASS_WITH_FLAGS(UClassLifecycleSurfaceCoverage, "Angelscript.UnitTest.Runt
 		UFunction* ChangeNameFunction = GameModeClass->FindFunctionByName(TEXT("K2_OnChangeName"));
 		UFunction* RestartPlayerFunction = GameModeClass->FindFunctionByName(TEXT("K2_OnRestartPlayer"));
 		UFunction* SwapPlayerControllersFunction = GameModeClass->FindFunctionByName(TEXT("K2_OnSwapPlayerControllers"));
-		ASSERT_THAT(IsNotNull(PostLoginFunction, TEXT("AGameModeBase OnPostLogin ScriptName override should route through K2_PostLogin")));
-		ASSERT_THAT(IsNotNull(LogoutFunction, TEXT("AGameModeBase OnLogout ScriptName override should route through K2_OnLogout")));
-		ASSERT_THAT(IsNotNull(ChangeNameFunction, TEXT("AGameModeBase OnChangeName ScriptName override should route through K2_OnChangeName")));
-		ASSERT_THAT(IsNotNull(RestartPlayerFunction, TEXT("AGameModeBase OnRestartPlayer ScriptName override should route through K2_OnRestartPlayer")));
-		ASSERT_THAT(IsNotNull(SwapPlayerControllersFunction, TEXT("AGameModeBase OnSwapPlayerControllers ScriptName override should route through K2_OnSwapPlayerControllers")));
+		ASSERT_THAT(IsNotNull(PostLoginFunction, TEXT("AGameModeBase PostLogin K2_ prefix override should route through K2_PostLogin")));
+		ASSERT_THAT(IsNotNull(LogoutFunction, TEXT("AGameModeBase OnLogout K2_ prefix override should route through K2_OnLogout")));
+		ASSERT_THAT(IsNotNull(ChangeNameFunction, TEXT("AGameModeBase OnChangeName K2_ prefix override should route through K2_OnChangeName")));
+		ASSERT_THAT(IsNotNull(RestartPlayerFunction, TEXT("AGameModeBase OnRestartPlayer K2_ prefix override should route through K2_OnRestartPlayer")));
+		ASSERT_THAT(IsNotNull(SwapPlayerControllersFunction, TEXT("AGameModeBase OnSwapPlayerControllers K2_ prefix override should route through K2_OnSwapPlayerControllers")));
 		if (PostLoginFunction == nullptr || LogoutFunction == nullptr || ChangeNameFunction == nullptr || RestartPlayerFunction == nullptr || SwapPlayerControllersFunction == nullptr)
 		{
 			return;

@@ -56,8 +56,8 @@ if (Helipad != nullptr)
 float64 BeaconRadius = (HelipadDiameterCm * 0.5) + 25.0;
 for (int32 BIdx = 0; BIdx < PerimeterBeaconCount; ++BIdx)
 {
-	float64 AngleRad = Math::DegreesToRadians((360.0 / float64(PerimeterBeaconCount)) * float64(BIdx));
-	FVector BeaconPos = HelipadCenter + FVector(Math::Cos(AngleRad) * BeaconRadius, Math::Sin(AngleRad) * BeaconRadius, 22.0);
+	float64 AngleRad = FMath::DegreesToRadians((360.0 / float64(PerimeterBeaconCount)) * float64(BIdx));
+	FVector BeaconPos = HelipadCenter + FVector(FMath::Cos(AngleRad) * BeaconRadius, FMath::Sin(AngleRad) * BeaconRadius, 22.0);
 
 	APointLight BeaconLight = SpawnActor(APointLight::StaticClass(), BeaconPos, FRotator::ZeroRotator);
 	if (BeaconLight != nullptr)

@@ -26,7 +26,7 @@ int32 OriginalMipBias = MipBiasVar.GetInt();
 
 int32 RequestedPoolMb = 4096;
 int32 SafeCapMb = 6144;
-int32 AppliedPoolMb = Math::Clamp(RequestedPoolMb, OriginalPoolMb, SafeCapMb);
+int32 AppliedPoolMb = FMath::Clamp(RequestedPoolMb, OriginalPoolMb, SafeCapMb);
 
 CodeMode::SessionSet("CaptureRestore_PoolSize", f"{OriginalPoolMb}");
 CodeMode::SessionSet("CaptureRestore_LimitVram", f"{OriginalLimitVram}");

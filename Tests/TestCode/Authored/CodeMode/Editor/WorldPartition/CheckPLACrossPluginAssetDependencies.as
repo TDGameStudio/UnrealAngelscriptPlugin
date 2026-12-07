@@ -14,11 +14,11 @@
  */
 /**
  * @begin check-pla-cross-plugin-asset-dependencies
- * @summary Queries 3-arg AssetRegistry::GetDependencies on PackedLevelActor Blueprint packages to catch forbidden /Developers/ or cross-plugin references.
+ * @summary Queries 3-arg IAssetRegistry::GetDependencies on PackedLevelActor Blueprint packages to catch forbidden /Developers/ or cross-plugin references.
  * @topic CodeMode
  */
 TArray<FAssetData> PackAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Levels/PackedAssemblies", PackAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Levels/PackedAssemblies", PackAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < PackAssets.Num(); ++Index)
 	AuditedPacks += 1;
 
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, Dependencies);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, Dependencies);
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{

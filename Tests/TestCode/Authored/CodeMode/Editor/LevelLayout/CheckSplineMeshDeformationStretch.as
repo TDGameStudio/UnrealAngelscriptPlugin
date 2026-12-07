@@ -35,8 +35,8 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		if (Comp == nullptr) continue;
 		TotalSplineMeshes += 1;
 		FVector Scale = Comp.GetComponentTransform().GetScale3D();
-		float64 MaxAxis = Math::Max(Math::Abs(Scale.X), Math::Max(Math::Abs(Scale.Y), Math::Abs(Scale.Z)));
-		float64 MinAxis = Math::Min(Math::Abs(Scale.X), Math::Min(Math::Abs(Scale.Y), Math::Abs(Scale.Z)));
+		float64 MaxAxis = FMath::Max(FMath::Abs(Scale.X), FMath::Max(FMath::Abs(Scale.Y), FMath::Abs(Scale.Z)));
+		float64 MinAxis = FMath::Min(FMath::Abs(Scale.X), FMath::Min(FMath::Abs(Scale.Y), FMath::Abs(Scale.Z)));
 		float64 Ratio = MinAxis > 0.001 ? (MaxAxis / MinAxis) : 0.0;
 		if (Ratio > 1.6 || MinAxis < 0.5)
 		{

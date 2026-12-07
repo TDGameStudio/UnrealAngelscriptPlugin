@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FJsonArray SimplifiedMaterials;
 int32 AuditedAttrMaterials = 0;

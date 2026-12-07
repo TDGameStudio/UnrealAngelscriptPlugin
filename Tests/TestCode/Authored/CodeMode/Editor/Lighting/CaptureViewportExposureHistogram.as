@@ -39,7 +39,7 @@ int32 SampleCount = LumaSamples.Num();
 
 for (int32 Idx = 0; Idx < SampleCount; ++Idx)
 {
-	float64 Luma = Math::Clamp(float64(LumaSamples[Idx]), 0.0, 1.0);
+	float64 Luma = FMath::Clamp(float64(LumaSamples[Idx]), 0.0, 1.0);
 	LumaSum += Luma;
 
 	if (Luma >= 0.98)
@@ -51,7 +51,7 @@ for (int32 Idx = 0; Idx < SampleCount; ++Idx)
 		CrushedBlackCount += 1;
 	}
 
-	int32 BinIdx = Math::Clamp(int32(Math::Floor(Luma * float64(BinCount))), 0, BinCount - 1);
+	int32 BinIdx = FMath::Clamp(int32(FMath::Floor(Luma * float64(BinCount))), 0, BinCount - 1);
 	Histogram[BinIdx] = Histogram[BinIdx] + 1;
 }
 

@@ -20,7 +20,7 @@
 FString GltfExportDir = f"{FPaths::ProjectSavedDir()}Exports/GLTF";
 
 TArray<FAssetData> ReviewAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/LookdevReview", ReviewAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/LookdevReview", ReviewAssets, true);
 
 UGLTFExportOptions ExportOptions = ExportAudit::CreateDefaultGltfExportOptions();
 ExportOptions.bBakeMaterialInputs = true;

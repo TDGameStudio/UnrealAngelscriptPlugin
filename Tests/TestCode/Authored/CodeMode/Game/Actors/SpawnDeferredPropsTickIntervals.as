@@ -30,7 +30,7 @@ FJsonArray PropsJson;
 for (int32 Index = 0; Index < RingCount; ++Index)
 {
 	float64 AngleRad = (float64(Index) / float64(RingCount)) * 6.28318530718;
-	FVector Pos = RingCenter + FVector(Math::Cos(AngleRad) * RadiusCm, Math::Sin(AngleRad) * RadiusCm, 0.0);
+	FVector Pos = RingCenter + FVector(FMath::Cos(AngleRad) * RadiusCm, FMath::Sin(AngleRad) * RadiusCm, 0.0);
 	FRotator Rot = (RingCenter - Pos).Rotation();
 	FTransform Transform(Rot, Pos, FVector::OneVector);
 

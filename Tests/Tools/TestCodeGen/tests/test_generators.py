@@ -1,4 +1,4 @@
-"""Unit tests for the 75 offline Python procedural AngelScript generators (13 baseline + 62 G1-G8)."""
+"""Unit tests for the 81 offline Python procedural AngelScript generators (13 baseline + 68 G1-G9)."""
 
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ from generators.common import (
 
 
 class GeneratedLanguageCorpusTests(unittest.TestCase):
-    def test_all_75_themes_registered_across_domains(self) -> None:
+    def test_all_81_themes_registered_across_domains(self) -> None:
         all_themes = generate_all.collect_active_themes()
-        self.assertEqual(len(all_themes), 75)
+        self.assertEqual(len(all_themes), 81)
         theme_names = [t.theme for t in all_themes]
         self.assertEqual(len(theme_names), len(set(theme_names)), "Duplicate theme names found")
 
@@ -55,9 +55,9 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
             self.assertEqual(theme.domain_topic, "", theme.theme)
 
         expanded = [t for t in all_themes if t.theme not in expected_legacy]
-        self.assertEqual(len(expanded), 62)
+        self.assertEqual(len(expanded), 68)
         for theme in expanded:
-            self.assertIn(theme.domain_topic, {"GeneratedCore", "GeneratedUE"}, theme.theme)
+            self.assertIn(theme.domain_topic, {"GeneratedCore", "GeneratedUE", "GeneratedJITParity"}, theme.theme)
             total_units = (
                 len(theme.positive_groups)
                 + len(theme.compile_fail_cases)
@@ -71,6 +71,8 @@ class GeneratedLanguageCorpusTests(unittest.TestCase):
         self.assertEqual(len(g1), 16)
         g2_g3 = generate_all.resolve_domain_modules(["G2,G3"])
         self.assertEqual(len(g2_g3), 17)
+        g9 = generate_all.resolve_domain_modules(["G9"])
+        self.assertEqual(len(g9), 5)
         with self.assertRaises(ValueError):
             generate_all.resolve_domain_modules(["NonExistentDomain"])
 

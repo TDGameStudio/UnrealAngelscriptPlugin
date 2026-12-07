@@ -64,7 +64,7 @@ for (int32 SIdx = 0; SIdx < SpawnPoints.Num(); ++SIdx)
 			FCollisionQueryParams Params;
 			Params.AddIgnoredActor(Spawn);
 			Params.AddIgnoredActor(CharActor);
-			bool bOccluded = System::LineTraceSingleByChannel(Hit, CharEye, SpawnEye, ECollisionChannel::ECC_Visibility, Params);
+			bool bOccluded = World.LineTraceSingleByChannel(Hit, CharEye, SpawnEye, ECollisionChannel::ECC_Visibility, Params);
 			if (!bOccluded)
 			{
 				DirectSightlineCount += 1;

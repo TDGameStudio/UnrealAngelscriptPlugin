@@ -35,14 +35,14 @@ if (StartAnchors.Num() == 0 || EndAnchors.Num() == 0)
 FVector StartPos = StartAnchors[0].GetActorLocation();
 FVector EndPos = EndAnchors[0].GetActorLocation();
 float64 TotalDistance = (StartPos).Distance(EndPos);
-int32 SegmentCount = Math::Clamp(int32(TotalDistance / 400.0), 2, 24);
+int32 SegmentCount = FMath::Clamp(int32(TotalDistance / 400.0), 2, 24);
 FRotator CorridorHeading = (EndPos - StartPos).Rotation();
 
 FJsonArray Waypoints;
 for (int32 Step = 1; Step < SegmentCount; ++Step)
 {
 	float64 Alpha = float64(Step) / float64(SegmentCount);
-	FVector WaypointPos = Math::Lerp(StartPos, EndPos, Alpha);
+	FVector WaypointPos = FMath::Lerp(StartPos, EndPos, Alpha);
 	AActor Point = SpawnActor(ATargetPoint::StaticClass(), WaypointPos, CorridorHeading);
 	if (Point == nullptr)
 	{

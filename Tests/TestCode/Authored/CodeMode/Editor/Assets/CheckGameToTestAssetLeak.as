@@ -13,7 +13,7 @@
  */
 /**
  * @begin check-game-to-test-asset-leak
- * @summary Inspects non-test /Game/ packages via AssetRegistry::GetDependencies and reports shipping assets that pull in QA, test, or debug content.
+ * @summary Inspects non-test /Game/ packages via IAssetRegistry::GetDependencies and reports shipping assets that pull in QA, test, or debug content.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 TArray<FString> ForbiddenPrefixes;
 ForbiddenPrefixes.Add("/Game/Tests/");
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	ShippingPackageCount += 1;
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepPath = f"{Deps[DepIdx]}";

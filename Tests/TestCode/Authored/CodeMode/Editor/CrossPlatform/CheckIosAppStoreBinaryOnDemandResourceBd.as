@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 const int64 IosCellularThresholdBytes = 200 * 1024 * 1024;
 const int64 IosIpaHardLimitBytes = 4096 * 1024 * 1024;
@@ -37,14 +37,14 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 	SeenPackages.Add(Asset.PackageName);
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes <= 0)
 	{
 		continue;
 	}
 
 	FString OdrTag;
-	bool bHasOdrTag = AssetRegistry::GetAssetTagValue(Asset, n"IOS_ODRTag", OdrTag) && !OdrTag.IsEmpty();
+	bool bHasOdrTag = IAssetRegistry::GetAssetTagValue(Asset, n"IOS_ODRTag", OdrTag) && !OdrTag.IsEmpty();
 	if (bHasOdrTag)
 	{
 		int64 PrevTagBytes = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ArtAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Environment", ArtAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Environment", ArtAssets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < ArtAssets.Num(); ++Index)
 
 	StaleAssetCount += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(ArtAssets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(ArtAssets[Index].PackageName, RefOptions, Referencers);
 
 	if (Referencers.Num() >= 10)
 	{

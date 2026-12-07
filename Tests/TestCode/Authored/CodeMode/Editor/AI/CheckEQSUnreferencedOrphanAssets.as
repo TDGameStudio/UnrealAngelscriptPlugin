@@ -13,11 +13,11 @@
  */
 /**
  * @begin check-eqs-unreferenced-orphan-assets
- * @summary Queries AssetRegistry::GetAssetsByClass for UEnvQuery packages, separates hard vs soft external referencers and dev-only references, and reports orphan EQS queries along with their outbound dependency counts.
+ * @summary Queries IAssetRegistry::GetAssetsByClass for UEnvQuery packages, separates hard vs soft external referencers and dev-only references, and reports orphan EQS queries along with their outbound dependency counts.
  * @topic CodeMode
  */
 TArray<FAssetData> EnvQueries;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/AIModule", n"EnvQuery"), EnvQueries);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/AIModule", n"EnvQuery"), EnvQueries);
 
 FAssetRegistryDependencyOptions HardRefOptions;
 HardRefOptions.bIncludeHardPackageReferences = true;
@@ -48,9 +48,9 @@ for (int32 QIdx = 0; QIdx < EnvQueries.Num(); ++QIdx)
 	FName PackageName = EnvQueries[QIdx].PackageName;
 
 	TArray<FName> HardRefs;
-	AssetRegistry::GetReferencers(PackageName, HardRefOptions, HardRefs);
+	IAssetRegistry::GetReferencers(PackageName, HardRefOptions, HardRefs);
 	TArray<FName> SoftRefs;
-	AssetRegistry::GetReferencers(PackageName, SoftRefOptions, SoftRefs);
+	IAssetRegistry::GetReferencers(PackageName, SoftRefOptions, SoftRefs);
 
 	int32 ProdHardRefs = 0;
 	int32 ProdSoftRefs = 0;
@@ -98,7 +98,7 @@ for (int32 QIdx = 0; QIdx < EnvQueries.Num(); ++QIdx)
 	}
 
 	TArray<FName> OutboundDeps;
-	AssetRegistry::GetDependencies(PackageName, DepOptions, OutboundDeps);
+	IAssetRegistry::GetDependencies(PackageName, DepOptions, OutboundDeps);
 
 	FJsonObject Entry;
 	Entry.SetStringField("packageName", PackageStr);

@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
 
 int32 ScannedMontages = 0;
 int32 AuditedPayloads = 0;
@@ -47,9 +47,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		AuditedPayloads += 1;
 		FString ClassName = NotifyObj.GetClass().GetName();
-		FString SoundVal = Reflection::GetEditorPropertyText(NotifyObj, n"Sound");
-		FString NiagaraVal = Reflection::GetEditorPropertyText(NotifyObj, n"Template");
-		FString DamageScaleVal = Reflection::GetEditorPropertyText(NotifyObj, n"DamageMultiplier");
+		FString SoundVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"Sound");
+		FString NiagaraVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"Template");
+		FString DamageScaleVal = CodeMode::Reflection::GetPropertyText(NotifyObj, n"DamageMultiplier");
 
 		bool bNullSound = ClassName.Contains("PlaySound") && (SoundVal.IsEmpty() || SoundVal == "None");
 		bool bNullVfx = ClassName.Contains("Niagara") && (NiagaraVal.IsEmpty() || NiagaraVal == "None");

@@ -52,7 +52,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 
 	bool bTargetPendingKill = (Snap.bHasTargetActorKey && !Snap.bTargetActorValid);
 	bool bMoveLocZeroOrigin = (Snap.bHasMoveLocationKey && Snap.MoveLocation.SizeSquared() < 1.0f);
-	bool bMoveLocNonFinite = (Snap.bHasMoveLocationKey && !Math::IsFinite(Snap.MoveLocation.X + Snap.MoveLocation.Y + Snap.MoveLocation.Z));
+	bool bMoveLocNonFinite = (Snap.bHasMoveLocationKey && !FMath::IsFinite(Snap.MoveLocation.X + Snap.MoveLocation.Y + Snap.MoveLocation.Z));
 	bool bTargetTooFar = false;
 	float32 TargetDistCm = 0.0f;
 

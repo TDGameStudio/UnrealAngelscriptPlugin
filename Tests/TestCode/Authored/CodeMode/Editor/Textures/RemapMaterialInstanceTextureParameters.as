@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> FallbackAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Shared/Textures", FallbackAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Shared/Textures", FallbackAssets, true);
 UTexture FallbackTexture = nullptr;
 for (int32 FIdx = 0; FIdx < FallbackAssets.Num(); ++FIdx)
 {
@@ -29,7 +29,7 @@ for (int32 FIdx = 0; FIdx < FallbackAssets.Num(); ++FIdx)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	CheckedInstances += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
 
 	for (int32 DepIndex = 0; DepIndex < Deps.Num(); ++DepIndex)
 	{

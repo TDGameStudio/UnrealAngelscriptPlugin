@@ -63,7 +63,7 @@ for (int32 i = 0; i < Vehicles.Num(); ++i)
 		FHitResult Hit;
 		FVector StartPt = ExitCandidates[e] + FVector(0.0, 0.0, 20.0);
 		FVector EndPt = ExitCandidates[e] - FVector(0.0, 0.0, 10.0);
-		bool bBlocked = System::SweepSingleByChannel(Hit, StartPt, EndPt, FQuat::Identity, ECollisionChannel::ECC_Pawn, CapsuleShape, Params);
+		bool bBlocked = World.SweepSingleByChannel(Hit, StartPt, EndPt, FQuat::Identity, ECollisionChannel::ECC_Pawn, CapsuleShape, Params);
 		if (!bBlocked)
 		{
 			ClearExitCount += 1;

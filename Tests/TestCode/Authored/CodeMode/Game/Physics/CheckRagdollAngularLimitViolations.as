@@ -58,9 +58,9 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 			}
 
 			CheckedJoints++;
-			float64 Swing1Deg = Math::Abs(Math::RadiansToDegrees(Joint.GetCurrentSwing1()));
-			float64 Swing2Deg = Math::Abs(Math::RadiansToDegrees(Joint.GetCurrentSwing2()));
-			float64 TwistDeg = Math::Abs(Math::RadiansToDegrees(Joint.GetCurrentTwist()));
+			float64 Swing1Deg = FMath::Abs(FMath::RadiansToDegrees(Joint.GetCurrentSwing1()));
+			float64 Swing2Deg = FMath::Abs(FMath::RadiansToDegrees(Joint.GetCurrentSwing2()));
+			float64 TwistDeg = FMath::Abs(FMath::RadiansToDegrees(Joint.GetCurrentTwist()));
 
 			float64 Limit1 = Joint.GetAngularSwing1Limit();
 			float64 Limit2 = Joint.GetAngularSwing2Limit();

@@ -21,7 +21,7 @@ const float32 MinExpectedValue = 0.0f;
 const float32 MaxExpectedValue = 100.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Curves/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Curves/Combat", Assets, true);
 
 FJsonArray FlaggedCurves;
 int32 ScannedCurves = 0;
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		}
 	}
 
-	bool bFlatZero = Math::Abs(MinObserved) < 0.0001f && Math::Abs(MaxObserved) < 0.0001f;
+	bool bFlatZero = FMath::Abs(MinObserved) < 0.0001f && FMath::Abs(MaxObserved) < 0.0001f;
 	if (bHasOutOfRange || bFlatZero)
 	{
 		FJsonObject Entry;

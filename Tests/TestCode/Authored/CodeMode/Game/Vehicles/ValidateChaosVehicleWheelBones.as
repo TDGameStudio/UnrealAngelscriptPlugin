@@ -56,7 +56,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		for (int32 W = 0; W < WheelAudits.Num(); ++W)
 		{
 			FChaosWheelGeometryAudit Audit = WheelAudits[W];
-			float32 RadiusDelta = Math::Abs(Audit.ConfiguredWheelRadius - Audit.BoneHeightAboveGroundRef);
+			float32 RadiusDelta = FMath::Abs(Audit.ConfiguredWheelRadius - Audit.BoneHeightAboveGroundRef);
 			bool bInvalidRadius = Audit.ConfiguredWheelRadius <= 1.0f;
 			bool bInvalidDrop = Audit.SuspensionMaxDrop < 0.0f || Audit.SuspensionMaxRaise < 0.0f;
 

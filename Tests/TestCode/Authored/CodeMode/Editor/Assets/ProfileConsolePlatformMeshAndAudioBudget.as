@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ConsoleAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Levels/ConsoleShipping", ConsoleAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Levels/ConsoleShipping", ConsoleAssets, true);
 
 const int32 MaxStaticMeshTris = 150000;
 const float32 MaxNonStreamedAudioSec = 15.0f;
@@ -35,7 +35,7 @@ for (int32 Index = 0; Index < ConsoleAssets.Num(); ++Index)
 	{
 		MeshesChecked += 1;
 		FString TriTag;
-		if (AssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag) && !TriTag.IsEmpty())
+		if (IAssetRegistry::GetAssetTagValue(Asset, n"Triangles", TriTag) && !TriTag.IsEmpty())
 		{
 			int32 Tris = String::Conv_StringToInt(TriTag);
 			if (Tris > MaxStaticMeshTris)
@@ -53,8 +53,8 @@ for (int32 Index = 0; Index < ConsoleAssets.Num(); ++Index)
 		SoundsChecked += 1;
 		FString DurTag;
 		FString StreamTag;
-		AssetRegistry::GetAssetTagValue(Asset, n"Duration", DurTag);
-		AssetRegistry::GetAssetTagValue(Asset, n"bStreaming", StreamTag);
+		IAssetRegistry::GetAssetTagValue(Asset, n"Duration", DurTag);
+		IAssetRegistry::GetAssetTagValue(Asset, n"bStreaming", StreamTag);
 		float32 DurationSec = String::Conv_StringToFloat(DurTag);
 		bool bIsStreaming = StreamTag == "True" || StreamTag == "1";
 

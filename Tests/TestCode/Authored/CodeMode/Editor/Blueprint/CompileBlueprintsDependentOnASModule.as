@@ -21,7 +21,7 @@ FString TargetModule = CodeMode::SessionHas("TargetASModule")
 	: "Gameplay.Characters";
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray CompiledDependents;
 int32 DependentCount = 0;

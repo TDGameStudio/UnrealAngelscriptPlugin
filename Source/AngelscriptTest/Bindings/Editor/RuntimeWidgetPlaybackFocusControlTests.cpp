@@ -110,15 +110,15 @@ class UWidgetFocusDriver : UObject
     UFUNCTION() void Keyboard(UWidget Target) { Target.SetKeyboardFocus(); }
     UFUNCTION() void User(UWidget Target, APlayerController Player) { Target.SetUserFocus(Player); }
     UFUNCTION() void Query(UWidget Target) { bHasKeyboardFocus = Target.HasKeyboardFocus(); }
-    UFUNCTION() void UiOnlyDefaults(APlayerController Player) { WidgetBlueprint::SetInputMode_UIOnlyEx(Player); }
+    UFUNCTION() void UiOnlyDefaults(APlayerController Player) { UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Player); }
     UFUNCTION() void UiOnlyExplicit(APlayerController Player, UWidget Target)
-    { WidgetBlueprint::SetInputMode_UIOnlyEx(Player, Target, EMouseLockMode::LockAlways, true); }
+    { UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(Player, Target, EMouseLockMode::LockAlways, true); }
     UFUNCTION() void GameAndUiDefaults(APlayerController Player, UWidget Target)
-    { WidgetBlueprint::SetInputMode_GameAndUIEx(Player, Target); }
+    { UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx(Player, Target); }
     UFUNCTION() void GameAndUiExplicit(APlayerController Player, UWidget Target)
-    { WidgetBlueprint::SetInputMode_GameAndUIEx(Player, Target, EMouseLockMode::LockOnCapture, false, true); }
-    UFUNCTION() void GameOnlyDefaults(APlayerController Player) { WidgetBlueprint::SetInputMode_GameOnly(Player); }
-    UFUNCTION() void GameOnlyFlush(APlayerController Player) { WidgetBlueprint::SetInputMode_GameOnly(Player, true); }
+    { UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx(Player, Target, EMouseLockMode::LockOnCapture, false, true); }
+    UFUNCTION() void GameOnlyDefaults(APlayerController Player) { UWidgetBlueprintLibrary::SetInputMode_GameOnly(Player); }
+    UFUNCTION() void GameOnlyFlush(APlayerController Player) { UWidgetBlueprintLibrary::SetInputMode_GameOnly(Player, true); }
 }
 )AS");
     const TCHAR* HostSource = TEXT("UCLASS()\nclass UWidgetPlaybackHostProbe : UObject\n{\n}\n");

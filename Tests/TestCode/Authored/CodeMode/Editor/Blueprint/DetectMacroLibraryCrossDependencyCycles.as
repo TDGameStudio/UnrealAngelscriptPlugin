@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MacroLibraryAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", MacroLibraryAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", MacroLibraryAssets, true);
 
 const int32 MaxMacroNestingDepth = 4;
 FJsonArray DeepNestingFindings;

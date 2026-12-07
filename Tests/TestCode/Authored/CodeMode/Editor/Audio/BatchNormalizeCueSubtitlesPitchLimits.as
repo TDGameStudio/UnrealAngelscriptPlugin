@@ -21,7 +21,7 @@ float SafePitchFloor = 0.5;
 float SafePitchCeiling = 2.0;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
 
 FJsonArray ModifiedCues;
 int32 ScannedCues = 0;
@@ -47,8 +47,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 		float OrigMin = Modulator.PitchMin;
 		float OrigMax = Modulator.PitchMax;
-		float ClampedMin = Math::Clamp(OrigMin, SafePitchFloor, SafePitchCeiling);
-		float ClampedMax = Math::Clamp(OrigMax, SafePitchFloor, SafePitchCeiling);
+		float ClampedMin = FMath::Clamp(OrigMin, SafePitchFloor, SafePitchCeiling);
+		float ClampedMax = FMath::Clamp(OrigMax, SafePitchFloor, SafePitchCeiling);
 
 		if (ClampedMin > ClampedMax)
 		{
@@ -57,7 +57,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			ClampedMax = SwapVal;
 		}
 
-		if (!Math::IsNearlyEqual(OrigMin, ClampedMin) || !Math::IsNearlyEqual(OrigMax, ClampedMax))
+		if (!FMath::IsNearlyEqual(OrigMin, ClampedMin) || !FMath::IsNearlyEqual(OrigMax, ClampedMax))
 		{
 			Modulator.Modify();
 			Modulator.PitchMin = ClampedMin;

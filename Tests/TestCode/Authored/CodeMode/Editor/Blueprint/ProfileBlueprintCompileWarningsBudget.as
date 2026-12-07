@@ -29,7 +29,7 @@ int32 TotalWarnings = 0;
 for (int32 FIdx = 0; FIdx < TargetFolders.Num(); ++FIdx)
 {
 	TArray<FAssetData> Assets;
-	AssetRegistry::GetAssetsByPath(TargetFolders[FIdx], Assets, true);
+	IAssetRegistry::GetAssetsByPath(TargetFolders[FIdx], Assets, true);
 
 	for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{

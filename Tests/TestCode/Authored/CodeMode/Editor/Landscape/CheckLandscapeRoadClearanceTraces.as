@@ -13,7 +13,7 @@
  */
 /**
  * @begin check-landscape-road-clearance-traces
- * @summary Runs vertical System::LineTraceSingleByChannel checks above RoadWayPoint actors to flag overhanging geometry below 450cm vehicle clearance or terrain poking above road level.
+ * @summary Runs vertical UWorld::LineTraceSingleByChannel checks above RoadWayPoint actors to flag overhanging geometry below 450cm vehicle clearance or terrain poking above road level.
  * @topic CodeMode
  */
 UWorld World = GetCurrentWorld();
@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < RoadMarkers.Num(); ++Index)
 	FCollisionQueryParams Params;
 	Params.AddIgnoredActor(Marker);
 
-	if (System::LineTraceSingleByChannel(OverheadHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, Params))
+	if (World.LineTraceSingleByChannel(OverheadHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, Params))
 	{
 		float64 ClearanceCm = OverheadHit.ImpactPoint.Z - RoadLoc.Z;
 		FJsonObject Issue;
@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < RoadMarkers.Num(); ++Index)
 	FHitResult TerrainHit;
 	FVector TerrainTraceStart = RoadLoc + FVector(0.0, 0.0, 500.0);
 	FVector TerrainTraceEnd = RoadLoc - FVector(0.0, 0.0, 500.0);
-	if (System::LineTraceSingleByChannel(TerrainHit, TerrainTraceStart, TerrainTraceEnd, ECollisionChannel::ECC_Visibility, Params))
+	if (World.LineTraceSingleByChannel(TerrainHit, TerrainTraceStart, TerrainTraceEnd, ECollisionChannel::ECC_Visibility, Params))
 	{
 		float64 PokeHeight = TerrainHit.ImpactPoint.Z - RoadLoc.Z;
 		if (PokeHeight > TerrainPokeToleranceCm)

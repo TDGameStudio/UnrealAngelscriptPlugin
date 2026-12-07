@@ -20,7 +20,7 @@
 const int32 MaxUiTextureDimension = 1024;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 FJsonObject Report;
 FJsonArray OversizedTextures;

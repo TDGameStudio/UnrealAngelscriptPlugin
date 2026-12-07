@@ -43,7 +43,7 @@ for (int32 Idx = 0; Idx < CharacterActors.Num(); ++Idx)
 	EMovementMode Mode = MoveComp.MovementMode;
 	FVector Vel = MoveComp.Velocity;
 
-	bool bWalkingWithHighVerticalVel = (Mode == EMovementMode::MOVE_Walking && Math::Abs(Vel.Z) > 200.0);
+	bool bWalkingWithHighVerticalVel = (Mode == EMovementMode::MOVE_Walking && FMath::Abs(Vel.Z) > 200.0);
 	bool bNoneModeWithVelocity = (Mode == EMovementMode::MOVE_None && Vel.Size() > 50.0);
 	bool bZeroMaxSpeed = (MoveComp.MaxWalkSpeed <= 0.0f);
 

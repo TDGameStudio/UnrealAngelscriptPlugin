@@ -13,7 +13,7 @@
  */
 /**
  * @begin measure-dependency-tree-depth-bfs
- * @summary Performs an iterative BFS traversal via AssetRegistry::GetDependencies to report maximum dependency depth, transitive package count, and level fanout histogram.
+ * @summary Performs an iterative BFS traversal via IAssetRegistry::GetDependencies to report maximum dependency depth, transitive package count, and level fanout histogram.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -66,7 +66,7 @@ while (QueueHead < QueuePackages.Num())
 	}
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(CurrentPkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(CurrentPkg, DepOptions, DirectDeps);
 	for (int32 DepIndex = 0; DepIndex < DirectDeps.Num(); ++DepIndex)
 	{
 		FName DepPkg = DirectDeps[DepIndex];

@@ -19,7 +19,7 @@
  */
 int32 MaxSafeNestingDepth = 4;
 TArray<FAssetData> FuncAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialFunction"), FuncAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"MaterialFunction"), FuncAssets);
 
 FJsonArray DeepFunctions;
 int32 AuditedFunctions = 0;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", Assets, true);
 
 TArray<UMaterial> BatchMaterials;
 for (int32 Index = 0; Index < Assets.Num(); ++Index)

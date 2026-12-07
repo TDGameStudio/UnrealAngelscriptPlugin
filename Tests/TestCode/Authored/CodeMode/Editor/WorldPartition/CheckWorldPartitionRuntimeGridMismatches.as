@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 
 	float64 RadiusCm = MeshComp.GetBoundsRadius();
 	FString RuntimeGrid;
-	Reflection::GetEditorPropertyText(MeshActor.GetPathName(), "RuntimeGrid", RuntimeGrid);
+	CodeMode::Reflection::GetPropertyText(MeshActor.GetPathName(), "RuntimeGrid", RuntimeGrid);
 
 	FString Reason = "";
 	if (RadiusCm <= SmallPropRadiusCm && RuntimeGrid.Contains("Large"))

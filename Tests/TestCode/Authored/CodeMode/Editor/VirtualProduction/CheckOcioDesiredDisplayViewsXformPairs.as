@@ -21,7 +21,7 @@ FString RequiredSourceSpace = "ACES - ACEScg";
 FString RequiredTargetSpace = "Output - Rec.709";
 
 TArray<FAssetData> OcioAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/OpenColorIO", n"OpenColorIOConfiguration"), OcioAssets);
 
 FJsonArray TransformFailures;
 int32 InspectedConfigs = 0;

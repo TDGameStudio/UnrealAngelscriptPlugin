@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
 
 FJsonArray Issues;
 int32 ScannedTables = 0;

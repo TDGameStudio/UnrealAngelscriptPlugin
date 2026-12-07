@@ -103,20 +103,20 @@ struct FBindFixture_RuntimePhysicsWorldQueryCoverageTests_PhysicsWorldQueryCover
 					FCollisionQueryParams DefaultQueryParams(n"CoverageTraceKismetReplacement", true, this);
 					FCollisionResponseParams DefaultResponseParams(ECollisionResponse::ECR_Block);
 
-					System::LineTraceSingleByChannel(
+					GetWorld().LineTraceSingleByChannel(
 						Hit, Start, End, ECollisionChannel::ECC_Visibility, DefaultQueryParams, DefaultResponseParams);
 					LineTraceByChannelExecuted = true;
 					LineTraceResult = Hit;
 
-					System::SweepSingleByChannel(
+					GetWorld().SweepSingleByChannel(
 						Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, FCollisionShape::MakeSphere(50.0f), DefaultQueryParams, DefaultResponseParams);
 					SweepSphereByChannelExecuted = true;
 
-					System::SweepSingleByChannel(
+					GetWorld().SweepSingleByChannel(
 						Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, FCollisionShape::MakeBox(FVector(50, 50, 50)), DefaultQueryParams, DefaultResponseParams);
 					SweepBoxByChannelExecuted = true;
 
-					System::SweepSingleByChannel(
+					GetWorld().SweepSingleByChannel(
 						Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, FCollisionShape::MakeCapsule(50.0f, 100.0f), DefaultQueryParams, DefaultResponseParams);
 					SweepCapsuleByChannelExecuted = true;
 
@@ -142,19 +142,19 @@ struct FBindFixture_RuntimePhysicsWorldQueryCoverageTests_PhysicsWorldQueryCover
 					LowLevelResponseParamsConfigured = true;
 
 					FHitResult ChannelHit;
-					System::LineTraceSingleByChannel(ChannelHit, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
+					GetWorld().LineTraceSingleByChannel(ChannelHit, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
 					LowLevelLineTraceCalled = true;
 
 					TArray<FHitResult> ChannelHits;
-					System::LineTraceMultiByChannel(ChannelHits, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
+					GetWorld().LineTraceMultiByChannel(ChannelHits, Start, End, ECollisionChannel::ECC_Visibility, QueryParams, ResponseParams);
 					LowLevelLineTraceMultiCalled = true;
 
 					FCollisionShape SweepShape = FCollisionShape::MakeSphere(25.0f);
-					System::SweepSingleByChannel(ChannelHit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SweepShape, QueryParams, ResponseParams);
+					GetWorld().SweepSingleByChannel(ChannelHit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SweepShape, QueryParams, ResponseParams);
 					LowLevelSweepCalled = true;
 
 					TArray<FOverlapResult> Overlaps;
-					System::OverlapMultiByChannel(Overlaps, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SweepShape, QueryParams, ResponseParams);
+					GetWorld().OverlapMultiByChannel(Overlaps, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SweepShape, QueryParams, ResponseParams);
 					LowLevelOverlapCalled = true;
 
 					FCollisionShape BoxShape = FCollisionShape::MakeBox(FVector(10.0f, 20.0f, 30.0f));
@@ -251,18 +251,18 @@ struct FBindFixture_RuntimePhysicsWorldQueryCoverageTests_PhysicsWorldQueryCover
 					FCollisionResponseParams ResponseParams(ECollisionResponse::ECR_Overlap);
 
 					TArray<FOverlapResult> OutOverlaps;
-					System::OverlapMultiByChannel(
+					GetWorld().OverlapMultiByChannel(
 						OutOverlaps, Location, FQuat::Identity, ECollisionChannel::ECC_WorldDynamic,
 						FCollisionShape::MakeSphere(500.0f), QueryParams, ResponseParams);
 					SphereOverlapByChannelExecuted = true;
 					SphereOverlapCount = OutOverlaps.Num();
 
-					System::OverlapMultiByChannel(
+					GetWorld().OverlapMultiByChannel(
 						OutOverlaps, Location, FQuat::Identity, ECollisionChannel::ECC_WorldDynamic,
 						FCollisionShape::MakeBox(FVector(100, 100, 100)), QueryParams, ResponseParams);
 					BoxOverlapByChannelExecuted = true;
 
-					System::OverlapMultiByChannel(
+					GetWorld().OverlapMultiByChannel(
 						OutOverlaps, Location, FQuat::Identity, ECollisionChannel::ECC_WorldDynamic,
 						FCollisionShape::MakeCapsule(50.0f, 100.0f), QueryParams, ResponseParams);
 					CapsuleOverlapByChannelExecuted = true;
@@ -353,46 +353,46 @@ struct FBindFixture_RuntimePhysicsWorldQueryCoverageTests_PhysicsWorldQueryCover
 					TArray<FHitResult> Hits;
 					TArray<FOverlapResult> Overlaps;
 
-					System::LineTraceTestByObjectType(Start, End, ObjectQueryParams, QueryParams);
-					System::LineTraceSingleByObjectType(Hit, Start, End, ObjectQueryParams, QueryParams);
-					System::LineTraceMultiByObjectType(Hits, Start, End, ObjectQueryParams, QueryParams);
+					GetWorld().LineTraceTestByObjectType(Start, End, ObjectQueryParams, QueryParams);
+					GetWorld().LineTraceSingleByObjectType(Hit, Start, End, ObjectQueryParams, QueryParams);
+					GetWorld().LineTraceMultiByObjectType(Hits, Start, End, ObjectQueryParams, QueryParams);
 					ObjectTraceCallsExecuted = ObjectQueryParams.IsValid();
 
-					System::LineTraceTestByProfile(Start, End, n"BlockAll", QueryParams);
-					System::LineTraceSingleByProfile(Hit, Start, End, n"BlockAll", QueryParams);
-					System::LineTraceMultiByProfile(Hits, Start, End, n"BlockAll", QueryParams);
-					System::SweepSingleByProfile(Hit, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
-					System::SweepMultiByProfile(Hits, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
-					System::OverlapMultiByProfile(Overlaps, Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
+					GetWorld().LineTraceTestByProfile(Start, End, n"BlockAll", QueryParams);
+					GetWorld().LineTraceSingleByProfile(Hit, Start, End, n"BlockAll", QueryParams);
+					GetWorld().LineTraceMultiByProfile(Hits, Start, End, n"BlockAll", QueryParams);
+					GetWorld().SweepSingleByProfile(Hit, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
+					GetWorld().SweepMultiByProfile(Hits, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
+					GetWorld().OverlapMultiByProfile(Overlaps, Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
 					ProfileTraceCallsExecuted = true;
 
-					System::SweepTestByChannel(Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::SweepTestByObjectType(Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
-					System::SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::SweepSingleByObjectType(Hit, Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
-					System::SweepSingleByProfile(Hit, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
-					System::SweepMultiByChannel(Hits, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::SweepMultiByObjectType(Hits, Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
-					System::SweepMultiByProfile(Hits, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
+					GetWorld().SweepTestByChannel(Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().SweepTestByObjectType(Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
+					GetWorld().SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().SweepSingleByObjectType(Hit, Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
+					GetWorld().SweepSingleByProfile(Hit, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
+					GetWorld().SweepMultiByChannel(Hits, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().SweepMultiByObjectType(Hits, Start, End, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
+					GetWorld().SweepMultiByProfile(Hits, Start, End, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
 					SweepSingleVariantsExecuted = true;
 					SweepMultiCallsExecuted = true;
 
-					System::OverlapBlockingTestByChannel(Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::OverlapAnyTestByChannel(Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::OverlapAnyTestByObjectType(Start, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
-					System::OverlapBlockingTestByProfile(Start, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
-					System::OverlapAnyTestByProfile(Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
-					System::OverlapMultiByChannel(Overlaps, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
-					System::OverlapMultiByObjectType(Overlaps, Start, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
-					System::OverlapMultiByProfile(Overlaps, Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
+					GetWorld().OverlapBlockingTestByChannel(Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().OverlapAnyTestByChannel(Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().OverlapAnyTestByObjectType(Start, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
+					GetWorld().OverlapBlockingTestByProfile(Start, FQuat::Identity, n"BlockAll", SphereShape, QueryParams);
+					GetWorld().OverlapAnyTestByProfile(Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
+					GetWorld().OverlapMultiByChannel(Overlaps, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, SphereShape, QueryParams);
+					GetWorld().OverlapMultiByObjectType(Overlaps, Start, FQuat::Identity, ObjectQueryParams, SphereShape, QueryParams);
+					GetWorld().OverlapMultiByProfile(Overlaps, Start, FQuat::Identity, n"OverlapAll", SphereShape, QueryParams);
 					OverlapMultiVariantsExecuted = true;
 					OverlapTestCallsExecuted = true;
 
 					FComponentQueryParams ComponentQueryParams(n"CoverageComponentTraceVariant", this, FCollisionEnabledMask(ECollisionEnabled::QueryOnly));
-					System::ComponentSweepMulti(Hits, Sphere, Start, End, FQuat::Identity, ComponentQueryParams);
-					System::ComponentSweepMultiByChannel(Hits, Sphere, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, ComponentQueryParams);
-					System::ComponentOverlapMulti(Overlaps, Sphere, Start, FQuat::Identity, ComponentQueryParams, ObjectQueryParams);
-					System::ComponentOverlapMultiByChannel(Overlaps, Sphere, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, ComponentQueryParams, ObjectQueryParams);
+					GetWorld().ComponentSweepMulti(Hits, Sphere, Start, End, FQuat::Identity, ComponentQueryParams);
+					GetWorld().ComponentSweepMultiByChannel(Hits, Sphere, Start, End, FQuat::Identity, ECollisionChannel::ECC_Visibility, ComponentQueryParams);
+					GetWorld().ComponentOverlapMulti(Overlaps, Sphere, Start, FQuat::Identity, ComponentQueryParams, ObjectQueryParams);
+					GetWorld().ComponentOverlapMultiByChannel(Overlaps, Sphere, Start, FQuat::Identity, ECollisionChannel::ECC_Visibility, ComponentQueryParams, ObjectQueryParams);
 					ComponentQueryCallsExecuted = true;
 				}
 			}

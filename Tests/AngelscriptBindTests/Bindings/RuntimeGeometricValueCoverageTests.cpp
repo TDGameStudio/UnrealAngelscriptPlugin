@@ -330,16 +330,16 @@ struct FBindFixture_RuntimeGeometricValueCoverageTests_GeometricValueCoverage_0 
 			Transform.SetTranslationAndScale3D(FVector(1, 2, 3), FVector(2, 3, 4));
 			return Transform.GetTranslation().Equals(FVector(1, 2, 3), 0.001)
 				&& Transform.GetScale3D().Equals(FVector(2, 3, 4), 0.001)
-				&& Math::IsNearlyEqual(Transform.GetDeterminant(), 24.0, 0.001);
+				&& FMath::IsNearlyEqual(Transform.GetDeterminant(), 24.0, 0.001);
 		}
 
 		bool TestRotatorConversion()
 		{
 			FTransform Transform = FTransform(FRotator(10, 20, 30));
 			FRotator Rotator = Transform.Rotator();
-			return Math::IsNearlyEqual(Rotator.Pitch, 10.0, 0.001)
-				&& Math::IsNearlyEqual(Rotator.Yaw, 20.0, 0.001)
-				&& Math::IsNearlyEqual(Rotator.Roll, 30.0, 0.001);
+			return FMath::IsNearlyEqual(Rotator.Pitch, 10.0, 0.001)
+				&& FMath::IsNearlyEqual(Rotator.Yaw, 20.0, 0.001)
+				&& FMath::IsNearlyEqual(Rotator.Roll, 30.0, 0.001);
 		}
 
 		bool TestValidityHelpers()
@@ -738,7 +738,7 @@ struct FBindFixture_RuntimeGeometricValueCoverageTests_GeometricValueCoverage_0 
 			FPlane a = FPlane(FVector(0, 0, 10), FVector(0, 0, 1));
 			FPlane b = FPlane(FVector(0, 0, 10), FVector(0, 0, 1));
 			return a.GetNormal().Equals(b.GetNormal(), 0.001)
-				&& Math::Abs(a.PlaneDot(FVector::ZeroVector) - b.PlaneDot(FVector::ZeroVector)) < 0.001;
+				&& FMath::Abs(a.PlaneDot(FVector::ZeroVector) - b.PlaneDot(FVector::ZeroVector)) < 0.001;
 		}
 
 		bool TestRayPlaneIntersection()
@@ -811,9 +811,9 @@ struct FBindFixture_RuntimeGeometricValueCoverageTests_GeometricValueCoverage_0 
 			int CheckNearlyEqual()
 			{
 				int Score = 0;
-				if (Math::IsNearlyEqual(1.0, 1.0005, 0.001)) Score += 1;
-				if (Math::IsNearlyEqual(1.0f, 1.0005f, 0.001f)) Score += 2;
-				if (Math::IsNearlyEqual(1.0, 2.0, 0.01)) Score += 4;
+				if (FMath::IsNearlyEqual(1.0, 1.0005, 0.001)) Score += 1;
+				if (FMath::IsNearlyEqual(1.0f, 1.0005f, 0.001f)) Score += 2;
+				if (FMath::IsNearlyEqual(1.0, 2.0, 0.01)) Score += 4;
 				return Score;
 			}
 		)AS"));

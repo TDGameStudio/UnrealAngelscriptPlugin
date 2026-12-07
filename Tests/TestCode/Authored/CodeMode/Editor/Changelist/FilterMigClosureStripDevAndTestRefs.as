@@ -18,7 +18,7 @@
  */
 FName MigrationRoot = n"/Game/Props/SciFiCratePack";
 TArray<FAssetData> RootAssets;
-AssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
+IAssetRegistry::GetAssetsByPath(MigrationRoot, RootAssets, true);
 
 FAssetRegistryDependencyOptions AllOpts;
 AllOpts.bIncludeHardPackageReferences = true;
@@ -64,7 +64,7 @@ while (Cursor < Queue.Num())
 	ExportablePackages.AddString(CurrentStr);
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Current, AllOpts, Deps);
+	IAssetRegistry::GetDependencies(Current, AllOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

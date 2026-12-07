@@ -64,7 +64,7 @@ else
 		}
 
 		float64 DeltaZ = BottomElevations[Index] - LowestBottomZ;
-		if (Math::Abs(DeltaZ) <= 0.05)
+		if (FMath::Abs(DeltaZ) <= 0.05)
 		{
 			continue;
 		}

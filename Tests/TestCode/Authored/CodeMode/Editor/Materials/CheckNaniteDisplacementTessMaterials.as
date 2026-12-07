@@ -19,7 +19,7 @@
  */
 float32 MaxDisplacementMagnitudeCm = 12.0f;
 TArray<FAssetData> Materials;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 FJsonArray UnboundedDisplacementMats;
 FJsonArray NonNaniteMeshAssignments;
@@ -60,11 +60,11 @@ for (int32 Index = 0; Index < Materials.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Materials[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Materials[Index].PackageName, RefOptions, Referencers);
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
 		TArray<FAssetData> RefAssets;
-		AssetRegistry::GetAssetsByPackageName(Referencers[RefIdx], RefAssets);
+		IAssetRegistry::GetAssetsByPackageName(Referencers[RefIdx], RefAssets);
 		for (int32 AssetIdx = 0; AssetIdx < RefAssets.Num(); ++AssetIdx)
 		{
 			UStaticMesh RefMesh = Cast<UStaticMesh>(RefAssets[AssetIdx].GetAsset());

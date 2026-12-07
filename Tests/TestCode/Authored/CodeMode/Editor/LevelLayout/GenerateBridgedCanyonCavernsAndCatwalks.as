@@ -70,11 +70,11 @@ for (int32 Index = 0; Index < LedgeCenters.Num() - 1; ++Index)
 	FVector Delta = B - A;
 	float64 HorizDist = FVector(Delta.X, Delta.Y, 0.0).Size();
 	float64 SpanLen = Delta.Size();
-	float64 YawDeg = Math::RadiansToDegrees(Math::Atan2(Delta.Y, Delta.X));
-	float64 PitchDeg = Math::RadiansToDegrees(Math::Atan2(Delta.Z, HorizDist));
-	if (Math::Abs(PitchDeg) > MaxBridgeSlopeDeg)
+	float64 YawDeg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
+	float64 PitchDeg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Z, HorizDist));
+	if (FMath::Abs(PitchDeg) > MaxBridgeSlopeDeg)
 	{
-		MaxBridgeSlopeDeg = Math::Abs(PitchDeg);
+		MaxBridgeSlopeDeg = FMath::Abs(PitchDeg);
 	}
 
 	FVector Mid = (A + B) * 0.5;

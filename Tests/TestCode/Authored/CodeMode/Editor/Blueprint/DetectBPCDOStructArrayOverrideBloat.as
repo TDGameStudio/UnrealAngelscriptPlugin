@@ -19,7 +19,7 @@
 const int32 MaxCDOJsonBytes = 32768;
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray BloatedCDOs;
 TArray<FString> AllCategories;

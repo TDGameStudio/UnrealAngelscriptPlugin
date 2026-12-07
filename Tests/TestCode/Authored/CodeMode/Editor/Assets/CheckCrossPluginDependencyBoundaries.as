@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAllAssets(AllAssets);
+IAssetRegistry::GetAllAssets(AllAssets);
 
 TSet<FString> AllowedSharedMounts;
 AllowedSharedMounts.Add("/Engine/");
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	ScannedPluginPackages.Add(PkgName);
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepPath = f"{Deps[DepIdx]}";

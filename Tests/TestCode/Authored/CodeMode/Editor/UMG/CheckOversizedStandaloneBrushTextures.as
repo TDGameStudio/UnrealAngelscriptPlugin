@@ -20,7 +20,7 @@
  */
 const int32 MaxStandaloneDim = 512;
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", WidgetAssets, true);
 
 FJsonArray OversizedBrushes;
 int64 TotalOversizedVramBytes = 0;

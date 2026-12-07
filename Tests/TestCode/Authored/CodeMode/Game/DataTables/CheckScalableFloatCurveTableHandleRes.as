@@ -67,7 +67,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 		float32 Val1 = SF.GetValueAtLevel(1.0f);
 		float32 Val10 = SF.GetValueAtLevel(10.0f);
 		float32 Val50 = SF.GetValueAtLevel(50.0f);
-		if (!Math::IsFinite(Val1) || !Math::IsFinite(Val10) || !Math::IsFinite(Val50))
+		if (!FMath::IsFinite(Val1) || !FMath::IsFinite(Val10) || !FMath::IsFinite(Val50))
 		{
 			FJsonObject NonFinite;
 			NonFinite.SetStringField("actor", Actor.GetActorNameOrLabel());

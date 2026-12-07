@@ -39,9 +39,9 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	}
 
 	FVector Scale = Current.GetActorScale3D();
-	float64 AbsX = Math::Abs(Scale.X);
-	float64 AbsY = Math::Abs(Scale.Y);
-	float64 AbsZ = Math::Abs(Scale.Z);
+	float64 AbsX = FMath::Abs(Scale.X);
+	float64 AbsY = FMath::Abs(Scale.Y);
+	float64 AbsZ = FMath::Abs(Scale.Z);
 
 	int32 TinyAxes = 0;
 	if (AbsX < MinSafeScale)
@@ -77,7 +77,7 @@ for (int32 Idx = 0; Idx < Actors.Num(); ++Idx)
 	Item.SetStringField("label", Current.GetActorNameOrLabel());
 	Item.SetStringField("category", Category);
 	Item.SetNumberField("tinyAxisCount", TinyAxes);
-	Item.SetNumberField("minAxisScale", Math::Min(AbsX, Math::Min(AbsY, AbsZ)));
+	Item.SetNumberField("minAxisScale", FMath::Min(AbsX, FMath::Min(AbsY, AbsZ)));
 	DegenerateList.AddObject(Item);
 }
 

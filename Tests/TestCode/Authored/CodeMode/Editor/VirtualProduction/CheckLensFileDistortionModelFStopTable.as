@@ -20,7 +20,7 @@
 int32 MinDistortionSamplePoints = 6;
 
 TArray<FAssetData> LensFileAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CameraCalibrationCore", n"LensFile"), LensFileAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CameraCalibrationCore", n"LensFile"), LensFileAssets);
 
 FJsonArray CalibrationIssues;
 int32 InspectedLensFiles = 0;

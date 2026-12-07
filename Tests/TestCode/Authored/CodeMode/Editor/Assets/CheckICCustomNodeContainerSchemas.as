@@ -23,7 +23,7 @@ RequiredAttributes.Add("AxisSystem");
 RequiredAttributes.Add("UnitScale");
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Characters", Assets, true);
 
 FJsonArray IncompleteSchemas;
 int32 InterchangeAssetsAudited = 0;

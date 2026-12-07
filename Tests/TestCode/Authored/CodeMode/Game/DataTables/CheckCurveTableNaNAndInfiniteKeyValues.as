@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CurveAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CurveTable"), CurveAssets);
 
 FJsonArray NonFiniteKeys;
 FJsonArray DuplicateTimeKeys;
@@ -57,7 +57,7 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 			float32 T = KeyTimes[k];
 			float32 V = KeyValues[k];
 
-			if (!Math::IsFinite(T) || !Math::IsFinite(V))
+			if (!FMath::IsFinite(T) || !FMath::IsFinite(V))
 			{
 				FJsonObject BadKey;
 				BadKey.SetStringField("curveTable", TablePath);
@@ -67,7 +67,7 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 				continue;
 			}
 
-			if (k > 0 && Math::IsNearlyEqual(T, KeyTimes[k - 1], 0.0001f))
+			if (k > 0 && FMath::IsNearlyEqual(T, KeyTimes[k - 1], 0.0001f))
 			{
 				FJsonObject DupTime;
 				DupTime.SetStringField("curveTable", TablePath);
@@ -79,7 +79,7 @@ for (int32 i = 0; i < CurveAssets.Num(); ++i)
 
 			if (bIsRich && k < ArriveTangents.Num() && k < LeaveTangents.Num())
 			{
-				if (!Math::IsFinite(ArriveTangents[k]) || !Math::IsFinite(LeaveTangents[k]) || Math::Abs(ArriveTangents[k]) > MaxSafeTangent || Math::Abs(LeaveTangents[k]) > MaxSafeTangent)
+				if (!FMath::IsFinite(ArriveTangents[k]) || !FMath::IsFinite(LeaveTangents[k]) || FMath::Abs(ArriveTangents[k]) > MaxSafeTangent || FMath::Abs(LeaveTangents[k]) > MaxSafeTangent)
 				{
 					FJsonObject Spike;
 					Spike.SetStringField("curveTable", TablePath);

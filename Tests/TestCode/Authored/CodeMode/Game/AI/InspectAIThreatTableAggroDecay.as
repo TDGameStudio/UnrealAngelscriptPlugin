@@ -50,7 +50,7 @@ for (int32 i = 0; i < Controllers.Num(); ++i)
 		FAIThreatEntrySnapshot Row = ThreatList[t];
 		AuditedEntries += 1;
 
-		bool bInvalidScore = (!Math::IsFinite(Row.ThreatScore) || Row.ThreatScore < 0.0f);
+		bool bInvalidScore = (!FMath::IsFinite(Row.ThreatScore) || Row.ThreatScore < 0.0f);
 		bool bDeadTargetLingering = (!Row.bTargetAlive && Row.ThreatScore > 0.0f);
 		bool bDecayStalled = (Row.TimeSinceLastStimulusSec > MaxUnseenBeforeDecaySec && Row.DecayRatePerSec <= 0.001f && Row.ThreatScore > 0.0f);
 		bool bZeroThreatNotPruned = (Row.ThreatScore == 0.0f && Row.TimeSinceLastStimulusSec > 5.0f);

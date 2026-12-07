@@ -20,7 +20,7 @@
 const float32 MaxHdrChannelValue = 20.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Violations;
 int32 ScannedColorCurves = 0;

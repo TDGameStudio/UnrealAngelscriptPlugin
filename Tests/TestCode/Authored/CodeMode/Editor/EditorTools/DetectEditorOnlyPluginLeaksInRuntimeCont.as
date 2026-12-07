@@ -30,7 +30,7 @@ for (int32 i = 0; i < EnabledPlugins.Num(); ++i)
 }
 
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -49,7 +49,7 @@ for (int32 i = 0; i < GameAssets.Num() && ScannedCount < 1000; ++i)
 
 	ScannedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(GameAssets[i].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(GameAssets[i].PackageName, DepOptions, Deps);
 
 	for (int32 d = 0; d < Deps.Num(); ++d)
 	{

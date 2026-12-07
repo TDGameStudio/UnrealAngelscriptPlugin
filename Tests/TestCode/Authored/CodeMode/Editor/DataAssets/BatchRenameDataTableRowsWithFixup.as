@@ -84,7 +84,7 @@ FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
 RefOptions.bIncludeSoftPackageReferences = true;
 TArray<FName> ReferencerPackages;
-AssetRegistry::GetReferencers(TargetTable.GetOutermost().GetFName(), RefOptions, ReferencerPackages);
+IAssetRegistry::GetReferencers(TargetTable.GetOutermost().GetFName(), RefOptions, ReferencerPackages);
 
 FJsonArray ReferencersJson;
 for (int32 RefIdx = 0; RefIdx < ReferencerPackages.Num(); ++RefIdx)

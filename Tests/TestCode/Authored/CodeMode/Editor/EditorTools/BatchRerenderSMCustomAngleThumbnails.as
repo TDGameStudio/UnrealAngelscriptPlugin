@@ -24,7 +24,7 @@ float StandardOrbitZoom = 0.0f;
 int32 ThumbnailResolution = 256;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(TargetFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(TargetFolder, Assets, true);
 
 int32 RerenderedCount = 0;
 int32 FailedCount = 0;

@@ -17,6 +17,12 @@
  * @summary Traces downward from each SetDressing actor bounding box bottom to flag floating props and checks pairwise spacing to report overcrowded prop hotspots.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> DressingProps;
 GetAllActorsOfClassWithTag(n"SetDressing", DressingProps);
 
@@ -57,9 +63,9 @@ for (int32 Idx = 0; Idx < DressingProps.Num(); ++Idx)
 	TArray<AActor> IgnoreSelf;
 	IgnoreSelf.Add(Prop);
 	FHitResult FloorHit;
-	bool bHit = System::LineTraceSingleByChannel(FloorHit, BottomProbe, TraceEnd, ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(FloorHit, BottomProbe, TraceEnd, ECollisionChannel::ECC_Visibility);
 
-	float64 GapCm = bHit ? Math::Max(0.0, FloorHit.Distance - 2.0) : 120.0;
+	float64 GapCm = bHit ? FMath::Max(0.0, FloorHit.Distance - 2.0) : 120.0;
 	if (GapCm > MaxAllowedFloatGapCm)
 	{
 		FloatingPropCount += 1;

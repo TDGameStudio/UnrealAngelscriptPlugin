@@ -3,7 +3,7 @@
  * @summary Audits sphere reflection capture influence radii and brightness overrides to catch degenerate or oversized probes.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -41,9 +41,9 @@ for (int32 Index = 0; Index < SphereCaptures.Num(); ++Index)
 		}
 
 		AuditedCount += 1;
-		FString RadiusText = Reflection::GetEditorPropertyText(Comp, "InfluenceRadius");
-		FString BrightnessText = Reflection::GetEditorPropertyText(Comp, "Brightness");
-		FString SourceTypeText = Reflection::GetEditorPropertyText(Comp, "ReflectionSourceType");
+		FString RadiusText = CodeMode::Reflection::GetPropertyText(Comp, "InfluenceRadius");
+		FString BrightnessText = CodeMode::Reflection::GetPropertyText(Comp, "Brightness");
+		FString SourceTypeText = CodeMode::Reflection::GetPropertyText(Comp, "ReflectionSourceType");
 
 		FJsonObject Entry;
 		Entry.SetStringField("actor", CaptureActor.GetActorNameOrLabel());

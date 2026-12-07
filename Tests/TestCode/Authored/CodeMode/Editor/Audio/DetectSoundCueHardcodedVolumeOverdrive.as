@@ -20,7 +20,7 @@
 float MaxSafeGain = 1.5;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray GainHazards;
 int32 ScannedCues = 0;
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		USoundNodeModulator Modulator = Cast<USoundNodeModulator>(Cue.AllNodes[NodeIdx]);
 		if (Modulator != nullptr)
 		{
-			PeakModulatorVolume = Math::Max(PeakModulatorVolume, Modulator.VolumeMax);
+			PeakModulatorVolume = FMath::Max(PeakModulatorVolume, Modulator.VolumeMax);
 			if (Modulator.VolumeMax <= 0.001)
 			{
 				bHasMutedInput = true;
@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			for (int32 InIdx = 0; InIdx < Mixer.InputVolume.Num(); ++InIdx)
 			{
-				PeakMixerVolume = Math::Max(PeakMixerVolume, Mixer.InputVolume[InIdx]);
+				PeakMixerVolume = FMath::Max(PeakMixerVolume, Mixer.InputVolume[InIdx]);
 				if (Mixer.InputVolume[InIdx] <= 0.001)
 				{
 					bHasMutedInput = true;

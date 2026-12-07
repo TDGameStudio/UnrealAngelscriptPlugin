@@ -81,8 +81,8 @@ for (int32 Idx = 0; Idx < NodeIds.Num(); ++Idx)
 	float DY = NodePosY[Idx] - NodePosY[ParentIdx];
 	float MidX = (NodePosX[Idx] + NodePosX[ParentIdx]) * 0.5f;
 	float MidY = (NodePosY[Idx] + NodePosY[ParentIdx]) * 0.5f;
-	float Length = Math::Sqrt(DX * DX + DY * DY);
-	float AngleDeg = Math::RadiansToDegrees(Math::Atan2(DY, DX));
+	float Length = FMath::Sqrt(DX * DX + DY * DY);
+	float AngleDeg = FMath::RadiansToDegrees(FMath::Atan2(DY, DX));
 
 	UImage ConnectorBar = Tree.ConstructWidget<UImage>(UImage::StaticClass(), FName(f"Link_{ParentIdx}_To_{Idx}"));
 	ConnectorBar.SetColorAndOpacity(FLinearColor(0.32f, 0.42f, 0.58f, 0.85f));

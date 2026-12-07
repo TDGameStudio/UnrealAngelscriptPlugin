@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CombatVfxAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX/Combat", CombatVfxAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX/Combat", CombatVfxAssets, true);
 
 FJsonArray NonDeterministicSystems;
 int32 AuditedSystems = 0;

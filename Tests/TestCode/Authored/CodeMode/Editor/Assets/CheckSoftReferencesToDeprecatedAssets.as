@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> GameplayAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", GameplayAssets, true);
 
 TSet<FName> CheckedPackages;
 FJsonArray DeprecatedUsages;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < GameplayAssets.Num(); ++Index)
 	CheckedPackages.Add(SourcePkg);
 
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(SourcePkg, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{DirectDeps[DepIdx]}";

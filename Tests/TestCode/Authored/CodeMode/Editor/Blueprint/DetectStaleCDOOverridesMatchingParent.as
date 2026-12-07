@@ -23,7 +23,7 @@ TrackedProperties.Add(n"InitialLifeSpan");
 TrackedProperties.Add(n"NetCullDistanceSquared");
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray MatchingOverrides;
 
@@ -46,8 +46,8 @@ for (int32 Index = 0; Index < ActorCDOs.Num(); ++Index)
 		FName PropName = TrackedProperties[PropIndex];
 		FString ChildVal;
 		FString ParentVal;
-		bool bHasChild = Reflection::GetEditorPropertyText(CDO, PropName, ChildVal);
-		bool bHasParent = Reflection::GetEditorPropertyText(ParentCDO, PropName, ParentVal);
+		bool bHasChild = CodeMode::Reflection::GetPropertyText(CDO, PropName, ChildVal);
+		bool bHasParent = CodeMode::Reflection::GetPropertyText(ParentCDO, PropName, ParentVal);
 
 		if (bHasChild && bHasParent && ChildVal == ParentVal && Reflection::HasLocalOverride(CDO, PropName))
 		{

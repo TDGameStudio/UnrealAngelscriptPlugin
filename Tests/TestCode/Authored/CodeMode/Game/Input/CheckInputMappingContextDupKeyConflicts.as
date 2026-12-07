@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ContextAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/EnhancedInput", n"InputMappingContext"), ContextAssets);
 
 FJsonArray KeyConflicts;
 int32 ScannedContexts = 0;

@@ -60,7 +60,7 @@ for (int32 FirstIdx = 0; FirstIdx < CachedLabels.Num(); ++FirstIdx)
 		}
 
 		FRotator DeltaRot = (CachedRotations[FirstIdx] - CachedRotations[SecondIdx]).GetNormalized();
-		float64 MaxAngleDelta = Math::Max(Math::Abs(DeltaRot.Pitch), Math::Max(Math::Abs(DeltaRot.Yaw), Math::Abs(DeltaRot.Roll)));
+		float64 MaxAngleDelta = FMath::Max(FMath::Abs(DeltaRot.Pitch), FMath::Max(FMath::Abs(DeltaRot.Yaw), FMath::Abs(DeltaRot.Roll)));
 		if (MaxAngleDelta <= DuplicateAngleThresholdDeg)
 		{
 			DuplicatePairCount += 1;

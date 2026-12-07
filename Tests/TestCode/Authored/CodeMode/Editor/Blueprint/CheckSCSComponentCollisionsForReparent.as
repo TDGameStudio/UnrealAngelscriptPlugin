@@ -47,7 +47,7 @@ for (int32 Index = 0; Index < ActorClasses.Num(); ++Index)
 }
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Gameplay", Assets, true);
 
 FJsonArray Collisions;
 int32 AuditedBlueprints = 0;

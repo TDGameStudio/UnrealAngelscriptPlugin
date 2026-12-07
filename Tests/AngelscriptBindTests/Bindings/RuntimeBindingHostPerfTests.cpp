@@ -262,8 +262,8 @@ struct FBindFixture_RuntimeBindingHostPerfTests_HostPerf_0 : ::AngelscriptBindTe
 		const bool bCaptured = Collection.ExecuteToHost(Diagnostic);
 		const double Elapsed = FPlatformTime::Seconds() - Started;
 		ASSERT_THAT(IsTrue(bCaptured, Diagnostic.IsEmpty() ? TEXT("<empty ExecuteToHost diagnostic>") : *Diagnostic));
-		ASSERT_THAT(IsNotNull(Collection.GetHostDefinitions()));
-		ASSERT_THAT(IsTrue(Collection.GetHostDefinitions()->GetState() == asEDefinitionState::Frozen));
+		ASSERT_THAT(IsNotNull(Collection.GetSharedDefinitions()));
+		ASSERT_THAT(IsTrue(Collection.GetSharedDefinitions()->GetState() == asEDefinitionState::Frozen));
 
 		const int32 CallbackInvocations = HostPerfSumUniqueCallbackInvocations(Collection);
 		ASSERT_THAT(IsTrue(CallbackInvocations > 0));
@@ -280,11 +280,11 @@ struct FBindFixture_RuntimeBindingHostPerfTests_HostPerf_0 : ::AngelscriptBindTe
 	void SecondInjectDoesNotRerunCallbacks()
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		ASSERT_THAT(IsTrue(Graph->GetState() == asEDefinitionState::Frozen));
 		const int32 Before = Host->GetCallbackInvocationCount(TEXT("FString.ExplicitBindings"));
@@ -329,11 +329,11 @@ struct FBindFixture_RuntimeBindingHostPerfTests_HostPerf_0 : ::AngelscriptBindTe
 	void DestroyOneEngineSharedGraphSurvives()
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
-		const asCDefinitions* Graph = Host->GetHostDefinitions();
+		const asCDefinitions* Graph = Host->GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		asITypeInfo* HostString = Graph->FindType("FString");
 		ASSERT_THAT(IsNotNull(HostString));
@@ -362,9 +362,9 @@ struct FBindFixture_RuntimeBindingHostPerfTests_HostPerf_0 : ::AngelscriptBindTe
 	void HostCallThroughputSamples()
 	{
 		FString Diagnostic;
-		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureProcessHostCollection(Diagnostic), *Diagnostic));
+		ASSERT_THAT(IsTrue(FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic), *Diagnostic));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host));
 		FAngelscriptBindingDiagnostic BindingDiagnostic;
 		TUniquePtr<FAngelscriptEngine> Owner = FAngelscriptEngine::CreateForBindings(*Host, BindingDiagnostic);

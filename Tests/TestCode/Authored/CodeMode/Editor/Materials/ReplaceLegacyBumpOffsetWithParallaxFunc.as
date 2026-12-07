@@ -19,7 +19,7 @@
  */
 float32 HighDepthThreshold = 0.05f;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials", Assets, true);
 
 FJsonArray BumpOffsetFindings;
 int32 AuditedMaterials = 0;
@@ -46,7 +46,7 @@ for (int32 MatIdx = 0; MatIdx < Assets.Num(); ++MatIdx)
 		}
 
 		TotalBumpNodes += 1;
-		bool bExceedsThreshold = Math::Abs(BumpNode.HeightRatio) >= HighDepthThreshold;
+		bool bExceedsThreshold = FMath::Abs(BumpNode.HeightRatio) >= HighDepthThreshold;
 		if (bExceedsThreshold)
 		{
 			PomUpgradeCandidates += 1;

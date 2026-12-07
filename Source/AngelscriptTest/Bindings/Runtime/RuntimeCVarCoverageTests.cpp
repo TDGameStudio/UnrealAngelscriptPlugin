@@ -355,7 +355,7 @@ public:
 				float ReadWriteFloat()
 				{
 					FConsoleVariable Var("$ARG1$", 1.5f, "Coverage float cvar");
-					if (Math::Abs(Var.GetFloat() - 1.5f) > 0.001f)
+					if (FMath::Abs(Var.GetFloat() - 1.5f) > 0.001f)
 					{
 						return 0.0f;
 					}

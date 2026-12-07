@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	TotalSoundWaves += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Assets[Index].PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Assets[Index].PackageName, RefOptions, Referencers);
 
 	if (Referencers.Num() == 0)
 	{

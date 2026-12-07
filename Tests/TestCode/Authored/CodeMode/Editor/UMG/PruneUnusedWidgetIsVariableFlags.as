@@ -21,7 +21,7 @@
 bool bDryRun = CodeMode::SessionHas("umg_prune_variables_apply") ? (CodeMode::SessionGet("umg_prune_variables_apply") != "true") : true;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", Assets, true);
 
 FJsonObject Report;
 Report.SetBoolField("dryRun", bDryRun);

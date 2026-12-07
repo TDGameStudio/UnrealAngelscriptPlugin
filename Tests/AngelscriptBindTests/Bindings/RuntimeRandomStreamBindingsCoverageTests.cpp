@@ -81,7 +81,7 @@ public:
 		FString IntSeedSequenceSource = TEXT(R"AS(
 			bool NearlyEqual(float64 A, float64 B)
 			{
-				return Math::Abs(A - B) <= 0.000001;
+				return FMath::Abs(A - B) <= 0.000001;
 			}
 
 			int IntSeed_InitialSeed()

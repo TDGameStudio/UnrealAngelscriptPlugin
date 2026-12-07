@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 FJsonArray Offenders;
 int32 AuditedCount = 0;
@@ -69,7 +69,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			FVector N = FVector(InstanceNormals[TriInsts[Corner]]);
 			float Len = N.Size();
-			if (Math::Abs(Len - 1.0) > 0.05)
+			if (FMath::Abs(Len - 1.0) > 0.05)
 			{
 				UnnormalizedCount += 1;
 			}

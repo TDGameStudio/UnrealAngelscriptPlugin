@@ -14,7 +14,7 @@ bool TestMatrixTransposeInverse()
 	FMatrix Id = FMatrix::Identity();
 	FMatrix Inv = Id.Inverse();
 	FVector4 P = Inv.TransformPosition(FVector(3.0, -4.0, 5.0));
-	return Math::IsNearlyEqual(P.X, 3.0) && Math::IsNearlyEqual(P.Y, -4.0) && Math::IsNearlyEqual(P.Z, 5.0);
+	return FMath::IsNearlyEqual(P.X, 3.0) && FMath::IsNearlyEqual(P.Y, -4.0) && FMath::IsNearlyEqual(P.Z, 5.0);
 }
 /** @end */
 /**
@@ -27,7 +27,7 @@ bool TestMatrixDeterminantAxes()
 	FMatrix Id = FMatrix::Identity();
 	FVector X = Id.GetUnitAxis(EAxis::X);
 	FVector Y = Id.GetUnitAxis(EAxis::Y);
-	return Math::IsNearlyEqual(Id.Determinant(), 1.0) && X.Equals(FVector(1.0, 0.0, 0.0)) && Y.Equals(FVector(0.0, 1.0, 0.0));
+	return FMath::IsNearlyEqual(Id.Determinant(), 1.0) && X.Equals(FVector(1.0, 0.0, 0.0)) && Y.Equals(FVector(0.0, 1.0, 0.0));
 }
 /** @end */
 /**

@@ -19,7 +19,7 @@
  */
 int32 VtThresholdDimension = 4096;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", TextureAssets, true);
 
 FJsonArray MissingVtCandidates;
 FJsonArray VtSamplerMismatches;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < TextureAssets.Num(); ++Index)
 	}
 
 	AuditedCount += 1;
-	int32 MaxDim = Math::Max(Texture.GetSizeX(), Texture.GetSizeY());
+	int32 MaxDim = FMath::Max(Texture.GetSizeX(), Texture.GetSizeY());
 
 	if (MaxDim >= VtThresholdDimension && !Texture.VirtualTextureStreaming)
 	{

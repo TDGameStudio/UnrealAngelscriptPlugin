@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < Doorways.Num(); ++Index)
 	Params.AddIgnoredActor(Door);
 
 	FHitResult Hit;
-	bool bHit = System::SweepSingleByChannel(
+	bool bHit = World.SweepSingleByChannel(
 		Hit,
 		Start,
 		End,

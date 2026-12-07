@@ -19,7 +19,7 @@
  */
 float32 FringeRatioThreshold = 0.08f;
 TArray<FAssetData> UiTextures;
-AssetRegistry::GetAssetsByPath(n"/Game/UI", UiTextures, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI", UiTextures, true);
 
 FJsonArray HaloOffenders;
 int32 AuditedCount = 0;

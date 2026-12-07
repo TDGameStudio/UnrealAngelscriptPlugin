@@ -20,7 +20,7 @@
 int32 MaxSubgraphDepth = 5;
 
 TArray<FAssetData> PcgAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/PCG", PcgAssets, true);
 
 FJsonArray CycleFindings;
 FJsonArray DeepNestingFindings;

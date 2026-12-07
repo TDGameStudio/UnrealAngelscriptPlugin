@@ -22,7 +22,7 @@ int32 MaxWrinkleMapDim = 4096;
 float32 MaxFaceTextureVramMb = 96.0f;
 
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/MetaHumans", TextureAssets, true);
 
 FJsonArray OversizedWrinkleMaps;
 int32 InspectedFaceTextures = 0;

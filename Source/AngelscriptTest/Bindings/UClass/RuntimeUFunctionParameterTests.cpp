@@ -172,7 +172,7 @@ TEST_CLASS_WITH_FLAGS(UFunctionParameters,"Angelscript.UnitTest.Runtime",EAutoma
 				UFUNCTION(BlueprintCallable, Category="Coverage|ParamRef")
 				void SplitWithRefs(int Source, int&out Left, int&out Right)
 				{
-					Left = Math::IntegerDivisionTrunc(Source, 2);
+					Left = FMath::IntegerDivisionTrunc(Source, 2);
 					Right = Source - Left;
 				}
 

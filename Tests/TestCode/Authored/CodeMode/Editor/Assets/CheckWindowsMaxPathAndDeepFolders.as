@@ -18,7 +18,7 @@
  */
 FString ContentDir = FPaths::ProjectContentDir();
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true, true);
 
 const int32 WarningPathLength = 220;
 const int32 MaxPathLength = 255;

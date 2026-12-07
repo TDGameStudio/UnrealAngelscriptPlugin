@@ -25,7 +25,7 @@ from generators.common import (
     render_version_tree_as,
 )
 
-# Ordered domain registry: 13 baseline themes + 62 expanded themes (G1-G8) = 75 generators.
+# Ordered domain registry: 13 baseline themes + 68 expanded themes (G1-G9) = 81 generators.
 GENERATOR_DOMAINS: dict[str, tuple[str, ...]] = {
     "core_legacy": (
         "control_flow",
@@ -120,6 +120,13 @@ GENERATOR_DOMAINS: dict[str, tuple[str, ...]] = {
         "template_hydration_depth",
         "lowering_syntax_stress",
         "lifetime_sema_adversarial",
+    ),
+    "G9": (
+        "kismet_math_and_as_math_matrix",
+        "kismet_string_and_text_matrix",
+        "blueprint_paths_and_time_matrix",
+        "kismet_input_slate_and_tags_matrix",
+        "ue_pure_reflection_smoke_matrix",
     ),
 }
 

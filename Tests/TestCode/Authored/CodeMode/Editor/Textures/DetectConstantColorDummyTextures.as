@@ -19,7 +19,7 @@
  */
 int32 MinDimensionToAudit = 256;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Texture2D"), TextureAssets);
 
 FJsonArray ConstantTextures;
 int32 InspectedCount = 0;

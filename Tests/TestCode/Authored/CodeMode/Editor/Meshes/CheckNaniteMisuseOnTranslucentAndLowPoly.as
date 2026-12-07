@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), Assets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StaticMesh"), Assets);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	AuditedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
 
 	bool bTranslucentSlot = false;
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)

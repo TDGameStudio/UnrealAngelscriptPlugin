@@ -46,7 +46,7 @@ for (int32 Idx = 0; Idx < StreamingLevels.Num(); ++Idx)
 	LevelStreamingDebug::GetLastVisibilityTransitionStats(Sublevel, MakeVisibleMs, MakeInvisibleMs, RegisteredComponents, IncrementalBatches);
 
 	MeasuredCount += 1;
-	float32 PeakMs = Math::Max(MakeVisibleMs, MakeInvisibleMs);
+	float32 PeakMs = FMath::Max(MakeVisibleMs, MakeInvisibleMs);
 	if (PeakMs > WorstToggleMs)
 	{
 		WorstToggleMs = PeakMs;

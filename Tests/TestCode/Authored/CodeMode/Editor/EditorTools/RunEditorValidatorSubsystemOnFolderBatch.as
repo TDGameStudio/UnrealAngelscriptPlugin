@@ -25,7 +25,7 @@ if (ValidatorSubsystem == nullptr)
 
 FName TargetFolder = n"/Game/Characters";
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(TargetFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(TargetFolder, Assets, true);
 
 int32 ValidCount = 0;
 int32 InvalidCount = 0;

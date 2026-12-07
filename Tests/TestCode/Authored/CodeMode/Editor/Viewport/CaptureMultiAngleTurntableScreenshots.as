@@ -39,7 +39,7 @@ AActor HeroActor = Selected[0];
 FVector Origin;
 FVector Extent;
 HeroActor.GetActorBounds(false, Origin, Extent);
-float64 Radius = Math::Max(Extent.Size() * 2.4, 250.0);
+float64 Radius = FMath::Max(Extent.Size() * 2.4, 250.0);
 
 FVector InitialLoc = ActiveViewport.GetViewLocation();
 FRotator InitialRot = ActiveViewport.GetViewRotation();
@@ -61,8 +61,8 @@ FJsonArray Captures;
 
 for (int32 Index = 0; Index < AngleLabels.Num(); ++Index)
 {
-	float64 Rad = Math::DegreesToRadians(AzimuthsDeg[Index]);
-	FVector CamLoc = Origin + FVector(Math::Cos(Rad) * Radius, Math::Sin(Rad) * Radius, Radius * 0.35);
+	float64 Rad = FMath::DegreesToRadians(AzimuthsDeg[Index]);
+	FVector CamLoc = Origin + FVector(FMath::Cos(Rad) * Radius, FMath::Sin(Rad) * Radius, Radius * 0.35);
 	FRotator CamRot = (Origin - CamLoc).Rotation();
 
 	ActiveViewport.SetViewLocation(CamLoc);

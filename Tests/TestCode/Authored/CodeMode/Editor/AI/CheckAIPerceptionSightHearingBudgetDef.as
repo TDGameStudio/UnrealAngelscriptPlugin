@@ -21,7 +21,7 @@ float32 MaxAllowedSightRadiusCm = 12000.0f;
 float32 MaxAllowedHearingRangeCm = 15000.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray Violations;
 int32 InspectedComponents = 0;

@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Check curated content directory roots using UEditorAssetSubsystem and AssetRegistry::HasAssets to identify empty folders ready for pruning.
+ * @summary Check curated content directory roots using UEditorAssetSubsystem and IAssetRegistry::HasAssets to identify empty folders ready for pruning.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -45,7 +45,7 @@ for (int32 Index = 0; Index < CandidateFolders.Num(); ++Index)
 		continue;
 	}
 
-	bool bHasAnyAssets = AssetRegistry::HasAssets(FName(Folder), true);
+	bool bHasAnyAssets = IAssetRegistry::HasAssets(FName(Folder), true);
 	if (!bHasAnyAssets)
 	{
 		EmptyFolders.AddString(Folder);

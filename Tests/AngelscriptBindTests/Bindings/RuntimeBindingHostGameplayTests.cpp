@@ -136,7 +136,7 @@ struct FBindFixture_RuntimeBindingHostGameplayTests_HostGameplay_0 : ::Angelscri
 		ASSERT_THAT(IsTrue(Collection.Append(HostGameplayMakeRecord(TEXT("HostGameplay.Members"), EAngelscriptBindPhase::TypeDeclarations, &HostGameplayRegister, 10), Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		asCScriptFunction* GetLocation = HostGameplayFindMethod(static_cast<asCObjectType*>(Graph->FindType("HostActor")), "GetActorLocation");
 		asCScriptFunction* Trace = HostGameplayFindGlobal(*Graph, "TraceEmpty");
 		asCScriptFunction* Bind = HostGameplayFindGlobal(*Graph, "BindInput");
@@ -211,13 +211,13 @@ struct FBindFixture_RuntimeBindingHostGameplayTests_HostGameplay_0 : ::Angelscri
 		Actor.Location = FVector(1.0, 2.0, 3.0);
 		FVector Location(ForceInitToZero);
 		void* Args[1] = { &Actor };
-		HostGameplayCall(*HostGameplayFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostActor")), "GetActorLocation"), Args, &Location);
+		HostGameplayCall(*HostGameplayFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostActor")), "GetActorLocation"), Args, &Location);
 		ASSERT_THAT(IsTrue(Location.Equals(FVector(1.0, 2.0, 3.0))));
 		UE::Angelscript::Private::FAngelscriptBindCollection Failed;
 		ASSERT_THAT(IsTrue(Failed.Append(HostGameplayMakeRecord(TEXT("HostGameplay.Missing"), EAngelscriptBindPhase::ExplicitBindings, &HostGameplayRegisterMissing, 20), Diagnostic)));
 		ASSERT_THAT(IsTrue(Failed.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Failed.ExecuteToHost(Diagnostic)));
-		HostGameplayCall(*HostGameplayFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostActor")), "GetActorLocation"), Args, &Location);
+		HostGameplayCall(*HostGameplayFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostActor")), "GetActorLocation"), Args, &Location);
 		ASSERT_THAT(IsTrue(Location.Equals(FVector(1.0, 2.0, 3.0))));
 	}
 };

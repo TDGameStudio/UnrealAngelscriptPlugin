@@ -13,7 +13,7 @@
  */
 /**
  * @begin check-string-table-referencer-coverage
- * @summary Queries all StringTable assets in the AssetRegistry and inspects AssetRegistry::GetReferencers to flag unreferenced tables and high-fan-in hubs.
+ * @summary Queries all StringTable assets in the AssetRegistry and inspects IAssetRegistry::GetReferencers to flag unreferenced tables and high-fan-in hubs.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> StringTables;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StringTable"), StringTables);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"StringTable"), StringTables);
 
 int32 GameTablesAudited = 0;
 FJsonArray UnusedTables;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < StringTables.Num(); ++Index)
 
 	GameTablesAudited += 1;
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
 
 	int32 ExternalRefCount = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

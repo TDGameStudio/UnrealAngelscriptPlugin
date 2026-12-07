@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> WidgetAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", WidgetAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/HUD", WidgetAssets, true);
 
 FJsonArray BadSlots;
 int32 SlotsInspected = 0;

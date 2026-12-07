@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CompositeAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CompositeDataTable"), CompositeAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"CompositeDataTable"), CompositeAssets);
 
 FJsonArray ChainAnomalies;
 FJsonArray OverrideSummaries;

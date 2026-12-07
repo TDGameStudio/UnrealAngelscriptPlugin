@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Enemies", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Enemies", Assets, true);
 
 UClass TargetASClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASEnemyCharacterBase");
 TSet<FName> TargetMemberNames;

@@ -1,6 +1,6 @@
 /**
  * @version v1
- * @summary Audits UDataAsset hard package dependencies via AssetRegistry::GetDependencies to catch unintended hard references to heavy art assets.
+ * @summary Audits UDataAsset hard package dependencies via IAssetRegistry::GetDependencies to catch unintended hard references to heavy art assets.
  * @topic CodeMode
  * @topic CodeModeEditor
  * @topic Status:SupportedNow
@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", Assets, true);
 
 FAssetRegistryDependencyOptions HardOnlyOptions;
 HardOnlyOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedDataAssets += 1;
 	TArray<FName> HardDeps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, HardOnlyOptions, HardDeps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, HardOnlyOptions, HardDeps);
 
 	FJsonArray HeavyDeps;
 	for (int32 DIdx = 0; DIdx < HardDeps.Num(); ++DIdx)

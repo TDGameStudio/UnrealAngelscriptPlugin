@@ -22,7 +22,7 @@ AuditedCategories.Add("Rendering");
 AuditedCategories.Add("Physics");
 
 TArray<UObject> ActorCDOs;
-AssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
+IAssetRegistry::GetBlueprintCDOsByParentClass(AActor::StaticClass(), ActorCDOs);
 
 FJsonArray CategoryReports;
 

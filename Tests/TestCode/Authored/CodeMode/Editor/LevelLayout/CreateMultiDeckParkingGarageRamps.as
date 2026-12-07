@@ -90,8 +90,8 @@ for (int32 DeckIdx = 0; DeckIdx < DeckCount; ++DeckIdx)
 	}
 
 	// Switchback vehicle ramp connecting DeckIdx to DeckIdx + 1
-	float64 RampPitchDeg = Math::RadiansToDegrees(Math::Atan2(DeckHeightCm, RampRunCm));
-	float64 RampLenCm = Math::Sqrt((DeckHeightCm * DeckHeightCm) + (RampRunCm * RampRunCm));
+	float64 RampPitchDeg = FMath::RadiansToDegrees(FMath::Atan2(DeckHeightCm, RampRunCm));
+	float64 RampLenCm = FMath::Sqrt((DeckHeightCm * DeckHeightCm) + (RampRunCm * RampRunCm));
 	float64 RampSideY = (DeckIdx % 2 == 0) ? (DeckWidthYCm * 0.5 + RampWidthCm * 0.55) : -(DeckWidthYCm * 0.5 + RampWidthCm * 0.55);
 	float64 RampYawDeg = (DeckIdx % 2 == 0) ? 0.0 : 180.0;
 
@@ -111,7 +111,7 @@ Report.SetNumberField("deckCount", DeckSlabs);
 Report.SetNumberField("pillarsSpawned", PillarsSpawned);
 Report.SetNumberField("rampsSpawned", RampsSpawned);
 Report.SetNumberField("barriersSpawned", BarriersSpawned);
-Report.SetNumberField("rampSlopeDeg", Math::RadiansToDegrees(Math::Atan2(DeckHeightCm, RampRunCm)));
+Report.SetNumberField("rampSlopeDeg", FMath::RadiansToDegrees(FMath::Atan2(DeckHeightCm, RampRunCm)));
 
 Log(f"Built {DeckSlabs}-deck parking garage with {PillarsSpawned} pillars, {RampsSpawned} vehicle ramps, and {BarriersSpawned} barriers.");
 CodeMode::SetResultJson(Report.SaveToString(false));

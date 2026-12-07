@@ -20,7 +20,7 @@
 FString PngExportDir = f"{FPaths::ProjectSavedDir()}Exports/PNG";
 
 TArray<FAssetData> IconAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Icons", IconAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Icons", IconAssets, true);
 
 FJsonArray ExportedTextures;
 int32 ExportedCount = 0;

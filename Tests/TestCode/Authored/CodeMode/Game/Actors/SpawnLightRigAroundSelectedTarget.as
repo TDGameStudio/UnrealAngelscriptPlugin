@@ -55,7 +55,7 @@ if (FocalActor == nullptr)
 FVector FocusOrigin;
 FVector FocusExtent;
 FocalActor.GetActorBounds(false, FocusOrigin, FocusExtent);
-float64 RigRadius = Math::Max(FocusExtent.Size() * 2.2, 350.0);
+float64 RigRadius = FMath::Max(FocusExtent.Size() * 2.2, 350.0);
 
 TArray<FVector> Offsets;
 Offsets.Add(FVector(RigRadius * 0.8, RigRadius * 0.6, RigRadius * 0.75));

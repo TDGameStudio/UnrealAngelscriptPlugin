@@ -42,7 +42,7 @@ namespace BindConfigAdapterContractsPrivate
             FCurrentRuntime RuntimeA(*TestRunner),RuntimeB(*TestRunner);
             FAngelscriptEngine* A=RuntimeA.Start(TEXT("ASAdapterOwnerA")),*B=RuntimeB.Start(TEXT("ASAdapterOwnerB"));
             ASSERT_THAT(IsTrue(A!=nullptr&&B!=nullptr));
-            const auto* Host=FAngelscriptBind::GetProcessHostCollection();ASSERT_THAT(IsNotNull(Host));
+            const auto* Host=FAngelscriptBind::GetSharedDefinitionsCollection();ASSERT_THAT(IsNotNull(Host));
             UClass* Class=URuntimeFloatCurveMixinLibrary::StaticClass();
             const auto* HostMap=Host->GetHostClassFunctionBindings().Find(Class);ASSERT_THAT(IsNotNull(HostMap));
             const auto* HostEntry=HostMap->Find(TEXT("GetNumKeys"));ASSERT_THAT(IsNotNull(HostEntry));

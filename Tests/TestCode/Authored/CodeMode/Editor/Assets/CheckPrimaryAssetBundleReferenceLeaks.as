@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> DataAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Data", DataAssets, true);
 
 const int64 HeavyDepBytesThreshold = 2 * 1024 * 1024;
 int32 BundledAssetsAudited = 0;
@@ -31,14 +31,14 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 {
 	FAssetData Asset = DataAssets[Index];
 	FString BundlesTag;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesTag) || BundlesTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"AssetBundles", BundlesTag) || BundlesTag.IsEmpty())
 	{
 		continue;
 	}
 
 	BundledAssetsAudited += 1;
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(Asset.PackageName, DepOptions, DirectDeps);
 
 	FJsonArray HeavyDeps;
 	int64 TotalHeavyBytes = 0;
@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < DataAssets.Num(); ++Index)
 			continue;
 		}
 
-		int64 DiskBytes = AssetRegistry::GetPackageDiskSize(DepPkg);
+		int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(DepPkg);
 		if (DiskBytes >= HeavyDepBytesThreshold)
 		{
 			TotalHeavyBytes += DiskBytes;

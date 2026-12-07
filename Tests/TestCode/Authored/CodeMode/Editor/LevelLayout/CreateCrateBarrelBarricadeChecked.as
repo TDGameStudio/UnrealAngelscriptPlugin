@@ -17,6 +17,12 @@
  * @summary Spawns staggered crate and barrel cover stacks around ChokepointAnchor markers while rejecting candidates that overlap already-placed props.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 TArray<AActor> Chokepoints;
 GetAllActorsOfClassWithTag(n"ChokepointAnchor", Chokepoints);
 FVector AnchorPos = (Chokepoints.Num() > 0 && Chokepoints[0] != nullptr) ? Chokepoints[0].GetActorLocation() : FVector(0.0, 0.0, 0.0);
@@ -51,7 +57,7 @@ for (int32 Idx = 0; Idx < CandLocalOffsets.Num(); ++Idx)
 	float64 GroundZ = AnchorPos.Z;
 
 	FHitResult GroundHit;
-	bool bHit = System::LineTraceSingleByChannel(GroundHit, WorldXY + FVector(0.0, 0.0, 400.0), WorldXY - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_Visibility);
+	bool bHit = World.LineTraceSingleByChannel(GroundHit, WorldXY + FVector(0.0, 0.0, 400.0), WorldXY - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_Visibility);
 	if (bHit)
 	{
 		GroundZ = GroundHit.Location.Z;
@@ -68,7 +74,7 @@ for (int32 Idx = 0; Idx < CandLocalOffsets.Num(); ++Idx)
 		float64 MinXY = CandRadii[Idx] + PlacedRadii[PrevIdx] - 2.0;
 		float64 MinZ = CandHalfHeights[Idx] + PlacedHalfHeights[PrevIdx] - 2.0;
 
-		if (DistXY < MinXY && Math::Abs(Diff.Z) < MinZ)
+		if (DistXY < MinXY && FMath::Abs(Diff.Z) < MinZ)
 		{
 			bOverlaps = true;
 			break;

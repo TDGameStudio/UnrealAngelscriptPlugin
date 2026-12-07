@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 TMap<FName, FName> PackageClassIndex;
 for (int32 Idx = 0; Idx < AllAssets.Num(); ++Idx)
@@ -43,7 +43,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 
 	EnumCount += 1;
 	TArray<FName> Refs;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Refs);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Refs);
 
 	int32 BlueprintConsumers = 0;
 	int32 TableConsumers = 0;

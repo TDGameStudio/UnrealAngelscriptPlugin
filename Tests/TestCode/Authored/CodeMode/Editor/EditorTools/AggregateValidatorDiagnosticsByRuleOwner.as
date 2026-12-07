@@ -39,7 +39,7 @@ for (int32 DomIdx = 0; DomIdx < Domains.Num(); ++DomIdx)
 	FName DomainPath = Domains[DomIdx];
 	FString DomainKey = f"{DomainPath}";
 	TArray<FAssetData> Assets;
-	AssetRegistry::GetAssetsByPath(DomainPath, Assets, true);
+	IAssetRegistry::GetAssetsByPath(DomainPath, Assets, true);
 
 	int32 DomainErrors = 0;
 	int32 DomainWarnings = 0;

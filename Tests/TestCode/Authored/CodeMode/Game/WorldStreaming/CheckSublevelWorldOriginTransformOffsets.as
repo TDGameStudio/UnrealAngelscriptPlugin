@@ -50,7 +50,7 @@ for (int32 Idx = 0; Idx < StreamingVolumes.Num(); ++Idx)
 	{
 		Issues.AddString("non-positive-streaming-volume-scale");
 	}
-	if (Math::Abs(Rot.Pitch) > TiltToleranceDeg || Math::Abs(Rot.Roll) > TiltToleranceDeg)
+	if (FMath::Abs(Rot.Pitch) > TiltToleranceDeg || FMath::Abs(Rot.Roll) > TiltToleranceDeg)
 	{
 		Issues.AddString("tilted-streaming-volume-pitch-or-roll");
 	}

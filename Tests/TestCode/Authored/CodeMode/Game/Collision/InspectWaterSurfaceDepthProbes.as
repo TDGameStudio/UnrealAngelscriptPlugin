@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < WaterProbes.Num(); ++Index)
 	Params.AddIgnoredActor(Probe);
 
 	TArray<FHitResult> Hits;
-	bool bAnyHit = System::LineTraceMultiByChannel(
+	bool bAnyHit = World.LineTraceMultiByChannel(
 		Hits,
 		SurfacePos + FVector(0.0, 0.0, 5.0),
 		SurfacePos - FVector(0.0, 0.0, MaxProbeDepthCm),

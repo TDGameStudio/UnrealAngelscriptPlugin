@@ -3,7 +3,7 @@
  * @summary Audits light components for non-default lighting channel assignments used by character or cinematic light rigs.
  * @topic CodeMode
  * @topic CodeModeEditor
- * @topic Status:PendingBind
+ * @topic Status:SupportedNow
  * @topic Fixture:EditorSceneLevel
  * @topic Access:ReadOnly
  * @topic ExpectedOutcome:ExecPassed
@@ -42,7 +42,7 @@ for (int32 Index = 0; Index < Lights.Num(); ++Index)
 		}
 
 		TotalInspected += 1;
-		FString ChannelsText = Reflection::GetEditorPropertyText(LightComp, "LightingChannels");
+		FString ChannelsText = CodeMode::Reflection::GetPropertyText(LightComp, "LightingChannels");
 		bool bUsesChannel1 = ChannelsText.Contains("bChannel1=True");
 		bool bUsesChannel2 = ChannelsText.Contains("bChannel2=True");
 		bool bMissingChannel0 = ChannelsText.Contains("bChannel0=False");

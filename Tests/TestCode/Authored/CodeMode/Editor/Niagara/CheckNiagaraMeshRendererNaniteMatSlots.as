@@ -21,7 +21,7 @@ int32 MaxParticleMeshTriangles = 2500;
 int32 MaxParticleMaterialSlots = 2;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray HeavyMeshRenderers;
 int32 AuditedMeshRenderers = 0;

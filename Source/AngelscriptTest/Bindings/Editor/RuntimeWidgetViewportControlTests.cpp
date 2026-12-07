@@ -26,7 +26,7 @@ namespace AngelscriptWidgetViewportTests
     static constexpr const TCHAR* OriginalHelpersSource = TEXT(R"AS(
 			UUserWidget CreateViaBlueprintNamespace(const TSubclassOf<UUserWidget>& WidgetClass, APlayerController OwningPlayer)
 			{
-				return WidgetBlueprint::CreateWidget(WidgetClass, OwningPlayer);
+				return UWidgetBlueprintStatics::CreateWidget(WidgetClass, OwningPlayer);
 			}
 
 			void AddAndRemoveViaViewportMethods(UUserWidget Widget)
@@ -48,7 +48,7 @@ class UViewportObservedWidget : UCoverageCreateWidgetTarget
 void AttachViewport(UUserWidget Widget, int ZOrder) { Widget.AddToViewport(ZOrder); }
 void DetachViewport(UUserWidget Widget) { Widget.RemoveFromViewport(); }
 UUserWidget CreateInvalidSubclass(UClass Class, APlayerController Owner)
-{ return WidgetBlueprint::CreateWidget(Class, Owner); }
+{ return UWidgetBlueprintStatics::CreateWidget(Class, Owner); }
 )AS");
     struct FViewportFixture
     {

@@ -96,9 +96,9 @@ private:
 	asCObjectType* FindIntArray() const
 	{
 		if (const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection())
+			FAngelscriptBind::GetSharedDefinitionsCollection())
 		{
-			if (const asCDefinitions* Graph = Host->GetHostDefinitions())
+			if (const asCDefinitions* Graph = Host->GetSharedDefinitions())
 			{
 				if (asCObjectType* Template = static_cast<asCObjectType*>(Graph->FindType("TArray")))
 				{
@@ -324,7 +324,7 @@ public:
 			TEXT("InitializeWithoutInitialCompile should publish a local engine: %s"),
 			*GBindPrepareDiagnostic)));
 		const UE::Angelscript::Private::FAngelscriptBindCollection* Host =
-			FAngelscriptBind::GetProcessHostCollection();
+			FAngelscriptBind::GetSharedDefinitionsCollection();
 		ASSERT_THAT(IsNotNull(Host, TEXT("process host collection should exist after inject-only BindScriptTypes")));
 		auto HasBindName = [](TConstArrayView<FAngelscriptBindRecord> Records, FName BindName)
 		{

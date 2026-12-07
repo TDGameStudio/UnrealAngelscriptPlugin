@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> RedirectorAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
 TSet<FName> RedirectorSet;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 {
@@ -30,14 +30,14 @@ for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)
 
 const FString TargetDir = "/Game/Data/Items";
 TArray<FAssetData> ItemAssets;
-AssetRegistry::GetAssetsByPath(FName(TargetDir), ItemAssets, true);
+IAssetRegistry::GetAssetsByPath(FName(TargetDir), ItemAssets, true);
 
 FJsonArray RedirectorBlockers;
 for (int32 Index = 0; Index < ItemAssets.Num(); ++Index)
 {
 	FName PkgName = ItemAssets[Index].PackageName;
 	TArray<FName> DirectDeps;
-	AssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
+	IAssetRegistry::GetDependencies(PkgName, DepOptions, DirectDeps);
 	for (int32 DepIdx = 0; DepIdx < DirectDeps.Num(); ++DepIdx)
 	{
 		if (RedirectorSet.Contains(DirectDeps[DepIdx]))

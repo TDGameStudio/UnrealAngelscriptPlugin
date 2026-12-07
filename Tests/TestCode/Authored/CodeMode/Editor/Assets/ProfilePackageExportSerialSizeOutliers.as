@@ -20,7 +20,7 @@
 const int64 ExportSizeWarnBytes = 8 * 1024 * 1024;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 TSet<FName> SeenPackages;
 TMap<FString, int64> BytesByExportClass;

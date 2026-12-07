@@ -211,7 +211,7 @@ struct FBindFixture_RuntimeBindingHostTemplatesTests_HostTemplates_0 : ::Angelsc
 		FString Diagnostic;
 		const bool bHostReady = BuildHostTemplates(Collection, Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		ASSERT_THAT(IsNotNull(Graph));
 		asCObjectType* IntArray = HostArrayInstance(*Graph, "int");
 		asCObjectType* VectorArray = HostArrayInstance(*Graph, "FVector");
@@ -264,7 +264,7 @@ struct FBindFixture_RuntimeBindingHostTemplatesTests_HostTemplates_0 : ::Angelsc
 		FString Diagnostic;
 		const bool bHostReady = BuildHostTemplates(Collection, Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		asCObjectType* IntArray = HostArrayInstance(*Graph, "int");
 		asCScriptFunction* IntAdd = FindHostMethod(IntArray, "Add");
 		asCScriptFunction* IntNum = FindHostMethod(IntArray, "Num");
@@ -294,7 +294,7 @@ struct FBindFixture_RuntimeBindingHostTemplatesTests_HostTemplates_0 : ::Angelsc
 		ASSERT_THAT(IsNotNull(PairA));
 		ASSERT_THAT(IsNotNull(PairB));
 		ASSERT_THAT(IsFalse(PairA == PairB));
-		asCObjectType* Template = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("TArray"));
+		asCObjectType* Template = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("TArray"));
 		ASSERT_THAT(IsNotNull(Template));
 		asCDataType TypeA = asCDataType::CreateType(PairA, false);
 		asCDataType TypeB = asCDataType::CreateType(PairB, false);
@@ -320,7 +320,7 @@ struct FBindFixture_RuntimeBindingHostTemplatesTests_HostTemplates_0 : ::Angelsc
 		FString Diagnostic;
 		const bool bHostReady = BuildHostTemplates(Collection, Diagnostic);
 		ASSERT_THAT(IsTrue(bHostReady, Diagnostic.IsEmpty() ? TEXT("<empty host diagnostic>") : *Diagnostic));
-		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetHostDefinitions());
+		asCDefinitions* Graph = const_cast<asCDefinitions*>(Collection.GetSharedDefinitions());
 		ASSERT_THAT(IsNotNull(Graph));
 		asCObjectType* IntArray = HostArrayInstance(*Graph, "int");
 		asCObjectType* Nested = HostArrayInstance(*Graph, "TArray<int>");

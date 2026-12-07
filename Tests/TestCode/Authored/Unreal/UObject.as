@@ -1101,6 +1101,15 @@ bool ObserveIsFunctionImplementedInScriptNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveFindFunctionByNameNominal()
 {
@@ -1130,6 +1139,15 @@ bool ObserveFindFunctionByNameNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveIsChildOfNominal()
 {
@@ -1171,6 +1189,15 @@ bool ObserveIsChildOfNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveIsAbstractNominal(UClass Class, bool bExpectAbstract)
 {
@@ -1206,6 +1233,15 @@ bool ObserveIsAbstractNominal(UClass Class, bool bExpectAbstract)
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetSuperClassNominal()
 {
@@ -1245,6 +1281,15 @@ bool ObserveGetSuperClassNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveFindClassNominal()
 {
@@ -1270,6 +1315,15 @@ bool ObserveFindClassNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetAllClassesNominal()
 {
@@ -1304,6 +1358,15 @@ bool ObserveGetAllClassesNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetAllSubclassesOfNominal()
 {
@@ -1333,6 +1396,15 @@ bool ObserveGetAllSubclassesOfNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetSourceFilePathNominal()
 {
@@ -1365,6 +1437,15 @@ bool ObserveGetSourceFilePathNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetSourceLineNumberNominal()
 {
@@ -1397,6 +1478,15 @@ bool ObserveGetSourceLineNumberNominal()
 UCLASS()
 class UTSObjectQueries03Carrier : UObject
 {
+	UPROPERTY()
+	int32 StoredValue = 42;
+
+	UFUNCTION()
+	int32 ReadStoredValue() const
+	{
+		return StoredValue;
+	}
+}
 
 bool ObserveGetScriptFunctionDeclarationNominal()
 {

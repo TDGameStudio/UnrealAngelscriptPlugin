@@ -21,7 +21,7 @@ int32 MaxVmInstructions = 450;
 int32 MaxGpuInstructions = 350;
 
 TArray<FAssetData> NiagaraAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", NiagaraAssets, true);
 
 FJsonArray OverBudgetScripts;
 int32 AuditedScripts = 0;

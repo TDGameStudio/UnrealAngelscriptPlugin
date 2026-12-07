@@ -23,7 +23,7 @@ Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.StaticMesh"));
 Filter.ClassPaths.Add(FTopLevelAssetPath("/Script/Engine.SkeletalMesh"));
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssets(Filter, MeshAssets, true);
+IAssetRegistry::GetAssets(Filter, MeshAssets, true);
 
 FTopLevelAssetPath StaticMeshClass("/Script/Engine.StaticMesh");
 FJsonArray Violations;

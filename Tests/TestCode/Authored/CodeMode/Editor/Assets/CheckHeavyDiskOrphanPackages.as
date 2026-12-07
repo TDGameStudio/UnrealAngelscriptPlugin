@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -31,13 +31,13 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 {
 	FAssetData Asset = AllGameAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	if (Referencers.Num() > 0)
 	{
 		continue;
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes >= MinBytesThreshold)
 	{
 		TotalReclaimableBytes += DiskBytes;

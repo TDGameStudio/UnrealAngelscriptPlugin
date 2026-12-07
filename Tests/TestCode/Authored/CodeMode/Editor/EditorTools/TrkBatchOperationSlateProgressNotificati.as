@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ProjectAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", ProjectAssets, true);
 
 int32 SampleLimit = ProjectAssets.Num() < 200 ? ProjectAssets.Num() : 200;
 int32 NotificationHandle = EditorNotifications::BeginProgressNotification("CodeMode: Auditing /Game asset metadata...");

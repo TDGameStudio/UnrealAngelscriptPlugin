@@ -65,7 +65,7 @@ for (int32 i = 0; i < AllActors.Num(); ++i)
 			float32 BaseVal = BaseValues[a];
 			float32 CurVal = CurrentValues[a];
 
-			if (!Math::IsFinite(BaseVal) || !Math::IsFinite(CurVal))
+			if (!FMath::IsFinite(BaseVal) || !FMath::IsFinite(CurVal))
 			{
 				FJsonObject Bad;
 				Bad.SetStringField("actor", Actor.GetActorNameOrLabel());

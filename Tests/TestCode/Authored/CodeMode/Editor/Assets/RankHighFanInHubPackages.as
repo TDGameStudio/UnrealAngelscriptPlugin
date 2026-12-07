@@ -13,7 +13,7 @@
  */
 /**
  * @begin rank-high-fan-in-hub-packages
- * @summary Computes incoming referencer counts via AssetRegistry::GetReferencers and ranks the top 15 most-referenced hub packages under /Game/.
+ * @summary Computes incoming referencer counts via IAssetRegistry::GetReferencers and ranks the top 15 most-referenced hub packages under /Game/.
  * @topic CodeMode
  */
 FAssetRegistryDependencyOptions DepOptions;
@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> GameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", GameAssets, true);
 
 TArray<FName> PackageList;
 TArray<int32> RefCounts;
@@ -37,7 +37,7 @@ for (int32 Index = 0; Index < GameAssets.Num(); ++Index)
 	Seen.Add(PkgName);
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(PkgName, DepOptions, Referencers);
 
 	int32 ExternalRefs = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

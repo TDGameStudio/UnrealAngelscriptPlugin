@@ -41,7 +41,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	}
 
 	FVector Vel = MoveComp.Velocity;
-	bool bNan = Math::IsNaN(Vel.X) || Math::IsNaN(Vel.Y) || Math::IsNaN(Vel.Z);
+	bool bNan = FMath::IsNaN(Vel.X) || FMath::IsNaN(Vel.Y) || FMath::IsNaN(Vel.Z);
 	float64 Speed = bNan ? -1.0 : Vel.Size();
 
 	if (bNan || Speed > 10000.0)

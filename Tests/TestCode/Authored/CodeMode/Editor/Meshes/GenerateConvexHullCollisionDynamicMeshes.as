@@ -21,7 +21,7 @@ const int32 MaxHullsPerMesh = 8;
 const int32 MaxVerticesPerHull = 24;
 
 TArray<FAssetData> PropAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props/Interactable", PropAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props/Interactable", PropAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;

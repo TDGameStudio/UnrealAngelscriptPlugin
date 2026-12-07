@@ -34,9 +34,9 @@ for (int32 Index = 0; Index < MeshActors.Num(); ++Index)
 	}
 
 	UStaticMeshComponent Comp = Actor.StaticMeshComponent;
-	FString LightmapTypeStr = Reflection::GetEditorPropertyText(Comp, "LightmapType");
+	FString LightmapTypeStr = CodeMode::Reflection::GetPropertyText(Comp, "LightmapType");
 	FVector Extent = Comp.GetBoundsExtent();
-	float MaxDimCm = Math::Max(Extent.X, Math::Max(Extent.Y, Extent.Z)) * 2.0f;
+	float MaxDimCm = FMath::Max(Extent.X, FMath::Max(Extent.Y, Extent.Z)) * 2.0f;
 
 	if (LightmapTypeStr == "ForceVolumetric" && Comp.Mobility == EComponentMobility::Static && MaxDimCm > 400.0f)
 	{

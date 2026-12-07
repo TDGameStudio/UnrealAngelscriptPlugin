@@ -18,14 +18,14 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 int32 TotalAssets = Assets.Num();
 int32 Processed = 0;
 int32 RedirectorCount = 0;
 bool bWasCancelled = false;
 
-FScopedSlowTask SlowTask(float32(Math::Max(1, TotalAssets)), "Auditing /Game/ asset inventory...");
+FScopedSlowTask SlowTask(float32(FMath::Max(1, TotalAssets)), "Auditing /Game/ asset inventory...");
 SlowTask.MakeDialog(true);
 
 for (int32 Index = 0; Index < TotalAssets; ++Index)

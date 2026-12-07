@@ -49,7 +49,7 @@ for (int32 Idx = 0; Idx < Checkpoints.Num(); ++Idx)
 	QueryParams.AddIgnoredActor(Checkpoint);
 
 	FHitResult Hit;
-	bool bHitGround = System::LineTraceSingleByChannel(
+	bool bHitGround = World.LineTraceSingleByChannel(
 		Hit,
 		BottomCenter + FVector(0.0, 0.0, 20.0),
 		BottomCenter - FVector(0.0, 0.0, TraceRangeCm),

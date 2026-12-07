@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ImportedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art/Imports", ImportedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art/Imports", ImportedAssets, true);
 
 int32 InterchangeAssetsChecked = 0;
 int32 NonStudioPipelineCount = 0;

@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 TMap<FString, FString> FirstOwnerById;
 TMap<FString, int32> CollisionCounts;
@@ -29,8 +29,8 @@ for (int32 Index = 0; Index < AllGameAssets.Num(); ++Index)
 	FAssetData Asset = AllGameAssets[Index];
 	FString PrimaryType;
 	FString PrimaryName;
-	bool bHasType = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
-	bool bHasName = AssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
+	bool bHasType = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetType", PrimaryType) && !PrimaryType.IsEmpty();
+	bool bHasName = IAssetRegistry::GetAssetTagValue(Asset, n"PrimaryAssetName", PrimaryName) && !PrimaryName.IsEmpty();
 	if (!bHasType || !bHasName)
 	{
 		continue;

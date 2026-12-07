@@ -60,11 +60,11 @@ for (int32 Index = 0; Index < Structures.Num(); ++Index)
 		TraceParams.AddIgnoredActor(Structure);
 		FVector TraceStart = FVector(Pt.X, Pt.Y, Pt.Z + 2000.0);
 		FVector TraceEnd = FVector(Pt.X, Pt.Y, Pt.Z - 2000.0);
-		if (System::LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
+		if (World.LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECollisionChannel::ECC_Visibility, TraceParams))
 		{
 			float64 Z = GroundHit.ImpactPoint.Z;
-			MinZ = Math::Min(MinZ, Z);
-			MaxZ = Math::Max(MaxZ, Z);
+			MinZ = FMath::Min(MinZ, Z);
+			MaxZ = FMath::Max(MaxZ, Z);
 			ValidSamples += 1;
 		}
 	}
@@ -77,7 +77,7 @@ for (int32 Index = 0; Index < Structures.Num(); ++Index)
 	AuditedCount += 1;
 	float64 HeightDiff = MaxZ - MinZ;
 	float64 DiagonalRun = SampleRadiusCm * 2.0 * 1.41421356;
-	float64 SlopeDeg = Math::RadiansToDegrees(Math::Atan2(HeightDiff, DiagonalRun));
+	float64 SlopeDeg = FMath::RadiansToDegrees(FMath::Atan2(HeightDiff, DiagonalRun));
 
 	if (SlopeDeg > MaxAllowedSlopeDeg)
 	{

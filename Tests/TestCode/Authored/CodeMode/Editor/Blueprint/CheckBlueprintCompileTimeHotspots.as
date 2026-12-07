@@ -19,7 +19,7 @@
 const float64 SlowCompileThresholdMs = 150.0;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray SlowBlueprints;
 float64 TotalCompileMs = 0.0;

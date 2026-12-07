@@ -58,7 +58,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	}
 
 	TArray<FAssetData> Assets;
-	AssetRegistry::GetAssetsByPackageName(FName(LongPkg), Assets);
+	IAssetRegistry::GetAssetsByPackageName(FName(LongPkg), Assets);
 	for (int32 AssetIdx = 0; AssetIdx < Assets.Num(); ++AssetIdx)
 	{
 		if (Assets[AssetIdx].IsRedirector())
@@ -72,7 +72,7 @@ for (int32 FileIdx = 0; FileIdx < ChangelistFiles.Num(); ++FileIdx)
 	}
 
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(FName(LongPkg), HardOpts, Deps);
+	IAssetRegistry::GetDependencies(FName(LongPkg), HardOpts, Deps);
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)
 	{
 		FString DepStr = f"{Deps[DepIdx]}";

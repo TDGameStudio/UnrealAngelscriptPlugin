@@ -35,8 +35,8 @@ FJsonArray Anomalies;
 for (int32 Idx = 0; Idx < Snapshots.Num(); ++Idx)
 {
 	FChaosParticleSnapshot P = Snapshots[Idx];
-	bool bFinite = Math::IsFinite(P.Position.X) && Math::IsFinite(P.Position.Y) && Math::IsFinite(P.Position.Z)
-		&& Math::IsFinite(P.LinearVelocity.X) && Math::IsFinite(P.LinearVelocity.Y) && Math::IsFinite(P.LinearVelocity.Z);
+	bool bFinite = FMath::IsFinite(P.Position.X) && FMath::IsFinite(P.Position.Y) && FMath::IsFinite(P.Position.Z)
+		&& FMath::IsFinite(P.LinearVelocity.X) && FMath::IsFinite(P.LinearVelocity.Y) && FMath::IsFinite(P.LinearVelocity.Z);
 	bool bOutOfBounds = !bFinite || P.Position.GetAbsMax() > MaxWorldExtentCm;
 
 	if (!bFinite)

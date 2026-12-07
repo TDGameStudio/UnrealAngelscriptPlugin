@@ -38,9 +38,9 @@ if (FireCore != nullptr)
 		FireCore.PointLightComponent.SetIntensity(3200.0);
 		FireCore.PointLightComponent.SetAttenuationRadius(780.0);
 		FireCore.PointLightComponent.SetLightColor(FLinearColor(1.0, 0.48, 0.14, 1.0));
-		Reflection::SetEditorPropertyText(FireCore.PointLightComponent, "SourceRadius", "22.0");
-		Reflection::SetEditorPropertyText(FireCore.PointLightComponent, "bUseTemperature", "True");
-		Reflection::SetEditorPropertyText(FireCore.PointLightComponent, "Temperature", "2200.0");
+		CodeMode::Reflection::SetPropertyText(FireCore.PointLightComponent, "SourceRadius", "22.0");
+		CodeMode::Reflection::SetPropertyText(FireCore.PointLightComponent, "bUseTemperature", "True");
+		CodeMode::Reflection::SetPropertyText(FireCore.PointLightComponent, "Temperature", "2200.0");
 	}
 	WarmLightsSpawned += 1;
 }
@@ -60,7 +60,7 @@ if (HearthBounce != nullptr)
 		HearthBounce.RectLightComponent.SetSourceHeight(75.0);
 		HearthBounce.RectLightComponent.SetAttenuationRadius(950.0);
 		HearthBounce.RectLightComponent.SetLightColor(FLinearColor(1.0, 0.58, 0.24, 1.0));
-		Reflection::SetEditorPropertyText(HearthBounce.RectLightComponent, "bCastShadows", "False");
+		CodeMode::Reflection::SetPropertyText(HearthBounce.RectLightComponent, "bCastShadows", "False");
 	}
 	WarmLightsSpawned += 1;
 }
@@ -86,7 +86,7 @@ for (int32 WIdx = 0; WIdx < WindowPortals.Num(); ++WIdx)
 			MoonFill.RectLightComponent.SetSourceHeight(175.0);
 			MoonFill.RectLightComponent.SetAttenuationRadius(880.0);
 			MoonFill.RectLightComponent.SetLightColor(FLinearColor(0.46, 0.68, 1.0, 1.0));
-			Reflection::SetEditorPropertyText(MoonFill.RectLightComponent, "Temperature", "7800.0");
+			CodeMode::Reflection::SetPropertyText(MoonFill.RectLightComponent, "Temperature", "7800.0");
 		}
 		CoolWindowLightsSpawned += 1;
 	}

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Mobile", MaterialAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Mobile", MaterialAssets, true);
 
 const int32 Es31HardSamplerCap = 8;
 const int32 Es31SharedSamplerCap = 16;

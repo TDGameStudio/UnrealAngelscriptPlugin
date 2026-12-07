@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < PathNodes.Num(); ++Index)
 	Params.AddIgnoredActor(Node);
 
 	TArray<FOverlapResult> Overlaps;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Overlaps,
 		Node.GetActorLocation() + FVector(0.0, 0.0, 60.0),
 		FQuat::Identity,

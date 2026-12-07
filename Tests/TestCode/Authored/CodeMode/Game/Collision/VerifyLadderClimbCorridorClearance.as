@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Ladders.Num(); ++Index)
 	Params.AddIgnoredActor(Ladder);
 
 	FHitResult Hit;
-	bool bBlocked = System::SweepSingleByChannel(
+	bool bBlocked = World.SweepSingleByChannel(
 		Hit,
 		Start,
 		End,

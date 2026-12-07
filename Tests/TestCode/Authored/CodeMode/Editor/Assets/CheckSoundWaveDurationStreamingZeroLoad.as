@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> AudioAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", AudioAssets, true);
 
 const float64 LongDurationSeconds = 10.0;
 const int32 MaxStandardSampleRate = 48000;
@@ -38,9 +38,9 @@ for (int32 Index = 0; Index < AudioAssets.Num(); ++Index)
 	FString DurationStr;
 	FString ChannelsStr;
 	FString SampleRateStr;
-	AssetRegistry::GetAssetTagValue(Asset, n"Duration", DurationStr);
-	AssetRegistry::GetAssetTagValue(Asset, n"NumChannels", ChannelsStr);
-	AssetRegistry::GetAssetTagValue(Asset, n"SampleRate", SampleRateStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"Duration", DurationStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"NumChannels", ChannelsStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"SampleRate", SampleRateStr);
 
 	float64 Duration = String::Conv_StringToDouble(DurationStr);
 	int32 Channels = String::Conv_StringToInt(ChannelsStr);

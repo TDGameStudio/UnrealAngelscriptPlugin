@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> TableAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"DataTable"), TableAssets);
 
 FJsonArray BrokenRefs;
 int32 ScannedTables = 0;
@@ -58,7 +58,7 @@ for (int32 i = 0; i < TableAssets.Num(); ++i)
 			}
 
 			ScannedSoftCells++;
-			FAssetData TargetAsset = AssetRegistry::GetAssetByObjectPath(SoftPath);
+			FAssetData TargetAsset = IAssetRegistry::GetAssetByObjectPath(SoftPath);
 			if (!TargetAsset.IsValid())
 			{
 				FJsonObject Broken;

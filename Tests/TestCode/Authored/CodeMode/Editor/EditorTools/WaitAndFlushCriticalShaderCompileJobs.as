@@ -39,7 +39,7 @@ if (InitialRemaining > 0)
 
 		ShaderCompilingManager::ProcessAsyncResults(true, false);
 		int32 CurrentRemaining = ShaderCompilingManager::GetNumRemainingJobs();
-		int32 CompletedDelta = Math::Max(0, PreviousRemaining - CurrentRemaining);
+		int32 CompletedDelta = FMath::Max(0, PreviousRemaining - CurrentRemaining);
 		if (CompletedDelta > 0)
 		{
 			SlowTask.EnterProgressFrame(float32(CompletedDelta), f"Remaining shader jobs: {CurrentRemaining}");
@@ -54,7 +54,7 @@ int32 FinalRemaining = ShaderCompilingManager::GetNumRemainingJobs();
 FJsonObject Report;
 Report.SetNumberField("initialRemaining", InitialRemaining);
 Report.SetNumberField("finalRemaining", FinalRemaining);
-Report.SetNumberField("completedJobs", Math::Max(0, InitialRemaining - FinalRemaining));
+Report.SetNumberField("completedJobs", FMath::Max(0, InitialRemaining - FinalRemaining));
 Report.SetNumberField("pollIterations", IterationsRun);
 Report.SetBoolField("cancelled", bCancelled);
 Report.SetBoolField("fullyFlushed", FinalRemaining == 0);

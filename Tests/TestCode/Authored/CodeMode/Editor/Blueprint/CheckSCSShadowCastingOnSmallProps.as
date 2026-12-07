@@ -19,7 +19,7 @@
 const float32 SmallPropRadiusThreshold = 25.0f;
 
 TArray<FAssetData> BlueprintAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props", BlueprintAssets, true);
 
 FJsonArray ShadowOffenders;
 int32 AuditedSmallMeshes = 0;

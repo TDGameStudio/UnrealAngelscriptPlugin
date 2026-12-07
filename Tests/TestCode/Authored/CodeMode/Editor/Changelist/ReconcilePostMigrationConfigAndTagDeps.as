@@ -19,7 +19,7 @@
  */
 FName MigratedFolder = n"/Game/Weapons/ModularPistol";
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(MigratedFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(MigratedFolder, Assets, true);
 
 TSet<FString> RegisteredGameplayTags;
 GameplayTagsAudit::GetAllRegisteredTagStrings(RegisteredGameplayTags);

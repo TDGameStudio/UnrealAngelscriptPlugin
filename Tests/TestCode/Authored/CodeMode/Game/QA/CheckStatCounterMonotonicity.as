@@ -49,7 +49,7 @@ for (int32 PIdx = 0; PIdx < PlayerStates.Num(); ++PIdx)
 		double MaxVal = MaxBounds[SIdx];
 		FString WatermarkKey = f"QA.StatWatermark.{PS.GetPlayerId()}.{StatIds[SIdx]}";
 
-		bool bNegativeOrNan = !Math::IsFinite(Val) || Val < 0.0;
+		bool bNegativeOrNan = !FMath::IsFinite(Val) || Val < 0.0;
 		bool bExceedsBound = MaxVal > 0.0 && Val > MaxVal + 0.001;
 		bool bRegressed = false;
 		double PrevVal = 0.0;

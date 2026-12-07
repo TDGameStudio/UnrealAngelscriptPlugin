@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Combat", Assets, true);
 
 float32 MinAllowedLength = 0.05f;
 float32 MaxAllowedLength = 30.0f;

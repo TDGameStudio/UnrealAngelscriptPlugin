@@ -19,8 +19,8 @@
 bool ObserveOverlapAnyTestByChannelNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	bool bDefaulted = System::OverlapAnyTestByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bExplicit = System::OverlapAnyTestByChannel(
+	bool bDefaulted = GetCurrentWorld().OverlapAnyTestByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bExplicit = GetCurrentWorld().OverlapAnyTestByChannel(
 		Start,
 		FQuat::Identity,
 		ECollisionChannel::Visibility,
@@ -46,8 +46,8 @@ bool ObserveOverlapAnyTestByObjectTypeNominal(const FVector& Start, const FVecto
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
-	bool bDefaulted = System::OverlapAnyTestByObjectType(Start, FQuat::Identity, ObjectQueryParams, Sphere);
-	bool bExplicit = System::OverlapAnyTestByObjectType(
+	bool bDefaulted = GetCurrentWorld().OverlapAnyTestByObjectType(Start, FQuat::Identity, ObjectQueryParams, Sphere);
+	bool bExplicit = GetCurrentWorld().OverlapAnyTestByObjectType(
 		Start,
 		FQuat::Identity,
 		ObjectQueryParams,
@@ -72,8 +72,8 @@ bool ObserveOverlapBlockingTestByProfileNominal(const FVector& Start, const FVec
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::OverlapBlockingTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
-	bool bExplicit = System::OverlapBlockingTestByProfile(
+	bool bDefaulted = GetCurrentWorld().OverlapBlockingTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
+	bool bExplicit = GetCurrentWorld().OverlapBlockingTestByProfile(
 		Start,
 		FQuat::Identity,
 		ProfileName,
@@ -98,8 +98,8 @@ bool ObserveOverlapAnyTestByProfileNominal(const FVector& Start, const FVector& 
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
-	bool bDefaulted = System::OverlapAnyTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
-	bool bExplicit = System::OverlapAnyTestByProfile(
+	bool bDefaulted = GetCurrentWorld().OverlapAnyTestByProfile(Start, FQuat::Identity, ProfileName, Sphere);
+	bool bExplicit = GetCurrentWorld().OverlapAnyTestByProfile(
 		Start,
 		FQuat::Identity,
 		ProfileName,
@@ -124,9 +124,9 @@ bool ObserveOverlapMultiByChannelNominal(const FVector& Start, const FVector& En
 {
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByChannel(OutHits, Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bDefaulted = GetCurrentWorld().OverlapMultiByChannel(OutHits, Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
 	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByChannel(
+	bool bExplicit = GetCurrentWorld().OverlapMultiByChannel(
 		ExplicitHits,
 		Start,
 		FQuat::Identity,
@@ -158,9 +158,9 @@ bool ObserveOverlapMultiByObjectTypeNominal(const FVector& Start, const FVector&
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FCollisionObjectQueryParams ObjectQueryParams(ECollisionChannel::WorldStatic);
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByObjectType(OutHits, Start, FQuat::Identity, ObjectQueryParams, Sphere);
+	bool bDefaulted = GetCurrentWorld().OverlapMultiByObjectType(OutHits, Start, FQuat::Identity, ObjectQueryParams, Sphere);
 	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByObjectType(
+	bool bExplicit = GetCurrentWorld().OverlapMultiByObjectType(
 		ExplicitHits,
 		Start,
 		FQuat::Identity,
@@ -191,9 +191,9 @@ bool ObserveOverlapMultiByProfileNominal(const FVector& Start, const FVector& En
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
 	FName ProfileName = n"BlockAll";
 	int32 Before = OutHits.Num();
-	bool bDefaulted = System::OverlapMultiByProfile(OutHits, Start, FQuat::Identity, ProfileName, Sphere);
+	bool bDefaulted = GetCurrentWorld().OverlapMultiByProfile(OutHits, Start, FQuat::Identity, ProfileName, Sphere);
 	TArray<FOverlapResult> ExplicitHits;
-	bool bExplicit = System::OverlapMultiByProfile(
+	bool bExplicit = GetCurrentWorld().OverlapMultiByProfile(
 		ExplicitHits,
 		Start,
 		FQuat::Identity,
@@ -226,7 +226,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_03 setup: required PrimComp is null");
 	}
 	int32 Before = OutHits.Num();
-	bool bSwept = System::ComponentSweepMulti(
+	bool bSwept = GetCurrentWorld().ComponentSweepMulti(
 		OutHits,
 		PrimComp,
 		Start,
@@ -259,7 +259,7 @@ bool ObserveComponentSweepMultiNominal(UPrimitiveComponent PrimComp, const FVect
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
 	int32 Before = OutHits.Num();
-	bool bSwept = System::ComponentSweepMulti(
+	bool bSwept = GetCurrentWorld().ComponentSweepMulti(
 		OutHits,
 		PrimComp,
 		Start,
@@ -292,7 +292,7 @@ bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, co
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
 	int32 Before = OutHits.Num();
-	bool bQuat = System::ComponentSweepMultiByChannel(
+	bool bQuat = GetCurrentWorld().ComponentSweepMultiByChannel(
 		OutHits,
 		PrimComp,
 		Start,
@@ -301,7 +301,7 @@ bool ObserveComponentSweepMultiByChannelNominal(UPrimitiveComponent PrimComp, co
 		ECollisionChannel::WorldStatic,
 		FComponentQueryParams::DefaultComponentQueryParams);
 	TArray<FHitResult> RotatorHits;
-	bool bRotator = System::ComponentSweepMultiByChannel(
+	bool bRotator = GetCurrentWorld().ComponentSweepMultiByChannel(
 		RotatorHits,
 		PrimComp,
 		Start,
@@ -335,9 +335,9 @@ bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVe
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
 	int32 Before = OutHits.Num();
-	bool bQuatDefaulted = System::ComponentOverlapMulti(OutHits, PrimComp, Start, FQuat::Identity);
+	bool bQuatDefaulted = GetCurrentWorld().ComponentOverlapMulti(OutHits, PrimComp, Start, FQuat::Identity);
 	TArray<FOverlapResult> QuatExplicit;
-	bool bQuatExplicit = System::ComponentOverlapMulti(
+	bool bQuatExplicit = GetCurrentWorld().ComponentOverlapMulti(
 		QuatExplicit,
 		PrimComp,
 		Start,
@@ -345,9 +345,9 @@ bool ObserveComponentOverlapMultiNominal(UPrimitiveComponent PrimComp, const FVe
 		FComponentQueryParams::DefaultComponentQueryParams,
 		FCollisionObjectQueryParams::DefaultObjectQueryParam);
 	TArray<FOverlapResult> RotatorHits;
-	bool bRotatorDefaulted = System::ComponentOverlapMulti(RotatorHits, PrimComp, Start, FRotator::ZeroRotator);
+	bool bRotatorDefaulted = GetCurrentWorld().ComponentOverlapMulti(RotatorHits, PrimComp, Start, FRotator::ZeroRotator);
 	TArray<FOverlapResult> RotatorExplicit;
-	bool bRotatorExplicit = System::ComponentOverlapMulti(
+	bool bRotatorExplicit = GetCurrentWorld().ComponentOverlapMulti(
 		RotatorExplicit,
 		PrimComp,
 		Start,
@@ -380,14 +380,14 @@ bool ObserveComponentOverlapMultiByChannelNominal(UPrimitiveComponent PrimComp, 
 		throw("TS_WorldCollision_NamespaceAndGlobalFunctions_04 setup: required PrimComp is null");
 	}
 	int32 Before = OutHits.Num();
-	bool bQuatDefaulted = System::ComponentOverlapMultiByChannel(
+	bool bQuatDefaulted = GetCurrentWorld().ComponentOverlapMultiByChannel(
 		OutHits,
 		PrimComp,
 		Start,
 		FQuat::Identity,
 		ECollisionChannel::WorldStatic);
 	TArray<FOverlapResult> QuatExplicit;
-	bool bQuatExplicit = System::ComponentOverlapMultiByChannel(
+	bool bQuatExplicit = GetCurrentWorld().ComponentOverlapMultiByChannel(
 		QuatExplicit,
 		PrimComp,
 		Start,
@@ -396,14 +396,14 @@ bool ObserveComponentOverlapMultiByChannelNominal(UPrimitiveComponent PrimComp, 
 		FComponentQueryParams::DefaultComponentQueryParams,
 		FCollisionObjectQueryParams::DefaultObjectQueryParam);
 	TArray<FOverlapResult> RotatorHits;
-	bool bRotatorDefaulted = System::ComponentOverlapMultiByChannel(
+	bool bRotatorDefaulted = GetCurrentWorld().ComponentOverlapMultiByChannel(
 		RotatorHits,
 		PrimComp,
 		Start,
 		FRotator::ZeroRotator,
 		ECollisionChannel::Visibility);
 	TArray<FOverlapResult> RotatorExplicit;
-	bool bRotatorExplicit = System::ComponentOverlapMultiByChannel(
+	bool bRotatorExplicit = GetCurrentWorld().ComponentOverlapMultiByChannel(
 		RotatorExplicit,
 		PrimComp,
 		Start,
@@ -454,10 +454,10 @@ bool ObserveQueryTraceDataNominal(const FVector& Start, const FVector& End, bool
 {
 	FTraceHandle Invalid;
 	int32 HitsBefore = OutData.OutHits.Num();
-	bool bInvalidReady = System::QueryTraceData(Invalid, OutData);
+	bool bInvalidReady = GetCurrentWorld().QueryTraceData(Invalid, OutData);
 	int32 HitsAfterInvalid = OutData.OutHits.Num();
-	FTraceHandle Queued = System::AsyncLineTraceByChannel(EAsyncTraceType::Single, Start, End, ECollisionChannel::WorldStatic);
-	bool bQueuedReady = System::QueryTraceData(Queued, OutData);
+	FTraceHandle Queued = GetCurrentWorld().AsyncLineTraceByChannel(EAsyncTraceType::Single, Start, End, ECollisionChannel::WorldStatic);
+	bool bQueuedReady = GetCurrentWorld().QueryTraceData(Queued, OutData);
 	if (bExpectHit)
 	{
 		return !bInvalidReady && HitsAfterInvalid == HitsBefore && Queued.IsValid() && OutData.OutHits.Num() >= HitsAfterInvalid;
@@ -481,11 +481,11 @@ bool ObserveQueryOverlapDataNominal(const FVector& Start, const FVector& End, bo
 {
 	FTraceHandle Invalid;
 	int32 OverlapsBefore = OutData.OutOverlaps.Num();
-	bool bInvalidReady = System::QueryOverlapData(Invalid, OutData);
+	bool bInvalidReady = GetCurrentWorld().QueryOverlapData(Invalid, OutData);
 	int32 OverlapsAfterInvalid = OutData.OutOverlaps.Num();
 	FCollisionShape Sphere = FCollisionShape::MakeSphere(16.0);
-	FTraceHandle Queued = System::AsyncOverlapByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
-	bool bQueuedReady = System::QueryOverlapData(Queued, OutData);
+	FTraceHandle Queued = GetCurrentWorld().AsyncOverlapByChannel(Start, FQuat::Identity, ECollisionChannel::WorldStatic, Sphere);
+	bool bQueuedReady = GetCurrentWorld().QueryOverlapData(Queued, OutData);
 	if (bExpectHit)
 	{
 		return !bInvalidReady && OverlapsAfterInvalid == OverlapsBefore && Queued.IsValid() && OutData.OutOverlaps.Num() >= OverlapsAfterInvalid;
@@ -508,11 +508,11 @@ bool ObserveQueryOverlapDataNominal(const FVector& Start, const FVector& End, bo
 bool ObserveIsTraceHandleValidNominal(const FVector& Start, const FVector& End, bool bExpectHit)
 {
 	FTraceHandle Invalid;
-	bool bInvalidTrace = System::IsTraceHandleValid(Invalid, false);
-	bool bInvalidOverlap = System::IsTraceHandleValid(Invalid, true);
-	FTraceHandle Line = System::AsyncLineTraceByChannel(EAsyncTraceType::Test, Start, End, ECollisionChannel::WorldStatic);
-	bool bLineAsTrace = System::IsTraceHandleValid(Line, false);
-	bool bLineAsOverlap = System::IsTraceHandleValid(Line, true);
+	bool bInvalidTrace = GetCurrentWorld().IsTraceHandleValid(Invalid, false);
+	bool bInvalidOverlap = GetCurrentWorld().IsTraceHandleValid(Invalid, true);
+	FTraceHandle Line = GetCurrentWorld().AsyncLineTraceByChannel(EAsyncTraceType::Test, Start, End, ECollisionChannel::WorldStatic);
+	bool bLineAsTrace = GetCurrentWorld().IsTraceHandleValid(Line, false);
+	bool bLineAsOverlap = GetCurrentWorld().IsTraceHandleValid(Line, true);
 	if (bExpectHit)
 	{
 		return !bInvalidTrace && !bInvalidOverlap && bLineAsTrace && !bLineAsOverlap;

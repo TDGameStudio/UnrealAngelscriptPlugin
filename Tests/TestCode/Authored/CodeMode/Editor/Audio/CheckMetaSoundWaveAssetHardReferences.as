@@ -19,7 +19,7 @@
  */
 int64 MaxEmbeddedWaveBytes = 4 * 1024 * 1024;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray FlaggedRefs;
 int32 ScannedSources = 0;

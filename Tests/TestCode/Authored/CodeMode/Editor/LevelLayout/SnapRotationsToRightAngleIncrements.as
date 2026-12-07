@@ -34,14 +34,14 @@ for (int32 Index = 0; Index < ModularWalls.Num(); ++Index)
 
 	FRotator CurrentRot = Wall.GetActorRotation();
 	FRotator SnappedRot(
-		Math::RoundToFloat(CurrentRot.Pitch / SnapStepDeg) * SnapStepDeg,
-		Math::RoundToFloat(CurrentRot.Yaw / SnapStepDeg) * SnapStepDeg,
-		Math::RoundToFloat(CurrentRot.Roll / SnapStepDeg) * SnapStepDeg
+		FMath::RoundToFloat(CurrentRot.Pitch / SnapStepDeg) * SnapStepDeg,
+		FMath::RoundToFloat(CurrentRot.Yaw / SnapStepDeg) * SnapStepDeg,
+		FMath::RoundToFloat(CurrentRot.Roll / SnapStepDeg) * SnapStepDeg
 	);
 
-	float64 AngularError = Math::Abs(CurrentRot.Pitch - SnappedRot.Pitch)
-		+ Math::Abs(CurrentRot.Yaw - SnappedRot.Yaw)
-		+ Math::Abs(CurrentRot.Roll - SnappedRot.Roll);
+	float64 AngularError = FMath::Abs(CurrentRot.Pitch - SnappedRot.Pitch)
+		+ FMath::Abs(CurrentRot.Yaw - SnappedRot.Yaw)
+		+ FMath::Abs(CurrentRot.Roll - SnappedRot.Roll);
 
 	if (AngularError <= 0.01)
 	{

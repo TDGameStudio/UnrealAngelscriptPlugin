@@ -37,7 +37,7 @@ for (int32 Idx = 0; Idx < SaveableActors.Num(); ++Idx)
 		continue;
 	}
 
-	FString GuidStr = Reflection::GetEditorPropertyText(Actor, n"SaveGuid");
+	FString GuidStr = CodeMode::Reflection::GetPropertyText(Actor, n"SaveGuid");
 	if (GuidStr.IsEmpty())
 	{
 		continue;

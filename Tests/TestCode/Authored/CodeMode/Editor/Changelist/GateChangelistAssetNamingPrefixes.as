@@ -54,7 +54,7 @@ for (int32 Index = 0; Index < ChangelistFiles.Num(); ++Index)
 	}
 
 	TArray<FAssetData> PackageAssets;
-	AssetRegistry::GetAssetsByPackageName(FName(PackageName), PackageAssets);
+	IAssetRegistry::GetAssetsByPackageName(FName(PackageName), PackageAssets);
 	for (int32 AssetIdx = 0; AssetIdx < PackageAssets.Num(); ++AssetIdx)
 	{
 		FAssetData Asset = PackageAssets[AssetIdx];

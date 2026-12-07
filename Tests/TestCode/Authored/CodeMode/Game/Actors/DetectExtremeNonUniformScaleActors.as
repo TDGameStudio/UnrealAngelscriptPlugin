@@ -43,12 +43,12 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector Scale = Actor.GetActorScale3D();
-	float64 AbsX = Math::Abs(Scale.X);
-	float64 AbsY = Math::Abs(Scale.Y);
-	float64 AbsZ = Math::Abs(Scale.Z);
+	float64 AbsX = FMath::Abs(Scale.X);
+	float64 AbsY = FMath::Abs(Scale.Y);
+	float64 AbsZ = FMath::Abs(Scale.Z);
 
-	float64 MinAxis = Math::Min(AbsX, Math::Min(AbsY, AbsZ));
-	float64 MaxAxis = Math::Max(AbsX, Math::Max(AbsY, AbsZ));
+	float64 MinAxis = FMath::Min(AbsX, FMath::Min(AbsY, AbsZ));
+	float64 MaxAxis = FMath::Max(AbsX, FMath::Max(AbsY, AbsZ));
 	if (MinAxis <= 0.0001)
 	{
 		continue;

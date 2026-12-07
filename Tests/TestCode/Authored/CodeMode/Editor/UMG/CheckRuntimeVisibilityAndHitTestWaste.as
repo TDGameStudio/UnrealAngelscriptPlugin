@@ -23,7 +23,7 @@ if (World == nullptr)
 }
 
 TArray<UObject> WidgetCDOs;
-AssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
+IAssetRegistry::GetWidgetBlueprintCDOsByParentClass(UUserWidget::StaticClass(), WidgetCDOs);
 TArray<UUserWidget> UserWidgets;
 for (int32 CdoIdx = 0; CdoIdx < WidgetCDOs.Num(); ++CdoIdx)
 {

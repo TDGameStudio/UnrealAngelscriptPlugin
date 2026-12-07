@@ -43,13 +43,13 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 
 	SpatialActorsInspected += 1;
 	FBox Bounds = Desc.Bounds;
-	int32 MinCellX = Math::FloorToInt(Bounds.Min.X / ReferenceCellSizeCm);
-	int32 MaxCellX = Math::FloorToInt(Bounds.Max.X / ReferenceCellSizeCm);
-	int32 MinCellY = Math::FloorToInt(Bounds.Min.Y / ReferenceCellSizeCm);
-	int32 MaxCellY = Math::FloorToInt(Bounds.Max.Y / ReferenceCellSizeCm);
+	int32 MinCellX = FMath::FloorToInt(Bounds.Min.X / ReferenceCellSizeCm);
+	int32 MaxCellX = FMath::FloorToInt(Bounds.Max.X / ReferenceCellSizeCm);
+	int32 MinCellY = FMath::FloorToInt(Bounds.Min.Y / ReferenceCellSizeCm);
+	int32 MaxCellY = FMath::FloorToInt(Bounds.Max.Y / ReferenceCellSizeCm);
 
-	int32 SpanX = Math::Max(1, MaxCellX - MinCellX + 1);
-	int32 SpanY = Math::Max(1, MaxCellY - MinCellY + 1);
+	int32 SpanX = FMath::Max(1, MaxCellX - MinCellX + 1);
+	int32 SpanY = FMath::Max(1, MaxCellY - MinCellY + 1);
 	int32 CellFootprint = SpanX * SpanY;
 
 	if (CellFootprint > LargestCellFootprint)

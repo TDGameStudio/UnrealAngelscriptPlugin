@@ -24,8 +24,8 @@ if (ActiveViewport == nullptr)
 }
 
 FVector CameraLoc = ActiveViewport.GetViewLocation();
-float32 FovRadians = Math::DegreesToRadians(ActiveViewport.ViewFOV);
-float64 ProjFactor = 1.0 / Math::Tan(FovRadians * 0.5);
+float32 FovRadians = FMath::DegreesToRadians(ActiveViewport.ViewFOV);
+float64 ProjFactor = 1.0 / FMath::Tan(FovRadians * 0.5);
 
 TArray<AStaticMeshActor> MeshActors;
 GetAllActorsOfClass(MeshActors);

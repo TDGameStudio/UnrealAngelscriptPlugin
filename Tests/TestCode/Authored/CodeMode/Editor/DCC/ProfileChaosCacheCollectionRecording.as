@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> DestructionAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Destruction", DestructionAssets, true);
 
 const int32 MaxRecordedBodies = 1000;
 const float32 MaxCacheDurationSec = 12.0f;
@@ -52,7 +52,7 @@ for (int32 Index = 0; Index < DestructionAssets.Num(); ++Index)
 	ChaosCacheAudit::GetCollectionMetrics(CollectionObj, SubCacheCount, PeakBodies, MaxDuration, SampleRateHz);
 
 	TotalSubCaches += SubCacheCount;
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 
 	bool bTooManyBodies = PeakBodies > MaxRecordedBodies;
 	bool bTooLong = MaxDuration > MaxCacheDurationSec;

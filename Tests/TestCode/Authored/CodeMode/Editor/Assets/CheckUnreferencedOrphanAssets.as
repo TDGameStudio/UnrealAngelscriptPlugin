@@ -16,13 +16,13 @@
  * @summary Query assets under /Game/Art and flag any package with zero hard or soft referencers outside itself.
  * @topic CodeMode
  */
-if (AssetRegistry::IsLoadingAssets())
+if (IAssetRegistry::IsLoadingAssets())
 {
 	Warning("AssetRegistry is still discovering assets; orphan results may be incomplete.");
 }
 
 TArray<FAssetData> CandidateAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Art", CandidateAssets, true, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < CandidateAssets.Num(); ++Index)
 {
 	FAssetData Asset = CandidateAssets[Index];
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 
 	int32 ExternalRefCount = 0;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)

@@ -35,7 +35,7 @@ ApprovedTopFolders.Add("VFX");
 ApprovedTopFolders.Add("Weapons");
 
 TArray<FAssetData> AllGameAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllGameAssets, true);
 
 TMap<FString, int32> UnapprovedFolderCounts;
 int32 ApprovedAssetCount = 0;

@@ -20,7 +20,7 @@ const int32 TargetHullCount = 8;
 const int32 MaxHullVerts = 16;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Rocks", Assets, true);
 
 FJsonArray RebuiltAssets;
 int32 TotalRocks = 0;

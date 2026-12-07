@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		}
 
 		RvtMaterialWriterCount += 1;
-		FString RvtArrayText = Reflection::GetEditorPropertyText(Prim, "RuntimeVirtualTextures");
+		FString RvtArrayText = CodeMode::Reflection::GetPropertyText(Prim, "RuntimeVirtualTextures");
 		if (RvtArrayText.IsEmpty() || RvtArrayText == "()")
 		{
 			FJsonObject Entry;

@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> RedirectorAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), RedirectorAssets);
 
 TMap<FName, FName> RedirectorNextPkg;
 for (int32 Index = 0; Index < RedirectorAssets.Num(); ++Index)

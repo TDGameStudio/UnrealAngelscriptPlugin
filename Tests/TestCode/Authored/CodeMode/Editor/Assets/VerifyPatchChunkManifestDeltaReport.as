@@ -21,7 +21,7 @@ DepOptions.bIncludeHardPackageReferences = true;
 DepOptions.bIncludeSoftPackageReferences = true;
 
 TArray<FAssetData> AllAssets;
-AssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", AllAssets, true);
 
 const int32 MinPatchChunkId = 100;
 TSet<FName> PatchPackages;
@@ -38,7 +38,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	FString ChunkTag;
-	if (!AssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) || ChunkTag.IsEmpty())
+	if (!IAssetRegistry::GetAssetTagValue(Asset, n"ChunkId", ChunkTag) || ChunkTag.IsEmpty())
 	{
 		continue;
 	}
@@ -50,7 +50,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	}
 
 	PatchPackages.Add(Asset.PackageName);
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	if (DiskBytes > 0)
 	{
 		TotalPatchBytes += DiskBytes;
@@ -63,7 +63,7 @@ for (int32 Index = 0; Index < AllAssets.Num(); ++Index)
 	PatchManifest.AddObject(ManifestEntry);
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, DepOptions, Referencers);
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
 		FString RefStr = f"{Referencers[RefIdx]}";

@@ -49,7 +49,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 		AlwaysRelevantSkipped += 1;
 		continue;
 	}
-	float32 CullDistCm = Math::Sqrt(CullDistSq);
+	float32 CullDistCm = FMath::Sqrt(CullDistSq);
 
 	if (CullDistCm < 5000.0f)
 	{

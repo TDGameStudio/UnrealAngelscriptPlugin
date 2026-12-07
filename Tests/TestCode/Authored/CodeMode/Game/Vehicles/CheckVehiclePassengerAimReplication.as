@@ -40,7 +40,7 @@ for (int32 i = 0; i < Turrets.Num(); ++i)
 
 	bool bGunnerOwnerMismatch = (Turret.bHasGunner && !Turret.bNetOwnerMatchesGunnerConnection);
 	bool bEmptyTurretKeepsOwner = (!Turret.bHasGunner && Turret.bHasAssignedNetOwner);
-	bool bNonFiniteAim = (!Math::IsFinite(Turret.ReplicatedAimPitchDeg) || !Math::IsFinite(Turret.ReplicatedAimYawDeg));
+	bool bNonFiniteAim = (!FMath::IsFinite(Turret.ReplicatedAimPitchDeg) || !FMath::IsFinite(Turret.ReplicatedAimYawDeg));
 	bool bAimOutOfLimits = (Turret.ReplicatedAimPitchDeg < -95.0f || Turret.ReplicatedAimPitchDeg > 95.0f);
 
 	if (bGunnerOwnerMismatch || bEmptyTurretKeepsOwner || bNonFiniteAim || bAimOutOfLimits)

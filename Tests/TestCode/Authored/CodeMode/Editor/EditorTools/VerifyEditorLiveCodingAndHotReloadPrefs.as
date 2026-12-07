@@ -29,10 +29,10 @@ FString StartupStr;
 FString PreloadNamedStr;
 FString EnableReinstancingStr;
 
-Reflection::GetEditorPropertyText(LiveCodingCdo, "bEnabled", EnabledStr);
-Reflection::GetEditorPropertyText(LiveCodingCdo, "Startup", StartupStr);
-Reflection::GetEditorPropertyText(LiveCodingCdo, "bPreloadNamedModules", PreloadNamedStr);
-Reflection::GetEditorPropertyText(LiveCodingCdo, "bEnableReinstancing", EnableReinstancingStr);
+CodeMode::Reflection::GetPropertyText(LiveCodingCdo, "bEnabled", EnabledStr);
+CodeMode::Reflection::GetPropertyText(LiveCodingCdo, "Startup", StartupStr);
+CodeMode::Reflection::GetPropertyText(LiveCodingCdo, "bPreloadNamedModules", PreloadNamedStr);
+CodeMode::Reflection::GetPropertyText(LiveCodingCdo, "bEnableReinstancing", EnableReinstancingStr);
 
 bool bEnabled = EnabledStr == "True";
 bool bReinstancing = EnableReinstancingStr == "True";

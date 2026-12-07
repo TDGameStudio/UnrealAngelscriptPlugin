@@ -163,7 +163,7 @@ public:
 				FVector Axis;
 				float64 Angle = 0.0;
 				FQuat(FVector::UpVector, 1.5707963267948966).ToAxisAndAngle(Axis, Angle);
-				return (Math::Abs(Angle - 1.5707963267948966) < 0.001) ? 1 : 0;
+				return (FMath::Abs(Angle - 1.5707963267948966) < 0.001) ? 1 : 0;
 			}
 			)AS"));
 		if (!Mod.IsValid()) return;
@@ -188,14 +188,14 @@ public:
 			{
 				FRotator R = FQuat(FVector::UpVector, 1.5707963267948966).Rotator();
 				// Quarter turn around Z = 90 degrees Yaw
-				return (Math::Abs(R.Yaw - 90.0) < 0.1) ? 1 : 0;
+				return (FMath::Abs(R.Yaw - 90.0) < 0.1) ? 1 : 0;
 			}
 
 			int Quat_MakeFromEulerRotator()
 			{
 				FRotator R = FQuat::MakeFromEuler(FVector(10.0, 20.0, 30.0)).Rotator();
 				// MakeFromEuler(Roll=10, Pitch=20, Yaw=30) should produce non-zero rotator
-				return (Math::Abs(R.Yaw) > 0.1 || Math::Abs(R.Pitch) > 0.1 || Math::Abs(R.Roll) > 0.1) ? 1 : 0;
+				return (FMath::Abs(R.Yaw) > 0.1 || FMath::Abs(R.Pitch) > 0.1 || FMath::Abs(R.Roll) > 0.1) ? 1 : 0;
 			}
 			)AS"));
 		if (!Mod.IsValid()) return;
@@ -218,7 +218,7 @@ public:
 				FQuat Q = FQuat::Slerp(FQuat::Identity, FQuat(FVector::UpVector, 1.5707963267948966), 0.5);
 				// Half slerp of 90-degree rotation should be 45-degree rotation
 				FRotator R = Q.Rotator();
-				return (Math::Abs(R.Yaw - 45.0) < 0.5) ? 1 : 0;
+				return (FMath::Abs(R.Yaw - 45.0) < 0.5) ? 1 : 0;
 			}
 
 			int Quat_SlerpIsNormalized()

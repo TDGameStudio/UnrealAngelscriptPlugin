@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations", Assets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -36,7 +36,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(Assets[Index].PackageName, DepOptions, Deps);
 
 	FString SettingsPath = "None";
 	for (int32 DepIdx = 0; DepIdx < Deps.Num(); ++DepIdx)

@@ -79,7 +79,7 @@ for (int32 BodyIdx = 0; BodyIdx < WaterBodies.Num(); ++BodyIdx)
 	for (int32 ZoneIdx = 0; ZoneIdx < ZoneOrigins.Num(); ++ZoneIdx)
 	{
 		FVector Delta = Pos - ZoneOrigins[ZoneIdx];
-		if (Math::Abs(Delta.X) <= ZoneExtents[ZoneIdx].X && Math::Abs(Delta.Y) <= ZoneExtents[ZoneIdx].Y)
+		if (FMath::Abs(Delta.X) <= ZoneExtents[ZoneIdx].X && FMath::Abs(Delta.Y) <= ZoneExtents[ZoneIdx].Y)
 		{
 			bCovered = true;
 			break;
@@ -98,8 +98,8 @@ for (int32 FirstIdx = 0; FirstIdx < ZoneOrigins.Num(); ++FirstIdx)
 	for (int32 SecondIdx = FirstIdx + 1; SecondIdx < ZoneOrigins.Num(); ++SecondIdx)
 	{
 		FVector Delta = ZoneOrigins[FirstIdx] - ZoneOrigins[SecondIdx];
-		bool bOverlaps = Math::Abs(Delta.X) <= (ZoneExtents[FirstIdx].X + ZoneExtents[SecondIdx].X)
-			&& Math::Abs(Delta.Y) <= (ZoneExtents[FirstIdx].Y + ZoneExtents[SecondIdx].Y);
+		bool bOverlaps = FMath::Abs(Delta.X) <= (ZoneExtents[FirstIdx].X + ZoneExtents[SecondIdx].X)
+			&& FMath::Abs(Delta.Y) <= (ZoneExtents[FirstIdx].Y + ZoneExtents[SecondIdx].Y);
 		if (bOverlaps && ZonePriorities[FirstIdx] == ZonePriorities[SecondIdx])
 		{
 			PriorityConflictPairs += 1;

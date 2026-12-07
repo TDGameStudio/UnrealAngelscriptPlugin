@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment/Props", Assets, true);
 
 float RefTextureResolution = 2048.0;
 float MinTargetPxPerCm = 5.12;
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		FVector2f U0 = UVs.Get(Insts[0], 0);
 		FVector2f U1 = UVs.Get(Insts[1], 0);
 		FVector2f U2 = UVs.Get(Insts[2], 0);
-		float UvTriArea = Math::Abs(((U1.X - U0.X) * (U2.Y - U0.Y)) - ((U2.X - U0.X) * (U1.Y - U0.Y))) * 0.5;
+		float UvTriArea = FMath::Abs(((U1.X - U0.X) * (U2.Y - U0.Y)) - ((U2.X - U0.X) * (U1.Y - U0.Y))) * 0.5;
 		TotalUvArea += UvTriArea;
 	}
 
@@ -77,7 +77,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		continue;
 	}
 
-	float TexelDensity = RefTextureResolution * Math::Sqrt(TotalUvArea / TotalWorldArea);
+	float TexelDensity = RefTextureResolution * FMath::Sqrt(TotalUvArea / TotalWorldArea);
 	if (TexelDensity < MinTargetPxPerCm || TexelDensity > MaxTargetPxPerCm)
 	{
 		FJsonObject Item;

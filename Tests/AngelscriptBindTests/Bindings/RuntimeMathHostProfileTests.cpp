@@ -32,7 +32,7 @@ struct FBindFixture_RuntimeMathHostProfileTests_MathHostProfile_0 : ::Angelscrip
 			if (!Definitions) return;
 			FAngelscriptBindState State;
 			FAngelscriptBinds Binds(*Definitions, State);
-			ASSERT_THAT(IsTrue(Binds.IsHostTarget()));
+			ASSERT_THAT(IsTrue(Binds.IsSharedDefinitions()));
 			ASSERT_THAT(IsFalse(Binds.IsRecording()));
 			ASSERT_THAT(AreEqual(bWide, Binds.IsScriptFloat64ForTarget()));
 		}

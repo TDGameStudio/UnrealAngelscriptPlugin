@@ -36,7 +36,7 @@ FSoftObjectPath RenderMapPath("/Game/Maps/Cinematics_Master.Cinematics_Master");
 Queue.DeleteAllJobs();
 
 TArray<FAssetData> ShotAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, true);
 
 FJsonArray QueuedJobs;
 for (int32 Index = 0; Index < ShotAssets.Num(); ++Index)

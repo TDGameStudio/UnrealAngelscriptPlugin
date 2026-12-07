@@ -79,8 +79,8 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
 
 	FString Diagnostic;
-	const bool bHostReady = FAngelscriptBind::EnsureProcessHostCollection(Diagnostic);
-	checkf(bHostReady, TEXT("EnsureProcessHostCollection failed during AngelscriptBindTests bootstrap: %s"), *Diagnostic);
+	const bool bHostReady = FAngelscriptBind::EnsureSharedDefinitionsCollection(Diagnostic);
+	checkf(bHostReady, TEXT("EnsureSharedDefinitionsCollection failed during AngelscriptBindTests bootstrap: %s"), *Diagnostic);
 }
 
 GROUP_AFTER_GLOBAL(Catch::DefaultGroup)

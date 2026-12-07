@@ -19,7 +19,7 @@
  */
 float MaxFalloffDistanceCm = 15000.0;
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio/SFX", Assets, true);
 
 FJsonArray Violations;
 int32 ScannedSounds = 0;

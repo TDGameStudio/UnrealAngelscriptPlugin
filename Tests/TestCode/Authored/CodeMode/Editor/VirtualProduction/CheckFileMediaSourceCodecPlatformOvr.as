@@ -20,7 +20,7 @@
 int32 MaxPrecacheFileSizeMb = 64;
 
 TArray<FAssetData> FileMediaAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/MediaAssets", n"FileMediaSource"), FileMediaAssets);
 
 FJsonArray CodecIssues;
 int32 InspectedSources = 0;

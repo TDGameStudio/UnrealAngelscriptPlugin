@@ -59,14 +59,14 @@ namespace HostCaptureObservationContractsPrivate
             }
             ASSERT_THAT(IsFalse(Snapshot.bExecutionAborted));ASSERT_THAT(IsTrue(Snapshot.PublicationEligibility==EAngelscriptBindPublicationEligibility::Eligible));
             ASSERT_THAT(IsFalse(Snapshot.bPublicationResultRecorded));ASSERT_THAT(IsFalse(Snapshot.bPublished));
-            const auto* Frozen=Collection.GetHostDefinitions();ASSERT_THAT(IsNotNull(Frozen));
+            const auto* Frozen=Collection.GetSharedDefinitions();ASSERT_THAT(IsNotNull(Frozen));
             ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic)));
             auto Repeated=FAngelscriptBindExecutionObservation::GetLastSnapshot();ASSERT_THAT(AreEqual(Snapshot.ExecutionEpoch,Repeated.ExecutionEpoch));ASSERT_THAT(AreEqual(1,Repeated.InvocationCount));
             FAngelscriptBindingDiagnostic BindingDiagnostic;
             auto A=FAngelscriptEngine::CreateForBindings(Collection,BindingDiagnostic),B=FAngelscriptEngine::CreateForBindings(Collection,BindingDiagnostic);
             ASSERT_THAT(IsTrue(A.IsValid()&&B.IsValid(),*BindingDiagnostic.Message));
             ASSERT_THAT(AreEqual(0,A->GetBindState()->DirectCallbackExecutionCountForTesting));ASSERT_THAT(AreEqual(0,B->GetBindState()->DirectCallbackExecutionCountForTesting));
-            ASSERT_THAT(AreEqual(7,ActualCallbacks.Num()));ASSERT_THAT(IsTrue(Collection.GetHostDefinitions()==Frozen));
+            ASSERT_THAT(AreEqual(7,ActualCallbacks.Num()));ASSERT_THAT(IsTrue(Collection.GetSharedDefinitions()==Frozen));
             ASSERT_THAT(AreEqual(Snapshot.ExecutionEpoch,FAngelscriptBindExecutionObservation::GetLastSnapshot().ExecutionEpoch));
             FAngelscriptBindExecutionObservation::Reset();ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic)));
             ASSERT_THAT(AreEqual(0,FAngelscriptBindExecutionObservation::GetInvocationCount()));ASSERT_THAT(AreEqual(7,ActualCallbacks.Num()));
@@ -85,7 +85,7 @@ namespace HostCaptureObservationContractsPrivate
             ASSERT_THAT(IsTrue(!Diagnostic.IsEmpty()&&Diagnostic.Contains(TEXT("native target"))&&Diagnostic.Contains(TEXT("ActualFailure"))));
             ASSERT_THAT(AreEqual(Diagnostic,Snapshot.FirstFailureDiagnostic));ASSERT_THAT(IsTrue(Snapshot.bExecutionAborted));
             ASSERT_THAT(IsTrue(Snapshot.PublicationEligibility==EAngelscriptBindPublicationEligibility::Blocked));
-            ASSERT_THAT(IsFalse(Snapshot.bPublished));ASSERT_THAT(IsFalse(Snapshot.bPublicationResultRecorded));ASSERT_THAT(IsNull(Failed.GetHostDefinitions()));
+            ASSERT_THAT(IsFalse(Snapshot.bPublished));ASSERT_THAT(IsFalse(Snapshot.bPublicationResultRecorded));ASSERT_THAT(IsNull(Failed.GetSharedDefinitions()));
             ASSERT_THAT(AreEqual(2,Snapshot.ProviderRecords.Num()));ASSERT_THAT(AreEqual(2,ActualCallbacks.Num()));
             ASSERT_THAT(IsTrue(Snapshot.ExecutedBindNames==ActualCallbacks));ASSERT_THAT(AreEqual(UPTRINT(0),Snapshot.EngineIdentity));
             ASSERT_THAT(IsTrue(Snapshot.ProviderRecords[0].Status==EAngelscriptBindProviderStatus::Succeeded));

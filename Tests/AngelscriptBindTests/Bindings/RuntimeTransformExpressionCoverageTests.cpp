@@ -575,7 +575,7 @@ struct FBindFixture_RuntimeTransformExpressionCoverageTests_TransformExpressionC
 	}
 
 	// -------------------------------------------------------------------------
-	// FTransform interpolation: Blend/BlendWith are bound. Math::Lerp is not
+	// FTransform interpolation: Blend/BlendWith are bound. FMath::Lerp is not
 	// currently exposed for FTransform and is covered as a negative boundary.
 	// -------------------------------------------------------------------------
 	void TransformInterpolation()
@@ -625,11 +625,11 @@ struct FBindFixture_RuntimeTransformExpressionCoverageTests_TransformExpressionC
 				{
 					FTransform A = FTransform(FVector(0, 0, 0));
 					FTransform B = FTransform(FVector(100, 100, 100));
-					return Math::Lerp(A, B, 0.5f);
+					return FMath::Lerp(A, B, 0.5f);
 				}
 				)AS");
 			ASSERT_THAT(IsTrue(ExpectTransformRejection(TEXT("ASCovFTransformExpr_MathLerpUnsupported"), Rejected,
-				{ TEXT("ASCovFTransformExpr_MathLerpUnsupported:5:13: unresolved call 'Math::Lerp'") }), TEXT("Math::Lerp(FTransform) should remain an explicit unsupported boundary")));
+				{ TEXT("ASCovFTransformExpr_MathLerpUnsupported:5:13: unresolved call 'FMath::Lerp'") }), TEXT("FMath::Lerp(FTransform) should remain an explicit unsupported boundary")));
 		}
 
 		{

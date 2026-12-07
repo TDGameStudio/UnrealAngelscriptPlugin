@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", Assets, true);
 
 float AreaEpsilon = 0.0001;
 float MaxAspectRatio = 100.0;
@@ -72,9 +72,9 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 			continue;
 		}
 
-		float MaxEdge = Math::Max(E0.Size(), Math::Max(E1.Size(), E2.Size()));
-		float Altitude = DoubleArea / Math::Max(MaxEdge, 0.00001);
-		if ((MaxEdge / Math::Max(Altitude, 0.00001)) > MaxAspectRatio)
+		float MaxEdge = FMath::Max(E0.Size(), FMath::Max(E1.Size(), E2.Size()));
+		float Altitude = DoubleArea / FMath::Max(MaxEdge, 0.00001);
+		if ((MaxEdge / FMath::Max(Altitude, 0.00001)) > MaxAspectRatio)
 		{
 			SliverCount += 1;
 		}

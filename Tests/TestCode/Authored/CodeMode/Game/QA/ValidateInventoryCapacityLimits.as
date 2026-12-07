@@ -42,7 +42,7 @@ for (int32 Idx = 0; Idx < Characters.Num(); ++Idx)
 	int32 UsedSlots = InventoryDebug::GetUsedSlotCount(CharActor);
 	int32 MaxSlots = InventoryDebug::GetMaxSlotCount(CharActor);
 
-	bool bWeightDrift = Math::Abs(CachedWeight - RecomputedWeight) > 0.05;
+	bool bWeightDrift = FMath::Abs(CachedWeight - RecomputedWeight) > 0.05;
 	bool bNegativeWeight = RecomputedWeight < -0.001 || CachedWeight < -0.001;
 	bool bSlotOverflow = MaxSlots > 0 && UsedSlots > MaxSlots;
 	bool bSevereOverweight = MaxCarryWeight > 0.0 && RecomputedWeight > (MaxCarryWeight * 1.5);

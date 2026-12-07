@@ -16,6 +16,12 @@
  * @summary Traces downward from each control point on TerrainHugSpline actors, updates point Z height with clearance offset, calls UpdateSpline, and logs max vertical shift.
  * @topic CodeMode
  */
+UWorld World = GetCurrentWorld();
+if (World == nullptr)
+{
+	Throw("No active UWorld available.");
+}
+
 const float64 ClearanceCm = 12.0;
 TArray<AActor> Targets;
 GetAllActorsOfClassWithTag(n"TerrainHugSpline", Targets);
@@ -37,11 +43,11 @@ for (int32 i = 0; i < Targets.Num(); ++i)
 		FHitResult GroundHit;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(Target);
-		if (System::LineTraceSingleByChannel(GroundHit, Loc + FVector(0.0, 0.0, 2000.0), Loc - FVector(0.0, 0.0, 5000.0), ECollisionChannel::ECC_Visibility, Params))
+		if (World.LineTraceSingleByChannel(GroundHit, Loc + FVector(0.0, 0.0, 2000.0), Loc - FVector(0.0, 0.0, 5000.0), ECollisionChannel::ECC_Visibility, Params))
 		{
 			float64 NewZ = GroundHit.ImpactPoint.Z + ClearanceCm;
-			float64 Shift = Math::Abs(NewZ - Loc.Z);
-			MaxShiftCm = Math::Max(MaxShiftCm, Shift);
+			float64 Shift = FMath::Abs(NewZ - Loc.Z);
+			MaxShiftCm = FMath::Max(MaxShiftCm, Shift);
 			Target.Modify();
 			FHitResult SweepHit;
 			Spline.SetWorldLocation(FVector(Loc.X, Loc.Y, NewZ), false, SweepHit, true);

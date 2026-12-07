@@ -22,7 +22,7 @@ if (World == nullptr)
 	Throw("No active UWorld is available for tunneling risk analysis.");
 }
 
-float64 DeltaSec = Math::Max(float64(World.GetDeltaSeconds()), 0.008333);
+float64 DeltaSec = FMath::Max(float64(World.GetDeltaSeconds()), 0.008333);
 TArray<AActor> AllActors;
 GetAllActorsOfClass(AActor::StaticClass(), AllActors);
 
@@ -52,7 +52,7 @@ for (int32 ActorIdx = 0; ActorIdx < AllActors.Num(); ++ActorIdx)
 		
 
 		FVector Extent = Prim.GetBoundsExtent();
-		float64 MinHalfExtent = Math::Max(Math::Min(Extent.X, Math::Min(Extent.Y, Extent.Z)), 0.5);
+		float64 MinHalfExtent = FMath::Max(FMath::Min(Extent.X, FMath::Min(Extent.Y, Extent.Z)), 0.5);
 		float64 Speed = Prim.GetPhysicsLinearVelocity().Size();
 		float64 FrameTravel = Speed * DeltaSec;
 		float64 TunnelRatio = FrameTravel / MinHalfExtent;

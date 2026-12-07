@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FAssetRegistryDependencyOptions RefOptions;
 RefOptions.bIncludeHardPackageReferences = true;
@@ -44,7 +44,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	MacroLibraryCount += 1;
 
 	TArray<FName> DirectRefs;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, DirectRefs);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, DirectRefs);
 
 	TSet<FName> TransitiveRefs;
 	TArray<FName> Queue;
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		Cursor += 1;
 
 		TArray<FName> NextRefs;
-		AssetRegistry::GetReferencers(CurrentPkg, RefOptions, NextRefs);
+		IAssetRegistry::GetReferencers(CurrentPkg, RefOptions, NextRefs);
 		for (int32 NIdx = 0; NIdx < NextRefs.Num(); ++NIdx)
 		{
 			if (!TransitiveRefs.Contains(NextRefs[NIdx]))

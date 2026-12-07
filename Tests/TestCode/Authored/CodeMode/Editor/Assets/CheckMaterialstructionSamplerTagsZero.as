@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> MaterialAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), MaterialAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), MaterialAssets);
 
 const int32 SamplerWarningLimit = 12;
 int32 GameMaterialsScanned = 0;
@@ -37,8 +37,8 @@ for (int32 Index = 0; Index < MaterialAssets.Num(); ++Index)
 
 	FString SamplerStr;
 	FString ShadingModelStr;
-	AssetRegistry::GetAssetTagValue(Asset, n"NumTextureSamples", SamplerStr);
-	AssetRegistry::GetAssetTagValue(Asset, n"ShadingModel", ShadingModelStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"NumTextureSamples", SamplerStr);
+	IAssetRegistry::GetAssetTagValue(Asset, n"ShadingModel", ShadingModelStr);
 
 	int32 SamplerCount = String::Conv_StringToInt(SamplerStr);
 	if (SamplerCount > MaxSamplersObserved)

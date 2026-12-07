@@ -49,9 +49,9 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 	}
 
 	FVector ProxyScale = Proxy.GetActorScale3D();
-	float64 QuadStepX = Math::Max(1.0, Math::Abs(ProxyScale.X));
-	float64 QuadStepY = Math::Max(1.0, Math::Abs(ProxyScale.Y));
-	float64 ZScale = Math::Abs(ProxyScale.Z) * HeightValueScale;
+	float64 QuadStepX = FMath::Max(1.0, FMath::Abs(ProxyScale.X));
+	float64 QuadStepY = FMath::Max(1.0, FMath::Abs(ProxyScale.Y));
+	float64 ZScale = FMath::Abs(ProxyScale.Z) * HeightValueScale;
 
 	FLandscapeEditDataInterface EditInterface(LandscapeInfo);
 	TArray<ULandscapeComponent> Components;
@@ -92,8 +92,8 @@ for (int32 ProxyIdx = 0; ProxyIdx < Proxies.Num(); ++ProxyIdx)
 
 				float64 dZdX = (H10 - H00) / QuadStepX;
 				float64 dZdY = (H01 - H00) / QuadStepY;
-				float64 Gradient = Math::Sqrt(dZdX * dZdX + dZdY * dZdY);
-				float64 SlopeDeg = Math::RadiansToDegrees(Math::Atan(Gradient));
+				float64 Gradient = FMath::Sqrt(dZdX * dZdX + dZdY * dZdY);
+				float64 SlopeDeg = FMath::RadiansToDegrees(FMath::Atan(Gradient));
 
 				if (SlopeDeg > CompPeakSlope)
 				{

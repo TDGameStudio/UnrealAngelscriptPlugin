@@ -14,7 +14,7 @@
  */
 /**
  * @begin check-cross-cell-hard-actor-references
- * @summary Cross-checks OFPA package hard dependencies via 3-arg AssetRegistry::GetDependencies against actor world positions to flag cross-cell hard references.
+ * @summary Cross-checks OFPA package hard dependencies via 3-arg IAssetRegistry::GetDependencies against actor world positions to flag cross-cell hard references.
  * @topic CodeMode
  */
 UWorld World = GetCurrentWorld();
@@ -53,7 +53,7 @@ for (int32 Index = 0; Index < ActorDescs.Num(); ++Index)
 	FVector SourceCenter = SourceDesc.Bounds.GetCenter();
 
 	TArray<FName> Dependencies;
-	AssetRegistry::GetDependencies(SourceDesc.ActorPackage, HardOnlyOptions, Dependencies);
+	IAssetRegistry::GetDependencies(SourceDesc.ActorPackage, HardOnlyOptions, Dependencies);
 
 	for (int32 DepIdx = 0; DepIdx < Dependencies.Num(); ++DepIdx)
 	{

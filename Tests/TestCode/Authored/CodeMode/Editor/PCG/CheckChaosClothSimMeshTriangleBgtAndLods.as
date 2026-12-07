@@ -21,7 +21,7 @@ int32 MaxSimVerticesLod0 = 4000;
 int32 MinRequiredSimLods = 2;
 
 TArray<FAssetData> ClothAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", ClothAssets, true);
 
 FJsonArray ClothViolations;
 int32 AuditedClothAssets = 0;

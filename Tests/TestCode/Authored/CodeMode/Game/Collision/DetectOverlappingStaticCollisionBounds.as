@@ -62,7 +62,7 @@ for (int32 Index = 0; Index < StaticActors.Num(); ++Index)
 	Params.AddIgnoredActor(MeshActor);
 
 	TArray<FOverlapResult> Overlaps;
-	System::OverlapMultiByChannel(
+	World.OverlapMultiByChannel(
 		Overlaps,
 		Prim.GetBoundsOrigin(),
 		FQuat::Identity,

@@ -146,8 +146,8 @@ TEST_CLASS_WITH_FLAGS(HostServices, "Angelscript.UnitTest.Bindings",
 		ASSERT_THAT(IsTrue(Collection.Append(HostServicesMakeRecord(TEXT("HostServices.Members"), EAngelscriptBindPhase::TypeDeclarations, &HostServicesRegister, 10), Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.Finalize(Diagnostic), *Diagnostic));
 		ASSERT_THAT(IsTrue(Collection.ExecuteToHost(Diagnostic), *Diagnostic));
-		asCObjectType* BundleType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("HostBundle"));
-		asCObjectType* TimerType = static_cast<asCObjectType*>(Collection.GetHostDefinitions()->FindType("HostTimer"));
+		asCObjectType* BundleType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("HostBundle"));
+		asCObjectType* TimerType = static_cast<asCObjectType*>(Collection.GetSharedDefinitions()->FindType("HostTimer"));
 		FHostServicesBundle Bundle;
 		int32 Count = -1;
 		void* BundleArgs[1] = { &Bundle };
@@ -246,13 +246,13 @@ TEST_CLASS_WITH_FLAGS(HostServices, "Angelscript.UnitTest.Bindings",
 		FHostServicesBundle Bundle;
 		int32 Count = -1;
 		void* Args[1] = { &Bundle };
-		HostServicesCall(*HostServicesFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostBundle")), "Num"), Args, &Count);
+		HostServicesCall(*HostServicesFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostBundle")), "Num"), Args, &Count);
 		ASSERT_THAT(AreEqual(0, Count));
 		UE::Angelscript::Private::FAngelscriptBindCollection Failed;
 		ASSERT_THAT(IsTrue(Failed.Append(HostServicesMakeRecord(TEXT("HostServices.Missing"), EAngelscriptBindPhase::ExplicitBindings, &HostServicesRegisterMissing, 20), Diagnostic)));
 		ASSERT_THAT(IsTrue(Failed.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Failed.ExecuteToHost(Diagnostic)));
-		HostServicesCall(*HostServicesFindMethod(static_cast<asCObjectType*>(Healthy.GetHostDefinitions()->FindType("HostBundle")), "Num"), Args, &Count);
+		HostServicesCall(*HostServicesFindMethod(static_cast<asCObjectType*>(Healthy.GetSharedDefinitions()->FindType("HostBundle")), "Num"), Args, &Count);
 		ASSERT_THAT(AreEqual(0, Count));
 	}
 };

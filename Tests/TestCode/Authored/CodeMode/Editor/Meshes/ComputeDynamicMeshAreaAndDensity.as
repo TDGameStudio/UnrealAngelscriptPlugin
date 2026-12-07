@@ -20,7 +20,7 @@
 const float64 MaxTrianglesPerSqMeter = 25000.0;
 
 TArray<FAssetData> ClutterAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Props/Clutter", ClutterAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Props/Clutter", ClutterAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = true;

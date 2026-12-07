@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CachedAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/USD/AssetCache", CachedAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/USD/AssetCache", CachedAssets, true);
 
 TSet<FName> LiveStageOwnedPackages;
 TArray<AActor> StageActors;
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < CachedAssets.Num(); ++Index)
 	}
 
 	TArray<FName> Referencers;
-	AssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
+	IAssetRegistry::GetReferencers(Asset.PackageName, RefOptions, Referencers);
 	bool bHasExternalRef = false;
 	for (int32 RefIdx = 0; RefIdx < Referencers.Num(); ++RefIdx)
 	{
@@ -77,7 +77,7 @@ for (int32 Index = 0; Index < CachedAssets.Num(); ++Index)
 		continue;
 	}
 
-	int64 DiskBytes = AssetRegistry::GetPackageDiskSize(Asset.PackageName);
+	int64 DiskBytes = IAssetRegistry::GetPackageDiskSize(Asset.PackageName);
 	OrphanBytesTotal += DiskBytes > 0 ? DiskBytes : 0;
 
 	FString ClassName = f"{Asset.AssetClassPath.AssetName}";

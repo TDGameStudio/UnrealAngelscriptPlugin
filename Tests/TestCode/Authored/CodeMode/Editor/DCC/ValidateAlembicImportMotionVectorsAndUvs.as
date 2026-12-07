@@ -18,9 +18,9 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/VFX", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/VFX", Assets, true);
 TArray<FAssetData> CineAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics", CineAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics", CineAssets, true);
 for (int32 AddIdx = 0; AddIdx < CineAssets.Num(); ++AddIdx)
 {
 	Assets.Add(CineAssets[AddIdx]);

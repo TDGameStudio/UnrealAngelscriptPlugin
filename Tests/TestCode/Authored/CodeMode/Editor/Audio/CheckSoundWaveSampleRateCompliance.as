@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray Violations;
 TMap<int32, int32> SampleRateHistogram;
@@ -34,7 +34,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 
 	ScannedCount += 1;
 	FString AssetPath = Wave.GetPathName();
-	int32 SampleRate = Math::RoundToInt(Wave.GetSampleRateForCurrentPlatform());
+	int32 SampleRate = FMath::RoundToInt(Wave.GetSampleRateForCurrentPlatform());
 
 	int32 ExistingCount = 0;
 	if (SampleRateHistogram.Find(SampleRate, ExistingCount))

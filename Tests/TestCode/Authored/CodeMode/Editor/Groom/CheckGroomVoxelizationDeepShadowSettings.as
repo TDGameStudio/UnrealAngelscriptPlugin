@@ -22,7 +22,7 @@ float32 MaxSafeHairWidthCm = 0.08f;
 float32 MaxShadowDensityScale = 4.0f;
 
 TArray<FAssetData> GroomAssets;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/HairStrandsCore", n"GroomAsset"), GroomAssets);
 
 FJsonArray RenderAnomalies;
 int32 InspectedGroups = 0;

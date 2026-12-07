@@ -36,12 +36,12 @@ for (int32 Index = 0; Index < RawValues.Num(); ++Index)
 	float64 Candidate = RawValues[Index];
 	float64 Clean = Candidate;
 
-	if (Math::Abs(Clean) < SubnormalFloor)
+	if (FMath::Abs(Clean) < SubnormalFloor)
 	{
 		Clean = 0.0;
 		FlushedToZeroCount += 1;
 	}
-	else if (Math::Abs(Clean) > MaxSafeMagnitude)
+	else if (FMath::Abs(Clean) > MaxSafeMagnitude)
 	{
 		Clean = Clean > 0.0 ? MaxSafeMagnitude : -MaxSafeMagnitude;
 		ClampedMagnitudeCount += 1;

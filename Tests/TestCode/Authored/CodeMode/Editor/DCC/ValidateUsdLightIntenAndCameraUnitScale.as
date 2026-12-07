@@ -51,7 +51,7 @@ for (int32 Index = 0; Index < AllActors.Num(); ++Index)
 	}
 
 	FVector ActorScale = Actor.GetActorScale3D();
-	bool bHas100xScale = Math::Abs(ActorScale.X - 100.0) < 0.5 || Math::Abs(ActorScale.X - 0.01) < 0.001;
+	bool bHas100xScale = FMath::Abs(ActorScale.X - 100.0) < 0.5 || FMath::Abs(ActorScale.X - 0.01) < 0.001;
 
 	TArray<ULightComponent> Lights;
 	Actor.GetComponentsByClass(ULightComponent::StaticClass(), Lights);

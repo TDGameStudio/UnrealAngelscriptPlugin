@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> EnvAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", EnvAssets, true);
 
 FAssetRegistryDependencyOptions DepOptions;
 DepOptions.bIncludeHardPackageReferences = true;
@@ -39,7 +39,7 @@ for (int32 Index = 0; Index < EnvAssets.Num(); ++Index)
 
 	AuditedCount += 1;
 	TArray<FName> Deps;
-	AssetRegistry::GetDependencies(EnvAssets[Index].PackageName, DepOptions, Deps);
+	IAssetRegistry::GetDependencies(EnvAssets[Index].PackageName, DepOptions, Deps);
 
 	if (Deps.Num() > 6)
 	{

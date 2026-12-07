@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Interactables", Assets, true);
 
 UClass TargetASBase = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASInteractableActorBase");
 TArray<FString> PropertiesToPreserve;
@@ -60,7 +60,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		{
 			FString PropName = PropertiesToPreserve[PIdx];
 			FString ValText;
-			if (Reflection::GetEditorPropertyText(OldCDO, PropName, ValText))
+			if (CodeMode::Reflection::GetPropertyText(OldCDO, PropName, ValText))
 			{
 				SavedPropText.Add(PropName, ValText);
 			}
@@ -79,7 +79,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	{
 		for (auto PropName, auto PropVal : SavedPropText)
 		{
-			if (Reflection::SetEditorPropertyText(NewCDO, PropName, PropVal))
+			if (CodeMode::Reflection::SetPropertyText(NewCDO, PropName, PropVal))
 			{
 				RestoredProps += 1;
 			}

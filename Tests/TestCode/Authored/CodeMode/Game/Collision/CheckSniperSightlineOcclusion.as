@@ -56,7 +56,7 @@ for (int32 VIdx = 0; VIdx < Vantages.Num(); ++VIdx)
 		Params.AddIgnoredActor(Obj);
 
 		TArray<FHitResult> Hits;
-		System::LineTraceMultiByChannel(Hits, Start, End, ECollisionChannel::ECC_Visibility, Params);
+		World.LineTraceMultiByChannel(Hits, Start, End, ECollisionChannel::ECC_Visibility, Params);
 
 		if (Hits.Num() == 0)
 		{

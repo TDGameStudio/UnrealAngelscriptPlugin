@@ -19,7 +19,7 @@
  */
 float32 BinaryIntermediateCeiling = 0.02f;
 TArray<FAssetData> TextureAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Foliage", TextureAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Foliage", TextureAssets, true);
 
 FJsonArray BinaryMaskCandidates;
 int32 AuditedAlphaTextures = 0;

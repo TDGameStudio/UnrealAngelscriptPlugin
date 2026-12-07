@@ -47,7 +47,7 @@ for (int32 TIdx = 0; TIdx < TableAnchors.Num(); ++TIdx)
 
 	float64 FloorZ = BoundsOrigin.Z - BoundsExtent.Z;
 	float64 TableTopZ = BoundsOrigin.Z + BoundsExtent.Z;
-	int32 SeatsPerLongSide = Math::Max(1, Math::FloorToInt((BoundsExtent.X * 2.0) / 85.0));
+	int32 SeatsPerLongSide = FMath::Max(1, FMath::FloorToInt((BoundsExtent.X * 2.0) / 85.0));
 	int32 ClusterChairs = 0;
 
 	// Place chairs along both long sides facing inward toward the table centerline

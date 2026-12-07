@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CandidateAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", CandidateAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", CandidateAssets, true);
 
 TArray<FAssetData> MatchedAssets;
 FJsonArray MatchedPaths;

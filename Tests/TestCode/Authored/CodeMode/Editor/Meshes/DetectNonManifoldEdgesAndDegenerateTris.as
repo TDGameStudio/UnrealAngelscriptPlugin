@@ -20,7 +20,7 @@
 const float64 DegenerateAreaThresholdCm2 = 0.0001;
 
 TArray<FAssetData> MeshAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Environment", MeshAssets, true);
 
 FGeometryScriptCopyMeshFromAssetOptions ReadOpts;
 ReadOpts.bApplyBuildSettings = false;

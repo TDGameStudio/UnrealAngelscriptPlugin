@@ -28,7 +28,7 @@ float64 MinTreadDepthCm = 28.0;
 float64 ConnectorWidthCm = 180.0;
 
 
-int32 PairCount = Math::Min(StartMarkers.Num(), EndMarkers.Num());
+int32 PairCount = FMath::Min(StartMarkers.Num(), EndMarkers.Num());
 int32 RampsBuilt = 0;
 int32 StairsBuilt = 0;
 int32 SteepWarnings = 0;
@@ -46,19 +46,19 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 	FVector P0 = StartActor.GetActorLocation();
 	FVector P1 = EndActor.GetActorLocation();
 	FVector Delta = P1 - P0;
-	float64 RiseCm = Math::Abs(Delta.Z);
+	float64 RiseCm = FMath::Abs(Delta.Z);
 	float64 RunCm = FVector(Delta.X, Delta.Y, 0.0).Size();
 	if (RunCm < 10.0)
 	{
 		continue;
 	}
 
-	float64 SlopeDeg = Math::RadiansToDegrees(Math::Atan2(RiseCm, RunCm));
-	float64 YawDeg = Math::RadiansToDegrees(Math::Atan2(Delta.Y, Delta.X));
+	float64 SlopeDeg = FMath::RadiansToDegrees(FMath::Atan2(RiseCm, RunCm));
+	float64 YawDeg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
 	FVector LowPoint = P0.Z <= P1.Z ? P0 : P1;
 	FVector HighPoint = P0.Z <= P1.Z ? P1 : P0;
 	FVector HorizDir = FVector(HighPoint.X - LowPoint.X, HighPoint.Y - LowPoint.Y, 0.0).GetSafeNormal();
-	float64 AscendYawDeg = Math::RadiansToDegrees(Math::Atan2(HorizDir.Y, HorizDir.X));
+	float64 AscendYawDeg = FMath::RadiansToDegrees(FMath::Atan2(HorizDir.Y, HorizDir.X));
 
 	FJsonObject Entry;
 	Entry.SetNumberField("pairIndex", Index);
@@ -68,7 +68,7 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 
 	if (SlopeDeg <= MaxWalkableSlopeDeg)
 	{
-		float64 HypotCm = Math::Sqrt((RiseCm * RiseCm) + (RunCm * RunCm));
+		float64 HypotCm = FMath::Sqrt((RiseCm * RiseCm) + (RunCm * RunCm));
 		FVector MidPoint = (LowPoint + HighPoint) * 0.5;
 		FRotator RampRot(SlopeDeg, AscendYawDeg, 0.0);
 
@@ -86,7 +86,7 @@ for (int32 Index = 0; Index < PairCount; ++Index)
 	}
 	else
 	{
-		int32 StepCount = Math::Max(2, Math::CeilToInt(RiseCm / MaxRiserHeightCm));
+		int32 StepCount = FMath::Max(2, FMath::CeilToInt(RiseCm / MaxRiserHeightCm));
 		float64 ActualRiserCm = RiseCm / float64(StepCount);
 		float64 ActualTreadCm = RunCm / float64(StepCount);
 

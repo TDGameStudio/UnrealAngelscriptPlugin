@@ -20,10 +20,10 @@ namespace AngelscriptNativeIntegerDivisionTests
         bool Start()
         {
             const FString Source=TEXT(R"AS(
-int32 MathSigned32(int32 Value,int32 Divisor) { return Math::IntegerDivisionTrunc(Value,Divisor); }
-int64 MathSigned64(int64 Value,int64 Divisor) { return Math::IntegerDivisionTrunc(Value,Divisor); }
-uint32 MathUnsigned32(uint32 Value,uint32 Divisor) { return Math::IntegerDivisionTrunc(Value,Divisor); }
-uint64 MathUnsigned64(uint64 Value,uint64 Divisor) { return Math::IntegerDivisionTrunc(Value,Divisor); }
+int32 MathSigned32(int32 Value,int32 Divisor) { return FMath::IntegerDivisionTrunc(Value,Divisor); }
+int64 MathSigned64(int64 Value,int64 Divisor) { return FMath::IntegerDivisionTrunc(Value,Divisor); }
+uint32 MathUnsigned32(uint32 Value,uint32 Divisor) { return FMath::IntegerDivisionTrunc(Value,Divisor); }
+uint64 MathUnsigned64(uint64 Value,uint64 Divisor) { return FMath::IntegerDivisionTrunc(Value,Divisor); }
 )AS");
             if(!IFileManager::Get().MakeDirectory(*Root,true)||!FFileHelper::SaveStringToFile(Source,*(Root/TEXT("NativeIntegerDivision.as")))) return false;
             FAngelscriptEngineStartupRequest Request{true,true}; Request.SourceRoots.Add(Root);

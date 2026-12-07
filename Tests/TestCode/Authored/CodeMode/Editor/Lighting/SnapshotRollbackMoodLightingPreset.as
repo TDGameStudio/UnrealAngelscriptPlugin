@@ -59,16 +59,16 @@ if (!bHasExistingSnapshot)
 		PrimaryFog.GetComponentsByClass(FogComps);
 		if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 		{
-			CodeMode::SessionSet("MoodSnap_FogDensity", Reflection::GetEditorPropertyText(FogComps[0], "FogDensity"));
-			CodeMode::SessionSet("MoodSnap_FogColor", Reflection::GetEditorPropertyText(FogComps[0], "FogInscatteringColor"));
+			CodeMode::SessionSet("MoodSnap_FogDensity", CodeMode::Reflection::GetPropertyText(FogComps[0], "FogDensity"));
+			CodeMode::SessionSet("MoodSnap_FogColor", CodeMode::Reflection::GetPropertyText(FogComps[0], "FogInscatteringColor"));
 			CapturedFields += 2;
 		}
 	}
 
 	if (PrimaryPPV != nullptr)
 	{
-		CodeMode::SessionSet("MoodSnap_EvBias", Reflection::GetEditorPropertyText(PrimaryPPV, "Settings.AutoExposureBias"));
-		CodeMode::SessionSet("MoodSnap_Bloom", Reflection::GetEditorPropertyText(PrimaryPPV, "Settings.BloomIntensity"));
+		CodeMode::SessionSet("MoodSnap_EvBias", CodeMode::Reflection::GetPropertyText(PrimaryPPV, "Settings.AutoExposureBias"));
+		CodeMode::SessionSet("MoodSnap_Bloom", CodeMode::Reflection::GetPropertyText(PrimaryPPV, "Settings.BloomIntensity"));
 		CapturedFields += 2;
 	}
 
@@ -101,8 +101,8 @@ else
 		PrimaryFog.GetComponentsByClass(FogComps);
 		if (FogComps.Num() > 0 && FogComps[0] != nullptr)
 		{
-			Reflection::SetEditorPropertyText(FogComps[0], "FogDensity", CodeMode::SessionGet("MoodSnap_FogDensity"));
-			Reflection::SetEditorPropertyText(FogComps[0], "FogInscatteringColor", CodeMode::SessionGet("MoodSnap_FogColor"));
+			CodeMode::Reflection::SetPropertyText(FogComps[0], "FogDensity", CodeMode::SessionGet("MoodSnap_FogDensity"));
+			CodeMode::Reflection::SetPropertyText(FogComps[0], "FogInscatteringColor", CodeMode::SessionGet("MoodSnap_FogColor"));
 			RestoredFields += 2;
 		}
 	}
@@ -110,8 +110,8 @@ else
 	if (PrimaryPPV != nullptr && CodeMode::SessionHas("MoodSnap_EvBias"))
 	{
 		PrimaryPPV.Modify();
-		Reflection::SetEditorPropertyText(PrimaryPPV, "Settings.AutoExposureBias", CodeMode::SessionGet("MoodSnap_EvBias"));
-		Reflection::SetEditorPropertyText(PrimaryPPV, "Settings.BloomIntensity", CodeMode::SessionGet("MoodSnap_Bloom"));
+		CodeMode::Reflection::SetPropertyText(PrimaryPPV, "Settings.AutoExposureBias", CodeMode::SessionGet("MoodSnap_EvBias"));
+		CodeMode::Reflection::SetPropertyText(PrimaryPPV, "Settings.BloomIntensity", CodeMode::SessionGet("MoodSnap_Bloom"));
 		RestoredFields += 2;
 	}
 

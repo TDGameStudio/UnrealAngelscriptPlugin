@@ -20,7 +20,7 @@
 const float32 MaxSafeMagnitude = 1000000.0f;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game", Assets, true);
 
 FJsonArray CorruptKeys;
 int32 ScannedCurves = 0;
@@ -47,8 +47,8 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 		TotalKeysInspected += 1;
 		FRichCurveKey Key = Keys[KIdx];
 
-		bool bBadTime = !FMath::IsFinite(Key.Time) || Math::Abs(Key.Time) > MaxSafeMagnitude;
-		bool bBadValue = !FMath::IsFinite(Key.Value) || Math::Abs(Key.Value) > MaxSafeMagnitude;
+		bool bBadTime = !FMath::IsFinite(Key.Time) || FMath::Abs(Key.Time) > MaxSafeMagnitude;
+		bool bBadValue = !FMath::IsFinite(Key.Value) || FMath::Abs(Key.Value) > MaxSafeMagnitude;
 		bool bBadTangents = !FMath::IsFinite(Key.ArriveTangent) || !FMath::IsFinite(Key.LeaveTangent);
 
 		if (bBadTime || bBadValue || bBadTangents)

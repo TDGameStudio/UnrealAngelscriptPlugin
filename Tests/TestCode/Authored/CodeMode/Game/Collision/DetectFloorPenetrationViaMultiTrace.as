@@ -56,7 +56,7 @@ for (int32 Index = 0; Index < Props.Num(); ++Index)
 	Params.AddIgnoredActor(Prop);
 
 	TArray<FHitResult> Hits;
-	bool bAnyHit = System::LineTraceMultiByChannel(
+	bool bAnyHit = World.LineTraceMultiByChannel(
 		Hits,
 		Start,
 		End,

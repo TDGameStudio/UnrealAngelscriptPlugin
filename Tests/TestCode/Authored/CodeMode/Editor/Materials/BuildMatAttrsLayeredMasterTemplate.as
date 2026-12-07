@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Master", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Master/M_LayeredMasterTemplate";

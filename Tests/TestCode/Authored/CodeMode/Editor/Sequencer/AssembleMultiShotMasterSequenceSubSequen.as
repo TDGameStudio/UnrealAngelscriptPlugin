@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ShotAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, false);
+IAssetRegistry::GetAssetsByPath(n"/Game/Cinematics/Shots", ShotAssets, false);
 
 TArray<ULevelSequence> ShotSequences;
 for (int32 Index = 0; Index < ShotAssets.Num(); ++Index)
@@ -64,7 +64,7 @@ for (int32 SIdx = 0; SIdx < ShotSequences.Num(); ++SIdx)
 		SubLengthTicks = 96 * TicksPerFrame;
 	}
 
-	int32 TrimmedLength = Math::Max(24 * TicksPerFrame, SubLengthTicks - (HandleFrames * 2 * TicksPerFrame));
+	int32 TrimmedLength = FMath::Max(24 * TicksPerFrame, SubLengthTicks - (HandleFrames * 2 * TicksPerFrame));
 	int32 StartTick = CursorTick;
 	int32 EndTick = StartTick + TrimmedLength;
 

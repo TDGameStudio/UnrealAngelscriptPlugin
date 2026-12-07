@@ -19,7 +19,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", Assets, true);
 
 FName LegacySCSName = n"BP_HealthComponent";
 FName InheritedASName = n"HealthComponent";
@@ -64,7 +64,7 @@ for (int32 Index = 0; Index < Assets.Num(); ++Index)
 	int32 CopiedInBP = 0;
 	for (int32 DIdx = 0; DIdx < CompDiffs.Num(); ++DIdx)
 	{
-		if (Reflection::SetEditorPropertyText(InheritedComp, CompDiffs[DIdx].PropertyName, CompDiffs[DIdx].CurrentValueText))
+		if (CodeMode::Reflection::SetPropertyText(InheritedComp, CompDiffs[DIdx].PropertyName, CompDiffs[DIdx].CurrentValueText))
 		{
 			CopiedInBP += 1;
 			CopiedOverrides += 1;

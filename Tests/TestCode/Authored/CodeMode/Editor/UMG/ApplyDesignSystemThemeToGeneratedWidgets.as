@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/UI/Generated", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/UI/Generated", Assets, true);
 
 FLinearColor SurfaceColor(0.05f, 0.07f, 0.11f, 0.90f);
 FLinearColor AccentButtonBg(0.14f, 0.22f, 0.36f, 1.0f);

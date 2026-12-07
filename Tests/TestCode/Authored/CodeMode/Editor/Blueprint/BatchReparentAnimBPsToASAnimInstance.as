@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animation/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animation/Locomotion", Assets, true);
 
 UClass TargetASAnimClass = FindObject<UClass>(nullptr, "/Script/AngelscriptCode.ASLocomotionAnimInstance");
 

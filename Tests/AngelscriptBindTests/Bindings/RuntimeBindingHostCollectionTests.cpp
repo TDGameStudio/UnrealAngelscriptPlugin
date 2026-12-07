@@ -80,7 +80,7 @@ struct FBindFixture_RuntimeBindingHostCollectionTests_HostCollection_0 : ::Angel
 		ASSERT_THAT(AreEqual(1, Collection.GetCallbackInvocationCount(TEXT("PairSum"))));
 		ASSERT_THAT(AreEqual(1, GHostCollectionPairCallbacks));
 		ASSERT_THAT(AreEqual(1, GHostCollectionSumCallbacks));
-		const asCDefinitions* Graph = Collection.GetHostDefinitions();
+		const asCDefinitions* Graph = Collection.GetSharedDefinitions();
 		ASSERT_THAT(IsNotNull(Graph));
 		asCTypeInfo* Pair = Graph->FindType("Pair");
 		asCScriptFunction* Sum = nullptr;
@@ -132,7 +132,7 @@ struct FBindFixture_RuntimeBindingHostCollectionTests_HostCollection_0 : ::Angel
 		ASSERT_THAT(IsTrue(Early.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Early.ExecuteToHost(Diagnostic)));
 		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("host object method target")) || Diagnostic.Contains(TEXT("source="))));
-		ASSERT_THAT(IsNull(Early.GetHostDefinitions()));
+		ASSERT_THAT(IsNull(Early.GetSharedDefinitions()));
 		TArray<FAngelscriptHostDeclarationView> After;
 		Sealed.InspectHostDeclarations(After);
 		ASSERT_THAT(AreEqual(Before.Num(), After.Num()));
@@ -141,7 +141,7 @@ struct FBindFixture_RuntimeBindingHostCollectionTests_HostCollection_0 : ::Angel
 		ASSERT_THAT(IsTrue(Missing.Finalize(Diagnostic)));
 		ASSERT_THAT(IsFalse(Missing.ExecuteToHost(Diagnostic)));
 		ASSERT_THAT(IsTrue(Diagnostic.Contains(TEXT("native target"))));
-		ASSERT_THAT(IsNull(Missing.GetHostDefinitions()));
+		ASSERT_THAT(IsNull(Missing.GetSharedDefinitions()));
 	}
 
 	void LateRegistrationAndInspection()
@@ -171,8 +171,8 @@ struct FBindFixture_RuntimeBindingHostCollectionTests_HostCollection_0 : ::Angel
 		ASSERT_THAT(IsTrue(Later.Append(MakeRecord(TEXT("Pair"), EAngelscriptBindPhase::TypeDeclarations, &HostCollectionRegisterPair, 90), Diagnostic)));
 		ASSERT_THAT(IsTrue(Later.Finalize(Diagnostic)));
 		ASSERT_THAT(IsTrue(Later.ExecuteToHost(Diagnostic)));
-		ASSERT_THAT(IsNotNull(Later.GetHostDefinitions()->FindType("Pair")));
-		ASSERT_THAT(IsNull(Collection.GetHostDefinitions()->FindType("Pair")));
+		ASSERT_THAT(IsNotNull(Later.GetSharedDefinitions()->FindType("Pair")));
+		ASSERT_THAT(IsNull(Collection.GetSharedDefinitions()->FindType("Pair")));
 	}
 };
 

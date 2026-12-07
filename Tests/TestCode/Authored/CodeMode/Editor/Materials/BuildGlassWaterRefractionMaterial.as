@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Water", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Water", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Water/M_GlassWaterRefraction";

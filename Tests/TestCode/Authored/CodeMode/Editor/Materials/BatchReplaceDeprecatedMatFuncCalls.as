@@ -35,7 +35,7 @@ if (DeprecatedFunc == nullptr || ReplacementFunc == nullptr)
 else
 {
 	TArray<FAssetData> Materials;
-	AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
+	IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/Engine", n"Material"), Materials);
 
 	FJsonArray MigratedEntries;
 	int32 TotalSwappedCalls = 0;

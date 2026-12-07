@@ -21,7 +21,7 @@ float LongWaveThresholdSeconds = 8.0;
 float ShortUiWaveThresholdSeconds = 0.5;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Audio", Assets, true);
 
 FJsonArray PolicyViolations;
 int32 ScannedCount = 0;

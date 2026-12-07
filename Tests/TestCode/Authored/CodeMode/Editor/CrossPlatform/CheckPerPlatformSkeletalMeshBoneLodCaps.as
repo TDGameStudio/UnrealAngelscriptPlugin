@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> CharAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Characters", CharAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Characters", CharAssets, true);
 
 const int32 MobileMaxBonesPerChunk = 75;
 const int32 MobileMaxBoneInfluences = 4;

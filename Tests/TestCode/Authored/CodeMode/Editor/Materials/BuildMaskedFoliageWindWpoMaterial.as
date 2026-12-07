@@ -17,7 +17,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> ExistingAssets;
-AssetRegistry::GetAssetsByPath(n"/Game/Materials/Foliage", ExistingAssets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Materials/Foliage", ExistingAssets, true);
 
 bool bAlreadyExists = false;
 FString TargetPath = "/Game/Materials/Foliage/M_MaskedFoliageWind";

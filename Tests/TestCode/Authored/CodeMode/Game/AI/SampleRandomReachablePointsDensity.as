@@ -39,11 +39,11 @@ for (int32 i = 0; i < Anchors.Num(); ++i)
 	for (int32 s = 0; s < SampleCount; ++s)
 	{
 		float64 Angle = (float64(s) / float64(SampleCount)) * 6.283185307;
-		FVector Probe = Origin + FVector(Math::Cos(Angle) * SearchRadius, Math::Sin(Angle) * SearchRadius, 120.0);
+		FVector Probe = Origin + FVector(FMath::Cos(Angle) * SearchRadius, FMath::Sin(Angle) * SearchRadius, 120.0);
 		FHitResult Hit;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(Anchor);
-		if (System::LineTraceSingleByChannel(Hit, Probe, Probe - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_WorldStatic, Params))
+		if (World.LineTraceSingleByChannel(Hit, Probe, Probe - FVector(0.0, 0.0, 400.0), ECollisionChannel::ECC_WorldStatic, Params))
 		{
 			ValidSamples += 1;
 		}

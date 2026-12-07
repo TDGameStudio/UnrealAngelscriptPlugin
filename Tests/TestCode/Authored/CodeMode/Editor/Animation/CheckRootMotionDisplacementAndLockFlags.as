@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Animations/Locomotion", Assets, true);
 
 float32 DisplacementThresholdCm = 5.0;
 int32 ScannedCount = 0;

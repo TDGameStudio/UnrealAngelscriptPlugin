@@ -38,7 +38,7 @@ bool bAsyncTick = Settings.bTickPhysicsAsync;
 float64 AsyncStepSize = Settings.AsyncFixedTimeStepSize;
 float64 MaxPhysicsDt = Settings.MaxPhysicsDeltaTime;
 
-float64 RequiredSubsteps = (bSubstepping && MaxSubstepDt > 0.0) ? Math::CeilToDouble(Math::Min(FrameDt, MaxPhysicsDt) / MaxSubstepDt) : 1.0;
+float64 RequiredSubsteps = (bSubstepping && MaxSubstepDt > 0.0) ? FMath::CeilToDouble(FMath::Min(FrameDt, MaxPhysicsDt) / MaxSubstepDt) : 1.0;
 bool bSubstepStarved = bSubstepping && RequiredSubsteps > float64(MaxSubsteps);
 bool bAsyncStepTooCoarse = bAsyncTick && AsyncStepSize > 0.0334;
 

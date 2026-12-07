@@ -20,11 +20,11 @@
  */
 bool ObserveSurface001Nominal()
 {
-	FName BlockAll = CollisionProfile::BlockAll;
-	FName OverlapAll = CollisionProfile::OverlapAll;
-	FName Pawn = CollisionProfile::Pawn;
-	FName Camera = CollisionProfile::Camera;
-	FName Trigger = CollisionProfile::Trigger;
+	FName BlockAll = UCollisionProfile::BlockAll;
+	FName OverlapAll = UCollisionProfile::OverlapAll;
+	FName Pawn = UCollisionProfile::Pawn;
+	FName Camera = UCollisionProfile::Camera;
+	FName Trigger = UCollisionProfile::Trigger;
 	return BlockAll == n"BlockAll" &&
 		BlockAll != NAME_None &&
 		OverlapAll != NAME_None &&

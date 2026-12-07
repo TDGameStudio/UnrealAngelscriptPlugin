@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < PackedActors.Num(); ++Index)
 			continue;
 		}
 
-		int32 MaterialSlots = Math::Max(Ism.GetNumMaterials(), 1);
+		int32 MaterialSlots = FMath::Max(Ism.GetNumMaterials(), 1);
 		UnpackedCalls += MaterialSlots * 2;
 		PackedCalls += MaterialSlots;
 	}

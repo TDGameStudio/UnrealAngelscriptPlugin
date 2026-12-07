@@ -18,7 +18,7 @@
  * @topic CodeMode
  */
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
+IAssetRegistry::GetAssetsByPath(n"/Game/Architecture", Assets, true);
 
 FJsonArray RepairedAssets;
 int32 AuditedCount = 0;

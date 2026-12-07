@@ -46,13 +46,13 @@ for (int32 TierIdx = 0; TierIdx < TierCount; ++TierIdx)
 	float64 RadiusCm = InnerRadiusCm + (float64(TierIdx) * TierDepthCm);
 	float64 TierZ = float64(TierIdx + 1) * TierRiseCm;
 	float64 EyeZ = TierZ + 110.0;
-	float64 SightlineDeg = Math::RadiansToDegrees(Math::Atan2(EyeZ - 40.0, RadiusCm));
+	float64 SightlineDeg = FMath::RadiansToDegrees(FMath::Atan2(EyeZ - 40.0, RadiusCm));
 	if (SightlineDeg < MinSightlineDeg)
 	{
 		MinSightlineDeg = SightlineDeg;
 	}
 
-	float64 ChordLenCm = 2.0 * RadiusCm * Math::Sin(Math::DegreesToRadians(StepDeg * 0.5));
+	float64 ChordLenCm = 2.0 * RadiusCm * FMath::Sin(FMath::DegreesToRadians(StepDeg * 0.5));
 
 	for (int32 SegIdx = 0; SegIdx < ArcSegmentsPerTier; ++SegIdx)
 	{
@@ -64,8 +64,8 @@ for (int32 TierIdx = 0; TierIdx < TierCount; ++TierIdx)
 		}
 
 		float64 AngleDeg = -90.0 + ((float64(SegIdx) + 0.5) * StepDeg);
-		float64 AngleRad = Math::DegreesToRadians(AngleDeg);
-		FVector SegPos = StageCenter + FVector(Math::Cos(AngleRad) * RadiusCm, Math::Sin(AngleRad) * RadiusCm, TierZ - (TierRiseCm * 0.5));
+		float64 AngleRad = FMath::DegreesToRadians(AngleDeg);
+		FVector SegPos = StageCenter + FVector(FMath::Cos(AngleRad) * RadiusCm, FMath::Sin(AngleRad) * RadiusCm, TierZ - (TierRiseCm * 0.5));
 		FRotator SegRot(0.0, AngleDeg + 90.0, 0.0);
 
 		AStaticMeshActor Bench = SpawnActor(AStaticMeshActor::StaticClass(), SegPos, SegRot);

@@ -20,7 +20,7 @@ FString EngineIniPath = FPaths::ProjectConfigDir() + "DefaultEngine.ini";
 bool bIniExists = FPaths::FileExists(EngineIniPath);
 
 TArray<FAssetData> Redirectors;
-AssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), Redirectors);
+IAssetRegistry::GetAssetsByClass(FTopLevelAssetPath(n"/Script/CoreUObject", n"ObjectRedirector"), Redirectors);
 
 FJsonArray RedirectorPackages;
 for (int32 i = 0; i < Redirectors.Num(); ++i)

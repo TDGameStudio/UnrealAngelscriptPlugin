@@ -185,7 +185,9 @@ TEST_CLASS_WITH_FLAGS(UStructMetadataCoverage, "Angelscript.UnitTest.Runtime",
 		}
 
 		ASSERT_THAT(AreEqual(FString(TEXT("AliasCount")), NativeCountProperty->GetMetaData(TEXT("ScriptName")),
-			TEXT("USTRUCT int member ScriptName metadata should round-trip")));
+			TEXT("USTRUCT int member ScriptName metadata should round-trip as opaque metadata")));
+		ASSERT_THAT(IsNull(FindFProperty<FProperty>(MetadataStruct, TEXT("AliasCount")),
+			TEXT("USTRUCT property ScriptName metadata must be ignored and must not create a renamed property")));
 		ASSERT_THAT(IsFalse(NativeCountProperty->HasMetaData(TEXT("DeprecatedProperty")),
 			TEXT("USTRUCT ScriptName-only member should not gain DeprecatedProperty metadata")));
 		ASSERT_THAT(IsTrue(DeprecatedCountProperty->HasMetaData(TEXT("DeprecatedProperty")),
@@ -193,7 +195,9 @@ TEST_CLASS_WITH_FLAGS(UStructMetadataCoverage, "Angelscript.UnitTest.Runtime",
 		ASSERT_THAT(AreEqual(FString(TEXT("Use NativeCount instead")), DeprecatedCountProperty->GetMetaData(TEXT("DeprecationMessage")),
 			TEXT("USTRUCT int member DeprecationMessage metadata should round-trip")));
 		ASSERT_THAT(AreEqual(FString(TEXT("AliasLabel")), NativeLabelProperty->GetMetaData(TEXT("ScriptName")),
-			TEXT("USTRUCT FString member ScriptName metadata should round-trip")));
+			TEXT("USTRUCT FString member ScriptName metadata should round-trip as opaque metadata")));
+		ASSERT_THAT(IsNull(FindFProperty<FProperty>(MetadataStruct, TEXT("AliasLabel")),
+			TEXT("USTRUCT property ScriptName metadata must be ignored and must not create a renamed property")));
 		ASSERT_THAT(IsTrue(NativeLabelProperty->HasMetaData(TEXT("DeprecatedProperty")),
 			TEXT("USTRUCT member should support ScriptName and DeprecatedProperty metadata together")));
 		ASSERT_THAT(AreEqual(FString(TEXT("Use AliasLabel instead")), NativeLabelProperty->GetMetaData(TEXT("DeprecationMessage")),

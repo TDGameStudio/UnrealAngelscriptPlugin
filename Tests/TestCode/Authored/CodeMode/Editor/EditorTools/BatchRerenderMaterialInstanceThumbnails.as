@@ -21,7 +21,7 @@ FName MaterialFolder = n"/Game/Materials/Environment";
 int32 ThumbnailSize = 256;
 
 TArray<FAssetData> Assets;
-AssetRegistry::GetAssetsByPath(MaterialFolder, Assets, true);
+IAssetRegistry::GetAssetsByPath(MaterialFolder, Assets, true);
 
 int32 RefreshedMaterials = 0;
 int32 RefreshedInstances = 0;

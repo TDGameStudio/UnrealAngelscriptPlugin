@@ -46,7 +46,7 @@ for (int32 Index = 0; Index < Muzzles.Num(); ++Index)
 	Params.AddIgnoredActor(Muzzle);
 
 	FHitResult Hit;
-	bool bHit = System::LineTraceSingleByChannel(
+	bool bHit = World.LineTraceSingleByChannel(
 		Hit,
 		Start,
 		End,
