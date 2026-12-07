@@ -2,6 +2,7 @@
 #pragma once
 
 #include "frontend/Parser/as_parser.h"
+#include "frontend/Compile/as_shared_symbol_index.h"
 #include "frontend/Sema/as_list_initializer.h"
 #include "frontend/Sema/as_external_semantics.h"
 #include <memory>
@@ -11,7 +12,6 @@
 BEGIN_AS_NAMESPACE
 
 class asCDefinitions;
-struct asSFrozenHostExternalIndex;
 
 enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, DeclarationsResolved, BodiesAnalyzed, ASTVerified, Failed };
 
@@ -31,7 +31,13 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
             bool ReadOnlyValueParameters = false);
 		bool CollectSource(asCPreprocessor& Preprocessor, const asSDirectiveProcessResult& Input, FString LogicalSourceKey);
 		bool AddExternalDefinitions(asCDefinitions* Set);
+		bool AttachSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot);
+		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& GetSharedSymbolIndex() const { return SharedSymbolIndex; }
+		asCTypeInfo* FindExternalTypeInfo(const asSStableKey& Key) const;
 		TArray<asCDefinitions*> GetExternalDefinitionDependencies() const;
+		int32 GetMaterializedExternalTypeCount() const;
+		int32 GetMaterializedExternalCallableNameCount() const;
+		int32 GetReferencedExternalDefinitionCount() const;
 		bool RetainNativeTemplateDependencies(asCDefinitions& Definitions) const;
 		asCQualType ResolveTypeSyntax(const asSTypeSyntax& Syntax, const asCDecl& Scope);
 		bool ResolveListInitializer(asCQualType Type, asSListInitialization& Out);
@@ -75,8 +81,11 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 
 	private:
 		bool ImportExternalDefinitions(asCDefinitions* Set);
+		void RecordReferencedExternalDefinitionUnlocked(asCDefinitions* Set) const;
 		asCType* FindExternalType(const FString& Name) const;
 		asCObjectType* FindExternalObject(const asSStableKey& Key) const;
+		asCObjectType* FindExternalObjectUnlocked(const asSStableKey& Key) const;
+		void MaterializeExternalCallablesUnlocked(const FString& Name) const;
 		bool EnsureNativeTemplateInstance(const asCGenericType& Generic);
 		bool ResolveConstantDeclarations();
 		bool ResolveInferredDeclarations();
@@ -113,8 +122,11 @@ enum class asECompilationPhase : uint8 { Collecting, DeclarationsCollected, Decl
 		mutable TMap<FString, TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallables;
 		// Keep prior immutable views alive while another body imports a new closed instance.
 		mutable TArray<TSharedPtr<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>> ExternalCallableStorage;
-		TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe> FrozenHostIndex;
-		mutable TSet<FString> MaterializedHostCallableNames;
+		TSharedPtr<const asCSharedSymbolIndexLayer, ESPMode::ThreadSafe> FrozenHostLayer;
+		TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> SharedSymbolIndex;
+		mutable TSet<FString> MaterializedSharedCallableNames;
+		mutable TArray<asCDefinitions*> ReferencedExternalDefinitions;
+		mutable TSet<asCDefinitions*> ReferencedExternalDefinitionSet;
 		TSet<asSStableKey> DeclaredNativeTemplateInstances;
 		TArray<asCDefinitionGraphLease> GeneratedExternalDefinitions;
 		mutable std::mutex ExternalDefinitionsMutex;

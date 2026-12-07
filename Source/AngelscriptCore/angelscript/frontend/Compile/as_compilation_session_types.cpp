@@ -39,10 +39,106 @@ namespace
 		return Context.GetFunctionType(Return, MoveTemp(Types), Key, MoveTemp(Modes));
 	}
 }
+void asCCompilationSession::RecordReferencedExternalDefinitionUnlocked(asCDefinitions* Set) const
+{
+	if (!Set || ReferencedExternalDefinitionSet.Contains(Set)) return;
+	ReferencedExternalDefinitionSet.Add(Set);
+	ReferencedExternalDefinitions.Add(Set);
+}
+
+bool asCCompilationSession::AttachSharedSymbolIndex(TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> Snapshot)
+{
+	if (Phase != asECompilationPhase::Collecting || !Snapshot.IsValid()) return false;
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	if (SharedSymbolIndex.IsValid()) return SharedSymbolIndex.Get() == Snapshot.Get();
+
+	auto& ActiveRegistry = Context.GetTypeContext()->GetIdentityRegistry();
+	if (const asCTypeContext* IndexContext = Snapshot->GetTypeContext();
+		IndexContext && IndexContext != &Context.GetTypeContext().Get())
+	{
+		if (!ActiveRegistry.IsBasedOn(IndexContext->GetIdentityRegistry()))
+		{
+			return false;
+		}
+		if (const auto& ScriptLayer = Snapshot->GetScriptLayer(); ScriptLayer.IsValid())
+		{
+			for (asCDefinitions* CodecSet : ScriptLayer->CodecRestoredSets)
+			{
+				if (CodecSet && CodecSet->IsRestoredFromVerifiedCodec())
+				{
+					asCDefinitionsCodec::HydrateVerifiedIdentityRegistry(*CodecSet, ActiveRegistry);
+				}
+			}
+		}
+	}
+
+	SharedSymbolIndex = MoveTemp(Snapshot);
+	for (asCDefinitions* HostSet : SharedSymbolIndex->GetHostSets())
+	{
+		RecordReferencedExternalDefinitionUnlocked(HostSet);
+	}
+	return true;
+}
+
+asCTypeInfo* asCCompilationSession::FindExternalTypeInfo(const asSStableKey& Key) const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	if (SharedSymbolIndex.IsValid())
+	{
+		if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key))
+		{
+			RecordReferencedExternalDefinitionUnlocked(Entry->Set);
+			return Entry->TypeInfo;
+		}
+	}
+	if (FrozenHostLayer.IsValid())
+	{
+		if (const asSSharedTypeEntry* Entry = FrozenHostLayer->TypesByKey.Find(Key))
+		{
+			return Entry->TypeInfo;
+		}
+	}
+	for (asCDefinitions* Set : ExternalDefinitions)
+	{
+		if (asCTypeInfo* Info = Set->FindType(Key)) return Info;
+	}
+	return nullptr;
+}
+
 TArray<asCDefinitions*> asCCompilationSession::GetExternalDefinitionDependencies() const
 {
 	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
-	return ExternalDefinitions;
+	if (!SharedSymbolIndex.IsValid())
+	{
+		return ExternalDefinitions;
+	}
+	TArray<asCDefinitions*> Result = ReferencedExternalDefinitions;
+	for (asCDefinitions* Direct : ExternalDefinitions)
+	{
+		if (Direct && !ReferencedExternalDefinitionSet.Contains(Direct))
+		{
+			Result.Add(Direct);
+		}
+	}
+	return Result;
+}
+
+int32 asCCompilationSession::GetMaterializedExternalTypeCount() const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	return ExternalTypes.Num();
+}
+
+int32 asCCompilationSession::GetMaterializedExternalCallableNameCount() const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	return MaterializedSharedCallableNames.Num();
+}
+
+int32 asCCompilationSession::GetReferencedExternalDefinitionCount() const
+{
+	std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+	return ReferencedExternalDefinitions.Num();
 }
 
 bool asCCompilationSession::RetainNativeTemplateDependencies(asCDefinitions& Definitions) const
@@ -61,6 +157,21 @@ bool asCCompilationSession::EnsureNativeTemplateInstance(const asCGenericType& G
 	auto Find = [&](const asSStableKey& Key) -> asCTypeInfo*
 	{
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		if (SharedSymbolIndex.IsValid())
+		{
+			if (const asSSharedTypeEntry* Entry = SharedSymbolIndex->FindTypeByKey(Key))
+			{
+				RecordReferencedExternalDefinitionUnlocked(Entry->Set);
+				return Entry->TypeInfo;
+			}
+		}
+		if (FrozenHostLayer.IsValid())
+		{
+			if (const asSSharedTypeEntry* Entry = FrozenHostLayer->TypesByKey.Find(Key))
+			{
+				return Entry->TypeInfo;
+			}
+		}
 		for (asCDefinitions* Set : ExternalDefinitions)
 			if (asCTypeInfo* Info = Set->FindType(Key)) return Info;
 		return nullptr;
@@ -140,177 +251,6 @@ void asCCompilationSession::BindFrozenDefinitions(const asCDefinitions* Set)
 		FrozenDefinitions = Set;
 	}
 
-	struct asSFrozenHostCallableEntry
-	{
-		asSStableKey Key;
-		asSStableKey OwnerKey;
-		asCScriptFunction* Function = nullptr;
-		asCDefinitions* Set = nullptr;
-		FString QualifiedName;
-		bool bConstMethod = false;
-	};
-
-	struct asSFrozenHostEnumEntry
-	{
-		FString StableScope;
-		asSStableKey OwnerKey;
-		FString ValueName;
-		const asCEnumType* Enum = nullptr;
-		asUINT EnumIndex = 0;
-	};
-
-	struct asSFrozenHostPropertyEntry
-	{
-		FString StableScope;
-		asSStableKey OwnerKey;
-		FString PropName;
-		const asCObjectProperty* Property = nullptr;
-	};
-
-	struct asSFrozenHostExternalIndex
-	{
-		TArray<asCDefinitions*> Closure;
-		TMap<FString, asSStableKey> Types;
-		TMap<FString, asSFrozenHostEnumEntry> EnumConstants;
-		TMap<FString, TArray<asSFrozenHostCallableEntry>> Callables;
-		TMap<asSStableKey, asCObjectType*> Objects;
-		TMap<asSStableKey, TMap<FString, asSFrozenHostPropertyEntry>> Properties;
-		TMap<FString, TArray<const asCGlobalProperty*>> Globals;
-	};
-
-	namespace
-	{
-		TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe> GetOrBuildFrozenHostIndex(
-			asCDefinitions* Root,
-			const TArray<asCDefinitions*>& Closure,
-			const asCStableIdentityRegistry& Registry)
-		{
-			static std::mutex CacheMutex;
-			static TMap<uint64, TSharedPtr<const asSFrozenHostExternalIndex, ESPMode::ThreadSafe>> Cache;
-			const uint64 RootId = Root ? Root->GetInstanceId() : 0;
-			{
-				std::lock_guard<std::mutex> Lock(CacheMutex);
-				if (const auto* Existing = Cache.Find(RootId))
-				{
-					return *Existing;
-				}
-			}
-
-			auto Built = MakeShared<asSFrozenHostExternalIndex, ESPMode::ThreadSafe>();
-			Built->Closure = Closure;
-			int32 TotalTypes = 0, TotalFuncs = 0, TotalGlobals = 0;
-			for (asCDefinitions* Item : Closure)
-			{
-				TotalTypes += Item->GetTypes().Num();
-				TotalFuncs += Item->GetFunctions().Num();
-				TotalGlobals += Item->GetGlobals().Num();
-			}
-			Built->Types.Reserve(TotalTypes);
-			Built->Objects.Reserve(TotalTypes);
-			Built->Callables.Reserve(TotalFuncs / 2 + 16);
-			Built->Globals.Reserve(TotalGlobals);
-
-			for (asCDefinitions* Item : Closure)
-			{
-				for (asCTypeInfo* Type : Item->GetTypes())
-				{
-					asSNominalTypeDescriptor Decl;
-					if (Registry.ResolveNominalType(Type->GetStableKey(), Decl) != asETypeIdentityStatus::Succeeded) continue;
-					TArray<FString> Parts = Decl.NamespacePath;
-					TArray<FString> Owners;
-					asSStableKey Owner = Decl.Owner;
-					for (int32 Depth = 0; !Owner.IsZero(); ++Depth)
-					{
-						asSNominalTypeDescriptor Parent;
-						if (Depth >= 64 || Registry.ResolveNominalType(Owner, Parent) != asETypeIdentityStatus::Succeeded) return nullptr;
-						Owners.Insert(Parent.Name, 0);
-						Owner = Parent.Owner;
-					}
-					Parts.Append(Owners);
-					Parts.Add(Decl.Name);
-					const FString Name = FString::Join(Parts, TEXT("::"));
-					if (Built->Types.Contains(Name)) return nullptr;
-					Built->Types.Add(Name, Type->GetStableKey());
-					if (Type->GetFlags() & asOBJ_ENUM)
-					{
-						const auto* Enum = static_cast<const asCEnumType*>(Type);
-						for (asUINT Index = 0; Index < Enum->GetEnumValueCount(); ++Index)
-						{
-							const char* ValueName = Enum->GetEnumValueByIndex(Index, nullptr);
-							if (!ValueName) return nullptr;
-							asSFrozenHostEnumEntry Entry;
-							Entry.StableScope = Decl.StableScope;
-							Entry.OwnerKey = Enum->GetStableKey();
-							Entry.ValueName = UTF8_TO_TCHAR(ValueName);
-							Entry.Enum = Enum;
-							Entry.EnumIndex = Index;
-							Built->EnumConstants.Add(Name + TEXT("::") + Entry.ValueName, MoveTemp(Entry));
-						}
-					}
-					if (asCObjectType* Object = CastToObjectType(Type))
-					{
-						Built->Objects.Add(Object->GetStableKey(), Object);
-						const asUINT PropLen = Object->localProperties.GetLength();
-						if (PropLen > 0)
-						{
-							TMap<FString, asSFrozenHostPropertyEntry>& PropMap = Built->Properties.FindOrAdd(Object->GetStableKey());
-							PropMap.Reserve(PropLen);
-							for (asUINT Index = 0; Index < PropLen; ++Index)
-							{
-								const asCObjectProperty* Property = Object->localProperties[Index];
-								if (!Property) continue;
-								asSFrozenHostPropertyEntry Entry;
-								Entry.StableScope = Decl.StableScope;
-								Entry.OwnerKey = Object->GetStableKey();
-								Entry.PropName = UTF8_TO_TCHAR(Property->name.AddressOf());
-								Entry.Property = Property;
-								PropMap.Add(Entry.PropName, MoveTemp(Entry));
-							}
-						}
-					}
-				}
-				for (asCScriptFunction* Function : Item->GetFunctions())
-				{
-					if (!Function || Function->IsMetadataCallableSignature() || Function->name.GetLength() == 0) continue;
-					asSFunctionIdentityDescriptor Descriptor;
-					if (Registry.ResolveFunction(Function->GetStableKey(), Descriptor) != asETypeIdentityStatus::Succeeded) continue;
-					asSFrozenHostCallableEntry Entry;
-					Entry.Key = Function->GetStableKey();
-					Entry.OwnerKey = Descriptor.Owner;
-					Entry.Function = Function;
-					Entry.Set = Item;
-					Entry.bConstMethod = Function->IsReadOnly();
-					FString Name = UTF8_TO_TCHAR(Function->name.AddressOf());
-					FString Qualified = Name;
-					if (Function->nameSpace && Function->nameSpace->name.GetLength() > 0)
-						Qualified = FString(UTF8_TO_TCHAR(Function->nameSpace->name.AddressOf())) + TEXT("::") + Name;
-					if (Function->objectType)
-						Qualified = FString(UTF8_TO_TCHAR(Function->objectType->name.AddressOf())) + TEXT("::") + Name;
-					Entry.QualifiedName = Qualified;
-					Built->Callables.FindOrAdd(Qualified).Add(MoveTemp(Entry));
-				}
-				for (const asCGlobalProperty* Global : Item->GetGlobals())
-				{
-					asSDeclarationIdentityDescriptor Identity;
-					if (!Global || Registry.ResolveDeclaration(Global->GetStableKey(), Identity) != asETypeIdentityStatus::Succeeded
-						|| Identity.Kind != asEDeclarationIdentityKind::GlobalVariable) continue;
-					FString Name = UTF8_TO_TCHAR(Global->name.AddressOf());
-					if (Global->nameSpace && Global->nameSpace->name.GetLength() > 0)
-						Name = FString(UTF8_TO_TCHAR(Global->nameSpace->name.AddressOf())) + TEXT("::") + Name;
-					Built->Globals.FindOrAdd(Name).AddUnique(Global);
-				}
-			}
-
-			std::lock_guard<std::mutex> Lock(CacheMutex);
-			if (const auto* Existing = Cache.Find(RootId))
-			{
-				return *Existing;
-			}
-			Cache.Add(RootId, Built);
-			return Built;
-		}
-	}
-
 bool asCCompilationSession::AddExternalDefinitions(asCDefinitions* Set)
 	{
 		if (Phase != asECompilationPhase::Collecting) return false;
@@ -322,24 +262,54 @@ asCType* asCCompilationSession::FindExternalType(const FString& Name) const
 	{
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
 		if (asCType* const* Found = ExternalTypes.Find(Name)) return *Found;
-		if (FrozenHostIndex.IsValid())
+
+		const asSSharedTypeEntry* SharedEntry = nullptr;
+		if (SharedSymbolIndex.IsValid())
 		{
-			if (const asSStableKey* DeclKey = FrozenHostIndex->Types.Find(Name))
+			SharedEntry = SharedSymbolIndex->FindType(Name);
+		}
+		else if (FrozenHostLayer.IsValid())
+		{
+			SharedEntry = FrozenHostLayer->Types.Find(Name);
+		}
+
+		if (SharedEntry)
+		{
+			RecordReferencedExternalDefinitionUnlocked(SharedEntry->Set);
+			asSStableTypeUseDescriptor Use;
+			Use.Kind = asETypeUseKind::Nominal;
+			Use.Declaration = SharedEntry->DeclKey;
+			asSStableKey TypeUseKey;
+			if (Context.GetTypeContext()->GetIdentityRegistry().InternTypeUse(Use, TypeUseKey) != asETypeIdentityStatus::Succeeded)
 			{
-				asSStableTypeUseDescriptor Use;
-				Use.Kind = asETypeUseKind::Nominal;
-				Use.Declaration = *DeclKey;
-				asSStableKey TypeUseKey;
-				if (Context.GetTypeContext()->GetIdentityRegistry().InternTypeUse(Use, TypeUseKey) != asETypeIdentityStatus::Succeeded)
-				{
-					return nullptr;
-				}
-				asCType* Resolved = Context.GetNominalType(*DeclKey, TypeUseKey);
-				if (Resolved)
-				{
-					ExternalTypes.Add(Name, Resolved);
-				}
-				return Resolved;
+				return nullptr;
+			}
+			asCType* Resolved = Context.GetNominalType(SharedEntry->DeclKey, TypeUseKey);
+			if (Resolved)
+			{
+				ExternalTypes.Add(Name, Resolved);
+			}
+			return Resolved;
+		}
+		return nullptr;
+	}
+
+asCObjectType* asCCompilationSession::FindExternalObjectUnlocked(const asSStableKey& Key) const
+	{
+		if (asCObjectType* Found = ExternalObjects.FindRef(Key)) return Found;
+		if (SharedSymbolIndex.IsValid())
+		{
+			if (const asSSharedObjectEntry* Entry = SharedSymbolIndex->FindObject(Key))
+			{
+				RecordReferencedExternalDefinitionUnlocked(Entry->Set);
+				return Entry->Object;
+			}
+		}
+		if (FrozenHostLayer.IsValid())
+		{
+			if (const asSSharedObjectEntry* Entry = FrozenHostLayer->Objects.Find(Key))
+			{
+				return Entry->Object;
 			}
 		}
 		return nullptr;
@@ -347,18 +317,14 @@ asCType* asCCompilationSession::FindExternalType(const FString& Name) const
 
 asCObjectType* asCCompilationSession::FindExternalObject(const asSStableKey& Key) const
 	{
-		if (asCObjectType* Found = ExternalObjects.FindRef(Key)) return Found;
-		if (FrozenHostIndex.IsValid())
-		{
-			return FrozenHostIndex->Objects.FindRef(Key);
-		}
-		return nullptr;
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		return FindExternalObjectUnlocked(Key);
 	}
 
 bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 	{
 		if (!Set) return false;
-		if (ExternalDefinitions.Contains(Set)) return true;
+		if (ExternalDefinitions.Contains(Set) || (SharedSymbolIndex.IsValid() && SharedSymbolIndex->ContainsDefinitions(Set))) return true;
 		TArray<asCDefinitions*> Closure;
 		TSet<const asCDefinitions*> Visited;
 		TFunction<bool(asCDefinitions*)> Visit = [&](asCDefinitions* Item)
@@ -367,7 +333,8 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 				(!Item->IsRestoredFromVerifiedCodec() &&
 				 !Context.GetTypeContext()->GetIdentityRegistry().IsBasedOn(Item->GetIdentityContext()->GetIdentityRegistry()))) return false;
 			if (Item->GetOptions().Kind != asETypeInfoKind::HostProcess && !Item->ValidateFrozenDefinitions()) return false;
-			if (Visited.Contains(Item) || ExternalDefinitions.Contains(Item)) return true;
+			if (Visited.Contains(Item) || ExternalDefinitions.Contains(Item)
+				|| (SharedSymbolIndex.IsValid() && SharedSymbolIndex->ContainsDefinitions(Item))) return true;
 			Visited.Add(Item);
 			for (asCDefinitions* Dependency : Item->GetDependencies()) if (!Visit(Dependency)) return false;
 			Closure.Add(Item);
@@ -377,16 +344,17 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 
 		// Fast path: reuse a process-wide immutable index for the frozen UE HostProcess graph
 		// and materialize AST types & callable signatures lazily only for referenced symbols.
-		if (!FrozenHostIndex.IsValid()
+		if (!SharedSymbolIndex.IsValid()
+			&& !FrozenHostLayer.IsValid()
 			&& ExternalDefinitions.IsEmpty()
 			&& Set->GetOptions().Kind == asETypeInfoKind::HostProcess
 			&& (Set->GetTypes().Num() + Set->GetFunctions().Num()) >= 1000)
 		{
 			auto& ActiveRegistry = Context.GetTypeContext()->GetIdentityRegistry();
-			if (auto Cached = GetOrBuildFrozenHostIndex(Set, Closure, ActiveRegistry))
+			if (auto Cached = asCSharedSymbolIndex::GetOrBuildHostLayer(Set, Closure, ActiveRegistry))
 			{
-				FrozenHostIndex = MoveTemp(Cached);
-				ExternalDefinitions.Append(FrozenHostIndex->Closure);
+				FrozenHostLayer = MoveTemp(Cached);
+				ExternalDefinitions.Append(FrozenHostLayer->Sets);
 				return true;
 			}
 		}
@@ -420,7 +388,9 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			}
 			Parts.Append(Owners); Parts.Add(Decl.Name);
 			const FString Name = FString::Join(Parts, TEXT("::"));
-			if (Added.Contains(Name) || ExternalTypes.Contains(Name) || (FrozenHostIndex.IsValid() && FrozenHostIndex->Types.Contains(Name))) return false;
+			if (Added.Contains(Name) || ExternalTypes.Contains(Name)
+				|| (SharedSymbolIndex.IsValid() && SharedSymbolIndex->FindType(Name) != nullptr)
+				|| (FrozenHostLayer.IsValid() && FrozenHostLayer->Types.Contains(Name))) return false;
 			asSStableTypeUseDescriptor Use;
 			Use.Kind = asETypeUseKind::Nominal; Use.Declaration = Type->GetStableKey();
 			asSStableKey Key;
@@ -528,39 +498,69 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 		return true;
 	}
 
+	void asCCompilationSession::MaterializeExternalCallablesUnlocked(const FString& Name) const
+	{
+		if ((!SharedSymbolIndex.IsValid() && !FrozenHostLayer.IsValid()) || MaterializedSharedCallableNames.Contains(Name))
+		{
+			return;
+		}
+		MaterializedSharedCallableNames.Add(Name);
+
+		const TArray<asSSharedCallableEntry>* HostEntries = SharedSymbolIndex.IsValid()
+			? SharedSymbolIndex->FindHostCallables(Name)
+			: (FrozenHostLayer.IsValid() ? FrozenHostLayer->Callables.Find(Name) : nullptr);
+		const TArray<asSSharedCallableEntry>* ScriptEntries = SharedSymbolIndex.IsValid()
+			? SharedSymbolIndex->FindScriptCallables(Name)
+			: nullptr;
+
+		if (!HostEntries && !ScriptEntries)
+		{
+			return;
+		}
+
+		TArray<asSExternalCallable> Combined;
+		if (const auto* Existing = ExternalCallables.Find(Name)) Combined.Append(**Existing);
+		Combined.Reserve(Combined.Num()
+			+ (HostEntries ? HostEntries->Num() : 0)
+			+ (ScriptEntries ? ScriptEntries->Num() : 0));
+
+		auto AppendEntries = [&](const TArray<asSSharedCallableEntry>* Entries)
+		{
+			if (!Entries) return;
+			for (const asSSharedCallableEntry& Entry : *Entries)
+			{
+				asCFunctionType* Signature = FrozenCallableSignature(Context, *Entry.Function);
+				if (!Signature) continue;
+				if (SharedSymbolIndex.IsValid())
+				{
+					RecordReferencedExternalDefinitionUnlocked(Entry.Set);
+				}
+				asSExternalCallable Callable;
+				Callable.Signature = Signature;
+				Callable.Key = Entry.Key;
+				Callable.Function = Entry.Function;
+				Callable.OwnerKey = Entry.OwnerKey;
+				Callable.Set = Entry.Set;
+				Callable.bConstMethod = Entry.bConstMethod;
+				Callable.QualifiedName = Entry.QualifiedName;
+				Combined.Add(MoveTemp(Callable));
+			}
+		};
+		AppendEntries(HostEntries);
+		AppendEntries(ScriptEntries);
+
+		if (!Combined.IsEmpty())
+		{
+			auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
+			ExternalCallables.Add(Name, Storage);
+			ExternalCallableStorage.Add(MoveTemp(Storage));
+		}
+	}
+
 	TConstArrayView<asSExternalCallable> asCCompilationSession::FindExternalCallables(const FString& Name) const
 	{
 		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
-		if (FrozenHostIndex.IsValid() && !MaterializedHostCallableNames.Contains(Name))
-		{
-			MaterializedHostCallableNames.Add(Name);
-			if (const auto* HostEntries = FrozenHostIndex->Callables.Find(Name))
-			{
-				TArray<asSExternalCallable> Combined;
-				if (const auto* Existing = ExternalCallables.Find(Name)) Combined.Append(**Existing);
-				Combined.Reserve(Combined.Num() + HostEntries->Num());
-				for (const asSFrozenHostCallableEntry& Entry : *HostEntries)
-				{
-					asCFunctionType* Signature = FrozenCallableSignature(Context, *Entry.Function);
-					if (!Signature) continue;
-					asSExternalCallable Callable;
-					Callable.Signature = Signature;
-					Callable.Key = Entry.Key;
-					Callable.Function = Entry.Function;
-					Callable.OwnerKey = Entry.OwnerKey;
-					Callable.Set = Entry.Set;
-					Callable.bConstMethod = Entry.bConstMethod;
-					Callable.QualifiedName = Entry.QualifiedName;
-					Combined.Add(MoveTemp(Callable));
-				}
-				if (!Combined.IsEmpty())
-				{
-					auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
-					ExternalCallables.Add(Name, Storage);
-					ExternalCallableStorage.Add(MoveTemp(Storage));
-				}
-			}
-		}
+		MaterializeExternalCallablesUnlocked(Name);
 		if (const auto* Found = ExternalCallables.Find(Name)) return MakeArrayView(**Found);
 		return {};
 	}
@@ -569,39 +569,6 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
     TArray<asSExternalCallable> asCCompilationSession::FindExternalMemberCallables(const asSStableKey& Owner, const FString& Name) const
     {
         std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
-        auto MaterializeHost = [&](const FString& Qualified)
-        {
-            if (FrozenHostIndex.IsValid() && !MaterializedHostCallableNames.Contains(Qualified))
-            {
-                MaterializedHostCallableNames.Add(Qualified);
-                if (const auto* HostEntries = FrozenHostIndex->Callables.Find(Qualified))
-                {
-                    TArray<asSExternalCallable> Combined;
-                    if (const auto* Existing = ExternalCallables.Find(Qualified)) Combined.Append(**Existing);
-                    Combined.Reserve(Combined.Num() + HostEntries->Num());
-                    for (const asSFrozenHostCallableEntry& Entry : *HostEntries)
-                    {
-                        asCFunctionType* Signature = FrozenCallableSignature(Context, *Entry.Function);
-                        if (!Signature) continue;
-                        asSExternalCallable Callable;
-                        Callable.Signature = Signature;
-                        Callable.Key = Entry.Key;
-                        Callable.Function = Entry.Function;
-                        Callable.OwnerKey = Entry.OwnerKey;
-                        Callable.Set = Entry.Set;
-                        Callable.bConstMethod = Entry.bConstMethod;
-                        Callable.QualifiedName = Entry.QualifiedName;
-                        Combined.Add(MoveTemp(Callable));
-                    }
-                    if (!Combined.IsEmpty())
-                    {
-                        auto Storage = MakeShared<const TArray<asSExternalCallable>, ESPMode::ThreadSafe>(MoveTemp(Combined));
-                        ExternalCallables.Add(Qualified, Storage);
-                        ExternalCallableStorage.Add(MoveTemp(Storage));
-                    }
-                }
-            }
-        };
         TArray<asSExternalCallable> Result;
         TSet<asSStableKey> Visited, Functions;
         TFunction<bool(const asSStableKey&)> Visit = [&](const asSStableKey& Key)
@@ -618,11 +585,11 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
                     if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Found = Visit(Nominal->GetDeclarationIdentity()) || Found;
                 return Found;
             }
-            const asCObjectType* Object = FindExternalObject(Key);
+            const asCObjectType* Object = FindExternalObjectUnlocked(Key);
             if (!Object) return false;
             bool Found = false;
             const FString Qualified = FString(UTF8_TO_TCHAR(Object->name.AddressOf())) + TEXT("::") + Name;
-            MaterializeHost(Qualified);
+            MaterializeExternalCallablesUnlocked(Qualified);
             if (const auto* Candidates = ExternalCallables.Find(Qualified))
                 for (const asSExternalCallable& Candidate : **Candidates)
                     if (Candidate.OwnerKey == Key)
@@ -632,8 +599,14 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
                     }
             if (Found) return true;
             if (const auto* Properties = ExternalProperties.Find(Key); Properties && Properties->Contains(Name)) return true;
-            if (FrozenHostIndex.IsValid())
-                if (const auto* HostProps = FrozenHostIndex->Properties.Find(Key); HostProps && HostProps->Contains(Name)) return true;
+            if (SharedSymbolIndex.IsValid())
+                if (const asSSharedPropertyEntry* SharedProp = SharedSymbolIndex->FindProperty(Key, Name))
+                {
+                    RecordReferencedExternalDefinitionUnlocked(SharedProp->Set);
+                    return true;
+                }
+            if (FrozenHostLayer.IsValid())
+                if (const auto* HostProps = FrozenHostLayer->Properties.Find(Key); HostProps && HostProps->Contains(Name)) return true;
             if (Object->derivedFrom) Found = Visit(Object->derivedFrom->GetStableKey()) || Found;
             for (asUINT Index = 0; Index < Object->interfaces.GetLength(); ++Index) Found = Visit(Object->interfaces[Index]->GetStableKey()) || Found;
             return Found;
@@ -668,18 +641,25 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 			{
 				ConstantVal = *LocalConst;
 			}
-			else if (FrozenHostIndex.IsValid())
+			else
 			{
-				if (const auto* HostEnum = FrozenHostIndex->EnumConstants.Find(Qualified))
+				const asSSharedEnumEntry* SharedEnum = SharedSymbolIndex.IsValid()
+					? SharedSymbolIndex->FindEnumConstant(Qualified)
+					: (FrozenHostLayer.IsValid() ? FrozenHostLayer->EnumConstants.Find(Qualified) : nullptr);
+				if (SharedEnum)
 				{
+					if (SharedSymbolIndex.IsValid())
+					{
+						RecordReferencedExternalDefinitionUnlocked(SharedEnum->Set);
+					}
 					asSDeclarationIdentityDescriptor Identity;
-					Identity.StableScope = HostEnum->StableScope;
-					Identity.Owner = HostEnum->OwnerKey;
+					Identity.StableScope = SharedEnum->StableScope;
+					Identity.Owner = SharedEnum->OwnerKey;
 					Identity.Kind = asEDeclarationIdentityKind::EnumConstant;
-					Identity.Name = HostEnum->ValueName;
+					Identity.Name = SharedEnum->ValueName;
 					asSExternalGlobal Constant;
-					Constant.Enum = HostEnum->Enum;
-					Constant.EnumIndex = HostEnum->EnumIndex;
+					Constant.Enum = SharedEnum->Enum;
+					Constant.EnumIndex = SharedEnum->EnumIndex;
 					if (Context.GetTypeContext()->GetIdentityRegistry().InternDeclaration(Identity, Constant.EnumIdentity) == asETypeIdentityStatus::Succeeded)
 					{
 						ConstantVal = Constant;
@@ -687,13 +667,29 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 				}
 			}
 			const auto* Found = ExternalGlobals.Find(Qualified);
-			const auto* HostFound = FrozenHostIndex.IsValid() ? FrozenHostIndex->Globals.Find(Qualified) : nullptr;
-			if (Found || HostFound)
+			const TArray<asSSharedGlobalEntry>* HostFound = SharedSymbolIndex.IsValid()
+				? SharedSymbolIndex->FindHostGlobals(Qualified)
+				: (FrozenHostLayer.IsValid() ? FrozenHostLayer->Globals.Find(Qualified) : nullptr);
+			const TArray<asSSharedGlobalEntry>* ScriptFound = SharedSymbolIndex.IsValid()
+				? SharedSymbolIndex->FindScriptGlobals(Qualified)
+				: nullptr;
+			if (Found || HostFound || ScriptFound)
 			{
-				const int32 Total = (Found ? Found->Num() : 0) + (HostFound ? HostFound->Num() : 0);
-				const asCGlobalProperty* Single = (Total == 1 && !ConstantVal.IsSet())
-					? (Found && !Found->IsEmpty() ? (*Found)[0] : (*HostFound)[0])
-					: nullptr;
+				if (SharedSymbolIndex.IsValid())
+				{
+					if (HostFound) for (const asSSharedGlobalEntry& E : *HostFound) RecordReferencedExternalDefinitionUnlocked(E.Set);
+					if (ScriptFound) for (const asSSharedGlobalEntry& E : *ScriptFound) RecordReferencedExternalDefinitionUnlocked(E.Set);
+				}
+				const int32 Total = (Found ? Found->Num() : 0)
+					+ (HostFound ? HostFound->Num() : 0)
+					+ (ScriptFound ? ScriptFound->Num() : 0);
+				const asCGlobalProperty* Single = nullptr;
+				if (Total == 1 && !ConstantVal.IsSet())
+				{
+					if (Found && !Found->IsEmpty()) Single = (*Found)[0];
+					else if (ScriptFound && !ScriptFound->IsEmpty()) Single = (*ScriptFound)[0].Global;
+					else if (HostFound && !HostFound->IsEmpty()) Single = (*HostFound)[0].Global;
+				}
 				return {Single, Total != 1 || ConstantVal.IsSet()};
 			}
 			if (ConstantVal.IsSet()) return *ConstantVal;
@@ -720,7 +716,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 					for (const asCType* Base : Record->GetResolvedBases())
 						if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Visit(Nominal->GetDeclarationIdentity());
 				}
-				else if (const asCObjectType* Object = FindExternalObject(Key); Object && (Object->flags & asOBJ_REF))
+				else if (const asCObjectType* Object = FindExternalObjectUnlocked(Key); Object && (Object->flags & asOBJ_REF))
 				{
 					Result.Add(Key);
 					if (Object->derivedFrom) Visit(Object->derivedFrom->GetStableKey());
@@ -754,7 +750,7 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 					if (const auto* Nominal = dyn_cast<asCNominalType>(Base)) Flags |= Resolve(Nominal->GetDeclarationIdentity());
 				return Flags;
 			}
-			if (const asCObjectType* Object = FindExternalObject(Key); Object && (Object->flags & asOBJ_REF))
+			if (const asCObjectType* Object = FindExternalObjectUnlocked(Key); Object && (Object->flags & asOBJ_REF))
 				return Object->flags & (asOBJ_NOCOUNT | asOBJ_IMPLICIT_HANDLE);
 			return 0;
 		};
@@ -763,29 +759,41 @@ bool asCCompilationSession::ImportExternalDefinitions(asCDefinitions* Set)
 
 	asSExternalProperty asCCompilationSession::FindExternalProperty(const asSStableKey& Owner, const FString& Name) const
 	{
-		asCObjectType* Object = FindExternalObject(Owner);
+		std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
+		asCObjectType* Object = FindExternalObjectUnlocked(Owner);
 		for (int32 Depth = 0; Object && Depth < 64; Object = Object->derivedFrom, ++Depth)
 		{
 			if (const auto* Properties = ExternalProperties.Find(Object->GetStableKey()))
 				if (const auto* Property = Properties->Find(Name)) return *Property;
-			if (FrozenHostIndex.IsValid())
-				if (const auto* HostProperties = FrozenHostIndex->Properties.Find(Object->GetStableKey()))
-					if (const auto* Entry = HostProperties->Find(Name))
-					{
-						std::lock_guard<std::mutex> Lock(ExternalDefinitionsMutex);
-						asSDeclarationIdentityDescriptor Identity;
-						Identity.StableScope = Entry->StableScope;
-						Identity.Owner = Entry->OwnerKey;
-						Identity.Kind = asEDeclarationIdentityKind::Property;
-						Identity.Name = Entry->PropName;
-						asSExternalProperty View;
-						if (Context.GetTypeContext()->GetIdentityRegistry().InternDeclaration(Identity, View.Key) == asETypeIdentityStatus::Succeeded)
-						{
-							View.OwnerKey = Entry->OwnerKey;
-							View.Property = Entry->Property;
-							return View;
-						}
-					}
+			const asSSharedPropertyEntry* SharedEntry = SharedSymbolIndex.IsValid()
+				? SharedSymbolIndex->FindProperty(Object->GetStableKey(), Name)
+				: nullptr;
+			if (!SharedEntry && FrozenHostLayer.IsValid())
+			{
+				if (const auto* HostProperties = FrozenHostLayer->Properties.Find(Object->GetStableKey()))
+				{
+					SharedEntry = HostProperties->Find(Name);
+				}
+			}
+			if (SharedEntry)
+			{
+				if (SharedSymbolIndex.IsValid())
+				{
+					RecordReferencedExternalDefinitionUnlocked(SharedEntry->Set);
+				}
+				asSDeclarationIdentityDescriptor Identity;
+				Identity.StableScope = SharedEntry->StableScope;
+				Identity.Owner = SharedEntry->OwnerKey;
+				Identity.Kind = asEDeclarationIdentityKind::Property;
+				Identity.Name = SharedEntry->PropName;
+				asSExternalProperty View;
+				if (Context.GetTypeContext()->GetIdentityRegistry().InternDeclaration(Identity, View.Key) == asETypeIdentityStatus::Succeeded)
+				{
+					View.OwnerKey = SharedEntry->OwnerKey;
+					View.Property = SharedEntry->Property;
+					return View;
+				}
+			}
 		}
 		return {};
 	}

@@ -31,6 +31,7 @@ class asCBuilderState;
 		TMap<FString, bool> PreprocessorFlags;
 		TSharedPtr<asCTypeContext, ESPMode::ThreadSafe> TypeContext;
 		TArray<asCDefinitions*> Dependencies;
+		TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> SharedSymbolIndex;
 		asSNativeCallableLayouts NativeCallableLayouts;
         // Native interop may require recoverable type identity in inline values.
         bool TagSourceValueStorage=false;

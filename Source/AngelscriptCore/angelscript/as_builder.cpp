@@ -734,15 +734,30 @@ bool asCBuilder::RunStage(asEBuilderStage Target)
 			State.Options.TypeContext.IsValid() ? State.Options.TypeContext.ToSharedRef() : MakeShared<asCTypeContext, ESPMode::ThreadSafe>(),
             State.Options.ReadOnlyValueParameters);
 		{
-			const TArray<asCDefinitions*> External = State.CollectExternalSets(Success);
-			if (Success)
+			if (State.Options.SharedSymbolIndex.IsValid())
 			{
-				for (asCDefinitions* Set : External) Success &= State.Session->AddExternalDefinitions(Set);
-				if (!Success && Error.IsEmpty()) Error = TEXT("external-definitions-rejected");
+				Success &= State.Session->AttachSharedSymbolIndex(State.Options.SharedSymbolIndex);
+				if (!Success && Error.IsEmpty()) Error = TEXT("shared-symbol-index-rejected");
 			}
-			else
+			if (Success && !State.Options.Dependencies.IsEmpty())
 			{
-				Error = TEXT("definition-set-dependency-must-be-immutable");
+				const TArray<asCDefinitions*> External = State.CollectExternalSets(Success);
+				if (Success)
+				{
+					for (asCDefinitions* Set : External)
+					{
+						if (State.Options.SharedSymbolIndex.IsValid() && State.Options.SharedSymbolIndex->ContainsDefinitions(Set))
+						{
+							continue;
+						}
+						Success &= State.Session->AddExternalDefinitions(Set);
+					}
+					if (!Success && Error.IsEmpty()) Error = TEXT("external-definitions-rejected");
+				}
+				else
+				{
+					Error = TEXT("definition-set-dependency-must-be-immutable");
+				}
 			}
 		}
 		for (int32 Index = 0; Index < State.Preprocessed.Num(); ++Index)

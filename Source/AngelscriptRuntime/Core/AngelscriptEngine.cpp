@@ -566,7 +566,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 		const TConstArrayView<asCDefinitions*> AttachedScriptSets,
 		const int32 InnerWorkerCount,
 		const bool bIncludeJITInstructions,
-		FBuiltModuleCandidate& OutCandidate)
+		FBuiltModuleCandidate& OutCandidate,
+		const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>& SharedSymbolIndex = nullptr)
 	{
 		OutCandidate = FBuiltModuleCandidate();
 		FString Code;
@@ -606,10 +607,17 @@ namespace AngelscriptEngineBuilderJoin_Private
 		Options.TagSourceValueStorage = true;
 		Options.ReadOnlyValueParameters = true;
 		Options.NativeCallableLayouts = {sizeof(FScriptDelegate), alignof(FScriptDelegate), sizeof(FMulticastScriptDelegate), alignof(FMulticastScriptDelegate)};
-		Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
-		for (asCDefinitions* Set : AttachedScriptSets)
+		if (SharedSymbolIndex.IsValid())
 		{
-			Options.Dependencies.AddUnique(Set);
+			Options.SharedSymbolIndex = SharedSymbolIndex;
+		}
+		else
+		{
+			Options.Dependencies.Add(const_cast<asCDefinitions*>(Graph));
+			for (asCDefinitions* Set : AttachedScriptSets)
+			{
+				Options.Dependencies.AddUnique(Set);
+			}
 		}
 		OutCandidate.Builder = MakeUnique<asCBuilder>(Sources, Options);
 		asCBuilder& Builder = *OutCandidate.Builder;
@@ -1482,12 +1490,26 @@ namespace AngelscriptEngineBuilderJoin_Private
 		TArray<asCDefinitions*> AttachedScriptSets;
 		AttachedScriptSets.Append(InitialAttachedScriptSets.GetData(), InitialAttachedScriptSets.Num());
 
+		TUniquePtr<asCSharedSymbolIndex> SharedSymbolIndex;
+		bool bSharedIndexReady = false;
+		if (TypeContext.IsValid() && Graph != nullptr)
+		{
+			SharedSymbolIndex = MakeUnique<asCSharedSymbolIndex>(TypeContext.ToSharedRef());
+			bSharedIndexReady = SharedSymbolIndex->SetHostDefinitions(const_cast<asCDefinitions*>(Graph))
+				&& SharedSymbolIndex->AppendDefinitionsBatch(InitialAttachedScriptSets);
+		}
+
 		const bool bIncludeJITInstructions =
 			ScriptEngine.GetEngineProperty(asEP_INCLUDE_JIT_INSTRUCTIONS) != 0;
 		for (const TArray<int32>& Wave : Waves)
 		{
 			TArray<FBuiltModuleCandidate> Candidates;
 			Candidates.SetNum(Wave.Num());
+
+			const TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe> WaveSnapshot =
+				bSharedIndexReady
+					? TSharedPtr<const asCSharedSymbolIndexSnapshot, ESPMode::ThreadSafe>(SharedSymbolIndex->FreezeSnapshot())
+					: nullptr;
 
 			if (TotalWorkers > 1 && Wave.Num() > 1)
 			{
@@ -1502,7 +1524,8 @@ namespace AngelscriptEngineBuilderJoin_Private
 						PriorWaveSets,
 						/*InnerWorkerCount=*/ 1,
 						bIncludeJITInstructions,
-						Candidates[Slot]);
+						Candidates[Slot],
+						WaveSnapshot);
 				}, EParallelForFlags::Unbalanced);
 			}
 			else
@@ -1518,11 +1541,14 @@ namespace AngelscriptEngineBuilderJoin_Private
 						AttachedScriptSets,
 						InnerWorkers,
 						bIncludeJITInstructions,
-						Candidates[Slot]);
+						Candidates[Slot],
+						WaveSnapshot);
 				}
 			}
 
 			// Commit every wave in deterministic lexical module order on the calling thread.
+			TArray<asCDefinitions*> WaveCommittedSets;
+			WaveCommittedSets.Reserve(Wave.Num());
 			for (int32 Slot = 0; Slot < Wave.Num(); ++Slot)
 			{
 				const TSharedRef<FAngelscriptModuleDesc>& Module = Pending[Wave[Slot]];
@@ -1552,7 +1578,18 @@ namespace AngelscriptEngineBuilderJoin_Private
 					return false;
 				}
 				AttachedScriptSets.AddUnique(CompiledDefinitions);
+				if (CompiledDefinitions != nullptr)
+				{
+					WaveCommittedSets.Add(CompiledDefinitions);
+				}
 				RecordPublishedScriptSet(&ScriptEngine, Module->ModuleName, CompiledDefinitions);
+			}
+			if (bSharedIndexReady && !WaveCommittedSets.IsEmpty())
+			{
+				if (!SharedSymbolIndex->AppendDefinitionsBatch(WaveCommittedSets))
+				{
+					bSharedIndexReady = false;
+				}
 			}
 		}
 		if (OutAttachedScriptSets)

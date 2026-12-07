@@ -250,6 +250,10 @@ namespace
 		{
 			if (!Owner) return nullptr;
 			if (auto* Found = Owner->FindType(Key)) return Found;
+			if (Owner == Set.Get())
+			{
+				if (auto* FastFound = Session.FindExternalTypeInfo(Key)) return FastFound;
+			}
 			for (asCDefinitions* Dependency : Owner->GetDependencies())
 				if (auto* Found = FindType(Dependency, Key)) return Found;
 			return nullptr;

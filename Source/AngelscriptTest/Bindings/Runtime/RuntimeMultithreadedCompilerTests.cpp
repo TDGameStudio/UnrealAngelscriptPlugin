@@ -520,4 +520,96 @@ bool FAngelscriptAutomaticImportsMutualReferenceBaselineTest::RunTest(const FStr
 
 	return !HasAnyErrors();
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAngelscriptSharedSymbolIndexRuntimeDeterminismAndHotReloadTest,
+	"Angelscript.UnitTest.Runtime.SharedSymbolIndex.MultiWaveDeterminismAndHotReload",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FAngelscriptSharedSymbolIndexRuntimeDeterminismAndHotReloadTest::RunTest(const FString& Parameters)
+{
+	using namespace AngelscriptAutomaticImportsTest_Private;
+
+	IConsoleVariable* WorkerCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("as.Compiler.WorkerCount"));
+	if (!TestNotNull(TEXT("as.Compiler.WorkerCount exists"), WorkerCVar))
+	{
+		return false;
+	}
+	const int32 SavedWorkers = WorkerCVar->GetInt();
+	ON_SCOPE_EXIT { WorkerCVar->Set(SavedWorkers, ECVF_SetByCode); };
+
+	FScopedScriptDir Dir(TEXT("SharedIdxDetHR"));
+	for (int32 i = 0; i < 10; ++i)
+	{
+		Dir.WriteFile(*FString::Printf(TEXT("Z_Prov_%02d.as"), i), *FString::Printf(
+			TEXT("UENUM()\nenum EDetMode_%02d { Low = %d, High = %d }\n"
+			     "USTRUCT()\nstruct FDetItem_%02d { UPROPERTY() int Val = %d; }\n"
+			     "int DetHelper_%02d(int X) { return X + %d; }\n"
+			     "int DetHelper_%02d(int X, int Y) { return X + Y + %d; }\n"),
+			i, i, i + 10, i, i + 1, i, i + 2, i, i + 3));
+	}
+	Dir.WriteFile(TEXT("A_TopConsumer.as"), TEXT(
+		"UCLASS()\n"
+		"class USharedIdxTopConsumer : UObject\n"
+		"{\n"
+		"\tUPROPERTY()\n"
+		"\tTArray<int> Numbers;\n\n"
+		"\tUPROPERTY()\n"
+		"\tFDetItem_02 Item;\n\n"
+		"\tUFUNCTION()\n"
+		"\tint Compute() const\n"
+		"\t{\n"
+		"\t\tint M = int(EDetMode_05::High);\n"
+		"\t\treturn Item.Val + M + DetHelper_00(1) + DetHelper_00(2, 3) + DetHelper_09(4);\n"
+		"\t}\n"
+		"}\n"));
+
+	auto RunWithWorkers = [&](int32 Workers, int32& OutResult) -> bool
+	{
+		WorkerCVar->Set(Workers, ECVF_SetByCode);
+		FAngelscriptEngine Engine;
+		Engine.Start(Dir.MakeRequest(*FString::Printf(TEXT("ASSharedIdxW%d"), Workers)));
+		ON_SCOPE_EXIT { Engine.Stop(); };
+		if (!TestTrue(FString::Printf(TEXT("Workers=%d ready: %s"), Workers, *Engine.GetDiagnostic()), Engine.IsReady()))
+		{
+			return false;
+		}
+		if (!TestEqual(TEXT("Published 11 modules"), Engine.GetPublishedModuleCount(), 11))
+		{
+			return false;
+		}
+		UClass* Cls = Engine.FindScriptClass(TEXT("USharedIdxTopConsumer"));
+		if (!TestNotNull(TEXT("USharedIdxTopConsumer found"), Cls)) return false;
+		OutResult = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(Cls, TEXT("Compute"));
+		return true;
+	};
+
+	int32 Result1W = 0, Result4W = 0;
+	if (!RunWithWorkers(1, Result1W) || !RunWithWorkers(4, Result4W)) return false;
+	// Expected: Item.Val(3) + EDetMode_05::High(15) + DetHelper_00(1)->3 + DetHelper_00(2,3)->8 + DetHelper_09(4)->15 = 44
+	TestEqual(TEXT("1-worker result is 44"), Result1W, 44);
+	TestEqual(TEXT("4-worker matches 1-worker deterministically"), Result4W, Result1W);
+
+	// Verify HotReload of Z_Prov_00 updates result cleanly with no stale pointers
+	WorkerCVar->Set(4, ECVF_SetByCode);
+	FAngelscriptEngine ReloadEngine;
+	ReloadEngine.Start(Dir.MakeRequest(TEXT("ASSharedIdxReload")));
+	ON_SCOPE_EXIT { ReloadEngine.Stop(); };
+	if (!TestTrue(TEXT("ReloadEngine ready"), ReloadEngine.IsReady())) return false;
+
+	Dir.WriteFile(TEXT("Z_Prov_00.as"), TEXT(
+		"UENUM()\nenum EDetMode_00 { Low = 0, High = 10 }\n"
+		"USTRUCT()\nstruct FDetItem_00 { UPROPERTY() int Val = 1; }\n"
+		"int DetHelper_00(int X) { return X + 102; }\n"
+		"int DetHelper_00(int X, int Y) { return X + Y + 3; }\n"));
+	const EAngelscriptSourceReloadResult ReloadRes = ReloadEngine.ReloadSources(EAngelscriptSourceReloadMode::Compatible);
+	TestEqual(TEXT("HotReload Z_Prov_00 applied cleanly"), ReloadRes, EAngelscriptSourceReloadResult::Applied);
+
+	UClass* ClsAfter = ReloadEngine.FindScriptClass(TEXT("USharedIdxTopConsumer"));
+	if (!TestNotNull(TEXT("USharedIdxTopConsumer valid after reload"), ClsAfter)) return false;
+	const int32 ReloadedResult = AngelscriptMultithreadedCompilerTest_Private::InvokeIntFunction(ClsAfter, TEXT("Compute"));
+	TestEqual(TEXT("HotReloaded result updated by +100 to 144"), ReloadedResult, 144);
+
+	return !HasAnyErrors();
+}
 #endif
