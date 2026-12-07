@@ -396,8 +396,15 @@ namespace
 
 		int32 ScriptArgIndex = 0;
 		bool bInjectedMixinObject = false;
+		bool bInjectedWorldContext = false;
 
 		const int32 ParamCount = Cache.Params.Num();
+		const asCScriptFunction* ScriptFn = static_cast<const asCScriptFunction*>(Generic->GetFunction());
+		const bool bUsesWorldContext = !bInjectMixinObject
+			&& ScriptFn != nullptr
+			&& ScriptFn->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT)
+			&& Generic->GetArgCount() + 1 == ParamCount;
+
 		for (int32 ParamIndex = 0; ParamIndex < ParamCount; ++ParamIndex)
 		{
 			const FReflectiveParamCache::FParamEntry& Entry = Cache.Params[ParamIndex];
@@ -406,9 +413,31 @@ namespace
 
 			if (bInjectMixinObject && !bInjectedMixinObject)
 			{
-				UObject* MixinObject = static_cast<UObject*>(Generic->GetObject());
-				Entry.Property->CopySingleValue(Destination, &MixinObject);
+				void* MixinPtr = Generic->GetObject();
+				if (CastField<FObjectPropertyBase>(Entry.Property) != nullptr)
+				{
+					UObject* MixinObject = static_cast<UObject*>(MixinPtr);
+					Entry.Property->CopySingleValue(Destination, &MixinObject);
+				}
+				else if (MixinPtr != nullptr)
+				{
+					Entry.Property->CopySingleValue(Destination, MixinPtr);
+					if (Entry.bIsWritebackOut)
+					{
+						OutScriptAddresses[ParamIndex] = MixinPtr;
+					}
+				}
 				bInjectedMixinObject = true;
+				continue;
+			}
+
+			if (bUsesWorldContext && !bInjectedWorldContext
+				&& CastField<FObjectPropertyBase>(Entry.Property) != nullptr
+				&& (Entry.Property->GetName().Equals(TEXT("WorldContextObject")) || ParamIndex == 0))
+			{
+				UObject* WorldContextObj = FAngelscriptEngine::TryGetCurrentWorldContextObject();
+				Entry.Property->CopySingleValue(Destination, &WorldContextObj);
+				bInjectedWorldContext = true;
 				continue;
 			}
 
@@ -432,7 +461,24 @@ namespace
 			void* ScriptArgumentAddress = Generic->GetAddressOfArg(ScriptArgIndex);
 			UObject* ObjectArgument = nullptr;
 			void* SourceAddress = nullptr;
-			if ((CastField<FObjectPropertyBase>(Entry.Property) != nullptr || CastField<FInterfaceProperty>(Entry.Property) != nullptr)
+			const auto IsRawUObjectHandleProperty = [](const FProperty* Prop) -> bool
+			{
+				if (CastField<FInterfaceProperty>(Prop) != nullptr)
+				{
+					return true;
+				}
+				if (CastField<FSoftObjectProperty>(Prop) != nullptr)
+				{
+					return false;
+				}
+				if (const FClassProperty* ClassProp = CastField<FClassProperty>(Prop))
+				{
+					return !ClassProp->HasAnyPropertyFlags(CPF_UObjectWrapper);
+				}
+				return CastField<FObjectPropertyBase>(Prop) != nullptr;
+			};
+
+			if (IsRawUObjectHandleProperty(Entry.Property)
 				&& !IsScriptReferenceArgument(Generic, ScriptArgIndex))
 			{
 				ObjectArgument = static_cast<UObject*>(Generic->GetArgObject(ScriptArgIndex));
@@ -614,7 +660,22 @@ namespace
 		int32 ParamIndex = 0;
 		int32 ScriptArgIndex = 0;
 		bool bInjectedMixinObject = false;
+		bool bInjectedWorldContext = false;
 		FProperty* ReturnProperty = nullptr;
+
+		int32 NonReturnParamCount = 0;
+		for (TFieldIterator<FProperty> CountIt(Function); CountIt && (CountIt->PropertyFlags & CPF_Parm); ++CountIt)
+		{
+			if (!CountIt->HasAnyPropertyFlags(CPF_ReturnParm))
+			{
+				++NonReturnParamCount;
+			}
+		}
+		const asCScriptFunction* ScriptFn = static_cast<const asCScriptFunction*>(Generic->GetFunction());
+		const bool bUsesWorldContext = !bInjectMixinObject
+			&& ScriptFn != nullptr
+			&& ScriptFn->traits.GetTrait(asTRAIT_USES_WORLDCONTEXT)
+			&& Generic->GetArgCount() + 1 == NonReturnParamCount;
 
 		for (TFieldIterator<FProperty> It(Function); It && (It->PropertyFlags & CPF_Parm); ++It)
 		{
@@ -631,9 +692,36 @@ namespace
 
 			if (bInjectMixinObject && !bInjectedMixinObject)
 			{
-				UObject* MixinObject = static_cast<UObject*>(Generic->GetObject());
-				Property->CopySingleValue(Destination, &MixinObject);
+				void* MixinPtr = Generic->GetObject();
+				if (CastField<FObjectPropertyBase>(Property) != nullptr)
+				{
+					UObject* MixinObject = static_cast<UObject*>(MixinPtr);
+					Property->CopySingleValue(Destination, &MixinObject);
+				}
+				else if (MixinPtr != nullptr)
+				{
+					Property->CopySingleValue(Destination, MixinPtr);
+					const bool bIsWritebackOut =
+						Property->HasAnyPropertyFlags(CPF_OutParm)
+						&& !Property->HasAnyPropertyFlags(CPF_ConstParm)
+						&& !Property->HasAnyPropertyFlags(CPF_ReturnParm);
+					if (bIsWritebackOut && ParamIndex < BlueprintCallableReflectiveFallbackMaxArgs)
+					{
+						OutScriptAddresses[ParamIndex] = MixinPtr;
+					}
+				}
 				bInjectedMixinObject = true;
+				++ParamIndex;
+				continue;
+			}
+
+			if (bUsesWorldContext && !bInjectedWorldContext
+				&& CastField<FObjectPropertyBase>(Property) != nullptr
+				&& (Property->GetName().Equals(TEXT("WorldContextObject")) || ParamIndex == 0))
+			{
+				UObject* WorldContextObj = FAngelscriptEngine::TryGetCurrentWorldContextObject();
+				Property->CopySingleValue(Destination, &WorldContextObj);
+				bInjectedWorldContext = true;
 				++ParamIndex;
 				continue;
 			}
@@ -651,7 +739,24 @@ namespace
 			void* ScriptArgumentAddress = Generic->GetAddressOfArg(ScriptArgIndex);
 			UObject* ObjectArgument = nullptr;
 			void* SourceAddress = nullptr;
-			if ((CastField<FObjectPropertyBase>(Property) != nullptr || CastField<FInterfaceProperty>(Property) != nullptr)
+			const auto IsRawUObjectHandleProperty = [](const FProperty* Prop) -> bool
+			{
+				if (CastField<FInterfaceProperty>(Prop) != nullptr)
+				{
+					return true;
+				}
+				if (CastField<FSoftObjectProperty>(Prop) != nullptr)
+				{
+					return false;
+				}
+				if (const FClassProperty* ClassProp = CastField<FClassProperty>(Prop))
+				{
+					return !ClassProp->HasAnyPropertyFlags(CPF_UObjectWrapper);
+				}
+				return CastField<FObjectPropertyBase>(Prop) != nullptr;
+			};
+
+			if (IsRawUObjectHandleProperty(Property)
 				&& !IsScriptReferenceArgument(Generic, ScriptArgIndex))
 			{
 				ObjectArgument = static_cast<UObject*>(Generic->GetArgObject(ScriptArgIndex));

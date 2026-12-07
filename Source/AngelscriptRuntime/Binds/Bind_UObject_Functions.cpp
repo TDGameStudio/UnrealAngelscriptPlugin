@@ -354,6 +354,12 @@ UObject* FAngelscriptUObjectBinds::CreateObject(UObject* Outer, const TSubclassO
 		return nullptr;
 	}
 
+	if (Class->HasAnyClassFlags(CLASS_Abstract))
+	{
+		FAngelscriptEngine::Throw("Cannot create instance of abstract class.");
+		return nullptr;
+	}
+
 	if (Outer == nullptr)
 	{
 		Outer = GetTransientPackage();

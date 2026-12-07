@@ -422,6 +422,26 @@ namespace UE::Angelscript::SharedReflection
 #endif
 	}
 
+	inline void GetSharedReflectedBitfieldBool(asIScriptGeneric* Generic)
+	{
+		const FBoolProperty* BoolProp = static_cast<const FBoolProperty*>(Generic ? Generic->GetAuxiliary() : nullptr);
+		const void* Obj = Generic ? Generic->GetObject() : nullptr;
+		if (Generic)
+		{
+			Generic->SetReturnByte((Obj != nullptr && BoolProp != nullptr && BoolProp->GetPropertyValue_InContainer(Obj)) ? 1 : 0);
+		}
+	}
+
+	inline void SetSharedReflectedBitfieldBool(asIScriptGeneric* Generic)
+	{
+		const FBoolProperty* BoolProp = static_cast<const FBoolProperty*>(Generic ? Generic->GetAuxiliary() : nullptr);
+		void* Obj = Generic ? Generic->GetObject() : nullptr;
+		if (Obj != nullptr && BoolProp != nullptr)
+		{
+			BoolProp->SetPropertyValue_InContainer(Obj, Generic->GetArgByte(0) != 0);
+		}
+	}
+
 	inline int32 BindReflectedPropertiesForSharedDefinitions(
 		FAngelscriptBinds& ClassBinds,
 		const UStruct* OwnerStruct,
@@ -438,6 +458,7 @@ namespace UE::Angelscript::SharedReflection
 			return 0;
 		}
 
+		const FString OwnerTypeName = ObjType->GetName() ? UTF8_TO_TCHAR(ObjType->GetName()) : FString();
 		int32 BoundCount = 0;
 		bool bCollectedNames = false;
 		std::unordered_set<std::string> ExistingNames;
@@ -474,6 +495,51 @@ namespace UE::Angelscript::SharedReflection
 
 			if (HasSharedPropertyOrAccessorCollision(ExistingNames, PropName))
 			{
+				continue;
+			}
+
+			// Bitfield FBoolProperty (e.g. uint32 bShowHUD : 1): bind as Get<Name>() / Set<Name>(bool) property accessors.
+			if (FBoolProperty* BoolProp = CastField<FBoolProperty>(Prop); BoolProp != nullptr && !BoolProp->IsNativeBool())
+			{
+				bool bBoundAny = false;
+				if (!OwnerTypeName.IsEmpty() && (Params.bCanRead || Params.bCanEdit))
+				{
+					const FString GetterDecl = FString::Printf(TEXT("bool Get%s() const"), *PropName);
+					if (!ClassBinds.HasHostMethodSignature(TCHAR_TO_UTF8(*OwnerTypeName), TCHAR_TO_UTF8(*GetterDecl)))
+					{
+						ClassBinds.BindMethodDirectForTarget(
+							TCHAR_TO_UTF8(*OwnerTypeName),
+							TCHAR_TO_UTF8(*GetterDecl),
+							asFUNCTION(GetSharedReflectedBitfieldBool),
+							asCALL_GENERIC,
+							ASAutoCaller::FunctionCaller::Make(),
+							BoolProp)
+							.GeneratedAccessor();
+						bBoundAny = true;
+					}
+				}
+				if (!OwnerTypeName.IsEmpty() && (Params.bCanWrite || Params.bCanEdit))
+				{
+					const FString SetterDecl = FString::Printf(TEXT("void Set%s(bool Value)"), *PropName);
+					if (!ClassBinds.HasHostMethodSignature(TCHAR_TO_UTF8(*OwnerTypeName), TCHAR_TO_UTF8(*SetterDecl)))
+					{
+						ClassBinds.BindMethodDirectForTarget(
+							TCHAR_TO_UTF8(*OwnerTypeName),
+							TCHAR_TO_UTF8(*SetterDecl),
+							asFUNCTION(SetSharedReflectedBitfieldBool),
+							asCALL_GENERIC,
+							ASAutoCaller::FunctionCaller::Make(),
+							BoolProp)
+							.GeneratedAccessor();
+						bBoundAny = true;
+					}
+				}
+				if (bBoundAny)
+				{
+					const FTCHARToUTF8 BoundNameUtf8(*PropName);
+					ExistingNames.emplace(BoundNameUtf8.Get(), BoundNameUtf8.Length());
+					++BoundCount;
+				}
 				continue;
 			}
 

@@ -267,7 +267,7 @@ namespace
 		UFunction* Function = static_cast<UFunction*>(Generic ? Generic->GetAuxiliary() : nullptr);
 		UClass* OwnerClass = Function ? Function->GetOuterUClass() : nullptr;
 		const bool bStatic = Function && Function->HasAnyFunctionFlags(FUNC_Static);
-		const bool bMixin = bStatic && OwnerClass && !FAngelscriptReflectionMetadata::Get(OwnerClass, TEXT("ScriptMixin")).IsEmpty();
+		const bool bMixin = bStatic && (Generic != nullptr && Generic->GetObject() != nullptr);
 		UObject* Target = (bStatic && OwnerClass) ? OwnerClass->GetDefaultObject() : static_cast<UObject*>(Generic ? Generic->GetObject() : nullptr);
 		if (!InvokeReflectionFallbackFromGenericCall(Generic, Target, Function, bMixin))
 		{
@@ -386,12 +386,17 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 		{ TEXT("AngelscriptFQuat4fMixinLibrary"), TEXT("FQuat4f") },
 		{ TEXT("AngelscriptFTransformMixinLibrary"), TEXT("FTransform") },
 		{ TEXT("AngelscriptFTransform3fMixinLibrary"), TEXT("FTransform3f") },
-		{ TEXT("RuntimeFloatCurveMixinLibrary"), TEXT("FRuntimeFloatCurve") },
+		{ TEXT("RuntimeFloatCurveMixinLibrary"), TEXT("FRuntimeFloatCurve UCurveFloat") },
 		{ TEXT("RuntimeCurveLinearColorMixinLibrary"), TEXT("FRuntimeCurveLinearColor") },
-		{ TEXT("AngelscriptFrameTimeMixinLibrary"), TEXT("FFrameTime") },
+		{ TEXT("AngelscriptFrameTimeMixinLibrary"), TEXT("FQualifiedFrameTime") },
+		{ TEXT("AngelscriptHitResultLibrary"), TEXT("FHitResult") },
 		{ TEXT("AngelscriptLevelStreamingLibrary"), TEXT("ULevelStreaming") },
 		{ TEXT("AngelscriptActorLibrary"), TEXT("AActor") },
 		{ TEXT("AngelscriptComponentLibrary"), TEXT("USceneComponent") },
+		{ TEXT("AngelscriptWorldLibrary"), TEXT("UWorld") },
+		{ TEXT("WidgetBlueprintStatics"), TEXT("UWidget") },
+		{ TEXT("PlayerControllerInputScriptMixinLibrary"), TEXT("APlayerController") },
+		{ TEXT("PlayerInputScriptMixinLibrary"), TEXT("UPlayerInput") },
 	};
 
 	TArray<UClass*> TargetClasses;
@@ -439,17 +444,20 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 			&& Class != UBlueprintFunctionLibrary::StaticClass())
 		{
 			TargetClasses.Add(Class);
+			continue;
+		}
+		if (!Class->HasAnyClassFlags(CLASS_Interface))
+		{
+			const FString BoundName = FAngelscriptType::GetBoundClassName(Class);
+			if (const asCDefinitions* ActiveDefs = Binds.GetActiveSharedDefinitions())
+			{
+				if (ActiveDefs->FindType(TCHAR_TO_UTF8(*BoundName)) != nullptr)
+				{
+					TargetClasses.Add(Class);
+				}
+			}
 		}
 	}
-
-	static const TSet<FName> SceneComponentTransformFunctions = {
-		TEXT("K2_SetRelativeLocation"), TEXT("K2_SetRelativeRotation"), TEXT("K2_SetRelativeTransform"),
-		TEXT("K2_SetRelativeLocationAndRotation"), TEXT("K2_AddRelativeLocation"), TEXT("K2_AddRelativeRotation"),
-		TEXT("K2_AddLocalOffset"), TEXT("K2_AddLocalRotation"), TEXT("K2_AddLocalTransform"),
-		TEXT("K2_SetWorldLocation"), TEXT("K2_SetWorldRotation"), TEXT("K2_SetWorldTransform"),
-		TEXT("K2_SetWorldLocationAndRotation"), TEXT("K2_AddWorldOffset"), TEXT("K2_AddWorldRotation"),
-		TEXT("K2_AddWorldTransform"),
-	};
 
 	TSet<FString> BoundGlobalKeys;
 	TSet<FString> BoundMethodKeys;
@@ -484,7 +492,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 
 	for (UClass* Class : TargetClasses)
 	{
-		const bool bIsSceneComponent = (Class == USceneComponent::StaticClass());
 		const bool bIsKismetSystemLibrary = (Class->GetName() == TEXT("KismetSystemLibrary"));
 		const bool bIsPluginRuntimeClass = (Class->GetOutermost()->GetName() == TEXT("/Script/AngelscriptRuntime"));
 		FString ClassMixinMeta;
@@ -522,7 +529,7 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 		{
 			UFunction* Function = *FnIt;
 			if (!Function || Function->GetOuter() != Class) continue;
-			if (bIsSceneComponent && !SceneComponentTransformFunctions.Contains(Function->GetFName())) continue;
+			if (Function->HasAnyFunctionFlags(FUNC_Delegate)) continue;
 			if (bIsKismetSystemLibrary && SystemTimerFunctionsOwnedByBindSystemTimers.Contains(Function->GetFName())) continue;
 #if !WITH_EDITOR
 			if (Function->HasAnyFunctionFlags(FUNC_EditorOnly)) continue;
@@ -538,7 +545,6 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 #endif
 				;
 			if (!bCallable) continue;
-			if (!bIsSceneComponent && !bIsPluginRuntimeClass && !Function->HasAnyFunctionFlags(FUNC_Static)) continue;
 
 			FString BoundFunctionName = Function->GetName();
 			BoundFunctionName.RemoveFromStart(TEXT("K2_"));
@@ -594,14 +600,21 @@ AS_FORCE_LINK const FAngelscriptBind Bind_RuntimeFunctionLibraries_Host(
 			for (int32 i = ParamStartIndex; i < Params.Num(); ++i)
 			{
 				FProperty* P = Params[i];
+				const bool bIsHiddenWorldContext = !bBindAsMethod
+					&& WorldContextArgIndex < 0
+					&& CastField<FObjectPropertyBase>(P) != nullptr
+					&& ((!WorldContextName.IsEmpty() && P->GetName() == WorldContextName)
+						|| (WorldContextName.IsEmpty() && P->GetName().Equals(TEXT("WorldContextObject"))));
+				if (bIsHiddenWorldContext)
+				{
+					WorldContextArgIndex = i - ParamStartIndex;
+					continue;
+				}
+
 				FString TypeDecl = DescribeHostPropertyType(P);
 				if (TypeDecl.IsEmpty()) { bAllValid = false; break; }
 
-				const int32 PublicIndex = i - ParamStartIndex;
-				if (!WorldContextName.IsEmpty() && P->GetName() == WorldContextName)
-				{
-					WorldContextArgIndex = PublicIndex;
-				}
+				const int32 PublicIndex = ParamDecls.Num();
 				if (!DeterminesOutputName.IsEmpty() && P->GetName() == DeterminesOutputName)
 				{
 					DeterminesOutputArgIndex = PublicIndex;

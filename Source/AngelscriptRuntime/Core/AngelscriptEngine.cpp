@@ -3685,6 +3685,7 @@ void FAngelscriptEngine::RetireRuntimeContext()
 	bRuntimePackagePublished = false;
 	bRuntimePackageRooted = false;
 	FAngelscriptStaticTypeInfoRegistry::ClearForEngine(Engine);
+	AngelscriptEngineBuilderJoin_Private::ClearEngineTypeContext(Engine);
 	ActiveClassesByName.Reset();
 	ActiveEnumsByName.Reset();
 	ActiveDelegatesByName.Reset();
